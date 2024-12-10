@@ -10,26 +10,26 @@ import { stepFiveSchema } from './packageSchema';
 
 const StepFive = ({
   prevStep,
-  nextStep,
   formData,
   setFormData,
   packageId,
   render,
   isDetailsLoading
 }) => {
+  console.log('🚀 ~ formData:', formData);
   const [itineraryImageCollection, setItineraryImageCollection] = useState({});
 
   const {
     handleSubmit,
     setValue,
-    getValues,
     control,
     watch,
-    trigger,
-    formState: { errors, isValid, dirtyFields }
+    formState: { dirtyFields }
   } = useHookForm({
     schema: stepFiveSchema,
-    defaultValues: formData
+    defaultValues: {
+      packageImages: formData?.tourPackageContents
+    }
   });
 
   const { packageWiseItinerary, itineraryImages } = watch();
@@ -55,12 +55,19 @@ const StepFive = ({
   }
 
   function updateCentralState() {
-    // setFormData((prev) => ({ ...prev, stepFour: getValues() }));
+    setFormData((prev) => ({ ...prev, stepFive: { ...prev.stepFive } }));
   }
 
   // This function maps the currently uploaded images to the previously selected itinerary id
   // After that it sets the newly selected itinerary id to the input
   function processItineraryImages(event, hookFormChange) {
+    // Rendering the images of the newly selected itinerary
+    const newSelectedItineraryId = event.target.value;
+    setValue(
+      'itineraryImages',
+      itineraryImageCollection?.[newSelectedItineraryId]
+    );
+
     // Map the currently uploaded images to the previously selected itinerary id
     if (packageWiseItinerary && itineraryImages) {
       setItineraryImageCollection((prev) => ({
@@ -69,12 +76,31 @@ const StepFive = ({
       }));
     }
 
-    // Rendering the images of the newly selected itinerary
-    const newSelectedItineraryId = event.target.value;
-    setValue(
-      'itineraryImages',
-      itineraryImageCollection?.[newSelectedItineraryId]
-    );
+    // if (packageWiseItinerary && itineraryImages) {
+    //   const updatedItineraryContents = { ...itineraryContents };
+    //   updatedItineraryContents[packageWiseItinerary] = itineraryImages;
+
+    //   setFormData((prev) => ({
+    //     ...prev,
+    //     stepFour: {
+    //       ...prev.stepFour,
+    //       itineraryContents: updatedItineraryContents
+    //     }
+    //   }));
+    // }
+
+    // if (packageWiseItinerary && itineraryImages) {
+    //   setFormData((prev) => ({
+    //     ...prev,
+    //     stepFour: {
+    //       ...prev.stepFour,
+    //       itineraryContents: {
+    //         ...prev.stepFour.itineraryContents,
+    //         [packageWiseItinerary]: itineraryImages
+    //       }
+    //     }
+    //   }));
+    // }
 
     // Set the newly selected itinerary to the input
     hookFormChange?.(event);
@@ -112,45 +138,18 @@ const StepFive = ({
 
       itineraryContentList.push(itineraryContent);
     });
+    // console.log(
+    //   '🚀 ~ Object.keys ~ itineraryContentList:',
+    //   itineraryContentList
+    // );
 
     payload.append('itineraryContents', JSON.stringify(itineraryContentList));
     updateStep(payload);
   }
 
-  async function getFileFromUrl(url) {
-    const response = await fetch(url, {
-      headers: {
-        'sec-fetch-mode': 'no-cors'
-      }
-    });
-    const blob = await response.blob();
-    const fileName = url.split('/').at(-1);
-    return new File([blob], fileName);
-  }
-
-  async function convertAndSetFiles() {
-    const { itineraryContents, tourPackageContents } = formData;
-    const temp = {};
-
-    const allPromises = itineraryContents?.map(async (eachContent) => {
-      const id = eachContent?.packageItineraryId;
-      const imageFile = await getFileFromUrl(eachContent?.path);
-      if (id in temp) {
-        temp[id]?.push(imageFile);
-      } else {
-        temp[id] = [imageFile];
-      }
-    });
-
-    const singlePromise = Promise.allSettled(allPromises);
-    await singlePromise;
-
-    setItineraryImageCollection(temp);
-  }
-
   useEffect(() => {
     if (formData) {
-      convertAndSetFiles();
+      setItineraryImageCollection(formData?.itineraryContents);
     }
   }, [formData]);
 
@@ -158,12 +157,11 @@ const StepFive = ({
     <>
       {render
         ? render({
-            // isValid,
             handleNext: () => {
-              // if (Object.keys(dirtyFields).length) {
-              //   // Form is modified
-              //   updateCentralState();
-              // }
+              if (Object.keys(dirtyFields).length) {
+                // Form is modified
+                updateCentralState();
+              }
             }
           })
         : null}

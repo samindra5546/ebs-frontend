@@ -6,6 +6,7 @@ import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import AppAsyncSelect from '../../../shared/components/inputs/AppAsyncSelect';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { getFileFromUrl } from '../../../utilities/fileUtils';
 import StepFour from '../../components/package/StepFour';
 import StepOne from '../../components/package/StepOne';
 import StepThree from '../../components/package/StepThree';
@@ -140,7 +141,48 @@ const CreateOrEditPackage = () => {
     }
   );
 
+  async function convertItineraryFiles(itineraryContents) {
+    const temp = {};
+
+    const allPromises = itineraryContents?.map(async (eachContent) => {
+      const id = eachContent?.packageItineraryId;
+      const imageFile = await getFileFromUrl(eachContent?.path);
+      if (id in temp) {
+        temp[id]?.push(imageFile);
+      } else {
+        temp[id] = [imageFile];
+      }
+    });
+
+    const singlePromise = Promise.allSettled(allPromises);
+    await singlePromise;
+
+    return temp;
+  }
+
+  async function convertPackageFiles(tourPackageContents) {
+    const temp = [];
+
+    const allPromises = tourPackageContents?.map(async (eachContent) => {
+      const imageFile = await getFileFromUrl(eachContent?.path);
+      temp.push(imageFile);
+    });
+
+    const singlePromise = Promise.allSettled(allPromises);
+    await singlePromise;
+
+    return temp;
+  }
+
   const handleFormDataSet = async (_data) => {
+    const itineraryContents = await convertItineraryFiles(
+      _data?.itineraryContents
+    );
+
+    const tourPackageContents = await convertPackageFiles(
+      _data?.tourPackageContents
+    );
+
     setFormData((prevState) => ({
       ...prevState,
       // isEditMode: true,
@@ -248,8 +290,8 @@ const CreateOrEditPackage = () => {
       },
       stepFive: {
         ...prevState.stepFive,
-        itineraryContents: _data?.itineraryContents,
-        tourPackageContents: _data?.tourPackageContents
+        itineraryContents,
+        tourPackageContents
       }
     }));
   };
