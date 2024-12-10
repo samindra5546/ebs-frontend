@@ -366,7 +366,7 @@ function CreateVoucherEntry({
       if (!(_deletedIds?.length > 0) && !(payload?.files?.length > 0)) {
         Swal.fire({
           title: voucherEntryResponse?.data?.message,
-          text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
+          text: `Document No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
           icon: 'success'
         }).then(() => navigate(voucher_list_route__path));
       }
@@ -408,7 +408,7 @@ function CreateVoucherEntry({
 
             Swal.fire({
               title: voucherEntryResponse?.data?.message,
-              text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
+              text: `Document No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
               icon: 'success'
             }).then(() => navigate(voucher_list_route__path));
             // .then((res) => {
@@ -810,9 +810,7 @@ function CreateVoucherEntry({
     isError: IsError
   } = useGET(API.FinancialDateTransection);
 
-  const { data: voucherTypeDropdown } = useGET(
-    API.DOCUMENT_TYPES_DD
-  );
+  const { data: voucherTypeDropdown } = useGET(API.DOCUMENT_TYPES_DD);
 
   const voucherCategoryType = voucherTypeDropdown?.data?.map((voucherType) => ({
     label: voucherType?.name,
@@ -837,18 +835,18 @@ function CreateVoucherEntry({
           required: true
         },
         {
-          label: 'TXN No',
+          label: 'Document No',
           name: 'transNo',
           type: 'text',
-          placeholder: 'Enter TXN code',
+          placeholder: 'Enter Document code',
           required: false,
           disabled: true
         },
         {
-          label: 'TXN Date',
+          label: 'Document Date',
           name: 'transDate',
           type: 'date',
-          placeholder: 'Enter TXN Date',
+          placeholder: 'Enter Document Date',
           disabled: true,
           required: true
         },
@@ -1108,8 +1106,8 @@ function CreateVoucherEntry({
   });
 
   return (
-    <div className="card-body" style={{ paddingTop : '1rem'}}>
-      <div className="form-validation" >
+    <div className="card-body" style={{ paddingTop: '1rem' }}>
+      <div className="form-validation">
         <form onSubmit={handleSubmit(fileChecks)}>
           {sectionsToShow?.map((item, index) => (
             <fieldset
@@ -1125,9 +1123,9 @@ function CreateVoucherEntry({
               {item?.name === 'voucherDetails' && (
                 <>
                   <div
-                    // style={{ border: '1px solid red', paddingRight: '2rem' }}
-                    // className="pe-4"
-                    >
+                  // style={{ border: '1px solid red', paddingRight: '2rem' }}
+                  // className="pe-4"
+                  >
                     <Table responsive>
                       <thead className="thead-primary">
                         <tr>

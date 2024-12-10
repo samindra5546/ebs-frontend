@@ -104,8 +104,8 @@ function transactionDetailsPDF({
             [{ text: 'Transaction Summary', style: 'title', colSpan: 2 }, {}],
             // [`Branch Code: ${branchCode}`, `Branch Name: ${branchName}`],
             [
-              `Transaction No: ${transactionNo}`,
-              `Txn Date: ${dateFormatterUTC(transDate)} | Clearing Date: ${dateFormatterUTC(clearingDate)}`
+              `Document No: ${transactionNo}`,
+              `Document Date: ${dateFormatterUTC(transDate)} | Clearing Date: ${dateFormatterUTC(clearingDate)}`
             ]
           ]
         }
@@ -186,11 +186,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
   //   );
 
   const { data: { data: transactionReportDetailsData = [] } = {}, isLoading } =
-    useGET(
-      `${API.GetModuleWiseTransaction}/${id}`,
-      null,
-      !!id
-    );
+    useGET(`${API.GetModuleWiseTransaction}/${id}`, null, !!id);
 
   let {
     transactionNo,
@@ -309,11 +305,11 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                 </tr> */}
                 <tr>
                   <td className="p-2">
-                    <span className="fw-bolder">Transaction No.: </span>
+                    <span className="fw-bolder">Document No.: </span>
                     {transactionNo}
                   </td>
                   <td className="p-2  text-end">
-                    <span className="fw-bolder">TXN Date :</span>
+                    <span className="fw-bolder">Document Date :</span>
                     {' ' + dateFormatterUTC(transDate)} &emsp;
                     <span className="fw-bolder">Clearing Date :</span>
                     {' ' + dateFormatterUTC(clearingDate)}

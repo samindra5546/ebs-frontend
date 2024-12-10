@@ -616,7 +616,7 @@ const Journals = ({
 
         Swal.fire({
           title: msg,
-          text: `Transaction No: ${res?.documentNumber ?? '-0-'}`,
+          text: `Document No: ${res?.documentNumber ?? '-0-'}`,
           icon: 'success'
         }).then(() => {
           if (res?.documentNumber) {
@@ -651,7 +651,7 @@ const Journals = ({
         invoiceDataRefetch();
         Swal.fire({
           title: msg,
-          text: `Transaction No: ${res?.documentNumber ?? '-0-'}`,
+          text: `Document No: ${res?.documentNumber ?? '-0-'}`,
           icon: 'success'
         }).then(() => {
           if (
@@ -2539,3 +2539,4 @@ const postingKeyCategoryTypes = {
   Bank: 3,
   GL: 4
 };
+
