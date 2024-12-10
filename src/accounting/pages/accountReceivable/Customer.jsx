@@ -542,7 +542,8 @@ const Customer = () => {
       type: 'reactInputDropDown',
       dataLabel: 'name',
       dataCode: 'id',
-      options: customerGroupOptions?.data || []
+      options: customerGroupOptions?.data || [],
+      placeholder: "Select Group"
     },
     {
       label: 'Customer Number',
@@ -915,4 +916,3 @@ const Customer = () => {
 };
 
 export default Customer;
-
