@@ -117,20 +117,40 @@ const StepFive = ({
     updateStep(payload);
   }
 
+  async function getFileFromUrl(url) {
+    const response = await fetch(url, {
+      headers: {
+        'sec-fetch-mode': 'no-cors'
+      }
+    });
+    const blob = await response.blob();
+    const fileName = url.split('/').at(-1);
+    return new File([blob], fileName);
+  }
+
+  async function convertAndSetFiles() {
+    const { itineraryContents, tourPackageContents } = formData;
+    const temp = {};
+
+    const allPromises = itineraryContents?.map(async (eachContent) => {
+      const id = eachContent?.packageItineraryId;
+      const imageFile = await getFileFromUrl(eachContent?.path);
+      if (id in temp) {
+        temp[id]?.push(imageFile);
+      } else {
+        temp[id] = [imageFile];
+      }
+    });
+
+    const singlePromise = Promise.allSettled(allPromises);
+    await singlePromise;
+
+    setItineraryImageCollection(temp);
+  }
+
   useEffect(() => {
     if (formData) {
-      const { itineraryContents, tourPackageContents } = formData;
-      const temp = {};
-      itineraryContents?.forEach((eachContent) => {
-        const id = eachContent?.packageItineraryId;
-        if (id in temp) {
-          temp[id]?.push(eachContent?.path);
-        } else {
-          temp[id] = [eachContent?.path];
-        }
-      });
-
-      console.log('🚀 ~ useEffect ~ temp:', temp);
+      convertAndSetFiles();
     }
   }, [formData]);
 
