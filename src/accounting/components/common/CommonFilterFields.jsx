@@ -10,10 +10,12 @@ import { Button, Col, Row } from 'react-bootstrap';
 //notification toast
 import { BiSearch } from 'react-icons/bi';
 import { API } from '../../api/endpoints';
+import { booleanOptions } from '../../utils/constants';
 import SearchModal from '../common/SearchModal';
 import AccDatePickerController from './AccDatePickerController';
 import CommonInputFields from './CommonInputFields';
 import AccReactSelectInputController from './FormController/AccReactSelectInputController';
+import ReactSelectInputController from './FormController/ReactSelectInputController';
 // import formatDate from '../../utils/formatDate';
 
 const CommonFilterFields = ({
@@ -254,6 +256,28 @@ function FilterCommonInput({
               }}
             />
           </Button>
+        </div>
+      </Col>
+    );
+  } else if (type === 'status') {
+    return (
+      <Col xs={12} sm={6} key={name}>
+        <div className="form-group mb-3 row">
+          <label className="col-lg-4 col-form-label " htmlFor="val-validFrom ">
+            {label}
+          </label>
+          <div className="col-lg-8">
+            <ReactSelectInputController
+              control={control}
+              name={name}
+              labelKey="name"
+              valueKey="code"
+              placeholder={placeholder}
+              isClearable={true}
+              options={options?.length > 0 ? options : booleanOptions(true)}
+              {...field}
+            />
+          </div>
         </div>
       </Col>
     );
