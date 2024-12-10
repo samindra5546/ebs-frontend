@@ -208,7 +208,7 @@ const BankAccountModify = () => {
       inputDisable: true,
       dataLabel: 'accountNo',
       dataValue: 'accountNo',
-      placeholder: 'Enter Subsidiary Ledger',
+      placeholder: 'Enter Recon GL Code',
       required: true
     },
     {
