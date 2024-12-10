@@ -11,6 +11,7 @@ import {
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 
+
 // import { dateFormatterWithTime } from '../../../shared/utils/dateFormatter';
 
 const ConfigurationList = () => {
@@ -61,7 +62,8 @@ const ConfigurationList = () => {
     },
     {
       key: 'vatTaxInclude',
-      header: () => <span>Price Include VAT & Tax</span>
+      header: () => <span>Price Include VAT & Tax</span>,
+      cell: () => <div>Joti</div>
       // cell: (p) => {
       //   const configurationDetails = p.row.original.configurationDetails[0]
       //   return (
@@ -138,7 +140,7 @@ const ConfigurationList = () => {
         motherMenu="Special Coupon"
       />
 
-      <CreateOrBackToList path={'/hotel-special-coupon/create'} type="create" />
+      <CreateOrBackToList path={'/hf-configuration/create'} type="create" />
 
       <CustomTable
         isLoading={isLoading}

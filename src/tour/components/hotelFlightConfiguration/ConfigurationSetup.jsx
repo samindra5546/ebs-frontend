@@ -1,15 +1,20 @@
-import moment from 'moment';
 import { Fragment, useState } from 'react';
-import { useWatch } from 'react-hook-form';
+import { Table } from 'react-bootstrap';
+import { useFieldArray } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
-import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import {
-  CustomCheck,
+  CustomConfirmationCheck,
   CustomDatePicker,
   CustomInput,
+  CustomSelect,
   CustomSubmit
 } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
@@ -20,109 +25,96 @@ const ConfigurationSetup = () => {
   const [couponId, setCouponId] = useState(state?.id);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const defaultValue = {
-    propertyName: '',
+    propertyFields: [{ propertyName: '' }],
     priceVatTax: true,
     validFrom: '',
     validTo: '',
-    category: true,
-    discountRate: '',
-    maximumDiscountAmount: ''
+    category: '',
+    withFlight: true
   };
+
   const [currentValue, setCurrentValue] = useState(
     state ? state : defaultValue
   );
 
-  const couponSchema = yup
-    .object({
-      code: yup
+  const { data, isLoading, refetch } = useGetQuery(
+    ['propertyRateType_list'],
+    `/propertyRateType`
+  );
+
+  const configurationSchema = yup.object().shape({
+    propertyFields: yup.array().of(
+      yup.object().shape({
+        propertyName: yup
+          .string()
+          .trim()
+          .required('Property Name is required')
+          .max(50, "Property Name shouldn't be larger than 50 characters")
+      })
+    ),
+    validFrom: yup
+      .date()
+      .required('Check In from date is required')
+      .typeError('Check In from date is required'),
+    validTo: yup
+      .date()
+      .required('Check In to date is required')
+      .typeError('Check In to date is required')
+      .test(
+        'is-before-or-equal',
+        'Check in From date can not be greater than check in to date',
+        function (validFrom) {
+          const { validTo } = this.parent;
+          const validFromDate = new Date(validFrom);
+          const validToDate = new Date(validTo);
+
+          if (validTo && !isNaN(validToDate.getTime())) {
+            return validFromDate <= validToDate;
+          }
+          return true;
+        }
+      ),
+    category: yup.string().trim().required('Category is required'),
+    // withFlight: yup.boolean().required(),
+    // code: yup.string().trim(), // Assuming code is optional as it's auto-generated and disabled
+
+    // Assuming these fields are dynamic based on the data fetched
+    ...data?.reduce((acc, d) => {
+      acc[d.code] = yup
         .string()
         .trim()
-        .required('Code is required')
-        .max(50, "Code shouldn't be larger than 50 characters"),
-      discountRate: yup
-        .number()
-        .required('Discount rate is required')
-        .typeError('Discount rate is required')
-        .max(100, 'Discount rate should be max 100')
-        .min(0, 'Discount rate must be positive'),
-      maximumDiscountAmount: yup
-        .number()
-        .required('Maximum discount amount is required')
-        .typeError('Maximum discount amount is required')
-        .min(0, 'Maximum discount amount must be positive')
-        .transform((val, orig) => (orig === '' ? undefined : val))
-        .test(
-          'maxDigits',
-          'Total digits must not exceed 6',
-          (value) =>
-            value !== undefined && value.toString().replace('.', '').length <= 6
-        ),
-      maximumUseLimit: yup
-        .number()
-        .required('Maximum use limit is required')
-        .typeError('Maximum use limit is required')
-        .min(0, 'Maximum use limit must be positive')
-        .transform((val, orig) => (orig === '' ? undefined : val))
-        .test(
-          'maxDigits',
-          'Total digits must not exceed 6',
-          (value) =>
-            value !== undefined && value.toString().replace('.', '').length <= 6
-        ),
-      validFrom: yup
-        .date()
-        .required('Check In from date is required')
-        .typeError('Check In from date is required'),
-      validTo: yup
-        .date()
-        .required('Check In to date is required')
-        .typeError('Check In to date is required')
-        .test(
-          'is-before-or-equal',
-          'Check in From date can not be greater than check in to date',
-          function (validFrom) {
-            const { validTo } = this.parent;
+        .required(`Description for ${d.code} is required`);
+      return acc;
+    }, {})
 
-            // Ensure both validFrom and validTo are valid dates
-            const validFromDate = new Date(validFrom);
-            const validToDate = new Date(validTo);
-
-            // Check if validTo is defined and is a valid date
-            if (validTo && !isNaN(validToDate.getTime())) {
-              return validFromDate <= validToDate;
-            }
-
-            // If validTo is not provided or is an invalid date, pass the validation
-            return true;
-          }
-        ),
-      activationStart: yup.date().nullable(),
-      activationEnd: yup
-        .date()
-        .nullable()
-        .test(
-          'activationEnd-required',
-          'Reservation in to is required if reservation from is provided',
-          function (activationEnd) {
-            const { activationStart } = this.parent;
-            if (activationStart && !activationEnd) {
-              return false;
-            }
-            return true;
-          }
-        )
-    })
-    .required();
+    // Price related fields
+    // infant: yup.number().positive('Infant price must be positive').nullable(),
+    // threeToSix: yup
+    //   .number()
+    //   .required("Infant number")
+    //   .positive('Price for age 3-6 must be positive')
+    //   .nullable(),
+    // sevenToTwelve: yup
+    //   .number()
+    //   .positive('Price for age 7-12 must be positive')
+    //   .nullable()
+  });
 
   // hook form
-  const { handleSubmit, reset, control, getValues, trigger } = useHookForm({
-    schema: couponSchema,
-    defaultValues: currentValue
+  const { handleSubmit, reset, control, getValues, trigger, register, watch } =
+    useHookForm({
+      schema: configurationSchema,
+      defaultValues: currentValue
+    });
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'propertyFields' // Name of the array field
   });
 
   // coupon create mutation
   const { mutate: createMutate, isLoading: couponSaveLoading } =
-    usePostMutation(`/specialCoupon`, {
+    usePostMutation(`/propertyConfiguration`, {
       onSuccess: (response) => {
         setCouponId(response?.data?.data);
         setCurrentValue(getValues());
@@ -131,7 +123,7 @@ const ConfigurationSetup = () => {
 
   // coupon update mutation
   const { mutate: updateMutate, isLoading: couponUpdateLoading } =
-    usePutMutation(`/specialCoupon`, {
+    usePutMutation(`/propertyConfiguration`, {
       onSuccess: (response) => {
         setCouponId(response?.data?.data);
         setCurrentValue(getValues());
@@ -154,10 +146,25 @@ const ConfigurationSetup = () => {
     }
   };
 
-  const [validFromDate, activationStartDate] = useWatch({
-    name: ['validFrom', 'activationStart'],
-    control: control
-  });
+  const days = [
+    {
+      name: 'Everyday',
+      value: 'everyday'
+    },
+    {
+      name: 'Specific Day',
+      value: 'specificDay'
+    }
+  ];
+
+  const handleDayChange = (v, handler) => {
+    handler(v);
+  };
+  // const handleOptionDisabled = (v, selected) => {
+  //   return v.value === 'ALL' && selected?.length > 0;
+  // };
+
+  const withFlight = watch('withFlight');
 
   return (
     <Fragment>
@@ -165,12 +172,12 @@ const ConfigurationSetup = () => {
         activeMenu={'Special Coupon Setup'}
         motherMenu="Special Coupon"
       />
-      <CreateOrBackToList path="/hotel-special-coupon" type={'list'} />
+      <CreateOrBackToList path="/hf-configuration" type={'list'} />
 
       <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
         <div className="card">
           <div className="card-header">
-            <h4 className="card-title">Special Coupon Setup</h4>
+            <h4 className="card-title">Hotel & Flight Configuration Setup</h4>
           </div>
 
           <div className="card-body">
@@ -178,131 +185,267 @@ const ConfigurationSetup = () => {
               <div className="row">
                 <div className="col-lg-6 mb-3">
                   <CustomInput
-                    isRequired
+                    label="System Code"
+                    // defaultValue={stepOneData.packageCode}
+                    placeholder="Auto generated code"
                     name="code"
-                    label="Code"
-                    placeholder="Enter coupon code"
                     control={control}
-                  />
-                </div>
-                <div className="col-lg-6 mb-3">
-                  <CustomDatePicker
-                    name="activationStart"
-                    label="Reservation From"
-                    control={control}
-                    showTimeInput
-                    min={couponId || isSubmitted ? null : new Date()}
-                    format="dd-MMM-yyyy - HH:mm"
-                    isClearable
+                    conditions={{
+                      disabled: true
+                    }}
                   />
                 </div>
               </div>
-
               <div className="row">
                 <div className="col-lg-6 mb-3">
-                  <CustomInput
-                    name="discountRate"
-                    label="Discount Rate (%)"
-                    placeholder="Enter discount rate"
+                  {fields?.map((field, index) => (
+                    <div key={field.id}>
+                      <CustomInput
+                        isRequired
+                        name={`propertyFields.${index}.propertyName`}
+                        label={`Property Name ${index + 1}`}
+                        placeholder="Enter Property Name"
+                        control={control}
+                      />
+                      <div className="align-right">
+                        <button
+                          type="button"
+                          onClick={() => append({ propertyName: '' })}
+                          className="btn btn-primary m-2">
+                          Add More
+                        </button>
+                        {fields.length > 1 && ( // Hide Remove button if only one field remains
+                          <button
+                            type="button"
+                            onClick={() => remove(index)}
+                            className="btn btn-danger m-2">
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="col-lg-6 mb-3">
+                  <CustomConfirmationCheck
+                    label="Price Include VAT & Tax"
                     isRequired
-                    control={control}
-                    type="number"
-                    isNumberLeftAlign
-                  />
-                </div>
-                <div className="col-lg-6 mb-3">
-                  <CustomDatePicker
-                    name="activationEnd"
-                    label="Reservation To"
-                    control={control}
-                    showTimeInput
-                    min={
-                      activationStartDate
-                        ? moment(activationStartDate).toDate()
-                        : new Date()
-                    }
-                    format="dd-MMM-yyyy - HH:mm"
-                    isClearable
-                  />
-                </div>
-              </div>
-
-              <div className="row">
-                <div className="col-lg-6 mb-3">
-                  <CustomInput
-                    name="maximumDiscountAmount"
-                    label="Max Discount Amount"
-                    placeholder="Enter maximum discount amount"
-                    isRequired
-                    control={control}
-                    type="number"
-                    isNumberLeftAlign
-                  />
-                </div>
-                <div className="col-lg-6 mb-3">
-                  <CustomDatePicker
-                    name="validFrom"
-                    label="Check In From"
-                    isRequired
-                    control={control}
-                    showTimeInput
-                    min={couponId || isSubmitted ? null : new Date()}
-                    format="dd-MMM-yyyy - HH:mm"
-                  />
-                </div>
-              </div>
-
-              <div className="row">
-                <div className="col-lg-6 mb-3">
-                  <CustomInput
-                    name="maximumUseLimit"
-                    label="Max Use Limit"
-                    placeholder="Enter maximum use limit"
-                    isRequired
-                    control={control}
-                    type="number"
-                    isNumberLeftAlign
-                  />
-                </div>
-                <div className="col-lg-6 mb-3">
-                  <CustomDatePicker
-                    name="validTo"
-                    label="Check In To"
-                    isRequired
-                    control={control}
-                    showTimeInput
-                    min={
-                      validFromDate
-                        ? moment(validFromDate).toDate()
-                        : new Date()
-                    }
-                    format="dd-MMM-yyyy - HH:mm"
-                  />
-                </div>
-              </div>
-
-              <div className="row">
-                <div className="col-lg-6 mb-3">
-                  <CustomCheck
+                    name="vatTaxInclude"
                     type="switch"
-                    label="Coupon Allowed"
-                    name="isAllowWithCoupon"
                     control={control}
+                    inlineLabel={true}
+                    // hideLabel={true}
+                    isSwitchSingleItem={true}
+                    defaultValue={true}
                     options={[
-                      { label: 'True', value: true },
-                      { label: 'False', value: false }
+                      { label: 'Active', value: true },
+                      { label: 'Inactive', value: false }
                     ]}
-                    isSwitchSingleItem
-                    // inlineLabel
-                    isRequired
+                    fieldName="vatTaxInclude"
                   />
                 </div>
               </div>
+
+              <div className="mt-3">
+                <Table
+                  responsive
+                  className="primary-table-bordered table-bordered">
+                  <thead className="thead-primary">
+                    <tr>
+                      <th scope="col">Valid From</th>
+                      <th scope="col">Valid To</th>
+                      <th scope="col">Category</th>
+                      <th scope="col" className="text-center">
+                        Departure Day
+                      </th>
+                      {data?.map((d) => (
+                        <th scope="col" className="text-center" key={d.id}>
+                          {d.code}
+                        </th>
+                      ))}
+                      <th scope="col" className="text-center">
+                        Infant
+                      </th>
+                      <th scope="col" className="text-center">
+                        Child 3-6
+                      </th>
+                      <th scope="col" className="text-center">
+                        Child 7-12
+                      </th>
+                    </tr>
+                  </thead>
+
+                  {/* {clientPaymentFetchLoading ? (
+                    <TableLoaderSkeleton rowCount={1} />
+                  ) : ( */}
+                  <tbody>
+                    <tr>
+                      <td>
+                        <CustomDatePicker
+                          isRequired
+                          name="validFrom"
+                          control={control}
+                          hideLabel
+                        />
+                      </td>
+                      <td>
+                        {' '}
+                        <CustomDatePicker
+                          isRequired
+                          name="validTo"
+                          control={control}
+                          hideLabel
+                        />
+                      </td>
+                      <td>
+                        <CustomInput
+                          name="category"
+                          placeholder="Enter Category"
+                          isRequired
+                          control={control}
+                          hideLabel
+                        />
+                      </td>
+                      <td>
+                        <CustomSelect
+                          control={control}
+                          // defaultValue={stepOneData?.selectionOfDays}
+                          name="departureDay"
+                          label="Departure Days"
+                          options={days?.map((day) => ({
+                            value: day.value,
+                            label: day.name
+                          }))}
+                          isRequired
+                          hideLabel
+                          // isOptionDisabled={handleOptionDisabled}
+                          handleChange={handleDayChange}
+                        />
+                      </td>
+                      {data?.map((d) => (
+                        <td scope="col" className="text-center" key={d.id}>
+                          <CustomInput
+                            name={d.code}
+                            defaultValue={d.description}
+                            placeholder="Enter Description"
+                            control={control}
+                            hideLabel
+                          />
+                        </td>
+                      ))}
+                      <td>
+                        <CustomInput
+                          name="infant"
+                          placeholder="Enter Amount"
+                          control={control}
+                          hideLabel
+                        />
+                      </td>
+                      <td>
+                        <CustomInput
+                          name="threeToSix"
+                          placeholder="Enter Amount"
+                          control={control}
+                          hideLabel
+                        />
+                      </td>
+                      <td>
+                        <CustomInput
+                          name="sevenToTwelve"
+                          placeholder="Enter Amount"
+                          control={control}
+                          hideLabel
+                        />
+                      </td>
+                    </tr>
+                  </tbody>
+                  {/* )} */}
+                </Table>
+              </div>
+
+              <div className="row mt-5">
+                <div className="col-lg-6 mb-3">
+                  <label
+                    className="col-lg-4 col-form-label"
+                    htmlFor="withFlight">
+                    With Flight
+                  </label>
+                  <input
+                    role="switch"
+                    className="form-check-input"
+                    type="checkbox"
+                    {...register('withFlight')}
+                  />
+                </div>
+              </div>
+
+              {withFlight && (
+                <div>
+                  <div className="row">
+                    <div className="col-lg-6 mb-3">
+                      <CustomInput
+                        name="departureAirlineName"
+                        label="Departure Airline Name"
+                        placeholder="Enter Airline Name"
+                        control={control}
+                      />
+                    </div>
+                    <div className="col-lg-6 mb-3">
+                      <CustomInput
+                        name="departureFlightNumber"
+                        label="Departure Flight Number"
+                        placeholder="Enter Flight Number"
+                        control={control}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="row">
+                    <div className="col-lg-6 mb-3">
+                      <CustomInput
+                        control={control}
+                        name="departFlightTime"
+                        label="Depart Flight Time"
+                        type="time"
+                        isClearable
+                      />
+                    </div>
+                    <div className="col-lg-6 mb-3">
+                      <CustomInput
+                        control={control}
+                        name="arrivalFlightTime"
+                        label="Arrival Flight Time"
+                        type="time"
+                        isClearable
+                      />
+                    </div>
+                  </div>
+
+                  <div className="row">
+                    <div className="col-lg-6 mb-3">
+                      <CustomInput
+                        name="arrivalFlightName"
+                        label="Arrival Arrival Name"
+                        placeholder="Enter Airline Name"
+                        control={control}
+                      />
+                    </div>
+                    <div className="col-lg-6 mb-3">
+                      <CustomInput
+                        name="arrivalFlightNumber"
+                        label="Arrival Flight Number"
+                        placeholder="Enter Flight Number"
+                        control={control}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div className="">
                 <CustomSubmit
                   onUpdate={() => navigate(`/hotel-special-coupon`)}
-                  path="/hotel-special-coupon"
+                  path="/hf-configuration"
                   isUpdateMood={!!couponId}
                   isLoading={couponUpdateLoading || couponSaveLoading}
                   onReset={() => {
@@ -311,6 +454,24 @@ const ConfigurationSetup = () => {
                 />
               </div>
             </div>
+          </div>
+
+          <div className="d-flex justify-content-end">
+            <button
+              type="button"
+              style={{
+                backgroundColor: '#362465',
+                color: 'white',
+                marginRight: '2rem'
+              }}
+              className="btn mb-3"
+              onClick={() => {
+                append({
+                  poiName: ''
+                });
+              }}>
+              + Add More
+            </button>
           </div>
         </div>
       </form>
