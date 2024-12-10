@@ -484,7 +484,7 @@ const Customer = () => {
         {
           label: 'Mobile Number',
           name: 'mobileNumber',
-          type: 'number',
+          type: 'text',
           placeholder: 'Enter Mobile Number',
           isPhone: true
         },
@@ -694,7 +694,7 @@ const Customer = () => {
                                             field?.name
                                           )
                                       })}
-                                      {...(field?.type === 'number' &&
+                                      {...(field?.type === 'text' &&
                                         field?.isPhone && {
                                           onKeyPress: (e) =>
                                             allowOnlyPhoneNumber(e)
