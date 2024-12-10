@@ -291,7 +291,9 @@ const BankAccountModify = () => {
                           })}
                           {...(field?.type === 'autocomplete' && {
                             placeholder: field?.placeholder,
-                            asyncOptionsUrl: API.GlCode + '?glCode=',
+                            asyncOptionsUrl:
+                              API.GlCode +
+                              '?isReconGL=true&reconGLFor=bank&glCode=',
                             getSelectedValue: (obj) => {
                               if (!obj) {
                                 setValue('chartofAccountId', '');
@@ -341,6 +343,7 @@ const BankAccountModify = () => {
                         clearErrors('chartofAccountId');
                       }}
                       status={true}
+                      customQuery="&isReconGL=true&reconGLFor=bank"
                     />
 
                     <div className="col-xl-6">
@@ -365,7 +368,9 @@ const BankAccountModify = () => {
                               addAccountInProgress ||
                               updateAccountInProgress
                             }>
-                            {MODE === 'create' ? FORM_TEXTS?.SUBMIT : FORM_TEXTS?.UPDATE}
+                            {MODE === 'create'
+                              ? FORM_TEXTS?.SUBMIT
+                              : FORM_TEXTS?.UPDATE}
                           </button>
                         </div>
                       </div>
@@ -382,3 +387,4 @@ const BankAccountModify = () => {
 };
 
 export default BankAccountModify;
+
