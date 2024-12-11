@@ -24,8 +24,7 @@ function transactionDetailsPDF({
   // transactionNo,
   // branchCode,
   // branchName,
-  // transDate,
-  // clearingDate,
+  transDate,
   // transactionDetails,
   // genParticular,
   // genAdditionalInfo,
@@ -36,7 +35,7 @@ function transactionDetailsPDF({
   postedDate,
 
   documentNumber,
-  clearingDate,
+  // clearingDate,
   transactionMasterId,
   prePostingTrnsactionId,
   genParticular,
@@ -201,7 +200,7 @@ function transactionDetailsPDF({
               },
               {},
               {
-                text: `Document Date: ${clearingDate ? dateFormatterUTC(clearingDate) : ''} `,
+                text: `Document Date: ${transDate ? dateFormatterUTC(transDate) : ''} `,
                 alignment: 'center',
                 colSpan: 3
               },
@@ -348,7 +347,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
 
   let {
     documentNumber,
-    clearingDate,
+    // clearingDate,
     transactionMasterId,
     prePostingTrnsactionId,
     genParticular,
@@ -357,7 +356,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
     // transactionNo,
     // branchCode,
     // branchName,
-    // transDate,
+    transDate,
     // transactionDetails,
     // genAdditionalInfo,
     // postingStatus,
@@ -403,7 +402,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                     // transactionNo,
                     // branchCode,
                     // branchName,
-                    // transDate,
+                    transDate,
                     // clearingDate,
                     // transactionDetails,
                     // genParticular,
@@ -414,7 +413,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                     entryDate,
                     postedDate,
                     documentNumber,
-                    clearingDate,
+                    // clearingDate,
                     transactionMasterId,
                     prePostingTrnsactionId,
                     genParticular,
@@ -438,7 +437,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                     // transactionNo,
                     // branchCode,
                     // branchName,
-                    // transDate,
+                    transDate,
                     // clearingDate,
                     // transactionDetails,
                     // genParticular,
@@ -449,7 +448,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                     entryDate,
                     postedDate,
                     documentNumber,
-                    clearingDate,
+                    // clearingDate,
                     transactionMasterId,
                     prePostingTrnsactionId,
                     genParticular,
@@ -490,7 +489,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                   </td>
                   <td className="p-2  text-end">
                     <span className="fw-bolder">Document Date:</span>
-                    {clearingDate ? dateFormatterUTC(clearingDate) : ''} &emsp;
+                    {transDate ? dateFormatterUTC(transDate) : ''} &emsp;
                     <span className="fw-bolder">Posting Status:</span>
                     {prePostingTrnsactionId > 0
                       ? ' Un Posted'
