@@ -1,7 +1,8 @@
 import { createColumnHelper } from '@tanstack/react-table';
+import { Form } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
-import { ActiveInactive, EditAction } from './CustomTourTableActions';
 import { TableCellLargeText } from '../../../shared/components/table/CustomTableActions';
+import { EditAction } from './CustomTourTableActions';
 
 const columnHelper = createColumnHelper();
 
@@ -46,7 +47,7 @@ const durationColumn = (row) => {
   }
 };
 
-export const PackageListColumns = [
+export const PackageListColumns = (packageActivationMutation) => [
   columnHelper.accessor('packageCode', {
     header: () => <span>Package Code</span>,
     cell: (p) => <div>{p.getValue()}</div>
@@ -88,15 +89,30 @@ export const PackageListColumns = [
   columnHelper.accessor('salesChannel', {
     header: () => <span>Sales Channel</span>,
     accessorFn: salesChannelColumn,
-    cell: (p) => <div className='d-flex justify-content-center'>{p.getValue()}</div>
+    cell: (p) => (
+      <div className="d-flex justify-content-center">{p.getValue()}</div>
+    )
   }),
-
   columnHelper.accessor('isActive', {
     header: () => <span>Status</span>,
-    cell: (props) => <ActiveInactive props={props} />
+    // cell: (props) => <ActiveInactive props={props} />
+    cell: (props) => (
+      <div className="d-flex gap-1 align-items-center">
+        <Form.Check
+          key={props.cell.id}
+          type="switch"
+          checked={props.getValue()}
+          onChange={() =>
+            packageActivationMutation({ id: props.row.original.id })
+          }
+        />{' '}
+        <p className="mb-0 mt-1">{props.getValue() ? 'Active' : 'Inactive'}</p>
+      </div>
+    )
   }),
   columnHelper.accessor('id', {
     header: () => <span>Action</span>,
     cell: packageActionColumn
   })
 ];
+
