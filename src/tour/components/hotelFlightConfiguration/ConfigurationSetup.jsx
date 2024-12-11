@@ -240,34 +240,38 @@ const ConfigurationSetup = () => {
                 </div>
                 <div className="row">
                   <div className="col-lg-6 mb-3">
-                    {fields?.map((field, index) => (
-                      <div key={field.id}>
-                        {console.log('propertyName', field)}
-                        <CustomInput
-                          isRequired
-                          name={`propertyFields.${index}.propertyName`}
-                          label={`Property Name ${index + 1}`}
-                          placeholder="Enter Property Name"
-                          control={control}
-                        />
-                        <div className="d-flex justify-content-end">
+                    {/* {fields?.map((field, index) => ( */}
+                    <div key={field.id}>
+                      {console.log('propertyName', field)}
+                      <CustomInput
+                        isRequired
+                        name={`detailsRequest.${index}.propertyName`}
+                        label={`Property Name ${index + 1}`}
+                        placeholder="Enter Property Name"
+                        control={control}
+                      />
+                      <div className="d-flex justify-content-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            append({
+                              propertyName: ['']
+                            });
+                          }}
+                          className="btn btn-primary m-2">
+                          Add More
+                        </button>
+                        {fields.length > 1 && ( // Hide Remove button if only one field remains
                           <button
                             type="button"
-                            onClick={() => append({ propertyName: '' })}
-                            className="btn btn-primary m-2">
-                            Add More
+                            onClick={() => remove(index)}
+                            className="btn btn-danger m-2">
+                            Remove
                           </button>
-                          {fields.length > 1 && ( // Hide Remove button if only one field remains
-                            <button
-                              type="button"
-                              onClick={() => remove(index)}
-                              className="btn btn-danger m-2">
-                              Remove
-                            </button>
-                          )}
-                        </div>
+                        )}
                       </div>
-                    ))}
+                    </div>
+                    {/* ))} */}
                   </div>
                   <div className="col-lg-6 mb-3">
                     <CustomConfirmationCheck
