@@ -144,6 +144,7 @@ const StepOne = ({
   );
 
   const onSubmit = (data) => {
+    console.log('🚀 ~ onSubmit ~ data:', data);
     const {
       status,
       isHajjUmrahPackage,
@@ -189,8 +190,10 @@ const StepOne = ({
       activityDuration,
       noOfNights: Number(noOfNights),
       noOfDays,
-      packageStartDate: moment(packageStartDate).format('YYYY-MM-DD'),
-      packageEndDate: moment(packageEndDate).format('YYYY-MM-DD'),
+      packageStartDate:
+        packageStartDate && moment(packageStartDate).format('YYYY-MM-DD'),
+      packageEndDate:
+        packageEndDate && moment(packageEndDate).format('YYYY-MM-DD'),
       tourDay: selectionOfDays?.map((i) => i?.label),
       videoLinks: videoLinks?.map((eachLink) => eachLink?.linkUrl),
       salesChannel: Number(salesChannel),

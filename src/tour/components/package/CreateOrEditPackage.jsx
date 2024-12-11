@@ -206,13 +206,12 @@ const CreateOrEditPackage = () => {
         salesChannel: _data?.salesChannel,
         packageBookingMethod: _data?.packageBookingMethod,
         isHajjUmrahPackage: _data?.isHajjUmrahPackage,
-        ...(_data?.videoLinks?.length
-          ? {
-              videoLinks: _data.videoLinks?.map((eachVideoLinkUrl) => ({
-                linkUrl: eachVideoLinkUrl
-              }))
-            }
-          : {})
+        videoLinks: _data?.videoLinks?.length
+          ? _data.videoLinks?.map((eachVideoLinkUrl) => ({
+              linkUrl: eachVideoLinkUrl
+            }))
+          : DEFAULT_FORM_DATA.stepOne.videoLinks
+
         // status: _data?.isActive,
         // image: _data?.tourPackageContents?.length
         //   ? _data?.tourPackageContents?.map((item) => ({
