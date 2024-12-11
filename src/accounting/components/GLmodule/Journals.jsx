@@ -1215,8 +1215,13 @@ const Journals = ({
 
     if (__TYPE === postingKeyCategoryTypes?.Bank) {
       reqURL = `${API.DROPDOWN_ACCOUNT}`;
-    } else
+    }
+    if (__TYPE === postingKeyCategoryTypes?.Vendor) {
+      reqURL = `${API.SUPPLIER_INDICATOR_LIST}?isSpgl=${selectedKey?.isSPGL}&type=${selectedKey?.type}`;
+    }
+    if (__TYPE === postingKeyCategoryTypes?.Customer) {
       reqURL = `${API.CUSTOMER_INDICATOR_LIST}?isSpgl=${selectedKey?.isSPGL}&type=${selectedKey?.type}`;
+    }
 
     try {
       const response = await accountingAxiosInstance.get(reqURL);
@@ -1262,7 +1267,7 @@ const Journals = ({
         dynamicAccountList
       );
     } catch (error) {
-      throw new Error('Error fetching template data from API');
+      throw new Error('Error from API');
     }
   };
 
