@@ -296,14 +296,14 @@ const GLindicator = () => {
       dataLabel: 'accountNo',
       dataValue: 'accountNo',
       onPasteAutoFill: true,
-      asyncOptionsUrl: `${API.GlCode}?isActive=true&isReconGL=true&glCode=`,
+      asyncOptionsUrl: `${API.GlCode}?isActive=true&isReconGL=true&glCode=`
     },
     {
       label: 'Recon-GL Name',
       name: 'reconGlName',
       type: 'text',
       disabled: true
-    },
+    }
   ];
 
   const fields = [
@@ -536,7 +536,7 @@ const GLindicator = () => {
               criteria={'c'}
               getItemFromParentGlTable={getItemFromParentGlTable}
               status={true}
-              customQuery="&isReconGL=true"
+              customQuery={`&isReconGL=true&reconGLFor=${postingKeyTypesMap?.get(watch('type'))?.toLowerCase()}`}
             />
 
             {/*...................... Filter Component  ......................*/}
@@ -546,7 +546,7 @@ const GLindicator = () => {
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={allSPGLRefetch}
-                customQuery='&isReconGL=true'
+                customQuery="&isReconGL=true"
               />
             )}
 
