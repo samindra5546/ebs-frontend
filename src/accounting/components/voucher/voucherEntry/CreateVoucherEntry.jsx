@@ -808,7 +808,7 @@ function CreateVoucherEntry({
     data: transectiondate,
     isLoading: IsLoading,
     isError: IsError
-  } = useGET(API.FinancialDateTransection);
+  } = useGET(API.FinancialDateTransaction);
 
   const { data: voucherTypeDropdown } = useGET(API.DOCUMENT_TYPES_DD);
 
