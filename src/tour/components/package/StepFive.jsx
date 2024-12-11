@@ -167,6 +167,10 @@ const StepFive = ({
                 control={control}
                 name="packageImages"
               />
+
+              <p className="mt-2 text-primary">
+                * First image will be cover image
+              </p>
             </div>
           </div>
 
@@ -190,6 +194,10 @@ const StepFive = ({
                 name="itineraryImages"
                 isDisabled={!packageWiseItinerary}
               />
+
+              <p className="mt-2 text-primary">
+                * First image will be cover image
+              </p>
             </div>
           </div>
 
