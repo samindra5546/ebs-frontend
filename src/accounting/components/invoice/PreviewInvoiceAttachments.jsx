@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Fragment, useState } from 'react';
 import CommonModal from '../common/CommonModal';
 import styles from './PreviewFiles.module.css';
 
@@ -42,7 +42,7 @@ export default function PreviewInvoiceAttachments({
                 key={file?.id}
                 id="preview-img-container"
                 className="pdf-loading position-relative">
-                {(
+                {
                   <FilePreview
                     isValidFileType={validImageFileType?.some((ext) =>
                       file?.filePath?.endsWith(ext)
@@ -51,8 +51,9 @@ export default function PreviewInvoiceAttachments({
                     filePath={file?.filePath}
                     baseUrl={file?.baseUrl}
                     createdDate={file?.createdDate}
+                    name={file?.fileName}
                   />
-                )}
+                }
 
                 <button
                   type="button"
@@ -72,7 +73,7 @@ export default function PreviewInvoiceAttachments({
           <CommonModal onClose={closeModalHandler} show={openModal} size={'xl'}>
             <div className={styles['modal-view']}>
               <button
-              type='button'
+                type="button"
                 className={styles['close-btn']}
                 onClick={closeModalHandler}>
                 X
@@ -104,13 +105,13 @@ function FilePreview({
   baseUrl,
   filePath,
   createdDate,
-  openModalHandler
+  openModalHandler,
+  name = ''
 }) {
-
   if (isValidFileType) {
     return (
       <button
-        type='button'
+        type="button"
         className={`${styles['file-preview-style']} img-fluid p-1`}
         onClick={() => openModalHandler(`${baseUrl}/${filePath}`)}>
         <img
@@ -123,14 +124,32 @@ function FilePreview({
   }
 
   return (
-    <a
-      className={`${styles['file-preview-style']} ${styles['xlc-bg']} img-fluid d-flex justify-content-center align-items-center text-center`}
-      href={`${baseUrl}/${filePath}`}
-      target='_blank'
-      rel="noreferrer"
-      >
-      There is no preview available. <br />
-      Click To Download.
-    </a>
+    <Fragment>
+      <a
+        className={`${styles['file-preview-style']} ${styles['xlc-bg']} img-fluid d-flex justify-content-center align-items-center text-center`}
+        href={`${baseUrl}/${filePath}`}
+        target="_blank"
+        rel="noreferrer">
+        There is no preview available. <br />
+        Click To Download.
+      </a>
+      {name && (
+        <span
+          title={name}
+          style={{
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            maxWidth: '100px', // Set a fixed width for truncation
+            position: 'relative',
+            cursor: 'pointer',
+            backgroundColor: 'transparent',
+            transition: 'background-color 0.2s ease-in-out'
+          }}>
+          {name?.length > 22 ? `${name?.slice(0, 22)}...` : name}
+        </span>
+      )}
+    </Fragment>
   );
 }
+
