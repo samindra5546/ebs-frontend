@@ -79,6 +79,7 @@ export const LocationSetup = () => {
       onSuccess: (res) => {
         setLocationSetupId(res?.data?.data?.id);
         setInitialFormData(res?.data?.data);
+        setValue('locationCode', res?.data?.data?.code);
       }
     });
 
@@ -89,6 +90,7 @@ export const LocationSetup = () => {
       options: {
         onSuccess: (res) => {
           setInitialFormData(res?.data?.data);
+          setValue('locationCode', res?.data?.data?.code);
         }
       }
     });
@@ -226,6 +228,7 @@ export const LocationSetup = () => {
   const updateHandler = async (data) => {
     setLocationSetupId(data.id);
     setValue('locationName', data.locationName);
+    setValue('locationCode', data.code);
     setValue('description', data.description);
     setValue('latitude', data.latitude);
     setValue('longitude', data.longitude);
