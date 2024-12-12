@@ -4,7 +4,10 @@ import { useForm } from 'react-hook-form';
 
 // import { transactionFilterData } from '../staticData';
 
-import { getCurrentDate } from '../../../../utilities/dateFormatter';
+import {
+  getCurrentDate,
+  getLastWeekDate
+} from '../../../../utilities/dateFormatter';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
 
 import formatDate from '../../../utils/formatDate';
@@ -81,8 +84,10 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   // submit form
   const { handleSubmit, setValue, reset, control, watch } = useForm({
     defaultValues: {
-      fromDate: typeId ? null : getCurrentDate(),
-      toDate: typeId ? null : getCurrentDate()
+      fromDate: getLastWeekDate(),
+      toDate: getCurrentDate()
+      // fromDate: typeId ? null : getLastWeekDate(),
+      // toDate: typeId ? null : getCurrentDate()
     }
   });
 
@@ -109,9 +114,10 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   const handleReset = () => {
     isEnabled(true);
     reset();
-
     setQuery(
-      typeId ? '' : `fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`
+      // typeId ? '' :
+      `fromDate=${getLastWeekDate()}&toDate=${getCurrentDate()}`
+
       // `PostingStatus=both&fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
     );
     typeId ? null : setPage('1');
