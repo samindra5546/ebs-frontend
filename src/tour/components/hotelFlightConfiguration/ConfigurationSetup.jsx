@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import { useFieldArray } from 'react-hook-form';
+import { Controller, useFieldArray } from 'react-hook-form';
 import { FaTrashAlt } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
@@ -9,6 +9,7 @@ import {
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import {
@@ -67,16 +68,18 @@ const ConfigurationSetup = () => {
     `/propertyRateType`
   );
 
+  console.log('propertyRateType list', data);
+
   const configurationSchema = yup.object().shape({
-    propertyFields: yup.array().of(
-      yup.object().shape({
-        propertyName: yup
-          .string()
-          .trim()
-          .required('Property Name is required')
-          .max(50, "Property Name shouldn't be larger than 50 characters")
-      })
-    ),
+    // propertyFields: yup.array().of(
+    //   yup.object().shape({
+    //     propertyName: yup
+    //       .string()
+    //       .trim()
+    //       .required('Property Name is required')
+    //       .max(50, "Property Name shouldn't be larger than 50 characters")
+    //   })
+    // ),
     validFrom: yup
       .date()
       .required('Check In from date is required')
@@ -99,7 +102,7 @@ const ConfigurationSetup = () => {
           return true;
         }
       ),
-    category: yup.string().trim().required('Category is required'),
+    propertyCategory: yup.string().trim().required('Category is required'),
     // withFlight: yup.boolean().required(),
     // code: yup.string().trim(), // Assuming code is optional as it's auto-generated and disabled
 
@@ -108,21 +111,14 @@ const ConfigurationSetup = () => {
       acc[d.code] = yup
         .string()
         .trim()
-        .required(`Description for ${d.code} is required`);
+        .required(`Title for ${d.code} is required`);
       return acc;
-    }, {})
+    }, {}),
 
     // Price related fields
-    // infant: yup.number().positive('Infant price must be positive').nullable(),
-    // threeToSix: yup
-    //   .number()
-    //   .required("Infant number")
-    //   .positive('Price for age 3-6 must be positive')
-    //   .nullable(),
-    // sevenToTwelve: yup
-    //   .number()
-    //   .positive('Price for age 7-12 must be positive')
-    //   .nullable()
+    infant: yup.number().required('Infant is required'),
+    threeToSix: yup.number().required('Infant number is required'),
+    sevenToTwelve: yup.number().required('Required')
   });
 
   const { handleSubmit, reset, control, getValues, trigger, register, watch } =
@@ -189,14 +185,9 @@ const ConfigurationSetup = () => {
     handler(v);
   };
 
-  // const withFlight = watch('detailsRequest.${index}.withFlight');
-  // console.log('🚀 ~ ConfigurationSetup ~ withFlight:', withFlight);
-
   useEffect(() => {
     reset(state || defaultValue);
   }, [state, reset]);
-
-  // console.log('🚀 ~ ConfigurationSetup ~ withFlight:', withFlight);
 
   return (
     <Fragment>
@@ -211,6 +202,23 @@ const ConfigurationSetup = () => {
           <div className="card-header">
             <h4 className="card-title">Hotel & Flight Configuration Setup</h4>
           </div>
+          <div className="card-body">
+            <div className="row">
+              <div className="col-lg-6 mb-3">
+                <CustomInput
+                  label="System Code"
+                  // defaultValue={stepOneData.packageCode}
+                  placeholder="Auto generated code"
+                  name="code"
+                  control={control}
+                  conditions={{
+                    disabled: true
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+          <hr />
           {fields.map((field, index) => (
             <div key={field.id} className="card-body">
               <div className="form-validation">
@@ -224,52 +232,81 @@ const ConfigurationSetup = () => {
                     </button>
                   </div>
                 )}
-                <div className="row">
-                  <div className="col-lg-6 mb-3">
-                    <CustomInput
-                      label="System Code"
-                      // defaultValue={stepOneData.packageCode}
-                      placeholder="Auto generated code"
-                      name="code"
-                      control={control}
-                      conditions={{
-                        disabled: true
-                      }}
-                    />
-                  </div>
-                </div>
+
                 <div className="row">
                   <div className="col-lg-6 mb-3">
                     {/* {fields?.map((field, index) => ( */}
                     <div key={field.id}>
                       {console.log('propertyName', field)}
-                      <CustomInput
-                        isRequired
-                        name={`detailsRequest.${index}.propertyName`}
-                        label={`Property Name ${index + 1}`}
-                        placeholder="Enter Property Name"
+                      <Controller
                         control={control}
-                      />
-                      <div className="d-flex justify-content-end">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            append({
-                              propertyName: ['']
-                            });
-                          }}
-                          className="btn btn-primary m-2">
-                          Add More
-                        </button>
-                        {fields.length > 1 && ( // Hide Remove button if only one field remains
-                          <button
-                            type="button"
-                            onClick={() => remove(index)}
-                            className="btn btn-danger m-2">
-                            Remove
-                          </button>
+                        name={`detailsRequest.${index}.propertyName`}
+                        render={({ field, fieldState: { error } }) => (
+                          <div>
+                            <div className={``}>
+                              {field.value.map((name, subIndex) => (
+                                <div
+                                  key={subIndex}
+                                  className="row justify-content-between">
+                                  <div className="col-lg-4 mb-2">
+                                    <FormLabel
+                                      title="PropertyName"
+                                      id={name}
+                                      required={true}
+                                    />
+                                  </div>
+
+                                  <div className="col-lg-8">
+                                    <div className="position-relative w-100">
+                                      <input
+                                        id={name}
+                                        type="text"
+                                        value={name}
+                                        onChange={(e) => {
+                                          const newValue = [...field.value];
+                                          newValue[subIndex] = e.target.value;
+                                          field.onChange(newValue);
+                                        }}
+                                        placeholder={`Property Name ${subIndex + 1}`}
+                                        className={`form-control ${
+                                          error?.message && 'border-danger'
+                                        } text-start`}
+                                      />
+                                      {error && (
+                                        <p className="text-danger m-0">
+                                          {error?.message}
+                                        </p>
+                                      )}
+                                    </div>
+                                    <div className="d-flex justify-content-end">
+                                      {field.value.length > 1 && (
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            const newValue = [...field.value];
+                                            newValue.splice(subIndex, 1);
+                                            field.onChange(newValue);
+                                          }}
+                                          className="btn btn-danger m-2">
+                                          Remove
+                                        </button>
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          field.onChange([...field.value, ''])
+                                        }
+                                        className="btn btn-primary m-2">
+                                        Add Property Name
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
                         )}
-                      </div>
+                      />
                     </div>
                     {/* ))} */}
                   </div>
@@ -322,9 +359,6 @@ const ConfigurationSetup = () => {
                       </tr>
                     </thead>
 
-                    {/* {clientPaymentFetchLoading ? (
-                    <TableLoaderSkeleton rowCount={1} />
-                  ) : ( */}
                     <tbody>
                       <tr>
                         <td>
@@ -373,8 +407,8 @@ const ConfigurationSetup = () => {
                           <td scope="col" className="text-center" key={d.id}>
                             <CustomInput
                               name={d.code}
-                              defaultValue={d.description}
-                              placeholder="Enter Description"
+                              defaultValue={d.title}
+                              placeholder="Enter Title"
                               control={control}
                               hideLabel
                             />
@@ -382,7 +416,7 @@ const ConfigurationSetup = () => {
                         ))}
                         <td>
                           <CustomInput
-                            name="infant"
+                            name={`detailsRequest.${index}.infant`}
                             placeholder="Enter Amount"
                             control={control}
                             hideLabel
@@ -390,7 +424,7 @@ const ConfigurationSetup = () => {
                         </td>
                         <td>
                           <CustomInput
-                            name="threeToSix"
+                            name={`detailsRequest.${index}.threeToSix`}
                             placeholder="Enter Amount"
                             control={control}
                             hideLabel
@@ -398,7 +432,7 @@ const ConfigurationSetup = () => {
                         </td>
                         <td>
                           <CustomInput
-                            name="sevenToTwelve"
+                            name={`detailsRequest.${index}.sevenToTwelve`}
                             placeholder="Enter Amount"
                             control={control}
                             hideLabel
