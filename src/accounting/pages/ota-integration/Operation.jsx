@@ -36,6 +36,7 @@ const Operation = () => {
   const operationAddSchema = yup
     .object({
       operationName: yup.string().trim().required('Operation name is required'),
+      operationCode: yup.string().trim().required('Operation code is required'),
       serviceId: yup.string().trim().required('Service name is required')
     })
     .required();
@@ -92,6 +93,7 @@ const Operation = () => {
 
   const headings = [
     { label: 'Operation Name', className: '', key: 'operationName' },
+    { label: 'Operation Code', className: '', key: 'operationCode' },
     { label: 'Service Name', className: '', key: 'serviceName' }
   ];
 
@@ -123,6 +125,7 @@ const Operation = () => {
     resolver: yupResolver(operationAddSchema),
     values: {
       operationName: editableItem?.operationName,
+      operationCode: editableItem?.operationCode,
       serviceId: editableItem?.serviceId
     }
   });
@@ -198,6 +201,12 @@ const Operation = () => {
       name: 'operationName',
       type: 'text',
       placeholder: 'Enter Operation Name'
+    },
+    {
+      label: 'Operation Code',
+      name: 'operationCode',
+      type: 'text',
+      placeholder: 'Enter Operation Code'
     },
     {
       label: 'Service Name',
@@ -292,6 +301,30 @@ const Operation = () => {
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.operationName?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-12 col-form-label"
+                          htmlFor="val-operationCode">
+                          Operation Code
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-12">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-operationCode"
+                            name="val-operationCode"
+                            placeholder="Operation Code"
+                            {...register('operationCode')}
+                            onChange={handleKeyPress}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.operationCode?.message}
                             </p>
                           )}
                         </div>
