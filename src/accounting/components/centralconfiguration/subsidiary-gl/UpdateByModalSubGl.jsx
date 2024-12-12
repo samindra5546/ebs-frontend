@@ -23,7 +23,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
     reset,
     setValue,
     watch,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(SubParentGlValidationSchemaForUpdate),
     values: {
@@ -33,21 +33,20 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       accountNo: editData?.accountNo ?? '',
       chartOfParentAccountId: editData?.chartOfParentAccountId ?? '',
       accStatus: editData?.accStatus ?? true,
-      allowAutoTransaction: editData?.allowAutoTransaction ?? true,
       accLevel: editData?.accLevel ?? '',
       accParentName: editData?.accParentName ?? '',
       accCurrCode: editData?.accCurrCode ?? '',
       accTypeId: editData?.accTypeId ?? '',
-      openingBalance: editData?.openingBalance ?? '',
-      openingBalanceDate: editData?.openingBalanceDate ?? '',
+      allowAutoTransaction: editData?.allowAutoTransaction ?? true,
+      allowManualTransaction: editData?.allowManualTransaction ?? true,
       statementType: editData?.statementType ?? '',
-      description: editData?.description ?? '',
       currencyInformationId: editData?.currencyInformationId ?? '',
+      description: editData?.description ?? '',
       isOpenItem: editData?.isOpenItem ?? true,
       isReconGL: editData?.isReconGL ?? false,
-
-      // reconGLFor: editData?.reconGLFor ?? '',
-      allowManualTransaction: editData?.allowManualTransaction ?? true
+      openingBalance: editData?.openingBalance ?? '',
+      openingBalanceDate: editData?.openingBalanceDate ?? '',
+      reconGLFor: editData?.reconGLFor || '',
     }
   });
 
@@ -55,15 +54,15 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
 
   useEffect(() => {
     if (isReconAccount) {
-      setValue('allowManualTransaction', false);
-      setValue('reconGLFor', editData?.reconGLFor ?? '');
+      setValue('allowManualTransaction', false, { shouldDirty: true });
+      setValue('reconGLFor', editData?.reconGLFor ?? '', { shouldDirty: true });
       setShowReconFor(true);
     } else {
       setValue(
         'allowManualTransaction',
-        editData?.allowManualTransaction ?? true
+        editData?.allowManualTransaction ?? true, { shouldDirty: true }
       );
-      setValue('reconGLFor', '');
+      setValue('reconGLFor', '', { shouldDirty: true });
       setShowReconFor(false);
     }
   }, [isReconAccount]);
@@ -89,23 +88,17 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       ...data,
       statementType: parseInt(data?.statementType) ?? 0
     };
-    // console.log(data);
     mutate(formData);
   };
 
   const getSelectedValueParentGlName = (obj) => {
-    setValue('chartOfParentAccountId', obj?.id);
-    setValue('accParentName', obj?.accName);
-    obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1);
+    setValue('chartOfParentAccountId', obj?.id, { shouldDirty: true });
+    setValue('accParentName', obj?.accName, { shouldDirty: true });
+    obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1, { shouldDirty: true });
   };
 
-  // const getSelectedValueAccountId = (obj) => {
-  //   setValue('accountCategoryId', obj?.id);
-  // };
-
   const getItemFromParentGlTable = (obj) => {
-    // console.log(obj);
-    setValue('accParent', obj?.accountNo);
+    setValue('accParent', obj?.accountNo, { shouldDirty: true });
   };
 
   const fields = [
@@ -178,16 +171,9 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       name: 'reconGLFor',
       type: 'dropdown',
       placeholder: 'Recon For',
-      // required: true,
-      // asyncOptionsUrl: API.DropdownForAccount,
       dataLabel: 'name',
       dataValue: 'code',
       options: ReconGLForDD?.data
-      // options: [
-      //   { name: 'Vendor', value: 'Vendor' },
-      //   { name: 'Customer', value: 'Customer' },
-      //   { name: 'Bank', value: 'Bank' }
-      // ]
     },
     {
       label: 'Status',
@@ -195,28 +181,11 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       type: 'status',
       required: true
     },
-    // {
-    //   label: 'Opening Balance',
-    //   name: 'openingBalance',
-    //   type: 'number',
-    //   placeholder: 'Enter Opening Balance Amount'
-    //   // disabled: true,
-    //   // required: true
-    // },
     {
       label: 'Open Item',
       name: 'isOpenItem',
-      // required: true,
       type: 'booleanRadio'
     },
-    // {
-    //   label: 'Opening Date',
-    //   name: 'openingDate',
-    //   type: 'datePicker',
-    //   // placeholder: 'Enter TXN Date',
-    //   // disabled: true,
-    //   // required: true
-    // },
     {
       label: 'Statement Type',
       name: 'statementType',
@@ -224,7 +193,6 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       placeholder: 'Select One',
       required: true,
       disabled: true,
-      // asyncOptionsUrl: API.DropdownForAccount,
       dataLabel: 'name',
       dataValue: 'id',
       options: [
@@ -236,9 +204,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       label: 'Description',
       name: 'description',
       type: 'textarea',
-      // disabled: true,
       placeholder: 'Enter Description'
-      // required: false
     }
   ];
 
@@ -294,9 +260,6 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
                             }&typeId=${editData?.accTypeId ?? ''}&glCode=`,
                           getSelectedValue: getSelectedValueParentGlName
                         })}
-                        // {...(field?.name === 'accountCategoryId' && {
-                        //   getSelectedValue: getSelectedValueAccountId
-                        // })}
                       />
                       {field?.name === 'accParent' && (
                         <Button
@@ -319,16 +282,23 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
               <button
-                type="button"
+                type="reset"
                 className="btn btn-danger mt-2"
-                onClick={() => reset()}>
+                onClick={() => reset()}
+                disabled={!isDirty}>
                 {FORM_TEXTS.CLEAR}
               </button>
-              <Button type="submit" variant="primary" className="mt-2">
+
+              <Button
+                type="submit"
+                variant="primary"
+                className="mt-2"
+                disabled={!isDirty}>
                 {FORM_TEXTS.UPDATE}
               </Button>
             </div>
           </form>
+
           <SearchModal
             show={showModal}
             onClose={handleCloseModal}
@@ -344,4 +314,3 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
 }
 
 export default UpdateByModalSubGl;
-
