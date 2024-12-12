@@ -1764,8 +1764,8 @@ const Journals = ({
                                   holidays: !yearInfo?.data?.holidayTransAllowed
                                     ? yearInfo?.data?.holidays
                                     : '',
-                                  min: () => fnMinValueDate(yearInfo?.data),
-                                  max: () => fnMaxValueDate()
+                                  min: fnMinValueDate(yearInfo?.data),
+                                  max: fnMaxValueDate()
                                 })}
                                 // {...(field?.name === 'valueDate' && {
                                 //   weekEnds: !yearInfo?.data?.weekendTransAllowed
