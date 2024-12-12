@@ -1,6 +1,7 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import { Controller, useFieldArray } from 'react-hook-form';
+import { Controller, useFieldArray, useFormState } from 'react-hook-form';
 import { FaTrashAlt } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
@@ -24,7 +25,7 @@ import useHookForm from '../../../shared/hooks/useHookForm';
 const ConfigurationSetup = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
-  const [couponId, setCouponId] = useState(state?.id || null);
+  const [hfConfigureId, setHfConfigureId] = useState(state?.id || null);
 
   const defaultValue = {
     detailsRequest: [
@@ -68,64 +69,114 @@ const ConfigurationSetup = () => {
     `/propertyRateType`
   );
 
-  console.log('propertyRateType list', data);
-
   const configurationSchema = yup.object().shape({
-    // propertyFields: yup.array().of(
-    //   yup.object().shape({
-    //     propertyName: yup
-    //       .string()
-    //       .trim()
-    //       .required('Property Name is required')
-    //       .max(50, "Property Name shouldn't be larger than 50 characters")
-    //   })
-    // ),
-    validFrom: yup
-      .date()
-      .required('Check In from date is required')
-      .typeError('Check In from date is required'),
-    validTo: yup
-      .date()
-      .required('Check In to date is required')
-      .typeError('Check In to date is required')
-      .test(
-        'is-before-or-equal',
-        'Check in From date can not be greater than check in to date',
-        function (validFrom) {
-          const { validTo } = this.parent;
-          const validFromDate = new Date(validFrom);
-          const validToDate = new Date(validTo);
-
-          if (validTo && !isNaN(validToDate.getTime())) {
-            return validFromDate <= validToDate;
-          }
-          return true;
-        }
-      ),
-    propertyCategory: yup.string().trim().required('Category is required'),
-    // withFlight: yup.boolean().required(),
-    // code: yup.string().trim(), // Assuming code is optional as it's auto-generated and disabled
-
-    // Assuming these fields are dynamic based on the data fetched
-    ...data?.reduce((acc, d) => {
-      acc[d.code] = yup
-        .string()
-        .trim()
-        .required(`Title for ${d.code} is required`);
-      return acc;
-    }, {}),
-
-    // Price related fields
-    infant: yup.number().required('Infant is required'),
-    threeToSix: yup.number().required('Infant number is required'),
-    sevenToTwelve: yup.number().required('Required')
+    detailsRequest: yup.array().of(
+      yup.object().shape({
+        propertyName: yup
+          .array()
+          .of(
+            yup
+              .string()
+              .required('Property Name is required') // Ensure each property name is required
+              .min(1, 'Property Name must be at least 1 character') // Minimum length validation
+          )
+          .min(1, 'At least one Property Name is required'),
+        validFrom: yup
+          .date()
+          .required('Valid From is required')
+          .typeError('Invalid date'),
+        validTo: yup
+          .date()
+          .required('Valid To is required')
+          .typeError('Invalid date')
+          .min(yup.ref('validFrom'), 'Valid To must be after Valid From'),
+        propertyCategory: yup
+          .string()
+          .required('Property Category is required'),
+        departureDay: yup.string().required('Departure Day is required'),
+        vatTaxInclude: yup.boolean().required(),
+        withFlight: yup.boolean().required(),
+        // propertyName: yup
+        //   .array()
+        //   .of(yup.string().required('Property Name is required'))
+        //   .min(1, 'At least one Property Name is required'),
+        // detailsRateRequest: yup.array().of(
+        //   yup.object().shape({
+        //     rateTypeId: yup
+        //       .number()
+        //       .nullable()
+        //       .required('Rate Type is required'),
+        //     rate: yup.number().nullable().required('Rate is required')
+        //   })
+        // ),
+        propertyConfigurationChildWiseRateRequest: yup.object().shape({
+          infant: yup.number().nullable().required('Infant rate is required'),
+          threeToSix: yup.number().required('Rate for 3-6 years is required'),
+          sevenToTwelve: yup
+            .number()
+            .required('Rate for 7-12 years is required')
+        }),
+        airlineRequest: yup.object().shape({
+          departAirName: yup.string().test(
+            'required-if-flight', 
+            'Departure Airline is required', 
+            function (value) {
+              const { withFlight } = this.parent; // Access the parent object
+              return withFlight ? (value && value.trim() !== '') : true; // Conditionally validate
+            }
+          ),
+          departFlightNumber: yup.string().test(
+            'required-if-flight', 
+            'Departure Flight Number is required', 
+            function (value) {
+              const { withFlight } = this.parent;
+              return withFlight ? (value && value.trim() !== '') : true;
+            }
+          ),
+          departFlightTime: yup.string().test(
+            'required-if-flight', 
+            'Departure Flight Time is required', 
+            function (value) {
+              const { withFlight } = this.parent;
+              return withFlight ? (value && value.trim() !== '') : true;
+            }
+          ),
+          arrivalAirName: yup.string().test(
+            'required-if-flight', 
+            'Arrival Airline Name is required', 
+            function (value) {
+              const { withFlight } = this.parent;
+              return withFlight ? (value && value.trim() !== '') : true;
+            }
+          ),
+          arrivalFlightNumber: yup.string().test(
+            'required-if-flight', 
+            'Arrival Flight Number is required', 
+            function (value) {
+              const { withFlight } = this.parent;
+              return withFlight ? (value && value.trim() !== '') : true;
+            }
+          ),
+          arrivalFlightTime: yup.string().test(
+            'required-if-flight', 
+            'Arrival Flight Time is required', 
+            function (value) {
+              const { withFlight } = this.parent;
+              return withFlight ? (value && value.trim() !== '') : true;
+            }
+          ),
+        })
+      })
+    )
   });
 
   const { handleSubmit, reset, control, getValues, trigger, register, watch } =
     useHookForm({
-      schema: configurationSchema,
+      resolver: yupResolver(configurationSchema),
       defaultValues: currentValue
     });
+  const { errors } = useFormState({ control });
+  console.log(errors);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -136,7 +187,7 @@ const ConfigurationSetup = () => {
   const { mutate: createMutate, isLoading: couponSaveLoading } =
     usePostMutation(`/propertyConfiguration`, {
       onSuccess: (response) => {
-        setCouponId(response?.data?.data);
+        setHfConfigureId(response?.data?.data);
         setCurrentValue(getValues());
       }
     });
@@ -145,22 +196,22 @@ const ConfigurationSetup = () => {
   const { mutate: updateMutate, isLoading: couponUpdateLoading } =
     usePutMutation(`/propertyConfiguration`, {
       onSuccess: (response) => {
-        setCouponId(response?.data?.data);
+        setHfConfigureId(response?.data?.data);
         setCurrentValue(getValues());
       }
     });
 
   const handleFormSubmit = (data) => {
-    // setIsSubmitted(true);
+    console.log('clicked');
+
+    console.log(data);
     const { ...rest } = data;
     const newData = {
-      ...rest,
-      activationStart: data?.activationStart ? data?.activationStart : null,
-      activationEnd: data?.activationEnd ? data?.activationEnd : null
+      ...rest
     };
 
-    if (couponId) {
-      updateMutate({ id: couponId, ...newData });
+    if (hfConfigureId) {
+      updateMutate({ id: hfConfigureId, ...newData });
     } else {
       createMutate(newData);
     }
@@ -235,9 +286,7 @@ const ConfigurationSetup = () => {
 
                 <div className="row">
                   <div className="col-lg-6 mb-3">
-                    {/* {fields?.map((field, index) => ( */}
                     <div key={field.id}>
-                      {console.log('propertyName', field)}
                       <Controller
                         control={control}
                         name={`detailsRequest.${index}.propertyName`}
@@ -308,7 +357,6 @@ const ConfigurationSetup = () => {
                         )}
                       />
                     </div>
-                    {/* ))} */}
                   </div>
                   <div className="col-lg-6 mb-3">
                     <CustomConfirmationCheck
@@ -358,7 +406,6 @@ const ConfigurationSetup = () => {
                         </th>
                       </tr>
                     </thead>
-
                     <tbody>
                       <tr>
                         <td>
@@ -416,7 +463,7 @@ const ConfigurationSetup = () => {
                         ))}
                         <td>
                           <CustomInput
-                            name={`detailsRequest.${index}.infant`}
+                            name={`detailsRequest.${index}.propertyConfigurationChildWiseRateRequest.infant`}
                             placeholder="Enter Amount"
                             control={control}
                             hideLabel
@@ -424,7 +471,7 @@ const ConfigurationSetup = () => {
                         </td>
                         <td>
                           <CustomInput
-                            name={`detailsRequest.${index}.threeToSix`}
+                            name={`detailsRequest.${index}.propertyConfigurationChildWiseRateRequest.threeToSix`}
                             placeholder="Enter Amount"
                             control={control}
                             hideLabel
@@ -432,7 +479,7 @@ const ConfigurationSetup = () => {
                         </td>
                         <td>
                           <CustomInput
-                            name={`detailsRequest.${index}.sevenToTwelve`}
+                            name={`detailsRequest.${index}.propertyConfigurationChildWiseRateRequest.sevenToTwelve`}
                             placeholder="Enter Amount"
                             control={control}
                             hideLabel
@@ -440,20 +487,10 @@ const ConfigurationSetup = () => {
                         </td>
                       </tr>
                     </tbody>
-                    {/* )} */}
+                    +{' '}
                   </Table>
                 </div>
 
-                {/* <div className="row">   
-                  <div className="col-lg-6 mb-3">
-                    <label className="form-label">With Flight</label>
-                    <input
-                      type="checkbox"
-                      {...register(`detailsRequest.${index}.withFlight`)}
-                      className="form-check-input"
-                    />
-                  </div>
-                </div> */}
                 <div className="row mt-5">
                   <div className="col-lg-6 mb-3">
                     <label
@@ -514,8 +551,8 @@ const ConfigurationSetup = () => {
                     <div className="row">
                       <div className="col-lg-6 mb-3">
                         <CustomInput
-                          name={`detailsRequest.${index}.airlineRequest.arrivalFlightName`}
-                          label="Arrival Arrival Name"
+                          name={`detailsRequest.${index}.airlineRequest.arrivalAirName`}
+                          label="Arrival Airline Name"
                           placeholder="Enter Airline Name"
                           control={control}
                         />
@@ -535,7 +572,7 @@ const ConfigurationSetup = () => {
                   <CustomSubmit
                     onUpdate={() => navigate(`/hotel-special-coupon`)}
                     path="/hf-configuration"
-                    isUpdateMood={!!couponId}
+                    isUpdateMood={!!hfConfigureId}
                     isLoading={couponUpdateLoading || couponSaveLoading}
                     onReset={() => {
                       reset(currentValue);
