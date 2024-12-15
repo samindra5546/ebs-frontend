@@ -4,7 +4,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { Table, Button } from 'react-bootstrap';
-import Select from 'react-select';
+// import Select from 'react-select';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate } from 'react-router-dom';
@@ -14,6 +14,7 @@ import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import CommonInputFields from '../../components/common/CommonInputFields';
+// import get from 'lodash/get';
 
 const VoucherTypeParticularMapCreate = () => {
   const navigate = useNavigate();
@@ -38,6 +39,7 @@ const VoucherTypeParticularMapCreate = () => {
       voucherParticularListDtos: yup
         .array()
         .of(voucherTypeParticularItemSchema)
+        // .min(1, 'At least one voucher particular is required')
         .required()
     })
     .required();
@@ -81,7 +83,9 @@ const VoucherTypeParticularMapCreate = () => {
 
   // --------------------- Get voucher type dropdown list ---------------------
   const { data: voucherTypeDropdownList } = useGET(
-    `${API.DROPDOWN_VOUCHER_TYPE}/?operationId=${watch('operationId') ?? ''}`
+    `${API.DROPDOWN_VOUCHER_TYPE}?operationId=${watch('operationId')}`,
+    null,
+    !!watch('operationId')
   );
   const VoucherTypeOptions =
     voucherTypeDropdownList?.data?.map((item) => ({
@@ -93,7 +97,12 @@ const VoucherTypeParticularMapCreate = () => {
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
 
   // --------------------- Get SPGL dropdown list ---------------------
-  const { data: SPGLlist } = useGET(API.SP_CODE_DD);
+  const { data: SPGLlist } = useGET(`${API.SP_CODE_DD}?spglTypeId=`);
+  const SPGLoptions =
+    SPGLlist?.data?.map((item) => ({
+      id: item.id,
+      name: `${item.indicator} - (${item?.name})`
+    })) ?? [];
 
   // --------------------- Get voucher particular dropdown list ---------------------
   const { data: voucherParticularDropdownList } = useGET(
@@ -130,6 +139,8 @@ const VoucherTypeParticularMapCreate = () => {
     navigate(-1);
   };
 
+  // console.log(errors);
+
   const onSubmit = (data) => {
     console.log(data);
     // mutate(data);
@@ -164,11 +175,18 @@ const VoucherTypeParticularMapCreate = () => {
     },
     {
       name: 'glIndicatorId',
-      options: SPGLlist?.data
+      options: SPGLoptions
     }
   ];
 
-  const handleVoucherCategoryChange = () => {};
+  const handleChange = (data, field, index = null) => {
+    if(field?.name === 'voucherParticularId'){
+     console.log('clear row')
+    }
+    console.log(data);
+    console.log(field);
+    console.log(index);
+  };
 
   return (
     <>
@@ -190,9 +208,7 @@ const VoucherTypeParticularMapCreate = () => {
                       name={field?.name}
                       label={field?.label}
                       options={field?.options}
-                      onChangeHandler={(data) =>
-                        handleVoucherCategoryChange(data, field)
-                      }
+                      onChangeHandler={(data) => handleChange(data, field)}
                       errors={errors}
                       control={control}
                       type={'searchableDropdown'}
@@ -229,13 +245,15 @@ const VoucherTypeParticularMapCreate = () => {
                       {/* ----------------- SL ----------------- */}
                       <div className="col-md-1">{index + 1}</div>
 
-                      {fieldsInsideTable.map((field, index) => (
-                        <div className="col-md-3" key={index}>
+                      {/* ----------------- Particular / Posting Key / SPGL ----------------- */}
+                      {fieldsInsideTable.map((field, locIndex) => (
+                        <div className="col-md-3" key={locIndex}>
                           <CommonInputFields
-                            name={field?.name}
+                            // name={field?.name}
+                            name={`voucherParticularListDtos[${index}].${field?.name}`}
                             options={field?.options}
                             onChangeHandler={(data) =>
-                              handleVoucherCategoryChange(data, field)
+                              handleChange(data, field, index)
                             }
                             errors={errors}
                             control={control}
@@ -247,6 +265,16 @@ const VoucherTypeParticularMapCreate = () => {
                             isClearable={true}
                             optionMaxWidth={'400px'}
                           />
+                          {/* {errors && (
+                            <div className="text-danger">
+                              {
+                                get(
+                                  errors,
+                                  `voucherParticularListDtos[${index}].${field?.name}`
+                                )?.message
+                              }
+                            </div>
+                          )} */}
                         </div>
                       ))}
 
@@ -277,11 +305,10 @@ const VoucherTypeParticularMapCreate = () => {
                 })}
                 {/* </div> */}
 
-                <div className="row mt-2 ">
+                <div className="row mt-2">
                   {/* <div > */}
                   <div
                     // className={`${styles.createBtnPositionStyle} position-absolute`}
-
                     className="d-flex justify-content-end">
                     <Button
                       type="button"
