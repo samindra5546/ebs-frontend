@@ -211,6 +211,7 @@ const TreeNode = forwardRef(
           break;
         case 1:
           setValue('operationName', node?.operationName);
+          setValue('operationCode', node?.operationCode);
           setValue('serviceId', node?.serviceId);
           setValue('id', node?.id);
 
