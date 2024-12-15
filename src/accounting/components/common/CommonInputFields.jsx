@@ -984,14 +984,18 @@ export const CustomFieldLayout = ({
             {helpingText && (
               <Form.Text className="text-muted">{helpingText}</Form.Text>
             )}
-            {Object.keys(errors) && (
-              // {errors?.[name] && (
+
+            {errors?.[name] && (
               <Form.Text className="text-danger">
-                {' '}
-                {/* {errors?.[name]?.message} */}
-                {get(errors, name)?.message}
+                {errors?.[name]?.message}
               </Form.Text>
             )}
+
+            {/* {errors && Object.keys(errors).length > 0 && (
+              <Form.Text className="text-danger">
+                {get(errors, name, '')?.message || 'Unknown error occurred'}
+              </Form.Text>
+            )} */}
           </Col>
         </Row>
       )}
