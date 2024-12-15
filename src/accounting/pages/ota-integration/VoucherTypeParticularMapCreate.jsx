@@ -4,7 +4,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { Table, Button } from 'react-bootstrap';
-import Select from 'react-select';
+// import Select from 'react-select';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate } from 'react-router-dom';
@@ -13,6 +13,8 @@ import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
 import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
+import CommonInputFields from '../../components/common/CommonInputFields';
+// import get from 'lodash/get';
 
 const VoucherTypeParticularMapCreate = () => {
   const navigate = useNavigate();
@@ -25,7 +27,9 @@ const VoucherTypeParticularMapCreate = () => {
       .string()
       .trim()
       .required('Select a voucher particular'),
-    transactionType: yup.string().trim().required('Select a transaction type')
+    // transactionType: yup.string().trim().required('Select a transaction type'),
+    glIndicatorId: yup.string().trim().required('Select a SPGL'),
+    postingKeyId: yup.string().trim().required('Select a posting key')
   });
 
   const voucherTypeParticularSchema = yup
@@ -35,6 +39,7 @@ const VoucherTypeParticularMapCreate = () => {
       voucherParticularListDtos: yup
         .array()
         .of(voucherTypeParticularItemSchema)
+        // .min(1, 'At least one voucher particular is required')
         .required()
     })
     .required();
@@ -43,7 +48,7 @@ const VoucherTypeParticularMapCreate = () => {
   const {
     control,
     handleSubmit,
-    // setValue,
+    setValue,
     reset,
     watch,
     formState: { errors }
@@ -55,7 +60,9 @@ const VoucherTypeParticularMapCreate = () => {
       voucherParticularListDtos: [
         {
           voucherParticularId: '',
-          transactionType: ''
+          // transactionType: '',
+          glIndicatorId: '',
+          postingKeyId: ''
         }
       ]
     }
@@ -66,7 +73,7 @@ const VoucherTypeParticularMapCreate = () => {
     name: 'voucherParticularListDtos'
   });
 
-  // Get operation dropdown list
+  //--------------------- Get operation dropdown list ---------------------
   const { data: operationDropdownList } = useGET(API.DROPDOWN_OPERATION);
   const OperationOptions =
     operationDropdownList?.data?.map((item) => ({
@@ -74,9 +81,11 @@ const VoucherTypeParticularMapCreate = () => {
       name: item.name
     })) ?? [];
 
-  // Get voucher type dropdown list
+  // --------------------- Get voucher type dropdown list ---------------------
   const { data: voucherTypeDropdownList } = useGET(
-    `${API.DROPDOWN_VOUCHER_TYPE}/?operationId=${watch('operationId') ?? ''}`
+    `${API.DROPDOWN_VOUCHER_TYPE}?operationId=${watch('operationId')}`,
+    null,
+    !!watch('operationId')
   );
   const VoucherTypeOptions =
     voucherTypeDropdownList?.data?.map((item) => ({
@@ -84,7 +93,18 @@ const VoucherTypeParticularMapCreate = () => {
       name: `${item.name} - (${item?.code})`
     })) ?? [];
 
-  // Get voucher particular dropdown list
+  // --------------------- Get posting keys dropdown list ---------------------
+  const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
+
+  // --------------------- Get SPGL dropdown list ---------------------
+  const { data: SPGLlist } = useGET(`${API.SP_CODE_DD}?spglTypeId=`);
+  const SPGLoptions =
+    SPGLlist?.data?.map((item) => ({
+      id: item.id,
+      name: `${item.indicator} - (${item?.name})`
+    })) ?? [];
+
+  // --------------------- Get voucher particular dropdown list ---------------------
   const { data: voucherParticularDropdownList } = useGET(
     API.DROPDOWN_VOUCHER_PARTICULAR
   );
@@ -94,20 +114,20 @@ const VoucherTypeParticularMapCreate = () => {
       name: `${item.name} - (${item?.code})`
     })) ?? [];
 
-  const TransactionTypeOption = [
-    {
-      name: 'Adjustment',
-      id: 0
-    },
-    {
-      name: 'Debit',
-      id: 1
-    },
-    {
-      name: 'Credit',
-      id: 2
-    }
-  ];
+  // const TransactionTypeOption = [
+  //   {
+  //     name: 'Adjustment',
+  //     id: 0
+  //   },
+  //   {
+  //     name: 'Debit',
+  //     id: 1
+  //   },
+  //   {
+  //     name: 'Credit',
+  //     id: 2
+  //   }
+  // ];
 
   const fnClear = () => {
     reset();
@@ -119,14 +139,55 @@ const VoucherTypeParticularMapCreate = () => {
     navigate(-1);
   };
 
+  // console.log(errors);
+
   const onSubmit = (data) => {
-    // console.log(data);
-    mutate(data);
+    console.log(data);
+    // mutate(data);
   };
 
   //Create Bank Branch
   const addEndPint = API.ADD_VOUCHER_TYPE_PARTICULAR;
   const { mutate, isLoading } = usePost(addEndPint, onSuccess);
+
+  const fieldsOutsideTable = [
+    {
+      label: 'Select Operation',
+      name: 'operationId',
+      options: OperationOptions
+    },
+    {
+      label: 'Select Voucher Type',
+      name: 'voucherTypeId',
+      options: VoucherTypeOptions
+    }
+  ];
+
+  const fieldsInsideTable = [
+    // `voucherParticularListDtos[${index}].voucherParticularId`
+    {
+      name: 'voucherParticularId',
+      options: ParticularTypeOptions
+    },
+    {
+      name: 'postingKeyId',
+      options: postingKeyList?.data
+    },
+    {
+      name: 'glIndicatorId',
+      options: SPGLoptions
+    }
+  ];
+
+  const handleChange = (data, field, name = null) => {
+    if (field?.name === 'voucherParticularId') {
+      console.log(name);
+      // setValue();
+    }
+    console.log(data);
+    console.log(field);
+    // console.log(name);
+  };
 
   return (
     <>
@@ -142,99 +203,25 @@ const VoucherTypeParticularMapCreate = () => {
           <form onSubmit={handleSubmit(onSubmit)}>
             <>
               <div className="row p-2">
-                <div className="col-6">
-                  <div className="form-group row">
-                    <label
-                      className="col-lg-12 col-form-label"
-                      htmlFor="val-operationId">
-                      Select Operation
-                      <span className="text-danger">&nbsp;*</span>
-                    </label>
-                    <div className="col-lg-12">
-                      <Controller
-                        control={control}
-                        name="operationId"
-                        defaultValue={null}
-                        render={({ field: { onChange, value, ref } }) => {
-                          const selectedOpn = OperationOptions?.find(
-                            (e) => value === e?.id
-                          );
-
-                          return (
-                            <Select
-                              inputRef={ref}
-                              inputId="val-operationId"
-                              options={OperationOptions}
-                              getOptionLabel={(option) => option?.name}
-                              getOptionValue={(option) => option?.id}
-                              onChange={(e) => onChange(e.id)}
-                              value={selectedOpn ?? null}
-                              classNamePrefix="select"
-                              placeholder="Select one"
-                              style={{
-                                lineHeight: '35px',
-                                color: '#7e7e7e',
-                                paddingLeft: ' 15px'
-                              }}
-                            />
-                          );
-                        }}
-                      />
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors?.operationId?.message}
-                        </p>
-                      )}
-                    </div>
+                {fieldsOutsideTable.map((field, index) => (
+                  <div className="col-6" key={index}>
+                    <CommonInputFields
+                      name={field?.name}
+                      label={field?.label}
+                      options={field?.options}
+                      onChangeHandler={(data) => handleChange(data, field)}
+                      errors={errors}
+                      control={control}
+                      type={'searchableDropdown'}
+                      labelKey={'name'}
+                      valueKey={'id'}
+                      floatingLabel={true}
+                      required={true}
+                      isClearable={true}
+                      optionMaxWidth={'400px'}
+                    />
                   </div>
-                </div>
-
-                <div className="col-6">
-                  <div className="form-group row">
-                    <label
-                      className="col-lg-12 col-form-label"
-                      htmlFor="val-voucherTypeId">
-                      Select Voucher Type
-                      <span className="text-danger">&nbsp;*</span>
-                    </label>
-                    <div className="col-lg-12">
-                      <Controller
-                        control={control}
-                        name="voucherTypeId"
-                        defaultValue={null}
-                        render={({ field: { onChange, value, ref } }) => {
-                          const selectedOpn = VoucherTypeOptions?.find(
-                            (e) => value === e?.id
-                          );
-
-                          return (
-                            <Select
-                              inputRef={ref}
-                              inputId="val-voucherTypeId"
-                              options={VoucherTypeOptions}
-                              getOptionLabel={(option) => option?.name}
-                              getOptionValue={(option) => option?.id}
-                              onChange={(e) => onChange(e.id)}
-                              value={selectedOpn ?? null}
-                              classNamePrefix="select"
-                              placeholder="Select one"
-                              style={{
-                                lineHeight: '35px',
-                                color: '#7e7e7e',
-                                paddingLeft: ' 15px'
-                              }}
-                            />
-                          );
-                        }}
-                      />
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors?.voucherTypeId?.message}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                ))}
               </div>
 
               <div className="row ps-4 mt-3">
@@ -244,172 +231,89 @@ const VoucherTypeParticularMapCreate = () => {
                   <thead className="thead-primary">
                     <tr className="row bg-primary">
                       <th className="col-md-1">SL</th>
-                      <th className="col-md-5">Particular </th>
-                      <th className="col-md-5">Document Type</th>
-                      <th className="col-md-1"></th>
+                      <th className="col-md-3">Particular </th>
+                      <th className="col-md-3">Posting Key</th>
+                      <th className="col-md-3">SPGL</th>
+                      <th className="col-md-2"></th>
                     </tr>
                   </thead>
                 </Table>
 
-                <div className="row">
-                  {fields.map((item, index) => {
-                    return (
-                      <div key={item.id} className="row mt-2">
-                        {/* ----------------- SL ----------------- */}
-                        <div className="col-md-1">
-                          <div className="form-group row">
-                            <div
-                              className="col-lg-12"
-                              style={{ fontSize: '1rem' }}>
-                              {index + 1}
+                {/* <div className="row"> */}
+                {fields.map((item, index) => {
+                  return (
+                    <div key={item.id} className="row mt-2">
+                      {/* ----------------- SL ----------------- */}
+                      <div className="col-md-1">{index + 1}</div>
+
+                      {/* ----------------- Particular / Posting Key / SPGL ----------------- */}
+                      {fieldsInsideTable.map((field, locIndex) => (
+                        <div className="col-md-3" key={locIndex}>
+                          <CommonInputFields
+                            // name={field?.name}
+                            name={`voucherParticularListDtos[${index}].${field?.name}`}
+                            options={field?.options}
+                            onChangeHandler={(data) =>
+                              handleChange(
+                                data,
+                                field,
+                                `voucherParticularListDtos[${index}]`
+                              )
+                            }
+                            errors={errors}
+                            control={control}
+                            type={'searchableDropdown'}
+                            labelKey={'name'}
+                            valueKey={'id'}
+                            // floatingLabel={true}
+                            // required={true}
+                            isClearable={true}
+                            optionMaxWidth={'400px'}
+                          />
+                          {/* {errors && (
+                            <div className="text-danger">
+                              {
+                                get(
+                                  errors,
+                                  `voucherParticularListDtos[${index}].${field?.name}`
+                                )?.message
+                              }
                             </div>
-                          </div>
+                          )} */}
                         </div>
+                      ))}
 
-                        {/* ----------------- Particular ----------------- */}
-                        <div className="col-md-5">
-                          <div className="form-group row">
-                            {/* <label
-                        className="col-lg-12 col-form-label"
-                        htmlFor="val-voucherParticularId">
-                        Select Particular
-                        <span className="text-danger">&nbsp;*</span>
-                      </label> */}
-                            <div className="col-lg-12">
-                              <Controller
-                                control={control}
-                                name={`voucherParticularListDtos[${index}].voucherParticularId`}
-                                defaultValue={null}
-                                render={({
-                                  field: { onChange, value, ref }
-                                }) => {
-                                  const selectedOpn =
-                                    ParticularTypeOptions?.find(
-                                      (e) => value === e?.id
-                                    );
-
-                                  return (
-                                    <Select
-                                      inputRef={ref}
-                                      inputId={`val-voucherParticularId-${index}`}
-                                      options={ParticularTypeOptions}
-                                      getOptionLabel={(option) => option?.name}
-                                      getOptionValue={(option) => option?.id}
-                                      onChange={(e) => onChange(e.id)}
-                                      value={selectedOpn ?? null}
-                                      classNamePrefix="select"
-                                      placeholder="Select one"
-                                      style={{
-                                        lineHeight: '35px',
-                                        color: '#7e7e7e',
-                                        paddingLeft: ' 15px'
-                                      }}
-                                    />
-                                  );
-                                }}
-                              />
-                              {errors &&
-                                errors.voucherParticularListDtos &&
-                                errors.voucherParticularListDtos[index] && (
-                                  <p className="text-danger m-0">
-                                    {
-                                      errors?.voucherParticularListDtos[index]
-                                        ?.voucherParticularId?.message
-                                    }
-                                  </p>
-                                )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* ----------------- Transaction Type ----------------- */}
-                        <div className="col-md-5">
-                          <div className="form-group row">
-                            {/* <label
-                        className="col-lg-12 col-form-label"
-                        htmlFor="val-transactionType">
-                        Transaction Type
-                        <span className="text-danger">&nbsp;*</span>
-                      </label> */}
-                            <div className="col-lg-12">
-                              <Controller
-                                control={control}
-                                name={`voucherParticularListDtos[${index}].transactionType`}
-                                defaultValue={null}
-                                render={({
-                                  field: { onChange, value, ref }
-                                }) => {
-                                  const selectedOpn =
-                                    TransactionTypeOption?.find(
-                                      (e) => value === e?.id
-                                    );
-
-                                  return (
-                                    <Select
-                                      inputRef={ref}
-                                      inputId={`val-transactionType-${index}`}
-                                      options={TransactionTypeOption}
-                                      getOptionLabel={(option) => option?.name}
-                                      getOptionValue={(option) => option?.id}
-                                      onChange={(e) => onChange(e.id)}
-                                      value={selectedOpn ?? null}
-                                      classNamePrefix="select"
-                                      placeholder="Select one"
-                                      style={{
-                                        lineHeight: '35px',
-                                        color: '#7e7e7e',
-                                        paddingLeft: ' 15px'
-                                      }}
-                                    />
-                                  );
-                                }}
-                              />
-                              {errors &&
-                                errors.voucherParticularListDtos &&
-                                errors.voucherParticularListDtos[index] && (
-                                  <p className="text-danger m-0">
-                                    {
-                                      errors?.voucherParticularListDtos[index]
-                                        ?.transactionType?.message
-                                    }
-                                  </p>
-                                )}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="col-md-1">
-                          <div
-                          // className={`${styles.removeBtnPositionStyle} position-absolute`}
-                          >
-                            <Button
-                              onClick={() => remove(index)}
+                      <div className="col-md-2">
+                        <div
+                        // className={`${styles.removeBtnPositionStyle} position-absolute`}
+                        >
+                          <Button
+                            onClick={() => remove(index)}
+                            style={{
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              display: 'flex'
+                            }}
+                            variant="none"
+                            disabled={fields.length < 2}>
+                            <MdRemoveCircle
                               style={{
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                display: 'flex'
+                                fontSize: '30px',
+                                color: fields.length < 2 ? 'gray' : 'red'
                               }}
-                              variant="none"
-                              disabled={fields.length < 2}>
-                              <MdRemoveCircle
-                                style={{
-                                  fontSize: '30px',
-                                  color: fields.length < 2 ? 'gray' : 'red'
-                                }}
-                              />
-                            </Button>
-                          </div>
+                            />
+                          </Button>
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
+                    </div>
+                  );
+                })}
+                {/* </div> */}
 
-                <div className="row mt-2 ">
+                <div className="row mt-2">
                   {/* <div > */}
                   <div
                     // className={`${styles.createBtnPositionStyle} position-absolute`}
-
                     className="d-flex justify-content-end">
                     <Button
                       type="button"
@@ -423,7 +327,9 @@ const VoucherTypeParticularMapCreate = () => {
                       onClick={() => {
                         append({
                           voucherParticularId: '',
-                          transactionType: ''
+                          // transactionType: ''
+                          glIndicatorId: '',
+                          postingKeyId: ''
                         });
                       }}>
                       <MdAddCircle
@@ -466,22 +372,4 @@ const VoucherTypeParticularMapCreate = () => {
 };
 
 export default VoucherTypeParticularMapCreate;
-
-{
-  /* <div className="row">
-              <Table
-                responsive
-                className="primary-table-bordered table-bordered row">
-                <thead className="thead-primary">
-                  <tr className="row bg-primary">
-                    <th className="" style={{ maxWidth: '3rem' }}>
-                      SL
-                    </th>
-                    <th>Particular </th>
-                    <th>Transaction Type</th>
-                  </tr>
-                </thead>
-              </Table>
-            </div> */
-}
 
