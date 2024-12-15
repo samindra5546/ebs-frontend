@@ -17,7 +17,8 @@ const AccReactSelectInputController = ({
   isClearable = false,
   placeholder = '',
   onInputChange = () => {},
-  onChangeHandler = () => {}
+  onChangeHandler = () => {},
+  optionMaxWidth = '200px'
 }) => {
   return (
     <Controller
@@ -92,7 +93,7 @@ const AccReactSelectInputController = ({
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
-                    maxWidth: '200px', // Set a fixed width for truncation
+                    maxWidth: optionMaxWidth, // Set a fixed width for truncation
                     position: 'relative',
                     cursor: 'pointer'
                   }}
@@ -140,3 +141,4 @@ export const VirtualizedReactSelectMenu = ({ options, children, getValue }) => {
 };
 
 export default AccReactSelectInputController;
+

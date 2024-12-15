@@ -235,7 +235,7 @@ const Journals = ({
           requisitionId: invoiceEditData?.requisitionNo,
           bankId: invoiceEditData?.bankCheque?.bankId,
           bankBranchId: invoiceEditData?.bankCheque?.bankBranchId,
-          banKAccountNo: invoiceEditData?.bankCheque?.banKAccountNo,
+          bankAccountNo: invoiceEditData?.bankCheque?.bankAccountNo,
           party: invoiceEditData?.bankCheque?.party,
           chequeNo: invoiceEditData?.bankCheque?.chequeNo,
           chequeType: invoiceEditData?.bankCheque?.chequeType,
@@ -558,7 +558,7 @@ const Journals = ({
   const value = watch([
     'bankId',
     'bankBranchId',
-    'banKAccountNo',
+    'bankAccountNo',
     'party',
     'chequeNo',
     'chequeType',
@@ -569,7 +569,7 @@ const Journals = ({
   const keys = [
     'bankId',
     'bankBranchId',
-    'banKAccountNo',
+    'bankAccountNo',
     'party',
     'chequeNo',
     'chequeType',
@@ -801,7 +801,7 @@ const Journals = ({
       !(
         bankInfoPayload?.bankId &&
         bankInfoPayload?.bankBranchId &&
-        bankInfoPayload?.banKAccountNo &&
+        bankInfoPayload?.bankAccountNo &&
         bankInfoPayload?.party &&
         bankInfoPayload?.chequeNo &&
         bankInfoPayload?.passDate &&
@@ -992,7 +992,7 @@ const Journals = ({
         },
         {
           label: 'Account Number',
-          name: 'banKAccountNo',
+          name: 'bankAccountNo',
           type: 'text',
           placeholder: 'Enter Account Number',
           // options: accountDropOptions?.data,
@@ -1333,7 +1333,7 @@ const Journals = ({
       //chequeInfo
       setValue('bankId', null);
       setValue('bankBranchId', null);
-      setValue('banKAccountNo', null);
+      setValue('bankAccountNo', null);
       setValue('party', null);
       setValue('chequeNo', null);
       setValue('chequeType', null);
