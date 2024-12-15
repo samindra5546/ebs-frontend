@@ -48,7 +48,7 @@ const VoucherTypeParticularMapCreate = () => {
   const {
     control,
     handleSubmit,
-    // setValue,
+    setValue,
     reset,
     watch,
     formState: { errors }
@@ -179,13 +179,14 @@ const VoucherTypeParticularMapCreate = () => {
     }
   ];
 
-  const handleChange = (data, field, index = null) => {
-    if(field?.name === 'voucherParticularId'){
-     console.log('clear row')
+  const handleChange = (data, field, name = null) => {
+    if (field?.name === 'voucherParticularId') {
+      console.log(name);
+      // setValue();
     }
     console.log(data);
     console.log(field);
-    console.log(index);
+    // console.log(name);
   };
 
   return (
@@ -253,7 +254,11 @@ const VoucherTypeParticularMapCreate = () => {
                             name={`voucherParticularListDtos[${index}].${field?.name}`}
                             options={field?.options}
                             onChangeHandler={(data) =>
-                              handleChange(data, field, index)
+                              handleChange(
+                                data,
+                                field,
+                                `voucherParticularListDtos[${index}]`
+                              )
                             }
                             errors={errors}
                             control={control}
