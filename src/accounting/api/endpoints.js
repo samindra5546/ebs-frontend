@@ -119,7 +119,7 @@ export const API = {
   GetAllReviewTransaction: `${ApiPrefix}/Transaction/GetAllReviewList?`,
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
   UpdateTransaction: `${ApiPrefix}/Transaction/UpdatePostedVoucher`,
-  FinancialDateTransection: `${ApiPrefix}/FinancialYear/GetFinancialYearInfo`,
+  FinancialDateTransaction: `${ApiPrefix}/FinancialYear/GetFinancialYearInfo`,
   GetPostedList: `${ApiPrefix}/Transaction/GetAllPostedVoucher?`,
   GetTransactionNo: `${ApiPrefix}/Transaction/GetVoucherByTransactionNo`,
   // get_dropdown_for_voucher_category: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
@@ -350,6 +350,8 @@ export const API = {
   CUSTOMER_RECON_GL_MAP: `${ApiPrefix}/CustomerReconGlMap/GetCustomerReconGls`,
   CUSTOMER_RECON_GL_ADD: `${ApiPrefix}/CustomerReconGlMap/CustomerReconGlMap`,
   CUSTOMER_RECON_GL_MAP_LIST: `${ApiPrefix}/CustomerReconGlMap/GetPaginatedReconGlMaps`,
+  CUSTOMER_INDICATOR_LIST: `${ApiPrefix}/CustomerReconGlMap/DropdownForCustomerWithIndicators`,
+  SUPPLIER_INDICATOR_LIST: `${ApiPrefix}/SupplierReconGlMap/DropdownForSupplierWithIndicators`,
 
   //-------------------------------- Account Payable --------------------------------
   GET_LIST_SUPPLIER: `${ApiPrefix}/Supplier/GetAll`,
@@ -374,3 +376,4 @@ export const API = {
   POSTING_KEYS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPostingKeys`,
   DOCUMENT_TYPES_DD: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`
 };
+

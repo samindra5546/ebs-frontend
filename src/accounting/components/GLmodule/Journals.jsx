@@ -108,9 +108,9 @@ const Journals = ({
   //valid transaction date
   const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
   //financial year info
-  const { data: yearInfo } = useGET(API.FinancialDateTransection);
+  const { data: yearInfo } = useGET(API.FinancialDateTransaction);
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
-  const { data: SPGLlist } = useGET(API.SP_CODE_DD);
+  // const { data: SPGLlist } = useGET(API.SP_CODE_DD);
   const { data: documentTypeList } = useGET(API.DOCUMENT_TYPES_DD, {
     typeId: currentPostingKeyCategoryId
   });
@@ -135,7 +135,7 @@ const Journals = ({
             .required('Document Date is required'),
           voucherCategoryId: yup.string().required('Document type is required'),
           genParticular: yup.string().required('Narration is required'),
-          periodId: yup.string().required('Period is required.'),
+          periodIdName: yup.string().required('Period is required.'),
 
           // currencyInformationId: yup.string().required('Currency is required'),
           // valueDate: yup
@@ -197,7 +197,6 @@ const Journals = ({
       transDate:
         !!transDate?.data?.lastOpenDate &&
         new Date(transDate?.data?.lastOpenDate)
-      // periodId: periodData?.data?.id
     },
     values: hasInvoiceId
       ? {
@@ -272,42 +271,50 @@ const Journals = ({
     setAllGlFiltered(temp);
   }, [coaLoaded]);
 
-  const { data: periodsList } = useGET(API.PERIODS_DD);
+  // const { data: periodsList } = useGET(API.PERIODS_DD);
 
-  const { data: CustomersList } = useGET(API.CUSTOMER_DD);
-  const CustomersListDD = CustomersList?.data?.map((item) => ({
-    code: `${item?.code} ${item?.name}`,
-    name: `${item?.name}`,
-    id: item?.id
-  }));
+  // const { data: CustomersList } = useGET(API.CUSTOMER_DD);
+  // const CustomersListDD = CustomersList?.data?.map((item) => ({
+  //   code: `${item?.code} ${item?.name}`,
+  //   name: `${item?.name}`,
+  //   id: item?.id
+  // }));
 
-  const { data: SuppliersList } = useGET(API.SUPPLIER_DD);
-  const SuppliersListDD = SuppliersList?.data?.map((item) => ({
-    code: `${item?.code} ${item?.name}`,
-    name: `${item?.name}`,
-    id: item?.id
-  }));
+  // const { data: SuppliersList } = useGET(API.SUPPLIER_DD);
+  // const SuppliersListDD = SuppliersList?.data?.map((item) => ({
+  //   code: `${item?.code} ${item?.name}`,
+  //   name: `${item?.name}`,
+  //   id: item?.id
+  // }));
 
   const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
 
   //bank dropdown
-  const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK);
+  const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK, null, isBankPath);
+
   //branch dropdown
+  const branchURL = !!watch('bankId')
+    ? `${API.DROPDOWN_BANK_BRANCH}?bankId=${watch('bankId')}`
+    : `${API.DROPDOWN_BANK_BRANCH}`;
+
   const { data: branchDropOptions } = useGET(
-    // `${API.DROPDOWN_BANK_BRANCH}`
-    `${API.DROPDOWN_BANK_BRANCH}?bankId=${watch('bankId') ?? ''}` ?? {}
+    branchURL,
+    null,
+    isBankPath && !!watch('bankId')
   );
+
   //account dropdown
-  const { data: accountDropOptions } =
-    useGET(
-      // `${API.DROPDOWN_ACCOUNT}`
-      `${API.DROPDOWN_ACCOUNT}?branchId=${watch('bankBranchId') ?? ''}`
-    ) ?? {};
-  const BankAccountsListDD = accountDropOptions?.data?.map((item) => ({
-    code: `${item?.code} ${item?.name}`,
-    name: `${item?.name}`,
-    id: item?.id
-  }));
+  // const { data: accountDropOptions } = useGET(
+  //   `${API.DROPDOWN_ACCOUNT}`,
+  //   null,
+  //   isBankPath
+  // );
+
+  // const BankAccountsListDD = accountDropOptions?.data?.map((item) => ({
+  //   code: `${item?.code} ${item?.name}`,
+  //   name: `${item?.name}`,
+  //   id: item?.id
+  // }));
 
   //template
   const { data: templateDropOptions, refetch: refetchTemplateDD } = useGET(
@@ -337,24 +344,24 @@ const Journals = ({
   // #region
   const files = useWatch({ control, name: 'files' });
 
-  const accountNameListMap = new Map([
-    [1, SuppliersListDD],
-    [2, CustomersListDD],
-    [3, BankAccountsListDD]
-  ]);
+  // const accountNameListMap = new Map([
+  //   [postingKeyCategoryTypes?.Vendor, SuppliersListDD],
+  //   [postingKeyCategoryTypes?.Customer, CustomersListDD],
+  //   [postingKeyCategoryTypes?.Bank, BankAccountsListDD]
+  // ]);
 
-  function getAccountNameDropdown({ fieldName, index }) {
-    const getCurrentTypeId = watch(fieldName);
+  // function getAccountNameDropdown({ fieldName, index }) {
+  //   const getCurrentTypeId = watch(fieldName);
 
-    if (hasInvoiceId) {
-      return accountNameListMap?.get(
-        getCurrentTypeId ||
-          invoiceEditData?.moduleWiseTransactionDetails?.[index]?.postingKeyType
-      );
-    } else {
-      return accountNameListMap?.get(getCurrentTypeId);
-    }
-  }
+  //   if (hasInvoiceId) {
+  //     return accountNameListMap?.get(
+  //       getCurrentTypeId ||
+  //         invoiceEditData?.moduleWiseTransactionDetails?.[index]?.postingKeyType
+  //     );
+  //   } else {
+  //     return accountNameListMap?.get(getCurrentTypeId);
+  //   }
+  // }
 
   const clearForm = () => {
     // setTemplateId(null);
@@ -523,7 +530,7 @@ const Journals = ({
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          glIndicatorId: parseInt(row?.glIndicatorId),
+          glIndicatorId: null,
           postingKeyTypeId: row?.type
         };
       } else
@@ -764,7 +771,10 @@ const Journals = ({
               actualId: details?.chartofAccountId
             }),
             // reconGlId: null,
-            glIndicatorId: parseInt(details?.glIndicatorId),
+            glIndicatorId:
+              details?.glIndicatorId && !isNaN(parseInt(details?.glIndicatorId))
+                ? parseInt(details?.glIndicatorId)
+                : null,
             cpc: details?.cpc,
             drCrAmount: checkCrDrAmount({
               drAmount: details?.drAmount,
@@ -785,7 +795,7 @@ const Journals = ({
       if (hasInvoiceId) return journalUpdateMutation(payload);
       else return journalSubmitMutation(payload);
     }
-    // ------------------
+    // ------------------ checker mechanisms --------------------
     if (
       isBankPath &&
       !(
@@ -889,16 +899,24 @@ const Journals = ({
         // },
         {
           label: 'Period',
-          name: 'periodId',
-          type: 'dropdown',
-          placeholder: 'Auto Select',
-          options: periodsList?.data,
-          dataLabel: 'name',
-          dataValue: 'id',
-          required: true,
-          floatingLabel: true,
-          disabled: true
+          name: 'periodIdName',
+          type: 'text',
+          placeholder: 'Auto Fill',
+          disabled: true,
+          floatingLabel: true
         },
+        // {
+        //   label: 'Period',
+        //   name: 'periodId',
+        //   type: 'dropdown',
+        //   placeholder: 'Auto Select',
+        //   options: periodsList?.data,
+        //   dataLabel: 'name',
+        //   dataValue: 'id',
+        //   required: true,
+        //   floatingLabel: true,
+        //   disabled: true
+        // },
         {
           label: 'PO Number',
           name: 'purchaseOrderNumber',
@@ -1103,8 +1121,13 @@ const Journals = ({
   );
 
   useEffect(() => {
-    if (!!periodData?.data?.id) setValue('periodId', periodData?.data?.id);
-    else setValue('periodId', '');
+    if (!!periodData?.data?.id) {
+      setValue('periodId', periodData?.data?.id);
+      setValue('periodIdName', periodData?.data?.name);
+    } else {
+      setValue('periodId', '');
+      setValue('periodIdName', '');
+    }
   }, [periodData?.data]);
 
   const passDate = watch('passDate');
@@ -1184,7 +1207,85 @@ const Journals = ({
     clearErrors([`${modalName}.accountNo`, `${modalName}.accName`]);
   };
 
-  const handlePostingKey = (data, index) => {
+  const getAccountsBasedOnPostingKey = async (selectedKey, index) => {
+    if (!selectedKey?.id) return;
+
+    const __TYPE = parseInt(selectedKey?.type);
+    let reqURL = '';
+
+    if (__TYPE === postingKeyCategoryTypes?.Bank) {
+      reqURL = `${API.DROPDOWN_ACCOUNT}`;
+    }
+    if (__TYPE === postingKeyCategoryTypes?.Vendor) {
+      reqURL = `${API.SUPPLIER_INDICATOR_LIST}?isSpgl=${selectedKey?.isSPGL}&type=${selectedKey?.type}`;
+    }
+    if (__TYPE === postingKeyCategoryTypes?.Customer) {
+      reqURL = `${API.CUSTOMER_INDICATOR_LIST}?isSpgl=${selectedKey?.isSPGL}&type=${selectedKey?.type}`;
+    }
+
+    try {
+      const response = await accountingAxiosInstance.get(reqURL);
+      const respData = response?.data?.data;
+
+      const dynamicAccountList =
+        respData.length > 0
+          ? respData?.map((item) => {
+              if (__TYPE === postingKeyCategoryTypes?.Vendor) {
+                return {
+                  code: `${item?.supplierNumber} ${item?.supplierName}`,
+                  name: `${item?.supplierName}`,
+                  id: item?.id,
+                  indicatorDropdown: item?.indicatorDropdown,
+                  type: __TYPE
+                };
+              }
+
+              if (__TYPE === postingKeyCategoryTypes?.Customer) {
+                return {
+                  code: `${item?.customerNumber} ${item?.customerName}`,
+                  name: `${item?.customerName}`,
+                  id: item?.id,
+                  indicatorDropdown: item?.indicatorDropdown,
+                  type: __TYPE
+                };
+              }
+
+              if (__TYPE === postingKeyCategoryTypes?.Bank) {
+                return {
+                  code: `${item?.code} ${item?.name}`,
+                  name: `${item?.name}`,
+                  id: item?.id,
+                  indicatorDropdown: [],
+                  type: __TYPE
+                };
+              }
+            })
+          : [];
+
+      setValue(
+        `transactionDetailsGlobals.${index}.accountDropDown`,
+        dynamicAccountList
+      );
+    } catch (error) {
+      throw new Error('Error from API');
+    }
+  };
+
+  const getSPGLbasedOnPostingKey = async (selectedAccount, index) => {
+    const dynamicSPGLlist =
+      selectedAccount?.indicatorDropdown?.length > 0
+        ? selectedAccount?.indicatorDropdown
+        : [];
+    setValue(
+      `transactionDetailsGlobals.${index}.spglDropDown`,
+      dynamicSPGLlist
+    );
+  };
+
+  const handlePostingKey = async (data = {}, index) => {
+    setValue(`transactionDetailsGlobals.${index}.accountDropDown`, []);
+    setValue(`transactionDetailsGlobals.${index}.spglDropDown`, []);
+
     setValue(`transactionDetailsGlobals.${index}.type`, data?.type);
     setValue(`transactionDetailsGlobals.${index}.isDebit`, data?.isDebit);
     setValue(`transactionDetailsGlobals.${index}.isSPGL`, data?.isSPGL);
@@ -1213,11 +1314,18 @@ const Journals = ({
     setValue(`transactionDetailsGlobals.${index}.drAmount`, null);
     setValue(`transactionDetailsGlobals.${index}.crAmount`, null);
     setValue(`transactionDetailsGlobals.${index}.accParticular`, null);
+
+    if (parseInt(data?.type) !== postingKeyCategoryTypes.GL)
+      await getAccountsBasedOnPostingKey(data, index);
   };
 
-  const handleAccountNumber = (data, index) => {
+  const handleAccountNumber = async (data, index) => {
+    if (parseInt(data?.type) !== postingKeyCategoryTypes.GL)
+      await getSPGLbasedOnPostingKey(data, index);
+
     setValue(`transactionDetailsGlobals.${index}.accName`, data?.name);
     setValue(`transactionDetailsGlobals.${index}.chartofAccountId`, data?.id);
+    setValue(`transactionDetailsGlobals.${index}.glIndicatorId`, null);
   };
 
   const handleVoucherCategoryChange = (data, field) => {
@@ -1656,8 +1764,8 @@ const Journals = ({
                                   holidays: !yearInfo?.data?.holidayTransAllowed
                                     ? yearInfo?.data?.holidays
                                     : '',
-                                  min: () => fnMinValueDate(yearInfo?.data),
-                                  max: () => fnMaxValueDate()
+                                  min: fnMinValueDate(yearInfo?.data),
+                                  max: fnMaxValueDate()
                                 })}
                                 // {...(field?.name === 'valueDate' && {
                                 //   weekEnds: !yearInfo?.data?.weekendTransAllowed
@@ -1878,10 +1986,14 @@ const Journals = ({
                                   noBottomMargin
                                   labelKey={'code'}
                                   valueKey={'id'}
-                                  options={getAccountNameDropdown({
-                                    fieldName: `transactionDetailsGlobals.${index}.type`,
-                                    index
-                                  })}
+                                  // options={getAccountNameDropdown({
+                                  //   fieldName: `transactionDetailsGlobals.${index}.type`,
+                                  //   index
+                                  // })}
+
+                                  options={getValues(
+                                    `transactionDetailsGlobals.${index}.accountDropDown`
+                                  )}
                                   onChangeHandler={(data) =>
                                     handleAccountNumber(data, index)
                                   }
@@ -1924,12 +2036,15 @@ const Journals = ({
                               name={`transactionDetailsGlobals.${index}.glIndicatorId`}
                               errors={errors}
                               placeholder={'Any'}
-                              options={SPGLlist?.data?.filter(
-                                (item) =>
-                                  item?.type ===
-                                  getValues(
-                                    `transactionDetailsGlobals.${index}.type`
-                                  )
+                              // options={SPGLlist?.data?.filter(
+                              //   (item) =>
+                              //     item?.type ===
+                              //     getValues(
+                              //       `transactionDetailsGlobals.${index}.type`
+                              //     )
+                              // )}
+                              options={getValues(
+                                `transactionDetailsGlobals.${index}.spglDropDown`
                               )}
                               dataLabel="indicator"
                               dataValue="id"
@@ -2400,7 +2515,9 @@ const Journals = ({
                                 options: field?.options,
                                 isClearable: field?.isClearable,
                                 onChangeHandler: (data) => {
-                                  // console.log(data);
+                                  if (field?.name === 'bankId') {
+                                    setValue('bankBranchId', null);
+                                  }
                                   return;
                                 }
                               })}
