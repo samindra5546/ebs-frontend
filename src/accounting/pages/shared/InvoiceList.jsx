@@ -16,7 +16,11 @@ import {
   notifySuccess
 } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import {
+  formatDatewithMonth,
+  getCurrentDate,
+  getLastWeekDate
+} from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 // import CommonFilterFields from '../../components/common/CommonFilterFields';
@@ -40,7 +44,7 @@ import {
   supplier_journal_create__path
 } from '../../utilities/pathName';
 import { postingKeyTypes } from '../../utils/constants';
-import formatDate from '../../utils/formatDate';
+// import formatDate from '../../utils/formatDate';
 import amountFormatter from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
@@ -275,8 +279,9 @@ export default function InvoiceList() {
       ?.map((id) => `voucherCategoryIds=${id}`)
       ?.join('&');
 
-    if (Object.values(searchValues)?.length > 0) return null;
-    else return `?${paramText}`;
+    // if (Object.values(searchValues)?.length > 0) return null;
+    // else
+    return `?${paramText}&fromDate=${getLastWeekDate()}&toDate=${getCurrentDate()}`;
   };
 
   const formatObjectParams = (obj) => {
@@ -300,8 +305,8 @@ export default function InvoiceList() {
       pageNumber: page,
       pageSize: size,
       isPosted
-    },
-    !!voucherIdListParams() || Object.values(searchValues)?.length > 0
+    }
+    // !!voucherIdListParams() || Object.values(searchValues)?.length > 0
   );
 
   const { data: { data: usersData = [] } = {} } = useQuery([
@@ -540,6 +545,16 @@ export default function InvoiceList() {
     return result;
   }
 
+  const hasOnlyFromDateAndToDate = (queryString) => {
+    const urlParams = new URLSearchParams(queryString);
+    const allowedKeys = ['fromDate', 'toDate'];
+    const queryKeys = Array.from(urlParams.keys());
+    return (
+      queryKeys.length === 2 &&
+      queryKeys.every((key) => allowedKeys.includes(key))
+    );
+  };
+
   const getSearchValues = (data) => {
     // const searchQuery = {
     //   ...data,
@@ -547,7 +562,8 @@ export default function InvoiceList() {
     //   ClearingDate: formatDate(data?.ClearingDate)
     // };
 
-    setSearchValues(parseQueryString(data) ?? {});
+    if (hasOnlyFromDateAndToDate(data)) setSearchValues({});
+    else setSearchValues(parseQueryString(data) ?? {});
   };
 
   const downloadPermissionResolver = () => {

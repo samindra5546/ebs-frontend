@@ -12,7 +12,8 @@ import { API } from '../../api/endpoints';
 
 import {
   dateFormatterUTC,
-  getCurrentDate
+  getCurrentDate,
+  getLastWeekDate
 } from '../../../utilities/dateFormatter';
 import amountFormatter from '../../utils/other-text';
 import {
@@ -350,17 +351,18 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 const TransactionReports = () => {
   const { REPORT_TITLE_TXT, TRANSACTION_TXT } = BREADCRUMB_TEXT.report;
   const [query, setQuery] = useState(
-    `PostingStatus=both&FromDate=${getCurrentDate()}&ToDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
+    `PostingStatus=both&FromDate=${getLastWeekDate()}&ToDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
   );
   const [showInSinglePage, setShowInSinglePage] = useState('yes');
   const [isTransactionReportEnabled, setIsTransactionReportEnabled] =
-    useState(false);
+    useState(true);
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
   };
+
   const handleAccordion1Toggle = () => {
     setIsAccordion1Open(!isAccordion1Open);
   };
@@ -410,10 +412,10 @@ const TransactionReports = () => {
   // get transaction data
   const {
     data,
-    isLoading: transactionDataLoading,
-    isError,
-    error,
-    refetch
+    isLoading: transactionDataLoading
+    // isError,
+    // error,
+    // refetch
   } = useGET(
     `${API.GetTransactionReport}?${query}`,
     null,
@@ -452,17 +454,6 @@ const TransactionReports = () => {
                 </AccordionBody>
               </AccordionItem>
             </Accordion>
-            {/* <div className="card-header">
-              <div className="w-100 d-flex justify-content-between gap-3">
-                <h4 className="card-title">Transaction Report Filter</h4>
-              </div>
-            </div> */}
-            {/* <div className="card-body">
-              <TransactionReportFilter
-                setQuery={setQuery}
-                isEnabled={setIsTransactionReportEnabled}
-              />
-            </div> */}
           </div>
         </div>
         <div className="col-lg-12">
@@ -486,8 +477,6 @@ const TransactionReports = () => {
                       <option value={'no'}>Multiple report per page</option>
                     </select>
 
-                    {/* {console.log('v: ', showInSinglePage)} */}
-
                     <CommonTooltip text={'All'}>
                       <button
                         onClick={
@@ -505,7 +494,6 @@ const TransactionReports = () => {
                     </CommonTooltip>
                   </div>
                   <div className="card">
-                    {/* {transactionReportsData?.data ? ( */}
                     <TransactionReportsTable
                       data={transactionReportsData?.data}
                       dataLoading={transactionReportsLoading}
@@ -514,62 +502,10 @@ const TransactionReports = () => {
                       size={size}
                       setSize={setSize}
                     />
-                    {/* ) : (
-                      <div className="alert alert-info" role="alert">
-                        <p className="m-0 text-success text-center fs-5">
-                          Please filter to view <strong>transaction</strong>{' '}
-                          data
-                        </p>
-                      </div>
-                    )} */}
                   </div>
                 </AccordionBody>
               </AccordionItem>
             </Accordion>
-            {/* <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <div className="w-100 d-flex justify-content-between gap-3">
-                <h4 className="card-title">Transaction List</h4>
-                <div className="d-flex justify-content-end  gap-2">
-                  <select
-                    className="form-select"
-                    id="is-all-content-in-single-page"
-                    name="is-all-content-in-single-page"
-                    onChange={(e) => setShowInSinglePage(e?.target?.value)}
-                    value={showInSinglePage}
-                    disabled={!data?.data?.length > 0}>
-                    <option value={'yes'}>One report per page</option>
-                    <option value={'no'}>Multiple report per page</option>
-                  </select>
-
-
-                  <CommonTooltip text={'All'}>
-                    <button
-                      onClick={
-                        () =>
-                          generateTransactionMasterDetailsReport(
-                            data?.data,
-                            showInSinglePage
-                          )
-                        // printPDF(docDef, LEDGER_TXT)
-                      }
-                      className={`btn btn-success shadow sharp me-1`}
-                      disabled={!data?.data?.length > 0}>
-                      <BsFiletypePdf className="fs-3" />
-                    </button>
-                  </CommonTooltip>
-                </div>
-              </div>
-            </div>
-            <div className="card-body">
-              {/* {transactionReportsData?.data ? ( */}
-            {/* ) : (
-                <div className="alert alert-info" role="alert">
-                  <p className="m-0 text-success text-center fs-5">
-                    Please filter to view <strong>transaction</strong> data
-                  </p>
-                </div>
-              )}
-            </div> */}
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { FixedSizeList as List } from 'react-window';
+import get from 'lodash/get';
 
 //import component
 import { Col, Form, ListGroup, Row } from 'react-bootstrap';
@@ -983,10 +984,12 @@ export const CustomFieldLayout = ({
             {helpingText && (
               <Form.Text className="text-muted">{helpingText}</Form.Text>
             )}
-            {errors?.[name] && (
+            {Object.keys(errors) && (
+              // {errors?.[name] && (
               <Form.Text className="text-danger">
                 {' '}
-                {errors?.[name]?.message}
+                {/* {errors?.[name]?.message} */}
+                {get(errors, name)?.message}
               </Form.Text>
             )}
           </Col>
@@ -1007,3 +1010,4 @@ export const Label = ({ label, required, className, style }) =>
     <></>
   );
 export default CommonInputFields;
+

@@ -8,6 +8,7 @@ export const ServicesColumn = [
 export const OperationsColumn = [
   { name: 'Operation ID', accessor: 'id' },
   { name: 'Operation Name', accessor: 'operationName' },
+  { name: 'Operation Code', accessor: 'operationCode' },
   { name: 'Service ID', accessor: 'serviceId' }
 ];
 
