@@ -54,7 +54,7 @@ const VoucherTypeParticularMap = () => {
       operationId: yup.string().trim().required('Select an operation'),
       voucherTypeId: yup.string().trim().required('Select a voucher type'),
       voucherParticularId: yup.string().trim().required('Select a particular'),
-      transactionType: yup.string().trim().required('Select Document Type')
+      // transactionType: yup.string().trim().required('Select Document Type')
     })
     .required();
 
@@ -68,7 +68,7 @@ const VoucherTypeParticularMap = () => {
       key: 'voucherParticularName'
     },
     { label: 'Particular Code', className: '', key: 'voucherParticularCode' },
-    { label: 'Document Type', className: '', key: 'transactionTypeName' },
+    // { label: 'Document Type', className: '', key: 'transactionTypeName' },
 
     { label: 'Operation', className: '', key: 'operationName' },
     { label: 'Service Name', className: '', key: 'serviceName' }
@@ -114,7 +114,7 @@ const VoucherTypeParticularMap = () => {
       operationId: editableItem?.operationId,
       voucherTypeId: editableItem?.voucherTypeId,
       voucherParticularId: editableItem?.voucherParticularId,
-      transactionType: editableItem?.transactionType
+      // transactionType: editableItem?.transactionType
     }
   });
 
@@ -164,7 +164,7 @@ const VoucherTypeParticularMap = () => {
       setValue('operationId', editableItem?.operationId);
       setValue('voucherTypeId', editableItem?.voucherTypeId);
       setValue('voucherParticularId', editableItem?.voucherParticularId);
-      setValue('transactionType', editableItem?.transactionType);
+      // setValue('transactionType', editableItem?.transactionType);
     }
     // else {
     //   reset();
@@ -172,7 +172,11 @@ const VoucherTypeParticularMap = () => {
   };
 
   // Get operation dropdown list
-  const { data: operationDropdownList } = useGET(API.DROPDOWN_OPERATION);
+  const { data: operationDropdownList } = useGET(
+    API.DROPDOWN_OPERATION,
+    null,
+    !!Object.keys(editableItem)?.length > 0
+  );
   const OperationOptions =
     operationDropdownList?.data?.map((item) => ({
       id: item.id,
@@ -181,7 +185,9 @@ const VoucherTypeParticularMap = () => {
 
   // Get voucher type dropdown list
   const { data: voucherTypeDropdownList } = useGET(
-    `${API.DROPDOWN_VOUCHER_TYPE}/?operationId=${watch('operationId') ?? ''}`
+    `${API.DROPDOWN_VOUCHER_TYPE}?operationId=${watch('operationId')}`,
+    null,
+    !!watch('operationId')
   );
   const VoucherTypeOptions =
     voucherTypeDropdownList?.data?.map((item) => ({
@@ -191,7 +197,9 @@ const VoucherTypeParticularMap = () => {
 
   // Get voucher particular dropdown list
   const { data: voucherParticularDropdownList } = useGET(
-    API.DROPDOWN_VOUCHER_PARTICULAR
+    API.DROPDOWN_VOUCHER_PARTICULAR,
+    null,
+    !!Object.keys(editableItem)?.length > 0
   );
 
   const ParticularTypeOptions =
@@ -200,20 +208,20 @@ const VoucherTypeParticularMap = () => {
       name: `${item.name} - (${item?.code})`
     })) ?? [];
 
-  const TransactionTypeOption = [
-    {
-      name: 'Adjustment',
-      id: 0
-    },
-    {
-      name: 'Debit',
-      id: 1
-    },
-    {
-      name: 'Credit',
-      id: 2
-    }
-  ];
+  // const TransactionTypeOption = [
+  //   {
+  //     name: 'Adjustment',
+  //     id: 0
+  //   },
+  //   {
+  //     name: 'Debit',
+  //     id: 1
+  //   },
+  //   {
+  //     name: 'Credit',
+  //     id: 2
+  //   }
+  // ];
 
   const searchFields = [
     {
@@ -521,7 +529,7 @@ const VoucherTypeParticularMap = () => {
                         </div>
                       </div>
 
-                      <div className="form-group mb-2 row">
+                      {/* <div className="form-group mb-2 row">
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-transactionType">
@@ -564,7 +572,7 @@ const VoucherTypeParticularMap = () => {
                             </p>
                           )}
                         </div>
-                      </div>
+                      </div> */}
 
                       <div className="d-flex justify-content-end gap-3 mt-4">
                         <button

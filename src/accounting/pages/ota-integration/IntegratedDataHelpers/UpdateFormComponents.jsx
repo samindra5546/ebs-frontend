@@ -71,6 +71,16 @@ export const UpdateOperationForm = ({
             />
           </div>
           <div className="col-12">
+            <CommonInputFields
+              name={'operationCode'}
+              placeholder="Operation Code"
+              type={'text'}
+              control={control}
+              label={'Code:'}
+              // errors={errors}
+            />
+          </div>
+          <div className="col-12">
             <div className="row">
               <div className="col-4">
                 <label
