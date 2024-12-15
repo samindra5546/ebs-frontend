@@ -5,6 +5,7 @@ import { useGetQuery } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
+  ActiveInactive,
   CreateOrBackToList,
   DeleteAction,
   EditAction
@@ -55,11 +56,16 @@ const RateTypeList = () => {
       )
     },
     {
-      key: 'description',
-      header: () => <span>Type Description</span>,
+      key: 'title',
+      header: () => <span>Title</span>,
       cell: (p) => (
         <div className="d-flex justify-content-center"> {p.getValue()} </div>
       )
+    },
+    {
+      key: 'isActive',
+      header: () => <span>Active</span>,
+      cell: (p) => <ActiveInactive props={p} />
     },
     {
       key: 'id',

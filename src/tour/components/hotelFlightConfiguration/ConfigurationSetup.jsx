@@ -64,10 +64,11 @@ const ConfigurationSetup = () => {
     state ? state : defaultValue
   );
 
-  const { data, isLoading, refetch } = useGetQuery(
-    ['propertyRateType_list'],
-    `/propertyRateType`
-  );
+  const {
+    data: propertyRateData,
+    isLoading,
+    refetch
+  } = useGetQuery(['propertyRateType_list'], `/propertyRateType`);
 
   const configurationSchema = yup.object().shape({
     detailsRequest: yup.array().of(
@@ -117,54 +118,66 @@ const ConfigurationSetup = () => {
             .required('Rate for 7-12 years is required')
         }),
         airlineRequest: yup.object().shape({
-          departAirName: yup.string().test(
-            'required-if-flight', 
-            'Departure Airline is required', 
-            function (value) {
-              const { withFlight } = this.parent; // Access the parent object
-              return withFlight ? (value && value.trim() !== '') : true; // Conditionally validate
-            }
-          ),
-          departFlightNumber: yup.string().test(
-            'required-if-flight', 
-            'Departure Flight Number is required', 
-            function (value) {
-              const { withFlight } = this.parent;
-              return withFlight ? (value && value.trim() !== '') : true;
-            }
-          ),
-          departFlightTime: yup.string().test(
-            'required-if-flight', 
-            'Departure Flight Time is required', 
-            function (value) {
-              const { withFlight } = this.parent;
-              return withFlight ? (value && value.trim() !== '') : true;
-            }
-          ),
-          arrivalAirName: yup.string().test(
-            'required-if-flight', 
-            'Arrival Airline Name is required', 
-            function (value) {
-              const { withFlight } = this.parent;
-              return withFlight ? (value && value.trim() !== '') : true;
-            }
-          ),
-          arrivalFlightNumber: yup.string().test(
-            'required-if-flight', 
-            'Arrival Flight Number is required', 
-            function (value) {
-              const { withFlight } = this.parent;
-              return withFlight ? (value && value.trim() !== '') : true;
-            }
-          ),
-          arrivalFlightTime: yup.string().test(
-            'required-if-flight', 
-            'Arrival Flight Time is required', 
-            function (value) {
-              const { withFlight } = this.parent;
-              return withFlight ? (value && value.trim() !== '') : true;
-            }
-          ),
+          departAirName: yup
+            .string()
+            .test(
+              'required-if-flight',
+              'Departure Airline is required',
+              function (value) {
+                const { withFlight } = this.parent; // Access the parent object
+                return withFlight ? value && value.trim() !== '' : true; // Conditionally validate
+              }
+            ),
+          departFlightNumber: yup
+            .string()
+            .test(
+              'required-if-flight',
+              'Departure Flight Number is required',
+              function (value) {
+                const { withFlight } = this.parent;
+                return withFlight ? value && value.trim() !== '' : true;
+              }
+            ),
+          departFlightTime: yup
+            .string()
+            .test(
+              'required-if-flight',
+              'Departure Flight Time is required',
+              function (value) {
+                const { withFlight } = this.parent;
+                return withFlight ? value && value.trim() !== '' : true;
+              }
+            ),
+          arrivalAirName: yup
+            .string()
+            .test(
+              'required-if-flight',
+              'Arrival Airline Name is required',
+              function (value) {
+                const { withFlight } = this.parent;
+                return withFlight ? value && value.trim() !== '' : true;
+              }
+            ),
+          arrivalFlightNumber: yup
+            .string()
+            .test(
+              'required-if-flight',
+              'Arrival Flight Number is required',
+              function (value) {
+                const { withFlight } = this.parent;
+                return withFlight ? value && value.trim() !== '' : true;
+              }
+            ),
+          arrivalFlightTime: yup
+            .string()
+            .test(
+              'required-if-flight',
+              'Arrival Flight Time is required',
+              function (value) {
+                const { withFlight } = this.parent;
+                return withFlight ? value && value.trim() !== '' : true;
+              }
+            )
         })
       })
     )
@@ -183,31 +196,47 @@ const ConfigurationSetup = () => {
     name: 'detailsRequest'
   });
 
-  // coupon create mutation
-  const { mutate: createMutate, isLoading: couponSaveLoading } =
-    usePostMutation(`/propertyConfiguration`, {
+  // create mutation
+  const { mutate: createMutate, isLoading: hfSaveLoading } = usePostMutation(
+    `/propertyConfiguration`,
+    {
       onSuccess: (response) => {
-        setHfConfigureId(response?.data?.data);
+        setHfConfigureId(response?.data?.id);
         setCurrentValue(getValues());
       }
-    });
+    }
+  );
 
-  // coupon update mutation
-  const { mutate: updateMutate, isLoading: couponUpdateLoading } =
-    usePutMutation(`/propertyConfiguration`, {
+  // update mutation
+  const { mutate: updateMutate, isLoading: hfUpdateLoading } = usePutMutation(
+    `/propertyConfiguration`,
+    {
       onSuccess: (response) => {
-        setHfConfigureId(response?.data?.data);
+        setHfConfigureId(response?.data?.id);
         setCurrentValue(getValues());
       }
-    });
+    }
+  );
 
   const handleFormSubmit = (data) => {
-    console.log('clicked');
+    const { detailsRequest, ...rest } = data;
 
-    console.log(data);
-    const { ...rest } = data;
+    const newDetailsRequest = detailsRequest.map((details, index) => {
+      const updatedDetailsRateRequest = propertyRateData
+        .map((property, i) => ({
+          rateTypeId: property.id,
+          rate: details.detailsRateRequest[i]?.rate || null
+        }))
+        .filter((rateRequest) => rateRequest.rate !== null);
+      return {
+        ...details,
+        detailsRateRequest: updatedDetailsRateRequest
+      };
+    });
+
     const newData = {
-      ...rest
+      ...rest,
+      detailsRequest: newDetailsRequest
     };
 
     if (hfConfigureId) {
@@ -220,11 +249,11 @@ const ConfigurationSetup = () => {
   const days = [
     {
       name: 'Everyday',
-      value: 'everyday'
+      value: 'EVERYDAY'
     },
     {
       name: 'Specific Day',
-      value: 'specificDay'
+      value: 'SPECIFICDAY'
     }
   ];
 
@@ -243,8 +272,8 @@ const ConfigurationSetup = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu={'Special Coupon Setup'}
-        motherMenu="Special Coupon"
+        activeMenu={'Hotel & Flight Configuration Setup'}
+        motherMenu="Hotel & Flight Configuration"
       />
       <CreateOrBackToList path="/hf-configuration" type={'list'} />
 
@@ -299,7 +328,7 @@ const ConfigurationSetup = () => {
                                   className="row justify-content-between">
                                   <div className="col-lg-4 mb-2">
                                     <FormLabel
-                                      title="PropertyName"
+                                      title="Property Name"
                                       id={name}
                                       required={true}
                                     />
@@ -340,18 +369,21 @@ const ConfigurationSetup = () => {
                                           Remove
                                         </button>
                                       )}
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          field.onChange([...field.value, ''])
-                                        }
-                                        className="btn btn-primary m-2">
-                                        Add Property Name
-                                      </button>
                                     </div>
                                   </div>
                                 </div>
                               ))}
+                            </div>
+
+                            <div className="d-flex justify-content-end">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  field.onChange([...field.value, ''])
+                                }
+                                className="btn btn-primary m-2">
+                                Add Property Name
+                              </button>
                             </div>
                           </div>
                         )}
@@ -390,7 +422,7 @@ const ConfigurationSetup = () => {
                         <th scope="col" className="text-center">
                           Departure Day
                         </th>
-                        {data?.map((d) => (
+                        {propertyRateData?.map((d) => (
                           <th scope="col" className="text-center" key={d.id}>
                             {d.code}
                           </th>
@@ -450,12 +482,12 @@ const ConfigurationSetup = () => {
                             handleChange={handleDayChange}
                           />
                         </td>
-                        {data?.map((d) => (
+                        {propertyRateData?.map((d, i) => (
                           <td scope="col" className="text-center" key={d.id}>
                             <CustomInput
-                              name={d.code}
-                              defaultValue={d.title}
-                              placeholder="Enter Title"
+                              name={`detailsRequest.${index}.detailsRateRequest[${i}].rate`}
+                              // defaultValue={d.title}
+                              placeholder="Enter Amount"
                               control={control}
                               hideLabel
                             />
@@ -570,10 +602,10 @@ const ConfigurationSetup = () => {
                 )}
                 <div className="">
                   <CustomSubmit
-                    onUpdate={() => navigate(`/hotel-special-coupon`)}
+                    onUpdate={() => navigate(`/hf-configuration`)}
                     path="/hf-configuration"
                     isUpdateMood={!!hfConfigureId}
-                    isLoading={couponUpdateLoading || couponSaveLoading}
+                    isLoading={hfUpdateLoading || hfSaveLoading}
                     onReset={() => {
                       reset(currentValue);
                     }}
@@ -600,7 +632,7 @@ const ConfigurationSetup = () => {
                   departureDay: '',
                   vatTaxInclude: true,
                   withFlight: true,
-                  propertyName: [],
+                  propertyName: [''],
                   detailsRateRequest: [{ rateTypeId: null, rate: null }],
                   propertyConfigurationChildWiseRateRequest: {
                     infant: null,

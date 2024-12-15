@@ -5,6 +5,7 @@ import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { CustomCheck } from '../../../shared/hook-form-components';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import useHookForm from '../../../shared/hooks/useHookForm';
 
@@ -17,7 +18,8 @@ const RateTypeSetup = () => {
       ? state
       : {
           code: '',
-          description: ''
+          title: '',
+          isActive: true
         }
   );
 
@@ -30,11 +32,11 @@ const RateTypeSetup = () => {
         .trim()
         .required('Visa type code is required')
         .max(100, "Visa type code shouldn't be larger than 100 characters"),
-      description: yup
+      title: yup
         .string()
         .trim()
         .nullable()
-        .max(200, "Description shouldn't be larger than 200 characters")
+        .max(200, "title shouldn't be larger than 200 characters")
     })
     .required();
 
@@ -98,7 +100,7 @@ const RateTypeSetup = () => {
 
   const setFormValues = (data) => {
     setValue('code', data?.code);
-    setValue('description', data?.description);
+    setValue('title', data?.title);
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop
@@ -149,7 +151,7 @@ const RateTypeSetup = () => {
               <div className="row mt-3">
                 <div className="col-md-3">
                   <label className="col-form-label" htmlFor="description">
-                    Description
+                    Title
                     <span className="text-danger">&nbsp;</span>
                   </label>
                 </div>
@@ -158,15 +160,30 @@ const RateTypeSetup = () => {
                   <textarea
                     type="text"
                     className="form-control"
-                    placeholder="Rate Type Description"
+                    placeholder="Rate Type Amount"
                     {...register('description')}
                     id="description"
                   />
                   {errors && (
-                    <p className="text-danger m-0">
-                      {errors.description?.message}
-                    </p>
+                    <p className="text-danger m-0">{errors.title?.message}</p>
                   )}
+                </div>
+              </div>
+              <div className="row mt-3">
+                <div className="col-lg-6 mb-3">
+                  <CustomCheck
+                    type="switch"
+                    label="Active"
+                    name="isActive"
+                    control={control}
+                    options={[
+                      { label: 'True', value: true },
+                      { label: 'False', value: false }
+                    ]}
+                    isSwitchSingleItem
+                    // inlineLabel
+                    isRequired
+                  />
                 </div>
               </div>
             </div>

@@ -11,7 +11,6 @@ import {
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 
-
 // import { dateFormatterWithTime } from '../../../shared/utils/dateFormatter';
 
 const ConfigurationList = () => {
@@ -28,7 +27,7 @@ const ConfigurationList = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-              navigate('/hotel-special-coupon/create', {
+              navigate('/hf-configuration/create', {
                 state: tableInstance?.row?.original
               });
             }}
@@ -36,7 +35,7 @@ const ConfigurationList = () => {
 
           <DeleteAction
             title="Coupon"
-            apiEndpoint={`/specialCoupon`}
+            apiEndpoint={`/hf-configuration`}
             id={tableInstance?.row?.original?.id}
             refetch={refetch}
           />
@@ -46,44 +45,51 @@ const ConfigurationList = () => {
   };
 
   const columnsData = [
-    {
-      key: 'propertyNameMappings',
-      header: () => <span>Property Names</span>,
-      cell: (p) => {
-        const configurationDetails = p.row.original.configurationDetails[0];
-        return (
-          <div className="d-flex justify-content-center">
-            {configurationDetails.propertyNameMappings
-              ?.map((item) => item)
-              ?.join(', ')}
-          </div>
-        );
-      }
-    },
-    {
-      key: 'vatTaxInclude',
-      header: () => <span>Price Include VAT & Tax</span>,
-      cell: () => <div>Joti</div>
-      // cell: (p) => {
-      //   const configurationDetails = p.row.original.configurationDetails[0]
-      //   return (
-      //      <ActiveInactive props={configurationDetails.vatTaxInclude} />
-      //   )
-      // }
-      // cell: (p) => {
-      //   console.log(p);
+    // {
+    //   key: 'propertyNameMappings',
+    //   header: () => <span>Property Names</span>,
+    //   cell: (p) => {
+    //     const configurationDetails = p.row.original.configurationDetails[0];
+    //     return (
+    //       <div className="d-flex justify-content-center">
+    //         {configurationDetails.propertyNameMappings
+    //           ?.map((item) => item)
+    //           ?.join(', ')}
+    //       </div>
+    //     );
+    //   }
+    // },
+    // {
+    //   key: 'vatTaxInclude',
+    //   header: () => <span>Price Include VAT & Tax</span>,
+    //   cell: (p) => <ActiveInactive props={p} />
+    //   // cell: (p) => {
+    //   //   const configurationDetails = p.row.original.configurationDetails[0]
+    //   //   return (
+    //   //      <ActiveInactive props={configurationDetails.vatTaxInclude} />
+    //   //   )
+    //   // }
+    //   // cell: (p) => {
+    //   //   console.log(p);
 
-      //   const configurationDetails = p.row.original.configurationDetails[0];
-      //   return (
-      //     <div className="d-flex justify-content-center">
-      //       {configurationDetails.propertyCategory}
-      //     </div>
-      //   );
-      // }
+    //   //   const configurationDetails = p.row.original.configurationDetails[0];
+    //   //   return (
+    //   //     <div className="d-flex justify-content-center">
+    //   //       {configurationDetails.propertyCategory}
+    //   //     </div>
+    //   //   );
+    //   // }
+    // },
+    {
+      key: 'code',
+      header: () => <span className="d-flex justify-content-center">Type Code</span>,
+      cell: (p) => (
+        <div className="d-flex justify-content-center"> {p.getValue()} </div>
+      )
     },
     {
       key: 'propertyCategory',
-      header: () => <span>Category</span>,
+      header: () => <span className="d-flex justify-content-center">Category</span>,
       cell: (p) => {
         console.log(p);
 
@@ -97,7 +103,7 @@ const ConfigurationList = () => {
     },
     {
       key: 'validFrom',
-      header: () => <span>Valid From</span>,
+      header: () => <span className="d-flex justify-content-center">Valid From</span>,
       cell: (p) => {
         const configurationDetails = p.row.original.configurationDetails[0];
         return (
@@ -109,7 +115,7 @@ const ConfigurationList = () => {
     },
     {
       key: 'validTo',
-      header: () => <span>Valid To</span>,
+      header: () => <span className="d-flex justify-content-center">Valid To</span>,
       cell: (p) => {
         const configurationDetails = p.row.original.configurationDetails[0];
         return (
@@ -121,7 +127,7 @@ const ConfigurationList = () => {
     },
     {
       key: 'isActive',
-      header: () => <span>Active</span>,
+      header: () => <span className="d-flex justify-content-center">Active</span>,
       cell: (p) => <ActiveInactive props={p} />
     },
     {
