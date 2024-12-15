@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
@@ -14,10 +14,12 @@ import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import CommonInputFields from '../../components/common/CommonInputFields';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 // import get from 'lodash/get';
 
 const VoucherTypeParticularMapCreate = () => {
   const navigate = useNavigate();
+  // const [currentIndex, setCurrentIndex] = useState(null);
 
   const { VOUCHER_TYPE_PARTICULAR, INTEGRATION_TITLE_TXT } =
     BREADCRUMB_TEXT.otaIntegration;
@@ -28,8 +30,17 @@ const VoucherTypeParticularMapCreate = () => {
       .trim()
       .required('Select a voucher particular'),
     // transactionType: yup.string().trim().required('Select a transaction type'),
-    glIndicatorId: yup.string().trim().required('Select a SPGL'),
-    postingKeyId: yup.string().trim().required('Select a posting key')
+    glIndicatorId: yup
+      .string()
+      .trim()
+      // .required('Select a SPGL'),
+      .when('isSPGL', {
+        is: true,
+        then: (schema) => schema.required('Select a SPGL'),
+        otherwise: (schema) => schema.notRequired()
+      }),
+    postingKeyId: yup.string().trim().required('Select a posting key'),
+    isSPGL: yup.boolean().required()
   });
 
   const voucherTypeParticularSchema = yup
@@ -49,6 +60,7 @@ const VoucherTypeParticularMapCreate = () => {
     control,
     handleSubmit,
     setValue,
+    getValues,
     reset,
     watch,
     formState: { errors }
@@ -62,11 +74,26 @@ const VoucherTypeParticularMapCreate = () => {
           voucherParticularId: '',
           // transactionType: '',
           glIndicatorId: '',
-          postingKeyId: ''
+          postingKeyId: '',
+          spglTypeId: '',
+          isSPGL: false,
+          spglOptions: []
         }
       ]
     }
   });
+
+  const handleNewRow = () => {
+    append({
+      voucherParticularId: '',
+      // transactionType: ''
+      glIndicatorId: '',
+      postingKeyId: '',
+      spglTypeId: '',
+      isSPGL: false,
+      spglOptions: []
+    });
+  };
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -97,12 +124,16 @@ const VoucherTypeParticularMapCreate = () => {
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
 
   // --------------------- Get SPGL dropdown list ---------------------
-  const { data: SPGLlist } = useGET(`${API.SP_CODE_DD}?spglTypeId=`);
-  const SPGLoptions =
-    SPGLlist?.data?.map((item) => ({
-      id: item.id,
-      name: `${item.indicator} - (${item?.name})`
-    })) ?? [];
+  // const { data: SPGLlist } = useGET(
+  //   `${API.SP_CODE_DD}?spglTypeId=${watch(`voucherParticularListDtos[${currentIndex}].spglTypeId`)}`,
+  //   null,
+  //   !!watch(`voucherParticularListDtos[${currentIndex}].spglTypeId`)
+  // );
+  // const SPGLoptions =
+  //   SPGLlist?.data?.map((item) => ({
+  //     id: item.id,
+  //     name: `${item.indicator} - (${item?.name})`
+  //   })) ?? [];
 
   // --------------------- Get voucher particular dropdown list ---------------------
   const { data: voucherParticularDropdownList } = useGET(
@@ -139,10 +170,28 @@ const VoucherTypeParticularMapCreate = () => {
     navigate(-1);
   };
 
+  const parseToIntOrNull = (value) => {
+    return value && !isNaN(parseInt(value)) ? parseInt(value, 10) : null;
+  };
+
   // console.log(errors);
+  const sanitizeFormData = (formData) => {
+    return {
+      voucherTypeId: parseToIntOrNull(formData.voucherTypeId),
+      operationId: parseToIntOrNull(formData.operationId),
+      voucherParticularListDtos: formData.voucherParticularListDtos.map(
+        (item) => ({
+          voucherParticularId: parseToIntOrNull(item.voucherParticularId),
+          glIndicatorId: parseToIntOrNull(item.glIndicatorId),
+          postingKeyId: parseToIntOrNull(item.postingKeyId)
+        })
+      )
+    };
+  };
 
   const onSubmit = (data) => {
-    console.log(data);
+    // console.log(data);
+    mutate(sanitizeFormData(data));
     // mutate(data);
   };
 
@@ -174,19 +223,50 @@ const VoucherTypeParticularMapCreate = () => {
       options: postingKeyList?.data
     },
     {
-      name: 'glIndicatorId',
-      options: SPGLoptions
+      name: 'glIndicatorId'
+      // options: SPGLoptions
     }
   ];
 
-  const handleChange = (data, field, name = null) => {
-    if (field?.name === 'voucherParticularId') {
-      console.log(name);
-      // setValue();
+  const handleChange = async (data, field, index = null) => {
+    if (field?.name === 'operationId') {
+      setValue(`voucherTypeId`, null);
     }
-    console.log(data);
-    console.log(field);
-    // console.log(name);
+
+    if (field?.name === 'voucherParticularId') {
+      setValue(`voucherParticularListDtos[${index}].glIndicatorId`, null);
+      setValue(`voucherParticularListDtos[${index}].postingKeyId`, null);
+    }
+
+    if (field?.name === 'postingKeyId') {
+      setValue(`voucherParticularListDtos[${index}].glIndicatorId`, null);
+      setValue(`voucherParticularListDtos[${index}].spglTypeId`, data?.type);
+      setValue(`voucherParticularListDtos[${index}].isSPGL`, data?.isSPGL);
+
+      if (data?.isSPGL) {
+        const spglDropdownResp = await accountingAxiosInstance.get(
+          `${API.SP_CODE_DD}?spglTypeId=${data?.type}`
+        );
+        const SPGLlist = spglDropdownResp?.data ?? '';
+
+        const SPGLoptions =
+          SPGLlist?.data?.map((item) => ({
+            id: item.id,
+            name: `${item.indicator} - (${item?.name})`
+          })) ?? [];
+
+        setValue(
+          `voucherParticularListDtos[${index}].spglOptions`,
+          SPGLoptions
+        );
+        // console.log(SPGLoptions);
+      } else {
+        setValue(`voucherParticularListDtos[${index}].spglOptions`, []);
+      }
+
+      // setValue(`voucherParticularListDtos[${index}].spglOptions`, SPGLoptions);
+      // setCurrentIndex(index);
+    }
   };
 
   return (
@@ -252,14 +332,17 @@ const VoucherTypeParticularMapCreate = () => {
                           <CommonInputFields
                             // name={field?.name}
                             name={`voucherParticularListDtos[${index}].${field?.name}`}
-                            options={field?.options}
-                            onChangeHandler={(data) =>
-                              handleChange(
-                                data,
-                                field,
-                                `voucherParticularListDtos[${index}]`
-                              )
+                            options={
+                              field?.name === 'glIndicatorId'
+                                ? watch(
+                                    `voucherParticularListDtos[${index}].spglOptions`
+                                  )
+                                : field?.options
                             }
+                            onChangeHandler={(data) =>
+                              handleChange(data, field, index)
+                            }
+                            nestedData
                             errors={errors}
                             control={control}
                             type={'searchableDropdown'}
@@ -269,6 +352,11 @@ const VoucherTypeParticularMapCreate = () => {
                             // required={true}
                             isClearable={true}
                             optionMaxWidth={'400px'}
+                            {...(field?.name === 'glIndicatorId' && {
+                              readOnly: !watch(
+                                `voucherParticularListDtos[${index}].isSPGL`
+                              )
+                            })}
                           />
                           {/* {errors && (
                             <div className="text-danger">
@@ -324,14 +412,7 @@ const VoucherTypeParticularMapCreate = () => {
                         border: '1px solid green'
                       }}
                       variant="none"
-                      onClick={() => {
-                        append({
-                          voucherParticularId: '',
-                          // transactionType: ''
-                          glIndicatorId: '',
-                          postingKeyId: ''
-                        });
-                      }}>
+                      onClick={handleNewRow}>
                       <MdAddCircle
                         style={{
                           width: '30px',
