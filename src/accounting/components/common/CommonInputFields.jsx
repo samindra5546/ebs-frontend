@@ -30,6 +30,7 @@ function CommonInputFields({
   control,
   noBottomMargin,
   floatingLabel,
+  nestedData,
   ...rest
 }) {
   const _components = {
@@ -156,6 +157,7 @@ function CommonInputFields({
       helpingText={helpingText}
       errors={errors}
       name={name}
+      nestedData={nestedData}
       noBottomMargin={noBottomMargin}
       floatingLabel={floatingLabel}>
       {_components[type]}
@@ -944,7 +946,8 @@ export const CustomFieldLayout = ({
   name,
   children,
   noBottomMargin = false,
-  floatingLabel = false
+  floatingLabel = false,
+  nestedData = false
 }) => {
   return (
     <Form.Group className={`${noBottomMargin ? '' : 'mb-3'}`}>
@@ -985,17 +988,23 @@ export const CustomFieldLayout = ({
               <Form.Text className="text-muted">{helpingText}</Form.Text>
             )}
 
-            {errors?.[name] && (
-              <Form.Text className="text-danger">
-                {errors?.[name]?.message}
-              </Form.Text>
+            {nestedData ? (
+              <>
+                {errors && Object.keys(errors).length > 0 && (
+                  <Form.Text className="text-danger">
+                    {get(errors, name, '')?.message}
+                  </Form.Text>
+                )}
+              </>
+            ) : (
+              <>
+                {errors?.[name] && (
+                  <Form.Text className="text-danger">
+                    {errors?.[name]?.message}
+                  </Form.Text>
+                )}
+              </>
             )}
-
-            {/* {errors && Object.keys(errors).length > 0 && (
-              <Form.Text className="text-danger">
-                {get(errors, name, '')?.message || 'Unknown error occurred'}
-              </Form.Text>
-            )} */}
           </Col>
         </Row>
       )}
