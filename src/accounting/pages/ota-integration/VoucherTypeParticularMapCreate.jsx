@@ -14,11 +14,12 @@ import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import CommonInputFields from '../../components/common/CommonInputFields';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 // import get from 'lodash/get';
 
 const VoucherTypeParticularMapCreate = () => {
   const navigate = useNavigate();
-  const [currentIndex, setCurrentIndex] = useState(null);
+  // const [currentIndex, setCurrentIndex] = useState(null);
 
   const { VOUCHER_TYPE_PARTICULAR, INTEGRATION_TITLE_TXT } =
     BREADCRUMB_TEXT.otaIntegration;
@@ -123,16 +124,16 @@ const VoucherTypeParticularMapCreate = () => {
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
 
   // --------------------- Get SPGL dropdown list ---------------------
-  const { data: SPGLlist } = useGET(
-    `${API.SP_CODE_DD}?spglTypeId=${watch(`voucherParticularListDtos[${currentIndex}].spglTypeId`)}`,
-    null,
-    !!watch(`voucherParticularListDtos[${currentIndex}].spglTypeId`)
-  );
-  const SPGLoptions =
-    SPGLlist?.data?.map((item) => ({
-      id: item.id,
-      name: `${item.indicator} - (${item?.name})`
-    })) ?? [];
+  // const { data: SPGLlist } = useGET(
+  //   `${API.SP_CODE_DD}?spglTypeId=${watch(`voucherParticularListDtos[${currentIndex}].spglTypeId`)}`,
+  //   null,
+  //   !!watch(`voucherParticularListDtos[${currentIndex}].spglTypeId`)
+  // );
+  // const SPGLoptions =
+  //   SPGLlist?.data?.map((item) => ({
+  //     id: item.id,
+  //     name: `${item.indicator} - (${item?.name})`
+  //   })) ?? [];
 
   // --------------------- Get voucher particular dropdown list ---------------------
   const { data: voucherParticularDropdownList } = useGET(
@@ -189,7 +190,7 @@ const VoucherTypeParticularMapCreate = () => {
   };
 
   const onSubmit = (data) => {
-    // console.log(sanitizeFormData(data));
+    // console.log(data);
     mutate(sanitizeFormData(data));
     // mutate(data);
   };
@@ -227,8 +228,7 @@ const VoucherTypeParticularMapCreate = () => {
     }
   ];
 
-  const handleChange = (data, field, index = null) => {
-    // console.log(data);
+  const handleChange = async (data, field, index = null) => {
     if (field?.name === 'operationId') {
       setValue(`voucherTypeId`, null);
     }
@@ -242,11 +242,30 @@ const VoucherTypeParticularMapCreate = () => {
       setValue(`voucherParticularListDtos[${index}].glIndicatorId`, null);
       setValue(`voucherParticularListDtos[${index}].spglTypeId`, data?.type);
       setValue(`voucherParticularListDtos[${index}].isSPGL`, data?.isSPGL);
-      
-      console.log(SPGLoptions);
-      setValue(`voucherParticularListDtos[${index}].spglOptions`, SPGLoptions);
 
-      setCurrentIndex(index);
+      if (data?.isSPGL) {
+        const spglDropdownResp = await accountingAxiosInstance.get(
+          `${API.SP_CODE_DD}?spglTypeId=${data?.type}`
+        );
+        const SPGLlist = spglDropdownResp?.data ?? '';
+
+        const SPGLoptions =
+          SPGLlist?.data?.map((item) => ({
+            id: item.id,
+            name: `${item.indicator} - (${item?.name})`
+          })) ?? [];
+
+        setValue(
+          `voucherParticularListDtos[${index}].spglOptions`,
+          SPGLoptions
+        );
+        // console.log(SPGLoptions);
+      } else {
+        setValue(`voucherParticularListDtos[${index}].spglOptions`, []);
+      }
+
+      // setValue(`voucherParticularListDtos[${index}].spglOptions`, SPGLoptions);
+      // setCurrentIndex(index);
     }
   };
 
@@ -315,7 +334,7 @@ const VoucherTypeParticularMapCreate = () => {
                             name={`voucherParticularListDtos[${index}].${field?.name}`}
                             options={
                               field?.name === 'glIndicatorId'
-                                ? getValues(
+                                ? watch(
                                     `voucherParticularListDtos[${index}].spglOptions`
                                   )
                                 : field?.options
@@ -334,7 +353,7 @@ const VoucherTypeParticularMapCreate = () => {
                             isClearable={true}
                             optionMaxWidth={'400px'}
                             {...(field?.name === 'glIndicatorId' && {
-                              readOnly: !getValues(
+                              readOnly: !watch(
                                 `voucherParticularListDtos[${index}].isSPGL`
                               )
                             })}
