@@ -27,6 +27,7 @@ import CommonInputFields from '../../components/common/CommonInputFields';
 import SearchModal from '../../components/common/SearchModal';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { isEmptyObject } from '../../utils/commonFunc';
 import { postingKeyTypes, postingKeyTypesMap } from '../../utils/constants';
 
 const GLindicator = () => {
@@ -102,7 +103,7 @@ const GLindicator = () => {
     setValue,
     clearErrors,
     watch,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(
       yup.object().shape({
@@ -119,7 +120,6 @@ const GLindicator = () => {
     ),
     defaultValues: {
       name: '',
-      // code: '',
       type: 1,
       indicator: '',
       isSpGl: true,
@@ -127,35 +127,32 @@ const GLindicator = () => {
       glName: '',
       reconGlId: ''
     },
-    values:
-      Object.keys(editableItem)?.length > 0
-        ? {
-            name: editableItem?.name,
-            // code: editableItem?.code,
-            type: editableItem?.type,
-            indicator: editableItem?.indicator,
-            isSpGl: editableItem?.isSpGl,
-            accountNo: editableItem?.reconGlNo,
-            glName: editableItem?.reconGlName,
-            reconGlId: editableItem?.reconGlId
-          }
-        : {
-            name: '',
-            // code: '',
-            indicator: '',
-            type: 1,
-            isSpGl: true,
-            accountNo: '',
-            glName: '',
-            reconGlId: ''
-          }
+    values: !isEmptyObject(editableItem)
+      ? {
+          name: editableItem?.name,
+          type: editableItem?.type,
+          indicator: editableItem?.indicator,
+          isSpGl: editableItem?.isSpGl,
+          accountNo: editableItem?.reconGlNo,
+          glName: editableItem?.reconGlName,
+          reconGlId: editableItem?.reconGlId
+        }
+      : {
+          name: '',
+          indicator: '',
+          type: 1,
+          isSpGl: true,
+          accountNo: '',
+          glName: '',
+          reconGlId: ''
+        }
   });
 
   const onSuccess = (message) => {
     notifySuccess(message);
     modalClose();
     allSPGLRefetch();
-    fnClear();
+    reset();
   };
 
   //Create SPGL
@@ -192,18 +189,6 @@ const GLindicator = () => {
       updateSPGLMutate(data);
     } else {
       createSPGLMutate(data);
-    }
-  };
-
-  // clear form data
-  const fnClear = () => {
-    if (isUpdating) {
-      setValue('name', editableItem?.name);
-      // setValue('code', editableItem?.code);
-      setValue('type', editableItem?.type);
-      setValue('indicator', editableItem?.indicator);
-    } else {
-      reset();
     }
   };
 
@@ -359,44 +344,24 @@ const GLindicator = () => {
     }
   ];
 
-  // const getSelectedValue = (data) => {
-  //   console.log(data);
-  //   // if (!data) {
-  //   //   setValue('accName', '');
-  //   //   setValue('chartOfParentAccountId', null);
-  //   //   return;
-  //   // }
-  //   // setValue('accName', data?.accName);
-  //   // setValue('chartOfParentAccountId', data?.id);
-  // };
-
   const selectedAccountNumber = watch('accountNo');
+
   useEffect(() => {
     if (selectedAccountNumber?.toString().length < 8) {
-      setValue('reconGlId', null);
-      setValue('glName', null);
+      setValue('reconGlId', '', { shouldDirty: true });
+      setValue('glName', '', { shouldDirty: true });
     }
   }, [selectedAccountNumber]);
 
   const getItemFromParentGlTable = (data) => {
-    // console.log(data);
-    //this block will not work with asyncURL
-    // if (!data) {
-    //   setValue('reconGlId', null);
-    //   setValue('glName', null);
-    //   return;
-    // }
-
-    setValue('glName', data?.accName);
-    setValue('reconGlId', data?.id);
-    setValue('accountNo', data?.accountNo);
+    setValue('glName', data?.accName, { shouldDirty: true });
+    setValue('reconGlId', data?.id, { shouldDirty: true });
+    setValue('accountNo', data?.accountNo, { shouldDirty: true });
     clearErrors('accountNo');
   };
 
   const getSelectedValueFromDropDown = (data, field) => {
-    // console.log(data);
-    // console.log(field);
-    setValue(field, data?.code);
+    setValue(field, data?.code, { shouldDirty: true });
   };
 
   return (
@@ -490,24 +455,20 @@ const GLindicator = () => {
                                 <BiSearch size={25} />
                               </Button>
                             )}
-                            {/* {errors && (
-                              <p className="text-danger m-0">
-                                {errors.name?.message}
-                              </p>
-                            )} */}
                           </div>
                         </div>
                       ))}
 
                       <div className="d-flex justify-content-end gap-3 mt-4">
                         <button
-                          type="button"
+                          type="reset"
                           className="btn btn-danger"
-                          onClick={fnClear}
+                          onClick={() => reset()}
                           disabled={
                             isCreateSPGLLoading ||
                             isUpdateSPGLLoading ||
-                            isDeleteSPGLLoading
+                            isDeleteSPGLLoading ||
+                            !isDirty
                           }>
                           Reset
                         </button>
@@ -518,7 +479,8 @@ const GLindicator = () => {
                           disabled={
                             isCreateSPGLLoading ||
                             isUpdateSPGLLoading ||
-                            isDeleteSPGLLoading
+                            isDeleteSPGLLoading ||
+                            !isDirty
                           }>
                           {isUpdating ? 'Update' : 'Save'}
                         </button>
@@ -575,4 +537,3 @@ const GLindicator = () => {
 };
 
 export default GLindicator;
-
