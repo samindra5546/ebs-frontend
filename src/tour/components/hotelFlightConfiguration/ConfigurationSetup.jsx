@@ -24,7 +24,6 @@ import useHookForm from '../../../shared/hooks/useHookForm';
 
 const ConfigurationSetup = () => {
   const { state } = useLocation();
-  console.log('state: ', state);
 
   const navigate = useNavigate();
   const [hfConfigureId, setHfConfigureId] = useState(state?.id || null);
@@ -128,7 +127,8 @@ const ConfigurationSetup = () => {
                 const { withFlight } = this.parent; // Access the parent object
                 return withFlight ? value && value.trim() !== '' : true; // Conditionally validate
               }
-            ),
+            )
+            .nullable(),
           departFlightNumber: yup
             .string()
             .test(
@@ -138,7 +138,8 @@ const ConfigurationSetup = () => {
                 const { withFlight } = this.parent;
                 return withFlight ? value && value.trim() !== '' : true;
               }
-            ),
+            )
+            .nullable(),
           departFlightTime: yup
             .string()
             .test(
@@ -148,7 +149,8 @@ const ConfigurationSetup = () => {
                 const { withFlight } = this.parent;
                 return withFlight ? value && value.trim() !== '' : true;
               }
-            ),
+            )
+            .nullable(),
           arrivalAirName: yup
             .string()
             .test(
@@ -158,7 +160,8 @@ const ConfigurationSetup = () => {
                 const { withFlight } = this.parent;
                 return withFlight ? value && value.trim() !== '' : true;
               }
-            ),
+            )
+            .nullable(),
           arrivalFlightNumber: yup
             .string()
             .test(
@@ -168,7 +171,8 @@ const ConfigurationSetup = () => {
                 const { withFlight } = this.parent;
                 return withFlight ? value && value.trim() !== '' : true;
               }
-            ),
+            )
+            .nullable(),
           arrivalFlightTime: yup
             .string()
             .test(
@@ -179,6 +183,7 @@ const ConfigurationSetup = () => {
                 return withFlight ? value && value.trim() !== '' : true;
               }
             )
+            .nullable()
         })
       })
     )
@@ -197,14 +202,11 @@ const ConfigurationSetup = () => {
     name: 'configurationDetails'
   });
 
-  console.log('fields', fields);
-
   // create mutation
   const { mutate: createMutate, isLoading: hfSaveLoading } = usePostMutation(
     `/propertyConfiguration`,
     {
       onSuccess: (response) => {
-        console.log('response', response.data);
         setHfConfigureId(response?.data?.id);
         setCurrentValue(getValues());
       }
@@ -229,7 +231,8 @@ const ConfigurationSetup = () => {
 
     const newConfigurationDetails = configurationDetails?.map(
       (details, index) => {
-        const updatedDetailsRateRequest = propertyRateData?.map((property, i) => ({
+        const updatedDetailsRateRequest = propertyRateData
+          ?.map((property, i) => ({
             rateTypeId: property.id,
             rate: details.configurationDetailsRates[i]?.rate || null
           }))
@@ -533,6 +536,7 @@ const ConfigurationSetup = () => {
                             name={`configurationDetails.${index}.configurationChildWiseRates.infant`}
                             placeholder="Enter Amount"
                             control={control}
+                            type='number'
                             hideLabel
                           />
                         </td>
@@ -541,6 +545,7 @@ const ConfigurationSetup = () => {
                             name={`configurationDetails.${index}.configurationChildWiseRates.threeToSix`}
                             placeholder="Enter Amount"
                             control={control}
+                            type='number'
                             hideLabel
                           />
                         </td>
@@ -549,6 +554,7 @@ const ConfigurationSetup = () => {
                             name={`configurationDetails.${index}.configurationChildWiseRates.sevenToTwelve`}
                             placeholder="Enter Amount"
                             control={control}
+                            type='number'
                             hideLabel
                           />
                         </td>
