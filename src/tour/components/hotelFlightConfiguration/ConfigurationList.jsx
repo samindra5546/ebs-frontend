@@ -82,14 +82,18 @@ const ConfigurationList = () => {
     // },
     {
       key: 'code',
-      header: () => <span className="d-flex justify-content-center">Type Code</span>,
+      header: () => (
+        <span className="d-flex justify-content-center">Type Code</span>
+      ),
       cell: (p) => (
         <div className="d-flex justify-content-center"> {p.getValue()} </div>
       )
     },
     {
       key: 'propertyCategory',
-      header: () => <span className="d-flex justify-content-center">Category</span>,
+      header: () => (
+        <span className="d-flex justify-content-center">Category</span>
+      ),
       cell: (p) => {
         console.log(p);
 
@@ -103,7 +107,9 @@ const ConfigurationList = () => {
     },
     {
       key: 'validFrom',
-      header: () => <span className="d-flex justify-content-center">Valid From</span>,
+      header: () => (
+        <span className="d-flex justify-content-center">Valid From</span>
+      ),
       cell: (p) => {
         const configurationDetails = p.row.original.configurationDetails[0];
         return (
@@ -115,7 +121,9 @@ const ConfigurationList = () => {
     },
     {
       key: 'validTo',
-      header: () => <span className="d-flex justify-content-center">Valid To</span>,
+      header: () => (
+        <span className="d-flex justify-content-center">Valid To</span>
+      ),
       cell: (p) => {
         const configurationDetails = p.row.original.configurationDetails[0];
         return (
@@ -127,7 +135,9 @@ const ConfigurationList = () => {
     },
     {
       key: 'isActive',
-      header: () => <span className="d-flex justify-content-center">Active</span>,
+      header: () => (
+        <span className="d-flex justify-content-center">Active</span>
+      ),
       cell: (p) => <ActiveInactive props={p} />
     },
     {
@@ -142,8 +152,8 @@ const ConfigurationList = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu={'Special Coupon List'}
-        motherMenu="Special Coupon"
+        activeMenu={'HF Configuration List'}
+        motherMenu="HF Configuration"
       />
 
       <CreateOrBackToList path={'/hf-configuration/create'} type="create" />

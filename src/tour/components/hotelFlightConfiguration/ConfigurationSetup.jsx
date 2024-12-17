@@ -24,11 +24,14 @@ import useHookForm from '../../../shared/hooks/useHookForm';
 
 const ConfigurationSetup = () => {
   const { state } = useLocation();
+  console.log('state: ', state);
+
   const navigate = useNavigate();
   const [hfConfigureId, setHfConfigureId] = useState(state?.id || null);
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const defaultValue = {
-    detailsRequest: [
+    configurationDetails: [
       {
         validFrom: '',
         validTo: '',
@@ -36,19 +39,19 @@ const ConfigurationSetup = () => {
         departureDay: '',
         vatTaxInclude: true,
         withFlight: true,
-        propertyName: [''],
-        detailsRateRequest: [
+        propertyNames: [''],
+        configurationDetailsRates: [
           {
             rateTypeId: null,
             rate: null
           }
         ],
-        propertyConfigurationChildWiseRateRequest: {
+        configurationChildWiseRates: {
           infant: null,
           threeToSix: null,
           sevenToTwelve: null
         },
-        airlineRequest: {
+        configurationAirlines: {
           departAirName: '',
           departFlightNumber: '',
           departFlightTime: '',
@@ -60,9 +63,7 @@ const ConfigurationSetup = () => {
     ]
   };
 
-  const [currentValue, setCurrentValue] = useState(
-    state ? state : defaultValue
-  );
+  const [currentValue, setCurrentValue] = useState(state || defaultValue);
 
   const {
     data: propertyRateData,
@@ -71,17 +72,17 @@ const ConfigurationSetup = () => {
   } = useGetQuery(['propertyRateType_list'], `/propertyRateType`);
 
   const configurationSchema = yup.object().shape({
-    detailsRequest: yup.array().of(
+    configurationDetails: yup.array().of(
       yup.object().shape({
-        propertyName: yup
-          .array()
-          .of(
-            yup
-              .string()
-              .required('Property Name is required') // Ensure each property name is required
-              .min(1, 'Property Name must be at least 1 character') // Minimum length validation
-          )
-          .min(1, 'At least one Property Name is required'),
+        // propertyName: yup
+        //   .array()
+        //   .of(
+        //     yup
+        //       .string()
+        //       .required('Property Name is required') // Ensure each property name is required
+        //       .min(1, 'Property Name must be at least 1 character') // Minimum length validation
+        //   )
+        //   .min(1, 'At least one Property Name is required'),
         validFrom: yup
           .date()
           .required('Valid From is required')
@@ -110,14 +111,14 @@ const ConfigurationSetup = () => {
         //     rate: yup.number().nullable().required('Rate is required')
         //   })
         // ),
-        propertyConfigurationChildWiseRateRequest: yup.object().shape({
+        configurationChildWiseRates: yup.object().shape({
           infant: yup.number().nullable().required('Infant rate is required'),
           threeToSix: yup.number().required('Rate for 3-6 years is required'),
           sevenToTwelve: yup
             .number()
             .required('Rate for 7-12 years is required')
         }),
-        airlineRequest: yup.object().shape({
+        configurationAirlines: yup.object().shape({
           departAirName: yup
             .string()
             .test(
@@ -193,14 +194,17 @@ const ConfigurationSetup = () => {
 
   const { fields, append, remove } = useFieldArray({
     control,
-    name: 'detailsRequest'
+    name: 'configurationDetails'
   });
+
+  console.log('fields', fields);
 
   // create mutation
   const { mutate: createMutate, isLoading: hfSaveLoading } = usePostMutation(
     `/propertyConfiguration`,
     {
       onSuccess: (response) => {
+        console.log('response', response.data);
         setHfConfigureId(response?.data?.id);
         setCurrentValue(getValues());
       }
@@ -212,6 +216,7 @@ const ConfigurationSetup = () => {
     `/propertyConfiguration`,
     {
       onSuccess: (response) => {
+        console.log('response', response.data);
         setHfConfigureId(response?.data?.id);
         setCurrentValue(getValues());
       }
@@ -219,24 +224,26 @@ const ConfigurationSetup = () => {
   );
 
   const handleFormSubmit = (data) => {
-    const { detailsRequest, ...rest } = data;
+    setIsSubmitted(true);
+    const { configurationDetails, ...rest } = data;
 
-    const newDetailsRequest = detailsRequest.map((details, index) => {
-      const updatedDetailsRateRequest = propertyRateData
-        .map((property, i) => ({
-          rateTypeId: property.id,
-          rate: details.detailsRateRequest[i]?.rate || null
-        }))
-        .filter((rateRequest) => rateRequest.rate !== null);
-      return {
-        ...details,
-        detailsRateRequest: updatedDetailsRateRequest
-      };
-    });
+    const newConfigurationDetails = configurationDetails?.map(
+      (details, index) => {
+        const updatedDetailsRateRequest = propertyRateData?.map((property, i) => ({
+            rateTypeId: property.id,
+            rate: details.configurationDetailsRates[i]?.rate || null
+          }))
+          .filter((rateRequest) => rateRequest.rate !== null);
+        return {
+          ...details,
+          configurationDetailsRates: updatedDetailsRateRequest
+        };
+      }
+    );
 
     const newData = {
       ...rest,
-      detailsRequest: newDetailsRequest
+      configurationDetails: newConfigurationDetails
     };
 
     if (hfConfigureId) {
@@ -258,7 +265,29 @@ const ConfigurationSetup = () => {
   ];
 
   // if (fields.length === 0) {
-  //   append({ propertyForms: '' });
+  //   append({
+  //     validFrom: '',
+  //     validTo: '',
+  //     propertyCategory: '',
+  //     departureDay: '',
+  //     vatTaxInclude: true,
+  //     withFlight: true,
+  //     propertyName: [''],
+  //     detailsRateRequest: [{ rateTypeId: null, rate: null }],
+  //     propertyConfigurationChildWiseRateRequest: {
+  //       infant: null,
+  //       threeToSix: null,
+  //       sevenToTwelve: null
+  //     },
+  //     airlineRequest: {
+  //       departAirName: '',
+  //       departFlightNumber: '',
+  //       departFlightTime: '',
+  //       arrivalAirName: '',
+  //       arrivalFlightNumber: '',
+  //       arrivalFlightTime: ''
+  //     }
+  //   })
   // }
 
   const handleDayChange = (v, handler) => {
@@ -299,7 +328,7 @@ const ConfigurationSetup = () => {
             </div>
           </div>
           <hr />
-          {fields.map((field, index) => (
+          {fields?.map((field, index) => (
             <div key={field.id} className="card-body">
               <div className="form-validation">
                 {fields.length > 1 && ( // Hide Remove button if only one field remains
@@ -318,11 +347,11 @@ const ConfigurationSetup = () => {
                     <div key={field.id}>
                       <Controller
                         control={control}
-                        name={`detailsRequest.${index}.propertyName`}
+                        name={`configurationDetails.${index}.propertyNames`}
                         render={({ field, fieldState: { error } }) => (
                           <div>
                             <div className={``}>
-                              {field.value.map((name, subIndex) => (
+                              {field.value?.map((name, subIndex) => (
                                 <div
                                   key={subIndex}
                                   className="row justify-content-between">
@@ -394,7 +423,7 @@ const ConfigurationSetup = () => {
                     <CustomConfirmationCheck
                       label="Price Include VAT & Tax"
                       isRequired
-                      name={`detailsRequest.${index}.vatTaxInclude`}
+                      name={`configurationDetails.${index}.vatTaxInclude`}
                       type="switch"
                       control={control}
                       inlineLabel={true}
@@ -443,8 +472,11 @@ const ConfigurationSetup = () => {
                         <td>
                           <CustomDatePicker
                             isRequired
-                            name={`detailsRequest.${index}.validFrom`}
+                            name={`configurationDetails.${index}.validFrom`}
                             control={control}
+                            min={
+                              hfConfigureId || isSubmitted ? null : new Date()
+                            }
                             hideLabel
                           />
                         </td>
@@ -452,14 +484,17 @@ const ConfigurationSetup = () => {
                           {' '}
                           <CustomDatePicker
                             isRequired
-                            name={`detailsRequest.${index}.validTo`}
+                            name={`configurationDetails.${index}.validTo`}
+                            min={
+                              hfConfigureId || isSubmitted ? null : new Date()
+                            }
                             control={control}
                             hideLabel
                           />
                         </td>
                         <td>
                           <CustomInput
-                            name={`detailsRequest.${index}.propertyCategory`}
+                            name={`configurationDetails.${index}.propertyCategory`}
                             placeholder="Enter Category"
                             isRequired
                             control={control}
@@ -470,7 +505,7 @@ const ConfigurationSetup = () => {
                           <CustomSelect
                             control={control}
                             // defaultValue={stepOneData?.selectionOfDays}
-                            name={`detailsRequest.${index}.departureDay`}
+                            name={`configurationDetails.${index}.departureDay`}
                             label="Departure Days"
                             options={days?.map((day) => ({
                               value: day.value,
@@ -485,7 +520,7 @@ const ConfigurationSetup = () => {
                         {propertyRateData?.map((d, i) => (
                           <td scope="col" className="text-center" key={d.id}>
                             <CustomInput
-                              name={`detailsRequest.${index}.detailsRateRequest[${i}].rate`}
+                              name={`configurationDetails.${index}.configurationDetailsRates[${i}].rate`}
                               // defaultValue={d.title}
                               placeholder="Enter Amount"
                               control={control}
@@ -495,7 +530,7 @@ const ConfigurationSetup = () => {
                         ))}
                         <td>
                           <CustomInput
-                            name={`detailsRequest.${index}.propertyConfigurationChildWiseRateRequest.infant`}
+                            name={`configurationDetails.${index}.configurationChildWiseRates.infant`}
                             placeholder="Enter Amount"
                             control={control}
                             hideLabel
@@ -503,7 +538,7 @@ const ConfigurationSetup = () => {
                         </td>
                         <td>
                           <CustomInput
-                            name={`detailsRequest.${index}.propertyConfigurationChildWiseRateRequest.threeToSix`}
+                            name={`configurationDetails.${index}.configurationChildWiseRates.threeToSix`}
                             placeholder="Enter Amount"
                             control={control}
                             hideLabel
@@ -511,7 +546,7 @@ const ConfigurationSetup = () => {
                         </td>
                         <td>
                           <CustomInput
-                            name={`detailsRequest.${index}.propertyConfigurationChildWiseRateRequest.sevenToTwelve`}
+                            name={`configurationDetails.${index}.configurationChildWiseRates.sevenToTwelve`}
                             placeholder="Enter Amount"
                             control={control}
                             hideLabel
@@ -534,16 +569,16 @@ const ConfigurationSetup = () => {
                       role="switch"
                       className="form-check-input"
                       type="checkbox"
-                      {...register(`detailsRequest.${index}.withFlight`)}
+                      {...register(`configurationDetails.${index}.withFlight`)}
                     />
                   </div>
                 </div>
-                {watch(`detailsRequest.${index}.withFlight`) && (
+                {watch(`configurationDetails.${index}.withFlight`) && (
                   <div>
                     <div className="row">
                       <div className="col-lg-6 mb-3">
                         <CustomInput
-                          name={`detailsRequest.${index}.airlineRequest.departAirName`}
+                          name={`configurationDetails.${index}.configurationAirlines.departAirName`}
                           label="Departure Airline Name"
                           placeholder="Enter Airline Name"
                           control={control}
@@ -551,7 +586,7 @@ const ConfigurationSetup = () => {
                       </div>
                       <div className="col-lg-6 mb-3">
                         <CustomInput
-                          name={`detailsRequest.${index}.airlineRequest.departFlightNumber`}
+                          name={`configurationDetails.${index}.configurationAirlines.departFlightNumber`}
                           label="Departure Flight Number"
                           placeholder="Enter Flight Number"
                           control={control}
@@ -563,7 +598,7 @@ const ConfigurationSetup = () => {
                       <div className="col-lg-6 mb-3">
                         <CustomInput
                           control={control}
-                          name={`detailsRequest.${index}.airlineRequest.departFlightTime`}
+                          name={`configurationDetails.${index}.configurationAirlines.departFlightTime`}
                           label="Depart Flight Time"
                           type="time"
                           isClearable
@@ -572,7 +607,7 @@ const ConfigurationSetup = () => {
                       <div className="col-lg-6 mb-3">
                         <CustomInput
                           control={control}
-                          name={`detailsRequest.${index}.airlineRequest.arrivalFlightTime`}
+                          name={`configurationDetails.${index}.configurationAirlines.arrivalFlightTime`}
                           label="Arrival Flight Time"
                           type="time"
                           isClearable
@@ -583,7 +618,7 @@ const ConfigurationSetup = () => {
                     <div className="row">
                       <div className="col-lg-6 mb-3">
                         <CustomInput
-                          name={`detailsRequest.${index}.airlineRequest.arrivalAirName`}
+                          name={`configurationDetails.${index}.configurationAirlines.arrivalAirName`}
                           label="Arrival Airline Name"
                           placeholder="Enter Airline Name"
                           control={control}
@@ -591,7 +626,7 @@ const ConfigurationSetup = () => {
                       </div>
                       <div className="col-lg-6 mb-3">
                         <CustomInput
-                          name={`detailsRequest.${index}.airlineRequest.arrivalFlightNumber`}
+                          name={`configurationDetails.${index}.configurationAirlines.arrivalFlightNumber`}
                           label="Arrival Flight Number"
                           placeholder="Enter Flight Number"
                           control={control}
@@ -632,14 +667,19 @@ const ConfigurationSetup = () => {
                   departureDay: '',
                   vatTaxInclude: true,
                   withFlight: true,
-                  propertyName: [''],
-                  detailsRateRequest: [{ rateTypeId: null, rate: null }],
-                  propertyConfigurationChildWiseRateRequest: {
+                  propertyNames: [''],
+                  configurationDetailsRates: [
+                    {
+                      rateTypeId: null,
+                      rate: null
+                    }
+                  ],
+                  configurationChildWiseRates: {
                     infant: null,
                     threeToSix: null,
                     sevenToTwelve: null
                   },
-                  airlineRequest: {
+                  configurationAirlines: {
                     departAirName: '',
                     departFlightNumber: '',
                     departFlightTime: '',
