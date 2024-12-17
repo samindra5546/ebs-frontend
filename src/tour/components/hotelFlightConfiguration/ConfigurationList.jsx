@@ -11,8 +11,6 @@ import {
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 
-// import { dateFormatterWithTime } from '../../../shared/utils/dateFormatter';
-
 const ConfigurationList = () => {
   const { data, isLoading, refetch } = useGetQuery(
     ['property_configuration_list'],
@@ -45,41 +43,6 @@ const ConfigurationList = () => {
   };
 
   const columnsData = [
-    // {
-    //   key: 'propertyNameMappings',
-    //   header: () => <span>Property Names</span>,
-    //   cell: (p) => {
-    //     const configurationDetails = p.row.original.configurationDetails[0];
-    //     return (
-    //       <div className="d-flex justify-content-center">
-    //         {configurationDetails.propertyNameMappings
-    //           ?.map((item) => item)
-    //           ?.join(', ')}
-    //       </div>
-    //     );
-    //   }
-    // },
-    // {
-    //   key: 'vatTaxInclude',
-    //   header: () => <span>Price Include VAT & Tax</span>,
-    //   cell: (p) => <ActiveInactive props={p} />
-    //   // cell: (p) => {
-    //   //   const configurationDetails = p.row.original.configurationDetails[0]
-    //   //   return (
-    //   //      <ActiveInactive props={configurationDetails.vatTaxInclude} />
-    //   //   )
-    //   // }
-    //   // cell: (p) => {
-    //   //   console.log(p);
-
-    //   //   const configurationDetails = p.row.original.configurationDetails[0];
-    //   //   return (
-    //   //     <div className="d-flex justify-content-center">
-    //   //       {configurationDetails.propertyCategory}
-    //   //     </div>
-    //   //   );
-    //   // }
-    // },
     {
       key: 'code',
       header: () => (
@@ -95,8 +58,6 @@ const ConfigurationList = () => {
         <span className="d-flex justify-content-center">Category</span>
       ),
       cell: (p) => {
-        console.log(p);
-
         const configurationDetails = p.row.original.configurationDetails[0];
         return (
           <div className="d-flex justify-content-center">

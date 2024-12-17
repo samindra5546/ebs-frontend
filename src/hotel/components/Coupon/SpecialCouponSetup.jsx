@@ -16,8 +16,6 @@ import useHookForm from '../../../shared/hooks/useHookForm';
 
 const SpecialCouponSetup = () => {
   const { state } = useLocation();
-  console.log('state: ',state);
-
   const navigate = useNavigate();
   const [couponId, setCouponId] = useState(state?.id);
   const [isSubmitted, setIsSubmitted] = useState(false);

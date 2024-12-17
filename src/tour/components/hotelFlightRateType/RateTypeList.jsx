@@ -20,7 +20,6 @@ const RateTypeList = () => {
     ['propertyRateType_list'],
     `/propertyRateType`
   );
-  console.log('🚀 ~ RateTypeList ~ data:', data);
 
   const rateTypeActionFn = (tableInstance) => {
     const navigate = useNavigate();
