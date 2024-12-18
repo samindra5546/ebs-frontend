@@ -24,7 +24,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import CommonInputFields from '../../components/common/CommonInputFields';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
+import { allowOnlyIntegerNumber, isEmptyObject } from '../../utils/commonFunc';
 
 const GroupWiseSupplierCodeRange = () => {
   const { CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
@@ -80,9 +80,8 @@ const GroupWiseSupplierCodeRange = () => {
     handleSubmit,
     reset,
     control,
-    setValue,
     clearErrors,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(
       yup.object().shape({
@@ -90,7 +89,7 @@ const GroupWiseSupplierCodeRange = () => {
           .string()
           .required('Group is required.')
           .test(
-            'max-length-twoH',
+            'max-length-two',
             'group length cannot be greater than 200 Character',
             (value) => value?.length <= 200
           ),
@@ -119,18 +118,17 @@ const GroupWiseSupplierCodeRange = () => {
       from: '',
       to: ''
     },
-    values:
-      Object.keys(editableItem)?.length > 0
-        ? {
-            group: editableItem?.group,
-            from: editableItem?.from,
-            to: editableItem?.to
-          }
-        : {
-            group: '',
-            from: '',
-            to: ''
-          }
+    values: !isEmptyObject(editableItem)
+      ? {
+          group: editableItem?.group,
+          from: editableItem?.from?.toString(),
+          to: editableItem?.to?.toString()
+        }
+      : {
+          group: '',
+          from: '',
+          to: ''
+        }
   });
 
   const onSuccess = (message) => {
@@ -170,24 +168,23 @@ const GroupWiseSupplierCodeRange = () => {
   };
 
   const onSubmit = (data) => {
+    data.id = editableItem?.id;
+
+    const payload = {
+      ...data,
+      from: parseInt(data?.from),
+      to: parseInt(data?.to)
+    };
+
     if (isUpdating) {
-      data.id = editableItem?.id;
-      updateSupplierCodeRangeMutate(data);
+      updateSupplierCodeRangeMutate(payload);
     } else {
-      createSupplierCodeRangeMutate(data);
+      createSupplierCodeRangeMutate(payload);
     }
   };
 
   // clear form data
-  const fnClear = () => {
-    if (isUpdating) {
-      setValue('group', editableItem?.group);
-      setValue('from', editableItem?.from);
-      setValue('to', editableItem?.to);
-    } else {
-      reset();
-    }
-  };
+  const fnClear = () => reset();
 
   //actions
   const actionIcons = [
@@ -226,14 +223,14 @@ const GroupWiseSupplierCodeRange = () => {
     <>
       <PageTitle
         motherMenu={CONFIG_TITLE_TXT}
-        activeMenu={'Group Wise Supplier Code Range'}
+        activeMenu={'Supplier Code Range'}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Group Wise Supplier Code Range'}
+              title={'Supplier Code Range'}
               handleAdd={handleAddBtn}
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
@@ -249,10 +246,7 @@ const GroupWiseSupplierCodeRange = () => {
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
-                    <h3>
-                      {isUpdating ? 'Update' : 'Add'} Group Wise Supplier Code
-                      Range Info
-                    </h3>
+                    <h3>{isUpdating ? 'Update' : 'Add'} Supplier Code Range</h3>
                     <div onClick={modalClose}>
                       <MdClose style={{ cursor: 'pointer' }} size={16} />
                     </div>
@@ -333,13 +327,14 @@ const GroupWiseSupplierCodeRange = () => {
 
                       <div className="d-flex justify-content-end gap-3 mt-4">
                         <button
-                          type="button"
+                          type="reset"
                           className="btn btn-danger"
                           onClick={fnClear}
                           disabled={
                             isCreateSupplierCodeRangeLoading ||
                             isUpdateSupplierCodeRangeLoading ||
-                            isDeleteSupplierCodeRangeLoading
+                            isDeleteSupplierCodeRangeLoading ||
+                            !isDirty
                           }>
                           Reset
                         </button>
@@ -350,7 +345,8 @@ const GroupWiseSupplierCodeRange = () => {
                           disabled={
                             isCreateSupplierCodeRangeLoading ||
                             isUpdateSupplierCodeRangeLoading ||
-                            isDeleteSupplierCodeRangeLoading
+                            isDeleteSupplierCodeRangeLoading ||
+                            !isDirty
                           }>
                           {isUpdating ? 'Update' : 'Save'}
                         </button>
