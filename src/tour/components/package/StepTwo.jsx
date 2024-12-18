@@ -370,68 +370,69 @@ const StepTwo = ({
                     </div>
                   </div>
 
-                  <div
-                    className={`mt-3 mb-4 ${getValues(`configurationDetails.${index}.withFlight`) ? 'd-block' : 'd-none'}`}>
-                    <h4 className="text-center">Airlines Configuration</h4>
+                  {getValues(`configurationDetails.${index}.withFlight`) && (
+                    <div className="mt-3 mb-4">
+                      <h4 className="text-center">Airlines Configuration</h4>
 
-                    <div className="row mt-3 gy-3 gx-4">
-                      <div className="col-lg-6">
-                        <CustomInput
-                          name={`configurationDetails.${index}.departAirName`}
-                          label="Departure Airlines Name"
-                          control={control}
-                          conditions={{ disabled: true }}
-                        />
-                      </div>
+                      <div className="row mt-3 gy-3 gx-4">
+                        <div className="col-lg-6">
+                          <CustomInput
+                            name={`configurationDetails.${index}.departAirName`}
+                            label="Departure Airline Name"
+                            control={control}
+                            conditions={{ disabled: true }}
+                          />
+                        </div>
 
-                      <div className="col-lg-6">
-                        <CustomInput
-                          name={`configurationDetails.${index}.arrivalAirName`}
-                          label="Arrival Airlines Name"
-                          control={control}
-                          conditions={{ disabled: true }}
-                        />
-                      </div>
+                        <div className="col-lg-6">
+                          <CustomInput
+                            name={`configurationDetails.${index}.arrivalAirName`}
+                            label="Arrival Airline Name"
+                            control={control}
+                            conditions={{ disabled: true }}
+                          />
+                        </div>
 
-                      <div className="col-lg-6">
-                        <CustomInput
-                          name={`configurationDetails.${index}.departFlightNumber`}
-                          label="Departure Flight Number"
-                          control={control}
-                          conditions={{ disabled: true }}
-                        />
-                      </div>
+                        <div className="col-lg-6">
+                          <CustomInput
+                            name={`configurationDetails.${index}.departFlightNumber`}
+                            label="Departure Flight Number"
+                            control={control}
+                            conditions={{ disabled: true }}
+                          />
+                        </div>
 
-                      <div className="col-lg-6">
-                        <CustomInput
-                          name={`configurationDetails.${index}.arrivalFlightNumber`}
-                          label="Arrival Flight Number"
-                          control={control}
-                          conditions={{ disabled: true }}
-                        />
-                      </div>
+                        <div className="col-lg-6">
+                          <CustomInput
+                            name={`configurationDetails.${index}.arrivalFlightNumber`}
+                            label="Arrival Flight Number"
+                            control={control}
+                            conditions={{ disabled: true }}
+                          />
+                        </div>
 
-                      <div className="col-lg-6">
-                        <CustomDatePicker
-                          name={`configurationDetails.${index}.departFlightTime`}
-                          label="Departure Flight Time"
-                          control={control}
-                          dateOnly
-                          disabled
-                        />
-                      </div>
+                        <div className="col-lg-6">
+                          <CustomDatePicker
+                            name={`configurationDetails.${index}.departFlightTime`}
+                            label="Departure Flight Time"
+                            control={control}
+                            dateOnly
+                            disabled
+                          />
+                        </div>
 
-                      <div className="col-lg-6">
-                        <CustomDatePicker
-                          name={`configurationDetails.${index}.arrivalFlightTime`}
-                          label="Arrival Flight Time"
-                          control={control}
-                          dateOnly
-                          disabled
-                        />
+                        <div className="col-lg-6">
+                          <CustomDatePicker
+                            name={`configurationDetails.${index}.arrivalFlightTime`}
+                            label="Arrival Flight Time"
+                            control={control}
+                            dateOnly
+                            disabled
+                          />
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               ))}
             </div>
