@@ -25,6 +25,8 @@ import styles from '../chequeManagement/common.module.css';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import CommonInputFields from '../../components/common/CommonInputFields';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
 const VoucherTypeParticularMap = () => {
   const {
@@ -54,6 +56,16 @@ const VoucherTypeParticularMap = () => {
       operationId: yup.string().trim().required('Select an operation'),
       voucherTypeId: yup.string().trim().required('Select a voucher type'),
       voucherParticularId: yup.string().trim().required('Select a particular'),
+      postingKeyId: yup.string().trim().required('Select a posting key'),
+      isSPGL: yup.boolean().required(),
+      glIndicatorId: yup
+        .string()
+        .trim()
+        .when('isSPGL', {
+          is: true,
+          then: (schema) => schema.required('Select a SPGL'),
+          otherwise: (schema) => schema.notRequired()
+        })
       // transactionType: yup.string().trim().required('Select Document Type')
     })
     .required();
@@ -114,6 +126,8 @@ const VoucherTypeParticularMap = () => {
       operationId: editableItem?.operationId,
       voucherTypeId: editableItem?.voucherTypeId,
       voucherParticularId: editableItem?.voucherParticularId,
+      postingKeyId: editableItem?.postingKeyId,
+      glIndicatorId: editableItem?.glIndicatorId
       // transactionType: editableItem?.transactionType
     }
   });
@@ -148,11 +162,24 @@ const VoucherTypeParticularMap = () => {
     }
   };
 
+  const parseToIntOrNull = (value) => {
+    return value && !isNaN(parseInt(value)) ? parseInt(value, 10) : null;
+  };
+
   const onSubmit = (data) => {
+    const formData = {
+      voucherTypeId: parseToIntOrNull(data.voucherTypeId),
+      voucherParticularId: parseToIntOrNull(data.voucherParticularId),
+      postingKeyId: parseToIntOrNull(data.postingKeyId),
+      operationId: parseToIntOrNull(data.operationId),
+      glIndicatorId: parseToIntOrNull(data.glIndicatorId)
+    };
+
     if (isUpdating) {
-      data.id = editableItem?.id;
-      UpdateVoucher(data);
+      formData.id = editableItem?.id;
+      UpdateVoucher(formData);
     }
+
     // else {
     //   AddVoucher(data);
     // }
@@ -171,7 +198,7 @@ const VoucherTypeParticularMap = () => {
     // }
   };
 
-  // Get operation dropdown list
+  //-------------- Get operation dropdown list --------------
   const { data: operationDropdownList } = useGET(
     API.DROPDOWN_OPERATION,
     null,
@@ -183,7 +210,7 @@ const VoucherTypeParticularMap = () => {
       name: item.name
     })) ?? [];
 
-  // Get voucher type dropdown list
+  //-------------- Get voucher type dropdown list --------------
   const { data: voucherTypeDropdownList } = useGET(
     `${API.DROPDOWN_VOUCHER_TYPE}?operationId=${watch('operationId')}`,
     null,
@@ -195,7 +222,7 @@ const VoucherTypeParticularMap = () => {
       name: `${item.name} - (${item?.code})`
     })) ?? [];
 
-  // Get voucher particular dropdown list
+  //-------------- Get voucher particular dropdown list --------------
   const { data: voucherParticularDropdownList } = useGET(
     API.DROPDOWN_VOUCHER_PARTICULAR,
     null,
@@ -207,6 +234,9 @@ const VoucherTypeParticularMap = () => {
       id: item.id,
       name: `${item.name} - (${item?.code})`
     })) ?? [];
+
+  //-------------- Get posting key dropdown list --------------
+  const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
 
   // const TransactionTypeOption = [
   //   {
@@ -330,6 +360,69 @@ const VoucherTypeParticularMap = () => {
     hasViewPermission
   );
 
+  const fields = [
+    // `voucherParticularListDtos[${index}].voucherParticularId`
+    {
+      label: 'Select Operation',
+      name: 'operationId',
+      options: OperationOptions
+    },
+    {
+      label: 'Select Voucher Type',
+      name: 'voucherTypeId',
+      options: VoucherTypeOptions
+    },
+    {
+      label: 'Select Voucher Particular',
+      name: 'voucherParticularId',
+      options: ParticularTypeOptions
+    },
+    {
+      label: 'Select Posting Key',
+      name: 'postingKeyId',
+      options: postingKeyList?.data
+    },
+    {
+      label: 'Select SPGL',
+      name: 'glIndicatorId'
+      // options: SPGLoptions
+    }
+  ];
+
+  const handleChange = async (data, field) => {
+    if (field?.name === 'operationId') {
+      setValue(`voucherTypeId`, null);
+    }
+
+    if (field?.name === 'voucherParticularId') {
+      setValue(`glIndicatorId`, null);
+      setValue(`postingKeyId`, null);
+    }
+
+    if (field?.name === 'postingKeyId') {
+      setValue(`glIndicatorId`, null);
+      setValue(`spglTypeId`, data?.type);
+      setValue(`isSPGL`, data?.isSPGL);
+
+      if (data?.isSPGL) {
+        const spglDropdownResp = await accountingAxiosInstance.get(
+          `${API.SP_CODE_DD}?spglTypeId=${data?.type}`
+        );
+        const SPGLlist = spglDropdownResp?.data ?? '';
+
+        const SPGLoptions =
+          SPGLlist?.data?.map((item) => ({
+            id: item.id,
+            name: `${item.indicator} - (${item?.name})`
+          })) ?? [];
+
+        setValue(`spglOptions`, SPGLoptions);
+      } else {
+        setValue(`spglOptions`, []);
+      }
+    }
+  };
+
   return (
     <>
       <PageTitle
@@ -394,7 +487,38 @@ const VoucherTypeParticularMap = () => {
 
                   <form onSubmit={handleSubmit(onSubmit)}>
                     <>
-                      <div className="form-group mb-2 row">
+                      {fields.map((field, locIndex) => (
+                        <div key={locIndex}>
+                          <CommonInputFields
+                            label={field?.label}
+                            name={field?.name}
+                            // options={field?.options}
+                            options={
+                              field?.name === 'glIndicatorId'
+                                ? watch(`spglOptions`)
+                                : field?.options
+                            }
+                            onChangeHandler={(data) =>
+                              handleChange(data, field)
+                            }
+                            // nestedData
+                            errors={errors}
+                            control={control}
+                            type={'searchableDropdown'}
+                            labelKey={'name'}
+                            valueKey={'id'}
+                            floatingLabel={true}
+                            required={true}
+                            isClearable={true}
+                            // optionMaxWidth={'400px'}
+                            {...(field?.name === 'glIndicatorId' && {
+                              readOnly: !watch(`isSPGL`)
+                            })}
+                          />
+                        </div>
+                      ))}
+
+                      {/* <div className="form-group mb-2 row">
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-operationId">
@@ -527,7 +651,7 @@ const VoucherTypeParticularMap = () => {
                             </p>
                           )}
                         </div>
-                      </div>
+                      </div> */}
 
                       {/* <div className="form-group mb-2 row">
                         <label

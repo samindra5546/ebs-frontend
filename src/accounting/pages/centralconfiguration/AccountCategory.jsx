@@ -24,6 +24,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import CommonInputFields from '../../components/common/CommonInputFields';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { isEmptyObject } from '../../utils/commonFunc';
 import { booleanOptions } from '../../utils/constants';
 
 const AccountCategory = () => {
@@ -100,7 +101,7 @@ const AccountCategory = () => {
     control,
     setValue,
     clearErrors,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(
       yup.object().shape({
@@ -134,7 +135,7 @@ const AccountCategory = () => {
       accountNoPrefix: ''
     },
     values:
-      Object.keys(editableItem)?.length > 0
+      !isEmptyObject(editableItem)
         ? {
             categoryName: editableItem?.categoryName,
             categoryCode: editableItem?.categoryCode,
@@ -195,19 +196,7 @@ const AccountCategory = () => {
   };
 
   // clear form data
-  const fnClear = () => {
-    if (isUpdating) {
-      setValue('categoryName', editableItem?.categoryName);
-      setValue('categoryCode', editableItem?.categoryCode);
-      setValue(
-        'isRequiredForManualSetup',
-        editableItem?.isRequiredForManualSetup
-      );
-      setValue('accountNoPrefix', editableItem?.accountNoPrefix);
-    } else {
-      reset();
-    }
-  };
+  const fnClear = () => reset();
 
   //actions
   const actionIcons = [
@@ -342,6 +331,12 @@ const AccountCategory = () => {
                             dataValue="code"
                             dataLabel="name"
                             placeholder={'Select a value'}
+                            getSelectedValue={(obj) =>
+                              obj &&
+                              setValue('isRequiredForManualSetup', obj?.code, {
+                                shouldDirty: true
+                              })
+                            }
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -376,13 +371,14 @@ const AccountCategory = () => {
 
                       <div className="d-flex justify-content-end gap-3 mt-4">
                         <button
-                          type="button"
+                          type="reset"
                           className="btn btn-danger"
                           onClick={fnClear}
                           disabled={
                             isCreateAccountCategoryLoading ||
                             isUpdateAccountCategoryLoading ||
-                            isDeleteAccountCategoryLoading
+                            isDeleteAccountCategoryLoading ||
+                            !isDirty
                           }>
                           Reset
                         </button>
@@ -393,7 +389,8 @@ const AccountCategory = () => {
                           disabled={
                             isCreateAccountCategoryLoading ||
                             isUpdateAccountCategoryLoading ||
-                            isDeleteAccountCategoryLoading
+                            isDeleteAccountCategoryLoading ||
+                            !isDirty
                           }>
                           {isUpdating ? 'Update' : 'Save'}
                         </button>
