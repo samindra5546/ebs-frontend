@@ -56,6 +56,19 @@ const Journals = ({
   const [allGlFiltered, setAllGlFiltered] = useState([]);
   const [modalName, setModalName] = useState('');
   const [tempName, setTempName] = useState('');
+  
+  const [isResponsive, setIsResponsive] = useState(window.innerWidth <= 1980);
+  useEffect(() => {
+    const handleResize = () => {
+      setIsResponsive(window.innerWidth <= 1980);
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
 
   const postingKeyCategoryTypesMap = new Map([
     ['/supplier-invoice', 1],
@@ -1836,7 +1849,7 @@ const Journals = ({
               )}
 
               {section?.name === 'journalDetails' && (
-                <Table responsive>
+                <Table responsive={isResponsive}>
                   <thead className="thead-primary">
                     <tr>
                       <th className="text-center" style={{ width: '2%' }}>
