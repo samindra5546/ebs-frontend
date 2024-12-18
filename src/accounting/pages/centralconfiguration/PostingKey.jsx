@@ -24,7 +24,11 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import CommonInputFields from '../../components/common/CommonInputFields';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { booleanOptions, postingKeyTypes, postingKeyTypesMap } from '../../utils/constants';
+import {
+  booleanOptions,
+  postingKeyTypes,
+  postingKeyTypesMap
+} from '../../utils/constants';
 // import styles from './common.module.css';
 
 const PostingKey = () => {
@@ -133,12 +137,11 @@ const PostingKey = () => {
   ];
 
   const {
-    register,
     handleSubmit,
     reset,
     control,
     setValue,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(
       yup.object().shape({
@@ -182,6 +185,20 @@ const PostingKey = () => {
             type: 1
           }
   });
+
+  // get selected values
+  const getSelectedValuesForIsSPGL = (obj) => {
+    if (!obj) return;
+    setValue('isSPGL', obj?.code, { shouldDirty: true });
+  };
+  const getSelectedValuesForIsDebit = (obj) => {
+    if (!obj) return;
+    setValue('isDebit', obj?.code, { shouldDirty: true });
+  };
+  const getSelectedValuesForPostingKeyType = (obj) => {
+    if (!obj) return;
+    setValue('type', obj?.code, { shouldDirty: true });
+  };
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -231,11 +248,11 @@ const PostingKey = () => {
   // clear form data
   const fnClear = () => {
     if (isUpdating) {
-      setValue('name', editableItem?.name);
-      setValue('code', editableItem?.code);
-      setValue('isSPGL', editableItem?.isSPGL);
-      setValue('isDebit', editableItem?.isDebit);
-      setValue('type', editableItem?.type);
+      setValue('name', editableItem?.name, { shouldDirty: true });
+      setValue('code', editableItem?.code, { shouldDirty: true });
+      setValue('isSPGL', editableItem?.isSPGL, { shouldDirty: true });
+      setValue('isDebit', editableItem?.isDebit, { shouldDirty: true });
+      setValue('type', editableItem?.type, { shouldDirty: true });
     } else {
       reset();
     }
@@ -307,7 +324,7 @@ const PostingKey = () => {
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
-                    <h3>{isUpdating ? "Update" : "Add"} Posting Key Info</h3>
+                    <h3>{isUpdating ? 'Update' : 'Add'} Posting Key Info</h3>
                     <div
                       onClick={modalClose}
                       // className={styles.hoverEffectPointer}
@@ -377,10 +394,11 @@ const PostingKey = () => {
                             control={control}
                             name={'isSPGL'}
                             type={'dropdown'}
-                            options={(booleanOptions())}
+                            options={booleanOptions()}
                             dataValue="code"
                             dataLabel="name"
                             placeholder={'Select a value'}
+                            getSelectedValue={getSelectedValuesForIsSPGL}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -407,6 +425,8 @@ const PostingKey = () => {
                             dataValue="code"
                             dataLabel="name"
                             placeholder={'Select a value'}
+                            shouldDirty={true}
+                            getSelectedValue={getSelectedValuesForIsDebit}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -433,6 +453,9 @@ const PostingKey = () => {
                             dataValue="code"
                             dataLabel="name"
                             placeholder={'Select a value'}
+                            getSelectedValue={
+                              getSelectedValuesForPostingKeyType
+                            }
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -449,7 +472,9 @@ const PostingKey = () => {
                           onClick={fnClear}
                           disabled={
                             isCreatePostingKeyLoading ||
-                            isUpdatePostingKeyLoading || isDeletePostingKeyLoading
+                            isUpdatePostingKeyLoading ||
+                            isDeletePostingKeyLoading ||
+                            !isDirty
                           }>
                           Reset
                         </button>
@@ -459,7 +484,9 @@ const PostingKey = () => {
                           className="btn btn-primary"
                           disabled={
                             isCreatePostingKeyLoading ||
-                            isUpdatePostingKeyLoading|| isDeletePostingKeyLoading
+                            isUpdatePostingKeyLoading ||
+                            isDeletePostingKeyLoading ||
+                            !isDirty
                           }>
                           {isUpdating ? 'Update' : 'Save'}
                         </button>
