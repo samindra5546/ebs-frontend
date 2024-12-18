@@ -24,7 +24,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import CommonInputFields from '../../components/common/CommonInputFields';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
+import { allowOnlyIntegerNumber, isEmptyObject } from '../../utils/commonFunc';
 
 const GroupWiseCustomerCodeRange = () => {
   const { CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
@@ -73,16 +73,15 @@ const GroupWiseCustomerCodeRange = () => {
       name: 'group',
       type: 'text',
       placeholder: 'Enter Group'
-    },
+    }
   ];
 
   const {
     handleSubmit,
     reset,
     control,
-    setValue,
     clearErrors,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(
       yup.object().shape({
@@ -119,18 +118,17 @@ const GroupWiseCustomerCodeRange = () => {
       from: '',
       to: ''
     },
-    values:
-      Object.keys(editableItem)?.length > 0
-        ? {
-            group: editableItem?.group,
-            from: editableItem?.from,
-            to: editableItem?.to
-          }
-        : {
-            group: '',
-            from: '',
-            to: '',
-          }
+    values: !isEmptyObject(editableItem)
+      ? {
+          group: editableItem?.group,
+          from: editableItem?.from?.toString(),
+          to: editableItem?.to?.toString()
+        }
+      : {
+          group: '',
+          from: '',
+          to: ''
+        }
   });
 
   const onSuccess = (message) => {
@@ -170,24 +168,23 @@ const GroupWiseCustomerCodeRange = () => {
   };
 
   const onSubmit = (data) => {
+    data.id = editableItem?.id;
+
+    const payload = {
+      ...data,
+      from: parseInt(data?.from),
+      to: parseInt(data?.to)
+    };
+
     if (isUpdating) {
-      data.id = editableItem?.id;
-      updateCustomerCodeRangeMutate(data);
+      updateCustomerCodeRangeMutate(payload);
     } else {
-      createCustomerCodeRangeMutate(data);
+      createCustomerCodeRangeMutate(payload);
     }
   };
 
   // clear form data
-  const fnClear = () => {
-    if (isUpdating) {
-      setValue('group', editableItem?.group);
-      setValue('from', editableItem?.from);
-      setValue('to', editableItem?.to);
-    } else {
-      reset();
-    }
-  };
+  const fnClear = () => reset();
 
   //actions
   const actionIcons = [
@@ -226,14 +223,14 @@ const GroupWiseCustomerCodeRange = () => {
     <>
       <PageTitle
         motherMenu={CONFIG_TITLE_TXT}
-        activeMenu={'Group Wise Customer Code Range'}
+        activeMenu={'Customer Code Range'}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Group Wise Customer Code Range'}
+              title={'Customer Code Range'}
               handleAdd={handleAddBtn}
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
@@ -249,9 +246,7 @@ const GroupWiseCustomerCodeRange = () => {
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
-                    <h3>
-                      {isUpdating ? 'Update' : 'Add'} Group Wise Customer Code Range Info
-                    </h3>
+                    <h3>{isUpdating ? 'Update' : 'Add'} Customer Code Range</h3>
                     <div onClick={modalClose}>
                       <MdClose style={{ cursor: 'pointer' }} size={16} />
                     </div>
@@ -332,13 +327,14 @@ const GroupWiseCustomerCodeRange = () => {
 
                       <div className="d-flex justify-content-end gap-3 mt-4">
                         <button
-                          type="button"
+                          type="reset"
                           className="btn btn-danger"
                           onClick={fnClear}
                           disabled={
                             isCreateCustomerCodeRangeLoading ||
                             isUpdateCustomerCodeRangeLoading ||
-                            isDeleteCustomerCodeRangeLoading
+                            isDeleteCustomerCodeRangeLoading ||
+                            !isDirty
                           }>
                           Reset
                         </button>
@@ -349,7 +345,8 @@ const GroupWiseCustomerCodeRange = () => {
                           disabled={
                             isCreateCustomerCodeRangeLoading ||
                             isUpdateCustomerCodeRangeLoading ||
-                            isDeleteCustomerCodeRangeLoading
+                            isDeleteCustomerCodeRangeLoading ||
+                            !isDirty
                           }>
                           {isUpdating ? 'Update' : 'Save'}
                         </button>

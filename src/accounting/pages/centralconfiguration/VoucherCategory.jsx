@@ -24,7 +24,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import CommonInputFields from '../../components/common/CommonInputFields';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
+import { allowOnlyIntegerNumber, isEmptyObject } from '../../utils/commonFunc';
 import { postingKeyTypes, postingKeyTypesMap } from '../../utils/constants';
 
 const VoucherCategory = () => {
@@ -111,7 +111,7 @@ const VoucherCategory = () => {
     control,
     setValue,
     clearErrors,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(
       yup.object().shape({
@@ -155,22 +155,21 @@ const VoucherCategory = () => {
       fromRange: '',
       toRange: ''
     },
-    values:
-      Object.keys(editableItem)?.length > 0
-        ? {
-            name: editableItem?.name,
-            code: editableItem?.code,
-            type: editableItem?.type,
-            fromRange: editableItem?.fromRange,
-            toRange: editableItem?.toRange
-          }
-        : {
-            name: '',
-            code: '',
-            fromRange: '',
-            toRange: '',
-            type: 1
-          }
+    values: !isEmptyObject(editableItem)
+      ? {
+          name: editableItem?.name,
+          code: editableItem?.code,
+          type: editableItem?.type,
+          fromRange: editableItem?.fromRange?.toString(),
+          toRange: editableItem?.toRange?.toString()
+        }
+      : {
+          name: '',
+          code: '',
+          fromRange: '',
+          toRange: '',
+          type: 1
+        }
   });
 
   const onSuccess = (message) => {
@@ -210,26 +209,23 @@ const VoucherCategory = () => {
   };
 
   const onSubmit = (data) => {
+    data.id = editableItem?.id;
+
+    const payload = {
+      ...data,
+      fromRange: parseInt(data?.fromRange),
+      toRange: parseInt(data?.toRange)
+    };
+
     if (isUpdating) {
-      data.id = editableItem?.id;
-      updateVoucherCategoryMutate(data);
+      updateVoucherCategoryMutate(payload);
     } else {
-      createVoucherCategoryMutate(data);
+      createVoucherCategoryMutate(payload);
     }
   };
 
   // clear form data
-  const fnClear = () => {
-    if (isUpdating) {
-      setValue('name', editableItem?.name);
-      setValue('code', editableItem?.code);
-      setValue('type', editableItem?.type);
-      setValue('fromRange', editableItem?.fromRange);
-      setValue('toRange', editableItem?.toRange);
-    } else {
-      reset();
-    }
-  };
+  const fnClear = () => reset();
 
   //actions
   const actionIcons = [
@@ -364,6 +360,10 @@ const VoucherCategory = () => {
                             dataValue="code"
                             dataLabel="name"
                             placeholder={'Select a value'}
+                            getSelectedValue={(obj) =>
+                              obj &&
+                              setValue('type', obj?.code, { shouldDirty: true })
+                            }
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -423,13 +423,14 @@ const VoucherCategory = () => {
 
                       <div className="d-flex justify-content-end gap-3 mt-4">
                         <button
-                          type="button"
+                          type="reset"
                           className="btn btn-danger"
                           onClick={fnClear}
                           disabled={
                             isCreateVoucherCategoryLoading ||
                             isUpdateVoucherCategoryLoading ||
-                            isDeleteVoucherCategoryLoading
+                            isDeleteVoucherCategoryLoading ||
+                            !isDirty
                           }>
                           Reset
                         </button>
@@ -440,7 +441,8 @@ const VoucherCategory = () => {
                           disabled={
                             isCreateVoucherCategoryLoading ||
                             isUpdateVoucherCategoryLoading ||
-                            isDeleteVoucherCategoryLoading
+                            isDeleteVoucherCategoryLoading ||
+                            !isDirty
                           }>
                           {isUpdating ? 'Update' : 'Save'}
                         </button>
@@ -486,6 +488,3 @@ const VoucherCategory = () => {
 };
 
 export default VoucherCategory;
-
-
-
