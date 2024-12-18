@@ -69,12 +69,12 @@ const StepTwo = ({
             'usb                                                                                                                                                                                                                                                            ',
           departFlightNumber:
             'as23                                                                                                                                                                                                                                                           ',
-          departFlightTime: '2024-12-03',
+          departFlightTime: '08:20',
           arrivalAirName:
             'astr                                                                                                                                                                                                                                                           ',
           arrivalFlightNumber:
             'awe32                                                                                                                                                                                                                                                          ',
-          arrivalFlightTime: '2024-12-05'
+          arrivalFlightTime: '15:38'
         },
         configurationDetailsRates: [
           {
@@ -412,22 +412,22 @@ const StepTwo = ({
                         </div>
 
                         <div className="col-lg-6">
-                          <CustomDatePicker
+                          <CustomInput
+                            type="time"
                             name={`configurationDetails.${index}.departFlightTime`}
                             label="Departure Flight Time"
                             control={control}
-                            dateOnly
-                            disabled
+                            conditions={{ disabled: true }}
                           />
                         </div>
 
                         <div className="col-lg-6">
-                          <CustomDatePicker
+                          <CustomInput
+                            type="time"
                             name={`configurationDetails.${index}.arrivalFlightTime`}
                             label="Arrival Flight Time"
                             control={control}
-                            dateOnly
-                            disabled
+                            conditions={{ disabled: true }}
                           />
                         </div>
                       </div>
