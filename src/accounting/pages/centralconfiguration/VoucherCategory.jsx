@@ -160,8 +160,8 @@ const VoucherCategory = () => {
           name: editableItem?.name,
           code: editableItem?.code,
           type: editableItem?.type,
-          fromRange: editableItem?.fromRange,
-          toRange: editableItem?.toRange
+          fromRange: editableItem?.fromRange?.toString(),
+          toRange: editableItem?.toRange?.toString()
         }
       : {
           name: '',
@@ -209,11 +209,18 @@ const VoucherCategory = () => {
   };
 
   const onSubmit = (data) => {
+    data.id = editableItem?.id;
+
+    const payload = {
+      ...data,
+      fromRange: parseInt(data?.fromRange),
+      toRange: parseInt(data?.toRange)
+    };
+
     if (isUpdating) {
-      data.id = editableItem?.id;
-      updateVoucherCategoryMutate(data);
+      updateVoucherCategoryMutate(payload);
     } else {
-      createVoucherCategoryMutate(data);
+      createVoucherCategoryMutate(payload);
     }
   };
 
