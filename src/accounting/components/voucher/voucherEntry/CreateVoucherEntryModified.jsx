@@ -112,11 +112,97 @@ const CreateVoucherEntryModified = ({
   //financial year info
   const { data: yearInfo } = useGET(API.FinancialDateTransaction);
   //posting key list
-  const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
+  // const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
   // const { data: SPGLlist } = useGET(API.SP_CODE_DD);
   const { data: documentTypeList } = useGET(API.DOCUMENT_TYPES_DD, {
     typeId: currentPostingKeyCategoryId
   });
+
+  const schema = yup
+    .object()
+    .shape({
+      transDate: yup
+        .date()
+        // .nullable()
+        .transform((value) => (isNaN(value) ? undefined : value))
+        .required('Document Date is required'),
+      voucherCategoryId: yup.string().required('Document type is required'),
+      genParticular: yup.string().required('Narration is required'),
+
+      bankId: yup.string().when('checkDetailsForm', {
+        is: (val) => !!val,
+        then: (schema) => schema.required('Required Field'),
+        otherwise: (schema) => schema.notRequired()
+      }),
+      bankBranchId: yup.string().when('checkDetailsForm', {
+        is: (val) => !!val,
+        then: (schema) => schema.required('Required Field'),
+        otherwise: (schema) => schema.notRequired()
+      }),
+      bankAccountNo: yup.string().when('checkDetailsForm', {
+        is: (val) => !!val,
+        then: (schema) => schema.required('Required Field'),
+        otherwise: (schema) => schema.notRequired()
+      }),
+      party: yup.string().when('checkDetailsForm', {
+        is: (val) => !!val,
+        then: (schema) => schema.required('Required Field'),
+        otherwise: (schema) => schema.notRequired()
+      }),
+      chequeNo: yup.string().when('checkDetailsForm', {
+        is: (val) => !!val,
+        then: (schema) => schema.required('Required Field'),
+        otherwise: (schema) => schema.notRequired()
+      }),
+      chequeType: yup.string().when('checkDetailsForm', {
+        is: (val) => !!val,
+        then: (schema) => schema.required('Required Field'),
+        otherwise: (schema) => schema.notRequired()
+      }),
+      passDate: yup.string().when('checkDetailsForm', {
+        is: (val) => !!val,
+        then: (schema) => schema.required('Required Field'),
+        otherwise: (schema) => schema.notRequired()
+      }),
+      expireDate: yup.string().when('checkDetailsForm', {
+        is: (val) => !!val,
+        then: (schema) => schema.required('Required Field'),
+        otherwise: (schema) => schema.notRequired()
+      }),
+
+      transactionDetailsGlobals: yup.array().of(
+        yup.object().shape({
+          //   postingKeyId: yup.string().required('Required Field'),
+          accName: yup.string().required('Required Field')
+          //   accountNo: yup.string().when('type', {
+          //     is: (val) => parseInt(val) === postingKeyCategoryTypes?.GL,
+          //     then: (schema) => schema.required('Required Field'),
+          //     otherwise: (schema) => schema.notRequired()
+          //   }),
+          //   chartofAccountId: yup.string().when('type', {
+          //     is: (val) => parseInt(val) !== postingKeyCategoryTypes?.GL,
+          //     then: (schema) => schema.required('Required Field'),
+          //     otherwise: (schema) => schema.notRequired()
+          //   })
+          //   glIndicatorId: yup.string().when('isSPGL', {
+          //     is: (val) => Boolean(val),
+          //     then: (schema) => schema.required('Required field'),
+          //     otherwise: (schema) => schema.notRequired()
+          //   })
+          // drAmount: yup.string().when('isDebit', {
+          //   is: (val) => Boolean(val),
+          //   then: (schema) => schema.required('Required field'),
+          //   otherwise: (schema) => schema.notRequired()
+          // }),
+          // crAmount: yup.string().when('isDebit', {
+          //   is: (val) => !val,
+          //   then: (schema) => schema.required('Required field'),
+          //   otherwise: (schema) => schema.notRequired()
+          // })
+        })
+      )
+    })
+    .required();
 
   const {
     handleSubmit,
@@ -128,78 +214,7 @@ const CreateVoucherEntryModified = ({
     clearErrors,
     formState: { errors }
   } = useForm({
-    resolver: yupResolver(
-      yup
-        .object({
-          transDate: yup
-            .date()
-            // .nullable()
-            .transform((value) => (isNaN(value) ? undefined : value))
-            .required('Document Date is required'),
-          voucherCategoryId: yup.string().required('Document type is required'),
-          genParticular: yup.string().required('Narration is required'),
-
-          //   bankId: yup.string().required('Required Field'),
-          //   bankBranchId: yup.string().required('Required Field'),
-          //   bankAccountNo: yup.string().required('Required Field'),
-          //   party: yup.string().required('Required Field'),
-          //   chequeNo: yup.string().required('Required Field'),
-          //   chequeType: yup.string().required('Required Field'),
-          //   passDate: yup.string().required('Required Field'),
-          //   expireDate: yup.string().required('Required Field'),
-
-          bankId: yup
-            .string()
-            .test('bankId-required', 'Bank ID is required', function (value) {
-              const { includeChequeInfo } = this.options.context;
-              if (includeChequeInfo) {
-                return !!value && value.trim() !== '';
-              }
-              return true;
-            }),
-
-          //   periodIdName: yup.string().required('Period is required.'),
-          //   bankId: yup.string().when('includeChequeInfo', {
-          //     is: (val) => parseInt(val) === postingKeyCategoryTypes?.GL,
-          //     then: (schema) => schema.required('Required Field'),
-          //     otherwise: (schema) => schema.notRequired()
-          //   }),
-
-          transactionDetailsGlobals: yup.array().of(
-            yup.object().shape({
-              //   postingKeyId: yup.string().required('Required Field'),
-              accName: yup.string().required('Required Field')
-              //   accountNo: yup.string().when('type', {
-              //     is: (val) => parseInt(val) === postingKeyCategoryTypes?.GL,
-              //     then: (schema) => schema.required('Required Field'),
-              //     otherwise: (schema) => schema.notRequired()
-              //   }),
-              //   chartofAccountId: yup.string().when('type', {
-              //     is: (val) => parseInt(val) !== postingKeyCategoryTypes?.GL,
-              //     then: (schema) => schema.required('Required Field'),
-              //     otherwise: (schema) => schema.notRequired()
-              //   })
-              //   glIndicatorId: yup.string().when('isSPGL', {
-              //     is: (val) => Boolean(val),
-              //     then: (schema) => schema.required('Required field'),
-              //     otherwise: (schema) => schema.notRequired()
-              //   })
-              // drAmount: yup.string().when('isDebit', {
-              //   is: (val) => Boolean(val),
-              //   then: (schema) => schema.required('Required field'),
-              //   otherwise: (schema) => schema.notRequired()
-              // }),
-              // crAmount: yup.string().when('isDebit', {
-              //   is: (val) => !val,
-              //   then: (schema) => schema.required('Required field'),
-              //   otherwise: (schema) => schema.notRequired()
-              // })
-            })
-          )
-        })
-        .required(),
-      { context: { includeChequeInfo } }
-    ),
+    resolver: yupResolver(schema),
     defaultValues: {
       currencyInformationId: 1,
       transactionDetailsGlobals: [
@@ -207,6 +222,7 @@ const CreateVoucherEntryModified = ({
         { ...journalDetailSingleRow, serialNo: 2 }
       ],
       amountInWords: '',
+      checkDetailsForm: '',
       transDate:
         !!transDate?.data?.lastOpenDate &&
         new Date(transDate?.data?.lastOpenDate)
@@ -229,9 +245,9 @@ const CreateVoucherEntryModified = ({
               type: item?.postingKeyType,
               isSPGL: false,
               //   glIndicatorId: item?.glIndicatorId,
-              isDebit: postingKeyList?.data?.find(
-                (p) => p?.id === parseInt(item?.postingKeyId)
-              )?.isDebit,
+              // isDebit: postingKeyList?.data?.find(
+              //   (p) => p?.id === parseInt(item?.postingKeyId)
+              // )?.isDebit,
               chartofAccountId:
                 item?.customerId || item?.supplierId || item?.bankAccountId,
               drAmount:
@@ -263,7 +279,7 @@ const CreateVoucherEntryModified = ({
         }
   });
 
-  console.log(errors);
+  // console.log(errors);
 
   const {
     fields: transactionRow,
@@ -747,8 +763,8 @@ const CreateVoucherEntryModified = ({
 
   const submitJournal = (data) => {
     function submitHandler(data) {
-      console.log('raw data -------------- > ');
-      console.log(data);
+      // console.log('raw data -------------- > ');
+      // console.log(data);
 
       if (!checkAccountNames(data)) return;
 
@@ -778,9 +794,11 @@ const CreateVoucherEntryModified = ({
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => ({
             serialNo: details?.serialNo,
-            postingKeyId: parseInt(details?.postingKeyId),
+            postingKeyId: !!details?.drAmount ? 1 : 2, // 1 = General Ledger Debit / 2 = credit
+            // postingKeyId: parseInt(details?.postingKeyId),
             chartofAccountId: setActualId({
-              postKeyId: details?.type,
+              postKeyId: postingKeyCategoryTypes?.GL,
+              // postKeyId: details?.type,
               checkVal: postingKeyCategoryTypes?.GL,
               actualId: details?.chartofAccountId
             }),
@@ -823,28 +841,28 @@ const CreateVoucherEntryModified = ({
             : null
       };
 
-      console.log(payload);
+      // console.log(payload);
 
-      //   if (hasInvoiceId) return journalUpdateMutation(payload);
-      //   else return journalSubmitMutation(payload);
+      if (hasInvoiceId) return journalUpdateMutation(payload);
+      else return journalSubmitMutation(payload);
     }
     // ------------------ checker mechanisms --------------------
-    if (
-      isBankPath &&
-      !(
-        bankInfoPayload?.bankId &&
-        bankInfoPayload?.bankBranchId &&
-        bankInfoPayload?.bankAccountNo &&
-        bankInfoPayload?.party &&
-        bankInfoPayload?.chequeNo &&
-        bankInfoPayload?.passDate &&
-        bankInfoPayload?.expireDate &&
-        bankInfoPayload?.chequeType
-      )
-    )
-      return notifyError(
-        "Please provide all Cheque Information, some information's are missing!"
-      );
+    // if (
+    //   isBankPath &&
+    //   !(
+    //     bankInfoPayload?.bankId &&
+    //     bankInfoPayload?.bankBranchId &&
+    //     bankInfoPayload?.bankAccountNo &&
+    //     bankInfoPayload?.party &&
+    //     bankInfoPayload?.chequeNo &&
+    //     bankInfoPayload?.passDate &&
+    //     bankInfoPayload?.expireDate &&
+    //     bankInfoPayload?.chequeType
+    //   )
+    // )
+    //   return notifyError(
+    //     "Please provide all Cheque Information, some information's are missing!"
+    //   );
 
     if (
       (!hasInvoiceId && !files) ||
@@ -1068,7 +1086,7 @@ const CreateVoucherEntryModified = ({
             { label: 'Receive', value: 1 },
             { label: 'Payment', value: 2 }
           ],
-          //   disabled: true,
+          disabled: true,
           dataLabel: 'label',
           dataValue: 'value',
           required: true,
@@ -1371,7 +1389,7 @@ const CreateVoucherEntryModified = ({
   };
 
   const handleVoucherCategoryChange = (data, field) => {
-    console.log(data);
+    // console.log(data);
     if (field?.name === 'voucherCategoryId') {
       //chequeInfo
       setValue('bankId', null);
@@ -1382,9 +1400,10 @@ const CreateVoucherEntryModified = ({
       setValue('passDate', null);
       setValue('expireDate', null);
 
-      if (selectedDocumentType === 'KZ') setValue('chequeType', 1);
-      else if (selectedDocumentType === 'KB') setValue('chequeType', 2);
-      else setValue('chequeType', null);
+      // if (selectedDocumentType === 'KZ') setValue('chequeType', 1);
+      // else if (selectedDocumentType === 'KB') setValue('chequeType', 2);
+      // else
+      setValue('chequeType', null);
       setIncludeChequeInfo(false);
 
       //generalInfo
@@ -1712,7 +1731,12 @@ const CreateVoucherEntryModified = ({
   };
 
   const handleChequeBox = (ev) => {
+    !!ev?.target?.checked
+      ? setValue('checkDetailsForm', 'yes')
+      : setValue('checkDetailsForm', '');
     setIncludeChequeInfo(ev?.target?.checked);
+    if (selectedDocumentType === 'KZ') setValue('chequeType', 2);
+    if (selectedDocumentType === 'KB') setValue('chequeType', 1);
   };
 
   //#endregion
@@ -2028,6 +2052,7 @@ const CreateVoucherEntryModified = ({
                               )}
                             </>
                           </td>
+                          {/* ----------no display------------- */}
                           <td className="d-none">
                             {/*----- COA information -----*/}
                             {watch(
@@ -2211,11 +2236,9 @@ const CreateVoucherEntryModified = ({
                               type={'text'}
                               style={{ textAlign: 'right' }}
                               name={`transactionDetailsGlobals.${index}.drAmount`}
-                              disabled={
-                                !watch(
-                                  `transactionDetailsGlobals.${index}.isDebit`
-                                )
-                              }
+                              disabled={watch(
+                                `transactionDetailsGlobals.${index}.crAmount`
+                              )}
                               // placeholder={'Dr. amount'}
                               control={control}
                               onKeyPress={allowOnlyNumber}
@@ -2270,7 +2293,7 @@ const CreateVoucherEntryModified = ({
                               style={{ textAlign: 'right' }}
                               name={`transactionDetailsGlobals.${index}.crAmount`}
                               disabled={watch(
-                                `transactionDetailsGlobals.${index}.isDebit`
+                                `transactionDetailsGlobals.${index}.drAmount`
                               )}
                               // placeholder={'Cr. amount'}
                               control={control}
