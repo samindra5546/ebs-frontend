@@ -692,16 +692,18 @@ const StepOne = ({
             <div className="card-body position-relative">
               <div
                 className="row align-items-center"
-                style={{ rowGap: '1rem' }}>
+                style={{ rowGap: '1.5rem' }}>
                 {videoLinkInputList.map((videoLinkInput, index) => (
                   <div key={videoLinkInput.id} className="col-lg-6">
-                    <div className="d-flex gap-2 align-items-center">
-                      <CustomInput
-                        label={`Video Link ${index + 1}`}
-                        placeholder="Enter video link"
-                        control={control}
-                        name={`videoLinks.${index}.linkUrl`}
-                      />
+                    <div className="d-flex gap-3 align-items-center">
+                      <div className="col">
+                        <CustomInput
+                          label={`Video Link ${index + 1}`}
+                          placeholder="Enter video link"
+                          control={control}
+                          name={`videoLinks.${index}.linkUrl`}
+                        />
+                      </div>
 
                       <button
                         type="button"
