@@ -41,30 +41,17 @@ const DEFAULT_FORM_DATA = {
         linkUrl: ''
       }
     ]
-
-    // image: [
-    //   {
-    //     isActive: true
-    //   }
-    // ],
   },
   stepTwo: {},
-  stepThree: {
-    // isItineraryShown: false,
-    // itineraries: [
-    //   {
-    //     itineraryContents: [{}]
-    //   }
-    // ]
-  },
+  stepThree: {},
   stepFour: {}
 };
 const stepData = [
-  { id: 0, name: 'Step One', Description: 'Basic Info' },
-  { id: 1, name: 'Step Two', Description: 'Additional Info' },
+  { id: 0, name: 'Step One', Description: 'General' },
+  { id: 1, name: 'Step Two', Description: 'Details' },
   { id: 2, name: 'Step Three', Description: 'Itinerary' },
-  { id: 3, name: 'Step Four', Description: 'Payment & Travelers Info' },
-  { id: 4, name: 'Step Five', Description: 'Images & Files' }
+  { id: 3, name: 'Step Four', Description: 'Policy & Pricing' },
+  { id: 4, name: 'Step Five', Description: 'Images' }
 ];
 
 const CreateOrEditPackage = () => {
@@ -211,16 +198,6 @@ const CreateOrEditPackage = () => {
               linkUrl: eachVideoLinkUrl
             }))
           : DEFAULT_FORM_DATA.stepOne.videoLinks
-
-        // status: _data?.isActive,
-        // image: _data?.tourPackageContents?.length
-        //   ? _data?.tourPackageContents?.map((item) => ({
-        //       isActive: item?.isActive,
-        //       position: item?.position,
-        //       file: item?.path
-        //     }))
-        //   : [{ isActive: true }],
-        // brochurePath: _data?.brochurePath ?? '',
       },
       stepTwo: {
         ...prevState.stepTwo,
@@ -259,17 +236,8 @@ const CreateOrEditPackage = () => {
                     value: eachElement?.id
                   })
                 )
-                // itineraryContents: item?.itineraryContents?.map((item) => ({
-                //   ...item,
-                //   isActive: true,
-                //   file: item?.path
-                // }))
               }))
-            : [
-                {
-                  // itineraryContents: [{}]
-                }
-              ]
+            : [{}]
       },
       stepFour: {
         ...prevState.stepFour,
@@ -372,14 +340,6 @@ const CreateOrEditPackage = () => {
     return stepForms(props)[step];
   };
 
-  // useEffect(() => {
-  //   if (!Object.hasOwn(packageDetails, 'id') || !packageId) return;
-  //   handleFormDataSet();
-  // updatePackageContents(packageDetails?.tourPackageContents)
-  // updateBrochure(packageDetails?.brochurePath)
-  // updateItineraryContent(packageDetails?.tourPackageItinerary)
-  // }, [packageDetails?.id]);
-
   function handlePackageDropdownSelection(newValue) {
     setPackageId(newValue !== null ? newValue.value : newValue);
     setSelectedPackage(newValue);
@@ -439,7 +399,6 @@ const CreateOrEditPackage = () => {
                 step={step}
                 setStep={setStep}
                 isUnlocked={!!packageId}
-                // handlePrevious={handlePrevious}
                 handleNext={handleNext}
               />
             </div>
