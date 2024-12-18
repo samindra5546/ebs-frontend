@@ -2355,16 +2355,21 @@ const Journals = ({
                         </div>
                       </td>
                       <td colSpan={7}>
-                        <CommonInputFields
-                          errors={errors}
-                          type={'textarea'}
-                          name={`amountInWords`}
-                          control={control}
-                          disabled={true}
-                          placeholder={'Amount in Words'}
-                          value={totalDrCrAmountInWords()}
-                          noBottomMargin
-                        />
+                        <div
+                          style={{
+                            overflow: 'hidden'
+                          }}>
+                          <CommonInputFields
+                            errors={errors}
+                            type={'textarea'}
+                            name={`amountInWords`}
+                            control={control}
+                            disabled={true}
+                            placeholder={'Amount in Words'}
+                            value={totalDrCrAmountInWords()}
+                            noBottomMargin
+                          />{' '}
+                        </div>
                       </td>
                     </tr>
 
@@ -2376,15 +2381,20 @@ const Journals = ({
                         </div>
                       </td>
                       <td colSpan={7}>
-                        <CommonInputFields
-                          required={true}
-                          errors={errors}
-                          type={'textarea'}
-                          name={`genParticular`}
-                          control={control}
-                          placeholder={'Narration'}
-                          noBottomMargin
-                        />
+                        <div
+                          style={{
+                            overflow: 'hidden'
+                          }}>
+                          <CommonInputFields
+                            required={true}
+                            errors={errors}
+                            type={'textarea'}
+                            name={`genParticular`}
+                            control={control}
+                            placeholder={'Narration'}
+                            noBottomMargin
+                          />
+                        </div>
                       </td>
                     </tr>
                   </tbody>
