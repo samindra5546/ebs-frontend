@@ -82,6 +82,12 @@ const StepTwo = ({
             rateTypeId: 1,
             rateTypeName: 'ASA',
             rate: 500
+          },
+          {
+            id: 2,
+            rateTypeId: 1,
+            rateTypeName: 'BSV',
+            rate: 2500
           }
         ],
         configurationChildWiseRates: {
@@ -298,6 +304,7 @@ const StepTwo = ({
 
               {configurationDetailInputList?.map((eachDetailInput, index) => (
                 <div key={eachDetailInput?.id}>
+                  {/* Basics */}
                   <div className="row mb-4 gy-3 gx-4">
                     <div className="col-lg-6">
                       <CustomDatePicker
@@ -370,9 +377,10 @@ const StepTwo = ({
                     </div>
                   </div>
 
+                  {/* Airline Configuration */}
                   {getValues(`configurationDetails.${index}.withFlight`) && (
-                    <div className="mt-3 mb-4">
-                      <h4 className="text-center">Airlines Configuration</h4>
+                    <div className="mt-3 mb-5">
+                      <h4>Airlines Configuration</h4>
 
                       <div className="row mt-3 gy-3 gx-4">
                         <div className="col-lg-6">
@@ -433,6 +441,99 @@ const StepTwo = ({
                       </div>
                     </div>
                   )}
+
+                  {/* Property Names */}
+                  {/* <div className="mb-4">
+                    <h4>Properties</h4>
+                    <div className="ms-4 d-flex gap-2">
+                      {dataConfig?.configurationDetails?.[
+                        index
+                      ]?.propertyNames?.map((eachName, index, mainArr) => (
+                        <span key={eachName}>
+                          {eachName} {index !== mainArr?.length - 1 ? ',' : ''}
+                        </span>
+                      ))}
+                    </div>
+                  </div> */}
+
+                  {/* Rate Configuration */}
+                  <div className="row">
+                    <div className="col-lg-4">
+                      <h4>Properties</h4>
+
+                      <div className="row text-secondary fs-5">
+                        {dataConfig?.configurationDetails?.[
+                          index
+                        ]?.propertyNames?.map((eachName) => (
+                          <div
+                            key={eachName}
+                            className="d-flex gap-2 mt-2 ms-4"
+                            style={{ fontWeight: '600' }}>
+                            {eachName}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="col-lg-4">
+                      <h4>Deatils Rate Configuration</h4>
+
+                      <div className="row text-secondary fs-5">
+                        {dataConfig?.configurationDetails?.[
+                          index
+                        ]?.configurationDetailsRates?.map((eachRate) => (
+                          <div
+                            key={eachRate?.id}
+                            className="d-flex gap-2 mt-2 ms-4">
+                            <span style={{ fontWeight: '600' }}>
+                              {eachRate?.rateTypeName}
+                            </span>
+                            <span>{eachRate?.rate}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="col-lg-4">
+                      <h4>Child-wise Rate Configuration</h4>
+
+                      <div className="row fs-5 text-secondary">
+                        <div className="d-flex gap-2 mt-2 ms-4">
+                          <span style={{ fontWeight: '600' }}>Infant</span>
+                          <span>
+                            {
+                              dataConfig?.configurationDetails?.[index]
+                                ?.configurationChildWiseRates?.infant
+                            }
+                          </span>
+                        </div>
+
+                        <div className="d-flex gap-2 mt-2 ms-4">
+                          <span style={{ fontWeight: '600' }}>
+                            Three to Six
+                          </span>
+                          <span>
+                            {
+                              dataConfig?.configurationDetails?.[index]
+                                ?.configurationChildWiseRates?.threeToSix
+                            }
+                          </span>
+                        </div>
+
+                        <div className="d-flex gap-2 mt-2 ms-4">
+                          <span style={{ fontWeight: '600' }}>
+                            Seven to Twelve
+                          </span>
+                          <span>
+                            {
+                              dataConfig?.configurationDetails?.[index]
+                                ?.configurationChildWiseRates?.sevenToTwelve
+                            }
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
