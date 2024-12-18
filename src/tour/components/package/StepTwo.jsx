@@ -7,6 +7,7 @@ import { usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import {
+  CustomCheck,
   CustomDatePicker,
   CustomEditor,
   CustomInput
@@ -23,28 +24,73 @@ const StepTwo = ({
   render,
   isDetailsLoading
 }) => {
+  // const dataConfig = {
+  //   id: 16,
+  //   code: 'PC1512202468866',
+  //   isActive: true,
+  //   configurationDetails: [
+  //     {
+  //       id: 38,
+  //       validFrom: '2024-12-15',
+  //       validTo: '2024-12-17',
+  //       propertyCategory: 'sdfds',
+  //       departureDay: 0,
+  //       vatTaxInclude: true,
+  //       withFlight: false,
+  //       configurationAirlines: null,
+  //       configurationDetailsRates: [],
+  //       configurationChildWiseRates: {
+  //         id: 36,
+  //         infant: 25,
+  //         threeToSix: 0,
+  //         sevenToTwelve: 0
+  //       },
+  //       propertyNames: ['dsfdf']
+  //     }
+  //   ]
+  // };
+
   const dataConfig = {
-    id: 16,
-    code: 'PC1512202468866',
+    id: 6,
+    code: 'PC0312202412441',
     isActive: true,
     configurationDetails: [
       {
-        id: 38,
-        validFrom: '2024-12-15',
-        validTo: '2024-12-17',
-        propertyCategory: 'sdfds',
-        departureDay: 0,
+        id: 3,
+        validFrom: '2024-12-03',
+        validTo: '2024-12-30',
+        propertyCategory: 'cat',
+        departureDay: 1,
         vatTaxInclude: true,
-        withFlight: false,
-        configurationAirlines: null,
-        configurationDetailsRates: [],
-        configurationChildWiseRates: {
-          id: 36,
-          infant: 25,
-          threeToSix: 0,
-          sevenToTwelve: 0
+        withFlight: true,
+        configurationAirlines: {
+          id: 3,
+          departAirName:
+            'usb                                                                                                                                                                                                                                                            ',
+          departFlightNumber:
+            'as23                                                                                                                                                                                                                                                           ',
+          departFlightTime: '2024-12-03',
+          arrivalAirName:
+            'astr                                                                                                                                                                                                                                                           ',
+          arrivalFlightNumber:
+            'awe32                                                                                                                                                                                                                                                          ',
+          arrivalFlightTime: '2024-12-05'
         },
-        propertyNames: ['dsfdf']
+        configurationDetailsRates: [
+          {
+            id: 1,
+            rateTypeId: 1,
+            rateTypeName: 'ASA',
+            rate: 500
+          }
+        ],
+        configurationChildWiseRates: {
+          id: 1,
+          infant: 2000,
+          threeToSix: 3000,
+          sevenToTwelve: 5000
+        },
+        propertyNames: ['p1', 'pg1']
       }
     ]
   };
@@ -101,7 +147,15 @@ const StepTwo = ({
       (eachDetail) => ({
         ...eachDetail,
         departureDay:
-          eachDetail?.departureDay === 1 ? 'Everyday' : 'Specific Day'
+          eachDetail?.departureDay === 1 ? 'Everyday' : 'Specific Day',
+        departAirName: eachDetail?.configurationAirlines?.departAirName,
+        departFlightNumber:
+          eachDetail?.configurationAirlines?.departFlightNumber,
+        departFlightTime: eachDetail?.configurationAirlines?.departFlightTime,
+        arrivalAirName: eachDetail?.configurationAirlines?.arrivalAirName,
+        arrivalFlightNumber:
+          eachDetail?.configurationAirlines?.arrivalFlightNumber,
+        arrivalFlightTime: eachDetail?.configurationAirlines?.arrivalFlightTime
       })
     );
 
@@ -243,43 +297,140 @@ const StepTwo = ({
               </div>
 
               {configurationDetailInputList?.map((eachDetailInput, index) => (
-                <div key={eachDetailInput?.id} className="row mb-4 g-3">
-                  <div className="col-lg-6">
-                    <CustomDatePicker
-                      name={`configurationDetails.${index}.validFrom`}
-                      label="Valid From"
-                      control={control}
-                      dateOnly
-                      disabled
-                    />
+                <div key={eachDetailInput?.id}>
+                  <div className="row mb-4 gy-3 gx-4">
+                    <div className="col-lg-6">
+                      <CustomDatePicker
+                        name={`configurationDetails.${index}.validFrom`}
+                        label="Valid From"
+                        control={control}
+                        dateOnly
+                        disabled
+                      />
+                    </div>
+
+                    <div className="col-lg-6">
+                      <CustomDatePicker
+                        name={`configurationDetails.${index}.validTo`}
+                        label="Valid To"
+                        control={control}
+                        dateOnly
+                        disabled
+                      />
+                    </div>
+
+                    <div className="col-lg-6">
+                      <CustomInput
+                        name={`configurationDetails.${index}.propertyCategory`}
+                        label="Property Category"
+                        control={control}
+                        conditions={{ disabled: true }}
+                      />
+                    </div>
+
+                    <div className="col-lg-6">
+                      <CustomInput
+                        name={`configurationDetails.${index}.departureDay`}
+                        label="Departure Day"
+                        control={control}
+                        conditions={{ disabled: true }}
+                      />
+                    </div>
+
+                    <div className="col-lg-6">
+                      <CustomCheck
+                        name={`configurationDetails.${index}.vatTaxInclude`}
+                        label="Vat Tax Include"
+                        type="switch"
+                        control={control}
+                        isSwitchSingleItem
+                        inlineLabel
+                        disabled
+                        options={[
+                          { label: '', value: true },
+                          { label: '', value: false }
+                        ]}
+                      />
+                    </div>
+
+                    <div className="col-lg-6">
+                      <CustomCheck
+                        name={`configurationDetails.${index}.withFlight`}
+                        label="With Flight"
+                        type="switch"
+                        control={control}
+                        isSwitchSingleItem
+                        inlineLabel
+                        disabled
+                        options={[
+                          { label: '', value: true },
+                          { label: '', value: false }
+                        ]}
+                      />
+                    </div>
                   </div>
 
-                  <div className="col-lg-6">
-                    <CustomDatePicker
-                      name={`configurationDetails.${index}.validTo`}
-                      label="Valid To"
-                      control={control}
-                      dateOnly
-                      disabled
-                    />
-                  </div>
+                  <div
+                    className={`mt-3 mb-4 ${getValues(`configurationDetails.${index}.withFlight`) ? 'd-block' : 'd-none'}`}>
+                    <h4 className="text-center">Airlines Configuration</h4>
 
-                  <div className="col-lg-6">
-                    <CustomInput
-                      name={`configurationDetails.${index}.propertyCategory`}
-                      label="Property Category"
-                      control={control}
-                      conditions={{ disabled: true }}
-                    />
-                  </div>
+                    <div className="row mt-3 gy-3 gx-4">
+                      <div className="col-lg-6">
+                        <CustomInput
+                          name={`configurationDetails.${index}.departAirName`}
+                          label="Departure Airlines Name"
+                          control={control}
+                          conditions={{ disabled: true }}
+                        />
+                      </div>
 
-                  <div className="col-lg-6">
-                    <CustomInput
-                      name={`configurationDetails.${index}.departureDay`}
-                      label="Departure Day"
-                      control={control}
-                      conditions={{ disabled: true }}
-                    />
+                      <div className="col-lg-6">
+                        <CustomInput
+                          name={`configurationDetails.${index}.arrivalAirName`}
+                          label="Arrival Airlines Name"
+                          control={control}
+                          conditions={{ disabled: true }}
+                        />
+                      </div>
+
+                      <div className="col-lg-6">
+                        <CustomInput
+                          name={`configurationDetails.${index}.departFlightNumber`}
+                          label="Departure Flight Number"
+                          control={control}
+                          conditions={{ disabled: true }}
+                        />
+                      </div>
+
+                      <div className="col-lg-6">
+                        <CustomInput
+                          name={`configurationDetails.${index}.arrivalFlightNumber`}
+                          label="Arrival Flight Number"
+                          control={control}
+                          conditions={{ disabled: true }}
+                        />
+                      </div>
+
+                      <div className="col-lg-6">
+                        <CustomDatePicker
+                          name={`configurationDetails.${index}.departFlightTime`}
+                          label="Departure Flight Time"
+                          control={control}
+                          dateOnly
+                          disabled
+                        />
+                      </div>
+
+                      <div className="col-lg-6">
+                        <CustomDatePicker
+                          name={`configurationDetails.${index}.arrivalFlightTime`}
+                          label="Arrival Flight Time"
+                          control={control}
+                          dateOnly
+                          disabled
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))}
