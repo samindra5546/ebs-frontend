@@ -1,12 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import {
+  CustomDatePicker,
   CustomEditor,
   CustomInput
 } from '../../../shared/hook-form-components';
@@ -22,16 +23,51 @@ const StepTwo = ({
   render,
   isDetailsLoading
 }) => {
+  const dataConfig = {
+    id: 16,
+    code: 'PC1512202468866',
+    isActive: true,
+    configurationDetails: [
+      {
+        id: 38,
+        validFrom: '2024-12-15',
+        validTo: '2024-12-17',
+        propertyCategory: 'sdfds',
+        departureDay: 0,
+        vatTaxInclude: true,
+        withFlight: false,
+        configurationAirlines: null,
+        configurationDetailsRates: [],
+        configurationChildWiseRates: {
+          id: 36,
+          infant: 25,
+          threeToSix: 0,
+          sevenToTwelve: 0
+        },
+        propertyNames: ['dsfdf']
+      }
+    ]
+  };
+
   const {
     handleSubmit,
     getValues,
     formState: { errors, isValid, dirtyFields },
-    control
+    control,
+    setValue,
+    watch
   } = useForm({
     mode: 'all',
     resolver: yupResolver(stepTwoSchema),
     defaultValues: formData
   });
+
+  const { fields: configurationDetailInputList } = useFieldArray({
+    control,
+    name: 'configurationDetails'
+  });
+
+  console.log(watch());
 
   // This post/save is internally an update operation in the backend
   const { mutate: updateStep, isLoading } = usePostMutation(
@@ -59,6 +95,18 @@ const StepTwo = ({
     updateCentralState();
     prevStep();
   }
+
+  useEffect(() => {
+    const modifiedConfigDetails = dataConfig?.configurationDetails?.map(
+      (eachDetail) => ({
+        ...eachDetail,
+        departureDay:
+          eachDetail?.departureDay === 1 ? 'Everyday' : 'Specific Day'
+      })
+    );
+
+    setValue('configurationDetails', modifiedConfigDetails);
+  }, []);
 
   return (
     <>
@@ -184,6 +232,57 @@ const StepTwo = ({
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <div className="card">
+            <AppCardHeader title="Property Configuration" />
+            <div className="card-body">
+              <div className="row mb-4">
+                <div className="col-lg-6">Dropdown</div>
+              </div>
+
+              {configurationDetailInputList?.map((eachDetailInput, index) => (
+                <div key={eachDetailInput?.id} className="row mb-4 g-3">
+                  <div className="col-lg-6">
+                    <CustomDatePicker
+                      name={`configurationDetails.${index}.validFrom`}
+                      label="Valid From"
+                      control={control}
+                      dateOnly
+                      disabled
+                    />
+                  </div>
+
+                  <div className="col-lg-6">
+                    <CustomDatePicker
+                      name={`configurationDetails.${index}.validTo`}
+                      label="Valid To"
+                      control={control}
+                      dateOnly
+                      disabled
+                    />
+                  </div>
+
+                  <div className="col-lg-6">
+                    <CustomInput
+                      name={`configurationDetails.${index}.propertyCategory`}
+                      label="Property Category"
+                      control={control}
+                      conditions={{ disabled: true }}
+                    />
+                  </div>
+
+                  <div className="col-lg-6">
+                    <CustomInput
+                      name={`configurationDetails.${index}.departureDay`}
+                      label="Departure Day"
+                      control={control}
+                      conditions={{ disabled: true }}
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
