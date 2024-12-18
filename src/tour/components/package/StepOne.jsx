@@ -694,24 +694,26 @@ const StepOne = ({
                 className="row align-items-center"
                 style={{ rowGap: '1.5rem' }}>
                 {videoLinkInputList.map((videoLinkInput, index) => (
-                  <div key={videoLinkInput.id} className="col-lg-6">
-                    <div className="d-flex gap-3 align-items-center">
-                      <div className="col">
-                        <CustomInput
-                          label={`Video Link ${index + 1}`}
-                          placeholder="Enter video link"
-                          control={control}
-                          name={`videoLinks.${index}.linkUrl`}
-                        />
-                      </div>
+                  <div
+                    key={videoLinkInput.id}
+                    className="col-lg-6 position-relative">
+                    <CustomInput
+                      label={`Video Link ${index + 1}`}
+                      placeholder="Enter video link"
+                      control={control}
+                      name={`videoLinks.${index}.linkUrl`}
+                    />
 
-                      <button
-                        type="button"
-                        className="btn btn-danger shadow btn-xs sharp"
-                        onClick={() => remove(index)}>
-                        <i className="fa fa-trash"></i>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-danger shadow btn-xs sharp position-absolute top-50"
+                      style={{
+                        right: '1.4rem',
+                        transform: 'translateY(-50%)'
+                      }}
+                      onClick={() => remove(index)}>
+                      <i className="fa fa-trash"></i>
+                    </button>
                   </div>
                 ))}
               </div>
