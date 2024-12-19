@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-
+import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 
 // import { transactionFilterData } from '../staticData';
@@ -16,6 +16,7 @@ import { Col, Row } from 'react-bootstrap';
 import CommonInputFields from '../../common/CommonInputFields';
 import { API } from '../../../api/endpoints';
 import { useLocation } from 'react-router-dom';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   const { setPage } = useAccUrlPagination();
@@ -82,7 +83,21 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   //   .required();
 
   // submit form
-  const { handleSubmit, setValue, reset, control, watch } = useForm({
+  const {
+    handleSubmit,
+    setValue,
+    reset,
+    control,
+    watch,
+    formState: { errors }
+  } = useForm({
+    resolver: yupResolver(
+      yup
+        .object({
+          voucherCategoryIds: yup.string().required('Select One')
+        })
+        .required()
+    ),
     defaultValues: {
       fromDate: getLastWeekDate(),
       toDate: getCurrentDate()
@@ -233,7 +248,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
                 // required={field?.required}
                 // floatingLabel={field?.floatingLabel}
                 // noBottomMargin={field?.noBottomMargin}
-                // errors={errors}
+                errors={errors}
                 {...(field?.type === 'searchableDropdown' && {
                   labelKey: field?.dataLabel,
                   valueKey: field?.dataValue,
