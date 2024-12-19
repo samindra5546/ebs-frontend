@@ -273,7 +273,7 @@ export default function InvoiceList() {
   });
 
   const voucherIdListParams = () => {
-    if (!voucherIdList?.length > 0) return null;
+    if (!voucherIdList?.length > 0) return '';
 
     let paramText = voucherIdList
       ?.map((id) => `voucherCategoryIds=${id}`)
