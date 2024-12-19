@@ -28,7 +28,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import CommonInputFields from '../../components/common/CommonInputFields';
 import ReactSelectInputController from '../../components/common/FormController/ReactSelectInputController';
 import useAccessPermission from '../../hooks/useAccessPermission';
-import { isEmptyObject } from '../../utils/commonFunc';
+import { isEmptyObject, onChangeSelectInput } from '../../utils/commonFunc';
 import styles from '../chequeManagement/common.module.css';
 
 const VoucherParticulars = () => {
@@ -110,7 +110,7 @@ const VoucherParticulars = () => {
   const initialValues = {
     code: '',
     name: '',
-    particularType: undefined
+    particularType: ''
   };
 
   const {
@@ -321,9 +321,12 @@ const VoucherParticulars = () => {
                             control={control}
                             name="particularType"
                             placeholder="Select Particular Type"
-                            handleInputChange={(obj) =>
-                              setValue('particularType', obj?.id, {
-                                shouldDirty: true
+                            onChange={(obj) =>
+                              onChangeSelectInput({
+                                obj,
+                                name: 'particularType',
+                                value: obj?.id,
+                                setValue
                               })
                             }
                             isClearable

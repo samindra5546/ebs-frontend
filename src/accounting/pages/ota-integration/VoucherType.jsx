@@ -26,7 +26,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import CommonInputFields from '../../components/common/CommonInputFields';
 import ReactSelectInputController from '../../components/common/FormController/ReactSelectInputController';
 import useAccessPermission from '../../hooks/useAccessPermission';
-import { isEmptyObject } from '../../utils/commonFunc';
+import { isEmptyObject, onChangeSelectInput } from '../../utils/commonFunc';
 import styles from '../chequeManagement/common.module.css';
 
 const VoucherType = () => {
@@ -85,9 +85,9 @@ const VoucherType = () => {
 
   const initialValues = {
     code: '',
-    operationId: undefined,
+    operationId: '',
     voucherName: '',
-    voucherCategoryId: undefined
+    voucherCategoryId: ''
   };
 
   const {
@@ -289,11 +289,14 @@ const VoucherType = () => {
                             control={control}
                             name="operationId"
                             options={OperationOptions}
-                            handleSelectChange={(obj) => {
-                              setValue('operationId', obj?.id, {
-                                shouldDirty: true
-                              });
-                            }}
+                            onChange={(obj) =>
+                              onChangeSelectInput({
+                                obj,
+                                name: 'operationId',
+                                value: obj?.id,
+                                setValue
+                              })
+                            }
                             isClearable
                           />
                         </div>
@@ -352,11 +355,14 @@ const VoucherType = () => {
                             control={control}
                             name="voucherCategoryId"
                             options={documentTypeList}
-                            handleSelectChange={(obj) => {
-                              setValue('voucherCategoryId', obj?.id, {
-                                shouldDirty: true
-                              });
-                            }}
+                            onChange={(obj) =>
+                              onChangeSelectInput({
+                                obj,
+                                name: 'voucherCategoryId',
+                                value: obj?.id,
+                                setValue
+                              })
+                            }
                             isClearable
                           />
                         </div>

@@ -73,3 +73,16 @@ export const searchValueInColumn = (obj, key, value) => {
 export function isEmptyObject(obj) {
   return Object.keys(obj || {}).length === 0;
 }
+
+export function onChangeSelectInput({
+  obj = {},
+  name = '',
+  value = '',
+  setValue = () => {}
+}) {
+  if (isEmptyObject(obj)) {
+    setValue(name, '', { shouldDirty: true });
+  } else {
+    setValue(name, value, { shouldDirty: true });
+  }
+}
