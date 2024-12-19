@@ -216,7 +216,8 @@ const CreateOrEditPackage = () => {
         childMax: _data?.childMax,
         infantMin: _data?.infantMin,
         infantMax: _data?.infantMax,
-        noOfPeopleForDisplay: _data?.noOfPeopleForDisplay ?? '' // Suitable Customer Number
+        noOfPeopleForDisplay: _data?.noOfPeopleForDisplay ?? '', // Suitable Customer Number,
+        propertyConfiguration: _data?.propertyConfigurationId
       },
       stepThree: {
         ...prevState.stepThree,

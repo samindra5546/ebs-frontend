@@ -87,7 +87,18 @@ const StepTwo = ({
   );
 
   const onSubmit = (data) => {
-    const payload = { packageId, ...data };
+    if ('propertyConfiguration' in data) {
+      delete data.propertyConfiguration;
+    }
+    if ('configurationDetails' in data) {
+      delete data.configurationDetails;
+    }
+
+    const payload = {
+      packageId,
+      propertyConfigurationId: selectedPropertyConfigurationId,
+      ...data
+    };
     updateStep(payload);
   };
 
