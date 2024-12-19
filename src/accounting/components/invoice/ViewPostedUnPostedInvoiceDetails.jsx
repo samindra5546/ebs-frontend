@@ -251,7 +251,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
       },
       {
         text: item['indicator'],
-        alignment: ''
+        alignment: 'center'
       },
       {
         text: item['drAmount'],
@@ -298,7 +298,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
       creator: 'TechnoNext',
       producer: 'TechnoNext'
     },
-    // pageOrientation: 'landscape',
+    pageOrientation: 'landscape',
     styles: {
       header: {
         fontSize: 14,
@@ -363,7 +363,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
         fontSize: 8,
         table: {
           headerRows: 1,
-          widths: [10, '*', 70, '*', 20, 80, 80, 'auto'],
+          widths: [10, '*', 70, '*', 20, 65, 65, 'auto'],
           body: tableBody
         },
         layout: {
