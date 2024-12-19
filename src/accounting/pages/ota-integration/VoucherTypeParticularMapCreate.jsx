@@ -1,20 +1,21 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { Button, Table } from 'react-bootstrap';
+import { useFieldArray, useForm } from 'react-hook-form';
+import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
-import { useFieldArray, useForm, Controller } from 'react-hook-form';
-import { Table, Button } from 'react-bootstrap';
 // import Select from 'react-select';
-import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate } from 'react-router-dom';
+import * as yup from 'yup';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 import { API } from '../../api/endpoints';
+import CommonInputFields from '../../components/common/CommonInputFields';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
-import CommonInputFields from '../../components/common/CommonInputFields';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+import { isEmptyObject } from '../../utils/commonFunc';
 // import get from 'lodash/get';
 
 const VoucherTypeParticularMapCreate = () => {
@@ -29,11 +30,9 @@ const VoucherTypeParticularMapCreate = () => {
       .string()
       .trim()
       .required('Select a voucher particular'),
-    // transactionType: yup.string().trim().required('Select a transaction type'),
     glIndicatorId: yup
       .string()
       .trim()
-      // .required('Select a SPGL'),
       .when('isSPGL', {
         is: true,
         then: (schema) => schema.required('Select a SPGL'),
@@ -50,7 +49,6 @@ const VoucherTypeParticularMapCreate = () => {
       voucherParticularListDtos: yup
         .array()
         .of(voucherTypeParticularItemSchema)
-        // .min(1, 'At least one voucher particular is required')
         .required()
     })
     .required();
@@ -63,7 +61,7 @@ const VoucherTypeParticularMapCreate = () => {
     getValues,
     reset,
     watch,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(voucherTypeParticularSchema),
     defaultValues: {
@@ -72,7 +70,6 @@ const VoucherTypeParticularMapCreate = () => {
       voucherParticularListDtos: [
         {
           voucherParticularId: '',
-          // transactionType: '',
           glIndicatorId: '',
           postingKeyId: '',
           spglTypeId: '',
@@ -86,7 +83,6 @@ const VoucherTypeParticularMapCreate = () => {
   const handleNewRow = () => {
     append({
       voucherParticularId: '',
-      // transactionType: ''
       glIndicatorId: '',
       postingKeyId: '',
       spglTypeId: '',
@@ -100,7 +96,7 @@ const VoucherTypeParticularMapCreate = () => {
     name: 'voucherParticularListDtos'
   });
 
-  //--------------------- Get operation dropdown list ---------------------
+  // Get operation dropdown list //
   const { data: operationDropdownList } = useGET(API.DROPDOWN_OPERATION);
   const OperationOptions =
     operationDropdownList?.data?.map((item) => ({
@@ -108,7 +104,7 @@ const VoucherTypeParticularMapCreate = () => {
       name: item.name
     })) ?? [];
 
-  // --------------------- Get voucher type dropdown list ---------------------
+  // Get voucher type dropdown list //
   const { data: voucherTypeDropdownList } = useGET(
     `${API.DROPDOWN_VOUCHER_TYPE}?operationId=${watch('operationId')}`,
     null,
@@ -120,22 +116,9 @@ const VoucherTypeParticularMapCreate = () => {
       name: `${item.name} - (${item?.code})`
     })) ?? [];
 
-  // --------------------- Get posting keys dropdown list ---------------------
+  // Get posting keys dropdown list //
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
 
-  // --------------------- Get SPGL dropdown list ---------------------
-  // const { data: SPGLlist } = useGET(
-  //   `${API.SP_CODE_DD}?spglTypeId=${watch(`voucherParticularListDtos[${currentIndex}].spglTypeId`)}`,
-  //   null,
-  //   !!watch(`voucherParticularListDtos[${currentIndex}].spglTypeId`)
-  // );
-  // const SPGLoptions =
-  //   SPGLlist?.data?.map((item) => ({
-  //     id: item.id,
-  //     name: `${item.indicator} - (${item?.name})`
-  //   })) ?? [];
-
-  // --------------------- Get voucher particular dropdown list ---------------------
   const { data: voucherParticularDropdownList } = useGET(
     API.DROPDOWN_VOUCHER_PARTICULAR
   );
@@ -145,24 +128,7 @@ const VoucherTypeParticularMapCreate = () => {
       name: `${item.name} - (${item?.code})`
     })) ?? [];
 
-  // const TransactionTypeOption = [
-  //   {
-  //     name: 'Adjustment',
-  //     id: 0
-  //   },
-  //   {
-  //     name: 'Debit',
-  //     id: 1
-  //   },
-  //   {
-  //     name: 'Credit',
-  //     id: 2
-  //   }
-  // ];
-
-  const fnClear = () => {
-    reset();
-  };
+  const fnClear = () => reset();
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -190,9 +156,7 @@ const VoucherTypeParticularMapCreate = () => {
   };
 
   const onSubmit = (data) => {
-    // console.log(data);
     mutate(sanitizeFormData(data));
-    // mutate(data);
   };
 
   //Create Bank Branch
@@ -213,7 +177,6 @@ const VoucherTypeParticularMapCreate = () => {
   ];
 
   const fieldsInsideTable = [
-    // `voucherParticularListDtos[${index}].voucherParticularId`
     {
       name: 'voucherParticularId',
       options: ParticularTypeOptions
@@ -229,19 +192,66 @@ const VoucherTypeParticularMapCreate = () => {
   ];
 
   const handleChange = async (data, field, index = null) => {
+    // reset empty values //
+    const fieldsToReset = {
+      voucherTypeId: `voucherTypeId`,
+      operationId: `operationId`,
+      voucherParticularId: `voucherParticularListDtos[${index}].voucherParticularId`,
+      glIndicatorId: `voucherParticularListDtos[${index}].glIndicatorId`,
+      postingKeyId: `voucherParticularListDtos[${index}].postingKeyId`,
+      spglTypeId: `voucherParticularListDtos[${index}].spglTypeId`,
+      isSPGL: `voucherParticularListDtos[${index}].isSPGL`,
+      spglOptions: `voucherParticularListDtos[${index}].spglOptions`
+    };
+
+    if (isEmptyObject(data)) {
+      const fieldName = fieldsToReset[field?.name];
+
+      if (fieldName) {
+        if (
+          fieldName === 'postingKeyId' ||
+          fieldName === 'isSPGL' ||
+          fieldName === 'spglOptions' ||
+          fieldName === 'spglTypeId'
+        ) {
+          setValue('postingKeyId', '', { shouldDirty: true });
+          setValue('isSPGL', false, { shouldDirty: true });
+          setValue('spglTypeId', '', { shouldDirty: true });
+          setValue('spglOptions', [], { shouldDirty: true });
+          return;
+        } else {
+          setValue(fieldName, '', { shouldDirty: true });
+          return;
+        }
+      }
+    }
+    // end | reset empty values //
+
     if (field?.name === 'operationId') {
-      setValue(`voucherTypeId`, null);
+      setValue(`voucherTypeId`, '', { shouldDirty: true });
     }
 
     if (field?.name === 'voucherParticularId') {
-      setValue(`voucherParticularListDtos[${index}].glIndicatorId`, null);
-      setValue(`voucherParticularListDtos[${index}].postingKeyId`, null);
+      setValue(`voucherParticularListDtos[${index}].glIndicatorId`, '', {
+        shouldDirty: true
+      });
+      setValue(`voucherParticularListDtos[${index}].postingKeyId`, '', {
+        shouldDirty: true
+      });
     }
 
     if (field?.name === 'postingKeyId') {
-      setValue(`voucherParticularListDtos[${index}].glIndicatorId`, null);
-      setValue(`voucherParticularListDtos[${index}].spglTypeId`, data?.type);
-      setValue(`voucherParticularListDtos[${index}].isSPGL`, data?.isSPGL);
+      setValue(`voucherParticularListDtos[${index}].glIndicatorId`, '', { shouldDirty: true });
+      setValue(
+        `voucherParticularListDtos[${index}].spglTypeId`,
+        data?.type || '',
+        { shouldDirty: true }
+      );
+      setValue(
+        `voucherParticularListDtos[${index}].isSPGL`,
+        data?.isSPGL ?? false,
+        { shouldDirty: true }
+      );
 
       if (data?.isSPGL) {
         const spglDropdownResp = await accountingAxiosInstance.get(
@@ -257,15 +267,15 @@ const VoucherTypeParticularMapCreate = () => {
 
         setValue(
           `voucherParticularListDtos[${index}].spglOptions`,
-          SPGLoptions
+          SPGLoptions || [],
+          { shouldDirty: true }
         );
         // console.log(SPGLoptions);
       } else {
-        setValue(`voucherParticularListDtos[${index}].spglOptions`, []);
+        setValue(`voucherParticularListDtos[${index}].spglOptions`, [], {
+          shouldDirty: true
+        });
       }
-
-      // setValue(`voucherParticularListDtos[${index}].spglOptions`, SPGLoptions);
-      // setCurrentIndex(index);
     }
   };
 
@@ -358,16 +368,6 @@ const VoucherTypeParticularMapCreate = () => {
                               )
                             })}
                           />
-                          {/* {errors && (
-                            <div className="text-danger">
-                              {
-                                get(
-                                  errors,
-                                  `voucherParticularListDtos[${index}].${field?.name}`
-                                )?.message
-                              }
-                            </div>
-                          )} */}
                         </div>
                       ))}
 
@@ -400,9 +400,7 @@ const VoucherTypeParticularMapCreate = () => {
 
                 <div className="row mt-2">
                   {/* <div > */}
-                  <div
-                    // className={`${styles.createBtnPositionStyle} position-absolute`}
-                    className="d-flex justify-content-end">
+                  <div className="d-flex justify-content-end">
                     <Button
                       type="button"
                       style={{
@@ -429,17 +427,17 @@ const VoucherTypeParticularMapCreate = () => {
               <div className="row">
                 <div className="d-flex justify-content-center gap-3 mt-4">
                   <button
-                    type="button"
+                    type="reset"
                     className="btn btn-danger"
                     onClick={fnClear}
-                    disabled={isLoading}>
+                    disabled={isLoading || !isDirty}>
                     Reset
                   </button>
 
                   <button
                     type="submit"
                     className="btn btn-primary"
-                    disabled={isLoading}>
+                    disabled={isLoading || !isDirty}>
                     Save
                   </button>
                 </div>
@@ -453,4 +451,3 @@ const VoucherTypeParticularMapCreate = () => {
 };
 
 export default VoucherTypeParticularMapCreate;
-
