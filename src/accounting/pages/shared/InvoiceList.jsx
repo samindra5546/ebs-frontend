@@ -278,10 +278,7 @@ export default function InvoiceList() {
     let paramText = voucherIdList
       ?.map((id) => `voucherCategoryIds=${id}`)
       ?.join('&');
-
-    // if (Object.values(searchValues)?.length > 0) return null;
-    // else
-    return `?${paramText}&fromDate=${getLastWeekDate()}&toDate=${getCurrentDate()}`;
+    return `${paramText}`;
   };
 
   const formatObjectParams = (obj) => {
@@ -296,7 +293,7 @@ export default function InvoiceList() {
   const url =
     Object.values(searchValues)?.length > 0
       ? `${API.ModuleWiseTransactionReport}`
-      : `${API.ModuleWiseTransactionReport}${voucherIdListParams()}`;
+      : `${API.ModuleWiseTransactionReport}?fromDate=${getLastWeekDate()}&toDate=${getCurrentDate()}${voucherIdListParams() ? `&${voucherIdListParams()}` : ''}`;
 
   const { data, isLoading, isError, error, refetch } = useGET(
     url,
@@ -305,7 +302,8 @@ export default function InvoiceList() {
       pageNumber: page,
       pageSize: size,
       isPosted
-    }
+    },
+    !!(voucherIdList?.length > 0)
     // !!voucherIdListParams() || Object.values(searchValues)?.length > 0
   );
 
@@ -533,9 +531,21 @@ export default function InvoiceList() {
     invoicePostMutate(postData);
   };
 
+  const hasKeyVoucherCategoryIds = (queryString) => {
+    const urlParams = new URLSearchParams(queryString);
+    return urlParams.has('voucherCategoryIds');
+  };
+
   function parseQueryString(queryString) {
     if (!queryString) return;
-    const params = queryString.split('&');
+
+    let urlQueryString = queryString;
+    if (!hasKeyVoucherCategoryIds(queryString)) {
+      urlQueryString = `${urlQueryString}&${voucherIdListParams()}`;
+      // console.log(urlQueryString)
+    }
+
+    const params = urlQueryString.split('&');
     const result = {};
 
     params.forEach((param) => {
@@ -545,10 +555,38 @@ export default function InvoiceList() {
     return result;
   }
 
-  const hasOnlyFromDateAndToDate = (queryString) => {
+  // const hasOnlyInitialFromDateAndToDate = (queryString) => {
+  //   const urlParams = new URLSearchParams(queryString);
+  //   const allowedKeys = ['fromDate', 'toDate'];
+  //   const queryKeys = Array.from(urlParams.keys());
+  //   const queryValues = Array.from(urlParams.values());
+
+  //   console.log(queryValues);
+  //   console.log([getLastWeekDate(), getCurrentDate()]);
+  //   return (
+  //     queryKeys.length === 2 &&
+  //     queryKeys.every((key) => allowedKeys.includes(key))
+  //   );
+  // };
+
+  const hasOnlyInitialFromDateAndToDate = (queryString) => {
     const urlParams = new URLSearchParams(queryString);
     const allowedKeys = ['fromDate', 'toDate'];
     const queryKeys = Array.from(urlParams.keys());
+    const queryValues = Array.from(urlParams.values());
+
+    const lastWeekAndCurrentDates = [getLastWeekDate(), getCurrentDate()];
+
+    const areValuesEqual =
+      queryValues.length === lastWeekAndCurrentDates.length &&
+      queryValues.every(
+        (value, index) => value === lastWeekAndCurrentDates[index]
+      );
+
+    if (!areValuesEqual) {
+      return false;
+    }
+
     return (
       queryKeys.length === 2 &&
       queryKeys.every((key) => allowedKeys.includes(key))
@@ -556,13 +594,7 @@ export default function InvoiceList() {
   };
 
   const getSearchValues = (data) => {
-    // const searchQuery = {
-    //   ...data,
-    //   TransactionDate: formatDate(data?.TransactionDate),
-    //   ClearingDate: formatDate(data?.ClearingDate)
-    // };
-
-    if (hasOnlyFromDateAndToDate(data)) setSearchValues({});
+    if (hasOnlyInitialFromDateAndToDate(data)) setSearchValues({});
     else setSearchValues(parseQueryString(data) ?? {});
   };
 
