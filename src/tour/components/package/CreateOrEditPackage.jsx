@@ -42,7 +42,9 @@ const DEFAULT_FORM_DATA = {
       }
     ]
   },
-  stepTwo: {},
+  stepTwo: {
+    propertyConfiguration: ''
+  },
   stepThree: {},
   stepFour: {}
 };
