@@ -167,7 +167,7 @@ const PropertyConfiguration = ({ index, control, getValues, dataConfig }) => {
               (eachName) => (
                 <div
                   key={eachName}
-                  className="d-flex gap-2 mt-2 ms-4"
+                  className="d-flex gap-2 mt-3 ms-4"
                   style={{ fontWeight: '600' }}>
                   {eachName}
                 </div>
@@ -183,7 +183,7 @@ const PropertyConfiguration = ({ index, control, getValues, dataConfig }) => {
             {dataConfig?.configurationDetails?.[
               index
             ]?.configurationDetailsRates?.map((eachRate) => (
-              <div key={eachRate?.id} className="d-flex gap-2 mt-2 ms-4">
+              <div key={eachRate?.id} className="d-flex gap-2 mt-3 ms-4">
                 <span style={{ fontWeight: '600' }}>
                   {eachRate?.rateTypeName}
                 </span>
