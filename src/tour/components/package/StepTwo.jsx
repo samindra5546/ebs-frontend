@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
@@ -24,87 +24,10 @@ const StepTwo = ({
   render,
   isDetailsLoading
 }) => {
-  // const dataConfig = {
-  //   id: 16,
-  //   code: 'PC1512202468866',
-  //   isActive: true,
-  //   configurationDetails: [
-  //     {
-  //       id: 38,
-  //       validFrom: '2024-12-15',
-  //       validTo: '2024-12-17',
-  //       propertyCategory: 'sdfds',
-  //       departureDay: 0,
-  //       vatTaxInclude: true,
-  //       withFlight: false,
-  //       configurationAirlines: null,
-  //       configurationDetailsRates: [],
-  //       configurationChildWiseRates: {
-  //         id: 36,
-  //         infant: 25,
-  //         threeToSix: 0,
-  //         sevenToTwelve: 0
-  //       },
-  //       propertyNames: ['dsfdf']
-  //     }
-  //   ]
-  // };
-
-  const dataConfig = {
-    id: 6,
-    code: 'PC0312202412441',
-    isActive: true,
-    configurationDetails: [
-      {
-        id: 3,
-        validFrom: '2024-12-03',
-        validTo: '2024-12-30',
-        propertyCategory: 'cat',
-        departureDay: 1,
-        vatTaxInclude: true,
-        withFlight: true,
-        configurationAirlines: {
-          id: 3,
-          departAirName:
-            'usb                                                                                                                                                                                                                                                            ',
-          departFlightNumber:
-            'as23                                                                                                                                                                                                                                                           ',
-          departFlightTime: '08:20',
-          arrivalAirName:
-            'astr                                                                                                                                                                                                                                                           ',
-          arrivalFlightNumber:
-            'awe32                                                                                                                                                                                                                                                          ',
-          arrivalFlightTime: '15:38'
-        },
-        configurationDetailsRates: [
-          {
-            id: 1,
-            rateTypeId: 1,
-            rateTypeName: 'ASA',
-            rate: 500
-          },
-          {
-            id: 2,
-            rateTypeId: 1,
-            rateTypeName: 'BSV',
-            rate: 2500
-          }
-        ],
-        configurationChildWiseRates: {
-          id: 1,
-          infant: 2000,
-          threeToSix: 3000,
-          sevenToTwelve: 5000
-        },
-        propertyNames: ['p1', 'pg1']
-      }
-    ]
-  };
-
   const {
     handleSubmit,
     getValues,
-    formState: { errors, isValid, dirtyFields },
+    formState: { errors, dirtyFields },
     control,
     setValue,
     watch
@@ -119,12 +42,39 @@ const StepTwo = ({
     name: 'configurationDetails'
   });
 
+  const selectedPropertyConfigurationId = watch('propertyConfiguration');
+
   const { data: dataPropertyConfigurationList } = useGetQuery(
     'property_configuration_dropdown',
-    `/tourPackages/propertyConfig/dropdown`,
+    '/propertyConfiguration/dropdown'
+  );
+
+  const { data: dataSinglePropertyConfiguration } = useGetQuery(
+    ['single_property_configuration', selectedPropertyConfigurationId],
+    `/propertyConfiguration/${selectedPropertyConfigurationId}`,
     {
-      // select: (res) =>
-      //   res?.map((item) => ({ label: item?.value, value: item?.intValue }))
+      enabled: !!selectedPropertyConfigurationId,
+      onSuccess: (result) => {
+        const modifiedConfigDetails = result?.configurationDetails?.map(
+          (eachDetail) => ({
+            ...eachDetail,
+            departureDay:
+              eachDetail?.departureDay === 1 ? 'Everyday' : 'Specific Day',
+            departAirName: eachDetail?.configurationAirlines?.departAirName,
+            departFlightNumber:
+              eachDetail?.configurationAirlines?.departFlightNumber,
+            departFlightTime:
+              eachDetail?.configurationAirlines?.departFlightTime,
+            arrivalAirName: eachDetail?.configurationAirlines?.arrivalAirName,
+            arrivalFlightNumber:
+              eachDetail?.configurationAirlines?.arrivalFlightNumber,
+            arrivalFlightTime:
+              eachDetail?.configurationAirlines?.arrivalFlightTime
+          })
+        );
+
+        setValue('configurationDetails', modifiedConfigDetails);
+      }
     }
   );
 
@@ -155,31 +105,10 @@ const StepTwo = ({
     prevStep();
   }
 
-  useEffect(() => {
-    const modifiedConfigDetails = dataConfig?.configurationDetails?.map(
-      (eachDetail) => ({
-        ...eachDetail,
-        departureDay:
-          eachDetail?.departureDay === 1 ? 'Everyday' : 'Specific Day',
-        departAirName: eachDetail?.configurationAirlines?.departAirName,
-        departFlightNumber:
-          eachDetail?.configurationAirlines?.departFlightNumber,
-        departFlightTime: eachDetail?.configurationAirlines?.departFlightTime,
-        arrivalAirName: eachDetail?.configurationAirlines?.arrivalAirName,
-        arrivalFlightNumber:
-          eachDetail?.configurationAirlines?.arrivalFlightNumber,
-        arrivalFlightTime: eachDetail?.configurationAirlines?.arrivalFlightTime
-      })
-    );
-
-    setValue('configurationDetails', modifiedConfigDetails);
-  }, []);
-
   return (
     <>
       {render
         ? render({
-            // isValid,
             handleNext: () => {
               if (Object.keys(dirtyFields).length) {
                 // Form is modified
@@ -305,7 +234,7 @@ const StepTwo = ({
           <div className="card">
             <AppCardHeader title="Property Configuration" />
             <div className="card-body">
-              <div className="row mb-4">
+              <div className="row">
                 <div className="col-lg-6">
                   <CustomSelect
                     control={control}
@@ -319,7 +248,7 @@ const StepTwo = ({
               {configurationDetailInputList?.map((eachDetailInput, index) => (
                 <PropertyConfiguration
                   key={eachDetailInput.id}
-                  dataConfig={dataConfig}
+                  dataConfig={dataSinglePropertyConfiguration}
                   index={index}
                   getValues={getValues}
                   control={control}
@@ -453,32 +382,6 @@ const StepTwo = ({
             mutationType="update"
             isMutationLoading={isLoading}
           />
-
-          {/* <div className="d-flex gap-3 float-end">
-            <Button
-              type="button"
-              onClick={() => stepBackward()}
-              variant="outline-secondary"
-              className="d-flex justify-content-between align-items-center gap-3 px-4">
-              <i className="fa-solid fa-angle-left" /> Previous
-            </Button>
-
-            <Button
-              type="submit"
-              variant="primary"
-              className="px-5"
-              disabled={isLoading}>
-              Update
-            </Button>
-
-            <Button
-              type="button"
-              onClick={() => stepForward()}
-              variant="outline-secondary"
-              className="d-flex justify-content-between align-items-center gap-3 px-4">
-              Continue <i className="fa-solid fa-angle-right" />
-            </Button>
-          </div> */}
         </form>
       )}
     </>

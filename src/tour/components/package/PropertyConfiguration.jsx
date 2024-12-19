@@ -5,17 +5,22 @@ import {
   CustomInput
 } from '../../../shared/hook-form-components';
 
-const PropertyConfiguration = ({
-  id,
-  index,
-  control,
-  getValues,
-  dataConfig
-}) => {
+/**
+ * @component
+ * @param {Object} params
+ * @param {Number} params.index
+ * @param {import('react-hook-form').Control<any, any>} params.control
+ * @param {import('react-hook-form').UseFormGetValues<any>} params.getValues
+ * @param {Object} params.dataConfig
+ * @returns {JSX.Element}
+ */
+const PropertyConfiguration = ({ index, control, getValues, dataConfig }) => {
   return (
-    <div>
+    <div className="mt-5">
+      <h3 className="text-center">Configuration Detail #{index + 1}</h3>
+
       {/* Basics */}
-      <div className="row mb-4 gy-3 gx-4">
+      <div className="row my-4 gy-3 gx-4">
         <div className="col-lg-6">
           <CustomDatePicker
             name={`configurationDetails.${index}.validFrom`}
@@ -157,7 +162,7 @@ const PropertyConfiguration = ({
         <div className="col-lg-4">
           <h4>Properties</h4>
 
-          <div className="row text-secondary fs-5">
+          <div className="text-secondary fs-5">
             {dataConfig?.configurationDetails?.[index]?.propertyNames?.map(
               (eachName) => (
                 <div
@@ -174,7 +179,7 @@ const PropertyConfiguration = ({
         <div className="col-lg-4">
           <h4>Deatils Rate Configuration</h4>
 
-          <div className="row text-secondary fs-5">
+          <div className="text-secondary fs-5">
             {dataConfig?.configurationDetails?.[
               index
             ]?.configurationDetailsRates?.map((eachRate) => (
@@ -191,36 +196,34 @@ const PropertyConfiguration = ({
         <div className="col-lg-4">
           <h4>Child-wise Rate Configuration</h4>
 
-          <div className="row fs-5 text-secondary">
-            <div className="d-flex gap-2 mt-2 ms-4">
-              <span style={{ fontWeight: '600' }}>Infant</span>
-              <span>
-                {
-                  dataConfig?.configurationDetails?.[index]
-                    ?.configurationChildWiseRates?.infant
-                }
-              </span>
-            </div>
-
-            <div className="d-flex gap-2 mt-2 ms-4">
-              <span style={{ fontWeight: '600' }}>Three to Six</span>
-              <span>
-                {
-                  dataConfig?.configurationDetails?.[index]
-                    ?.configurationChildWiseRates?.threeToSix
-                }
-              </span>
-            </div>
-
-            <div className="d-flex gap-2 mt-2 ms-4">
-              <span style={{ fontWeight: '600' }}>Seven to Twelve</span>
-              <span>
-                {
-                  dataConfig?.configurationDetails?.[index]
-                    ?.configurationChildWiseRates?.sevenToTwelve
-                }
-              </span>
-            </div>
+          <div className="fs-5 text-secondary w-50">
+            {dataConfig?.configurationDetails?.[index]
+              ?.configurationChildWiseRates &&
+              Object.keys(
+                dataConfig.configurationDetails[index]
+                  .configurationChildWiseRates
+              ).map(
+                (eachKey) =>
+                  eachKey !== 'id' && (
+                    <div
+                      key={eachKey}
+                      className="d-flex justify-content-between mt-3 ms-4">
+                      <span style={{ fontWeight: '600' }}>
+                        {eachKey === 'infant'
+                          ? 'Infant'
+                          : eachKey === 'threeToSix'
+                            ? 'Three to Six'
+                            : 'Seven to Twelve'}
+                      </span>
+                      <span>
+                        {
+                          dataConfig?.configurationDetails?.[index]
+                            ?.configurationChildWiseRates?.[eachKey]
+                        }
+                      </span>
+                    </div>
+                  )
+              )}
           </div>
         </div>
       </div>
@@ -229,3 +232,4 @@ const PropertyConfiguration = ({
 };
 
 export default PropertyConfiguration;
+
