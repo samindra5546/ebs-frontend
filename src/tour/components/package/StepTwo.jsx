@@ -36,6 +36,7 @@ const StepTwo = ({
     resolver: yupResolver(stepTwoSchema),
     defaultValues: formData
   });
+  console.log('🚀 ~ formData:', formData);
 
   const { fields: configurationDetailInputList } = useFieldArray({
     control,
@@ -87,18 +88,19 @@ const StepTwo = ({
   );
 
   const onSubmit = (data) => {
-    if ('propertyConfiguration' in data) {
-      delete data.propertyConfiguration;
-    }
-    if ('configurationDetails' in data) {
-      delete data.configurationDetails;
-    }
-
     const payload = {
       packageId,
       propertyConfigurationId: selectedPropertyConfigurationId,
       ...data
     };
+
+    if ('propertyConfiguration' in payload) {
+      delete payload.propertyConfiguration;
+    }
+    if ('configurationDetails' in payload) {
+      delete payload.configurationDetails;
+    }
+
     updateStep(payload);
   };
 
