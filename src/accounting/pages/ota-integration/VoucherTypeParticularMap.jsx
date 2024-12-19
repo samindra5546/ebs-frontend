@@ -45,6 +45,7 @@ const VoucherTypeParticularMap = () => {
   const navigate = useNavigate();
 
   const [editableItem, setEditableItem] = useState({});
+  const [dependentOperationKeyId, setDependentOperationKeyId] = useState();
   const [searchLayout, setSearchLayout] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -202,7 +203,7 @@ const VoucherTypeParticularMap = () => {
   const { data: operationDropdownList } = useGET(
     API.DROPDOWN_OPERATION,
     null,
-    !!Object.keys(editableItem)?.length > 0
+    !!Object.keys(editableItem)?.length > 0 || searchLayout
   );
   const OperationOptions =
     operationDropdownList?.data?.map((item) => ({
@@ -212,9 +213,9 @@ const VoucherTypeParticularMap = () => {
 
   //-------------- Get voucher type dropdown list --------------
   const { data: voucherTypeDropdownList } = useGET(
-    `${API.DROPDOWN_VOUCHER_TYPE}?operationId=${watch('operationId')}`,
+    `${API.DROPDOWN_VOUCHER_TYPE}?operationId=${watch('operationId') ?? dependentOperationKeyId}`,
     null,
-    !!watch('operationId')
+    !!watch('operationId') || !!dependentOperationKeyId
   );
   const VoucherTypeOptions =
     voucherTypeDropdownList?.data?.map((item) => ({
@@ -226,7 +227,7 @@ const VoucherTypeParticularMap = () => {
   const { data: voucherParticularDropdownList } = useGET(
     API.DROPDOWN_VOUCHER_PARTICULAR,
     null,
-    !!Object.keys(editableItem)?.length > 0
+    !!Object.keys(editableItem)?.length > 0 || searchLayout
   );
 
   const ParticularTypeOptions =
@@ -262,7 +263,8 @@ const VoucherTypeParticularMap = () => {
       dataLabel: 'name',
       dataValue: 'id',
       options: operationDropdownList?.data,
-      isSearchable: true
+      isSearchable: true,
+      optionMaxWidth: '400px'
     },
     {
       label: 'Voucher Type',
@@ -270,6 +272,7 @@ const VoucherTypeParticularMap = () => {
       type: 'dropdown',
       options: VoucherTypeOptions,
       isSearchable: true,
+      optionMaxWidth: '400px',
       placeholder: 'Select Voucher Type',
       dataLabel: 'name',
       dataValue: 'id'
@@ -280,7 +283,19 @@ const VoucherTypeParticularMap = () => {
       type: 'dropdown',
       options: ParticularTypeOptions,
       isSearchable: true,
+      optionMaxWidth: '400px',
       placeholder: 'Select Particular Name',
+      dataLabel: 'name',
+      dataValue: 'id'
+    },
+    {
+      label: 'Posting Key',
+      name: 'PostingKeyId',
+      type: 'dropdown',
+      options: postingKeyList?.data,
+      isSearchable: true,
+      optionMaxWidth: '400px',
+      placeholder: 'Select Posting Key',
       dataLabel: 'name',
       dataValue: 'id'
     },
@@ -293,42 +308,42 @@ const VoucherTypeParticularMap = () => {
     //   dataValue: 'id',
     //   options: ServiceCode
     // },
-    {
-      label: 'Is Debit',
-      name: 'isDebit',
-      type: 'dropdown',
-      options: [
-        {
-          label: 'Yes',
-          value: true
-        },
-        {
-          label: 'No',
-          value: false
-        }
-      ],
-      placeholder: 'Select an option',
-      dataLabel: 'label',
-      dataValue: 'value'
-    },
-    {
-      label: 'Supplier Map',
-      name: 'IsSupplierWise',
-      type: 'dropdown',
-      options: [
-        {
-          label: 'Yes',
-          value: true
-        },
-        {
-          label: 'No',
-          value: false
-        }
-      ],
-      placeholder: 'Select Supplier Map',
-      dataLabel: 'label',
-      dataValue: 'value'
-    }
+    // {
+    //   label: 'Is Debit',
+    //   name: 'isDebit',
+    //   type: 'dropdown',
+    //   options: [
+    //     {
+    //       label: 'Yes',
+    //       value: true
+    //     },
+    //     {
+    //       label: 'No',
+    //       value: false
+    //     }
+    //   ],
+    //   placeholder: 'Select an option',
+    //   dataLabel: 'label',
+    //   dataValue: 'value'
+    // },
+    // {
+    //   label: 'Supplier Map',
+    //   name: 'IsSupplierWise',
+    //   type: 'dropdown',
+    //   options: [
+    //     {
+    //       label: 'Yes',
+    //       value: true
+    //     },
+    //     {
+    //       label: 'No',
+    //       value: false
+    //     }
+    //   ],
+    //   placeholder: 'Select Supplier Map',
+    //   dataLabel: 'label',
+    //   dataValue: 'value'
+    // }
   ];
 
   //actions
@@ -451,6 +466,10 @@ const VoucherTypeParticularMap = () => {
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
+                handleSelectedData={(info, dt) => {
+                  if (info === 'OperationId')
+                    setDependentOperationKeyId(dt?.id);
+                }}
               />
             )}
 
