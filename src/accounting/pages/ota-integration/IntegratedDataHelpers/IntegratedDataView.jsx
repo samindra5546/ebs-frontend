@@ -220,15 +220,17 @@ const TreeNode = forwardRef(
           setValue('operationId', node?.operationId);
           setValue('voucherName', node?.voucherName);
           setValue('code', node?.code);
+          setValue('voucherCategoryId', node?.voucherCategoryId);
           setValue('id', node?.id);
 
           break;
         case 3:
           setValue('operationId', node?.operationId);
-          setValue('transactionType', node?.transactionType);
+          // setValue('transactionType', node?.transactionType);
           setValue('voucherParticularId', node?.voucherParticularId);
-          setValue('transactionType', node?.transactionType);
           setValue('voucherTypeId', node?.voucherTypeId);
+          setValue('glIndicatorId', node?.glIndicatorId);
+          setValue('postingKeyId', node?.postingKeyId);
           setValue('id', node?.id);
 
           break;
@@ -306,8 +308,12 @@ const TreeNode = forwardRef(
       return {
         voucherParticularListDtos: [
           {
-            transactionType: originalData?.transactionType,
-            voucherParticularId: originalData?.voucherParticularId
+            // transactionType: originalData?.transactionType,
+            voucherParticularId: originalData?.voucherParticularId,
+            glIndicatorId: !!originalData?.glIndicatorId
+              ? originalData?.glIndicatorId
+              : null,
+            postingKeyId: originalData?.postingKeyId
           }
         ],
         voucherTypeId: originalData?.voucherTypeId,
@@ -545,6 +551,7 @@ const TreeNode = forwardRef(
                   handleSubmit={handleSubmit}
                   onSubmit={onSubmit}
                   control={control}
+                  setValue={setValue}
                   watch={watch}
                   disabledArr={['voucherTypeId', 'operationId']}
                   btn={'Add'}
@@ -560,6 +567,7 @@ const TreeNode = forwardRef(
                   handleSubmit={handleSubmit}
                   onSubmit={onSubmit}
                   control={control}
+                  setValue={setValue}
                   watch={watch}
                   loadingState={updateInProgress}
                 />

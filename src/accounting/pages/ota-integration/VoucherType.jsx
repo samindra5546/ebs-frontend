@@ -23,9 +23,10 @@ import useIsSearching from '../../hooks/useIsSearching';
 
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import AccReactSelectInputController from '../../components/common/FormController/AccReactSelectInputController';
+import CommonInputFields from '../../components/common/CommonInputFields';
 import ReactSelectInputController from '../../components/common/FormController/ReactSelectInputController';
 import useAccessPermission from '../../hooks/useAccessPermission';
+import { isEmptyObject, onChangeSelectInput } from '../../utils/commonFunc';
 import styles from '../chequeManagement/common.module.css';
 
 const VoucherType = () => {
@@ -40,7 +41,11 @@ const VoucherType = () => {
     .object({
       operationId: yup.string().trim().required('Operation name is required'),
       code: yup.string().trim().required('Code is required'),
-      voucherName: yup.string().trim().required('Voucher name is required')
+      voucherName: yup.string().trim().required('Voucher name is required'),
+      voucherCategoryId: yup
+        .string()
+        .trim()
+        .required('Document Type is required')
     })
     .required();
 
@@ -78,22 +83,30 @@ const VoucherType = () => {
     setEditableItem({});
   };
 
+  const initialValues = {
+    code: '',
+    operationId: '',
+    voucherName: '',
+    voucherCategoryId: ''
+  };
+
   const {
-    register,
     handleSubmit,
     reset,
     control,
     setValue,
-    // clearErrors,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(voucherTypeAddSchema),
-    values: {
-      voucherCategoryId: editableItem?.voucherCategoryId,
-      operationId: editableItem?.operationId,
-      code: editableItem?.code,
-      voucherName: editableItem?.voucherName
-    }
+    defaultValues: initialValues,
+    values: isEmptyObject(editableItem)
+      ? initialValues
+      : {
+          code: editableItem?.code,
+          operationId: editableItem?.operationId,
+          voucherName: editableItem?.voucherName,
+          voucherCategoryId: editableItem?.voucherCategoryId
+        }
   });
 
   const onSuccess = (message) => {
@@ -149,15 +162,7 @@ const VoucherType = () => {
   };
 
   // clear form data
-  const fnClear = () => {
-    if (isUpdating) {
-      setValue('operationId', editableItem?.operationId);
-      setValue('code', editableItem?.code);
-      setValue('voucherName', editableItem?.voucherName);
-    } else {
-      reset();
-    }
-  };
+  const fnClear = () => reset();
 
   const handleKeyPress = (event) => {
     const inputChar = String.fromCharCode(event.charCode);
@@ -272,7 +277,7 @@ const VoucherType = () => {
                   <form onSubmit={handleSubmit(onSubmit)}>
                     <>
                       {/* operation */}
-                      <div className="form-group mb-2 row">
+                      <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-operationId">
@@ -280,17 +285,25 @@ const VoucherType = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
-                          <AccReactSelectInputController
+                          <ReactSelectInputController
                             control={control}
                             name="operationId"
                             options={OperationOptions}
+                            onChange={(obj) =>
+                              onChangeSelectInput({
+                                obj,
+                                name: 'operationId',
+                                value: obj?.id,
+                                setValue
+                              })
+                            }
                             isClearable
                           />
                         </div>
                       </div>
 
                       {/* voucher name */}
-                      <div className="form-group mb-2 row">
+                      <div className="form-group row">
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-voucherName">
@@ -298,20 +311,14 @@ const VoucherType = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-voucherName"
-                            name="val-voucherName"
+                          <CommonInputFields
+                            control={control}
+                            name={'voucherName'}
+                            errors={errors}
+                            type={'text'}
                             placeholder="New Voucher Name"
-                            {...register('voucherName')}
-                            onChange={handleKeyPress}
+                            onKeyPress={handleKeyPress}
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.voucherName?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
 
@@ -324,20 +331,14 @@ const VoucherType = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-code"
-                            name="val-code"
+                          <CommonInputFields
+                            control={control}
+                            name={'code'}
+                            type={'text'}
+                            errors={errors}
+                            onKeyPress={handleKeyPress}
                             placeholder="Voucher Code"
-                            {...register('code')}
-                            onChange={handleKeyPress}
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.code?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
 
@@ -354,6 +355,14 @@ const VoucherType = () => {
                             control={control}
                             name="voucherCategoryId"
                             options={documentTypeList}
+                            onChange={(obj) =>
+                              onChangeSelectInput({
+                                obj,
+                                name: 'voucherCategoryId',
+                                value: obj?.id,
+                                setValue
+                              })
+                            }
                             isClearable
                           />
                         </div>
@@ -365,7 +374,9 @@ const VoucherType = () => {
                           className="btn btn-danger"
                           onClick={fnClear}
                           disabled={
-                            addVoucherInProgress || updateVoucherInProgress
+                            addVoucherInProgress ||
+                            updateVoucherInProgress ||
+                            !isDirty
                           }>
                           Reset
                         </button>
@@ -374,7 +385,9 @@ const VoucherType = () => {
                           type="submit"
                           className="btn btn-primary"
                           disabled={
-                            addVoucherInProgress || updateVoucherInProgress
+                            addVoucherInProgress ||
+                            updateVoucherInProgress ||
+                            !isDirty
                           }>
                           Save
                         </button>
