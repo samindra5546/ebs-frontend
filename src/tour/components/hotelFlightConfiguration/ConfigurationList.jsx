@@ -52,20 +52,20 @@ const ConfigurationList = () => {
         <div className="d-flex justify-content-center"> {p.getValue()} </div>
       )
     },
-    {
-      key: 'propertyCategory',
-      header: () => (
-        <span className="d-flex justify-content-center">Category</span>
-      ),
-      cell: (p) => {
-        const configurationDetails = p.row.original.configurationDetails[0];
-        return (
-          <div className="d-flex justify-content-center">
-            {configurationDetails.propertyCategory}
-          </div>
-        );
-      }
-    },
+    // {
+    //   key: 'propertyCategory',
+    //   header: () => (
+    //     <span className="d-flex justify-content-center">Category</span>
+    //   ),
+    //   cell: (p) => {
+    //     const configurationDetails = p.row.original.configurationDetails[0];
+    //     return (
+    //       <div className="d-flex justify-content-center">
+    //         {configurationDetails.propertyCategory}
+    //       </div>
+    //     );
+    //   }
+    // },
     {
       key: 'validFrom',
       header: () => (

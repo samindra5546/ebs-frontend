@@ -423,7 +423,26 @@ const ConfigurationSetup = () => {
                     </div>
                   </div>
                   <div className="col-lg-6 mb-3">
-                    <CustomConfirmationCheck
+                    <div className="d-flex align-items-center gap-5">
+                      <FormLabel title="Price Include VAT & Tax" />
+                      <div className="form-check form-switch">
+                        <Controller
+                          control={control}
+                          name={`configurationDetails.${index}.vatTaxInclude`}
+                          render={({ field, fieldState: { error } }) => (
+                            <input
+                              {...field}
+                              className="form-check-input"
+                              type="checkbox"
+                              role="switch"
+                              id={`configurationDetails.${index}.vatTaxInclude`}
+                              defaultChecked={field?.value}
+                            />
+                          )}
+                        />
+                      </div>
+                    </div>
+                    {/* <CustomConfirmationCheck
                       label="Price Include VAT & Tax"
                       isRequired
                       name={`configurationDetails.${index}.vatTaxInclude`}
@@ -438,7 +457,7 @@ const ConfigurationSetup = () => {
                         { label: 'Inactive', value: false }
                       ]}
                       fieldName="vatTaxInclude"
-                    />
+                    /> */}
                   </div>
                 </div>
 
@@ -536,7 +555,7 @@ const ConfigurationSetup = () => {
                             name={`configurationDetails.${index}.configurationChildWiseRates.infant`}
                             placeholder="Enter Amount"
                             control={control}
-                            type='number'
+                            type="number"
                             hideLabel
                           />
                         </td>
@@ -545,7 +564,7 @@ const ConfigurationSetup = () => {
                             name={`configurationDetails.${index}.configurationChildWiseRates.threeToSix`}
                             placeholder="Enter Amount"
                             control={control}
-                            type='number'
+                            type="number"
                             hideLabel
                           />
                         </td>
@@ -554,7 +573,7 @@ const ConfigurationSetup = () => {
                             name={`configurationDetails.${index}.configurationChildWiseRates.sevenToTwelve`}
                             placeholder="Enter Amount"
                             control={control}
-                            type='number'
+                            type="number"
                             hideLabel
                           />
                         </td>
@@ -565,7 +584,7 @@ const ConfigurationSetup = () => {
                 </div>
 
                 <div className="row mt-5">
-                  <div className="col-lg-6 mb-3">
+                  <div className="col-lg-6 mb-3 d-flex gap-2">
                     <label
                       className="col-lg-4 col-form-label"
                       htmlFor="withFlight">
@@ -641,22 +660,11 @@ const ConfigurationSetup = () => {
                     </div>
                   </div>
                 )}
-                <div className="">
-                  <CustomSubmit
-                    onUpdate={() => navigate(`/hf-configuration`)}
-                    path="/hf-configuration"
-                    isUpdateMood={!!hfConfigureId}
-                    isLoading={hfUpdateLoading || hfSaveLoading}
-                    onReset={() => {
-                      reset(currentValue);
-                    }}
-                  />
-                </div>
               </div>
               <hr />
             </div>
           ))}
-          <div className="d-flex justify-content-end">
+                    <div className="d-flex justify-content-end">
             <button
               type="button"
               style={{
@@ -698,6 +706,18 @@ const ConfigurationSetup = () => {
               + Add More
             </button>
           </div>
+          <div className="d-flex justify-content-end px-4 py-3">
+            <CustomSubmit
+              onUpdate={() => navigate(`/hf-configuration`)}
+              path="/hf-configuration"
+              isUpdateMood={!!hfConfigureId}
+              isLoading={hfUpdateLoading || hfSaveLoading}
+              onReset={() => {
+                reset(currentValue);
+              }}
+            />
+          </div>
+
         </div>
       </form>
     </Fragment>
