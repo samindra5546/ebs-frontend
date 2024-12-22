@@ -457,7 +457,9 @@ function CreateParticularWiseGLMap() {
     refetch
   } = useGET(
     API.PARTICULAR_WISE_GL +
-      `?particularTypeId=${currentParticularID}&${currentServiceId}${currentTab === COMMON_TAB_NAME ? '&isCommon=true' : ''}`
+      `?particularTypeId=${currentParticularID}
+      &${currentServiceId}`
+    // ${currentTab === COMMON_TAB_NAME ? '&isCommon=true' : ''}`
   );
 
   const getItemFromParentGlTable = (data, item) => {
