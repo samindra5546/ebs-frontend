@@ -27,7 +27,7 @@ import usePut from '../../hooks/use-put.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { allowOnlyPhoneNumber } from '../../utils/commonFunc';
+import { allowOnlyPhoneNumber, isEmptyObject } from '../../utils/commonFunc';
 import { booleanOptions, postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
@@ -92,6 +92,33 @@ const Customer = () => {
     hasViewPermission
   );
 
+  const { data: SPGLdata } = useGET(
+    `${API.SP_CODE_DD}`,
+    {
+      spglTypeId: postingKeyTypes?.Customer,
+      withRegular: isAdd || searchLayout ? true : false
+    },
+    isAdd || searchLayout ? true : false
+  );
+
+  const SPGLdataList = SPGLdata?.data?.map((item) => {
+    const customerMapItem = editableItem?.customerMaps?.find(
+      (mapItem) => mapItem.indicatorId === item?.id
+    );
+
+    let option = {
+      value: Boolean(customerMapItem !== undefined),
+      label: `${item?.name} (${item?.indicator})`,
+      title: `${item?.reconGlNo} - ${item?.reconGlName}`,
+      id: item?.id,
+      disabled: Boolean(
+        customerMapItem !== undefined && customerMapItem.isEditable === false
+      )
+    };
+
+    return option;
+  });
+
   const handleView = (data) => {
     // console.log(data);
     setEditableItem(data);
@@ -150,7 +177,7 @@ const Customer = () => {
   };
 
   const handleAddBtn = () => {
-    setValue('status', true);
+    setValue('status', true, { shouldDirty: true });
     setIsAdd(true);
   };
 
@@ -170,40 +197,73 @@ const Customer = () => {
     reset();
   };
 
+  const initialIndicatorIds = SPGLdataList?.reduce((acc, item, index) => {
+    if (item?.value) {
+      acc[`true-${index}`] = { id: item?.id, value: item?.value };
+      return acc;
+    }
+
+    acc[`false-${index}`] = { id: item?.id, value: item?.value };
+    return acc;
+  }, {});
+
+  const initialValues = {
+    accName: '',
+    accountManager: '',
+    accountNo: '',
+    address: '',
+    agencyCode: '',
+    chartOfParentAccountId: '',
+    city: '',
+    currencyInformationId: '',
+    customerGroupId: '',
+    customerName: '',
+    customerNumber: '',
+    emailAddress: '',
+    indicatorIds: initialIndicatorIds,
+    isReverseEntry: false,
+    mobileNumber: '',
+    paymentTermId: '',
+    status: true,
+    zoneCode: '',
+    zoneName: ''
+  };
+
   const {
     handleSubmit,
     reset,
-    watch,
     control,
     setValue,
     clearErrors,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(CustomerValidationSchema),
-    defaultValues: {
-      isReverseEntry: false
-    },
-    values: {
-      paymentTermId: editableItem?.paymentTermId ?? '',
-      currencyInformationId: editableItem?.currencyInformationId,
-      customerGroupId: editableItem?.customerGroupId,
-      zoneCode: editableItem?.zoneCode ?? '',
-      zoneName: editableItem?.zoneName ?? '',
-      customerName: editableItem?.customerName ?? '',
-      customerNumber: editableItem?.customerNumber ?? '',
-      address: editableItem?.address ?? '',
-      emailAddress: editableItem?.emailAddress ?? '',
-      mobileNumber: editableItem?.mobileNumber ?? '',
+    defaultValues: initialValues,
+    values: isEmptyObject(editableItem)
+      ? initialValues
+      : {
+          paymentTermId: editableItem?.paymentTermId?.toString() ?? '',
+          currencyInformationId:
+            editableItem?.currencyInformationId?.toString() || '',
+          customerGroupId: editableItem?.customerGroupId?.toString() || '',
+          zoneCode: editableItem?.zoneCode ?? '',
+          zoneName: editableItem?.zoneName ?? '',
+          customerName: editableItem?.customerName || '',
+          customerNumber: editableItem?.customerNumber || '',
+          address: editableItem?.address ?? '',
+          emailAddress: editableItem?.emailAddress || '',
+          mobileNumber: editableItem?.mobileNumber || '',
+          indicatorIds: initialIndicatorIds,
 
-      chartOfParentAccountId: editableItem?.reconGlId,
-      accName: editableItem?.reconGlName,
-      accountNo: editableItem?.reconGlNo,
-
-      city: editableItem?.city ?? '',
-      accountManager: editableItem?.accountManager ?? '',
-      status: !!editableItem?.status,
-      agencyCode: editableItem?.agencyCode ?? ''
-    }
+          chartOfParentAccountId: editableItem?.reconGlId || '',
+          accName: editableItem?.reconGlName || '',
+          accountNo: editableItem?.reconGlNo || '',
+          isReverseEntry: false,
+          city: editableItem?.city || '',
+          accountManager: editableItem?.accountManager ?? '',
+          status: !!editableItem?.status,
+          agencyCode: editableItem?.agencyCode ?? ''
+        }
   });
 
   const onSuccess = (message) => {
@@ -267,13 +327,14 @@ const Customer = () => {
   };
 
   const getSelectedValue = (data) => {
-    if (!data) {
-      setValue('accName', '');
-      setValue('chartOfParentAccountId', null);
+    if (isEmptyObject(data)) {
+      setValue('accName', '', { shouldDirty: true });
+      setValue('chartOfParentAccountId', '', { shouldDirty: true });
       return;
     }
-    setValue('accName', data?.accName);
-    setValue('chartOfParentAccountId', data?.id);
+
+    setValue('accName', data?.accName, { shouldDirty: true });
+    setValue('chartOfParentAccountId', data?.id, { shouldDirty: true });
   };
 
   //all drop downs
@@ -320,36 +381,9 @@ const Customer = () => {
         }))
       : [];
 
-  const { data: SPGLdata } = useGET(
-    `${API.SP_CODE_DD}`,
-    {
-      spglTypeId: postingKeyTypes?.Customer,
-      withRegular: isAdd || searchLayout ? true : false
-    },
-    isAdd || searchLayout ? true : false
-  );
-
-  const SPGLdataList = SPGLdata?.data?.map((item) => {
-    const customerMapItem = editableItem?.customerMaps?.find(
-      (mapItem) => mapItem.indicatorId === item?.id
-    );
-
-    let option = {
-      value: Boolean(customerMapItem !== undefined),
-      label: `${item?.name} (${item?.indicator})`,
-      title: `${item?.reconGlNo} - ${item?.reconGlName}`,
-      id: item?.id,
-      disabled: Boolean(
-        customerMapItem !== undefined && customerMapItem.isEditable === false
-      )
-    };
-
-    return option;
-  });
-
   const getSelectedValueFromDropDown = (data, field) => {
     if (field === 'bankAccountId')
-      setValue('bankAccountName', data?.bankAccountName);
+      setValue('bankAccountName', data?.bankAccountName, { shouldDirty: true });
   };
 
   const actionIcons = [
@@ -424,7 +458,12 @@ const Customer = () => {
           label: 'Status',
           name: 'status',
           type: 'status',
-          required: false
+          required: false,
+          onchange: (e) => {
+            setValue('status', Boolean(e?.target?.checked), {
+              shouldDirty: true
+            });
+          }
         },
         {},
         isUpdating && editableItem?.hasReverseEntry === true
@@ -543,7 +582,7 @@ const Customer = () => {
       dataLabel: 'name',
       dataCode: 'id',
       options: customerGroupOptions?.data || [],
-      placeholder: "Select Group"
+      placeholder: 'Select Group'
     },
     {
       label: 'Customer Number',
@@ -739,17 +778,22 @@ const Customer = () => {
                       </div>
                       <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
                         <button
-                          type="button"
+                          type="reset"
                           className="btn btn-danger mt-2"
                           onClick={resetFormHandler}
-                          disabled={addInProgress || isCustomerUpdating}>
+                          disabled={
+                            addInProgress || isCustomerUpdating || !isDirty
+                          }>
                           {FORM_TEXTS.CLEAR}
                         </button>
+
                         <Button
                           type="submit"
                           variant="primary"
                           className="mt-2"
-                          disabled={addInProgress || isCustomerUpdating}>
+                          disabled={
+                            addInProgress || isCustomerUpdating || !isDirty
+                          }>
                           {isUpdating ? FORM_TEXTS.UPDATE : FORM_TEXTS.SUBMIT}
                         </Button>
                       </div>
@@ -764,12 +808,16 @@ const Customer = () => {
                   criteria={'c'}
                   getItemFromParentGlTable={(data) => {
                     if (!data) {
-                      setValue('accName', '');
+                      setValue('accName', '', { shouldDirty: true });
                       return;
                     }
-                    setValue('accName', data?.accName);
-                    setValue('chartOfParentAccountId', data?.id);
-                    setValue('accountNo', data?.accountNo);
+                    setValue('accName', data?.accName, { shouldDirty: true });
+                    setValue('chartOfParentAccountId', data?.id, {
+                      shouldDirty: true
+                    });
+                    setValue('accountNo', data?.accountNo, {
+                      shouldDirty: true
+                    });
                     clearErrors('accountNo');
                   }}
                   customQuery="&isReconGL=true&reconGLFor=customer"
