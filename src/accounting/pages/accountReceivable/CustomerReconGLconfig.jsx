@@ -16,6 +16,7 @@ import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
 import CommonTable from '../../components/common/CommonTable';
 // import SearchModal from '../../components/common/SearchModal';
+import { MultiSelect } from 'react-multi-select-component';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
@@ -24,7 +25,6 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
-import { MultiSelect } from 'react-multi-select-component';
 
 const CustomerReconGLconfig = () => {
   const {
@@ -84,16 +84,24 @@ const CustomerReconGLconfig = () => {
     // setIsReset((prev) => !prev);
   };
 
+  const initialValues = {
+    accName: '',
+    accountNo: '',
+    chartOfParentAccountId: '',
+    glIndicatorId: ''
+  }
+
   const {
     handleSubmit,
     reset,
     watch,
     control,
     setValue,
-    getValues,
-    clearErrors,
-    formState: { errors }
-  } = useForm();
+    formState: { errors, isDirty }
+  } = useForm({
+    defaultValues: initialValues,
+    values: initialValues
+  });
 
   const onSuccess = (message) => {
     modalClose();
@@ -161,9 +169,9 @@ const CustomerReconGLconfig = () => {
   };
 
   const handleRadioChange = (val, option) => {
-    setValue('accName', '');
-    setValue('accountNo', '');
-    setValue('chartOfParentAccountId', '');
+    setValue('accName', '', { shouldDirty: true });
+    setValue('accountNo', '', { shouldDirty: true });
+    setValue('chartOfParentAccountId', '', { shouldDirty: true });
     // setValue('customerGLlist', []);
   };
 
@@ -227,12 +235,9 @@ const CustomerReconGLconfig = () => {
 
   useEffect(() => {
     if (isSuccess) {
-      // console.log(CustomerReconData?.data);
-      // setValue('supplierGLlist', []);
-
-      setValue('accName', CustomerReconData?.data?.reconGlName);
-      setValue('accountNo', CustomerReconData?.data?.reconGlNo);
-      setValue('chartOfParentAccountId', CustomerReconData?.data?.reconGlId);
+      setValue('accName', CustomerReconData?.data?.reconGlName, { shouldDirty: true });
+      setValue('accountNo', CustomerReconData?.data?.reconGlNo, { shouldDirty: true });
+      setValue('chartOfParentAccountId', CustomerReconData?.data?.reconGlId, { shouldDirty: true });
     }
 
     const selectedCustomers = CustomerReconData?.data?.customers
@@ -554,17 +559,18 @@ const CustomerReconGLconfig = () => {
 
                       <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
                         <button
-                          type="button"
+                          type="reset"
                           className="btn btn-danger mt-2"
                           onClick={resetFormHandler}
-                          disabled={addInProgress}>
+                          disabled={addInProgress || !isDirty}>
                           {FORM_TEXTS.CLEAR}
                         </button>
+
                         <Button
                           type="submit"
                           variant="primary"
                           className="mt-2"
-                          disabled={addInProgress}>
+                          disabled={addInProgress || !isDirty}>
                           {FORM_TEXTS.SUBMIT}
                         </Button>
                       </div>
@@ -625,4 +631,3 @@ const CustomerReconGLconfig = () => {
 };
 
 export default CustomerReconGLconfig;
-
