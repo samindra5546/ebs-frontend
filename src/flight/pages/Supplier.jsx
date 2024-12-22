@@ -216,6 +216,7 @@ const Supplier = () => {
       name: 'commonSupplierId',
       label: 'Common Supplier',
       controller: ReactSelectInputController,
+      required: true,
       inputProps: {
         options: commonSupplierNames?.map((cs) => {
           return {
