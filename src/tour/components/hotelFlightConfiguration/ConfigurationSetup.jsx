@@ -579,7 +579,7 @@ const ConfigurationSetup = () => {
                         </td>
                       </tr>
                     </tbody>
-                    +{' '}
+                  
                   </Table>
                 </div>
 
