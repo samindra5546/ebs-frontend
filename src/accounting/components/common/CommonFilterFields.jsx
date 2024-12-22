@@ -25,9 +25,11 @@ const CommonFilterFields = ({
   searchValues,
   setSearchPage,
   glType = 'c',
-  customQuery = ''
+  customQuery = '',
+  handleSelectedData = () => {}
 }) => {
   const [showModal, setShowModal] = useState(false);
+  const [fieldInfo, setFieldInfo] = useState({});
 
   const nonEmptySearchValues = Object.fromEntries(
     Object.entries(searchValues || {})?.filter(([_, value]) => value !== '')
@@ -94,6 +96,10 @@ const CommonFilterFields = ({
                   key={index}
                   type={field?.type}
                   isSearchable={field?.isSearchable}
+                  {...(!!field?.isSearchable && {
+                    optionMaxWidth: field?.optionMaxWidth,
+                    handleSelectedData: handleSelectedData
+                  })}
                   name={field?.name}
                   label={field?.label}
                   control={control}
@@ -159,7 +165,9 @@ function FilterCommonInput({
   errors,
   placeholder,
   getSelectedValueParentGlName = () => {},
-  setShowModal = () => {}
+  setShowModal = () => {},
+  handleSelectedData = () => {},
+  optionMaxWidth = '200px'
 }) {
   if (isSearchable) {
     return (
@@ -180,6 +188,8 @@ function FilterCommonInput({
                     name: item[dataLabel]
                   })) ?? []
                 }
+                optionMaxWidth={optionMaxWidth}
+                onChangeHandler={(data) => handleSelectedData(name, data)}
               />
             </div>
           </div>
@@ -318,3 +328,4 @@ function FilterCommonInput({
 }
 
 export default CommonFilterFields;
+

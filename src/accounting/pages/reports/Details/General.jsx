@@ -133,7 +133,8 @@ function transactionDetailsPDF({
     },
     spgl: {
       text: item?.indicator ? `${item?.indicator}` : '',
-      style: 'tableData'
+      style: 'tableData',
+      alignment: 'center'
     },
     drAmount: {
       text: item?.drCrAmount > 0 ? amountFormatter(item?.drCrAmount) : 0,
@@ -233,7 +234,7 @@ function transactionDetailsPDF({
       {
         fontSize: 8,
         table: {
-          widths: ['*', '*', '*', '*', '*', '*', '*'],
+          widths: ['*', '*', '*', 20, 65, 65, '*'],
           headerRows: 1,
           body: [tableColumns, ...tableBody]
         },
