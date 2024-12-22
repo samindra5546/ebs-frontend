@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import {
   Accordion,
   AccordionBody,
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import CustomerLedgerReportPreview from './CustomerLedgerReportPreview';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import GeneralFilters from '../FilterComponents/GeneralFilters';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { GlTypeOptions } from '../../../utils/constants';
+import GeneralFilters from '../FilterComponents/GeneralFilters';
+import CustomerLedgerReportPreview from './CustomerLedgerReportPreview';
 
 const {
   report: { CUST_LEDGER_TXT, CUST_LEDGER_FILTER_TXT, CUST_LEDGER_PREVIEW_TXT },
@@ -193,4 +193,3 @@ const CustomerLedgerReport = () => {
 };
 
 export default CustomerLedgerReport;
-
