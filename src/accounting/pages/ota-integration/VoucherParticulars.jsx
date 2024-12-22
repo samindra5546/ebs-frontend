@@ -167,11 +167,12 @@ const VoucherParticulars = () => {
   };
 
   const onSubmit = (data) => {
+    let formData = { ...data, particularType: parseInt(data?.particularType) };
     if (isUpdating) {
-      data.id = editableItem?.id;
-      UpdateVoucherType(data);
+      formData.id = parseInt(editableItem?.id);
+      UpdateVoucherType(formData);
     } else {
-      AddVoucherType(data);
+      AddVoucherType(formData);
     }
   };
 
@@ -187,21 +188,6 @@ const VoucherParticulars = () => {
     }
   };
 
-  const ParticularTypeOptions = [
-    {
-      name: 'Common',
-      id: 1
-    },
-    {
-      name: 'Supplier',
-      id: 2
-    },
-    {
-      name: 'NonSupplier',
-      id: 3
-    }
-  ];
-
   const searchFields = [
     {
       label: 'Particular Type',
@@ -210,13 +196,36 @@ const VoucherParticulars = () => {
       placeholder: 'Select An Option',
       dataLabel: 'name',
       dataValue: 'id',
-      options: ParticularTypeOptions
+      options: postingKeyCategoryTypes
     },
     {
       label: 'Name',
       name: 'name',
       type: 'text',
       placeholder: 'Enter Name'
+    },
+    {
+      label: 'Code',
+      name: 'code',
+      type: 'text',
+      placeholder: 'Enter Code'
+    }
+  ];
+
+  const fields = [
+    {
+      label: 'Name',
+      name: 'name',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Particular Type',
+      name: 'particularType',
+      type: 'searchableDropdown',
+      options: postingKeyCategoryTypes,
+      dataLabel: 'name',
+      dataValue: 'id'
     },
     {
       label: 'Code',
@@ -248,7 +257,7 @@ const VoucherParticulars = () => {
   const isSearching = useIsSearching(searchValues);
 
   // Get particulars list
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.VOUCHER_PARTICULAR_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
@@ -290,69 +299,30 @@ const VoucherParticulars = () => {
 
                   <form onSubmit={handleSubmit(onSubmit)}>
                     <>
-                      <div className="form-group row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-name">
-                          Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'name'}
-                            type={'text'}
-                            placeholder={'New Voucher Name'}
-                            errors={errors}
-                            onKeyPress={handleKeyPress}
-                          />
+                      {fields?.map((field, index) => (
+                        <div className="form-group row" key={index}>
+                          <div className="col-lg-12">
+                            <CommonInputFields
+                              control={control}
+                              label={field?.label}
+                              name={field?.name}
+                              type={field?.type}
+                              floatingLabel={true}
+                              required={true}
+                              placeholder={field?.placeholder}
+                              errors={errors}
+                              // onKeyPress={handleKeyPress}
+                              {...(field?.type === 'searchableDropdown' && {
+                                labelKey: field?.dataLabel,
+                                valueKey: field?.dataValue,
+                                options: field?.options,
+                                // onChangeHandler: (data) => console.log(data),
+                                isClearable: true
+                              })}
+                            />
+                          </div>
                         </div>
-                      </div>
-
-                      <div className="form-group mb-2 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-particularType">
-                          Particular Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <ReactSelectInputController
-                            control={control}
-                            name="particularType"
-                            placeholder="Select Particular Type"
-                            onChange={(obj) =>
-                              onChangeSelectInput({
-                                obj,
-                                name: 'particularType',
-                                value: obj?.id,
-                                setValue
-                              })
-                            }
-                            isClearable
-                            options={ParticularTypeOptions || []}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-code">
-                          Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'code'}
-                            type="text"
-                            placeholder="Enter Code"
-                            errors={errors}
-                            onKeyPress={handleKeyPress}
-                          />
-                        </div>
-                      </div>
+                      ))}
 
                       <div className="d-flex justify-content-end gap-3 mt-4">
                         <button
@@ -418,4 +388,24 @@ const VoucherParticulars = () => {
   );
 };
 
+const postingKeyCategoryTypes = [
+  {
+    name: 'Vendor',
+    id: 1
+  },
+  {
+    name: 'Customer',
+    id: 2
+  },
+  {
+    name: 'Bank',
+    id: 3
+  },
+  {
+    name: 'GL',
+    id: 4
+  }
+];
+
 export default VoucherParticulars;
+

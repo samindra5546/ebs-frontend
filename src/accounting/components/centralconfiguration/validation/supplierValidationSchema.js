@@ -21,7 +21,7 @@ const SupplierValidationSchema = yup
     mobileNumber: yup
       .string()
       .trim()
-      .matches(/^(?:\+880|880|0)(13|15|16|17|18|19)\d{8}$/, {
+      .matches(/^(?:\+880|880|0)(13|14|15|16|17|18|19)\d{8}$/, {
         message: 'Invalid phone number format',
         excludeEmptyString: true
       }),
