@@ -14,7 +14,6 @@ import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import {
-  CustomConfirmationCheck,
   CustomDatePicker,
   CustomInput,
   CustomSelect,
@@ -117,104 +116,34 @@ const ConfigurationSetup = () => {
             .number()
             .required('Rate for 7-12 years is required')
         }),
-        configurationAirlines: yup.object().shape({}).when('withFlight', {
-          is: true,
-          then: () =>
-            yup.object().shape({
-              departAirName: yup
-                .string()
-                .required('Departure Airline is required'),
-              departFlightNumber: yup
-                .string()
-                .required('Departure Flight Number is required'),
-              departFlightTime: yup
-                .string()
-                .required('Departure Flight Time is required'),
-              arrivalAirName: yup
-                .string()
-                .required('Arrival Airline Name is required'),
-              arrivalFlightNumber: yup
-                .string()
-                .required('Arrival Flight Number is required'),
-              arrivalFlightTime: yup
-                .string()
-                .required('Arrival Flight Time is required')
-            }),
-          otherwise: () => yup.object().shape({})
-        })
-        //  yup.object().shape({
-        //   departAirName: yup
-        //     .string()
-        //     .test(
-        //       'required-if-flight',
-        //       'Departure Airline is required',
-        //       function (value) {
-        //         const { withFlight } = this.parent; // Access the parent object
-        //         console.log({
-        //           parent: this.parent,
-        //           withFlight: withFlight,
-        //           condition: withFlight ? value && value.trim() !== '' : true
-        //         });
-        //         return withFlight ? value && value.trim() !== '' : true; // Conditionally validate
-        //       }
-        //     )
-        //     .nullable(),
-        //   departFlightNumber: yup
-        //     .string()
-        //     .test(
-        //       'required-if-flight',
-        //       'Departure Flight Number is required',
-        //       function (value) {
-        //         const { withFlight } = this.parent;
-        //         return withFlight ? value && value.trim() !== '' : true;
-        //       }
-        //     )
-        //     .nullable(),
-        //   departFlightTime: yup
-        //     .string()
-        //     .test(
-        //       'required-if-flight',
-        //       'Departure Flight Time is required',
-        //       function (value) {
-        //         const { withFlight } = this.parent;
-        //         return withFlight ? value && value.trim() !== '' : true;
-        //       }
-        //     )
-        //     .nullable(),
-        //   arrivalAirName: yup
-        //     .string()
-        //     .test(
-        //       'required-if-flight',
-        //       'Arrival Airline Name is required',
-        //       function (value) {
-        //         const { withFlight } = this.parent;
-        //         return withFlight ? value && value.trim() !== '' : true;
-        //       }
-        //     )
-        //     .nullable(),
-        //   arrivalFlightNumber: yup
-        //     .string()
-        //     .test(
-        //       'required-if-flight',
-        //       'Arrival Flight Number is required',
-        //       function (value) {
-        //         const { withFlight } = this.parent;
-        //         return withFlight ? value && value.trim() !== '' : true;
-        //       }
-        //     )
-        //     .nullable(),
-        //   arrivalFlightTime: yup
-        //     .string()
-        //     .test(
-        //       'required-if-flight',
-        //       'Arrival Flight Time is required',
-        //       function (value) {
-        //         const { withFlight } = this.parent;
-        //         return withFlight ? value && value.trim() !== '' : true;
-        //       }
-        //     )
-        //     .nullable()
-        // })
+        configurationAirlines: yup
+          .object()
+          .shape({})
+          .when('withFlight', {
+            is: true,
+            then: () =>
+              yup.object().shape({
+                departAirName: yup
+                  .string()
+                  .required('Departure Airline is required'),
+                departFlightNumber: yup
+                  .string()
+                  .required('Departure Flight Number is required'),
+                departFlightTime: yup
+                  .string()
+                  .required('Departure Flight Time is required'),
+                arrivalAirName: yup
+                  .string()
+                  .required('Arrival Airline Name is required'),
+                arrivalFlightNumber: yup
+                  .string()
+                  .required('Arrival Flight Number is required'),
+                arrivalFlightTime: yup
+                  .string()
+                  .required('Arrival Flight Time is required')
+              }),
+            otherwise: () => yup.object().shape({})
+          })
       })
     )
   });
@@ -256,6 +185,8 @@ const ConfigurationSetup = () => {
   );
 
   const handleFormSubmit = (data) => {
+    console.log('clicked');
+
     setIsSubmitted(true);
     const { configurationDetails, ...rest } = data;
 
@@ -296,32 +227,6 @@ const ConfigurationSetup = () => {
       value: 'SPECIFICDAY'
     }
   ];
-
-  // if (fields.length === 0) {
-  //   append({
-  //     validFrom: '',
-  //     validTo: '',
-  //     propertyCategory: '',
-  //     departureDay: '',
-  //     vatTaxInclude: true,
-  //     withFlight: true,
-  //     propertyName: [''],
-  //     detailsRateRequest: [{ rateTypeId: null, rate: null }],
-  //     propertyConfigurationChildWiseRateRequest: {
-  //       infant: null,
-  //       threeToSix: null,
-  //       sevenToTwelve: null
-  //     },
-  //     airlineRequest: {
-  //       departAirName: '',
-  //       departFlightNumber: '',
-  //       departFlightTime: '',
-  //       arrivalAirName: '',
-  //       arrivalFlightNumber: '',
-  //       arrivalFlightTime: ''
-  //     }
-  //   })
-  // }
 
   const handleDayChange = (v, handler) => {
     handler(v);
@@ -627,6 +532,7 @@ const ConfigurationSetup = () => {
                     />
                   </div>
                 </div>
+
                 {watch(`configurationDetails.${index}.withFlight`) && (
                   <div>
                     <div className="row">
