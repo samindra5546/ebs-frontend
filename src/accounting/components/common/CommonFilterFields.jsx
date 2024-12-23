@@ -168,8 +168,8 @@ function FilterCommonInput({
   getSelectedValueParentGlName = () => {},
   setShowModal = () => {},
   handleSelectedData = () => {},
-  optionMaxWidth = '200px',
-  isClearable = false
+  optionMaxWidth = '400px',
+  isClearable = true
 }) {
   if (isSearchable) {
     return (
