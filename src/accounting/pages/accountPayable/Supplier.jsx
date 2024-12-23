@@ -179,9 +179,9 @@ const Supplier = () => {
           chequeName: editableItem?.chequeName ?? '',
           groupId: editableItem?.groupId?.toString() ?? '',
 
-          chartOfParentAccountId: editableItem?.reconGlId,
-          accName: editableItem?.reconGlName,
-          accountNo: editableItem?.reconGlNo,
+          chartOfParentAccountId: editableItem?.reconGlId ?? '',
+          accName: editableItem?.reconGlName ?? '',
+          accountNo: editableItem?.reconGlNo ?? '',
 
           address: editableItem?.address ?? '',
           mobileNumber: editableItem?.mobileNumber ?? '',
@@ -197,11 +197,16 @@ const Supplier = () => {
 
           indicatorIds: initialIndicatorIds,
 
-          withHoldingTaxType: editableItem?.withHoldingTaxType?.toString() ?? '',
-          withHoldingTaxCode: editableItem?.withHoldingTaxCode?.toString() ?? '',
-          currencyInformationId: editableItem?.currencyInformationId?.toString() ?? '',
+          withHoldingTaxType:
+            editableItem?.withHoldingTaxType?.toString() ?? '',
+          withHoldingTaxCode:
+            editableItem?.withHoldingTaxCode?.toString() ?? '',
+          currencyInformationId:
+            editableItem?.currencyInformationId?.toString() ?? '',
           binNumber: editableItem?.binNumber ?? '',
-          ...(isUpdating && editableItem?.hasReverseEntry ? {} : { isReverseEntry: false }),
+          ...(isUpdating && editableItem?.hasReverseEntry
+            ? {}
+            : { isReverseEntry: false }),
 
           department: editableItem?.department ?? '',
           designation: editableItem?.designation ?? '',
@@ -414,26 +419,42 @@ const Supplier = () => {
       : [];
 
   const getSelectedValueFromDropDown = (data, field) => {
+    if (isEmptyObject(data)) {
+      if (field === 'groupId') {
+        setValue('groupId', '', { shouldDirty: true });
+        setValue('department', '', { shouldDirty: true });
+        setValue('designation', '', { shouldDirty: true });
+        setValue('accountNo', '', { shouldDirty: true });
+        setValue('accName', '', { shouldDirty: true });
+        setValue('chartOfParentAccountId', '', { shouldDirty: true });
+      }
 
-    if (field === 'groupId') {
-      setValue('department', '', { shouldDirty: true });
-      setValue('designation', '', { shouldDirty: true });
+      if (field === 'bankId') {
+        setValue('branchId', '', { shouldDirty: true });
+        setValue('bankAccountId', '', { shouldDirty: true });
+        setValue('bankAccountName', '', { shouldDirty: true });
+        setValue('routingNumber', '', { shouldDirty: true });
+      }
+
+      if (field === 'branchId') {
+        setValue('bankAccountId', '', { shouldDirty: true });
+        setValue('bankAccountName', '', { shouldDirty: true });
+      }
     }
 
-    if (field === 'bankId') {
-      setValue('branchId', '', { shouldDirty: true });
-      setValue('bankAccountId', '', { shouldDirty: true });
-      setValue('bankAccountName', '', { shouldDirty: true });
-      setValue('routingNumber', '', { shouldDirty: true });
-    }
-    
-    if (field === 'branchId') {
-      setValue('bankAccountId', '', { shouldDirty: true });
-      setValue('bankAccountName', '', { shouldDirty: true });
+    if (isUpdating && field === 'groupId') {
+      setValue('department', editableItem?.department || '', {
+        shouldDirty: true
+      });
+      setValue('designation', editableItem?.designation || '', {
+        shouldDirty: true
+      });
     }
 
     if (field === 'bankAccountId')
-      setValue('bankAccountName', data?.bankAccountName, { shouldDirty: true });
+      setValue('bankAccountName', data?.bankAccountName, {
+        shouldDirty: true
+      });
   };
 
   const handleView = (data) => {
