@@ -14,7 +14,6 @@ import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import {
-  CustomConfirmationCheck,
   CustomDatePicker,
   CustomInput,
   CustomSelect,
