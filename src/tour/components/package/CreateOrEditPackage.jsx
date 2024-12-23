@@ -2,8 +2,6 @@ import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
-import { AppCardHeader } from '../../../shared/components/card/CardHeader';
-import AppAsyncSelect from '../../../shared/components/inputs/AppAsyncSelect';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import { getFileFromUrl } from '../../../utilities/fileUtils';
@@ -59,7 +57,7 @@ const stepData = [
 const CreateOrEditPackage = () => {
   const { state } = useLocation();
   const [packageId, setPackageId] = useState(state?.packageId); // works as a non-boolean flag for the edit mode
-  const [selectedPackage, setSelectedPackage] = useState(null); // holds the selected object from the package list dropdown
+  // const [selectedPackage, setSelectedPackage] = useState(null); // holds the selected object from the package list dropdown
   const inputFormRef = useRef(null);
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
@@ -174,7 +172,6 @@ const CreateOrEditPackage = () => {
 
     setFormData((prevState) => ({
       ...prevState,
-      // isEditMode: true,
       stepOne: {
         ...prevState.stepOne,
         packageCode: _data?.packageCode ?? '',
@@ -343,12 +340,12 @@ const CreateOrEditPackage = () => {
     return stepForms(props)[step];
   };
 
-  function handlePackageDropdownSelection(newValue) {
-    setPackageId(newValue !== null ? newValue.value : newValue);
-    setSelectedPackage(newValue);
-    newValue === null && setFormData(DEFAULT_FORM_DATA);
-    newValue === null && setStep(0);
-  }
+  // function handlePackageDropdownSelection(newValue) {
+  //   setPackageId(newValue !== null ? newValue.value : newValue);
+  //   setSelectedPackage(newValue);
+  //   newValue === null && setFormData(DEFAULT_FORM_DATA);
+  //   newValue === null && setStep(0);
+  // }
 
   useEffect(() => {
     if (!Object.hasOwn(packageDetails, 'id') || !packageId) return;
@@ -394,34 +391,45 @@ const CreateOrEditPackage = () => {
         setFormData={setFormData}
         packageId={packageId}
         isDetailsLoading={isLoading && fetchStatus !== 'idle'}
-        render={({ handleNext, handlePrevious }) => (
-          <>
-            <div className="d-flex justify-content-end mb-5 gap-3">
-              <StepCountComponent
-                stepData={stepData}
-                step={step}
-                setStep={setStep}
-                isUnlocked={!!packageId}
-                handleNext={handleNext}
-              />
-            </div>
-
-            <div className="card">
-              <AppCardHeader
-                className="align-items-center"
-                title="Search Package">
-                <AppAsyncSelect
-                  apiEndPoint="/tourPackages/active/packageNames"
-                  labelKeyName="packageName"
-                  valueKeyName="id"
-                  searchKeyName="packageName"
-                  onSelect={handlePackageDropdownSelection}
-                  value={selectedPackage}
-                />
-              </AppCardHeader>
-            </div>
-          </>
+        render={({ handleNext }) => (
+          <div className="d-flex justify-content-end mb-5 gap-3">
+            <StepCountComponent
+              stepData={stepData}
+              step={step}
+              setStep={setStep}
+              isUnlocked={!!packageId}
+              handleNext={handleNext}
+            />
+          </div>
         )}
+        // render={({ handleNext, handlePrevious }) => (
+        //   <>
+        //     <div className="d-flex justify-content-end mb-5 gap-3">
+        //       <StepCountComponent
+        //         stepData={stepData}
+        //         step={step}
+        //         setStep={setStep}
+        //         isUnlocked={!!packageId}
+        //         handleNext={handleNext}
+        //       />
+        //     </div>
+
+        //     <div className="card">
+        //       <AppCardHeader
+        //         className="align-items-center"
+        //         title="Search Package">
+        //         <AppAsyncSelect
+        //           apiEndPoint="/tourPackages/active/packageNames"
+        //           labelKeyName="packageName"
+        //           valueKeyName="id"
+        //           searchKeyName="packageName"
+        //           onSelect={handlePackageDropdownSelection}
+        //           value={selectedPackage}
+        //         />
+        //       </AppCardHeader>
+        //     </div>
+        //   </>
+        // )}
       />
     </Fragment>
   );
