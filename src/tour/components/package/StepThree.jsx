@@ -83,8 +83,7 @@ const StepThree = ({
       })
     };
 
-    console.log('🚀 ~ onSubmit ~ payload:', payload);
-    // updateStep(payload);
+    updateStep(payload);
   };
 
   function updateCentralState() {
