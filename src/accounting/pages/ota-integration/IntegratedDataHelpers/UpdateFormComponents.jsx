@@ -378,6 +378,7 @@ export const UpdateVoucherTypeParticularForm = ({
                     // console.log(data);
                     setValue('type', data?.type);
                     setValue('isSPGL', data?.isSPGL);
+                    setValue('glIndicatorId', null);
                   }}
                 />
               </div>

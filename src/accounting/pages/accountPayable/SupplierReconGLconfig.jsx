@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdClose } from 'react-icons/md';
+import { MultiSelect } from 'react-multi-select-component';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
@@ -22,7 +23,6 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
-import { MultiSelect } from 'react-multi-select-component';
 
 const SupplierReconGLconfig = () => {
   const {
@@ -83,16 +83,23 @@ const SupplierReconGLconfig = () => {
     setSelected([]);
   };
 
+  const initialValues = {
+    glIndicatorId: '',
+    accountNo: '',
+    accName: '',
+    chartOfParentAccountId: ''
+  }
+
   const {
     handleSubmit,
     reset,
     watch,
     control,
     setValue,
-    getValues,
-    clearErrors,
-    formState: { errors }
-  } = useForm();
+    formState: { errors, isDirty }
+  } = useForm({
+    defaultValues: initialValues,
+  });
 
   const onSuccess = (message) => {
     modalClose();
@@ -552,17 +559,18 @@ const SupplierReconGLconfig = () => {
 
                       <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
                         <button
-                          type="button"
+                          type="reset"
                           className="btn btn-danger mt-2"
                           onClick={resetFormHandler}
-                          disabled={addInProgress}>
+                          disabled={addInProgress || !isDirty}>
                           {FORM_TEXTS.CLEAR}
                         </button>
+
                         <Button
                           type="submit"
                           variant="primary"
                           className="mt-2"
-                          disabled={addInProgress}>
+                          disabled={addInProgress || !isDirty}>
                           {FORM_TEXTS.SUBMIT}
                         </Button>
                       </div>
@@ -623,4 +631,3 @@ const SupplierReconGLconfig = () => {
 };
 
 export default SupplierReconGLconfig;
-

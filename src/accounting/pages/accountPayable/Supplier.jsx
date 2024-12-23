@@ -30,7 +30,7 @@ import usePut from '../../hooks/use-put.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { allowOnlyPhoneNumber } from '../../utils/commonFunc';
+import { allowOnlyPhoneNumber, isEmptyObject } from '../../utils/commonFunc';
 import { postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
@@ -72,7 +72,7 @@ const Supplier = () => {
   ];
 
   const handleAddBtn = () => {
-    setValue('status', true);
+    setValue('status', true, { shouldDirty: true });
     setIsAdd(true);
   };
 
@@ -92,6 +92,74 @@ const Supplier = () => {
     reset();
   };
 
+  const { data: SPGLdata } = useGET(
+    `${API.SP_CODE_DD}`,
+    {
+      spglTypeId: postingKeyTypes?.Vendor,
+      withRegular: isAdd || searchLayout ? true : false
+    },
+    isAdd || searchLayout ? true : false
+  );
+
+  const SPGLdataList = SPGLdata?.data?.map((item) => {
+    const supplierMapItem = editableItem?.supplierMaps?.find(
+      (mapItem) => mapItem.indicatorId === item?.id
+    );
+
+    let option = {
+      value: Boolean(supplierMapItem !== undefined),
+      label: `${item?.name} (${item?.indicator})`,
+      title: `${item?.reconGlNo} - ${item?.reconGlName}`,
+      id: item?.id,
+      disabled: Boolean(
+        supplierMapItem !== undefined && supplierMapItem.isEditable === false
+      )
+    };
+
+    return option;
+  });
+
+  const initialIndicatorIds = SPGLdataList?.reduce((acc, item, index) => {
+    if (item?.value) {
+      acc[`true-${index}`] = { id: item?.id, value: item?.value };
+      return acc;
+    }
+
+    acc[`false-${index}`] = { id: item?.id, value: item?.value };
+    return acc;
+  }, {});
+
+  const initialValues = {
+    groupId: '',
+    name: '',
+    supplierNumber: '',
+    supplierCode: '',
+    chequeName: '',
+    chartOfParentAccountId: '',
+    accName: '',
+    accountNo: '',
+    address: '',
+    mobileNumber: '',
+    emailAddress: '',
+    contactPerson: '',
+    indicatorIds: initialIndicatorIds,
+    tinNumber: '',
+    routingNumber: '',
+    bankId: '',
+    branchId: '',
+    bankAccountId: '',
+    bankAccountName: '',
+    withHoldingTaxType: '',
+    withHoldingTaxCode: '',
+    currencyInformationId: '',
+    binNumber: '',
+    department: '',
+    designation: '',
+    paymentTerms: '',
+    isReverseEntry: false,
+    status: true
+  };
+
   const {
     handleSubmit,
     reset,
@@ -99,42 +167,53 @@ const Supplier = () => {
     control,
     setValue,
     clearErrors,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(SupplierValidationSchema),
-    values: {
-      name: editableItem?.name ?? '',
-      supplierNumber: editableItem?.supplierNumber ?? '',
-      chequeName: editableItem?.chequeName ?? '',
-      groupId: editableItem?.groupId,
+    defaultValues: initialValues,
+    values: isEmptyObject(editableItem)
+      ? initialValues
+      : {
+          name: editableItem?.name ?? '',
+          supplierNumber: editableItem?.supplierNumber ?? '',
+          chequeName: editableItem?.chequeName ?? '',
+          groupId: editableItem?.groupId?.toString() ?? '',
 
-      chartOfParentAccountId: editableItem?.reconGlId,
-      accName: editableItem?.reconGlName,
-      accountNo: editableItem?.reconGlNo,
+          chartOfParentAccountId: editableItem?.reconGlId ?? '',
+          accName: editableItem?.reconGlName ?? '',
+          accountNo: editableItem?.reconGlNo ?? '',
 
-      address: editableItem?.address ?? '',
-      mobileNumber: editableItem?.mobileNumber ?? '',
-      emailAddress: editableItem?.emailAddress ?? '',
-      contactPerson: editableItem?.contactPerson ?? '',
-      tinNumber: editableItem?.tinNumber ?? '',
+          address: editableItem?.address ?? '',
+          mobileNumber: editableItem?.mobileNumber ?? '',
+          emailAddress: editableItem?.emailAddress ?? '',
+          contactPerson: editableItem?.contactPerson ?? '',
+          tinNumber: editableItem?.tinNumber ?? '',
 
-      routingNumber: editableItem?.routingNumber ?? '',
-      bankId: editableItem?.bankId ?? '',
-      branchId: editableItem?.bankBranchId ?? '',
-      bankAccountId: editableItem?.bankAccountId ?? '',
-      bankAccountName: editableItem?.bankAccountName ?? '',
+          routingNumber: editableItem?.routingNumber ?? '',
+          bankId: editableItem?.bankId?.toString() ?? '',
+          branchId: editableItem?.bankBranchId?.toString() ?? '',
+          bankAccountId: editableItem?.bankAccountId?.toString() ?? '',
+          bankAccountName: editableItem?.bankAccountName ?? '',
 
-      withHoldingTaxType: editableItem?.withHoldingTaxType ?? '',
-      withHoldingTaxCode: editableItem?.withHoldingTaxCode ?? '',
-      currencyInformationId: editableItem?.currencyInformationId,
-      binNumber: editableItem?.binNumber ?? '',
+          indicatorIds: initialIndicatorIds,
 
-      department: editableItem?.department ?? '',
-      designation: editableItem?.designation ?? '',
-      paymentTerms: editableItem?.paymentTerms ?? '',
-      supplierCode: editableItem?.supplierCode || '',
-      status: !!editableItem?.status
-    }
+          withHoldingTaxType:
+            editableItem?.withHoldingTaxType?.toString() ?? '',
+          withHoldingTaxCode:
+            editableItem?.withHoldingTaxCode?.toString() ?? '',
+          currencyInformationId:
+            editableItem?.currencyInformationId?.toString() ?? '',
+          binNumber: editableItem?.binNumber ?? '',
+          ...(isUpdating && editableItem?.hasReverseEntry
+            ? {}
+            : { isReverseEntry: false }),
+
+          department: editableItem?.department ?? '',
+          designation: editableItem?.designation ?? '',
+          paymentTerms: editableItem?.paymentTerms?.toString() ?? '',
+          supplierCode: editableItem?.supplierCode || '',
+          status: !!editableItem?.status
+        }
   });
 
   const onSuccess = (message) => {
@@ -212,13 +291,14 @@ const Supplier = () => {
   };
 
   const getSelectedValue = (data) => {
-    if (!data) {
-      setValue('accName', '');
-      setValue('chartOfParentAccountId', null);
+    if (isEmptyObject(data)) {
+      setValue('accName', '', { shouldDirty: true });
+      setValue('chartOfParentAccountId', '', { shouldDirty: true });
       return;
     }
-    setValue('accName', data?.accName);
-    setValue('chartOfParentAccountId', data?.id);
+
+    setValue('accName', data?.accName, { shouldDirty: true });
+    setValue('chartOfParentAccountId', data?.id, { shouldDirty: true });
   };
 
   //export supplier list
@@ -338,70 +418,43 @@ const Supplier = () => {
         }))
       : [];
 
-  const { data: SPGLdata } = useGET(
-    `${API.SP_CODE_DD}`,
-    {
-      spglTypeId: postingKeyTypes?.Vendor,
-      withRegular: isAdd || searchLayout ? true : false
-    },
-    isAdd || searchLayout ? true : false
-  );
-
-  // const SPGLdataList = SPGLdata?.data?.map((item) => {
-  //   console.log(item)
-  //   let option = {
-  //     value:
-  //       editableItem?.supplierMaps
-  //         ?.map((item) => item.indicatorId)
-  //         ?.includes(item?.id) || false,
-  //     label: `${item?.name} (${item?.indicator})`,
-  //     title: `${item?.reconGlNo} - ${item?.reconGlName}`,
-  //     id: item?.id,
-  //     disabled: item?.isEditable === false
-  //   };
-
-  //   return option;
-  // });
-
-  const SPGLdataList = SPGLdata?.data?.map((item) => {
-    const supplierMapItem = editableItem?.supplierMaps?.find(
-      (mapItem) => mapItem.indicatorId === item?.id
-    );
-
-    let option = {
-      value: Boolean(supplierMapItem !== undefined),
-      label: `${item?.name} (${item?.indicator})`,
-      title: `${item?.reconGlNo} - ${item?.reconGlName}`,
-      id: item?.id,
-      disabled: Boolean(
-        supplierMapItem !== undefined && supplierMapItem.isEditable === false
-      )
-    };
-
-    return option;
-  });
-
   const getSelectedValueFromDropDown = (data, field) => {
-    // console.log(data);
-    // console.log(field);
+    if (isEmptyObject(data)) {
+      if (field === 'groupId') {
+        setValue('groupId', '', { shouldDirty: true });
+        setValue('department', '', { shouldDirty: true });
+        setValue('designation', '', { shouldDirty: true });
+        setValue('accountNo', '', { shouldDirty: true });
+        setValue('accName', '', { shouldDirty: true });
+        setValue('chartOfParentAccountId', '', { shouldDirty: true });
+      }
 
-    if (field === 'groupId') {
-      setValue('department', '');
-      setValue('designation', '');
+      if (field === 'bankId') {
+        setValue('branchId', '', { shouldDirty: true });
+        setValue('bankAccountId', '', { shouldDirty: true });
+        setValue('bankAccountName', '', { shouldDirty: true });
+        setValue('routingNumber', '', { shouldDirty: true });
+      }
+
+      if (field === 'branchId') {
+        setValue('bankAccountId', '', { shouldDirty: true });
+        setValue('bankAccountName', '', { shouldDirty: true });
+      }
     }
 
-    if (field === 'bankId') {
-      setValue('branchId', '');
-      setValue('bankAccountId', '');
-      setValue('bankAccountName', '');
-      setValue('routingNumber', '');
+    if (isUpdating && field === 'groupId') {
+      setValue('department', editableItem?.department || '', {
+        shouldDirty: true
+      });
+      setValue('designation', editableItem?.designation || '', {
+        shouldDirty: true
+      });
     }
-    if (field === 'branchId') {
-      setValue('bankAccountId', '');
-      setValue('bankAccountName', '');
-    }
+
     if (field === 'bankAccountId')
-      setValue('bankAccountName', data?.bankAccountName);
+      setValue('bankAccountName', data?.bankAccountName, {
+        shouldDirty: true
+      });
   };
 
   const handleView = (data) => {
@@ -451,7 +504,7 @@ const Supplier = () => {
     ['Withholding Tax Code', 'withHoldingTaxCodeName'],
     ['BIN Number', 'binNumber'],
     ['Currency', 'currencyCode'],
-    ['Supplier Code', 'supplierCode'],
+    ['Supplier Code', 'supplierCode']
   ]);
 
   const handleEdit = (data) => {
@@ -474,7 +527,9 @@ const Supplier = () => {
   };
 
   useEffect(() => {
-    setValue('routingNumber', BranchDetails?.data?.routingNumber);
+    setValue('routingNumber', BranchDetails?.data?.routingNumber || '', {
+      shouldDirty: true
+    });
   }, [BranchDetails]);
 
   // useEffect(() => {
@@ -773,7 +828,7 @@ const Supplier = () => {
       type: 'reactInputDropDown',
       dataLabel: 'name',
       dataCode: 'id',
-      placeholder: "Select Group",
+      placeholder: 'Select Group',
       options: groupDropDown?.data || []
     },
     {
@@ -980,17 +1035,22 @@ const Supplier = () => {
                       </div>
                       <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
                         <button
-                          type="button"
+                          type="reset"
                           className="btn btn-danger mt-2"
                           onClick={resetFormHandler}
-                          disabled={addInProgress || isSupplierUpdating}>
+                          disabled={
+                            addInProgress || isSupplierUpdating || !isDirty
+                          }>
                           {FORM_TEXTS.CLEAR}
                         </button>
+
                         <Button
                           type="submit"
                           variant="primary"
                           className="mt-2"
-                          disabled={addInProgress || isSupplierUpdating}>
+                          disabled={
+                            addInProgress || isSupplierUpdating || !isDirty
+                          }>
                           {FORM_TEXTS.SUBMIT}
                         </Button>
                       </div>
@@ -1005,12 +1065,16 @@ const Supplier = () => {
                   criteria={'c'}
                   getItemFromParentGlTable={(data) => {
                     if (!data) {
-                      setValue('accName', '');
+                      setValue('accName', '', { shouldDirty: true });
                       return;
                     }
-                    setValue('accName', data?.accName);
-                    setValue('chartOfParentAccountId', data?.id);
-                    setValue('accountNo', data?.accountNo);
+                    setValue('accName', data?.accName, { shouldDirty: true });
+                    setValue('chartOfParentAccountId', data?.id, {
+                      shouldDirty: true
+                    });
+                    setValue('accountNo', data?.accountNo, {
+                      shouldDirty: true
+                    });
                     clearErrors('accountNo');
                   }}
                   status={true}
