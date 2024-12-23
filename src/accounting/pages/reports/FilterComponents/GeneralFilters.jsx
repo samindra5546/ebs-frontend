@@ -67,6 +67,7 @@ const GeneralFilters = ({ sections, setFields }) => {
     documentTypeId: '',
     fromDate: initialDate,
     isSPGL: 'yes',
+    supplierId: '',
     supplierName: '',
     toDate: initialDate,
   }), []);
@@ -141,6 +142,7 @@ const GeneralFilters = ({ sections, setFields }) => {
 
       if (field?.name === 'supplierId') {
         setValue('supplierName', '', { shouldDirty: true });
+        setValue('supplierId', '', { shouldDirty: true });
         setValue('accountNumber', '', { shouldDirty: true });
       }
       
@@ -331,7 +333,7 @@ const GeneralFilters = ({ sections, setFields }) => {
                           dataValue: field?.dataValue,
                           options: field?.options,
                           getSelectedValue: (data) => {
-                            setValue('isSPGL', data?.id, { shouldDirty: true })}
+                            setValue('isSPGL', data?.id?.toString()?.toLowerCase() || '', { shouldDirty: true })}
                           
                         })}
                         {...(field?.type === 'searchableDropdown' && {
@@ -406,5 +408,3 @@ const GeneralFilters = ({ sections, setFields }) => {
 };
 
 export default GeneralFilters;
-
-
