@@ -62,6 +62,8 @@ const ConfigurationSetup = () => {
   };
 
   const [currentValue, setCurrentValue] = useState(state || defaultValue);
+  const [isWithFlight, setIsWithFlight] = useState(true);
+  console.log('🚀 ~ ConfigurationSetup ~ isWithFlight:', isWithFlight);
 
   const {
     data: propertyRateData,
@@ -95,7 +97,7 @@ const ConfigurationSetup = () => {
           .required('Property Category is required'),
         departureDay: yup.string().required('Departure Day is required'),
         vatTaxInclude: yup.boolean().required(),
-        withFlight: yup.boolean().required(),
+        withFlight: yup.boolean().notRequired(),
         // propertyName: yup
         //   .array()
         //   .of(yup.string().required('Property Name is required'))
@@ -121,7 +123,6 @@ const ConfigurationSetup = () => {
           .shape({
             departAirName: yup
               .string()
-              .required('Departure Airline Name is required')
               .test(
                 'required-if-flight',
                 'Departure Airline is required',
@@ -129,7 +130,8 @@ const ConfigurationSetup = () => {
                   const { withFlight } = this.parent; // Access the parent object
                   return withFlight ? value && value.trim() !== '' : true; // Conditionally validate
                 }
-              ),
+              )
+              .nullable(),
 
             departFlightNumber: yup
               .string()
@@ -140,7 +142,8 @@ const ConfigurationSetup = () => {
                   const { withFlight } = this.parent;
                   return withFlight ? value && value.trim() !== '' : true;
                 }
-              ),
+              )
+              .nullable(),
             departFlightTime: yup
               .string()
               .test(
@@ -150,7 +153,8 @@ const ConfigurationSetup = () => {
                   const { withFlight } = this.parent;
                   return withFlight ? value && value.trim() !== '' : true;
                 }
-              ),
+              )
+              .nullable(),
             arrivalAirName: yup
               .string()
               .test(
@@ -160,7 +164,8 @@ const ConfigurationSetup = () => {
                   const { withFlight } = this.parent;
                   return withFlight ? value && value.trim() !== '' : true;
                 }
-              ),
+              )
+              .nullable(),
             arrivalFlightNumber: yup
               .string()
               .test(
@@ -170,7 +175,8 @@ const ConfigurationSetup = () => {
                   const { withFlight } = this.parent;
                   return withFlight ? value && value.trim() !== '' : true;
                 }
-              ),
+              )
+              .nullable(),
             arrivalFlightTime: yup
               .string()
               .test(
@@ -181,6 +187,7 @@ const ConfigurationSetup = () => {
                   return withFlight ? value && value.trim() !== '' : true;
                 }
               )
+              .nullable()
           })
           .nullable()
       })
@@ -568,6 +575,9 @@ const ConfigurationSetup = () => {
                       className="form-check-input"
                       type="checkbox"
                       {...register(`configurationDetails.${index}.withFlight`)}
+                      onChange={(e) => {
+                        setIsWithFlight((prev) => !prev);
+                      }}
                     />
                   </div>
                 </div>
