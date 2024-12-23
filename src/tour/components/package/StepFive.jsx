@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Button } from 'react-bootstrap';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
@@ -17,6 +18,10 @@ const StepFive = ({
   isDetailsLoading
 }) => {
   const [itineraryImageCollection, setItineraryImageCollection] = useState({});
+  /**
+   * @type {ReturnType<typeof useState<"package" | "itinerary">>}
+   */
+  const [saveWhich, setSaveWhich] = useState(null);
 
   const {
     handleSubmit,
@@ -86,18 +91,21 @@ const StepFive = ({
     );
 
     // Map the currently uploaded images to the previously selected itinerary id
-    if (packageWiseItinerary && itineraryImages) {
-      setItineraryImageCollection((prev) => ({
-        ...prev,
-        [packageWiseItinerary]: itineraryImages
-      }));
-    }
+    // if (packageWiseItinerary && itineraryImages) {
+    //   setItineraryImageCollection((prev) => ({
+    //     ...prev,
+    //     [packageWiseItinerary]: itineraryImages
+    //   }));
+    // }
 
     // Set the newly selected itinerary to the input
     hookFormChange?.(event);
   }
 
   function onSubmit(formData) {
+    console.log(saveWhich);
+    // console.log('🚀 ~ onSubmit ~ formData:', formData);
+    return;
     const { packageImages } = formData;
 
     const updatedItineraryImages = getUpdatedItineraryImages();
@@ -171,6 +179,19 @@ const StepFive = ({
               <p className="mt-2 text-primary">
                 * First image will be cover image
               </p>
+
+              <div className="d-flex justify-content-end">
+                <Button
+                  type="submit"
+                  variant="primary"
+                  className="px-5"
+                  disabled={isLoading}
+                  onClick={() => {
+                    setSaveWhich('package');
+                  }}>
+                  Update
+                </Button>
+              </div>
             </div>
           </div>
 
@@ -198,13 +219,26 @@ const StepFive = ({
               <p className="mt-2 text-primary">
                 * First image will be cover image
               </p>
+
+              <div className="d-flex justify-content-end">
+                <Button
+                  type="submit"
+                  variant="primary"
+                  className="px-5"
+                  disabled={isLoading || !packageWiseItinerary}
+                  onClick={() => {
+                    setSaveWhich('itinerary');
+                  }}>
+                  Update
+                </Button>
+              </div>
             </div>
           </div>
 
           <StepButtons
             handleStepBackward={stepBackward}
-            mutationType="update"
-            isMutationLoading={isLoading}
+            // mutationType="update"
+            // isMutationLoading={isLoading}
           />
         </form>
       )}

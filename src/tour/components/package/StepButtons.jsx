@@ -32,14 +32,16 @@ const StepButtons = ({
       </Button>
     )}
 
-    <Button
-      type="submit"
-      variant="primary"
-      className="px-5"
-      disabled={isMutationLoading}
-      {...(mutationButtonOnClick ? { onClick: mutationButtonOnClick } : {})}>
-      {mutationType === 'save' ? 'Save' : 'Update'}
-    </Button>
+    {mutationType && (
+      <Button
+        type="submit"
+        variant="primary"
+        className="px-5"
+        disabled={isMutationLoading}
+        {...(mutationButtonOnClick ? { onClick: mutationButtonOnClick } : {})}>
+        {mutationType === 'save' ? 'Save' : 'Update'}
+      </Button>
+    )}
 
     {handleStepForward && (
       <Button
