@@ -46,9 +46,11 @@ const StepFive = ({
     { tourPackageId: packageId }
   );
 
-  const { mutate: saveStep, isLoading } = usePostMutation(
-    '/tourPackages/save/stepFive'
-  );
+  const { mutate: savePackageImages, isPackageImageUpdateLoading } =
+    usePostMutation('/tourPackages/save/packageImage/stepFives');
+
+  const { mutate: saveItineraryImages, isItineraryImageUpdateLoading } =
+    usePostMutation('/tourPackages/save/itineraryImage/stepFives');
 
   function stepBackward() {
     updateCentralState();
@@ -102,40 +104,50 @@ const StepFive = ({
     hookFormChange?.(event);
   }
 
-  function onSubmit(formData) {
-    console.log(saveWhich);
-    // console.log('🚀 ~ onSubmit ~ formData:', formData);
-    return;
-    const { packageImages } = formData;
-
-    const updatedItineraryImages = getUpdatedItineraryImages();
-    setItineraryImageCollection(updatedItineraryImages); // update the itinerary-images state on submit
-
+  function onSubmit(form) {
     const payload = new FormData();
     payload.append('packageId', packageId);
 
-    packageImages?.forEach((eachImage) => {
-      payload.append('packageImages', eachImage);
-    });
-
-    const itineraryContentList = [];
-
-    Object.keys(updatedItineraryImages).forEach((eachKey) => {
-      const itineraryContent = {};
-      itineraryContent.packageItineraryId = eachKey;
-      itineraryContent.itineraryPaths = [];
-
-      const tempImages = updatedItineraryImages[eachKey];
-      tempImages?.forEach((eachImage) => {
-        payload.append('itineraryImages', eachImage);
-        itineraryContent.itineraryPaths.push(eachImage?.name);
+    if (saveWhich === 'package') {
+      const { packageImages } = form;
+      packageImages?.forEach((eachImage) => {
+        payload.append('packageImages', eachImage);
       });
 
-      itineraryContentList.push(itineraryContent);
-    });
+      savePackageImages(payload);
+    } else if (saveWhich === 'itinerary') {
+      payload.append('packageItineraryId', packageWiseItinerary);
 
-    payload.append('itineraryContents', JSON.stringify(itineraryContentList));
-    saveStep(payload);
+      const { itineraryImages } = form;
+      itineraryImages?.forEach((eachImage) => {
+        payload.append('itineraryImages', eachImage);
+      });
+
+      saveItineraryImages(payload);
+    }
+
+    // const { packageImages } = formData;
+    // const updatedItineraryImages = getUpdatedItineraryImages();
+    // setItineraryImageCollection(updatedItineraryImages); // update the itinerary-images state on submit
+    // const payload = new FormData();
+    // payload.append('packageId', packageId);
+    // packageImages?.forEach((eachImage) => {
+    //   payload.append('packageImages', eachImage);
+    // });
+    // const itineraryContentList = [];
+    // Object.keys(updatedItineraryImages).forEach((eachKey) => {
+    //   const itineraryContent = {};
+    //   itineraryContent.packageItineraryId = eachKey;
+    //   itineraryContent.itineraryPaths = [];
+    //   const tempImages = updatedItineraryImages[eachKey];
+    //   tempImages?.forEach((eachImage) => {
+    //     payload.append('itineraryImages', eachImage);
+    //     itineraryContent.itineraryPaths.push(eachImage?.name);
+    //   });
+    //   itineraryContentList.push(itineraryContent);
+    // });
+    // payload.append('itineraryContents', JSON.stringify(itineraryContentList));
+    // saveStep(payload);
   }
 
   useEffect(() => {
@@ -185,7 +197,7 @@ const StepFive = ({
                   type="submit"
                   variant="primary"
                   className="px-5"
-                  disabled={isLoading}
+                  disabled={isPackageImageUpdateLoading}
                   onClick={() => {
                     setSaveWhich('package');
                   }}>
@@ -225,7 +237,9 @@ const StepFive = ({
                   type="submit"
                   variant="primary"
                   className="px-5"
-                  disabled={isLoading || !packageWiseItinerary}
+                  disabled={
+                    isItineraryImageUpdateLoading || !packageWiseItinerary
+                  }
                   onClick={() => {
                     setSaveWhich('itinerary');
                   }}>
