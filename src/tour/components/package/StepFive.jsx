@@ -47,10 +47,18 @@ const StepFive = ({
   );
 
   const { mutate: savePackageImages, isPackageImageUpdateLoading } =
-    usePostMutation('/tourPackages/save/packageImage/stepFives');
+    usePostMutation('/tourPackages/save/packageImage/stepFive', {
+      onSuccess: () => {
+        updateCentralState();
+      }
+    });
 
   const { mutate: saveItineraryImages, isItineraryImageUpdateLoading } =
-    usePostMutation('/tourPackages/save/itineraryImage/stepFives');
+    usePostMutation('/tourPackages/save/itineraryImage/stepFive', {
+      onSuccess: () => {
+        updateCentralState();
+      }
+    });
 
   function stepBackward() {
     updateCentralState();
@@ -59,7 +67,7 @@ const StepFive = ({
 
   function getUpdatedItineraryImages() {
     if (packageWiseItinerary && itineraryImages) {
-      // Picks and sets the leftover images uploaded for the last-selected itinerary
+      // Picks up and sets the leftover images uploaded for the last-selected itinerary
       const temp = { ...itineraryImageCollection };
       temp[packageWiseItinerary] = itineraryImages;
       return temp;
@@ -82,25 +90,15 @@ const StepFive = ({
     }));
   }
 
-  // This function maps the currently uploaded images to the previously selected itinerary id
-  // After that it sets the newly selected itinerary id to the input
   function processItineraryImages(event, hookFormChange) {
-    // Rendering the images of the newly selected itinerary
+    // Rendering the images of the selected itinerary
     const newSelectedItineraryId = event.target.value;
     setValue(
       'itineraryImages',
       itineraryImageCollection?.[newSelectedItineraryId]
     );
 
-    // Map the currently uploaded images to the previously selected itinerary id
-    // if (packageWiseItinerary && itineraryImages) {
-    //   setItineraryImageCollection((prev) => ({
-    //     ...prev,
-    //     [packageWiseItinerary]: itineraryImages
-    //   }));
-    // }
-
-    // Set the newly selected itinerary to the input
+    // Set the selected itinerary to the input
     hookFormChange?.(event);
   }
 
@@ -125,29 +123,6 @@ const StepFive = ({
 
       saveItineraryImages(payload);
     }
-
-    // const { packageImages } = formData;
-    // const updatedItineraryImages = getUpdatedItineraryImages();
-    // setItineraryImageCollection(updatedItineraryImages); // update the itinerary-images state on submit
-    // const payload = new FormData();
-    // payload.append('packageId', packageId);
-    // packageImages?.forEach((eachImage) => {
-    //   payload.append('packageImages', eachImage);
-    // });
-    // const itineraryContentList = [];
-    // Object.keys(updatedItineraryImages).forEach((eachKey) => {
-    //   const itineraryContent = {};
-    //   itineraryContent.packageItineraryId = eachKey;
-    //   itineraryContent.itineraryPaths = [];
-    //   const tempImages = updatedItineraryImages[eachKey];
-    //   tempImages?.forEach((eachImage) => {
-    //     payload.append('itineraryImages', eachImage);
-    //     itineraryContent.itineraryPaths.push(eachImage?.name);
-    //   });
-    //   itineraryContentList.push(itineraryContent);
-    // });
-    // payload.append('itineraryContents', JSON.stringify(itineraryContentList));
-    // saveStep(payload);
   }
 
   useEffect(() => {
