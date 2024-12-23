@@ -14,6 +14,7 @@ import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import {
+  CustomConfirmationCheck,
   CustomDatePicker,
   CustomInput,
   CustomSelect,
@@ -62,8 +63,6 @@ const ConfigurationSetup = () => {
   };
 
   const [currentValue, setCurrentValue] = useState(state || defaultValue);
-  const [isWithFlight, setIsWithFlight] = useState(true);
-  console.log('🚀 ~ ConfigurationSetup ~ isWithFlight:', isWithFlight);
 
   const {
     data: propertyRateData,
@@ -97,7 +96,7 @@ const ConfigurationSetup = () => {
           .required('Property Category is required'),
         departureDay: yup.string().required('Departure Day is required'),
         vatTaxInclude: yup.boolean().required(),
-        withFlight: yup.boolean().notRequired(),
+        withFlight: yup.boolean().required(),
         // propertyName: yup
         //   .array()
         //   .of(yup.string().required('Property Name is required'))
@@ -118,78 +117,74 @@ const ConfigurationSetup = () => {
             .number()
             .required('Rate for 7-12 years is required')
         }),
-        configurationAirlines: yup
-          .object()
-          .shape({
-            departAirName: yup
-              .string()
-              .test(
-                'required-if-flight',
-                'Departure Airline is required',
-                function (value) {
-                  const { withFlight } = this.parent; // Access the parent object
-                  return withFlight ? value && value.trim() !== '' : true; // Conditionally validate
-                }
-              )
-              .nullable(),
-
-            departFlightNumber: yup
-              .string()
-              .test(
-                'required-if-flight',
-                'Departure Flight Number is required',
-                function (value) {
-                  const { withFlight } = this.parent;
-                  return withFlight ? value && value.trim() !== '' : true;
-                }
-              )
-              .nullable(),
-            departFlightTime: yup
-              .string()
-              .test(
-                'required-if-flight',
-                'Departure Flight Time is required',
-                function (value) {
-                  const { withFlight } = this.parent;
-                  return withFlight ? value && value.trim() !== '' : true;
-                }
-              )
-              .nullable(),
-            arrivalAirName: yup
-              .string()
-              .test(
-                'required-if-flight',
-                'Arrival Airline Name is required',
-                function (value) {
-                  const { withFlight } = this.parent;
-                  return withFlight ? value && value.trim() !== '' : true;
-                }
-              )
-              .nullable(),
-            arrivalFlightNumber: yup
-              .string()
-              .test(
-                'required-if-flight',
-                'Arrival Flight Number is required',
-                function (value) {
-                  const { withFlight } = this.parent;
-                  return withFlight ? value && value.trim() !== '' : true;
-                }
-              )
-              .nullable(),
-            arrivalFlightTime: yup
-              .string()
-              .test(
-                'required-if-flight',
-                'Arrival Flight Time is required',
-                function (value) {
-                  const { withFlight } = this.parent;
-                  return withFlight ? value && value.trim() !== '' : true;
-                }
-              )
-              .nullable()
-          })
-          .nullable()
+        configurationAirlines: yup.object().shape({
+          departAirName: yup
+            .string()
+            .test(
+              'required-if-flight',
+              'Departure Airline is required',
+              function (value) {
+                const { withFlight } = this.parent; // Access the parent object
+                return withFlight ? value && value.trim() !== '' : true; // Conditionally validate
+              }
+            )
+            .nullable(),
+          departFlightNumber: yup
+            .string()
+            .test(
+              'required-if-flight',
+              'Departure Flight Number is required',
+              function (value) {
+                const { withFlight } = this.parent;
+                return withFlight ? value && value.trim() !== '' : true;
+              }
+            )
+            .nullable(),
+          departFlightTime: yup
+            .string()
+            .test(
+              'required-if-flight',
+              'Departure Flight Time is required',
+              function (value) {
+                const { withFlight } = this.parent;
+                return withFlight ? value && value.trim() !== '' : true;
+              }
+            )
+            .nullable(),
+          arrivalAirName: yup
+            .string()
+            .test(
+              'required-if-flight',
+              'Arrival Airline Name is required',
+              function (value) {
+                const { withFlight } = this.parent;
+                return withFlight ? value && value.trim() !== '' : true;
+              }
+            )
+            .nullable(),
+          arrivalFlightNumber: yup
+            .string()
+            .test(
+              'required-if-flight',
+              'Arrival Flight Number is required',
+              function (value) {
+                const { withFlight } = this.parent;
+                return withFlight ? value && value.trim() !== '' : true;
+              }
+            )
+            .nullable(),
+          arrivalFlightTime: yup
+            .string()
+            .test(
+              'required-if-flight',
+              'Arrival Flight Time is required',
+              function (value) {
+                const { withFlight } = this.parent;
+                return withFlight ? value && value.trim() !== '' : true;
+              }
+            )
+            .nullable()
+        })
       })
     )
   });
@@ -231,8 +226,6 @@ const ConfigurationSetup = () => {
   );
 
   const handleFormSubmit = (data) => {
-    console.log('clicked');
-
     setIsSubmitted(true);
     const { configurationDetails, ...rest } = data;
 
@@ -273,6 +266,32 @@ const ConfigurationSetup = () => {
       value: 'SPECIFICDAY'
     }
   ];
+
+  // if (fields.length === 0) {
+  //   append({
+  //     validFrom: '',
+  //     validTo: '',
+  //     propertyCategory: '',
+  //     departureDay: '',
+  //     vatTaxInclude: true,
+  //     withFlight: true,
+  //     propertyName: [''],
+  //     detailsRateRequest: [{ rateTypeId: null, rate: null }],
+  //     propertyConfigurationChildWiseRateRequest: {
+  //       infant: null,
+  //       threeToSix: null,
+  //       sevenToTwelve: null
+  //     },
+  //     airlineRequest: {
+  //       departAirName: '',
+  //       departFlightNumber: '',
+  //       departFlightTime: '',
+  //       arrivalAirName: '',
+  //       arrivalFlightNumber: '',
+  //       arrivalFlightTime: ''
+  //     }
+  //   })
+  // }
 
   const handleDayChange = (v, handler) => {
     handler(v);
@@ -560,6 +579,7 @@ const ConfigurationSetup = () => {
                         </td>
                       </tr>
                     </tbody>
+                  
                   </Table>
                 </div>
 
@@ -575,17 +595,9 @@ const ConfigurationSetup = () => {
                       className="form-check-input"
                       type="checkbox"
                       {...register(`configurationDetails.${index}.withFlight`)}
-                      onChange={(e) => {
-                        setIsWithFlight((prev) => !prev);
-                      }}
                     />
                   </div>
                 </div>
-                {console.log(
-                  'ff',
-                  watch(`configurationDetails.${index}.withFlight`)
-                )}
-
                 {watch(`configurationDetails.${index}.withFlight`) && (
                   <div>
                     <div className="row">
@@ -652,7 +664,7 @@ const ConfigurationSetup = () => {
               <hr />
             </div>
           ))}
-          <div className="d-flex justify-content-end">
+                    <div className="d-flex justify-content-end">
             <button
               type="button"
               style={{
@@ -705,6 +717,7 @@ const ConfigurationSetup = () => {
               }}
             />
           </div>
+
         </div>
       </form>
     </Fragment>
