@@ -1,433 +1,400 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useState } from 'react';
-import { Button, Tab, Tabs } from 'react-bootstrap';
+import React from 'react';
+import { Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import {
   CustomEditor,
   CustomInput
 } from '../../../shared/hook-form-components';
-import useTourPackage from '../../hooks/useTourPackage';
 import { stepTwoSchema } from './packageSchema';
+import StepButtons from './StepButtons';
 
 const StepTwo = ({
   nextStep,
   prevStep,
   formData,
   setFormData,
-  runtimeBackup,
-  setRuntimeBackup,
   packageId,
-  handleFormSubmission,
-  render
+  render,
+  isDetailsLoading
 }) => {
-  const { isLoading, updateStateAndSubmit } = useTourPackage({
-    packageId,
-    handleFormSubmission
-  });
-
-  const [isUpdateCall, setIsUpdateCall] = useState(false);
   const {
     handleSubmit,
     getValues,
-    formState: { errors, isValid },
-    trigger,
+    formState: { errors, dirtyFields },
     control
+    // setValue,
+    // watch
   } = useForm({
     mode: 'all',
     resolver: yupResolver(stepTwoSchema),
-    defaultValues: runtimeBackup.stepTwo ? runtimeBackup.stepTwo : formData
+    defaultValues: formData
   });
 
-  const onSubmit = async (data) => {
-    setFormData((prev) => {
-      const updatedData = { ...prev, stepTwo: data };
+  // TODO - re-enable configuration mapping
+  // const { fields: configurationDetailInputList } = useFieldArray({
+  //   control,
+  //   name: 'configurationDetails'
+  // });
 
-      if (isUpdateCall) {
-        updateStateAndSubmit({ data: updatedData });
-      }
+  // const selectedPropertyConfigurationId = watch('propertyConfiguration');
 
-      return updatedData;
-    });
+  // const { data: dataPropertyConfigurationList } = useGetQuery(
+  //   'property_configuration_dropdown',
+  //   '/propertyConfiguration/dropdown'
+  // );
 
-    setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: null }));
+  // const { data: dataSinglePropertyConfiguration } = useGetQuery(
+  //   ['single_property_configuration', selectedPropertyConfigurationId],
+  //   `/propertyConfiguration/${selectedPropertyConfigurationId}`,
+  //   {
+  //     enabled: !!selectedPropertyConfigurationId,
+  //     onSuccess: (result) => {
+  //       const modifiedConfigDetails = result?.configurationDetails?.map(
+  //         (eachDetail) => ({
+  //           ...eachDetail,
+  //           departureDay:
+  //             eachDetail?.departureDay === 1 ? 'Everyday' : 'Specific Day',
+  //           departAirName: eachDetail?.configurationAirlines?.departAirName,
+  //           departFlightNumber:
+  //             eachDetail?.configurationAirlines?.departFlightNumber,
+  //           departFlightTime:
+  //             eachDetail?.configurationAirlines?.departFlightTime,
+  //           arrivalAirName: eachDetail?.configurationAirlines?.arrivalAirName,
+  //           arrivalFlightNumber:
+  //             eachDetail?.configurationAirlines?.arrivalFlightNumber,
+  //           arrivalFlightTime:
+  //             eachDetail?.configurationAirlines?.arrivalFlightTime
+  //         })
+  //       );
 
-    if (!isUpdateCall) {
-      nextStep();
+  //       setValue('configurationDetails', modifiedConfigDetails);
+  //     }
+  //   }
+  // );
+
+  // This post/save is internally an update operation in the backend
+  const { mutate: updateStep, isLoading } = usePostMutation(
+    '/tourPackages/save/stepTwo',
+    {
+      onSuccess: () => stepForward()
     }
+  );
+
+  const onSubmit = (data) => {
+    const payload = {
+      packageId,
+      // propertyConfigurationId: selectedPropertyConfigurationId,
+      ...data
+    };
+
+    // if ('propertyConfiguration' in payload) {
+    //   delete payload.propertyConfiguration;
+    // }
+    // if ('configurationDetails' in payload) {
+    //   delete payload.configurationDetails;
+    // }
+
+    updateStep(payload);
   };
 
-  const handlePrevious = async (step) => {
-    const isValid = await trigger();
+  function updateCentralState() {
+    setFormData((prev) => ({ ...prev, stepTwo: getValues() }));
+  }
 
-    if (!isValid) {
-      toast.warn('Please fix error to move to previous step');
-      return;
-    }
+  function stepForward() {
+    updateCentralState();
+    nextStep();
+  }
 
-    setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: getValues() }));
-    prevStep(step);
-  };
+  function stepBackward() {
+    updateCentralState();
+    prevStep();
+  }
 
   return (
     <>
-      {render &&
-        render({
-          isValid,
-          triggerSubmit: () => handleSubmit(onSubmit)(),
-          triggerPrevious: handlePrevious
-        })}
-      <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
-        <div className="card">
-          <AppCardHeader title="Package Details" />
+      {render
+        ? render({
+            handleNext: () => {
+              if (Object.keys(dirtyFields).length) {
+                // Form is modified
+                updateCentralState();
+              }
+            }
+          })
+        : null}
 
-          <div className="card-body">
-            <Tabs defaultActiveKey="overview" className="custom-tab border-0">
-              <Tab title="Overview" eventKey="overview">
-                <CustomEditor
-                  value={formData?.packageOverview ?? ''}
-                  control={control}
-                  name="packageOverview"
-                />
-                {errors && (
-                  <p className="text-danger m-0">
-                    {errors.packageOverview?.message}
-                  </p>
-                )}
-              </Tab>
+      {isDetailsLoading ? (
+        <div
+          className="w-100 h-100 d-flex justify-content-center align-items-center"
+          style={{ minHeight: '40vh' }}>
+          <Loader />
+        </div>
+      ) : (
+        <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
+          <div className="card">
+            <AppCardHeader title="Package Details" />
 
-              <Tab title="Hotel Details" eventKey="hotel_details">
-                <CustomEditor
-                  value={formData?.travelTips ?? ''}
-                  control={control}
-                  name="travelTips"
-                />
-                {errors && (
-                  <p className="text-danger m-0">
-                    {errors.travelTips?.message}
-                  </p>
-                )}
-              </Tab>
-
-              <Tab title="Inclusion" eventKey="inclusion">
-                <CustomEditor
-                  value={formData?.inclusion ?? ''}
-                  control={control}
-                  name="inclusion"
-                />
-                {errors && (
-                  <p className="text-danger m-0">{errors.inclusion?.message}</p>
-                )}
-              </Tab>
-
-              <Tab title="Exclusion" eventKey="exclusion">
-                <CustomEditor
-                  value={formData?.exclusion ?? ''}
-                  control={control}
-                  name="exclusion"
-                />
-                {errors && (
-                  <p className="text-danger m-0">{errors.exclusion?.message}</p>
-                )}
-              </Tab>
-
-              <Tab title="Additional Note" eventKey="additional_note">
-                <CustomEditor
-                  value={formData?.inclusion ?? ''}
-                  control={control}
-                  name="additionalNote"
-                />
-                {errors && (
-                  <p className="text-danger m-0">
-                    {errors.additionalNote?.message}
-                  </p>
-                )}
-              </Tab>
-            </Tabs>
-          </div>
-
-          <div className="card-body pt-0">
-            {/* <div className="row">
-              <div className="col-lg-12">
-                <div className="form-group mb-3">
-                  <FormLabel title="Overview" />
-                  <div className="mb-5">
-                    <CustomEditor
-                      value={formData?.packageOverview ?? ''}
-                      control={control}
-                      name="packageOverview"
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.packageOverview?.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div> */}
-
-            {/* <div className="row">
-              <div className="col-lg-12">
-                <div className="form-group mb-3">
-                  <FormLabel title="Hotel Details" />
-                  <div className="">
-                    <CustomEditor
-                      value={formData?.travelTips ?? ''}
-                      control={control}
-                      name="travelTips"
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.travelTips?.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div> */}
-
-            {/* <div className="row">
-              <div className="col-lg-12">
-                <div className="form-group mb-3">
-                  <FormLabel title="Inclusion" />
-                  <div className="">
-                    <CustomEditor
-                      value={formData?.inclusion ?? ''}
-                      control={control}
-                      name="inclusion"
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.inclusion?.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div> */}
-
-            {/* <div className="row">
-              <div className="col-lg-12">
-                <div className="form-group mb-3">
-                  <FormLabel title="Exclusion" />
-                  <div className="">
-                    <CustomEditor
-                      value={formData?.exclusion ?? ''}
-                      control={control}
-                      name="exclusion"
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.exclusion?.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div> */}
-
-            {/* <div className="row">
-              <div className="col-lg-12">
-                <div className="form-group mb-3">
-                  <FormLabel title="Additional Note" />
-                  <div className="">
-                    <CustomEditor
-                      value={formData?.inclusion ?? ''}
-                      control={control}
-                      name="additionalNote"
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.additionalNote?.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div> */}
-
-            <div className="row">
-              <div className="col-lg-6">
-                <div className="form-group mb-3">
-                  <CustomInput
-                    label="Disclaimer"
-                    defaultValue={formData?.disclaimer}
-                    placeholder="Enter Disclaimer"
+            <div className="card-body">
+              <Tabs defaultActiveKey="overview" className="custom-tab border-0">
+                <Tab title="Overview" eventKey="overview">
+                  <CustomEditor
+                    value={formData?.packageOverview ?? ''}
                     control={control}
-                    name="disclaimer"
-                    isMultiline
-                    conditions={{ rows: 2 }}
+                    name="packageOverview"
                   />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group mb-3">
-                  <CustomInput
-                    label="Tour Highlights"
-                    defaultValue={formData?.tourShortDescription}
-                    placeholder="Enter Tour Highlights"
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.packageOverview?.message}
+                    </p>
+                  )}
+                </Tab>
+
+                <Tab title="Hotel Details" eventKey="hotel_details">
+                  <CustomEditor
+                    value={formData?.travelTips ?? ''}
                     control={control}
-                    name="tourShortDescription"
-                    isRequired
-                    isMultiline
-                    conditions={{ rows: 2 }}
+                    name="travelTips"
                   />
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.travelTips?.message}
+                    </p>
+                  )}
+                </Tab>
+
+                <Tab title="Inclusion" eventKey="inclusion">
+                  <CustomEditor
+                    value={formData?.inclusion ?? ''}
+                    control={control}
+                    name="inclusion"
+                  />
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.inclusion?.message}
+                    </p>
+                  )}
+                </Tab>
+
+                <Tab title="Exclusion" eventKey="exclusion">
+                  <CustomEditor
+                    value={formData?.exclusion ?? ''}
+                    control={control}
+                    name="exclusion"
+                  />
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.exclusion?.message}
+                    </p>
+                  )}
+                </Tab>
+
+                <Tab title="Additional Note" eventKey="additional_note">
+                  <CustomEditor
+                    value={formData?.inclusion ?? ''}
+                    control={control}
+                    name="additionalNote"
+                  />
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.additionalNote?.message}
+                    </p>
+                  )}
+                </Tab>
+              </Tabs>
+            </div>
+
+            <div className="card-body pt-0">
+              <div className="row">
+                <div className="col-lg-6">
+                  <div className="form-group mb-3">
+                    <CustomInput
+                      label="Disclaimer"
+                      defaultValue={formData?.disclaimer}
+                      placeholder="Enter Disclaimer"
+                      control={control}
+                      name="disclaimer"
+                      isMultiline
+                      conditions={{ rows: 2 }}
+                    />
+                  </div>
+                </div>
+                <div className="col-lg-6">
+                  <div className="form-group mb-3">
+                    <CustomInput
+                      label="Tour Highlights"
+                      defaultValue={formData?.tourShortDescription}
+                      placeholder="Enter Tour Highlights"
+                      control={control}
+                      name="tourShortDescription"
+                      isRequired
+                      isMultiline
+                      conditions={{ rows: 2 }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="card">
-          <AppCardHeader title="More Information" />
-          <div className="card-body">
-            <div className="row">
-              <div className="col-lg-6 mb-4">
-                <div className="form-group mb-3">
-                  <FormLabel title="Number of Customer (Adult)" required />
-                  <div className="row ">
-                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
-                      <span>Min</span>
-                      <CustomInput
-                        defaultValue={formData?.adultMin}
-                        placeholder="Min"
-                        control={control}
-                        name="adultMin"
-                        isRequired
-                        hideLabel
-                      />
-                    </div>
-
-                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
-                      <span>Max</span>
-                      <CustomInput
-                        defaultValue={formData?.adultMax}
-                        placeholder="Max"
-                        control={control}
-                        name="adultMax"
-                        isRequired
-                        hideLabel
-                      />
-                    </div>
-                  </div>
+          {/* <div className="card">
+            <AppCardHeader title="Property Configuration" />
+            <div className="card-body">
+              <div className="row">
+                <div className="col-lg-6">
+                  <CustomSelect
+                    control={control}
+                    name="propertyConfiguration"
+                    label="Property Configuration"
+                    options={dataPropertyConfigurationList}
+                  />
                 </div>
               </div>
 
-              <div className="col-lg-6 mb-4">
-                <div className="form-group mb-3">
-                  <FormLabel title="Number of Customer (Child)" required />
-                  <div className="row">
-                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
-                      <span>Min</span>
-                      <CustomInput
-                        defaultValue={formData?.childMin}
-                        placeholder="Min"
-                        control={control}
-                        name="childMin"
-                        isRequired
-                        hideLabel
-                      />
-                    </div>
+              {configurationDetailInputList?.map((eachDetailInput, index) => (
+                <PropertyConfiguration
+                  key={eachDetailInput.id}
+                  dataConfig={dataSinglePropertyConfiguration}
+                  index={index}
+                  getValues={getValues}
+                  control={control}
+                />
+              ))}
+            </div>
+          </div> */}
 
-                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
-                      <span>Max</span>
+          <div className="card">
+            <AppCardHeader title="More Information" />
+            <div className="card-body">
+              <div className="row">
+                <div className="col-lg-6 mb-4">
+                  <div className="form-group mb-3">
+                    <FormLabel title="Number of Customer (Adult)" required />
+                    <div className="row ">
+                      <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                        <span>Min</span>
+                        <CustomInput
+                          defaultValue={formData?.adultMin}
+                          placeholder="Min"
+                          control={control}
+                          name="adultMin"
+                          isRequired
+                          hideLabel
+                        />
+                      </div>
 
-                      <CustomInput
-                        defaultValue={formData?.childMax}
-                        placeholder="Max"
-                        control={control}
-                        name="childMax"
-                        isRequired
-                        hideLabel
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="col-lg-6">
-                <div className="form-group ">
-                  <FormLabel title="Number of Customer (Infant)" required />
-                  <div className="row">
-                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
-                      <span>Min</span>
-
-                      <CustomInput
-                        defaultValue={formData?.infantMin}
-                        placeholder="Min"
-                        control={control}
-                        name="infantMin"
-                        isRequired
-                        hideLabel
-                      />
-                    </div>
-
-                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
-                      <span>Max</span>
-
-                      <CustomInput
-                        defaultValue={formData?.infantMax}
-                        placeholder="Max"
-                        control={control}
-                        name="infantMax"
-                        isRequired
-                        hideLabel
-                      />
+                      <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                        <span>Max</span>
+                        <CustomInput
+                          defaultValue={formData?.adultMax}
+                          placeholder="Max"
+                          control={control}
+                          name="adultMax"
+                          isRequired
+                          hideLabel
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group mb-3">
-                  <FormLabel title="Suitable Customer Number" />
-                  <div className="row">
-                    <div className="col-lg-12">
-                      <CustomInput
-                        defaultValue={formData?.noOfPeopleForDisplay}
-                        placeholder="Suitable Customer Number"
-                        control={control}
-                        name="noOfPeopleForDisplay"
-                        hideLabel
-                      />
+
+                <div className="col-lg-6 mb-4">
+                  <div className="form-group mb-3">
+                    <FormLabel title="Number of Customer (Child)" required />
+                    <div className="row">
+                      <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                        <span>Min</span>
+                        <CustomInput
+                          defaultValue={formData?.childMin}
+                          placeholder="Min"
+                          control={control}
+                          name="childMin"
+                          isRequired
+                          hideLabel
+                        />
+                      </div>
+
+                      <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                        <span>Max</span>
+
+                        <CustomInput
+                          defaultValue={formData?.childMax}
+                          placeholder="Max"
+                          control={control}
+                          name="childMax"
+                          isRequired
+                          hideLabel
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="col-lg-6">
+                  <div className="form-group ">
+                    <FormLabel title="Number of Customer (Infant)" required />
+                    <div className="row">
+                      <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                        <span>Min</span>
+
+                        <CustomInput
+                          defaultValue={formData?.infantMin}
+                          placeholder="Min"
+                          control={control}
+                          name="infantMin"
+                          isRequired
+                          hideLabel
+                        />
+                      </div>
+
+                      <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                        <span>Max</span>
+
+                        <CustomInput
+                          defaultValue={formData?.infantMax}
+                          placeholder="Max"
+                          control={control}
+                          name="infantMax"
+                          isRequired
+                          hideLabel
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="col-lg-6">
+                  <div className="form-group mb-3">
+                    <FormLabel title="Suitable Customer Number" />
+                    <div className="row">
+                      <div className="col-lg-12">
+                        <CustomInput
+                          defaultValue={formData?.noOfPeopleForDisplay}
+                          placeholder="Suitable Customer Number"
+                          control={control}
+                          name="noOfPeopleForDisplay"
+                          hideLabel
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="d-flex gap-3 float-end">
-          <Button
-            type="button"
-            variant="outline-secondary"
-            onClick={handlePrevious}
-            className="d-flex justify-content-between align-items-center gap-3 px-4">
-            <i className="fa-solid fa-angle-left"></i>
-            Previous
-          </Button>
-          {!!packageId && (
-            <Button
-              type="submit"
-              variant="primary"
-              className="px-5"
-              disabled={isLoading}
-              onClick={() => setIsUpdateCall(true)}>
-              Update
-            </Button>
-          )}
-          <Button
-            type="submit"
-            variant="outline-secondary"
-            className="d-flex justify-content-between align-items-center gap-3 px-4">
-            Continue
-            <i className="fa-solid fa-angle-right"></i>
-          </Button>
-        </div>
-      </form>
+          <StepButtons
+            handleStepBackward={stepBackward}
+            handleStepForward={stepForward}
+            mutationType="update"
+            isMutationLoading={isLoading}
+          />
+        </form>
+      )}
     </>
   );
 };

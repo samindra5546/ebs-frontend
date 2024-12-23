@@ -2,52 +2,56 @@ import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 
 export const StepCountComponent = ({
   stepData,
-  step,
+  step: currentStep,
   setStep,
-  COLOR_CODE,
-  isEnable = false,
-  triggerPrevious,
-  triggerSubmit
+  isUnlocked = false, // flag that indicates wheather all the steps should be unlocked or not.
+  handleNext
 }) => {
-  const handleStepChange = (id) => {
-    if (id === step) return;
-    if (id < step) {
-      triggerPrevious(id);
-    } else if (id > step) {
-      triggerSubmit();
-      setStep(id - 1);
-    }
+  const handleStepChange = (targetStep) => {
+    handleNext();
+    setStep(targetStep);
   };
+
   return (
     <div className="d-flex mt-2 gap-3">
-      {' '}
       {stepData.map((item, index) => {
-        const isActive = item.id === step || isEnable;
+        // const isActive = item.id === currentStep || isEnable;
         return (
           <div
             key={index}
             className="d-flex align-items-center gap-2"
-            style={{ cursor: isActive ? 'pointer' : '' }}
-            onClick={() => isActive && handleStepChange(item?.id)}>
+            {...(isUnlocked && currentStep !== item?.id
+              ? {
+                  style: {
+                    cursor:
+                      isUnlocked && currentStep !== item?.id
+                        ? 'pointer'
+                        : 'default'
+                  },
+                  onClick: () => isUnlocked && handleStepChange(item?.id)
+                }
+              : {})}>
             <div
               key={index}
               className="d-flex justify-content-center align-items-center"
               style={{
                 width: '35px',
                 height: '35px',
-                aspectRatio: 1,
+                // aspectRatio: 1,
                 backgroundColor:
-                  (item.id <= step && isEnable) || item.id === step
-                    ? COLOR_CODE
+                  (item.id <= currentStep && isUnlocked) ||
+                  item.id === currentStep
+                    ? 'var(--secondary)'
                     : 'white',
                 color:
-                  (item.id <= step && isEnable) || item.id === step
+                  (item.id <= currentStep && isUnlocked) ||
+                  item.id === currentStep
                     ? 'white'
                     : 'gray',
                 borderRadius: '50%',
                 fontWeight: 'bold'
               }}>
-              {item.id}
+              {item.id + 1}
             </div>
 
             <OverlayTrigger
@@ -59,12 +63,13 @@ export const StepCountComponent = ({
                 </Tooltip>
               }>
               <span
+                className="user-select-none"
                 style={{
-                  // marginLeft: '10px',
-                  fontWeight: isActive ? 'bold' : 'normal'
+                  fontWeight:
+                    isUnlocked || currentStep === item?.id ? 'bold' : 'normal'
                 }}>
                 {item.name}
-                <span className={`${step - 1 < index + 1 && 'invisible'} ms-1`}>
+                <span className={`${currentStep <= index && 'invisible'} ms-1`}>
                   &gt;
                 </span>
               </span>
