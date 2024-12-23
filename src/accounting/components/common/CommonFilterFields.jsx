@@ -98,6 +98,7 @@ const CommonFilterFields = ({
                   isSearchable={field?.isSearchable}
                   {...(!!field?.isSearchable && {
                     optionMaxWidth: field?.optionMaxWidth,
+                    isClearable: field?.isClearable,
                     handleSelectedData: handleSelectedData
                   })}
                   name={field?.name}
@@ -167,7 +168,8 @@ function FilterCommonInput({
   getSelectedValueParentGlName = () => {},
   setShowModal = () => {},
   handleSelectedData = () => {},
-  optionMaxWidth = '200px'
+  optionMaxWidth = '200px',
+  isClearable = false
 }) {
   if (isSearchable) {
     return (
@@ -189,6 +191,7 @@ function FilterCommonInput({
                   })) ?? []
                 }
                 optionMaxWidth={optionMaxWidth}
+                isClearable={isClearable}
                 onChangeHandler={(data) => handleSelectedData(name, data)}
               />
             </div>

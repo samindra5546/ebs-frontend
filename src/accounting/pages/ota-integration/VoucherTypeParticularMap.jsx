@@ -44,6 +44,7 @@ const VoucherTypeParticularMap = () => {
 
   const navigate = useNavigate();
 
+  const [postingTypeId, setPostingTypeId] = useState(null);
   const [editableItem, setEditableItem] = useState({});
   const [dependentOperationKeyId, setDependentOperationKeyId] = useState();
   const [searchLayout, setSearchLayout] = useState(false);
@@ -102,6 +103,7 @@ const VoucherTypeParticularMap = () => {
   const handleEdit = (data) => {
     setIsUpdating(true);
     setEditableItem(data);
+    setPostingTypeId(data?.postingKeyType);
   };
 
   const handleAddBtn = () => {
@@ -111,6 +113,7 @@ const VoucherTypeParticularMap = () => {
   const modalClose = () => {
     setIsUpdating(false);
     setEditableItem({});
+    setPostingTypeId(null);
   };
 
   const initialValues = {
@@ -237,6 +240,19 @@ const VoucherTypeParticularMap = () => {
       name: `${item.name} - (${item?.code})`
     })) ?? [];
 
+  //-------------- Get SPGL dropdown list --------------
+  const { data: spglDropdownList } = useGET(
+    `${API.SP_CODE_DD}?spglTypeId=${parseInt(postingTypeId)}`,
+    null,
+    !!postingTypeId
+  );
+
+  const spglOptions =
+    spglDropdownList?.data?.map((item) => ({
+      id: item.id,
+      name: `(${item?.indicator}) - ${item.name}`
+    })) ?? [];
+
   //-------------- Get posting key dropdown list --------------
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
 
@@ -259,47 +275,47 @@ const VoucherTypeParticularMap = () => {
     {
       label: 'Operation Name',
       name: 'OperationId',
-      type: 'dropdown',
+      options: operationDropdownList?.data,
+      isSearchable: true,
+      optionMaxWidth: '400px',
       placeholder: 'Select Operation Name',
       dataLabel: 'name',
       dataValue: 'id',
-      options: operationDropdownList?.data,
-      isSearchable: true,
-      optionMaxWidth: '400px'
+      isClearable: true
     },
     {
       label: 'Voucher Type',
       name: 'VoucherTypeId',
-      type: 'dropdown',
       options: VoucherTypeOptions,
       isSearchable: true,
       optionMaxWidth: '400px',
       placeholder: 'Select Voucher Type',
       dataLabel: 'name',
-      dataValue: 'id'
+      dataValue: 'id',
+      isClearable: true
     },
     {
       label: 'Particular Name',
       name: 'VoucherParticularId',
-      type: 'dropdown',
       options: ParticularTypeOptions,
       isSearchable: true,
       optionMaxWidth: '400px',
       placeholder: 'Select Particular Name',
       dataLabel: 'name',
-      dataValue: 'id'
+      dataValue: 'id',
+      isClearable: true
     },
     {
       label: 'Posting Key',
       name: 'PostingKeyId',
-      type: 'dropdown',
       options: postingKeyList?.data,
       isSearchable: true,
       optionMaxWidth: '400px',
       placeholder: 'Select Posting Key',
       dataLabel: 'name',
-      dataValue: 'id'
-    },
+      dataValue: 'id',
+      isClearable: true
+    }
     // {
     //   label: 'Service',
     //   name: 'ServiceId',
@@ -369,7 +385,7 @@ const VoucherTypeParticularMap = () => {
   const isSearching = useIsSearching(searchValues);
 
   // Get all voucher type particular list
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.VOUCHER_TYPE_PARTICULAR_LIST +
       `?ServiceId=1&ServiceId=2&ServiceId=3&ServiceId=4&ServiceId=5&ServiceId=6&ServiceId=7&ServiceId=8&ServiceId=9&PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
@@ -400,8 +416,8 @@ const VoucherTypeParticularMap = () => {
     },
     {
       label: 'Select SPGL',
-      name: 'glIndicatorId'
-      // options: SPGLoptions
+      name: 'glIndicatorId',
+      options: spglOptions
     }
   ];
 
@@ -530,7 +546,7 @@ const VoucherTypeParticularMap = () => {
                             floatingLabel={true}
                             required={true}
                             isClearable={true}
-                            // optionMaxWidth={'400px'}
+                            optionMaxWidth={'400px'}
                             {...(field?.name === 'glIndicatorId' && {
                               readOnly: !watch(`isSPGL`)
                             })}
@@ -747,3 +763,4 @@ const VoucherTypeParticularMap = () => {
 };
 
 export default VoucherTypeParticularMap;
+
