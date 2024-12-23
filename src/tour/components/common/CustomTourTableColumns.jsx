@@ -95,9 +95,9 @@ export const PackageListColumns = (packageActivationMutation) => [
   }),
   columnHelper.accessor('isActive', {
     header: () => <span>Status</span>,
-    // cell: (props) => <ActiveInactive props={props} />
     cell: (props) => (
       <div className="d-flex gap-1 align-items-center">
+        {/* TODO - use the custom check component from the shared folder */}
         <Form.Check
           key={props.cell.id}
           type="switch"
