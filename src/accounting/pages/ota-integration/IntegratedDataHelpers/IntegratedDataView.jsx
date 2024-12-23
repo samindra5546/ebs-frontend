@@ -203,6 +203,7 @@ const TreeNode = forwardRef(
     };
 
     const setInitialValues = () => {
+      // console.log(node);
       reset();
       switch (level) {
         case 0:
@@ -231,6 +232,7 @@ const TreeNode = forwardRef(
           setValue('voucherTypeId', node?.voucherTypeId);
           setValue('glIndicatorId', node?.glIndicatorId);
           setValue('postingKeyId', node?.postingKeyId);
+          setValue('type', node?.glIndicator?.type);
           setValue('id', node?.id);
 
           break;
