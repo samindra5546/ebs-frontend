@@ -1,18 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
-import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import { usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import {
   CustomEditor,
-  CustomInput,
-  CustomSelect
+  CustomInput
 } from '../../../shared/hook-form-components';
 import { stepTwoSchema } from './packageSchema';
-import PropertyConfiguration from './PropertyConfiguration';
 import StepButtons from './StepButtons';
 
 const StepTwo = ({
@@ -28,56 +26,56 @@ const StepTwo = ({
     handleSubmit,
     getValues,
     formState: { errors, dirtyFields },
-    control,
-    setValue,
-    watch
+    control
+    // setValue,
+    // watch
   } = useForm({
     mode: 'all',
     resolver: yupResolver(stepTwoSchema),
     defaultValues: formData
   });
-  console.log('🚀 ~ formData:', formData);
 
-  const { fields: configurationDetailInputList } = useFieldArray({
-    control,
-    name: 'configurationDetails'
-  });
+  // TODO - re-enable configuration mapping
+  // const { fields: configurationDetailInputList } = useFieldArray({
+  //   control,
+  //   name: 'configurationDetails'
+  // });
 
-  const selectedPropertyConfigurationId = watch('propertyConfiguration');
+  // const selectedPropertyConfigurationId = watch('propertyConfiguration');
 
-  const { data: dataPropertyConfigurationList } = useGetQuery(
-    'property_configuration_dropdown',
-    '/propertyConfiguration/dropdown'
-  );
+  // const { data: dataPropertyConfigurationList } = useGetQuery(
+  //   'property_configuration_dropdown',
+  //   '/propertyConfiguration/dropdown'
+  // );
 
-  const { data: dataSinglePropertyConfiguration } = useGetQuery(
-    ['single_property_configuration', selectedPropertyConfigurationId],
-    `/propertyConfiguration/${selectedPropertyConfigurationId}`,
-    {
-      enabled: !!selectedPropertyConfigurationId,
-      onSuccess: (result) => {
-        const modifiedConfigDetails = result?.configurationDetails?.map(
-          (eachDetail) => ({
-            ...eachDetail,
-            departureDay:
-              eachDetail?.departureDay === 1 ? 'Everyday' : 'Specific Day',
-            departAirName: eachDetail?.configurationAirlines?.departAirName,
-            departFlightNumber:
-              eachDetail?.configurationAirlines?.departFlightNumber,
-            departFlightTime:
-              eachDetail?.configurationAirlines?.departFlightTime,
-            arrivalAirName: eachDetail?.configurationAirlines?.arrivalAirName,
-            arrivalFlightNumber:
-              eachDetail?.configurationAirlines?.arrivalFlightNumber,
-            arrivalFlightTime:
-              eachDetail?.configurationAirlines?.arrivalFlightTime
-          })
-        );
+  // const { data: dataSinglePropertyConfiguration } = useGetQuery(
+  //   ['single_property_configuration', selectedPropertyConfigurationId],
+  //   `/propertyConfiguration/${selectedPropertyConfigurationId}`,
+  //   {
+  //     enabled: !!selectedPropertyConfigurationId,
+  //     onSuccess: (result) => {
+  //       const modifiedConfigDetails = result?.configurationDetails?.map(
+  //         (eachDetail) => ({
+  //           ...eachDetail,
+  //           departureDay:
+  //             eachDetail?.departureDay === 1 ? 'Everyday' : 'Specific Day',
+  //           departAirName: eachDetail?.configurationAirlines?.departAirName,
+  //           departFlightNumber:
+  //             eachDetail?.configurationAirlines?.departFlightNumber,
+  //           departFlightTime:
+  //             eachDetail?.configurationAirlines?.departFlightTime,
+  //           arrivalAirName: eachDetail?.configurationAirlines?.arrivalAirName,
+  //           arrivalFlightNumber:
+  //             eachDetail?.configurationAirlines?.arrivalFlightNumber,
+  //           arrivalFlightTime:
+  //             eachDetail?.configurationAirlines?.arrivalFlightTime
+  //         })
+  //       );
 
-        setValue('configurationDetails', modifiedConfigDetails);
-      }
-    }
-  );
+  //       setValue('configurationDetails', modifiedConfigDetails);
+  //     }
+  //   }
+  // );
 
   // This post/save is internally an update operation in the backend
   const { mutate: updateStep, isLoading } = usePostMutation(
@@ -90,16 +88,16 @@ const StepTwo = ({
   const onSubmit = (data) => {
     const payload = {
       packageId,
-      propertyConfigurationId: selectedPropertyConfigurationId,
+      // propertyConfigurationId: selectedPropertyConfigurationId,
       ...data
     };
 
-    if ('propertyConfiguration' in payload) {
-      delete payload.propertyConfiguration;
-    }
-    if ('configurationDetails' in payload) {
-      delete payload.configurationDetails;
-    }
+    // if ('propertyConfiguration' in payload) {
+    //   delete payload.propertyConfiguration;
+    // }
+    // if ('configurationDetails' in payload) {
+    //   delete payload.configurationDetails;
+    // }
 
     updateStep(payload);
   };
@@ -244,7 +242,7 @@ const StepTwo = ({
             </div>
           </div>
 
-          <div className="card">
+          {/* <div className="card">
             <AppCardHeader title="Property Configuration" />
             <div className="card-body">
               <div className="row">
@@ -268,7 +266,7 @@ const StepTwo = ({
                 />
               ))}
             </div>
-          </div>
+          </div> */}
 
           <div className="card">
             <AppCardHeader title="More Information" />
