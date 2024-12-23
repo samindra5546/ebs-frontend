@@ -79,69 +79,55 @@ export const ServiceWiseVisaSupplier = () => {
       <Fragment>
         <div ref={inputFormRef} />
         <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="row">
-            <div className="col-lg-12">
-              <div className="card">
-                <AppCardHeader title="Add Service Wise Supplier" />
+          <div className="col-lg-12 row">
+            <div className="card">
+              <AppCardHeader title="Add Service Wise Supplier" />
 
-                <div className="card-body">
-                  <div className="form-validation">
-                    <div className="row">
-                      <div className="col-lg-12">
-                        <div className="form-group row mb-3">
-                          <div className="col-lg-3 col-form-label">
-                            <FormLabel
-                              title="Supplier Name/Code"
-                              required={true}
-                              xl={true}
-                            />
-                          </div>
-                          <div className="col-lg-9 mt-2">
-                            <CustomAdvanceSelect
-                              control={control}
-                              name="supplierId"
-                              options={
-                                supplierOptionList ? supplierOptionList : []
-                              }
-                              hideLabel
-                              onChange={(e) => {
-                                setValue('supplierId', e, {
-                                  shouldValidate: true
-                                });
-                              }}
-                              isRequired
-                              isLabelCenter
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="row">
-                      <div className="col-lg-12">
-                        <div className="form-group row">
-                          <div className="col-lg-3 col-form-label">
-                            <FormLabel title="Remarks" xl={true} />
-                          </div>
-                          <div className="col-lg-9 mt-2">
-                            <CustomInput
-                              hideLabel
-                              placeholder="Write Remarks"
-                              control={control}
-                              name="remarks"
-                              isMultiline
-                              conditions={{ rows: 3 }}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="mt-4 d-flex flex-row justify-content-end mr-10">
-                      <CustomSubmit
-                        isLoading={addVisaSupplierLoading}
-                        onReset={handleReset}
-                      />
-                    </div>
+              <div className="card-body form-validation">
+                <div className="col-lg-8 form-group row mb-3">
+                  <div className="col-lg-4 col-form-label">
+                    <FormLabel
+                      title="Supplier Name/Code"
+                      required={true}
+                      xl={true}
+                    />
                   </div>
+                  <div className="col-lg-8 mt-2">
+                    <CustomAdvanceSelect
+                      control={control}
+                      name="supplierId"
+                      options={supplierOptionList ? supplierOptionList : []}
+                      hideLabel
+                      onChange={(e) => {
+                        setValue('supplierId', e, {
+                          shouldValidate: true
+                        });
+                      }}
+                      isRequired
+                      isLabelCenter
+                    />
+                  </div>
+                </div>
+                <div className="col-lg-8 form-group row">
+                  <div className="col-lg-4 col-form-label">
+                    <FormLabel title="Remarks" xl={true} />
+                  </div>
+                  <div className="col-lg-8 mt-2">
+                    <CustomInput
+                      hideLabel
+                      placeholder="Write Remarks"
+                      control={control}
+                      name="remarks"
+                      isMultiline
+                      conditions={{ rows: 3 }}
+                    />
+                  </div>
+                </div>
+                <div className="mt-4 d-flex flex-row justify-content-end mr-10">
+                  <CustomSubmit
+                    isLoading={addVisaSupplierLoading}
+                    onReset={handleReset}
+                  />
                 </div>
               </div>
             </div>

@@ -1,14 +1,15 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
-import CommonInputFields from '../../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
+import CommonInputFields from '../../../components/common/CommonInputFields';
 // import SearchModal from '../../../components/common/SearchModal';
 // import { BiSearch } from 'react-icons/bi';
-import { API } from '../../../api/endpoints';
-import formatDate from '../../../utils/formatDate';
-import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
+import { isEmptyObject } from '../../../utils/commonFunc';
+import formatDate from '../../../utils/formatDate';
 
 const GeneralFilters = ({ sections, setFields }) => {
   const [showModal, setShowModal] = useState(false);
@@ -53,6 +54,23 @@ const GeneralFilters = ({ sections, setFields }) => {
 
   const validationSchema = generateValidationSchema(sections);
 
+  const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
+
+  const initialValues = useMemo(() => ({
+    accName: '',
+    accNumber: '',
+    accountNumber: '',
+    branchId: '',
+    bankAccountId: '',
+    customerName: '',
+    customerId: '',
+    documentTypeId: '',
+    fromDate: initialDate,
+    isSPGL: 'yes',
+    supplierName: '',
+    toDate: initialDate,
+  }), []);
+
   const {
     handleSubmit,
     control,
@@ -61,14 +79,11 @@ const GeneralFilters = ({ sections, setFields }) => {
     setValue,
     // getValues,
     clearErrors,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(validationSchema),
-    defaultValues: {
-      isSPGL: true,
-      fromDate: new Date(),
-      toDate: new Date()
-    }
+    defaultValues: initialValues,
+    values: initialValues
   });
 
   const fromDate = watch('fromDate');
@@ -76,7 +91,7 @@ const GeneralFilters = ({ sections, setFields }) => {
 
   const handleDateChange = useCallback(() => {
     if (new Date(fromDate) > new Date(toDate)) {
-      setValue('toDate', fromDate);
+      setValue('toDate', fromDate, { shouldDirty: true });
       clearErrors('toDate');
     }
   }, [fromDate, toDate, setValue, clearErrors]);
@@ -117,35 +132,62 @@ const GeneralFilters = ({ sections, setFields }) => {
   };
 
   const handleSearchableDropdown = (data, field) => {
-    // console.log(data);
-    // console.log(field);
+    if (isEmptyObject(data)) {
+      if (field?.name === 'customerId') {
+        setValue('customerName', '', { shouldDirty: true });
+        setValue('customerId', '', { shouldDirty: true });
+        setValue('accountNumber', '', { shouldDirty: true });
+      }
+
+      if (field?.name === 'supplierId') {
+        setValue('supplierName', '', { shouldDirty: true });
+        setValue('accountNumber', '', { shouldDirty: true });
+      }
+      
+      if (field?.name === 'bankId') {
+        setValue('bankAccountId', '', { shouldDirty: true });
+        setValue('branchId', '', { shouldDirty: true });
+      }
+      
+      if (field?.name === 'branchId') {
+        setValue('bankAccountId', '', { shouldDirty: true });
+      }
+      
+      if (field?.name === 'bankAccountId') {
+        setValue('accName', '', { shouldDirty: true });
+        setValue('accNumber', '', { shouldDirty: true });
+      }
+
+      if (field?.name === 'documentTypeId') {
+        setValue('documentTypeId', '', { shouldDirty: true });
+      }
+
+      return;
+    }
 
     if (field?.name === 'customerId') {
-      setValue('customerName', data?.name);
-      setValue('accountNumber', data?.number);
+      setValue('customerName', data?.name || '', { shouldDirty: true });
+      setValue('accountNumber', data?.number || '', { shouldDirty: true });
       clearErrors('customerName');
     }
+
     if (field?.name === 'supplierId') {
-      setValue('supplierName', data?.name);
-      setValue('accountNumber', data?.number);
+      setValue('supplierName', data?.name || '', { shouldDirty: true });
+      setValue('accountNumber', data?.number || '', { shouldDirty: true });
       clearErrors('supplierName');
     }
 
     if (field?.name === 'bankId') {
-      setValue('branchId', '');
-      setValue('bankAccountId', '');
+      setValue('branchId', '', { shouldDirty: true });
+      setValue('bankAccountId', '', { shouldDirty: true });
     }
     if (field?.name === 'branchId') {
-      setValue('bankAccountId', '');
+      setValue('bankAccountId', '', { shouldDirty: true });
     }
     if (field?.name === 'bankAccountId') {
-      setValue('accName', data?.bankAccountName);
-      setValue('accNumber', data?.number);
+      setValue('accName', data?.bankAccountName || '', { shouldDirty: true });
+      setValue('accNumber', data?.number || '', { shouldDirty: true });
     }
-  };
-
-  const handleSelectedDropdown = (data, field) => {
-    return;
   };
 
   //   //deprecated
@@ -288,8 +330,9 @@ const GeneralFilters = ({ sections, setFields }) => {
                           dataLabel: field?.dataLabel,
                           dataValue: field?.dataValue,
                           options: field?.options,
-                          getSelectedValue: (data) =>
-                            handleSelectedDropdown(data, field)
+                          getSelectedValue: (data) => {
+                            setValue('isSPGL', data?.id, { shouldDirty: true })}
+                          
                         })}
                         {...(field?.type === 'searchableDropdown' && {
                           isClearable: field?.isClearable,
@@ -340,41 +383,28 @@ const GeneralFilters = ({ sections, setFields }) => {
 
         <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
           <button
-            type="button"
+            type="reset"
             className="btn btn-danger mt-2"
             onClick={handleFormReset}
-            // disabled={
-            //   templateUpdateInProgress ||
-            //   journalSubmitLoading ||
-            //   attachmentLoading
-            // }
+            disabled={!isDirty}
           >
             Clear
           </button>
+
           <Button
             type="submit"
             variant="primary"
             className="mt-2"
-            // disabled={templateUpdateInProgress}
+            disabled={!isDirty}
           >
             Preview
           </Button>
         </div>
       </form>
-
-      {/* <SearchModal
-        show={showModal}
-        onClose={handleCloseModal}
-        criteria={'c'}
-        size={'lg'}
-        getItemFromParentGlTable={getItemFromParentGlTable}
-        status={true}
-        hasScrollAnimation={false}
-        allowedTransaction="M"
-      /> */}
     </div>
   );
 };
 
 export default GeneralFilters;
+
 

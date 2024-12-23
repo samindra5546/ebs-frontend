@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Button } from 'react-bootstrap';
 import { Controller, useWatch } from 'react-hook-form';
-import { toast } from 'react-toastify';
-import { useGetQuery } from '../../../shared/api/Mutations';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
-import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import {
   CustomAmountInput,
   CustomEditor,
@@ -13,24 +11,19 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import useTourPackage from '../../hooks/useTourPackage';
 import { calculateTourPackage, stepFourSchema } from './packageSchema';
+import StepButtons from './StepButtons';
 
 const StepFour = ({
   prevStep,
+  nextStep,
   formData,
   setFormData,
-  handleFormSubmission,
   packageId,
-  runtimeBackup,
-  setRuntimeBackup,
   childPolicyData,
-  render
+  render,
+  isDetailsLoading
 }) => {
-  const { updateStateAndSubmit, isLoading } = useTourPackage({
-    handleFormSubmission,
-    packageId
-  });
   const { data: dataRefundPolicyList } = useGetQuery(
     ['refund_policies'],
     `/refundPolicies/dropdown`
@@ -46,11 +39,10 @@ const StepFour = ({
     }
   );
 
-  const { stepFour: stepFourDefaultData } = formData;
-  const [calcValue, setCalValue] = useState({
+  const [calcValue, setCalcValue] = useState({
     netPrice: 0,
-    salePrice: undefined,
-    discountPrice: undefined
+    salePrice: 0,
+    discountPrice: 0
   });
 
   const {
@@ -59,26 +51,23 @@ const StepFour = ({
     getValues,
     control,
     trigger,
-    formState: { errors, isValid }
+    formState: { errors, isValid, dirtyFields }
   } = useHookForm({
     schema: stepFourSchema({
       defaultMarkup: dataGeneralPolicy?.defaultMarkup,
       isDefaultMarkupInPercentage:
         dataGeneralPolicy?.isDefaultMarkupInPercentage
     }),
-    defaultValues: runtimeBackup.stepFour
-      ? runtimeBackup.stepFour
-      : stepFourDefaultData
+    defaultValues: formData
   });
 
-  const onSubmit = async (data) => {
-    setFormData((prev) => {
-      const updatedData = { ...prev, stepFour: data };
-      updateStateAndSubmit({ data: updatedData });
-      return updatedData;
-    });
-    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }));
-  };
+  // This post/save is internally an update operation in the backend
+  const { mutate: updateStep, isLoading } = usePostMutation(
+    '/tourPackages/save/stepFour',
+    {
+      onSuccess: () => stepForward()
+    }
+  );
 
   const [
     netVal,
@@ -97,49 +86,88 @@ const StepFour = ({
     ]
   });
 
-  const handlePrevious = async (step) => {
-    const isValid = await trigger();
+  function stepForward() {
+    updateCentralState();
+    nextStep();
+  }
 
-    if (!isValid) {
-      toast.warn('Please fix error to move to previous step');
-      return;
-    }
+  function stepBackward() {
+    updateCentralState();
+    prevStep();
+  }
 
-    const data = getValues();
-    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: data }));
-    prevStep(step);
+  const onSubmit = (data) => {
+    const {
+      refundPolicyId,
+      childPolicyIds,
+      otherPolicy,
+      cancellationText,
+      netPrice,
+      currentMarkUp,
+      isCurrentMarkupInPercentage,
+      discount,
+      isDiscountInPercentage
+    } = data ?? {};
+
+    const payload = {
+      packageId,
+      refundPolicyId,
+      otherPolicy,
+      cancellationText,
+      currentMarkUp,
+      isDiscountInPercentage,
+      childPolicyId: childPolicyIds,
+      packageCostPricePerPerson: netPrice,
+      isCurrentMarkUpInPercentage: isCurrentMarkupInPercentage,
+      isGeneralDiscountApplicable: !!discount,
+      generalDiscount: discount
+    };
+
+    // console.log('🚀 ~ onSubmit ~ payload:', payload);
+    updateStep(payload);
+
+    // setFormData((prev) => {
+    //   const updatedData = { ...prev, stepFour: data };
+    //   updateStateAndSubmit({ data: updatedData });
+    //   return updatedData;
+    // });
+    // setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }));
   };
 
   const checkRefundPolicy = () => {
-    if (!stepFourDefaultData?.refundPolicyId) return;
+    if (!formData?.refundPolicyId) return;
 
     const idx = dataRefundPolicyList?.findIndex(
-      (i) => i?.id === stepFourDefaultData?.refundPolicyId
+      (i) => i?.id === formData?.refundPolicyId
     );
 
     if (idx != -1) {
-      setValue('refundPolicyId', stepFourDefaultData?.refundPolicyId);
+      setValue('refundPolicyId', formData?.refundPolicyId);
     } else {
       setValue('refundPolicyId', '');
     }
   };
 
   const checkChildPolicy = () => {
-    if (!stepFourDefaultData?.childPolicyIds) return;
+    if (!formData?.childPolicyIds) return;
 
     const idx = childPolicyData?.findIndex(
-      (i) => i?.value === stepFourDefaultData?.childPolicyIds
+      (i) => i?.value === formData?.childPolicyIds
     );
 
     if (idx != -1) {
-      setValue('childPolicyIds', stepFourDefaultData?.childPolicyIds);
+      setValue('childPolicyIds', formData?.childPolicyIds);
     } else {
       setValue('childPolicyIds', '');
     }
   };
 
+  function updateCentralState() {
+    setFormData((prev) => ({ ...prev, stepFour: getValues() }));
+  }
+
   useEffect(() => {
-    setCalValue(
+    setCalcValue(
       calculateTourPackage({
         netVal,
         currentMarkUp,
@@ -165,300 +193,288 @@ const StepFour = ({
 
   useEffect(() => {
     checkRefundPolicy();
-  }, [dataRefundPolicyList, stepFourDefaultData?.refundPolicyId]);
+  }, [dataRefundPolicyList, formData?.refundPolicyId]);
 
   useEffect(() => {
     checkChildPolicy();
-  }, [childPolicyData, stepFourDefaultData?.childPolicyIds]);
+  }, [childPolicyData, formData?.childPolicyIds]);
 
   return (
     <>
-      {render &&
-        render({
-          isValid,
-          triggerSubmit: () => handleSubmit(onSubmit)(),
-          triggerPrevious: handlePrevious
-        })}
-      <form
-        className="form-valide"
-        onSubmit={handleSubmit(onSubmit)}
-        noValidate>
-        <div className="card">
-          <AppCardHeader title="Policy Setup" />
+      {render
+        ? render({
+            // isValid,
+            handleNext: () => {
+              if (Object.keys(dirtyFields).length) {
+                // Form is modified
+                updateCentralState();
+              }
+            }
+          })
+        : null}
 
-          <div className="card-body">
-            <div className="row mb-3">
-              <div className="col-lg-6">
-                <CustomSelect
-                  name="refundPolicyId"
-                  control={control}
-                  label="Refund Policy"
-                  isClearable
-                  options={dataRefundPolicyList?.map((refundPolicy) => ({
-                    value: refundPolicy?.id,
-                    label: refundPolicy?.displayName
-                  }))}
-                />
+      {isDetailsLoading ? (
+        <div
+          className="w-100 h-100 d-flex justify-content-center align-items-center"
+          style={{ minHeight: '40vh' }}>
+          <Loader />
+        </div>
+      ) : (
+        <form
+          className="form-valide"
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate>
+          <div className="card">
+            <AppCardHeader title="Policy Setup" />
+
+            <div className="card-body">
+              <div className="row mb-3">
+                <div className="col-lg-6">
+                  <CustomSelect
+                    name="refundPolicyId"
+                    control={control}
+                    label="Refund Policy"
+                    isClearable
+                    options={dataRefundPolicyList?.map((refundPolicy) => ({
+                      value: refundPolicy?.id,
+                      label: refundPolicy?.displayName
+                    }))}
+                  />
+                </div>
+
+                <div className="col-lg-6">
+                  <div className="form-group mb-3">
+                    <CustomSelect
+                      control={control}
+                      name="childPolicyIds"
+                      label="Child Policy"
+                      options={childPolicyData}
+                      isClearable
+                    />
+                  </div>
+                </div>
               </div>
 
-              <div className="col-lg-6">
-                <div className="form-group mb-3">
-                  <CustomSelect
+              <div className="row mb-3">
+                <div className="col-lg-6">
+                  <CustomInput
+                    label="Cancellation Disclamer"
+                    defaultValue={formData?.cancellationText}
+                    placeholder="Write Cancellation Disclaimer"
                     control={control}
-                    name="childPolicyIds"
-                    label="Child Policy"
-                    options={childPolicyData}
-                    isClearable
+                    name="cancellationText"
+                    isMultiline
+                    conditions={{ rows: 2 }}
                   />
                 </div>
               </div>
-            </div>
 
-            <div className="row mb-3">
-              <div className="col-lg-6">
-                <CustomInput
-                  label="Cancellation Disclamer"
-                  defaultValue={formData?.cancellationText}
-                  placeholder="Write Cancellation Disclaimer"
-                  control={control}
-                  name="cancellationText"
-                  isMultiline
-                  conditions={{ rows: 2 }}
-                />
-              </div>
-            </div>
-
-            <div className="row">
-              <div className="col-lg-12">
-                <div className="mb-2">
-                  <FormLabel title="Other Policy" />
+              <div className="row">
+                <div className="col-lg-12">
+                  <div className="mb-2">
+                    <FormLabel title="Other Policy" />
+                  </div>
+                  <CustomEditor control={control} name="otherPolicy" />
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.otherPolicy?.message}
+                    </p>
+                  )}
                 </div>
-                <CustomEditor control={control} name="otherPolicy" />
-                {errors && (
-                  <p className="text-danger m-0">
-                    {errors.otherPolicy?.message}
-                  </p>
-                )}
               </div>
             </div>
           </div>
-        </div>
 
-        {/* <div className="card">
-          <div className="card-body">
-            <h4 className="mt-3 fw-bold fs-3">Package Sales Price</h4>
-            <hr />
+          <div className="card">
+            <AppCardHeader title="Payment Details" />
 
-            <div>
-              <div className="row justify-content-end">
-                <div className="offset-lg-5 col-lg-5 card border p-3"> */}
-        <div className="card">
-          <AppCardHeader title="Payment Details" />
-
-          <div className="card-body">
-            <div
-              className="d-flex flex-column justify-content-end align-items-end gap-2 w-lg-50"
-              style={{ marginLeft: 'auto' }}>
-              <CustomAmountInput
-                control={control}
-                // defaultValue={stepFourDefaultData?.netPrice}
-                label="Package Cost Price :"
-                placeholder="__"
-                isRequired
-                name="netPrice"
-              />
-              <CustomAmountInput
-                control={control}
-                value={dataGeneralPolicy?.defaultMarkup ?? 0}
-                label="Default Mark Up :"
-                name="defaultMarkup"
-                currency={
-                  dataGeneralPolicy?.isDefaultMarkupInPercentage ? (
-                    <span>% &nbsp;&nbsp;&nbsp;</span>
-                  ) : (
-                    'BDT'
-                  )
-                }
-                conditions={{
-                  disabled: true,
-                  readOnly: true
-                }}
-              />
-              <CustomAmountInput
-                control={control}
-                value={calcValue.netPrice?.toFixed(2)}
-                label="Package Sales Price (Default Markup) :"
-                name="defaultMarkupVal"
-                placeholder="__"
-                conditions={{
-                  disabled: true,
-                  readOnly: true
-                }}
-              />
-              <CustomAmountInput
-                control={control}
-                // defaultValue={stepFourDefaultData?.currentMarkUp}
-                label="Current Markup :"
-                name="currentMarkUp"
-                placeholder="__"
-                currency={
-                  isCurrentMarkupInPercentage ? (
-                    <span>% &nbsp;&nbsp;&nbsp;</span>
-                  ) : (
-                    'BDT'
-                  )
-                }>
-                <Controller
-                  name="isCurrentMarkupInPercentage"
+            <div className="card-body">
+              <div
+                className="d-flex flex-column justify-content-end align-items-end gap-2 w-lg-50"
+                style={{ marginLeft: 'auto' }}>
+                <CustomAmountInput
                   control={control}
-                  // defaultValue={
-                  //   stepFourDefaultData?.isCurrentMarkupInPercentage
-                  // }
-                  render={({ field: { value, onChange } }) => (
-                    <div>
-                      <div className="form-check form-check-inline cursor-pointer">
-                        <input
-                          className="form-check-input me-0"
-                          type="radio"
-                          value={false}
-                          checked={value === false}
-                          onChange={() => {
-                            onChange(false);
-                            trigger();
-                          }}
-                          id="isCurrentMarkupInPercentageFalse"
-                        />
-                        <label
-                          className="form-check-label mb-0"
-                          htmlFor="isCurrentMarkupInPercentageFalse">
-                          Amount
-                        </label>
-                      </div>
-                      <div className="form-check form-check-inline cursor-pointer">
-                        <input
-                          className="form-check-input me-0"
-                          type="radio"
-                          value={true}
-                          checked={value === true}
-                          onChange={() => {
-                            onChange(true);
-                            trigger();
-                          }}
-                          id="isCurrentMarkupInPercentageTrue"
-                        />
-                        <label
-                          className="form-check-label mb-0"
-                          htmlFor="isCurrentMarkupInPercentageTrue">
-                          Percentage
-                        </label>
-                      </div>
-                    </div>
-                  )}
+                  label="Package Cost Price :"
+                  placeholder="__"
+                  isRequired
+                  name="netPrice"
                 />
-              </CustomAmountInput>
-              <CustomAmountInput
-                control={control}
-                value={calcValue.salePrice?.toFixed(2)}
-                label="Package Sales Price (Current Markup):"
-                name="defaultMarkupVal"
-                conditions={{
-                  disabled: true,
-                  readOnly: true
-                }}
-              />
-              <CustomAmountInput
-                control={control}
-                // defaultValue={stepFourDefaultData?.discount}
-                label="Discount in Web :"
-                name="discount"
-                placeholder="__"
-                currency={
-                  isDiscountInPercentage ? (
-                    <span>% &nbsp;&nbsp;&nbsp;</span>
-                  ) : (
-                    'BDT'
-                  )
-                }>
-                <Controller
-                  name="isDiscountInPercentage"
+                <CustomAmountInput
                   control={control}
-                  // defaultValue={stepFourDefaultData?.isDiscountInPercentage}
-                  render={({ field: { value, onChange } }) => (
-                    <div>
-                      <div className="form-check form-check-inline cursor-pointer">
-                        <input
-                          className="form-check-input me-0"
-                          type="radio"
-                          value={false}
-                          checked={value === false}
-                          onChange={() => {
-                            onChange(false);
-                            trigger();
-                          }}
-                          id="isDiscountInPercentageAmount"
-                        />
-                        <label
-                          className="form-check-label"
-                          htmlFor="isDiscountInPercentageAmount">
-                          Amount
-                        </label>
-                      </div>
-                      <div className="form-check form-check-inline cursor-pointer">
-                        <input
-                          className="form-check-input me-0"
-                          type="radio"
-                          value={true}
-                          checked={value === true}
-                          onChange={() => {
-                            onChange(true);
-                            trigger();
-                          }}
-                          id="isDiscountInPercentagePercentage"
-                        />
-                        <label
-                          className="form-check-label"
-                          htmlFor="isDiscountInPercentagePercentage">
-                          Percentage
-                        </label>
-                      </div>
-                    </div>
-                  )}
+                  value={dataGeneralPolicy?.defaultMarkup ?? 0}
+                  label="Default Mark Up :"
+                  name="defaultMarkup"
+                  currency={
+                    dataGeneralPolicy?.isDefaultMarkupInPercentage ? (
+                      <span>% &nbsp;&nbsp;&nbsp;</span>
+                    ) : (
+                      'BDT'
+                    )
+                  }
+                  conditions={{
+                    disabled: true,
+                    readOnly: true
+                  }}
                 />
-              </CustomAmountInput>
-              <hr className="w-100 w-lg-50" />
-              <CustomAmountInput
-                control={control}
-                value={calcValue.discountPrice?.toFixed(2)}
-                label="Package Sales Price (After Discount) :"
-                name="salePrice"
-                conditions={{
-                  disabled: true,
-                  readOnly: true
-                }}
-              />
+                <CustomAmountInput
+                  control={control}
+                  value={calcValue.netPrice?.toFixed(2)}
+                  label="Package Sales Price (Default Markup) :"
+                  name="defaultMarkupVal"
+                  placeholder="__"
+                  conditions={{
+                    disabled: true,
+                    readOnly: true
+                  }}
+                />
+                <CustomAmountInput
+                  control={control}
+                  label="Current Markup :"
+                  name="currentMarkUp"
+                  placeholder="__"
+                  currency={
+                    isCurrentMarkupInPercentage ? (
+                      <span>% &nbsp;&nbsp;&nbsp;</span>
+                    ) : (
+                      'BDT'
+                    )
+                  }>
+                  <Controller
+                    name="isCurrentMarkupInPercentage"
+                    control={control}
+                    render={({ field: { value, onChange } }) => (
+                      <div>
+                        <div className="form-check form-check-inline cursor-pointer">
+                          <input
+                            className="form-check-input me-0"
+                            type="radio"
+                            value={false}
+                            checked={value === false}
+                            onChange={() => {
+                              onChange(false);
+                              trigger();
+                            }}
+                            id="isCurrentMarkupInPercentageFalse"
+                          />
+                          <label
+                            className="form-check-label mb-0"
+                            htmlFor="isCurrentMarkupInPercentageFalse">
+                            Amount
+                          </label>
+                        </div>
+                        <div className="form-check form-check-inline cursor-pointer">
+                          <input
+                            className="form-check-input me-0"
+                            type="radio"
+                            value={true}
+                            checked={value === true}
+                            onChange={() => {
+                              onChange(true);
+                              trigger();
+                            }}
+                            id="isCurrentMarkupInPercentageTrue"
+                          />
+                          <label
+                            className="form-check-label mb-0"
+                            htmlFor="isCurrentMarkupInPercentageTrue">
+                            Percentage
+                          </label>
+                        </div>
+                      </div>
+                    )}
+                  />
+                </CustomAmountInput>
+                <CustomAmountInput
+                  control={control}
+                  value={calcValue.salePrice?.toFixed(2)}
+                  label="Package Sales Price (Current Markup):"
+                  name="defaultMarkupVal"
+                  conditions={{
+                    disabled: true,
+                    readOnly: true
+                  }}
+                />
+                <CustomAmountInput
+                  control={control}
+                  label="Discount in Web :"
+                  name="discount"
+                  placeholder="__"
+                  currency={
+                    isDiscountInPercentage ? (
+                      <span>% &nbsp;&nbsp;&nbsp;</span>
+                    ) : (
+                      'BDT'
+                    )
+                  }>
+                  <Controller
+                    name="isDiscountInPercentage"
+                    control={control}
+                    render={({ field: { value, onChange } }) => (
+                      <div>
+                        <div className="form-check form-check-inline cursor-pointer">
+                          <input
+                            className="form-check-input me-0"
+                            type="radio"
+                            value={false}
+                            checked={value === false}
+                            onChange={() => {
+                              onChange(false);
+                              trigger();
+                            }}
+                            id="isDiscountInPercentageAmount"
+                          />
+                          <label
+                            className="form-check-label"
+                            htmlFor="isDiscountInPercentageAmount">
+                            Amount
+                          </label>
+                        </div>
+                        <div className="form-check form-check-inline cursor-pointer">
+                          <input
+                            className="form-check-input me-0"
+                            type="radio"
+                            value={true}
+                            checked={value === true}
+                            onChange={() => {
+                              onChange(true);
+                              trigger();
+                            }}
+                            id="isDiscountInPercentagePercentage"
+                          />
+                          <label
+                            className="form-check-label"
+                            htmlFor="isDiscountInPercentagePercentage">
+                            Percentage
+                          </label>
+                        </div>
+                      </div>
+                    )}
+                  />
+                </CustomAmountInput>
+                <hr className="w-100 w-lg-50" />
+                <CustomAmountInput
+                  control={control}
+                  value={calcValue.discountPrice?.toFixed(2)}
+                  label="Package Sales Price (After Discount) :"
+                  name="salePrice"
+                  conditions={{
+                    disabled: true,
+                    readOnly: true
+                  }}
+                />
+              </div>
+              <FormLabel title="[All Prices are Shown as Per Person]" />
             </div>
-            <FormLabel title="[All Prices are Shown as Per Person]" />
           </div>
-        </div>
 
-        <div className="d-flex justify-content-end align-items-center gap-2">
-          <Button
-            type="button"
-            variant="outline-secondary"
-            onClick={handlePrevious}
-            className="d-flex justify-content-between align-items-center gap-3 px-4">
-            <i className="fa-solid fa-angle-left"></i>
-            Previous
-          </Button>
-
-          <CustomSubmit
-            isUpdateMood={packageId}
-            isLoading={isLoading}
-            isSubmitOnly
-            submitClassName="px-5"
+          <StepButtons
+            handleStepBackward={stepBackward}
+            handleStepForward={stepForward}
+            mutationType="update"
+            isMutationLoading={isLoading}
           />
-        </div>
-      </form>
+        </form>
+      )}
     </>
   );
 };
