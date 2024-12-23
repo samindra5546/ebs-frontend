@@ -1,63 +1,66 @@
 import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { getFileFromUrl } from '../../../utilities/fileUtils';
 import StepFour from '../../components/package/StepFour';
 import StepOne from '../../components/package/StepOne';
 import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
+import { StepCountComponent } from './StepCountComponent';
+import StepFive from './StepFive';
 
-const COLOR_CODE = 'var(--secondary)';
 const DEFAULT_FORM_DATA = {
   stepOne: {
-    status: true,
     isHajjUmrahPackage: false,
-    packageBookingMethod: 1,
+    packageCode: '',
+    packageName: '',
+    locationId: '',
+    tourDirection: '',
+    countryName: '',
+    cityName: '',
+    packageCategory: '',
+    packageTag: '',
+    tourAudiences: '',
+    travelMode: '',
+    packageMode: '',
+    noOfNights: '',
+    noOfDays: '',
     activityDuration: 0,
-    image: [
+    packageStartDate: '',
+    packageEndDate: '',
+    selectionOfDays: '',
+    salesChannel: '',
+    packageBookingMethod: 1,
+    videoLinks: [
       {
-        isActive: true
-      }
-    ],
-    noOfNights: null,
-    tourAudiences: null
-  },
-  stepTwo: {},
-  stepThree: {
-    isItineraryShown: false,
-    itineraries: [
-      {
-        itineraryContents: [{}]
+        linkUrl: ''
       }
     ]
   },
-  stepFour: {
-    isDiscountInPercentage: true,
-    isCurrentMarkupInPercentage: true
-  }
+  stepTwo: {
+    propertyConfiguration: ''
+  },
+  stepThree: {},
+  stepFour: {}
 };
 const stepData = [
-  { id: 1, name: 'Step One', Description: 'Basic Info' },
-  { id: 2, name: 'Step Two', Description: 'Additional Info' },
-  { id: 3, name: 'Step Three', Description: 'Itinerary' },
-  { id: 4, name: 'Step Four', Description: 'Payment & Travelers Info' }
+  { id: 0, name: 'Step One', Description: 'General' },
+  { id: 1, name: 'Step Two', Description: 'Details' },
+  { id: 2, name: 'Step Three', Description: 'Itinerary' },
+  { id: 3, name: 'Step Four', Description: 'Policy & Pricing' },
+  { id: 4, name: 'Step Five', Description: 'Images' }
 ];
 
 const CreateOrEditPackage = () => {
   const { state } = useLocation();
-  const [packageId, setPackageId] = useState(state?.packageId);
+  const [packageId, setPackageId] = useState(state?.packageId); // works as a non-boolean flag for the edit mode
+  // const [selectedPackage, setSelectedPackage] = useState(null); // holds the selected object from the package list dropdown
   const inputFormRef = useRef(null);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(0);
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
-  const [runtimeBackup, setRuntimeBackup] = useState({
-    stepTwo: null,
-    stepThree: null,
-    stepFour: null
-  });
 
   const { data: dataPackageCategoryList, refetch: refetchCategory } =
     useGetQuery(['package_category_list'], `/tourPackages/categoryDropdown`, {
@@ -112,8 +115,8 @@ const CreateOrEditPackage = () => {
 
   const {
     data: packageDetails = {},
-    refetch,
-    isLoading
+    isLoading,
+    fetchStatus
   } = useGetQuery(
     ['package_details', packageId],
     `/tourPackages/${packageId}`,
@@ -125,20 +128,58 @@ const CreateOrEditPackage = () => {
     }
   );
 
+  async function convertItineraryFiles(itineraryContents) {
+    const temp = {};
+
+    const allPromises = itineraryContents?.map(async (eachContent) => {
+      const id = eachContent?.packageItineraryId;
+      const imageFile = await getFileFromUrl(eachContent?.path);
+      if (id in temp) {
+        temp[id]?.push(imageFile);
+      } else {
+        temp[id] = [imageFile];
+      }
+    });
+
+    const singlePromise = Promise.allSettled(allPromises);
+    await singlePromise;
+
+    return temp;
+  }
+
+  async function convertPackageFiles(tourPackageContents) {
+    const temp = [];
+
+    const allPromises = tourPackageContents?.map(async (eachContent) => {
+      const imageFile = await getFileFromUrl(eachContent?.path);
+      temp.push(imageFile);
+    });
+
+    const singlePromise = Promise.allSettled(allPromises);
+    await singlePromise;
+
+    return temp;
+  }
+
   const handleFormDataSet = async (_data) => {
+    const itineraryContents = await convertItineraryFiles(
+      _data?.itineraryContents
+    );
+
+    const tourPackageContents = await convertPackageFiles(
+      _data?.tourPackageContents
+    );
+
     setFormData((prevState) => ({
       ...prevState,
-      isEditMode: true,
       stepOne: {
         ...prevState.stepOne,
         packageCode: _data?.packageCode ?? '',
         packageName: _data?.packageName ?? '',
         locationId: _data?.location?.id,
         tourDirection: _data?.tourDirection,
-        cityId: _data?.city?.id,
         cityName: _data?.city?.cityName,
         countryName: _data?.country?.name,
-        countryId: _data?.country?.id,
         tourAudiences: _data?.tourAudiences,
         travelMode: _data?.travelMode,
         packageMode: _data?.packageMode,
@@ -151,40 +192,37 @@ const CreateOrEditPackage = () => {
         salesChannel: _data?.salesChannel,
         packageBookingMethod: _data?.packageBookingMethod,
         isHajjUmrahPackage: _data?.isHajjUmrahPackage,
-        status: _data?.isActive,
-        image: _data?.tourPackageContents?.length
-          ? _data?.tourPackageContents?.map((item) => ({
-              isActive: item?.isActive,
-              position: item?.position,
-              file: item?.path
+        videoLinks: _data?.videoLinks?.length
+          ? _data.videoLinks?.map((eachVideoLinkUrl) => ({
+              linkUrl: eachVideoLinkUrl
             }))
-          : [{ isActive: true }],
-        brochurePath: _data?.brochurePath ?? '',
-        videoLink: _data?.videoLink ?? ''
+          : DEFAULT_FORM_DATA.stepOne.videoLinks
       },
       stepTwo: {
         ...prevState.stepTwo,
         packageOverview: _data?.packageOverview ?? '',
+        travelTips: _data?.travelTips ?? '', // Hotel Details
         inclusion: _data?.inclusion ?? '',
         exclusion: _data?.exclusion ?? '',
-        travelTips: _data?.travelTips ?? '',
         additionalNote: _data?.additionalNote ?? '',
         disclaimer: _data?.disclaimer ?? '',
-        tourShortDescription: _data?.tourShortDescription ?? '',
-        adultMax: _data?.adultMax,
+        tourShortDescription: _data?.tourShortDescription ?? '', // Tour Highlights
         adultMin: _data?.adultMin,
-        childMax: _data?.childMax,
+        adultMax: _data?.adultMax,
         childMin: _data?.childMin,
-        infantMax: _data?.infantMax,
+        childMax: _data?.childMax,
         infantMin: _data?.infantMin,
-        noOfPeopleForDisplay: _data?.noOfPeopleForDisplay ?? ''
+        infantMax: _data?.infantMax,
+        noOfPeopleForDisplay: _data?.noOfPeopleForDisplay ?? '', // Suitable Customer Number,
+        propertyConfiguration: _data?.propertyConfigurationId
       },
       stepThree: {
         ...prevState.stepThree,
         isItineraryShown: Boolean(_data?.tourPackageItinerary?.length),
-        itineraries: _data?.tourPackageItinerary?.length
-          ? _data?.tourPackageItinerary?.map((item) => {
-              return {
+        itineraries:
+          Array.isArray(_data?.tourPackageItinerary) &&
+          _data.tourPackageItinerary.length > 0
+            ? _data?.tourPackageItinerary?.map((item) => ({
                 ...item,
                 startTime: item?.startTime
                   ? moment(item?.startTime, 'h:mm A').format('HH:mm')
@@ -192,37 +230,35 @@ const CreateOrEditPackage = () => {
                 endTime: item?.endTime
                   ? moment(item?.endTime, 'h:mm A').format('HH:mm')
                   : '',
-                itineraryElementId: item?.itineraryElement?.id,
-                itineraryContents: item?.itineraryContents?.map((item) => ({
-                  ...item,
-                  isActive: true,
-                  file: item?.path
-                }))
-              };
-            })
-          : [
-              {
-                itineraryContents: [{}]
-              }
-            ]
+                itineraryElements: item?.itineraryElements?.map(
+                  (eachElement) => ({
+                    label: eachElement?.iconName,
+                    value: eachElement?.id
+                  })
+                )
+              }))
+            : [{}]
       },
       stepFour: {
         ...prevState.stepFour,
         refundPolicyId: _data?.refundPolicy?.id,
-        childPolicyIds: _data?.childPolicyIds,
+        childPolicyIds: _data?.childPolicyId,
         otherPolicy: _data?.otherPolicy,
         cancellationText: _data?.cancellationText ?? '',
         netPrice: _data?.packageCostPricePerPerson,
         currentMarkUp:
-          typeof _data?.currentMarkUp === 'number'
-            ? _data?.currentMarkUp
-            : undefined,
+          typeof _data?.currentMarkUp === 'number' ? _data?.currentMarkUp : '',
         discount:
           typeof _data?.generalDiscount === 'number'
             ? _data?.generalDiscount
-            : undefined,
+            : '',
         isDiscountInPercentage: !!_data?.isDiscountInPercentage,
         isCurrentMarkupInPercentage: !!_data?.isCurrentMarkUpInPercentage
+      },
+      stepFive: {
+        ...prevState.stepFive,
+        itineraryContents,
+        tourPackageContents
       }
     }));
   };
@@ -249,17 +285,7 @@ const CreateOrEditPackage = () => {
       }
     }));
   };
-  const updateChildPolicyData = () => {
-    setFormData((prevState) => ({
-      ...prevState,
-      stepFour: {
-        ...prevState.stepFour,
-        childPolicyIds: dataChildPolicy?.filter((p) =>
-          packageDetails?.childPolicyIds?.includes(p?.value)
-        )
-      }
-    }));
-  };
+
   const updateTourDaysData = () => {
     setFormData((prevState) => ({
       ...prevState,
@@ -272,21 +298,12 @@ const CreateOrEditPackage = () => {
     }));
   };
 
-  const handleFormSubmission = (data) => {
-    data?.data?.data && setPackageId(data?.data?.data);
-    if (packageId) {
-      refetch();
-    }
-  };
-
   const nextStep = () => {
     setStep((current) => current + 1);
-    // scrollToForm();
   };
 
   const prevStep = (step) => {
     setStep((current) => (typeof step === 'number' ? step : current - 1));
-    // scrollToForm();
   };
 
   const getFormStateValue = ({ step, key }) => {
@@ -296,69 +313,39 @@ const CreateOrEditPackage = () => {
   const stepForms = (props = {}) => [
     <StepOne
       key={0}
-      nextStep={nextStep}
-      formData={formData}
-      setFormData={setFormData}
+      formData={formData.stepOne}
       categories={dataPackageCategoryList}
       tags={dataPackageTagList}
       days={dataTourDayList}
-      packageId={packageId}
-      handleFormSubmission={handleFormSubmission}
+      setPackageId={setPackageId}
       {...props}
     />,
-    <StepTwo
-      key={1}
-      nextStep={nextStep}
-      prevStep={prevStep}
-      formData={formData.stepTwo}
-      setFormData={setFormData}
-      getFormStateValue={getFormStateValue}
-      runtimeBackup={runtimeBackup}
-      setRuntimeBackup={setRuntimeBackup}
-      packageId={packageId}
-      handleFormSubmission={handleFormSubmission}
-      {...props}
-    />,
+    <StepTwo key={1} formData={formData.stepTwo} {...props} />,
     <StepThree
       key={2}
-      nextStep={nextStep}
-      prevStep={prevStep}
       formData={formData.stepThree}
-      setFormData={setFormData}
       getFormStateValue={getFormStateValue}
-      runtimeBackup={runtimeBackup}
-      setRuntimeBackup={setRuntimeBackup}
-      packageId={packageId}
-      handleFormSubmission={handleFormSubmission}
       {...props}
     />,
     <StepFour
       key={3}
-      nextStep={nextStep}
-      prevStep={prevStep}
-      formData={formData}
-      setFormData={setFormData}
-      getFormStateValue={getFormStateValue}
-      handleFormSubmission={handleFormSubmission}
-      packageId={packageId}
-      runtimeBackup={runtimeBackup}
-      setRuntimeBackup={setRuntimeBackup}
+      formData={formData.stepFour}
       childPolicyData={dataChildPolicy}
       {...props}
-    />
+    />,
+    <StepFive key={4} formData={formData.stepFive} {...props} />
   ];
 
   const StepFormComponent = (props) => {
-    return stepForms(props)[step - 1];
+    return stepForms(props)[step];
   };
 
-  // useEffect(() => {
-  //   if (!Object.hasOwn(packageDetails, 'id') || !packageId) return;
-  //   handleFormDataSet();
-  // updatePackageContents(packageDetails?.tourPackageContents)
-  // updateBrochure(packageDetails?.brochurePath)
-  // updateItineraryContent(packageDetails?.tourPackageItinerary)
-  // }, [packageDetails?.id]);
+  // function handlePackageDropdownSelection(newValue) {
+  //   setPackageId(newValue !== null ? newValue.value : newValue);
+  //   setSelectedPackage(newValue);
+  //   newValue === null && setFormData(DEFAULT_FORM_DATA);
+  //   newValue === null && setStep(0);
+  // }
 
   useEffect(() => {
     if (!Object.hasOwn(packageDetails, 'id') || !packageId) return;
@@ -368,9 +355,6 @@ const CreateOrEditPackage = () => {
     if (Array.isArray(dataPackageTagList)) {
       updateTagsData();
     }
-    // if (Array.isArray(dataChildPolicy)) {
-    //   updateChildPolicyData();
-    // }
     if (Array.isArray(dataTourDayList)) {
       updateTourDaysData();
     }
@@ -396,115 +380,60 @@ const CreateOrEditPackage = () => {
             : 'Package List / Update Package '
         }
         motherMenu="Package"
-        pageContent={'Package'}
       />
       <CreateOrBackToList path="/package-list" type="list" />
 
       <div ref={inputFormRef} />
 
-      <div className="jodit-react-container">
-        {isLoading && !!packageId ? (
-          <div
-            className="w-100 h-100 d-flex justify-content-center align-items-center"
-            style={{ minHeight: '40vh' }}>
-            <Loader />
-          </div>
-        ) : (
-          <>
-            <StepFormComponent
-              render={({ isValid, triggerSubmit, triggerPrevious }) => (
-                <div className="d-flex justify-content-end mb-5 gap-3">
-                  <StepCountComponent
-                    stepData={stepData}
-                    step={step}
-                    setStep={setStep}
-                    COLOR_CODE={COLOR_CODE}
-                    isEnable={!!state?.packageId && isValid}
-                    triggerPrevious={triggerPrevious}
-                    triggerSubmit={triggerSubmit}
-                  />
-                </div>
-              )}
+      <StepFormComponent
+        nextStep={nextStep}
+        prevStep={prevStep}
+        setFormData={setFormData}
+        packageId={packageId}
+        isDetailsLoading={isLoading && fetchStatus !== 'idle'}
+        render={({ handleNext }) => (
+          <div className="d-flex justify-content-end mb-5 gap-3">
+            <StepCountComponent
+              stepData={stepData}
+              step={step}
+              setStep={setStep}
+              isUnlocked={!!packageId}
+              handleNext={handleNext}
             />
-          </>
+          </div>
         )}
-      </div>
+        // render={({ handleNext, handlePrevious }) => (
+        //   <>
+        //     <div className="d-flex justify-content-end mb-5 gap-3">
+        //       <StepCountComponent
+        //         stepData={stepData}
+        //         step={step}
+        //         setStep={setStep}
+        //         isUnlocked={!!packageId}
+        //         handleNext={handleNext}
+        //       />
+        //     </div>
+
+        //     <div className="card">
+        //       <AppCardHeader
+        //         className="align-items-center"
+        //         title="Search Package">
+        //         <AppAsyncSelect
+        //           apiEndPoint="/tourPackages/active/packageNames"
+        //           labelKeyName="packageName"
+        //           valueKeyName="id"
+        //           searchKeyName="packageName"
+        //           onSelect={handlePackageDropdownSelection}
+        //           value={selectedPackage}
+        //         />
+        //       </AppCardHeader>
+        //     </div>
+        //   </>
+        // )}
+      />
     </Fragment>
   );
 };
 
 export default CreateOrEditPackage;
 
-const StepCountComponent = ({
-  stepData,
-  step,
-  setStep,
-  COLOR_CODE,
-  isEnable = false,
-  triggerPrevious,
-  triggerSubmit
-}) => {
-  const handleStepChange = (id) => {
-    if (id === step) return;
-    if (id < step) {
-      triggerPrevious(id);
-    } else if (id > step) {
-      triggerSubmit();
-      setStep(id - 1);
-    }
-  };
-  return (
-    <div className="d-flex mt-2 gap-3">
-      {' '}
-      {stepData.map((item, index) => {
-        const isActive = item.id === step || isEnable;
-        return (
-          <div
-            key={index}
-            style={{ cursor: isActive ? 'pointer' : '' }}
-            onClick={() => isActive && handleStepChange(item?.id)}>
-            <span
-              key={index}
-              style={{
-                width: '20px',
-                aspectRatio: 1,
-                backgroundColor:
-                  (item.id <= step && isEnable) || item.id === step
-                    ? COLOR_CODE
-                    : 'white',
-                color:
-                  (item.id <= step && isEnable) || item.id === step
-                    ? 'white'
-                    : 'gray',
-                borderRadius: '50%',
-                padding: '8px 14px',
-                fontWeight: 'bold'
-              }}>
-              {item.id}
-            </span>
-
-            <OverlayTrigger
-              placement="top"
-              overlay={
-                <Tooltip placement="top" className="in" id="tooltip-top">
-                  {' '}
-                  {item.Description}
-                </Tooltip>
-              }>
-              <span
-                style={{
-                  marginLeft: '10px',
-                  fontWeight: isActive ? 'bold' : 'normal'
-                }}>
-                {item.name}
-                <span className={`${step - 1 < index + 1 && 'invisible'} ms-1`}>
-                  &gt;
-                </span>
-              </span>
-            </OverlayTrigger>
-          </div>
-        );
-      })}
-    </div>
-  );
-};
