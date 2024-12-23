@@ -203,7 +203,7 @@ const TreeNode = forwardRef(
     };
 
     const setInitialValues = () => {
-      console.log(node);
+      // console.log(node);
       reset();
       switch (level) {
         case 0:
