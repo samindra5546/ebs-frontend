@@ -5,7 +5,6 @@ import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import ImageDropzone from '../../../shared/components/ImageDropzone';
 
-
 function PointsOfInterest({
   setAddPoi,
   register,
@@ -66,7 +65,7 @@ function PointsOfInterest({
               pointsOfInterestContents: [
                 {
                   file: null,
-                  position: '',
+                  position: ''
                   // videoLink: ''
                 }
               ]
@@ -479,3 +478,4 @@ function ImageTableRows({
 }
 
 export default PointsOfInterest;
+
