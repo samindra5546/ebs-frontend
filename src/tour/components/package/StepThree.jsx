@@ -69,8 +69,13 @@ const StepThree = ({
         const { itineraryElements, ...rest } = eachItinerary;
         return {
           ...rest,
-          startTime: moment(rest.startTime, 'HH:mm').format('h:mm A'),
-          endTime: moment(rest.endTime, 'HH:mm').format('h:mm A'),
+          itineraryId: rest?.itineraryId ? rest.itineraryId : null,
+          startTime: rest?.startTime
+            ? moment(rest.startTime, 'HH:mm').format('h:mm A')
+            : null,
+          endTime: rest?.startTime
+            ? moment(rest.endTime, 'HH:mm').format('h:mm A')
+            : null,
           itineraryElementIds: itineraryElements?.map(
             (eachElement) => eachElement?.value
           )
@@ -78,7 +83,8 @@ const StepThree = ({
       })
     };
 
-    updateStep(payload);
+    console.log('🚀 ~ onSubmit ~ payload:', payload);
+    // updateStep(payload);
   };
 
   function updateCentralState() {
