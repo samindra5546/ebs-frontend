@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import {
   Accordion,
   AccordionBody,
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import { API } from '../../../api/endpoints';
+import useGET from '../../../hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import { GlTypeOptions } from '../../../utils/constants';
 import GeneralFilters from '../FilterComponents/GeneralFilters';
 import SupplierLedgerReportPreview from './SupplierLedgerReportPreview';
-import useGET from '../../../hooks/use-get.hook';
-import { API } from '../../../api/endpoints';
-import { GlTypeOptions } from '../../../utils/constants';
 
 const {
   report: { SUP_LEDGER_TXT, SUP_LEDGER_FILTER_TXT, SUP_LEDGER_PREVIEW_TXT },
@@ -71,12 +71,6 @@ const SupplierLedgerReport = () => {
           noBottomMargin: true,
           isClearable: true
         },
-        // {
-        //   type: 'checkbox',
-        //   name: 'isSPGL',
-        //   text: 'With SPGL',
-        //   noBottomMargin: true
-        // }
         {
           label: 'GL Type',
           name: 'isSPGL',

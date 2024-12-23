@@ -25,10 +25,10 @@ export const VoucherTypeAndParticularMapsColumns = [
   { name: 'Voucher Type ID', accessor: 'voucherTypeId' },
   { name: 'Voucher Particular ID', accessor: 'voucherParticularId' },
 
-  { name: 'Posting Key ID', accessor: 'postingKeyId' },
-  { name: 'Posting Key', accessor: 'postingKey' },
-  { name: 'SPGL ID', accessor: 'glIndicatorId' },
-  { name: 'SPGL', accessor: 'glIndicator' },
+  { name: 'Posting Key ID', accessor: 'id', objectKey: 'postingKey' },
+  { name: 'Posting Key', accessor: 'name' , objectKey: 'postingKey'},
+  { name: 'SPGL ID', accessor: 'id', objectKey: 'glIndicator' },
+  { name: 'SPGL', accessor: 'indicator', objectKey: 'glIndicator'},
   {
     name: 'Voucher Particular Name',
     accessor: 'name',
