@@ -96,19 +96,6 @@ const ConfigurationSetup = () => {
         departureDay: yup.string().required('Departure Day is required'),
         vatTaxInclude: yup.boolean().required(),
         withFlight: yup.boolean().required(),
-        // propertyName: yup
-        //   .array()
-        //   .of(yup.string().required('Property Name is required'))
-        //   .min(1, 'At least one Property Name is required'),
-        // detailsRateRequest: yup.array().of(
-        //   yup.object().shape({
-        //     rateTypeId: yup
-        //       .number()
-        //       .nullable()
-        //       .required('Rate Type is required'),
-        //     rate: yup.number().nullable().required('Rate is required')
-        //   })
-        // ),
         configurationChildWiseRates: yup.object().shape({
           infant: yup.number().nullable().required('Infant rate is required'),
           threeToSix: yup.number().required('Rate for 3-6 years is required'),
@@ -266,7 +253,7 @@ const ConfigurationSetup = () => {
               </div>
             </div>
           </div>
-          <hr />
+         
           {fields?.map((field, index) => (
             <div key={field.id} className="p-2">
               <div className="card-body border border-3 rounded">
@@ -616,7 +603,6 @@ const ConfigurationSetup = () => {
                     </div>
                   )}
                 </div>
-                <hr />
               </div>
             </div>
           ))}
