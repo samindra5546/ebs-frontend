@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import * as yup from 'yup';
+import React, { useCallback, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
 
 // import { transactionFilterData } from '../staticData';
 
@@ -10,13 +10,13 @@ import {
 } from '../../../../utilities/dateFormatter';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
 
-import formatDate from '../../../utils/formatDate';
-import useGET from '../../../hooks/use-get.hook';
-import { Col, Row } from 'react-bootstrap';
-import CommonInputFields from '../../common/CommonInputFields';
-import { API } from '../../../api/endpoints';
-import { useLocation } from 'react-router-dom';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { Col, Row } from 'react-bootstrap';
+import { useLocation } from 'react-router-dom';
+import { API } from '../../../api/endpoints';
+import useGET from '../../../hooks/use-get.hook';
+import formatDate from '../../../utils/formatDate';
+import CommonInputFields from '../../common/CommonInputFields';
 
 const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   const { setPage } = useAccUrlPagination();
@@ -52,44 +52,23 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
     id: item?.id
   }));
 
-  //.........getting Subsidiary GL Code data.........//
-  // const { data: { data: subsidiaryGLCodeData = [] } = {} } = useQuery(
-  //   [
-  //     `api/ChartofAccount/GetByGLCode?glCode=${subsidiaryGlCodeId}`,
-  //     subsidiaryGlCodeId
-  //   ],
-  //   {
-  //     cacheTime: 0,
-  //     enabled: !!subsidiaryGlCodeId,
-  //     onSuccess: ({ data }) => {
-  //       const res = data.map((item) => {
-  //         return {
-  //           id: item.id,
-  //           name: item.accountNo,
-  //           accName: item.accName
-  //         };
-  //       });
-  //       setSubsidiaryGlCodeIdList(res);
-  //     }
-  //   }
-  // );
+  const initialValues = {
+    fromDate: getLastWeekDate(),
+    toDate: getCurrentDate(),
+    IsPosted: '',
+    postingStatus: '',
+    voucherCategoryIds: '',
+    userId: '',
+    transactionNo: '',
+  };
 
-  // schema
-
-  // const schema = yup
-  //   .object({
-  //     TransactionNo: yup.string().trim()
-  //   })
-  //   .required();
-
-  // submit form
   const {
     handleSubmit,
     setValue,
     reset,
     control,
     watch,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(
       yup
@@ -98,12 +77,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
         })
         .required()
     ),
-    defaultValues: {
-      fromDate: getLastWeekDate(),
-      toDate: getCurrentDate()
-      // fromDate: typeId ? null : getLastWeekDate(),
-      // toDate: typeId ? null : getCurrentDate()
-    }
+    defaultValues: initialValues,
   });
 
   //   onSubmit
@@ -140,7 +114,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
 
   useEffect(() => {
     if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
-      setValue('toDate', watch('fromDate'));
+      setValue('toDate', watch('fromDate'), { shouldDirty: true });
     }
   }, [watch('fromDate')]);
 
@@ -207,24 +181,43 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
     }
   ];
 
-  const handleIsPostedChange = (selectedId) => {
-    const selectedOption = isPostedOptions.find(
-      (option) => option.id === selectedId
-    );
-    setValue('IsPosted', selectedOption ? selectedOption.value : '');
-  };
-
   const handleSearchableDropdown = (data, field) => {
-    if (field?.name === 'postingStatus') handleIsPostedChange(data?.id);
+    switch (field?.name) {
+      case 'voucherCategoryIds':
+        setValue('voucherCategoryIds', data?.id || '', { shouldDirty: true });
+        break;
+
+      case 'postingStatus':
+        const selectedOption = isPostedOptions.find(
+          (option) => option.id === data?.id
+        );
+
+        setValue('IsPosted', selectedOption ? selectedOption?.value : '', {
+          shouldDirty: true
+        });
+        setValue('postingStatus', selectedOption ? selectedOption?.id : '', {
+          shouldDirty: true
+        });
+        break;
+
+      case 'userId':
+        setValue('userId', data?.id || '', { shouldDirty: true });
+        break;
+      default:
+        break;
+    }
   };
 
   const fromDate = watch('fromDate');
   const toDate = watch('toDate');
 
+  const handleDatePickerChange = (date, name) => {
+    setValue(name, formatDate(date), { shouldDirty: true });
+  };
+
   const handleDateChange = useCallback(() => {
     if (new Date(fromDate) > new Date(toDate)) {
-      setValue('toDate', fromDate);
-      // clearErrors('toDate');
+      setValue('toDate', fromDate, { shouldDirty: true });
     }
   }, [fromDate, toDate, setValue]);
 
@@ -259,7 +252,9 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
                 })}
                 {...(field?.type === 'datePicker' && {
                   canEdit: true,
-                  min: field?.name === 'toDate' ? new Date(fromDate) : ''
+                  min: field?.name === 'toDate' ? new Date(fromDate) : '',
+                  onDateSelect: (e) => handleDatePickerChange(e, field?.name)
+
                 })}
               />
             </Col>
@@ -270,12 +265,17 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
         <div className="col-xl-12 form-group mb-3">
           <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center mt-3">
             <button
-              type="button"
+              type="reset"
               className="btn btn-danger px-3"
-              onClick={handleReset}>
+              onClick={handleReset}
+              disabled={!isDirty}>
               Reset
             </button>
-            <button type="submit" className="btn btn-primary px-3">
+
+            <button
+              type="submit"
+              className="btn btn-primary px-3"
+              disabled={!isDirty}>
               Filter
             </button>
           </div>
@@ -286,4 +286,3 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
 };
 
 export default TransactionReportFilter;
-
