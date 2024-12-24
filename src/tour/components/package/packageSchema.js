@@ -1,7 +1,5 @@
 import * as yup from 'yup';
-import { isValidFileType } from '../../tour-utils/validation';
 
-import { MAX_IMAGE_SIZE } from '../../../shared/utils/validation';
 import { configs } from '../../tour-configs/config';
 
 export const calculateTourPackage = ({
@@ -63,8 +61,8 @@ const stepOneSchema = yup
       .string()
       .trim()
       // .required('Tour code is required')
-      .max(5, 'Tour code length must be less or equal to 5')
-      .matches(/^\S*$/, 'Tour code cannot contain spaces')
+      // .max(5, 'Tour code length must be less or equal to 5')
+      // .matches(/^\S*$/, 'Tour code cannot contain spaces')
       .notRequired(),
     packageName: yup
       .string()
@@ -93,6 +91,7 @@ const stepOneSchema = yup
             .required('Package category must have at least 1 item')
         })
       )
+      .transform((val, orig) => (orig == '' ? undefined : val))
       .required('Package category is required')
       .min(1, 'Package category must have at least 1 item'),
     packageTag: yup
@@ -102,17 +101,14 @@ const stepOneSchema = yup
           value: yup.number().required('Package tag must have at least 1 item')
         })
       )
+      .transform((val, orig) => (orig == '' ? undefined : val))
       .required('Package tag is required')
       .min(1, 'Package tag must have at least 1 item'),
-    // tourAudiences: yup
-    //   .array()
-    //   .of(
-    //     yup.object().shape({
-    //       value: yup.number().required('Must have at least 1 item')
-    //     })
-    //   )
-    //   .notRequired(),
-    // .min(1, 'Must have at least 1 item'),
+    tourAudiences: yup
+      .array()
+      .of(yup.object())
+      .transform((val, orig) => (orig == '' ? undefined : val))
+      .notRequired(),
     travelMode: yup.string().trim().required('Travel mode is required'),
     packageMode: yup.string().trim().required('Package mode is required'),
     noOfNights: yup
@@ -183,6 +179,7 @@ const stepOneSchema = yup
           value: yup.string()
         })
       )
+      .transform((val, orig) => (orig == '' ? undefined : val))
       .min(1, 'Select at least one day')
       .required('Tour operation days is required'),
     salesChannel: yup
@@ -193,92 +190,95 @@ const stepOneSchema = yup
       .number()
       .typeError('Package booking method is required')
       .required(),
-    image: yup
-      .array()
-      .of(
-        yup.object().shape({
-          file: yup
-            .mixed()
-            .test('is-valid-type', 'Not valid image type', (value) => {
-              if (typeof value === 'string') return true;
-              return isValidFileType(
-                value && value.name.toLowerCase(),
-                'image'
-              );
-            })
-            .test(
-              'is-valid-size',
-              `Max allowed size is ${configs.MAX_IMAGE_SIZE / 1024 / 1024} MB`,
-              (value) => {
-                if (typeof value === 'string') return true;
-                return value && value.size <= configs.MAX_IMAGE_SIZE;
-              }
-            )
-            .test(
-              'imageDimensions',
-              'Image dimensions must be at least 240x88 px',
-              async (file) => {
-                if (!file) return true; // If no file is provided, don't perform the validation.
-                if (typeof file === 'string') return true;
-                const img = new Image();
-                img.src = URL.createObjectURL(file);
-                return new Promise((resolve) => {
-                  img.onload = () => {
-                    if (!img.width || !img.height) resolve(false); // Ensure that the width and height properties exist.
+    videoLinks: yup.array().of(
+      yup.object({
+        linkUrl: yup
+          .string()
+          .max(
+            configs.MAX_INPUT_TEXT,
+            `Maximum character should be ${configs.MAX_INPUT_TEXT}`
+          )
+          .notRequired()
+      })
+    )
+    // image: yup
+    //   .array()
+    //   .of(
+    //     yup.object().shape({
+    //       file: yup
+    //         .mixed()
+    //         .test('is-valid-type', 'Not valid image type', (value) => {
+    //           if (typeof value === 'string') return true;
+    //           return isValidFileType(
+    //             value && value.name.toLowerCase(),
+    //             'image'
+    //           );
+    //         })
+    //         .test(
+    //           'is-valid-size',
+    //           `Max allowed size is ${configs.MAX_IMAGE_SIZE / 1024 / 1024} MB`,
+    //           (value) => {
+    //             if (typeof value === 'string') return true;
+    //             return value && value.size <= configs.MAX_IMAGE_SIZE;
+    //           }
+    //         )
+    //         .test(
+    //           'imageDimensions',
+    //           'Image dimensions must be at least 240x88 px',
+    //           async (file) => {
+    //             if (!file) return true; // If no file is provided, don't perform the validation.
+    //             if (typeof file === 'string') return true;
+    //             const img = new Image();
+    //             img.src = URL.createObjectURL(file);
+    //             return new Promise((resolve) => {
+    //               img.onload = () => {
+    //                 if (!img.width || !img.height) resolve(false); // Ensure that the width and height properties exist.
 
-                    // Define your criteria for width and height here.
-                    const minWidth = 240;
-                    const minHeight = 88;
+    //                 // Define your criteria for width and height here.
+    //                 const minWidth = 240;
+    //                 const minHeight = 88;
 
-                    resolve(img.width >= minWidth && img.height >= minHeight);
-                  };
-                });
-              }
-            )
-            .required('Image required'),
-          isActive: yup.boolean().nullable(),
-          position: yup.string().when('file', {
-            is: (v) => v !== '',
-            then: (schema) => schema.required('Image position is required')
-          })
-        })
-      )
-      // .test(
-      //   'minimum-image-count',
-      //   'At least one image is required',
-      //   (images) => images?.findIndex((image) => !!image?.file?.path) !== -1
-      // )
-      .test(
-        'unique-cover-position',
-        '* only one item can have the "COVER" position, and at least one item must have the "COVER" position with active status',
-        (value) => {
-          const coverCount = value.filter(
-            (item) => item.position == 2 && item.isActive
-          ).length;
-          return coverCount === 1;
-        }
-      )
-      .min(1, 'At least one image is required'),
-    brochurePath: yup
-      .mixed()
-      .nullable()
-      .test(
-        'is-valid-size',
-        `Max allowed size is ${configs.MAX_PDF_SIZE / 1024 / 1024} MB`,
-        (value) => {
-          if (!value) return true;
-          if (typeof value === 'string') return true;
-          return value && value.size <= configs.MAX_PDF_SIZE;
-        }
-      ),
-    videoLink: yup
-      .string()
-      .optional()
-      .nullable()
-      .max(
-        configs.MAX_INPUT_TEXT,
-        `Maximum character should be ${configs.MAX_INPUT_TEXT}`
-      )
+    //                 resolve(img.width >= minWidth && img.height >= minHeight);
+    //               };
+    //             });
+    //           }
+    //         )
+    //         .required('Image required'),
+    //       isActive: yup.boolean().nullable(),
+    //       position: yup.string().when('file', {
+    //         is: (v) => v !== '',
+    //         then: (schema) => schema.required('Image position is required')
+    //       })
+    //     })
+    //   )
+    //   // .test(
+    //   //   'minimum-image-count',
+    //   //   'At least one image is required',
+    //   //   (images) => images?.findIndex((image) => !!image?.file?.path) !== -1
+    //   // )
+    //   .test(
+    //     'unique-cover-position',
+    //     '* only one item can have the "COVER" position, and at least one item must have the "COVER" position with active status',
+    //     (value) => {
+    //       const coverCount = value.filter(
+    //         (item) => item.position == 2 && item.isActive
+    //       ).length;
+    //       return coverCount === 1;
+    //     }
+    //   )
+    //   .min(1, 'At least one image is required'),
+    // brochurePath: yup
+    //   .mixed()
+    //   .nullable()
+    //   .test(
+    //     'is-valid-size',
+    //     `Max allowed size is ${configs.MAX_PDF_SIZE / 1024 / 1024} MB`,
+    //     (value) => {
+    //       if (!value) return true;
+    //       if (typeof value === 'string') return true;
+    //       return value && value.size <= configs.MAX_PDF_SIZE;
+    //     }
+    //   ),
   })
   .required();
 
@@ -367,80 +367,79 @@ const stepThreeSchema = yup.object().shape({
           `Maximum character should be ${configs.MAX_INPUT_TEXT}`
         )
         .required('Itinerary title required'),
-      itineraryElementId: yup
-        .number()
-        .typeError('Element required')
-        .required('Element required'),
-      startTime: yup.string().optional().nullable(),
-      endTime: yup.string().optional().nullable(),
+      itineraryElements: yup
+        .array()
+        .of(yup.object().notRequired())
+        .required('Elements required'),
+      startTime: yup.string().notRequired(),
+      endTime: yup.string().notRequired(),
       description: yup
         .string()
         .max(5000, 'Itinerary description must be at most 5000 characters')
-        .optional()
-        .nullable(),
-      itineraryContents: yup
-        .array()
-        .of(
-          yup.object().shape({
-            file: yup
-              .mixed()
-              .test('is-valid-type', 'Not valid image type', (value) => {
-                if (typeof value === 'string') return true;
-                return isValidFileType(
-                  value && value.name.toLowerCase(),
-                  'image'
-                );
-              })
-              .test(
-                'is-valid-size',
-                `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
-                (value) => {
-                  if (typeof value === 'string') return true;
-                  return value && value.size <= MAX_IMAGE_SIZE;
-                }
-              )
-              .test(
-                'imageDimensions',
-                'Image dimensions must be at least 240x88 px',
-                async (file) => {
-                  if (!file) return true; // If no file is provided, don't perform the validation.
-                  if (typeof file === 'string') return true;
-                  const img = new Image();
-                  img.src = URL.createObjectURL(file);
-                  return new Promise((resolve) => {
-                    img.onload = () => {
-                      if (!img.width || !img.height) resolve(false); // Ensure that the width and height properties exist.
+        .notRequired()
+      // itineraryContents: yup
+      //   .array()
+      //   .of(
+      //     yup.object().shape({
+      //       file: yup
+      //         .mixed()
+      //         .test('is-valid-type', 'Not valid image type', (value) => {
+      //           if (typeof value === 'string') return true;
+      //           return isValidFileType(
+      //             value && value.name.toLowerCase(),
+      //             'image'
+      //           );
+      //         })
+      //         .test(
+      //           'is-valid-size',
+      //           `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
+      //           (value) => {
+      //             if (typeof value === 'string') return true;
+      //             return value && value.size <= MAX_IMAGE_SIZE;
+      //           }
+      //         )
+      //         .test(
+      //           'imageDimensions',
+      //           'Image dimensions must be at least 240x88 px',
+      //           async (file) => {
+      //             if (!file) return true; // If no file is provided, don't perform the validation.
+      //             if (typeof file === 'string') return true;
+      //             const img = new Image();
+      //             img.src = URL.createObjectURL(file);
+      //             return new Promise((resolve) => {
+      //               img.onload = () => {
+      //                 if (!img.width || !img.height) resolve(false); // Ensure that the width and height properties exist.
 
-                      // Define your criteria for width and height here.
-                      const minWidth = 240;
-                      const minHeight = 88;
+      //                 // Define your criteria for width and height here.
+      //                 const minWidth = 240;
+      //                 const minHeight = 88;
 
-                      resolve(img.width >= minWidth && img.height >= minHeight);
-                    };
-                  });
-                }
-              )
-              .required('Image required'),
-            position: yup
-              .number()
-              .required('Image Position required')
-              .transform((val, org) => (org === '' ? undefined : val)),
-            isActive: yup
-              .boolean()
-              .transform((val, orig) => (!orig ? true : val))
-              .optional()
-          })
-        )
-        .test(
-          'unique-cover-position',
-          '* only one item can have the "COVER" position, and at least one item must have the "COVER" position',
-          (value) => {
-            const coverCount = value.filter(
-              (item) => item.position === 2
-            ).length;
-            return coverCount === 1;
-          }
-        )
+      //                 resolve(img.width >= minWidth && img.height >= minHeight);
+      //               };
+      //             });
+      //           }
+      //         )
+      //         .required('Image required'),
+      //       position: yup
+      //         .number()
+      //         .required('Image Position required')
+      //         .transform((val, org) => (org === '' ? undefined : val)),
+      //       isActive: yup
+      //         .boolean()
+      //         .transform((val, orig) => (!orig ? true : val))
+      //         .optional()
+      //     })
+      //   )
+      //   .test(
+      //     'unique-cover-position',
+      //     '* only one item can have the "COVER" position, and at least one item must have the "COVER" position',
+      //     (value) => {
+      //       const coverCount = value.filter(
+      //         (item) => item.position === 2
+      //       ).length;
+      //       return coverCount === 1;
+      //     }
+      //   )
     })
   )
 });
@@ -529,5 +528,13 @@ const stepFourSchema = ({ defaultMarkup, isDefaultMarkupInPercentage }) =>
     })
     .required();
 
-export { stepFourSchema, stepOneSchema, stepThreeSchema, stepTwoSchema };
+const stepFiveSchema = yup.object({});
+
+export {
+  stepFiveSchema,
+  stepFourSchema,
+  stepOneSchema,
+  stepThreeSchema,
+  stepTwoSchema
+};
 

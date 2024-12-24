@@ -12,6 +12,7 @@ import { useDebounce } from '../../hooks/useDebounce';
  * @param {String} params.valueKeyName  the value key name from each of the response object
  * @param {String} params.searchKeyName  the search key name that will show up as a query parameter
  * @param {Function} params.onSelect  the callback to fire after selecting an option
+ * @param {Object} params.value  the callback to fire after selecting an option
  * @returns
  */
 const AppAsyncSelect = ({
@@ -20,7 +21,8 @@ const AppAsyncSelect = ({
   labelKeyName,
   valueKeyName,
   searchKeyName,
-  onSelect
+  onSelect,
+  value
 }) => {
   const [searchText, setSearchText] = useState('');
   const [options, setOptions] = useState([]);
@@ -52,6 +54,7 @@ const AppAsyncSelect = ({
     <Select
       options={options}
       onChange={(newValue, actionMeta) => onSelect(newValue, actionMeta)}
+      value={value}
       onInputChange={(inputText) => {
         if (inputText) {
           setOptions([]);
