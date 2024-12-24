@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useGetQuery } from '../../../shared/api/Mutations';
+import { useGetQuery, usePatchMutation } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
@@ -10,12 +10,22 @@ import {
   EditAction
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
+import { Form } from 'react-bootstrap';
 
 const ConfigurationList = () => {
   const { data, isLoading, refetch } = useGetQuery(
     ['property_configuration_list'],
     `/propertyConfiguration`
   );
+
+  const {
+    mutate: configurationActivationMutation,
+    isLoading: configurationActivationLoading
+  } = usePatchMutation('/propertyConfiguration', {
+    onSuccess: () => {
+      refetch();
+    }
+  });
 
   const couponActionFn = (tableInstance) => {
     const navigate = useNavigate();
@@ -46,26 +56,12 @@ const ConfigurationList = () => {
     {
       key: 'code',
       header: () => (
-        <span className="d-flex justify-content-center">Type Code</span>
+        <span className="d-flex justify-content-center">Configuration Code</span>
       ),
       cell: (p) => (
         <div className="d-flex justify-content-center"> {p.getValue()} </div>
       )
     },
-    // {
-    //   key: 'propertyCategory',
-    //   header: () => (
-    //     <span className="d-flex justify-content-center">Category</span>
-    //   ),
-    //   cell: (p) => {
-    //     const configurationDetails = p.row.original.configurationDetails[0];
-    //     return (
-    //       <div className="d-flex justify-content-center">
-    //         {configurationDetails.propertyCategory}
-    //       </div>
-    //     );
-    //   }
-    // },
     {
       key: 'validFrom',
       header: () => (
@@ -99,7 +95,22 @@ const ConfigurationList = () => {
       header: () => (
         <span className="d-flex justify-content-center">Active</span>
       ),
-      cell: (p) => <ActiveInactive props={p} />
+      cell: (props) => (
+        <div className="d-flex gap-1 justify-content-center align-items-center">
+          {/* TODO - use the custom check component from the shared folder */}
+          <Form.Check
+            key={props.cell.id}
+            type="switch"
+            checked={props.getValue()}
+            onChange={() =>
+              configurationActivationMutation({ id: props.row.original.id })
+            }
+          />
+          <p className="mb-0 mt-1">
+            {props.getValue() ? 'Active' : 'Inactive'}
+          </p>
+        </div>
+      )
     },
     {
       key: 'id',
@@ -120,7 +131,7 @@ const ConfigurationList = () => {
       <CreateOrBackToList path={'/hf-configuration/create'} type="create" />
 
       <CustomTable
-        isLoading={isLoading}
+        isLoading={isLoading || configurationActivationLoading}
         columns={columnData}
         data={data}
         title="Hotel & Flight Configuration List"

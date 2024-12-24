@@ -72,15 +72,15 @@ const ConfigurationSetup = () => {
   const configurationSchema = yup.object().shape({
     configurationDetails: yup.array().of(
       yup.object().shape({
-        // propertyName: yup
-        //   .array()
-        //   .of(
-        //     yup
-        //       .string()
-        //       .required('Property Name is required') // Ensure each property name is required
-        //       .min(1, 'Property Name must be at least 1 character') // Minimum length validation
-        //   )
-        //   .min(1, 'At least one Property Name is required'),
+        propertyName: yup
+          .array()
+          .of(
+            yup
+              .string()
+              .required('Property Name is required') // Ensure each property name is required
+              .min(1, 'Property Name must be at least 1 character') // Minimum length validation
+          )
+          .min(1, 'At least one Property Name is required'),
         validFrom: yup
           .date()
           .required('Valid From is required')
@@ -267,117 +267,118 @@ const ConfigurationSetup = () => {
           </div>
           <hr />
           {fields?.map((field, index) => (
-            <div key={field.id} className="card-body">
-              <div className="form-validation">
-                {fields.length > 1 && ( // Hide Remove button if only one field remains
-                  <div className="d-flex justify-content-end">
-                    <button
-                      type="button"
-                      onClick={() => remove(index)}
-                      className="btn btn-danger m-2">
-                      <FaTrashAlt />
-                    </button>
-                  </div>
-                )}
-
-                <div className="row">
-                  <div className="col-lg-6 mb-3">
-                    <div key={field.id}>
-                      <Controller
-                        control={control}
-                        name={`configurationDetails.${index}.propertyNames`}
-                        render={({ field, fieldState: { error } }) => (
-                          <div>
-                            <div className={``}>
-                              {field.value?.map((name, subIndex) => (
-                                <div
-                                  key={subIndex}
-                                  className="row justify-content-between">
-                                  <div className="col-lg-4 mb-2">
-                                    <FormLabel
-                                      title="Property Name"
-                                      id={name}
-                                      required={true}
-                                    />
-                                  </div>
-
-                                  <div className="col-lg-8">
-                                    <div className="position-relative w-100">
-                                      <input
-                                        id={name}
-                                        type="text"
-                                        value={name}
-                                        onChange={(e) => {
-                                          const newValue = [...field.value];
-                                          newValue[subIndex] = e.target.value;
-                                          field.onChange(newValue);
-                                        }}
-                                        placeholder={`Property Name ${subIndex + 1}`}
-                                        className={`form-control ${
-                                          error?.message && 'border-danger'
-                                        } text-start`}
-                                      />
-                                      {error && (
-                                        <p className="text-danger m-0">
-                                          {error?.message}
-                                        </p>
-                                      )}
-                                    </div>
-                                    <div className="d-flex justify-content-end">
-                                      {field.value.length > 1 && (
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            const newValue = [...field.value];
-                                            newValue.splice(subIndex, 1);
-                                            field.onChange(newValue);
-                                          }}
-                                          className="btn btn-danger m-2">
-                                          Remove
-                                        </button>
-                                      )}
-                                    </div>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-
-                            <div className="d-flex justify-content-end">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  field.onChange([...field.value, ''])
-                                }
-                                className="btn btn-primary m-2">
-                                Add Property Name
-                              </button>
-                            </div>
-                          </div>
-                        )}
-                      />
+            <div key={field.id} className="p-2">
+              <div className="card-body border border-3 rounded">
+                <div className="form-validation">
+                  {fields.length > 1 && ( // Hide Remove button if only one field remains
+                    <div className="d-flex justify-content-end">
+                      <button
+                        type="button"
+                        onClick={() => remove(index)}
+                        className="btn btn-danger m-2">
+                        <FaTrashAlt />
+                      </button>
                     </div>
-                  </div>
-                  <div className="col-lg-6 mb-3">
-                    <div className="d-flex align-items-center gap-5">
-                      <FormLabel title="Price Include VAT & Tax" />
-                      <div className="form-check form-switch">
+                  )}
+
+                  <div className="row">
+                    <div className="col-lg-6 mb-3">
+                      <div key={field.id}>
                         <Controller
                           control={control}
-                          name={`configurationDetails.${index}.vatTaxInclude`}
+                          name={`configurationDetails.${index}.propertyNames`}
                           render={({ field, fieldState: { error } }) => (
-                            <input
-                              {...field}
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              id={`configurationDetails.${index}.vatTaxInclude`}
-                              defaultChecked={field?.value}
-                            />
+                            <div>
+                              <div className={``}>
+                                {field.value?.map((name, subIndex) => (
+                                  <div
+                                    key={subIndex}
+                                    className="row justify-content-between">
+                                    <div className="col-lg-4 mb-2">
+                                      <FormLabel
+                                        title="Property Name"
+                                        id={name}
+                                        required={true}
+                                      />
+                                    </div>
+
+                                    <div className="col-lg-8">
+                                      <div className="position-relative w-100">
+                                        <input
+                                          id={name}
+                                          type="text"
+                                          value={name}
+                                          onChange={(e) => {
+                                            const newValue = [...field.value];
+                                            newValue[subIndex] = e.target.value;
+                                            field.onChange(newValue);
+                                          }}
+                                          placeholder={`Property Name ${subIndex + 1}`}
+                                          className={`form-control ${
+                                            error?.message && 'border-danger'
+                                          } text-start`}
+                                        />
+                                        {error && (
+                                          <p className="text-danger m-0">
+                                            {error?.message}
+                                          </p>
+                                        )}
+                                      </div>
+                                      <div className="d-flex justify-content-end">
+                                        {field.value.length > 1 && (
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              const newValue = [...field.value];
+                                              newValue.splice(subIndex, 1);
+                                              field.onChange(newValue);
+                                            }}
+                                            className="btn btn-danger m-2">
+                                            Remove
+                                          </button>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+
+                              <div className="d-flex justify-content-end">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    field.onChange([...field.value, ''])
+                                  }
+                                  className="btn btn-primary m-2">
+                                  Add Property Name
+                                </button>
+                              </div>
+                            </div>
                           )}
                         />
                       </div>
                     </div>
-                    {/* <CustomConfirmationCheck
+                    <div className="col-lg-6 mb-3">
+                      <div className="d-flex align-items-center gap-5">
+                        <FormLabel title="Price Include VAT & Tax" />
+                        <div className="form-check form-switch">
+                          <Controller
+                            control={control}
+                            name={`configurationDetails.${index}.vatTaxInclude`}
+                            render={({ field, fieldState: { error } }) => (
+                              <input
+                                {...field}
+                                className="form-check-input"
+                                type="checkbox"
+                                role="switch"
+                                id={`configurationDetails.${index}.vatTaxInclude`}
+                                defaultChecked={field?.value}
+                              />
+                            )}
+                          />
+                        </div>
+                      </div>
+                      {/* <CustomConfirmationCheck
                       label="Price Include VAT & Tax"
                       isRequired
                       name={`configurationDetails.${index}.vatTaxInclude`}
@@ -393,265 +394,284 @@ const ConfigurationSetup = () => {
                       ]}
                       fieldName="vatTaxInclude"
                     /> */}
+                    </div>
                   </div>
-                </div>
 
-                <div className="mt-3">
-                  <Table
-                    responsive
-                    className="primary-table-bordered table-bordered">
-                    <thead className="thead-primary">
-                      <tr>
-                        <th scope="col">Valid From</th>
-                        <th scope="col">Valid To</th>
-                        <th scope="col">Category</th>
-                        <th scope="col" className="text-center">
-                          Departure Day
-                        </th>
-                        {propertyRateData?.map((d) => (
-                          <th scope="col" className="text-center" key={d.id}>
-                            {d.code}
+                  <div className="mt-3">
+                    <Table
+                      responsive
+                      className="primary-table-bordered table-bordered">
+                      <thead className="thead-primary">
+                        <tr>
+                          <th scope="col">
+                            Valid From{' '}
+                            <span className="text-danger ps-1">*</span>
                           </th>
-                        ))}
-                        <th scope="col" className="text-center">
-                          Infant
-                        </th>
-                        <th scope="col" className="text-center">
-                          Child 3-6
-                        </th>
-                        <th scope="col" className="text-center">
-                          Child 7-12
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>
-                          <CustomDatePicker
-                            isRequired
-                            name={`configurationDetails.${index}.validFrom`}
-                            control={control}
-                            min={
-                              hfConfigureId || isSubmitted ? null : new Date()
-                            }
-                            hideLabel
-                          />
-                        </td>
-                        <td>
-                          {' '}
-                          <CustomDatePicker
-                            isRequired
-                            name={`configurationDetails.${index}.validTo`}
-                            min={
-                              hfConfigureId || isSubmitted ? null : new Date()
-                            }
-                            control={control}
-                            hideLabel
-                          />
-                        </td>
-                        <td>
-                          <CustomInput
-                            name={`configurationDetails.${index}.propertyCategory`}
-                            placeholder="Enter Category"
-                            isRequired
-                            control={control}
-                            hideLabel
-                          />
-                        </td>
-                        <td>
-                          <CustomSelect
-                            control={control}
-                            // defaultValue={stepOneData?.selectionOfDays}
-                            name={`configurationDetails.${index}.departureDay`}
-                            label="Departure Days"
-                            options={days?.map((day) => ({
-                              value: day.value,
-                              label: day.name
-                            }))}
-                            isRequired
-                            hideLabel
-                            // isOptionDisabled={handleOptionDisabled}
-                            handleChange={handleDayChange}
-                          />
-                        </td>
-                        {propertyRateData?.map((d, i) => (
-                          <td scope="col" className="text-center" key={d.id}>
-                            <CustomInput
-                              name={`configurationDetails.${index}.configurationDetailsRates[${i}].rate`}
-                              // defaultValue={d.title}
-                              placeholder="Enter Amount"
+                          <th scope="col">
+                            Valid To <span className="text-danger ps-1">*</span>
+                          </th>
+                          <th scope="col">
+                            Category <span className="text-danger ps-1">*</span>
+                          </th>
+                          <th scope="col" className="text-center">
+                            Departure Day{' '}
+                            <span className="text-danger ps-1">*</span>
+                          </th>
+                          {propertyRateData?.map((d) => (
+                            <th scope="col" className="text-center" key={d.id}>
+                              {d.code}
+                            </th>
+                          ))}
+                          <th scope="col" className="text-center">
+                            Infant <span className="text-danger ps-1">*</span>
+                          </th>
+                          <th scope="col" className="text-center">
+                            Child 3-6{' '}
+                            <span className="text-danger ps-1">*</span>
+                          </th>
+                          <th scope="col" className="text-center">
+                            Child 7-12{' '}
+                            <span className="text-danger ps-1">*</span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>
+                            <CustomDatePicker
+                              isRequired
+                              name={`configurationDetails.${index}.validFrom`}
+                              control={control}
+                              min={
+                                hfConfigureId || isSubmitted ? null : new Date()
+                              }
+                              hideLabel
+                            />
+                          </td>
+                          <td>
+                            {' '}
+                            <CustomDatePicker
+                              isRequired
+                              name={`configurationDetails.${index}.validTo`}
+                              min={
+                                hfConfigureId || isSubmitted ? null : new Date()
+                              }
                               control={control}
                               hideLabel
                             />
                           </td>
-                        ))}
-                        <td>
-                          <CustomInput
-                            name={`configurationDetails.${index}.configurationChildWiseRates.infant`}
-                            placeholder="Enter Amount"
-                            control={control}
-                            type="number"
-                            hideLabel
-                          />
-                        </td>
-                        <td>
-                          <CustomInput
-                            name={`configurationDetails.${index}.configurationChildWiseRates.threeToSix`}
-                            placeholder="Enter Amount"
-                            control={control}
-                            type="number"
-                            hideLabel
-                          />
-                        </td>
-                        <td>
-                          <CustomInput
-                            name={`configurationDetails.${index}.configurationChildWiseRates.sevenToTwelve`}
-                            placeholder="Enter Amount"
-                            control={control}
-                            type="number"
-                            hideLabel
-                          />
-                        </td>
-                      </tr>
-                    </tbody>
-                  </Table>
-                </div>
-
-                <div className="row mt-5">
-                  <div className="col-lg-6 mb-3 d-flex gap-2">
-                    <label
-                      className="col-lg-4 col-form-label"
-                      htmlFor="withFlight">
-                      With Flight
-                    </label>
-                    <input
-                      role="switch"
-                      className="form-check-input"
-                      type="checkbox"
-                      {...register(`configurationDetails.${index}.withFlight`)}
-                    />
+                          <td>
+                            <CustomInput
+                              name={`configurationDetails.${index}.propertyCategory`}
+                              placeholder="Enter Category"
+                              isRequired
+                              control={control}
+                              hideLabel
+                            />
+                          </td>
+                          <td>
+                            <CustomSelect
+                              control={control}
+                              // defaultValue={stepOneData?.selectionOfDays}
+                              name={`configurationDetails.${index}.departureDay`}
+                              label="Departure Days"
+                              options={days?.map((day) => ({
+                                value: day.value,
+                                label: day.name
+                              }))}
+                              isRequired
+                              hideLabel
+                              // isOptionDisabled={handleOptionDisabled}
+                              handleChange={handleDayChange}
+                            />
+                          </td>
+                          {propertyRateData?.map((d, i) => (
+                            <td scope="col" className="text-center" key={d.id}>
+                              <CustomInput
+                                name={`configurationDetails.${index}.configurationDetailsRates[${i}].rate`}
+                                // defaultValue={d.title}
+                                placeholder="Enter Amount"
+                                control={control}
+                                hideLabel
+                              />
+                            </td>
+                          ))}
+                          <td>
+                            <CustomInput
+                              name={`configurationDetails.${index}.configurationChildWiseRates.infant`}
+                              placeholder="Enter Amount"
+                              control={control}
+                              type="number"
+                              hideLabel
+                            />
+                          </td>
+                          <td>
+                            <CustomInput
+                              name={`configurationDetails.${index}.configurationChildWiseRates.threeToSix`}
+                              placeholder="Enter Amount"
+                              control={control}
+                              type="number"
+                              hideLabel
+                            />
+                          </td>
+                          <td>
+                            <CustomInput
+                              name={`configurationDetails.${index}.configurationChildWiseRates.sevenToTwelve`}
+                              placeholder="Enter Amount"
+                              control={control}
+                              type="number"
+                              hideLabel
+                            />
+                          </td>
+                        </tr>
+                      </tbody>
+                    </Table>
                   </div>
-                </div>
 
-                {watch(`configurationDetails.${index}.withFlight`) && (
-                  <div>
-                    <div className="row">
-                      <div className="col-lg-6 mb-3">
-                        <CustomInput
-                          name={`configurationDetails.${index}.configurationAirlines.departAirName`}
-                          label="Departure Airline Name"
-                          placeholder="Enter Airline Name"
-                          control={control}
-                        />
-                      </div>
-                      <div className="col-lg-6 mb-3">
-                        <CustomInput
-                          name={`configurationDetails.${index}.configurationAirlines.departFlightNumber`}
-                          label="Departure Flight Number"
-                          placeholder="Enter Flight Number"
-                          control={control}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="row">
-                      <div className="col-lg-6 mb-3">
-                        <CustomInput
-                          control={control}
-                          name={`configurationDetails.${index}.configurationAirlines.departFlightTime`}
-                          label="Depart Flight Time"
-                          type="time"
-                          isClearable
-                        />
-                      </div>
-                      <div className="col-lg-6 mb-3">
-                        <CustomInput
-                          control={control}
-                          name={`configurationDetails.${index}.configurationAirlines.arrivalFlightTime`}
-                          label="Arrival Flight Time"
-                          type="time"
-                          isClearable
-                        />
-                      </div>
-                    </div>
-
-                    <div className="row">
-                      <div className="col-lg-6 mb-3">
-                        <CustomInput
-                          name={`configurationDetails.${index}.configurationAirlines.arrivalAirName`}
-                          label="Arrival Airline Name"
-                          placeholder="Enter Airline Name"
-                          control={control}
-                        />
-                      </div>
-                      <div className="col-lg-6 mb-3">
-                        <CustomInput
-                          name={`configurationDetails.${index}.configurationAirlines.arrivalFlightNumber`}
-                          label="Arrival Flight Number"
-                          placeholder="Enter Flight Number"
-                          control={control}
-                        />
-                      </div>
+                  <div className="row mt-5">
+                    <div className="col-lg-6 mb-3 d-flex gap-2">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="withFlight">
+                        With Flight
+                      </label>
+                      <input
+                        role="switch"
+                        className="form-check-input"
+                        type="checkbox"
+                        {...register(
+                          `configurationDetails.${index}.withFlight`
+                        )}
+                      />
                     </div>
                   </div>
-                )}
+
+                  {watch(`configurationDetails.${index}.withFlight`) && (
+                    <div>
+                      <div className="row">
+                        <div className="col-lg-6 mb-3">
+                          <CustomInput
+                            isRequired
+                            name={`configurationDetails.${index}.configurationAirlines.departAirName`}
+                            label="Departure Airline Name"
+                            placeholder="Enter Airline Name"
+                            control={control}
+                          />
+                        </div>
+                        <div className="col-lg-6 mb-3">
+                          <CustomInput
+                            isRequired
+                            name={`configurationDetails.${index}.configurationAirlines.departFlightNumber`}
+                            label="Departure Flight Number"
+                            placeholder="Enter Flight Number"
+                            control={control}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="row">
+                        <div className="col-lg-6 mb-3">
+                          <CustomInput
+                            isRequired
+                            control={control}
+                            name={`configurationDetails.${index}.configurationAirlines.departFlightTime`}
+                            label="Depart Flight Time"
+                            type="time"
+                            isClearable
+                          />
+                        </div>
+                        <div className="col-lg-6 mb-3">
+                          <CustomInput
+                            isRequired
+                            control={control}
+                            name={`configurationDetails.${index}.configurationAirlines.arrivalFlightTime`}
+                            label="Arrival Flight Time"
+                            type="time"
+                            isClearable
+                          />
+                        </div>
+                      </div>
+
+                      <div className="row">
+                        <div className="col-lg-6 mb-3">
+                          <CustomInput
+                            isRequired
+                            name={`configurationDetails.${index}.configurationAirlines.arrivalAirName`}
+                            label="Arrival Airline Name"
+                            placeholder="Enter Airline Name"
+                            control={control}
+                          />
+                        </div>
+                        <div className="col-lg-6 mb-3">
+                          <CustomInput
+                            isRequired
+                            name={`configurationDetails.${index}.configurationAirlines.arrivalFlightNumber`}
+                            label="Arrival Flight Number"
+                            placeholder="Enter Flight Number"
+                            control={control}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <hr />
               </div>
-              <hr />
             </div>
           ))}
-          <div className="d-flex justify-content-end">
-            <button
-              type="button"
-              style={{
-                backgroundColor: '#362465',
-                color: 'white',
-                marginRight: '2rem'
-              }}
-              className="btn mb-3"
-              onClick={() =>
-                append({
-                  validFrom: '',
-                  validTo: '',
-                  propertyCategory: '',
-                  departureDay: '',
-                  vatTaxInclude: true,
-                  withFlight: true,
-                  propertyNames: [''],
-                  configurationDetailsRates: [
-                    {
-                      rateTypeId: null,
-                      rate: null
-                    }
-                  ],
-                  configurationChildWiseRates: {
-                    infant: null,
-                    threeToSix: null,
-                    sevenToTwelve: null
-                  },
-                  configurationAirlines: {
-                    departAirName: '',
-                    departFlightNumber: '',
-                    departFlightTime: '',
-                    arrivalAirName: '',
-                    arrivalFlightNumber: '',
-                    arrivalFlightTime: ''
+        </div>
+        <div className="d-flex justify-content-end">
+          <button
+            type="button"
+            style={{
+              backgroundColor: '#362465',
+              color: 'white',
+              marginRight: '2rem'
+            }}
+            className="btn mb-3"
+            onClick={() =>
+              append({
+                validFrom: '',
+                validTo: '',
+                propertyCategory: '',
+                departureDay: '',
+                vatTaxInclude: true,
+                withFlight: true,
+                propertyNames: [''],
+                configurationDetailsRates: [
+                  {
+                    rateTypeId: null,
+                    rate: null
                   }
-                })
-              }>
-              + Add More
-            </button>
-          </div>
-          <div className="d-flex justify-content-end px-4 py-3">
-            <CustomSubmit
-              onUpdate={() => navigate(`/hf-configuration`)}
-              path="/hf-configuration"
-              isUpdateMood={!!hfConfigureId}
-              isLoading={hfUpdateLoading || hfSaveLoading}
-              onReset={() => {
-                reset(currentValue);
-              }}
-            />
-          </div>
+                ],
+                configurationChildWiseRates: {
+                  infant: null,
+                  threeToSix: null,
+                  sevenToTwelve: null
+                },
+                configurationAirlines: {
+                  departAirName: '',
+                  departFlightNumber: '',
+                  departFlightTime: '',
+                  arrivalAirName: '',
+                  arrivalFlightNumber: '',
+                  arrivalFlightTime: ''
+                }
+              })
+            }>
+            + Add More
+          </button>
+        </div>
+        <div className="d-flex justify-content-end px-4 py-2">
+          <CustomSubmit
+            onUpdate={() => navigate(`/hf-configuration`)}
+            path="/hf-configuration"
+            isUpdateMood={!!hfConfigureId}
+            isLoading={hfUpdateLoading || hfSaveLoading}
+            onReset={() => {
+              reset(currentValue);
+            }}
+          />
         </div>
       </form>
     </Fragment>
