@@ -243,8 +243,10 @@ const ConfigurationSetup = () => {
 
       <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
         <div className="">
-          <div className="card-header">
-            <h4 className="card-title">Hotel & Flight Configuration Setup</h4>
+          <div className="card">
+            <div className="card-body">
+              <h4 className="card-title">Hotel & Flight Configuration Setup</h4>
+            </div>
           </div>
           {!!hfConfigureId && (
             <div className="card-body">
@@ -281,7 +283,7 @@ const ConfigurationSetup = () => {
                   )}
 
                   <div className="row">
-                    <div className="col-lg-6 mb-3">
+                    <div className="col-lg-12 mb-3">
                       <div key={field.id}>
                         <Controller
                           control={control}
@@ -293,7 +295,7 @@ const ConfigurationSetup = () => {
                                   <div
                                     key={subIndex}
                                     className="row justify-content-between">
-                                    <div className="col-lg-4 mb-2">
+                                    <div className="col-lg-2 mb-2">
                                       <FormLabel
                                         title="Property Name"
                                         id={name}
@@ -301,8 +303,8 @@ const ConfigurationSetup = () => {
                                       />
                                     </div>
 
-                                    <div className="col-lg-8">
-                                      <div className="position-relative w-100">
+                                    <div className="col-lg-10">
+                                      <div className="position-relative w-100 d-flex">
                                         <input
                                           id={name}
                                           type="text"
@@ -315,27 +317,29 @@ const ConfigurationSetup = () => {
                                           placeholder={`Property Name ${subIndex + 1}`}
                                           className={`form-control ${
                                             error?.message && 'border-danger'
-                                          } text-start`}
+                                          } text-start mx-2`}
                                         />
                                         {error && (
                                           <p className="text-danger m-0">
                                             {error?.message}
                                           </p>
                                         )}
-                                      </div>
-                                      <div className="d-flex justify-content-end">
-                                        {field.value.length > 1 && (
-                                          <button
-                                            type="button"
-                                            onClick={() => {
-                                              const newValue = [...field.value];
-                                              newValue.splice(subIndex, 1);
-                                              field.onChange(newValue);
-                                            }}
-                                            className="btn btn-danger m-2">
-                                            Remove
-                                          </button>
-                                        )}
+                                        <div className="d-flex justify-content-end">
+                                          {field.value.length > 1 && (
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                const newValue = [
+                                                  ...field.value
+                                                ];
+                                                newValue.splice(subIndex, 1);
+                                                field.onChange(newValue);
+                                              }}
+                                              className="btn btn-danger">
+                                              Remove
+                                            </button>
+                                          )}
+                                        </div>
                                       </div>
                                     </div>
                                   </div>
