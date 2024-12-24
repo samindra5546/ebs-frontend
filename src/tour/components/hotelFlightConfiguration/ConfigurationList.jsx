@@ -11,6 +11,7 @@ import {
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import { Form } from 'react-bootstrap';
+import Swal from 'sweetalert2';
 
 const ConfigurationList = () => {
   const { data, isLoading, refetch } = useGetQuery(
@@ -56,7 +57,9 @@ const ConfigurationList = () => {
     {
       key: 'code',
       header: () => (
-        <span className="d-flex justify-content-center">Configuration Code</span>
+        <span className="d-flex justify-content-center">
+          Configuration Code
+        </span>
       ),
       cell: (p) => (
         <div className="d-flex justify-content-center"> {p.getValue()} </div>
@@ -102,9 +105,23 @@ const ConfigurationList = () => {
             key={props.cell.id}
             type="switch"
             checked={props.getValue()}
-            onChange={() =>
-              configurationActivationMutation({ id: props.row.original.id })
-            }
+            onChange={() => {
+              Swal.fire({
+                title: 'Are you sure?',
+                text: `This will mark this Status as ${props.getValue() ? 'inactive' : 'active'}`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#9568FF',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, change it!'
+              }).then(function (result) {
+                if (result.isConfirmed) {
+                  configurationActivationMutation({
+                    id: props.row.original.id
+                  });
+                }
+              });
+            }}
           />
           <p className="mb-0 mt-1">
             {props.getValue() ? 'Active' : 'Inactive'}

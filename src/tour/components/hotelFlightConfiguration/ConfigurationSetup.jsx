@@ -242,30 +242,32 @@ const ConfigurationSetup = () => {
       <CreateOrBackToList path="/hf-configuration" type={'list'} />
 
       <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
-        <div className="card">
+        <div className="">
           <div className="card-header">
             <h4 className="card-title">Hotel & Flight Configuration Setup</h4>
           </div>
-          <div className="card-body">
-            <div className="row">
-              <div className="col-lg-6 mb-3">
-                <CustomInput
-                  label="System Code"
-                  // defaultValue={stepOneData.packageCode}
-                  placeholder="Auto generated code"
-                  name="code"
-                  control={control}
-                  conditions={{
-                    disabled: true
-                  }}
-                />
+          {!!hfConfigureId && (
+            <div className="card-body">
+              <div className="row">
+                <div className="col-lg-6 mb-3">
+                  <CustomInput
+                    label="System Code"
+                    // defaultValue={stepOneData.packageCode}
+                    placeholder="Auto generated code"
+                    name="code"
+                    control={control}
+                    conditions={{
+                      disabled: true
+                    }}
+                  />
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           {fields?.map((field, index) => (
-            <div key={field.id} className="p-2">
-              <div className="card-body border border-3 rounded">
+            <div key={field.id} className="card">
+              <div className="card-body">
                 <div className="form-validation">
                   {fields.length > 1 && ( // Hide Remove button if only one field remains
                     <div className="d-flex justify-content-end">
@@ -400,33 +402,58 @@ const ConfigurationSetup = () => {
                       className="primary-table-bordered table-bordered">
                       <thead className="thead-primary">
                         <tr>
-                          <th scope="col" className='text-center' style={{ minWidth: '200px' }}>
+                          <th
+                            scope="col"
+                            className="text-center"
+                            style={{ minWidth: '200px' }}>
                             Valid From{' '}
                             <span className="text-danger ps-1">*</span>
                           </th>
-                          <th scope="col" className='text-center'  style={{ minWidth: '200px' }}>
+                          <th
+                            scope="col"
+                            className="text-center"
+                            style={{ minWidth: '200px' }}>
                             Valid To <span className="text-danger ps-1">*</span>
                           </th>
-                          <th scope="col" className='text-center'  style={{ minWidth: '200px' }}>
+                          <th
+                            scope="col"
+                            className="text-center"
+                            style={{ minWidth: '200px' }}>
                             Category <span className="text-danger ps-1">*</span>
                           </th>
-                          <th scope="col" className="text-center"  style={{ minWidth: '200px' }}>
+                          <th
+                            scope="col"
+                            className="text-center"
+                            style={{ minWidth: '200px' }}>
                             Departure Day{' '}
                             <span className="text-danger ps-1">*</span>
                           </th>
-                          <th scope="col" className="text-center"  style={{ minWidth: '200px' }}>
+                          <th
+                            scope="col"
+                            className="text-center"
+                            style={{ minWidth: '200px' }}>
                             Infant <span className="text-danger ps-1">*</span>
                           </th>
-                          <th scope="col" className="text-center"  style={{ minWidth: '200px' }}>
+                          <th
+                            scope="col"
+                            className="text-center"
+                            style={{ minWidth: '200px' }}>
                             Child 3-6{' '}
                             <span className="text-danger ps-1">*</span>
                           </th>
-                          <th scope="col" className="text-center"  style={{ minWidth: '200px' }}>
+                          <th
+                            scope="col"
+                            className="text-center"
+                            style={{ minWidth: '200px' }}>
                             Child 7-12{' '}
                             <span className="text-danger ps-1">*</span>
                           </th>
                           {propertyRateData?.map((d) => (
-                            <th scope="col" className="text-center"  style={{ minWidth: '200px' }} key={d.id}>
+                            <th
+                              scope="col"
+                              className="text-center"
+                              style={{ minWidth: '200px' }}
+                              key={d.id}>
                               {d.code}
                             </th>
                           ))}
