@@ -46,6 +46,7 @@ const DEFAULT_FORM_DATA = {
   stepThree: {},
   stepFour: {}
 };
+
 const stepData = [
   { id: 0, name: 'Step One', Description: 'General' },
   { id: 1, name: 'Step Two', Description: 'Details' },
@@ -53,6 +54,29 @@ const stepData = [
   { id: 3, name: 'Step Four', Description: 'Policy & Pricing' },
   { id: 4, name: 'Step Five', Description: 'Images' }
 ];
+
+export function adaptItineraryResponseToInput(itineraryListResponse) {
+  if (
+    Array.isArray(itineraryListResponse) &&
+    itineraryListResponse.length > 0
+  ) {
+    return itineraryListResponse.map((item) => ({
+      ...item,
+      startTime: item?.startTime
+        ? moment(item?.startTime, 'h:mm A').format('HH:mm')
+        : '',
+      endTime: item?.endTime
+        ? moment(item?.endTime, 'h:mm A').format('HH:mm')
+        : '',
+      itineraryElements: item?.itineraryElements?.map((eachElement) => ({
+        label: eachElement?.iconName,
+        value: eachElement?.id
+      }))
+    }));
+  } else {
+    return [{}];
+  }
+}
 
 const CreateOrEditPackage = () => {
   const { state } = useLocation();
@@ -219,25 +243,7 @@ const CreateOrEditPackage = () => {
       stepThree: {
         ...prevState.stepThree,
         isItineraryShown: Boolean(_data?.tourPackageItinerary?.length),
-        itineraries:
-          Array.isArray(_data?.tourPackageItinerary) &&
-          _data.tourPackageItinerary.length > 0
-            ? _data?.tourPackageItinerary?.map((item) => ({
-                ...item,
-                startTime: item?.startTime
-                  ? moment(item?.startTime, 'h:mm A').format('HH:mm')
-                  : '',
-                endTime: item?.endTime
-                  ? moment(item?.endTime, 'h:mm A').format('HH:mm')
-                  : '',
-                itineraryElements: item?.itineraryElements?.map(
-                  (eachElement) => ({
-                    label: eachElement?.iconName,
-                    value: eachElement?.id
-                  })
-                )
-              }))
-            : [{}]
+        itineraries: adaptItineraryResponseToInput(_data?.tourPackageItinerary)
       },
       stepFour: {
         ...prevState.stepFour,
