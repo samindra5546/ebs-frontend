@@ -18,8 +18,9 @@ const ItineraryItem = ({
   index,
   remove
 }) => {
-  const { mutate: forceDeleteMutate, isLoading: forceDeleteLoading } =
-    useDeleteMutation('/tourPackages/deleteItinerary/true', {
+  const { mutate: forceDeleteMutate } = useDeleteMutation(
+    '/tourPackages/deleteItinerary/true',
+    {
       onSuccess: () => {
         Swal.fire('Deleted!', `Itinerary Deleted Successfully`, 'success');
         remove(index);
@@ -27,9 +28,10 @@ const ItineraryItem = ({
       onError: (response) => {
         Swal.fire('Error', response.response.data.message, 'error');
       }
-    });
+    }
+  );
 
-  const { mutate: deleteMutate, isLoading: deleteLoading } = useDeleteMutation(
+  const { mutate: deleteMutate } = useDeleteMutation(
     '/tourPackages/deleteItinerary/false',
     {
       onSuccess: () => {
