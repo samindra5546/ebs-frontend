@@ -303,7 +303,7 @@ const ConfigurationSetup = () => {
                                       />
                                     </div>
 
-                                    <div className="col-lg-10">
+                                    <div className="col-lg-5">
                                       <div className="position-relative w-100 d-flex">
                                         <input
                                           id={name}
@@ -324,6 +324,12 @@ const ConfigurationSetup = () => {
                                             {error?.message}
                                           </p>
                                         )}
+                                        
+                                      </div>
+                                    </div>
+                                    <div className="col-lg-5">
+                                      <div className="position-relative w-100 d-flex justify-content-end">
+                                        
                                         <div className="d-flex justify-content-end">
                                           {field.value.length > 1 && (
                                             <button
@@ -361,7 +367,24 @@ const ConfigurationSetup = () => {
                         />
                       </div>
                     </div>
-                    <div className="col-lg-6 mb-3">
+                    <div className="row">
+                    <div className="col-lg-6 mb-3 d-flex gap-2">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="withFlight">
+                        Price Include Vat & Tax
+                      </label>
+                      <input
+                        role="switch"
+                        className="form-check-input"
+                        type="checkbox"
+                        {...register(
+                          `configurationDetails.${index}.vatTaxInclude`
+                        )}
+                      />
+                    </div>
+                  </div>
+                    {/* <div className="col-lg-6 mb-3">
                       <div className="d-flex align-items-center gap-5">
                         <FormLabel title="Price Include VAT & Tax" />
                         <div className="form-check form-switch">
@@ -381,23 +404,7 @@ const ConfigurationSetup = () => {
                           />
                         </div>
                       </div>
-                      {/* <CustomConfirmationCheck
-                      label="Price Include VAT & Tax"
-                      isRequired
-                      name={`configurationDetails.${index}.vatTaxInclude`}
-                      type="switch"
-                      control={control}
-                      inlineLabel={true}
-                      // hideLabel={true}
-                      isSwitchSingleItem={true}
-                      defaultValue={true}
-                      options={[
-                        { label: 'Active', value: true },
-                        { label: 'Inactive', value: false }
-                      ]}
-                      fieldName="vatTaxInclude"
-                    /> */}
-                    </div>
+                    </div> */}
                   </div>
 
                   <div className="mt-3" style={{ overflowX: 'auto' }}>
