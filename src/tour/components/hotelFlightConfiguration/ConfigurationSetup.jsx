@@ -84,7 +84,16 @@ const ConfigurationSetup = () => {
         validFrom: yup
           .date()
           .required('Valid From is required')
-          .typeError('Invalid date'),
+          .typeError('Invalid date')
+          .test(
+            'validFrom-not-greater-than-validTo',
+            'Valid From cannot be greater than Valid To',
+            function (value) {
+              const { validTo } = this.parent; // Access validTo from the parent object
+              if (!value || !validTo) return true; // Skip if either date is not set
+              return value <= validTo; // Ensure validFrom is less than or equal to validTo
+            }
+          ),
         validTo: yup
           .date()
           .required('Valid To is required')
@@ -253,7 +262,7 @@ const ConfigurationSetup = () => {
               </div>
             </div>
           </div>
-         
+
           {fields?.map((field, index) => (
             <div key={field.id} className="p-2">
               <div className="card-body border border-3 rounded">
@@ -385,42 +394,42 @@ const ConfigurationSetup = () => {
                     </div>
                   </div>
 
-                  <div className="mt-3">
+                  <div className="mt-3" style={{ overflowX: 'auto' }}>
                     <Table
                       responsive
                       className="primary-table-bordered table-bordered">
                       <thead className="thead-primary">
                         <tr>
-                          <th scope="col">
+                          <th scope="col" className='text-center' style={{ minWidth: '200px' }}>
                             Valid From{' '}
                             <span className="text-danger ps-1">*</span>
                           </th>
-                          <th scope="col">
+                          <th scope="col" className='text-center'  style={{ minWidth: '200px' }}>
                             Valid To <span className="text-danger ps-1">*</span>
                           </th>
-                          <th scope="col">
+                          <th scope="col" className='text-center'  style={{ minWidth: '200px' }}>
                             Category <span className="text-danger ps-1">*</span>
                           </th>
-                          <th scope="col" className="text-center">
+                          <th scope="col" className="text-center"  style={{ minWidth: '200px' }}>
                             Departure Day{' '}
                             <span className="text-danger ps-1">*</span>
                           </th>
-                          {propertyRateData?.map((d) => (
-                            <th scope="col" className="text-center" key={d.id}>
-                              {d.code}
-                            </th>
-                          ))}
-                          <th scope="col" className="text-center">
+                          <th scope="col" className="text-center"  style={{ minWidth: '200px' }}>
                             Infant <span className="text-danger ps-1">*</span>
                           </th>
-                          <th scope="col" className="text-center">
+                          <th scope="col" className="text-center"  style={{ minWidth: '200px' }}>
                             Child 3-6{' '}
                             <span className="text-danger ps-1">*</span>
                           </th>
-                          <th scope="col" className="text-center">
+                          <th scope="col" className="text-center"  style={{ minWidth: '200px' }}>
                             Child 7-12{' '}
                             <span className="text-danger ps-1">*</span>
                           </th>
+                          {propertyRateData?.map((d) => (
+                            <th scope="col" className="text-center"  style={{ minWidth: '200px' }} key={d.id}>
+                              {d.code}
+                            </th>
+                          ))}
                         </tr>
                       </thead>
                       <tbody>
