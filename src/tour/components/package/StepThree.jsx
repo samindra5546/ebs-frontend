@@ -161,6 +161,7 @@ const StepThree = ({
                         })
                       }
                       itineraryElements={itineraryElements}
+                      itemData={item}
                       index={index}
                       remove={remove}
                     />
