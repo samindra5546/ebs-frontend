@@ -30,8 +30,8 @@ const RateTypeSetup = () => {
       code: yup
         .string()
         .trim()
-        .required('Visa type code is required')
-        .max(100, "Visa type code shouldn't be larger than 100 characters"),
+        .required('Rate Type code is required')
+        .max(100, "Rate type code shouldn't be larger than 100 characters"),
       title: yup
         .string()
         .trim()
@@ -122,7 +122,7 @@ const RateTypeSetup = () => {
         <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
           <div className="card">
             <AppCardHeader
-              title={`${rateTypeId ? 'Update' : 'Create'} Visa Type`}
+              title={`${rateTypeId ? 'Update' : 'Create'} Rate Type`}
             />
 
             <div className="card-body">
@@ -160,7 +160,7 @@ const RateTypeSetup = () => {
                   <textarea
                     type="text"
                     className="form-control"
-                    placeholder="Rate Type Amount"
+                    placeholder="Rate Type Title"
                     {...register('description')}
                     id="description"
                   />

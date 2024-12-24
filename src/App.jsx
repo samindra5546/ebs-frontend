@@ -38,7 +38,7 @@ import InsuranceRoutes from './insurance/InsuranceRoutes';
 import RequisitionAdminOutlet from './outlets/RequisitionAdminOutlet';
 import RequisitionRoutes from './requisition/RequisitionRoutes';
 import SecurityRoutes from './security/SecurityRoutes';
-import TourRoutes from './tour/pages/Routes';
+import TourRoutes from './tour/Routes';
 import VisaRoutes from './visa/VisaRoutes';
 
 //#region Lazy imports

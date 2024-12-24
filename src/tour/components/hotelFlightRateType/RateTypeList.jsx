@@ -36,7 +36,7 @@ const RateTypeList = () => {
           />
 
           <DeleteAction
-            title="Visa Type"
+            title="Rate Type"
             apiEndpoint={`/propertyRateType`}
             id={tableInstance?.row?.original?.id}
             refetch={refetch}

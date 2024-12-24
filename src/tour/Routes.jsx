@@ -1,38 +1,38 @@
 import { lazy } from '@loadable/component';
-const ChildPolicyList = lazy(() => import('./ChildPolicyList'));
-const NewBookingPage = lazy(() => import('./NewBookingPage'));
-const LocationList = lazy(() => import('./LocationList'));
-const PackageCategoryList = lazy(() => import('./PackageCategoryList'));
-const PackageTagList = lazy(() => import('./PackageTagList'));
-const RefundPolicyList = lazy(() => import('./RefundPolicyList'));
-const TourReport = lazy(() => import('./TourReport'));
-const PackageList = lazy(() => import('./PackageList'));
-const BookedPackageListComponent = lazy(() => import('./BookedPackage'));
-const HfConfigurationListPage = lazy(() => import('./HfConfigurationListPage'));
+const ChildPolicyList = lazy(() => import('./pages/ChildPolicyList'));
+const NewBookingPage = lazy(() => import('./pages/NewBookingPage'));
+const LocationList = lazy(() => import('./pages/LocationList'));
+const PackageCategoryList = lazy(() => import('./pages/PackageCategoryList'));
+const PackageTagList = lazy(() => import('./pages/PackageTagList'));
+const RefundPolicyList = lazy(() => import('./pages/RefundPolicyList'));
+const TourReport = lazy(() => import('./pages/TourReport'));
+const PackageList = lazy(() => import('./pages/PackageList'));
+const BookedPackageListComponent = lazy(() => import('./pages/BookedPackage'));
+const HfConfigurationListPage = lazy(() => import('./pages/HfConfigurationListPage'));
 const HfConfigurationSetupPage = lazy(
-  () => import('./HfConfigurationSetupPage')
+  () => import('./pages/HfConfigurationSetupPage')
 );
-const HfRateTypeListPage = lazy(() => import('./HfRateTypeListPage'));
-const HfRateTypeSetupPage = lazy(() => import('./HfRateTypeSetupPage'));
-const TourDashboard = lazy(() => import('./TourDashboard'));
-const TourPackageInquirySetup = lazy(() => import('./TourPackageInquirySetup'));
-const Package = lazy(() => import('./Package'));
-const ChildPolicy = lazy(() => import('./ChildPolicy'));
+const HfRateTypeListPage = lazy(() => import('./pages/HfRateTypeListPage'));
+const HfRateTypeSetupPage = lazy(() => import('./pages/HfRateTypeSetupPage'));
+const TourDashboard = lazy(() => import('./pages/TourDashboard'));
+const TourPackageInquirySetup = lazy(() => import('./pages/TourPackageInquirySetup'));
+const Package = lazy(() => import('./pages/Package'));
+const ChildPolicy = lazy(() => import('./pages/ChildPolicy'));
 const GeneralPolicy = lazy(
-  () => import('../components/general-policy/GeneralPolicy')
+  () => import('./components/general-policy/GeneralPolicy')
 );
-const PackageCategory = lazy(() => import('./PackageCategory'));
-const PackageTagSetup = lazy(() => import('./PackageTagSetup'));
-const RefundPolicySetup = lazy(() => import('./RefundPolicySetup'));
-const PackageInquiry = lazy(() => import('./PackageInquiry'));
-const Location = lazy(() => import('./Location'));
-const InquiryResponse = lazy(() => import('./InquiryResponse'));
-const GeneralInquiryList = lazy(() => import('./GeneralInquiryList'));
-const PackageBooking = lazy(() => import('./PackageBooking'));
+const PackageCategory = lazy(() => import('./pages/PackageCategory'));
+const PackageTagSetup = lazy(() => import('./pages/PackageTagSetup'));
+const RefundPolicySetup = lazy(() => import('./pages/RefundPolicySetup'));
+const PackageInquiry = lazy(() => import('./pages/PackageInquiry'));
+const Location = lazy(() => import('./pages/Location'));
+const InquiryResponse = lazy(() => import('./pages/InquiryResponse'));
+const GeneralInquiryList = lazy(() => import('./pages/GeneralInquiryList'));
+const PackageBooking = lazy(() => import('./pages/PackageBooking'));
 
-const MailSetup = lazy(() => import('../components/mail-setup/MailSetup'));
+const MailSetup = lazy(() => import('./components/mail-setup/MailSetup'));
 
-const TagIdentifier = lazy(() => import('./TagIdentifier'));
+const TagIdentifier = lazy(() => import('./pages/TagIdentifier'));
 
 const TourRoutes = [
   {
