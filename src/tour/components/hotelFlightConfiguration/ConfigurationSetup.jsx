@@ -144,6 +144,7 @@ const ConfigurationSetup = () => {
               }),
             otherwise: () => yup.object().shape({})
           })
+          .nullable()
       })
     )
   });
