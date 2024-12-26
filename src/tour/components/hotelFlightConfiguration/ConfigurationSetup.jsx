@@ -43,7 +43,11 @@ const ConfigurationSetup = () => {
         departureDay: '',
         vatTaxInclude: true,
         withFlight: true,
-        propertyNames: [],
+        propertyNames: [
+          {
+            propertyName: ''
+          }
+        ],
         configurationDetailsRates: [
           {
             rateTypeId: null,
@@ -69,44 +73,52 @@ const ConfigurationSetup = () => {
 
   const [currentValue, setCurrentValue] = useState(state || defaultValue);
 
-  const {
-    data: propertyRateData,
-    isLoading,
-    refetch
-  } = useGetQuery(['propertyRateType_list'], `/propertyRateType`);
+  const { data: propertyRateData } = useGetQuery(
+    ['propertyRateType_list'],
+    `/propertyRateType`
+  );
 
   const configurationSchema = yup.object().shape({
     configurationDetails: yup.array().of(
       yup.object().shape({
-        propertyName: yup
+        propertyNames: yup
           .array()
           .of(
             yup
-              .string()
-              .required('Property Name is required') // Ensure each property name is required
-              .min(1, 'Property Name must be at least 1 character') // Minimum length validation
+              .object()
+              .shape({
+                propertyName: yup.string().required('Property Name is required')
+              })
           )
           .min(1, 'At least one Property Name is required'),
         validFrom: yup
           .date()
           .required('Valid from date is required')
-          .typeError('Valid from date must be a valid date')
-          .test(
-            'is-before-validTo',
-            'Valid From must be before or equal to Valid To',
-            function (value) {
-              const { validTo } = this.parent;
-              if (value && validTo) {
-                return new Date(value) <= new Date(validTo);
-              }
-              return true; // Pass validation if validTo is not defined
-            }
-          ),
+          .typeError('Valid from date is required'),
         validTo: yup
           .date()
           .required('Valid to date is required')
           .typeError('Valid to date is required')
-          .min(yup.ref('validFrom'), 'Valid To must be after Valid From'),
+          .min(yup.ref('validFrom'), 'Valid To must be after Valid From')
+          .test(
+            'is-before-or-equal',
+            'Valid from date can not be greater than valid to date',
+            function (validFrom) {
+              const { validTo } = this.parent;
+
+              // Ensure both validFrom and validTo are valid dates
+              const validFromDate = new Date(validFrom);
+              const validToDate = new Date(validTo);
+
+              // Check if validTo is defined and is a valid date
+              if (validTo && !isNaN(validToDate.getTime())) {
+                return validFromDate <= validToDate;
+              }
+
+              // If validTo is not provided or is an invalid date, pass the validation
+              return true;
+            }
+          ),
         propertyCategory: yup
           .string()
           .required('Property Category is required'),
@@ -189,8 +201,13 @@ const ConfigurationSetup = () => {
     }
   );
 
+  const [validFromDate] = useWatch({
+    name: ['validFrom'],
+    control: control
+  });
+
   const handleFormSubmit = (data) => {
-    console.log('clicked');
+    console.log('data', data);
 
     setIsSubmitted(true);
     const { configurationDetails, ...rest } = data;
@@ -203,9 +220,13 @@ const ConfigurationSetup = () => {
             rate: details.configurationDetailsRates[i]?.rate || null
           }))
           .filter((rateRequest) => rateRequest.rate !== null);
+        const transformedPropertyNames = details.propertyNames?.map((name) => ({
+          propertyName: name.propertyName
+        }));
         return {
           ...details,
-          configurationDetailsRates: updatedDetailsRateRequest
+          configurationDetailsRates: updatedDetailsRateRequest,
+          propertyName: transformedPropertyNames
         };
       }
     );
@@ -240,20 +261,6 @@ const ConfigurationSetup = () => {
   useEffect(() => {
     reset(state || defaultValue);
   }, [state, reset]);
-
-  const [validFromDate, validToDate] = useWatch({
-    control,
-    name: ['validFrom', 'validTo']
-  });
-
-  useEffect(() => {
-    if (validFromDate && validToDate) {
-      console.log('validFromDate', validFromDate);
-
-      trigger('validFrom');
-      trigger('validTo');
-    }
-  }, [validFromDate, validToDate]);
 
   return (
     <Fragment>
@@ -321,19 +328,20 @@ const ConfigurationSetup = () => {
                                       <FormLabel
                                         title="Property Name"
                                         id={name}
-                                        // required={true}
+                                        required={true}
                                       />
                                     </div>
 
                                     <div className="col-lg-4">
                                       <div className="position-relative w-100 d-flex">
                                         <input
-                                          id={name}
+                                          // id={name}
+                                          name={`configurationDetails.${index}.propertyNames.${subIndex}.propertyName`}
                                           type="text"
-                                          value={name}
+                                          value={name.propertyName}
                                           onChange={(e) => {
                                             const newValue = [...field.value];
-                                            newValue[subIndex] = e.target.value;
+                                            newValue[subIndex].propertyName = e.target.value;
                                             field.onChange(newValue);
                                           }}
                                           placeholder={`Property Name ${subIndex + 1}`}
@@ -341,11 +349,15 @@ const ConfigurationSetup = () => {
                                             error?.message && 'border-danger'
                                           } text-start mx-2`}
                                         />
-                                        {error && (
-                                          <p className="text-danger m-0">
-                                            {error?.message}
-                                          </p>
-                                        )}
+                                        {error &&
+                                          Array.isArray(error) &&
+                                          error.map((error, index) => (
+                                            <p
+                                              className="text-danger m-0"
+                                              key={index}>
+                                              {error?.propertyName?.message}
+                                            </p>
+                                          ))}
                                       </div>
                                     </div>
                                     <div className="col-lg-6">
