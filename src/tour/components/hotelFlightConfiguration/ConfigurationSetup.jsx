@@ -43,7 +43,7 @@ const ConfigurationSetup = () => {
         departureDay: '',
         vatTaxInclude: true,
         withFlight: true,
-        propertyNames: [''],
+        propertyNames: [],
         configurationDetailsRates: [
           {
             rateTypeId: null,
@@ -90,31 +90,23 @@ const ConfigurationSetup = () => {
         validFrom: yup
           .date()
           .required('Valid from date is required')
-          .typeError('Valid from date is required'),
+          .typeError('Valid from date must be a valid date')
+          .test(
+            'is-before-validTo',
+            'Valid From must be before or equal to Valid To',
+            function (value) {
+              const { validTo } = this.parent;
+              if (value && validTo) {
+                return new Date(value) <= new Date(validTo);
+              }
+              return true; // Pass validation if validTo is not defined
+            }
+          ),
         validTo: yup
           .date()
           .required('Valid to date is required')
           .typeError('Valid to date is required')
-          .min(yup.ref('validFrom'), 'Valid To must be after Valid From')
-          .test(
-            'is-before-or-equal',
-            'Valid from date can not be greater than valid to date',
-            function (validFrom) {
-              const { validTo } = this.parent;
-
-              // Ensure both validFrom and validTo are valid dates
-              const validFromDate = new Date(validFrom);
-              const validToDate = new Date(validTo);
-
-              // Check if validTo is defined and is a valid date
-              if (validTo && !isNaN(validToDate.getTime())) {
-                return validFromDate <= validToDate;
-              }
-
-              // If validTo is not provided or is an invalid date, pass the validation
-              return true;
-            }
-          ),
+          .min(yup.ref('validFrom'), 'Valid To must be after Valid From'),
         propertyCategory: yup
           .string()
           .required('Property Category is required'),
@@ -197,11 +189,6 @@ const ConfigurationSetup = () => {
     }
   );
 
-  const [validFromDate] = useWatch({
-    name: ['validFrom'],
-    control: control
-  });
-
   const handleFormSubmit = (data) => {
     console.log('clicked');
 
@@ -253,6 +240,20 @@ const ConfigurationSetup = () => {
   useEffect(() => {
     reset(state || defaultValue);
   }, [state, reset]);
+
+  const [validFromDate, validToDate] = useWatch({
+    control,
+    name: ['validFrom', 'validTo']
+  });
+
+  useEffect(() => {
+    if (validFromDate && validToDate) {
+      console.log('validFromDate', validFromDate);
+
+      trigger('validFrom');
+      trigger('validTo');
+    }
+  }, [validFromDate, validToDate]);
 
   return (
     <Fragment>
@@ -320,7 +321,7 @@ const ConfigurationSetup = () => {
                                       <FormLabel
                                         title="Property Name"
                                         id={name}
-                                        required={true}
+                                        // required={true}
                                       />
                                     </div>
 
