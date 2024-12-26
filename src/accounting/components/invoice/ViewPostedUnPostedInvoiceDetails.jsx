@@ -4,26 +4,19 @@ import { toast } from 'react-toastify';
 
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
-import pdfMake from 'pdfmake/build/pdfmake.js';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { saveConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import {
+  formatDatewithMonth
+} from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
-import { vfs_fonts } from '../../pages/reports/vfs_fonts';
 import toWords from '../../utils/numberToWordsBD';
 import amountFormatter from '../../utils/other-text';
 import CommonTable from '../common/CommonTable';
 import CommonTooltip from '../common/CommonTooltip';
+import transactionPDFMaker from '../pdf/transactionPDFMaker';
 import PreviewInvoiceAttachments from './PreviewInvoiceAttachments';
-
-pdfMake.vfs = vfs_fonts;
-pdfMake.fonts = {
-  poppins: {
-    normal: 'poppinsRegular',
-    bold: 'poppinsBold'
-  }
-};
 
 export default function ViewPostedUnPostedInvoiceDetails({
   closebtn = () => {},
@@ -36,7 +29,21 @@ export default function ViewPostedUnPostedInvoiceDetails({
   showPostBtn = false,
   setPostedEditModal = () => {}
 }) {
-  const { totalDrCrAmount } = voucherInfo || {};
+
+  const {
+    totalDrCrAmount,
+    transNo,
+    transDate,
+    genParticular,
+    entryUser,
+    entryDate,
+    postingBy,
+    postingDate,
+    prePostingTransactionId,
+    transactionMasterId,
+    voucherCategory,
+    clearingDate,
+  } = voucherInfo || {};
 
   function totalDrCrAmountInWords() {
     if (totalDrCrAmount) return toWords?.convert(totalDrCrAmount);
@@ -66,7 +73,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
   } = useForm({
     defaultValues: {},
     values: {
-      genParticular: voucherInfo?.genParticular
+      genParticular: genParticular
     }
   });
 
@@ -90,16 +97,15 @@ export default function ViewPostedUnPostedInvoiceDetails({
     { label: 'Remarks/Note', className: 'w-25', key: 'accountParticular' }
   ];
 
-
   const _handlePostTransaction = async () => {
-    if (!voucherInfo?.transNo) {
+    if (!transNo) {
       toast.error('Must be select one transaction');
       return;
     }
 
     saveConfirmation()?.then((output) => {
       if (output?.isConfirmed) {
-        mutate([{ transNo: voucherInfo?.transNo?.trim()?.toString() }]);
+        mutate([{ transNo: transNo?.trim()?.toString() }]);
       }
     });
   };
@@ -107,8 +113,8 @@ export default function ViewPostedUnPostedInvoiceDetails({
   const _handleSubmit = (data) => {
     const payload = {
       ...data,
-      prePostingTransactionId: voucherInfo?.prePostingTransactionId,
-      transactionNo: voucherInfo?.transNo?.trim()
+      prePostingTransactionId: prePostingTransactionId,
+      transactionNo: transNo?.trim()
     };
 
     reviewMutate(payload);
@@ -116,306 +122,25 @@ export default function ViewPostedUnPostedInvoiceDetails({
   const onSubmit = (data) => {
     const payload = {
       ...data,
-      id: voucherInfo?.prePostingTransactionId
+      id: prePostingTransactionId
     };
     updateVoucherPosting(payload);
   };
 
-  const tableColumns = [
-    {
-      text: 'SL',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Posting Key',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Account No',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Account Name',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'SPGL',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Dr. Amount',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Cr. Amount',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Remarks/Note',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    }
-  ];
-
-  const tableRows = voucherDetails?.map(
-    ({
-      accName,
-      accNo,
-      accountParticular,
-      crAmount,
-      drAmount,
-      postingKeyName,
-      indicator
-    }) => {
-      return {
-        postingKeyName: postingKeyName || '',
-        accNo: accNo || '',
-        accName: accName || '',
-        indicator: indicator || '',
-        accountParticular: accountParticular || '',
-        drAmount: amountFormatter(Math.abs(drAmount) || 0),
-        crAmount: amountFormatter(Math.abs(crAmount) || 0)
-      };
-    }
-  );
-
-  const tableBody = [
-    tableColumns,
-    ...(tableRows || []).map((item, index) => [
-      {
-        text: index + 1,
-        alignment: ''
-      },
-      {
-        text: item['postingKeyName'],
-        alignment: ''
-      },
-      {
-        text: item['accNo'],
-        alignment: ''
-      },
-      {
-        text: item['accName'],
-        alignment: ''
-      },
-      {
-        text: item['indicator'],
-        alignment: 'center'
-      },
-      {
-        text: item['drAmount'],
-        alignment: 'right'
-      },
-      {
-        text: item['crAmount'],
-        alignment: 'right'
-      },
-      {
-        text: item['accountParticular'],
-        alignment: ''
-      }
-    ]),
-    [
-      {
-        text: 'Total Amount:',
-        colSpan: 5,
-        alignment: 'right'
-      },
-      {},
-      {},
-      {},
-      {},
-      {
-        text: amountFormatter(totalDrCrAmount || 0),
-        alignment: 'right'
-      },
-      {
-        text: amountFormatter(totalDrCrAmount || 0),
-        alignment: 'right'
-      },
-      {}
-    ]
-  ];
-
-  var docDef = {
-    pageSize: 'A4',
-    info: {
-      title: 'Voucher Details',
-      author: 'Samindra Saha',
-      subject: '',
-      keywords: '',
-      creator: 'TechnoNext',
-      producer: 'TechnoNext'
-    },
-    pageOrientation: 'landscape',
-    styles: {
-      header: {
-        fontSize: 14,
-        bold: true,
-        margin: [5, 10, 5, 10]
-      }
-    },
-
-    content: [
-      {
-        fontSize: 8,
-        table: {
-          widths: ['*', '*'],
-          body: [
-            [
-              {
-                text: 'Voucher Details',
-                colSpan: 2,
-                alignment: 'center',
-                style: 'header'
-              },
-              {}
-            ],
-            [
-              {
-                text: `Document Number: ${voucherInfo?.transNo}`,
-                alignment: 'left'
-              },
-
-              {
-                text: `Document Date: ${formatDatewithMonth(voucherInfo?.transDate) ?? ''}`,
-                alignment: 'right'
-                // color: '#fff'
-              }
-            ],
-            [
-              {
-                text: `Document Type: ${voucherInfo?.voucherCategory}`,
-                alignment: 'left'
-              },
-              {
-                text: `Document Date: ${formatDatewithMonth(voucherInfo?.clearingDate) ?? ''}`,
-                alignment: 'right'
-              }
-            ]
-          ]
-        },
-        layout: {
-          hLineColor: function (i, node) {
-            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
-          },
-          vLineColor: function (i, node) {
-            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
-          }
-        }
-      },
-
-      { text: '.', color: '#fff' },
-      { text: '.', color: '#fff' },
-      {
-        // layout: 'lightHorizontalLines', // optional
-        fontSize: 8,
-        table: {
-          headerRows: 1,
-          widths: [10, '*', 70, '*', 20, 65, 65, 'auto'],
-          body: tableBody
-        },
-        layout: {
-          // hLineWidth: function (i, node) {
-          //   return i === 0 || i === node.table.body.length ? 2 : 1;
-          // },
-          // vLineWidth: function (i, node) {
-          //   return i === 0 || i === node.table.widths.length ? 2 : 1;
-          // },
-          // hLineColor: function (i, node) {
-          //   return i === 0 || i === node.table.body.length ? 'black' : 'gray';
-          // },
-          // vLineColor: function (i, node) {
-          //   return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
-          // },
-          hLineColor: 'gray',
-          vLineColor: 'gray'
-          // hLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
-          // vLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
-          // paddingLeft: function(i, node) { return 4; },
-          // paddingRight: function(i, node) { return 4; },
-          // paddingTop: function(i, node) { return 2; },
-          // paddingBottom: function(i, node) { return 2; },
-          // fillColor: function (rowIndex, node, columnIndex) { return null; }
-        }
-      },
-
-      { text: '.', color: '#fff' },
-      {
-        // layout: 'lightHorizontalLines', // optional
-        fontSize: 8,
-        table: {
-          headerRows: 1,
-          widths: ['*'],
-          body: [
-            [
-              {
-                text: totalDrCrAmountInWords(),
-                alignment: 'center',
-                bold: true
-              }
-            ],
-            [
-              {
-                text: `Narration: ${voucherInfo?.genParticular}`
-                // alignment: 'center',
-                // bold: true
-              }
-            ]
-          ]
-        },
-        layout: {
-          hLineColor: 'gray',
-          vLineColor: 'gray'
-        }
-      }
-    ],
-    defaultStyle: {
-      font: 'poppins'
-    }
-  };
-
-  const printPDFprint = (content) => {
-    pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
-  };
-
-  const printPDF = (content, fileName) => {
-    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
-    pdfMake
-      .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
-  };
+  const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
+    voucherDetails,
+    totalDrCrAmount,
+    transNo,
+    transDate,
+    genParticular,
+    entryUser,
+    entryDate,
+    postingBy,
+    postingDate,
+    prePostingTransactionId,
+    transactionMasterId,
+    voucherCategory
+  });
 
   return (
     <div className="card">
@@ -435,7 +160,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
         <CommonTooltip text={'PDF'}>
           <button
             type="button"
-            onClick={() => printPDF(docDef, 'Voucher Details')}
+            onClick={() => printPDF(docDef, 'Transaction Details')}
             className={`btn btn-success shadow sharp`}
             // disabled={isLoading}
           >
@@ -453,30 +178,30 @@ export default function ViewPostedUnPostedInvoiceDetails({
               Viewed Info
             </legend>
             <div className="d-flex gap-3 flex-wrap m-3 fs-3">
-              {voucherInfo?.entryUser && (
+              {entryUser && (
                 <Badge bg="info" className="flex-grow-1">
-                  Entry User - {voucherInfo?.entryUser}
+                  Entry User - {entryUser}
                 </Badge>
               )}
-              {voucherInfo?.transNo && (
+              {transNo && (
                 <Badge bg="info" className="flex-grow-1">
-                  Document No - {voucherInfo?.transNo}
+                  Document No - {transNo}
                 </Badge>
               )}
-              {voucherInfo?.transDate && (
+              {transDate && (
                 <Badge bg="success" className="flex-grow-1">
-                  Document Date - {formatDatewithMonth(voucherInfo?.transDate)}
+                  Document Date - {formatDatewithMonth(transDate)}
                 </Badge>
               )}
-              {voucherInfo?.clearingDate && (
+              {clearingDate && (
                 <Badge bg="primary" className="flex-grow-1">
                   Document Date -{' '}
-                  {formatDatewithMonth(voucherInfo?.clearingDate)}
+                  {formatDatewithMonth(clearingDate)}
                 </Badge>
               )}
-              {voucherInfo?.voucherCategory && (
+              {voucherCategory && (
                 <Badge bg="secondary" className="flex-grow-1">
-                  Document Type - {voucherInfo?.voucherCategory}
+                  Document Type - {voucherCategory}
                 </Badge>
               )}
             </div>
