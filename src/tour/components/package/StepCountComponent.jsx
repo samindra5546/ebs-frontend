@@ -1,5 +1,3 @@
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-
 export const StepCountComponent = ({
   stepData,
   step: currentStep,
@@ -54,26 +52,27 @@ export const StepCountComponent = ({
               {item.id + 1}
             </div>
 
-            <OverlayTrigger
+            {/* <OverlayTrigger
               placement="top"
               overlay={
                 <Tooltip placement="top" className="in" id="tooltip-top">
                   {' '}
                   {item.Description}
                 </Tooltip>
-              }>
-              <span
-                className="user-select-none"
-                style={{
-                  fontWeight:
-                    isUnlocked || currentStep === item?.id ? 'bold' : 'normal'
-                }}>
-                {item.name}
-                <span className={`${currentStep <= index && 'invisible'} ms-1`}>
-                  &gt;
-                </span>
+              }> */}
+            <span
+              className="user-select-none"
+              style={{
+                fontWeight:
+                  isUnlocked || currentStep === item?.id ? 'bold' : 'normal'
+              }}>
+              {/* {item.name} */}
+              {item.Description}
+              <span className={`${currentStep <= index && 'invisible'} ms-1`}>
+                &gt;
               </span>
-            </OverlayTrigger>
+            </span>
+            {/* </OverlayTrigger> */}
           </div>
         );
       })}
