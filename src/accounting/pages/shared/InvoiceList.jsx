@@ -45,9 +45,9 @@ import {
 } from '../../utilities/pathName';
 import { postingKeyTypes } from '../../utils/constants';
 // import formatDate from '../../utils/formatDate';
+import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
 import amountFormatter from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
-import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -419,7 +419,8 @@ export default function InvoiceList() {
         clearingDate: response?.data?.data?.clearingDate,
         voucherCategory: response?.data?.data?.voucherCategoryName,
         prePostingTransactionId: response?.data?.data?.id,
-        genParticular: response?.data?.data?.genParticular
+        genParticular: response?.data?.data?.genParticular,
+        totalDrCrAmount: response?.data?.data?.total,
       });
 
       setCreatedById(response?.data?.data?.createdBy);
@@ -760,4 +761,3 @@ export default function InvoiceList() {
     </Fragment>
   );
 }
-
