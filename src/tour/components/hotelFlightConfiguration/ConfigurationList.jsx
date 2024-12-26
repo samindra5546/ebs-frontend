@@ -12,6 +12,7 @@ import {
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import { Form } from 'react-bootstrap';
 import Swal from 'sweetalert2';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 
 const ConfigurationList = () => {
   const { data, isLoading, refetch } = useGetQuery(
@@ -73,8 +74,11 @@ const ConfigurationList = () => {
       cell: (p) => {
         const configurationDetails = p.row.original.configurationDetails[0];
         return (
-          <div className="d-flex justify-content-center">
-            {configurationDetails.validFrom}
+          <div className="d-flex justify-content-center align-items-center gap-1">
+            {configurationDetails && (
+              <i className="fa-regular fa-calendar text-secondary"></i>
+            )}
+            {dateFormatter(configurationDetails.validFrom)}
           </div>
         );
       }
@@ -87,8 +91,11 @@ const ConfigurationList = () => {
       cell: (p) => {
         const configurationDetails = p.row.original.configurationDetails[0];
         return (
-          <div className="d-flex justify-content-center">
-            {configurationDetails.validTo}
+          <div className="d-flex justify-content-center align-items-center gap-1">
+            {configurationDetails && (
+              <i className="fa-regular fa-calendar text-secondary"></i>
+            )}
+            {dateFormatter(configurationDetails.validTo)}
           </div>
         );
       }

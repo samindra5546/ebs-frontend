@@ -1,7 +1,12 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import { Controller, useFieldArray, useFormState } from 'react-hook-form';
+import {
+  Controller,
+  useFieldArray,
+  useFormState,
+  useWatch
+} from 'react-hook-form';
 import { FaTrashAlt } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
@@ -20,6 +25,7 @@ import {
   CustomSubmit
 } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import moment from 'moment';
 
 const ConfigurationSetup = () => {
   const { state } = useLocation();
@@ -83,22 +89,32 @@ const ConfigurationSetup = () => {
           .min(1, 'At least one Property Name is required'),
         validFrom: yup
           .date()
-          .required('Valid From is required')
-          .typeError('Invalid date')
-          .test(
-            'validFrom-not-greater-than-validTo',
-            'Valid From cannot be greater than Valid To',
-            function (value) {
-              const { validTo } = this.parent; // Access validTo from the parent object
-              if (!value || !validTo) return true; // Skip if either date is not set
-              return value <= validTo; // Ensure validFrom is less than or equal to validTo
-            }
-          ),
+          .required('Valid from date is required')
+          .typeError('Valid from date is required'),
         validTo: yup
           .date()
-          .required('Valid To is required')
-          .typeError('Invalid date')
-          .min(yup.ref('validFrom'), 'Valid To must be after Valid From'),
+          .required('Valid to date is required')
+          .typeError('Valid to date is required')
+          .min(yup.ref('validFrom'), 'Valid To must be after Valid From')
+          .test(
+            'is-before-or-equal',
+            'Valid from date can not be greater than valid to date',
+            function (validFrom) {
+              const { validTo } = this.parent;
+
+              // Ensure both validFrom and validTo are valid dates
+              const validFromDate = new Date(validFrom);
+              const validToDate = new Date(validTo);
+
+              // Check if validTo is defined and is a valid date
+              if (validTo && !isNaN(validToDate.getTime())) {
+                return validFromDate <= validToDate;
+              }
+
+              // If validTo is not provided or is an invalid date, pass the validation
+              return true;
+            }
+          ),
         propertyCategory: yup
           .string()
           .required('Property Category is required'),
@@ -181,6 +197,11 @@ const ConfigurationSetup = () => {
     }
   );
 
+  const [validFromDate] = useWatch({
+    name: ['validFrom'],
+    control: control
+  });
+
   const handleFormSubmit = (data) => {
     console.log('clicked');
 
@@ -217,11 +238,11 @@ const ConfigurationSetup = () => {
   const days = [
     {
       name: 'Everyday',
-      value: 'EVERYDAY'
+      value: 0
     },
     {
       name: 'Specific Day',
-      value: 'SPECIFICDAY'
+      value: 1
     }
   ];
 
@@ -303,7 +324,7 @@ const ConfigurationSetup = () => {
                                       />
                                     </div>
 
-                                    <div className="col-lg-5">
+                                    <div className="col-lg-4">
                                       <div className="position-relative w-100 d-flex">
                                         <input
                                           id={name}
@@ -324,12 +345,10 @@ const ConfigurationSetup = () => {
                                             {error?.message}
                                           </p>
                                         )}
-                                        
                                       </div>
                                     </div>
-                                    <div className="col-lg-5">
+                                    <div className="col-lg-6">
                                       <div className="position-relative w-100 d-flex justify-content-end">
-                                        
                                         <div className="d-flex justify-content-end">
                                           {field.value.length > 1 && (
                                             <button
@@ -368,22 +387,22 @@ const ConfigurationSetup = () => {
                       </div>
                     </div>
                     <div className="row">
-                    <div className="col-lg-6 mb-3 d-flex gap-2">
-                      <label
-                        className="col-lg-4 col-form-label"
-                        htmlFor="withFlight">
-                        Price Include Vat & Tax
-                      </label>
-                      <input
-                        role="switch"
-                        className="form-check-input"
-                        type="checkbox"
-                        {...register(
-                          `configurationDetails.${index}.vatTaxInclude`
-                        )}
-                      />
+                      <div className="col-lg-6 mb-3 d-flex gap-2">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="withFlight">
+                          Price Include Vat & Tax
+                        </label>
+                        <input
+                          role="switch"
+                          className="form-check-input"
+                          type="checkbox"
+                          {...register(
+                            `configurationDetails.${index}.vatTaxInclude`
+                          )}
+                        />
+                      </div>
                     </div>
-                  </div>
                     {/* <div className="col-lg-6 mb-3">
                       <div className="d-flex align-items-center gap-5">
                         <FormLabel title="Price Include VAT & Tax" />
@@ -489,7 +508,9 @@ const ConfigurationSetup = () => {
                               isRequired
                               name={`configurationDetails.${index}.validTo`}
                               min={
-                                hfConfigureId || isSubmitted ? null : new Date()
+                                validFromDate
+                                  ? moment(validFromDate).toDate()
+                                  : new Date()
                               }
                               control={control}
                               hideLabel
@@ -520,17 +541,6 @@ const ConfigurationSetup = () => {
                               handleChange={handleDayChange}
                             />
                           </td>
-                          {propertyRateData?.map((d, i) => (
-                            <td scope="col" className="text-center" key={d.id}>
-                              <CustomInput
-                                name={`configurationDetails.${index}.configurationDetailsRates[${i}].rate`}
-                                // defaultValue={d.title}
-                                placeholder="Enter Amount"
-                                control={control}
-                                hideLabel
-                              />
-                            </td>
-                          ))}
                           <td>
                             <CustomInput
                               name={`configurationDetails.${index}.configurationChildWiseRates.infant`}
@@ -558,6 +568,17 @@ const ConfigurationSetup = () => {
                               hideLabel
                             />
                           </td>
+                          {propertyRateData?.map((d, i) => (
+                            <td scope="col" className="text-center" key={d.id}>
+                              <CustomInput
+                                name={`configurationDetails.${index}.configurationDetailsRates[${i}].rate`}
+                                // defaultValue={d.title}
+                                placeholder="Enter Amount"
+                                control={control}
+                                hideLabel
+                              />
+                            </td>
+                          ))}
                         </tr>
                       </tbody>
                     </Table>
