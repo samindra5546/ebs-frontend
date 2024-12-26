@@ -1,13 +1,17 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
-import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import {
+  useGetQuery,
+  usePatchMutation,
+  usePostMutation
+} from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { PackageListColumns } from '../common/CustomTourTableColumns';
 
-const packageStatus = [
+export const packageStatus = [
   {
     label: 'Active',
     value: true
@@ -36,6 +40,24 @@ const ListPackage = () => {
     }
   });
 
+  const {
+    mutate: packageActivationMutation,
+    isLoading: packageActivationLoading
+  } = usePatchMutation('/tourPackages/changeStatus', {
+    onSuccess: () => {
+      if (page && size && hajjUmrahPackage !== undefined) {
+        mutate(
+          validFilterOptions({
+            pageNumber: page,
+            pageSize: size,
+            isHajjUmrah: hajjUmrahPackage,
+            ...searchParam
+          })
+        );
+      }
+    }
+  });
+
   function validFilterOptions(filterObject) {
     return Object.keys(filterObject).reduce(function (
       accumulator,
@@ -57,7 +79,7 @@ const ListPackage = () => {
   };
 
   function onSubmit(values) {
-    setSearchParam(() => ({...values}));
+    setSearchParam(() => ({ ...values }));
     mutate(
       validFilterOptions({
         pageNumber: 1,
@@ -219,9 +241,9 @@ const ListPackage = () => {
         serverPagination
         fieldArray={advanceSearchFields}
         isPrimarySearch
-        isLoading={isLoading}
+        isLoading={isLoading || packageActivationLoading}
         onSearch={onSubmit}
-        columns={PackageListColumns}
+        columns={PackageListColumns(packageActivationMutation)}
         data={data?.content}
         title="Package List"
       />
@@ -230,3 +252,4 @@ const ListPackage = () => {
 };
 
 export default ListPackage;
+
