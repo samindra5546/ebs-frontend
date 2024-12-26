@@ -413,14 +413,18 @@ export default function InvoiceList() {
 
       setVoucherInfo({
         entryUser: response?.data?.data?.entryBy,
+        entryDate: response?.data?.data?.entryDate,
+        postingUser: response?.data?.data?.postingBy,
+        postingDate: response?.data?.data?.postedDate,
         voucherType: response?.data?.data?.voucherCategory,
         transNo: response?.data?.data?.documentNumber,
         transDate: response?.data?.data?.transDate,
         clearingDate: response?.data?.data?.clearingDate,
         voucherCategory: response?.data?.data?.voucherCategoryName,
         prePostingTransactionId: response?.data?.data?.id,
+        transactionMasterId: response?.data?.data?.transactionMasterId,
         genParticular: response?.data?.data?.genParticular,
-        totalDrCrAmount: response?.data?.data?.total,
+        totalDrCrAmount: response?.data?.data?.total
       });
 
       setCreatedById(response?.data?.data?.createdBy);
