@@ -61,7 +61,7 @@ const GeneralFilters = ({ sections, setFields }) => {
     customerId: '',
     documentTypeId: '',
     fromDate: initialDate,
-    isSPGL: 'yes',
+    isSPGL: '',
     supplierId: '',
     supplierName: '',
     toDate: initialDate,
