@@ -53,6 +53,8 @@ const ItineraryItem = ({
               forceDeleteMutate(itemData.itineraryId);
             }
           });
+        } else {
+          Swal.fire('Error', response.response.data.message, 'error');
         }
       }
     }
