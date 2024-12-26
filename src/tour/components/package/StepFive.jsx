@@ -163,11 +163,11 @@ const StepFive = ({
                 name="packageImages"
               />
 
-              <p className="mt-2 text-primary">
-                * First image will be cover image
-              </p>
+              <div className="d-flex justify-content-between align-items-center mt-5">
+                <p className="mt-2 text-primary">
+                  * First image will be cover image
+                </p>
 
-              <div className="d-flex justify-content-end">
                 <Button
                   type="submit"
                   variant="primary"
@@ -203,11 +203,11 @@ const StepFive = ({
                 isDisabled={!packageWiseItinerary}
               />
 
-              <p className="mt-2 text-primary">
-                * First image will be cover image
-              </p>
+              <div className="d-flex justify-content-between align-items-center mt-5">
+                <p className="mt-2 text-primary">
+                  * First image will be cover image
+                </p>
 
-              <div className="d-flex justify-content-end">
                 <Button
                   type="submit"
                   variant="primary"
