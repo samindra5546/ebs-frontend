@@ -6,6 +6,7 @@ import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import { adaptItineraryResponseToInput } from './CreateOrEditPackage';
 import ItineraryItem from './ItineraryItem';
 import { stepThreeSchema } from './packageSchema';
 import StepButtons from './StepButtons';
@@ -33,16 +34,19 @@ const StepThree = ({
   const { mutate: updateStep, isLoading } = usePostMutation(
     '/tourPackages/save/stepThree',
     {
-      onSuccess: () => stepForward()
+      onSuccess: (res) => {
+        stepForward(res?.data?.data);
+      }
     }
   );
 
   const {
     handleSubmit,
-    formState: { isValid, dirtyFields },
+    formState: { dirtyFields },
     control,
     reset,
-    getValues
+    getValues,
+    setValue
   } = useHookForm({
     schema: isItineraryShown ? stepThreeSchema : yup.object(),
     defaultValues: formData
@@ -69,8 +73,13 @@ const StepThree = ({
         const { itineraryElements, ...rest } = eachItinerary;
         return {
           ...rest,
-          startTime: moment(rest.startTime, 'HH:mm').format('h:mm A'),
-          endTime: moment(rest.endTime, 'HH:mm').format('h:mm A'),
+          itineraryId: rest?.itineraryId ? rest.itineraryId : null,
+          startTime: rest?.startTime
+            ? moment(rest.startTime, 'HH:mm').format('h:mm A')
+            : null,
+          endTime: rest?.startTime
+            ? moment(rest.endTime, 'HH:mm').format('h:mm A')
+            : null,
           itineraryElementIds: itineraryElements?.map(
             (eachElement) => eachElement?.value
           )
@@ -85,7 +94,13 @@ const StepThree = ({
     setFormData((prev) => ({ ...prev, stepThree: getValues() }));
   }
 
-  function stepForward() {
+  function stepForward(data) {
+    const { tourPackageItinerary } = data ?? {};
+    setValue(
+      'itineraries',
+      adaptItineraryResponseToInput(tourPackageItinerary)
+    );
+
     updateCentralState();
     nextStep();
   }
@@ -99,7 +114,6 @@ const StepThree = ({
     <>
       {render
         ? render({
-            // isValid,
             handleNext: () => {
               if (Object.keys(dirtyFields).length) {
                 // Form is modified
@@ -147,6 +161,7 @@ const StepThree = ({
                         })
                       }
                       itineraryElements={itineraryElements}
+                      itemData={item}
                       index={index}
                       remove={remove}
                     />
@@ -170,32 +185,6 @@ const StepThree = ({
             mutationType="update"
             isMutationLoading={isLoading}
           />
-
-          {/* <div className="d-flex gap-3 float-end">
-          <Button
-            type="button"
-            onClick={() => stepBackward()}
-            variant="outline-secondary"
-            className="d-flex justify-content-between align-items-center gap-3 px-4">
-            <i className="fa-solid fa-angle-left" /> Previous
-          </Button>
-
-          <Button
-            type="submit"
-            variant="primary"
-            className="px-5"
-            disabled={isLoading}>
-            Update
-          </Button>
-
-          <Button
-            type="button"
-            onClick={() => stepForward()}
-            variant="outline-secondary"
-            className="d-flex justify-content-between align-items-center gap-3 px-4">
-            Continue <i className="fa-solid fa-angle-right" />
-          </Button>
-        </div> */}
         </form>
       )}
     </>
