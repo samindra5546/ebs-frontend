@@ -1,4 +1,3 @@
-import pdfMake from 'pdfmake/build/pdfmake';
 import React, { Fragment, useRef } from 'react';
 import { Modal, Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
@@ -6,339 +5,10 @@ import { dateFormatterUTC } from '../../../../utilities/dateFormatter';
 import { API } from '../../../api/endpoints';
 import CommonTooltip from '../../../components/common/CommonTooltip';
 import TableNoDataFound from '../../../components/common/TableNoDataFound';
+import transactionPDFMaker from '../../../components/pdf/transactionPDFMaker';
 import useGET from '../../../hooks/use-get.hook';
+import { postingKeyTypes, postingKeyTypesMap } from '../../../utils/constants';
 import amountFormatter from '../../../utils/other-text';
-import { vfs_fonts } from '../vfs_fonts';
-import { postingKeyTypesMap } from '../../../utils/constants';
-
-// eslint-disable-next-line no-import-assign
-pdfMake.vfs = vfs_fonts;
-pdfMake.fonts = {
-  poppins: {
-    normal: 'poppinsRegular',
-    bold: 'poppinsBold'
-  }
-};
-
-function transactionDetailsPDF({
-  // transactionNo,
-  // branchCode,
-  // branchName,
-  transDate,
-  // transactionDetails,
-  // genParticular,
-  // genAdditionalInfo,
-  // postingStatus,
-  entryBy,
-  postingBy,
-  entryDate,
-  postedDate,
-
-  documentNumber,
-  // clearingDate,
-  transactionMasterId,
-  prePostingTrnsactionId,
-  genParticular,
-  moduleWiseTransactionDetails,
-  total,
-  isPrint = false
-  // status
-}) {
-  const tableColumns = [
-    {
-      text: 'Posting Key',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Account Number',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Account Name',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'SPGL',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Dr. Amount (Tk)',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Cr. Amount (Tk)',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Remarks/Note',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    }
-  ];
-
-  const transformedData = moduleWiseTransactionDetails?.map((item) => ({
-    postingKey: { text: item?.postingKeyName ?? '', style: 'tableData' },
-    accNo: {
-      text:
-        postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank'
-          ? item?.bankAccountNo
-          : postingKeyTypesMap?.get(item?.postingKeyType) === 'Customer'
-            ? item?.customerCode
-            : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
-              ? item?.supplierCode
-              : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
-                ? item?.chartOfAccountNo
-                : '',
-      style: 'tableData'
-    },
-    accName: {
-      text:
-        postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank'
-          ? item?.bankAccountName
-          : postingKeyTypesMap?.get(item?.postingKeyType) === 'Customer'
-            ? item?.customerName
-            : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
-              ? item?.supplierName
-              : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
-                ? item?.chartofAccountName
-                : '',
-      style: 'tableData'
-    },
-    spgl: {
-      text: item?.indicator ? `${item?.indicator}` : '',
-      style: 'tableData',
-      alignment: 'center'
-    },
-    drAmount: {
-      text: item?.drCrAmount > 0 ? amountFormatter(item?.drCrAmount) : 0,
-      style: 'number'
-    },
-    crAmount: {
-      text: item?.drCrAmount < 0 ? amountFormatter(-item?.drCrAmount) : 0,
-      style: 'number'
-    },
-    accountParticular: item?.accountParticular ?? ''
-  }));
-
-  const tableBody = transformedData.map((obj) => Object.values(obj));
-
-  const documentDefinition = {
-    pageSize: 'A4',
-    info: {
-      title: 'Transaction Report',
-      author: 'Samindra Saha',
-      subject: '',
-      keywords: '',
-      creator: 'TechnoNext',
-      producer: 'TechnoNext'
-    },
-    pageOrientation: 'landscape',
-    defaultStyle: {
-      font: 'poppins'
-    },
-    styles: {
-      title: {
-        fontSize: 14,
-        bold: true,
-        alignment: 'center',
-        margin: [2, 8]
-      },
-      tableData: {
-        bold: false
-      },
-      number: {
-        alignment: 'right'
-      }
-    },
-    content: [
-      {
-        margin: [0, 20],
-        fontSize: 8,
-        table: {
-          widths: ['*', '*', '*', '*', '*', '*', '*'],
-          body: [
-            [
-              { text: 'Transaction Details', style: 'title', colSpan: 7 },
-              {},
-              {},
-              {},
-              {},
-              {},
-              {}
-            ],
-            [
-              {
-                text: `Document No: ${documentNumber || ''} `,
-                alignment: 'left',
-                colSpan: 2
-              },
-              {},
-              {
-                text: `Document Date: ${transDate ? dateFormatterUTC(transDate) : ''} `,
-                alignment: 'center',
-                colSpan: 3
-              },
-              {},
-              {},
-              {
-                text: `Posting Status: ${
-                  prePostingTrnsactionId > 0
-                    ? ' Un Posted'
-                    : transactionMasterId > 0
-                      ? ' Posted'
-                      : ''
-                }`,
-                alignment: 'right',
-                colSpan: 2
-              },
-              {}
-            ]
-          ]
-        },
-        layout: {
-          hLineColor: function (i, node) {
-            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
-          },
-          vLineColor: function (i, node) {
-            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
-          }
-        }
-      },
-      {
-        fontSize: 8,
-        table: {
-          widths: ['*', '*', '*', 20, 65, 65, '*'],
-          headerRows: 1,
-          body: [tableColumns, ...tableBody]
-        },
-        layout: {
-          // hLineWidth: function (i, node) {
-          //   return i === 0 || i === node.table.body.length ? 2 : 1;
-          // },
-          // vLineWidth: function (i, node) {
-          //   return i === 0 || i === node.table.widths.length ? 2 : 1;
-          // },
-          // hLineColor: function (i, node) {
-          //   return i === 0 || i === node.table.body.length ? 'black' : 'gray';
-          // },
-          // vLineColor: function (i, node) {
-          //   return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
-          // },
-          hLineColor: 'gray',
-          vLineColor: 'gray'
-          // hLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
-          // vLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
-          // paddingLeft: function(i, node) { return 4; },
-          // paddingRight: function(i, node) { return 4; },
-          // paddingTop: function(i, node) { return 2; },
-          // paddingBottom: function(i, node) { return 2; },
-          // fillColor: function (rowIndex, node, columnIndex) { return null; }
-        }
-      },
-      {
-        margin: [0, 20, 0, 0],
-        fontSize: 8,
-        table: {
-          widths: ['*', '*', '*', '*', '*', '*'],
-          body: [
-            [
-              {
-                text: `Narration: ${genParticular ?? ''}`,
-                colSpan: 6
-              },
-              {},
-              {},
-              {},
-              {},
-              {}
-            ],
-            [
-              {
-                text: `Entry User: ${entryBy ?? ''}`,
-                colSpan: 3
-              },
-              {},
-              {},
-              {
-                text: `Posting User: ${postingBy ?? ''}`,
-                colSpan: 3
-              },
-              {},
-              {}
-            ],
-            [
-              {
-                text: `Entry Date: ${entryDate ? dateFormatterUTC(entryDate) : ''}`,
-                colSpan: 3
-              },
-              {},
-              {},
-              {
-                text: `Posting Date: ${postedDate ? dateFormatterUTC(postedDate) : ''}`,
-                colSpan: 3
-              },
-              {},
-              {}
-            ]
-            // [
-            //   `Posting Status: ${postingStatus ? 'Posted' : 'Unposted'}`,
-            //   `Entry User: ${entryBy}`,
-            //   `Posting User: ${postingBy ?? ''}`
-            // ],
-            // [
-            //   `Print Date: ${dateFormatterUTC(new Date())}`,
-            //   `Entry Date : ${dateFormatterUTC(entryDate)}`,
-            //   `Posting Date : ${dateFormatterUTC(postedDate)}`
-            // ]
-          ]
-        },
-        layout: {
-          hLineColor: 'gray',
-          vLineColor: 'gray'
-        }
-      }
-    ]
-  };
-
-  if (isPrint) {
-    // pdfMake.createPdf(documentDefinition).download('Transaction Report');
-    pdfMake
-      .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
-      .print();
-  } else {
-    // pdfMake.createPdf(documentDefinition).download('Transaction Report');
-    pdfMake
-      .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
-      .download('Transaction Report');
-  }
-}
 
 const General = ({ show, handleClose, id, status, isTotal = false }) => {
   const reportRef = useRef();
@@ -353,11 +23,9 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
     prePostingTrnsactionId,
     genParticular,
     moduleWiseTransactionDetails,
-
-    // transactionNo,
+    transDate,
     // branchCode,
     // branchName,
-    transDate,
     // transactionDetails,
     // genAdditionalInfo,
     // postingStatus,
@@ -365,14 +33,57 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
     postingBy,
     entryDate,
     postedDate,
-
+    voucherCategoryName,
     total
   } = transactionReportDetailsData ?? {};
 
   total = amountFormatter(total);
 
-  // console.log(transactionDetails?.map((obj) => Object.values(obj)));
-  // console.log('d: ', transactionDetails);
+  const accountNameNumberMapOnView = new Map([
+    [
+      postingKeyTypes?.Bank,
+      { accNo: 'bankAccountNo', accName: 'bankAccountName' }
+    ],
+    [
+      postingKeyTypes?.Customer,
+      { accNo: 'customerCode', accName: 'customerName' }
+    ],
+    [
+      postingKeyTypes?.GL,
+      { accNo: 'chartOfAccountNo', accName: 'chartofAccountName' }
+    ],
+    [
+      postingKeyTypes?.Vendor,
+      { accNo: 'supplierCode', accName: 'supplierName' }
+    ]
+  ]);
+
+  const voucherDetails = moduleWiseTransactionDetails?.map((details) => ({
+    ...details,
+    accNo:
+      details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo],
+    accName:
+      details[
+        accountNameNumberMapOnView?.get(details?.postingKeyType)?.accName
+      ],
+    drAmount: details?.drCrAmount > 0 ? details?.drCrAmount : 0,
+    crAmount: details?.drCrAmount < 0 ? Math.abs(details?.drCrAmount) : 0
+  }));
+
+  const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
+    voucherDetails,
+    totalDrCrAmount: total,
+    transNo: documentNumber,
+    transDate,
+    genParticular,
+    entryUser: entryBy,
+    entryDate,
+    postingBy,
+    postedDate,
+    prePostingTransactionId: prePostingTrnsactionId,
+    transactionMasterId,
+    voucherCategory: voucherCategoryName
+  });
 
   return (
     <Modal
@@ -398,32 +109,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
             <CommonTooltip text={'Print'}>
               <button
                 type="button"
-                onClick={() =>
-                  transactionDetailsPDF({
-                    // transactionNo,
-                    // branchCode,
-                    // branchName,
-                    transDate,
-                    // clearingDate,
-                    // transactionDetails,
-                    // genParticular,
-                    // genAdditionalInfo,
-                    // postingStatus,
-                    entryBy,
-                    postingBy,
-                    entryDate,
-                    postedDate,
-                    documentNumber,
-                    // clearingDate,
-                    transactionMasterId,
-                    prePostingTrnsactionId,
-                    genParticular,
-                    moduleWiseTransactionDetails,
-                    total,
-                    isPrint: true
-                    // status
-                  })
-                }
+                onClick={() => printPDFprint(docDef)}
                 className={`btn btn-primary shadow sharp me-1`}
                 disabled={isLoading}>
                 <BsPrinter className="fs-3" />
@@ -433,32 +119,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
             <CommonTooltip text={'PDF'}>
               <button
                 type="button"
-                onClick={() =>
-                  transactionDetailsPDF({
-                    // transactionNo,
-                    // branchCode,
-                    // branchName,
-                    transDate,
-                    // clearingDate,
-                    // transactionDetails,
-                    // genParticular,
-                    // genAdditionalInfo,
-                    // postingStatus,
-                    entryBy,
-                    postingBy,
-                    entryDate,
-                    postedDate,
-                    documentNumber,
-                    // clearingDate,
-                    transactionMasterId,
-                    prePostingTrnsactionId,
-                    genParticular,
-                    moduleWiseTransactionDetails,
-                    total,
-                    isPrint: false
-                    // status
-                  })
-                }
+                onClick={() => printPDF(docDef, 'Transaction Details')}
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading}>
                 <BsFiletypePdf className="fs-3" />
@@ -592,23 +253,12 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                     );
                   })
                 )}
-
-                {/* {moduleWiseTransactionDetails?.length > 0 && isTotal && (
-                  <tr>
-                    <td colSpan="3"></td>
-                    <td className="text-end">
-                      {' '}
-                      <strong>Total Amount :</strong>
-                    </td>
-                    <td className="text-end">
-                      {' '}
-                      <strong>{total ?? ''}</strong>
-                    </td>
-                    <td className="text-end">
-                      <strong> {total ?? ''}</strong>
-                    </td>
-                  </tr>
-                )} */}
+                <tr>
+                  <td colSpan="3"></td>
+                  <td className="text-end">Total Amount :</td>
+                  <td className="text-end">{total || ''}</td>
+                  <td className="text-end">{total || ''}</td>
+                </tr>
               </tbody>
             </Table>
 
@@ -667,4 +317,3 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
 };
 
 export default General;
-

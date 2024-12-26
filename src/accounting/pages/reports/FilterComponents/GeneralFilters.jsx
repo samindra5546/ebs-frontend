@@ -1,12 +1,10 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import CommonInputFields from '../../../components/common/CommonInputFields';
-// import SearchModal from '../../../components/common/SearchModal';
-// import { BiSearch } from 'react-icons/bi';
-import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { API } from '../../../api/endpoints';
+import CommonInputFields from '../../../components/common/CommonInputFields';
 import useGET from '../../../hooks/use-get.hook';
 import { isEmptyObject } from '../../../utils/commonFunc';
 import formatDate from '../../../utils/formatDate';
@@ -36,9 +34,6 @@ const GeneralFilters = ({ sections, setFields }) => {
                 .date()
                 .required(`${field.label} is required`);
               break;
-            // case 'checkbox':
-            //   schemaFields[field.name] = yup.boolean().oneOf([true], `${field.text} must be checked`);
-            //   break;
 
             default:
               schemaFields[field.name] = yup.mixed();
@@ -66,7 +61,8 @@ const GeneralFilters = ({ sections, setFields }) => {
     customerId: '',
     documentTypeId: '',
     fromDate: initialDate,
-    isSPGL: 'yes',
+    isSPGL: '',
+    supplierId: '',
     supplierName: '',
     toDate: initialDate,
   }), []);
@@ -141,6 +137,7 @@ const GeneralFilters = ({ sections, setFields }) => {
 
       if (field?.name === 'supplierId') {
         setValue('supplierName', '', { shouldDirty: true });
+        setValue('supplierId', '', { shouldDirty: true });
         setValue('accountNumber', '', { shouldDirty: true });
       }
       
@@ -190,21 +187,6 @@ const GeneralFilters = ({ sections, setFields }) => {
     }
   };
 
-  //   //deprecated
-  //   const getSelectedValue = (data) => {
-  //     // console.log(data);
-  //     // setTimeout(() => {
-  //     //   setValue('accName', data?.accName);
-  //     //   setValue('chartOfParentAccountId', data?.id);
-  //     // }, 0);
-  //     setValue('accountName', data?.accName);
-  //     // setValue('chartOfParentAccountId', data?.id);
-  //   };
-  //  //deprecated
-  //   const getItemFromParentGlTable = (data) => {
-  //     console.log(data);
-  //   };
-
   const { data: BankDropDown } = useGET(API.DROPDOWN_BANK);
   const { data: BranchDropDown } = useGET(
     `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}`,
@@ -244,16 +226,6 @@ const GeneralFilters = ({ sections, setFields }) => {
     <div className="p-3">
       <form onSubmit={handleSubmit(submitForm)}>
         {sections
-          //   ?.filter((field) => {
-          //     if (
-          //       selectedDocumentType === 'KZ' ||
-          //       selectedDocumentType === 'KB'
-          //     ) {
-          //       return field?.name === 'chequeInfo' || true;
-          //     } else {
-          //       return field?.name !== 'chequeInfo';
-          //     }
-          //   })
           ?.map((section) => (
             <fieldset
               key={section?.name}
@@ -269,34 +241,6 @@ const GeneralFilters = ({ sections, setFields }) => {
               )}
               <Row>
                 {section?.fields
-                  // ?.filter((field) => {
-                  //   if (selectedDocumentType === 'KZ') {
-                  //     // Show paymentMode, referenceNumber, and common fields for KZ
-                  //     return (
-                  //       field?.name === 'paymentMode' ||
-                  //       field?.name === 'referenceNumber' ||
-                  //       !['purchaseOrderNumber'].includes(field?.name)
-                  //     );
-                  //   } else if (
-                  //     selectedDocumentType === 'KA' ||
-                  //     selectedDocumentType === 'KR'
-                  //   ) {
-                  //     // Show purchaseOrderNumber and common fields for KA or KR
-                  //     return (
-                  //       field?.name === 'purchaseOrderNumber' ||
-                  //       !['paymentMode', 'referenceNumber'].includes(
-                  //         field?.name
-                  //       )
-                  //     );
-                  //   } else {
-                  //     // Show only common fields for other document types
-                  //     return ![
-                  //       'paymentMode',
-                  //       'referenceNumber',
-                  //       'purchaseOrderNumber'
-                  //     ].includes(field?.name);
-                  //   }
-                  // })
                   ?.map((field) => (
                     <Col
                       key={field?.name}
@@ -331,7 +275,7 @@ const GeneralFilters = ({ sections, setFields }) => {
                           dataValue: field?.dataValue,
                           options: field?.options,
                           getSelectedValue: (data) => {
-                            setValue('isSPGL', data?.id, { shouldDirty: true })}
+                            setValue('isSPGL', data?.id?.toString()?.toLowerCase() || '', { shouldDirty: true })}
                           
                         })}
                         {...(field?.type === 'searchableDropdown' && {
@@ -345,36 +289,7 @@ const GeneralFilters = ({ sections, setFields }) => {
                           onChangeHandler: (data) =>
                             handleSearchableDropdown(data, field)
                         })}
-
-                        // {...(field?.type === 'autocomplete' && {
-                        //   asyncOptionsUrl:
-                        //     (field?.isParentGl
-                        //       ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                        //       : API.GlCode) + `?isActive=true&glCode=`,
-                        //   getSelectedValue: getSelectedValue,
-                        //   // inputDisable: true,
-                        //   dataLabel: 'accountNo',
-                        //   dataValue: 'accountNo',
-                        //   onPasteAutoFill: true
-                        // })}
                       />
-                      {/* {field?.type === 'autocomplete' && (
-                          <Button
-                            className="position-absolute top-0 p-2"
-                            variant="outline-primary"
-                            style={{ right: 0 }}>
-                            <BiSearch
-                              size={25}
-                              onClick={() => {
-                                setShowModal(true);
-                                // setModalName(
-                                //   `transactionDetailsGlobals.${index}`
-                                // );
-                              }}
-                            />
-                          </Button>
-                        )} */}
-                      {/* </div> */}
                     </Col>
                   ))}
               </Row>
@@ -406,5 +321,3 @@ const GeneralFilters = ({ sections, setFields }) => {
 };
 
 export default GeneralFilters;
-
-
