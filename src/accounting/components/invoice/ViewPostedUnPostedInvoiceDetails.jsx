@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { Badge, Button, Col, Form, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
@@ -37,17 +36,13 @@ export default function ViewPostedUnPostedInvoiceDetails({
   showPostBtn = false,
   setPostedEditModal = () => {}
 }) {
+  const { totalDrCrAmount } = voucherInfo || {};
+
   function totalDrCrAmountInWords() {
-    const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
-
-    if (totalDrAmount || totalCrAmount) {
-      return toWords.convert(
-        totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
-      );
-    }
-
+    if (totalDrCrAmount) return toWords?.convert(totalDrCrAmount);
     return '';
   }
+
   // add transaction success function
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -95,21 +90,6 @@ export default function ViewPostedUnPostedInvoiceDetails({
     { label: 'Remarks/Note', className: 'w-25', key: 'accountParticular' }
   ];
 
-  const totalDrCrAmount = useCallback(() => {
-    let totalDrAmount = 0;
-    let totalCrAmount = 0;
-    voucherDetails?.map((item) => {
-      if (!item?.drAmount && !item?.crAmount) {
-        return;
-      }
-      totalDrAmount += parseInt(item?.drAmount);
-      totalCrAmount += parseInt(item?.crAmount);
-    });
-    return {
-      totalDrAmount,
-      totalCrAmount
-    };
-  }, [voucherDetails]);
 
   const _handlePostTransaction = async () => {
     if (!voucherInfo?.transNo) {
@@ -277,11 +257,11 @@ export default function ViewPostedUnPostedInvoiceDetails({
       {},
       {},
       {
-        text: amountFormatter(totalDrCrAmount()?.totalDrAmount || 0),
+        text: amountFormatter(totalDrCrAmount || 0),
         alignment: 'right'
       },
       {
-        text: amountFormatter(totalDrCrAmount()?.totalCrAmount || 0),
+        text: amountFormatter(totalDrCrAmount || 0),
         alignment: 'right'
       },
       {}
@@ -519,10 +499,10 @@ export default function ViewPostedUnPostedInvoiceDetails({
               <td colSpan="4"></td>
               <td className="text-end">Total Amount</td>
               <td className="text-end">
-                {amountFormatter(totalDrCrAmount()?.totalDrAmount)}
+                {amountFormatter(totalDrCrAmount || '')}
               </td>
               <td className="text-end">
-                {amountFormatter(totalDrCrAmount()?.totalCrAmount)}
+                {amountFormatter(totalDrCrAmount || '')}
               </td>
             </tr>
           </CommonTable>
@@ -586,4 +566,3 @@ export default function ViewPostedUnPostedInvoiceDetails({
     </div>
   );
 }
-

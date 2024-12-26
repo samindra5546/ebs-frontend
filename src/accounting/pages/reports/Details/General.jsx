@@ -7,9 +7,9 @@ import { API } from '../../../api/endpoints';
 import CommonTooltip from '../../../components/common/CommonTooltip';
 import TableNoDataFound from '../../../components/common/TableNoDataFound';
 import useGET from '../../../hooks/use-get.hook';
+import { postingKeyTypesMap } from '../../../utils/constants';
 import amountFormatter from '../../../utils/other-text';
 import { vfs_fonts } from '../vfs_fonts';
-import { postingKeyTypesMap } from '../../../utils/constants';
 
 // eslint-disable-next-line no-import-assign
 pdfMake.vfs = vfs_fonts;
@@ -592,23 +592,12 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                     );
                   })
                 )}
-
-                {/* {moduleWiseTransactionDetails?.length > 0 && isTotal && (
-                  <tr>
-                    <td colSpan="3"></td>
-                    <td className="text-end">
-                      {' '}
-                      <strong>Total Amount :</strong>
-                    </td>
-                    <td className="text-end">
-                      {' '}
-                      <strong>{total ?? ''}</strong>
-                    </td>
-                    <td className="text-end">
-                      <strong> {total ?? ''}</strong>
-                    </td>
-                  </tr>
-                )} */}
+                <tr>
+                  <td colSpan="3"></td>
+                  <td className="text-end">Total Amount :</td>
+                  <td className="text-end">{total || ''}</td>
+                  <td className="text-end">{total || ''}</td>
+                </tr>
               </tbody>
             </Table>
 
@@ -667,4 +656,3 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
 };
 
 export default General;
-
