@@ -95,31 +95,32 @@ const ConfigurationSetup = () => {
         validFrom: yup
           .date()
           .required('Valid from date is required')
-          .typeError('Valid from date is required'),
+          .typeError('Valid from date must be a valid date'),
         validTo: yup
           .date()
           .required('Valid to date is required')
-          .typeError('Valid to date is required')
+          .typeError('Valid to date must be a valid date')
           .min(yup.ref('validFrom'), 'Valid To must be after Valid From')
           .test(
-            'is-before-or-equal',
-            'Valid from date can not be greater than valid to date',
-            function (validFrom) {
-              const { validTo } = this.parent;
+            'is-after-or-equal',
+            'Valid To date must be after or equal to Valid From date',
+            function (value) {
+              const { validFrom } = this.parent;
 
-              // Ensure both validFrom and validTo are valid dates
-              const validFromDate = new Date(validFrom);
-              const validToDate = new Date(validTo);
+              // Ensure validFrom and validTo are valid dates
+              const validFromDate = validFrom ? new Date(validFrom) : null;
+              const validToDate = value ? new Date(value) : null;
 
-              // Check if validTo is defined and is a valid date
-              if (validTo && !isNaN(validToDate.getTime())) {
+              // Check if both dates are valid and validFrom is less than or equal to validTo
+              if (validFromDate && validToDate) {
                 return validFromDate <= validToDate;
               }
 
-              // If validTo is not provided or is an invalid date, pass the validation
+              // If validFrom or validTo is not provided, skip validation
               return true;
             }
           ),
+
         propertyCategory: yup
           .string()
           .required('Property Category is required'),
@@ -425,7 +426,7 @@ const ConfigurationSetup = () => {
                         />
                       </div>
                     </div>
-                    <div className="row">
+                    {/* <div className="row">
                       <div className="col-lg-6 mb-3 d-flex gap-2">
                         <label
                           className="col-lg-4 col-form-label"
@@ -441,8 +442,8 @@ const ConfigurationSetup = () => {
                           )}
                         />
                       </div>
-                    </div>
-                    {/* <div className="col-lg-6 mb-3">
+                    </div> */}
+                    <div className="col-lg-6 mb-3">
                       <div className="d-flex align-items-center gap-5">
                         <FormLabel title="Price Include VAT & Tax" />
                         <div className="form-check form-switch">
@@ -462,7 +463,7 @@ const ConfigurationSetup = () => {
                           />
                         </div>
                       </div>
-                    </div> */}
+                    </div>
                   </div>
 
                   <div className="mt-3" style={{ overflowX: 'auto' }}>
