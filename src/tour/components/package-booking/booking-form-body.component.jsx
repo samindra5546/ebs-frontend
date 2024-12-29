@@ -33,7 +33,6 @@ import {
   getPackageBookingFormSchema,
   getTravelerArray,
   packageBookingFormDefaultValues,
-  resetTourPackageFormFields,
   setPackageBookingForm,
   setTourPackageFormSection
 } from './package-booking-form-state';
@@ -825,9 +824,16 @@ export const BookingFormBody = ({
           <div className="form-validation">
             <div className="row">
               <div className="col-xl-6">
-                {fetchedFormData?.packageCode ? (
+                <AppTourReadonlyInput
+                  data={tourCode ? tourCode : 'Auto Generated Code'}
+                  label="Tour Code"
+                  // isRequired
+                  dimmed
+                />
+
+                {/* {fetchedFormData?.packageCode ? (
                   <AppTourReadonlyInput
-                    data={tourCode}
+                    data={tourCode ? tourCode : 'Auto Generated Code'}
                     label="Tour Code"
                     isRequired
                     dimmed
@@ -884,7 +890,7 @@ export const BookingFormBody = ({
                     isRequired
                     control={control}
                   />
-                )}
+                )} */}
 
                 {fetchedFormData?.locationId ? (
                   <AppTourReadonlyInput
