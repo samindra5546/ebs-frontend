@@ -325,10 +325,6 @@ const Journals = ({
         }
       : initialValues
   });
-  
-  console.log("dirty: ", isDirty, dirtyFields)
-  console.log("Watch: ", watch());
-  console.log('init value: ', initialValues)
 
   const {
     fields: transactionRow,
