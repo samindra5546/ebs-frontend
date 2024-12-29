@@ -351,7 +351,7 @@ const Journals = ({
 
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
-    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true&isActive=true`) ??
+    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true&isActive=true&isReconGL=false`) ??
     {};
 
   useEffect(() => {
@@ -2850,6 +2850,7 @@ const Journals = ({
         status={true}
         hasScrollAnimation={false}
         allowedTransaction="M"
+        customQuery="&isReconGL=false"
       />
 
       <CommonModal
