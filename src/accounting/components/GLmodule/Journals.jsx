@@ -263,7 +263,11 @@ const Journals = ({
           transactionDetailsGlobals:
             invoiceEditData?.moduleWiseTransactionDetails?.map((item) => ({
               ...item,
-              accountNo: item?.chartOfAccountNo,
+              accountNo:
+                item?.chartOfAccountNo ||
+                item?.customerCode ||
+                item?.supplierCode ||
+                item?.bankAccountNo,
               accName:
                 item?.chartofAccountName ||
                 item?.customerName ||
@@ -306,7 +310,32 @@ const Journals = ({
         }
   });
 
-  // console.log(errors);
+  useEffect(() => {
+    if (!hasInvoiceId) return;
+
+    const fetchAccountDetails = async () => {
+      if (invoiceEditData?.moduleWiseTransactionDetails?.length) {
+        const promises = invoiceEditData.moduleWiseTransactionDetails.map(
+          async (item, index) => {
+            if (item?.postingKeyId) {
+              await getAccountsBasedOnPostingKey(item?.postingKeyId, index);
+            }
+          }
+        );
+
+        await Promise.all(promises);
+      }
+    };
+
+    if (invoiceEditData?.bankCheque?.id) {
+      setValue('checkDetailsForm', 'yes');
+      setIncludeChequeInfo(true);
+    } else {
+      setValue('checkDetailsForm', '');
+      setIncludeChequeInfo(false);
+    }
+    fetchAccountDetails();
+  }, [hasInvoiceId, invoiceEditData]);
 
   const {
     fields: transactionRow,
@@ -322,8 +351,9 @@ const Journals = ({
 
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
-    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true&isActive=true`) ??
+    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true&isActive=true&isReconGL=false`) ??
     {};
+
   useEffect(() => {
     const temp = allGL?.map((item) => ({ ...item }));
     setAllGlFiltered(temp);
@@ -850,8 +880,14 @@ const Journals = ({
           : null
       };
 
-      if (hasInvoiceId) return journalUpdateMutation(payload);
-      else return journalSubmitMutation(payload);
+      const { bankCheque, ...rest } = payload;
+      let formattedPayload = null;
+      includeChequeInfo
+        ? (formattedPayload = payload)
+        : (formattedPayload = rest);
+
+      if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
+      else return journalSubmitMutation(formattedPayload);
     }
     // ------------------ checker mechanisms --------------------
     // if (
@@ -959,6 +995,7 @@ const Journals = ({
           label: 'Period',
           name: 'periodIdName',
           type: 'text',
+          required: true,
           placeholder: 'Auto Fill',
           disabled: true,
           floatingLabel: true
@@ -1266,8 +1303,83 @@ const Journals = ({
     clearErrors([`${modalName}.accountNo`, `${modalName}.accName`]);
   };
 
-  const getAccountsBasedOnPostingKey = async (selectedKey, index) => {
-    if (!selectedKey?.id) return;
+  // const getAccountsBasedOnPostingKey = async (selectedKey, index) => {
+  //   if (!selectedKey?.id) return;
+
+  //   clearErrors([
+  //     `transactionDetailsGlobals.${index}.drAmount`,
+  //     `transactionDetailsGlobals.${index}.crAmount`
+  //   ]);
+
+  //   const __TYPE = parseInt(selectedKey?.type);
+  //   let reqURL = '';
+
+  //   if (__TYPE === postingKeyCategoryTypes?.Bank) {
+  //     reqURL = `${API.DROPDOWN_ACCOUNT}`;
+  //   }
+  //   if (__TYPE === postingKeyCategoryTypes?.Vendor) {
+  //     reqURL = `${API.SUPPLIER_INDICATOR_LIST}?isSpgl=${selectedKey?.isSPGL}&type=${selectedKey?.type}`;
+  //   }
+  //   if (__TYPE === postingKeyCategoryTypes?.Customer) {
+  //     reqURL = `${API.CUSTOMER_INDICATOR_LIST}?isSpgl=${selectedKey?.isSPGL}&type=${selectedKey?.type}`;
+  //   }
+
+  //   try {
+  //     const response = await accountingAxiosInstance.get(reqURL);
+  //     const respData = response?.data?.data;
+
+  //     const dynamicAccountList =
+  //       respData.length > 0
+  //         ? respData?.map((item) => {
+  //             if (__TYPE === postingKeyCategoryTypes?.Vendor) {
+  //               return {
+  //                 code: `${item?.supplierNumber} ${item?.supplierName}`,
+  //                 name: `${item?.supplierName}`,
+  //                 id: item?.id,
+  //                 indicatorDropdown: item?.indicatorDropdown,
+  //                 type: __TYPE
+  //               };
+  //             }
+
+  //             if (__TYPE === postingKeyCategoryTypes?.Customer) {
+  //               return {
+  //                 code: `${item?.customerNumber} ${item?.customerName}`,
+  //                 name: `${item?.customerName}`,
+  //                 id: item?.id,
+  //                 indicatorDropdown: item?.indicatorDropdown,
+  //                 type: __TYPE
+  //               };
+  //             }
+
+  //             if (__TYPE === postingKeyCategoryTypes?.Bank) {
+  //               return {
+  //                 code: `${item?.code} ${item?.name}`,
+  //                 name: `${item?.name}`,
+  //                 id: item?.id,
+  //                 indicatorDropdown: [],
+  //                 type: __TYPE
+  //               };
+  //             }
+  //           })
+  //         : [];
+
+  //     setValue(
+  //       `transactionDetailsGlobals.${index}.accountDropDown`,
+  //       dynamicAccountList
+  //     );
+  //   } catch (error) {
+  //     throw new Error('Error from API');
+  //   }
+  // };
+
+  const [apiCache, setApiCache] = useState(new Map());
+
+  const getAccountsBasedOnPostingKey = async (selectedKeyId, index) => {
+    const selectedKey = postingKeyList?.data?.find(
+      (item) => selectedKeyId === item?.id
+    );
+
+    if (!Object.keys(selectedKey)?.length > 0) return;
 
     clearErrors([
       `transactionDetailsGlobals.${index}.drAmount`,
@@ -1287,52 +1399,69 @@ const Journals = ({
       reqURL = `${API.CUSTOMER_INDICATOR_LIST}?isSpgl=${selectedKey?.isSPGL}&type=${selectedKey?.type}`;
     }
 
+    if (apiCache.has(reqURL)) {
+      const cachedData = apiCache.get(reqURL);
+      setDynamicAccountList(cachedData, index, __TYPE);
+      return;
+    }
+
     try {
       const response = await accountingAxiosInstance.get(reqURL);
       const respData = response?.data?.data;
 
-      const dynamicAccountList =
-        respData.length > 0
-          ? respData?.map((item) => {
-              if (__TYPE === postingKeyCategoryTypes?.Vendor) {
-                return {
-                  code: `${item?.supplierNumber} ${item?.supplierName}`,
-                  name: `${item?.supplierName}`,
-                  id: item?.id,
-                  indicatorDropdown: item?.indicatorDropdown,
-                  type: __TYPE
-                };
-              }
+      setApiCache((prevCache) => {
+        const newCache = new Map(prevCache);
+        newCache.set(reqURL, respData);
+        return newCache;
+      });
 
-              if (__TYPE === postingKeyCategoryTypes?.Customer) {
-                return {
-                  code: `${item?.customerNumber} ${item?.customerName}`,
-                  name: `${item?.customerName}`,
-                  id: item?.id,
-                  indicatorDropdown: item?.indicatorDropdown,
-                  type: __TYPE
-                };
-              }
-
-              if (__TYPE === postingKeyCategoryTypes?.Bank) {
-                return {
-                  code: `${item?.code} ${item?.name}`,
-                  name: `${item?.name}`,
-                  id: item?.id,
-                  indicatorDropdown: [],
-                  type: __TYPE
-                };
-              }
-            })
-          : [];
-
-      setValue(
-        `transactionDetailsGlobals.${index}.accountDropDown`,
-        dynamicAccountList
-      );
+      setDynamicAccountList(respData, index, __TYPE);
     } catch (error) {
+      console.error('Error from API:', error);
       throw new Error('Error from API');
     }
+  };
+
+  const setDynamicAccountList = (respData, index, __TYPE) => {
+    const dynamicAccountList =
+      respData?.length > 0
+        ? respData.map((item) => {
+            if (__TYPE === postingKeyCategoryTypes?.Vendor) {
+              return {
+                code: `${item?.supplierNumber} ${item?.supplierName}`,
+                name: `${item?.supplierName}`,
+                id: item?.id,
+                indicatorDropdown: item?.indicatorDropdown,
+                type: __TYPE
+              };
+            }
+
+            if (__TYPE === postingKeyCategoryTypes?.Customer) {
+              return {
+                code: `${item?.customerNumber} ${item?.customerName}`,
+                name: `${item?.customerName}`,
+                id: item?.id,
+                indicatorDropdown: item?.indicatorDropdown,
+                type: __TYPE
+              };
+            }
+
+            if (__TYPE === postingKeyCategoryTypes?.Bank) {
+              return {
+                code: `${item?.code} ${item?.name}`,
+                name: `${item?.name}`,
+                id: item?.id,
+                indicatorDropdown: [],
+                type: __TYPE
+              };
+            }
+          })
+        : [];
+
+    setValue(
+      `transactionDetailsGlobals.${index}.accountDropDown`,
+      dynamicAccountList
+    );
   };
 
   const getSPGLbasedOnPostingKey = async (selectedAccount, index) => {
@@ -1380,7 +1509,7 @@ const Journals = ({
     setValue(`transactionDetailsGlobals.${index}.accParticular`, null);
 
     if (parseInt(data?.type) !== postingKeyCategoryTypes.GL)
-      await getAccountsBasedOnPostingKey(data, index);
+      await getAccountsBasedOnPostingKey(data?.id, index);
   };
 
   const handleAccountNumber = async (data, index) => {
@@ -2721,6 +2850,7 @@ const Journals = ({
         status={true}
         hasScrollAnimation={false}
         allowedTransaction="M"
+        customQuery="&isReconGL=false"
       />
 
       <CommonModal
