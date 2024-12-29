@@ -30,7 +30,6 @@ const StepOne = ({
   days,
   packageId,
   setPackageId,
-  handleFormSubmission,
   render,
   isDetailsLoading
 }) => {
@@ -42,7 +41,7 @@ const StepOne = ({
     setValue,
     watch,
     control,
-    formState: { errors, isValid, dirtyFields },
+    formState: { errors, dirtyFields },
     trigger,
     getValues
   } = useHookForm({
@@ -144,7 +143,6 @@ const StepOne = ({
   );
 
   const onSubmit = (data) => {
-    console.log('🚀 ~ onSubmit ~ data:', data);
     const {
       status,
       isHajjUmrahPackage,
@@ -180,12 +178,14 @@ const StepOne = ({
         (eachCategory) => eachCategory?.value
       ),
       travelMode,
-      tourAudiences: JSON.stringify(
-        tourAudiences?.map((item) => ({
-          id: item.id,
-          name: item.name
-        }))
-      ),
+      tourAudiences: Array.isArray(tourAudiences)
+        ? JSON.stringify(
+            tourAudiences?.map((item) => ({
+              id: item.id,
+              name: item.name
+            }))
+          )
+        : null,
       packageMode,
       activityDuration,
       noOfNights: Number(noOfNights),
@@ -195,7 +195,9 @@ const StepOne = ({
       packageEndDate:
         packageEndDate && moment(packageEndDate).format('YYYY-MM-DD'),
       tourDay: selectionOfDays?.map((i) => i?.label),
-      videoLinks: videoLinks?.map((eachLink) => eachLink?.linkUrl),
+      videoLinks: Array.isArray(videoLinks)
+        ? videoLinks?.map((eachLink) => eachLink?.linkUrl)
+        : null,
       salesChannel: Number(salesChannel),
       packageBookingMethod: Number(packageBookingMethod),
       isHajjUmrahPackage
@@ -693,7 +695,7 @@ const StepOne = ({
               <div
                 className="row align-items-center"
                 style={{ rowGap: '1.5rem' }}>
-                {videoLinkInputList.map((videoLinkInput, index) => (
+                {videoLinkInputList.map((videoLinkInput, index, mainArr) => (
                   <div
                     key={videoLinkInput.id}
                     className="col-lg-6 position-relative">
@@ -711,7 +713,8 @@ const StepOne = ({
                         right: '1.4rem',
                         transform: 'translateY(-50%)'
                       }}
-                      onClick={() => remove(index)}>
+                      onClick={() => remove(index)}
+                      disabled={mainArr.length === 1}>
                       <i className="fa fa-trash"></i>
                     </button>
                   </div>
