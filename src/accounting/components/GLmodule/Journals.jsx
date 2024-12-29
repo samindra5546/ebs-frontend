@@ -282,7 +282,13 @@ const Journals = ({
           transactionDetailsGlobals:
             invoiceEditData?.moduleWiseTransactionDetails?.map((item) => ({
               ...item,
-              accountNo: item?.chartOfAccountNo || '',
+              accountNo:
+                item?.chartOfAccountNo 
+                // ||
+                // item?.customerCode ||
+                // item?.supplierCode ||
+                // item?.bankAccountNo
+                ,
               accName:
                 item?.chartofAccountName ||
                 item?.customerName ||
@@ -848,8 +854,14 @@ const Journals = ({
           : null
       };
 
-      if (hasInvoiceId) return journalUpdateMutation(payload);
-      else return journalSubmitMutation(payload);
+      const { bankCheque, ...rest } = payload;
+      let formattedPayload = null;
+      includeChequeInfo
+        ? (formattedPayload = payload)
+        : (formattedPayload = rest);
+
+      if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
+      else return journalSubmitMutation(formattedPayload);
     }
     // ------------------ checker mechanisms --------------------
     // if (

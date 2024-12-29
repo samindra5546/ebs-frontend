@@ -26,7 +26,7 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
     chartOfAccountId: '',
     accountName: '',
     accountNumber: '',
-    dateFilter: 'vd',
+    // dateFilter: 'vd',
     glType: 'c',
     fromDate: initialDate,
     toDate: initialDate,
@@ -100,7 +100,7 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
       // setValue('glType', 'c');
       setValue('accountName', filtering?.accountName || '', { shouldDirty: true });
       setValue('accountNumber', filtering?.accountNumber || '', { shouldDirty: true });
-      setValue('dateFilter', filtering?.dateFilter || '', { shouldDirty: true });
+      // setValue('dateFilter', filtering?.dateFilter || '', { shouldDirty: true });
       setValue('fromDate', filtering?.fromDate || '', { shouldDirty: true });
       setValue('toDate', filtering?.toDate || '', { shouldDirty: true });
     } else {

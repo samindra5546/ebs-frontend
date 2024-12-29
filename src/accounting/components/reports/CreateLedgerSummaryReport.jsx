@@ -45,9 +45,9 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
       setValue('chartOfAccountId', filtering?.chartOfAccountId || '', {
         shouldDirty: true
       });
-      setValue('dateFilter', filtering?.dateFilter || '', {
-        shouldDirty: true
-      });
+      // setValue('dateFilter', filtering?.dateFilter || '', {
+      //   shouldDirty: true
+      // });
       setValue('fromDate', filtering?.fromDate || '', { shouldDirty: true });
       setValue('toDate', filtering?.toDate || '', { shouldDirty: true });
       setValue('isIgnoreClosingYear', filtering?.isIgnoreClosingYear || '', {
@@ -72,7 +72,7 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
   } = useForm({
     resolver: yupResolver(LedgerReportSchema),
     defaultValues: {
-      dateFilter: 'vd',
+      // dateFilter: 'vd',
       accTypeId: '',
       accountName: '',
       accountNumber: '',
