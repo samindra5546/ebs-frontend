@@ -6,11 +6,13 @@ import {
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import FormLabel from '../../../shared/components/FormLabel';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import {
   CustomAdvanceSelect,
   CustomDatePicker
 } from '../../../shared/hook-form-components';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import {
@@ -38,8 +40,6 @@ import {
 import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
-import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
-import FormLabel from '../../../shared/components/FormLabel';
 
 export const BookingFormBody = ({
   inquiryId,
@@ -1827,3 +1827,4 @@ function isNumber(value) {
 
   return false; // for all other cases like undefined or null etc.
 }
+

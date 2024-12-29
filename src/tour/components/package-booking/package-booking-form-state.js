@@ -161,10 +161,7 @@ export function getPackageBookingFormSchema() {
       bookingName: yup.string().required('Booking name is required'),
 
       // booking information
-      tourCode: yup
-        .string()
-        .max(5, 'Tour code should be maximum 5 characters')
-        .required('Tour code is required'),
+      tourCode: yup.string().required('Tour code is required'),
       tourPackageId: yup.number().notRequired(), // for payload use only
       tourName: yup.string().required('Tour name is required'),
       tourLocation: yup.mixed().required('Tour location is required'),
@@ -605,3 +602,4 @@ export function setPackageBookingForm(
     );
   }
 }
+
