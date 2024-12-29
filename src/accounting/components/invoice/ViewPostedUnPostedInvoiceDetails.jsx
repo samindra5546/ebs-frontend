@@ -340,7 +340,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
                 alignment: 'left'
               },
               {
-                text: `Document Date: ${formatDatewithMonth(voucherInfo?.clearingDate) ?? ''}`,
+                text: `Entry User: ${voucherInfo?.entryUser ?? ''}`,
                 alignment: 'right'
               }
             ]
@@ -488,12 +488,12 @@ export default function ViewPostedUnPostedInvoiceDetails({
                   Document Date - {formatDatewithMonth(voucherInfo?.transDate)}
                 </Badge>
               )}
-              {voucherInfo?.clearingDate && (
+              {/* {voucherInfo?.clearingDate && (
                 <Badge bg="primary" className="flex-grow-1">
                   Document Date -{' '}
                   {formatDatewithMonth(voucherInfo?.clearingDate)}
                 </Badge>
-              )}
+              )} */}
               {voucherInfo?.voucherCategory && (
                 <Badge bg="secondary" className="flex-grow-1">
                   Document Type - {voucherInfo?.voucherCategory}
