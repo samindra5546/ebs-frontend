@@ -5,7 +5,7 @@ import {
 } from '../../../utilities/dateFormatter';
 import { vfs_fonts } from '../../pages/reports/vfs_fonts';
 import toWords from '../../utils/numberToWordsBD';
-import amountFormatter from '../../utils/other-text';
+import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 
 pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
@@ -30,7 +30,10 @@ const transactionPDFMaker = ({
   totalDrCrAmount = ''
 }) => {
   function totalDrCrAmountInWords() {
-    if (totalDrCrAmount) return toWords?.convert(totalDrCrAmount);
+    if (totalDrCrAmount) {
+      const amountToNumber = parseAmountToNumber(totalDrCrAmount);
+      return toWords?.convert(amountToNumber);
+    }
     return '';
   }
 
@@ -332,3 +335,4 @@ const transactionPDFMaker = ({
 };
 
 export default transactionPDFMaker;
+

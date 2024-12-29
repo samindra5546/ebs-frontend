@@ -94,7 +94,15 @@ const CommonTable = ({
                   <tr key={index}>
                     <td>{(page - 1) * size + index + 1}</td>
                     {headings?.map((heading, colIndex) => (
-                      <td key={colIndex} className={heading.className}>
+                      <td key={colIndex} className={heading.className}
+                      
+                      style={{
+                        // maxWidth: '150px', // Set your desired width
+                        // wordWrap: 'break-word', // Allows long words to wrap
+                        // whiteSpace: 'normal', // Ensures content can wrap
+                        ...heading.style, // Retain any other styles passed
+                      }}
+                      >
                         {heading.render
                           ? heading.render(item[heading.key], item)
                           : item[heading.key]}

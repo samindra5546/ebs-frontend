@@ -104,24 +104,24 @@ const LedgerReport = () => {
 };
 
 const fields = [
-  {
-    id: 1,
-    type: 'radioGroup',
-    name: 'dateFilter',
-    title: 'Date Filter',
-    dataLabel: 'label',
-    dataValue: 'value',
-    options: [
-      {
-        value: 'vd',
-        label: 'Clearing Date'
-      },
-      {
-        value: 'td',
-        label: 'Document Date'
-      }
-    ]
-  },
+  // {
+  //   id: 1,
+  //   type: 'radioGroup',
+  //   name: 'dateFilter',
+  //   title: 'Date Filter',
+  //   dataLabel: 'label',
+  //   dataValue: 'value',
+  //   options: [
+  //     {
+  //       value: 'vd',
+  //       label: 'Clearing Date'
+  //     },
+  //     {
+  //       value: 'td',
+  //       label: 'Document Date'
+  //     }
+  //   ]
+  // },
 
   // {
   //   id: 2,
