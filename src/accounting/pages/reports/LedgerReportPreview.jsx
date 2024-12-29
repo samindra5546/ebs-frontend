@@ -82,22 +82,22 @@ const LedgerReportPreview = ({ params }) => {
   const dataArr =
     data?.data?.length > 0
       ? [
-          ...[
-            {
-              transNo: '',
-              transactionDate: '',
-              valueDate: '',
-              accountNo: '',
-              accName: 'Forwarded Balance',
-              branchCode: '',
-              branchName: '',
-              previousAmount: '',
-              transactionAmount: '',
-              runningBalance: data?.data[0]?.previousAmount
-              // ? Math.abs(data?.data[0]?.previousAmount)
-              // : 0
-            }
-          ],
+          // ...[
+          //   {
+          //     transNo: '',
+          //     transactionDate: '',
+          //     valueDate: '',
+          //     accountNo: '',
+          //     accName: 'Forwarded Balance',
+          //     branchCode: '',
+          //     branchName: '',
+          //     previousAmount: '',
+          //     transactionAmount: '',
+          //     runningBalance: data?.data[0]?.previousAmount
+          //     // ? Math.abs(data?.data[0]?.previousAmount)
+          //     // : 0
+          //   }
+          // ],
           ...data?.data
         ]
       : [];

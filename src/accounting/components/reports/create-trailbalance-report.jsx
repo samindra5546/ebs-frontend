@@ -39,7 +39,7 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
       accType: '',
       branchId: branchData?.data?.[0]?.id || 2,
       branchName: branchData?.data?.[0]?.name || userData?.branchName || '',
-      dateFilter: 'vd',
+      // dateFilter: 'vd',
       reportType: 'summary',
       isIgnoreZero: true,
       isIgnoreClosingYear: false,

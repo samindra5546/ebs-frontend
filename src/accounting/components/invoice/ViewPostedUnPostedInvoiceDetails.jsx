@@ -6,13 +6,11 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { saveConfirmation } from '../../../flight/helpers/swalConfirmations';
-import {
-  formatDatewithMonth
-} from '../../../utilities/dateFormatter';
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import toWords from '../../utils/numberToWordsBD';
-import amountFormatter from '../../utils/other-text';
+import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import CommonTable from '../common/CommonTable';
 import CommonTooltip from '../common/CommonTooltip';
 import transactionPDFMaker from '../pdf/transactionPDFMaker';
@@ -29,7 +27,6 @@ export default function ViewPostedUnPostedInvoiceDetails({
   showPostBtn = false,
   setPostedEditModal = () => {}
 }) {
-
   const {
     totalDrCrAmount,
     transNo,
@@ -41,12 +38,15 @@ export default function ViewPostedUnPostedInvoiceDetails({
     postingDate,
     prePostingTransactionId,
     transactionMasterId,
-    voucherCategory,
-    clearingDate,
+    voucherCategory
+    // clearingDate
   } = voucherInfo || {};
 
   function totalDrCrAmountInWords() {
-    if (totalDrCrAmount) return toWords?.convert(totalDrCrAmount);
+    if (totalDrCrAmount) {
+      const amountToNumber = parseAmountToNumber(totalDrCrAmount);
+      return toWords?.convert(amountToNumber);
+    }
     return '';
   }
 
@@ -78,23 +78,31 @@ export default function ViewPostedUnPostedInvoiceDetails({
   });
 
   const headingsVoucherDetails = [
-    { label: 'Posting Key', className: 'w-25', key: 'postingKeyName' },
-    { label: 'Account No', className: 'w-25', key: 'accNo' },
-    { label: 'Account Name', className: 'w-25', key: 'accName' },
+    { label: 'Posting Key',  key: 'postingKeyName' },
+    { label: 'Account No',  key: 'accNo' },
+    { label: 'Account Name',  key: 'accName' },
     { label: 'SPGL', className: '', key: 'indicator' },
     {
       label: 'Dr. Amount',
-      className: 'w-25 text-end',
+      className: ' text-end',
       key: 'drAmount',
       render: (value) => amountFormatter(value)
     },
     {
       label: 'Cr. Amount',
-      className: 'w-25 text-end',
+      className: 'text-end',
       key: 'crAmount',
       render: (value) => amountFormatter(value)
     },
-    { label: 'Remarks/Note', className: 'w-25', key: 'accountParticular' }
+    {
+      label: 'Remarks/Note',
+      key: 'accountParticular',
+      style: {
+        maxWidth: '150px',
+        wordWrap: 'break-word',
+        whiteSpace: 'normal'
+      }
+    }
   ];
 
   const _handlePostTransaction = async () => {
@@ -193,12 +201,11 @@ export default function ViewPostedUnPostedInvoiceDetails({
                   Document Date - {formatDatewithMonth(transDate)}
                 </Badge>
               )}
-              {clearingDate && (
+              {/* {clearingDate && (
                 <Badge bg="primary" className="flex-grow-1">
-                  Document Date -{' '}
-                  {formatDatewithMonth(clearingDate)}
+                  Document Date - {formatDatewithMonth(clearingDate)}
                 </Badge>
-              )}
+              )} */}
               {voucherCategory && (
                 <Badge bg="secondary" className="flex-grow-1">
                   Document Type - {voucherCategory}
@@ -291,3 +298,4 @@ export default function ViewPostedUnPostedInvoiceDetails({
     </div>
   );
 }
+
