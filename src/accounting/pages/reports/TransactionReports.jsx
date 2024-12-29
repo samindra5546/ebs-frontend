@@ -99,7 +99,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 },
                 {},
                 {
-                  text: `Document Date: ${dateFormatterUTC(master?.clearingDate) || ''} `,
+                  text: `Document Date: ${dateFormatterUTC(master?.transDate) || ''} `,
                   alignment: 'center',
                   colSpan: 3
                 },
@@ -186,7 +186,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 
         const mainContent = {
           table: {
-            widths: ['*', '*', '*', '*', '*', '*', '*'],
+            widths: ['*', 65, '*', 10, 65, 65, '*'],
             headerRows: 1,
             body: [
               [
@@ -351,7 +351,8 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 const TransactionReports = () => {
   const { REPORT_TITLE_TXT, TRANSACTION_TXT } = BREADCRUMB_TEXT.report;
   const [query, setQuery] = useState(
-    `PostingStatus=both&FromDate=${getLastWeekDate()}&ToDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
+    `PostingStatus=both&FromDate=${getLastWeekDate()}&ToDate=${getCurrentDate()}&PostingType=both`
+    // `PostingStatus=both&FromDate=${getLastWeekDate()}&ToDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
   );
   const [showInSinglePage, setShowInSinglePage] = useState('yes');
   const [isTransactionReportEnabled, setIsTransactionReportEnabled] =

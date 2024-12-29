@@ -497,7 +497,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
           navigate('/ledger-report', {
             state: {
               filtering: {
-                dateFilter: queryParams?.dateFilter,
+                // dateFilter: queryParams?.dateFilter,
                 // isIgnoreZero: queryParams?.isIgnoreZero,
                 // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
 

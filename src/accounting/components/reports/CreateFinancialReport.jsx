@@ -34,7 +34,7 @@ const CreateFinancialReport = ({
       branchId: 2,
       accType: '',
       currentToDate: '',
-      dateFilter: 'vd',
+      // dateFilter: 'vd',
       isIgnoreClosingYear: false,
       isIgnoreZero: false,
       previousToDate: '',
@@ -53,7 +53,7 @@ const CreateFinancialReport = ({
       branchId: 2,
       currentToDate: '',
       currentFromDate: '',
-      dateFilter: 'vd',
+      // dateFilter: 'vd',
       isIgnoreClosingYear: false,
       isIgnoreZero: false,
       previousToDate: '',
@@ -67,7 +67,7 @@ const CreateFinancialReport = ({
       return {
         branchId: data?.branchId,
         accType: data?.accType,
-        dateFilter: data?.dateFilter,
+        // dateFilter: data?.dateFilter,
         currentToDate: formatDate(data?.currentToDate) ?? '',
         currentFromDate: formatDate(data?.currentFromDate) ?? '',
         previousToDate: formatDate(data?.previousToDate) ?? '',
@@ -80,7 +80,7 @@ const CreateFinancialReport = ({
       return {
         branchId: data?.branchId,
         accType: data?.accType,
-        dateFilter: data?.dateFilter,
+        // dateFilter: data?.dateFilter,
         currentToDate: formatDate(data?.currentToDate) ?? '',
         reportType: data?.reportType,
         isIgnoreClosingYear: data?.isIgnoreClosingYear,
@@ -109,7 +109,7 @@ const CreateFinancialReport = ({
   };
 
   const setISinitialValue = () => {
-    setValueIS('dateFilter', 'vd', { shouldDirty: true });
+    // setValueIS('dateFilter', 'vd', { shouldDirty: true });
     setValueIS('reportType', 'IS', { shouldDirty: true });
     setValueIS('isIgnoreZero', false, { shouldDirty: true });
     setValueIS('isIgnoreClosingYear', false, { shouldDirty: true });
@@ -117,7 +117,7 @@ const CreateFinancialReport = ({
   };
 
   const setBSinitialValue = () => {
-    setValueBS('dateFilter', 'vd', { shouldDirty: true });
+    // setValueBS('dateFilter', 'vd', { shouldDirty: true });
     setValueBS('reportType', 'BS', { shouldDirty: true });
     setValueBS('isIgnoreZero', false, { shouldDirty: true });
     setValueBS('isIgnoreClosingYear', false, { shouldDirty: true });
@@ -131,9 +131,9 @@ const CreateFinancialReport = ({
           shouldDirty: true
         });
         setValueIS('accType', filtering?.accType || '', { shouldDirty: true });
-        setValueIS('dateFilter', filtering?.dateFilter || '', {
-          shouldDirty: true
-        });
+        // setValueIS('dateFilter', filtering?.dateFilter || '', {
+        //   shouldDirty: true
+        // });
         setValueIS('currentToDate', filtering?.currentToDate || '', {
           shouldDirty: true
         });
@@ -164,7 +164,7 @@ const CreateFinancialReport = ({
           shouldDirty: true
         });
         setValueBS('accType', filtering?.accType || '', { shouldDirty: true });
-        setValueBS('dateFilter', 'vd', { shouldDirty: true });
+        // setValueBS('dateFilter', 'vd', { shouldDirty: true });
         setValueBS('currentToDate', filtering?.currentToDate || '', {
           shouldDirty: true
         });
