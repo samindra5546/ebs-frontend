@@ -225,8 +225,6 @@ const ConfigurationSetup = () => {
   });
 
   const handleFormSubmit = (data) => {
-    console.log('data', data);
-
     setIsSubmitted(true);
     const { configurationDetails, ...rest } = data;
 
@@ -369,13 +367,16 @@ const ConfigurationSetup = () => {
                                               error?.message && 'border-danger'
                                             } text-start mx-2`}
                                           />
+
+                                          {console.log(error)}
+
                                           {error &&
                                             Array.isArray(error) &&
-                                            error.map((error, index) => (
+                                            error.map((err, index) => (
                                               <p
                                                 className="text-danger m-0"
                                                 key={index}>
-                                                {error?.propertyName?.message}
+                                                {err?.propertyName?.message}
                                               </p>
                                             ))}
                                         </div>
