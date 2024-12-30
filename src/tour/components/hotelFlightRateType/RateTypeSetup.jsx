@@ -30,7 +30,7 @@ const RateTypeSetup = () => {
       code: yup
         .string()
         .trim()
-        .required('Rate Type code is required')
+        .required('Rate type code is required')
         .max(100, "Rate type code shouldn't be larger than 100 characters"),
       title: yup
         .string()
