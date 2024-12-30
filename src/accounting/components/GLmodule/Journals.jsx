@@ -1254,13 +1254,10 @@ const Journals = ({
   };
 
   const fnMaxValueDate = () => {
-    const transactionDate = getValues('transDate');
-
-    if (transactionDate) {
-      return new Date(transactionDate);
-    } else {
-      return new Date();
+    if (transDate?.data?.lastOpenDate) {
+      return new Date(transDate?.data?.lastOpenDate);
     }
+    return new Date();
   };
 
   const getSelectedValueGlName = (obj, index) => {
@@ -1961,17 +1958,17 @@ const Journals = ({
                                 label={field?.label}
                                 placeholder={field?.placeholder}
                                 disabled={field?.disabled}
-                                {...(field?.type === 'datePicker' && {
-                                  readOnly: field?.disabled,
-                                  canEdit: true
-                                  // onDateSelect: (data) =>
-                                  //   console.log(formatDate(data))
-                                })}
+                                // {...(field?.type === 'datePicker' && {
+                                //   readOnly: field?.disabled,
+                                //   canEdit: true
+                                //   // onDateSelect: (data) =>
+                                //   //   console.log(formatDate(data))
+                                // })}
                                 {...(field?.name === 'transDate' && {
                                   weekEnds: !yearInfo?.data?.weekendTransAllowed
                                     ? yearInfo?.data?.weekends
                                     : '',
-
+                                  canEdit: true, // allow keyboard input
                                   holidays: !yearInfo?.data?.holidayTransAllowed
                                     ? yearInfo?.data?.holidays
                                     : '',
