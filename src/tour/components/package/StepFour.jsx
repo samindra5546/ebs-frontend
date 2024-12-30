@@ -51,8 +51,7 @@ const StepFour = ({
     getValues,
     control,
     trigger,
-    formState: { errors, dirtyFields },
-    watch
+    formState: { errors, dirtyFields }
   } = useHookForm({
     schema: stepFourSchema({
       defaultMarkup: dataGeneralPolicy?.defaultMarkup,
