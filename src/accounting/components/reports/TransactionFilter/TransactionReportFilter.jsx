@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-
+import { MultiSelect } from 'react-multi-select-component';
 // import { transactionFilterData } from '../staticData';
+import styles from '../../../pages/chequeManagement/common.module.css';
 
 import {
   getCurrentDate,
@@ -16,12 +17,15 @@ import { useLocation } from 'react-router-dom';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import formatDate from '../../../utils/formatDate';
-import CommonInputFields from '../../common/CommonInputFields';
+import CommonInputFields, { Label } from '../../common/CommonInputFields';
 
 const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   const { setPage } = useAccUrlPagination();
   const location = useLocation();
   const { pathname } = location || {};
+  const isInitialized = useRef(false);
+
+  const [selected, setSelected] = useState([]);
 
   const postingKeyCategoryTypesMap = new Map([
     ['/supplier-invoice-list', 1],
@@ -45,26 +49,48 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   const url = typeId
     ? `${API.DOCUMENT_TYPES_DD}?typeId=${typeId}`
     : `${API.DOCUMENT_TYPES_DD}`;
-  const { data: { data: voucherTypesData = [] } = {} } = useGET(url);
 
+  const { data: { data: voucherTypesData = [] } = {} } = useGET(url);
   const voucherTypeDropDown = voucherTypesData?.map((item) => ({
-    name: `${item?.name}`,
-    id: item?.id
+    label: `${item?.name}`,
+    value: item?.id
   }));
+
+  useEffect(() => {
+    if (!isInitialized.current && voucherTypesData.length > 0) {
+      setSelected(voucherTypeDropDown);
+      reset({
+        ...initialValues,
+        voucherCategoryIds: voucherTypeDropDown.map((item) => item?.value)
+      });
+
+      // const selectedValues = voucherTypeDropDown?.map((item) => item?.value);
+      // setValue('voucherCategoryIds', selectedValues);
+
+      isInitialized.current = true;
+    }
+  }, [voucherTypesData, voucherTypeDropDown]);
 
   const initialValues = {
     fromDate: getLastWeekDate(),
     toDate: getCurrentDate(),
-    IsPosted: '',
+    isPosted: '',
     postingStatus: '',
-    voucherCategoryIds: '',
+    voucherCategoryIds: [],
     userId: '',
-    transactionNo: '',
+    transactionNo: ''
+  };
+
+  const handleSelection = (data) => {
+    setSelected(data);
+    const selectedValues = data?.map((item) => item?.value);
+    setValue('voucherCategoryIds', selectedValues);
   };
 
   const {
     handleSubmit,
     setValue,
+    getValues,
     reset,
     control,
     watch,
@@ -73,14 +99,40 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
     resolver: yupResolver(
       yup
         .object({
-          voucherCategoryIds: yup.string().required('Select One')
+          voucherCategoryIds: yup
+            .array()
+            .min(1, 'Select at least one option')
+            .required('This field is required')
+          // voucherCategoryIds: yup.string().required('Select One')
         })
         .required()
     ),
-    defaultValues: initialValues,
+    defaultValues: initialValues
   });
 
-  //   onSubmit
+  const buildQueryString = (params) => {
+    const queryString = Object.entries(params)
+      .filter(([key, value]) => {
+        // Exclude keys with empty values or arrays with no elements
+        if (Array.isArray(value)) {
+          return value.length > 0;
+        }
+        return value !== undefined && value !== null && value !== '';
+      })
+      .flatMap(([key, value]) => {
+        // Handle array values
+        if (Array.isArray(value)) {
+          return value.map(
+            (v) => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`
+          );
+        }
+        // Handle scalar values
+        return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
+      })
+      .join('&');
+    return queryString;
+  };
+
   const onSubmit = (data) => {
     const searchData = {
       ...data,
@@ -88,27 +140,35 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
       toDate: formatDate(data.toDate)
     };
 
-    const { postingStatus, ...rest } = searchData;
+    // console.log(buildQueryString(searchData));
+
+    // const { postingStatus, ...rest } = searchData;
 
     isEnabled(true);
-    const searchQuery = Object.entries(rest)
-      .filter((query = []) => Boolean(query[1]))
-      .map(([key, value]) => `${key}=${value}`)
-      .join('&');
+    // const searchQuery = Object.entries(rest)
+    //   .filter((query = []) => Boolean(query[1]))
+    //   .map(([key, value]) => `${key}=${value}`)
+    //   .join('&');
 
-    setQuery(searchQuery);
+    setQuery(buildQueryString(searchData));
     typeId ? null : setPage('1');
   };
 
   const handleReset = () => {
     isEnabled(true);
     reset();
-    setQuery(
-      // typeId ? '' :
-      `fromDate=${getLastWeekDate()}&toDate=${getCurrentDate()}`
-
-      // `PostingStatus=both&fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
+    const initiallySelectedValues = voucherTypeDropDown?.map(
+      (item) => item?.value
     );
+    setValue('voucherCategoryIds', initiallySelectedValues);
+    setSelected(voucherTypeDropDown);
+    // console.log(getValues());
+    // setQuery(
+    //   // typeId ? '' :
+    //   `fromDate=${getLastWeekDate()}&toDate=${getCurrentDate()}`
+    //   // `PostingStatus=both&fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
+    // );
+    setQuery(buildQueryString(getValues()));
     typeId ? null : setPage('1');
   };
 
@@ -142,7 +202,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
       // options: []
     },
     {
-      type: 'searchableDropdown',
+      type: 'multiselectDropdown',
       name: 'voucherCategoryIds', //VoucherCategoryIds
       label: 'Document Type',
       dataLabel: 'name',
@@ -231,32 +291,76 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
         <Row>
           {fields?.map((field) => (
             <Col key={field?.name} xs={12} sm={12} lg={6} xl={4} xxl={4}>
-              <CommonInputFields
-                control={control}
-                type={field?.type}
-                name={field?.name}
-                label={field?.label}
-                placeholder={field?.placeholder}
-                // disabled={field?.disabled}
-                // required={field?.required}
-                // floatingLabel={field?.floatingLabel}
-                // noBottomMargin={field?.noBottomMargin}
-                errors={errors}
-                {...(field?.type === 'searchableDropdown' && {
-                  labelKey: field?.dataLabel,
-                  valueKey: field?.dataValue,
-                  options: field?.options,
-                  isClearable: true,
-                  onChangeHandler: (data) =>
-                    handleSearchableDropdown(data, field)
-                })}
-                {...(field?.type === 'datePicker' && {
-                  canEdit: true,
-                  min: field?.name === 'toDate' ? new Date(fromDate) : '',
-                  onDateSelect: (e) => handleDatePickerChange(e, field?.name)
-
-                })}
-              />
+              {field?.type === 'multiselectDropdown' ? (
+                <Row>
+                  {field?.label && (
+                    <Col xs={4}>
+                      <Label label={field?.label} required={false} />
+                    </Col>
+                  )}
+                  <Col xs={field?.label ? 8 : 12}>
+                    <MultiSelect
+                      options={
+                        voucherTypeDropDown?.length > 0
+                          ? voucherTypeDropDown
+                          : []
+                      }
+                      // isOpen={true}
+                      className={`${styles.rmsc}`}
+                      value={selected}
+                      onChange={handleSelection}
+                      // isCreatable={true}
+                      overrideStrings={{
+                        selectSomeItems: 'Select one or more',
+                        allItemsAreSelected: 'All are selected'
+                      }}
+                      ClearSelectedIcon={null}
+                      valueRenderer={() => {
+                        if (
+                          selected?.length > 0 &&
+                          voucherTypeDropDown?.length > 0 &&
+                          selected?.length !== voucherTypeDropDown?.length
+                        )
+                          return `${selected?.length} Selected out of ${voucherTypeDropDown?.length}`;
+                        else return;
+                      }}
+                    />
+                    {errors?.voucherCategoryIds && (
+                      <p
+                        className="text-danger m-0"
+                        style={{ fontSize: '0.865rem' }}>
+                        {errors?.voucherCategoryIds?.message}
+                      </p>
+                    )}
+                  </Col>
+                </Row>
+              ) : (
+                <CommonInputFields
+                  control={control}
+                  type={field?.type}
+                  name={field?.name}
+                  label={field?.label}
+                  placeholder={field?.placeholder}
+                  // disabled={field?.disabled}
+                  // required={field?.required}
+                  // floatingLabel={field?.floatingLabel}
+                  // noBottomMargin={field?.noBottomMargin}
+                  errors={errors}
+                  {...(field?.type === 'searchableDropdown' && {
+                    labelKey: field?.dataLabel,
+                    valueKey: field?.dataValue,
+                    options: field?.options,
+                    isClearable: true,
+                    onChangeHandler: (data) =>
+                      handleSearchableDropdown(data, field)
+                  })}
+                  {...(field?.type === 'datePicker' && {
+                    canEdit: true,
+                    min: field?.name === 'toDate' ? new Date(fromDate) : '',
+                    onDateSelect: (e) => handleDatePickerChange(e, field?.name)
+                  })}
+                />
+              )}
             </Col>
           ))}
         </Row>
@@ -268,14 +372,16 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
               type="reset"
               className="btn btn-danger px-3"
               onClick={handleReset}
-              disabled={!isDirty}>
+              // disabled={!isDirty}
+            >
               Reset
             </button>
 
             <button
               type="submit"
               className="btn btn-primary px-3"
-              disabled={!isDirty}>
+              // disabled={!isDirty}
+            >
               Filter
             </button>
           </div>
@@ -286,3 +392,4 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
 };
 
 export default TransactionReportFilter;
+

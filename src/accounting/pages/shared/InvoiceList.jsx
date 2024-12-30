@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Button, Form, Tab, Tabs } from 'react-bootstrap';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
@@ -237,6 +237,7 @@ export default function InvoiceList() {
     },
     { label: 'Entry User', className: 'w-25', key: 'entryBy' }
   ];
+  const isInitialized = useRef(false);
 
   const [key, setKey] = useState(unPostedTab);
   // const [isView, setIsView] = useState(false);
@@ -254,6 +255,9 @@ export default function InvoiceList() {
   const [attachmentFiles, setAttachmentFiles] = useState([]);
   const [isPosted, setIsPosted] = useState(false);
 
+  const baseURL = `${API.ModuleWiseTransactionReport}`;
+  const [searchURL, setSearchURL] = useState('');
+
   const navigate = useNavigate();
   const { userData } = useUserContext();
   const [show, setShow] = useState(false);
@@ -269,49 +273,73 @@ export default function InvoiceList() {
   });
 
   const voucherIdList = voucherIdsData?.data?.map((item) => item?.id);
+  const allVoucherIDs = convertArrayToQueryString(
+    'voucherCategoryIds',
+    voucherIdList
+  );
 
-  const { data: PostedUnPostedData } = useGET(API.DOCUMENT_TYPES_DD, {
-    typeId: currentPostingKeyCategoryId
-  });
+  function convertArrayToQueryString(key, array) {
+    if (Array.isArray(array) && array.length > 0) {
+      return array
+        .map(
+          (value) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+        )
+        .join('&');
+    }
+    return '';
+  }
 
-  const voucherIdListParams = () => {
-    if (!voucherIdList?.length > 0) return '';
+  // const { data: PostedUnPostedData } = useGET(API.DOCUMENT_TYPES_DD, {
+  //   typeId: currentPostingKeyCategoryId
+  // });
 
-    let paramText = voucherIdList
-      ?.map((id) => `voucherCategoryIds=${id}`)
-      ?.join('&');
-    return `${paramText}`;
-  };
+  // const voucherIdListParams = () => {
+  //   if (!voucherIdList?.length > 0) return '';
 
-  const formatObjectParams = (obj) => {
-    const filteredObj = Object.fromEntries(
-      Object.entries(obj).filter(([_, value]) => value != null && value !== '')
-    );
+  //   let paramText = voucherIdList
+  //     ?.map((id) => `voucherCategoryIds=${id}`)
+  //     ?.join('&');
+  //   return `${paramText}`;
+  // };
 
-    return Object.keys(filteredObj).length > 0 ? filteredObj : null;
-  };
+  // const formatObjectParams = (obj) => {
+  //   const filteredObj = Object.fromEntries(
+  //     Object.entries(obj).filter(([_, value]) => value != null && value !== '')
+  //   );
+
+  //   return Object.keys(filteredObj).length > 0 ? filteredObj : null;
+  // };
 
   //search and get all URL
-  const url =
-    Object.values(searchValues)?.length > 0
-      ? `${API.ModuleWiseTransactionReport}`
-      : `${API.ModuleWiseTransactionReport}?fromDate=${getLastWeekDate()}&toDate=${getCurrentDate()}${voucherIdListParams() ? `&${voucherIdListParams()}` : ''}`;
+  // const url =
+  //   Object.values(searchValues)?.length > 0
+  //     ? `${API.ModuleWiseTransactionReport}`
+  //     : `${API.ModuleWiseTransactionReport}?fromDate=${getLastWeekDate()}&toDate=${getCurrentDate()}${voucherIdListParams() ? `&${voucherIdListParams()}` : ''}`;
 
-  const { data, isLoading, isError, error, refetch } = useGET(
-    url,
+  const { data, isLoading, refetch } = useGET(
+    searchURL,
     {
-      ...formatObjectParams(searchValues),
+      // ...formatObjectParams(searchValues),
       pageNumber: page,
       pageSize: size,
       isPosted
     },
-    !!(voucherIdList?.length > 0)
+    // null,
+    !!searchURL
     // !!voucherIdListParams() || Object.values(searchValues)?.length > 0
   );
 
-  const { data: { data: usersData = [] } = {} } = useQuery([
-    '/api/User/DropdownForUsers'
-  ]);
+  useEffect(() => {
+    if (!isInitialized.current && voucherIdList?.length > 0) {
+      const initialReqURL = `${baseURL}?fromDate=${getLastWeekDate()}&toDate=${getCurrentDate()}`;
+      setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
+      isInitialized.current = true;
+    }
+  }, [voucherIdList]);
+
+  // const { data: { data: usersData = [] } = {} } = useQuery([
+  //   '/api/User/DropdownForUsers'
+  // ]);
 
   // const searchFields = [
   //   {
@@ -369,23 +397,24 @@ export default function InvoiceList() {
   }
 
   const handleExport = () => {
-    const netValues =
-      Object.values(searchValues)?.length > 0
-        ? searchValues
-        : { voucherCategoryIds: voucherIdList };
+    return;
+    // const netValues =
+    //   Object.values(searchValues)?.length > 0
+    //     ? searchValues
+    //     : { voucherCategoryIds: voucherIdList };
 
-    const searchValue = {
-      ...netValues,
-      isBranchWise: true,
-      isUserWise: false,
-      isPosted
-    };
+    // const searchValue = {
+    //   ...netValues,
+    //   isBranchWise: true,
+    //   isUserWise: false,
+    //   isPosted
+    // };
 
-    downloadExcel(
-      allTransaction,
-      ensureArrayForKey(searchValue, 'voucherCategoryIds'),
-      fileName()
-    );
+    // downloadExcel(
+    //   allTransaction,
+    //   ensureArrayForKey(searchValue, 'voucherCategoryIds'),
+    //   fileName()
+    // );
   };
 
   function handleAddBtn() {
@@ -542,29 +571,29 @@ export default function InvoiceList() {
     invoicePostMutate(postData);
   };
 
-  const hasKeyVoucherCategoryIds = (queryString) => {
-    const urlParams = new URLSearchParams(queryString);
-    return urlParams.has('voucherCategoryIds');
-  };
+  // const hasKeyVoucherCategoryIds = (queryString) => {
+  //   const urlParams = new URLSearchParams(queryString);
+  //   return urlParams.has('voucherCategoryIds');
+  // };
 
-  function parseQueryString(queryString) {
-    if (!queryString) return;
+  // function parseQueryString(queryString) {
+  //   if (!queryString) return;
 
-    let urlQueryString = queryString;
-    if (!hasKeyVoucherCategoryIds(queryString)) {
-      urlQueryString = `${urlQueryString}&${voucherIdListParams()}`;
-      // console.log(urlQueryString)
-    }
+  //   let urlQueryString = queryString;
+  //   if (!hasKeyVoucherCategoryIds(queryString)) {
+  //     urlQueryString = `${urlQueryString}&${voucherIdListParams()}`;
+  //     // console.log(urlQueryString)
+  //   }
 
-    const params = urlQueryString.split('&');
-    const result = {};
+  //   const params = urlQueryString.split('&');
+  //   const result = {};
 
-    params.forEach((param) => {
-      const [key, value] = param.split('=');
-      result[key] = value;
-    });
-    return result;
-  }
+  //   params.forEach((param) => {
+  //     const [key, value] = param.split('=');
+  //     result[key] = value;
+  //   });
+  //   return result;
+  // }
 
   // const hasOnlyInitialFromDateAndToDate = (queryString) => {
   //   const urlParams = new URLSearchParams(queryString);
@@ -580,33 +609,35 @@ export default function InvoiceList() {
   //   );
   // };
 
-  const hasOnlyInitialFromDateAndToDate = (queryString) => {
-    const urlParams = new URLSearchParams(queryString);
-    const allowedKeys = ['fromDate', 'toDate'];
-    const queryKeys = Array.from(urlParams.keys());
-    const queryValues = Array.from(urlParams.values());
+  // const hasOnlyInitialFromDateAndToDate = (queryString) => {
+  //   const urlParams = new URLSearchParams(queryString);
+  //   const allowedKeys = ['fromDate', 'toDate'];
+  //   const queryKeys = Array.from(urlParams.keys());
+  //   const queryValues = Array.from(urlParams.values());
 
-    const lastWeekAndCurrentDates = [getLastWeekDate(), getCurrentDate()];
+  //   const lastWeekAndCurrentDates = [getLastWeekDate(), getCurrentDate()];
 
-    const areValuesEqual =
-      queryValues.length === lastWeekAndCurrentDates.length &&
-      queryValues.every(
-        (value, index) => value === lastWeekAndCurrentDates[index]
-      );
+  //   const areValuesEqual =
+  //     queryValues.length === lastWeekAndCurrentDates.length &&
+  //     queryValues.every(
+  //       (value, index) => value === lastWeekAndCurrentDates[index]
+  //     );
 
-    if (!areValuesEqual) {
-      return false;
-    }
+  //   if (!areValuesEqual) {
+  //     return false;
+  //   }
 
-    return (
-      queryKeys.length === 2 &&
-      queryKeys.every((key) => allowedKeys.includes(key))
-    );
-  };
+  //   return (
+  //     queryKeys.length === 2 &&
+  //     queryKeys.every((key) => allowedKeys.includes(key))
+  //   );
+  // };
 
-  const getSearchValues = (data) => {
-    if (hasOnlyInitialFromDateAndToDate(data)) setSearchValues({});
-    else setSearchValues(parseQueryString(data) ?? {});
+  const getSearchValues = (queryString) => {
+    // console.log(`${baseURL}?${queryString}`);
+    setSearchURL(`${baseURL}?${queryString}`);
+    // if (hasOnlyInitialFromDateAndToDate(data)) setSearchValues({});
+    // else setSearchValues(parseQueryString(data) ?? {});
   };
 
   const downloadPermissionResolver = () => {
@@ -775,3 +806,4 @@ export default function InvoiceList() {
     </Fragment>
   );
 }
+
