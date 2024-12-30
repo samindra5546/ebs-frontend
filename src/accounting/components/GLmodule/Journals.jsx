@@ -351,8 +351,9 @@ const Journals = ({
 
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
-    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true&isActive=true&isReconGL=false`) ??
-    {};
+    useGET(
+      `${API.GlCode}?allowedTransaction=M&getAll=true&isActive=true&isReconGL=false`
+    ) ?? {};
 
   useEffect(() => {
     const temp = allGL?.map((item) => ({ ...item }));
@@ -1960,7 +1961,6 @@ const Journals = ({
                                 label={field?.label}
                                 placeholder={field?.placeholder}
                                 disabled={field?.disabled}
-                                // readOnly={field?.disabled} // only for date picker
                                 {...(field?.type === 'datePicker' && {
                                   readOnly: field?.disabled,
                                   canEdit: true
