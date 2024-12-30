@@ -26,6 +26,8 @@ import {
 } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import moment from 'moment';
+import { DevTool } from '@hookform/devtools';
+import PropertyName from './PropertyName';
 
 const ConfigurationSetup = () => {
   const { state } = useLocation();
@@ -225,6 +227,8 @@ const ConfigurationSetup = () => {
   });
 
   const handleFormSubmit = (data) => {
+    console.log({ data });
+
     setIsSubmitted(true);
     const { configurationDetails, ...rest } = data;
 
@@ -287,6 +291,7 @@ const ConfigurationSetup = () => {
       <CreateOrBackToList path="/hf-configuration" type={'list'} />
 
       <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
+        {/* <DevTool control={control} placement="bottom-right" /> */}
         <div className="">
           <div className="card">
             <div className="card-body">
@@ -327,120 +332,9 @@ const ConfigurationSetup = () => {
                     </div>
                   )}
 
+                  <PropertyName control={control} index={index} />
+
                   <div className="row">
-                    <div className="col-lg-12 mb-3">
-                      <div key={field.id}>
-                        <Controller
-                          control={control}
-                          name={`configurationDetails.${index}.propertyNames`}
-                          render={({ field, fieldState: { error } }) => (
-                            <div>
-                              <div className={``}>
-                                {field.value?.map((name, subIndex) => {
-                                  return (
-                                    <div
-                                      key={subIndex}
-                                      className="row justify-content-between">
-                                      <div className="col-lg-2 mb-2">
-                                        <FormLabel
-                                          title="Property Name"
-                                          id={name}
-                                          required={true}
-                                        />
-                                      </div>
-
-                                      <div className="col-lg-4">
-                                        <div className="position-relative w-100 d-flex">
-                                          <input
-                                            id={name.propertyName}
-                                            name={`configurationDetails.${index}.propertyNames.${subIndex}.propertyName`}
-                                            type="text"
-                                            value={name.propertyName || ''}
-                                            onChange={(e) => {
-                                              const newValue = [...field.value];
-                                              newValue[subIndex].propertyName =
-                                                e.target.value;
-                                              field.onChange(newValue);
-                                            }}
-                                            placeholder={`Property Name ${subIndex + 1}`}
-                                            className={`form-control ${
-                                              error?.message && 'border-danger'
-                                            } text-start mx-2`}
-                                          />
-
-                                          {console.log(error)}
-
-                                          {error &&
-                                            Array.isArray(error) &&
-                                            error.map((err, index) => (
-                                              <p
-                                                className="text-danger m-0"
-                                                key={index}>
-                                                {err?.propertyName?.message}
-                                              </p>
-                                            ))}
-                                        </div>
-                                      </div>
-                                      <div className="col-lg-6">
-                                        <div className="position-relative w-100 d-flex justify-content-end">
-                                          <div className="d-flex justify-content-end">
-                                            {field.value.length > 1 && (
-                                              <button
-                                                type="button"
-                                                onClick={() => {
-                                                  const newValue = [
-                                                    ...field.value
-                                                  ];
-                                                  newValue.splice(subIndex, 1);
-                                                  field.onChange(newValue);
-                                                }}
-                                                className="btn btn-danger">
-                                                Remove
-                                              </button>
-                                            )}
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-
-                              <div className="d-flex justify-content-end">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    field.onChange([
-                                      ...field.value,
-                                      { propertyName: '' }
-                                    ])
-                                  }
-                                  className="btn btn-primary m-2">
-                                  Add Property Name
-                                </button>
-                              </div>
-                            </div>
-                          )}
-                        />
-                      </div>
-                    </div>
-                    {/* <div className="row">
-                      <div className="col-lg-6 mb-3 d-flex gap-2">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="withFlight">
-                          Price Include Vat & Tax
-                        </label>
-                        <input
-                          role="switch"
-                          className="form-check-input mt-2"
-                          type="checkbox"
-                          {...register(
-                            `configurationDetails.${index}.vatTaxInclude`
-                          )}
-                        />
-                      </div>
-                    </div> */}
                     <div className="col-lg-6 mb-3">
                       <div className="d-flex align-items-center gap-5">
                         <FormLabel title="Price Include VAT & Tax" />
