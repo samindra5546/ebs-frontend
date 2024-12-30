@@ -103,10 +103,10 @@ const ConfigurationSetup = () => {
           .date()
           .required('Valid to date is required')
           .typeError('Valid to date must be a valid date')
-          .min(yup.ref('validFrom'), 'Valid To must be after Valid From')
+          .min(yup.ref('validFrom'), 'Valid to must be after Valid From')
           .test(
             'is-after-or-equal',
-            'Valid To date must be after or equal to Valid From date',
+            'Valid to date must be after or equal to valid from date',
             function (value) {
               const { validFrom } = this.parent;
 
@@ -126,8 +126,8 @@ const ConfigurationSetup = () => {
 
         propertyCategory: yup
           .string()
-          .required('Property Category is required'),
-        departureDay: yup.string().required('Departure Day is required'),
+          .required('Property category is required'),
+        departureDay: yup.string().required('Departure day is required'),
         vatTaxInclude: yup.boolean().required(),
         withFlight: yup.boolean().required(),
         configurationChildWiseRates: yup.object().shape({
@@ -162,22 +162,22 @@ const ConfigurationSetup = () => {
               yup.object().shape({
                 departAirName: yup
                   .string()
-                  .required('Departure Airline is required'),
+                  .required('Departure airline is required'),
                 departFlightNumber: yup
                   .string()
-                  .required('Departure Flight Number is required'),
+                  .required('Departure flight number is required'),
                 departFlightTime: yup
                   .string()
-                  .required('Departure Flight Time is required'),
+                  .required('Departure flight time is required'),
                 arrivalAirName: yup
                   .string()
-                  .required('Arrival Airline Name is required'),
+                  .required('Arrival airline name is required'),
                 arrivalFlightNumber: yup
                   .string()
-                  .required('Arrival Flight Number is required'),
+                  .required('Arrival flight number is required'),
                 arrivalFlightTime: yup
                   .string()
-                  .required('Arrival Flight Time is required')
+                  .required('Arrival flight time is required')
               }),
             otherwise: () => yup.object().shape({})
           })
@@ -330,24 +330,22 @@ const ConfigurationSetup = () => {
 
                   <PropertyName control={control} index={index} />
 
-
                   <div className="row">
-                  <div className="col-md-6">
-
-                    <CustomCheck
-                      type="switch"
-                      label="Price Include VAT & Tax"
-                      name={`configurationDetails.${index}.vatTaxInclude`}
-                      control={control}
-                      options={[
-                        { label: 'True', value: true },
-                        { label: 'False', value: false }
-                      ]}
-                      isSwitchSingleItem
-                      inlineLabel
-                      isRequired
-                    />
-                  </div>
+                    <div className="col-md-6">
+                      <CustomCheck
+                        type="switch"
+                        label="Price Include VAT & Tax"
+                        name={`configurationDetails.${index}.vatTaxInclude`}
+                        control={control}
+                        options={[
+                          { label: 'True', value: true },
+                          { label: 'False', value: false }
+                        ]}
+                        isSwitchSingleItem
+                        inlineLabel
+                        isRequired
+                      />
+                    </div>
                     {/* <div className="col-lg-6 mb-3">
                       <div className="d-flex align-items-center gap-5">
                         <FormLabel title="Price Include VAT & Tax" />
