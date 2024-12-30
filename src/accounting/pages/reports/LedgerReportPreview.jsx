@@ -136,23 +136,28 @@ const LedgerReportPreview = ({ params }) => {
       key: 'transactionDate',
       render: (value) => dateFormatter(value)
     },
-    {
-      label: 'Clearing Date',
-      className: 'w-auto',
-      key: 'valueDate',
-      render: (value) => dateFormatter(value)
-    },
+    // {
+    //   label: 'Clearing Date',
+    //   className: 'w-auto',
+    //   key: 'valueDate',
+    //   render: (value) => dateFormatter(value)
+    // },
     {
       label: 'Document No',
       className: 'w-auto',
       key: 'transNo'
     },
+    // {
+    //   label: 'Account No',
+    //   className: 'w-auto',
+    //   key: 'accountNo'
+    // },
+    // { label: 'Account Name', className: 'w-auto', key: 'accName' },
     {
-      label: 'Account No',
+      label: 'Document Type',
       className: 'w-auto',
-      key: 'accountNo'
+      key: 'docTypeName'
     },
-    { label: 'Account Name', className: 'w-auto', key: 'accName' },
     {
       label: 'Dr Amount',
       className: 'w-auto text-end',
@@ -177,6 +182,16 @@ const LedgerReportPreview = ({ params }) => {
         return `${amount} ${transactionType}`;
       }
       // render: (value) => amountFormatter(value)
+    },
+    {
+      label: 'Currency',
+      className: 'w-auto',
+      key: 'currency'
+    },
+    {
+      label: 'Narration',
+      className: 'w-auto',
+      key: 'narration'
     }
     // {
     //   label: 'TNX Type',
@@ -253,14 +268,14 @@ const LedgerReportPreview = ({ params }) => {
       fillColor: '#9568ff',
       border: [false, false, false, false]
     },
-    {
-      text: 'Clearing Date',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
+    // {
+    //   text: 'Clearing Date',
+    //   bold: true,
+    //   alignment: 'center',
+    //   color: '#fff',
+    //   fillColor: '#9568ff',
+    //   border: [false, false, false, false]
+    // },
     {
       text: 'Document No',
       bold: true,
@@ -270,21 +285,29 @@ const LedgerReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Account No',
+      text: 'Document Type',
       bold: true,
       alignment: 'center',
       color: '#fff',
       fillColor: '#9568ff',
       border: [false, false, false, false]
     },
-    {
-      text: 'Account Name',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
+    // {
+    //   text: 'Account No',
+    //   bold: true,
+    //   alignment: 'center',
+    //   color: '#fff',
+    //   fillColor: '#9568ff',
+    //   border: [false, false, false, false]
+    // },
+    // {
+    //   text: 'Account Name',
+    //   bold: true,
+    //   alignment: 'center',
+    //   color: '#fff',
+    //   fillColor: '#9568ff',
+    //   border: [false, false, false, false]
+    // },
     {
       text: 'Dr Amount',
       bold: true,
@@ -308,6 +331,22 @@ const LedgerReportPreview = ({ params }) => {
       color: '#fff',
       fillColor: '#9568ff',
       border: [false, false, false, false]
+    },
+    {
+      text: 'Currency',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Narration',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
     }
     // {
     //   text: 'TNX Type',
@@ -323,11 +362,14 @@ const LedgerReportPreview = ({ params }) => {
     ({
       transNo,
       transactionDate,
-      valueDate,
-      accountNo,
-      accName,
+      // valueDate,
+      // accountNo,
+      // accName,
       transactionAmount,
-      runningBalance
+      runningBalance,
+      docTypeName = '',
+      narration = '',
+      currency = ''
       // accTypeId
     }) => {
       const { transactionType, amount } = formatTransaction(
@@ -336,10 +378,13 @@ const LedgerReportPreview = ({ params }) => {
       );
       return {
         transactionDate: dateFormatter(transactionDate) || '',
-        valueDate: dateFormatter(valueDate) || '',
+        // valueDate: dateFormatter(valueDate) || '',
         transNo: transNo || '',
-        accountNo: accountNo || '',
-        accName: accName || '',
+        // accountNo: accountNo || '',
+        docTypeName: docTypeName || '',
+        narration: narration || '',
+        currency: currency || '',
+        // accName: accName || '',
         drAmount:
           transactionAmount > 0 ? amountFormatter(transactionAmount) : 0,
         crAmount:
@@ -362,22 +407,27 @@ const LedgerReportPreview = ({ params }) => {
         text: item['transactionDate'],
         alignment: ''
       },
-      {
-        text: item['valueDate'],
-        alignment: ''
-      },
+      // {
+      //   text: item['valueDate'],
+      //   alignment: ''
+      // },
       {
         text: item['transNo'],
         alignment: ''
       },
+
       {
-        text: item['accountNo'],
+        text: item['docTypeName'],
         alignment: ''
       },
-      {
-        text: item['accName'],
-        alignment: ''
-      },
+      // {
+      //   text: item['accountNo'],
+      //   alignment: ''
+      // },
+      // {
+      //   text: item['accName'],
+      //   alignment: ''
+      // },
       {
         text: item['drAmount'],
         alignment: 'right'
@@ -389,6 +439,14 @@ const LedgerReportPreview = ({ params }) => {
       {
         text: `${item['runningBalance']} ${item['transactionType']}`,
         alignment: 'right'
+      },
+      {
+        text: item['currency'],
+        alignment: ''
+      },
+      {
+        text: item['narration'],
+        alignment: ''
       }
       // {
       //   text: item['transactionType'],
@@ -398,11 +456,9 @@ const LedgerReportPreview = ({ params }) => {
     [
       {},
       {},
-      {},
-      {},
       {
         text: 'Total',
-        alignment: '',
+        alignment: 'right',
         bold: true
       },
       {
@@ -415,6 +471,8 @@ const LedgerReportPreview = ({ params }) => {
         alignment: 'right',
         bold: true
       },
+      {},
+      {},
       {}
     ]
   ];
@@ -522,7 +580,7 @@ const LedgerReportPreview = ({ params }) => {
         fontSize: 8,
         table: {
           headerRows: 1,
-          widths: [55, 55, 100, 70, '*', 70, 70, 75],
+          widths: [55, 55, '*', 70, 70, 70, 55, '*'],
           // heights: [20, 50, 70],
 
           body: tableBody
@@ -684,7 +742,7 @@ const LedgerReportPreview = ({ params }) => {
               isActionSticky>
               {dataArr?.length > 0 && (
                 <tr>
-                  <td colSpan={6} className="text-end">
+                  <td colSpan={4} className="text-end">
                     <strong>Total</strong>
                   </td>
                   <td className="text-end">
