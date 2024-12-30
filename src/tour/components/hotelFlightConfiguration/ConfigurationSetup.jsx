@@ -159,8 +159,7 @@ const ConfigurationSetup = () => {
               yup.object().shape({
                 departAirName: yup
                   .string()
-                  .required('Departure Airline is required')
-                  .max(50, 'Departure Airline Name is 50 characters at most'),
+                  .required('Departure Airline is required'),
                 departFlightNumber: yup
                   .string()
                   .required('Departure Flight Number is required'),
@@ -169,8 +168,7 @@ const ConfigurationSetup = () => {
                   .required('Departure Flight Time is required'),
                 arrivalAirName: yup
                   .string()
-                  .required('Arrival Airline Name is required')
-                  .max(50, 'Arrival Flight Name is 50 characters at most'),
+                  .required('Arrival Airline Name is required'),
                 arrivalFlightNumber: yup
                   .string()
                   .required('Arrival Flight Number is required'),
