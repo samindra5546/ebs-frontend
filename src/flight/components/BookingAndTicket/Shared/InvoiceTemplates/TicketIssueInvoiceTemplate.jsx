@@ -1,7 +1,8 @@
 import React, { forwardRef, useMemo } from 'react';
 import Barcode from 'react-barcode';
-import FirstTripLogoRed from '../../../../../images/logo/firsttrip-red-logo.svg';
+import FirstTripLogoRed from '../../../../../images/logo/firsttrip-red-logo.png';
 import { invoiceDateFormatter } from '../../../../../utilities/dateFormatter';
+import AddOns from './Common/AddOns';
 import BaggageAllowence from './Common/BaggageAllowence';
 import ContactUser from './Common/ContactUser';
 import FlightItinenary from './Common/FlightItinenary';
@@ -17,10 +18,15 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         <div className="row">
           <div className="col-6 d-flex flex-column align-items-start">
             <div className="brand-logo-container">
-              <img className="w-100" src={FirstTripLogoRed} alt="brand-logo" />
+              <img
+                height={43}
+                width={197}
+                src={FirstTripLogoRed}
+                alt="brand-logo"
+              />
             </div>
             <table className="mt-3">
-              <thead className='d-none'>
+              <thead className="d-none">
                 <tr>
                   <th></th>
                 </tr>
@@ -62,8 +68,8 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
               />
 
               <div className="d-flex justify-content-end align-items-center gap-2">
-                <h6 className="fw-normal mb-1">PNR</h6>
-                <h3 className="text-black">{ticketData?.pnr ?? 'N/A'}</h3>
+                <h6 className="fw-normal mb-0">PNR</h6>
+                <h3 className="text-black mb-0">{ticketData?.pnr ?? 'N/A'}</h3>
               </div>
             </div>
             <h3 className="font-w600 text-accent">Flights</h3>
@@ -71,7 +77,7 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         </div>
         {/* Passenger Info */}
         {!!ticketData?.passengerInfos?.length && (
-          <div className="break-avoid">
+          <div className="break-avoid mt-n3">
             <SectionHeader headerText="Passenger Info" />
             <PassengerInfo passengerList={ticketData?.passengerInfos} />
           </div>
@@ -84,9 +90,9 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
           </div>
         )}
 
-        {/* Flight Itinenary */}
+        {/* Flight Itinerary */}
         <div className="break-avoid">
-          <SectionHeader headerText="Itinenary" />
+          <SectionHeader headerText="Itinerary" />
         </div>
 
         <div className="break-avoid">
@@ -110,11 +116,19 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
           })}
         </div>
 
-        {/* Baggage Allowence */}
+        {/* Baggage Allowance */}
         {!!ticketData?.itineraries?.length && (
           <BaggageAllowence flightSegmentData={ticketData?.itineraries} />
         )}
-        
+
+        {/* Add-ons section */}
+        {!!ticketData?.bookingAddOns?.length && (
+          <div className="break-avoid">
+            <SectionHeader headerText="Add On's" />
+            <AddOns addOnsInfo={ticketData?.bookingAddOns} />
+          </div>
+        )}
+
         {/* Order Details */}
         <div className="break-avoid">
           <SectionHeader headerText="Order Details" />

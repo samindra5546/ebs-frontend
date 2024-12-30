@@ -150,6 +150,22 @@ const InvalidTickets = () => {
       field: 'tripType'
     },
     {
+      field: 'mealAddOns',
+      headerName: 'Meal'
+    },
+    {
+      field: 'wheelChairAddOns',
+      headerName: 'Wheelchair'
+    },
+    {
+      field: 'travelInsuranceAddOns',
+      headerName: 'Travel Insurance'
+    },
+    {
+      field: 'emiAddOns',
+      headerName: 'EMI'
+    },
+    {
       field: 'customerStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
@@ -192,7 +208,8 @@ const InvalidTickets = () => {
               </Link>
             </PermissionWrapper>
 
-            <PermissionWrapper componentCode={FlightComponentCode?.MarkAsCancelled}>
+            <PermissionWrapper
+              componentCode={FlightComponentCode?.MarkAsCancelled}>
               <button
                 className="btn btn-danger shadow btn-xs p-0 sharp"
                 title="Cancel"

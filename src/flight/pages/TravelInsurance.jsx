@@ -10,6 +10,7 @@ import ReactSelectInputController from '../../common/components/FormComponents/R
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
@@ -45,7 +46,7 @@ const TravelInsurance = () => {
 
   //getting suppliers
   const { data: { data: allSuppliers = [] } = {} } = useQuery([
-    'api/TravelInsurance/DropdownForSuppliers'
+    '/api/CommonDropdown/DropdownForCommonSuppliers'
   ]);
 
   //POST Add travel insurance
@@ -119,6 +120,18 @@ const TravelInsurance = () => {
         } else {
           return yup.string().trim().required('Image is required');
         }
+      }),
+      mobileImageUrl: yup.lazy((value) => {
+        if (typeof value === 'object') {
+          return yup
+            .mixed()
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
+            })
+            .required('Mobile Image is required');
+        } else {
+          return yup.string().trim().required('Mobile Image is required');
+        }
       })
     })
     .required();
@@ -144,7 +157,19 @@ const TravelInsurance = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
-            .required('Image is required');
+            .required('Mobile Image is required');
+        } else {
+          return yup.string().trim().notRequired();
+        }
+      }),
+      mobileImageUrl: yup.lazy((value) => {
+        if (typeof value === 'object') {
+          return yup
+            .mixed()
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
+            })
+            .required('Mobile Image is required');
         } else {
           return yup.string().trim().notRequired();
         }
@@ -159,14 +184,17 @@ const TravelInsurance = () => {
       travelInsuranceId ? travelInsurance_update_schema : travelInsurance_schema
     ),
     defaultValues: {
-      imageUrl: undefined
+      imageUrl: undefined,
+      mobileImageUrl: undefined
     }
   });
 
   const onSubmit = (data) => {
     const payload = {
       ...data,
-      imageUrl: typeof data.imageUrl === 'object' ? data.imageUrl : null
+      imageUrl: typeof data.imageUrl === 'object' ? data.imageUrl : null,
+      mobileImageUrl:
+        typeof data.mobileImageUrl === 'object' ? data.mobileImageUrl : null
     };
 
     if (travelInsuranceId) {
@@ -252,6 +280,19 @@ const TravelInsurance = () => {
       }
     },
     {
+      name: 'mobileImageUrl',
+      label: 'Mobile Image',
+      required: true,
+      controller: ImageInputController,
+      inputProps: {
+        width: TravelInsuranceImageUrlWidth,
+        height: TravelInsuranceImageUrlHeight,
+        aspectRatio:
+          TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
+        recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
+      }
+    },
+    {
       name: 'isActive',
       label: 'Status',
       controller: SwitchInputController,
@@ -282,8 +323,29 @@ const TravelInsurance = () => {
     },
     {
       field: 'imageUrl',
+      headerName: 'Image',
       renderCell: ({ value }) =>
-        value ? <img height={50} src={value} alt={value} /> : null
+        value ? (
+          <img
+            height={50}
+            src={value}
+            alt={value}
+            className="text-wrap word-break"
+          />
+        ) : null
+    },
+    {
+      field: 'mobileImageUrl',
+      headerName: 'Mobile Image',
+      renderCell: ({ value }) =>
+        value ? (
+          <img
+            height={50}
+            src={value}
+            alt={value}
+            className="text-wrap word-break"
+          />
+        ) : null
     },
     {
       field: 'amount'
@@ -291,7 +353,7 @@ const TravelInsurance = () => {
     {
       field: 'isActive',
       headerName: 'Status',
-      renderCell: ({ value }) => (value ? 'Active' : 'Inactive')
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'actions',
@@ -325,7 +387,7 @@ const TravelInsurance = () => {
 
   return (
     <div>
-      <PageTitle activeMenu="Travel Insurance" motherMenu="Configuration" />
+      <PageTitle activeMenu="Travel Insurance" motherMenu="Add Ons" />
 
       <div className="row">
         <FormPermissionWrapper

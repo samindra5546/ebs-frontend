@@ -37,6 +37,7 @@ const PaymentReceivedAll = lazy(() => import('./pages/PaymentReceivedAll.jsx'));
 const GeneralConfiguration = lazy(
   () => import('./pages/GeneralConfiguration.jsx')
 );
+const EmiConfigurationPage = lazy(() => import('./pages/EmiConfiguration.jsx'));
 const PaymentSummaryReport = lazy(
   () => import('./pages/PaymentSummaryReport.jsx')
 );
@@ -46,6 +47,8 @@ const ToBeRefund = lazy(() => import('./pages/ToBeRefund.jsx'));
 const Overview = lazy(() => import('./pages/Overview2.jsx'));
 const PromotionalBanner = lazy(() => import('./pages/PromotionalBanner.jsx'));
 const Banner = lazy(() => import('./pages/Banner.jsx'));
+const BankInfo = lazy(() => import('./pages/BankInfo.jsx'));
+const BankBinInfo = lazy(() => import('./pages/BankBinInfo.jsx'));
 const SupplierType = lazy(() => import('./pages/SupplierTypes.jsx'));
 const JSONToXMLConversion = lazy(
   () => import('./pages/JSONToXMLConversion.jsx')
@@ -88,6 +91,14 @@ const AdminPanelRoutes = [
   {
     path: 'payment-method',
     element: <PaymentMethod />
+  },
+  {
+    path: 'bank-info',
+    element: <BankInfo />
+  },
+  {
+    path: 'bank-bin-info',
+    element: <BankBinInfo />
   },
   {
     path: 'country',
@@ -168,6 +179,10 @@ const AdminPanelRoutes = [
   {
     path: 'general-configuration',
     element: <GeneralConfiguration />
+  },
+  {
+    path: 'emi-configuration',
+    element: <EmiConfigurationPage />
   },
   {
     path: 'to-be-refund-list',

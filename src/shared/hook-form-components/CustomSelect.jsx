@@ -154,6 +154,7 @@ const CustomSelect = ({
                       borderRadius: 10
                     })
                   }}
+                  menuPortalTarget={document.getElementById('modal-root')}
                   {...conditions}
                 />
               ) : (
@@ -161,8 +162,12 @@ const CustomSelect = ({
                   {isClearable && field?.value && (
                     <div
                       className="position-absolute bg-white top-50 end-0 translate-middle me-4 border-end d-flex justify-content-center align-items-center"
-                      style={{ width: 25, height: '95%', cursor: 'pointer' }}
-                      onClick={() => field.onChange('')}>
+                      style={{ width: 25, height: '90%', cursor: 'pointer' }}
+                      onClick={(e) =>
+                        handleChange
+                          ? handleChange(e, field.onChange, { action: 'clear' })
+                          : field.onChange('')
+                      }>
                       <i className="material-icons fs-5">close</i>
                     </div>
                   )}

@@ -16,9 +16,10 @@ import amountFormatter from '../../../utils/other-text';
 import CommonTooltip from '../../common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
 
+pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -291,12 +292,12 @@ function CreateVoucherReviewPost({
             ],
             [
               {
-                text: `TNX No: ${voucherInfo?.transNo}`,
+                text: `Document No: ${voucherInfo?.transNo}`,
                 alignment: 'left'
               },
 
               {
-                text: `TNX Date: ${formatDatewithMonth(voucherInfo?.transDate) ?? ''}`,
+                text: `Document Date: ${formatDatewithMonth(voucherInfo?.transDate) ?? ''}`,
                 alignment: 'right'
                 // color: '#fff'
               }
@@ -442,13 +443,14 @@ function CreateVoucherReviewPost({
 
               <div className="d-flex gap-3 flex-wrap m-3 fs-3">
                 <Badge bg="info" className="flex-grow-1">
-                  TNX No - {voucherInfo?.transNo}
+                  Document No - {voucherInfo?.transNo}
                 </Badge>
                 <Badge bg="success" className="flex-grow-1">
-                  TXN Date - {formatDatewithMonth(voucherInfo?.transDate)}
+                  Document Date - {formatDatewithMonth(voucherInfo?.transDate)}
                 </Badge>
                 <Badge bg="primary" className="flex-grow-1">
-                  Clearing Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
+                  Clearing Date -{' '}
+                  {formatDatewithMonth(voucherInfo?.clearingDate)}
                 </Badge>
                 <Badge bg="secondary" className="flex-grow-1">
                   Voucher Type - {voucherInfo?.voucherCategory}

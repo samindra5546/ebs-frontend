@@ -13,8 +13,7 @@ import useGET from '../../hooks/use-get.hook';
 // import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 import amountFormatter from '../../utils/other-text';
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
+
 import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
 import formatTransaction from './transactionHelper';
 import { FaList } from 'react-icons/fa';
@@ -29,6 +28,10 @@ import formatDate from '../../utils/formatDate';
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from './vfs_fonts';
+
+pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -533,7 +536,7 @@ const FinancialReportPreview = ({ params }) => {
         navigate('/ledger-report-summary', {
           state: {
             filtering: {
-              dateFilter: queryParams?.dateFilter,
+              // dateFilter: queryParams?.dateFilter,
               isIgnoreZero: queryParams?.isIgnoreZero,
               IsIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
               accountNumber: item?.accountNo,

@@ -5,12 +5,14 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { validateNumber } from '../../utilities/validationUtils';
 import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
@@ -78,6 +80,11 @@ const Supplier = () => {
     `/api/CommonDropdown/DropdownForSupplierTypes`
   ]);
 
+  //get common-supplier-name
+  const { data: { data: commonSupplierNames = [] } = {} } = useQuery([
+    `/api/CommonDropdown/DropdownForCommonSuppliers`
+  ]);
+
   const aggreator = supplierType
     ?.find((supplier) => supplier?.name?.toLowerCase() === 'aggregator')
     ?.id?.toString();
@@ -99,6 +106,9 @@ const Supplier = () => {
   const supplierSchema = yup
     .object()
     .shape({
+      commonSupplierId: validateNumber().required(
+        'Common supplier is required'
+      ),
       name: yup
         .string()
         .trim()
@@ -124,15 +134,15 @@ const Supplier = () => {
         .trim()
         .required('Supplier Color is required')
         .max(50, 'Supplier Color should be less than 50 characters'),
-      supplierTypeId: yup
+      supplierType: yup
         .mixed()
         .oneOf(supplierTypeData ?? [], 'Choose a supplier type')
         .required(),
 
       feesType: yup
         .mixed()
-        .when('supplierTypeId', (supplierTypeId, schema) =>
-          supplierTypeId[0] === aggreator
+        .when('supplierType', (supplierType, schema) =>
+          supplierType[0] === aggreator
             ? schema
                 .required('Fees Type is required')
                 .oneOf(feesTypeData ?? [], 'Choose a type')
@@ -141,8 +151,8 @@ const Supplier = () => {
       feesValue: yup
         .string()
         .trim()
-        .when('supplierTypeId', (supplierTypeId, schema) =>
-          supplierTypeId[0] === aggreator
+        .when('supplierType', (supplierType, schema) =>
+          supplierType[0] === aggreator
             ? schema
                 .required('Fees Value is required')
                 .matches(
@@ -160,20 +170,20 @@ const Supplier = () => {
     resolver: yupResolver(supplierSchema)
   });
 
-  const isAggreator = watch('supplierTypeId') === aggreator;
+  const isAggreator = watch('supplierType') === aggreator;
 
   const onSubmit = (data) => {
     if (supplierId) {
       data.id = supplierId;
       supplierUpdateMutate(
-        watch('supplierTypeId') === aggreator
+        watch('supplierType') === aggreator
           ? {
               ...data,
-              supplierTypeId: parseInt(data.supplierTypeId)
+              supplierType: parseInt(data.supplierType)
             }
           : {
               ...data,
-              supplierTypeId: parseInt(data.supplierTypeId),
+              supplierType: parseInt(data.supplierType),
               feesType: '',
               feesValue: 0
             }
@@ -189,7 +199,8 @@ const Supplier = () => {
     setValue('isActive', data.isActive);
     setValue('feesType', `${data.feesType}`);
     setValue('feesValue', data.feesValue);
-    setValue('supplierTypeId', `${data.supplierTypeId}`);
+    setValue('supplierType', `${data.supplierType}`);
+    setValue('commonSupplierId', `${data.commonSupplierId}`);
     setValue('supplierCode', `${data.supplierCode}`);
     setValue('supplierShortCode', `${data.supplierShortCode}`);
     setValue('supplierColorCode', `${data.supplierColorCode}`);
@@ -202,6 +213,20 @@ const Supplier = () => {
 
   const formInputs = [
     {
+      name: 'commonSupplierId',
+      label: 'Common Supplier',
+      controller: ReactSelectInputController,
+      required: true,
+      inputProps: {
+        options: commonSupplierNames?.map((cs) => {
+          return {
+            id: cs?.id?.toString(),
+            name: cs?.name
+          };
+        })
+      }
+    },
+    {
       name: 'name',
       label: 'Supplier Name',
       required: true
@@ -212,17 +237,6 @@ const Supplier = () => {
         readOnly: true
       }
     },
-
-    {
-      name: 'supplierTypeId',
-      label: 'Supplier Type',
-      required: true,
-      controller: SelectInputController,
-      inputProps: {
-        options: supplierType
-      }
-    },
-
     {
       name: 'supplierShortCode',
       label: 'Short Code',
@@ -230,7 +244,20 @@ const Supplier = () => {
         readOnly: true
       }
     },
-
+    {
+      name: 'supplierType',
+      label: 'Supplier Type',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: supplierType?.map((st) => {
+          return {
+            id: st?.id?.toString(),
+            name: st?.name
+          };
+        })
+      }
+    },
     {
       name: 'feesType',
       required: true,
@@ -258,15 +285,7 @@ const Supplier = () => {
         defaultValue: '#000000'
       }
     },
-    {
-      name: 'isActive',
-      label: 'Status',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Active',
-        inactiveText: 'Inactive'
-      }
-    },
+
     {
       name: 'description',
       label: 'Description',
@@ -274,6 +293,15 @@ const Supplier = () => {
       controller: TextAreaInputController,
       inputProps: {
         rowNumber: 2
+      }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     }
   ];
@@ -292,6 +320,11 @@ const Supplier = () => {
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'commonSupplierName',
+      headerName: 'Common Supplier',
+      renderCell: ({ value }) => value || 'N/A'
     },
     {
       field: 'name',

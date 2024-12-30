@@ -2,10 +2,6 @@
   height: 27.7rem;
 }
 
-// #finance_graph, #revenue_graph {
-//     height: 29.625rem;
-// }
-
 #duration-value-axis {
   height: 27.6rem;
   width: 100%;
@@ -45,34 +41,6 @@
   width: 100%;
   height: 28.125rem;
 }
-
-// #btc1 {
-//     width: 100%;
-//     height: 31.25rem;
-
-//     @include respond('phone') {
-//         margin-bottom: 5.625rem;
-//         padding-bottom: 2.5rem;
-//         height: 25rem;
-
-//         fieldset {
-
-//             div {
-//                 display: block !important;
-//                 margin-bottom: 0.625rem;
-
-//                 input {
-//                     display: block;
-//                     margin-bottom: 0.3125rem;
-//                 }
-//             }
-
-//             div:last-child {
-//                 float: none !important;
-//             }
-//         }
-//     }
-// }
 
 .amcharts-export-menu {
   display: none;

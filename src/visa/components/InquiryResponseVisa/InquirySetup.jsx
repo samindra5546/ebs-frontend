@@ -1,6 +1,5 @@
 import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { Controller } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
 import {
@@ -17,7 +16,10 @@ import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import InquiryHistoryListComponent from './InquiryHistoryListComponent';
-import { CustomAdvanceSelect } from '../../../shared/hook-form-components';
+import {
+  CustomAdvanceSelect,
+  CustomCheck
+} from '../../../shared/hook-form-components';
 import FormLabel from '../../../shared/components/FormLabel';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
@@ -77,7 +79,6 @@ const InquirySetup = () => {
 
   // Location submit form
   const {
-    register,
     handleSubmit,
     setValue,
     reset,
@@ -315,7 +316,7 @@ const InquirySetup = () => {
                       Customer Name
                     </label>
                     <div className="col-lg-8 pt-1">
-                      <p type="text" {...register('name')} defaultValue={''}>
+                      <p type="text"  defaultValue={''}>
                         {inquiryResponseByIdData?.contactName}
                       </p>
                     </div>
@@ -331,10 +332,7 @@ const InquirySetup = () => {
                           Customer Email
                         </label>
                         <div className="col-lg-8 pt-1">
-                          <p
-                            type="text"
-                            placeholder="Enter description"
-                            {...register('email')}>
+                          <p type="text" placeholder="Enter description">
                             {inquiryResponseByIdData?.email}
                           </p>
                         </div>
@@ -354,7 +352,7 @@ const InquirySetup = () => {
                         <p
                           type="text"
                           placeholder="Enter description"
-                          {...register('inquiryNumber')}>
+                          >
                           {inquiryResponseByIdData?.phoneNumber}
                         </p>
                       </div>
@@ -550,45 +548,17 @@ const InquirySetup = () => {
                             Status
                           </label>
                           <div className="col-lg-8">
-                            <Controller
-                              name="inquiryStatus"
+                            <CustomCheck
                               control={control}
-                              render={({ field: { value, onChange } }) => (
-                                <div>
-                                  <div className="form-check form-check-inline cursor-pointer">
-                                    <input
-                                      className="form-check-input me-0"
-                                      type="radio"
-                                      checked={value === 2}
-                                      onChange={() => {
-                                        onChange(2);
-                                      }}
-                                      id="inlineRadio1"
-                                    />
-                                    <label
-                                      className="form-check-label"
-                                      htmlFor="inlineRadio1">
-                                      Reminder
-                                    </label>
-                                  </div>
-                                  <div className="form-check form-check-inline cursor-pointer">
-                                    <input
-                                      className="form-check-input me-0"
-                                      type="radio"
-                                      checked={value === 5}
-                                      onChange={() => {
-                                        onChange(5);
-                                      }}
-                                      id="inlineRadio2"
-                                    />
-                                    <label
-                                      className="form-check-label"
-                                      htmlFor="inlineRadio2">
-                                      Close Inquiry
-                                    </label>
-                                  </div>
-                                </div>
-                              )}
+                              name="inquiryStatus"
+                              hideLabel
+                              type="radio"
+                              defaultValue={true}
+                              options={[
+                                { label: 'Reminder', value: 2 },
+                                { label: 'Close Inquiry', value: 5 }
+                              ]}
+                              inlineLabel
                             />
                           </div>
                         </div>

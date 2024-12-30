@@ -1,5 +1,5 @@
-import { isValidFileType } from '../../tour-utils/validation';
 import * as yup from 'yup';
+import { isValidFileType } from '../../tour-utils/validation';
 //location create schema
 const MAX_IMAGE_SIZE = 2097152;
 
@@ -51,6 +51,12 @@ const locationSetupSchema = yup
       .trim()
       .max(100, 'Location name cannot exceed 100 character')
       .required('Location name is required'),
+    locationCode: yup
+      .string()
+      // .trim()
+      .transform((val, orig) => (orig == '' ? undefined : val))
+      .matches(/^[^\s]{3}$/, 'Invalid location code')
+      .required('Location code is required'),
     description: yup
       .string()
       .trim()
@@ -95,3 +101,4 @@ const locationSetupSchema = yup
   .required();
 
 export default locationSetupSchema;
+

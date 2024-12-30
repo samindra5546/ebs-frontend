@@ -129,13 +129,13 @@ const ReissueReport = () => {
                         <td></td>
                         <td colSpan={2}>All Departures</td>
                         <td colSpan={2}>All Arrivals</td>
-                        <td colSpan={13}></td>
+                        <td colSpan={14}></td>
                         <td colSpan={2}>Booking Date & Time</td>
                         <td colSpan={2}>Issue Date & Time</td>
                         <td>Re-Issue Route</td>
                         <td colSpan={2}>All Departures</td>
                         <td colSpan={2}>All Arrivals</td>
-                        <td colSpan={19}></td>
+                        <td colSpan={20}></td>
                       </tr>
                       <tr>
                         <th>SL</th>
@@ -165,6 +165,7 @@ const ReissueReport = () => {
                         <th>Dynamic Discount</th>
                         <th>Coupon Discount</th>
                         <th>Special Coupon Discount</th>
+                        <th>EMI Customer Charge Amount</th>
                         <th>Public Net Fare</th>
                         <th>Reissue Ticket Number</th>
                         <th>Date</th>
@@ -188,6 +189,7 @@ const ReissueReport = () => {
                         <th>Reissued Dynamic Discount</th>
                         <th>Reissued Coupon Discount</th>
                         <th>Reissued Special Coupon Discount</th>
+                        <th>Reissued EMI Customer Charge Amount</th>
                         <th>Reissued Sub-Total</th>
                         <th>Public Price Difference</th>
                         <th>Total Re-Issue Penalty</th>
@@ -260,6 +262,9 @@ const ReissueReport = () => {
                                   {formatNum(data?.specialCouponDiscount)}
                                 </td>
                                 <td className="text-end">
+                                  {formatNum(data?.emiCustomerChargeAmount)}
+                                </td>
+                                <td className="text-end">
                                   {formatNum(data?.publicNetFare)}
                                 </td>
                                 <td>{data?.reissueTicketNumber}</td>
@@ -290,38 +295,51 @@ const ReissueReport = () => {
                                 <td>{data?.reissueSupplier}</td>
                                 <td>{data?.reissueAirLinePNR}</td>
                                 <td>{data?.reissueSupplierPNR}</td>
-                                <td className='text-end'>
+                                <td className="text-end">
                                   {formatNum(data?.reissuedPublicGrossFare)}
                                 </td>
-                                <td className='text-end'>{formatNum(data?.reissuedAddOns)}</td>
-                                <td className='text-end'>
+                                <td className="text-end">
+                                  {formatNum(data?.reissuedAddOns)}
+                                </td>
+                                <td className="text-end">
                                   {formatNum(data?.reissuedConvenienceCharge)}
                                 </td>
-                                <td className='text-end'>
+                                <td className="text-end">
                                   {formatNum(data?.reissuedDynamicDiscount)}
                                 </td>
-                                <td className='text-end'>
+                                <td className="text-end">
                                   {formatNum(data?.reissuedCouponDiscount)}
                                 </td>
-                                <td className='text-end'>
+                                <td className="text-end">
                                   {formatNum(
                                     data?.reissuedSpecialCouponDiscount
                                   )}
                                 </td>
-                                <td className='text-end'>{formatNum(data?.reissuedSubTotal)}</td>
-                                <td className='text-end'>
+                                <td className="text-end">
+                                  {formatNum(
+                                    data?.reissuedEMICustomerChargeAmount
+                                  )}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.reissuedSubTotal)}
+                                </td>
+                                <td className="text-end">
                                   {formatNum(data?.publicPriceDifference)}
                                 </td>
-                                <td className='text-end'>{formatNum(data?.totalReIssuePenalty)}</td>
-                                <td className='text-end'>
+                                <td className="text-end">
+                                  {formatNum(data?.totalReIssuePenalty)}
+                                </td>
+                                <td className="text-end">
                                   {formatNum(
                                     data?.firstTripServiceChargeforReIssue
                                   )}
                                 </td>
-                                <td className='text-end'>
+                                <td className="text-end">
                                   {formatNum(data?.otherChargesforReIssue)}
                                 </td>
-                                <td className='text-end'>{formatNum(data?.reIssueInvoiceAmount)}</td>
+                                <td className="text-end">
+                                  {formatNum(data?.reIssueInvoiceAmount)}
+                                </td>
                                 <td>
                                   {convertToTitleCase(data?.ticketStatus)}
                                 </td>

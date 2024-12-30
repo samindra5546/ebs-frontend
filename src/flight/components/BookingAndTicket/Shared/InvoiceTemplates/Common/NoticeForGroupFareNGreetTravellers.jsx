@@ -1,6 +1,6 @@
 export default function NoticeForGroupFareNGreetTravellers({noticeData = []}) {
   return (
-    <div className="break-avoid">
+    <div className="mt-5">
       <div className="break-avoid mt-4">
         <h4 className="text-accent font-w600">
           Important Notice For Travellers

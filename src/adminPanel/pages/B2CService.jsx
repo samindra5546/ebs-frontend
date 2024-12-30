@@ -52,9 +52,7 @@ const B2CService = () => {
     refetch,
     data: allB2CService = {}
   } = useQuery(
-    [
-      `/api/B2CService/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
-    ],
+    [`/api/B2CService/GetAll?Name=${searchParam}`],
 
     {
       onSuccess: ({ data = {} }) => {
@@ -261,7 +259,8 @@ const B2CService = () => {
       activeFeaturedIconImage:
         typeof data.activeFeaturedIconImage === 'object'
           ? data.activeFeaturedIconImage
-          : null
+          : null,
+      isactiveFeaturedIconDeleted: !data.activeFeaturedIconImage
     };
 
     if (b2cServiceId) {
@@ -443,7 +442,7 @@ const B2CService = () => {
               </div>
               <div className="card-body">
                 <B2CServiceTable
-                  data={allB2CService?.data}
+                  data={allB2CService}
                   dataLoading={allB2CServiceLoading}
                   page={page}
                   setPage={setPage}

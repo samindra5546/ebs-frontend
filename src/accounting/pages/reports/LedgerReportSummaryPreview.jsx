@@ -16,8 +16,6 @@ import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
 import formatTransaction from './transactionHelper';
 import formatDate from '../../utils/formatDate';
 // import { render } from 'nprogress';
@@ -34,7 +32,10 @@ import formatDate from '../../utils/formatDate';
 
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from './vfs_fonts';
 
+pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
 pdfMake.fonts = {
   poppins: {
@@ -43,7 +44,7 @@ pdfMake.fonts = {
   }
 };
 
-const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
+const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_SUM_TXT } =
   BREADCRUMB_TEXT.report;
 
 const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
@@ -184,7 +185,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
 
     exportToExcel(
       dataArr,
-      'Ledger Report',
+      'General Ledger Summary Report',
       setIsLoading,
       transformProperties,
       true,
@@ -341,7 +342,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
   var docDef = {
     pageSize: 'A4',
     info: {
-      title: 'Ledger Summary Report',
+      title: 'General Ledger Summary Report',
       author: 'Samindra Saha',
       subject: '',
       keywords: '',
@@ -364,7 +365,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
           body: [
             [
               {
-                text: 'Month Wise Ledger Summary Report',
+                text: 'General Ledger Summary Report',
                 colSpan: 8,
                 alignment: 'center',
                 style: 'header'
@@ -496,7 +497,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
           navigate('/ledger-report', {
             state: {
               filtering: {
-                dateFilter: queryParams?.dateFilter,
+                // dateFilter: queryParams?.dateFilter,
                 // isIgnoreZero: queryParams?.isIgnoreZero,
                 // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
 
@@ -560,7 +561,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
             <CommonTooltip text={'Print'}>
               <button
-                onClick={() => printPDFprint(docDef, LEDGER_TXT)}
+                onClick={() => printPDFprint(docDef, LEDGER_SUM_TXT)}
                 className={`btn btn-primary shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsPrinter className="fs-3" />
@@ -570,8 +571,8 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
             <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, LEDGER_TXT)
-                  printPDF(docDef, LEDGER_TXT)
+                  // exportPdfAndSaveAsync(reportRef, LEDGER_SUM_TXT)
+                  printPDF(docDef, LEDGER_SUM_TXT)
                 }
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
@@ -595,7 +596,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
               <thead>
                 <tr className="fs-4 fw-bold text-center">
                   <td colSpan={6} className="text-center">
-                    Month Wise Ledger Summary Report
+                    General Ledger Summary Report
                   </td>
                 </tr>
 
@@ -658,7 +659,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
       ) : (
         <div className="alert alert-info" role="alert">
           <p className="m-0 text-success text-center fs-5">
-            Please filter to view <strong>ledger summary</strong> data
+            Please filter to view <strong>GL summary</strong> data
           </p>
         </div>
       )}

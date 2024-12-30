@@ -15,7 +15,10 @@ const AccReactSelectInputController = ({
   labelKey = 'name',
   valueKey = 'id',
   isClearable = false,
-  onInputChange = () => {}
+  placeholder = '',
+  onInputChange = () => {},
+  onChangeHandler = () => {},
+  optionMaxWidth = '200px'
 }) => {
   return (
     <Controller
@@ -23,18 +26,32 @@ const AccReactSelectInputController = ({
       name={name}
       defaultValue={defaultValue}
       render={({ field: { value, onChange, name }, fieldState: { error } }) => {
+        // const selectedOption = useMemo(() => {
+        //   return isMulti
+        //     ? value
+        //     : {
+        //         id: value,
+        //         name: options?.find((o) => o?.[valueKey] === value)?.name
+        //       };
+        // }, [isMulti, value, options]);
+
         const selectedOption = useMemo(() => {
-          return isMulti
-            ? value
-            : {
-                id: value,
-                name: options?.find((o) => o?.[valueKey] === value)?.name
-              };
-        }, [isMulti, value, options]);
+          if (isMulti) {
+            return value;
+          } else {
+            return {
+              [valueKey]: value,
+              [labelKey]: options?.find((o) => o?.[valueKey] === value)?.[
+                labelKey
+              ]
+            };
+          }
+        }, [isMulti, value, options, labelKey, valueKey]);
 
         const handleSelectChange = (option) => {
           const newValue = isMulti ? option : option?.[valueKey];
           onChange(newValue);
+          onChangeHandler(option);
         };
 
         return (
@@ -49,20 +66,41 @@ const AccReactSelectInputController = ({
               options={options}
               getOptionLabel={(option) => option?.[labelKey]}
               getOptionValue={(option) => option?.[valueKey]}
-              onInputChange={(option) => onInputChange(option)}
+              // onInputChange={(option) => onInputChange(option)}
+              onInputChange={onInputChange}
               classNamePrefix="select"
-              placeholder={isMulti ? 'Select one or more' : '--- Select ---'}
+              placeholder={
+                placeholder
+                  ? placeholder
+                  : isMulti
+                    ? 'Select one or more'
+                    : '--- Select ---'
+              }
               onChange={handleSelectChange}
               value={!value ? value : selectedOption}
               menuPortalTarget={document?.body}
               isClearable={isClearable}
               formatOptionLabel={(option) => (
-                <span
+                // <span
+                //   style={{
+                //     color: '#000000'
+                //   }}>
+                //   {option[labelKey]}
+                // </span>
+
+                <div
                   style={{
-                    color: '#000000'
-                  }}>
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: optionMaxWidth, // Set a fixed width for truncation
+                    position: 'relative',
+                    cursor: 'pointer'
+                  }}
+                  title={option[labelKey]} // Add a title attribute to show a tooltip on hover
+                >
                   {option[labelKey]}
-                </span>
+                </div>
               )}
             />
 

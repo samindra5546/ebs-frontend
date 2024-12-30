@@ -146,7 +146,7 @@ export const CreateHoliday = ({ closeBtn, refetch }) => {
       holidayEndDate: formatDate(holiday?.holidayEndDate) ?? '',
       noOfDays: holiday?.noOfDays ?? 0,
       holidayName: holiday?.holidayName ?? '',
-      isDeleted: !!holiday?.isDeleted ?? false
+      isDeleted: !!holiday?.isDeleted
     }));
     // console.log(__formData);
 

@@ -1,10 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../../api/endpoints';
+import useGET from '../../../hooks/use-get.hook';
 import usePut from '../../../hooks/use-put.hook';
 import { FORM_TEXTS } from '../../../utils/formText';
 import CommonFormLayout from '../../common/CommonFormLayout';
@@ -22,7 +23,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
     reset,
     setValue,
     watch,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(SubParentGlValidationSchemaForUpdate),
     values: {
@@ -32,21 +33,20 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       accountNo: editData?.accountNo ?? '',
       chartOfParentAccountId: editData?.chartOfParentAccountId ?? '',
       accStatus: editData?.accStatus ?? true,
-      allowAutoTransaction: editData?.allowAutoTransaction ?? true,
       accLevel: editData?.accLevel ?? '',
       accParentName: editData?.accParentName ?? '',
       accCurrCode: editData?.accCurrCode ?? '',
       accTypeId: editData?.accTypeId ?? '',
-      openingBalance: editData?.openingBalance ?? '',
-      openingBalanceDate: editData?.openingBalanceDate ?? '',
+      allowAutoTransaction: editData?.allowAutoTransaction ?? true,
+      allowManualTransaction: editData?.allowManualTransaction ?? true,
       statementType: editData?.statementType ?? '',
-      description: editData?.description ?? '',
       currencyInformationId: editData?.currencyInformationId ?? '',
+      description: editData?.description ?? '',
       isOpenItem: editData?.isOpenItem ?? true,
       isReconGL: editData?.isReconGL ?? false,
-
-      // reconGLFor: editData?.reconGLFor ?? '',
-      allowManualTransaction: editData?.allowManualTransaction ?? true
+      openingBalance: editData?.openingBalance ?? '',
+      openingBalanceDate: editData?.openingBalanceDate ?? '',
+      reconGLFor: editData?.reconGLFor || '',
     }
   });
 
@@ -54,18 +54,20 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
 
   useEffect(() => {
     if (isReconAccount) {
-      setValue('allowManualTransaction', false);
-      setValue('reconGLFor', editData?.reconGLFor ?? '');
+      setValue('allowManualTransaction', false, { shouldDirty: true });
+      setValue('reconGLFor', editData?.reconGLFor ?? '', { shouldDirty: true });
       setShowReconFor(true);
     } else {
       setValue(
         'allowManualTransaction',
-        editData?.allowManualTransaction ?? true
+        editData?.allowManualTransaction ?? true, { shouldDirty: true }
       );
-      setValue('reconGLFor', '');
+      setValue('reconGLFor', '', { shouldDirty: true });
       setShowReconFor(false);
     }
   }, [isReconAccount]);
+
+  const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
 
   // Close Modal ...
   const handleCloseModal = () => {
@@ -86,27 +88,128 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       ...data,
       statementType: parseInt(data?.statementType) ?? 0
     };
-    // console.log(data);
     mutate(formData);
   };
 
   const getSelectedValueParentGlName = (obj) => {
-    setValue('chartOfParentAccountId', obj?.id);
-    setValue('accParentName', obj?.accName);
-    obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1);
+    setValue('chartOfParentAccountId', obj?.id, { shouldDirty: true });
+    setValue('accParentName', obj?.accName, { shouldDirty: true });
+    obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1, { shouldDirty: true });
   };
-
-  // const getSelectedValueAccountId = (obj) => {
-  //   setValue('accountCategoryId', obj?.id);
-  // };
 
   const getItemFromParentGlTable = (obj) => {
-    // console.log(obj);
-    setValue('accParent', obj?.accountNo);
+    setValue('accParent', obj?.accountNo, { shouldDirty: true });
   };
 
+  const fields = [
+    {
+      label: 'GL Name',
+      name: 'accName',
+      type: 'text',
+      placeholder: 'Enter GL Name',
+      // disabled: true,
+      required: true
+    },
+    {
+      label: 'GL Code',
+      name: 'accountNo',
+      type: 'text',
+      placeholder: 'GL code',
+      required: true,
+      disabled: true
+    },
+    {
+      label: 'Account Type',
+      name: 'accTypeId',
+      type: 'dropdown',
+      placeholder: 'Account Type',
+      required: true,
+      asyncOptionsUrl: API.GetDropdownForAccTypes,
+      dataLabel: 'name',
+      dataValue: 'id',
+      disabled: true
+    },
+    {
+      label: 'GL Level',
+      name: 'accLevel',
+      type: 'text',
+      disabled: true,
+      placeholder: 'GL level',
+      required: false
+    },
+    {
+      label: 'Currency',
+      name: 'accCurrCode',
+      type: 'dropdown',
+      asyncOptionsUrl: API.currencydropdownyear,
+      dataLabel: 'code',
+      dataValue: 'code',
+      placeholder: 'Currency',
+      required: true,
+      disabled: true
+    },
+    {
+      label: 'Manual Transaction',
+      name: 'allowManualTransaction',
+      type: 'booleanRadio',
+      required: true
+    },
+    {
+      label: 'Recon Account',
+      name: 'isReconGL',
+      type: 'booleanRadio',
+      required: true
+    },
+    {
+      label: 'Auto Transaction',
+      name: 'allowAutoTransaction',
+      type: 'booleanRadio',
+      required: true
+    },
+    {
+      label: 'Recon For',
+      name: 'reconGLFor',
+      type: 'dropdown',
+      placeholder: 'Recon For',
+      dataLabel: 'name',
+      dataValue: 'code',
+      options: ReconGLForDD?.data
+    },
+    {
+      label: 'Status',
+      name: 'accStatus',
+      type: 'status',
+      required: true
+    },
+    {
+      label: 'Open Item',
+      name: 'isOpenItem',
+      type: 'booleanRadio'
+    },
+    {
+      label: 'Statement Type',
+      name: 'statementType',
+      type: 'dropdown',
+      placeholder: 'Select One',
+      required: true,
+      disabled: true,
+      dataLabel: 'name',
+      dataValue: 'id',
+      options: [
+        { name: 'Income Statement', id: 1 },
+        { name: 'Balance Sheet', id: 2 }
+      ]
+    },
+    {
+      label: 'Description',
+      name: 'description',
+      type: 'textarea',
+      placeholder: 'Enter Description'
+    }
+  ];
+
   return (
-    <CommonFormLayout closebtn={onClose} title={'Update Subsidiary Ledger'}>
+    <CommonFormLayout closebtn={onClose} title={'Update General Ledger'}>
       <div className="card-body">
         <div className="form-validation">
           <form onSubmit={handleSubmit(_handleSubmit)}>
@@ -157,9 +260,6 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
                             }&typeId=${editData?.accTypeId ?? ''}&glCode=`,
                           getSelectedValue: getSelectedValueParentGlName
                         })}
-                        // {...(field?.name === 'accountCategoryId' && {
-                        //   getSelectedValue: getSelectedValueAccountId
-                        // })}
                       />
                       {field?.name === 'accParent' && (
                         <Button
@@ -181,18 +281,24 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
             </Row>
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-              <Button type="submit" variant="primary" className="mt-2">
-                {FORM_TEXTS.UPDATE}
-              </Button>
-
               <button
-                type="button"
+                type="reset"
                 className="btn btn-danger mt-2"
-                onClick={() => reset()}>
+                onClick={() => reset()}
+                disabled={!isDirty}>
                 {FORM_TEXTS.CLEAR}
               </button>
+
+              <Button
+                type="submit"
+                variant="primary"
+                className="mt-2"
+                disabled={!isDirty}>
+                {FORM_TEXTS.UPDATE}
+              </Button>
             </div>
           </form>
+
           <SearchModal
             show={showModal}
             onClose={handleCloseModal}
@@ -208,136 +314,3 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
 }
 
 export default UpdateByModalSubGl;
-
-const fields = [
-  {
-    label: 'GL Name',
-    name: 'accName',
-    type: 'text',
-    placeholder: 'Enter GL Name',
-    // disabled: true,
-    required: true
-  },
-  {
-    label: 'GL Code',
-    name: 'accountNo',
-    type: 'text',
-    placeholder: 'GL code',
-    required: true,
-    disabled: true
-  },
-  {
-    label: 'Account Type',
-    name: 'accTypeId',
-    type: 'dropdown',
-    placeholder: 'Account Type',
-    required: true,
-    asyncOptionsUrl: API.GetDropdownForAccTypes,
-    dataLabel: 'name',
-    dataValue: 'id',
-    disabled: true
-  },
-  {
-    label: 'GL Level',
-    name: 'accLevel',
-    type: 'text',
-    disabled: true,
-    placeholder: 'GL level',
-    required: false
-  },
-  {
-    label: 'Currency',
-    name: 'accCurrCode',
-    type: 'dropdown',
-    asyncOptionsUrl: API.currencydropdownyear,
-    dataLabel: 'code',
-    dataValue: 'code',
-    placeholder: 'Currency',
-    required: true,
-    disabled: true
-  },
-  {
-    label: 'Manual Transaction',
-    name: 'allowManualTransaction',
-    type: 'booleanRadio',
-    required: true
-  },
-  {
-    label: 'Recon Account',
-    name: 'isReconGL',
-    type: 'booleanRadio',
-    required: true
-  },
-  {
-    label: 'Auto Transaction',
-    name: 'allowAutoTransaction',
-    type: 'booleanRadio',
-    required: true
-  },
-  {
-    label: 'Recon For',
-    name: 'reconGLFor',
-    type: 'dropdown',
-    placeholder: 'Account Type',
-    // required: true,
-    // asyncOptionsUrl: API.DropdownForAccount,
-    dataLabel: 'name',
-    dataValue: 'value',
-    options: [
-      { name: 'Vendor', value: 'Vendor' },
-      { name: 'Customer', value: 'Customer' },
-      { name: 'Bank', value: 'Bank' }
-    ]
-  },
-  {
-    label: 'Status',
-    name: 'accStatus',
-    type: 'status',
-    required: true
-  },
-  {
-    label: 'Opening Balance',
-    name: 'openingBalance',
-    type: 'number',
-    placeholder: 'Enter Opening Balance Amount'
-    // disabled: true,
-    // required: true
-  },
-  {
-    label: 'Open Item',
-    name: 'isOpenItem',
-    // required: true,
-    type: 'booleanRadio'
-  },
-  {
-    label: 'Opening Date',
-    name: 'openingDate',
-    type: 'datePicker',
-    // placeholder: 'Enter TXN Date',
-    // disabled: true,
-    // required: true
-  },
-  {
-    label: 'Statement Type',
-    name: 'statementType',
-    type: 'dropdown',
-    placeholder: 'Select One',
-    // required: true,
-    // asyncOptionsUrl: API.DropdownForAccount,
-    dataLabel: 'name',
-    dataValue: 'id',
-    options: [
-      { name: 'Income Statement', id: 1 },
-      { name: 'Balance Sheet', id: 2 }
-    ]
-  },
-  {
-    label: 'Description',
-    name: 'description',
-    type: 'textarea',
-    // disabled: true,
-    placeholder: 'Enter Description'
-    // required: false
-  }
-];
-

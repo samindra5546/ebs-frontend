@@ -151,18 +151,44 @@ const LocationListComponent = () => {
     );
   }
   useEffect(() => {
-    if (!hasFetchedInitially.current) {
-      hasFetchedInitially.current = true;
-    } else {
-      mutate(
-        validFilterOptions({
-          pageNumber: page,
-          pageSize: size,
-          ...getValues()
-        })
-      );
-    }
+    if (!page && !size) return;
+
+    mutate(
+      validFilterOptions({
+        pageNumber: page,
+        pageSize: size,
+        ...getValues()
+      })
+    );
   }, [page, size]);
+
+  const advanceSearchFields = [
+    {
+      name: 'locationName',
+      placeholder: 'Enter location Name',
+      type: 'input',
+      label: 'Location Name'
+    },
+    {
+      name: 'countryName',
+      label: 'Country Name',
+      placeholder: 'Enter Country Name',
+      type: 'input'
+    },
+    {
+      name: 'cityName',
+      label: 'City Name',
+      placeholder: 'Enter City Name',
+      type: 'input'
+    },
+
+    {
+      name: 'activeStatus',
+      options: packageStatus,
+      label: 'Status',
+      type: 'select'
+    }
+  ];
   return (
     <Fragment>
       <PageTitle activeMenu={'Location List'} motherMenu="Location" />
@@ -171,20 +197,8 @@ const LocationListComponent = () => {
 
       <CustomTable
         isLoading={isLoading}
-        filterProps={{
-          // name: 'locationName',
-          // placeholder: 'Enter location name',
-          child: (
-            <FilterInputs
-              control={control}
-              reset={reset}
-              onSubmit={handleSubmit(onSubmit)}
-            />
-          ),
-          control,
-          resetField
-        }}
-        onSearch={handleSubmit(onSubmit)}
+        fieldArray={advanceSearchFields}
+        onSearch={onSubmit}
         columns={tourLocationColumn}
         data={data?.content}
         title="Location List"
@@ -193,68 +207,5 @@ const LocationListComponent = () => {
     </Fragment>
   );
 };
-
-function FilterInputs({ control, reset, onSubmit }) {
-  return (
-    <form onSubmit={onSubmit}>
-      <div className="row">
-        <div className="col-xl-3 mb-3">
-          <CustomInput
-            control={control}
-            name="locationName"
-            label="Location Name"
-            placeholder="Enter Location Name"
-            inlineLabel={false}
-          />
-        </div>
-        <div className="col-xl-3 mb-3">
-          <CustomInput
-            control={control}
-            name="countryName"
-            label="Country"
-            placeholder="Enter Country Name"
-            inlineLabel={false}
-          />
-        </div>
-        <div className="col-xl-3 mb-3">
-          <CustomInput
-            control={control}
-            name="cityName"
-            label="City"
-            placeholder="Enter City Name"
-            inlineLabel={false}
-          />
-        </div>
-        <div className="col-xl-3 mb-3">
-          <CustomSelect
-            control={control}
-            name="activeStatus"
-            options={packageStatus}
-            label="Status"
-            inlineLabel={false}
-            isClearable
-          />
-        </div>
-
-        <div className="form-group mb-3 row gap-2">
-          <div className="col-lg-12  d-flex align-items-center flex-wrap gap-2">
-            <button type="submit" className="btn btn-primary px-3">
-              Filter
-            </button>
-            <button
-              type="reset"
-              className="btn btn-danger px-3"
-              onClick={() => {
-                reset?.();
-                onSubmit?.();
-              }}>
-              Reset
-            </button>
-          </div>
-        </div>
-      </div>
-    </form>
-  );
-}
 
 export default LocationListComponent;

@@ -160,5 +160,41 @@ export const BREADCRUMB_TEXT = {
       path: '/visa-country-dnd',
       name: 'Visa Service Configuration / Service Country Sort'
     }
+  },
+  hotelBreadcrumbs: {
+    HOTEL_COUPON_LIST: {
+      path: '/hotel-coupon',
+      name: 'Hotel Coupon / Hotel Coupon List'
+    },
+    HOTEL_SPECIAL_COUPON_LIST: {
+      path: '/hotel-special-coupon',
+      name: 'Hotel Special Coupon / Hotel Special Coupon List'
+    },
+    HOTEL_EMI_REPORT: {
+      path: '/hotel-emi-report',
+      name: 'General Reports / EMI Report '
+    },
+    HOTEL_COUPON_REPORT: {
+      path: '/hotel-coupon-report',
+      name: 'General Reports / Coupon Report'
+    },
+    COUNTRY_WISE_VISA_SERVICE_SETUP: {
+      path: '/hotel-coupon/create',
+      name: 'Hotel Coupon / Hotel Coupon List / Hotel Coupon Setup',
+      listPath: 'hotel-coupon'
+    },
+    HOTEL_SPECIAL_COUPON_SETUP: {
+      path: '/hotel-special-coupon/create',
+      name: 'Hotel Special Coupon / Hotel Special Coupon List / Hotel Special Coupon Setup',
+      listPath: 'hotel-special-coupon'
+    },
+    HOTEL_RESERVATION_LIST: {
+      path: '/hotel-reservation-list',
+      name: 'Reservation / Reservation List'
+    },
+    HOTEL_BOOKING_REPORT: {
+      path: '/hotel-booking-report',
+      name: 'Booking / Booking Report'
+    }
   }
 };

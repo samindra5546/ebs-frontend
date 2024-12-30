@@ -45,6 +45,7 @@ customize the configuration options for the
 HTTP request made by the corresponding
 mutation function. */
 
+
 export const useHotelPost = (apiEndPoint, options = {}, config) =>
   useMutation(
     (payload) =>

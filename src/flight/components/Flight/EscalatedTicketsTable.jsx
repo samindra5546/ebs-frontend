@@ -126,6 +126,22 @@ const EscalatedTicketsTable = ({
       field: 'tripType'
     },
     {
+      field: 'mealAddOns',
+      headerName: 'Meal'
+    },
+    {
+      field: 'wheelChairAddOns',
+      headerName: 'Wheelchair'
+    },
+    {
+      field: 'travelInsuranceAddOns',
+      headerName: 'Travel Insurance'
+    },
+    {
+      field: 'emiAddOns',
+      headerName: 'EMI'
+    },
+    {
       field: 'customerStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },

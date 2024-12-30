@@ -1,0 +1,338 @@
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import {
+  dateFormatterUTC,
+  formatDatewithMonth
+} from '../../../utilities/dateFormatter';
+import { vfs_fonts } from '../../pages/reports/vfs_fonts';
+import toWords from '../../utils/numberToWordsBD';
+import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
+
+pdfMake.vfs = vfs_fonts;
+pdfMake.fonts = {
+  poppins: {
+    normal: 'poppinsRegular',
+    bold: 'poppinsBold'
+  }
+};
+
+const transactionPDFMaker = ({
+  transNo = '',
+  transDate = '',
+  genParticular = '',
+  entryUser = '',
+  entryDate = '',
+  postingBy = '',
+  postingDate = '',
+  prePostingTransactionId = '',
+  transactionMasterId = '',
+  voucherCategory = '',
+  voucherDetails = [],
+  totalDrCrAmount = ''
+}) => {
+  function totalDrCrAmountInWords() {
+    if (totalDrCrAmount) {
+      const amountToNumber = parseAmountToNumber(totalDrCrAmount);
+      return toWords?.convert(amountToNumber);
+    }
+    return '';
+  }
+
+  const tableColumns = [
+    {
+      text: 'SL',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Posting Key',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Account No',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Account Name',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'SPGL',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Dr. Amount',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Cr. Amount',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Remarks/Note',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    }
+  ];
+
+  const tableRows = voucherDetails?.map(
+    ({
+      accName,
+      accNo,
+      accountParticular,
+      crAmount,
+      drAmount,
+      postingKeyName,
+      indicator
+    }) => {
+      return {
+        postingKeyName: postingKeyName || '',
+        accNo: accNo || '',
+        accName: accName || '',
+        indicator: indicator || '',
+        accountParticular: accountParticular || '',
+        drAmount: amountFormatter(Math.abs(drAmount) || 0),
+        crAmount: amountFormatter(Math.abs(crAmount) || 0)
+      };
+    }
+  );
+
+  const tableBody = [
+    tableColumns,
+    ...(tableRows || []).map((item, index) => [
+      {
+        text: index + 1,
+        alignment: ''
+      },
+      {
+        text: item['postingKeyName'],
+        alignment: ''
+      },
+      {
+        text: item['accNo'],
+        alignment: ''
+      },
+      {
+        text: item['accName'],
+        alignment: ''
+      },
+      {
+        text: item['indicator'],
+        alignment: 'center'
+      },
+      {
+        text: item['drAmount'],
+        alignment: 'right'
+      },
+      {
+        text: item['crAmount'],
+        alignment: 'right'
+      },
+      {
+        text: item['accountParticular'],
+        alignment: ''
+      }
+    ]),
+    [
+      {
+        text: 'Total Amount:',
+        colSpan: 5,
+        alignment: 'right'
+      },
+      {},
+      {},
+      {},
+      {},
+      {
+        text: amountFormatter(totalDrCrAmount || 0),
+        alignment: 'right'
+      },
+      {
+        text: amountFormatter(totalDrCrAmount || 0),
+        alignment: 'right'
+      },
+      {}
+    ]
+  ];
+
+  var docDef = {
+    pageSize: 'A4',
+    info: {
+      title: 'Transaction Details',
+      author: 'TechnoNext Software Limited',
+      subject: '',
+      keywords: '',
+      creator: 'TechnoNext',
+      producer: 'TechnoNext'
+    },
+    pageOrientation: 'landscape',
+    styles: {
+      header: {
+        fontSize: 14,
+        bold: true,
+        margin: [5, 10, 5, 10]
+      }
+    },
+
+    content: [
+      {
+        fontSize: 8,
+        table: {
+          widths: ['*', '*'],
+          body: [
+            [
+              {
+                text: 'Transaction Details',
+                colSpan: 2,
+                alignment: 'center',
+                style: 'header'
+              },
+              {}
+            ],
+            [
+              {
+                text: `Document Number: ${transNo}`,
+                alignment: 'left'
+              },
+
+              {
+                text: `Document Date: ${formatDatewithMonth(transDate) || ''}`,
+                alignment: 'right'
+                // color: '#fff'
+              }
+            ],
+            [
+              {
+                text: `Document Type: ${voucherCategory}`,
+                alignment: 'left'
+              },
+              {
+                text: `Posting Status: ${
+                  prePostingTransactionId > 0
+                    ? ' Un Posted'
+                    : transactionMasterId > 0
+                      ? ' Posted'
+                      : ''
+                }`,
+                alignment: 'right'
+              }
+            ]
+          ]
+        },
+        layout: {
+          hLineColor: function (i, node) {
+            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+          },
+          vLineColor: function (i, node) {
+            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          }
+        }
+      },
+
+      { text: '.', color: '#fff' },
+      { text: '.', color: '#fff' },
+      {
+        fontSize: 8,
+        table: {
+          headerRows: 1,
+          widths: [10, '*', 70, '*', 20, 65, 65, 'auto'],
+          body: tableBody
+        },
+        layout: {
+          hLineColor: 'gray',
+          vLineColor: 'gray'
+        }
+      },
+
+      { text: '.', color: '#fff' },
+      {
+        fontSize: 8,
+        table: {
+          headerRows: 1,
+          widths: ['*', '*'],
+          body: [
+            [
+              {
+                text: totalDrCrAmountInWords(),
+                alignment: 'center',
+                bold: true,
+                colSpan: 2
+              },
+              {}
+            ],
+            [
+              {
+                text: `Narration: ${genParticular}`,
+                colSpan: 2
+              },
+              {}
+            ],
+            [
+              { text: `Entry User: ${entryUser ?? ''}` },
+              { text: `Posting User: ${postingBy ?? ''}` }
+            ],
+            [
+              {
+                text: `Entry Date: ${entryDate ? dateFormatterUTC(entryDate) : ''}`
+              },
+              {
+                text: `Posting Date: ${postingDate ? dateFormatterUTC(postingDate) : ''}`
+              }
+            ]
+          ]
+        },
+        layout: {
+          hLineColor: 'gray',
+          vLineColor: 'gray'
+        }
+      }
+    ],
+    defaultStyle: {
+      font: 'poppins'
+    }
+  };
+
+  const printPDFprint = (content) => {
+    pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
+  };
+
+  const printPDF = (content, fileName) => {
+    pdfMake
+      .createPdf(content, undefined, undefined, vfs_fonts)
+      .download(`${fileName + Date.now()}.pdf`);
+  };
+
+  return { docDef, printPDFprint, printPDF };
+};
+
+export default transactionPDFMaker;
+

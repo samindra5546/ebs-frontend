@@ -3,9 +3,11 @@ import React from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
+import AddonDetails from '../../../Shared/AddonDetails';
 import FareDetails from '../../../Shared/FareDetails';
 import FlightSegmentDetails from '../../../Shared/FlightSegmentDetails';
 import PassengerDetails from '../../../Shared/PassengerDetails';
+import TicketDetailsHeader from '../../../Shared/TicketDetailsHeader';
 import InvoiceRegistryTable from '../InvoiceRegistryTable';
 import TicketBookingInfo from '../TicketBookingInfo';
 
@@ -60,6 +62,19 @@ const TicketHistoryDetailsPopup = ({ show, handleClose, ticketBookingId }) => {
                   }
                 />
               </div>
+
+              {ticketHistoryDetailsData?.eTicketHistoryBookingAddons?.length >
+                0 && (
+                <>
+                  <TicketDetailsHeader text="Addon Details" />
+                  <AddonDetails
+                    addonsData={
+                      ticketHistoryDetailsData?.eTicketHistoryBookingAddons
+                    }
+                  />
+                </>
+              )}
+
               <div className=" passenger-info-header">
                 <p className="my-1 text-uppercase">Fare Details</p>
                 <FareDetails ticket={ticketHistoryDetailsData} />

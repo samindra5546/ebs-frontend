@@ -1,19 +1,17 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
-import * as yup from 'yup';
-import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import {
+  useGetQuery,
+  usePatchMutation,
+  usePostMutation
+} from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import {
-  CustomInput,
-  CustomSelect
-} from '../../../shared/hook-form-components';
-import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { PackageListColumns } from '../common/CustomTourTableColumns';
 
-const packageStatus = [
+export const packageStatus = [
   {
     label: 'Active',
     value: true
@@ -26,33 +24,7 @@ const packageStatus = [
 
 const ListPackage = () => {
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState();
-  const [search, setSearch] = useState(false);
-
-  const defaultValues = {
-    packageName: '',
-    code: '',
-    location: '',
-    tourDirection: '',
-    packageMode: '',
-    tourMode: '',
-    categoryId: '',
-    salesChannel: '',
-    activeStatus: ''
-  };
-  const { control, handleSubmit, reset, getValues, resetField } = useHookForm({
-    defaultValues,
-    schema: yup.object().shape({
-      packageName: yup.string().notRequired(),
-      code: yup.string().notRequired(),
-      location: yup.string().notRequired(),
-      tourDirection: yup.string().notRequired(),
-      packageMode: yup.string().notRequired(),
-      tourMode: yup.string().notRequired(),
-      categoryId: yup.string().notRequired(),
-      salesChannel: yup.string().notRequired(),
-      activeStatus: yup.string().notRequired()
-    })
-  });
+  const [searchParam, setSearchParam] = useState({});
 
   const { page, size, setPagination } = useUrlPagination();
 
@@ -65,6 +37,24 @@ const ListPackage = () => {
     onSuccess: ({ data }) => {
       const { content: _, ...rest } = data;
       setPagination(rest);
+    }
+  });
+
+  const {
+    mutate: packageActivationMutation,
+    isLoading: packageActivationLoading
+  } = usePatchMutation('/tourPackages/changeStatus', {
+    onSuccess: () => {
+      if (page && size && hajjUmrahPackage !== undefined) {
+        mutate(
+          validFilterOptions({
+            pageNumber: page,
+            pageSize: size,
+            isHajjUmrah: hajjUmrahPackage,
+            ...searchParam
+          })
+        );
+      }
     }
   });
 
@@ -89,11 +79,15 @@ const ListPackage = () => {
   };
 
   function onSubmit(values) {
-    setSearch((prev) => !prev);
-    setPagination({
-      pageNumber: 1,
-      pageSize: size
-    });
+    setSearchParam(() => ({ ...values }));
+    mutate(
+      validFilterOptions({
+        pageNumber: 1,
+        pageSize: size,
+        isHajjUmrah: hajjUmrahPackage,
+        ...values
+      })
+    );
   }
 
   useEffect(() => {
@@ -103,62 +97,17 @@ const ListPackage = () => {
           pageNumber: page,
           pageSize: size,
           isHajjUmrah: hajjUmrahPackage,
-          ...getValues()
+          ...searchParam
         })
       );
     }
-  }, [page, size, hajjUmrahPackage, search]);
+  }, [page, size, hajjUmrahPackage]);
 
   useEffect(() => {
     const isHajjMode = localStorage.getItem('__tour_package_filter_by_hajj__');
     setHajjUmrahPackage(!!JSON.parse(isHajjMode));
   }, []);
 
-  return (
-    <Fragment>
-      <PageTitle
-        activeMenu={
-          !hajjUmrahPackage ? `Tour Package List` : `Hajj Package List`
-        }
-        motherMenu="Package"
-      />
-
-      <CreateOrBackToList path="/package-list/create" title="Create" />
-
-      <Tabs
-        onSelect={(eventKey) => handleHajjUmrahMode(eventKey === 'hajj')}
-        activeKey={hajjUmrahPackage ? 'hajj' : 'tour'}
-        className="custom-tab border-0 ps-2">
-        <Tab title="Tour Package" eventKey="tour"></Tab>
-        <Tab title="Hajj Package" eventKey="hajj"></Tab>
-      </Tabs>
-
-      <CustomTable
-        serverPagination
-        filterProps={{
-          name: 'packageName',
-          placeholder: 'Enter package name',
-          child: (
-            <FilterInputs
-              control={control}
-              reset={reset}
-              onSubmit={handleSubmit(onSubmit)}
-            />
-          ),
-          control,
-          resetField
-        }}
-        isLoading={isLoading}
-        onSearch={handleSubmit(onSubmit)}
-        columns={PackageListColumns}
-        data={data?.content}
-        title="Package List"
-      />
-    </Fragment>
-  );
-};
-
-function FilterInputs({ control, reset, onSubmit }) {
   const { data: dataTourDirectionDropdown } = useGetQuery(
     ['tour-direction-dropdown'],
     '/tourPackages/tourDirections',
@@ -212,102 +161,95 @@ function FilterInputs({ control, reset, onSubmit }) {
     }
   );
 
+  const advanceSearchFields = [
+    {
+      name: 'packageName',
+      placeholder: 'Enter package Name',
+      type: 'input',
+      label: 'Package Name'
+    },
+    {
+      name: 'code',
+      label: 'Package Code',
+      placeholder: 'Enter package code',
+      type: 'input'
+    },
+    {
+      name: 'location',
+      label: 'Location',
+      placeholder: 'Enter location',
+      type: 'input'
+    },
+    {
+      name: 'tourDirection',
+      options: dataTourDirectionDropdown,
+      label: 'Tour Direction',
+      type: 'select'
+    },
+    {
+      name: 'packageMode',
+      options: dataPackageModeDropdown,
+      label: 'Package Mode',
+      type: 'select'
+    },
+    {
+      name: 'tourMode',
+      options: dataTravelModeDropdown,
+      label: 'Tour Mode',
+      type: 'select'
+    },
+    {
+      name: 'categoryId',
+      options: dataCategoryDropdown,
+      label: 'Package Category',
+      type: 'select'
+    },
+    {
+      name: 'salesChannel',
+      options: salesChannelDropdown,
+      label: 'Sales Channel',
+      type: 'select'
+    },
+    {
+      name: 'activeStatus',
+      options: packageStatus,
+      label: 'Status',
+      type: 'select'
+    }
+  ];
+
   return (
-    <form onSubmit={onSubmit}>
-      <div className="row">
-        <div className="col-xl-3 mb-3">
-          <CustomInput
-            control={control}
-            name="code"
-            label="Package Code"
-            placeholder="Enter package code"
-            inlineLabel={false}
-          />
-        </div>
-        <div className="col-xl-3 mb-3">
-          <CustomInput
-            control={control}
-            name="location"
-            label="Location"
-            placeholder="Enter location"
-            inlineLabel={false}
-          />
-        </div>
-        <div className="col-xl-3 mb-3">
-          <CustomSelect
-            control={control}
-            name="tourDirection"
-            options={dataTourDirectionDropdown}
-            label="Tour Direction"
-            inlineLabel={false}
-          />
-        </div>
-        <div className="col-xl-3 mb-3">
-          <CustomSelect
-            control={control}
-            name="packageMode"
-            options={dataPackageModeDropdown}
-            label="Package Mode"
-            inlineLabel={false}
-          />
-        </div>
-        <div className="col-xl-3 mb-3">
-          <CustomSelect
-            control={control}
-            name="tourMode"
-            options={dataTravelModeDropdown}
-            label="Tour Mode"
-            inlineLabel={false}
-          />
-        </div>
-        <div className="col-xl-3 mb-3">
-          <CustomSelect
-            control={control}
-            name="categoryId"
-            options={dataCategoryDropdown}
-            label="Package Category"
-            inlineLabel={false}
-          />
-        </div>
-        <div className="col-xl-3 mb-3">
-          <CustomSelect
-            control={control}
-            name="salesChannel"
-            options={salesChannelDropdown}
-            label="Sales Channel"
-            inlineLabel={false}
-          />
-        </div>
-        <div className="col-xl-3 mb-3">
-          <CustomSelect
-            control={control}
-            name="activeStatus"
-            options={packageStatus}
-            label="Status"
-            inlineLabel={false}
-            isClearable
-          />
-        </div>
-        <div className="form-group mb-3 row gap-2">
-          <div className="col-lg-12  d-flex align-items-center flex-wrap gap-2">
-            <button type="submit" className="btn btn-primary px-3">
-              Filter
-            </button>
-            <button
-              type="reset"
-              className="btn btn-danger px-3"
-              onClick={() => {
-                reset?.();
-                onSubmit?.();
-              }}>
-              Reset
-            </button>
-          </div>
-        </div>
-      </div>
-    </form>
+    <Fragment>
+      <PageTitle
+        activeMenu={
+          !hajjUmrahPackage ? `Tour Package List` : `Hajj Package List`
+        }
+        motherMenu="Package"
+      />
+
+      <CreateOrBackToList path="/package-list/create" title="Create" />
+
+      <Tabs
+        onSelect={(eventKey) => handleHajjUmrahMode(eventKey === 'hajj')}
+        activeKey={hajjUmrahPackage ? 'hajj' : 'tour'}
+        className="custom-tab border-0 ps-2">
+        <Tab title="Tour Package" eventKey="tour"></Tab>
+        <Tab title="Hajj Package" eventKey="hajj"></Tab>
+      </Tabs>
+
+      <CustomTable
+        serverPagination
+        fieldArray={advanceSearchFields}
+        isPrimarySearch
+        isLoading={isLoading || packageActivationLoading}
+        onSearch={onSubmit}
+        columns={PackageListColumns(packageActivationMutation)}
+        data={data?.content}
+        title="Package List"
+      />
+    </Fragment>
   );
-}
+};
 
 export default ListPackage;
 

@@ -69,16 +69,17 @@ const getInvoiceByType = (type) => {
 };
 
 const DynamicInvoiceByType = (
-  { bookingInvoiceId = null, invoiceTypeId = null },
+  { bookingInvoiceId = null, invoiceTypeId = null, ticketBookingId = null },
   ref
 ) => {
   const { bookingId = '' } = useParams();
+  const targetBookingId = ticketBookingId || bookingId;
 
   const {
     data: { data: invoiceData = {} } = {},
     isLoading: invoiceDataLoading
   } = useQuery(
-    [getApiEndpointByType(invoiceTypeId, bookingInvoiceId, bookingId)],
+    [getApiEndpointByType(invoiceTypeId, bookingInvoiceId, targetBookingId)],
     {
       enabled: !!bookingInvoiceId && !!getApiEndpointByType(invoiceTypeId)
     }

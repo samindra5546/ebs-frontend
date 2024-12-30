@@ -71,6 +71,7 @@ export const PackageInquirySetup = () => {
   });
 
   const [updatedData, setUpdatedData] = useState(null);
+  const [inquiryNumber, setInquiryNumber] = useState(null);
   // TODO: set initially updated data for edit mode
 
   const customReactSelectStyles = {
@@ -202,6 +203,7 @@ export const PackageInquirySetup = () => {
       onSuccess: ({ data }) => {
         setShowZeroTravelerError(false);
         setInitialFormValues(data);
+        setInquiryNumber(data?.inquiryNumber);
         // setFormValues(data);
         setIsCreate(false);
         setSavedInquiryId(data?.id);
@@ -287,7 +289,7 @@ export const PackageInquirySetup = () => {
     setValue('journeySource', data.journeySource);
     setValue('journeyDestination', data.journeyDestination);
     if (data.journeyDate) {
-      setValue('journeyDate', moment(data.journeyDate).format('DD-MMM-YYYY'));
+      setValue('journeyDate', moment(data.journeyDate).format('dd-MMM-yyyy'));
     }
     setValue('locationId', data.locationName);
     setValue('packageId', data.packageName);
@@ -331,7 +333,7 @@ export const PackageInquirySetup = () => {
     }
   };
 
-  const handleResetForm = () => {
+  const handleResetForm = () => {    
     setFormValues(updatedData || initialFormValues);
     clearErrors();
   };
@@ -711,7 +713,7 @@ export const PackageInquirySetup = () => {
                           name="inquiryNumber"
                           type="text"
                           className="form-control"
-                          placeholder="---------------"
+                          placeholder={inquiryNumber ?? '---------------'}
                         />
                       </div>
                     </div>
@@ -744,9 +746,10 @@ export const PackageInquirySetup = () => {
 
                     <div className="mb-3">
                       <CustomDatePicker
+                        min={new Date()}
                         control={control}
                         name="journeyDate"
-                        format="DD-MMM-yyyy"
+                        format="dd-MMM-yyyy"
                         isRequired
                         label="When you want to go"
                         otherProps={{ style: { width: '100%' } }}
