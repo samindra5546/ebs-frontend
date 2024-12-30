@@ -83,7 +83,9 @@ const CustomInvoice = ({ ticketData = {} }) => {
       <div className="break-avoid">
         <SectionHeader headerText="Order Details" />
         <OrderDetailsForCustomInvoice
-          orderDetails={ticketData?.orderDetails}
+          emiCustomerChargeRate={ticketData?.emiCustomerChargeRate}
+          totalEMIFeesAmount={ticketData?.totalEMIFeesAmount}
+          emiMonth={ticketData?.emiMonth}
           amount={ticketData?.ammount}
           remarks={ticketData?.remarks}
           otherCharge={ticketData?.otherCharge}

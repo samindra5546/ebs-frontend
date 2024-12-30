@@ -2,7 +2,9 @@ import React from 'react';
 import { Table } from 'react-bootstrap';
 
 const OrderDetailsForCustomInvoice = ({
-  orderDetails = '',
+  emiMonth = '',
+  totalEMIFeesAmount = '',
+  emiCustomerChargeRate = '',
   otherCharge = '',
   amount = '',
   remarks = '',
@@ -38,17 +40,22 @@ const OrderDetailsForCustomInvoice = ({
           <tr>
             <td></td>
             <td></td>
-            <td>{!!orderDetails?.totalEMIFeesAmount && (
+            <td>
+              {!!totalEMIFeesAmount && (
                 <p>
                   EMI{' '}
-                  {`(${orderDetails?.emiCustomerChargeRate || 0}% for ${orderDetails?.emiMonth || 0} Month${orderDetails?.emiMonth > 1 ? 's' : ''})`}{' '}
+                  {`(${emiCustomerChargeRate || 0}% for ${emiMonth || 0} Month${emiMonth > 1 ? 's' : ''})`}{' '}
                 </p>
-              )}</td>
+              )}
+            </td>
             <td className="text-end ps-0 pe-4">
-              
-              {!!orderDetails?.totalEMIFeesAmount && <p className='pe-4'>
-              {(orderDetails?.totalEMIFeesAmount || 0)?.toLocaleString('en-IN')}
-              </p>}
+              {!!totalEMIFeesAmount && (
+                <p className="pe-4">
+                  {(totalEMIFeesAmount || 0)?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
             </td>
           </tr>
 
@@ -56,17 +63,16 @@ const OrderDetailsForCustomInvoice = ({
             <td>
               <p className="font-w600">Form of Payment</p>
             </td>
-            
+
             <td className={`font-w600 ${isPaid ? 'paid-invoice-icon' : ''}`}>
               {paymentMode}
             </td>
 
             <td className="font-w600 pe-0 ps-0">
-              <p className='colored-cell ps-2'>Total Amount</p>
+              <p className="colored-cell ps-2">Total Amount</p>
             </td>
 
             <td className="text-end ps-0 pe-4">
-
               <p className="font-w600 colored-cell pe-4">
                 {amount?.toLocaleString('en-IN') ?? 0}
               </p>
