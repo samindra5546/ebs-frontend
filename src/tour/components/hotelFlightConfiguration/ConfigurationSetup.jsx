@@ -19,6 +19,7 @@ import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import {
+  CustomCheck,
   CustomDatePicker,
   CustomInput,
   CustomSelect,
@@ -89,11 +90,11 @@ const ConfigurationSetup = () => {
             yup.object().shape({
               propertyName: yup
                 .string()
-                .required('Property Name is required')
-                .max(50, 'Property Name must be at most 50 characters')
+                .required('Property name is required')
+                .max(50, 'Property name must be at most 50 characters')
             })
           )
-          .min(1, 'At least one Property Name is required'),
+          .min(1, 'At least one property name is required'),
         validFrom: yup
           .date()
           .required('Valid from date is required')
@@ -190,8 +191,6 @@ const ConfigurationSetup = () => {
       resolver: yupResolver(configurationSchema),
       defaultValues: currentValue
     });
-  const { errors } = useFormState({ control });
-  console.log(errors);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -214,7 +213,6 @@ const ConfigurationSetup = () => {
     `/propertyConfiguration`,
     {
       onSuccess: (response) => {
-        console.log('response', response.data);
         setHfConfigureId(response?.data?.id);
         setCurrentValue(getValues());
       }
@@ -227,8 +225,6 @@ const ConfigurationSetup = () => {
   });
 
   const handleFormSubmit = (data) => {
-    console.log({ data });
-
     setIsSubmitted(true);
     const { configurationDetails, ...rest } = data;
 
@@ -334,8 +330,25 @@ const ConfigurationSetup = () => {
 
                   <PropertyName control={control} index={index} />
 
+
                   <div className="row">
-                    <div className="col-lg-6 mb-3">
+                  <div className="col-md-6">
+
+                    <CustomCheck
+                      type="switch"
+                      label="Price Include VAT & Tax"
+                      name={`configurationDetails.${index}.vatTaxInclude`}
+                      control={control}
+                      options={[
+                        { label: 'True', value: true },
+                        { label: 'False', value: false }
+                      ]}
+                      isSwitchSingleItem
+                      inlineLabel
+                      isRequired
+                    />
+                  </div>
+                    {/* <div className="col-lg-6 mb-3">
                       <div className="d-flex align-items-center gap-5">
                         <FormLabel title="Price Include VAT & Tax" />
                         <div className="form-check form-switch">
@@ -355,7 +368,7 @@ const ConfigurationSetup = () => {
                           />
                         </div>
                       </div>
-                    </div>
+                    </div> */}
                   </div>
 
                   <div className="mt-3" style={{ overflowX: 'auto' }}>
@@ -616,36 +629,7 @@ const ConfigurationSetup = () => {
               marginRight: '2rem'
             }}
             className="btn mb-3"
-            onClick={() =>
-              append({
-                validFrom: '',
-                validTo: '',
-                propertyCategory: '',
-                departureDay: '',
-                vatTaxInclude: true,
-                withFlight: true,
-                propertyNames: [{ propertyName: '' }],
-                configurationDetailsRates: [
-                  {
-                    rateTypeId: null,
-                    rate: null
-                  }
-                ],
-                configurationChildWiseRates: {
-                  infant: null,
-                  threeToSix: null,
-                  sevenToTwelve: null
-                },
-                configurationAirlines: {
-                  departAirName: '',
-                  departFlightNumber: '',
-                  departFlightTime: '',
-                  arrivalAirName: '',
-                  arrivalFlightNumber: '',
-                  arrivalFlightTime: ''
-                }
-              })
-            }>
+            onClick={() => append(defaultValue.configurationDetails[0])}>
             + Add More
           </button>
         </div>

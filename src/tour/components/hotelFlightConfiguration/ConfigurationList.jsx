@@ -54,6 +54,24 @@ const ConfigurationList = () => {
     );
   };
 
+  const handleCheck = (props) => {
+    Swal.fire({
+      title: 'Are you sure?',
+      text: `This will mark this Status as ${props.getValue() ? 'inactive' : 'active'}`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#9568FF',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, change it!'
+    }).then(function (result) {
+      if (result.isConfirmed) {
+        configurationActivationMutation({
+          id: props.row.original.id
+        });
+      }
+    });
+  };
+
   const columnsData = [
     {
       key: 'code',
@@ -112,23 +130,7 @@ const ConfigurationList = () => {
             key={props.cell.id}
             type="switch"
             checked={props.getValue()}
-            onChange={() => {
-              Swal.fire({
-                title: 'Are you sure?',
-                text: `This will mark this Status as ${props.getValue() ? 'inactive' : 'active'}`,
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonColor: '#9568FF',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Yes, change it!'
-              }).then(function (result) {
-                if (result.isConfirmed) {
-                  configurationActivationMutation({
-                    id: props.row.original.id
-                  });
-                }
-              });
-            }}
+            onChange={() => handleCheck(props)}
           />
           <p className="mb-0 mt-1">
             {props.getValue() ? 'Active' : 'Inactive'}

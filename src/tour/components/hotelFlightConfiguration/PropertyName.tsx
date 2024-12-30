@@ -16,7 +16,7 @@ const PropertyName = ({ control, index }) => {
               <CustomInput
                 isRequired
                 name={`configurationDetails.${index}.propertyNames.${i}.propertyName`}
-                label={`Property Name ${index + 1}`}
+                label={`Property Name ${i + 1}`}
                 placeholder="Enter Property Name"
                 control={control}
               />

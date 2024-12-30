@@ -5,7 +5,7 @@ import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import { CustomCheck } from '../../../shared/hook-form-components';
+import { CustomCheck, CustomInput } from '../../../shared/hook-form-components';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import useHookForm from '../../../shared/hooks/useHookForm';
 
@@ -127,7 +127,16 @@ const RateTypeSetup = () => {
 
             <div className="card-body">
               <div className="row">
-                <div className="col-md-3">
+                <div className="col-md-12">
+                  <CustomInput
+                    control={control}
+                    isRequired
+                    name="code"
+                    label="Rate Type Code"
+                    placeholder="Enter Rate Type Code"
+                  />
+                </div>
+                {/* <div className="col-md-3">
                   <label className="col-form-label" htmlFor="name">
                     Rate Type Code
                     <span className="text-danger">&nbsp;*</span>
@@ -145,18 +154,26 @@ const RateTypeSetup = () => {
                   {errors && (
                     <p className="text-danger m-0">{errors.code?.message}</p>
                   )}
-                </div>
+                </div> */}
               </div>
 
               <div className="row mt-3">
-                <div className="col-md-3">
+                <div className="col-md-12">
+                  <CustomInput
+                    control={control}
+                    name="title"
+                    label="Title"
+                    placeholder="Enter Title"
+                  />
+                </div>
+                {/* <div className="col-md-4">
                   <label className="col-form-label" htmlFor="description">
                     Title
                     <span className="text-danger">&nbsp;</span>
                   </label>
                 </div>
 
-                <div className="col-md-9">
+                <div className="col-md-8">
                   <textarea
                     type="text"
                     className="form-control"
@@ -167,10 +184,10 @@ const RateTypeSetup = () => {
                   {errors && (
                     <p className="text-danger m-0">{errors.title?.message}</p>
                   )}
-                </div>
+                </div> */}
               </div>
               <div className="row mt-3">
-                <div className="col-lg-6 mb-3">
+                <div className="col-lg-12 mb-3">
                   <CustomCheck
                     type="switch"
                     label="Active"
@@ -181,7 +198,7 @@ const RateTypeSetup = () => {
                       { label: 'False', value: false }
                     ]}
                     isSwitchSingleItem
-                    // inlineLabel
+                    inlineLabel
                     isRequired
                   />
                 </div>
