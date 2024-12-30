@@ -247,7 +247,15 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                               ? amountFormatter(-item?.drCrAmount)
                               : 0}
                           </td>
-                          <td className="">{item?.accountParticular ?? ''}</td>
+                          <td
+                            className=""
+                            style={{
+                              maxWidth: '300px',
+                              wordWrap: 'break-word',
+                              whiteSpace: 'normal'
+                            }}>
+                            {item?.accountParticular ?? ''}
+                          </td>
                         </tr>
                       </Fragment>
                     );
