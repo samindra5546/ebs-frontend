@@ -10,18 +10,6 @@ const HotelSpecialCouponSetupPage = lazy(
 const HotelSpecialCouponListPage = lazy(
   () => import('./pages/HotelSpecialCouponListPage')
 );
-const HfConfigurationListPage = lazy(
-  () => import('../tour/pages/HfConfigurationListPage')
-);
-const HfConfigurationSetupPage = lazy(
-  () => import('../tour/pages/HfConfigurationSetupPage')
-);
-const HfRateTypeListPage = lazy(
-  () => import('../tour/pages/HfRateTypeListPage')
-);
-const HfRateTypeSetupPage = lazy(
-  () => import('../tour/pages/HfRateTypeSetupPage')
-);
 
 const ReservationListPage = lazy(
   () => import('./pages/ReservationListPageExtranet')

@@ -339,9 +339,6 @@ const ConfigurationSetup = () => {
                             <div>
                               <div className={``}>
                                 {field.value?.map((name, subIndex) => {
-                                  {
-                                    console.log(field.value);
-                                  }
                                   return (
                                     <div
                                       key={subIndex}
