@@ -72,7 +72,7 @@ const CustomDatePicker = ({
           control={control}
           defaultValue={defaultValue}
           render={({ field: { value, onChange }, fieldState: { error } }) => (
-            <div className="w-100">
+            <div >
               {isRangePicker ? (
                 //TODO:: Range Picker Need to be implemented
                 <></>
@@ -84,6 +84,7 @@ const CustomDatePicker = ({
                   shouldDisableDate={(date) =>
                     handleDateDisable(min, max, date)
                   }
+                  classPrefix="custom-date-picker"
                   readOnly={readOnly}
                   dateOnly={!otherProps.showTimeInput} // Adjust dateOnly based on showTimeInput prop
                   onChange={(value) => {

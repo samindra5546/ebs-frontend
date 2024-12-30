@@ -31,6 +31,7 @@ import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
+import { SearchableSelect } from '../common/searchable-select.component';
 import { handleTotalPackageCostPriceChange } from '../package-booking/bookingPaymentCalculationFunctions';
 import { childAgesList } from '../package-booking/staticData/staticData';
 import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
@@ -310,7 +311,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
   );
 
   // this uses client-side react-select component search
-  const [customPackage, setCustomPackage] = useState(null);
+  // const [customPackage, setCustomPackage] = useState(null);
   const { data: packageDropdown } = useGetQuery(
     ['tour-packages', isHajjUmrah],
     '/tourPackages/package-code/active-all',
@@ -323,9 +324,9 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
           packageId: tourPackage?.id
         }));
 
-        if (customPackage?.value) {
-          dropdownData?.push(customPackage);
-        }
+        // if (customPackage?.value) {
+        //   dropdownData?.push(customPackage);
+        // }
 
         return dropdownData;
       },
@@ -627,7 +628,34 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
             <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
-                  <SearchableCreatableSelect
+                  <SearchableSelect
+                    onChange={(e) => {
+                      setSelectedPackage && setSelectedPackage(e);
+                      if (!e) {
+                        setValue('tourPackageId', null);
+                        setValue('tourAudiences', null);
+                        resetTourPackageFormFields(resetField);
+                      } else {
+                        setValue('tourPackageId', e?.packageId);
+                        setPackageFetchId(e?.packageId);
+
+                        // setting selected package in the parent (setup) component
+                        // for payment component use
+                        setSelectedPackage({
+                          id: e?.packageId,
+                          code: e?.value,
+                          name: e?.packageName
+                        });
+                      }
+                    }}
+                    fieldName="tourCode"
+                    label="Tour Code"
+                    items={packageDropdown}
+                    // isRequired
+                    control={control}
+                  />
+
+                  {/* <SearchableCreatableSelect
                     onChange={(e) => {
                       setSelectedPackage && setSelectedPackage(e);
                       if (!e) {
@@ -673,7 +701,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                     items={packageDropdown}
                     isRequired
                     control={control}
-                  />
+                  /> */}
 
                   <SearchableCreatableSelect
                     onChange={(e) => {
@@ -1594,3 +1622,4 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
 };
 
 export default NewBookingSetup;
+
