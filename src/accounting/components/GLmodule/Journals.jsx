@@ -18,7 +18,6 @@ import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import {
-  notifyError,
   notifySuccess
 } from '../../../flight/components/SharedLayouts/Toaster';
 import { API as ReqAPI } from '../../../requisition/api/endpoints';
@@ -90,33 +89,33 @@ const Journals = ({
     currentPostingKeyCategoryId === postingKeyCategoryTypes?.Bank;
 
   const journalDetailSingleRow = {
-    postingKeyId: null,
-    glIndicatorId: null,
-    // cpc: null,
-    drAmount: null,
-    crAmount: null,
-    accParticular: null,
+    postingKeyId: '',
+    glIndicatorId: '',
+    cpc: '',
+    drAmount: '',
+    crAmount: '',
+    accParticular: '',
 
-    currentBalance: null,
+    currentBalance: '',
     remainingCrAmount: 0,
     remainingDrAmount: 0,
 
     serialNo: 0,
-    accountNo: null,
-    accName: null,
-    chartofAccountId: null,
+    accountNo: '',
+    accName: '',
+    chartofAccountId: '',
 
-    customerNumber: null,
-    customerName: null,
-    customerId: null,
+    customerNumber: '',
+    customerName: '',
+    customerId: '',
 
-    supplierCode: null,
-    supplierName: null,
-    supplierId: null,
+    supplierCode: '',
+    supplierName: '',
+    supplierId: '',
 
-    bankAccountCode: null,
-    bankAccountName: null,
-    bankAccountId: null
+    bankAccountCode: '',
+    bankAccountName: '',
+    bankAccountId: ''
   };
 
   //valid transaction date
@@ -129,6 +128,37 @@ const Journals = ({
     typeId: currentPostingKeyCategoryId
   });
 
+  const { data: periodData, isSuccess: successToGetPeriodId } = useGET(
+    `${API.GetPeriodID}?transactionDate=${formatDate(new Date(transDate?.data?.lastOpenDate))}`,
+    null,
+    !!formatDate(new Date(transDate?.data?.lastOpenDate))
+  );
+
+  const initialValues = {
+    currencyInformationId: 1,
+    transactionDetailsGlobals: [
+      { ...journalDetailSingleRow, serialNo: 1 },
+      { ...journalDetailSingleRow, serialNo: 2 }
+    ],
+    checkDetailsForm: '',
+    amountInWords: '',
+    documentNumber: '',
+    remainingCrAmount: '',
+    remainingDrAmount: '',
+    files: [],
+    genParticular: '',
+    periodId: periodData?.data?.id || '',
+    periodIdName: periodData?.data?.name || '',
+    totalCrAmount: 0,
+    totalDrAmount: 0,
+    requisitionId: '',
+    templateId: '',
+    voucherCategoryId: '',
+    transDate:
+      !!transDate?.data?.lastOpenDate &&
+      new Date(transDate?.data?.lastOpenDate)
+  };
+
   const {
     handleSubmit,
     control,
@@ -137,7 +167,7 @@ const Journals = ({
     setValue,
     getValues,
     clearErrors,
-    formState: { errors }
+    formState: { errors, isDirty, dirtyFields }
   } = useForm({
     resolver: yupResolver(
       yup
@@ -242,18 +272,7 @@ const Journals = ({
         })
         .required()
     ),
-    defaultValues: {
-      currencyInformationId: 1,
-      transactionDetailsGlobals: [
-        { ...journalDetailSingleRow, serialNo: 1 },
-        { ...journalDetailSingleRow, serialNo: 2 }
-      ],
-      checkDetailsForm: '',
-      amountInWords: '',
-      transDate:
-        !!transDate?.data?.lastOpenDate &&
-        new Date(transDate?.data?.lastOpenDate)
-    },
+    defaultValues: initialValues,
     values: hasInvoiceId
       ? {
           ...invoiceEditData,
@@ -273,9 +292,9 @@ const Journals = ({
                 item?.customerName ||
                 item?.supplierName ||
                 item?.bankAccountName,
-              type: item?.postingKeyType,
+              type: item?.postingKeyType || '',
               isSPGL: false,
-              glIndicatorId: item?.glIndicatorId,
+              glIndicatorId: item?.glIndicatorId || '',
               isDebit: postingKeyList?.data?.find(
                 (p) => p?.id === parseInt(item?.postingKeyId)
               )?.isDebit,
@@ -292,22 +311,17 @@ const Journals = ({
               accParticular: item?.accountParticular
             })),
           // valueDate: invoiceEditData?.clearingDate,
-          requisitionId: invoiceEditData?.requisitionNo,
-          bankId: invoiceEditData?.bankCheque?.bankId,
-          bankBranchId: invoiceEditData?.bankCheque?.bankBranchId,
-          bankAccountNo: invoiceEditData?.bankCheque?.bankAccountNo,
-          party: invoiceEditData?.bankCheque?.party,
-          chequeNo: invoiceEditData?.bankCheque?.chequeNo,
-          chequeType: invoiceEditData?.bankCheque?.chequeType,
+          requisitionId: invoiceEditData?.requisitionNo || '',
+          bankId: invoiceEditData?.bankCheque?.bankId || '',
+          bankBranchId: invoiceEditData?.bankCheque?.bankBranchId || '',
+          bankAccountNo: invoiceEditData?.bankCheque?.bankAccountNo || '',
+          party: invoiceEditData?.bankCheque?.party || '',
+          chequeNo: invoiceEditData?.bankCheque?.chequeNo || '',
+          chequeType: invoiceEditData?.bankCheque?.chequeType || '',
           passDate: invoiceEditData?.bankCheque?.passDate,
           expireDate: invoiceEditData?.bankCheque?.expireDate
         }
-      : {
-          currencyInformationId: 1,
-          transDate:
-            !!transDate?.data?.lastOpenDate &&
-            new Date(transDate?.data?.lastOpenDate)
-        }
+      : initialValues
   });
 
   useEffect(() => {
@@ -456,25 +470,7 @@ const Journals = ({
     // setTemplateId(null);
     setReqAttachments([]);
     setTempName('');
-    if (hasInvoiceId) {
-      reset();
-    } else {
-      reset({
-        transDate: transDate?.data?.lastOpenDate
-          ? new Date(transDate?.data?.lastOpenDate)
-          : '',
-        transactionDetailsGlobals: [
-          {
-            ...journalDetailSingleRow,
-            serialNo: 1
-          },
-          {
-            ...journalDetailSingleRow,
-            serialNo: 2
-          }
-        ]
-      });
-    }
+    reset();
   };
 
   const totalDrCrAmount = () => {
@@ -708,7 +704,7 @@ const Journals = ({
     usePost(
       'api/Transaction/ModuleWiseTransactionAdd',
       (msg, res) => {
-        setValue('submit-txno', res?.documentNumber);
+        setValue('submit-txno', res?.documentNumber || '', { shouldDirty: true });
 
         Swal.fire({
           title: msg,
@@ -743,7 +739,7 @@ const Journals = ({
     usePost(
       API.ModuleWiseTransactionUpdate,
       (msg, res) => {
-        setValue('submit-txno', res?.documentNumber);
+        setValue('submit-txno', res?.documentNumber || '', { shouldDirty: true });
         invoiceDataRefetch();
         Swal.fire({
           title: msg,
@@ -1211,28 +1207,15 @@ const Journals = ({
     }
   }, [watch('requisitionId')]);
 
-  const { data: periodData, isSuccess: successToGetPeriodId } = useGET(
-    `${API.GetPeriodID}?transactionDate=${formatDate(watch('transDate'))}`,
-    null,
-    !!formatDate(watch('transDate'))
-  );
 
-  useEffect(() => {
-    if (!!periodData?.data?.id) {
-      setValue('periodId', periodData?.data?.id);
-      setValue('periodIdName', periodData?.data?.name);
-    } else {
-      setValue('periodId', '');
-      setValue('periodIdName', '');
-    }
-  }, [periodData?.data]);
+  // new Date(transDate?.data?.lastOpenDate)
 
   const passDate = watch('passDate');
   const expireDate = watch('expireDate');
 
   const handleDateChange = useCallback(() => {
     if (new Date(passDate) > new Date(expireDate)) {
-      setValue('expireDate', passDate);
+      setValue('expireDate', passDate,{ shouldDirty: true });
       clearErrors('expireDate');
     }
   }, [passDate, expireDate, setValue, clearErrors]);
@@ -1254,30 +1237,27 @@ const Journals = ({
   };
 
   const fnMaxValueDate = () => {
-    const transactionDate = getValues('transDate');
-
-    if (transactionDate) {
-      return new Date(transactionDate);
-    } else {
-      return new Date();
+    if (transDate?.data?.lastOpenDate) {
+      return new Date(transDate?.data?.lastOpenDate);
     }
+    return new Date();
   };
 
   const getSelectedValueGlName = (obj, index) => {
     if (!obj) {
       // setValue(`${index}.accountNo`, null);
-      setValue(`${index}.accName`, null);
-      setValue(`${index}.chartofAccountId`, null);
-      setValue(`${index}.currentBalance`, null);
-      setValue(`${index}.currentAccTypeId`, null);
+      setValue(`${index}.accName`, '', { shouldDirty: true });
+      setValue(`${index}.chartofAccountId`, '', { shouldDirty: true });
+      setValue(`${index}.currentBalance`, '', { shouldDirty: true });
+      setValue(`${index}.currentAccTypeId`, '', { shouldDirty: true });
       return;
     }
 
-    setValue(`${index}.accountNo`, obj?.accountNo);
-    setValue(`${index}.accName`, obj?.accName);
-    setValue(`${index}.chartofAccountId`, obj?.id);
-    setValue(`${index}.currentBalance`, obj?.currentBalance);
-    setValue(`${index}.currentAccTypeId`, obj?.accTypeId);
+    setValue(`${index}.accountNo`, obj?.accountNo || '', { shouldDirty: true });
+    setValue(`${index}.accName`, obj?.accName || '', { shouldDirty: true });
+    setValue(`${index}.chartofAccountId`, obj?.id || '', { shouldDirty: true });
+    setValue(`${index}.currentBalance`, obj?.currentBalance || '', { shouldDirty: true });
+    setValue(`${index}.currentAccTypeId`, obj?.accTypeId || '', { shouldDirty: true });
   };
 
   const getItemFromParentGlTable = (item) => {
@@ -1295,11 +1275,11 @@ const Journals = ({
       setAllGlFiltered([...allGlFiltered, newAccountConsistent]);
     }
 
-    setValue(`${modalName}.accountNo`, item?.accountNo);
-    setValue(`${modalName}.accName`, item?.accName);
-    setValue(`${modalName}.chartofAccountId`, item?.id);
-    setValue(`${modalName}.currentBalance`, item?.currentBalance);
-    setValue(`${modalName}.currentAccTypeId`, item?.accTypeId);
+    setValue(`${modalName}.accountNo`, item?.accountNo || '', { shouldDirty: true });
+    setValue(`${modalName}.accName`, item?.accName || '', { shouldDirty: true });
+    setValue(`${modalName}.chartofAccountId`, item?.id || '', { shouldDirty: true });
+    setValue(`${modalName}.currentBalance`, item?.currentBalance || '', { shouldDirty: true });
+    setValue(`${modalName}.currentAccTypeId`, item?.accTypeId || '', { shouldDirty: true });
 
     clearErrors([`${modalName}.accountNo`, `${modalName}.accName`]);
   };
@@ -1472,42 +1452,42 @@ const Journals = ({
         : [];
     setValue(
       `transactionDetailsGlobals.${index}.spglDropDown`,
-      dynamicSPGLlist
+      dynamicSPGLlist || [], { shouldDirty: true }
     );
   };
 
   const handlePostingKey = async (data = {}, index) => {
-    setValue(`transactionDetailsGlobals.${index}.accountDropDown`, []);
-    setValue(`transactionDetailsGlobals.${index}.spglDropDown`, []);
+    setValue(`transactionDetailsGlobals.${index}.accountDropDown`, [],{ shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.spglDropDown`, [],{ shouldDirty: true });
 
-    setValue(`transactionDetailsGlobals.${index}.type`, data?.type);
-    setValue(`transactionDetailsGlobals.${index}.isDebit`, data?.isDebit);
-    setValue(`transactionDetailsGlobals.${index}.isSPGL`, data?.isSPGL);
+    setValue(`transactionDetailsGlobals.${index}.type`, data?.type || '',{ shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.isDebit`, data?.isDebit || '',{ shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.isSPGL`, data?.isSPGL || '',{ shouldDirty: true });
 
-    setValue(`transactionDetailsGlobals.${index}.accountNo`, null);
-    setValue(`transactionDetailsGlobals.${index}.accName`, null);
-    setValue(`transactionDetailsGlobals.${index}.chartofAccountId`, null);
+    setValue(`transactionDetailsGlobals.${index}.accountNo`, '',{ shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.accName`, '',{ shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.chartofAccountId`, '',{ shouldDirty: true });
 
-    setValue(`transactionDetailsGlobals.${index}.currentBalance`, null);
-    setValue(`transactionDetailsGlobals.${index}.currentAccTypeId`, null);
+    setValue(`transactionDetailsGlobals.${index}.currentBalance`, '',{ shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.currentAccTypeId`, '',{ shouldDirty: true });
 
-    setValue(`transactionDetailsGlobals.${index}.customerCode`, null);
-    setValue(`transactionDetailsGlobals.${index}.customerName`, null);
-    setValue(`transactionDetailsGlobals.${index}.customerId`, null);
+    setValue(`transactionDetailsGlobals.${index}.customerCode`, '',{ shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.customerName`, '',{ shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.customerId`, '',{ shouldDirty: true });
 
-    setValue(`transactionDetailsGlobals.${index}.supplierCode`, null);
-    setValue(`transactionDetailsGlobals.${index}.supplierName`, null);
-    setValue(`transactionDetailsGlobals.${index}.supplierId`, null);
+    setValue(`transactionDetailsGlobals.${index}.supplierCode`, '',{ shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.supplierName`, '',{ shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.supplierId`, '',{ shouldDirty: true });
 
-    setValue(`transactionDetailsGlobals.${index}.bankCode`, null);
-    setValue(`transactionDetailsGlobals.${index}.bankName`, null);
-    setValue(`transactionDetailsGlobals.${index}.bankId`, null);
+    setValue(`transactionDetailsGlobals.${index}.bankCode`, '',{ shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.bankName`, '',{ shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.bankId`, '',{ shouldDirty: true });
 
-    setValue(`transactionDetailsGlobals.${index}.glIndicatorId`, null);
-    setValue(`transactionDetailsGlobals.${index}.cpc`, null);
-    setValue(`transactionDetailsGlobals.${index}.drAmount`, null);
-    setValue(`transactionDetailsGlobals.${index}.crAmount`, null);
-    setValue(`transactionDetailsGlobals.${index}.accParticular`, null);
+    setValue(`transactionDetailsGlobals.${index}.glIndicatorId`, '',{ shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.cpc`, '',{ shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.drAmount`, 0,{ shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.crAmount`, 0,{ shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.accParticular`, '',{ shouldDirty: true });
 
     if (parseInt(data?.type) !== postingKeyCategoryTypes.GL)
       await getAccountsBasedOnPostingKey(data?.id, index);
@@ -1517,20 +1497,20 @@ const Journals = ({
     if (parseInt(data?.type) !== postingKeyCategoryTypes.GL)
       await getSPGLbasedOnPostingKey(data, index);
 
-    setValue(`transactionDetailsGlobals.${index}.accName`, data?.name);
-    setValue(`transactionDetailsGlobals.${index}.chartofAccountId`, data?.id);
-    setValue(`transactionDetailsGlobals.${index}.glIndicatorId`, null);
+    setValue(`transactionDetailsGlobals.${index}.accName`, data?.name || '', { shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.chartofAccountId`, data?.id || '', { shouldDirty: true });
+    setValue(`transactionDetailsGlobals.${index}.glIndicatorId`, '', { shouldDirty: true });
   };
 
   const resetChequeFromDataInformation = () => {
-    setValue('bankId', null);
-    setValue('bankBranchId', null);
-    setValue('bankAccountNo', null);
-    setValue('party', null);
-    setValue('chequeNo', null);
-    setValue('chequeType', null);
-    setValue('passDate', null);
-    setValue('expireDate', null);
+    setValue('bankId', '', { shouldDirty: true });
+    setValue('bankBranchId', '', { shouldDirty: true });
+    setValue('bankAccountNo', '', { shouldDirty: true });
+    setValue('party', '', { shouldDirty: true });
+    setValue('chequeNo', '', { shouldDirty: true });
+    setValue('chequeType', '', { shouldDirty: true });
+    setValue('passDate', '', { shouldDirty: true });
+    setValue('expireDate', '', { shouldDirty: true });
   };
 
   const handleVoucherCategoryChange = (data, field) => {
@@ -1540,10 +1520,10 @@ const Journals = ({
       setIncludeChequeInfo(false);
 
       //generalInfo
-      setValue('voucherCategoryCode', data?.code);
-      setValue('referenceNumber', null);
-      setValue('paymentMode', null);
-      setValue('templateId', null);
+      setValue('voucherCategoryCode', data?.code || '', { shouldDirty: true });
+      setValue('referenceNumber', '', { shouldDirty: true });
+      setValue('paymentMode', '', { shouldDirty: true });
+      setValue('templateId', '', { shouldDirty: true });
       setValue('transactionDetailsGlobals', [
         {
           ...journalDetailSingleRow,
@@ -1553,7 +1533,7 @@ const Journals = ({
           ...journalDetailSingleRow,
           serialNo: 2
         }
-      ]);
+      ], { shouldDirty: true });
     }
   };
 
@@ -1565,12 +1545,12 @@ const Journals = ({
       );
       const savedTemplateData = response?.data?.data;
 
-      setValue('templateId', id);
+      setValue('templateId', id, { shouldDirty: true });
       // setValue('code', savedTemplateData?.code);
       // setValue('transDate', savedTemplateData?.transDate);
       // setValue('valueDate', savedTemplateData?.valueDate);
-      setValue('currencyInformationId', 1);
-      setValue('genParticular', savedTemplateData?.genParticular);
+      setValue('currencyInformationId', 1, { shouldDirty: true });
+      setValue('genParticular', savedTemplateData?.genParticular || '', { shouldDirty: true });
 
       const transformAccountingTemplateDetails =
         savedTemplateData?.accountingTemplateDetails?.map((item, index) => {
@@ -1624,7 +1604,7 @@ const Journals = ({
           };
         });
 
-      setValue('transactionDetailsGlobals', transformAccountingTemplateDetails);
+      setValue('transactionDetailsGlobals', transformAccountingTemplateDetails || [], { shouldDirty: true });
     } catch (error) {
       throw new Error('Error fetching template data from API');
     }
@@ -1671,7 +1651,7 @@ const Journals = ({
     notifySuccess(message);
     setSaveTempModal(false);
     // setTempName('');
-    setValue('templateId', respData?.id);
+    setValue('templateId', respData?.id, { shouldDirty: true });
     refetchTemplateDD();
 
     // reset({accParent: ''});
@@ -1865,11 +1845,11 @@ const Journals = ({
 
   const handleChequeBox = (ev) => {
     if (!!ev?.target?.checked) {
-      setValue('checkDetailsForm', 'yes');
-      if (selectedDocumentType === 'KZ') setValue('chequeType', 2);
-      if (selectedDocumentType === 'KB') setValue('chequeType', 1);
+      setValue('checkDetailsForm', 'yes', { shouldDirty: true });
+      if (selectedDocumentType === 'KZ') setValue('chequeType', 2, { shouldDirty: true });
+      if (selectedDocumentType === 'KB') setValue('chequeType', 1, { shouldDirty: true });
     } else {
-      setValue('checkDetailsForm', '');
+      setValue('checkDetailsForm', '', { shouldDirty: true });
       resetChequeFromDataInformation();
     }
 
@@ -1961,17 +1941,17 @@ const Journals = ({
                                 label={field?.label}
                                 placeholder={field?.placeholder}
                                 disabled={field?.disabled}
-                                {...(field?.type === 'datePicker' && {
-                                  readOnly: field?.disabled,
-                                  canEdit: true
-                                  // onDateSelect: (data) =>
-                                  //   console.log(formatDate(data))
-                                })}
+                                // {...(field?.type === 'datePicker' && {
+                                //   readOnly: field?.disabled,
+                                //   canEdit: true
+                                //   // onDateSelect: (data) =>
+                                //   //   console.log(formatDate(data))
+                                // })}
                                 {...(field?.name === 'transDate' && {
                                   weekEnds: !yearInfo?.data?.weekendTransAllowed
                                     ? yearInfo?.data?.weekends
                                     : '',
-
+                                  canEdit: true, // allow keyboard input
                                   holidays: !yearInfo?.data?.holidayTransAllowed
                                     ? yearInfo?.data?.holidays
                                     : '',
@@ -2751,7 +2731,7 @@ const Journals = ({
                               isClearable: field?.isClearable,
                               onChangeHandler: (data) => {
                                 if (field?.name === 'bankId') {
-                                  setValue('bankBranchId', null);
+                                  setValue('bankBranchId', '', { shouldDirty: true });
                                 }
                                 return;
                               }
@@ -2805,14 +2785,14 @@ const Journals = ({
                 journalSubmitLoading ||
                 attachmentLoading ||
                 attachmentUpdateLoading ||
-                journalUpdateLoading
+                journalUpdateLoading || !isDirty
               }>
               Save Template
             </button>
           )}
 
           <button
-            type="button"
+            type="reset"
             className="btn btn-danger mt-2"
             onClick={clearForm}
             disabled={
@@ -2820,7 +2800,7 @@ const Journals = ({
               journalSubmitLoading ||
               attachmentLoading ||
               attachmentUpdateLoading ||
-              journalUpdateLoading
+              journalUpdateLoading || !isDirty
             }>
             Clear
           </button>
@@ -2834,7 +2814,7 @@ const Journals = ({
               journalSubmitLoading ||
               attachmentLoading ||
               attachmentUpdateLoading ||
-              journalUpdateLoading
+              journalUpdateLoading || !isDirty
             }>
             {hasInvoiceId ? 'Update' : 'Submit'}
           </Button>
@@ -2905,4 +2885,3 @@ const postingKeyCategoryTypes = {
   Bank: 3,
   GL: 4
 };
-

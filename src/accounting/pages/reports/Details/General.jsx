@@ -325,4 +325,3 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
 };
 
 export default General;
-
