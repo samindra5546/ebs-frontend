@@ -245,6 +245,8 @@ export default function InvoiceList() {
   const [searchLayout, setSearchLayout] = useState(false);
   const [postData, setPostDate] = useState([]);
   const [voucherDetails, setVoucherDetails] = useState([]);
+  const [cModuleWiseTransactionDetails, setCModuleWiseTransactionDetails] =
+    useState([]);
   const [voucherInfo, setVoucherInfo] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
@@ -396,6 +398,10 @@ export default function InvoiceList() {
       const response = await accountingAxiosInstance.get(apiEndpoint);
 
       setAttachmentFiles(response?.data?.data?.voucherAttachments);
+
+      setCModuleWiseTransactionDetails(
+        response?.data?.data?.moduleWiseTransactionDetails || []
+      );
 
       setVoucherDetails(
         response?.data?.data?.moduleWiseTransactionDetails?.map((item) => ({
@@ -722,8 +728,10 @@ export default function InvoiceList() {
                   {stringListRemover(activeMenu)} Details
                 </Modal.Title>
               </Modal.Header>
-              <Modal.Body>
+
+              <Modal.Body className="border rounded mt-1">
                 <ViewPostedUnPostedInvoiceDetails
+                  cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}
                   voucherInfo={voucherInfo}
                   voucherDetails={voucherDetails}
                   refetch={refetch}
@@ -745,9 +753,11 @@ export default function InvoiceList() {
               <Modal.Header closeButton>
                 <Modal.Title>Posted Voucher Details</Modal.Title>
               </Modal.Header>
-              <Modal.Body>
+
+              <Modal.Body className="border rounded mt-1">
                 <ViewPostedUnPostedInvoiceDetails
                   voucherInfo={voucherInfo}
+                  cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}
                   voucherDetails={voucherDetails}
                   refetch={refetch}
                   tabKey={key}
