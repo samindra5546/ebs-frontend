@@ -217,12 +217,13 @@ const LedgerReportPreview = ({ params }) => {
         'Document Date': dateFormatter(obj?.transactionDate)
           ? dateFormatter(obj?.transactionDate)
           : '',
-        'Clearing Date': dateFormatter(obj?.valueDate)
-          ? dateFormatter(obj?.valueDate)
-          : '',
+        // 'Clearing Date': dateFormatter(obj?.valueDate)
+        //   ? dateFormatter(obj?.valueDate)
+        //   : '',
         'Document No.': obj?.transNo,
-        'Account No.': obj?.accountNo,
-        'Account Name': obj?.accName,
+        'Document Type': obj?.docTypeName,
+        // 'Account No.': obj?.accountNo,
+        // 'Account Name': obj?.accName,
         'Dr. Amount':
           obj?.transactionAmount > 0
             ? amountFormatter(obj?.transactionAmount)
@@ -235,18 +236,23 @@ const LedgerReportPreview = ({ params }) => {
               0,
         Balance: amountFormatter(obj?.runningBalance),
         // Balance: amount,
-        '': transactionType
+        '': transactionType,
+        Currency: obj?.currency,
+        Narration: obj?.narration
       };
     };
 
     const grandTotal = {
       'Document Date': '',
-      'Clearing Date': '',
+      // 'Clearing Date': '',
       'Document No.': '',
-      'Account No.': '',
-      'Account Name': 'Total',
+      'Document Type': 'Total',
+      // 'Account No.': '',
+      // 'Account Name': 'Total',
       'Dr. Amount': amountFormatter(Math.abs(totalDr)),
-      'Cr. Amount': amountFormatter(Math.abs(totalCr))
+      'Cr. Amount': amountFormatter(Math.abs(totalCr)),
+      Currency: '',
+      Narration: ''
     };
 
     exportToExcel(
