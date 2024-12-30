@@ -1,18 +1,20 @@
-import { Badge, Button, Col, Form, Row } from 'react-bootstrap';
+import { Button, Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
+import { Fragment } from 'react';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { saveConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { dateFormatterUTC } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
+import { postingKeyTypesMap } from '../../utils/constants';
 import toWords from '../../utils/numberToWordsBD';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
-import CommonTable from '../common/CommonTable';
 import CommonTooltip from '../common/CommonTooltip';
+import TableNoDataFound from '../common/TableNoDataFound';
 import transactionPDFMaker from '../pdf/transactionPDFMaker';
 import PreviewInvoiceAttachments from './PreviewInvoiceAttachments';
 
@@ -20,6 +22,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
   closebtn = () => {},
   voucherInfo,
   voucherDetails,
+  cModuleWiseTransactionDetails = [],
   refetch,
   tabKey,
   attachmentFiles,
@@ -50,6 +53,35 @@ export default function ViewPostedUnPostedInvoiceDetails({
     return '';
   }
 
+  function getAccountNameNumberByPostingKey({
+    currentPostingKeyType,
+    transaction,
+    type = 'number'
+  }) {
+    const isNumberType = type === 'number' ? true : false;
+
+    const {
+      bankAccountNo,
+      bankAccountName,
+      customerCode,
+      customerName,
+      supplierCode,
+      supplierName,
+      chartOfAccountNo,
+      chartofAccountName
+    } = transaction || {};
+
+    if (currentPostingKeyType === 'Bank')
+      return isNumberType ? bankAccountNo : bankAccountName;
+    else if (currentPostingKeyType === 'Customer')
+      return isNumberType ? customerCode : customerName;
+    else if (currentPostingKeyType === 'Vendor')
+      return isNumberType ? supplierCode : supplierName;
+    else if (currentPostingKeyType === 'GL')
+      return isNumberType ? chartOfAccountNo : chartofAccountName;
+    return '';
+  }
+
   // add transaction success function
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -69,41 +101,13 @@ export default function ViewPostedUnPostedInvoiceDetails({
     handleSubmit,
     register,
     reset,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
-    defaultValues: {},
+    defaultValues: { genParticular: genParticular },
     values: {
       genParticular: genParticular
     }
   });
-
-  const headingsVoucherDetails = [
-    { label: 'Posting Key',  key: 'postingKeyName' },
-    { label: 'Account No',  key: 'accNo' },
-    { label: 'Account Name',  key: 'accName' },
-    { label: 'SPGL', className: '', key: 'indicator' },
-    {
-      label: 'Dr. Amount',
-      className: ' text-end',
-      key: 'drAmount',
-      render: (value) => amountFormatter(value)
-    },
-    {
-      label: 'Cr. Amount',
-      className: 'text-end',
-      key: 'crAmount',
-      render: (value) => amountFormatter(value)
-    },
-    {
-      label: 'Remarks/Note',
-      key: 'accountParticular',
-      style: {
-        maxWidth: '150px',
-        wordWrap: 'break-word',
-        whiteSpace: 'normal'
-      }
-    }
-  ];
 
   const _handlePostTransaction = async () => {
     if (!transNo) {
@@ -151,124 +155,193 @@ export default function ViewPostedUnPostedInvoiceDetails({
   });
 
   return (
-    <div className="card">
-      <div
-        // style={{ border: '1px solid red' }}
-        className="d-flex justify-content-end gap-2">
+    <Fragment>
+      <div className="d-flex justify-content-end gap-2">
         <CommonTooltip text={'Print'}>
           <button
             type="button"
             onClick={() => printPDFprint(docDef)}
-            className={`btn btn-primary shadow sharp`}
-            // disabled={isLoading}
-          >
+            className={`btn btn-primary shadow sharp`}>
             <BsPrinter className="fs-3" />
           </button>
         </CommonTooltip>
+
         <CommonTooltip text={'PDF'}>
           <button
             type="button"
             onClick={() => printPDF(docDef, 'Transaction Details')}
-            className={`btn btn-success shadow sharp`}
-            // disabled={isLoading}
-          >
+            className={`btn btn-success shadow sharp`}>
             <BsFiletypePdf className="fs-3" />
           </button>
         </CommonTooltip>
       </div>
 
-      <div className="card-body">
-        {Object.keys(voucherInfo).length > 0 && (
-          <fieldset
-            className="border rounded"
-            style={{ marginBottom: '2%', paddingLeft: '2%' }}>
-            <legend className="float-none w-auto fs-4 fw-bold">
-              Viewed Info
-            </legend>
-            <div className="d-flex gap-3 flex-wrap m-3 fs-3">
-              {entryUser && (
-                <Badge bg="info" className="flex-grow-1">
-                  Entry User - {entryUser}
-                </Badge>
-              )}
-              {transNo && (
-                <Badge bg="info" className="flex-grow-1">
-                  Document No - {transNo}
-                </Badge>
-              )}
-              {transDate && (
-                <Badge bg="success" className="flex-grow-1">
-                  Document Date - {formatDatewithMonth(transDate)}
-                </Badge>
-              )}
-              {/* {clearingDate && (
-                <Badge bg="primary" className="flex-grow-1">
-                  Document Date - {formatDatewithMonth(clearingDate)}
-                </Badge>
-              )} */}
-              {voucherCategory && (
-                <Badge bg="secondary" className="flex-grow-1">
-                  Document Type - {voucherCategory}
-                </Badge>
-              )}
-            </div>
-          </fieldset>
-        )}
-
-        <fieldset
-          className="border rounded"
-          style={{ marginBottom: '2%', paddingLeft: '2%' }}>
-          <legend className="float-none w-auto fs-4 fw-bold">
-            Voucher Info
-          </legend>
-          <CommonTable
-            headings={headingsVoucherDetails}
-            data={voucherDetails}
-            page={0}
-            disablePagination={true}
-            size={0}>
+      <div className="mt-4">
+        <Table className={`table-responsive table-bordered`}>
+          <thead className="thead-white "></thead>
+          <thead>
             <tr>
-              <td colSpan="4"></td>
-              <td className="text-end">Total Amount</td>
-              <td className="text-end">
-                {amountFormatter(totalDrCrAmount || '')}
+              <td className="p-2">
+                <span className="fw-bolder">Document No.: </span>
+                {transNo}
               </td>
-              <td className="text-end">
-                {amountFormatter(totalDrCrAmount || '')}
+
+              <td className="p-2  text-end">
+                <span className="fw-bolder">Document Date: </span>
+                {transDate ? dateFormatterUTC(transDate) : ''} &emsp;
+                <span className="fw-bolder">Posting Status:</span>
+                {prePostingTransactionId > 0
+                  ? ' Un Posted'
+                  : transactionMasterId > 0
+                    ? ' Posted'
+                    : ''}
               </td>
             </tr>
-          </CommonTable>
-        </fieldset>
-        <Row>
-          <Col xs={3}>
-            <Form.Label className="flex align-items-center fw-bold">
-              Amount In Words
-            </Form.Label>
-          </Col>
-          <Col>
-            <Form.Control
-              type="text"
-              value={totalDrCrAmountInWords()}
-              disabled
-            />
-          </Col>
-        </Row>
-        <Row className="mt-2">
-          <Col xs={3}>
-            <Form.Label className="flex align-items-center fw-bold">
-              Narration
-            </Form.Label>
-          </Col>
-          <Col>
-            <Form.Control
-              as="textarea"
-              rows={2}
-              disabled={disabledNarration}
-              {...register('genParticular')}
-              // onChange={handleKeyPress}
-            />
-          </Col>
-        </Row>
+          </thead>
+        </Table>
+
+        <Table responsive className="table-bordered table-container">
+          <thead className="thead-primary">
+            <tr>
+              <th scope="col" className="fs-6 fw-normal py-1">
+                Posting Key
+              </th>
+              <th scope="col" className="fs-6 fw-normal py-1">
+                Account Number
+              </th>
+              <th scope="col" className="fs-6 fw-normal py-1">
+                Account Name
+              </th>
+              <th scope="col" className="fs-6 fw-normal py-1">
+                SPGL
+              </th>
+              <th scope="col" className="fs-6 fw-normal py-1 text-end">
+                Dr. Amount
+              </th>
+              <th scope="col" className="fs-6 fw-normal py-1 text-end">
+                Cr. Amount
+              </th>
+              <th scope="col" className="fs-6 fw-normal py-1">
+                Remarks / Note
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {cModuleWiseTransactionDetails?.length === 0 ? (
+              <TableNoDataFound colSpan={7} />
+            ) : (
+              cModuleWiseTransactionDetails?.map((item = {}, index) => {
+                return (
+                  <Fragment key={index}>
+                    <tr key={item.id}>
+                      <td className="">{item?.postingKeyName ?? ''}</td>
+                      <td className="">
+                        {getAccountNameNumberByPostingKey({
+                          currentPostingKeyType: postingKeyTypesMap?.get(
+                            item?.postingKeyType
+                          ),
+                          transaction: item,
+                          type: 'number'
+                        })}
+                      </td>
+
+                      <td className="">
+                        {getAccountNameNumberByPostingKey({
+                          currentPostingKeyType: postingKeyTypesMap?.get(
+                            item?.postingKeyType
+                          ),
+                          transaction: item,
+                          type: 'name'
+                        })}
+                      </td>
+
+                      <td className="">
+                        {item?.indicator ? `${item?.indicator}` : ''}
+                      </td>
+
+                      <td className="text-end">
+                        {item?.drCrAmount > 0
+                          ? amountFormatter(item?.drCrAmount)
+                          : 0}
+                      </td>
+
+                      <td className="text-end">
+                        {item?.drCrAmount < 0
+                          ? amountFormatter(-item?.drCrAmount)
+                          : 0}
+                      </td>
+                      <td
+                        className=""
+                        style={{
+                          maxWidth: '300px',
+                          wordWrap: 'break-word',
+                          whiteSpace: 'normal'
+                        }}>
+                        {item?.accountParticular ?? ''}
+                      </td>
+                    </tr>
+                  </Fragment>
+                );
+              })
+            )}
+            <tr>
+              <td colSpan="3"></td>
+              <td className="text-end">Total Amount :</td>
+              <td className="text-end">{totalDrCrAmount || ''}</td>
+              <td className="text-end">{totalDrCrAmount || ''}</td>
+            </tr>
+          </tbody>
+        </Table>
+
+        <Table className={`table-responsive table-bordered`}>
+          <thead className="thead-white "></thead>
+          <thead>
+            <tr>
+              <td className="p-2 " colSpan={4}>
+                <div className="d-flex gap-2 align-items-center w-100">
+                  <span className="w-25">Amount In Words : </span>
+                  <input
+                    className="px-2 py-1 w-75 rounded-1 border"
+                    type="text"
+                    value={totalDrCrAmountInWords()}
+                    disabled
+                  />
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td className="p-2 " colSpan={4}>
+                <div className="d-flex gap-2 align-items-center w-100">
+                  <span className="w-25">Narration : </span>
+                  <textarea
+                    className="px-2 py-1 w-75 rounded-1"
+                    rows={1}
+                    disabled={disabledNarration}
+                    {...register('genParticular')}
+                  />
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td className="p-2" colSpan={2}>
+                Entry User : {entryUser ?? ''}
+              </td>
+              <td className="p-2" colSpan={2}>
+                Posting User : {postingBy ?? ''}
+              </td>
+            </tr>
+            <tr>
+              <td className="p-2" colSpan={2}>
+                Entry Date : {entryDate ? dateFormatterUTC(entryDate) : ''}
+              </td>
+              <td className="p-2" colSpan={2}>
+                Posting Date :{' '}
+                {postingDate ? dateFormatterUTC(postingDate) : ''}
+              </td>
+            </tr>
+          </thead>
+        </Table>
 
         <PreviewInvoiceAttachments
           hideDeleteBtn={true}
@@ -295,7 +368,6 @@ export default function ViewPostedUnPostedInvoiceDetails({
           )}
         </div>
       </div>
-    </div>
+    </Fragment>
   );
 }
-
