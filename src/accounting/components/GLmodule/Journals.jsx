@@ -274,7 +274,8 @@ const Journals = ({
                 item?.supplierName ||
                 item?.bankAccountName,
               type: item?.postingKeyType,
-              isSPGL: false,
+              isSPGL: !!(item?.glIndicatorId && item?.indicator),
+              // isSPGL: false,
               glIndicatorId: item?.glIndicatorId,
               isDebit: postingKeyList?.data?.find(
                 (p) => p?.id === parseInt(item?.postingKeyId)
@@ -319,6 +320,15 @@ const Journals = ({
           async (item, index) => {
             if (item?.postingKeyId) {
               await getAccountsBasedOnPostingKey(item?.postingKeyId, index);
+              const selectedAccountId =
+                item?.customerId || item?.supplierId || item?.bankAccountId;
+              const allAccounts = getValues(
+                `transactionDetailsGlobals.${index}.accountDropDown`
+              );
+              const selectedAccount =
+                allAccounts?.length > 0 &&
+                allAccounts?.find((item) => item?.id === selectedAccountId);
+              await getSPGLbasedOnPostingKey(selectedAccount, index);
             }
           }
         );
@@ -1202,6 +1212,8 @@ const Journals = ({
     setReqAttachments(ReqAttachments?.data);
   }, [ReqAttachments]);
 
+  // console.log(getValues());
+
   useEffect(() => {
     if (watch('requisitionId')) {
       const ReqID = requisitionList?.data?.find(
@@ -1211,7 +1223,7 @@ const Journals = ({
     }
   }, [watch('requisitionId')]);
 
-  const { data: periodData, isSuccess: successToGetPeriodId } = useGET(
+  const { data: periodData } = useGET(
     `${API.GetPeriodID}?transactionDate=${formatDate(watch('transDate'))}`,
     null,
     !!formatDate(watch('transDate'))
@@ -1391,10 +1403,10 @@ const Journals = ({
       reqURL = `${API.DROPDOWN_ACCOUNT}`;
     }
     if (__TYPE === postingKeyCategoryTypes?.Vendor) {
-      reqURL = `${API.SUPPLIER_INDICATOR_LIST}?isSpgl=${selectedKey?.isSPGL}&type=${selectedKey?.type}`;
+      reqURL = `${API.SUPPLIER_INDICATOR_LIST}?isSpgl=${selectedKey?.isSPGL}&type=${__TYPE}`;
     }
     if (__TYPE === postingKeyCategoryTypes?.Customer) {
-      reqURL = `${API.CUSTOMER_INDICATOR_LIST}?isSpgl=${selectedKey?.isSPGL}&type=${selectedKey?.type}`;
+      reqURL = `${API.CUSTOMER_INDICATOR_LIST}?isSpgl=${selectedKey?.isSPGL}&type=${__TYPE}`;
     }
 
     if (apiCache.has(reqURL)) {
@@ -1455,11 +1467,14 @@ const Journals = ({
             }
           })
         : [];
-
     setValue(
       `transactionDetailsGlobals.${index}.accountDropDown`,
       dynamicAccountList
     );
+    // setValue(
+    //   `transactionDetailsGlobals.${index}.spglDropDown`,
+    //   dynamicAccountList
+    // );
   };
 
   const getSPGLbasedOnPostingKey = async (selectedAccount, index) => {
