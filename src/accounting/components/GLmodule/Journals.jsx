@@ -126,12 +126,6 @@ const Journals = ({
     typeId: currentPostingKeyCategoryId
   });
 
-  const { data: periodData } = useGET(
-    `${API.GetPeriodID}?transactionDate=${formatDate(new Date(transDate?.data?.lastOpenDate))}`,
-    null,
-    !!formatDate(new Date(transDate?.data?.lastOpenDate))
-  );
-
   const initialValues = {
     currencyInformationId: 1,
     transactionDetailsGlobals: [
@@ -145,8 +139,8 @@ const Journals = ({
     remainingDrAmount: '',
     files: [],
     genParticular: '',
-    periodId: periodData?.data?.id || '',
-    periodIdName: periodData?.data?.name || '',
+    // periodId: periodData?.data?.id || '',
+    // periodIdName: periodData?.data?.name || '',
     totalCrAmount: 0,
     totalDrAmount: 0,
     requisitionId: '',
@@ -324,6 +318,18 @@ const Journals = ({
         }
       : initialValues
   });
+
+  const { data: periodData } = useGET(
+    `${API.GetPeriodID}?transactionDate=${formatDate(watch('transDate'))}`,
+    null,
+    !!formatDate(watch('transDate'))
+  );
+
+  // const { data: periodData } = useGET(
+  //   `${API.GetPeriodID}?transactionDate=${formatDate(new Date(transDate?.data?.lastOpenDate))}`,
+  //   null,
+  //   !!formatDate(new Date(transDate?.data?.lastOpenDate))
+  // );
 
   const fetchAccountDetails = async (invoiceEditData) => {
     if (invoiceEditData?.moduleWiseTransactionDetails?.length) {
@@ -973,11 +979,14 @@ const Journals = ({
     //     "Please provide all Cheque Information, some information's are missing!"
     //   );
 
+    const noFilesUploaded = !(files?.length > 0);
+    const noVoucherAttachments = !(
+      invoiceEditData?.voucherAttachments?.length > 0
+    );
+
     if (
-      (!hasInvoiceId && !files) ||
-      (hasInvoiceId &&
-        !(invoiceEditData?.voucherAttachments?.length > 0) &&
-        !files)
+      (!hasInvoiceId && noFilesUploaded) ||
+      (hasInvoiceId && noVoucherAttachments && noFilesUploaded)
     ) {
       Swal.fire({
         title: 'Are you sure?',
@@ -1277,12 +1286,6 @@ const Journals = ({
       setReqID(ReqID);
     }
   }, [watch('requisitionId')]);
-
-  // const { data: periodData } = useGET(
-  //   `${API.GetPeriodID}?transactionDate=${formatDate(watch('transDate'))}`,
-  //   null,
-  //   !!formatDate(watch('transDate'))
-  // );
 
   useEffect(() => {
     if (!!periodData?.data?.id) {
