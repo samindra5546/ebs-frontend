@@ -290,7 +290,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
               })
             )}
             <tr>
-              <td colSpan="3"></td>
+              <td colSpan="4"></td>
               <td className="text-end">Total Amount :</td>
               <td className="text-end">
                 {amountFormatter(totalDrCrAmount) || ''}
