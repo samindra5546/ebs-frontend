@@ -137,6 +137,7 @@ const Journals = ({
     setValue,
     getValues,
     clearErrors,
+    trigger,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(
@@ -311,31 +312,38 @@ const Journals = ({
         }
   });
 
+  const fetchAccountDetails = async (invoiceEditData) => {
+    if (invoiceEditData?.moduleWiseTransactionDetails?.length) {
+      const promises = invoiceEditData.moduleWiseTransactionDetails.map(
+        async (item, index) => {
+          if (
+            item?.postingKeyId &&
+            item?.postingKeyType !== postingKeyCategoryTypes.GL
+          ) {
+            // if (item?.postingKeyId) {
+
+            await getAccountsBasedOnPostingKey(item?.postingKeyId, index);
+
+            const selectedAccountId =
+              item?.customerId || item?.supplierId || item?.bankAccountId;
+            const allAccounts = getValues(
+              `transactionDetailsGlobals.${index}.accountDropDown`
+            );
+            const selectedAccount =
+              allAccounts?.length > 0 &&
+              allAccounts?.find((item) => item?.id === selectedAccountId);
+
+            await getSPGLbasedOnPostingKey(selectedAccount, index);
+          }
+        }
+      );
+
+      await Promise.all(promises);
+    }
+  };
+
   useEffect(() => {
     if (!hasInvoiceId) return;
-
-    const fetchAccountDetails = async () => {
-      if (invoiceEditData?.moduleWiseTransactionDetails?.length) {
-        const promises = invoiceEditData.moduleWiseTransactionDetails.map(
-          async (item, index) => {
-            if (item?.postingKeyId) {
-              await getAccountsBasedOnPostingKey(item?.postingKeyId, index);
-              const selectedAccountId =
-                item?.customerId || item?.supplierId || item?.bankAccountId;
-              const allAccounts = getValues(
-                `transactionDetailsGlobals.${index}.accountDropDown`
-              );
-              const selectedAccount =
-                allAccounts?.length > 0 &&
-                allAccounts?.find((item) => item?.id === selectedAccountId);
-              await getSPGLbasedOnPostingKey(selectedAccount, index);
-            }
-          }
-        );
-
-        await Promise.all(promises);
-      }
-    };
 
     if (invoiceEditData?.bankCheque?.id) {
       setValue('checkDetailsForm', 'yes');
@@ -344,7 +352,7 @@ const Journals = ({
       setValue('checkDetailsForm', '');
       setIncludeChequeInfo(false);
     }
-    fetchAccountDetails();
+    fetchAccountDetails(invoiceEditData);
   }, [hasInvoiceId, invoiceEditData, shouldResetForm]);
 
   const {
@@ -1497,6 +1505,7 @@ const Journals = ({
             }
           })
         : [];
+
     setValue(
       `transactionDetailsGlobals.${index}.accountDropDown`,
       dynamicAccountList
@@ -1607,12 +1616,7 @@ const Journals = ({
       );
       const savedTemplateData = response?.data?.data;
 
-      setValue('templateId', id);
-      // setValue('code', savedTemplateData?.code);
-      // setValue('transDate', savedTemplateData?.transDate);
-      // setValue('valueDate', savedTemplateData?.valueDate);
-      setValue('currencyInformationId', 1);
-      setValue('genParticular', savedTemplateData?.genParticular);
+      // cleanForm();
 
       const transformAccountingTemplateDetails =
         savedTemplateData?.accountingTemplateDetails?.map((item, index) => {
@@ -1641,6 +1645,7 @@ const Journals = ({
           }
 
           return {
+            ...item,
             type: item?.postingKeyType,
             serialNo: index + 1,
 
@@ -1666,7 +1671,19 @@ const Journals = ({
           };
         });
 
+      const invoiceData = {
+        moduleWiseTransactionDetails: transformAccountingTemplateDetails
+      };
+
+      setValue('templateId', id);
+      // setValue('code', savedTemplateData?.code);
+      // setValue('transDate', savedTemplateData?.transDate);
+      // setValue('valueDate', savedTemplateData?.valueDate);
+      setValue('currencyInformationId', 1);
+      setValue('genParticular', savedTemplateData?.genParticular);
       setValue('transactionDetailsGlobals', transformAccountingTemplateDetails);
+
+      await fetchAccountDetails(invoiceData);
     } catch (error) {
       throw new Error('Error fetching template data from API');
     }
@@ -1729,42 +1746,48 @@ const Journals = ({
   const { mutate: updateTemplate, isLoading: templateUpdateInProgress } =
     usePut(API.UpdateAccountingTemplate, onTemplateAddSuccess);
 
+  const handleTemplateValidation = async () => {
+    const isValid = await trigger();
+    if (!isValid) return;
+    setSaveTempModal(true);
+  };
+
   const handleTemplateAdd = () => {
     let toSubmit = prepareData(getValues());
     toSubmit = { ...toSubmit, templateName: tempName };
 
-    if (!tempName) {
-      toast.error('Enter a template name!');
-      return;
-    }
-    if (
-      !validateField(
-        toSubmit?.accountingTemplateDetails,
-        'postingKeyId',
-        'Each row should have a posting key'
-      )
-    ) {
-      return;
-    }
-    if (
-      !validateField(
-        toSubmit?.accountingTemplateDetails,
-        'validationID',
-        'Each row should have an account number'
-      )
-    ) {
-      return;
-    }
-    if (
-      !validateField(
-        toSubmit?.accountingTemplateDetails,
-        'glIndicatorId',
-        'SPGL cannot be empty',
-        true
-      )
-    ) {
-      return;
-    }
+    // if (!tempName) {
+    //   toast.error('Enter a template name!');
+    //   return;
+    // }
+    // if (
+    //   !validateField(
+    //     toSubmit?.accountingTemplateDetails,
+    //     'postingKeyId',
+    //     'Each row should have a posting key'
+    //   )
+    // ) {
+    //   return;
+    // }
+    // if (
+    //   !validateField(
+    //     toSubmit?.accountingTemplateDetails,
+    //     'validationID',
+    //     'Each row should have an account number'
+    //   )
+    // ) {
+    //   return;
+    // }
+    // if (
+    //   !validateField(
+    //     toSubmit?.accountingTemplateDetails,
+    //     'glIndicatorId',
+    //     'SPGL cannot be empty',
+    //     true
+    //   )
+    // ) {
+    //   return;
+    // }
 
     const {
       templateName,
@@ -1817,7 +1840,10 @@ const Journals = ({
     saveTemplate(formData);
   };
 
-  const handleTemplateUpdate = () => {
+  const handleTemplateUpdate = async () => {
+    const isValid = await trigger();
+    if (!isValid) return;
+
     let toSubmit = prepareData(getValues());
     toSubmit = {
       ...toSubmit,
@@ -1825,45 +1851,45 @@ const Journals = ({
       templateName: tempName
     };
 
-    if (!toSubmit?.voucherCategoryId) {
-      toast.error('Template must have a Document Type!');
-      return;
-    }
-    if (
-      !validateField(
-        toSubmit?.accountingTemplateDetails,
-        'postingKeyId',
-        'Each row should have a posting key'
-      )
-    ) {
-      return;
-    }
-    if (
-      !validateField(
-        toSubmit?.accountingTemplateDetails,
-        'validationID',
-        'Each row should have an account number'
-      )
-    ) {
-      return;
-    }
-    if (
-      !validateField(
-        toSubmit?.accountingTemplateDetails,
-        'glIndicatorId',
-        'SPGL cannot be empty',
-        true
-      )
-    ) {
-      return;
-    }
+    // if (!toSubmit?.voucherCategoryId) {
+    //   toast.error('Template must have a Document Type!');
+    //   return;
+    // }
+    // if (
+    //   !validateField(
+    //     toSubmit?.accountingTemplateDetails,
+    //     'postingKeyId',
+    //     'Each row should have a posting key'
+    //   )
+    // ) {
+    //   return;
+    // }
+    // if (
+    //   !validateField(
+    //     toSubmit?.accountingTemplateDetails,
+    //     'validationID',
+    //     'Each row should have an account number'
+    //   )
+    // ) {
+    //   return;
+    // }
+    // if (
+    //   !validateField(
+    //     toSubmit?.accountingTemplateDetails,
+    //     'glIndicatorId',
+    //     'SPGL cannot be empty',
+    //     true
+    //   )
+    // ) {
+    //   return;
+    // }
 
     const {
       id,
       templateName,
       genParticular,
       voucherCategoryId,
-      currencyInformationId,
+      // currencyInformationId,
       accountingTemplateDetails
     } = toSubmit;
     const detailsArr = accountingTemplateDetails?.map(
@@ -2841,7 +2867,7 @@ const Journals = ({
             <button
               type="button"
               className="btn btn-secondary mt-2"
-              onClick={() => setSaveTempModal(true)}
+              onClick={handleTemplateValidation}
               disabled={
                 templateUpdateInProgress ||
                 journalSubmitLoading ||
