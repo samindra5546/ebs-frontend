@@ -545,7 +545,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                   <AppInput
                     isRequired
                     name="bookingName"
-                    label="Booking Name"
+                    label="Customer Name"
                     placeholder="Name here"
                     register={register}
                     errors={errors}
@@ -553,7 +553,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                   <AppInput
                     isRequired
                     name="bookingEmail"
-                    label="Booking Email"
+                    label="Customer Email"
                     placeholder="Email here"
                     register={register}
                     errors={errors}
