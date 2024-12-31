@@ -126,11 +126,11 @@ const Journals = ({
     typeId: currentPostingKeyCategoryId
   });
 
-  // const { data: periodData, isSuccess: successToGetPeriodId } = useGET(
-  //   `${API.GetPeriodID}?transactionDate=${formatDate(new Date(transDate?.data?.lastOpenDate))}`,
-  //   null,
-  //   !!formatDate(new Date(transDate?.data?.lastOpenDate))
-  // );
+  const { data: periodData } = useGET(
+    `${API.GetPeriodID}?transactionDate=${formatDate(new Date(transDate?.data?.lastOpenDate))}`,
+    null,
+    !!formatDate(new Date(transDate?.data?.lastOpenDate))
+  );
 
   const initialValues = {
     currencyInformationId: 1,
@@ -1278,11 +1278,11 @@ const Journals = ({
     }
   }, [watch('requisitionId')]);
 
-  const { data: periodData } = useGET(
-    `${API.GetPeriodID}?transactionDate=${formatDate(watch('transDate'))}`,
-    null,
-    !!formatDate(watch('transDate'))
-  );
+  // const { data: periodData } = useGET(
+  //   `${API.GetPeriodID}?transactionDate=${formatDate(watch('transDate'))}`,
+  //   null,
+  //   !!formatDate(watch('transDate'))
+  // );
 
   useEffect(() => {
     if (!!periodData?.data?.id) {
