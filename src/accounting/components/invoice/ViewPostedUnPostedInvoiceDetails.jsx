@@ -204,6 +204,9 @@ export default function ViewPostedUnPostedInvoiceDetails({
           <thead className="thead-primary">
             <tr>
               <th scope="col" className="fs-6 fw-normal py-1">
+                SL
+              </th>
+              <th scope="col" className="fs-6 fw-normal py-1">
                 Posting Key
               </th>
               <th scope="col" className="fs-6 fw-normal py-1">
@@ -235,6 +238,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
                 return (
                   <Fragment key={index}>
                     <tr key={item.id}>
+                      <td>{index + 1}</td>
                       <td className="">{item?.postingKeyName ?? ''}</td>
                       <td className="">
                         {getAccountNameNumberByPostingKey({
@@ -288,8 +292,12 @@ export default function ViewPostedUnPostedInvoiceDetails({
             <tr>
               <td colSpan="3"></td>
               <td className="text-end">Total Amount :</td>
-              <td className="text-end">{totalDrCrAmount || ''}</td>
-              <td className="text-end">{totalDrCrAmount || ''}</td>
+              <td className="text-end">
+                {amountFormatter(totalDrCrAmount) || ''}
+              </td>
+              <td className="text-end">
+                {amountFormatter(totalDrCrAmount) || ''}
+              </td>
             </tr>
           </tbody>
         </Table>
