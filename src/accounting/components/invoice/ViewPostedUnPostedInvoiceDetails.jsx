@@ -37,7 +37,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
     genParticular,
     entryUser,
     entryDate,
-    postingBy,
+    postingUser,
     postingDate,
     prePostingTransactionId,
     transactionMasterId,
@@ -147,7 +147,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
     genParticular,
     entryUser,
     entryDate,
-    postingBy,
+    postingBy: postingUser,
     postingDate,
     prePostingTransactionId,
     transactionMasterId,
@@ -336,7 +336,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
                 Entry User : {entryUser ?? ''}
               </td>
               <td className="p-2" colSpan={2}>
-                Posting User : {postingBy ?? ''}
+                Posting User : {postingUser ?? ''}
               </td>
             </tr>
             <tr>
