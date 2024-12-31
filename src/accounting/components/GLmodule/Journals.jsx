@@ -57,15 +57,15 @@ const Journals = ({
   const [modalName, setModalName] = useState('');
   const [tempName, setTempName] = useState('');
   const [includeChequeInfo, setIncludeChequeInfo] = useState(false);
+  const [shouldResetForm, setShouldResetForm] = useState(false);
 
   const [isResponsive, setIsResponsive] = useState(window.innerWidth <= 1980);
+
   useEffect(() => {
     const handleResize = () => {
       setIsResponsive(window.innerWidth <= 1980);
     };
-
     window.addEventListener('resize', handleResize);
-
     return () => {
       window.removeEventListener('resize', handleResize);
     };
@@ -345,7 +345,7 @@ const Journals = ({
       setIncludeChequeInfo(false);
     }
     fetchAccountDetails();
-  }, [hasInvoiceId, invoiceEditData]);
+  }, [hasInvoiceId, invoiceEditData, shouldResetForm]);
 
   const {
     fields: transactionRow,
@@ -462,12 +462,15 @@ const Journals = ({
   //   }
   // }
 
-  const clearForm = () => {
+  const resetForm = () => {
     // setTemplateId(null);
     setReqAttachments([]);
     setTempName('');
     if (hasInvoiceId) {
       reset();
+      setValue('periodId', periodData?.data?.id);
+      setValue('periodIdName', periodData?.data?.name);
+      setShouldResetForm((prev) => !prev);
     } else {
       reset({
         transDate: transDate?.data?.lastOpenDate
@@ -484,7 +487,32 @@ const Journals = ({
           }
         ]
       });
+      setValue('periodId', periodData?.data?.id);
+      setValue('periodIdName', periodData?.data?.name);
     }
+  };
+
+  const cleanForm = () => {
+    // setTemplateId(null);
+    setReqAttachments([]);
+    setTempName('');
+    reset({
+      transDate: transDate?.data?.lastOpenDate
+        ? new Date(transDate?.data?.lastOpenDate)
+        : '',
+      transactionDetailsGlobals: [
+        {
+          ...journalDetailSingleRow,
+          serialNo: 1
+        },
+        {
+          ...journalDetailSingleRow,
+          serialNo: 2
+        }
+      ]
+    });
+    setValue('periodId', periodData?.data?.id);
+    setValue('periodIdName', periodData?.data?.name);
   };
 
   const totalDrCrAmount = () => {
@@ -740,8 +768,8 @@ const Journals = ({
 
               attachmentMutation(formData);
             }
-
-            reset();
+            cleanForm();
+            // resetForm();
           }
         });
       },
@@ -786,10 +814,12 @@ const Journals = ({
             // check if the page have bank info or not.
             if (isBankPath) {
               invoiceDataRefetch();
-              reset();
+              cleanForm();
+              // resetForm();
             }
           }
-          reset();
+          cleanForm();
+          // resetForm();
         });
       },
       errorMessageHandler
@@ -1237,7 +1267,7 @@ const Journals = ({
       setValue('periodId', '');
       setValue('periodIdName', '');
     }
-  }, [periodData?.data]);
+  }, [periodData?.data, hasInvoiceId]);
 
   const passDate = watch('passDate');
   const expireDate = watch('expireDate');
@@ -2826,7 +2856,7 @@ const Journals = ({
           <button
             type="button"
             className="btn btn-danger mt-2"
-            onClick={clearForm}
+            onClick={resetForm}
             disabled={
               templateUpdateInProgress ||
               journalSubmitLoading ||
@@ -2834,7 +2864,7 @@ const Journals = ({
               attachmentUpdateLoading ||
               journalUpdateLoading
             }>
-            Clear
+            {hasInvoiceId ? 'Reset' : 'Clear'}
           </button>
 
           <Button
