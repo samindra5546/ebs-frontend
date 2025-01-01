@@ -531,68 +531,76 @@ const ConfigurationSetup = () => {
 
                     {watch(`configurationDetails.${index}.withFlight`) && (
                       <div>
-                        <div className="row">
-                          <div className="col-lg-6 mb-3">
-                            <CustomInput
-                              isRequired
-                              name={`configurationDetails.${index}.configurationAirlines.departAirName`}
-                              label="Departure Airline Name"
-                              placeholder="Enter Airline Name"
-                              control={control}
-                            />
-                          </div>
-                          <div className="col-lg-6 mb-3">
-                            <CustomInput
-                              isRequired
-                              name={`configurationDetails.${index}.configurationAirlines.departFlightNumber`}
-                              label="Departure Flight Number"
-                              placeholder="Enter Flight Number"
-                              control={control}
-                            />
-                          </div>
-                        </div>
-
-                        <div className="row">
-                          <div className="col-lg-6 mb-3">
-                            <CustomInput
-                              isRequired
-                              control={control}
-                              name={`configurationDetails.${index}.configurationAirlines.departFlightTime`}
-                              label="Depart Flight Time"
-                              type="time"
-                              isClearable
-                            />
-                          </div>
-                          <div className="col-lg-6 mb-3">
-                            <CustomInput
-                              isRequired
-                              control={control}
-                              name={`configurationDetails.${index}.configurationAirlines.arrivalFlightTime`}
-                              label="Arrival Flight Time"
-                              type="time"
-                              isClearable
-                            />
-                          </div>
-                        </div>
-
-                        <div className="row">
-                          <div className="col-lg-6 mb-3">
-                            <CustomInput
-                              isRequired
-                              name={`configurationDetails.${index}.configurationAirlines.arrivalAirName`}
-                              label="Arrival Airline Name"
-                              placeholder="Enter Airline Name"
-                              control={control}
-                            />
-                          </div>
-                          <div className="col-lg-6 mb-3">
-                            <CustomInput
-                              isRequired
-                              name={`configurationDetails.${index}.configurationAirlines.arrivalFlightNumber`}
-                              label="Arrival Flight Number"
-                              placeholder="Enter Flight Number"
-                              control={control}
-                            />
+                        <div>
+                          <div className="">
+                            <div className="row">
+                              <div className="col-md-6 row">
+                                <h4 className="card-title d-flex justify-content-center">
+                                  Departure
+                                </h4>
+                                <div className="col-lg-12 mb-3">
+                                  <CustomInput
+                                    isRequired
+                                    name={`configurationDetails.${index}.configurationAirlines.departAirName`}
+                                    label="Departure Airline Name"
+                                    placeholder="Enter Airline Name"
+                                    control={control}
+                                  />
+                                </div>
+                                <div className="col-lg-12 mb-3">
+                                  <CustomInput
+                                    isRequired
+                                    name={`configurationDetails.${index}.configurationAirlines.departFlightNumber`}
+                                    label="Departure Flight Number"
+                                    placeholder="Enter Flight Number"
+                                    control={control}
+                                  />
+                                </div>
+                                <div className="col-lg-12 mb-3">
+                                  <CustomInput
+                                    isRequired
+                                    control={control}
+                                    name={`configurationDetails.${index}.configurationAirlines.departFlightTime`}
+                                    label="Depart Flight Time"
+                                    type="time"
+                                    isClearable
+                                  />
+                                </div>
+                              </div>
+                              <div className="col-md-6 row">
+                                <h4 className="card-title d-flex justify-content-center">
+                                  Arrival
+                                </h4>
+                                <div className="col-lg-12 mb-3">
+                                  <CustomInput
+                                    isRequired
+                                    name={`configurationDetails.${index}.configurationAirlines.arrivalAirName`}
+                                    label="Arrival Airline Name"
+                                    placeholder="Enter Airline Name"
+                                    control={control}
+                                  />
+                                </div>
+                                <div className="col-lg-12 mb-3">
+                                  <CustomInput
+                                    isRequired
+                                    name={`configurationDetails.${index}.configurationAirlines.arrivalFlightNumber`}
+                                    label="Arrival Flight Number"
+                                    placeholder="Enter Flight Number"
+                                    control={control}
+                                  />
+                                </div>
+                                <div className="col-lg-12 mb-3">
+                                  <CustomInput
+                                    isRequired
+                                    control={control}
+                                    name={`configurationDetails.${index}.configurationAirlines.arrivalFlightTime`}
+                                    label="Arrival Flight Time"
+                                    type="time"
+                                    isClearable
+                                  />
+                                </div>
+                              </div>
+                            </div>
                           </div>
                         </div>
                       </div>
