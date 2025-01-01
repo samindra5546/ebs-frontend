@@ -390,7 +390,7 @@ const AccountingRoutes = [
   {
     // LIST
     path: voucher_list_route__path,
-    element: <VoucherEntryList />
+    element: <InvoiceList />
   },
   //#endregion
 
