@@ -101,7 +101,7 @@ export const PackageCategorySetup = () => {
   const packageCategoryUpdateSchema = yup
     .object()
     .shape({
-      categoryName: yup.string().trim().required('Category name is required'),
+      categoryName: yup.string().trim().required('Category name is required').max(20, "Category Name shouldn't be greater than 20 characters"),
       description: yup
         .string()
         .max(255, 'Category description must be less than 255 characters'),

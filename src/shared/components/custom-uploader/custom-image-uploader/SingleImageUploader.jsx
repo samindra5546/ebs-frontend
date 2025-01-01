@@ -1,10 +1,10 @@
 import { useCallback } from 'react';
+import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
+import Tooltip from 'react-bootstrap/Tooltip';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 import { FileRejectionList } from '../common/FileRejectionList';
 import { bytesToMb, getFileNameFromUrl, mbToBytes } from '../common/utils';
-import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
-import Tooltip from 'react-bootstrap/Tooltip';
 
 /**
  * A React component for uploading a single image file using react-dropzone and react-hook-form.
@@ -14,6 +14,7 @@ import Tooltip from 'react-bootstrap/Tooltip';
  * @param {string} props.name - Name of the form field associated with the uploader.
  * @param {boolean} [props.isDisabled=false] - Whether the uploader is disabled.
  * @param {string} [props.btnText='Browse'] - Text to display on the upload button.
+ * @param {string} [props.btnClassName=""] - Classnames to modify the upload button
  * @param {number} [props.maxSizeInMb] - Maximum allowed file size in megabytes.
  * @param {string|string[]} [props.acceptedFileTypes] - Accepted file types (MIME types or extensions).
  * @returns {JSX.Element} The single image uploader component.
@@ -23,6 +24,7 @@ export function SingleImageUploader({
   name,
   isDisabled = false,
   btnText = 'Browse',
+  btnClassName = '',
   maxSizeInMb,
   acceptedFileTypes
 }) {
@@ -63,8 +65,9 @@ export function SingleImageUploader({
                   <div
                     role="button"
                     aria-disabled={isDisabled}
-                    className="single-image-uploader-button">
-                    <div {...(!isDisabled ? getRootProps() : {})}>
+                    className={`single-image-uploader-button ${btnClassName}`}
+                    {...(!isDisabled ? getRootProps() : {})}>
+                    <div>
                       {!isDisabled && <input {...getInputProps()} />}
                       {btnText}
                     </div>
