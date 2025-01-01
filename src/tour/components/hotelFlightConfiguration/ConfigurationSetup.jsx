@@ -311,7 +311,9 @@ const ConfigurationSetup = () => {
             return (
               <div key={field.id} className="card">
                 <div className="card-body">
-                  <h5 className="card-title">Configuration {index + 1}</h5>
+                  <h5 className="card-title">
+                    Configuration Details {index + 1}
+                  </h5>
                 </div>
                 <div className="card-body">
                   <div className="form-validation">
@@ -326,10 +328,21 @@ const ConfigurationSetup = () => {
                       </div>
                     )}
 
+                    <div className="row">
+                      <div className="col-lg-6 mb-3">
+                        <CustomInput
+                          name={`configurationDetails.${index}.propertyCategory`}
+                          placeholder="Enter Category"
+                          isRequired
+                          control={control}
+                          label="Property Category"
+                        />
+                      </div>
+                    </div>
+                    <hr />
+
                     <div className="">
-                      <h4 className="card-title mb-4">
-                        Hotel Configuration Setup
-                      </h4>
+                      <h4 className="card-title mb-4">Hotel Information: </h4>
                     </div>
                     <PropertyName control={control} index={index} />
 
@@ -360,15 +373,6 @@ const ConfigurationSetup = () => {
 
                     <div className="row">
                       <div className="col-lg-6 mb-3">
-                        <CustomInput
-                          name={`configurationDetails.${index}.propertyCategory`}
-                          placeholder="Enter Category"
-                          isRequired
-                          control={control}
-                          label="Property Category"
-                        />
-                      </div>
-                      <div className="col-lg-6 mb-3">
                         <CustomSelect
                           control={control}
                           // defaultValue={stepOneData?.selectionOfDays}
@@ -385,6 +389,10 @@ const ConfigurationSetup = () => {
                       </div>
                     </div>
 
+                    <div className="">
+                      <h4 className="card-title mb-4">Charges:</h4>
+                    </div>
+
                     <div className="row">
                       <div className="col-lg-6 mb-3">
                         <CustomInput
@@ -394,7 +402,7 @@ const ConfigurationSetup = () => {
                           type="number"
                           isNumberLeftAlign
                           isRequired
-                          label="Infant Rete"
+                          label="Infant (0-2 years)"
                         />
                       </div>
                       <div className="col-lg-6 mb-3">
@@ -405,7 +413,7 @@ const ConfigurationSetup = () => {
                           type="number"
                           isRequired
                           isNumberLeftAlign
-                          label="Child 3-6 Rate"
+                          label="Child (3-6 years)"
                         />
                       </div>
                     </div>
@@ -417,7 +425,7 @@ const ConfigurationSetup = () => {
                           placeholder="Enter Amount"
                           control={control}
                           type="number"
-                          label="Child 7-12 Rate"
+                          label="Child (7-12 years)"
                           isRequired
                           isNumberLeftAlign
                         />
@@ -429,8 +437,8 @@ const ConfigurationSetup = () => {
                           name={`configurationDetails.${index}.vatTaxInclude`}
                           control={control}
                           options={[
-                            { label: 'True', value: true },
-                            { label: 'False', value: false }
+                            { label: 'Yes', value: true },
+                            { label: 'No', value: false }
                           ]}
                           isSwitchSingleItem
                           inlineLabel
@@ -498,12 +506,6 @@ const ConfigurationSetup = () => {
                       </Table>
                     </div>
 
-                    <div className="">
-                      <h4 className="card-title my-4">
-                        Flight Configuration Setup
-                      </h4>
-                    </div>
-
                     <div className="row mt-5">
                       <div className="col-lg-6 mb-3 d-flex gap-2">
                         <label
@@ -520,6 +522,11 @@ const ConfigurationSetup = () => {
                           )}
                         />
                       </div>
+                    </div>
+                    <div className="">
+                      <h4 className="card-title mb-4">
+                        Flight Configuration Setup
+                      </h4>
                     </div>
 
                     {watch(`configurationDetails.${index}.withFlight`) && (
