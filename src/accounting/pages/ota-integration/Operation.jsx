@@ -193,15 +193,6 @@ const Operation = () => {
   // clear form data
   const fnClear = () => reset();
 
-  const handleKeyPress = (event) => {
-    const inputChar = String.fromCharCode(event.charCode);
-    const regex = /^[A-Za-z\s]+$/; // Allow letters (A-Z, a-z) and space
-
-    if (!regex.test(inputChar)) {
-      event.preventDefault(); // Prevent input of other characters
-    }
-  };
-
   const searchFields = [
     {
       label: 'Operation Name',
@@ -304,7 +295,6 @@ const Operation = () => {
                             control={control}
                             name={'operationName'}
                             placeholder="New Operation"
-                            onKeyPress={handleKeyPress}
                             errors={errors}
                           />
                         </div>
@@ -323,7 +313,6 @@ const Operation = () => {
                             control={control}
                             name={'operationCode'}
                             type="text"
-                            onKeyPress={handleKeyPress}
                             errors={errors}
                             placeholder={'Operation Code'}
                           />
