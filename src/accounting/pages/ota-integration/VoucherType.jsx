@@ -164,14 +164,6 @@ const VoucherType = () => {
   // clear form data
   const fnClear = () => reset();
 
-  const handleKeyPress = (event) => {
-    const inputChar = String.fromCharCode(event.charCode);
-    const regex = /^[A-Za-z\s]+$/; // Allow letters (A-Z, a-z) and space
-
-    if (!regex.test(inputChar)) {
-      event.preventDefault(); // Prevent input of other characters
-    }
-  };
   // Get operation dropdown list
   const { data: operationDropdownList } = useGET(API.DROPDOWN_OPERATION);
   const OperationOptions =
@@ -317,7 +309,6 @@ const VoucherType = () => {
                             errors={errors}
                             type={'text'}
                             placeholder="New Voucher Name"
-                            onKeyPress={handleKeyPress}
                           />
                         </div>
                       </div>
@@ -336,7 +327,6 @@ const VoucherType = () => {
                             name={'code'}
                             type={'text'}
                             errors={errors}
-                            onKeyPress={handleKeyPress}
                             placeholder="Voucher Code"
                           />
                         </div>
