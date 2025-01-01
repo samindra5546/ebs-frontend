@@ -22,7 +22,7 @@ const StepTwo = ({
           question: yup
             .string()
             .trim()
-            .max(500, 'Question size cannot exceed 500 character')
+            .max(100, 'Question size cannot exceed 100 character')
             .required('Question is required'),
           answer: yup.string().trim().required('Answer is required')
         })
