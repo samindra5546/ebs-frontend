@@ -120,7 +120,7 @@ export function getPackageBookingFormSchema() {
   return yup.object().shape(
     {
       // booking customer info
-      invoiceAddress: yup.string().required('Invoice address is required'),
+      invoiceAddress: yup.string().max(255, 'Must be within 255 characters').required('Invoice address is required'),
       bookingDate: yup
         .date()
         .transform((val, orig) => (orig == '' ? undefined : val))
@@ -157,14 +157,11 @@ export function getPackageBookingFormSchema() {
       bookingEmail: yup
         .string()
         .email('Email is not properly formatted')
-        .required('Booking email is required'),
-      bookingName: yup.string().required('Booking name is required'),
+        .required('Customer email is required'),
+      bookingName: yup.string().max(100, 'Must be within 100 characters').required('Customer name is required'),
 
       // booking information
-      tourCode: yup
-        .string()
-        .max(5, 'Tour code should be maximum 5 characters')
-        .required('Tour code is required'),
+      tourCode: yup.string().notRequired(),
       tourPackageId: yup.number().notRequired(), // for payload use only
       tourName: yup.string().required('Tour name is required'),
       tourLocation: yup.mixed().required('Tour location is required'),
@@ -605,3 +602,4 @@ export function setPackageBookingForm(
     );
   }
 }
+
