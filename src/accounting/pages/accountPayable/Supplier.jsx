@@ -62,6 +62,7 @@ const Supplier = () => {
     { label: 'Group', className: '', key: 'groupName' },
     { label: 'Supplier Number', className: '', key: 'supplierNumber' },
     { label: 'Supplier Name', className: '', key: 'name' },
+    { label: 'Supplier Code', className: '', key: 'supplierCode' },
     { label: 'Mobile', className: '', key: 'mobileNumber' },
     { label: 'Cheque Name', className: '', key: 'chequeName' },
     {
@@ -842,6 +843,12 @@ const Supplier = () => {
       name: 'supplierName',
       type: 'text',
       placeholder: 'Enter Name'
+    },
+    {
+      label: 'Supplier Code',
+      name: 'supplierCode',
+      type: 'text',
+      placeholder: 'Enter Supplier Code'
     },
     {
       label: 'Supplier Mobile',
