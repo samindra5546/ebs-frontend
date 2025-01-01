@@ -1,7 +1,7 @@
 import React from 'react';
 import { CustomSelect } from '../../../shared/hook-form-components';
 
-const PropertyData = ({control, index, handleDayChange, propertyDates}) => {
+const PropertyData = ({control, index, handleDayChange, propertyRates}) => {
   return (
     <div className="row">
       <div className="col-md-6">
@@ -10,7 +10,7 @@ const PropertyData = ({control, index, handleDayChange, propertyDates}) => {
           // defaultValue={stepOneData?.selectionOfDays}
           name={`configurationDetails.${index}.departureDay`}
           label="Departure Days"
-          options={propertyDates?.map((d) => ({
+          options={propertyRates?.map((d) => ({
             value: d.value,
             label: d.name
           }))}

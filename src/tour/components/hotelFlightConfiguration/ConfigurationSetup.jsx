@@ -22,6 +22,7 @@ import {
 } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import PropertyName from './PropertyName';
+import PropertyData from './PropertyData';
 
 const ConfigurationSetup = () => {
   const { state } = useLocation();
@@ -505,8 +506,9 @@ const ConfigurationSetup = () => {
                         </tbody>
                       </Table>
                     </div>
+                    <PropertyData control={control} propertyRates={propertyRateData} />
 
-                    <div className="row mt-5">
+                    <div className="row mt-4">
                       <div className="col-lg-6 mb-3 d-flex gap-2">
                         <label
                           className="col-lg-4 col-form-label"
