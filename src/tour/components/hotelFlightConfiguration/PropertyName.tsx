@@ -46,7 +46,7 @@ const PropertyName = ({ control, index }) => {
               propertyName: ''
             });
           }}
-          className="btn btn-primary m-2">
+          className="btn btn-primary mx-2 mb=2">
           Add More
         </button>
       </div>

@@ -320,7 +320,7 @@ const ConfigurationSetup = () => {
                         <button
                           type="button"
                           onClick={() => remove(index)}
-                          className="btn btn-danger m-2">
+                          className="btn btn-danger mx-2">
                           <FaTrashAlt />
                         </button>
                       </div>
@@ -466,54 +466,6 @@ const ConfigurationSetup = () => {
                         className="primary-table-bordered table-bordered">
                         <thead className="thead-primary">
                           <tr>
-                            <th
-                              scope="col"
-                              className="text-center"
-                              style={{ minWidth: '200px' }}>
-                              Valid From{' '}
-                              <span className="text-danger ps-1">*</span>
-                            </th>
-                            <th
-                              scope="col"
-                              className="text-center"
-                              style={{ minWidth: '200px' }}>
-                              Valid To{' '}
-                              <span className="text-danger ps-1">*</span>
-                            </th>
-                            <th
-                              scope="col"
-                              className="text-center"
-                              style={{ minWidth: '200px' }}>
-                              Category{' '}
-                              <span className="text-danger ps-1">*</span>
-                            </th>
-                            <th
-                              scope="col"
-                              className="text-center"
-                              style={{ minWidth: '200px' }}>
-                              Departure Day{' '}
-                              <span className="text-danger ps-1">*</span>
-                            </th>
-                            <th
-                              scope="col"
-                              className="text-center"
-                              style={{ minWidth: '200px' }}>
-                              Infant <span className="text-danger ps-1">*</span>
-                            </th>
-                            <th
-                              scope="col"
-                              className="text-center"
-                              style={{ minWidth: '200px' }}>
-                              Child 3-6{' '}
-                              <span className="text-danger ps-1">*</span>
-                            </th>
-                            <th
-                              scope="col"
-                              className="text-center"
-                              style={{ minWidth: '200px' }}>
-                              Child 7-12{' '}
-                              <span className="text-danger ps-1">*</span>
-                            </th>
                             {propertyRateData?.map((d) => (
                               <th
                                 scope="col"
@@ -527,84 +479,6 @@ const ConfigurationSetup = () => {
                         </thead>
                         <tbody>
                           <tr>
-                            <td>
-                              <CustomDatePicker
-                                isRequired
-                                name={`configurationDetails.${index}.validFrom`}
-                                control={control}
-                                min={
-                                  hfConfigureId || isSubmitted
-                                    ? null
-                                    : new Date()
-                                }
-                                hideLabel
-                              />
-                            </td>
-                            <td>
-                              <CustomDatePicker
-                                isRequired
-                                name={`configurationDetails.${index}.validTo`}
-                                min={
-                                  validFromDate
-                                    ? moment(validFromDate).toDate()
-                                    : new Date()
-                                }
-                                control={control}
-                                hideLabel
-                              />
-                            </td>
-                            <td>
-                              <CustomInput
-                                name={`configurationDetails.${index}.propertyCategory`}
-                                placeholder="Enter Category"
-                                isRequired
-                                control={control}
-                                hideLabel
-                              />
-                            </td>
-                            <td>
-                              <CustomSelect
-                                control={control}
-                                // defaultValue={stepOneData?.selectionOfDays}
-                                name={`configurationDetails.${index}.departureDay`}
-                                label="Departure Days"
-                                options={days?.map((day) => ({
-                                  value: day.value,
-                                  label: day.name
-                                }))}
-                                isRequired
-                                hideLabel
-                                // isOptionDisabled={handleOptionDisabled}
-                                handleChange={handleDayChange}
-                              />
-                            </td>
-                            <td>
-                              <CustomInput
-                                name={`configurationDetails.${index}.configurationChildWiseRates.infant`}
-                                placeholder="Enter Amount"
-                                control={control}
-                                type="number"
-                                hideLabel
-                              />
-                            </td>
-                            <td>
-                              <CustomInput
-                                name={`configurationDetails.${index}.configurationChildWiseRates.threeToSix`}
-                                placeholder="Enter Amount"
-                                control={control}
-                                type="number"
-                                hideLabel
-                              />
-                            </td>
-                            <td>
-                              <CustomInput
-                                name={`configurationDetails.${index}.configurationChildWiseRates.sevenToTwelve`}
-                                placeholder="Enter Amount"
-                                control={control}
-                                type="number"
-                                hideLabel
-                              />
-                            </td>
                             {propertyRateData?.map((d, i) => (
                               <td
                                 scope="col"
@@ -622,6 +496,12 @@ const ConfigurationSetup = () => {
                           </tr>
                         </tbody>
                       </Table>
+                    </div>
+
+                    <div className="">
+                      <h4 className="card-title my-4">
+                        Flight Configuration Setup
+                      </h4>
                     </div>
 
                     <div className="row mt-5">
