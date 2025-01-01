@@ -1701,7 +1701,8 @@ function CreateVoucherEntry({
                     <AccordionBody>
                       <Row key={item?.name} className="mt-3">
                         <p className="text-center text-danger mb-5">
-                          <strong>Warning:</strong> If you don't fill up the
+                          <strong>Warning:</strong> If you don&#39;
+                          t fill up the
                           required(*) fields your cheque information will not be
                           saved, but voucher will be submitted
                         </p>
@@ -1933,4 +1934,3 @@ function CreateVoucherEntry({
 }
 
 export default CreateVoucherEntry;
-

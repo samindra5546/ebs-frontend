@@ -1,13 +1,12 @@
 import { Fragment, useEffect, useState } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CreateVoucherEntry from '../../components/voucher/voucherEntry/CreateVoucherEntry';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { useNavigate, useLocation, useParams } from 'react-router-dom';
-import { voucher_list_route__path } from '../../utilities/pathName';
 import CreateVoucherEntryModified from '../../components/voucher/voucherEntry/CreateVoucherEntryModified';
+import { voucher_list_route__path } from '../../utilities/pathName';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 const { VOUCHER_TITLE_TXT, VOUCHER_ENTRY_TXT } = BREADCRUMB_TEXT.voucher;
 
@@ -63,10 +62,10 @@ function VoucherEntry() {
 
   useEffect(() => {
     if (key === 'postedTab') {
-      const apiEndpoint = `${API.GetPostedTransactionById}/${voucherId}`;
+      const apiEndpoint = `${API.GetModuleWiseTransaction}/${voucherId}`;
       fetchEditData(apiEndpoint);
     } else if (voucherId) {
-      const apiEndpoint = `${API.GetPrePostingTransactionById}/${voucherId}`;
+      const apiEndpoint = `${API.GetModuleWiseTransaction}/${voucherId}`;
       fetchEditData(apiEndpoint);
     }
   }, []);
@@ -90,17 +89,10 @@ function VoucherEntry() {
               showListAction={showListActionHandler}
             />
 
-            {/* <CreateVoucherEntry
-                voucherId={voucherId}
-                closebtn={handleCloseForm}
-                editItem={editData}
-                gotoVoucherList={gotoVoucherList}
-                navigate={navigate}
-              /> */}
             <CreateVoucherEntryModified
               voucherId={voucherId}
               closebtn={handleCloseForm}
-              editItem={editData}
+              invoiceEditData={editData}
               gotoVoucherList={gotoVoucherList}
               navigate={navigate}
             />
@@ -112,4 +104,3 @@ function VoucherEntry() {
 }
 
 export default VoucherEntry;
-

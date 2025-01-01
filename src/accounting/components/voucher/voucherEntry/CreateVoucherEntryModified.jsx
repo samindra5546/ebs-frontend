@@ -17,28 +17,25 @@ import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
-import { API } from '../../../api/endpoints';
 import { API as ReqAPI } from '../../../../requisition/api/endpoints';
 import CustomAttachment from '../../../../requisition/components/custom/CustomAttachment';
 import RequisitionUseGet from '../../../../requisition/hooks/useGet';
+import { API } from '../../../api/endpoints';
 
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import errorMessageHandler from '../../../hooks/errorMessageHandler';
 import useGET from '../../../hooks/use-get.hook';
 import usePost from '../../../hooks/use-post.hook';
 import usePut from '../../../hooks/use-put.hook';
 import formatTransaction from '../../../pages/reports/transactionHelper';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
-import { allowOnlyNumber } from '../../../utils/commonFunc';
+import { allowOnlyNumber, isEmptyObject } from '../../../utils/commonFunc';
 import formatDate from '../../../utils/formatDate';
 import toWords from '../../../utils/numberToWordsBD';
 import CommonInputFields, { Label } from '../../common/CommonInputFields';
 import CommonModal from '../../common/CommonModal';
 import SearchModal from '../../common/SearchModal';
 import PreviewInvoiceAttachments from '../../invoice/PreviewInvoiceAttachments';
-import {
-  notifyError,
-  notifySuccess
-} from '../../../../flight/components/SharedLayouts/Toaster';
 
 //add more props to reuse this component in other places like in customer, vendor etc
 const CreateVoucherEntryModified = ({
@@ -227,7 +224,7 @@ const CreateVoucherEntryModified = ({
         !!transDate?.data?.lastOpenDate &&
         new Date(transDate?.data?.lastOpenDate)
     },
-    values: hasInvoiceId
+    values: !isEmptyObject(invoiceEditData)
       ? {
           ...invoiceEditData,
           voucherCategoryCode: documentTypeList?.data?.find(
@@ -236,7 +233,11 @@ const CreateVoucherEntryModified = ({
           transactionDetailsGlobals:
             invoiceEditData?.moduleWiseTransactionDetails?.map((item) => ({
               ...item,
-              accountNo: item?.chartOfAccountNo,
+              accountNo:
+                item?.chartOfAccountNo ||
+                item?.customerCode ||
+                item?.supplierCode ||
+                item?.bankAccountNo,
               accName:
                 item?.chartofAccountName ||
                 item?.customerName ||
@@ -303,22 +304,6 @@ const CreateVoucherEntryModified = ({
     setAllGlFiltered(temp);
   }, [coaLoaded]);
 
-  // const { data: periodsList } = useGET(API.PERIODS_DD);
-
-  // const { data: CustomersList } = useGET(API.CUSTOMER_DD);
-  // const CustomersListDD = CustomersList?.data?.map((item) => ({
-  //   code: `${item?.code} ${item?.name}`,
-  //   name: `${item?.name}`,
-  //   id: item?.id
-  // }));
-
-  // const { data: SuppliersList } = useGET(API.SUPPLIER_DD);
-  // const SuppliersListDD = SuppliersList?.data?.map((item) => ({
-  //   code: `${item?.code} ${item?.name}`,
-  //   name: `${item?.name}`,
-  //   id: item?.id
-  // }));
-
   const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
 
   //bank dropdown
@@ -339,27 +324,6 @@ const CreateVoucherEntryModified = ({
     (selectedDocumentType === 'KZ' && !!watch('bankId')) ||
       (selectedDocumentType === 'KB' && !!watch('bankId'))
   );
-
-  //account dropdown
-  // const { data: accountDropOptions } = useGET(
-  //   `${API.DROPDOWN_ACCOUNT}`,
-  //   null,
-  //   isBankPath
-  // );
-
-  // const BankAccountsListDD = accountDropOptions?.data?.map((item) => ({
-  //   code: `${item?.code} ${item?.name}`,
-  //   name: `${item?.name}`,
-  //   id: item?.id
-  // }));
-
-  //template
-  //   const { data: templateDropOptions, refetch: refetchTemplateDD } = useGET(
-  //     `${API.DropDownListAccountingTemplate}?voucherCategoryId=${watch('voucherCategoryId')}`,
-  //     null,
-  //     !!watch('voucherCategoryId'),
-  //     true
-  //   );
 
   //requisition
   const { data: requisitionList } = RequisitionUseGet({
@@ -482,12 +446,6 @@ const CreateVoucherEntryModified = ({
         totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
       );
     }
-
-    // if (totalDrAmount || totalCrAmount) {
-    //   return toWords.convert(
-    //     totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
-    //   );
-    // }
 
     return '';
   };
@@ -721,9 +679,6 @@ const CreateVoucherEntryModified = ({
 
             // update attachment mutation
             attachmentUpdateMutation(formData);
-
-            // check if the page have bank info or not.
-            // if (isBankPath) {
             if (
               selectedDocumentType === 'KZ' ||
               selectedDocumentType === 'KB'
@@ -763,9 +718,6 @@ const CreateVoucherEntryModified = ({
 
   const submitJournal = (data) => {
     function submitHandler(data) {
-      // console.log('raw data -------------- > ');
-      // console.log(data);
-
       if (!checkAccountNames(data)) return;
 
       const total = totalDrCrAmount();
@@ -817,12 +769,6 @@ const CreateVoucherEntryModified = ({
               checkVal: postingKeyCategoryTypes?.Bank,
               actualId: details?.chartofAccountId
             }),
-            // reconGlId: null,
-            // glIndicatorId:
-            //   details?.glIndicatorId && !isNaN(parseInt(details?.glIndicatorId))
-            //     ? parseInt(details?.glIndicatorId)
-            //     : null,
-            // cpc: details?.cpc,
             drCrAmount: checkCrDrAmount({
               drAmount: details?.drAmount,
               crAmount: details?.crAmount
@@ -831,42 +777,24 @@ const CreateVoucherEntryModified = ({
             conversionRate: 0
           })
         ),
-        bankCheque:
-          selectedDocumentType === 'KZ' || selectedDocumentType === 'KB'
-            ? // bankCheque: isBankPath
-              {
+        ...((selectedDocumentType === 'KZ' || selectedDocumentType === 'KB') &&
+        includeChequeInfo
+          ? {
+              bankCheque: {
                 ...bankInfoPayload,
                 chequeAmount: parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
               }
-            : null
+            }
+          : {})
       };
 
-      // console.log(payload);
-
-      if (hasInvoiceId) return journalUpdateMutation(payload);
+      if (!isEmptyObject(invoiceEditData)) return journalUpdateMutation(payload);
       else return journalSubmitMutation(payload);
     }
-    // ------------------ checker mechanisms --------------------
-    // if (
-    //   isBankPath &&
-    //   !(
-    //     bankInfoPayload?.bankId &&
-    //     bankInfoPayload?.bankBranchId &&
-    //     bankInfoPayload?.bankAccountNo &&
-    //     bankInfoPayload?.party &&
-    //     bankInfoPayload?.chequeNo &&
-    //     bankInfoPayload?.passDate &&
-    //     bankInfoPayload?.expireDate &&
-    //     bankInfoPayload?.chequeType
-    //   )
-    // )
-    //   return notifyError(
-    //     "Please provide all Cheque Information, some information's are missing!"
-    //   );
 
     if (
-      (!hasInvoiceId && !files) ||
-      (hasInvoiceId &&
+      (isEmptyObject(invoiceEditData) && !files) ||
+      (!isEmptyObject(invoiceEditData) &&
         !(invoiceEditData?.voucherAttachments?.length > 0) &&
         !files)
     ) {
@@ -955,62 +883,6 @@ const CreateVoucherEntryModified = ({
           floatingLabel: true
           //   noBottomMargin: true
         }
-        // {
-        //   label: 'Document Date',
-        //   name: 'valueDate',
-        //   type: 'datePicker',
-        //   // disabled: true,
-        //   required: true,
-        //   floatingLabel: true,
-        //   noBottomMargin: true
-        // },
-        // {
-        //   label: 'Period',
-        //   name: 'periodIdName',
-        //   type: 'text',
-        //   placeholder: 'Auto Fill',
-        //   disabled: true,
-        //   floatingLabel: true
-        // },
-        // {
-        //   label: 'Period',
-        //   name: 'periodId',
-        //   type: 'dropdown',
-        //   placeholder: 'Auto Select',
-        //   options: periodsList?.data,
-        //   dataLabel: 'name',
-        //   dataValue: 'id',
-        //   required: true,
-        //   floatingLabel: true,
-        //   disabled: true
-        // },
-        // {
-        //   label: 'PO Number',
-        //   name: 'purchaseOrderNumber',
-        //   type: 'text',
-        //   placeholder: 'Enter Purchase Order',
-        //   required: false,
-        //   disabled: false,
-        //   floatingLabel: true
-        // },
-        // {
-        //   label: 'Reference Number',
-        //   name: 'referenceNumber',
-        //   type: 'text',
-        //   placeholder: 'Enter Payment Ref.',
-
-        //   disabled: false,
-        //   floatingLabel: true
-        // },
-        // {
-        //   label: 'Payment Mode',
-        //   name: 'paymentMode',
-        //   type: 'text',
-        //   placeholder: 'Enter Payment Mode',
-
-        //   disabled: false,
-        //   floatingLabel: true
-        // },
       ]
     }
   ];
@@ -1117,26 +989,6 @@ const CreateVoucherEntryModified = ({
 
   const commonSections = [
     ...generalSection,
-    // {
-    //   id: 2,
-    //   name: 'templateSelection',
-    //   title: 'Template Selection',
-    //   showLegend: true,
-    //   fields: [
-    //     {
-    //       label: 'Select Template',
-    //       name: 'templateId',
-    //       type: 'searchableDropdown',
-    //       options: templateDropOptions?.data,
-    //       dataLabel: 'name',
-    //       dataValue: 'id',
-    //       required: false,
-    //       disabled: false,
-    //       floatingLabel: false,
-    //       noBottomMargin: true
-    //     }
-    //   ]
-    // },
     {
       id: 3,
       name: 'journalDetails',
@@ -1153,11 +1005,7 @@ const CreateVoucherEntryModified = ({
     },
     ...chequeSection
   ];
-  // -------------------- helper for form searchable dropdown component --------------------
 
-  //#endregion
-
-  // -------------------- form management functions --------------------
   //#region
   useEffect(() => {
     setReqAttachments(ReqAttachments?.data);
@@ -1201,6 +1049,19 @@ const CreateVoucherEntryModified = ({
   useEffect(() => {
     handleDateChange();
   }, [passDate, handleDateChange]);
+
+
+    useEffect(() => {
+      if (isEmptyObject(invoiceEditData)) return;
+  
+      if (invoiceEditData?.bankCheque?.id) {
+        setValue('checkDetailsForm', 'yes');
+        setIncludeChequeInfo(true);
+      } else {
+        setValue('checkDetailsForm', '');
+        setIncludeChequeInfo(false);
+      }
+    }, [hasInvoiceId, invoiceEditData]);
 
   const fnMinValueDate = (transactionData) => {
     const { backdateTransAllowed, activeYearFromDate } = transactionData ?? {};
@@ -1369,8 +1230,6 @@ const CreateVoucherEntryModified = ({
     setValue(`transactionDetailsGlobals.${index}.bankName`, null);
     setValue(`transactionDetailsGlobals.${index}.bankId`, null);
 
-    // setValue(`transactionDetailsGlobals.${index}.glIndicatorId`, null);
-    // setValue(`transactionDetailsGlobals.${index}.cpc`, null);
     setValue(`transactionDetailsGlobals.${index}.drAmount`, null);
     setValue(`transactionDetailsGlobals.${index}.crAmount`, null);
     setValue(`transactionDetailsGlobals.${index}.accParticular`, null);
@@ -1385,7 +1244,6 @@ const CreateVoucherEntryModified = ({
 
     setValue(`transactionDetailsGlobals.${index}.accName`, data?.name);
     setValue(`transactionDetailsGlobals.${index}.chartofAccountId`, data?.id);
-    // setValue(`transactionDetailsGlobals.${index}.glIndicatorId`, null);
   };
 
   const handleVoucherCategoryChange = (data, field) => {
@@ -1400,16 +1258,11 @@ const CreateVoucherEntryModified = ({
       setValue('passDate', null);
       setValue('expireDate', null);
 
-      // if (selectedDocumentType === 'KZ') setValue('chequeType', 1);
-      // else if (selectedDocumentType === 'KB') setValue('chequeType', 2);
-      // else
       setValue('chequeType', null);
       setIncludeChequeInfo(false);
 
       //generalInfo
       setValue('voucherCategoryCode', data?.code);
-      //   setValue('referenceNumber', null);
-      //   setValue('paymentMode', null);
       setValue('templateId', null);
       setValue('transactionDetailsGlobals', [
         {
@@ -1509,15 +1362,6 @@ const CreateVoucherEntryModified = ({
     spglCondition = false
   ) => {
     const hasInvalidField = templateDetails.some((item) => {
-      //   if (spglCondition && !item?.isSPGL) {
-      //     // If isSPGL is true, ensure glIndicatorId field is not null
-      //     return (
-      //       item?.glIndicatorId === '' ||
-      //       item?.glIndicatorId === null ||
-      //       item?.glIndicatorId === undefined
-      //     );
-      //   }
-
       return (
         item[field] === '' ||
         item[field] === null ||
@@ -1539,11 +1383,6 @@ const CreateVoucherEntryModified = ({
     setSaveTempModal(false);
     // setTempName('');
     setValue('templateId', respData?.id);
-    refetchTemplateDD();
-
-    // reset({accParent: ''});
-    // refetch();
-    // closebtn();
   };
 
   const { mutate: saveTemplate, isLoading: templateLoading } = usePost(
@@ -1580,16 +1419,6 @@ const CreateVoucherEntryModified = ({
     ) {
       return;
     }
-    // if (
-    //   !validateField(
-    //     toSubmit?.accountingTemplateDetails,
-    //     'glIndicatorId',
-    //     'SPGL cannot be empty',
-    //     true
-    //   )
-    // ) {
-    //   return;
-    // }
 
     const {
       templateName,
@@ -1672,16 +1501,6 @@ const CreateVoucherEntryModified = ({
     ) {
       return;
     }
-    // if (
-    //   !validateField(
-    //     toSubmit?.accountingTemplateDetails,
-    //     'glIndicatorId',
-    //     'SPGL cannot be empty',
-    //     true
-    //   )
-    // ) {
-    //   return;
-    // }
 
     const {
       id,
@@ -1779,100 +1598,56 @@ const CreateVoucherEntryModified = ({
                     </AccordionHeader>
                     <AccordionBody>
                       <Row>
-                        {section?.fields
+                        {section?.fields?.map((field) => (
+                          <Col
+                            key={field?.name}
+                            xs={12}
+                            sm={6}
+                            lg={4}
+                            xl={4}
+                            xxl={3}>
+                            <CommonInputFields
+                              errors={errors}
+                              control={control}
+                              type={field?.type}
+                              name={field?.name}
+                              label={field?.label}
+                              placeholder={field?.placeholder}
+                              disabled={field?.disabled}
+                              required={field?.required}
+                              floatingLabel={field?.floatingLabel}
+                              noBottomMargin={field?.noBottomMargin}
+                              {...(field?.type === 'datePicker' && {
+                                readOnly: field?.disabled,
+                                canEdit: true
+                              })}
+                              {...(field?.name === 'transDate' && {
+                                weekEnds: !yearInfo?.data?.weekendTransAllowed
+                                  ? yearInfo?.data?.weekends
+                                  : '',
 
-                          //   ?.filter((field) => {
-                          //     if (selectedDocumentType === 'KZ') {
-                          //       // Show paymentMode, referenceNumber, and common fields for KZ
-                          //       return (
-                          //         field?.name === 'paymentMode' ||
-                          //         field?.name === 'referenceNumber' ||
-                          //         !['purchaseOrderNumber'].includes(field?.name)
-                          //       );
-                          //     } else if (
-                          //       selectedDocumentType === 'KA' ||
-                          //       selectedDocumentType === 'KR'
-                          //     ) {
-                          //       // Show purchaseOrderNumber and common fields for KA or KR
-                          //       return (
-                          //         field?.name === 'purchaseOrderNumber' ||
-                          //         !['paymentMode', 'referenceNumber'].includes(
-                          //           field?.name
-                          //         )
-                          //       );
-                          //     } else {
-                          //       // Show only common fields for other document types
-                          //       return ![
-                          //         'paymentMode',
-                          //         'referenceNumber',
-                          //         'purchaseOrderNumber'
-                          //       ].includes(field?.name);
-                          //     }
-                          //   })
-
-                          ?.map((field) => (
-                            <Col
-                              key={field?.name}
-                              xs={12}
-                              sm={6}
-                              lg={4}
-                              xl={4}
-                              xxl={3}>
-                              <CommonInputFields
-                                // {...(field?.name === 'valueDate' && {
-                                //   weekEnds: !yearInfo?.data?.weekendTransAllowed
-                                //     ? yearInfo?.data?.weekends
-                                //     : '',
-
-                                //   holidays: !yearInfo?.data?.holidayTransAllowed
-                                //     ? yearInfo?.data?.holidays
-                                //     : '',
-                                //   min: () => fnMinValueDate(yearInfo?.data),
-                                //   max: () => fnMaxValueDate()
-                                // })}
-                                errors={errors}
-                                control={control}
-                                type={field?.type}
-                                name={field?.name}
-                                label={field?.label}
-                                placeholder={field?.placeholder}
-                                disabled={field?.disabled}
-                                required={field?.required}
-                                floatingLabel={field?.floatingLabel}
-                                noBottomMargin={field?.noBottomMargin}
-                                {...(field?.type === 'datePicker' && {
-                                  readOnly: field?.disabled,
-                                  canEdit: true
-                                  // onDateSelect: (data) =>
-                                  //   console.log(formatDate(data))
-                                })}
-                                {...(field?.name === 'transDate' && {
-                                  weekEnds: !yearInfo?.data?.weekendTransAllowed
-                                    ? yearInfo?.data?.weekends
-                                    : '',
-
-                                  holidays: !yearInfo?.data?.holidayTransAllowed
-                                    ? yearInfo?.data?.holidays
-                                    : '',
-                                  min: fnMinValueDate(yearInfo?.data),
-                                  max: fnMaxValueDate()
-                                })}
-                                {...(field?.type === 'dropdown' && {
-                                  dataLabel: field?.dataLabel,
-                                  dataValue: field?.dataValue,
-                                  options: field?.options
-                                })}
-                                {...(field?.type === 'searchableDropdown' && {
-                                  labelKey: field?.dataLabel,
-                                  valueKey: field?.dataValue,
-                                  options: field?.options,
-                                  optionMaxWidth: field?.optionMaxWidth,
-                                  onChangeHandler: (data) =>
-                                    handleVoucherCategoryChange(data, field)
-                                })}
-                              />
-                            </Col>
-                          ))}
+                                holidays: !yearInfo?.data?.holidayTransAllowed
+                                  ? yearInfo?.data?.holidays
+                                  : '',
+                                min: fnMinValueDate(yearInfo?.data),
+                                max: fnMaxValueDate()
+                              })}
+                              {...(field?.type === 'dropdown' && {
+                                dataLabel: field?.dataLabel,
+                                dataValue: field?.dataValue,
+                                options: field?.options
+                              })}
+                              {...(field?.type === 'searchableDropdown' && {
+                                labelKey: field?.dataLabel,
+                                valueKey: field?.dataValue,
+                                options: field?.options,
+                                optionMaxWidth: field?.optionMaxWidth,
+                                onChangeHandler: (data) =>
+                                  handleVoucherCategoryChange(data, field)
+                              })}
+                            />
+                          </Col>
+                        ))}
                       </Row>
                     </AccordionBody>
                   </AccordionItem>
@@ -1920,19 +1695,12 @@ const CreateVoucherEntryModified = ({
                       <th className="text-center" style={{ width: '5%' }}>
                         SL
                       </th>
-                      {/* <th className="text-center" style={{ width: '15%' }}>
-                        Posting Key
-                      </th> */}
                       <th className="text-center" style={{ width: '20%' }}>
                         Account Number
                       </th>
                       <th className="text-center" style={{ width: '25%' }}>
                         Account Name
                       </th>
-                      {/* <th className="text-center" style={{ width: '3%' }}>
-                        SPGL
-                      </th>
-                      <th className="text-center d-none">CPC</th> */}
                       <th className="text-center" style={{ width: '10%' }}>
                         Dr. Amount
                       </th>
@@ -1964,33 +1732,6 @@ const CreateVoucherEntryModified = ({
                             {index + 1}
                             {/* </div> */}
                           </td>
-
-                          {/*------------- Posting Key -------------*/}
-                          {/* <td>
-                            <CommonInputFields
-                              control={control}
-                              type={'searchableDropdown'}
-                              name={`transactionDetailsGlobals.${index}.postingKeyId`}
-                              noBottomMargin
-                              labelKey={'name'}
-                              valueKey={'id'}
-                              options={postingKeyList?.data}
-                              onChangeHandler={(data) =>
-                                handlePostingKey(data, index)
-                              }
-                            />
-                            {errors?.transactionDetailsGlobals && (
-                              <div className="text-danger">
-                                {
-                                  errors?.transactionDetailsGlobals?.[index]
-                                    ?.postingKeyId?.message
-                                }
-                              </div>
-                            )}
-                           
-                          </td> */}
-
-                          {/*------------- Account Number -------------*/}
                           <td>
                             {' '}
                             <>
@@ -2126,11 +1867,6 @@ const CreateVoucherEntryModified = ({
                                   noBottomMargin
                                   labelKey={'code'}
                                   valueKey={'id'}
-                                  // options={getAccountNameDropdown({
-                                  //   fieldName: `transactionDetailsGlobals.${index}.type`,
-                                  //   index
-                                  // })}
-
                                   options={getValues(
                                     `transactionDetailsGlobals.${index}.accountDropDown`
                                   )}
@@ -2171,46 +1907,7 @@ const CreateVoucherEntryModified = ({
 
                           {/*------------- SPGL -------------*/}
                           {/* <td>
-                            <CommonInputFields
-                              control={control}
-                              type={'dropdown'}
-                              name={`transactionDetailsGlobals.${index}.glIndicatorId`}
-                              errors={errors}
-                              placeholder={'Any'}
-                              // options={SPGLlist?.data?.filter(
-                              //   (item) =>
-                              //     item?.type ===
-                              //     getValues(
-                              //       `transactionDetailsGlobals.${index}.type`
-                              //     )
-                              // )}
-                              options={getValues(
-                                `transactionDetailsGlobals.${index}.spglDropDown`
-                              )}
-                              dataLabel="indicator"
-                              dataValue="id"
-                              customMinWidth="5rem"
-                              disabled={
-                                !watch(
-                                  `transactionDetailsGlobals.${index}.isSPGL`
-                                )
-                              }
-                              noBottomMargin
-                              getSelectedValue={(data) => {
-                                // console.log(data);
-                                return;
-                              }}
-                            />
-                            {errors?.transactionDetailsGlobals && (
-                              <div className="text-danger">
-                                {
-                                  errors?.transactionDetailsGlobals?.[index]
-                                    ?.glIndicatorId?.message
-                                }
-                              </div>
-                            )}
-                            
-                          </td> */}
+
 
                           {/*------------- CPC -------------*/}
                           <td className="d-none">
@@ -2691,36 +2388,6 @@ const CreateVoucherEntryModified = ({
           ))}
 
         <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
-          {/* {watch('templateId') && (
-            <button
-              type="button"
-              className="btn btn-secondary mt-2"
-              onClick={handleTemplateUpdate}
-              disabled={
-                templateUpdateInProgress ||
-                journalSubmitLoading ||
-                attachmentLoading
-              }>
-              Update Template
-            </button>
-          )} */}
-
-          {/* {!watch('templateId') && (
-            <button
-              type="button"
-              className="btn btn-secondary mt-2"
-              onClick={() => setSaveTempModal(true)}
-              disabled={
-                templateUpdateInProgress ||
-                journalSubmitLoading ||
-                attachmentLoading ||
-                attachmentUpdateLoading ||
-                journalUpdateLoading
-              }>
-              Save Template
-            </button>
-          )} */}
-
           <button
             type="button"
             className="btn btn-danger mt-2"
@@ -2814,4 +2481,3 @@ const postingKeyCategoryTypes = {
   Bank: 3,
   GL: 4
 };
-
