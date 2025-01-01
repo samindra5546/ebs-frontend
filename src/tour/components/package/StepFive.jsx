@@ -161,6 +161,7 @@ const StepFive = ({
               <CustomImageUploader.Multiple
                 control={control}
                 name="packageImages"
+                btnClassName="mx-auto"
               />
 
               <div className="d-flex justify-content-between align-items-center mt-5">
@@ -201,6 +202,7 @@ const StepFive = ({
                 control={control}
                 name="itineraryImages"
                 isDisabled={!packageWiseItinerary}
+                btnClassName="mx-auto"
               />
 
               <div className="d-flex justify-content-between align-items-center mt-5">
