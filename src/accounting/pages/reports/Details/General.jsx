@@ -1,14 +1,12 @@
 import React, { Fragment, useRef } from 'react';
-import { Modal, Table } from 'react-bootstrap';
+import { Modal } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import { dateFormatterUTC } from '../../../../utilities/dateFormatter';
 import { API } from '../../../api/endpoints';
 import CommonTooltip from '../../../components/common/CommonTooltip';
-import TableNoDataFound from '../../../components/common/TableNoDataFound';
+import InvoiceCommonDetails from '../../../components/invoice/InvoiceCommonDetails';
 import transactionPDFMaker from '../../../components/pdf/transactionPDFMaker';
 import useGET from '../../../hooks/use-get.hook';
-import { postingKeyTypes, postingKeyTypesMap } from '../../../utils/constants';
-import amountFormatter from '../../../utils/other-text';
+import { postingKeyTypes } from '../../../utils/constants';
 
 const General = ({ show, handleClose, id, status, isTotal = false }) => {
   const reportRef = useRef();
@@ -36,8 +34,6 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
     voucherCategoryName,
     total
   } = transactionReportDetailsData ?? {};
-
-  total = amountFormatter(total);
 
   const accountNameNumberMapOnView = new Map([
     [
@@ -128,195 +124,20 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
           </div>
 
           <Modal.Body className="pt-0" ref={reportRef}>
-            {/* pdf */}
-
-            {/* Modal Top  */}
-            <Table className={`table-responsive table-bordered`}>
-              <thead className="thead-white "></thead>
-              <thead>
-                {/* <tr>
-                  <td className="p-2">
-                    <span className="fw-bolder">Branch Code :</span>{' '}
-                    {branchCode}
-                  </td>
-                  <td className="p-2 text-end">
-                    <span className="fw-bolder">Branch Name :</span>{' '}
-                    {branchName}
-                  </td>
-                </tr> */}
-                <tr>
-                  <td className="p-2">
-                    <span className="fw-bolder">Document No.: </span>
-                    {documentNumber}
-                  </td>
-                  <td className="p-2  text-end">
-                    <span className="fw-bolder">Document Date:</span>
-                    {transDate ? dateFormatterUTC(transDate) : ''} &emsp;
-                    <span className="fw-bolder">Posting Status:</span>
-                    {prePostingTrnsactionId > 0
-                      ? ' Un Posted'
-                      : transactionMasterId > 0
-                        ? ' Posted'
-                        : ''}
-                  </td>
-                </tr>
-              </thead>
-            </Table>
-            {/* Modal Middle  */}
-            <Table responsive className="table-bordered table-container">
-              <thead className="thead-primary">
-                <tr>
-                  <th scope="col" className="fs-6 fw-normal py-1">
-                    Posting Key
-                  </th>
-                  <th scope="col" className="fs-6 fw-normal py-1">
-                    Account Number
-                  </th>
-                  <th scope="col" className="fs-6 fw-normal py-1">
-                    Account Name
-                  </th>
-                  <th scope="col" className="fs-6 fw-normal py-1">
-                    SPGL
-                  </th>
-                  <th scope="col" className="fs-6 fw-normal py-1 text-end">
-                    Dr. Amount
-                  </th>
-                  <th scope="col" className="fs-6 fw-normal py-1 text-end">
-                    Cr. Amount
-                  </th>
-                  <th scope="col" className="fs-6 fw-normal py-1">
-                    Remarks / Note
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {moduleWiseTransactionDetails?.length === 0 ? (
-                  <TableNoDataFound colSpan={7} />
-                ) : (
-                  moduleWiseTransactionDetails?.map((item = {}, index) => {
-                    return (
-                      <Fragment key={index}>
-                        <tr key={item.id}>
-                          <td className="">{item?.postingKeyName ?? ''}</td>
-                          <td className="">
-                            {postingKeyTypesMap?.get(item?.postingKeyType) ===
-                            'Bank'
-                              ? item?.bankAccountNo
-                              : postingKeyTypesMap?.get(
-                                    item?.postingKeyType
-                                  ) === 'Customer'
-                                ? item?.customerCode
-                                : postingKeyTypesMap?.get(
-                                      item?.postingKeyType
-                                    ) === 'Vendor'
-                                  ? item?.supplierCode
-                                  : postingKeyTypesMap?.get(
-                                        item?.postingKeyType
-                                      ) === 'GL'
-                                    ? item?.chartOfAccountNo
-                                    : ''}
-                          </td>
-                          <td className="">
-                            {postingKeyTypesMap?.get(item?.postingKeyType) ===
-                            'Bank'
-                              ? item?.bankAccountName
-                              : postingKeyTypesMap?.get(
-                                    item?.postingKeyType
-                                  ) === 'Customer'
-                                ? item?.customerName
-                                : postingKeyTypesMap?.get(
-                                      item?.postingKeyType
-                                    ) === 'Vendor'
-                                  ? item?.supplierName
-                                  : postingKeyTypesMap?.get(
-                                        item?.postingKeyType
-                                      ) === 'GL'
-                                    ? item?.chartofAccountName
-                                    : ''}
-                          </td>
-                          <td className="">
-                            {item?.indicator ? `${item?.indicator}` : ''}
-                          </td>
-                          <td className="text-end">
-                            {item?.drCrAmount > 0
-                              ? amountFormatter(item?.drCrAmount)
-                              : 0}
-                          </td>
-                          <td className="text-end">
-                            {item?.drCrAmount < 0
-                              ? amountFormatter(-item?.drCrAmount)
-                              : 0}
-                          </td>
-                          <td
-                            className=""
-                            style={{
-                              maxWidth: '300px',
-                              wordWrap: 'break-word',
-                              whiteSpace: 'normal'
-                            }}>
-                            {item?.accountParticular ?? ''}
-                          </td>
-                        </tr>
-                      </Fragment>
-                    );
-                  })
-                )}
-                <tr>
-                  <td colSpan="3"></td>
-                  <td className="text-end">Total Amount :</td>
-                  <td className="text-end">{total || ''}</td>
-                  <td className="text-end">{total || ''}</td>
-                </tr>
-              </tbody>
-            </Table>
-
-            {/* Modal bottom */}
-            <Table className={`table-responsive table-bordered`}>
-              <thead className="thead-white "></thead>
-              <thead>
-                <tr>
-                  <td className="p-2" colSpan={4}>
-                    Narration : {genParticular ?? ''}
-                  </td>
-                </tr>
-                <tr>
-                  <td className="p-2" colSpan={2}>
-                    Entry User : {entryBy ?? ''}
-                  </td>
-                  <td className="p-2" colSpan={2}>
-                    Posting User : {postingBy ?? ''}
-                  </td>
-                </tr>
-                <tr>
-                  <td className="p-2" colSpan={2}>
-                    Entry Date : {entryDate ? dateFormatterUTC(entryDate) : ''}
-                  </td>
-                  <td className="p-2" colSpan={2}>
-                    Posting Date :{' '}
-                    {postedDate ? dateFormatterUTC(postedDate) : ''}
-                  </td>
-                </tr>
-
-                {/* <tr>
-                  <td className="p-2">
-                    Posting Status : {postingStatus ? 'Posted' : 'Unposted'}
-                  </td>
-                  <td className="p-2 text-center">Entry User: {entryBy}</td>
-                  <td className="p-2 text-end">
-                    Posting User: {postingBy ?? ''}
-                  </td>
-                </tr>
-                <tr>
-                  <td className="p-2"></td>
-                  <td className="p-2 text-center">
-                    Entry Date : {dateFormatterUTC(entryDate)}
-                  </td>
-                  <td className="p-2 text-end">
-                    Posting Date : {dateFormatterUTC(postedDate)}
-                  </td>
-                </tr> */}
-              </thead>
-            </Table>
+            <InvoiceCommonDetails
+              isReport={true}
+              transNo={documentNumber}
+              transDate={transDate}
+              prePostingTransactionId={prePostingTrnsactionId}
+              transactionMasterId={transactionMasterId}
+              cModuleWiseTransactionDetails={moduleWiseTransactionDetails}
+              totalDrCrAmount={total}
+              entryUser={entryBy}
+              entryDate={entryDate}
+              postingUser={postingBy}
+              postingDate={postedDate}
+              genParticularValue={genParticular}
+            />
           </Modal.Body>
         </Fragment>
       )}
@@ -325,4 +146,3 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
 };
 
 export default General;
-
