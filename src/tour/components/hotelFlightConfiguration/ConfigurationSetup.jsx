@@ -315,7 +315,6 @@ const ConfigurationSetup = () => {
                 <div className="col-lg-6 mb-3">
                   <CustomInput
                     label="System Code"
-                    // defaultValue={stepOneData.packageCode}
                     placeholder="Auto generated code"
                     name="code"
                     control={control}
