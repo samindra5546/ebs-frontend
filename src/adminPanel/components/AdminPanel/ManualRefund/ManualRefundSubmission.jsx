@@ -41,10 +41,6 @@ const ManualRefundSubmission = ({
       .number()
       .typeError('This is required')
       .required('This is required'),
-    reconGLId: yup
-      .number()
-      .typeError('This is required')
-      .required('This is required'),
     refundAmount: yup
       .string()
       .test(

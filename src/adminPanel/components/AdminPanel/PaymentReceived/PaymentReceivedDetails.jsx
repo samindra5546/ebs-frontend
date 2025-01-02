@@ -31,10 +31,6 @@ const PaymentReceivedDetails = ({
       .number()
       .typeError('The field cannot be left blank.')
       .required('The field cannot be left blank.'),
-    chartOfAccountId: yup
-      .number()
-      .typeError('The field cannot be left blank.')
-      .required('The field cannot be left blank.'),
     paymentAmount: yup
       .string()
       .required('The field cannot be left blank.')
