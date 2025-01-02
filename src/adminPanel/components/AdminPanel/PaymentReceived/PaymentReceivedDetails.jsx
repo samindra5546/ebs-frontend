@@ -24,10 +24,6 @@ const PaymentReceivedDetails = ({
   const { data: { data: paymentMethodData = [] } = {} } = useQuery([
     '/api/PaymentMethod/DropdownForPaymentMethods'
   ]);
-  //.........getting chart Of Account Id Data.........//
-  const { data: { data: chartOfAccountIdData = [] } = {} } = useQuery([
-    '/api/PaymentReceive/GetDropdownForVoucherParticulars'
-  ]);
 
   // schema
   const schema = yup.object().shape({
@@ -134,18 +130,6 @@ const PaymentReceivedDetails = ({
     }
   ];
 
-  const additionalInputFields = [
-    {
-      name: 'chartOfAccountId',
-      label: 'Recon GL',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: chartOfAccountIdData
-      }
-    }
-  ];
-
   return (
     <div className="card">
       <div className="card-header">
@@ -160,35 +144,6 @@ const PaymentReceivedDetails = ({
             {inputFields.map(
               ({
                 name = ' ',
-                label = '',
-                controller: InputController = TextInputController,
-                inputProps = {},
-                required = false
-              }) => (
-                <div className={`col-xl-12 form-group mb-3 row`} key={name}>
-                  <div className="col-xl-4">
-                    <FormInputLabel
-                      label={label || convertToTitleCase(name)}
-                      inputName={name}
-                      required={required}
-                    />
-                  </div>
-                  <div className="col-xl-8">
-                    <InputController
-                      control={control}
-                      name={name}
-                      {...inputProps}
-                    />
-                  </div>
-                </div>
-              )
-            )}
-          </div>
-          <div className="col-xl-6">
-            {/* Form  */}
-            {additionalInputFields.map(
-              ({
-                name = '',
                 label = '',
                 controller: InputController = TextInputController,
                 inputProps = {},
