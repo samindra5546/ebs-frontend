@@ -74,7 +74,14 @@ const locationSetupSchema = yup
       .nullable(),
     latitude: yup.string().nullable(),
     longitude: yup.string().nullable(),
-    locationMapLink: yup.string().required('Location Map Link is required'),
+    locationMapLink: yup
+      .string()
+      .test(
+        'is-valid-osm-link',
+        'Invalid OpenStreetMap link',
+        (value) => !!value && isValidOpenStreetMapLink(value)
+      )
+      .required('Location Map Link is required'),
     weather: yup.string().nullable(),
     isActive: yup.boolean(),
     tagSorts: yup.array().of(
@@ -101,4 +108,70 @@ const locationSetupSchema = yup
   .required();
 
 export default locationSetupSchema;
+
+/**
+ * Validates if a given URL is a valid OpenStreetMap (OSM) link.
+ *
+ * This function checks two types of OSM links:
+ * 1. **Long Links**: Links with detailed map data including latitude (`mlat`), longitude (`mlon`),
+ *    and optionally a hash specifying zoom level.
+ *    Example: https://www.openstreetmap.org/?mlat=23.775&mlon=90.385#map=14/23.775/90.385
+ *
+ * 2. **Short Links**: Compact links ending with a valid shortcode or marker format.
+ *    Example: https://osm.org/go/5AFxcwZQ- or https://osm.org/go/5AFxcwZQ-?m=
+ *
+ * @param {string} mapLink - The OpenStreetMap link to validate.
+ * @returns {boolean} `true` if the URL is a valid OpenStreetMap link; otherwise, `false`.
+ *
+ * @example
+ * isValidOpenStreetMapLink('https://www.openstreetmap.org/?mlat=23.775&mlon=90.385#map=14/23.775/90.385');
+ * Returns: true
+ *
+ * @example
+ * isValidOpenStreetMapLink('https://osm.org/go/5AFxcwZQ-?m=');
+ * Returns: true
+ *
+ * @example
+ * isValidOpenStreetMapLink('https://invalid.url');
+ * Returns: false
+ */
+function isValidOpenStreetMapLink(mapLink) {
+  try {
+    // Parse the input string as a URL object
+    const url = new URL(mapLink);
+
+    // Check if the hostname matches valid OpenStreetMap domains
+    if (
+      url.hostname === 'www.openstreetmap.org' ||
+      url.hostname === 'osm.org'
+    ) {
+      // Validate long links for "www.openstreetmap.org"
+      if (url.hostname === 'www.openstreetmap.org') {
+        // Ensure the URL contains either mlat/mlon parameters or a map hash
+        // Latitude parameter
+        const mlat = url.searchParams.get('mlat');
+        // Longitude parameter
+        const mlon = url.searchParams.get('mlon');
+        // Check for valid map hash
+        const hash = url.hash.startsWith('#map=');
+        // Valid if either mlat/mlon or map hash exists
+        return (mlat && mlon) || hash;
+      }
+
+      // Validate short links for "osm.org"
+      if (url.hostname === 'osm.org') {
+        // Regular expression for short link format
+        const shortCodeRegex = /^\/go\/[A-Za-z0-9_~\-]+(\?m=)?$/;
+        // Ensure path matches regex
+        return shortCodeRegex.test(url.pathname);
+      }
+    }
+
+    // Return false if no conditions match
+    return false;
+  } catch (e) {
+    // Return false for invalid or unparsable URLs
+    return false;
+  }
+}
 
