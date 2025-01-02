@@ -1,10 +1,10 @@
 import { useCallback } from 'react';
+import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
+import Tooltip from 'react-bootstrap/Tooltip';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 import { FileRejectionList } from '../common/FileRejectionList';
 import { bytesToMb, getFileNameFromUrl, mbToBytes } from '../common/utils';
-import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
-import Tooltip from 'react-bootstrap/Tooltip';
 
 /**
  * TODO's:
@@ -23,6 +23,7 @@ import Tooltip from 'react-bootstrap/Tooltip';
  * @param {string} props.name - Name of the form field
  * @param {boolean} [props.isDisabled=false] - If true, disables the uploader
  * @param {string} [props.btnText="Browse"] - Label for the upload button
+ * @param {string} [props.btnClassName=""] - Classnames to modify the upload button
  * @param {number} [props.maxSizeInMb] - Maximum file size allowed (in MB)
  * @param {number} [props.maxFiles] - Maximum number of files that can be uploaded
  * @param {Array} [props.acceptedFileTypes] - Array of acceptable file MIME types
@@ -34,6 +35,7 @@ export function MultipleImageUploader({
   isRequired,
   isDisabled = false,
   btnText = 'Browse',
+  btnClassName = '',
   maxSizeInMb,
   maxFiles,
   acceptedFileTypes
@@ -101,9 +103,10 @@ export function MultipleImageUploader({
                 role="button"
                 aria-disabled={isDisabled}
                 className={`multiple-image-uploader-button ${
-                  isDisabled && 'disabled'
-                }`}>
-                <div {...(!isDisabled ? getRootProps() : {})}>
+                  isDisabled ? 'disabled' : ''
+                } ${btnClassName}`}
+                {...(!isDisabled ? getRootProps() : {})}>
+                <div>
                   {!isDisabled && <input {...getInputProps()} />}
                   {btnText}
                 </div>

@@ -6,11 +6,13 @@ import {
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import FormLabel from '../../../shared/components/FormLabel';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import {
   CustomAdvanceSelect,
   CustomDatePicker
 } from '../../../shared/hook-form-components';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import {
@@ -31,15 +33,12 @@ import {
   getPackageBookingFormSchema,
   getTravelerArray,
   packageBookingFormDefaultValues,
-  resetTourPackageFormFields,
   setPackageBookingForm,
   setTourPackageFormSection
 } from './package-booking-form-state';
 import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
-import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
-import FormLabel from '../../../shared/components/FormLabel';
 
 export const BookingFormBody = ({
   inquiryId,
@@ -825,9 +824,16 @@ export const BookingFormBody = ({
           <div className="form-validation">
             <div className="row">
               <div className="col-xl-6">
-                {fetchedFormData?.packageCode ? (
+                <AppTourReadonlyInput
+                  data={tourCode ? tourCode : 'Auto Generated Code'}
+                  label="Tour Code"
+                  // isRequired
+                  dimmed
+                />
+
+                {/* {fetchedFormData?.packageCode ? (
                   <AppTourReadonlyInput
-                    data={tourCode}
+                    data={tourCode ? tourCode : 'Auto Generated Code'}
                     label="Tour Code"
                     isRequired
                     dimmed
@@ -884,7 +890,7 @@ export const BookingFormBody = ({
                     isRequired
                     control={control}
                   />
-                )}
+                )} */}
 
                 {fetchedFormData?.locationId ? (
                   <AppTourReadonlyInput
@@ -1827,3 +1833,4 @@ function isNumber(value) {
 
   return false; // for all other cases like undefined or null etc.
 }
+
