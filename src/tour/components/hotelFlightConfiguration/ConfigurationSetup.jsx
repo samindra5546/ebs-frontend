@@ -47,9 +47,9 @@ const ConfigurationSetup = () => {
         ],
         configurationDetailsRates: [
           {
-            id: 1,
+            id: null,
             rateTypeId: null,
-            rateTypeName: 'PPPD',
+            rateTypeName: '',
             rate: null
           }
         ],
