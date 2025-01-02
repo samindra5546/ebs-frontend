@@ -1,4 +1,4 @@
-import { Button, Table } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 
@@ -7,15 +7,11 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { Fragment } from 'react';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { saveConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { dateFormatterUTC } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
-import { postingKeyTypesMap } from '../../utils/constants';
-import toWords from '../../utils/numberToWordsBD';
-import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import CommonTooltip from '../common/CommonTooltip';
-import TableNoDataFound from '../common/TableNoDataFound';
 import transactionPDFMaker from '../pdf/transactionPDFMaker';
+import InvoiceCommonDetails from './InvoiceCommonDetails';
 import PreviewInvoiceAttachments from './PreviewInvoiceAttachments';
 
 export default function ViewPostedUnPostedInvoiceDetails({
@@ -37,50 +33,13 @@ export default function ViewPostedUnPostedInvoiceDetails({
     genParticular,
     entryUser,
     entryDate,
-    postingBy,
+    postingUser,
     postingDate,
     prePostingTransactionId,
     transactionMasterId,
     voucherCategory
     // clearingDate
   } = voucherInfo || {};
-
-  function totalDrCrAmountInWords() {
-    if (totalDrCrAmount) {
-      const amountToNumber = parseAmountToNumber(totalDrCrAmount);
-      return toWords?.convert(amountToNumber);
-    }
-    return '';
-  }
-
-  function getAccountNameNumberByPostingKey({
-    currentPostingKeyType,
-    transaction,
-    type = 'number'
-  }) {
-    const isNumberType = type === 'number' ? true : false;
-
-    const {
-      bankAccountNo,
-      bankAccountName,
-      customerCode,
-      customerName,
-      supplierCode,
-      supplierName,
-      chartOfAccountNo,
-      chartofAccountName
-    } = transaction || {};
-
-    if (currentPostingKeyType === 'Bank')
-      return isNumberType ? bankAccountNo : bankAccountName;
-    else if (currentPostingKeyType === 'Customer')
-      return isNumberType ? customerCode : customerName;
-    else if (currentPostingKeyType === 'Vendor')
-      return isNumberType ? supplierCode : supplierName;
-    else if (currentPostingKeyType === 'GL')
-      return isNumberType ? chartOfAccountNo : chartofAccountName;
-    return '';
-  }
 
   // add transaction success function
   const onSuccess = (message) => {
@@ -147,7 +106,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
     genParticular,
     entryUser,
     entryDate,
-    postingBy,
+    postingBy: postingUser,
     postingDate,
     prePostingTransactionId,
     transactionMasterId,
@@ -177,171 +136,20 @@ export default function ViewPostedUnPostedInvoiceDetails({
       </div>
 
       <div className="mt-4">
-        <Table className={`table-responsive table-bordered`}>
-          <thead className="thead-white "></thead>
-          <thead>
-            <tr>
-              <td className="p-2">
-                <span className="fw-bolder">Document No.: </span>
-                {transNo}
-              </td>
-
-              <td className="p-2  text-end">
-                <span className="fw-bolder">Document Date: </span>
-                {transDate ? dateFormatterUTC(transDate) : ''} &emsp;
-                <span className="fw-bolder">Posting Status:</span>
-                {prePostingTransactionId > 0
-                  ? ' Un Posted'
-                  : transactionMasterId > 0
-                    ? ' Posted'
-                    : ''}
-              </td>
-            </tr>
-          </thead>
-        </Table>
-
-        <Table responsive className="table-bordered table-container">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="fs-6 fw-normal py-1">
-                Posting Key
-              </th>
-              <th scope="col" className="fs-6 fw-normal py-1">
-                Account Number
-              </th>
-              <th scope="col" className="fs-6 fw-normal py-1">
-                Account Name
-              </th>
-              <th scope="col" className="fs-6 fw-normal py-1">
-                SPGL
-              </th>
-              <th scope="col" className="fs-6 fw-normal py-1 text-end">
-                Dr. Amount
-              </th>
-              <th scope="col" className="fs-6 fw-normal py-1 text-end">
-                Cr. Amount
-              </th>
-              <th scope="col" className="fs-6 fw-normal py-1">
-                Remarks / Note
-              </th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {cModuleWiseTransactionDetails?.length === 0 ? (
-              <TableNoDataFound colSpan={7} />
-            ) : (
-              cModuleWiseTransactionDetails?.map((item = {}, index) => {
-                return (
-                  <Fragment key={index}>
-                    <tr key={item.id}>
-                      <td className="">{item?.postingKeyName ?? ''}</td>
-                      <td className="">
-                        {getAccountNameNumberByPostingKey({
-                          currentPostingKeyType: postingKeyTypesMap?.get(
-                            item?.postingKeyType
-                          ),
-                          transaction: item,
-                          type: 'number'
-                        })}
-                      </td>
-
-                      <td className="">
-                        {getAccountNameNumberByPostingKey({
-                          currentPostingKeyType: postingKeyTypesMap?.get(
-                            item?.postingKeyType
-                          ),
-                          transaction: item,
-                          type: 'name'
-                        })}
-                      </td>
-
-                      <td className="">
-                        {item?.indicator ? `${item?.indicator}` : ''}
-                      </td>
-
-                      <td className="text-end">
-                        {item?.drCrAmount > 0
-                          ? amountFormatter(item?.drCrAmount)
-                          : 0}
-                      </td>
-
-                      <td className="text-end">
-                        {item?.drCrAmount < 0
-                          ? amountFormatter(-item?.drCrAmount)
-                          : 0}
-                      </td>
-                      <td
-                        className=""
-                        style={{
-                          maxWidth: '300px',
-                          wordWrap: 'break-word',
-                          whiteSpace: 'normal'
-                        }}>
-                        {item?.accountParticular ?? ''}
-                      </td>
-                    </tr>
-                  </Fragment>
-                );
-              })
-            )}
-            <tr>
-              <td colSpan="3"></td>
-              <td className="text-end">Total Amount :</td>
-              <td className="text-end">{totalDrCrAmount || ''}</td>
-              <td className="text-end">{totalDrCrAmount || ''}</td>
-            </tr>
-          </tbody>
-        </Table>
-
-        <Table className={`table-responsive table-bordered`}>
-          <thead className="thead-white "></thead>
-          <thead>
-            <tr>
-              <td className="p-2 " colSpan={4}>
-                <div className="d-flex gap-2 align-items-center w-100">
-                  <span className="w-25">Amount In Words : </span>
-                  <input
-                    className="px-2 py-1 w-75 rounded-1 border"
-                    type="text"
-                    value={totalDrCrAmountInWords()}
-                    disabled
-                  />
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td className="p-2 " colSpan={4}>
-                <div className="d-flex gap-2 align-items-center w-100">
-                  <span className="w-25">Narration : </span>
-                  <textarea
-                    className="px-2 py-1 w-75 rounded-1"
-                    rows={1}
-                    disabled={disabledNarration}
-                    {...register('genParticular')}
-                  />
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td className="p-2" colSpan={2}>
-                Entry User : {entryUser ?? ''}
-              </td>
-              <td className="p-2" colSpan={2}>
-                Posting User : {postingBy ?? ''}
-              </td>
-            </tr>
-            <tr>
-              <td className="p-2" colSpan={2}>
-                Entry Date : {entryDate ? dateFormatterUTC(entryDate) : ''}
-              </td>
-              <td className="p-2" colSpan={2}>
-                Posting Date :{' '}
-                {postingDate ? dateFormatterUTC(postingDate) : ''}
-              </td>
-            </tr>
-          </thead>
-        </Table>
+        <InvoiceCommonDetails
+          transNo={transNo}
+          transDate={transDate}
+          prePostingTransactionId={prePostingTransactionId}
+          transactionMasterId={transactionMasterId}
+          cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}
+          totalDrCrAmount={totalDrCrAmount}
+          entryUser={entryUser}
+          entryDate={entryDate}
+          postingUser={postingUser}
+          postingDate={postingDate}
+          register={register}
+          disabledNarration={disabledNarration}
+        />
 
         <PreviewInvoiceAttachments
           hideDeleteBtn={true}
