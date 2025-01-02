@@ -75,6 +75,7 @@ const PropertyData = ({
                 <button
                   type="button"
                   onClick={() => remove(i)}
+                  style={{ width: '150px' }}
                   className="btn btn-danger">
                   Remove
                 </button>
@@ -83,13 +84,14 @@ const PropertyData = ({
           </div>
         </div>
       ))}
-      <div className="d-flex justify-content-end">
+      <div className="d-flex justify-content-end m-4">
         <button
           type="button"
           onClick={() =>
             append({ rate: null, rateTypeId: null, rateTypeName: '' })
           } // Add default values
-          className="btn btn-primary mx-2 mb-2"
+          className="btn btn-primary"
+          style={{ width: '150px' }}
           disabled={fields.length >= maxRatesDataLength}>
           Add More
         </button>

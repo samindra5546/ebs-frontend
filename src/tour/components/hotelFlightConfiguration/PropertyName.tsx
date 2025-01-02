@@ -29,6 +29,7 @@ const PropertyName = ({ control, index }) => {
                   <button
                     type="button"
                     onClick={() => remove(i)}
+                    style={{ width: '150px' }}
                     className="btn btn-danger m-2">
                     Remove
                   </button>
@@ -46,6 +47,7 @@ const PropertyName = ({ control, index }) => {
               propertyName: ''
             });
           }}
+          style={{ width: '150px' }}
           className="btn btn-primary mx-2 mb=2">
           Add More
         </button>
