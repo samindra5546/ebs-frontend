@@ -1,24 +1,95 @@
 import React from 'react';
-import { CustomSelect } from '../../../shared/hook-form-components';
+import { useFieldArray, useWatch } from 'react-hook-form';
+import {
+  CustomInput,
+  CustomSelect
+} from '../../../shared/hook-form-components';
 
-const PropertyData = ({control, index, handleDayChange, propertyRates}) => {
+const PropertyData = ({
+  control,
+  index,
+  handleRateChange,
+  propertyRateData,
+  name
+}) => {
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: `configurationDetails.${index}.configurationDetailsRates`
+  });
+
+  const selectedRates =
+    useWatch({
+      control,
+      name: `configurationDetails.${index}.configurationDetailsRates`
+    }) || [];
+
+  const propertyRateDataValues =
+    propertyRateData?.map((d) => ({
+      name: d.code,
+      value: d.code
+    })) || [];
+
+  const getFilteredOptions = (currentIndex) => {
+    const selectedValues = selectedRates.map((item) => item?.rate);
+    return propertyRateDataValues.filter(
+      (option) =>
+        !selectedValues.includes(option.value) ||
+        selectedRates[currentIndex]?.rate === option.value
+    );
+  };
+
   return (
-    <div className="row">
-      <div className="col-md-6">
-        <CustomSelect
-          control={control}
-          // defaultValue={stepOneData?.selectionOfDays}
-          name={`configurationDetails.${index}.departureDay`}
-          label="Departure Days"
-          options={propertyRates?.map((d) => ({
-            value: d.value,
-            label: d.name
-          }))}
-          isRequired
-          // isOptionDisabled={handleOptionDisabled}
-          handleChange={handleDayChange}
-        />
-        
+    <div className="mt-4">
+      {fields.map((item, i) => (
+        <div key={item.id} className="row">
+          <div className="col-md-2">
+            <CustomSelect
+              control={control}
+              // defaultValue={
+              //   propertyRateDataValues.length > 0
+              //     ? propertyRateDataValues[0].value
+              //     : ''
+              // }
+              name={`configurationDetails.${index}.configurationDetailsRates[${i}].rate`}
+              hideLabel
+              options={getFilteredOptions(i).map((d) => ({
+                value: d.value,
+                label: d.name
+              }))}
+              handleChange={handleRateChange}
+            />
+          </div>
+          <div className="col-md-4">
+            <CustomInput
+              control={control}
+              name={name}
+              hideLabel
+              isNumberLeftAlign
+              type="number"
+              placeholder="Enter Amount"
+            />
+          </div>
+          <div className="col-md-1">
+            <div className="position-relative w-100 d-flex justify-content-end">
+              {fields.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => remove(i)}
+                  className="btn btn-danger">
+                  Remove
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      ))}
+      <div className="d-flex justify-content-start">
+        <button
+          type="button"
+          onClick={() => append({ rate: null, rateTypeId: null })}
+          className="btn btn-primary mx-2 mb-2">
+          Add More
+        </button>
       </div>
     </div>
   );

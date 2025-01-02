@@ -21,8 +21,8 @@ import {
   CustomSubmit
 } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import PropertyName from './PropertyName';
 import PropertyData from './PropertyData';
+import PropertyName from './PropertyName';
 
 const ConfigurationSetup = () => {
   const { state } = useLocation();
@@ -268,6 +268,10 @@ const ConfigurationSetup = () => {
     handler(v);
   };
 
+  const handleRateChange = (v, handler) => {
+    handler(v);
+  };
+
   useEffect(() => {
     reset(state || defaultValue);
   }, [state, reset]);
@@ -506,7 +510,14 @@ const ConfigurationSetup = () => {
                         </tbody>
                       </Table>
                     </div>
-                    <PropertyData control={control} propertyRates={propertyRateData} />
+
+                    <PropertyData
+                      index={index}
+                      control={control}
+                      propertyRateData={propertyRateData}
+                      handleRateChange={handleRateChange}
+                      name={`configurationDetails.${index}.departureDay`}
+                    />
 
                     <div className="row mt-4">
                       <div className="col-lg-6 mb-3 d-flex gap-2">
