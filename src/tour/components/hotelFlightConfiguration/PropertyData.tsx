@@ -41,7 +41,7 @@ const PropertyData = ({
   return (
     <div className="mt-4">
       {fields.map((item, i) => (
-        <div key={item.id} className="row m-2">
+        <div key={item.id} className="row my-2">
           <div className="col-md-2">
             <CustomSelect
               control={control}
@@ -84,7 +84,7 @@ const PropertyData = ({
           </div>
         </div>
       ))}
-      <div className="d-flex justify-content-end m-4">
+      <div className="d-flex justify-content-end my-2">
         <button
           type="button"
           onClick={() =>
