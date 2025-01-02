@@ -10,8 +10,10 @@ const PropertyData = ({
   index,
   handleRateChange,
   propertyRateData,
-  maxRates
+  maxRatesDataLength
 }) => {
+  console.log('🚀 ~ index:', index);
+  console.log('🚀 ~ maxRatesDataLength:', maxRatesDataLength);
   const { fields, append, remove } = useFieldArray({
     control,
     name: `configurationDetails.${index}.configurationDetailsRates`
@@ -28,15 +30,19 @@ const PropertyData = ({
       name: d.code,
       value: d.code
     })) || [];
+  console.log('🚀 ~ propertyRateDataValues:', propertyRateDataValues);
 
   const getFilteredOptions = (currentIndex) => {
-    const selectedValues = selectedRates.map((item) => item?.rate);
+    console.log('🚀 ~ getFilteredOptions ~ currentIndex:', currentIndex);
+    const selectedValues = selectedRates.map((item) => item?.rateTypeName);
+    console.log('🚀 ~ getFilteredOptions ~ selectedValues:', selectedValues);
     return propertyRateDataValues.filter(
       (option) =>
         !selectedValues.includes(option.value) ||
-        selectedRates[currentIndex]?.rate === option.value
+        selectedRates[currentIndex]?.rateTypeName === option.value
     );
   };
+  console.log('Current fields:', fields?.length);
 
   return (
     <div className="mt-4">
@@ -46,11 +52,11 @@ const PropertyData = ({
             <CustomSelect
               control={control}
               // defaultValue={
-              //   propertyRateDataValues.length > 0
+              //   propertyRateDataValues?.length > 0
               //     ? propertyRateDataValues[0].value
               //     : ''
               // }
-              name={`configurationDetails.${index}.configurationDetailsRates[${i}].rate`}
+              name={`configurationDetails.${index}.configurationDetailsRates[${i}].rateTypeName`}
               hideLabel
               options={getFilteredOptions(i).map((d) => ({
                 value: d.value,
@@ -86,9 +92,11 @@ const PropertyData = ({
       <div className="d-flex justify-content-start">
         <button
           type="button"
-          onClick={() => append({ rate: null, rateTypeId: null })}
+          onClick={() =>
+            append({ rate: null, rateTypeId: null, rateTypeName: '' })
+          } // Add default values
           className="btn btn-primary mx-2 mb-2"
-          disabled={fields.length >= maxRates}>
+          disabled={fields.length >= maxRatesDataLength}>
           Add More
         </button>
       </div>

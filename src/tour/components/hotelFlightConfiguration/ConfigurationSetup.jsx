@@ -34,6 +34,7 @@ const ConfigurationSetup = () => {
   const defaultValue = {
     configurationDetails: [
       {
+        id: null,
         validFrom: '',
         validTo: '',
         propertyCategory: '',
@@ -47,7 +48,9 @@ const ConfigurationSetup = () => {
         ],
         configurationDetailsRates: [
           {
+            id: null,
             rateTypeId: null,
+            rateTypeName: '',
             rate: null
           }
         ],
@@ -180,11 +183,19 @@ const ConfigurationSetup = () => {
     )
   });
 
-  const { handleSubmit, reset, control, getValues, trigger, register, watch } =
-    useHookForm({
-      resolver: yupResolver(configurationSchema),
-      defaultValues: currentValue
-    });
+  const {
+    handleSubmit,
+    reset,
+    control,
+    getValues,
+    trigger,
+    register,
+    watch,
+    setValue
+  } = useHookForm({
+    resolver: yupResolver(configurationSchema),
+    defaultValues: currentValue
+  });
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -226,6 +237,7 @@ const ConfigurationSetup = () => {
       (details, index) => {
         const updatedDetailsRateRequest = propertyRateData
           ?.map((property, i) => ({
+            rateTypeName: property.code,
             rateTypeId: property.id,
             rate: details.configurationDetailsRates[i]?.rate || null
           }))
@@ -270,6 +282,7 @@ const ConfigurationSetup = () => {
 
   const handleRateChange = (v, handler) => {
     handler(v);
+    setValue('rateTypeName', v.target.value);
   };
 
   useEffect(() => {
@@ -312,6 +325,7 @@ const ConfigurationSetup = () => {
           )}
 
           {fields?.map((field, index) => {
+            console.log("🚀 ~ {fields?.map ~ index:", index)
             const validFromDate = validFromDateArr[index]?.validFrom;
             return (
               <div key={field.id} className="card">
@@ -516,8 +530,7 @@ const ConfigurationSetup = () => {
                       control={control}
                       propertyRateData={propertyRateData}
                       handleRateChange={handleRateChange}
-                      maxRates={propertyRateData?.length}
-                      // name={`configurationDetails.${index}.departureDay`}
+                      maxRatesDataLength={propertyRateData?.length}
                     />
 
                     <div className="row mt-4">
