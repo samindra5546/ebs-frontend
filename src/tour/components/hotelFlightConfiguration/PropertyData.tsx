@@ -12,8 +12,6 @@ const PropertyData = ({
   propertyRateData,
   maxRatesDataLength
 }) => {
-  console.log('🚀 ~ index:', index);
-  console.log('🚀 ~ maxRatesDataLength:', maxRatesDataLength);
   const { fields, append, remove } = useFieldArray({
     control,
     name: `configurationDetails.${index}.configurationDetailsRates`
@@ -30,24 +28,20 @@ const PropertyData = ({
       name: d.code,
       value: d.code
     })) || [];
-  console.log('🚀 ~ propertyRateDataValues:', propertyRateDataValues);
 
   const getFilteredOptions = (currentIndex) => {
-    console.log('🚀 ~ getFilteredOptions ~ currentIndex:', currentIndex);
     const selectedValues = selectedRates.map((item) => item?.rateTypeName);
-    console.log('🚀 ~ getFilteredOptions ~ selectedValues:', selectedValues);
     return propertyRateDataValues.filter(
       (option) =>
         !selectedValues.includes(option.value) ||
         selectedRates[currentIndex]?.rateTypeName === option.value
     );
   };
-  console.log('Current fields:', fields?.length);
 
   return (
     <div className="mt-4">
       {fields.map((item, i) => (
-        <div key={item.id} className="row">
+        <div key={item.id} className="row m-2">
           <div className="col-md-2">
             <CustomSelect
               control={control}
@@ -75,7 +69,7 @@ const PropertyData = ({
               placeholder="Enter Amount"
             />
           </div>
-          <div className="col-md-1">
+          <div className="col-md-6">
             <div className="position-relative w-100 d-flex justify-content-end">
               {fields.length > 1 && (
                 <button
@@ -89,7 +83,7 @@ const PropertyData = ({
           </div>
         </div>
       ))}
-      <div className="d-flex justify-content-start">
+      <div className="d-flex justify-content-end">
         <button
           type="button"
           onClick={() =>

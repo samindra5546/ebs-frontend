@@ -1,8 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
 import { Fragment, useEffect, useState } from 'react';
-import { Table } from 'react-bootstrap';
-import { useFieldArray, useWatch } from 'react-hook-form';
+import { useFieldArray, useFormState, useWatch } from 'react-hook-form';
 import { FaTrashAlt } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
@@ -34,7 +33,7 @@ const ConfigurationSetup = () => {
   const defaultValue = {
     configurationDetails: [
       {
-        id: null,
+        // id: null,
         validFrom: '',
         validTo: '',
         propertyCategory: '',
@@ -48,9 +47,9 @@ const ConfigurationSetup = () => {
         ],
         configurationDetailsRates: [
           {
-            id: null,
+            id: 1,
             rateTypeId: null,
-            rateTypeName: '',
+            rateTypeName: 'PPPD',
             rate: null
           }
         ],
@@ -176,9 +175,8 @@ const ConfigurationSetup = () => {
                   .string()
                   .required('Arrival flight time is required')
               }),
-            otherwise: () => yup.object().shape({})
+            otherwise: () => yup.object().shape({}).notRequired()
           })
-          .nullable()
       })
     )
   });
@@ -197,10 +195,15 @@ const ConfigurationSetup = () => {
     defaultValues: currentValue
   });
 
+  // const { errors } = useFormState();
+  // console.log('🚀 ~ errors:', errors);
+
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'configurationDetails'
   });
+  const { errors } = useFormState({ control });
+  console.log('🚀 ~ ConfigurationSetup ~ errors:', errors);
 
   // create mutation
   const { mutate: createMutate, isLoading: hfSaveLoading } = usePostMutation(
@@ -237,7 +240,8 @@ const ConfigurationSetup = () => {
       (details, index) => {
         const updatedDetailsRateRequest = propertyRateData
           ?.map((property, i) => ({
-            rateTypeName: property.code,
+            // rateTypeName:
+            //   details.configurationDetailsRates[i]?.rateTypeName || null,
             rateTypeId: property.id,
             rate: details.configurationDetailsRates[i]?.rate || null
           }))
@@ -325,15 +329,9 @@ const ConfigurationSetup = () => {
           )}
 
           {fields?.map((field, index) => {
-            console.log("🚀 ~ {fields?.map ~ index:", index)
             const validFromDate = validFromDateArr[index]?.validFrom;
             return (
               <div key={field.id} className="card">
-                <div className="card-body">
-                  <h5 className="card-title">
-                    Configuration Details {index + 1}
-                  </h5>
-                </div>
                 <div className="card-body">
                   <div className="form-validation">
                     {fields.length > 1 && ( // Hide Remove button if only one field remains
@@ -452,7 +450,7 @@ const ConfigurationSetup = () => {
                       <div className="col-md-6">
                         <CustomCheck
                           type="switch"
-                          label="Price Include VAT & Tax"
+                          label="Price Include VAT-Tax"
                           name={`configurationDetails.${index}.vatTaxInclude`}
                           control={control}
                           options={[
@@ -464,65 +462,10 @@ const ConfigurationSetup = () => {
                           isRequired
                         />
                       </div>
-                      {/* <div className="col-lg-6 mb-3">
-                          <div className="d-flex align-items-center gap-5">
-                            <FormLabel title="Price Include VAT & Tax" />
-                            <div className="form-check form-switch">
-                              <Controller
-                                control={control}
-                                name={`configurationDetails.${index}.vatTaxInclude`}
-                                render={({ field, fieldState: { error } }) => (
-                                  <input
-                                    {...field}
-                                    className="form-check-input"
-                                    type="checkbox"
-                                    role="switch"
-                                    id={`configurationDetails.${index}.vatTaxInclude`}
-                                    defaultChecked={field?.value}
-                                  />
-                                )}
-                              />
-                            </div>
-                          </div>
-                        </div> */}
                     </div>
 
-                    <div className="mt-3" style={{ overflowX: 'auto' }}>
-                      <Table
-                        responsive
-                        className="primary-table-bordered table-bordered">
-                        <thead className="thead-primary">
-                          <tr>
-                            {propertyRateData?.map((d) => (
-                              <th
-                                scope="col"
-                                className="text-center"
-                                style={{ minWidth: '200px' }}
-                                key={d.id}>
-                                {d.code}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr>
-                            {propertyRateData?.map((d, i) => (
-                              <td
-                                scope="col"
-                                className="text-center"
-                                key={d.id}>
-                                <CustomInput
-                                  name={`configurationDetails.${index}.configurationDetailsRates[${i}].rate`}
-                                  // defaultValue={d.title}
-                                  placeholder="Enter Amount"
-                                  control={control}
-                                  hideLabel
-                                />
-                              </td>
-                            ))}
-                          </tr>
-                        </tbody>
-                      </Table>
+                    <div className="">
+                      <h4 className="card-title my-4">Rate Type Amount:</h4>
                     </div>
 
                     <PropertyData
@@ -533,7 +476,9 @@ const ConfigurationSetup = () => {
                       maxRatesDataLength={propertyRateData?.length}
                     />
 
-                    <div className="row mt-4">
+                    <hr />
+
+                    <div className="row mt-2">
                       <div className="col-lg-6 mb-3 d-flex gap-2">
                         <label
                           className="col-lg-4 col-form-label"
@@ -550,15 +495,15 @@ const ConfigurationSetup = () => {
                         />
                       </div>
                     </div>
-                    <div className="">
-                      <h4 className="card-title mb-4">
-                        Flight Configuration Setup
-                      </h4>
-                    </div>
 
                     {watch(`configurationDetails.${index}.withFlight`) && (
                       <div>
                         <div>
+                          <div className="">
+                            <h4 className="card-title mb-4">
+                              Flight Information
+                            </h4>
+                          </div>
                           <div className="">
                             <div className="row">
                               <div className="col-md-6 row">
