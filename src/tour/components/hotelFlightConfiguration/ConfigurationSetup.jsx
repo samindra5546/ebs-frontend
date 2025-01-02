@@ -351,7 +351,7 @@ const ConfigurationSetup = () => {
                           placeholder="Enter Category"
                           isRequired
                           control={control}
-                          label="Property Category"
+                          label="Configuration Category"
                         />
                       </div>
                     </div>
