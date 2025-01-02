@@ -360,6 +360,7 @@ const ConfigurationSetup = () => {
                     <div className="">
                       <h4 className="card-title mb-4">Hotel Information: </h4>
                     </div>
+
                     <PropertyName control={control} index={index} />
 
                     <div className="row mt-3">
@@ -486,7 +487,7 @@ const ConfigurationSetup = () => {
                         </label>
                         <input
                           role="switch"
-                          className="form-check-input"
+                          className="form-check-input mt-2"
                           type="checkbox"
                           {...register(
                             `configurationDetails.${index}.withFlight`
