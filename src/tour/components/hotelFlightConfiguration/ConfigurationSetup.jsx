@@ -478,7 +478,7 @@ const ConfigurationSetup = () => {
 
                     <hr />
 
-                    <div className="row mt-3">
+                    <div className="row mt-4">
                       <div className="col-lg-6 mb-3 d-flex gap-2">
                         <label
                           className="col-lg-4 col-form-label"
