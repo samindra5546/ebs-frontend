@@ -96,17 +96,23 @@ export function getPackageBookingFormSchema() {
     yup.object().shape({
       name: yup.string().max(150, 'Maximum 150 characters').notRequired(),
       mobileNumber: yup
-        .string().max(15, 'Maximum 15 digits')
+        .string()
+        .max(15, 'Maximum 15 digits')
         .matches(/^[0-9\,\-\+\(\)\s]*$/gm, 'Invalid character used') //eslint-disable-line
         .notRequired(),
       emailAddress: yup
-        .string().max(100, 'Maximum 100 characters')
+        .string()
+        .max(100, 'Maximum 100 characters')
         .email('Not a valid Email Address')
         .notRequired(),
-      nidCardNumber: yup.string().max(20, 'Maximum 20 characters').notRequired(),
+      nidCardNumber: yup
+        .string()
+        .max(20, 'Maximum 20 characters')
+        .notRequired(),
       age: yup
         .number()
-        .min(1, 'Minimum age is 1').max(999, 'Maximum age is 999')
+        .min(1, 'Minimum age is 1')
+        .max(999, 'Maximum age is 999')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Please enter a number')
         .notRequired(),
@@ -120,7 +126,10 @@ export function getPackageBookingFormSchema() {
   return yup.object().shape(
     {
       // booking customer info
-      invoiceAddress: yup.string().max(255, 'Must be within 255 characters').required('Invoice address is required'),
+      invoiceAddress: yup
+        .string()
+        .max(255, 'Must be within 255 characters')
+        .required('Invoice address is required'),
       bookingDate: yup
         .date()
         .transform((val, orig) => (orig == '' ? undefined : val))
@@ -158,12 +167,18 @@ export function getPackageBookingFormSchema() {
         .string()
         .email('Email is not properly formatted')
         .required('Customer email is required'),
-      bookingName: yup.string().max(100, 'Must be within 100 characters').required('Customer name is required'),
+      bookingName: yup
+        .string()
+        .max(100, 'Must be within 100 characters')
+        .required('Customer name is required'),
 
       // booking information
       tourCode: yup.string().notRequired(),
       tourPackageId: yup.number().notRequired(), // for payload use only
-      tourName: yup.string().max(200, 'Maximum 200 characters').required('Tour name is required'),
+      tourName: yup
+        .string()
+        .max(200, 'Maximum 200 characters')
+        .required('Tour name is required'),
       tourLocation: yup.mixed().required('Tour location is required'),
       inquiryLocation: yup.mixed().when(['tourLocation'], {
         is: (tourLocation) => tourLocation,
@@ -215,7 +230,8 @@ export function getPackageBookingFormSchema() {
       activityDuration: yup
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
-        .typeError('Activity duration is required').max(24, 'Maximum duration is 24 hours')
+        .typeError('Activity duration is required')
+        .max(24, 'Maximum duration is 24 hours')
         .when(['noOfNights', 'noOfDays'], {
           is: (noOfNights, noOfDays) => noOfNights && noOfDays,
           then: (schema) => schema.notRequired(),
@@ -288,7 +304,10 @@ export function getPackageBookingFormSchema() {
       //     })
       //   )
       //   .notRequired(),
-      otherPolicy: yup.string().notRequired(),
+      otherPolicy: yup
+        .string()
+        .max(100, 'Maximum 1000 characters')
+        .notRequired(),
 
       // travelers information
       travelerInformation: travelerSchema,
@@ -608,4 +627,3 @@ export function setPackageBookingForm(
     );
   }
 }
-
