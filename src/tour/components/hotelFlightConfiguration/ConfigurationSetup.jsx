@@ -348,10 +348,10 @@ const ConfigurationSetup = () => {
                       <div className="col-lg-6 mb-3">
                         <CustomInput
                           name={`configurationDetails.${index}.propertyCategory`}
-                          placeholder="Enter Category"
+                          placeholder="Enter Title"
                           isRequired
                           control={control}
-                          label="Configuration Category"
+                          label="Configuration Title"
                         />
                       </div>
                     </div>
@@ -514,7 +514,7 @@ const ConfigurationSetup = () => {
                                   <CustomInput
                                     isRequired
                                     name={`configurationDetails.${index}.configurationAirlines.departAirName`}
-                                    label="Departure Airline Name"
+                                    label="Airline Name"
                                     placeholder="Enter Airline Name"
                                     control={control}
                                   />
@@ -523,7 +523,7 @@ const ConfigurationSetup = () => {
                                   <CustomInput
                                     isRequired
                                     name={`configurationDetails.${index}.configurationAirlines.departFlightNumber`}
-                                    label="Departure Flight Number"
+                                    label="Flight Number"
                                     placeholder="Enter Flight Number"
                                     control={control}
                                   />
@@ -533,7 +533,7 @@ const ConfigurationSetup = () => {
                                     isRequired
                                     control={control}
                                     name={`configurationDetails.${index}.configurationAirlines.departFlightTime`}
-                                    label="Depart Flight Time"
+                                    label="Flight Time"
                                     type="time"
                                     isClearable
                                   />
@@ -547,7 +547,7 @@ const ConfigurationSetup = () => {
                                   <CustomInput
                                     isRequired
                                     name={`configurationDetails.${index}.configurationAirlines.arrivalAirName`}
-                                    label="Arrival Airline Name"
+                                    label="Airline Name"
                                     placeholder="Enter Airline Name"
                                     control={control}
                                   />
@@ -556,7 +556,7 @@ const ConfigurationSetup = () => {
                                   <CustomInput
                                     isRequired
                                     name={`configurationDetails.${index}.configurationAirlines.arrivalFlightNumber`}
-                                    label="Arrival Flight Number"
+                                    label="Flight Number"
                                     placeholder="Enter Flight Number"
                                     control={control}
                                   />
@@ -566,7 +566,7 @@ const ConfigurationSetup = () => {
                                     isRequired
                                     control={control}
                                     name={`configurationDetails.${index}.configurationAirlines.arrivalFlightTime`}
-                                    label="Arrival Flight Time"
+                                    label="Flight Time"
                                     type="time"
                                     isClearable
                                   />
