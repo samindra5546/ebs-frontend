@@ -10,7 +10,7 @@ const PropertyData = ({
   index,
   handleRateChange,
   propertyRateData,
-  name
+  maxRates
 }) => {
   const { fields, append, remove } = useFieldArray({
     control,
@@ -62,7 +62,7 @@ const PropertyData = ({
           <div className="col-md-4">
             <CustomInput
               control={control}
-              name={name}
+              name={`configurationDetails.${index}.configurationDetailsRates[${i}].rate`}
               hideLabel
               isNumberLeftAlign
               type="number"
@@ -87,7 +87,8 @@ const PropertyData = ({
         <button
           type="button"
           onClick={() => append({ rate: null, rateTypeId: null })}
-          className="btn btn-primary mx-2 mb-2">
+          className="btn btn-primary mx-2 mb-2"
+          disabled={fields.length >= maxRates}>
           Add More
         </button>
       </div>

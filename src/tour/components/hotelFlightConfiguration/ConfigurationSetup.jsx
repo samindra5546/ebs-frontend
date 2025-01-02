@@ -516,7 +516,8 @@ const ConfigurationSetup = () => {
                       control={control}
                       propertyRateData={propertyRateData}
                       handleRateChange={handleRateChange}
-                      name={`configurationDetails.${index}.departureDay`}
+                      maxRates={propertyRateData?.length}
+                      // name={`configurationDetails.${index}.departureDay`}
                     />
 
                     <div className="row mt-4">
