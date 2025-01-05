@@ -314,7 +314,7 @@ const ConfigurationSetup = () => {
               <div className="row">
                 <div className="col-lg-6 mb-3">
                   <CustomInput
-                    label="System Code"
+                    label="Configuration Name"
                     placeholder="Auto generated code"
                     name="code"
                     control={control}
