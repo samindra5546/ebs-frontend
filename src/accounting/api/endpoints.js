@@ -164,6 +164,17 @@ export const API = {
 
   CashFlowExport: `${ApiPrefix}/CFSParentDetails/ExportExcel`,
 
+  //-- report configuration -- //
+  get_all_financial_report_caption__api: `${ApiPrefix}/FinancialReportCaption/GetAll`,
+  create_financial_report_caption__api: `${ApiPrefix}/FinancialReportCaption/Add`,
+  update_financial_report_caption__api: `${ApiPrefix}/FinancialReportCaption/Update`,
+  get_by_id_financial_report_caption__api: `${ApiPrefix}/FinancialReportCaption/Get`,
+  delete_financial_report_caption__api: `${ApiPrefix}/FinancialReportCaption/Delete`,
+  fcr_dropdown_for_report_type__api: `${ApiPrefix}/FinancialReportCaption/DropdownForReportType`,
+  frc_dropdown_for_captions__api: `${ApiPrefix}/FinancialReportCaption/DropdownForCaptions`,
+
+  //-- end -> report configuration -- //
+
   //-------------------------------- Report --------------------------------
 
   //cash flow report
@@ -376,4 +387,3 @@ export const API = {
   POSTING_KEYS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPostingKeys`,
   DOCUMENT_TYPES_DD: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`
 };
-
