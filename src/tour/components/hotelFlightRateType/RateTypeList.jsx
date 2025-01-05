@@ -1,4 +1,3 @@
-import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
@@ -13,9 +12,6 @@ import {
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const RateTypeList = () => {
-  const navigate = useNavigate();
-  const columnHelper = createColumnHelper();
-
   const { data, isLoading, refetch } = useGetQuery(
     ['propertyRateType_list'],
     `/propertyRateType`

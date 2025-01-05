@@ -8,16 +8,13 @@ const PropertyName = ({ control, index }) => {
     control,
     name: `configurationDetails.${index}.propertyNames`
   });
-  const { errors } = useFormState({
-    control
-  });
 
   return (
     <>
       <div className="row">
         {fields.map((item, i) => (
           <div
-            className="col-lg-6 mb-3 position-relative min-h-[80px]"
+            className="col-lg-6 mb-3 position-relative"
             key={item.id}>
             <CustomInput
               isRequired
