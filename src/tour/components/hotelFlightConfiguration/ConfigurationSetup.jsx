@@ -306,10 +306,13 @@ const ConfigurationSetup = () => {
                 Hotel & Flight Configuration{' '}
                 {hfConfigureId === null ? 'Setup' : 'Update'}
               </h4>
-              <div className="d-flex align-items-center gap-2">
-                <h5>Configuration Name:</h5>
-                <h5>{state?.code}</h5>
-              </div>
+              {state?.code &&
+              (
+                <div className="d-flex align-items-center gap-2">
+                  <h5>Configuration Name:</h5>
+                  <h5>{state?.code}</h5>
+                </div>
+              )}
             </div>
           </div>
           {/* {!!hfConfigureId && (
