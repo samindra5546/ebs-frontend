@@ -166,6 +166,11 @@ export const API = {
 
   //-------------------------------- Report --------------------------------
 
+  //report builder
+  GetFinancialReportMappedData: `${ApiPrefix}/FinancialReportMap/GetFinancialReportMappedData`,
+  GetDropdownForArithmeticOperation: `${ApiPrefix}/FinancialReportMap/GetDropdownForArithmeticOperation`,
+  GetDropdownForMapWith: `${ApiPrefix}/FinancialReportMap/GetDropdownForMapWith`,
+
   //cash flow report
   GetCashFlowReport: `${ApiPrefix}/Report/CashFlow`,
 

@@ -78,12 +78,24 @@ const DataUpload = lazy(
   () => import('./pages/centralconfiguration/DataUpload')
 );
 const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
-const PostingKey = lazy(() => import('./pages/centralconfiguration/PostingKey'));
-const GLindicator = lazy(() => import('./pages/centralconfiguration/GLindicator'));
-const AccountCategory = lazy(() => import('./pages/centralconfiguration/AccountCategory'));
-const VoucherCategory = lazy(() => import('./pages/centralconfiguration/VoucherCategory'));
-const GroupWiseCustomerCodeRange = lazy(() => import('./pages/centralconfiguration/GroupWiseCustomerCodeRange'));
-const GroupWiseSupplierCodeRange = lazy(() => import('./pages/centralconfiguration/GroupWiseSupplierCodeRange'));
+const PostingKey = lazy(
+  () => import('./pages/centralconfiguration/PostingKey')
+);
+const GLindicator = lazy(
+  () => import('./pages/centralconfiguration/GLindicator')
+);
+const AccountCategory = lazy(
+  () => import('./pages/centralconfiguration/AccountCategory')
+);
+const VoucherCategory = lazy(
+  () => import('./pages/centralconfiguration/VoucherCategory')
+);
+const GroupWiseCustomerCodeRange = lazy(
+  () => import('./pages/centralconfiguration/GroupWiseCustomerCodeRange')
+);
+const GroupWiseSupplierCodeRange = lazy(
+  () => import('./pages/centralconfiguration/GroupWiseSupplierCodeRange')
+);
 //#endregion
 
 //--------------------  ota integration --------------------
@@ -172,6 +184,7 @@ const CashFlowReportPreview = lazy(
 const LedgerReportPreview = lazy(
   () => import('./pages/reports/LedgerReportPreview')
 );
+const ReportBuilder = lazy(() => import('./components/reports/ReportBuilder'));
 
 //#endregion
 
@@ -417,6 +430,10 @@ const AccountingRoutes = [
 
   //#region
   {
+    path: 'report-builder', // cash-flow-report
+    element: <ReportBuilder />
+  },
+  {
     path: CASH_FLOW_REPORT_PATH, // cash-flow-report
     element: <CashFlowReport />
   },
@@ -511,7 +528,7 @@ const AccountingRoutes = [
   },
   {
     path: `${supplier_journal_create__path}/:id`,
-    element: <JVentry/>
+    element: <JVentry />
   },
   {
     path: supplier_invoice_list__path,
@@ -542,7 +559,7 @@ const AccountingRoutes = [
   },
   {
     path: `${customer_journal_create__path}/:id`,
-    element: <JVentry/>
+    element: <JVentry />
   },
   {
     path: customer_invoice_list__path,
@@ -597,7 +614,7 @@ const AccountingRoutes = [
   },
   {
     path: `${bank_payment_create__path}/:id`,
-    element: <JVentry/>
+    element: <JVentry />
   },
   {
     path: bank_payment_list__path,
