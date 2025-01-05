@@ -45,7 +45,14 @@ const CashFlowTable = ({
         ...prev[rowIndex],
         [item?.id]: [
           ...(prev[rowIndex]?.[item?.id] || []),
-          { id: 0, cashFlowCaptionId: 0, chartOfAccountId: 0 }
+          {
+            id: 0,
+            mappedFinancialReportCaptionId: 0,
+            financialReportCaptionId: 0,
+            chartOfAccountId: 0,
+            mapWith: 0,
+            arithmeticOperation: 0
+          }
         ]
       }
     }));
@@ -750,24 +757,72 @@ const ReportBuilder = () => {
       inputData[key]?.forEach((item) => {
         // Ensure that the item exists and is an array with at least one element
         if (item && Array.isArray(item) && item[0]) {
-          const { cashFlowCaptionId, chartOfAccountId } = item[0];
+          const {
+            mappedFinancialReportCaptionId = null,
+            financialReportCaptionId = null,
+            chartOfAccountId = null,
+            mapWith = null,
+            arithmeticOperation = null
+          } = item[0];
 
-          // Only add the item if both cashFlowCaptionId and chartOfAccountId are present
-          if (cashFlowCaptionId && chartOfAccountId) {
+          // Add item only if conditions are met
+          if (
+            financialReportCaptionId &&
+            mapWith &&
+            arithmeticOperation &&
+            ((chartOfAccountId && !mappedFinancialReportCaptionId) ||
+              (!chartOfAccountId && mappedFinancialReportCaptionId))
+          ) {
             addedItems.push({
-              cashFlowCaptionId,
-              chartOfAccountId
+              mappedFinancialReportCaptionId,
+              financialReportCaptionId,
+              chartOfAccountId,
+              mapWith,
+              arithmeticOperation
             });
           }
         }
       });
     });
 
-    return {
-      addedItems,
-      deletedItems: deletedRows?.length > 0 ? deletedRows : []
-    };
+    return addedItems;
   };
+
+  //   const prepareDataToSubmit = (inputData) => {
+  //     const addedItems = [];
+
+  //     Object.keys(inputData).forEach((key) => {
+  //       inputData[key]?.forEach((item) => {
+  //         // Ensure that the item exists and is an array with at least one element
+  //         if (item && Array.isArray(item) && item[0]) {
+  //           const {
+  //             mappedFinancialReportCaptionId = null,
+  //             financialReportCaptionId = null,
+  //             chartOfAccountId = null,
+  //             mapWith = null,
+  //             arithmeticOperation = null
+  //           } = item[0];
+  //           //   const { cashFlowCaptionId, chartOfAccountId } = item[0];
+
+  //           // Only add the item if both cashFlowCaptionId and chartOfAccountId are present
+  //           if (financialReportCaptionId && mapWith && arithmeticOperation) {
+  //             addedItems.push({
+  //               mappedFinancialReportCaptionId,
+  //               financialReportCaptionId,
+  //               chartOfAccountId,
+  //               mapWith,
+  //               arithmeticOperation
+  //             });
+  //           }
+  //         }
+  //       });
+  //     });
+
+  //     return {
+  //       addedItems,
+  //       deletedItems: deletedRows?.length > 0 ? deletedRows : []
+  //     };
+  //   };
 
   const onSubmit = (data) => {
     console.log(data);
