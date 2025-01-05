@@ -467,7 +467,7 @@ const ConfigurationSetup = () => {
                     </div>
 
                     <div className="">
-                      <h4 className="card-title my-4">Rate Type Amount:</h4>
+                      <h4 className="card-title my-4">Rate Type & Amount:</h4>
                     </div>
 
                     <PropertyData
