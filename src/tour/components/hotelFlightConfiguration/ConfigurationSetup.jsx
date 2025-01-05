@@ -25,7 +25,6 @@ import PropertyName from './PropertyName';
 
 const ConfigurationSetup = () => {
   const { state } = useLocation();
-  console.log('🚀 ~ ConfigurationSetup ~ state:', state);
 
   const navigate = useNavigate();
   const [hfConfigureId, setHfConfigureId] = useState(state?.id || null);
@@ -288,11 +287,12 @@ const ConfigurationSetup = () => {
   useEffect(() => {
     reset(state || defaultValue);
   }, [state, reset]);
+  console.log('🚀 ~ ConfigurationSetup ~ hfConfigureId:', hfConfigureId);
 
   return (
     <Fragment>
       <PageTitle
-        activeMenu={`Hotel & Flight Configuration ${hfConfigureId ? 'Edit' : 'Setup'}`}
+        activeMenu={`Hotel & Flight Configuration Setup`}
         motherMenu="Hotel & Flight Configuration"
       />
       <CreateOrBackToList path="/hf-configuration" type={'list'} />
@@ -302,7 +302,10 @@ const ConfigurationSetup = () => {
         <div className="">
           <div className="card">
             <div className="card-body">
-              <h4 className="card-title">Hotel & Flight Configuration Setup</h4>
+              <h4 className="card-title">
+                Hotel & Flight Configuration{' '}
+                {hfConfigureId === null ? 'Setup' : 'Update'}
+              </h4>
               <div className="d-flex align-items-center gap-2">
                 <h5>Configuration Name:</h5>
                 <h5>{state?.code}</h5>
