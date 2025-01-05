@@ -1,5 +1,6 @@
 import React from 'react';
 import { useFieldArray, useWatch } from 'react-hook-form';
+import RemoveActionButton from '../../../shared/components/button/RemoveActionButton';
 import {
   CustomInput,
   CustomSelect
@@ -64,17 +65,10 @@ const PropertyData = ({
                 type="number"
                 placeholder="Enter Amount"
               />
-              <button
-                type="button"
-                className="btn btn-danger shadow btn-xs sharp position-absolute top-50"
-                style={{
-                  right: '1.4rem',
-                  transform: 'translateY(-50%)'
-                }}
+              <RemoveActionButton
                 onClick={() => remove(index)}
-                disabled={fields.length === 1}>
-                <i className="fa fa-trash"></i>
-              </button>
+                disabled={fields.length === 1}
+              />
             </div>
           </>
         ))}
