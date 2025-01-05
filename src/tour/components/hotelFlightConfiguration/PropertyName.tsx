@@ -9,9 +9,9 @@ const PropertyName = ({ control, index }) => {
   });
   return (
     <>
-      {fields.map((item, i) => (
-        <div className="row" key={item.id}>
-          <div className="col-lg-6 mb-3">
+      <div className="row" >
+        {fields.map((item, i) => (
+          <div className="col-lg-6 mb-3 position-relative" key={item.id}>
             <div>
               <CustomInput
                 isRequired
@@ -20,25 +20,22 @@ const PropertyName = ({ control, index }) => {
                 placeholder="Enter Property Name"
                 control={control}
               />
+
+              <button
+                type="button"
+                className="btn btn-danger shadow btn-xs sharp position-absolute top-50"
+                style={{
+                  right: '1.4rem',
+                  transform: 'translateY(-50%)'
+                }}
+                onClick={() => remove(index)}
+                disabled={fields.length === 1}>
+                <i className="fa fa-trash"></i>
+              </button>
             </div>
           </div>
-          <div className="col-lg-6">
-            <div className="position-relative w-100 d-flex justify-content-end">
-              <div className="d-flex justify-content-end">
-                {fields.length > 1 && ( // Hide Remove button if only one field remains
-                  <button
-                    type="button"
-                    onClick={() => remove(i)}
-                    style={{ width: '150px' }}
-                    className="btn btn-danger m-2">
-                    Remove
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
       <div className="d-flex justify-content-end">
         <button
           type="button"

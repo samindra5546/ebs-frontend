@@ -296,7 +296,7 @@ const ConfigurationSetup = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu={'Hotel & Flight Configuration Setup'}
+        activeMenu={`Hotel & Flight Configuration ${hfConfigureId ? 'Edit' : 'Setup'}`}
         motherMenu="Hotel & Flight Configuration"
       />
       <CreateOrBackToList path="/hf-configuration" type={'list'} />

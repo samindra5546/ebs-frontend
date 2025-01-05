@@ -40,50 +40,45 @@ const PropertyData = ({
 
   return (
     <div className="mt-4">
-      {fields.map((item, i) => (
-        <div key={item.id} className="row my-2">
-          <div className="col-md-2">
-            <CustomSelect
-              control={control}
-              // defaultValue={
-              //   propertyRateDataValues?.length > 0
-              //     ? propertyRateDataValues[0].value
-              //     : ''
-              // }
-              name={`configurationDetails.${index}.configurationDetailsRates[${i}].rateTypeName`}
-              hideLabel
-              options={getFilteredOptions(i).map((d) => ({
-                value: d.value,
-                label: d.name
-              }))}
-              handleChange={handleRateChange}
-            />
-          </div>
-          <div className="col-md-4">
-            <CustomInput
-              control={control}
-              name={`configurationDetails.${index}.configurationDetailsRates[${i}].rate`}
-              hideLabel
-              isNumberLeftAlign
-              type="number"
-              placeholder="Enter Amount"
-            />
-          </div>
-          <div className="col-md-6">
-            <div className="position-relative w-100 d-flex justify-content-end">
-              {fields.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => remove(i)}
-                  style={{ width: '150px' }}
-                  className="btn btn-danger">
-                  Remove
-                </button>
-              )}
+      <div className="row my-2">
+        {fields.map((item, i) => (
+          <>
+            <div key={item.id} className="col-md-2">
+              <CustomSelect
+                control={control}
+                name={`configurationDetails.${index}.configurationDetailsRates[${i}].rateTypeName`}
+                hideLabel
+                options={getFilteredOptions(i).map((d) => ({
+                  value: d.value,
+                  label: d.name
+                }))}
+                handleChange={handleRateChange}
+              />
             </div>
-          </div>
-        </div>
-      ))}
+            <div className="col-md-4 position-relative">
+              <CustomInput
+                control={control}
+                name={`configurationDetails.${index}.configurationDetailsRates[${i}].rate`}
+                hideLabel
+                isNumberLeftAlign
+                type="number"
+                placeholder="Enter Amount"
+              />
+              <button
+                type="button"
+                className="btn btn-danger shadow btn-xs sharp position-absolute top-50"
+                style={{
+                  right: '1.4rem',
+                  transform: 'translateY(-50%)'
+                }}
+                onClick={() => remove(index)}
+                disabled={fields.length === 1}>
+                <i className="fa fa-trash"></i>
+              </button>
+            </div>
+          </>
+        ))}
+      </div>
       <div className="d-flex justify-content-end my-2">
         <button
           type="button"
