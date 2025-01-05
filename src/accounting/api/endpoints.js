@@ -170,6 +170,7 @@ export const API = {
   GetFinancialReportMappedData: `${ApiPrefix}/FinancialReportMap/GetFinancialReportMappedData`,
   GetDropdownForArithmeticOperation: `${ApiPrefix}/FinancialReportMap/GetDropdownForArithmeticOperation`,
   GetDropdownForMapWith: `${ApiPrefix}/FinancialReportMap/GetDropdownForMapWith`,
+  DropdownForCaptions: `${ApiPrefix}/FinancialReportCaption/DropdownForCaptions`,
 
   //cash flow report
   GetCashFlowReport: `${ApiPrefix}/Report/CashFlow`,

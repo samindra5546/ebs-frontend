@@ -244,7 +244,8 @@ const CashFlowTable = ({
               {rows[index]?.[item.id]?.map((_, fieldIndex) => (
                 <div
                   className="d-flex gap-3 mt-2 justify-content-evenly"
-                  key={fieldIndex + Math.random().toString(36).substr(2, 9)}>
+                  key={fieldIndex + Math.random().toString(36).substr(2, 9)}
+                  style={{ minWidth: '35rem' }}>
                   <div className="position-relative">
                     <CommonInputFields
                       type={'autocomplete'}
@@ -504,9 +505,9 @@ const CFScoaMap = () => {
                     method="post"
                     onSubmit={handleSubmit(onSubmit)}>
                     <div
-                    // className="table-responsive "
-                    //   style={tableContainerStyle}
-                    // className="position-relative"
+                      className="table-responsive"
+                      //   style={tableContainerStyle}
+                      // className="position-relative"
                     >
                       <table
                         className="table table-responsive table-striped"
