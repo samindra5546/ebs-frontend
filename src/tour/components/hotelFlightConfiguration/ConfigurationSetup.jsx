@@ -132,7 +132,7 @@ const ConfigurationSetup = () => {
             .transform((value, originalValue) =>
               originalValue === '' ? null : value
             )
-            .required('Infant rate is required')
+            .required('Rate for infant is required')
             .positive(),
           threeToSix: yup
             .number()
