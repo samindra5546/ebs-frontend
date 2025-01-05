@@ -126,6 +126,10 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
     }
   );
 
+  const showErrorMessage = (errorMessage) => {
+    return errorMessage ? <p className="text-danger">{errorMessage}</p> : null;
+  };
+
   function handleDefaultMarkup(generalPolicy) {
     if (generalPolicy?.defaultMarkup >= 0) {
       setValue(
@@ -545,7 +549,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                   <AppInput
                     isRequired
                     name="bookingName"
-                    label="Booking Name"
+                    label="Customer Name"
                     placeholder="Name here"
                     register={register}
                     errors={errors}
@@ -553,7 +557,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                   <AppInput
                     isRequired
                     name="bookingEmail"
-                    label="Booking Email"
+                    label="Customer Email"
                     placeholder="Email here"
                     register={register}
                     errors={errors}
@@ -715,6 +719,11 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                     items={locations}
                     isRequired
                     control={control}
+                    customErrorMessage={
+                      getValues('inquiryLocation')?.length > 100
+                        ? 'Maximum 100 characters'
+                        : ''
+                    }
                   />
 
                   <AppSelectControlled
@@ -1189,6 +1198,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                         control={control}
                         name="otherPolicy"
                       />
+                      {showErrorMessage(errors?.otherPolicy?.message)}
                     </div>
                   </div>
                 </div>
@@ -1622,4 +1632,3 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
 };
 
 export default NewBookingSetup;
-
