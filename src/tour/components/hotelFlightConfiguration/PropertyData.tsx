@@ -43,7 +43,7 @@ const PropertyData = ({
       <div className="row my-2">
         {fields.map((item, i) => (
           <>
-            <div key={item.id} className="col-md-2">
+            <div key={item.id} className="col-md-2 my-2">
               <CustomSelect
                 control={control}
                 name={`configurationDetails.${index}.configurationDetailsRates[${i}].rateTypeName`}
@@ -55,7 +55,9 @@ const PropertyData = ({
                 handleChange={handleRateChange}
               />
             </div>
-            <div className="col-md-4 position-relative">
+            <div
+              className="col-md-4 position-relative my-2"
+              style={{ minHeight: '80px', alignItems: 'center' }}>
               <CustomInput
                 control={control}
                 name={`configurationDetails.${index}.configurationDetailsRates[${i}].rate`}
@@ -69,7 +71,7 @@ const PropertyData = ({
                 className="btn btn-danger shadow btn-xs sharp position-absolute top-50"
                 style={{
                   right: '1.4rem',
-                  transform: 'translateY(-50%)'
+                  transform: 'translateY(-145%)'
                 }}
                 onClick={() => remove(index)}
                 disabled={fields.length === 1}>

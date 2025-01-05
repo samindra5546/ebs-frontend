@@ -9,10 +9,10 @@ const PropertyName = ({ control, index }) => {
   });
   return (
     <>
-      <div className="row" >
+      <div className="row">
         {fields.map((item, i) => (
           <div className="col-lg-6 mb-3 position-relative" key={item.id}>
-            <div>
+            <div style={{ minHeight: '80px', alignItems: 'center' }}>
               <CustomInput
                 isRequired
                 name={`configurationDetails.${index}.propertyNames.${i}.propertyName`}
@@ -26,7 +26,7 @@ const PropertyName = ({ control, index }) => {
                 className="btn btn-danger shadow btn-xs sharp position-absolute top-50"
                 style={{
                   right: '1.4rem',
-                  transform: 'translateY(-50%)'
+                  transform: 'translateY(-145%)'
                 }}
                 onClick={() => remove(index)}
                 disabled={fields.length === 1}>
