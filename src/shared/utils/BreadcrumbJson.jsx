@@ -4,6 +4,24 @@ export const BREADCRUMB_TEXT = {
       path: '/location-list',
       name: 'Location / Location List'
     },
+    HF_CONFIGURATION_LIST: {
+      path: '/hf-configuration',
+      name: 'Hotel & Flight Configuration / Hotel & Flight Configuration List'
+    },
+    HF_CONFIGURATION_SETUP: {
+      path: '/hf-configuration/create',
+      name: 'Hotel & Flight Configuration / Hotel & Flight Configuration List / Hotel & Flight Configuration Create',
+      listPath: 'hf-configuration'
+    },
+    HF_RATE_TYPE_LIST: {
+      path: '/hf-rate-type',
+      name: 'Hotel & Flight Rate Type / Hotel & Flight Rate Type List'
+    },
+    HF_RATE_TYPE_SETUP: {
+      path: '/hf-rate-type/create',
+      name: 'Hotel & Flight Rate Type / Hotel & Flight Rete Type List / Hotel & Flight Rate Type Create',
+      listPath: 'hf-rate-type'
+    },
     LOCATION_SETUP: {
       path: '/location-list/create',
       name: 'Location / Location List / Location Setup',

@@ -8,10 +8,14 @@ const RefundPolicyList = lazy(() => import('./pages/RefundPolicyList'));
 const TourReport = lazy(() => import('./pages/TourReport'));
 const PackageList = lazy(() => import('./pages/PackageList'));
 const BookedPackageListComponent = lazy(() => import('./pages/BookedPackage'));
-const TourDashboard = lazy(() => import('./pages/TourDashboard'));
-const TourPackageInquirySetup = lazy(
-  () => import('./pages/TourPackageInquirySetup')
+const HfConfigurationListPage = lazy(() => import('./pages/HfConfigurationListPage'));
+const HfConfigurationSetupPage = lazy(
+  () => import('./pages/HfConfigurationSetupPage')
 );
+const HfRateTypeListPage = lazy(() => import('./pages/HfRateTypeListPage'));
+const HfRateTypeSetupPage = lazy(() => import('./pages/HfRateTypeSetupPage'));
+const TourDashboard = lazy(() => import('./pages/TourDashboard'));
+const TourPackageInquirySetup = lazy(() => import('./pages/TourPackageInquirySetup'));
 const Package = lazy(() => import('./pages/Package'));
 const ChildPolicy = lazy(() => import('./pages/ChildPolicy'));
 const GeneralPolicy = lazy(
@@ -31,6 +35,22 @@ const MailSetup = lazy(() => import('./components/mail-setup/MailSetup'));
 const TagIdentifier = lazy(() => import('./pages/TagIdentifier'));
 
 const TourRoutes = [
+  {
+    path: 'hf-configuration',
+    element: <HfConfigurationListPage />
+  },
+  {
+    path: 'hf-configuration/create',
+    element: <HfConfigurationSetupPage />
+  },
+  {
+    path: 'hf-rate-type',
+    element: <HfRateTypeListPage />
+  },
+  {
+    path: 'hf-rate-type/create',
+    element: <HfRateTypeSetupPage />
+  },
   {
     path: 'package-list/create',
     element: <Package />
@@ -131,4 +151,3 @@ const TourRoutes = [
 ];
 
 export default TourRoutes;
-
