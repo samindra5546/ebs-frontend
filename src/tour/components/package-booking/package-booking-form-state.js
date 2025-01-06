@@ -306,7 +306,7 @@ export function getPackageBookingFormSchema() {
       //   .notRequired(),
       otherPolicy: yup
         .string()
-        .max(100, 'Maximum 1000 characters')
+        .max(1000, 'Maximum 1000 characters')
         .notRequired(),
 
       // travelers information
