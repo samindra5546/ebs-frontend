@@ -159,8 +159,10 @@ const CashFlowTable = ({
   const renderTableRows = (items) => {
     return items?.map((item, index) => {
       const tableData = (
-        <div className="d-flex align-items-center gap-2 flex-column mb-2">
-          <div className="d-flex gap-3 align-items-center">
+        <div className="d-flex gap-2 flex-column mb-2">
+          <div
+            className="d-flex gap-3 align-items-center"
+            style={{ paddingLeft: `${item?.level * 2}rem` }}>
             <span
               style={{
                 border: '1px solid var(--primary)',
@@ -187,7 +189,10 @@ const CashFlowTable = ({
             </Button>
           </div>
 
-          <div style={{ minWidth: '50rem' }}>
+          <div
+            style={{
+              paddingLeft: `${item?.level * 2}rem`
+            }}>
             {item?.captionMaps?.length > 0 &&
               item?.captionMaps
                 ?.filter((mapItem) => {
@@ -279,8 +284,7 @@ const CashFlowTable = ({
             {rows[index]?.[item.id]?.map((_, fieldIndex) => (
               <div
                 className="d-flex gap-1 mt-2"
-                key={fieldIndex + Math.random().toString(36).substr(2, 9)}
-                style={{ minWidth: '35rem' }}>
+                key={fieldIndex + Math.random().toString(36).substr(2, 9)}>
                 <div>
                   <CommonInputFields
                     type={'searchableDropdown'}
@@ -438,8 +442,8 @@ const CashFlowTable = ({
         <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
           {item?.level === 1 && (
             <tr>
-              <td style={{ backgroundColor: 'var(--primary)', color: '#fff' }}>
-                <strong>Level 1</strong>
+              <td style={{ backgroundColor: '#6c757d', color: '#fff' }}>
+                <strong className="fs-4">Level 1</strong>
               </td>
               <td className="py-3 text-wrap">{tableData}</td>
             </tr>
@@ -447,8 +451,10 @@ const CashFlowTable = ({
 
           {item?.level === 2 && (
             <tr>
-              <td style={{ backgroundColor: 'var(--primary)', color: '#fff' }}>
-                <strong>Level 2</strong>
+              <td style={{ backgroundColor: '#adb5bd', color: '#fff' }}>
+                <strong className="fs-4" style={{ paddingLeft: '2rem' }}>
+                  Level 2
+                </strong>
               </td>
               <td className="py-3 text-wrap">{tableData}</td>
             </tr>
@@ -456,8 +462,11 @@ const CashFlowTable = ({
 
           {item?.level === 3 && (
             <tr>
-              <td style={{ backgroundColor: 'var(--primary)', color: '#fff' }}>
-                <strong>Level 3</strong>
+              <td style={{ backgroundColor: '#e9ecef', color: '#fff' }}>
+                <strong className="fs-4" style={{ paddingLeft: '4rem' }}>
+                  {' '}
+                  Level 3
+                </strong>
               </td>
               <td className="py-3 text-wrap">{tableData}</td>
             </tr>
@@ -475,7 +484,7 @@ const CashFlowTable = ({
 
 const ReportBuilder = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.GetFinancialReportMappedData
+    `${API.GetFinancialReportMappedData}?reportType=2`
   );
 
   const [showModal, setShowModal] = useState(false);
@@ -671,8 +680,6 @@ const ReportBuilder = () => {
   //   };
 
   const onSubmit = (data) => {
-    console.log(prepareDataToSubmit(data));
-
     const formData = prepareDataToSubmit(data);
 
     if (
