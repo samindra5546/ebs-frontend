@@ -10,6 +10,7 @@ import SearchModal from '../common/SearchModal';
 import CommonInputFields from '../common/CommonInputFields';
 import { BiSearch } from 'react-icons/bi';
 import usePost from '../../hooks/use-post.hook';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 const CashFlowTable = ({
   financialReportCaptions,
@@ -139,7 +140,8 @@ const CashFlowTable = ({
 
   const handleDeleteArr = (item) => {
     const dataFormat = {
-      financialReportCaptionId: item?.id,
+      id: item?.id,
+      financialReportCaptionId: item?.captionId,
       mappedFinancialReportCaptionId:
         item?.mappedCaptionId > 0 ? item?.captionInfo?.id : null,
       mapWith: item?.mapWith ?? null,
@@ -155,512 +157,308 @@ const CashFlowTable = ({
   }, [triggerClear]);
 
   const renderTableRows = (items) => {
-    return items?.map((item, index) => (
-      <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
-        {item?.level === 1 && (
-          <tr>
-            <td className="p-3 text-wrap">
-              <strong>{item?.caption}</strong>
-            </td>
-            <td></td>
-            <td></td>
-          </tr>
-        )}
+    return items?.map((item, index) => {
+      const tableData = (
+        <div className="d-flex align-items-center justify-content-end gap-2 flex-column">
+          <div>
+            <span>{item?.caption}</span>
 
-        {item?.level === 2 && (
-          <tr>
-            <td></td>
-            <td className="py-3 text-wrap">
-              <div className="d-flex align-items-center justify-content-end gap-2">
-                <span>{item?.caption}</span>
+            <Button
+              type="button"
+              style={{
+                padding: 0
+              }}
+              variant="none"
+              onClick={() => appendField(index, item)}>
+              <MdAddCircle
+                style={{
+                  fontSize: '25px',
+                  color: 'green'
+                }}
+              />
+            </Button>
+          </div>
 
-                <Button
-                  type="button"
-                  style={{
-                    padding: 0
-                  }}
-                  variant="none"
-                  onClick={() => appendField(index, item)}>
-                  <MdAddCircle
-                    style={{
-                      fontSize: '25px',
-                      color: 'green'
-                    }}
-                  />
-                </Button>
+          <div style={{ minWidth: '50rem' }}>
+            {item?.captionMaps?.length > 0 &&
+              item?.captionMaps
+                ?.filter((mapItem) => {
+                  return !deletedRows?.some(
+                    (deletedItem) => mapItem.id === deletedItem.id
+                  );
+                })
+                ?.map((map, mapIndex) => (
+                  <div
+                    key={mapIndex + Math.random().toString(36).substr(2, 9)}
+                    className="d-flex gap-1 mt-2">
+                    <div>
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="val-mapWithName"
+                        name="val-mapWithName"
+                        autoComplete={'val-mapWithName'}
+                        disabled
+                        value={map?.mapWithName ?? ''}
+                      />
+                    </div>
 
-                <div style={{ minWidth: '50rem' }}>
-                  {item?.captionMaps?.length > 0 &&
-                    item?.captionMaps
-                      ?.filter((mapItem) => {
-                        return !deletedRows?.some(
-                          (deletedItem) =>
-                            mapItem.id === deletedItem.financialReportCaptionId
-                        );
-                      })
-                      ?.map((map, mapIndex) => (
-                        <div
-                          key={
-                            mapIndex + Math.random().toString(36).substr(2, 9)
-                          }
-                          className="d-flex gap-1 mt-2">
-                          {map?.mappedCaptionId && (
-                            <div>
-                              <input
-                                type="text"
-                                className="form-control"
-                                id="val-captionName"
-                                name="val-captionName"
-                                disabled
-                                value={map?.captionInfo?.captionName}
-                              />
-                            </div>
-                          )}
+                    <div>
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="val-arithmeticOperationName"
+                        name="val-arithmeticOperationName"
+                        autoComplete={'val-arithmeticOperationName'}
+                        disabled
+                        value={map?.arithmeticOperationName}
+                      />
+                    </div>
 
-                          <div>
-                            <input
-                              type="text"
-                              className="form-control"
-                              id="val-arithmeticOperationName"
-                              name="val-arithmeticOperationName"
-                              autoComplete={'val-arithmeticOperationName'}
-                              disabled
-                              value={map?.arithmeticOperationName}
-                            />
-                          </div>
-
-                          {map?.chartOfAccountId && (
-                            <>
-                              <div>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  id="val-accountNo"
-                                  name="val-accountNo"
-                                  autoComplete={'val-accountNo'}
-                                  disabled
-                                  value={map?.chartOfAccount?.accountNo}
-                                />
-                              </div>
-
-                              <div>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  id="val-accName"
-                                  name="val-accName"
-                                  autoComplete={'val-accName'}
-                                  disabled
-                                  value={map?.chartOfAccount?.accName}
-                                />
-                              </div>
-                            </>
-                          )}
-
-                          <Button
-                            onClick={() => handleDeleteArr(map)}
-                            style={{ padding: 0 }}
-                            variant="none">
-                            <MdRemoveCircle
-                              style={{ fontSize: '25px', color: 'red' }}
-                            />
-                          </Button>
-                          {/* </div> */}
-                        </div>
-                      ))}
-
-                  {rows[index]?.[item.id]?.map((_, fieldIndex) => (
-                    <div
-                      className="d-flex gap-1 mt-2"
-                      key={fieldIndex + Math.random().toString(36).substr(2, 9)}
-                      style={{ minWidth: '35rem' }}>
+                    {map?.mappedCaptionId && (
                       <div>
-                        <CommonInputFields
-                          type={'searchableDropdown'}
-                          options={availableForMapWithOptions}
-                          name={`${index}.${item.id}.${fieldIndex}.mapWith`}
-                          control={control}
-                          noBottomMargin
-                          onChangeHandler={(data) => {
-                            setValue(
-                              `${index}.${item.id}.${fieldIndex}.cashFlowCaptionId`,
-                              item?.id
-                            );
-                            setValue(
-                              `${index}.${item.id}.${fieldIndex}.code`,
-                              data?.code
-                            );
-                          }}
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="val-captionName"
+                          name="val-captionName"
+                          disabled
+                          value={map?.captionInfo?.captionName}
                         />
                       </div>
-                      <div>
-                        <CommonInputFields
-                          type={'searchableDropdown'}
-                          options={availableOperations?.data}
-                          name={`${index}.${item.id}.${fieldIndex}.arithmeticOperation`}
-                          control={control}
-                          noBottomMargin
-                        />
-                      </div>
+                    )}
 
-                      {watch(`${index}.${item.id}.${fieldIndex}.code`) ===
-                      'COA' ? (
-                        <>
-                          <div className="position-relative">
-                            <CommonInputFields
-                              type={'autocomplete'}
-                              placeholder={
-                                isParentGl
-                                  ? 'Enter GL Code'
-                                  : 'Enter Sub Ledger Code'
-                              }
-                              name={`${index}.${item.id}.${fieldIndex}.accParent`}
-                              control={control}
-                              asyncOptionsUrl={
-                                (isParentGl
-                                  ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                                  : API.GlCode) + `?isActive=true&glCode=`
-                              }
-                              getSelectedValue={(data) => {
-                                if (isParentGl) {
-                                  setValue(
-                                    `${index}.${item.id}.${fieldIndex}.accName`,
-                                    data?.accName
-                                  );
-                                  setValue(
-                                    `${index}.${item.id}.${fieldIndex}.chartOfParentAccountId`,
-                                    data?.id
-                                  );
-                                } else {
-                                  setValue(
-                                    `${index}.${item.id}.${fieldIndex}.accParent`,
-                                    data?.accountNo
-                                  );
-                                  setValue(
-                                    `${index}.${item.id}.${fieldIndex}.accName`,
-                                    data?.accName
-                                  );
-                                  setValue(
-                                    `${index}.${item.id}.${fieldIndex}.chartOfAccountId`,
-                                    data?.id
-                                  );
-                                  setValue(
-                                    `${index}.${item.id}.${fieldIndex}.cashFlowCaptionId`,
-                                    item?.id
-                                  );
-                                }
-                              }}
-                              inputDisable={true}
-                              dataLabel={'accountNo'}
-                              dataValue={'accountNo'}
-                              noBottomMargin
-                            />
-
-                            <Button
-                              className="position-absolute top-0 p-2"
-                              variant="outline-primary"
-                              style={{ right: 0 }}
-                              onClick={() => {
-                                setShowModal(true);
-                                setCurCaption(item);
-                                setCurParentGLCodeName(
-                                  `${index}.${item.id}.${fieldIndex}.accParent`
-                                );
-                              }}>
-                              <BiSearch size={25} />
-                            </Button>
-                          </div>
-                          <div>
-                            <CommonInputFields
-                              type={'text'}
-                              name={`${index}.${item.id}.${fieldIndex}.accName`}
-                              control={control}
-                              placeholder={
-                                isParentGl ? 'GL Name' : 'Sub Ledger Name'
-                              }
-                              disabled
-                              noBottomMargin
-                            />
-                          </div>
-                        </>
-                      ) : (
+                    {map?.chartOfAccountId && (
+                      <>
                         <div>
-                          <CommonInputFields
-                            type={'searchableDropdown'}
-                            options={availableCaptions?.data}
-                            name={`${index}.${item.id}.${fieldIndex}.mappedFinancialReportCaptionId`}
-                            control={control}
-                            noBottomMargin
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-accountNo"
+                            name="val-accountNo"
+                            autoComplete={'val-accountNo'}
+                            disabled
+                            value={map?.chartOfAccount?.accountNo}
                           />
                         </div>
-                      )}
 
-                      <Button
-                        onClick={() => removeField(index, fieldIndex, item?.id)}
-                        style={{ padding: 0 }}
-                        variant="none">
-                        <MdRemoveCircle
-                          style={{ fontSize: '25px', color: 'red' }}
-                        />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </td>
-            <td></td>
-          </tr>
-        )}
-
-        {item?.level === 3 && (
-          <tr>
-            <td></td>
-            <td></td>
-            <td className="py-3 text-wrap">
-              <div className="d-flex align-items-center justify-content-end gap-2">
-                <span>{item?.caption}</span>
-
-                <Button
-                  type="button"
-                  style={{
-                    padding: 0
-                  }}
-                  variant="none"
-                  onClick={() => appendField(index, item)}>
-                  <MdAddCircle
-                    style={{
-                      fontSize: '25px',
-                      color: 'green'
-                    }}
-                  />
-                </Button>
-
-                <div style={{ minWidth: '50rem' }}>
-                  {item?.captionMaps?.length > 0 &&
-                    item?.captionMaps
-                      ?.filter((mapItem) => {
-                        return !deletedRows?.some(
-                          (deletedItem) =>
-                            mapItem.id === deletedItem.financialReportCaptionId
-                        );
-                      })
-                      ?.map((map, mapIndex) => (
-                        <div
-                          key={
-                            mapIndex + Math.random().toString(36).substr(2, 9)
-                          }
-                          className="d-flex gap-1 mt-2">
-                          {map?.mappedCaptionId && (
-                            <div>
-                              <input
-                                type="text"
-                                className="form-control"
-                                id="val-captionName"
-                                name="val-captionName"
-                                disabled
-                                value={map?.captionInfo?.captionName}
-                              />
-                            </div>
-                          )}
-
-                          <div>
-                            <input
-                              type="text"
-                              className="form-control"
-                              id="val-arithmeticOperationName"
-                              name="val-arithmeticOperationName"
-                              autoComplete={'val-arithmeticOperationName'}
-                              disabled
-                              value={map?.arithmeticOperationName}
-                            />
-                          </div>
-
-                          {map?.chartOfAccountId && (
-                            <>
-                              <div>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  id="val-accountNo"
-                                  name="val-accountNo"
-                                  autoComplete={'val-accountNo'}
-                                  disabled
-                                  value={map?.chartOfAccount?.accountNo}
-                                />
-                              </div>
-
-                              <div>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  id="val-accName"
-                                  name="val-accName"
-                                  autoComplete={'val-accName'}
-                                  disabled
-                                  value={map?.chartOfAccount?.accName}
-                                />
-                              </div>
-                            </>
-                          )}
-
-                          <Button
-                            onClick={() => handleDeleteArr(map)}
-                            style={{ padding: 0 }}
-                            variant="none">
-                            <MdRemoveCircle
-                              style={{ fontSize: '25px', color: 'red' }}
-                            />
-                          </Button>
-                          {/* </div> */}
-                        </div>
-                      ))}
-
-                  {rows[index]?.[item.id]?.map((_, fieldIndex) => (
-                    <div
-                      className="d-flex gap-1 mt-2"
-                      key={fieldIndex + Math.random().toString(36).substr(2, 9)}
-                      style={{ minWidth: '35rem' }}>
-                      <div>
-                        <CommonInputFields
-                          type={'searchableDropdown'}
-                          options={availableForMapWithOptions}
-                          name={`${index}.${item.id}.${fieldIndex}.mapWith`}
-                          control={control}
-                          noBottomMargin
-                          onChangeHandler={(data) => {
-                            setValue(
-                              `${index}.${item.id}.${fieldIndex}.cashFlowCaptionId`,
-                              item?.id
-                            );
-                            setValue(
-                              `${index}.${item.id}.${fieldIndex}.code`,
-                              data?.code
-                            );
-                          }}
-                        />
-                      </div>
-                      <div>
-                        <CommonInputFields
-                          type={'searchableDropdown'}
-                          options={availableOperations?.data}
-                          name={`${index}.${item.id}.${fieldIndex}.arithmeticOperation`}
-                          control={control}
-                          noBottomMargin
-                        />
-                      </div>
-
-                      {watch(`${index}.${item.id}.${fieldIndex}.code`) ===
-                      'COA' ? (
-                        <>
-                          <div className="position-relative">
-                            <CommonInputFields
-                              type={'autocomplete'}
-                              placeholder={
-                                isParentGl
-                                  ? 'Enter GL Code'
-                                  : 'Enter Sub Ledger Code'
-                              }
-                              name={`${index}.${item.id}.${fieldIndex}.accParent`}
-                              control={control}
-                              asyncOptionsUrl={
-                                (isParentGl
-                                  ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                                  : API.GlCode) + `?isActive=true&glCode=`
-                              }
-                              getSelectedValue={(data) => {
-                                if (isParentGl) {
-                                  setValue(
-                                    `${index}.${item.id}.${fieldIndex}.accName`,
-                                    data?.accName
-                                  );
-                                  setValue(
-                                    `${index}.${item.id}.${fieldIndex}.chartOfParentAccountId`,
-                                    data?.id
-                                  );
-                                } else {
-                                  setValue(
-                                    `${index}.${item.id}.${fieldIndex}.accParent`,
-                                    data?.accountNo
-                                  );
-                                  setValue(
-                                    `${index}.${item.id}.${fieldIndex}.accName`,
-                                    data?.accName
-                                  );
-                                  setValue(
-                                    `${index}.${item.id}.${fieldIndex}.chartOfAccountId`,
-                                    data?.id
-                                  );
-                                  setValue(
-                                    `${index}.${item.id}.${fieldIndex}.cashFlowCaptionId`,
-                                    item?.id
-                                  );
-                                }
-                              }}
-                              inputDisable={true}
-                              dataLabel={'accountNo'}
-                              dataValue={'accountNo'}
-                              noBottomMargin
-                            />
-
-                            <Button
-                              className="position-absolute top-0 p-2"
-                              variant="outline-primary"
-                              style={{ right: 0 }}
-                              onClick={() => {
-                                setShowModal(true);
-                                setCurCaption(item);
-                                setCurParentGLCodeName(
-                                  `${index}.${item.id}.${fieldIndex}.accParent`
-                                );
-                              }}>
-                              <BiSearch size={25} />
-                            </Button>
-                          </div>
-                          <div>
-                            <CommonInputFields
-                              type={'text'}
-                              name={`${index}.${item.id}.${fieldIndex}.accName`}
-                              control={control}
-                              placeholder={
-                                isParentGl ? 'GL Name' : 'Sub Ledger Name'
-                              }
-                              disabled
-                              noBottomMargin
-                            />
-                          </div>
-                        </>
-                      ) : (
                         <div>
-                          <CommonInputFields
-                            type={'searchableDropdown'}
-                            options={availableCaptions?.data}
-                            name={`${index}.${item.id}.${fieldIndex}.mappedFinancialReportCaptionId`}
-                            control={control}
-                            noBottomMargin
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-accName"
+                            name="val-accName"
+                            autoComplete={'val-accName'}
+                            disabled
+                            value={map?.chartOfAccount?.accName}
                           />
                         </div>
-                      )}
+                      </>
+                    )}
+
+                    <Button
+                      onClick={() => handleDeleteArr(map)}
+                      style={{ padding: 0 }}
+                      variant="none">
+                      <MdRemoveCircle
+                        style={{ fontSize: '25px', color: 'red' }}
+                      />
+                    </Button>
+                    {/* </div> */}
+                  </div>
+                ))}
+
+            {rows[index]?.[item.id]?.map((_, fieldIndex) => (
+              <div
+                className="d-flex gap-1 mt-2"
+                key={fieldIndex + Math.random().toString(36).substr(2, 9)}
+                style={{ minWidth: '35rem' }}>
+                <div>
+                  <CommonInputFields
+                    type={'searchableDropdown'}
+                    options={availableForMapWithOptions}
+                    name={`${index}.${item.id}.${fieldIndex}.mapWith`}
+                    control={control}
+                    noBottomMargin
+                    onChangeHandler={(data) => {
+                      setValue(
+                        `${index}.${item.id}.${fieldIndex}.financialReportCaptionId`,
+                        item?.id
+                      );
+                      setValue(
+                        `${index}.${item.id}.${fieldIndex}.code`,
+                        data?.code
+                      );
+                      setValue(
+                        `${index}.${item.id}.${fieldIndex}.arithmeticOperation`,
+                        null
+                      );
+                      setValue(
+                        `${index}.${item.id}.${fieldIndex}.mappedFinancialReportCaptionId`,
+                        null
+                      );
+
+                      setValue(
+                        `${index}.${item.id}.${fieldIndex}.accParent`,
+                        null
+                      );
+                      setValue(
+                        `${index}.${item.id}.${fieldIndex}.accName`,
+                        null
+                      );
+                      setValue(
+                        `${index}.${item.id}.${fieldIndex}.chartOfParentAccountId`,
+                        null
+                      );
+                      setValue(
+                        `${index}.${item.id}.${fieldIndex}.chartOfAccountId`,
+                        null
+                      );
+                    }}
+                  />
+                </div>
+                <div>
+                  <CommonInputFields
+                    type={'searchableDropdown'}
+                    options={availableOperations?.data}
+                    name={`${index}.${item.id}.${fieldIndex}.arithmeticOperation`}
+                    control={control}
+                    noBottomMargin
+                  />
+                </div>
+
+                {watch(`${index}.${item.id}.${fieldIndex}.code`) === 'COA' ? (
+                  <>
+                    <div className="position-relative">
+                      <CommonInputFields
+                        type={'autocomplete'}
+                        placeholder={
+                          isParentGl ? 'Enter GL Code' : 'Enter Sub Ledger Code'
+                        }
+                        name={`${index}.${item.id}.${fieldIndex}.accParent`}
+                        control={control}
+                        asyncOptionsUrl={
+                          (isParentGl
+                            ? API.ChartOfParentAccountGetByGLCodeAndTypeId
+                            : API.GlCode) + `?isActive=true&glCode=`
+                        }
+                        getSelectedValue={(data) => {
+                          if (isParentGl) {
+                            setValue(
+                              `${index}.${item.id}.${fieldIndex}.accName`,
+                              data?.accName
+                            );
+                            setValue(
+                              `${index}.${item.id}.${fieldIndex}.chartOfParentAccountId`,
+                              data?.id
+                            );
+                          } else {
+                            setValue(
+                              `${index}.${item.id}.${fieldIndex}.accParent`,
+                              data?.accountNo
+                            );
+                            setValue(
+                              `${index}.${item.id}.${fieldIndex}.accName`,
+                              data?.accName
+                            );
+                            setValue(
+                              `${index}.${item.id}.${fieldIndex}.chartOfAccountId`,
+                              data?.id
+                            );
+                            // setValue(
+                            //   `${index}.${item.id}.${fieldIndex}.financialReportCaptionId`,
+                            //   item?.id
+                            // );
+                          }
+                        }}
+                        inputDisable={true}
+                        dataLabel={'accountNo'}
+                        dataValue={'accountNo'}
+                        noBottomMargin
+                      />
 
                       <Button
-                        onClick={() => removeField(index, fieldIndex, item?.id)}
-                        style={{ padding: 0 }}
-                        variant="none">
-                        <MdRemoveCircle
-                          style={{ fontSize: '25px', color: 'red' }}
-                        />
+                        className="position-absolute top-0 p-2"
+                        variant="outline-primary"
+                        style={{ right: 0 }}
+                        onClick={() => {
+                          setShowModal(true);
+                          setCurCaption(item);
+                          setCurParentGLCodeName(
+                            `${index}.${item.id}.${fieldIndex}.accParent`
+                          );
+                        }}>
+                        <BiSearch size={25} />
                       </Button>
                     </div>
-                  ))}
-                </div>
-              </div>
-            </td>
-          </tr>
-        )}
+                    <div>
+                      <CommonInputFields
+                        type={'text'}
+                        name={`${index}.${item.id}.${fieldIndex}.accName`}
+                        control={control}
+                        placeholder={isParentGl ? 'GL Name' : 'Sub Ledger Name'}
+                        disabled
+                        noBottomMargin
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <div>
+                    <CommonInputFields
+                      type={'searchableDropdown'}
+                      options={availableCaptions?.data}
+                      name={`${index}.${item.id}.${fieldIndex}.mappedFinancialReportCaptionId`}
+                      control={control}
+                      noBottomMargin
+                    />
+                  </div>
+                )}
 
-        {item?.financialReportCaptions?.length > 0 &&
-          renderTableRows(item?.financialReportCaptions)}
-      </Fragment>
-    ));
+                <Button
+                  onClick={() => removeField(index, fieldIndex, item?.id)}
+                  style={{ padding: 0 }}
+                  variant="none">
+                  <MdRemoveCircle style={{ fontSize: '25px', color: 'red' }} />
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+
+      return (
+        <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
+          {item?.level === 1 && (
+            <tr>
+              <td className="p-3 text-wrap">
+                <strong>{item?.caption}</strong>
+              </td>
+              <td></td>
+              <td></td>
+            </tr>
+          )}
+
+          {item?.level === 2 && (
+            <tr>
+              <td></td>
+              <td className="py-3 text-wrap">{tableData}</td>
+              <td></td>
+            </tr>
+          )}
+
+          {item?.level === 3 && (
+            <tr>
+              <td></td>
+              <td></td>
+              <td className="py-3 text-wrap">{tableData}</td>
+            </tr>
+          )}
+
+          {item?.financialReportCaptions?.length > 0 &&
+            renderTableRows(item?.financialReportCaptions)}
+        </Fragment>
+      );
+    });
   };
 
   return <>{renderTableRows(financialReportCaptions)}</>;
@@ -689,7 +487,7 @@ const ReportBuilder = () => {
     // formState: { errors }
   } = useForm({
     // defaultValues: {
-    //   captionCoAMaps: [{ id: 0, cashFlowCaptionId: 0, chartOfAccountId: 0 }]
+    //   captionCoAMaps: [{ id: 0, financialReportCaptionId: 0, chartOfAccountId: 0 }]
     // }
   });
 
@@ -709,7 +507,7 @@ const ReportBuilder = () => {
   };
 
   //Add caption
-  const AddMap = API.AddMappedCOA_CFS;
+  const AddMap = API.AddFinancialReportMappedData;
   const { mutate, isLoading: addInProgress } = usePost(AddMap, onSuccess);
 
   const getItemFromParentGlTable = (data, item) => {
@@ -730,14 +528,13 @@ const ReportBuilder = () => {
         data?.id
       );
       setValue(
-        `${rowIndex}.${itemId}.${fieldIndex}.cashFlowCaptionId`,
+        `${rowIndex}.${itemId}.${fieldIndex}.financialReportCaptionId`,
         item?.id
       );
     }
   };
 
   const prepareDataToSubmit = (inputData) => {
-    console.log(inputData);
     const addedItems = [];
 
     Object.keys(inputData).forEach((key) => {
@@ -748,12 +545,13 @@ const ReportBuilder = () => {
           if (Array.isArray(item)) {
             item.forEach((nestedItem) => {
               const {
-                mappedFinancialReportCaptionId = null,
                 financialReportCaptionId = null,
-                chartOfAccountId = null,
+                mappedFinancialReportCaptionId = null,
                 mapWith = null,
+                chartOfAccountId = null,
                 arithmeticOperation = null
               } = nestedItem;
+
               if (
                 financialReportCaptionId &&
                 mapWith &&
@@ -762,9 +560,13 @@ const ReportBuilder = () => {
                   (!chartOfAccountId && mappedFinancialReportCaptionId))
               ) {
                 addedItems.push({
-                  mappedFinancialReportCaptionId,
+                  mappedFinancialReportCaptionId:
+                    mappedFinancialReportCaptionId > 0
+                      ? mappedFinancialReportCaptionId
+                      : null,
                   financialReportCaptionId,
-                  chartOfAccountId,
+                  chartOfAccountId:
+                    chartOfAccountId > 0 ? chartOfAccountId : null,
                   mapWith,
                   arithmeticOperation
                 });
@@ -837,9 +639,9 @@ const ReportBuilder = () => {
   //             mapWith = null,
   //             arithmeticOperation = null
   //           } = item[0];
-  //           //   const { cashFlowCaptionId, chartOfAccountId } = item[0];
+  //           //   const { financialReportCaptionId, chartOfAccountId } = item[0];
 
-  //           // Only add the item if both cashFlowCaptionId and chartOfAccountId are present
+  //           // Only add the item if both financialReportCaptionId and chartOfAccountId are present
   //           if (financialReportCaptionId && mapWith && arithmeticOperation) {
   //             addedItems.push({
   //               mappedFinancialReportCaptionId,
@@ -862,15 +664,15 @@ const ReportBuilder = () => {
   const onSubmit = (data) => {
     console.log(prepareDataToSubmit(data));
 
-    // const formData = prepareDataToSubmit(data);
+    const formData = prepareDataToSubmit(data);
 
-    // if (
-    //   formData?.addedItems?.length === 0 &&
-    //   formData?.deletedItems?.length === 0
-    // ) {
-    //   notifyWarning('Can not submit empty data!');
-    //   return;
-    // } else mutate(formData);
+    if (
+      formData?.addedItems?.length === 0 &&
+      formData?.deletedItems?.length === 0
+    ) {
+      notifyWarning('Can not submit empty data!');
+      return;
+    } else mutate(formData);
   };
 
   return (
