@@ -137,11 +137,17 @@ const CashFlowTable = ({
     });
   };
 
-  const handleDeleteArr = (id, cashFlowCaptionId, chartOfAccountId) => {
-    setDeletedRows((prev) => [
-      ...prev,
-      ...[{ id, cashFlowCaptionId, chartOfAccountId }]
-    ]);
+  const handleDeleteArr = (item) => {
+    const dataFormat = {
+      financialReportCaptionId: item?.id,
+      mappedFinancialReportCaptionId:
+        item?.mappedCaptionId > 0 ? item?.captionInfo?.id : null,
+      mapWith: item?.mapWith ?? null,
+      chartOfAccountId: item?.chartOfAccountId ?? null,
+      arithmeticOperation: item?.arithmeticOperation ?? null
+    };
+
+    setDeletedRows((prev) => [...prev, ...[{ ...dataFormat }]]);
   };
 
   useEffect(() => {
@@ -189,11 +195,7 @@ const CashFlowTable = ({
                       ?.filter((mapItem) => {
                         return !deletedRows?.some(
                           (deletedItem) =>
-                            mapItem.id === deletedItem.id &&
-                            mapItem.cashFlowCaptionId ===
-                              deletedItem.cashFlowCaptionId &&
-                            mapItem.chartOfAccountId ===
-                              deletedItem.chartOfAccountId
+                            mapItem.id === deletedItem.financialReportCaptionId
                         );
                       })
                       ?.map((map, mapIndex) => (
@@ -256,13 +258,7 @@ const CashFlowTable = ({
                           )}
 
                           <Button
-                            onClick={() =>
-                              handleDeleteArr(
-                                map?.id,
-                                map?.cashFlowCaptionId,
-                                map?.chartOfAccountId
-                              )
-                            }
+                            onClick={() => handleDeleteArr(map)}
                             style={{ padding: 0 }}
                             variant="none">
                             <MdRemoveCircle
@@ -439,17 +435,13 @@ const CashFlowTable = ({
                   />
                 </Button>
 
-                <div style={{ minWidth: '70rem' }}>
+                <div style={{ minWidth: '50rem' }}>
                   {item?.captionMaps?.length > 0 &&
                     item?.captionMaps
                       ?.filter((mapItem) => {
                         return !deletedRows?.some(
                           (deletedItem) =>
-                            mapItem.id === deletedItem.id &&
-                            mapItem.cashFlowCaptionId ===
-                              deletedItem.cashFlowCaptionId &&
-                            mapItem.chartOfAccountId ===
-                              deletedItem.chartOfAccountId
+                            mapItem.id === deletedItem.financialReportCaptionId
                         );
                       })
                       ?.map((map, mapIndex) => (
@@ -512,13 +504,7 @@ const CashFlowTable = ({
                           )}
 
                           <Button
-                            onClick={() =>
-                              handleDeleteArr(
-                                map?.id,
-                                map?.cashFlowCaptionId,
-                                map?.chartOfAccountId
-                              )
-                            }
+                            onClick={() => handleDeleteArr(map)}
                             style={{ padding: 0 }}
                             variant="none">
                             <MdRemoveCircle
@@ -751,42 +737,91 @@ const ReportBuilder = () => {
   };
 
   const prepareDataToSubmit = (inputData) => {
+    console.log(inputData);
     const addedItems = [];
 
     Object.keys(inputData).forEach((key) => {
-      inputData[key]?.forEach((item) => {
-        // Ensure that the item exists and is an array with at least one element
-        if (item && Array.isArray(item) && item[0]) {
-          const {
-            mappedFinancialReportCaptionId = null,
-            financialReportCaptionId = null,
-            chartOfAccountId = null,
-            mapWith = null,
-            arithmeticOperation = null
-          } = item[0];
+      const nestedArray = inputData[key];
 
-          // Add item only if conditions are met
-          if (
-            financialReportCaptionId &&
-            mapWith &&
-            arithmeticOperation &&
-            ((chartOfAccountId && !mappedFinancialReportCaptionId) ||
-              (!chartOfAccountId && mappedFinancialReportCaptionId))
-          ) {
-            addedItems.push({
-              mappedFinancialReportCaptionId,
-              financialReportCaptionId,
-              chartOfAccountId,
-              mapWith,
-              arithmeticOperation
+      if (Array.isArray(nestedArray)) {
+        nestedArray.forEach((item) => {
+          if (Array.isArray(item)) {
+            item.forEach((nestedItem) => {
+              const {
+                mappedFinancialReportCaptionId = null,
+                financialReportCaptionId = null,
+                chartOfAccountId = null,
+                mapWith = null,
+                arithmeticOperation = null
+              } = nestedItem;
+              if (
+                financialReportCaptionId &&
+                mapWith &&
+                arithmeticOperation &&
+                ((chartOfAccountId && !mappedFinancialReportCaptionId) ||
+                  (!chartOfAccountId && mappedFinancialReportCaptionId))
+              ) {
+                addedItems.push({
+                  mappedFinancialReportCaptionId,
+                  financialReportCaptionId,
+                  chartOfAccountId,
+                  mapWith,
+                  arithmeticOperation
+                });
+              }
             });
           }
-        }
-      });
+        });
+      }
     });
 
-    return addedItems;
+    return {
+      addedItems: addedItems,
+      deletedItems: deletedRows?.length > 0 ? deletedRows : []
+    };
   };
+
+  // const prepareDataToSubmit = (inputData) => {
+  //   console.log(inputData)
+  //   const addedItems = [];
+
+  //   Object.keys(inputData).forEach((key) => {
+  //     inputData[key]?.forEach((item) => {
+  //       // Ensure that the item exists and is an array with at least one element
+  //       if (item && Array.isArray(item) && item[0]) {
+  //         const {
+  //           mappedFinancialReportCaptionId = null,
+  //           financialReportCaptionId = null,
+  //           chartOfAccountId = null,
+  //           mapWith = null,
+  //           arithmeticOperation = null
+  //         } = item[0];
+
+  //         // Add item only if conditions are met
+  //         if (
+  //           financialReportCaptionId &&
+  //           mapWith &&
+  //           arithmeticOperation &&
+  //           ((chartOfAccountId && !mappedFinancialReportCaptionId) ||
+  //             (!chartOfAccountId && mappedFinancialReportCaptionId))
+  //         ) {
+  //           addedItems.push({
+  //             mappedFinancialReportCaptionId,
+  //             financialReportCaptionId,
+  //             chartOfAccountId,
+  //             mapWith,
+  //             arithmeticOperation
+  //           });
+  //         }
+  //       }
+  //     });
+  //   });
+
+  //   return {
+  //     addedItems: addedItems,
+  //     deletedItems: deletedRows?.length > 0 ? deletedRows : []
+  //   };
+  // };
 
   //   const prepareDataToSubmit = (inputData) => {
   //     const addedItems = [];
@@ -825,8 +860,7 @@ const ReportBuilder = () => {
   //   };
 
   const onSubmit = (data) => {
-    console.log(data);
-    // console.log(prepareDataToSubmit(data));
+    console.log(prepareDataToSubmit(data));
 
     // const formData = prepareDataToSubmit(data);
 
