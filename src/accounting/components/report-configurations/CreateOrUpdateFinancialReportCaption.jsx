@@ -18,7 +18,8 @@ function CreateOrUpdateFinancialReportCaption({
   title,
   refetch,
   editItem,
-  closeBtn
+  closeBtn,
+  reportTypeData
 }) {
   const initialValues = {
     code: '',
@@ -94,11 +95,6 @@ function CreateOrUpdateFinancialReportCaption({
     `${captionParent}/${level}`,
     null,
     level > 1 ? true : false
-  );
-
-  // report types
-  const { data: { data: reportTypeData = [] } = {} } = useGET(
-    API.fcr_dropdown_for_report_type__api
   );
 
   //success response
