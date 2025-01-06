@@ -78,10 +78,10 @@ const locationSetupSchema = yup
       .string()
       .test(
         'is-valid-osm-link',
-        'Invalid OpenStreetMap link',
+        'Invalid open street map link',
         (value) => !!value && isValidOpenStreetMapLink(value)
       )
-      .required('Location Map Link is required'),
+      .required('Location map link is required'),
     weather: yup.string().nullable(),
     isActive: yup.boolean(),
     tagSorts: yup.array().of(
