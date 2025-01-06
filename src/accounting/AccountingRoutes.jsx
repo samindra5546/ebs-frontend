@@ -152,6 +152,10 @@ const FiscalYearClosing = lazy(
 );
 //#endregion
 
+// -- report configuration -- //
+const FinancialReportCaption = lazy(() => import('./pages/report-configurations/FinancialReportCaption'));
+// -- end report configuration -- //
+
 //--------------------  reports --------------------
 
 //#region
@@ -403,7 +407,7 @@ const AccountingRoutes = [
   {
     // LIST
     path: voucher_list_route__path,
-    element: <VoucherEntryList />
+    element: <InvoiceList />
   },
   //#endregion
 
@@ -423,6 +427,13 @@ const AccountingRoutes = [
     element: <FiscalYearClosing />
   },
   //#endregion
+
+  //-- report configurations
+  {
+    path: "financial-report-caption",
+    element: <FinancialReportCaption />
+  },
+  // -- end report configurations -- //
 
   /**
    * -------------------- reports --------------------
@@ -628,4 +639,3 @@ const AccountingRoutes = [
 ];
 
 export default AccountingRoutes;
-

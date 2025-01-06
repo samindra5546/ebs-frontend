@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Button, Form, Tab, Tabs } from 'react-bootstrap';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
@@ -41,7 +40,9 @@ import {
   gl_journal_create__path,
   journal_invoice_list__path,
   supplier_invoice_list__path,
-  supplier_journal_create__path
+  supplier_journal_create__path,
+  voucher_entry_route__path,
+  voucher_list_route__path
 } from '../../utilities/pathName';
 import { postingKeyTypes } from '../../utils/constants';
 // import formatDate from '../../utils/formatDate';
@@ -64,7 +65,8 @@ export default function InvoiceList() {
     [postingKeyTypes?.Vendor, supplier_journal_create__path],
     [postingKeyTypes?.Customer, customer_journal_create__path],
     [postingKeyTypes?.Bank, bank_payment_create__path],
-    [postingKeyTypes?.GL, gl_journal_create__path]
+    [postingKeyTypes?.GL, gl_journal_create__path],
+    ['voucher', voucher_entry_route__path]
   ]);
 
   const parentNActiveMenuTitleMap = new Map([
@@ -83,6 +85,10 @@ export default function InvoiceList() {
     [
       journal_invoice_list__path,
       { parentMenu: 'Gl Module', activeMenu: 'Journal Invoice List' }
+    ],
+    [
+      voucher_list_route__path,
+      { parentMenu: 'Voucher', activeMenu: 'Voucher List' }
     ]
   ]);
 
@@ -121,9 +127,9 @@ export default function InvoiceList() {
 
   const stringListRemover = (input) => {
     return input
-      .toString()
-      .replace(/\b[Ll]ist\b/g, '')
-      .trim();
+      ?.toString()
+      ?.replace(/\b[Ll]ist\b/g, '')
+      ?.trim();
   };
 
   const {
@@ -418,7 +424,7 @@ export default function InvoiceList() {
   };
 
   function handleAddBtn() {
-    navigate(postingKeyInvoiceCreateMap?.get(currentPostingKeyCategoryId));
+    navigate(postingKeyInvoiceCreateMap?.get(currentPostingKeyCategoryId) || voucher_entry_route__path);
   }
 
   // get and show view info
@@ -474,7 +480,7 @@ export default function InvoiceList() {
     // return;
     // navigate()
     if (key === unPostedTab) {
-      navigate(`${path}/${item?.id}`, {
+      navigate(`${path || voucher_entry_route__path }/${item?.id}`, {
         state: { id: item?.id, name: key }
       });
     } else {
@@ -806,4 +812,3 @@ export default function InvoiceList() {
     </Fragment>
   );
 }
-
