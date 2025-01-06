@@ -102,6 +102,12 @@ function FinancialReportCaption() {
     onSuccess
   );
 
+
+    // report types
+    const { data: { data: reportTypeData = [] } = {} } = useGET(
+      API.fcr_dropdown_for_report_type__api
+    );
+
   // delete Parent Detail
   const handleDelete = (item) => {
     let id = item?.id;
@@ -178,16 +184,15 @@ function FinancialReportCaption() {
     {
       label: 'Report Type',
       name: 'ReportType',
-      type: 'number',
-      placeholder: 'Eg: 1 or 2 or 3',
-      isRequired: true
+      type: 'reactInputDropDown',
+      options: reportTypeData || []
     },
     {
       label: 'Status',
       name: 'isActive',
-      placeholder: 'Status',
       type: 'status',
-      isRequired: true
+      placeholder: 'Status',
+      isRequired: true,
     }
   ];
 
@@ -223,6 +228,7 @@ function FinancialReportCaption() {
                 editItem={financialReportItem}
                 title={title}
                 refetch={refetch}
+                reportTypeData={reportTypeData}
               />
             )}
 
@@ -233,8 +239,6 @@ function FinancialReportCaption() {
                   .map(({ isRequired, ...rest }) => ({ ...rest }))}
                 getSearchFieldsValue={setSearchValues}
                 refetch={refetch}
-                searchValues={searchValues}
-                setSearchPage={setSearchPage}
               />
             )}
 
