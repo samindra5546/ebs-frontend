@@ -16,13 +16,14 @@ import CRMOutlet from './outlets/CRMOutlet';
 import FlightAdminOutlet from './outlets/FlightAdminOutlet';
 import GreetingsAdminOutlet from './outlets/GreetingsAdminOutlet';
 import GroupFareAdminOutlet from './outlets/GroupFareAdminOutlet';
-import HotelAdminOutlet from './outlets/HotelAdminOutlet';
 import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
 import RequiredPassOutlet from './outlets/RequiredPassOutlet';
 import SecurityAdminOutlet from './outlets/SecurityAdminOutlet';
 import TourAdminOutlet from './outlets/TourAdminOutlet';
 import UnauthorizedOutlet from './outlets/UnauthorizedOutlet';
 import VisaAdminOutlet from './outlets/VisaAdminOutlet';
+import HotelAdminOutlet from './outlets/HotelAdminOutlet';
+
 
 // project routes
 import AccountingRoutes from './accounting/AccountingRoutes';
@@ -33,13 +34,13 @@ import CRMRoutes from './crm/CRMRoutes';
 import FlightRoutes from './flight/FlightRoutes';
 import GreetingsRoutes from './greetings/GreetingsRoutes';
 import GroupFareRoutes from './groupFare/GroupFareRoutes';
-import HotelRoutes from './hotel/Routes';
 import InsuranceRoutes from './insurance/InsuranceRoutes';
 import RequisitionAdminOutlet from './outlets/RequisitionAdminOutlet';
 import RequisitionRoutes from './requisition/RequisitionRoutes';
 import SecurityRoutes from './security/SecurityRoutes';
 import TourRoutes from './tour/Routes';
 import VisaRoutes from './visa/VisaRoutes';
+import HotelRoutes from './hotel/Routes';
 
 //#region Lazy imports
 const HomePage = lazy(() => import('./common/pages/Home/HomePage'));
