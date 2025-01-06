@@ -68,6 +68,7 @@ export const BookingFormBody = ({
     defaultValues: packageBookingFormDefaultValues,
     context: { bookingNumber: fetchedFormData?.bookingNumber }
   });
+  console.log('🚀 ~ errors:', errors);
 
   const nonInputVariablesInitial = {
     isPackageActivityBased: false,
@@ -656,6 +657,10 @@ export const BookingFormBody = ({
         appendTraveler({}, { shouldFocus: false });
       }
     }
+  };
+
+  const showErrorMessage = (errorMessage) => {
+    return errorMessage ? <p className="text-danger">{errorMessage}</p> : null;
   };
 
   /**
@@ -1399,6 +1404,7 @@ export const BookingFormBody = ({
                       control={control}
                       name="otherPolicy"
                     />
+                    {showErrorMessage(errors?.otherPolicy?.message)}
                   </div>
                 </div>
               </div>
@@ -1833,4 +1839,3 @@ function isNumber(value) {
 
   return false; // for all other cases like undefined or null etc.
 }
-
