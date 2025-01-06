@@ -71,11 +71,6 @@ const CouponReport = () => {
       key: 'discountAmount',
       header: () => <span>Coupon Discount Amount</span>
     },
-    {
-      key: 'specialCouponDiscountAmount',
-      header: () => <span>Special Coupon Discount Amount</span>
-      // cell: (p) => dateFormatterWithTime(p.getValue())
-    }
   ];
   const { columnData } = useTableColumn({ columnsData });
   const defaultValues = {
