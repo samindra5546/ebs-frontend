@@ -159,9 +159,17 @@ const CashFlowTable = ({
   const renderTableRows = (items) => {
     return items?.map((item, index) => {
       const tableData = (
-        <div className="d-flex align-items-center justify-content-end gap-2 flex-column">
-          <div>
-            <span>{item?.caption}</span>
+        <div className="d-flex align-items-center gap-2 flex-column mb-2">
+          <div className="d-flex gap-3 align-items-center">
+            <span
+              style={{
+                border: '1px solid var(--primary)',
+                borderRadius: '0.625rem',
+                padding: '0.375rem 0.75rem',
+                fontWeight: 'bold'
+              }}>
+              {item?.caption}
+            </span>
 
             <Button
               type="button"
@@ -430,26 +438,27 @@ const CashFlowTable = ({
         <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
           {item?.level === 1 && (
             <tr>
-              <td className="p-3 text-wrap">
-                <strong>{item?.caption}</strong>
+              <td style={{ backgroundColor: 'var(--primary)', color: '#fff' }}>
+                <strong>Level 1</strong>
               </td>
-              <td></td>
-              <td></td>
+              <td className="py-3 text-wrap">{tableData}</td>
             </tr>
           )}
 
           {item?.level === 2 && (
             <tr>
-              <td></td>
+              <td style={{ backgroundColor: 'var(--primary)', color: '#fff' }}>
+                <strong>Level 2</strong>
+              </td>
               <td className="py-3 text-wrap">{tableData}</td>
-              <td></td>
             </tr>
           )}
 
           {item?.level === 3 && (
             <tr>
-              <td></td>
-              <td></td>
+              <td style={{ backgroundColor: 'var(--primary)', color: '#fff' }}>
+                <strong>Level 3</strong>
+              </td>
               <td className="py-3 text-wrap">{tableData}</td>
             </tr>
           )}
@@ -712,9 +721,8 @@ const ReportBuilder = () => {
                       >
                         <thead className="text-center thead-primary">
                           <tr>
-                            <th className="p-2 w-10">Level 1</th>
-                            <th className="p-2">Level 2</th>
-                            <th className="p-2">Level 3</th>
+                            <th>Level</th>
+                            <th>Mappings</th>
                           </tr>
                         </thead>
 
