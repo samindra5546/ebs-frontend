@@ -183,7 +183,7 @@ const StepThree = ({
             handleStepBackward={stepBackward}
             handleStepForward={stepForward}
             mutationType="update"
-            isMutationLoading={isLoading}
+            isMutationLoading={isLoading || !isItineraryShown}
           />
         </form>
       )}
