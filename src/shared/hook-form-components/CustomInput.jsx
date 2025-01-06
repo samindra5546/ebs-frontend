@@ -151,7 +151,7 @@ const CustomInput = ({
                     value={
                       isFormattedValue
                         ? numberFormat(field.value)
-                        : (field.value ?? '')
+                        : field.value ?? ''
                     }
                     type={type}
                     placeholder={placeholder}
@@ -212,3 +212,4 @@ CustomInput.propTypes = {
   separator        : PropTypes.oneOf(['start', 'center', 'end', 'between', 'around']),
   position         : PropTypes.string,
 };
+
