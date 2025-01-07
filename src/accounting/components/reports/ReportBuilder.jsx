@@ -287,6 +287,8 @@ const CashFlowTable = ({
                 key={fieldIndex + Math.random().toString(36).substr(2, 9)}>
                 <div>
                   <CommonInputFields
+                    label={'Map With'}
+                    floatingLabel={true}
                     type={'searchableDropdown'}
                     options={availableForMapWithOptions}
                     name={`${index}.${item.id}.${fieldIndex}.mapWith`}
@@ -331,6 +333,8 @@ const CashFlowTable = ({
                 </div>
                 <div>
                   <CommonInputFields
+                    label={'Operation'}
+                    floatingLabel={true}
                     type={'searchableDropdown'}
                     options={availableOperations?.data}
                     name={`${index}.${item.id}.${fieldIndex}.arithmeticOperation`}
@@ -343,6 +347,8 @@ const CashFlowTable = ({
                   <>
                     <div className="position-relative">
                       <CommonInputFields
+                        label={'COA'}
+                        floatingLabel={true}
                         type={'autocomplete'}
                         placeholder={
                           isParentGl ? 'Enter GL Code' : 'Enter Sub Ledger Code'
@@ -390,9 +396,9 @@ const CashFlowTable = ({
                       />
 
                       <Button
-                        className="position-absolute top-0 p-2"
+                        className="position-absolute p-2"
                         variant="outline-primary"
-                        style={{ right: 0 }}
+                        style={{ right: 0, top: '2rem' }}
                         onClick={() => {
                           setShowModal(true);
                           setCurCaption(item);
@@ -405,6 +411,8 @@ const CashFlowTable = ({
                     </div>
                     <div>
                       <CommonInputFields
+                        label={'Account'}
+                        floatingLabel={true}
                         type={'text'}
                         name={`${index}.${item.id}.${fieldIndex}.accName`}
                         control={control}
@@ -417,6 +425,8 @@ const CashFlowTable = ({
                 ) : (
                   <div>
                     <CommonInputFields
+                      label={'Caption'}
+                      floatingLabel={true}
                       type={'searchableDropdown'}
                       options={availableCaptions?.data}
                       name={`${index}.${item.id}.${fieldIndex}.mappedFinancialReportCaptionId`}
@@ -426,12 +436,16 @@ const CashFlowTable = ({
                   </div>
                 )}
 
-                <Button
-                  onClick={() => removeField(index, fieldIndex, item?.id)}
-                  style={{ padding: 0 }}
-                  variant="none">
-                  <MdRemoveCircle style={{ fontSize: '25px', color: 'red' }} />
-                </Button>
+                <div className="align-self-end">
+                  <Button
+                    onClick={() => removeField(index, fieldIndex, item?.id)}
+                    style={{ padding: 0 }}
+                    variant="none">
+                    <MdRemoveCircle
+                      style={{ fontSize: '25px', color: 'red' }}
+                    />
+                  </Button>
+                </div>
               </div>
             ))}
           </div>
