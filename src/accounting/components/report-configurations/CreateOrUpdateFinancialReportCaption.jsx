@@ -21,6 +21,8 @@ function CreateOrUpdateFinancialReportCaption({
   closeBtn,
   reportTypeData
 }) {
+  const isEdit = !isEmptyObject(editItem);
+
   const initialValues = {
     code: '',
     caption: '',
@@ -41,60 +43,82 @@ function CreateOrUpdateFinancialReportCaption({
   } = useForm({
     resolver: yupResolver(
       yup.object().shape({
+        reportType: yup.string().required('Report Type is required'),
+        code: yup.string().required('Code is required'),
         caption: yup.string().required('Caption is required'),
         level: yup.string().required('Level is required'),
         order: yup.string().required('Order is required')
       })
     ),
     defaultValues: initialValues,
-    values: isEmptyObject(editItem)
+    values: !isEdit
       ? initialValues
       : {
-          code: editItem?.code,
-          caption: editItem?.caption,
+          code: editItem?.code || '',
+          caption: editItem?.caption || '',
           level: editItem?.level || '',
-          parentId: editItem?.parentId,
-          order: editItem?.order,
-          reportType: editItem?.reportTypeId,
-          isActive: editItem?.isActive,
+          parentId: editItem?.parentId || '',
+          order: editItem?.order || '',
+          reportType: editItem?.reportTypeId || '',
+          isActive: editItem?.isActive || '',
           id: editItem?.id
         }
   });
 
-  const level = useWatch({ control, name: 'level' });
+  const [level, reportType] =
+    useWatch({ control, name: ['level', 'reportType'] })?.map((item) =>
+      Number(item)
+    ) || [];
+
+  const onChangeCustom = (event) => {
+    const level = Number(event?.target?.value || '');
+    const editLevelValue = Number(editItem?.level);
+
+    setValue('level', level, { shouldDirty: true });
+
+    if (isEdit) {
+      if (level === editLevelValue) {
+        setValue('parentId', editItem?.parentId, { shouldDirty: true });
+      } else {
+        setValue('parentId', '', { shouldDirty: true });
+      }
+    }
+  };
 
   const getSelectedValue = (obj) => {
-    if (!obj) return;
+    if (isEmptyObject(obj)) return;
     setValue('parentId', obj?.id, { shouldDirty: true });
   };
 
   const getSelectedValueForReportType = (obj) => {
-    if (!obj) return;
-    setValue('reportType', obj?.id, { shouldDirty: true });
-  };
-
-  // when create operation
-  useEffect(() => {
-    if (isEmptyObject(editItem)) {
-      if (!level) {
+    if (isEdit) {
+      if (obj?.id !== editItem?.reportTypeId) {
         setValue('parentId', '', { shouldDirty: true });
+      } else {
+        setValue('parentId', editItem?.parentId, { shouldDirty: true });
       }
     }
-  }, [isEmptyObject(editItem) && level]);
+
+    if (isEmptyObject(obj)) return;
+    setValue('reportType', obj?.id, { shouldDirty: true });
+  };
 
   //when update operation
   useEffect(() => {
     if (parseInt(editItem?.level) === parseInt(level)) {
       setValue('level', editItem?.level, { shouldDirty: true });
     }
-  }, [!isEmptyObject(editItem) && level]);
+  }, [!isEdit && level]);
 
   // Get Valid Caption Parent
   const captionParent = API.frc_dropdown_for_captions__api;
   const { data: parentData } = useGET(
-    `${captionParent}/${level}`,
-    null,
-    level > 1 ? true : false
+    captionParent,
+    {
+      level,
+      reportType
+    },
+    !!(level > 1) && !!reportType
   );
 
   //success response
@@ -149,6 +173,17 @@ function CreateOrUpdateFinancialReportCaption({
   // fields
   const fields = [
     {
+      label: 'Report Type',
+      name: 'reportType',
+      type: 'searchableDropdown',
+      placeholder: 'Select one',
+      isRequired: true,
+      labelKey: 'name',
+      valueKey: 'id',
+      options: reportTypeData || [],
+      onChangeHandler: getSelectedValueForReportType
+    },
+    {
       label: 'Code',
       name: 'code',
       type: 'text',
@@ -167,7 +202,8 @@ function CreateOrUpdateFinancialReportCaption({
       name: 'level',
       type: 'number',
       placeholder: 'Eg: 1 or 2 or 3',
-      isRequired: true
+      isRequired: true,
+      onChangeCustom: onChangeCustom
     },
     {
       label: 'Parent',
@@ -186,17 +222,6 @@ function CreateOrUpdateFinancialReportCaption({
       type: 'number',
       placeholder: 'Eg: 1 or 2 or 3',
       isRequired: true
-    },
-    {
-      label: 'Report Type',
-      name: 'reportType',
-      type: 'searchableDropdown',
-      placeholder: 'Select one',
-      isRequired: false,
-      labelKey: 'name',
-      valueKey: 'id',
-      options: reportTypeData || [],
-      getSelectedValue: getSelectedValueForReportType
     },
     {
       label: 'Status',
