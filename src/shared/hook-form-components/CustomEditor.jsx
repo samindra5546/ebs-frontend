@@ -50,7 +50,9 @@ export const RootRichtextEditor = ({ value = '', onChange = () => {} }) => {
       showTooltip: true,
       showTooltipDelay: 100,
       askBeforePasteHTML: false,
-      askBeforePasteFromWord: true
+      askBeforePasteFromWord: true,
+      showCharsCounter: false,
+      showWordsCounter: false
     }),
     []
   );

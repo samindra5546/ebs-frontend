@@ -10,7 +10,8 @@ import FormLabel from '../../../shared/components/FormLabel';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import {
   CustomAdvanceSelect,
-  CustomDatePicker
+  CustomDatePicker,
+  CustomEditor
 } from '../../../shared/hook-form-components';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
@@ -1399,12 +1400,12 @@ export const BookingFormBody = ({
                     Other Policy
                   </label>
                   <div className="col-lg-9">
-                    <MyJoditEditor
+                    <CustomEditor
                       value={otherPolicy ?? ''}
                       control={control}
                       name="otherPolicy"
                     />
-                    {showErrorMessage(errors?.otherPolicy?.message)}
+                    {/* {showErrorMessage(errors?.otherPolicy?.message)} */}
                   </div>
                 </div>
               </div>

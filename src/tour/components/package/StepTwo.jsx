@@ -148,11 +148,11 @@ const StepTwo = ({
                     control={control}
                     name="packageOverview"
                   />
-                  {errors && (
+                  {/* {errors && (
                     <p className="text-danger m-0">
                       {errors.packageOverview?.message}
                     </p>
-                  )}
+                  )} */}
                 </Tab>
 
                 <Tab title="Hotel Details" eventKey="hotel_details">
@@ -161,11 +161,7 @@ const StepTwo = ({
                     control={control}
                     name="travelTips"
                   />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.travelTips?.message}
-                    </p>
-                  )}
+                  
                 </Tab>
 
                 <Tab title="Inclusion" eventKey="inclusion">
@@ -174,11 +170,6 @@ const StepTwo = ({
                     control={control}
                     name="inclusion"
                   />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.inclusion?.message}
-                    </p>
-                  )}
                 </Tab>
 
                 <Tab title="Exclusion" eventKey="exclusion">
@@ -187,11 +178,6 @@ const StepTwo = ({
                     control={control}
                     name="exclusion"
                   />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.exclusion?.message}
-                    </p>
-                  )}
                 </Tab>
 
                 <Tab title="Additional Note" eventKey="additional_note">
@@ -200,11 +186,6 @@ const StepTwo = ({
                     control={control}
                     name="additionalNote"
                   />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.additionalNote?.message}
-                    </p>
-                  )}
                 </Tab>
               </Tabs>
             </div>
