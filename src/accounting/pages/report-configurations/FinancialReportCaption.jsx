@@ -80,7 +80,7 @@ function FinancialReportCaption() {
 
   // Get Valid Caption Parent
   const captionParent = API.frc_dropdown_for_captions__api;
-  const { data: parentData } = useGET(`${captionParent}`);
+  const { data: parentData } = useGET(captionParent);
 
   const handleEdit = (item) => {
     setEditId(item?.id)
