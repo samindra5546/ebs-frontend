@@ -306,7 +306,11 @@ export function getPackageBookingFormSchema() {
       //   .notRequired(),
       otherPolicy: yup
         .string()
-        .max(100, 'Maximum 1000 characters')
+        .trim()
+        .test('max-trimmed-length', 'Maximum 1000 characters', (value) => {
+          if (!value) return true; // Allow empty or undefined
+          return value.replace(/\s+/g, '').length <= 1000;
+        })
         .notRequired(),
 
       // travelers information
