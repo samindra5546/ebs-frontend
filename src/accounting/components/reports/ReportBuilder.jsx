@@ -35,7 +35,9 @@ const CashFlowTable = ({
     availableForMapWith?.data?.map((item) => ({
       ...item
     })) || [];
-  const { data: availableCaptions } = useGET(API.DropdownForCaptions);
+  const { data: availableCaptions } = useGET(
+    `${API.DropdownForCaptions}?reportType=2`
+  );
 
   const [rows, setRows] = useState({});
 
