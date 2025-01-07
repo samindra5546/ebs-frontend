@@ -14,7 +14,6 @@ import {
   CustomEditor
 } from '../../../shared/hook-form-components';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
-import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import {
   BOOKED_PACKAGES_LIST,
@@ -69,7 +68,6 @@ export const BookingFormBody = ({
     defaultValues: packageBookingFormDefaultValues,
     context: { bookingNumber: fetchedFormData?.bookingNumber }
   });
-  console.log('🚀 ~ errors:', errors);
 
   const nonInputVariablesInitial = {
     isPackageActivityBased: false,
