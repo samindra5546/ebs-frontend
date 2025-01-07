@@ -148,11 +148,6 @@ const StepTwo = ({
                     control={control}
                     name="packageOverview"
                   />
-                  {/* {errors && (
-                    <p className="text-danger m-0">
-                      {errors.packageOverview?.message}
-                    </p>
-                  )} */}
                 </Tab>
 
                 <Tab title="Hotel Details" eventKey="hotel_details">

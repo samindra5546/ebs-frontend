@@ -660,10 +660,6 @@ export const BookingFormBody = ({
     }
   };
 
-  const showErrorMessage = (errorMessage) => {
-    return errorMessage ? <p className="text-danger">{errorMessage}</p> : null;
-  };
-
   /**
    * packageFor, tourName, tourDirection and packageMode will remain disabled (because they belong to their corresponding tour package)
    * for all cases except when generalInquiry is loaded, since it has no tour package associated with it.
@@ -1405,7 +1401,6 @@ export const BookingFormBody = ({
                       control={control}
                       name="otherPolicy"
                     />
-                    {/* {showErrorMessage(errors?.otherPolicy?.message)} */}
                   </div>
                 </div>
               </div>
