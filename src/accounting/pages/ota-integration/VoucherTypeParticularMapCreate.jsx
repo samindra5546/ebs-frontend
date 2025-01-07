@@ -20,7 +20,6 @@ import { isEmptyObject } from '../../utils/commonFunc';
 
 const VoucherTypeParticularMapCreate = () => {
   const navigate = useNavigate();
-  // const [currentIndex, setCurrentIndex] = useState(null);
 
   const { VOUCHER_TYPE_PARTICULAR, INTEGRATION_TITLE_TXT } =
     BREADCRUMB_TEXT.otaIntegration;
@@ -74,7 +73,8 @@ const VoucherTypeParticularMapCreate = () => {
           postingKeyId: '',
           spglTypeId: '',
           isSPGL: false,
-          spglOptions: []
+          spglOptions: [],
+          particularOptions: []
         }
       ]
     }
@@ -87,7 +87,8 @@ const VoucherTypeParticularMapCreate = () => {
       postingKeyId: '',
       spglTypeId: '',
       isSPGL: false,
-      spglOptions: []
+      spglOptions: [],
+      particularOptions: []
     });
   };
 
@@ -118,15 +119,6 @@ const VoucherTypeParticularMapCreate = () => {
 
   // Get posting keys dropdown list //
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
-
-  const { data: voucherParticularDropdownList } = useGET(
-    API.DROPDOWN_VOUCHER_PARTICULAR
-  );
-  const ParticularTypeOptions =
-    voucherParticularDropdownList?.data?.map((item) => ({
-      id: item.id,
-      name: `${item.name} - (${item?.code})`
-    })) ?? [];
 
   const fnClear = () => reset();
 
@@ -178,12 +170,12 @@ const VoucherTypeParticularMapCreate = () => {
 
   const fieldsInsideTable = [
     {
-      name: 'voucherParticularId',
-      options: ParticularTypeOptions
-    },
-    {
       name: 'postingKeyId',
       options: postingKeyList?.data
+    },
+    {
+      name: 'voucherParticularId'
+      // options: ParticularTypeOptions
     },
     {
       name: 'glIndicatorId'
@@ -201,7 +193,8 @@ const VoucherTypeParticularMapCreate = () => {
       postingKeyId: `voucherParticularListDtos[${index}].postingKeyId`,
       spglTypeId: `voucherParticularListDtos[${index}].spglTypeId`,
       isSPGL: `voucherParticularListDtos[${index}].isSPGL`,
-      spglOptions: `voucherParticularListDtos[${index}].spglOptions`
+      spglOptions: `voucherParticularListDtos[${index}].spglOptions`,
+      particularOptions: `voucherParticularListDtos[${index}].particularOptions`
     };
 
     if (isEmptyObject(data)) {
@@ -212,12 +205,14 @@ const VoucherTypeParticularMapCreate = () => {
           fieldName === 'postingKeyId' ||
           fieldName === 'isSPGL' ||
           fieldName === 'spglOptions' ||
+          fieldName === 'particularOptions' ||
           fieldName === 'spglTypeId'
         ) {
           setValue('postingKeyId', '', { shouldDirty: true });
           setValue('isSPGL', false, { shouldDirty: true });
           setValue('spglTypeId', '', { shouldDirty: true });
           setValue('spglOptions', [], { shouldDirty: true });
+          setValue('particularOptions', [], { shouldDirty: true });
           return;
         } else {
           setValue(fieldName, '', { shouldDirty: true });
@@ -235,13 +230,19 @@ const VoucherTypeParticularMapCreate = () => {
       setValue(`voucherParticularListDtos[${index}].glIndicatorId`, '', {
         shouldDirty: true
       });
-      setValue(`voucherParticularListDtos[${index}].postingKeyId`, '', {
-        shouldDirty: true
-      });
+      // setValue(`voucherParticularListDtos[${index}].postingKeyId`, '', {
+      //   shouldDirty: true
+      // });
     }
 
     if (field?.name === 'postingKeyId') {
-      setValue(`voucherParticularListDtos[${index}].glIndicatorId`, '', { shouldDirty: true });
+      setValue(`voucherParticularListDtos[${index}].voucherParticularId`, '', {
+        shouldDirty: true
+      });
+
+      setValue(`voucherParticularListDtos[${index}].glIndicatorId`, '', {
+        shouldDirty: true
+      });
       setValue(
         `voucherParticularListDtos[${index}].spglTypeId`,
         data?.type || '',
@@ -252,6 +253,27 @@ const VoucherTypeParticularMapCreate = () => {
         data?.isSPGL ?? false,
         { shouldDirty: true }
       );
+
+      // ============== Particular Lists ==============
+      const voucherParticularDropdownList = await accountingAxiosInstance.get(
+        `${API.DROPDOWN_VOUCHER_PARTICULAR}?type=${data?.type}`
+      );
+      const particularList = voucherParticularDropdownList?.data ?? '';
+
+      const particularOptions =
+        particularList?.data?.map((item) => ({
+          id: item.id,
+          name: `${item.name} - (${item?.code})`
+        })) ?? [];
+
+      setValue(
+        `voucherParticularListDtos[${index}].particularOptions`,
+        particularOptions,
+        {
+          shouldDirty: true
+        }
+      );
+      // ============== Particular Lists ==============
 
       if (data?.isSPGL) {
         const spglDropdownResp = await accountingAxiosInstance.get(
@@ -270,7 +292,6 @@ const VoucherTypeParticularMapCreate = () => {
           SPGLoptions || [],
           { shouldDirty: true }
         );
-        // console.log(SPGLoptions);
       } else {
         setValue(`voucherParticularListDtos[${index}].spglOptions`, [], {
           shouldDirty: true
@@ -321,8 +342,8 @@ const VoucherTypeParticularMapCreate = () => {
                   <thead className="thead-primary">
                     <tr className="row bg-primary">
                       <th className="col-md-1">SL</th>
-                      <th className="col-md-3">Particular </th>
                       <th className="col-md-3">Posting Key</th>
+                      <th className="col-md-3">Particular </th>
                       <th className="col-md-3">SPGL</th>
                       <th className="col-md-2"></th>
                     </tr>
@@ -347,7 +368,11 @@ const VoucherTypeParticularMapCreate = () => {
                                 ? watch(
                                     `voucherParticularListDtos[${index}].spglOptions`
                                   )
-                                : field?.options
+                                : field?.name === 'voucherParticularId'
+                                  ? watch(
+                                      `voucherParticularListDtos[${index}].particularOptions`
+                                    )
+                                  : field?.options
                             }
                             onChangeHandler={(data) =>
                               handleChange(data, field, index)
@@ -451,3 +476,4 @@ const VoucherTypeParticularMapCreate = () => {
 };
 
 export default VoucherTypeParticularMapCreate;
+
