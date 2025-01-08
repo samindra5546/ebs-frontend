@@ -61,13 +61,7 @@ export const RootRichtextEditor = ({ value = '', onChange = () => {} }) => {
     <JoditEditor
       value={value}
       config={editorConfig}
-      onBlur={(newContent) => {
-        if (newContent !== '<p><br></p>') {
-          onChange(clean(newContent))
-        } else {
-          onChange('');
-        }
-      }}
+      onBlur={(newContent) => onChange(clean(newContent))}
     />
   );
 };
