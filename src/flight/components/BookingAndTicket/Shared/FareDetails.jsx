@@ -43,34 +43,14 @@ const FareDetails = ({ ticket = {} }) => {
           })}
           <tr className="">
             <td colSpan={6}></td>
-            <td className="title">Sub Total</td>
+            <td className="title">Air Fare</td>
             <td className="title text-end">
-              {' '}
               {ticket?.totalGrossSellingPrice?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">
             <td colSpan={6}></td>
-            <td>Travel Insurance</td>
-            <td className="text-end">
-              {ticket?.totalInsuranceAmount?.toLocaleString('en-IN') ?? 0}
-            </td>
-          </tr>
-          <tr className="">
-            <td colSpan={6}></td>
-            <td>Platform Fees</td>
-            <td className="text-end">
-              {ticket?.totalPlatformFeesAmount?.toLocaleString('en-IN') ?? 0}
-            </td>
-          </tr>
-          {/* <tr className="">
-            <td colSpan={6}></td>
-            <td>Gateway Charge</td>
-            <td>{ticket?.totalGatewayCharge?.toLocaleString('en-IN') ?? 0}</td>
-          </tr> */}
-          <tr className="">
-            <td colSpan={6}></td>
-            <td>Coupon (-)</td>
+            <td>Coupon Discount (-)</td>
             <td className="text-end">
               {ticket?.totalCouponAmount?.toLocaleString('en-IN') ?? 0}
             </td>
@@ -87,6 +67,31 @@ const FareDetails = ({ ticket = {} }) => {
             <td>Special Coupon (-)</td>
             <td className="text-end">
               {ticket?.totalSpecialCouponAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
+            <td>Travel Insurance</td>
+            <td className="text-end">
+              {ticket?.totalInsuranceAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
+            <td>
+              EMI
+              {!!ticket?.emiCustomerChargeRate &&
+                ` (${ticket?.emiCustomerChargeRate}% for ${ticket?.emiMonth} Month)`}
+            </td>
+            <td className="text-end">
+              {ticket?.totalEMIFeesAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
+            <td>Convenience Fees</td>
+            <td className="text-end">
+              {ticket?.totalPlatformFeesAmount?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">
