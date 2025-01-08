@@ -200,7 +200,7 @@ export function getPackageBookingFormSchema() {
       noOfNights: yup
         .number()
         .min(1, 'Minimum number of nights is 1')
-        .max(999, 'Maximum is 999')
+        .max(999, 'Maximum 999 nights')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid data')
         .when(['activityDuration'], {
@@ -306,7 +306,11 @@ export function getPackageBookingFormSchema() {
       //   .notRequired(),
       otherPolicy: yup
         .string()
-        .max(100, 'Maximum 1000 characters')
+        .trim()
+        .test('max-trimmed-length', 'Maximum 1000 characters', (value) => {
+          if (!value) return true; // Allow empty or undefined
+          return value.replace(/\s+/g, '').length <= 1000;
+        })
         .notRequired(),
 
       // travelers information
