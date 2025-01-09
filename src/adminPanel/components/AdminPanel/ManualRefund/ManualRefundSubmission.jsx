@@ -36,16 +36,8 @@ const ManualRefundSubmission = ({
     '/api/PaymentMethod/DropdownForPaymentMethods'
   ]);
 
-  const { data: { data: chartOfAccountIdData = [] } = {} } = useQuery([
-    '/api/PaymentReceive/GetDropdownForVoucherParticulars'
-  ]);
-
   const schema = yup.object().shape({
     paymentMethodId: yup
-      .number()
-      .typeError('This is required')
-      .required('This is required'),
-    reconGLId: yup
       .number()
       .typeError('This is required')
       .required('This is required'),
@@ -171,18 +163,6 @@ const ManualRefundSubmission = ({
     }
   ];
 
-  const inputFields2 = [
-    {
-      name: 'reconGLId',
-      label: 'Recon GL Id',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: chartOfAccountIdData
-      }
-    }
-  ];
-
   useEffect(() => {
     setValue(
       'refundAmount',
@@ -198,36 +178,6 @@ const ManualRefundSubmission = ({
         {inputFields.map(
           ({
             name = '',
-            label = '',
-            controller: InputController = TextInputController,
-            inputProps = {},
-            required = false
-          }) => (
-            <div className={`col-xl-12 form-group mb-3 row`} key={name}>
-              <div className="col-xl-4">
-                <FormInputLabel
-                  label={label || convertToTitleCase(name)}
-                  inputName={name}
-                  required={required}
-                />
-              </div>
-              <div className="col-xl-8">
-                <InputController
-                  control={control}
-                  name={name}
-                  {...inputProps}
-                />
-              </div>
-            </div>
-          )
-        )}
-      </div>
-
-      {/* Form  */}
-      <div className="col-xl-6">
-        {inputFields2.map(
-          ({
-            name = ' ',
             label = '',
             controller: InputController = TextInputController,
             inputProps = {},
