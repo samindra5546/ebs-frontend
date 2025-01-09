@@ -119,6 +119,8 @@ export const CustomTable = ({
                   />
                 )}
               </Table>
+              { (tableInstance?.getRowModel()?.rows?.length === 0) && <EmptyTable/> }
+              
             </div>
 
             <CustomTablePagination
@@ -156,10 +158,8 @@ function EmptyTable() {
   return (
     <div
       className="d-flex justify-content-center align-items-center "
-      style={{
-        width: '75vw'
-      }}>
-      <div className=" text-primary text-center fs-4">No data available.</div>
+      >
+      <p className=" text-primary text-center fs-4">No data available.</p>
     </div>
   );
 }
@@ -189,7 +189,7 @@ const TableHeader = ({ tableInstance }) => {
 };
 
 const TableBody = ({ tableInstance, page, size }) => {
-  if (tableInstance?.getRowModel()?.rows?.length === 0) return <EmptyTable />;
+  if (tableInstance?.getRowModel()?.rows?.length === 0) return null;
 
   return (
     <tbody>

@@ -10,7 +10,8 @@ export const SearchableCreatableSelect = ({
   isRequired,
   items,
   onChange,
-  onCreateOption
+  onCreateOption,
+  customErrorMessage = ''
 }) => {
   return (
     <div className="form-group mb-3 row">
@@ -45,8 +46,10 @@ export const SearchableCreatableSelect = ({
                 }}
                 isClearable
               />
-              {fieldState?.error && (
-                <p className="text-danger m-0">{fieldState?.error?.message}</p>
+              {(customErrorMessage || fieldState?.error) && (
+                <p className="text-danger m-0">
+                  {customErrorMessage ?? fieldState?.error?.message}
+                </p>
               )}
             </>
           )}

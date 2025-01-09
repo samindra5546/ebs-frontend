@@ -26,7 +26,7 @@ const VisaBookingList = () => {
   const [searchParam, setSearchParam] = useState({});
 
   const [isDateSelected, setIsDateSelected] = useState(false);
-  
+
   const [bookingId, setBookingId] = useState('');
   const [showPaymentHistoryTableModal, setShowPaymentHistoryTableModal] =
     useState(false);
@@ -236,18 +236,12 @@ const VisaBookingList = () => {
     {
       name: 'fromDate',
       label: 'From Date',
-      type: 'date',
-      fieldProps: {
-        disabled: !isDateSelected
-      }
+      type: 'date'
     },
     {
       name: 'toDate',
       label: 'To Date',
-      type: 'date',
-      fieldProps: {
-        disabled: !isDateSelected
-      }
+      type: 'date'
     }
   ];
 
@@ -311,3 +305,4 @@ const VisaBookingList = () => {
 };
 
 export default VisaBookingList;
+

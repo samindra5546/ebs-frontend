@@ -51,7 +51,7 @@ const StepFour = ({
     getValues,
     control,
     trigger,
-    formState: { errors, isValid, dirtyFields }
+    formState: { errors, dirtyFields }
   } = useHookForm({
     schema: stepFourSchema({
       defaultMarkup: dataGeneralPolicy?.defaultMarkup,
@@ -123,15 +123,7 @@ const StepFour = ({
       generalDiscount: discount
     };
 
-    // console.log('🚀 ~ onSubmit ~ payload:', payload);
     updateStep(payload);
-
-    // setFormData((prev) => {
-    //   const updatedData = { ...prev, stepFour: data };
-    //   updateStateAndSubmit({ data: updatedData });
-    //   return updatedData;
-    // });
-    // setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }));
   };
 
   const checkRefundPolicy = () => {
@@ -163,7 +155,17 @@ const StepFour = ({
   };
 
   function updateCentralState() {
-    setFormData((prev) => ({ ...prev, stepFour: getValues() }));
+    const refundPolicyId = getValues('refundPolicyId');
+    const childPolicyId = getValues('childPolicyIds');
+
+    setFormData((prev) => ({
+      ...prev,
+      stepFour: {
+        ...getValues(),
+        refundPolicyId: refundPolicyId ? Number(refundPolicyId) : '',
+        childPolicyIds: childPolicyId ? Number(childPolicyId) : ''
+      }
+    }));
   }
 
   useEffect(() => {
@@ -275,11 +277,7 @@ const StepFour = ({
                     <FormLabel title="Other Policy" />
                   </div>
                   <CustomEditor control={control} name="otherPolicy" />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.otherPolicy?.message}
-                    </p>
-                  )}
+                  
                 </div>
               </div>
             </div>

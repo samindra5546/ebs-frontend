@@ -23,6 +23,7 @@ const CheckBoxInputController = ({
             readOnly={readOnly}
             checked={value}
             onChange={onChange}
+            disabled={readOnly}
           />
 
           {!!activeText && (
