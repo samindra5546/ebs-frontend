@@ -82,7 +82,6 @@ const BookingReport = () => {
       controller: CustomDatePicker,
       required: false,
       inputProps: {
-        max: new Date(),
         dateOnly: true,
         hideLabel: true
       }
@@ -92,7 +91,6 @@ const BookingReport = () => {
       controller: CustomDatePicker,
       required: false,
       inputProps: {
-        max: new Date().setHours(23, 59, 59, 999),
         dateOnly: true,
         hideLabel: true
       }
@@ -135,6 +133,17 @@ const BookingReport = () => {
             ? moment(value).isSameOrAfter(
                 moment(schema?.parent?.bookingDateFrom)
               )
+            : true
+      ),
+    checkOutDate: yup
+      .string()
+      .optional()
+      .test(
+        'minCheckInDate',
+        'Check-out date must be greater than check-in date',
+        (value, schema) =>
+          !!value && !!schema?.parent?.checkInDate
+            ? moment(value).isAfter(moment(schema?.parent?.checkInDate))
             : true
       ),
     email: yup.string().trim().optional()

@@ -10,10 +10,10 @@ import FormLabel from '../../../shared/components/FormLabel';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import {
   CustomAdvanceSelect,
-  CustomDatePicker
+  CustomDatePicker,
+  CustomEditor
 } from '../../../shared/hook-form-components';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
-import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import {
   BOOKED_PACKAGES_LIST,
@@ -1394,7 +1394,7 @@ export const BookingFormBody = ({
                     Other Policy
                   </label>
                   <div className="col-lg-9">
-                    <MyJoditEditor
+                    <CustomEditor
                       value={otherPolicy ?? ''}
                       control={control}
                       name="otherPolicy"
@@ -1833,4 +1833,3 @@ function isNumber(value) {
 
   return false; // for all other cases like undefined or null etc.
 }
-
