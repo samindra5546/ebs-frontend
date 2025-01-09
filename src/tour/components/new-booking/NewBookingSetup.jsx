@@ -59,6 +59,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
     schema: getPackageBookingFormSchema(),
     defaultValues: packageBookingFormDefaultValues
   });
+  
   const nonInputVariablesInitial = {
     isPackageActivityBased: false,
     noOfTravelers: 1,

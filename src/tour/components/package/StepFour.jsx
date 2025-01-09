@@ -277,11 +277,7 @@ const StepFour = ({
                     <FormLabel title="Other Policy" />
                   </div>
                   <CustomEditor control={control} name="otherPolicy" />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.otherPolicy?.message}
-                    </p>
-                  )}
+                  
                 </div>
               </div>
             </div>
