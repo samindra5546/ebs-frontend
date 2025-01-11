@@ -193,7 +193,7 @@ const CustomSelect = ({
                     className={`form-select relative ${
                       error?.message && 'border-danger'
                     } ${!field.value && 'text-muted'}`}>
-                    <option value="" selected disabled>
+                    <option value="" selected hidden>
                       {placeholder || `Select...`}
                     </option>
                     {options?.length > 0 &&

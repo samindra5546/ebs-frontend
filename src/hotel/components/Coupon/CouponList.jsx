@@ -69,7 +69,7 @@ const CouponList = () => {
           paymentMethods.reduce((prev, curr) => [prev, '', curr]);
 
         return (
-          <div className="d-flex justify-content-center">
+          <div className="text-wrap">
             <TableCellLargeText cellValue={cellValue} />
           </div>
         );
