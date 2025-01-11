@@ -309,7 +309,6 @@ export function getPackageBookingFormSchema() {
         .test('max-trimmed-length', 'Maximum 1000 characters', (value) => {
           if (!value) return true;
           const plainText = value.replace(/<[^>]*>/g, '').replace(/\s+/g, '');
-          console.log(plainText);        
           return plainText.length <= 1000;
         })
         .notRequired(),
