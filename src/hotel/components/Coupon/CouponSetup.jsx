@@ -47,8 +47,10 @@ const CouponSetup = () => {
       code: yup
         .string()
         .trim()
-        .required('Code is required')
-        .max(50, "Code shouldn't be larger than 50 characters"),
+        .required('Coupon code is required')
+        .min(6, 'Coupon code can not be less than 6 characters')
+        .max(10, 'Coupon code can not be more than 10 characters')
+        .matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric'),
       discountRate: yup
         .number()
         .required('Discount rate is required')
