@@ -127,10 +127,6 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
     }
   );
 
-  const showErrorMessage = (errorMessage) => {
-    return errorMessage ? <p className="text-danger">{errorMessage}</p> : null;
-  };
-
   function handleDefaultMarkup(generalPolicy) {
     if (generalPolicy?.defaultMarkup >= 0) {
       setValue(
@@ -1199,7 +1195,6 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                         control={control}
                         name="otherPolicy"
                       />
-                      {showErrorMessage(errors?.otherPolicy?.message)}
                     </div>
                   </div>
                 </div>

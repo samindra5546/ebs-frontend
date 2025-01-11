@@ -1,5 +1,5 @@
 import React, { Fragment, useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom'; 
+import { useLocation } from 'react-router-dom';
 import PageTitle from '../../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../../shared/components/table/CustomTable';
 
@@ -8,14 +8,13 @@ import {
   TableCellLargeText
 } from '../../../../shared/components/table/CustomTableActions';
 
-
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../../shared/hooks/useUrlPagination';
-import { dateFormatterWithShortMonth} from '../../../../shared/utils/dateFormatter';
+import { dateFormatterWithShortMonth } from '../../../../shared/utils/dateFormatter';
 import { CancelActionComponent } from './CancelActionComponent';
 import { EmailActionComponent } from './EmailActionComponent';
 
-import { useGetQuery,usePostMutation } from '../../../../shared/api/Mutations';
+import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
 
 //import { yupResolver } from '@hookform/resolvers/yup';
 //import { validationSchema } from './ReservationValidation';
@@ -47,19 +46,15 @@ const ReservationListAdmin = () => {
   const [inquiryDateSelected, setInquiryDateSelected] = useState(null);
   const [SearchValues, setSearchValues] = useState(null);
 
-
-
-    /*const {
-      handleSubmit: handleSearchSubmit,
-      control: searchControl,
-      reset,
-      setValue
-    } = useHookForm({
-      defaultValues: SearchValues,
-      resolver: yupResolver(validationSchema)
-    });*/
- 
- 
+  /*const {
+    handleSubmit: handleSearchSubmit,
+    control: searchControl,
+    reset,
+    setValue
+  } = useHookForm({
+    defaultValues: SearchValues,
+    resolver: yupResolver(validationSchema)
+  });*/
 
   const bookingListAction = (row) => {
     const { bookingStatus } = row.original;
@@ -70,62 +65,63 @@ const ReservationListAdmin = () => {
         {bookingStatus === 'Cancel Requested' && (
           <CancelActionComponent data={row.original} refetch={refetch} />
         )}
-        {(row.original.isCustomerEmailFailed === true || row.original.isSupplierEmailFailed === true) && (
+        {(row.original.isCustomerEmailFailed === true ||
+          row.original.isSupplierEmailFailed === true) && (
           <EmailActionComponent data={row.original} refetch={refetch} />
         )}
       </div>
     );
   };
- 
-  
+
   const {
     mutate: SearchMutation,
-    isLoading:searchLoading ,
+    isLoading: searchLoading,
     refetch
   } = usePostMutation(`/bookings/search?pageNumber=${page}&pageSize=${size}`, {
     onSuccess: (res) => {
-        const { content, ...rest } = res.data;
-        setBookingData(content);  
-        setPagination(rest);
+      const { content, ...rest } = res.data;
+      setBookingData(content);
+      setPagination(rest);
     },
-    isDisableToaster:true
+    isDisableToaster: true
   });
 
   useEffect(() => {
-    if(page && size && SearchValues !=null){ 
-        if (searchCriteria) {
-          SearchMutation(searchCriteria)
-        }else{
-          SearchMutation(SearchValues);
-        }      
-     }
+    if (page && size && SearchValues != null) {
+      if (searchCriteria) {
+        SearchMutation(searchCriteria);
+      } else {
+        SearchMutation(SearchValues);
+      }
+    }
   }, [page, size, searchCriteria, SearchValues]);
 
   useEffect(() => {
-    setSearchValues ({bookingNumber: null,
+    setSearchValues({
+      bookingNumber: null,
       customerName: null,
       customerPhone: null,
       propertyName: null,
       bookingStatus: [],
       fromDate: null,
       toDate: null,
-      dateType: null,
-    })
+      dateType: null
+    });
   }, []);
 
+  const { data: bookingStatusDropdown } = useGetQuery(
+    ['bookingStatusDropdown'],
+    '/bookings/statuses',
+    {
+      enabled: SearchValues == null,
+      select: (data) =>
+        data?.map((item) => ({
+          label: item?.name,
+          value: item?.id
+        }))
+    }
+  );
 
-  const { data: bookingStatusDropdown} = useGetQuery( ['bookingStatusDropdown'],'/bookings/statuses',  {
-    enabled: SearchValues == null, 
-    select: (data) =>
-      data?.map((item) => ({
-        label: item?.name,
-        value: item?.id,
-      })) 
-  } );
-
- 
-
- 
   const columnsData = [
     {
       key: 'bookingNumber',
@@ -202,6 +198,11 @@ const ReservationListAdmin = () => {
       }
     },
     {
+      key: 'noOfRooms',
+      header: () => <span>Number of Room(s)</span>,
+      cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
+    },
+    {
       key: 'noOfNights',
       header: () => <span>Night(s)</span>,
       cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
@@ -257,15 +258,17 @@ const ReservationListAdmin = () => {
       fromDate,
       toDate,
       dateType
-    } = formDataSearch;
-   
+    } = formDataSearch || {};
+
     const newSearchCriteria = {
       bookingNumber: bookingNumber,
       customerName: customerName,
       customerPhone: customerPhone,
       propertyName: propertyName,
-      bookingStatus: bookingStatus ? bookingStatus.map((item) => item?.value) : [],
-      dateType: dateType? parseInt(dateType) : null,
+      bookingStatus: bookingStatus
+        ? bookingStatus.map((item) => item?.value)
+        : [],
+      dateType: dateType ? parseInt(dateType) : null,
       fromDate: fromDate,
       toDate: toDate === null ? fromDate : toDate
     };
@@ -285,12 +288,11 @@ const ReservationListAdmin = () => {
     setShowModal(false);
   };
 
-  const { columnData } = useTableColumn({ columnsData })
-
+  const { columnData } = useTableColumn({ columnsData });
 
   function onSubmit(values) {
-    onSubmitSearch(values)
-  //  handleSearchSubmit(onSubmitSearch)
+    onSubmitSearch(values);
+    //  handleSearchSubmit(onSubmitSearch)
   }
 
   const advanceSearchFields = [
@@ -336,7 +338,7 @@ const ReservationListAdmin = () => {
         { label: 'Check In', value: 2 },
         { label: 'Check Out', value: 3 }
       ],
-      type: 'select', 
+      type: 'select',
       fieldProps: {
         handleChange: (event, handler, action) => {
           if (action?.action == 'clear') {
@@ -371,10 +373,8 @@ const ReservationListAdmin = () => {
         disabled: !isDateSelected
       }
     }
-
   ];
 
-  
   return (
     <Fragment>
       <PageTitle
@@ -384,7 +384,7 @@ const ReservationListAdmin = () => {
       />
 
       <CustomTable
-        serverPagination        
+        serverPagination
         fieldArray={advanceSearchFields}
         isLoading={searchLoading}
         onSearch={onSubmit}

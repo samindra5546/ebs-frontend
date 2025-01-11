@@ -14,15 +14,14 @@ export const ReservationModal = ({
   editDataId,
   refetch
 }) => {
-
-  const {
-    mutate: PutBookingMutation,
-  } = useHotelPatch(`/bookings/${editDataId}`, {
-    onSuccess: (response) => {
-      setShowModal(false);
+  const { mutate: PutBookingMutation } = useHotelPatch(
+    `/bookings/${editDataId}`,
+    {
+      onSuccess: (response) => {
+        setShowModal(false);
+      }
     }
-  });
-
+  );
 
   const { handleSubmit, control } = useHookForm({
     resolver: yupResolver(hotelReferenceSchema)
@@ -33,7 +32,7 @@ export const ReservationModal = ({
       //id: editDataId,
       hotelReference: formData?.hotelReference
     };
-    PutBookingMutation({ 
+    PutBookingMutation({
       ...payload
     });
   };
@@ -94,6 +93,14 @@ export const ReservationModal = ({
               {editData?.smokingAllowed ? <p>Smoking</p> : <p>Non-Smoking</p>}
             </Col>
           </Row>
+          {editData?.cancellationReason?.length > 0 && (
+            <Row className="mb-3">
+              <h4 className="border-bottom">Cancellation Reason</h4>
+              <Col md={4}>
+                <p>{editData?.cancellationReason}</p>
+              </Col>
+            </Row>
+          )}
           {editData?.remarks && (
             <Row className="mb-3">
               <h4 className="border-bottom">Remarks</h4>
