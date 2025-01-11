@@ -194,6 +194,7 @@ const SpecialCouponSetup = () => {
                     min={couponId || isSubmitted ? null : new Date()}
                     format="dd-MMM-yyyy - HH:mm"
                     isClearable
+                    isOKEnabled
                   />
                 </div>
               </div>
@@ -223,6 +224,7 @@ const SpecialCouponSetup = () => {
                     }
                     format="dd-MMM-yyyy - HH:mm"
                     isClearable
+                    isOKEnabled
                   />
                 </div>
               </div>
@@ -248,6 +250,7 @@ const SpecialCouponSetup = () => {
                     showTimeInput
                     min={couponId || isSubmitted ? null : new Date()}
                     format="dd-MMM-yyyy - HH:mm"
+                    isOKEnabled
                   />
                 </div>
               </div>
@@ -277,6 +280,7 @@ const SpecialCouponSetup = () => {
                         : new Date()
                     }
                     format="dd-MMM-yyyy - HH:mm"
+                    isOKEnabled
                   />
                 </div>
               </div>
