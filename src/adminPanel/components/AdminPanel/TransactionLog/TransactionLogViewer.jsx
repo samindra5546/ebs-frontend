@@ -120,7 +120,8 @@ const TransactionLogViewer = ({
                     <div className="d-flex">
                       {!!log?.TotalUploadTimeInMilliseconds && (
                         <p className="m-0 me-2">
-                          (<strong>{log?.TotalUploadTimeInMilliseconds}</strong>) -
+                          (<strong>{log?.TotalUploadTimeInMilliseconds}</strong>
+                          ){' - '}
                         </p>
                       )}
                       {!!log?.StatusCode && (
@@ -130,7 +131,7 @@ const TransactionLogViewer = ({
                       )}
                       <p className="m-0">
                         {!!log?.UploadTime &&
-                          moment(log?.UploadTime).format(
+                          moment(log?.UploadTime.slice(0, 22)).format(
                             'DD MMM YYYY - hh:mm:ss A'
                           )}
                       </p>

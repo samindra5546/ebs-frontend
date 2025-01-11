@@ -85,6 +85,7 @@ const DynamicDiscount = lazy(() => import('./pages/DynamicDiscount.jsx'));
 const InsuranceRequest = lazy(() => import('./pages/InsuranceRequest.jsx'));
 const SupplierAddOn = lazy(() => import('./pages/SupplierAddOn.jsx'));
 const EmiReport = lazy(() => import('./pages/EmiReport.jsx'));
+const CouponReport = lazy(() => import('./pages/CouponReport.jsx'));
 //#endregion
 
 const FlightRoutes = [
@@ -295,6 +296,10 @@ const FlightRoutes = [
   {
     path: 'emi-report',
     element: <EmiReport />
+  },
+  {
+    path: 'coupon-report',
+    element: <CouponReport />
   }
 ];
 

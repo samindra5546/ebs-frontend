@@ -109,6 +109,7 @@ const Company = () => {
         .string()
         .required('Address two is required')
         .max(200, 'Address two should be less than 200 characters'),
+      websiteAddress: yup.string().trim().notRequired(),
       logo: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -199,6 +200,9 @@ const Company = () => {
         height: CompanyImageWidthHeight,
         aspectRatio: CompanyImageWidth / CompanyImageWidthHeight
       }
+    },
+    {
+      name: 'websiteAddress'
     }
   ];
 
@@ -311,6 +315,9 @@ const Company = () => {
     {
       field: 'addressSecondLine',
       headerName: 'Address 2'
+    },
+    {
+      field: 'websiteAddress'
     },
     {
       field: 'Actions',

@@ -27,7 +27,7 @@ const CreateTransactionReport = ({ fields }) => {
     defaultValues: {
       postingStatus: 'both',
       postingType: '',
-      dateFilter: 'vd',
+      // dateFilter: 'vd',
       userId: '',
       fromDate: new Date(),
       toDate: new Date()

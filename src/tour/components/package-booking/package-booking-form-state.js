@@ -200,7 +200,7 @@ export function getPackageBookingFormSchema() {
       noOfNights: yup
         .number()
         .min(1, 'Minimum number of nights is 1')
-        .max(999, 'Maximum is 999')
+        .max(999, 'Maximum 999 nights')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid data')
         .when(['activityDuration'], {

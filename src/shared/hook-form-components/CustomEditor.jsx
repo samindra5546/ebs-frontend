@@ -1,5 +1,6 @@
 import JoditEditor from 'jodit-react';
 import React, { useMemo } from 'react';
+import { clean } from '../utils/cleanHTML';
 
 function CustomEditor({ value, onChange }) {
   return <RootRichtextEditor value={value} onChange={onChange} />;
@@ -50,8 +51,9 @@ export const RootRichtextEditor = ({ value = '', onChange = () => {} }) => {
       showTooltip: true,
       showTooltipDelay: 100,
       askBeforePasteHTML: false,
-      askBeforePasteFromWord: true,
-      limitChars: 1000
+      limitChars: 1000,
+      askBeforePasteFromWord: false,
+      enter: 'BR'
     }),
     []
   );
@@ -60,13 +62,7 @@ export const RootRichtextEditor = ({ value = '', onChange = () => {} }) => {
     <JoditEditor
       value={value}
       config={editorConfig}
-      onBlur={(newContent) => {
-        if (newContent !== '<p><br></p>') {
-          onChange(newContent);
-        } else {
-          onChange('');
-        }
-      }}
+      onBlur={(newContent) => onChange(clean(newContent))}
     />
   );
 };

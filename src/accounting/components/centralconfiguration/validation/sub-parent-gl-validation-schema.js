@@ -3,10 +3,10 @@ const SubParentGlValidationSchema = yup
   .object({
     actualAccountNo: yup
       .string()
-      .required('GL code is required')
+      .required('Actual GL code is required')
       .matches(/^[0-9]*$/, 'only number allowed')
       .max(12, 'Maximum 12 digits allowed')
-      .min(9, 'Minimum 9 digits required'),
+      .min(8, 'Minimum 8 digits required'),
     accNo: yup
       .string()
       .required('GL code is required')
@@ -25,7 +25,7 @@ const SubParentGlValidationSchema = yup
     accStatus: yup.boolean().required('This field is mandatory'),
     accParent: yup
       .string()
-      .required('GL code is required')
+      .required('Parent GL code is required')
       .matches(/^[0-9]*$/, 'only number allowed')
       .max(5, 'Enter exact 5 numbers')
       .min(5, 'Enter exact 5 numbers'),
@@ -58,7 +58,11 @@ const SubParentGlValidationSchema = yup
     // yup
     //   .number()
     //   .transform((value) => (isNaN(value) ? undefined : value)),
-    accCurrCode: yup.string().trim().required('Currency is required')
+    accCurrCode: yup.string().trim().required('Currency is required'),
+    statementType: yup
+      .number()
+      .transform((value) => (isNaN(value) ? undefined : value))
+      .required('Statement type is required')
     // accountCategoryId: yup
     //   .number()
     //   .transform((value) => (isNaN(value) ? undefined : value))
@@ -88,7 +92,11 @@ export const SubParentGlValidationSchemaForUpdate = yup
         }
         return true; // If isReconGL is false, reconGLFor is not required
       }),
-    accStatus: yup.boolean().required('This field is mandatory')
+    accStatus: yup.boolean().required('This field is mandatory'),
+    statementType: yup
+      .number()
+      .transform((value) => (isNaN(value) ? undefined : value))
+      .required('Statement type is required')
   })
 
   .required();

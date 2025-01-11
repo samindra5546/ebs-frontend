@@ -1,5 +1,5 @@
 # Build stage
-FROM node:lts-alpine as builder
+FROM node:lts-alpine AS builder
 WORKDIR /app
 COPY package.json ./
 RUN yarn install
@@ -7,7 +7,7 @@ COPY . .
 RUN yarn run build
 
 # Run stage
-FROM node:lts-alpine as runner
+FROM node:lts-alpine AS runner
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=builder /app/build /app
