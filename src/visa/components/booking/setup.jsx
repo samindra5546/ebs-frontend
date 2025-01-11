@@ -1,8 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import { Tab, Tabs } from 'react-bootstrap';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
-import { Tab, Tabs } from 'react-bootstrap';
 import { toast } from 'react-toastify';
 import {
   useGetQuery,
@@ -20,12 +20,12 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components';
 import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import { useDebounce } from '../../../shared/hooks/useDebounce';
 import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
-import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -721,11 +721,6 @@ const VisaBookingSetup = () => {
                                 control={control}
                                 name="termsAndCondition"
                               />
-                              {errors && (
-                                <p className="text-danger m-0">
-                                  {errors.termsAndCondition?.message}
-                                </p>
-                              )}
                             </div>
                           </div>
                           <div className="col-lg-12">
