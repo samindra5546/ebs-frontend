@@ -244,11 +244,7 @@ export const ChildPolicySetup = () => {
                       control={control}
                       name="description"
                     />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.description?.message}
-                      </p>
-                    )}
+                    
                   </div>
                 </div>
 
