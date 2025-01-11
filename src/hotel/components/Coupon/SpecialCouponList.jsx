@@ -58,22 +58,22 @@ const SpecialCouponList = () => {
       header: () => <span>Max discount</span>
     },
     {
-      key: 'validFrom',
+      key: 'activationStart',
       header: () => <span>Reservation from</span>
       // cell: (p) => dateFormatterWithTime(p.getValue())
     },
     {
-      key: 'validTo',
+      key: 'activationEnd',
       header: () => <span>Reservation to</span>
       // cell: (p) => dateFormatterWithTime(p.getValue())
     },
     {
-      key: 'activationStart',
+      key: 'validFrom',
       header: () => <span>Check In From</span>
       // cell: (p) => dateFormatterWithTime(p.getValue())
     },
     {
-      key: 'activationEnd',
+      key: 'validTo',
       header: () => <span>Check In To</span>
       // cell: (p) => dateFormatterWithTime(p.getValue())
     },

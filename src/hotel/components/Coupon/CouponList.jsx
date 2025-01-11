@@ -90,43 +90,6 @@ const CouponList = () => {
       )
     },
     {
-      key: 'valid',
-      header: () => <span>Check-in from/ Check-in To</span>,
-      cell: ({ row }) => {
-        return (
-          <div>
-            <div>
-              <WithToolTip text="Check-in from">
-                <div className="d-flex gap-2 align-items-center justify-content-center">
-                  {row?.original?.validFrom && (
-                    <>
-                      <i className="fa-regular fa-calendar text-secondary"></i>
-                      <span>
-                        {dateFormatterWithTime(row.original.validFrom)}
-                      </span>
-                    </>
-                  )}
-                </div>
-              </WithToolTip>
-            </div>
-            <div className="mt-2">
-              <WithToolTip text="Check-in To">
-                <div className="d-flex gap-2 align-items-center justify-content-center">
-                  {row?.original?.validTo && (
-                    <>
-                      <i className="text-secondary fa-solid fa-calendar"></i>
-
-                      <span>{dateFormatterWithTime(row.original.validTo)}</span>
-                    </>
-                  )}
-                </div>
-              </WithToolTip>
-            </div>
-          </div>
-        );
-      }
-    },
-    {
       key: 'activation',
       header: () => <span>Reservation From/ Reservation To</span>,
       cell: ({ row }) => {
@@ -156,6 +119,43 @@ const CouponList = () => {
                       <span>
                         {dateFormatterWithTime(row.original.activationEnd)}
                       </span>
+                    </>
+                  )}
+                </div>
+              </WithToolTip>
+            </div>
+          </div>
+        );
+      }
+    },
+    {
+      key: 'valid',
+      header: () => <span>Check-in from/ Check-in To</span>,
+      cell: ({ row }) => {
+        return (
+          <div>
+            <div>
+              <WithToolTip text="Check-in from">
+                <div className="d-flex gap-2 align-items-center justify-content-center">
+                  {row?.original?.validFrom && (
+                    <>
+                      <i className="fa-regular fa-calendar text-secondary"></i>
+                      <span>
+                        {dateFormatterWithTime(row.original.validFrom)}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </WithToolTip>
+            </div>
+            <div className="mt-2">
+              <WithToolTip text="Check-in To">
+                <div className="d-flex gap-2 align-items-center justify-content-center">
+                  {row?.original?.validTo && (
+                    <>
+                      <i className="text-secondary fa-solid fa-calendar"></i>
+
+                      <span>{dateFormatterWithTime(row.original.validTo)}</span>
                     </>
                   )}
                 </div>
