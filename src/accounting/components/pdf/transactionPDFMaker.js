@@ -238,7 +238,7 @@ const transactionPDFMaker = ({
               {
                 text: `Posting Status: ${
                   prePostingTransactionId > 0
-                    ? ' Un Posted'
+                    ? ' Unposted'
                     : transactionMasterId > 0
                       ? ' Posted'
                       : ''

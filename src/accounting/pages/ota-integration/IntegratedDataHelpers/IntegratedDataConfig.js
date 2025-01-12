@@ -26,9 +26,9 @@ export const VoucherTypeAndParticularMapsColumns = [
   { name: 'Voucher Particular ID', accessor: 'voucherParticularId' },
 
   { name: 'Posting Key ID', accessor: 'id', objectKey: 'postingKey' },
-  { name: 'Posting Key', accessor: 'name' , objectKey: 'postingKey'},
+  { name: 'Posting Key', accessor: 'name', objectKey: 'postingKey' },
   { name: 'SPGL ID', accessor: 'id', objectKey: 'glIndicator' },
-  { name: 'SPGL', accessor: 'indicator', objectKey: 'glIndicator'},
+  { name: 'SPGL', accessor: 'indicator', objectKey: 'glIndicator' },
   {
     name: 'Voucher Particular Name',
     accessor: 'name',
@@ -91,7 +91,8 @@ export const voucherTypeDeleteEndpoint = API.DEL_VOUCHER_TYPE;
 export const voucherTypeParticularDeleteEndpoint =
   API.DEL_VOUCHER_TYPE_PARTICULAR;
 export const COA_ParticularDeleteEndpoint =
-  API.DEL_VOUCHER_PARTICULAR_GL_MAP_API;
+  // API.DEL_VOUCHER_PARTICULAR_GL_MAP_API;
+  API.ADD_PARTICULAR_WISE_GL;
 
 // Update Operation
 export const opsUpdateEndpoint = API.UPDATE_OPERATION;
@@ -107,5 +108,6 @@ export const voucherTypeCreateEndpoint = API.ADD_VOUCHER_TYPE;
 export const voucherTypeParticularCreateEndpoint =
   API.ADD_VOUCHER_TYPE_PARTICULAR;
 export const COA_ParticularCreateEndpoint =
-  API.ADD_VOUCHER_PARTICULAR_GL_MAP_API;
+  // API.ADD_VOUCHER_PARTICULAR_GL_MAP_API;
+  API.ADD_PARTICULAR_WISE_GL;
 

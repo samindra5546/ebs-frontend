@@ -35,7 +35,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
     entryDate,
     postingUser,
     postingDate,
-    prePostingTransactionId,
+    prePostingTrnsactionId,
     transactionMasterId,
     voucherCategory
     // clearingDate
@@ -84,7 +84,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
   const _handleSubmit = (data) => {
     const payload = {
       ...data,
-      prePostingTransactionId: prePostingTransactionId,
+      prePostingTransactionId: prePostingTrnsactionId,
       transactionNo: transNo?.trim()
     };
 
@@ -93,7 +93,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
   const onSubmit = (data) => {
     const payload = {
       ...data,
-      id: prePostingTransactionId
+      id: prePostingTrnsactionId
     };
     updateVoucherPosting(payload);
   };
@@ -108,7 +108,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
     entryDate,
     postingBy: postingUser,
     postingDate,
-    prePostingTransactionId,
+    prePostingTrnsactionId,
     transactionMasterId,
     voucherCategory
   });
@@ -139,7 +139,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
         <InvoiceCommonDetails
           transNo={transNo}
           transDate={transDate}
-          prePostingTransactionId={prePostingTransactionId}
+          prePostingTransactionId={prePostingTrnsactionId}
           transactionMasterId={transactionMasterId}
           cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}
           totalDrCrAmount={totalDrCrAmount}
@@ -179,3 +179,4 @@ export default function ViewPostedUnPostedInvoiceDetails({
     </Fragment>
   );
 }
+
