@@ -292,7 +292,11 @@ export default function EmiConfigurationPage() {
                         <hr />
                       </div>
                       <div>
-                        <EmiPaymentFormTable control={control} watch={watch} />
+                        <EmiPaymentFormTable
+                          control={control}
+                          watch={watch}
+                          disabled={!!configId}
+                        />
                         {!!errors?.emiConfigurationDetails?.root && (
                           <p className="text-danger mb-4 mx-2">
                             {errors?.emiConfigurationDetails?.root?.message}
