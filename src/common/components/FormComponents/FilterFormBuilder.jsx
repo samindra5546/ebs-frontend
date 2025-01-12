@@ -20,7 +20,8 @@ const FilterFormBuilder = ({
       title: filterButtonText,
       className: 'btn btn-primary px-3'
     }
-  ]
+  ],
+  mutate
 }) => {
   const { setPage } = useUrlPagination();
   const { control, handleSubmit, reset, setValue } = useForm({
@@ -47,6 +48,7 @@ const FilterFormBuilder = ({
 
     setQueryFilters(searchQuery);
     setPage(1);
+    mutate();
   };
 
   const onFormReset = () => {
