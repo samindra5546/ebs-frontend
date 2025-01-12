@@ -112,7 +112,7 @@ const CouponList = () => {
             <div className="mt-2">
               <WithToolTip text="Reservation To">
                 <div className="d-flex gap-2 align-items-center justify-content-center">
-                  {row.original.activationEnd && (
+                  {row?.original?.activationEnd && (
                     <>
                       <i className="text-secondary fa-solid fa-calendar"></i>
 
