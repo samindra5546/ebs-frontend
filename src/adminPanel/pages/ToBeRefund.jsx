@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
@@ -16,6 +16,7 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { prettyDateTime } from '../../utilities/dateFormatter';
 import { formatNum } from '../../utilities/helperUtils';
 import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
+import adminPanelAPI from '../helpers/adminPanelAPI';
 
 const ToBeRefund = () => {
   const [searchQueryFilter, setSearchQueryFilter] = useState('');
@@ -23,16 +24,18 @@ const ToBeRefund = () => {
   const navigate = useNavigate();
 
   const {
-    data: { data: allToBeRefund = {} } = {},
-    isLoading: isAllToBeRefundLoading
-  } = useQuery(
-    [
+    mutate,
+    isLoading: isAllToBeRefundLoading,
+    data: { data: { data: allToBeRefund = {} } = {} } = {}
+  } = useMutation(() =>
+    adminPanelAPI.get(
       `/api/ManualRefund/GetAllToBeRefund?PageNumber=${page}&PageSize=${size}&${searchQueryFilter}`
-    ],
-    {
-      enabled: !!searchQueryFilter
-    }
+    )
   );
+
+  useEffect(() => {
+    !!searchQueryFilter && mutate();
+  }, [page, size, mutate]);
 
   const { data: { data: serviceOptions = [] } = {} } = useQuery([
     '/api/ManualRefund/GetDropdownForService'
@@ -256,6 +259,7 @@ const ToBeRefund = () => {
             filterButtonText="Search"
             submitActionButtons={submitActionButtons}
             reportDonwloadhandler={reportDonwloadhandler}
+            mutate={mutate}
           />
         </div>
       </div>

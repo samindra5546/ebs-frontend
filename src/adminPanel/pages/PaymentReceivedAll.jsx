@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -9,10 +9,10 @@ import PaymentAdvanceFilter from '../components/AdminPanel/PaymentReceivedAll/Pa
 import PaymentEmailModal from '../components/AdminPanel/PaymentReceivedAll/PaymentEmailModal';
 import PaymentReceivedAllTable from '../components/AdminPanel/PaymentReceivedAll/PaymentReceivedAllTable';
 import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
+import adminPanelAPI from '../helpers/adminPanelAPI';
 
 const PaymentReceivedAll = () => {
-  const { page, size, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
+  const { page, size, setPage, setSize } = useUrlPagination();
 
   const [queryFilters, setQueryFilters] = useState('');
   const [paymentModalShow, setPaymentModalShow] = useState(false);
@@ -100,20 +100,19 @@ const PaymentReceivedAll = () => {
   ];
 
   const {
-    data: { data: paymentReceivedAllData = {} } = {},
+    mutate,
     isLoading: paymentReceivedAllLoading,
+    data: { data: { data: paymentReceivedAllData = {} } = {} } = {},
     refetch: refetchPaymentReceivedAll
-  } = useQuery(
-    [
+  } = useMutation(() =>
+    adminPanelAPI.get(
       `/api/PaymentReceive/GetPaymentDetails?PageNumber=${page}&PageSize=${size}&${queryFilters}`
-    ],
-    {
-      enabled: !!queryFilters,
-      onSuccess: ({ response = {} }) => {
-        rollbackPageByRecords(response?.totalRecords);
-      }
-    }
+    )
   );
+
+  useEffect(() => {
+    !!queryFilters && mutate();
+  }, [page, size, mutate]);
 
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType, searchQuery) => {
@@ -160,6 +159,7 @@ const PaymentReceivedAll = () => {
                 searchFields={searchFields}
                 setQueryFilters={setQueryFilters}
                 reportDonwloadhandler={reportDonwloadhandler}
+                mutate={mutate}
               />
             </div>
 
