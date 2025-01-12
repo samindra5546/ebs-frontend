@@ -5,10 +5,11 @@ import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import { VisaServiceCreationStepOne } from './form-step-components/visa-service-creation-step-one.component';
 import { VisaServiceCreationStepTwo } from './form-step-components/visa-service-creation-step-two.component';
+import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 
 const COLOR_CODE = '#362465';
 const stepData = [
-  { id: 1, name: 'Setup and Payment' },
+  { id: 1, name: 'Setup and Pricing' },
   { id: 2, name: 'Guidelines' }
 ];
 
@@ -63,6 +64,7 @@ const VisaServiceCreationSetup = () => {
   ];
 
   const StepFormComponent = () => {
+    scrollToTopOnAction();
     return stepForms[step - 1];
   };
 
