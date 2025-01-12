@@ -560,7 +560,8 @@ export const UpdateCOAParticularForm = ({
                   dataLabel={'accountNo'}
                   dataValue={'accountNo'}
                   asyncOptionsUrl={
-                    API.GlCode + `?allowedTransaction=A&isActive=true&glCode=`
+                    API.GlCode +
+                    `?allowedTransaction=A&isActive=true&isReconGL=false&glCode=`
                   }
                   getSelectedValue={getSelectedValueSubGL}
                 />
@@ -630,6 +631,7 @@ export const UpdateCOAParticularForm = ({
         getItemFromParentGlTable={getItemFromModalTable}
         status={true}
         hasScrollAnimation={false}
+        customQuery="&isReconGL=false"
         {...(activeCategory === 'c' && { allowedTransaction: 'A' })}
       />
     </div>
