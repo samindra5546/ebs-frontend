@@ -75,7 +75,7 @@ const InvoiceCommonDetails = ({
               {transDate ? dateFormatterUTC(transDate) : ''} &emsp;
               <span className="fw-bolder">Posting Status:</span>
               {prePostingTransactionId > 0
-                ? ' Un Posted'
+                ? ' Unposted'
                 : transactionMasterId > 0
                   ? ' Posted'
                   : ''}
