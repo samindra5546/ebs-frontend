@@ -90,6 +90,45 @@ const CouponList = () => {
       )
     },
     {
+      key: 'activation',
+      header: () => <span>Reservation From/ Reservation To</span>,
+      cell: ({ row }) => {
+        return (
+          <div>
+            <div>
+              <WithToolTip text="Reservation From">
+                <div className="d-flex gap-2 align-items-center justify-content-center">
+                  {row?.original?.activationStart && (
+                    <>
+                      <i className="fa-regular fa-calendar text-secondary"></i>
+                      <span>
+                        {dateFormatterWithTime(row.original.activationStart)}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </WithToolTip>
+            </div>
+            <div className="mt-2">
+              <WithToolTip text="Reservation To">
+                <div className="d-flex gap-2 align-items-center justify-content-center">
+                  {row?.original?.activationEnd && (
+                    <>
+                      <i className="text-secondary fa-solid fa-calendar"></i>
+
+                      <span>
+                        {dateFormatterWithTime(row.original.activationEnd)}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </WithToolTip>
+            </div>
+          </div>
+        );
+      }
+    },
+    {
       key: 'valid',
       header: () => <span>Check-in from/ Check-in To</span>,
       cell: ({ row }) => {
@@ -117,45 +156,6 @@ const CouponList = () => {
                       <i className="text-secondary fa-solid fa-calendar"></i>
 
                       <span>{dateFormatterWithTime(row.original.validTo)}</span>
-                    </>
-                  )}
-                </div>
-              </WithToolTip>
-            </div>
-          </div>
-        );
-      }
-    },
-    {
-      key: 'activation',
-      header: () => <span>Reservation From/ Reservation To</span>,
-      cell: ({ row }) => {
-        return (
-          <div>
-            <div>
-              <WithToolTip text="Reservation From">
-                <div className="d-flex gap-2 align-items-center justify-content-center">
-                  {row?.original?.activationStart && (
-                    <>
-                      <i className="fa-regular fa-calendar text-secondary"></i>
-                      <span>
-                        {dateFormatterWithTime(row.original.activationStart)}
-                      </span>
-                    </>
-                  )}
-                </div>
-              </WithToolTip>
-            </div>
-            <div className="mt-2">
-              <WithToolTip text="Reservation To">
-                <div className="d-flex gap-2 align-items-center justify-content-center">
-                  {row.original.activationEnd && (
-                    <>
-                      <i className="text-secondary fa-solid fa-calendar"></i>
-
-                      <span>
-                        {dateFormatterWithTime(row.original.activationEnd)}
-                      </span>
                     </>
                   )}
                 </div>
