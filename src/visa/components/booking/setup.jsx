@@ -99,7 +99,9 @@ const VisaBookingSetup = () => {
     '/visaBooking/supplier/dropDown',
     {
       select: (res) =>
-        res?.map((item) => ({ label: item?.displayName, value: item?.id }))
+        res
+          ?.filter((item) => item.isActive)
+          ?.map((item) => ({ label: item?.displayName, value: item?.id }))
     }
   );
   const { data: deliveryModes } = useGetQuery(
@@ -623,6 +625,7 @@ const VisaBookingSetup = () => {
                               label="Supplier Name"
                               placeholder="Select Supplier Name"
                               options={suppliers}
+                              conditions={bookingId && { disabled:true, readOnly: true }}
                               isRequired
                             />
                           </div>
