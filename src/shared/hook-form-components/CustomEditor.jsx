@@ -51,8 +51,7 @@ export const RootRichtextEditor = ({ value = '', onChange = () => {} }) => {
       showTooltip: true,
       showTooltipDelay: 100,
       askBeforePasteHTML: false,
-      askBeforePasteFromWord: false,
-      enter: 'BR'
+      askBeforePasteFromWord: false
     }),
     []
   );
@@ -67,3 +66,4 @@ export const RootRichtextEditor = ({ value = '', onChange = () => {} }) => {
 };
 
 export default CustomEditor;
+
