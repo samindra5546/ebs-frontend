@@ -1,5 +1,5 @@
 import React, { Fragment, useState } from 'react';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+// import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
@@ -8,11 +8,11 @@ import { VisaServiceCreationStepTwo } from './form-step-components/visa-service-
 
 const COLOR_CODE = '#362465';
 const stepData = [
-  { id: 1, name: 'Step One', Description: 'Setup and Payment' },
-  { id: 2, name: 'Step Two', Description: 'Guidelines' }
+  { id: 1, name: 'Setup and Payment' },
+  { id: 2, name: 'Guidelines' }
 ];
 
- const VisaServiceCreationSetup = () => {
+const VisaServiceCreationSetup = () => {
   const { state } = useLocation();
   const visaService = state?.visaService;
 
@@ -126,30 +126,31 @@ const StepCountComponent = ({
               {item.id}
             </span>
 
-            <OverlayTrigger
+            {/* enable OverlayTrigger if the tooltip is needed */}
+            {/* <OverlayTrigger
               placement="top"
               overlay={
                 <Tooltip placement="top" className="in" id="tooltip-top">
                   {' '}
                   {item.Description}
                 </Tooltip>
-              }>
-              <span
-                style={{
-                  marginLeft: '10px',
-                  fontWeight: isActive ? 'bold' : 'normal'
-                }}>
-                {item.name}
-                <span className={`${step - 1 < index + 1 && 'invisible'} ms-1`}>
-                  &gt;
-                </span>
+              }> */}
+            <span
+              style={{
+                marginLeft: '10px',
+                fontWeight: isActive ? 'bold' : 'normal'
+              }}>
+              {item.name}
+              <span className={`${step - 1 < index + 1 && 'invisible'} ms-1`}>
+                &gt;
               </span>
-            </OverlayTrigger>
+            </span>
+            {/* </OverlayTrigger> */}
           </div>
         );
       })}
     </div>
   );
 };
-export default VisaServiceCreationSetup
+export default VisaServiceCreationSetup;
 

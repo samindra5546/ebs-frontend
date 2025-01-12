@@ -39,8 +39,8 @@ export const RootRichtextEditor = ({ value = '', onChange = () => {} }) => {
 
   const editorConfig = useMemo(
     () => ({
-      minHeight: 250,
-      maxHeight: 400,
+      minHeight: 450,
+      maxHeight: 500,
       buttons: editorButtons,
       buttonsXS: editorButtons,
       buttonsSM: editorButtons,
