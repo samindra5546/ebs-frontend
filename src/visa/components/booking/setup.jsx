@@ -94,16 +94,17 @@ const VisaBookingSetup = () => {
     { searchText: inquiryNum }
   );
 
+  const formatSuppliers = (res, filterActive = false) => {
+    return res
+      ?.filter((item) => (filterActive ? item.isActive : true))
+      ?.map((item) => ({ label: item?.displayName, value: item?.id }));
+  };
+
   const { data: suppliers } = useGetQuery(
-    ['suppliers'],
+    ['suppliers', bookingId],
     '/visaBooking/supplier/dropDown',
     {
-      select: (res) =>
-        !bookingId
-          ? res
-              ?.filter((item) => item.isActive)
-              ?.map((item) => ({ label: item?.displayName, value: item?.id }))
-          : res?.map((item) => ({ label: item?.displayName, value: item?.id }))
+      select: (res) => formatSuppliers(res, !bookingId)
     }
   );
   const { data: deliveryModes } = useGetQuery(
