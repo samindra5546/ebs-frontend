@@ -108,7 +108,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 {
                   text: `Posting Status: ${
                     master?.prePostingTrnsactionId > 0
-                      ? ' Un Posted'
+                      ? ' Unposted'
                       : master?.transactionMasterId > 0
                         ? ' Posted'
                         : ''

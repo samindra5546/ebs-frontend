@@ -497,9 +497,9 @@ export const UpdateCOAParticularForm = ({
               </div>
             </div>
 
-            <div className="row mt-3">
+            <div className="row mt-3 d-none">
               <div className="position-relative ">
-                <CommonInputFields
+                {/* <CommonInputFields
                   label={'GL:'}
                   type={'autocomplete'}
                   name={'chartOfParentAccountNumber'}
@@ -526,11 +526,19 @@ export const UpdateCOAParticularForm = ({
                       setActiveCategory('p');
                     }}
                   />
-                </Button>
+                </Button> */}
+
+                <CommonInputFields
+                  label={'GL:'}
+                  type={'text'}
+                  name={'chartOfParentAccountNumber'}
+                  control={control}
+                  disabled
+                />
               </div>
             </div>
 
-            <div className="row ">
+            <div className="row d-none">
               <CommonInputFields
                 label={'GL Name:'}
                 type={'text'}
