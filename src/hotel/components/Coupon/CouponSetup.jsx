@@ -380,6 +380,7 @@ const CouponSetup = () => {
                     showTimeInput
                     min={currentValue?.activationStart || new Date()}
                     format="dd-MMM-yyyy - HH:mm"
+                    isOKEnabled
                     isClearable
                   />
                 </div>
@@ -410,6 +411,7 @@ const CouponSetup = () => {
                     }
                     format="dd-MMM-yyyy - HH:mm"
                     isClearable
+                    isOKEnabled
                   />
                 </div>
               </div>
@@ -435,6 +437,7 @@ const CouponSetup = () => {
                     showTimeInput
                     min={currentValue?.validFrom || new Date()}
                     format="dd-MMM-yyyy - HH:mm"
+                    isOKEnabled
                   />
                 </div>
               </div>
@@ -462,6 +465,7 @@ const CouponSetup = () => {
                         : new Date()
                     }
                     format="dd-MMM-yyyy - HH:mm"
+                    isOKEnabled
                   />
                 </div>
               </div>
