@@ -11,10 +11,10 @@ import {
   CustomConfirmationCheck,
   CustomInput
 } from '../../../shared/hook-form-components';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { PolicyTypeTable } from './PolicyTypeTable';
-import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const RefundPolicy = () => {
   const { state } = useLocation();
@@ -291,11 +291,6 @@ export const RefundPolicy = () => {
                             control={control}
                             name="description"
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.description?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                       <div className="form-group mb-3 row">

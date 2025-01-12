@@ -135,6 +135,17 @@ const BookingReport = () => {
               )
             : true
       ),
+    checkInDate: yup
+      .string()
+      .optional()
+      .test(
+        'maxCheckOutDate',
+        'Check-in date must be less than check-out date',
+        (value, schema) =>
+          !!value && !!schema?.parent?.checkOutDate
+            ? moment(value).isBefore(moment(schema?.parent?.checkOutDate))
+            : true
+      ),
     checkOutDate: yup
       .string()
       .optional()

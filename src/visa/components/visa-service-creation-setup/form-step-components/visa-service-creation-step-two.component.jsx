@@ -95,11 +95,6 @@ export const VisaServiceCreationStepTwo = ({
                     control={control}
                     name="applicationGuideline"
                   />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.applicationGuideline?.message}
-                    </p>
-                  )}
                 </div>
               </div>
               <div className="form-group mb-5 row">
@@ -114,11 +109,6 @@ export const VisaServiceCreationStepTwo = ({
                     control={control}
                     name="whoCanApply"
                   />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.whoCanApply?.message}
-                    </p>
-                  )}
                 </div>
               </div>
               <div className="form-group mb-5 row">
@@ -133,11 +123,6 @@ export const VisaServiceCreationStepTwo = ({
                     control={control}
                     name="requiredDocuments"
                   />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.requiredDocuments?.message}
-                    </p>
-                  )}
                 </div>
               </div>
               <div className="form-group mb-5 row">
@@ -188,8 +173,6 @@ export const VisaServiceCreationStepTwo = ({
                     isSubmitOnly
                     submitClassName="px-5"
                   />
-
-                 
                 </div>
               </div>
             </div>
