@@ -194,7 +194,7 @@ const TreeNode = forwardRef(
           return {
             del: COA_ParticularDeleteEndpoint,
             put: COA_ParticularUpdateEndpoint,
-            post: ''
+            post: COA_ParticularDeleteEndpoint
           };
 
         default:
@@ -340,25 +340,47 @@ const TreeNode = forwardRef(
 
     const onSubmit = (data) => {
       let formData = data;
-
       if (showCreateForm) {
         if (level === 2) formData = transformPostDataForLevel2(formData);
         if (level === 3) {
           formData = transformDataForVoucherTypeParticularMap(formData);
-          formData = [{ ...formData, supplierId: 0 }];
+          formData = {
+            addedItems: [{ ...formData, supplierId: 0 }],
+            deletedItems: null
+          };
         }
         addMutation(formData);
       } else {
         if (level === 4)
           formData = transformDataForVoucherTypeParticularMap(formData);
-
         updateMutation(formData);
       }
     };
 
     const handleDelete = () => {
       let id = node?.id;
-      if (id) {
+      if (id && level === 4) {
+        deleteConfirmation().then((result) => {
+          if (result.isConfirmed) {
+            const formData = {
+              addedItems: null,
+              deletedItems: [
+                {
+                  id: id,
+                  accName: node?.chartofAccount?.accName,
+                  chartOfAccountId: node?.chartofAccount?.accountNo,
+                  chartOfParentAccountId:
+                    node?.chartofAccount?.chartOfParentAccountId,
+                  voucherParticularId: node?.voucherParticularId,
+                  supplierId: node?.supplierId,
+                  isDefault: node?.isDefault
+                }
+              ]
+            };
+            addMutation(formData);
+          }
+        });
+      } else {
         deleteConfirmation().then((result) => {
           if (result.isConfirmed) {
             mutate(id);
@@ -415,23 +437,25 @@ const TreeNode = forwardRef(
             {/* )} */}
             <strong className="mx-3 text-center">{levelDecider(level)}</strong>
 
-            {canModify && hasModifyPermission && (
+            {hasModifyPermission && (
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center'
                 }}>
-                <CommonTooltip text="Edit" placement={'bottom'}>
-                  <button
-                    onClick={handleEdit}
-                    className={`btn shadow btn-xs sharp me-1`}
-                    disabled={updateInProgress}
-                    style={{
-                      backgroundColor: 'var(--primary)'
-                    }}>
-                    <MdModeEditOutline color="white" size={16} />
-                  </button>
-                </CommonTooltip>
+                {canModify && (
+                  <CommonTooltip text="Edit" placement={'bottom'}>
+                    <button
+                      onClick={handleEdit}
+                      className={`btn shadow btn-xs sharp me-1`}
+                      disabled={updateInProgress}
+                      style={{
+                        backgroundColor: 'var(--primary)'
+                      }}>
+                      <MdModeEditOutline color="white" size={16} />
+                    </button>
+                  </CommonTooltip>
+                )}
 
                 <CommonTooltip text="Delete" placement={'bottom'}>
                   <button
@@ -660,6 +684,7 @@ const TreeNode = forwardRef(
                   refetch={refetch}
                   ref={(el) => (childNodeRefs.current[index] = el)}
                   hasModifyPermission={hasChartOfAccountParticularPermission}
+                  canModify={false}
                 />
               )
             )}
