@@ -333,7 +333,7 @@ export const PackageInquirySetup = () => {
     }
   };
 
-  const handleResetForm = () => {    
+  const handleResetForm = () => {
     setFormValues(updatedData || initialFormValues);
     clearErrors();
   };
@@ -847,6 +847,7 @@ export const PackageInquirySetup = () => {
             <div className="form-group mb-3">
               <div className="col-lg-12 p-0 text-end">
                 <CustomSubmit
+                  isUpdateMood={!isCreate}
                   isLoading={inquiryUpdateLoading || inquiryCreateLoading}
                   onReset={handleResetForm}
                   isCancelButton={false}
