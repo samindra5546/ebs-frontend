@@ -124,8 +124,8 @@ const Journals = ({
 
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
   const PostingKeyOptions = postingKeyList?.data?.map((item) => ({
-    name: `${item?.name} (${item?.code})`,
-    id: `${item?.id}`
+    ...item,
+    name: `${item?.name} (${item?.code})`
   }));
 
   // const { data: SPGLlist } = useGET(API.SP_CODE_DD);
@@ -156,6 +156,7 @@ const Journals = ({
     transDate:
       !!transDate?.data?.lastOpenDate && new Date(transDate?.data?.lastOpenDate)
   };
+  
 
   const {
     handleSubmit,
@@ -1468,7 +1469,7 @@ const Journals = ({
       (item) => selectedKeyId === item?.id
     );
 
-    if (!Object.keys(selectedKey)?.length > 0) return;
+    if (!Object.keys(selectedKey || {})?.length > 0) return;
 
     clearErrors([
       `transactionDetailsGlobals.${index}.drAmount`,
