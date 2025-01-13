@@ -2,14 +2,14 @@ import { yupResolver } from '@hookform/resolvers/yup';
 // import { format } from 'date-fns';
 import { Fragment, useEffect, useState } from 'react';
 import {
-  Accordion,
-  AccordionBody,
-  AccordionHeader,
-  AccordionItem,
-  Button,
-  Col,
-  Row,
-  Table
+    Accordion,
+    AccordionBody,
+    AccordionHeader,
+    AccordionItem,
+    Button,
+    Col,
+    Row,
+    Table
 } from 'react-bootstrap';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
@@ -92,7 +92,7 @@ function CreateVoucherEntry({
     const payload = {
       bankId: data?.bankId,
       bankBranchId: data?.bankBranchId,
-      banKAccountId: data?.banKAccountId,
+      bankAccountId: data?.bankAccountId,
       party: data?.party,
       chequeNo: data?.chequeNo,
       chequeType: data?.chequeType,
@@ -106,7 +106,7 @@ function CreateVoucherEntry({
       const {
         bankId,
         bankBranchId,
-        banKAccountId,
+        bankAccountId,
         party,
         chequeNo,
         passDate,
@@ -117,7 +117,7 @@ function CreateVoucherEntry({
       if (
         (bankId &&
           bankBranchId &&
-          banKAccountId &&
+          bankAccountId &&
           party &&
           chequeNo &&
           passDate &&
@@ -316,7 +316,7 @@ function CreateVoucherEntry({
     //   if (
     //     !data.bankId ||
     //     !data.bankBranchId ||
-    //     !data.banKAccountId ||
+    //     !data.bankAccountId ||
     //     !data.party ||
     //     !data.chequeNo ||
     //     !data.chequeType ||
@@ -977,7 +977,7 @@ function CreateVoucherEntry({
         },
         {
           label: 'Select Account',
-          name: 'banKAccountId',
+          name: 'bankAccountId',
           type: 'dropdown',
           placeholder: 'Choose a Bank',
           options: accountDropOptions,
@@ -1088,7 +1088,7 @@ function CreateVoucherEntry({
   // const clearChequeRelatedFields = () => {
   //   setValue('bankId', '');
   //   setValue('bankBranchId', '');
-  //   setValue('banKAccountId', '');
+  //   setValue('bankAccountId', '');
   //   setValue('chequeNo', '');
   //   setValue('passDate', '');
   //   setValue('expireDate', '');
@@ -1710,7 +1710,7 @@ function CreateVoucherEntry({
                           <Fragment key={field?.name}>
                             {field?.name === 'bankId' ||
                             field?.name === 'bankBranchId' ||
-                            field?.name === 'banKAccountId' ? (
+                            field?.name === 'bankAccountId' ? (
                               <Col lg={6} md={12} xs={12} className="mb-3">
                                 <div className="row">
                                   <div className="col-12 col-lg-4 col-xl-4">

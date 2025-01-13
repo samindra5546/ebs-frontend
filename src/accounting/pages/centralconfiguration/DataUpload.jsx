@@ -140,7 +140,7 @@ export default function DataUpload() {
                       <span className="visually-hidden">Loading...</span>
                     </Spinner>
 
-                    <h4 className='mb-0'>Your data is uploading...</h4>
+                    <h4 className="mb-0">Your data is uploading...</h4>
                   </div>
                 )}
                 <div className="form-validation">
@@ -148,7 +148,7 @@ export default function DataUpload() {
                     encType="multipart/form-data"
                     className="form-valide"
                     onSubmit={handleSubmit(onSubmit)}>
-                    <div className="row">
+                    <div className="row" style={{ height: '270px' }}>
                       <div className="col-6">
                         <div className="row flex-column align-items-end justify-content-between">
                           <div className="form-group mb-2 col-12">
@@ -213,8 +213,9 @@ export default function DataUpload() {
                         </div>
                       </div>
 
-                      <div className="col-6">
+                      <div className="col-6 h-100">
                         <CustomAttachment
+                          customStyle={{ maxHeight: '100%' }}
                           multiple={false}
                           fileType={{
                             'application/vnd.ms-excel': [

@@ -40,7 +40,8 @@ const CustomAttachment = ({
   aspectRatioInfo,
   registerName,
   multiple = false,
-  disableClearAddBtn = false
+  disableClearAddBtn = false,
+  customStyle = {}
 }) => {
   const [duplicateError, setDuplicateError] = useState('');
 
@@ -107,7 +108,8 @@ const CustomAttachment = ({
                   style: {
                     aspectRatio: aspectRatioInfo,
                     width: widthInfo,
-                    maxHeight: 150
+                    maxHeight: 150,
+                    ...customStyle
                   }
                 })}>
                 <input {...getInputProps()} />
@@ -252,4 +254,3 @@ const CustomAttachment = ({
 };
 
 export default React.memo(CustomAttachment);
-
