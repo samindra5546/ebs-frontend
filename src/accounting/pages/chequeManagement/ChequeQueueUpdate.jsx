@@ -1,15 +1,16 @@
-import React, { useCallback, useState } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import React from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import Select from 'react-select';
 import { API } from '../../api/endpoints';
-import useGET from '../../hooks/use-get.hook';
 import { chequeUpdateSchema } from '../../components/centralconfiguration/validation/chequeMgmtChequeAddSchema';
-import { yupResolver } from '@hookform/resolvers/yup';
+import useGET from '../../hooks/use-get.hook';
 // import CommonInputFields from '../../components/common/CommonInputFields';
 import DatePicker from 'react-datepicker';
 // import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
+import CommonInputFields from '../../components/common/CommonInputFields';
 import usePut from '../../hooks/use-put.hook';
 
 const ChequeQueueUpdate = ({ data: formData, modalClose, refresh }) => {
@@ -37,7 +38,7 @@ const ChequeQueueUpdate = ({ data: formData, modalClose, refresh }) => {
       bankId: formData?.bankId,
       chequeType: formData?.chequeType,
       bankBranchId: formData?.bankBranchId,
-      banKAccountId: formData?.banKAccountId,
+      bankAccountNo: formData?.bankAccountNo,
       chequeNo: formData?.chequeNo,
       passDate: formData?.passDate || '',
       expireDate: formData?.expireDate || '',
@@ -53,9 +54,16 @@ const ChequeQueueUpdate = ({ data: formData, modalClose, refresh }) => {
   );
 
   const submitForm = (data) => {
+    const payload = {
+      ...data,
+      bankBranchId: parseInt(data?.bankBranchId),
+      bankId: parseInt(data?.bankId),
+      chequeType: parseInt(data?.chequeType)
+    };
+
     if (formData.id) {
       data.id = formData.id;
-      UpdateCheque(data);
+      UpdateCheque({ ...payload, id: data.id });
     }
   };
 
@@ -64,7 +72,7 @@ const ChequeQueueUpdate = ({ data: formData, modalClose, refresh }) => {
     setValueForUpdate('bankId', formData.bankId);
     setValueForUpdate('chequeType', formData.chequeType);
     setValueForUpdate('bankBranchId', formData.bankBranchId);
-    setValueForUpdate('banKAccountId', formData.banKAccountId);
+    setValueForUpdate('bankAccountNo', formData.bankAccountNo);
     setValueForUpdate('chequeNo', formData.chequeNo);
     setValueForUpdate('passDate', formData.passDate);
     setValueForUpdate('expireDate', formData.expireDate);
@@ -179,45 +187,18 @@ const ChequeQueueUpdate = ({ data: formData, modalClose, refresh }) => {
 
               <label
                 className="col-lg-12 col-form-label"
-                htmlFor="banKAccountId">
-                Account Name
+                htmlFor="bankAccountNo">
+                Account Number
                 <span className="text-danger">&nbsp;*</span>
               </label>
-              <div className="col-lg-12">
-                <Controller
-                  control={updateFormControl}
-                  name="banKAccountId"
-                  defaultValue={null}
-                  render={({ field: { onChange, value, ref } }) => {
-                    const selectedAccount = BankAccountData?.find(
-                      (e) => value === e?.id
-                    );
 
-                    return (
-                      <Select
-                        inputRef={ref}
-                        inputId="val-banKAccountId"
-                        options={BankAccountData}
-                        getOptionLabel={(option) => option?.name}
-                        getOptionValue={(option) => option?.id}
-                        onChange={(e) => onChange(e.id)}
-                        value={selectedAccount ?? null}
-                        classNamePrefix="select"
-                        placeholder="Select an Account"
-                        style={{
-                          lineHeight: '35px',
-                          color: '#7e7e7e',
-                          paddingLeft: ' 15px'
-                        }}
-                      />
-                    );
-                  }}
+              <div className="col-lg-12">
+                <CommonInputFields
+                  control={updateFormControl}
+                  name="bankAccountNo"
+                  type={'text'}
+                  errors={regUpdateErrors}
                 />
-                {regUpdateErrors && (
-                  <p className="text-danger m-0">
-                    {regUpdateErrors?.banKAccountId?.message}
-                  </p>
-                )}
               </div>
 
               <label className="col-lg-12 col-form-label" htmlFor="chequeType">
@@ -346,60 +327,6 @@ const ChequeQueueUpdate = ({ data: formData, modalClose, refresh }) => {
                 )}
               </div>
 
-              {/* <label className="col-lg-12 col-form-label" htmlFor="passDate">
-                Cheque Pass Date
-                <span className="text-danger">&nbsp;*</span>
-              </label>
-              <div className="col-lg-12">
-                <Controller
-                  control={updateFormControl}
-                  name="passDate"
-                  render={({ field }) => (
-                    <>
-                      <input
-                        id="val-passDate"
-                        type="date"
-                        className="form-control"
-                        {...field}
-                      />
-                    </>
-                  )}
-                />
-
-                {regUpdateErrors && (
-                  <p className="text-danger m-0">
-                    {regUpdateErrors?.passDate?.message}
-                  </p>
-                )}
-              </div> */}
-
-              {/* <label className="col-lg-12 col-form-label" htmlFor="expireDate">
-                Cheque Expire Date
-                <span className="text-danger">&nbsp;*</span>
-              </label>
-              <div className="col-lg-12">
-                <Controller
-                  control={updateFormControl}
-                  name="expireDate"
-                  render={({ field }) => (
-                    <>
-                      <input
-                        id="val-expireDate"
-                        type="date"
-                        className="form-control"
-                        {...field}
-                      />
-                    </>
-                  )}
-                />
-
-                {regUpdateErrors && (
-                  <p className="text-danger m-0">
-                    {regUpdateErrors?.expireDate?.message}
-                  </p>
-                )}
-              </div> */}
-
               <label className="col-lg-12 col-form-label" htmlFor="passDate">
                 Cheque Pass Date
                 <span className="text-danger">&nbsp;*</span>
@@ -501,4 +428,3 @@ const ChequeQueueUpdate = ({ data: formData, modalClose, refresh }) => {
 };
 
 export default ChequeQueueUpdate;
-
