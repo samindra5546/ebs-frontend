@@ -1,3 +1,4 @@
+import moment from 'moment';
 import PropTypes from 'prop-types';
 import React, { useMemo } from 'react';
 import { Controller } from 'react-hook-form';
@@ -112,12 +113,7 @@ const CustomDatePicker = ({
 };
 
 const handleInputValueChange = (value) => {
-  return value
-    ? new Date(value.getTime() - value.getTimezoneOffset())
-        .toISOString()
-        .slice(0, 19)
-        .concat('Z')
-    : null;
+  return value ? moment(value).toISOString(true) : null;
 };
 
 const getInputValue = (fieldValue) => {
