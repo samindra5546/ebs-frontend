@@ -196,18 +196,21 @@ const StepOne = ({
         packageEndDate && moment(packageEndDate).format('YYYY-MM-DD'),
       tourDay: selectionOfDays?.map((i) => i?.label),
       videoLinks: Array.isArray(videoLinks)
-        ? videoLinks?.map((eachLink) => eachLink?.linkUrl)
-        : null,
+        ? videoLinks
+            ?.filter((eachLink) => eachLink?.linkUrl)
+            ?.map((eachLink) => eachLink?.linkUrl)
+        : [],
       salesChannel: Number(salesChannel),
       packageBookingMethod: Number(packageBookingMethod),
       isHajjUmrahPackage
     };
 
-    if (isUpdateMode) {
-      updateStep(payload);
-    } else {
-      saveStep(payload);
-    }
+    console.log('🚀 ~ onSubmit ~ payload:', payload);
+    // if (isUpdateMode) {
+    //   updateStep(payload);
+    // } else {
+    //   saveStep(payload);
+    // }
   };
 
   const handleIsHajjUmrahToggle = (e, handler) => {
