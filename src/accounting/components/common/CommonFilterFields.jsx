@@ -193,6 +193,7 @@ function FilterCommonInput({
                 optionMaxWidth={optionMaxWidth}
                 isClearable={isClearable}
                 onChangeHandler={(data) => handleSelectedData(name, data)}
+                {...field}
               />
             </div>
           </div>
