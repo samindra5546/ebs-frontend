@@ -118,8 +118,8 @@ const BankAccountList = () => {
     { label: 'Account Type', className: '', key: 'bankAccountTypeName' },
     { label: 'Account Name', className: '', key: 'bankAccountName' },
     { label: 'Account Number', className: '', key: 'bankAccountNo' },
-    { label: 'Recon GL Code', className: '', key: 'reconGLCode' },
-    { label: 'GL Name', className: '', key: 'glName' }
+    { label: 'Recon GL Code', className: '', key: 'accountNo' },
+    { label: 'GL Name', className: '', key: 'chartofAccountName' }
     // { label: 'COA Account', className: '', key: 'chartofAccountName' },
     // { label: 'COA Acc No', className: '', key: 'accountNo' }
   ];
