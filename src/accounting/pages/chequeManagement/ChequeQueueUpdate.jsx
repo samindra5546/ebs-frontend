@@ -199,40 +199,6 @@ const ChequeQueueUpdate = ({ data: formData, modalClose, refresh }) => {
                   type={'text'}
                   errors={regUpdateErrors}
                 />
-                {/* <Controller
-                  control={updateFormControl}
-                  name="bankAccountNo"
-                  defaultValue={null}
-                  render={({ field: { onChange, value, ref } }) => {
-                    const selectedAccount = BankAccountData?.find(
-                      (e) => value === e?.id
-                    );
-
-                    return (
-                      <Select
-                        inputRef={ref}
-                        inputId="val-bankAccountNo"
-                        options={BankAccountData}
-                        getOptionLabel={(option) => option?.name}
-                        getOptionValue={(option) => option?.id}
-                        onChange={(e) => onChange(e.id)}
-                        value={selectedAccount ?? null}
-                        classNamePrefix="select"
-                        placeholder="Select an Account"
-                        style={{
-                          lineHeight: '35px',
-                          color: '#7e7e7e',
-                          paddingLeft: ' 15px'
-                        }}
-                      />
-                    );
-                  }}
-                />
-                {regUpdateErrors && (
-                  <p className="text-danger m-0">
-                    {regUpdateErrors?.bankAccountNo?.message}
-                  </p>
-                )} */}
               </div>
 
               <label className="col-lg-12 col-form-label" htmlFor="chequeType">
