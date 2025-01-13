@@ -1,10 +1,10 @@
-import React, { useCallback, useState } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import React from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import Select from 'react-select';
 import { API } from '../../api/endpoints';
-import useGET from '../../hooks/use-get.hook';
 import { chequeUpdateSchema } from '../../components/centralconfiguration/validation/chequeMgmtChequeAddSchema';
-import { yupResolver } from '@hookform/resolvers/yup';
+import useGET from '../../hooks/use-get.hook';
 // import CommonInputFields from '../../components/common/CommonInputFields';
 import DatePicker from 'react-datepicker';
 // import { formatDatewithMonth } from '../../../utilities/dateFormatter';
@@ -37,7 +37,7 @@ const ChequeQueueUpdate = ({ data: formData, modalClose, refresh }) => {
       bankId: formData?.bankId,
       chequeType: formData?.chequeType,
       bankBranchId: formData?.bankBranchId,
-      banKAccountId: formData?.banKAccountId,
+      bankAccountId: formData?.bankAccountId,
       chequeNo: formData?.chequeNo,
       passDate: formData?.passDate || '',
       expireDate: formData?.expireDate || '',
@@ -64,7 +64,7 @@ const ChequeQueueUpdate = ({ data: formData, modalClose, refresh }) => {
     setValueForUpdate('bankId', formData.bankId);
     setValueForUpdate('chequeType', formData.chequeType);
     setValueForUpdate('bankBranchId', formData.bankBranchId);
-    setValueForUpdate('banKAccountId', formData.banKAccountId);
+    setValueForUpdate('bankAccountId', formData.bankAccountId);
     setValueForUpdate('chequeNo', formData.chequeNo);
     setValueForUpdate('passDate', formData.passDate);
     setValueForUpdate('expireDate', formData.expireDate);
@@ -179,14 +179,14 @@ const ChequeQueueUpdate = ({ data: formData, modalClose, refresh }) => {
 
               <label
                 className="col-lg-12 col-form-label"
-                htmlFor="banKAccountId">
+                htmlFor="bankAccountId">
                 Account Name
                 <span className="text-danger">&nbsp;*</span>
               </label>
               <div className="col-lg-12">
                 <Controller
                   control={updateFormControl}
-                  name="banKAccountId"
+                  name="bankAccountId"
                   defaultValue={null}
                   render={({ field: { onChange, value, ref } }) => {
                     const selectedAccount = BankAccountData?.find(
@@ -196,7 +196,7 @@ const ChequeQueueUpdate = ({ data: formData, modalClose, refresh }) => {
                     return (
                       <Select
                         inputRef={ref}
-                        inputId="val-banKAccountId"
+                        inputId="val-bankAccountId"
                         options={BankAccountData}
                         getOptionLabel={(option) => option?.name}
                         getOptionValue={(option) => option?.id}
@@ -215,7 +215,7 @@ const ChequeQueueUpdate = ({ data: formData, modalClose, refresh }) => {
                 />
                 {regUpdateErrors && (
                   <p className="text-danger m-0">
-                    {regUpdateErrors?.banKAccountId?.message}
+                    {regUpdateErrors?.bankAccountId?.message}
                   </p>
                 )}
               </div>

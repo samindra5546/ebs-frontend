@@ -11,7 +11,7 @@ export const chequeUpdateSchema = yup
     bankId: yup.string().required('Please Select A Bank'),
     chequeType: yup.string().required('Please Select Cheque Type'),
     bankBranchId: yup.string().required('Please Select A Branch'),
-    banKAccountId: yup.string().required('Please Select An Account'),
+    bankAccountId: yup.string().required('Please Select An Account'),
     chequeNo: yup.string().trim().required('Cheque number is required'),
     passDate: yup.string().trim().required('Cheque pass date is required'),
     expireDate: yup.string().trim().required('Cheque expiry date is required'),
