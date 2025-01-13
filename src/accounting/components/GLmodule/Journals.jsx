@@ -35,6 +35,7 @@ import CommonInputFields, { Label } from '../common/CommonInputFields';
 import CommonModal from '../common/CommonModal';
 import SearchModal from '../common/SearchModal';
 import PreviewInvoiceAttachments from '../invoice/PreviewInvoiceAttachments';
+import styles from './Journals.module.css';
 
 //add more props to reuse this component in other places like in customer, vendor etc
 const Journals = ({
@@ -120,7 +121,13 @@ const Journals = ({
   const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
   //financial year info
   const { data: yearInfo } = useGET(API.FinancialDateTransaction);
+
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
+  const PostingKeyOptions = postingKeyList?.data?.map((item) => ({
+    ...item,
+    name: `${item?.name} (${item?.code})`
+  }));
+
   // const { data: SPGLlist } = useGET(API.SP_CODE_DD);
   const { data: documentTypeList } = useGET(API.DOCUMENT_TYPES_DD, {
     typeId: currentPostingKeyCategoryId
@@ -149,6 +156,7 @@ const Journals = ({
     transDate:
       !!transDate?.data?.lastOpenDate && new Date(transDate?.data?.lastOpenDate)
   };
+  
 
   const {
     handleSubmit,
@@ -1461,7 +1469,7 @@ const Journals = ({
       (item) => selectedKeyId === item?.id
     );
 
-    if (!Object.keys(selectedKey)?.length > 0) return;
+    if (!Object.keys(selectedKey || {})?.length > 0) return;
 
     clearErrors([
       `transactionDetailsGlobals.${index}.drAmount`,
@@ -2218,76 +2226,80 @@ const Journals = ({
                   ))}
                 </Row>
               )}
-
+              {/* ${watch('voucherCategoryId') ? styles['blur'] : ''} */}
               {section?.name === 'journalDetails' && (
-                <Table responsive={isResponsive}>
-                  <thead className="thead-primary">
-                    <tr>
-                      <th className="text-center" style={{ width: '2%' }}>
-                        SL
-                      </th>
-                      <th className="text-center" style={{ width: '15%' }}>
-                        Posting Key
-                      </th>
-                      <th className="text-center" style={{ width: '15%' }}>
-                        Account Number
-                      </th>
-                      <th className="text-center" style={{ width: '15%' }}>
-                        Account Name
-                      </th>
-                      <th className="text-center" style={{ width: '3%' }}>
-                        SPGL
-                      </th>
-                      <th className="text-center d-none">CPC</th>
-                      <th className="text-center" style={{ width: '10%' }}>
-                        Dr. Amount
-                      </th>
-                      <th className="text-center" style={{ width: '10%' }}>
-                        Cr. Amount
-                      </th>
-                      <th className="text-center" style={{ width: '15%' }}>
-                        Remarks / Note
-                      </th>
-                      <th
-                        style={{
-                          position: 'sticky',
-                          right: '0',
-                          zIndex: '1',
-                          width: '5%'
-                        }}
-                        className="text-center">
-                        Action
-                      </th>
-                    </tr>
-                  </thead>
+                <div
+                  className={`${styles['table-container']} ${
+                    watch('voucherCategoryId') ? '' : styles['blur']
+                  }`}>
+                  <Table responsive={isResponsive}>
+                    <thead className="thead-primary">
+                      <tr>
+                        <th className="text-center" style={{ width: '2%' }}>
+                          SL
+                        </th>
+                        <th className="text-center" style={{ width: '15%' }}>
+                          Posting Key
+                        </th>
+                        <th className="text-center" style={{ width: '15%' }}>
+                          Account Number
+                        </th>
+                        <th className="text-center" style={{ width: '15%' }}>
+                          Account Name
+                        </th>
+                        <th className="text-center" style={{ width: '3%' }}>
+                          SPGL
+                        </th>
+                        <th className="text-center d-none">CPC</th>
+                        <th className="text-center" style={{ width: '10%' }}>
+                          Dr. Amount
+                        </th>
+                        <th className="text-center" style={{ width: '10%' }}>
+                          Cr. Amount
+                        </th>
+                        <th className="text-center" style={{ width: '15%' }}>
+                          Remarks / Note
+                        </th>
+                        <th
+                          style={{
+                            position: 'sticky',
+                            right: '0',
+                            zIndex: '1',
+                            width: '5%'
+                          }}
+                          className="text-center">
+                          Action
+                        </th>
+                      </tr>
+                    </thead>
 
-                  <tbody>
-                    {transactionRow.map((item, index) => {
-                      return (
-                        <tr key={item.id}>
-                          {/*------------- SL Number -------------*/}
-                          <td>
-                            {index + 1}
-                            {/* </div> */}
-                          </td>
+                    <tbody>
+                      {transactionRow.map((item, index) => {
+                        return (
+                          <tr key={item.id}>
+                            {/*------------- SL Number -------------*/}
+                            <td>
+                              {index + 1}
+                              {/* </div> */}
+                            </td>
 
-                          {/*------------- Posting Key -------------*/}
-                          <td>
-                            <CommonInputFields
-                              control={control}
-                              type={'searchableDropdown'}
-                              name={`transactionDetailsGlobals.${index}.postingKeyId`}
-                              noBottomMargin
-                              labelKey={'name'}
-                              valueKey={'id'}
-                              options={postingKeyList?.data}
-                              errors={errors}
-                              onChangeHandler={(data) =>
-                                handlePostingKey(data, index)
-                              }
-                              nestedData
-                            />
-                            {/* {errors?.transactionDetailsGlobals && (
+                            {/*------------- Posting Key -------------*/}
+                            <td>
+                              <CommonInputFields
+                                control={control}
+                                type={'searchableDropdown'}
+                                name={`transactionDetailsGlobals.${index}.postingKeyId`}
+                                noBottomMargin
+                                labelKey={'name'}
+                                valueKey={'id'}
+                                options={PostingKeyOptions}
+                                errors={errors}
+                                onChangeHandler={(data) =>
+                                  handlePostingKey(data, index)
+                                }
+                                nestedData
+                              />
+                              {/* {errors?.transactionDetailsGlobals && (
                               <div className="text-danger">
                                 {
                                   errors?.transactionDetailsGlobals?.[index]
@@ -2295,63 +2307,63 @@ const Journals = ({
                                 }
                               </div>
                             )} */}
-                            {/* </div> */}
-                          </td>
+                              {/* </div> */}
+                            </td>
 
-                          {/*------------- Account Number -------------*/}
-                          <td>
-                            {/*----- COA information -----*/}
-                            {watch(
-                              `transactionDetailsGlobals.${index}.type`
-                            ) === postingKeyCategoryTypes.GL ? (
-                              <>
-                                <div className="position-relative">
-                                  <CommonInputFields
-                                    errors={errors}
-                                    type={'autocomplete'}
-                                    name={`transactionDetailsGlobals.${index}.accountNo`}
-                                    options={allGlFiltered}
-                                    dataLabel="accountNo"
-                                    dataValue="accountNo"
-                                    control={control}
-                                    getSelectedValue={(obj) => {
-                                      getSelectedValueGlName(
-                                        obj,
-                                        `transactionDetailsGlobals.${index}`
-                                      );
-                                    }}
-                                    onPasteAutoFill
-                                    noBottomMargin
-                                    nestedData
-                                  />
-                                  <Button
-                                    className="position-absolute top-0 p-2"
-                                    variant="outline-primary"
-                                    style={{ right: 0 }}>
-                                    <BiSearch
-                                      size={25}
-                                      onClick={() => {
-                                        setShowModal(true);
-                                        setModalName(
+                            {/*------------- Account Number -------------*/}
+                            <td>
+                              {/*----- COA information -----*/}
+                              {watch(
+                                `transactionDetailsGlobals.${index}.type`
+                              ) === postingKeyCategoryTypes.GL ? (
+                                <>
+                                  <div className="position-relative">
+                                    <CommonInputFields
+                                      errors={errors}
+                                      type={'autocomplete'}
+                                      name={`transactionDetailsGlobals.${index}.accountNo`}
+                                      options={allGlFiltered}
+                                      dataLabel="accountNo"
+                                      dataValue="accountNo"
+                                      control={control}
+                                      getSelectedValue={(obj) => {
+                                        getSelectedValueGlName(
+                                          obj,
                                           `transactionDetailsGlobals.${index}`
                                         );
                                       }}
+                                      onPasteAutoFill
+                                      noBottomMargin
+                                      nestedData
                                     />
-                                  </Button>
-                                </div>
+                                    <Button
+                                      className="position-absolute top-0 p-2"
+                                      variant="outline-primary"
+                                      style={{ right: 0 }}>
+                                      <BiSearch
+                                        size={25}
+                                        onClick={() => {
+                                          setShowModal(true);
+                                          setModalName(
+                                            `transactionDetailsGlobals.${index}`
+                                          );
+                                        }}
+                                      />
+                                    </Button>
+                                  </div>
 
-                                {/*----- current balance information -----*/}
-                                <div
-                                  style={{
-                                    fontSize: '0.65rem',
-                                    paddingLeft: '0.875rem'
-                                  }}>
-                                  {transactionDetailsGlobalsList?.[index]
-                                    ?.currentAccTypeId &&
-                                    getCurrentBalance(index)}
-                                </div>
+                                  {/*----- current balance information -----*/}
+                                  <div
+                                    style={{
+                                      fontSize: '0.65rem',
+                                      paddingLeft: '0.875rem'
+                                    }}>
+                                    {transactionDetailsGlobalsList?.[index]
+                                      ?.currentAccTypeId &&
+                                      getCurrentBalance(index)}
+                                  </div>
 
-                                {/* {errors?.transactionDetailsGlobals && (
+                                  {/* {errors?.transactionDetailsGlobals && (
                                   <div
                                     className="text-danger"
                                     // style={{ marginTop: -15 }}
@@ -2362,32 +2374,32 @@ const Journals = ({
                                     }
                                   </div>
                                 )} */}
-                              </>
-                            ) : (
-                              // ----- Customers / Suppliers / Bank Accounts information -----}
-                              <>
-                                <CommonInputFields
-                                  control={control}
-                                  type={'searchableDropdown'}
-                                  name={`transactionDetailsGlobals.${index}.chartofAccountId`}
-                                  noBottomMargin
-                                  labelKey={'code'}
-                                  valueKey={'id'}
-                                  // options={getAccountNameDropdown({
-                                  //   fieldName: `transactionDetailsGlobals.${index}.type`,
-                                  //   index
-                                  // })}
-                                  errors={errors}
-                                  nestedData
-                                  options={getValues(
-                                    `transactionDetailsGlobals.${index}.accountDropDown`
-                                  )}
-                                  onChangeHandler={(data) =>
-                                    handleAccountNumber(data, index)
-                                  }
-                                />
+                                </>
+                              ) : (
+                                // ----- Customers / Suppliers / Bank Accounts information -----}
+                                <>
+                                  <CommonInputFields
+                                    control={control}
+                                    type={'searchableDropdown'}
+                                    name={`transactionDetailsGlobals.${index}.chartofAccountId`}
+                                    noBottomMargin
+                                    labelKey={'code'}
+                                    valueKey={'id'}
+                                    // options={getAccountNameDropdown({
+                                    //   fieldName: `transactionDetailsGlobals.${index}.type`,
+                                    //   index
+                                    // })}
+                                    errors={errors}
+                                    nestedData
+                                    options={getValues(
+                                      `transactionDetailsGlobals.${index}.accountDropDown`
+                                    )}
+                                    onChangeHandler={(data) =>
+                                      handleAccountNumber(data, index)
+                                    }
+                                  />
 
-                                {/* {errors?.transactionDetailsGlobals && (
+                                  {/* {errors?.transactionDetailsGlobals && (
                                   <div
                                     className="text-danger"
                                     // style={{ marginTop: -15 }}
@@ -2398,59 +2410,59 @@ const Journals = ({
                                     }
                                   </div>
                                 )} */}
-                              </>
-                            )}
-
-                            {/* </div> */}
-                          </td>
-
-                          {/*------------- Account Name -------------*/}
-                          <td>
-                            <CommonInputFields
-                              errors={errors}
-                              type={'text'}
-                              name={`transactionDetailsGlobals.${index}.accName`}
-                              control={control}
-                              disabled={true}
-                              noBottomMargin
-                              nestedData
-                            />
-                          </td>
-
-                          {/*------------- SPGL -------------*/}
-                          <td>
-                            <CommonInputFields
-                              control={control}
-                              type={'dropdown'}
-                              name={`transactionDetailsGlobals.${index}.glIndicatorId`}
-                              errors={errors}
-                              placeholder={'Any'}
-                              // options={SPGLlist?.data?.filter(
-                              //   (item) =>
-                              //     item?.type ===
-                              //     getValues(
-                              //       `transactionDetailsGlobals.${index}.type`
-                              //     )
-                              // )}
-                              options={getValues(
-                                `transactionDetailsGlobals.${index}.spglDropDown`
+                                </>
                               )}
-                              dataLabel="indicator"
-                              dataValue="id"
-                              customMinWidth="5rem"
-                              disabled={
-                                !watch(
-                                  `transactionDetailsGlobals.${index}.isSPGL`
-                                )
-                              }
-                              nestedData
-                              noBottomMargin
-                              getSelectedValue={(data) => {
-                                // console.log(data);
-                                return;
-                              }}
-                            />
-                            {/* {errors?.transactionDetailsGlobals && (
+
+                              {/* </div> */}
+                            </td>
+
+                            {/*------------- Account Name -------------*/}
+                            <td>
+                              <CommonInputFields
+                                errors={errors}
+                                type={'text'}
+                                name={`transactionDetailsGlobals.${index}.accName`}
+                                control={control}
+                                disabled={true}
+                                noBottomMargin
+                                nestedData
+                              />
+                            </td>
+
+                            {/*------------- SPGL -------------*/}
+                            <td>
+                              <CommonInputFields
+                                control={control}
+                                type={'dropdown'}
+                                name={`transactionDetailsGlobals.${index}.glIndicatorId`}
+                                errors={errors}
+                                placeholder={'Any'}
+                                // options={SPGLlist?.data?.filter(
+                                //   (item) =>
+                                //     item?.type ===
+                                //     getValues(
+                                //       `transactionDetailsGlobals.${index}.type`
+                                //     )
+                                // )}
+                                options={getValues(
+                                  `transactionDetailsGlobals.${index}.spglDropDown`
+                                )}
+                                dataLabel="indicator"
+                                dataValue="id"
+                                customMinWidth="5rem"
+                                disabled={
+                                  !watch(
+                                    `transactionDetailsGlobals.${index}.isSPGL`
+                                  )
+                                }
+                                nestedData
+                                noBottomMargin
+                                getSelectedValue={(data) => {
+                                  // console.log(data);
+                                  return;
+                                }}
+                              />
+                              {/* {errors?.transactionDetailsGlobals && (
                               <div className="text-danger">
                                 {
                                   errors?.transactionDetailsGlobals?.[index]
@@ -2458,70 +2470,70 @@ const Journals = ({
                                 }
                               </div>
                             )} */}
-                            {/* </div> */}
-                          </td>
+                              {/* </div> */}
+                            </td>
 
-                          {/*------------- CPC -------------*/}
-                          <td className="d-none">
-                            <CommonInputFields
-                              // errors={errors}
-                              type={'text'}
-                              name={`transactionDetailsGlobals.${index}.cpc`}
-                              control={control}
-                              disabled={true}
-                              noBottomMargin
-                              style={{
-                                maxWidth: '3rem'
-                              }}
-                            />
-                            {/* </div> */}
-                          </td>
+                            {/*------------- CPC -------------*/}
+                            <td className="d-none">
+                              <CommonInputFields
+                                // errors={errors}
+                                type={'text'}
+                                name={`transactionDetailsGlobals.${index}.cpc`}
+                                control={control}
+                                disabled={true}
+                                noBottomMargin
+                                style={{
+                                  maxWidth: '3rem'
+                                }}
+                              />
+                              {/* </div> */}
+                            </td>
 
-                          {/*------------- Dr. amount -------------*/}
-                          <td>
-                            <CommonInputFields
-                              noBottomMargin
-                              errors={errors}
-                              nestedData
-                              type={'text'}
-                              style={{ textAlign: 'right' }}
-                              name={`transactionDetailsGlobals.${index}.drAmount`}
-                              disabled={
-                                !watch(
-                                  `transactionDetailsGlobals.${index}.isDebit`
-                                )
-                              }
-                              // placeholder={'Dr. amount'}
-                              control={control}
-                              onKeyPress={allowOnlyNumber}
-                              onChangeCustom={(e) => {
-                                let input = e.target.value;
-                                input = input
-                                  .replace(/[^\d.]/g, '')
-                                  .replace(
-                                    /^(\d*\.)(.*)$/,
-                                    (_, g1, g2) =>
-                                      `${g1}${g2.replace(/\./g, '')}`
-                                  );
-
-                                // Split the input by the decimal point
-                                const parts = input.split('.');
-
-                                // Limit the integer part to 13 digits
-                                if (parts[0].length > 13) {
-                                  parts[0] = parts[0].slice(0, 13);
+                            {/*------------- Dr. amount -------------*/}
+                            <td>
+                              <CommonInputFields
+                                noBottomMargin
+                                errors={errors}
+                                nestedData
+                                type={'text'}
+                                style={{ textAlign: 'right' }}
+                                name={`transactionDetailsGlobals.${index}.drAmount`}
+                                disabled={
+                                  !watch(
+                                    `transactionDetailsGlobals.${index}.isDebit`
+                                  )
                                 }
+                                // placeholder={'Dr. amount'}
+                                control={control}
+                                onKeyPress={allowOnlyNumber}
+                                onChangeCustom={(e) => {
+                                  let input = e.target.value;
+                                  input = input
+                                    .replace(/[^\d.]/g, '')
+                                    .replace(
+                                      /^(\d*\.)(.*)$/,
+                                      (_, g1, g2) =>
+                                        `${g1}${g2.replace(/\./g, '')}`
+                                    );
 
-                                // Limit the decimal part to two characters
-                                if (parts[1] && parts[1].length > 2) {
-                                  parts[1] = parts[1].slice(0, 2);
-                                }
+                                  // Split the input by the decimal point
+                                  const parts = input.split('.');
 
-                                // Rejoin the parts with a decimal point and update the input value
-                                e.target.value = parts.join('.');
-                              }}
-                            />
-                            {/* {errors?.transactionDetailsGlobals && (
+                                  // Limit the integer part to 13 digits
+                                  if (parts[0].length > 13) {
+                                    parts[0] = parts[0].slice(0, 13);
+                                  }
+
+                                  // Limit the decimal part to two characters
+                                  if (parts[1] && parts[1].length > 2) {
+                                    parts[1] = parts[1].slice(0, 2);
+                                  }
+
+                                  // Rejoin the parts with a decimal point and update the input value
+                                  e.target.value = parts.join('.');
+                                }}
+                              />
+                              {/* {errors?.transactionDetailsGlobals && (
                               <div
                                 className="text-danger"
                                 // style={{ marginTop: -15 }}
@@ -2532,54 +2544,54 @@ const Journals = ({
                                 }
                               </div>
                             )} */}
-                            {/* </div> */}
-                          </td>
+                              {/* </div> */}
+                            </td>
 
-                          {/*------------- Cr. amount -------------*/}
-                          <td>
-                            {/* <div style={{ minWidth: '7rem' }}> */}
-                            <CommonInputFields
-                              noBottomMargin
-                              errors={errors}
-                              nestedData
-                              type={'text'}
-                              style={{ textAlign: 'right' }}
-                              name={`transactionDetailsGlobals.${index}.crAmount`}
-                              disabled={watch(
-                                `transactionDetailsGlobals.${index}.isDebit`
-                              )}
-                              // placeholder={'Cr. amount'}
-                              control={control}
-                              onKeyPress={allowOnlyNumber}
-                              onChangeCustom={(e) => {
-                                let input = e.target.value;
-                                input = input
-                                  .replace(/[^\d.]/g, '')
-                                  .replace(
-                                    /^(\d*\.)(.*)$/,
-                                    (_, g1, g2) =>
-                                      `${g1}${g2.replace(/\./g, '')}`
-                                  );
+                            {/*------------- Cr. amount -------------*/}
+                            <td>
+                              {/* <div style={{ minWidth: '7rem' }}> */}
+                              <CommonInputFields
+                                noBottomMargin
+                                errors={errors}
+                                nestedData
+                                type={'text'}
+                                style={{ textAlign: 'right' }}
+                                name={`transactionDetailsGlobals.${index}.crAmount`}
+                                disabled={watch(
+                                  `transactionDetailsGlobals.${index}.isDebit`
+                                )}
+                                // placeholder={'Cr. amount'}
+                                control={control}
+                                onKeyPress={allowOnlyNumber}
+                                onChangeCustom={(e) => {
+                                  let input = e.target.value;
+                                  input = input
+                                    .replace(/[^\d.]/g, '')
+                                    .replace(
+                                      /^(\d*\.)(.*)$/,
+                                      (_, g1, g2) =>
+                                        `${g1}${g2.replace(/\./g, '')}`
+                                    );
 
-                                // Split the input by the decimal point
-                                const parts = input.split('.');
+                                  // Split the input by the decimal point
+                                  const parts = input.split('.');
 
-                                // Limit the integer part to 13 digits
-                                if (parts[0].length > 13) {
-                                  parts[0] = parts[0].slice(0, 13);
-                                }
+                                  // Limit the integer part to 13 digits
+                                  if (parts[0].length > 13) {
+                                    parts[0] = parts[0].slice(0, 13);
+                                  }
 
-                                // Limit the decimal part to two characters
-                                if (parts[1] && parts[1].length > 2) {
-                                  parts[1] = parts[1].slice(0, 2);
-                                }
+                                  // Limit the decimal part to two characters
+                                  if (parts[1] && parts[1].length > 2) {
+                                    parts[1] = parts[1].slice(0, 2);
+                                  }
 
-                                // Rejoin the parts with a decimal point and update the input value
-                                e.target.value = parts.join('.');
-                              }}
-                            />
+                                  // Rejoin the parts with a decimal point and update the input value
+                                  e.target.value = parts.join('.');
+                                }}
+                              />
 
-                            {/* {errors?.transactionDetailsGlobals && (
+                              {/* {errors?.transactionDetailsGlobals && (
                               <div className="text-danger">
                                 {
                                   errors?.transactionDetailsGlobals?.[index]
@@ -2587,210 +2599,214 @@ const Journals = ({
                                 }
                               </div>
                             )} */}
-                          </td>
+                            </td>
 
-                          {/*------------- Remarks/Note -------------*/}
-                          <td>
-                            <CommonInputFields
-                              // errors={errors}
-                              type={'text'}
-                              name={`transactionDetailsGlobals.${index}.accParticular`}
-                              control={control}
-                              noBottomMargin
-                            />
-
-                            {errors?.transactionDetailsGlobals && (
-                              <div className="text-danger">
-                                {
-                                  errors?.transactionDetailsGlobals?.[index]
-                                    ?.accParticular?.message
-                                }
-                              </div>
-                            )}
-                          </td>
-
-                          {/*------------- Action Button -------------*/}
-                          <td
-                            style={{
-                              position: 'sticky',
-                              right: '0',
-                              zIndex: '1',
-                              background: '#fff',
-                              maxWidth: '100px'
-                            }}>
-                            <Button
-                              onClick={() => remove(index)}
-                              style={{
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                display: 'flex'
-                              }}
-                              variant="none"
-                              disabled={transactionRow?.length < 3}>
-                              <MdRemoveCircle
-                                style={{
-                                  fontSize: '30px',
-                                  color:
-                                    transactionRow?.length < 3 ? 'gray' : 'red'
-                                }}
+                            {/*------------- Remarks/Note -------------*/}
+                            <td>
+                              <CommonInputFields
+                                // errors={errors}
+                                type={'text'}
+                                name={`transactionDetailsGlobals.${index}.accParticular`}
+                                control={control}
+                                noBottomMargin
                               />
-                            </Button>
-                          </td>
-                        </tr>
-                      );
-                    })}
 
-                    {/*------------- total amount -------------*/}
-                    <tr>
-                      <td colSpan={5}>
-                        <div className="text-end fs-4 fw-bold">
-                          Total Amount:
-                        </div>
-                      </td>
-                      <td>
-                        <CommonInputFields
-                          errors={errors}
-                          type={'number'}
-                          name={`totalDrAmount`}
-                          control={control}
-                          disabled={true}
-                          value={totalDrCrAmount()?.totalDrAmount}
-                          noBottomMargin
-                        />
-                      </td>
+                              {errors?.transactionDetailsGlobals && (
+                                <div className="text-danger">
+                                  {
+                                    errors?.transactionDetailsGlobals?.[index]
+                                      ?.accParticular?.message
+                                  }
+                                </div>
+                              )}
+                            </td>
 
-                      <td>
-                        <CommonInputFields
-                          errors={errors}
-                          type={'number'}
-                          name={`totalCrAmount`}
-                          control={control}
-                          disabled={true}
-                          value={totalDrCrAmount()?.totalCrAmount}
-                          noBottomMargin
-                        />
-                      </td>
-                      <td></td>
-                      <td></td>
-                    </tr>
+                            {/*------------- Action Button -------------*/}
+                            <td
+                              style={{
+                                position: 'sticky',
+                                right: '0',
+                                zIndex: '1',
+                                background: '#fff',
+                                maxWidth: '100px'
+                              }}>
+                              <Button
+                                onClick={() => remove(index)}
+                                style={{
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                  display: 'flex'
+                                }}
+                                variant="none"
+                                disabled={transactionRow?.length < 3}>
+                                <MdRemoveCircle
+                                  style={{
+                                    fontSize: '30px',
+                                    color:
+                                      transactionRow?.length < 3
+                                        ? 'gray'
+                                        : 'red'
+                                  }}
+                                />
+                              </Button>
+                            </td>
+                          </tr>
+                        );
+                      })}
 
-                    {/*------------- remaining amount -------------*/}
-                    <tr>
-                      <td colSpan={5}>
-                        <div className="text-end fs-4 fw-bold">
-                          Remaining Amount:
-                        </div>
-                      </td>
-                      <td>
-                        <CommonInputFields
-                          errors={errors}
-                          type={'number'}
-                          name={`remainingDrAmount`}
-                          control={control}
-                          disabled={true}
-                          value={remainingCrDrAmount()?.remainingDrAmount}
-                          noBottomMargin
-                        />
-                      </td>
-
-                      <td>
-                        <CommonInputFields
-                          errors={errors}
-                          type={'number'}
-                          name={`remainingCrAmount`}
-                          control={control}
-                          disabled={true}
-                          value={remainingCrDrAmount()?.remainingCrAmount}
-                          noBottomMargin
-                        />
-                      </td>
-
-                      <td></td>
-                      <td
-                        style={{
-                          position: 'sticky',
-                          right: '0',
-                          zIndex: '1',
-                          background: '#fff',
-                          maxWidth: '100px'
-                        }}>
-                        <Button
-                          type="button"
-                          style={{
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            display: 'flex'
-                          }}
-                          variant="none"
-                          onClick={() => {
-                            append({
-                              ...journalDetailSingleRow,
-                              serialNo: transactionRow?.length + 1
-                            });
-                          }}>
-                          <MdAddCircle
-                            style={{
-                              width: '30px',
-                              height: '30px',
-                              color: 'green'
-                            }}
-                          />
-                        </Button>
-                      </td>
-                    </tr>
-
-                    {/*------------- amount in words -------------*/}
-                    <tr>
-                      <td colSpan={2}>
-                        <div className="text-end fs-4 fw-bold">
-                          Amount In Words:
-                        </div>
-                      </td>
-                      <td colSpan={7}>
-                        <div
-                          style={{
-                            overflow: 'hidden'
-                          }}>
+                      {/*------------- total amount -------------*/}
+                      <tr>
+                        <td colSpan={5}>
+                          <div className="text-end fs-4 fw-bold">
+                            Total Amount:
+                          </div>
+                        </td>
+                        <td>
                           <CommonInputFields
                             errors={errors}
-                            type={'textarea'}
-                            name={`amountInWords`}
+                            type={'number'}
+                            name={`totalDrAmount`}
                             control={control}
                             disabled={true}
-                            placeholder={'Amount in Words'}
-                            value={totalDrCrAmountInWords()}
-                            noBottomMargin
-                          />{' '}
-                        </div>
-                      </td>
-                    </tr>
-
-                    {/*------------- narration -------------*/}
-                    <tr>
-                      <td colSpan={2}>
-                        <div className="text-end fs-4 fw-bold">
-                          Narration:<span className="text-danger">&nbsp;*</span>
-                        </div>
-                      </td>
-                      <td colSpan={7}>
-                        <div
-                          style={{
-                            overflow: 'hidden'
-                          }}>
-                          <CommonInputFields
-                            required={true}
-                            errors={errors}
-                            type={'textarea'}
-                            name={`genParticular`}
-                            control={control}
-                            placeholder={'Narration'}
+                            value={totalDrCrAmount()?.totalDrAmount}
                             noBottomMargin
                           />
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </Table>
+                        </td>
+
+                        <td>
+                          <CommonInputFields
+                            errors={errors}
+                            type={'number'}
+                            name={`totalCrAmount`}
+                            control={control}
+                            disabled={true}
+                            value={totalDrCrAmount()?.totalCrAmount}
+                            noBottomMargin
+                          />
+                        </td>
+                        <td></td>
+                        <td></td>
+                      </tr>
+
+                      {/*------------- remaining amount -------------*/}
+                      <tr>
+                        <td colSpan={5}>
+                          <div className="text-end fs-4 fw-bold">
+                            Remaining Amount:
+                          </div>
+                        </td>
+                        <td>
+                          <CommonInputFields
+                            errors={errors}
+                            type={'number'}
+                            name={`remainingDrAmount`}
+                            control={control}
+                            disabled={true}
+                            value={remainingCrDrAmount()?.remainingDrAmount}
+                            noBottomMargin
+                          />
+                        </td>
+
+                        <td>
+                          <CommonInputFields
+                            errors={errors}
+                            type={'number'}
+                            name={`remainingCrAmount`}
+                            control={control}
+                            disabled={true}
+                            value={remainingCrDrAmount()?.remainingCrAmount}
+                            noBottomMargin
+                          />
+                        </td>
+
+                        <td></td>
+                        <td
+                          style={{
+                            position: 'sticky',
+                            right: '0',
+                            zIndex: '1',
+                            background: '#fff',
+                            maxWidth: '100px'
+                          }}>
+                          <Button
+                            type="button"
+                            style={{
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              display: 'flex'
+                            }}
+                            variant="none"
+                            onClick={() => {
+                              append({
+                                ...journalDetailSingleRow,
+                                serialNo: transactionRow?.length + 1
+                              });
+                            }}>
+                            <MdAddCircle
+                              style={{
+                                width: '30px',
+                                height: '30px',
+                                color: 'green'
+                              }}
+                            />
+                          </Button>
+                        </td>
+                      </tr>
+
+                      {/*------------- amount in words -------------*/}
+                      <tr>
+                        <td colSpan={2}>
+                          <div className="text-end fs-4 fw-bold">
+                            Amount In Words:
+                          </div>
+                        </td>
+                        <td colSpan={7}>
+                          <div
+                            style={{
+                              overflow: 'hidden'
+                            }}>
+                            <CommonInputFields
+                              errors={errors}
+                              type={'textarea'}
+                              name={`amountInWords`}
+                              control={control}
+                              disabled={true}
+                              placeholder={'Amount in Words'}
+                              value={totalDrCrAmountInWords()}
+                              noBottomMargin
+                            />{' '}
+                          </div>
+                        </td>
+                      </tr>
+
+                      {/*------------- narration -------------*/}
+                      <tr>
+                        <td colSpan={2}>
+                          <div className="text-end fs-4 fw-bold">
+                            Narration:
+                            <span className="text-danger">&nbsp;*</span>
+                          </div>
+                        </td>
+                        <td colSpan={7}>
+                          <div
+                            style={{
+                              overflow: 'hidden'
+                            }}>
+                            <CommonInputFields
+                              required={true}
+                              errors={errors}
+                              type={'textarea'}
+                              name={`genParticular`}
+                              control={control}
+                              placeholder={'Narration'}
+                              noBottomMargin
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </Table>
+                </div>
               )}
 
               {section?.name === 'attachmentInfo' && (

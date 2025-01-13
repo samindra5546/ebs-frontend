@@ -47,6 +47,7 @@ const BankAccountList = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+  const [selectedBankId, setSelectedBankId] = useState(null);
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -110,7 +111,17 @@ const BankAccountList = () => {
   // Get all bank dropdown list
   const { data: bankDropdown } = useGET(API.DROPDOWN_BANK);
   // Get all bank branch dropdown list
-  const { data: bankBranchDropdown } = useGET(API.DROPDOWN_BANK_BRANCH);
+  const { data: bankBranchDropdown } = useGET(API.DROPDOWN_BANK_BRANCH, {
+    bankId: selectedBankId
+  });
+
+  const getSelectedValue = (data) => {
+    if (data?.id) {
+      setSelectedBankId(data?.id);
+    } else {
+      setSelectedBankId(null);
+    }
+  };
 
   const headings = [
     { label: 'Bank Name', className: '', key: 'bankName' },
@@ -118,8 +129,8 @@ const BankAccountList = () => {
     { label: 'Account Type', className: '', key: 'bankAccountTypeName' },
     { label: 'Account Name', className: '', key: 'bankAccountName' },
     { label: 'Account Number', className: '', key: 'bankAccountNo' },
-    { label: 'Recon GL Code', className: '', key: 'reconGLCode' },
-    { label: 'GL Name', className: '', key: 'glName' }
+    { label: 'Recon GL Code', className: '', key: 'accountNo' },
+    { label: 'GL Name', className: '', key: 'chartofAccountName' }
     // { label: 'COA Account', className: '', key: 'chartofAccountName' },
     // { label: 'COA Acc No', className: '', key: 'accountNo' }
   ];
@@ -163,7 +174,8 @@ const BankAccountList = () => {
       type: 'dropdown',
       // asyncOptionsUrl: API.DROPDOWN_BANK,
       options: bankDropdown?.data,
-      isSearchable: true
+      isSearchable: true,
+      onChangeHandler: getSelectedValue
     },
     {
       label: 'Branch Name',
@@ -243,4 +255,3 @@ const BankAccountList = () => {
 };
 
 export default BankAccountList;
-
