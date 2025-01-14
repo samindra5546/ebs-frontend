@@ -81,7 +81,8 @@ export const VisaServiceCreationStepTwo = ({
           <div className="form-validation">
             <div className="row">
               <div className="form-group mb-5 row">
-                <div className="card-body">
+                {/* note: the inline style will be updated later */}
+                <div className="card-body" style={{ minHeight: '600px' }}>
                   <Tabs
                     defaultActiveKey="application_guideline"
                     className="custom-tab border-0">
