@@ -21,6 +21,7 @@ import { showSubmitButtonText } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
+import { maxTwoDecimalPlaces } from '../../shared/utils/helperUtils';
 
 const FLAG_TYPES = ['None', 'All', 'Only', 'AllExcept'];
 const REQUIRED_FLAG_TYPES = ['Only', 'AllExcept'];
@@ -130,7 +131,7 @@ const dynamicDiscountSchema = yup.object().shape({
     .test({
       name: 'is-decimal',
       message: 'Should have at most two decimal places',
-      test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+      test: (val) => maxTwoDecimalPlaces(val)
     }),
   maximumDiscountAmount: yup
     .number()
@@ -141,7 +142,7 @@ const dynamicDiscountSchema = yup.object().shape({
     .test({
       name: 'is-decimal',
       message: 'Should have at most two decimal places',
-      test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+      test: (val) => maxTwoDecimalPlaces(val)
     }),
   isActive: yup.boolean().required('isActive is required'),
   remarks: yup
@@ -218,7 +219,7 @@ const DynamicDiscount = () => {
   });
 
   const setFormValues = (data) => {
-    reset()
+    reset();
     const newFormValues = data ?? dynamicDiscountForUpdate;
     setActiveFields({
       'airlines-switch': Boolean(newFormValues?.airlineFlag !== 'None'),
@@ -451,9 +452,7 @@ const DynamicDiscount = () => {
                       <button
                         type="button"
                         className="btn btn-info"
-                        onClick={() =>
-                          handleReset(!discountForUpdateId)
-                        }>
+                        onClick={() => handleReset(!discountForUpdateId)}>
                         Reset
                       </button>
                     )}

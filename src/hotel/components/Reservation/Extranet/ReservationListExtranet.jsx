@@ -18,9 +18,10 @@ import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
 
 //import { yupResolver } from '@hookform/resolvers/yup';
 //import { validationSchema } from './ReservationValidation';
-import { ReservationModal } from './ReservationModal';
-import { formatChildCount } from '../../../../utilities/formatChildCount';
+import { formatDateOnly } from '../../../../utilities/dateFormatter';
 import { formatAdultCount } from '../../../../utilities/formatAdultCount';
+import { formatChildCount } from '../../../../utilities/formatChildCount';
+import { ReservationModal } from './ReservationModal';
 
 // Map each booking status to a specific color class
 const BOOKING_STATUS_COLOR = {
@@ -269,8 +270,9 @@ const ReservationListAdmin = () => {
         ? bookingStatus.map((item) => item?.value)
         : [],
       dateType: dateType ? parseInt(dateType) : null,
-      fromDate: fromDate,
-      toDate: toDate === null ? fromDate : toDate
+      fromDate: formatDateOnly(fromDate),
+      toDate:
+        toDate === null ? formatDateOnly(fromDate) : formatDateOnly(toDate)
     };
     setSearchCriteria(newSearchCriteria);
     setPagination({ pageNumber: 1, pageSize: size });
