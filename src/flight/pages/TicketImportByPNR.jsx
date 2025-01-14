@@ -266,9 +266,40 @@ const TicketImportByPNR = () => {
       }`,
       idempotencyKey: bookingId,
       onSuccess: () => {
+        isReissue && handleReIssueSuccessMailSend();
         navigate(`/${parentMenu}`, { replace: true });
       }
     });
+
+  const { mutateAsync: emailEticketMutationAsync } = useFlightCreate({
+    endpoint: '/api/Email/SendEmail',
+    isMultiPart: true,
+    onSuccess: () => {}
+  });
+
+  const handleReIssueSuccessMailSend = async () => {
+    try {
+      const { data } = await flightAPI(
+        `/api/Email/GetEmailInfoForReIssueConfirmed?bookingId=${bookingId}`
+      );
+
+      const payload = {};
+      payload['subject'] = data?.data?.subject;
+      payload['body'] = data?.data?.htmlBody;
+      payload['to'] = data?.data?.to;
+      payload['cc'] = data?.data?.cc;
+
+      await emailEticketMutationAsync(payload);
+    } catch (error) {
+      Swal.fire({
+        title: 'Something went wrong',
+        text:
+          error?.response?.data?.message ??
+          'Email template not found, Please set the template.',
+        icon: 'error'
+      });
+    }
+  };
 
   const handleMarkReissued = async (data) => {
     const { isConfirmed } = await Swal.fire({
