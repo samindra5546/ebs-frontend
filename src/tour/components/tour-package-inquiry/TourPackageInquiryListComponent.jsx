@@ -386,12 +386,12 @@ const TourPackageInquiryListComponent = () => {
     },
     {
       name: 'startDate',
-      label: 'From Date',
+      label: 'From Date (Inquiry Date)',
       type: 'date'
     },
     {
       name: 'endDate',
-      label: 'To Date',
+      label: 'To Date (Inquiry Date)',
       type: 'date'
     },
     {
