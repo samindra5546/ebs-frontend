@@ -337,35 +337,34 @@ function ImageTableRows({
   }, [positionWatch]);
 
   const positionValidation = () => {
-    const allPositions = poiContentsWatch?.map((item) => item?.position) || [];
-    const coverImages = allPositions.filter((item) => item == '2'); // 2 = Cover
-    const currentPosition = positionWatch;
-
-    // Check for at least one "cover" image
-    if (coverImages.length < 1 && currentPosition == '1') {
+    if (
+      poiContentsWatch
+        ?.map((item) => item?.position)
+        ?.filter((item) => item == '2').length < 1 &&
+      positionWatch == 1
+    ) {
       setError(
         `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.positionError`,
         {
-          message: `At least one image must be set as "Cover".`,
+          message: `At Least One Image Should be Cover`,
           type: 'custom'
         }
       );
-    }
-    // Ensure only one "cover" image exists
-    else if (coverImages.length > 1 && currentPosition == '2') {
+    } else if (
+      poiContentsWatch
+        ?.map((item) => item?.position)
+        ?.filter((item) => item == '2').length > 1 &&
+      positionWatch == 2
+    ) {
       setError(
         `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.positionError`,
         {
-          message: `Only one image can be set as "Cover".`,
+          message: `Only One Image Should be Cover`,
           type: 'custom'
         }
       );
-    }
-    // Clear errors if the position is valid
-    else {
-      clearErrors(
-        `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.positionError`
-      );
+    } else {
+      clearErrors(`pointsOfInterests.${parentIndex}.pointsOfInterestContents`);
     }
   };
 
@@ -479,3 +478,4 @@ function ImageTableRows({
 }
 
 export default PointsOfInterest;
+
