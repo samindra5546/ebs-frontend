@@ -1,7 +1,7 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { dateFormatter, formatDateOnly } from '../../../utilities/dateFormatter';
 import Swal from 'sweetalert2';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import {
@@ -28,6 +28,7 @@ import {
   statusMapping
 } from '../common/CommonTypes';
 import CustomModal from '../../../shared/components/CustomModal';
+import moment from 'moment';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
@@ -93,10 +94,10 @@ const TourPackageInquiryListComponent = () => {
     params.status =
       data?.status?.length > 0 ? data.status.map((item) => item?.value) : null;
     params.startDate = data?.startDate
-      ? new Date(data.startDate).toISOString().split('T')[0]
+      ? formatDateOnly(data.startDate)
       : null;
     params.endDate = data?.endDate
-      ? new Date(data.endDate).toISOString().split('T')[0]
+      ? formatDateOnly(data.endDate)
       : null;
     setIsSearchOn(true);
     setSearchParam(params);
@@ -449,3 +450,4 @@ const TourPackageInquiryListComponent = () => {
 };
 
 export default TourPackageInquiryListComponent;
+

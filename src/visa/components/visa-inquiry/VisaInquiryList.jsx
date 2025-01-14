@@ -1,6 +1,6 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment, useEffect, useState } from 'react';
-import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import {
@@ -21,12 +21,15 @@ import {
   customerTypeMapping,
   statusMapping
 } from '../../../tour/components/common/CommonTypes';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  formatDateOnly
+} from '../../../utilities/dateFormatter';
+import { VisaInquiryStatuses } from '../../constants/constants';
 import PageTitle from './../../../shared/components/Pagetitle';
 import { CustomTable } from './../../../shared/components/table/CustomTable';
 import useUrlPagination from './../../../shared/hooks/useUrlPagination';
 import RemarksModal from './RemarksModal';
-import { VisaInquiryStatuses } from '../../constants/constants';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
@@ -90,13 +93,9 @@ const VisaInquiryList = () => {
         ? data?.inquiryStatus?.map((item) => item?.value)
         : null;
 
-    params.fromDate = data?.fromDate
-      ? new Date(data.fromDate).toISOString().split('T')[0]
-      : null;
+    params.fromDate = data?.fromDate ? formatDateOnly(data.fromDate) : null;
 
-    params.toDate = data?.toDate
-      ? new Date(data.toDate).toISOString().split('T')[0]
-      : null;
+    params.toDate = data?.toDate ? formatDateOnly(data.toDate) : null;
 
     setIsSearchOn(true);
     setSearchParam(params);
