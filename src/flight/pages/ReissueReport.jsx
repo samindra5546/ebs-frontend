@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import React, { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -13,11 +13,12 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
+import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
 import ReportFilter from './ReportFilter';
 
 const ReissueReport = () => {
-  const { page, size, rollbackPageByRecords } = useUrlPagination();
+  const { page, size } = useUrlPagination();
   const [apiUrl, setApiUrl] = useState('');
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
 
@@ -35,17 +36,19 @@ const ReissueReport = () => {
   };
 
   //getting report data
-  const { isLoading: allDataLoading, data: allData } = useQuery(
-    [
+  const {
+    mutate,
+    isLoading: allDataLoading,
+    data: { data: allData } = {}
+  } = useMutation(() =>
+    flightAPI.get(
       `/api/Report/GetReissueReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
-    ],
-    {
-      enabled: !!apiUrl,
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
-      }
-    }
+    )
   );
+
+  useEffect(() => {
+    !!apiUrl && mutate();
+  }, [page, size, mutate]);
 
   useEffect(() => {
     setClickedRowIndex(null);
@@ -106,8 +109,8 @@ const ReissueReport = () => {
                 <ReportFilter
                   searchFields={searchFields}
                   reportDonwloadhandler={reportDonwloadhandler}
-                  apiUrl={apiUrl}
                   setApiUrl={setApiUrl}
+                  mutate={mutate}
                 />
               </div>
               {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}

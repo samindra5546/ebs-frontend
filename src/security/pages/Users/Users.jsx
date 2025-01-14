@@ -40,7 +40,7 @@ const Users = () => {
     data: { data: allUsers = {} } = {}
   } = useQuery(
     [
-      `/api/User/GetAll?UserName=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/User/GetAll?UserNameOrEmail=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -347,7 +347,7 @@ const Users = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
                 <h4 className="card-title">Users List</h4>
-                <TableSearchBar />
+                <TableSearchBar placeholderText="Search with User Name or Email" />
               </div>
               <div className="card-body">
                 <SimpleTableBuilder

@@ -42,7 +42,7 @@ const BookingWiseRatio = ({ data, isLoading }) => {
 
   return (
     <div>
-      <h2 className="fs-4 mt-2">Booking Wise Ratio Cell Till Date</h2>
+      <h2 className="fs-4 mt-2">Ticket Wise Ratio</h2>
       {data?.total ? (
         <div className="d-flex align-items-center justify-content-between">
           <div>

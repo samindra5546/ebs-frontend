@@ -15,7 +15,8 @@ import { convertToTitleCase } from '../../utilities/helperUtils';
 const ReportFilter = ({
   searchFields = [],
   reportDonwloadhandler,
-  setApiUrl
+  setApiUrl,
+  mutate
 }) => {
   const { setPage } = useUrlPagination();
 
@@ -69,13 +70,13 @@ const ReportFilter = ({
 
     setApiUrl(searchQuery);
     setPage(1);
+    mutate();
   };
 
   const onFormReset = () => {
     reset({ ...defaultValues });
     setApiUrl('');
   };
-
 
   if (!searchFields?.length) {
     return;
