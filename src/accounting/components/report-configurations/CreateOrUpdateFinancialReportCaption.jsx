@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect } from 'react';
+import React from 'react';
 
 import { useForm, useWatch } from 'react-hook-form';
 
@@ -74,14 +74,15 @@ function CreateOrUpdateFinancialReportCaption({
     const level = Number(event?.target?.value || '');
     const editLevelValue = Number(editItem?.level);
 
-    setValue('level', level, { shouldDirty: true });
-
     if (isEdit) {
       if (level === editLevelValue) {
-        setValue('parentId', editItem?.parentId, { shouldDirty: true });
+        setValue('parentId', editItem?.parentId);
+        setValue('level', editItem?.level);
       } else {
         setValue('parentId', '', { shouldDirty: true });
       }
+    } else {
+      setValue('level', level, { shouldDirty: true });
     }
   };
 
@@ -102,13 +103,6 @@ function CreateOrUpdateFinancialReportCaption({
     if (isEmptyObject(obj)) return;
     setValue('reportType', obj?.id, { shouldDirty: true });
   };
-
-  //when update operation
-  useEffect(() => {
-    if (parseInt(editItem?.level) === parseInt(level)) {
-      setValue('level', editItem?.level, { shouldDirty: true });
-    }
-  }, [!isEdit && level]);
 
   // Get Valid Caption Parent
   const captionParent = API.frc_dropdown_for_captions__api;

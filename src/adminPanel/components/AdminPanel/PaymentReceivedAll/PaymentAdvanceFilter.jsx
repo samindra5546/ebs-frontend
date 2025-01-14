@@ -13,7 +13,8 @@ import { convertToTitleCase } from '../../../../utilities/helperUtils';
 const PaymentAdvanceFilter = ({
   searchFields = [],
   setQueryFilters = () => {},
-  reportDonwloadhandler
+  reportDonwloadhandler,
+  mutate
 }) => {
   // hook form initialized
 
@@ -66,6 +67,7 @@ const PaymentAdvanceFilter = ({
     }
 
     setQueryFilters(searchQuery);
+    mutate();
   };
 
   const defaultValues = {

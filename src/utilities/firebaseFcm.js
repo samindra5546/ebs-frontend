@@ -39,7 +39,11 @@ export const getOrRegisterServiceWorker = async () => {
   if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
     const serviceWorker =
       await window.navigator.serviceWorker.getRegistration(serviceWorkerScope);
-    if (serviceWorker) return serviceWorker;
+
+    if (serviceWorker) {
+      serviceWorker.update();
+      return serviceWorker;
+    }
 
     return window.navigator.serviceWorker.register(
       '/firebase-messaging-sw.js',
@@ -48,6 +52,7 @@ export const getOrRegisterServiceWorker = async () => {
       }
     );
   }
+
   throw new Error('The browser doesn`t support service worker.');
 };
 

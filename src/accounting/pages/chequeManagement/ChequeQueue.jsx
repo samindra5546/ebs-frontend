@@ -45,6 +45,7 @@ const ChequeQueue = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [key, setKey] = useState('receive');
+  const [selectedBankId, setSelectedBankId] = useState(null);
 
   const handleAction = (data) => {
     setIsAction(true);
@@ -73,6 +74,13 @@ const ChequeQueue = () => {
     downloadExcel('endpoint', searchValues, fileName);
   };
 
+  const setSelectedBankIdNull = () => setSelectedBankId(null);
+
+  function onBankChangeHandler(data) {
+    if (data?.id) return setSelectedBankId(data?.id);
+    return setSelectedBankIdNull();
+  }
+
   // check is in searching mode or not
   const isSearching = useIsSearching(searchValues);
 
@@ -89,7 +97,7 @@ const ChequeQueue = () => {
   // Get all bank branch dropdown list
   const { data: bankBranchDropdown } = useGET(
     API.DROPDOWN_BANK_BRANCH,
-    null,
+    { bankId: selectedBankId },
     searchLayout
   );
 
@@ -174,28 +182,6 @@ const ChequeQueue = () => {
         }
       }
     }
-    // {
-    //   label: 'Pass Date',
-    //   className: '',
-    //   key: 'passDate',
-    //   render: (value) => {
-    //     if (value) {
-    //       return formatDatewithMonth(value);
-    //     }
-    //   }
-    // },
-    // {
-    //   label: 'Expired Date',
-    //   className: '',
-    //   key: 'expireDate',
-    //   render: (value) => {
-    //     if (value) {
-    //       return formatDatewithMonth(value);
-    //     }
-    //   }
-    // },
-    // { label: 'Party', className: '', key: 'party' },
-    // { label: 'Remarks', className: '', key: 'remarks' }
   ];
 
   const searchFields = [
@@ -208,7 +194,8 @@ const ChequeQueue = () => {
       type: 'dropdown',
       // asyncOptionsUrl: API.DROPDOWN_BANK,
       options: bankDropdown?.data,
-      isSearchable: true
+      isSearchable: true,
+      onChangeHandler: onBankChangeHandler
     },
     {
       label: 'Branch Name',
@@ -221,17 +208,6 @@ const ChequeQueue = () => {
       options: bankBranchDropdown?.data,
       isSearchable: true
     },
-    // {
-    //   label: 'Account Name',
-    //   placeholder: 'Choose an Account',
-    //   dataLabel: 'name',
-    //   dataValue: 'id',
-    //   name: 'BanKAccountId',
-    //   type: 'dropdown',
-    //   // asyncOptionsUrl: API.DROPDOWN_ACCOUNT,
-    //   options: bankAccDropdown?.data,
-    //   isSearchable: true
-    // },
     {
       label: 'Account Number',
       name: 'BanKAccountNo',
@@ -274,12 +250,6 @@ const ChequeQueue = () => {
       type: 'text',
       placeholder: 'Enter Party Name'
     },
-    // {
-    //   label: 'Cheque Type',
-    //   name: 'ChequeType',
-    //   type: 'text',
-    //   placeholder: 'Enter Cheque Type'
-    // },
     {
       label: 'Status',
       placeholder: 'Choose a Status',
@@ -682,4 +652,3 @@ const ChequeQueue = () => {
 };
 
 export default ChequeQueue;
-
