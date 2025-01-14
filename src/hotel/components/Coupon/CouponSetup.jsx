@@ -3,10 +3,15 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import useHookForm from '../../../shared/hooks/useHookForm';
 
-import { useFieldArray, useWatch } from 'react-hook-form';
 import moment from 'moment';
-import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { useFieldArray, useWatch } from 'react-hook-form';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import {
   CustomAdvanceSelect,
   CustomCheck,
@@ -15,11 +20,6 @@ import {
   CustomSelect,
   CustomSubmit
 } from '../../../shared/hook-form-components';
-import {
-  useGetQuery,
-  usePostMutation,
-  usePutMutation
-} from '../../../shared/api/Mutations';
 
 const CouponSetup = () => {
   const { state } = useLocation();
@@ -412,6 +412,7 @@ const CouponSetup = () => {
                     format="dd-MMM-yyyy - HH:mm"
                     isClearable
                     isOKEnabled
+                    onClose={() => trigger('activationStart')}
                   />
                 </div>
               </div>
@@ -466,6 +467,7 @@ const CouponSetup = () => {
                     }
                     format="dd-MMM-yyyy - HH:mm"
                     isOKEnabled
+                    onClose={() => trigger('validFrom')}
                   />
                 </div>
               </div>
