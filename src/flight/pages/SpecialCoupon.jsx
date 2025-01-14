@@ -25,6 +25,7 @@ import { validAndActivationValidationSchemaInject } from '../helpers/commonValid
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
+import { maxTwoDecimalPlaces } from '../../shared/utils/helperUtils';
 
 const SpecialCoupon = () => {
   const [show, setShow] = useState(false);
@@ -84,7 +85,7 @@ const SpecialCoupon = () => {
         .test({
           name: 'is-decimal',
           message: 'Should have at most two decimal places',
-          test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+          test: (val) => maxTwoDecimalPlaces(val)
         }),
       maximumDiscountAmount: yup
         .number()
@@ -95,7 +96,7 @@ const SpecialCoupon = () => {
         .test({
           name: 'is-decimal',
           message: 'Should have at most two decimal places',
-          test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+          test: (val) => maxTwoDecimalPlaces(val)
         }),
       maximumUseLimit: yup
         .string()
