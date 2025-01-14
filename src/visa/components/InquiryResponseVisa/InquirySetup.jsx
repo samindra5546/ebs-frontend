@@ -8,20 +8,20 @@ import {
   usePutMutation
 } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
-import CustomInput from '../../../shared/hook-form-components/CustomInput';
-import useHookForm from '../../../shared/hooks/useHookForm';
-import useUrlPagination from '../../../shared/hooks/useUrlPagination';
-import { dateFormatter } from '../../../utilities/dateFormatter';
-import InquiryHistoryListComponent from './InquiryHistoryListComponent';
 import {
   CustomAdvanceSelect,
   CustomCheck
 } from '../../../shared/hook-form-components';
-import FormLabel from '../../../shared/components/FormLabel';
+import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
+import CustomInput from '../../../shared/hook-form-components/CustomInput';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import InquiryHistoryListComponent from './InquiryHistoryListComponent';
 
 const InquirySetup = () => {
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
@@ -316,7 +316,7 @@ const InquirySetup = () => {
                       Customer Name
                     </label>
                     <div className="col-lg-8 pt-1">
-                      <p type="text"  defaultValue={''}>
+                      <p type="text" defaultValue={''}>
                         {inquiryResponseByIdData?.contactName}
                       </p>
                     </div>
@@ -349,10 +349,7 @@ const InquirySetup = () => {
                         Customer Phone No
                       </label>
                       <div className="col-lg-8 pt-1">
-                        <p
-                          type="text"
-                          placeholder="Enter description"
-                          >
+                        <p type="text" placeholder="Enter description">
                           {inquiryResponseByIdData?.phoneNumber}
                         </p>
                       </div>
@@ -575,22 +572,28 @@ const InquirySetup = () => {
                       isLoading={
                         responseUpdateLoading || inquiryResponseAddLoading
                       }
+                      // onReset={() => {
+                      //   latestResponseRow
+                      //     ? reset({
+                      //         responseText:
+                      //           selectedInquiryHistory?.responseText,
+                      //         nextReminderDate:
+                      //           selectedInquiryHistory?.nextReminderDate,
+                      //         inquiryStatus:
+                      //           selectedInquiryHistory?.inquiryStatus
+                      //       })
+                      //     : reset({
+                      //         responseText: '',
+                      //         nextReminderDate: null,
+                      //         inquiryStatus: 2,
+                      //         latestResponseRow: setLatestResponseRow('')
+                      //       });
+                      // }}
                       onReset={() => {
-                        latestResponseRow
-                          ? reset({
-                              responseText:
-                                selectedInquiryHistory?.responseText,
-                              nextReminderDate:
-                                selectedInquiryHistory?.nextReminderDate,
-                              inquiryStatus:
-                                selectedInquiryHistory?.inquiryStatus
-                            })
-                          : reset({
-                              responseText: '',
-                              nextReminderDate: null,
-                              inquiryStatus: 2,
-                              latestResponseRow: setLatestResponseRow('')
-                            });
+                        setValue('responseText', '');
+                        setValue('nextReminderDate', null);
+                        setValue('inquiryStatus', 2);
+                        setLatestResponseRow('');
                       }}
                     />
                   </div>

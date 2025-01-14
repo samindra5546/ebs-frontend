@@ -124,13 +124,13 @@ const CustomCheck = ({
     <div className={`row justify-content-${separator}`}>
       {!hideLabel && (
         <div
-          className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
+          className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-4'}>
           <FormLabel title={label} id={name} required={isRequired} />
         </div>
       )}
       <div
         className={
-          inlineLabel && !hideLabel ? `col-lg-${positionValue[1]}` : 'col-lg-12'
+          inlineLabel && !hideLabel ? `col-lg-${positionValue[1]}` : 'col-lg-8'
         }>
         <Controller
           name={name}
