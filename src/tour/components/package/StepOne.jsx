@@ -205,12 +205,11 @@ const StepOne = ({
       isHajjUmrahPackage
     };
 
-    console.log('🚀 ~ onSubmit ~ payload:', payload);
-    // if (isUpdateMode) {
-    //   updateStep(payload);
-    // } else {
-    //   saveStep(payload);
-    // }
+    if (isUpdateMode) {
+      updateStep(payload);
+    } else {
+      saveStep(payload);
+    }
   };
 
   const handleIsHajjUmrahToggle = (e, handler) => {
