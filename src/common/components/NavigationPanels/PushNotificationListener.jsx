@@ -60,16 +60,41 @@ const PushNotificationListener = ({
   }, [liveNotificationEnabled]);
 
   useEffect(() => {
+    const handleNotification = (data) => {
+      if (data?.pushNotificationType && data?.bookingId) {
+        handleNewPushNotification(data);
+      }
+    };
+
     if (isSubscribed) {
       const unregisterCallback = registerOnMessageCallback((payload) => {
         const { data = {} } = payload || {};
-        if (data?.pushNotificationType && data?.bookingId) {
-          console.info('Foreground Notification: ', data);
-          handleNewPushNotification(data);
-        }
+        handleNotification(data);
       });
 
-      return () => unregisterCallback();
+      const serviceWorkerMessageHandler = (event) => {
+        if (event?.data?.type === 'push-notification') {
+          const { data = {} } = event?.data?.payload || {};
+          handleNotification(data);
+        }
+      };
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener(
+          'message',
+          serviceWorkerMessageHandler
+        );
+      }
+
+      return () => {
+        unregisterCallback?.();
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.removeEventListener(
+            'message',
+            serviceWorkerMessageHandler
+          );
+        }
+      };
     }
   }, [isSubscribed]);
 
