@@ -399,6 +399,8 @@ const SpecialCoupon = () => {
                           <th>Name</th>
                           <th>Email</th>
                           <th>Phone</th>
+                          <th>Used Coupon</th>
+                          <th>Remaining Coupon</th>
                           <th className="text-center">Action</th>
                         </tr>
                         <tbody>
@@ -409,6 +411,8 @@ const SpecialCoupon = () => {
                               <td>{item?.fullName}</td>
                               <td>{item?.email}</td>
                               <td>{item?.phoneCountryCode + item?.phone}</td>
+                              <td>{item?.couponUsageCount}</td>
+                              <td>{item?.remainingCouponCount}</td>
                               <td className="text-center">
                                 <button
                                   onClick={() => handleDelete(index)}

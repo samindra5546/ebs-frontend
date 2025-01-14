@@ -161,7 +161,7 @@ const SplitTicketFormTable = ({
                   targetTableIndex !== ticketIndex && (
                     <button
                       key={targetTableIndex + 1}
-                      className="bg-white c-pointer text-decoration-underline text-center"
+                      className="bg-white c-pointer text-decoration-underline text-center mx-2"
                       onClick={() =>
                         shiftPassengerToOtherTable(index, targetTableIndex)
                       }>
