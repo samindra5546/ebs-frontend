@@ -1,7 +1,7 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { dateFormatter, formatDateOnly } from '../../../utilities/dateFormatter';
 import Swal from 'sweetalert2';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import {
@@ -94,10 +94,10 @@ const TourPackageInquiryListComponent = () => {
     params.status =
       data?.status?.length > 0 ? data.status.map((item) => item?.value) : null;
     params.startDate = data?.startDate
-      ? moment(data.startDate).format('YYYY-MM-DD')
+      ? formatDateOnly(data.startDate)
       : null;
     params.endDate = data?.endDate
-      ? moment(data.endDate).format('YYYY-MM-DD')
+      ? formatDateOnly(data.endDate)
       : null;
     setIsSearchOn(true);
     setSearchParam(params);

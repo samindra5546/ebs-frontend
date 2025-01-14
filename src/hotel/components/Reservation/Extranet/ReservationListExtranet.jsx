@@ -18,7 +18,7 @@ import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
 
 //import { yupResolver } from '@hookform/resolvers/yup';
 //import { validationSchema } from './ReservationValidation';
-import moment from 'moment';
+import { formatDateOnly } from '../../../../utilities/dateFormatter';
 import { formatAdultCount } from '../../../../utilities/formatAdultCount';
 import { formatChildCount } from '../../../../utilities/formatChildCount';
 import { ReservationModal } from './ReservationModal';
@@ -270,8 +270,9 @@ const ReservationListAdmin = () => {
         ? bookingStatus.map((item) => item?.value)
         : [],
       dateType: dateType ? parseInt(dateType) : null,
-      fromDate: moment(fromDate).format('YYYY-MM-DD'),
-      toDate: toDate === null ? moment(fromDate).format('YYYY-MM-DD') : moment(toDate).format('YYYY-MM-DD')
+      fromDate: formatDateOnly(fromDate),
+      toDate:
+        toDate === null ? formatDateOnly(fromDate) : formatDateOnly(toDate)
     };
     setSearchCriteria(newSearchCriteria);
     setPagination({ pageNumber: 1, pageSize: size });

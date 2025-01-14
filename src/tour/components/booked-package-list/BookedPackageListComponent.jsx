@@ -1,6 +1,7 @@
 import { createColumnHelper } from '@tanstack/react-table';
+import moment from 'moment';
 import React, { Fragment, useEffect, useState } from 'react';
-import { Button, OverlayTrigger, Tab, Tabs, Tooltip } from 'react-bootstrap';
+import { OverlayTrigger, Tab, Tabs, Tooltip } from 'react-bootstrap';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
@@ -22,7 +23,10 @@ import {
 } from '../../../shared/components/table/CustomTableActions';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { cancelConfirmation } from '../../../shared/utils/swal';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  formatDateOnly
+} from '../../../utilities/dateFormatter';
 import {
   bookingStatuses,
   PACKAGE_BOOKING,
@@ -31,7 +35,6 @@ import {
 import { actionableStatusMapping } from '../common/CommonTypes';
 import CustomMailModal from '../common/CustomMailModal';
 import { TableView } from './TableView';
-import moment from 'moment';
 
 const dateType = [
   {
@@ -142,10 +145,10 @@ const BookedPackageListComponent = () => {
         params.endBookingDate = null;
       } else {
         params.startBookingDate = data?.startDate
-          ? moment(data.startDate).format('YYYY-MM-DD')
+          ? formatDateOnly(data.startDate)
           : null;
         params.endBookingDate = data?.endDate
-          ? moment(data.startDate).format('YYYY-MM-DD')
+          ? formatDateOnly(data.endDate)
           : null;
 
         params.startInquiryDate = null;
