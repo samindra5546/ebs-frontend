@@ -74,7 +74,11 @@ const SpecialCouponSetup = () => {
       validFrom: yup
         .date()
         .required('Check In from date is required')
-        .typeError('Check In from date is required')
+        .typeError('Check In from date is required'),
+      validTo: yup
+        .date()
+        .required('Check In to date is required')
+        .typeError('Check In to date is required')
         .test(
           'is-before-or-equal',
           'Check in From date can not be greater than check in to date',
@@ -94,36 +98,7 @@ const SpecialCouponSetup = () => {
             return true;
           }
         ),
-      validTo: yup
-        .date()
-        .required('Check In to date is required')
-        .typeError('Check In to date is required'),
-      activationStart: yup
-        .date()
-        .nullable()
-        .test(
-          'activationStart-required',
-          'Reservation from is required if reservation in to is provided',
-          function (activationStart) {
-            const { activationEnd } = this.parent;
-            if (activationEnd && !activationStart) {
-              return false;
-            }
-            return true;
-          }
-        )
-        .test(
-          'activationStart',
-          'Reservation from can not be greater than reservation in to',
-          function (value) {
-            const activationEnd = this.resolve(yup.ref('activationEnd'));
-            return (
-              !activationEnd ||
-              !value ||
-              moment(value).isSameOrBefore(activationEnd)
-            );
-          }
-        ),
+      activationStart: yup.date().nullable(),
       activationEnd: yup
         .date()
         .nullable()
@@ -252,7 +227,6 @@ const SpecialCouponSetup = () => {
                     format="dd-MMM-yyyy - HH:mm"
                     isClearable
                     isOKEnabled
-                    onClose={() => trigger('activationStart')}
                   />
                 </div>
               </div>
@@ -309,7 +283,6 @@ const SpecialCouponSetup = () => {
                     }
                     format="dd-MMM-yyyy - HH:mm"
                     isOKEnabled
-                    onClose={() => trigger('validFrom')}
                   />
                 </div>
               </div>
