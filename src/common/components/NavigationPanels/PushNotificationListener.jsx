@@ -73,8 +73,10 @@ const PushNotificationListener = ({
       });
 
       const serviceWorkerMessageHandler = (event) => {
-        const { data = {} } = event?.data?.payload || {};
-        handleNotification(data);
+        if (event?.data?.type === 'push-notification') {
+          const { data = {} } = event?.data?.payload || {};
+          handleNotification(data);
+        }
       };
 
       if ('serviceWorker' in navigator) {
