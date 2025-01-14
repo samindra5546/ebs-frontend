@@ -9,6 +9,7 @@ import { CustomTable } from '../../../shared/components/table/CustomTable';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { VisaBookingListColumns } from './list-table';
 import { TableView } from './TableView';
+import moment from 'moment';
 
 const dateType = [
   {
@@ -135,11 +136,11 @@ const VisaBookingList = () => {
     }
     if (isDateSelected) {
       params.fromDate = data?.fromDate
-        ? new Date(data.fromDate).toISOString().split('T')[0]
+        ? moment(data.fromDate).format('YYYY-MM-DD')
         : null;
 
       params.toDate = data?.toDate
-        ? new Date(data.toDate).toISOString().split('T')[0]
+        ? moment(data.toDate).format('YYYY-MM-DD')
         : null;
     }
     // mutate(searchParam);

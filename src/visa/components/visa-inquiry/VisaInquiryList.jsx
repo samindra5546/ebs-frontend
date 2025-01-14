@@ -27,6 +27,7 @@ import { CustomTable } from './../../../shared/components/table/CustomTable';
 import useUrlPagination from './../../../shared/hooks/useUrlPagination';
 import RemarksModal from './RemarksModal';
 import { VisaInquiryStatuses } from '../../constants/constants';
+import moment from 'moment';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
@@ -91,11 +92,11 @@ const VisaInquiryList = () => {
         : null;
 
     params.fromDate = data?.fromDate
-      ? new Date(data.fromDate).toISOString().split('T')[0]
+      ? moment(data.fromDate).format('YYYY-MM-DD')
       : null;
 
     params.toDate = data?.toDate
-      ? new Date(data.toDate).toISOString().split('T')[0]
+      ? moment(data.toDate).format('YYYY-MM-DD')
       : null;
 
     setIsSearchOn(true);

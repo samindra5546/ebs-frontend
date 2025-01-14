@@ -31,6 +31,7 @@ import {
 import { actionableStatusMapping } from '../common/CommonTypes';
 import CustomMailModal from '../common/CustomMailModal';
 import { TableView } from './TableView';
+import moment from 'moment';
 
 const dateType = [
   {
@@ -130,21 +131,21 @@ const BookedPackageListComponent = () => {
     if (isDateSelected) {
       if (inquiryDateSelected) {
         params.startInquiryDate = data?.startDate
-          ? new Date(data.startDate).toISOString().split('T')[0]
+          ? moment(data.startDate).format('YYYY-MM-DD')
           : null;
 
         params.endInquiryDate = data?.endDate
-          ? new Date(data.endDate).toISOString().split('T')[0]
+          ? moment(data.endDate).format('YYYY-MM-DD')
           : null;
 
         params.startBookingDate = null;
         params.endBookingDate = null;
       } else {
         params.startBookingDate = data?.startDate
-          ? new Date(data.startDate).toISOString().split('T')[0]
+          ? moment(data.startDate).format('YYYY-MM-DD')
           : null;
         params.endBookingDate = data?.endDate
-          ? new Date(data.startDate).toISOString().split('T')[0]
+          ? moment(data.startDate).format('YYYY-MM-DD')
           : null;
 
         params.startInquiryDate = null;
