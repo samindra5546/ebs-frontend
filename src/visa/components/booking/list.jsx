@@ -7,6 +7,7 @@ import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import { formatDateOnly } from '../../../utilities/dateFormatter';
 import { VisaBookingListColumns } from './list-table';
 import { TableView } from './TableView';
 
@@ -134,13 +135,9 @@ const VisaBookingList = () => {
       params.isBookingDate = true;
     }
     if (isDateSelected) {
-      params.fromDate = data?.fromDate
-        ? new Date(data.fromDate).toISOString().split('T')[0]
-        : null;
+      params.fromDate = data?.fromDate ? formatDateOnly(data.fromDate) : null;
 
-      params.toDate = data?.toDate
-        ? new Date(data.toDate).toISOString().split('T')[0]
-        : null;
+      params.toDate = data?.toDate ? formatDateOnly(data.toDate) : null;
     }
     // mutate(searchParam);
     setIsSearchOn(true);
@@ -305,4 +302,3 @@ const VisaBookingList = () => {
 };
 
 export default VisaBookingList;
-

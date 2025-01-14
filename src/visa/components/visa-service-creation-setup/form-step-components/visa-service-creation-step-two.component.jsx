@@ -1,16 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Button } from 'react-bootstrap';
+import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import {
   usePostMutation,
   usePutMutation
 } from '../../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../../shared/components/card/CardHeader';
-import FormLabel from '../../../../shared/components/FormLabel';
-import MyJoditEditor from '../../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../../shared/hooks/useHookForm';
 import { stepTwoSchema } from './step-two-form-options';
 import CustomSubmit from '../../../../shared/hook-form-components/CustomSubmitComponent';
+import { CustomEditor } from '../../../../shared/hook-form-components';
 
 export const VisaServiceCreationStepTwo = ({
   formData,
@@ -73,8 +72,6 @@ export const VisaServiceCreationStepTwo = ({
     setUpdatedServiceId(state?.inheritFromId);
   }, []);
 
-  const [cpEditorData, setCpEditorData] = useState('');
-
   return (
     <div className="card">
       <AppCardHeader title="Visa Guidelines" />
@@ -84,71 +81,57 @@ export const VisaServiceCreationStepTwo = ({
           <div className="form-validation">
             <div className="row">
               <div className="form-group mb-5 row">
-                <div className="col-lg-6 mb-2">
-                  <FormLabel title="Application Guideline" />
-                  <span className="text-danger ps-1 fs-4">*</span>
-                </div>
+                {/* note: the inline style will be updated later */}
+                <div className="card-body" style={{ minHeight: '600px' }}>
+                  <Tabs
+                    defaultActiveKey="application_guideline"
+                    className="custom-tab border-0">
+                    <Tab
+                      title="Application Guideline"
+                      eventKey="application_guideline">
+                      <CustomEditor
+                        value={formData?.applicationGuideline ?? ''}
+                        control={control}
+                        name="applicationGuideline"
+                      />
+                    </Tab>
 
-                <div className="col-lg-12">
-                  <MyJoditEditor
-                    value={cpEditorData ?? ''}
-                    control={control}
-                    name="applicationGuideline"
-                  />
-                </div>
-              </div>
-              <div className="form-group mb-5 row">
-                <div className="col-lg-6 mb-3">
-                  <FormLabel title="Who Can Apply" />
-                  <span className="text-danger ps-1 fs-4">*</span>
-                </div>
+                    <Tab title="Who Can Apply" eventKey="who_can_apply">
+                      <CustomEditor
+                        value={formData?.whoCanApply ?? ''}
+                        control={control}
+                        name="whoCanApply"
+                      />
+                    </Tab>
 
-                <div className="col-lg-12">
-                  <MyJoditEditor
-                    value={cpEditorData ?? ''}
-                    control={control}
-                    name="whoCanApply"
-                  />
-                </div>
-              </div>
-              <div className="form-group mb-5 row">
-                <div className="col-lg-6 mb-3">
-                  <FormLabel title="List Of Required Document" />
-                  <span className="text-danger ps-1 fs-4">*</span>
-                </div>
+                    <Tab
+                      title="List of Required Document"
+                      eventKey="required_document">
+                      <CustomEditor
+                        value={formData?.requiredDocuments ?? ''}
+                        control={control}
+                        name="requiredDocuments"
+                      />
+                    </Tab>
 
-                <div className="col-lg-12">
-                  <MyJoditEditor
-                    value={cpEditorData ?? ''}
-                    control={control}
-                    name="requiredDocuments"
-                  />
-                </div>
-              </div>
-              <div className="form-group mb-5 row">
-                <div className="col-lg-6 mb-3">
-                  <FormLabel title="Additional Information" />
-                </div>
+                    <Tab
+                      title="Additional Information"
+                      eventKey="additional_information">
+                      <CustomEditor
+                        value={formData?.additionalInformation ?? ''}
+                        control={control}
+                        name="additionalInformation"
+                      />
+                    </Tab>
 
-                <div className="col-lg-12">
-                  <MyJoditEditor
-                    value={cpEditorData ?? ''}
-                    control={control}
-                    name="additionalInformation"
-                  />
-                </div>
-              </div>
-              <div className="form-group mb-5 row">
-                <div className="col-lg-6 mb-3">
-                  <FormLabel title="Policy" />
-                </div>
-
-                <div className="col-lg-12">
-                  <MyJoditEditor
-                    value={cpEditorData ?? ''}
-                    control={control}
-                    name="policy"
-                  />
+                    <Tab title="Policy" eventKey="policy">
+                      <CustomEditor
+                        value={formData?.inclusion ?? ''}
+                        control={control}
+                        name="policy"
+                      />
+                    </Tab>
+                  </Tabs>
                 </div>
               </div>
               <div>

@@ -324,10 +324,12 @@ export const VisaInquirySetup = () => {
   };
 
   const handleCountryChange = (selectedItem) => {
+    setValue('visaServiceId', null);
     setError('visaServiceId', {
       type: 'required',
       message: 'Visa service is required'
     });
+
     if (selectedItem) {
       clearErrors('visaCountry');
       setValue('visaCountry', noErrorValueForSelect);
@@ -634,7 +636,7 @@ export const VisaInquirySetup = () => {
                           value={selectedVisaService}
                           inputId="selectInputElement"
                           onChange={handleVisaServiceChange}
-                          options={visaServices ? visaServices : []}
+                          options={visaServices?.length ? visaServices : []}
                           placeholder="Search a Visa Service"
                           styles={customReactSelectStyles}
                         />

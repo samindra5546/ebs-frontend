@@ -363,7 +363,7 @@ export const VisaServiceCreationStepOne = ({
         </div>
 
         <div className="card">
-          <AppCardHeader title="Payment Details" />
+          <AppCardHeader title="Pricing Details" />
 
           <div className="card-body">
             <div

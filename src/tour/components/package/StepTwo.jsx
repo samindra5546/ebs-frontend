@@ -156,7 +156,6 @@ const StepTwo = ({
                     control={control}
                     name="travelTips"
                   />
-                  
                 </Tab>
 
                 <Tab title="Inclusion" eventKey="inclusion">
