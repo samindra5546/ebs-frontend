@@ -1,5 +1,4 @@
 import { createColumnHelper } from '@tanstack/react-table';
-import moment from 'moment';
 import React, { Fragment, useEffect, useState } from 'react';
 import { OverlayTrigger, Tab, Tabs, Tooltip } from 'react-bootstrap';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -134,11 +133,11 @@ const BookedPackageListComponent = () => {
     if (isDateSelected) {
       if (inquiryDateSelected) {
         params.startInquiryDate = data?.startDate
-          ? moment(data.startDate).format('YYYY-MM-DD')
+          ? formatDateOnly(data.startDate)
           : null;
 
         params.endInquiryDate = data?.endDate
-          ? moment(data.endDate).format('YYYY-MM-DD')
+          ? formatDateOnly(data.endDate)
           : null;
 
         params.startBookingDate = null;
