@@ -1,6 +1,6 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment, useEffect, useState } from 'react';
-import { Button, OverlayTrigger, Tab, Tabs, Tooltip } from 'react-bootstrap';
+import { OverlayTrigger, Tab, Tabs, Tooltip } from 'react-bootstrap';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
@@ -22,7 +22,10 @@ import {
 } from '../../../shared/components/table/CustomTableActions';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { cancelConfirmation } from '../../../shared/utils/swal';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  formatDateOnly
+} from '../../../utilities/dateFormatter';
 import {
   bookingStatuses,
   PACKAGE_BOOKING,
@@ -130,21 +133,21 @@ const BookedPackageListComponent = () => {
     if (isDateSelected) {
       if (inquiryDateSelected) {
         params.startInquiryDate = data?.startDate
-          ? new Date(data.startDate).toISOString().split('T')[0]
+          ? formatDateOnly(data.startDate)
           : null;
 
         params.endInquiryDate = data?.endDate
-          ? new Date(data.endDate).toISOString().split('T')[0]
+          ? formatDateOnly(data.endDate)
           : null;
 
         params.startBookingDate = null;
         params.endBookingDate = null;
       } else {
         params.startBookingDate = data?.startDate
-          ? new Date(data.startDate).toISOString().split('T')[0]
+          ? formatDateOnly(data.startDate)
           : null;
         params.endBookingDate = data?.endDate
-          ? new Date(data.startDate).toISOString().split('T')[0]
+          ? formatDateOnly(data.endDate)
           : null;
 
         params.startInquiryDate = null;
