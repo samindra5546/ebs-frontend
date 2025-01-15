@@ -3,7 +3,6 @@ import React, { useMemo } from 'react';
 import { Controller } from 'react-hook-form';
 import { DatePicker } from 'rsuite'; // Import your DatePickerController
 import FormLabel from '../components/FormLabel';
-import moment from 'moment';
 
 /**
  * CustomDatePicker Component - A customizable date picker component using React Hook Form's Controller.
@@ -114,7 +113,10 @@ const CustomDatePicker = ({
 
 const handleInputValueChange = (value) => {
   return value
-    ? moment(value).toISOString(true)
+    ? new Date(value.getTime() - value.getTimezoneOffset())
+        .toISOString()
+        .slice(0, 19)
+        .concat('Z')
     : null;
 };
 

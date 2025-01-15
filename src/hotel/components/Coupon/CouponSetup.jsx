@@ -86,11 +86,11 @@ const CouponSetup = () => {
         .typeError('Default payment method is required'),
       validFrom: yup
         .date()
-        .required('Check In from date is required')
-        .typeError('Check In from date is required')
+        .required('Check in from date is required')
+        .typeError('Check in from date is required')
         .test(
-          'is-before-or-equal',
-          'Check in From date can not be greater than check in to date',
+          'is-before-or-equal-validFrom',
+          'Check in from date can not be greater than check in to date',
           function (validFrom) {
             const { validTo } = this.parent;
 
@@ -100,10 +100,10 @@ const CouponSetup = () => {
         ),
       validTo: yup
         .date()
-        .required('Check In to date is required')
-        .typeError('Check In to date is required')
+        .required('Check in to date is required')
+        .typeError('Check in to date is required')
         .test(
-          'is-before-or-equal',
+          'is-after-or-equal-validTo',
           'Check in to date can not be same as check in from date',
           function (validTo) {
             const { validFrom } = this.parent;
@@ -116,7 +116,7 @@ const CouponSetup = () => {
         .date()
         .nullable()
         .test(
-          'is-before-or-equal',
+          'is-before-or-equal-activationStart',
           'Reservation from date can not be greater than reservation to date',
           function (activationStart) {
             const { activationEnd } = this.parent;
@@ -129,7 +129,7 @@ const CouponSetup = () => {
         .date()
         .nullable()
         .test(
-          'is-before-or-equal',
+          'is-after-or-equal-activationEnd',
           'Reservation from and to date can not be same',
           function (activationEnd) {
             const { activationStart } = this.parent;
@@ -399,7 +399,6 @@ const CouponSetup = () => {
                     format="dd-MMM-yyyy - HH:mm"
                     isClearable
                     isOKEnabled
-                    onClose={() => trigger("activationStart")}
                   />
                 </div>
               </div>
@@ -454,7 +453,6 @@ const CouponSetup = () => {
                     }
                     format="dd-MMM-yyyy - HH:mm"
                     isOKEnabled
-                    onClose={() => trigger("validFrom")}
                   />
                 </div>
               </div>
