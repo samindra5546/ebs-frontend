@@ -96,7 +96,6 @@ const SpecialCouponSetup = () => {
             const { validFrom } = this.parent;
 
             if (!validFrom || !validTo) return false;
-            console.log('validTo: ', moment(validTo).isAfter(validFrom, 'day'));
             return moment(validTo).isAfter(validFrom, 'day');
           }
         ),
@@ -240,7 +239,7 @@ const SpecialCouponSetup = () => {
                     format="dd-MMM-yyyy - HH:mm"
                     isClearable
                     isOKEnabled
-                    onClose={() => trigger("activationStart")}
+                    onClose={() => trigger('activationStart')}
                   />
                 </div>
               </div>
@@ -297,7 +296,7 @@ const SpecialCouponSetup = () => {
                     }
                     format="dd-MMM-yyyy - HH:mm"
                     isOKEnabled
-                    onClose={() => trigger("validFrom")}
+                    onClose={() => trigger('validFrom')}
                   />
                 </div>
               </div>

@@ -109,7 +109,6 @@ const CouponSetup = () => {
             const { validFrom } = this.parent;
 
             if (!validFrom || !validTo) return false;
-            console.log('validTo: ', moment(validTo).isAfter(validFrom, 'day'));
             return moment(validTo).isAfter(validFrom, 'day');
           }
         ),
