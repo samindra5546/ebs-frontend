@@ -94,43 +94,8 @@ const CouponSetup = () => {
           function (validFrom) {
             const { validTo } = this.parent;
 
-            // Ensure both validFrom and validTo are valid dates
-            const validFromDate = new Date(validFrom);
-            const validToDate = new Date(validTo);
-
-            // Check if validTo is defined and is a valid date
-            if (validTo && !isNaN(validToDate.getTime())) {
-              return validFromDate <= validToDate;
-            }
-
-            // If validTo is not provided or is an invalid date, pass the validation
-            return true;
-          }
-        )
-        .test(
-          'is-24-hours-before',
-          'Check In From date must be at least 24 hours before Check In To date',
-          function (validFrom) {
-            const { validTo } = this.parent;
-
-            // Ensure both validFrom and validTo are valid dates
-            const validFromDate = new Date(validFrom);
-            const validToDate = new Date(validTo);
-
-            // Check if validTo is defined and is a valid date
-            if (
-              validTo &&
-              !isNaN(validToDate.getTime()) &&
-              !isNaN(validFromDate.getTime())
-            ) {
-              // Calculate the time difference in hours
-              const timeDifferenceInHours =
-                (validToDate - validFromDate) / (1000 * 60 * 60);
-              return timeDifferenceInHours >= 24;
-            }
-
-            // If validTo is not provided or is an invalid date, pass the validation
-            return true;
+            if (!validFrom || !validTo) return false;
+            return moment(validTo).isAfter(validFrom, 'day');
           }
         ),
       validTo: yup
@@ -138,123 +103,40 @@ const CouponSetup = () => {
         .required('Check In to date is required')
         .typeError('Check In to date is required')
         .test(
-          'is-24-hours-difference',
-          'Check In To date must be at least 24 hours after Check In From date',
+          'is-before-or-equal',
+          'Check in to date can not be same as check in from date',
           function (validTo) {
             const { validFrom } = this.parent;
 
-            // Ensure both validFrom and validTo are valid dates
-            const validFromDate = new Date(validFrom);
-            const validToDate = new Date(validTo);
-
-            // Check if validFrom and validTo are defined and valid dates
-            if (
-              validFrom &&
-              !isNaN(validFromDate.getTime()) &&
-              validTo &&
-              !isNaN(validToDate.getTime())
-            ) {
-              // Calculate the time difference in hours
-              const timeDifferenceInHours =
-                (validToDate - validFromDate) / (1000 * 60 * 60);
-              return timeDifferenceInHours >= 24;
-            }
-
-            // If one of the dates is invalid, pass the validation
-            return true;
+            if (!validFrom || !validTo) return false;
+            console.log('validTo: ', moment(validTo).isAfter(validFrom, 'day'));
+            return moment(validTo).isAfter(validFrom, 'day');
           }
         ),
       activationStart: yup
         .date()
         .nullable()
         .test(
-          'activationStart-required',
-          'Reservation from is required if reservation in to is provided',
-          function (activationStart) {
-            const { activationEnd } = this.parent;
-            if (activationEnd && !activationStart) {
-              return false;
-            }
-            return true;
-          }
-        )
-        .test(
-          'activationStart',
-          'Reservation from can not be greater than reservation to',
-          function (value) {
-            const activationEnd = this.resolve(yup.ref('activationEnd'));
-            return (
-              !activationEnd ||
-              !value ||
-              moment(value).isSameOrBefore(activationEnd)
-            );
-          }
-        )
-        .test(
-          'is-24-hours-before',
-          'Reservation From must be at least 24 hours before Reservation To',
+          'is-before-or-equal',
+          'Reservation from date can not be greater than reservation to date',
           function (activationStart) {
             const { activationEnd } = this.parent;
 
-            // Ensure both activationStart and activationEnd are valid dates
-            const activationStartDate = new Date(activationStart);
-            const activationEndDate = new Date(activationEnd);
-
-            // Check if activationEnd is defined and is a valid date
-            if (
-              activationEnd &&
-              !isNaN(activationEndDate.getTime()) &&
-              !isNaN(activationStartDate.getTime())
-            ) {
-              // Calculate the time difference in hours
-              const timeDifferenceInHours =
-                (activationEndDate - activationStartDate) / (1000 * 60 * 60);
-              return timeDifferenceInHours >= 24;
-            }
-
-            // If validTo is not provided or is an invalid date, pass the validation
-            return true;
+            if (!activationStart || !activationEnd) return false;
+            return moment(activationEnd).isAfter(activationStart, 'day');
           }
         ),
       activationEnd: yup
         .date()
         .nullable()
         .test(
-          'activationEnd-required',
-          'Reservation in to is required if reservation from is provided',
-          function (activationEnd) {
-            const { activationStart } = this.parent;
-            if (activationStart && !activationEnd) {
-              return false;
-            }
-            return true;
-          }
-        )
-        .test(
-          'is-24-hours-difference',
-          'Reservation To must be at least 24 hours after Reservation From',
+          'is-before-or-equal',
+          'Reservation from and to date can not be same',
           function (activationEnd) {
             const { activationStart } = this.parent;
 
-            // Ensure both validFrom and validTo are valid dates
-            const activationStartDate = new Date(activationStart);
-            const activationEndDate = new Date(activationEnd);
-
-            // Check if validFrom and validTo are defined and valid dates
-            if (
-              activationStart &&
-              !isNaN(activationStartDate.getTime()) &&
-              activationEnd &&
-              !isNaN(activationEndDate.getTime())
-            ) {
-              // Calculate the time difference in hours
-              const timeDifferenceInHours =
-                (activationEndDate - activationStartDate) / (1000 * 60 * 60);
-              return timeDifferenceInHours >= 24;
-            }
-
-            // If one of the dates is invalid, pass the validation
-            return true;
+            if (!activationStart || !activationEnd) return false;
+            return moment(activationEnd).isAfter(activationStart, 'day');
           }
         ),
       paymentOptions: yup.array().of(
