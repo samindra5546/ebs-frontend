@@ -1,6 +1,6 @@
 import * as yup from 'yup';
-import { configs } from '../../../tour/tour-configs/config';
 import { maxTwoDecimalPlaces } from '../../../shared/utils/helperUtils';
+import { configs } from '../../../tour/tour-configs/config';
 
 const requiredNumberField = (fieldName) =>
   yup
@@ -71,8 +71,12 @@ export const visaBookingSchema = yup.object({
     .required('No of travellers is required'),
   termsAndCondition: yup
     .string()
-    .max(999, 'Terms and conditions cannot be more than 999 character')
-    .nullable(),
+    .test('max-trimmed-length', 'Maximum 999 characters', (value) => {
+      if (!value) return true;
+      const plainText = value.replace(/<[^>]*>/g, '').replace(/\s+/g, '');
+      return plainText.length <= 999;
+    })
+    .notRequired(),
   remarks: yup
     .string()
     .max(300, 'Remarks not more than 300 character')
@@ -149,4 +153,3 @@ export const visaBookingSchema = yup.object({
     .min(0, 'Gross margin should be minimum 0')
     .optional()
 });
-

@@ -337,12 +337,11 @@ function ImageTableRows({
   }, [positionWatch]);
 
   const positionValidation = () => {
-    if (
-      poiContentsWatch
-        ?.map((item) => item?.position)
-        ?.filter((item) => item == '2').length < 1 &&
-      positionWatch == 1
-    ) {
+    const allPositions = poiContentsWatch?.map((item) => item?.position) || [];
+    const coverImages = allPositions.filter((item) => item == '2'); // 2 = Cover
+    const currentPosition = positionWatch;
+
+    if (coverImages.length < 1 && currentPosition == '1') {
       setError(
         `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.positionError`,
         {
@@ -350,12 +349,7 @@ function ImageTableRows({
           type: 'custom'
         }
       );
-    } else if (
-      poiContentsWatch
-        ?.map((item) => item?.position)
-        ?.filter((item) => item == '2').length > 1 &&
-      positionWatch == 2
-    ) {
+    } else if (coverImages.length > 1 && currentPosition == '2') {
       setError(
         `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.positionError`,
         {
@@ -364,7 +358,9 @@ function ImageTableRows({
         }
       );
     } else {
-      clearErrors(`pointsOfInterests.${parentIndex}.pointsOfInterestContents`);
+      clearErrors(
+        `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.positionError`
+      );
     }
   };
 
@@ -478,4 +474,3 @@ function ImageTableRows({
 }
 
 export default PointsOfInterest;
-

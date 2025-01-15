@@ -400,6 +400,7 @@ const CouponSetup = () => {
                     format="dd-MMM-yyyy - HH:mm"
                     isClearable
                     isOKEnabled
+                    onClose={() => trigger("activationStart")}
                   />
                 </div>
               </div>
@@ -454,6 +455,7 @@ const CouponSetup = () => {
                     }
                     format="dd-MMM-yyyy - HH:mm"
                     isOKEnabled
+                    onClose={() => trigger("validFrom")}
                   />
                 </div>
               </div>
