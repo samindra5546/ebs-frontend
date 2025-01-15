@@ -3,9 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
 import * as yup from 'yup';
-import flightAPI from '../../../../../helpers/flightAPI';
 import useFlightCreate from '../../../../../hooks/useFlightCreate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
@@ -75,40 +73,9 @@ const TicketManualRefund = ({ bookingId = '' }) => {
       idempotencyKey: bookingId,
       isMultiPart: true,
       onSuccess: () => {
-        handleReIssueSuccessMailSend();
         navigate(-1);
       }
     });
-
-  const { mutateAsync: emailEticketMutationAsync } = useFlightCreate({
-    endpoint: '/api/Email/SendEmail',
-    isMultiPart: true,
-    onSuccess: () => {}
-  });
-
-  const handleReIssueSuccessMailSend = async () => {
-    try {
-      const { data } = await flightAPI(
-        `/api/Email/GetEmailInfoForManualRefund?bookingId=${bookingId}`
-      );
-
-      const payload = {};
-      payload['subject'] = data?.data?.subject;
-      payload['body'] = data?.data?.htmlBody;
-      payload['to'] = data?.data?.to;
-      payload['cc'] = data?.data?.cc;
-
-      await emailEticketMutationAsync(payload);
-    } catch (error) {
-      Swal.fire({
-        title: 'Something went wrong',
-        text:
-          error?.response?.data?.message ??
-          'Email template not found, Please set the template.',
-        icon: 'error'
-      });
-    }
-  };
 
   const handleRefundSubmit = async (data) => {
     const payload = {
