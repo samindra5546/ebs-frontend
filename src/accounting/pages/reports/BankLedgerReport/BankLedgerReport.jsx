@@ -71,15 +71,7 @@ const BankLedgerReport = () => {
           options: GlTypeOptions,
           dataLabel: 'name',
           dataValue: 'id'
-        }
-      ]
-    },
-    {
-      id: 2,
-      name: 'bankDetails',
-      title: 'Bank Details',
-      showLegend: true,
-      fields: [
+        },
         {
           label: 'Account',
           name: 'bankAccountId',
