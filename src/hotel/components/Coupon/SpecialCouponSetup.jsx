@@ -93,11 +93,64 @@ const SpecialCouponSetup = () => {
             // If validTo is not provided or is an invalid date, pass the validation
             return true;
           }
+        )
+        .test(
+          'is-24-hours-before',
+          'Check In From date must be at least 24 hours before Check In To date',
+          function (validFrom) {
+            const { validTo } = this.parent;
+
+            // Ensure both validFrom and validTo are valid dates
+            const validFromDate = new Date(validFrom);
+            const validToDate = new Date(validTo);
+
+            // Check if validTo is defined and is a valid date
+            if (
+              validTo &&
+              !isNaN(validToDate.getTime()) &&
+              !isNaN(validFromDate.getTime())
+            ) {
+              // Calculate the time difference in hours
+              const timeDifferenceInHours =
+                (validToDate - validFromDate) / (1000 * 60 * 60);
+              return timeDifferenceInHours >= 24;
+            }
+
+            // If validTo is not provided or is an invalid date, pass the validation
+            return true;
+          }
         ),
       validTo: yup
         .date()
         .required('Check In to date is required')
-        .typeError('Check In to date is required'),
+        .typeError('Check In to date is required')
+        .test(
+          'is-24-hours-difference',
+          'Check In To date must be at least 24 hours after Check In From date',
+          function (validTo) {
+            const { validFrom } = this.parent;
+
+            // Ensure both validFrom and validTo are valid dates
+            const validFromDate = new Date(validFrom);
+            const validToDate = new Date(validTo);
+
+            // Check if validFrom and validTo are defined and valid dates
+            if (
+              validFrom &&
+              !isNaN(validFromDate.getTime()) &&
+              validTo &&
+              !isNaN(validToDate.getTime())
+            ) {
+              // Calculate the time difference in hours
+              const timeDifferenceInHours =
+                (validToDate - validFromDate) / (1000 * 60 * 60);
+              return timeDifferenceInHours >= 24;
+            }
+
+            // If one of the dates is invalid, pass the validation
+            return true;
+          }
+        ),
       activationStart: yup
         .date()
         .nullable()
@@ -114,7 +167,7 @@ const SpecialCouponSetup = () => {
         )
         .test(
           'activationStart',
-          'Reservation from can not be greater than reservation in to',
+          'Reservation from can not be greater than reservation to',
           function (value) {
             const activationEnd = this.resolve(yup.ref('activationEnd'));
             return (
@@ -122,6 +175,32 @@ const SpecialCouponSetup = () => {
               !value ||
               moment(value).isSameOrBefore(activationEnd)
             );
+          }
+        )
+        .test(
+          'is-24-hours-before',
+          'Reservation From must be at least 24 hours before Reservation To',
+          function (activationStart) {
+            const { activationEnd } = this.parent;
+
+            // Ensure both activationStart and activationEnd are valid dates
+            const activationStartDate = new Date(activationStart);
+            const activationEndDate = new Date(activationEnd);
+
+            // Check if activationEnd is defined and is a valid date
+            if (
+              activationEnd &&
+              !isNaN(activationEndDate.getTime()) &&
+              !isNaN(activationStartDate.getTime())
+            ) {
+              // Calculate the time difference in hours
+              const timeDifferenceInHours =
+                (activationEndDate - activationStartDate) / (1000 * 60 * 60);
+              return timeDifferenceInHours >= 24;
+            }
+
+            // If validTo is not provided or is an invalid date, pass the validation
+            return true;
           }
         ),
       activationEnd: yup
@@ -135,6 +214,33 @@ const SpecialCouponSetup = () => {
             if (activationStart && !activationEnd) {
               return false;
             }
+            return true;
+          }
+        )
+        .test(
+          'is-24-hours-difference',
+          'Reservation To must be at least 24 hours after Reservation From',
+          function (activationEnd) {
+            const { activationStart } = this.parent;
+
+            // Ensure both validFrom and validTo are valid dates
+            const activationStartDate = new Date(activationStart);
+            const activationEndDate = new Date(activationEnd);
+
+            // Check if validFrom and validTo are defined and valid dates
+            if (
+              activationStart &&
+              !isNaN(activationStartDate.getTime()) &&
+              activationEnd &&
+              !isNaN(activationEndDate.getTime())
+            ) {
+              // Calculate the time difference in hours
+              const timeDifferenceInHours =
+                (activationEndDate - activationStartDate) / (1000 * 60 * 60);
+              return timeDifferenceInHours >= 24;
+            }
+
+            // If one of the dates is invalid, pass the validation
             return true;
           }
         )
