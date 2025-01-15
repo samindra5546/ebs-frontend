@@ -1,18 +1,19 @@
 import React, { Fragment, useState } from 'react';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+// import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import { VisaServiceCreationStepOne } from './form-step-components/visa-service-creation-step-one.component';
 import { VisaServiceCreationStepTwo } from './form-step-components/visa-service-creation-step-two.component';
+import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 
 const COLOR_CODE = '#362465';
 const stepData = [
-  { id: 1, name: 'Step One', Description: 'Setup and Payment' },
-  { id: 2, name: 'Step Two', Description: 'Guidelines' }
+  { id: 1, name: 'Setup and Pricing' },
+  { id: 2, name: 'Guidelines' }
 ];
 
- const VisaServiceCreationSetup = () => {
+const VisaServiceCreationSetup = () => {
   const { state } = useLocation();
   const visaService = state?.visaService;
 
@@ -63,6 +64,7 @@ const stepData = [
   ];
 
   const StepFormComponent = () => {
+    scrollToTopOnAction();
     return stepForms[step - 1];
   };
 
@@ -126,30 +128,31 @@ const StepCountComponent = ({
               {item.id}
             </span>
 
-            <OverlayTrigger
+            {/* enable OverlayTrigger if the tooltip is needed */}
+            {/* <OverlayTrigger
               placement="top"
               overlay={
                 <Tooltip placement="top" className="in" id="tooltip-top">
                   {' '}
                   {item.Description}
                 </Tooltip>
-              }>
-              <span
-                style={{
-                  marginLeft: '10px',
-                  fontWeight: isActive ? 'bold' : 'normal'
-                }}>
-                {item.name}
-                <span className={`${step - 1 < index + 1 && 'invisible'} ms-1`}>
-                  &gt;
-                </span>
+              }> */}
+            <span
+              style={{
+                marginLeft: '10px',
+                fontWeight: isActive ? 'bold' : 'normal'
+              }}>
+              {item.name}
+              <span className={`${step - 1 < index + 1 && 'invisible'} ms-1`}>
+                &gt;
               </span>
-            </OverlayTrigger>
+            </span>
+            {/* </OverlayTrigger> */}
           </div>
         );
       })}
     </div>
   );
 };
-export default VisaServiceCreationSetup
+export default VisaServiceCreationSetup;
 

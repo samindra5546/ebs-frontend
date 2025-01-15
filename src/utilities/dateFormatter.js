@@ -110,3 +110,7 @@ export const formatDateWithTime12H = (date) => {
   // return moment(date).format('LLL');
   return moment.utc(date).format('DD MMM, YYYY hh:mm A');
 };
+
+export const formatDateOnly = (date) => {
+  return moment(date).format('YYYY-MM-DD');
+};

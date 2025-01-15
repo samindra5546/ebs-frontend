@@ -329,7 +329,7 @@ export function getPackageBookingFormSchema() {
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
-        .min(0, 'Minimum is 0')
+        .positive('Please input more than zero')
         // .test(maxGlobalNumberOfDigitsTest)
         // .test(maxTwoDecimalPointsTest)
         .test({
