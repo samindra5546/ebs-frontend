@@ -183,7 +183,7 @@ const ListPackage = () => {
     {
       name: 'tourDirection',
       options: dataTourDirectionDropdown,
-      label: 'Tour Direction',
+      label: 'Holiday Direction',
       type: 'select'
     },
     {
@@ -195,7 +195,7 @@ const ListPackage = () => {
     {
       name: 'tourMode',
       options: dataTravelModeDropdown,
-      label: 'Tour Mode',
+      label: 'Holiday Mode',
       type: 'select'
     },
     {
@@ -222,7 +222,7 @@ const ListPackage = () => {
     <Fragment>
       <PageTitle
         activeMenu={
-          !hajjUmrahPackage ? `Tour Package List` : `Hajj Package List`
+          !hajjUmrahPackage ? `Holiday Package List` : `Hajj Package List`
         }
         motherMenu="Package"
       />
@@ -233,7 +233,7 @@ const ListPackage = () => {
         onSelect={(eventKey) => handleHajjUmrahMode(eventKey === 'hajj')}
         activeKey={hajjUmrahPackage ? 'hajj' : 'tour'}
         className="custom-tab border-0 ps-2">
-        <Tab title="Tour Package" eventKey="tour"></Tab>
+        <Tab title="Holiday Package" eventKey="tour"></Tab>
         <Tab title="Hajj Package" eventKey="hajj"></Tab>
       </Tabs>
 
