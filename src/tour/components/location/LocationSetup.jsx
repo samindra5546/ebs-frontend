@@ -238,6 +238,7 @@ export const LocationSetup = () => {
     setValue('weather', data.weather);
     setValue('isActive', data.isActive);
     setValue('countryId', data?.country?.id);
+    setValue('locationImage.file', null);
     setCountryId(data?.country?.id);
     const transformedCity = {
       label: `${data.city.cityName}(${data.city.cityCode})`,
