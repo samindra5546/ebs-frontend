@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import {
   Accordion,
   AccordionBody,
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import { API } from '../../../api/endpoints';
+import useGET from '../../../hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import { GlTypeOptions } from '../../../utils/constants';
 import GeneralFilters from '../FilterComponents/GeneralFilters';
 import BankLedgerReportPreview from './BankLedgerReportPreview';
-import useGET from '../../../hooks/use-get.hook';
-import { API } from '../../../api/endpoints';
-import { GlTypeOptions } from '../../../utils/constants';
 
 const {
   report: { BANK_LEDGER_TXT, BANK_LEDGER_FILTER_TXT, BANK_LEDGER_PREVIEW_TXT },
@@ -37,16 +37,6 @@ const BankLedgerReport = () => {
   const handleAccordion1Toggle = () => {
     setIsAccordion1Open(!isAccordion1Open);
   };
-
-  // const getSelectedValue = (data) => {
-  //   console.log(data);
-  //   // setTimeout(() => {
-  //   //   setValue('accName', data?.accName);
-  //   //   setValue('chartOfParentAccountId', data?.id);
-  //   // }, 0);
-  //   // setValue('accName', data?.accName);
-  //   // setValue('chartOfParentAccountId', data?.id);
-  // };
 
   const { data: documentTypes } = useGET(API.DOCUMENT_TYPES_DD);
   const documentTypesList = documentTypes?.data?.map((item) => ({
@@ -82,74 +72,14 @@ const BankLedgerReport = () => {
           dataLabel: 'name',
           dataValue: 'id'
         }
-        // {
-        //   type: 'checkbox',
-        //   name: 'isSPGL',
-        //   text: 'With SPGL',
-        //   noBottomMargin: true
-        // }
       ]
     },
-    // {
-    //   id: 2,
-    //   name: 'bankDetails',
-    //   title: 'Bank Details',
-    //   showLegend: true,
-    //   fields: [
-    //     {
-    //       label: 'Account Number',
-    //       name: 'accountId',
-    //       type: 'autocomplete',
-    //       required: true,
-    //       // options: [{ name: 'Test Bank', id: 65465461 }],
-    //       // dataLabel: 'accountNo',
-    //       // dataValue: 'accountNo',
-    //       placeholder: 'Enter Account Number',
-    //       floatingLabel: false,
-    //       noBottomMargin: true
-    //     },
-    //     {
-    //       label: 'Account Name',
-    //       name: 'accountName',
-    //       type: 'text',
-    //       placeholder: 'Select account to autofill',
-    //       required: false,
-    //       disabled: true,
-    //       floatingLabel: false,
-    //       noBottomMargin: true
-    //     }
-    //   ]
-    // },
     {
       id: 2,
       name: 'bankDetails',
       title: 'Bank Details',
       showLegend: true,
       fields: [
-        {
-          label: 'Bank',
-          name: 'bankId',
-          type: 'searchableDropdown',
-          options: [],
-          required: true,
-          dataLabel: 'name',
-          dataValue: 'id',
-          floatingLabel: false,
-          noBottomMargin: false,
-          isClearable: true
-        },
-        {
-          label: 'Branch',
-          name: 'branchId',
-          type: 'searchableDropdown',
-          options: [],
-          required: true,
-          dataLabel: 'name',
-          dataValue: 'id',
-          floatingLabel: false,
-          noBottomMargin: true,
-          isClearable: true
-        },
         {
           label: 'Account',
           name: 'bankAccountId',
@@ -239,4 +169,3 @@ const BankLedgerReport = () => {
 };
 
 export default BankLedgerReport;
-
