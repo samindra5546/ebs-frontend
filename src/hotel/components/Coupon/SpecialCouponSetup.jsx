@@ -116,7 +116,7 @@ const SpecialCouponSetup = () => {
         .date()
         .nullable()
         .test(
-          'is-before-or-equal-activationEnd',
+          'is-after-or-equal-activationEnd',
           'Reservation from and to date can not be same',
           function (activationEnd) {
             const { activationStart } = this.parent;
