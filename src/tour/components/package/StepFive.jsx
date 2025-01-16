@@ -17,6 +17,11 @@ const StepFive = ({
   render,
   isDetailsLoading
 }) => {
+  const acceptedFileTypes = {
+    'image/jpeg': [],
+    'image/png': [],
+    'image/jpg': []
+  };
   const [itineraryImageCollection, setItineraryImageCollection] = useState({});
   /**
    * @type {ReturnType<typeof useState<"package" | "itinerary">>}
@@ -162,6 +167,7 @@ const StepFive = ({
                 control={control}
                 name="packageImages"
                 btnClassName="mx-auto"
+                acceptedFileTypes={acceptedFileTypes}
               />
 
               <div className="d-flex justify-content-between align-items-center mt-5">
@@ -203,6 +209,7 @@ const StepFive = ({
                 name="itineraryImages"
                 isDisabled={!packageWiseItinerary}
                 btnClassName="mx-auto"
+                acceptedFileTypes={acceptedFileTypes}
               />
 
               <div className="d-flex justify-content-between align-items-center mt-5">
@@ -226,11 +233,7 @@ const StepFive = ({
             </div>
           </div>
 
-          <StepButtons
-            handleStepBackward={stepBackward}
-            // mutationType="update"
-            // isMutationLoading={isLoading}
-          />
+          <StepButtons handleStepBackward={stepBackward} />
         </form>
       )}
     </>
