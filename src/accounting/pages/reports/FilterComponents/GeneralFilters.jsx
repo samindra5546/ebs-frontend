@@ -55,7 +55,6 @@ const GeneralFilters = ({ sections, setFields }) => {
     accName: '',
     accNumber: '',
     accountNumber: '',
-    branchId: '',
     bankAccountId: '',
     customerName: '',
     customerId: '',
@@ -141,15 +140,6 @@ const GeneralFilters = ({ sections, setFields }) => {
         setValue('accountNumber', '', { shouldDirty: true });
       }
       
-      if (field?.name === 'bankId') {
-        setValue('bankAccountId', '', { shouldDirty: true });
-        setValue('branchId', '', { shouldDirty: true });
-      }
-      
-      if (field?.name === 'branchId') {
-        setValue('bankAccountId', '', { shouldDirty: true });
-      }
-      
       if (field?.name === 'bankAccountId') {
         setValue('accName', '', { shouldDirty: true });
         setValue('accNumber', '', { shouldDirty: true });
@@ -174,29 +164,14 @@ const GeneralFilters = ({ sections, setFields }) => {
       clearErrors('supplierName');
     }
 
-    if (field?.name === 'bankId') {
-      setValue('branchId', '', { shouldDirty: true });
-      setValue('bankAccountId', '', { shouldDirty: true });
-    }
-    if (field?.name === 'branchId') {
-      setValue('bankAccountId', '', { shouldDirty: true });
-    }
     if (field?.name === 'bankAccountId') {
       setValue('accName', data?.bankAccountName || '', { shouldDirty: true });
       setValue('accNumber', data?.number || '', { shouldDirty: true });
     }
   };
 
-  const { data: BankDropDown } = useGET(API.DROPDOWN_BANK);
-  const { data: BranchDropDown } = useGET(
-    `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}`,
-    null,
-    !!watch('bankId')
-  );
-  const { data: AccountDropDown } = useGET(
-    `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('branchId') ?? ''}`,
-    null,
-    !!watch('branchId')
+  const { data: AccountDropDown } = useGET(API.DROPDOWN_ACCOUNT,
+    {},
   );
   const BranchWiseAccountList =
     AccountDropDown?.data?.length > 0
@@ -210,10 +185,6 @@ const GeneralFilters = ({ sections, setFields }) => {
 
   const optionsDecider = (fieldName) => {
     switch (fieldName) {
-      case 'bankId':
-        return BankDropDown?.data;
-      case 'branchId':
-        return BranchDropDown?.data;
       case 'bankAccountId':
         return BranchWiseAccountList;
 
