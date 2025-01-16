@@ -115,7 +115,30 @@ export const visaBookingSchema = yup.object({
     'Service charge is required'
   ),
   convinienceFeeBooking: optionalNumberField('Convenience fee'),
-  courierFeeBooking: optionalNumberField('Courier fee'),
+  courierFeeBooking: yup
+    .number()
+    .typeError(`Courier fee must be a number`)
+    .when('passportDeliveryMode', {
+      is: (val) => val == 2,
+      then: (schema) =>
+        schema
+          .transform((val, orig) =>
+            orig === '' || orig === null ? undefined : val
+          )
+          .max(
+            configs.MAX_INPUT_DIGIT,
+            `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
+          )
+          .min(0, 'Minimum value should be 0')
+          .test(
+            'max-two-decimal-places',
+            `Courier fee must have at most 2 decimal places`,
+            (value) => value === undefined || maxTwoDecimalPlaces(value)
+          ),
+      otherwise: (schema) => schema.optional().nullable()
+    })
+    .optional()
+    .nullable(),
   otherFeeBooking: optionalNumberField('Other fee'),
   totalSellingPriceWithoutDiscBooking: yup
     .number()
