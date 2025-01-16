@@ -150,7 +150,7 @@ const Supplier = () => {
       airlines: yup
         .array()
         .when('airlinePreferenceType', (value, schema) =>
-          value[0]
+          value[0] && (isAggreator || isGds)
             ? schema.min(1, 'Airlines is required')
             : schema.notRequired()
         ),
