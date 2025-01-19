@@ -321,7 +321,6 @@ function ImageTableRows({
   parentIndex,
   image = []
 }) {
-  // const [imageIndex, setImageIndex] = useState(0)
   const [errorState, setErrorState] = useState('');
 
   const positionWatch = watch(
@@ -335,6 +334,10 @@ function ImageTableRows({
   useEffect(() => {
     positionValidation();
   }, [positionWatch]);
+
+  useEffect(() => {
+    positionValidation();
+  }, [getValues(), errors]); // Validate on form submission
 
   const positionValidation = () => {
     const allPositions = poiContentsWatch?.map((item) => item?.position) || [];

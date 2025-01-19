@@ -147,6 +147,15 @@ export const LocationSetup = () => {
   };
 
   const onSubmit = (data) => {
+    // Check for any validation errors
+    const hasErrors = Object.keys(errors).length > 0;
+
+    if (hasErrors) {
+      // Prevent submission
+      console.log('Form submission blocked due to validation errors.');
+      return;
+    }
+
     const { pointsOfInterests = [] } = data;
 
     // const filteredLocationContents = locationContents.filter(
@@ -674,4 +683,3 @@ export const LocationSetup = () => {
     </>
   );
 };
-
