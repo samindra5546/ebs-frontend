@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -192,6 +192,13 @@ const Supplier = () => {
 
   const isAggreator = watch('supplierType') === aggreator;
   const isGds = watch('supplierType') === gds;
+
+  useEffect(() => {
+    if (!(isAggreator || isGds)) {
+      setValue('airlinePreferenceType', null);
+      setValue('airlines', []);
+    }
+  }, [isAggreator, isGds, supplierId]);
 
   const onSubmit = (data) => {
     if (supplierId) {
