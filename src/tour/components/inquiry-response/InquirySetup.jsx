@@ -440,20 +440,20 @@ const InquirySetup = () => {
                       false
                       onReset={() => {
                         latestResponseRow
-                        ? reset({
-                            responseText:
-                              selectedInquiryHistory?.responseText,
-                            nextReminderDate:
-                              selectedInquiryHistory?.nextReminderDate,
-                            inquiryStatus:
-                              selectedInquiryHistory?.inquiryStatus
-                          })
-                        : reset({
-                            responseText: '',
-                            nextReminderDate: null,
-                            inquiryStatus: 2,
-                            latestResponseRow: setLatestResponseRow('')
-                          });
+                          ? reset({
+                              responseText:
+                                selectedInquiryHistory?.responseText,
+                              nextReminderDate:
+                                selectedInquiryHistory?.nextReminderDate,
+                              inquiryStatus:
+                                selectedInquiryHistory?.inquiryStatus
+                            })
+                          : reset({
+                              responseText: '',
+                              nextReminderDate: null,
+                              inquiryStatus: 2,
+                              latestResponseRow: setLatestResponseRow('')
+                            });
                       }}
                     />
                   </div>
