@@ -218,6 +218,11 @@ const InquirySetup = () => {
     }
   };
 
+  // const selectIdObj = allInquiryIdList.find(
+  //   (sel) => sel.value === selectedInquiryId
+  // );
+  // console.log(selectIdObj);
+
   return (
     <>
       <PageTitle
@@ -434,10 +439,21 @@ const InquirySetup = () => {
                       isCancelButton={false}
                       false
                       onReset={() => {
-                        setValue('responseText', '');
-                        setValue('nextReminderDate', null);
-                        setValue('inquiryStatus', 2);
-                        setLatestResponseRow('');
+                        latestResponseRow
+                        ? reset({
+                            responseText:
+                              selectedInquiryHistory?.responseText,
+                            nextReminderDate:
+                              selectedInquiryHistory?.nextReminderDate,
+                            inquiryStatus:
+                              selectedInquiryHistory?.inquiryStatus
+                          })
+                        : reset({
+                            responseText: '',
+                            nextReminderDate: null,
+                            inquiryStatus: 2,
+                            latestResponseRow: setLatestResponseRow('')
+                          });
                       }}
                     />
                   </div>
