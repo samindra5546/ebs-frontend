@@ -35,7 +35,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
     entryDate,
     postingUser,
     postingDate,
-    prePostingTrnsactionId,
+    prePostingTransactionId: prePostingTrnsactionId,
     transactionMasterId,
     voucherCategory
     // clearingDate
@@ -90,6 +90,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
 
     reviewMutate(payload);
   };
+
   const onSubmit = (data) => {
     const payload = {
       ...data,
@@ -108,7 +109,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
     entryDate,
     postingBy: postingUser,
     postingDate,
-    prePostingTrnsactionId,
+    prePostingTransactionId: prePostingTrnsactionId,
     transactionMasterId,
     voucherCategory
   });
