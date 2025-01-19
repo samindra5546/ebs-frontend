@@ -147,13 +147,6 @@ export const LocationSetup = () => {
   };
 
   const onSubmit = (data) => {
-    // Check for any validation errors
-    const hasErrors = Object.keys(errors).length > 0;
-
-    if (hasErrors) {
-      return;
-    }
-
     const { pointsOfInterests = [] } = data;
 
     // const filteredLocationContents = locationContents.filter(
@@ -681,3 +674,4 @@ export const LocationSetup = () => {
     </>
   );
 };
+

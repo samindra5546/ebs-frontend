@@ -321,6 +321,7 @@ function ImageTableRows({
   parentIndex,
   image = []
 }) {
+  // const [imageIndex, setImageIndex] = useState(0)
   const [errorState, setErrorState] = useState('');
 
   const positionWatch = watch(
@@ -335,16 +336,13 @@ function ImageTableRows({
     positionValidation();
   }, [positionWatch]);
 
-  useEffect(() => {
-    positionValidation();
-  }, [getValues(), errors]); // Validate on form submission
-
   const positionValidation = () => {
-    const allPositions = poiContentsWatch?.map((item) => item?.position) || [];
-    const coverImages = allPositions.filter((item) => item == '2'); // 2 = Cover
-    const currentPosition = positionWatch;
-
-    if (coverImages.length < 1 && currentPosition == '1') {
+    if (
+      poiContentsWatch
+        ?.map((item) => item?.position)
+        ?.filter((item) => item == '2').length < 1 &&
+      positionWatch == 1
+    ) {
       setError(
         `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.positionError`,
         {
@@ -352,7 +350,12 @@ function ImageTableRows({
           type: 'custom'
         }
       );
-    } else if (coverImages.length > 1 && currentPosition == '2') {
+    } else if (
+      poiContentsWatch
+        ?.map((item) => item?.position)
+        ?.filter((item) => item == '2').length > 1 &&
+      positionWatch == 2
+    ) {
       setError(
         `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.positionError`,
         {
@@ -361,9 +364,7 @@ function ImageTableRows({
         }
       );
     } else {
-      clearErrors(
-        `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.positionError`
-      );
+      clearErrors(`pointsOfInterests.${parentIndex}.pointsOfInterestContents`);
     }
   };
 
@@ -424,10 +425,10 @@ function ImageTableRows({
 
                     {errors && !error && (
                       <p className="text-danger m-0">
-                        {errors?.pointsOfInterests &&
+                        {errors.pointsOfInterests &&
                           parentIndex in errors.pointsOfInterests &&
-                          errors?.pointsOfInterests[parentIndex]
-                            ?.pointsOfInterestContents &&
+                          errors.pointsOfInterests[parentIndex]
+                            .pointsOfInterestContents &&
                           index in
                             errors.pointsOfInterests[parentIndex]
                               .pointsOfInterestContents &&
@@ -477,3 +478,4 @@ function ImageTableRows({
 }
 
 export default PointsOfInterest;
+
