@@ -151,8 +151,6 @@ export const LocationSetup = () => {
     const hasErrors = Object.keys(errors).length > 0;
 
     if (hasErrors) {
-      // Prevent submission
-      console.log('Form submission blocked due to validation errors.');
       return;
     }
 
