@@ -5,6 +5,8 @@ import React, {
   useImperativeHandle,
   useEffect
 } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
 
 import CommonTooltip from '../../../components/common/CommonTooltip';
 import { MdDelete, MdModeEditOutline, MdAdd, MdClose } from 'react-icons/md';
@@ -94,6 +96,18 @@ const TreeNode = forwardRef(
     const nodeRef = useRef(null);
     const childNodeRefs = useRef([]);
 
+    const getSchema = () =>
+      yup.object({
+        operationCode:
+          (level === 0 && showCreateForm) || (level === 1 && showUpdateForm)
+            ? yup
+                .string()
+                .trim()
+                .required('Operation code is required')
+                .max(10, 'Maximum 10 characters allowed')
+            : yup.string().nullable()
+      });
+
     const {
       // register,
       handleSubmit,
@@ -105,7 +119,7 @@ const TreeNode = forwardRef(
       watch,
       formState: { errors }
     } = useForm({
-      // resolver: yupResolver(operationAddSchema),
+      resolver: yupResolver(getSchema())
       // values: {
       // operationName: editableItem?.operationName,
       // serviceId: editableItem?.serviceId
@@ -536,6 +550,7 @@ const TreeNode = forwardRef(
                   control={control}
                   disabledArr={['serviceId']}
                   btn={'Add'}
+                  errors={errors}
                 />
               )}
             </>
@@ -548,6 +563,7 @@ const TreeNode = forwardRef(
                   onSubmit={onSubmit}
                   control={control}
                   loadingState={updateInProgress}
+                  errors={errors}
                 />
               )}
               {showCreateForm && (
