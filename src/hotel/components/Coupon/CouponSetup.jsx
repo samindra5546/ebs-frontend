@@ -468,7 +468,7 @@ const CouponSetup = () => {
                     isMultiline
                   />
                 </div>
-                <div className="col-lg-5 mb-3">
+                <div className="col-lg-6 mb-3">
                   <CustomCheck
                     type="switch"
                     label="Status"
@@ -479,7 +479,7 @@ const CouponSetup = () => {
                       { label: 'Inactive', value: false }
                     ]}
                     isSwitchSingleItem
-                    // inlineLabel
+                    inlineLabel
                     isRequired
                   />
                 </div>

@@ -311,7 +311,7 @@ const SpecialCouponSetup = () => {
                       { label: 'False', value: false }
                     ]}
                     isSwitchSingleItem
-                    // inlineLabel
+                    inlineLabel
                     isRequired
                   />
                 </div>
