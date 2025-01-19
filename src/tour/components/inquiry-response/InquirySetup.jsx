@@ -432,23 +432,26 @@ const InquirySetup = () => {
                         inquiryResponseAddLoading || responseUpdateLoading
                       }
                       isCancelButton={false}
-                      false
                       onReset={() => {
-                        latestResponseRow
-                          ? reset({
-                              responseText:
-                                selectedInquiryHistory?.responseText,
-                              nextReminderDate:
-                                selectedInquiryHistory?.nextReminderDate,
-                              inquiryStatus:
-                                selectedInquiryHistory?.inquiryStatus
-                            })
-                          : reset({
-                              responseText: '',
-                              nextReminderDate: null,
-                              inquiryStatus: 2,
-                              latestResponseRow: setLatestResponseRow('')
-                            });
+                        if (latestResponseRow) {
+                          setValue(
+                            'responseText',
+                            selectedInquiryHistory?.responseText || ''
+                          );
+                          setValue(
+                            'nextReminderDate',
+                            selectedInquiryHistory?.nextReminderDate || null
+                          );
+                          setValue(
+                            'inquiryStatus',
+                            selectedInquiryHistory?.inquiryStatus || ''
+                          );
+                        } else {
+                          setValue('responseText', '');
+                          setValue('nextReminderDate', null);
+                          setValue('inquiryStatus', 2);
+                          setLatestResponseRow('');
+                        }
                       }}
                     />
                   </div>
