@@ -421,10 +421,10 @@ function ImageTableRows({
 
                     {errors && !error && (
                       <p className="text-danger m-0">
-                        {errors.pointsOfInterests &&
+                        {errors?.pointsOfInterests &&
                           parentIndex in errors.pointsOfInterests &&
-                          errors.pointsOfInterests[parentIndex]
-                            .pointsOfInterestContents &&
+                          errors?.pointsOfInterests[parentIndex]
+                            ?.pointsOfInterestContents &&
                           index in
                             errors.pointsOfInterests[parentIndex]
                               .pointsOfInterestContents &&
