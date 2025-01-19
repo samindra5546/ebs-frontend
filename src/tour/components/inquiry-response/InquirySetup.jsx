@@ -218,11 +218,6 @@ const InquirySetup = () => {
     }
   };
 
-  // const selectIdObj = allInquiryIdList.find(
-  //   (sel) => sel.value === selectedInquiryId
-  // );
-  // console.log(selectIdObj);
-
   return (
     <>
       <PageTitle
