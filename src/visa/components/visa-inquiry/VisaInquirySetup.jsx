@@ -148,6 +148,7 @@ export const VisaInquirySetup = () => {
 
   const changeToReRequestType = (type) => {
     reset();
+    inquiryNumberRef.current.value = null;
     countrySearchRef.current.setValue(null);
     clearErrors();
     if (type === 1) {
