@@ -7,7 +7,6 @@ import { DateRangePicker } from 'rsuite';
 import flightAPI from '../../flight/helpers/flightAPI';
 import AirlineWiseSummary from '../components/Overview/AirlineWiseSummary';
 import BookingWiseRatio from '../components/Overview/BookingWiseRatio';
-import GMVTarget from '../components/Overview/GMVTarget';
 import GMVWiseRatio from '../components/Overview/GMVWiseRatio';
 import RouteWiseSummary from '../components/Overview/RouteWiseSummary';
 import TransactionWiseSummary from '../components/Overview/TransactionWiseSummary';
@@ -15,13 +14,13 @@ import TransactionWiseSummary from '../components/Overview/TransactionWiseSummar
 const Overview = () => {
   const [data, setData] = useState({});
   const [payload, setPayload] = useState({
-    fromDate: moment().startOf('month').format('YYYY-MM-DD'),
-    toDate: moment().format('YYYY-MM-DD')
+    fromDate: moment().startOf('month').format('YYYY-MM-DD') + 'T00:00:00.000Z',
+    toDate: moment().format('YYYY-MM-DD') + 'T23:59:59.000Z'
   });
 
   const handleDateChange = (date) => {
-    const fromDate = moment(date[0])?.format('YYYY-MM-DD');
-    const toDate = moment(date[1])?.format('YYYY-MM-DD');
+    const fromDate = moment(date[0])?.format('YYYY-MM-DD') + 'T00:00:00.000Z';
+    const toDate = moment(date[1])?.format('YYYY-MM-DD') + 'T23:59:59.000Z';
     setPayload({ fromDate, toDate });
   };
 
@@ -97,11 +96,11 @@ const Overview = () => {
               />
             </div>
           </div>
-          <div className="col-md-4 list-item">
+          {/* <div className="col-md-4 list-item">
             <div className="list-content">
               <GMVTarget data={data} isLoading={isLoading} />
             </div>
-          </div>
+          </div> */}
           <div className="col-md-4 list-item">
             <div className="list-content">
               <GMVWiseRatio data={data?.gmvWiseRatios} isLoading={isLoading} />

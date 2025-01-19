@@ -370,7 +370,8 @@ const stepThreeSchema = yup.object().shape({
       itineraryElements: yup
         .array()
         .of(yup.object().notRequired())
-        .required('Elements required'),
+        .min(1, 'Itinerary elements required')
+        .required('Itinerary elements required'),
       startTime: yup.string().notRequired(),
       endTime: yup.string().notRequired(),
       description: yup
