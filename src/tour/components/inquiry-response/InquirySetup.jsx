@@ -218,6 +218,22 @@ const InquirySetup = () => {
     }
   };
 
+  const handleReset = () => {
+    if (latestResponseRow) {
+      setValue('responseText', selectedInquiryHistory?.responseText || '');
+      setValue(
+        'nextReminderDate',
+        selectedInquiryHistory?.nextReminderDate || null
+      );
+      setValue('inquiryStatus', selectedInquiryHistory?.inquiryStatus || '');
+    } else {
+      setValue('responseText', '');
+      setValue('nextReminderDate', null);
+      setValue('inquiryStatus', 2);
+      setLatestResponseRow('');
+    }
+  };
+
   return (
     <>
       <PageTitle
@@ -432,27 +448,7 @@ const InquirySetup = () => {
                         inquiryResponseAddLoading || responseUpdateLoading
                       }
                       isCancelButton={false}
-                      onReset={() => {
-                        if (latestResponseRow) {
-                          setValue(
-                            'responseText',
-                            selectedInquiryHistory?.responseText || ''
-                          );
-                          setValue(
-                            'nextReminderDate',
-                            selectedInquiryHistory?.nextReminderDate || null
-                          );
-                          setValue(
-                            'inquiryStatus',
-                            selectedInquiryHistory?.inquiryStatus || ''
-                          );
-                        } else {
-                          setValue('responseText', '');
-                          setValue('nextReminderDate', null);
-                          setValue('inquiryStatus', 2);
-                          setLatestResponseRow('');
-                        }
-                      }}
+                      onReset={handleReset}
                     />
                   </div>
                 )}
