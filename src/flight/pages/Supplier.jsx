@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -85,8 +85,20 @@ const Supplier = () => {
     `/api/CommonDropdown/DropdownForCommonSuppliers`
   ]);
 
+  const { data: { data: airlinesPreferenceTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForSupplierPreferenceTypes'
+  ]);
+
+  const { data: { data: airlinesOptions = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForAirlines'
+  ]);
+
   const aggreator = supplierType
     ?.find((supplier) => supplier?.name?.toLowerCase() === 'aggregator')
+    ?.id?.toString();
+
+  const gds = supplierType
+    ?.find((supplier) => supplier?.name?.toLowerCase() === 'gds')
     ?.id?.toString();
 
   //supplier create validation schema
@@ -134,6 +146,14 @@ const Supplier = () => {
         .trim()
         .required('Supplier Color is required')
         .max(50, 'Supplier Color should be less than 50 characters'),
+      airlinePreferenceType: yup.number().notRequired(),
+      airlines: yup
+        .array()
+        .when('airlinePreferenceType', (value, schema) =>
+          value[0] && (isAggreator || isGds)
+            ? schema.min(1, 'Airlines is required')
+            : schema.notRequired()
+        ),
       supplierType: yup
         .mixed()
         .oneOf(supplierTypeData ?? [], 'Choose a supplier type')
@@ -171,6 +191,14 @@ const Supplier = () => {
   });
 
   const isAggreator = watch('supplierType') === aggreator;
+  const isGds = watch('supplierType') === gds;
+
+  useEffect(() => {
+    if (!(isAggreator || isGds)) {
+      setValue('airlinePreferenceType', null);
+      setValue('airlines', []);
+    }
+  }, [isAggreator, isGds, supplierId]);
 
   const onSubmit = (data) => {
     if (supplierId) {
@@ -203,6 +231,8 @@ const Supplier = () => {
     setValue('commonSupplierId', `${data.commonSupplierId}`);
     setValue('supplierCode', `${data.supplierCode}`);
     setValue('supplierShortCode', `${data.supplierShortCode}`);
+    setValue('airlinePreferenceType', data.airlinePreferenceType);
+    setValue('airlines', data.airlines);
     setValue('supplierColorCode', `${data.supplierColorCode}`);
     setFocus('name');
     window.scrollTo({
@@ -285,7 +315,26 @@ const Supplier = () => {
         defaultValue: '#000000'
       }
     },
-
+    {
+      name: 'airlinePreferenceType',
+      controller: ReactSelectInputController,
+      hideField: !(isGds || isAggreator),
+      inputProps: {
+        options: airlinesPreferenceTypes
+      }
+    },
+    {
+      label: 'Airline Preference',
+      name: 'airlines',
+      hideField: !(isGds || isAggreator),
+      controller: ReactSelectInputController,
+      required: !!watch('airlinePreferenceType'),
+      inputProps: {
+        readOnly: !watch('airlinePreferenceType'),
+        isMulti: true,
+        options: airlinesOptions
+      }
+    },
     {
       name: 'description',
       label: 'Description',
@@ -342,6 +391,16 @@ const Supplier = () => {
     },
     {
       field: 'supplierShortCode'
+    },
+    {
+      headerName: 'Airline Preference Type',
+      field: 'airlinePreferenceTypeName'
+    },
+    {
+      headerName: 'Airline Preference',
+      field: 'airlines',
+      renderCell: ({ value }) =>
+        value?.length > 0 ? value?.map((item) => item?.name)?.join(', ') : ''
     },
     {
       field: 'supplierColorCode',
