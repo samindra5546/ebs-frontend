@@ -54,10 +54,29 @@ export default function DataUpload() {
     !!selectedExcelTypeId
   );
 
-  const checkColumns = (header) => {
-    const isValid = selectedExcelColumnHeader?.every((col, index) => {
-      return col?.name?.toLowerCase() === header?.[index]?.toLowerCase();
+  const checkColumns = (headers) => {
+    const stringFormatter = (string = '') =>
+      string?.toLowerCase()?.replace(/[^a-z0-1]/g, '');
+
+    const minifiedLocalExcelColumnHeader = headers?.map((header, i) => ({
+      order: i + 1,
+      name: stringFormatter(header)
+    }));
+
+    const minifiedApiExcelColumnHeader = selectedExcelColumnHeader?.map(
+      (col) => ({
+        ...col,
+        name: stringFormatter(col?.name)
+      })
+    );
+
+    const isValid = minifiedApiExcelColumnHeader?.every((col, index) => {
+      return (
+        col?.name === minifiedLocalExcelColumnHeader?.[index]?.name &&
+        col?.order === minifiedLocalExcelColumnHeader?.[index]?.order
+      );
     });
+
     return isValid;
   };
 
@@ -148,7 +167,7 @@ export default function DataUpload() {
                     encType="multipart/form-data"
                     className="form-valide"
                     onSubmit={handleSubmit(onSubmit)}>
-                    <div className="row" style={{ height: '270px' }}>
+                    <div className="row" style={{ minHeight: '270px' }}>
                       <div className="col-6">
                         <div className="row flex-column align-items-end justify-content-between">
                           <div className="form-group mb-2 col-12">
@@ -215,7 +234,7 @@ export default function DataUpload() {
 
                       <div className="col-6 h-100">
                         <CustomAttachment
-                          customStyle={{ maxHeight: '100%' }}
+                          customStyle={{ maxHeight: '250px'}}
                           multiple={false}
                           fileType={{
                             'application/vnd.ms-excel': [
