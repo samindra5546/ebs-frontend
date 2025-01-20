@@ -13,7 +13,7 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
 import ReportFilter from './ReportFilter';
-import dummyData from "./dummyData.json";
+import dummyData from './dummyData.json';
 
 function IssueReissueReport() {
   const { page, size } = useUrlPagination();
@@ -135,12 +135,11 @@ function IssueReissueReport() {
                         <td colSpan={4}>User Info</td>
                         <td colSpan={14}>Ticket Info</td>
                         <td colSpan={6}>Passenger Info</td>
-                        <td colSpan={13}>Flight Info</td>
-                        <td rowSpan={3}>Base Fare</td>
-                        <td rowSpan={3}>Tax</td>
-                        <td colSpan={14}>Purchase</td>
+                        <td colSpan={12}>Flight Info</td>
+                        <td colSpan={16}>Purchase</td>
                         <td colSpan={27}>Sales</td>
                       </tr>
+
                       <tr>
                         <th rowSpan={2}>SL</th>
                         <th rowSpan={2}>Document ID</th>
@@ -168,22 +167,23 @@ function IssueReissueReport() {
                         <th rowSpan={2}>Category</th>
                         <th rowSpan={2}>Stops Over</th>
                         <th rowSpan={2}>Segment Count</th>
-                        <th rowSpan={2}>Total Segment</th>
                         <th colSpan={2}>All Departures</th>
                         <th colSpan={2}>All Arrivals</th>
                         <th rowSpan={2}>Carrier</th>
                         <th rowSpan={2}>Cabin Class</th>
                         <th rowSpan={2}>RBD</th>
                         <th rowSpan={2}>Ticket Status</th>
-                        <th rowSpan={2}>Price Adjustment</th>
-                        <th rowSpan={2}>Penalty</th>
+                        <th rowSpan={2}>Base Fare</th>
+                        <th rowSpan={2}>Tax</th>
+                        <th rowSpan={3}>Adjustment Price (Purchase)</th>
+                        <th rowSpan={3}>Penalty</th>
                         <th rowSpan={2}>AIT</th>
                         <th rowSpan={2}>Airline Commission</th>
                         <th colSpan={7}>Ancillary Services</th>
                         <th rowSpan={2}>Gateway charge</th>
                         <th rowSpan={2}>EMI Charge</th>
                         <th rowSpan={2}>Purchase Price</th>
-                        <th rowSpan={2}>Price Adjustment</th>
+                        <th rowSpan={2}>Adjustment Price (Selling)</th>
                         <th rowSpan={2}>Penalty</th>
                         <th rowSpan={2}>AIT</th>
                         <th colSpan={7}>Ancillary Services</th>
@@ -208,6 +208,7 @@ function IssueReissueReport() {
                         <th rowSpan={2}>No/Mobile No</th>
                         <th rowSpan={2}>Transaction Amount</th>
                       </tr>
+
                       <tr>
                         <th>Date</th>
                         <th>Time</th>
@@ -297,77 +298,294 @@ function IssueReissueReport() {
                                   {timeFormatter(data?.issueDate)}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {data?.tripType}
+                                  {data?.tripTypeId}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {data.supplierName}
+                                  {data?.supplierName}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {data.supplierType}
+                                  {data?.supplierType}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {data.supplierPnr}
+                                  {data?.supplierPnr}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {data.airlinePnr}
+                                  {data?.airlinePnr}
                                 </td>
-                                <td rowSpan={passengerLength[i] + 1}>
-                                  {data.ticketCount}
+                                <td
+                                  rowSpan={passengerLength[i] + 1}
+                                  className="text-end">
+                                  {data?.ticketCount}
                                 </td>
                               </tr>
+
                               {data?.passengerDetails?.map(
                                 (passenger, index) => (
                                   <tr
                                     key={index + 1}
                                     onClick={() => handleClick(i)}
                                     className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
-                                    <>
-                                      <td>{passenger.eTicketNumber}</td>
-                                      <td>{passenger.passengerName}</td>
-                                      <td>{passenger.passengerMobile}</td>
-                                      <td>{passenger.passengerEmail}</td>
-                                      <td>{passenger.passengerType}</td>
-                                      <td>{passenger.passengerPassport}</td>
+                                    <td
+                                      rowSpan={
+                                        passenger?.segmentDetails?.length[
+                                          index
+                                        ] + 1
+                                      }>
+                                      {passenger?.eTicketNumber}
+                                    </td>
+                                    <td>{passenger?.passengerName}</td>
+                                    <td>{passenger?.passengerMobile}</td>
+                                    <td>{passenger?.passengerEmail}</td>
+                                    <td>{passenger?.passengerType}</td>
+                                    <td>{passenger?.passengerPassport}</td>
 
-                                      {passenger?.segmentDetails?.length >
-                                        0 && (
-                                        <SegmentDetailsViewer
-                                          segmentDetails={
-                                            passenger?.segmentDetails
-                                          }
-                                        />
-                                      )}
-                                      <td rowSpan={passengerLength[i] + 1}>
-                                        {commaDate(data?.departureDate)}
-                                      </td>
-                                      <td rowSpan={passengerLength[i] + 1}>
-                                        {commaTime(data?.departureDate)}
-                                      </td>
-                                      <td rowSpan={passengerLength[i] + 1}>
-                                        {commaDate(data?.arrivalDate)}
-                                      </td>
-                                      <td rowSpan={passengerLength[i] + 1}>
-                                        {commaTime(data?.arrivalDate)}
-                                      </td>
-                                      <td rowSpan={passengerLength[i] + 1}>
-                                        {data?.carrier}
-                                      </td>
-                                      <td rowSpan={passengerLength[i] + 1}>
-                                        {data?.cabinClass}
-                                      </td>
-                                      <td rowSpan={passengerLength[i] + 1}>
-                                        {data?.rbd}
-                                      </td>
-                                      <td>{passenger.ticketStatus}</td>
-                                      <td className="text-end">
-                                        {formatNum(passenger.subTotalPerTicket)}
-                                      </td>
+                                    {passenger?.segmentDetails?.length > 0 && (
+                                      <SegmentDetailsViewer
+                                        segmentDetails={
+                                          passenger?.segmentDetails
+                                        }
+                                      />
+                                    )}
+
+                                    <td>{passenger?.ticketStatusId}</td>
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.basePurchasePrice)}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.taxPurchasePrice)}
+                                    </td>
+
+                                    {index === 0 && (
                                       <td
                                         rowSpan={passengerLength[i] + 1}
                                         className="text-end">
-                                        {formatNum(data.subTotalPNR)}
+                                        {formatNum(
+                                          data?.adjustmentPurchasePrice
+                                        )}
                                       </td>
-                                    </>
+                                    )}
+
+                                    {index === 0 && (
+                                      <td
+                                        rowSpan={passengerLength[i] + 1}
+                                        className="text-0end">
+                                        {formatNum(
+                                          data?.reissuePurchasePenalty
+                                        )}
+                                      </td>
+                                    )}
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.aitPurchasePrice)}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.airlinePurchaseCommission
+                                      )}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.baggagePurchasePrice
+                                      )}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.mealsPurchasePrice)}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.seatPurchasePrice)}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.wheelchairPurchasePrice
+                                      )}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.insurancePurchasePrice
+                                      )}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.baggageProtectionPurchasePrice
+                                      )}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.esimPurchasePrice)}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.gatewayCharge)}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.emiCharge)}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.basePurchasePrice)}
+                                    </td>
+
+                                    {index === 0 && (
+                                      <td
+                                        rowSpan={passengerLength[i] + 1}
+                                        className="text-end">
+                                        {formatNum(
+                                          data?.adjustmentSellingPrice
+                                        )}
+                                      </td>
+                                    )}
+
+                                    {index === 0 && (
+                                      <td
+                                        rowSpan={passengerLength[i] + 1}
+                                        className="text-end">
+                                        {formatNum(data?.reissueSellingPenalty)}
+                                      </td>
+                                    )}
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.aitSellingPrice)}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.baggageSellingPrice
+                                      )}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.mealsSellingPrice)}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.seatSellingPrice)}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.wheelchairSellingPrice
+                                      )}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.insuranceSellingPrice
+                                      )}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.baggageProtectionSellingPrice
+                                      )}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.esimSellingPrice)}
+                                    </td>
+
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength[i] + 1}>
+                                        {data?.discountCode}
+                                      </td>
+                                    )}
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.discountAmount)}
+                                    </td>
+
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength[i] + 1}>
+                                        {data?.couponCode}
+                                      </td>
+                                    )}
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.couponAmount)}
+                                    </td>
+
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength[i] + 1}>
+                                        {data?.specialCouponCode}
+                                      </td>
+                                    )}
+
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.specialCouponAmount
+                                      )}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.markupAmount)}
+                                    </td>
+
+                                    {index === 0 && (
+                                      <td
+                                        rowSpan={passengerLength[i] + 1}
+                                        className="text-end">
+                                        {data?.serviceCharge}
+                                      </td>
+                                    )}
+
+                                    {index === 0 && (
+                                      <td
+                                        rowSpan={passengerLength[i] + 1}
+                                        className="text-end">
+                                        {data?.otherCharge}
+                                      </td>
+                                    )}
+
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.convenienceFeesAmount
+                                      )}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.emiCharge)}
+                                    </td>
+
+                                    <td className="text-end">
+                                      {formatNum(passenger?.baseSellPrice)}
+                                    </td>
+
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength[i] + 1}>
+                                        {data?.transactionId}
+                                      </td>
+                                    )}
+
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength[i] + 1}>
+                                        {data?.transactionAmount}
+                                      </td>
+                                    )}
+
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength[i] + 1}>
+                                        {data?.gatewayCard}
+                                      </td>
+                                    )}
+
+                                    <td>{passenger?.passengerMobile}</td>
+
+                                    {index === 0 && (
+                                      <td
+                                        rowSpan={passengerLength[i] + 1}
+                                        className="text-end">
+                                        {data?.transactionAmount}
+                                      </td>
+                                    )}
                                   </tr>
                                 )
                               )}
@@ -377,11 +595,6 @@ function IssueReissueReport() {
                       </>
                     )}
                   </Table>
-
-                  {/* <TablePagination
-                    totalPages={allData?.data?.totalPages}
-                    totalRecords={allData?.data?.totalRecords}
-                  /> */}
                 </div>
               )}
             </div>
@@ -393,35 +606,56 @@ function IssueReissueReport() {
 }
 
 function SegmentDetailsViewer({ segmentDetails }) {
-  return segmentDetails?.map((segment, segmentIndex) => (
-    <Fragment key={segmentIndex}>
-      <tr className="d-flex flex-column" rowSpan={segmentDetails?.length}>
-        <td>{commaText(segment?.routeDetails)}</td>
-      </tr>
-      <tr className="d-flex flex-column" rowSpan={segmentDetails?.length}>
-        <td>{segment?.category}</td>
-      </tr>
-      <tr className="d-flex flex-column" rowSpan={segmentDetails?.length}>
-        <td>{segment?.routeDetails}</td>
-      </tr>
-      <tr className="d-flex flex-column" rowSpan={segmentDetails?.length}>
-        <td>{segment?.stopsover}</td>
-      </tr>
-      <tr className="d-flex flex-column" rowSpan={segmentDetails?.length}>
-        <td>{segment?.segmentCount}</td>
-      </tr>
+  const commonFlexProperty =
+    'd-flex flex-column justify-content-center align-items-center py-0';
+
+  const rowsConfig = [
+    {
+      key: 'routeDetails',
+      render: (segment) => commaText(segment?.routeDetails)
+    },
+    { key: 'category', render: (segment) => segment?.category },
+    { key: 'stopsover', render: (segment) => segment?.stopsover },
+    { key: 'segmentCount', render: (segment) => segment?.segmentCount },
+    {
+      key: 'departureDate',
+      render: (segment) => commaDate(segment?.departureDate)
+    },
+    {
+      key: 'departureTime',
+      render: (segment) => commaTime(segment?.departureDate)
+    },
+    {
+      key: 'arrivalDate',
+      render: (segment) => commaDate(segment?.arrivalDate)
+    },
+    {
+      key: 'arrivalTime',
+      render: (segment) => commaTime(segment?.arrivalDate)
+    },
+    { key: 'carrierCode', render: (segment) => segment?.carrierCode },
+    { key: 'cabinClassId', render: (segment) => segment?.cabinClassId },
+    { key: 'bookingClass', render: (segment) => segment?.bookingClass }
+  ];
+
+  const segmentDetailsLength = segmentDetails?.length || 0;
+  return (
+    <Fragment>
+      {rowsConfig.map(({ key, render }) => (
+        <td key={key} className="px-0 py-0">
+          <div className={commonFlexProperty}>
+            {segmentDetails?.map((segment, index) => (
+              <span
+                className={`px-4  py-2 w-100 border-bottom ${segmentDetailsLength === index + 1 ? 'border-bottom-0' : ''}`}
+                key={index}>
+                {render(segment)}
+              </span>
+            ))}
+          </div>
+        </td>
+      ))}
     </Fragment>
-  ));
+  );
 }
 
 export default IssueReissueReport;
-
-
-
-
-
-
-
-
-
-
