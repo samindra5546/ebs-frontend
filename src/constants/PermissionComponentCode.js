@@ -62,6 +62,7 @@ export class FlightComponentCode extends CommonComponentCode {
   static MarkAsManualRefunded = '1025';
   static MarkAsCancelled = '1026';
   static MarkAsRejected = '1027';
+  static MarkAsApproved = '1028';
 }
 
 export class GroupFareComponentCode extends CommonComponentCode {
@@ -157,4 +158,3 @@ export class RequisitionComponentCode extends CommonComponentCode {
   static UpdateStatus = '3300';
   static SendForApproval = '3400';
 }
-
