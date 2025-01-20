@@ -424,7 +424,10 @@ export default function InvoiceList() {
   };
 
   function handleAddBtn() {
-    navigate(postingKeyInvoiceCreateMap?.get(currentPostingKeyCategoryId) || voucher_entry_route__path);
+    navigate(
+      postingKeyInvoiceCreateMap?.get(currentPostingKeyCategoryId) ||
+        voucher_entry_route__path
+    );
   }
 
   // get and show view info
@@ -462,7 +465,7 @@ export default function InvoiceList() {
         transDate: response?.data?.data?.transDate,
         clearingDate: response?.data?.data?.clearingDate,
         voucherCategory: response?.data?.data?.voucherCategoryName,
-        prePostingTransactionId: response?.data?.data?.id,
+        prePostingTransactionId: response?.data?.data?.prePostingTrnsactionId,
         transactionMasterId: response?.data?.data?.transactionMasterId,
         genParticular: response?.data?.data?.genParticular,
         totalDrCrAmount: response?.data?.data?.total
@@ -480,7 +483,7 @@ export default function InvoiceList() {
     // return;
     // navigate()
     if (key === unPostedTab) {
-      navigate(`${path || voucher_entry_route__path }/${item?.id}`, {
+      navigate(`${path || voucher_entry_route__path}/${item?.id}`, {
         state: { id: item?.id, name: key }
       });
     } else {
@@ -812,3 +815,4 @@ export default function InvoiceList() {
     </Fragment>
   );
 }
+
