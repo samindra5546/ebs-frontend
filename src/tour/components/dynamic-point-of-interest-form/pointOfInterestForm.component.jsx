@@ -15,12 +15,12 @@ function PointsOfInterest({
   watch,
   setValue,
   getValues,
-  pointsOfInterests = []
+  pointsOfInterests = [],
+  remove,
+  append,
+  fields
 }) {
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: 'pointsOfInterests'
-  });
+  
 
   return (
     <>

@@ -44,11 +44,11 @@ export const LocationSetup = () => {
     locationName: '',
     locationCode: '',
     isActive: true,
-    pointsOfInterests: [],
     locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }],
     cityId: null,
-    countryId: null,
-    locationImage: null
+    countryId: {},
+    locationImage: null,
+    pointsOfInterests: []
   };
   const [initialFormData, setInitialFormData] = useState(
     singleLocationData ? singleLocationData : initialData
@@ -262,7 +262,6 @@ export const LocationSetup = () => {
         console.error('Image Loading Failed', error);
       }
     }
-
     if (
       Array.isArray(data?.pointsOfInterests) &&
       data?.pointsOfInterests.length > 0
@@ -461,10 +460,14 @@ export const LocationSetup = () => {
                             control={control}
                             label="Location Country"
                             placeholder="Select Country"
-                            options={countryResponse?.map((item) => ({
-                              label: item?.name,
-                              value: item?.id
-                            }))}
+                            options={
+                              countryResponse?.length > 0
+                                ? countryResponse?.map((item) => ({
+                                    label: item?.name,
+                                    value: item?.id
+                                  }))
+                                : []
+                            }
                             handleChange={handleCountryChange}
                           />
                         </div>
@@ -650,6 +653,9 @@ export const LocationSetup = () => {
                   watch={watch}
                   control={control}
                   pointsOfInterests={firstEmptyRow}
+                  fields={fields}
+                  append={append}
+                  remove={remove}
                 />
               )}
             </div>
@@ -663,7 +669,10 @@ export const LocationSetup = () => {
               isLoading={locationCreateLoading || locationUpdateLoading}
               onReset={() => {
                 updateHandler(initialFormData);
-                !locationSetupId && setTogglePointOfInterest(false);
+                if (!locationSetupId) {
+                  setTogglePointOfInterest(false);
+                  reset(initialData);
+                }
               }}
               onUpdate={() => {
                 navigate('/location-list');
