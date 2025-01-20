@@ -23,6 +23,7 @@ import {
   OPERATION,
   PARTICULAR_W_GL_MAP,
   PARTICULAR_WISE_GL_CREATE_AND_MAP,
+  periods_route__path,
   posting_key_route__path,
   spgl_route__path,
   supplier_invoice_list__path,
@@ -37,6 +38,7 @@ import {
   VOUCHER_TYPE,
   VOUCHER_TYPE_PARTICULAR
 } from '../accounting/utilities/pathName';
+
 /**
 
 Always convert imports to lazy imports
@@ -96,6 +98,9 @@ const GroupWiseCustomerCodeRange = lazy(
 const GroupWiseSupplierCodeRange = lazy(
   () => import('./pages/centralconfiguration/GroupWiseSupplierCodeRange')
 );
+const CreateOrUpdatePeriod = lazy(
+  () => import('./components/centralconfiguration/periods/createOrUpdatePeriod')
+);
 //#endregion
 
 //--------------------  ota integration --------------------
@@ -153,7 +158,9 @@ const FiscalYearClosing = lazy(
 //#endregion
 
 // -- report configuration -- //
-const FinancialReportCaption = lazy(() => import('./pages/report-configurations/FinancialReportCaption'));
+const FinancialReportCaption = lazy(
+  () => import('./pages/report-configurations/FinancialReportCaption')
+);
 // -- end report configuration -- //
 
 //--------------------  reports --------------------
@@ -339,6 +346,10 @@ const AccountingRoutes = [
     path: group_wise_supplier_code_range_route__path,
     element: <GroupWiseSupplierCodeRange />
   },
+  {
+    path: periods_route__path,
+    element: <CreateOrUpdatePeriod />
+  },
   //#endregion
 
   /**
@@ -430,7 +441,7 @@ const AccountingRoutes = [
 
   //-- report configurations
   {
-    path: "financial-report-caption",
+    path: 'financial-report-caption',
     element: <FinancialReportCaption />
   },
   // -- end report configurations -- //
@@ -639,3 +650,4 @@ const AccountingRoutes = [
 ];
 
 export default AccountingRoutes;
+
