@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { convertHyphenatedToTitleCase } from '../../utilities/helperUtils';
@@ -13,6 +13,7 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 const InvoiceRegistry = () => {
   const { bookingId = '', parentMenu = '' } = useParams();
   const dynamicActiveMenu = convertHyphenatedToTitleCase(parentMenu);
+  const { pathname } = useLocation();
 
   const {
     data: { data: allInvoices = [] } = {},
@@ -52,10 +53,19 @@ const InvoiceRegistry = () => {
         <div className="card">
           <div className="card-header">
             <h4 className="card-title">Invoice Registry</h4>
+            {/* Previous Invoice  */}
             <InvoiceRegistryGenerateAction
               ticketData={ticketData}
               refetchAllInvoices={refetchAllInvoices}
             />
+
+            {/* New Invoice  */}
+            {console.log(pathname.substring(1))}
+            <div className="custom-button">
+              <Link to={`/${pathname?.substring(1)}/generate-new-invoice`}>
+                <button className="btn">Generate New Invoice</button>
+              </Link>
+            </div>
           </div>
           <div className="card-body">
             <div className="mb-4">

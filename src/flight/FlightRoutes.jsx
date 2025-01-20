@@ -76,6 +76,7 @@ const CheapestFlight = lazy(() => import('./pages/CheapestFlight.jsx'));
 const VoidReport = lazy(() => import('./pages/VoidReport.jsx'));
 const AirTicketingReport = lazy(() => import('./pages/AirTicketingReport.jsx'));
 const TicketImportByPNR = lazy(() => import('./pages/TicketImportByPNR.jsx'));
+const GenerateNewInvoice = lazy(() => import('./pages/GenerateNewInvoice.jsx'));
 
 const RBDWiseSalesReport = lazy(() => import('./pages/RBDWiseSalesReport.jsx'));
 
@@ -172,6 +173,10 @@ const FlightRoutes = [
   {
     path: ':parentMenu/invoice-registry/:bookingId/mark-as-reissued',
     element: <TicketImportByPNR />
+  },
+  {
+    path: ':parentMenu/invoice-registry/:bookingId/generate-new-invoice',
+    element: <GenerateNewInvoice />
   },
   {
     path: 'auto-issued-tickets',
