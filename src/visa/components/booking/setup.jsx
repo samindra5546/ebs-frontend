@@ -407,11 +407,17 @@ const VisaBookingSetup = () => {
     );
     if (selectedSupplier?.isDisabled) {
       // Use setError to display the error for the 'supplierId' field
-      setError('supplierId', {
-        type: 'manual',
-        message:
-          'The selected supplier is inactive. Please choose a active supplier.'
-      });
+      setError(
+        'supplierId',
+        {
+          type: 'manual',
+          message:
+            'The selected supplier is inactive. Please choose a active supplier.'
+        },
+        {
+          shouldFocus: true
+        }
+      );
       return;
     }
 
