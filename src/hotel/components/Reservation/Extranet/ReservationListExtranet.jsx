@@ -64,36 +64,39 @@ const ReservationListAdmin = () => {
       <div className="d-flex gap-1 justify-content-start">
         <EditAction onCLick={() => EditRoomRate(row.original)} />
         {bookingStatus === 'Cancel Requested' && (
-          <CancelActionComponent data={row.original} refetch={refetch} />
+          <CancelActionComponent data={row.original} />
         )}
         {(row.original.isCustomerEmailFailed === true ||
           row.original.isSupplierEmailFailed === true) && (
-          <EmailActionComponent data={row.original} refetch={refetch} />
+          <EmailActionComponent data={row.original} />
         )}
       </div>
     );
   };
 
-  const {
-    mutate: SearchMutation,
-    isLoading: searchLoading,
-    refetch
-  } = usePostMutation(`/bookings/search?pageNumber=${page}&pageSize=${size}`, {
-    onSuccess: (res) => {
-      const { content, ...rest } = res.data;
-      setBookingData(content);
-      setPagination(rest);
-    },
-    isDisableToaster: true
-  });
+  const { mutate: SearchMutation, isLoading: searchLoading } = usePostMutation(
+    `/bookings/search?pageNumber=${page}&pageSize=${size}`,
+    {
+      onSuccess: (res) => {
+        const { content, ...rest } = res.data;
+        setBookingData(content);
+        setPagination(rest);
+      },
+      isDisableToaster: true
+    }
+  );
+
+  const fetchSearchResults = () => {
+    if (searchCriteria) {
+      SearchMutation(searchCriteria);
+    } else {
+      SearchMutation(SearchValues);
+    }
+  };
 
   useEffect(() => {
     if (page && size && SearchValues != null) {
-      if (searchCriteria) {
-        SearchMutation(searchCriteria);
-      } else {
-        SearchMutation(SearchValues);
-      }
+      fetchSearchResults();
     }
   }, [page, size, searchCriteria, SearchValues]);
 
@@ -403,7 +406,7 @@ const ReservationListAdmin = () => {
           setShowModal={setShowModal}
           editDataId={editDataId}
           setEditDataId={setEditDataId}
-          refetch={refetch}
+          fetchSearchResults={fetchSearchResults}
         />
       )}
     </Fragment>
