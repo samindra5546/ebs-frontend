@@ -42,18 +42,7 @@ export const visaBookingSchema = yup.object({
   visaEntryTypeName: yup.string().trim().required('Entry type is required'),
   visaModeId: requiredNumberField('Visa mode'),
   visaTypeId: requiredNumberField('Visa type'),
-  supplierId: requiredNumberField('Supplier name').test(
-    'is-enabled',
-    'The selected supplier is disabled. Please choose a valid supplier.',
-    function (value) {
-      console.log(value);
-      const { suppliers } = this.options; // Get the suppliers from the context
-      const selectedSupplier = suppliers?.find(
-        (supplier) => supplier.value === value
-      );
-      return selectedSupplier ? !selectedSupplier.isDisabled : true;
-    }
-  ),
+  supplierId: requiredNumberField('Supplier name'),
   countryName: yup.string().trim().required('Country is required'),
   contactName: yup.string().required('Customer name is required'),
   phoneNumber: yup.string().required('Phone number is required'),

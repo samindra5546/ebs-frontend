@@ -188,6 +188,7 @@ const VisaBookingSetup = () => {
     control,
     reset,
     trigger,
+    setError,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -401,15 +402,18 @@ const VisaBookingSetup = () => {
   const handleSetupSave = (data) => {
     if (!inquiryNumberWatch?.editable) return;
 
-    // const selectedSupplier = suppliers?.find(
-    //   (supplier) => supplier.value === data?.supplierId
-    // );
-    // if (selectedSupplier?.isDisabled) {
-    //   alert(
-    //     'The selected supplier is disabled. Please choose a valid supplier.'
-    //   );
-    //   return;
-    // }
+    const selectedSupplier = suppliers?.find(
+      (supplier) => supplier.value === data?.supplierId
+    );
+    if (selectedSupplier?.isDisabled) {
+      // Use setError to display the error for the 'supplierId' field
+      setError('supplierId', {
+        type: 'manual',
+        message:
+          'The selected supplier is inactive. Please choose a active supplier.'
+      });
+      return;
+    }
 
     const payload = {
       inquiryNumber: data.inquiryNumber?.inquiryNumber,
