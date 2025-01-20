@@ -149,7 +149,11 @@ export const VisaInquirySetup = () => {
   const changeToReRequestType = (type) => {
     reset();
     inquiryNumberRef.current.value = null;
-    countrySearchRef.current.setValue(null);
+    countrySearchRef.current.value = null;
+    setSelectedCountry(null);
+    setVisaServices([]);
+    setSelectedVisaService(null);
+
     clearErrors();
     if (type === 1) {
       setIsReRequest(true);
@@ -655,7 +659,7 @@ export const VisaInquirySetup = () => {
                           id="visaType"
                           required
                           xl
-                          title="  Visa Type"
+                          title="Visa Type"
                         />
                       </div>
                       <div className="col-lg-8">
@@ -774,3 +778,4 @@ export const VisaInquirySetup = () => {
     </>
   );
 };
+
