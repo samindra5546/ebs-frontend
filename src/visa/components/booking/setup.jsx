@@ -94,17 +94,22 @@ const VisaBookingSetup = () => {
     { searchText: inquiryNum }
   );
 
-  const formatSuppliers = (res, filterActive = false) => {
-    return res
-      ?.filter((item) => (filterActive ? item.isActive : true))
-      ?.map((item) => ({ label: item?.displayName, value: item?.id }));
-  };
+  // const formatSuppliers = (res, filterActive = false) => {
+  //   return res
+  //     ?.filter((item) => (filterActive ? item.isActive : true))
+  //     ?.map((item) => ({ label: item?.displayName, value: item?.id }));
+  // };
 
   const { data: suppliers } = useGetQuery(
     ['suppliers', bookingId],
     '/visaBooking/supplier/dropDown',
     {
-      select: (res) => formatSuppliers(res, !bookingId)
+      select: (res) =>
+        res?.map((item) => ({
+          label: item?.displayName,
+          value: item?.id,
+          isDisabled: !item?.isActive // Add `isDisabled` flag based on `isActive`
+        }))
     }
   );
   const { data: deliveryModes } = useGetQuery(
@@ -395,6 +400,17 @@ const VisaBookingSetup = () => {
 
   const handleSetupSave = (data) => {
     if (!inquiryNumberWatch?.editable) return;
+
+    // const selectedSupplier = suppliers?.find(
+    //   (supplier) => supplier.value === data?.supplierId
+    // );
+    // if (selectedSupplier?.isDisabled) {
+    //   alert(
+    //     'The selected supplier is disabled. Please choose a valid supplier.'
+    //   );
+    //   return;
+    // }
+
     const payload = {
       inquiryNumber: data.inquiryNumber?.inquiryNumber,
       visaInquiryId: data?.inquiryNumber?.id,
@@ -628,10 +644,11 @@ const VisaBookingSetup = () => {
                               label="Supplier Name"
                               placeholder="Select Supplier Name"
                               options={suppliers}
-                              conditions={
-                                bookingId && { disabled: true, readOnly: true }
-                              }
+                              // conditions={
+                              //   bookingId && { disabled: true, readOnly: true }
+                              // }
                               isRequired
+                              isOptionDisabled={(option) => option.isDisabled}
                             />
                           </div>
                           <div className="col-lg-6">
@@ -962,4 +979,3 @@ const VisaBookingSetup = () => {
 };
 
 export default VisaBookingSetup;
-
