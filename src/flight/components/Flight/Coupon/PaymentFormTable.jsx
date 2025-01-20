@@ -28,7 +28,12 @@ const PaymentFormTable = ({
               <button
                 type="button"
                 className="btn btn-success"
-                onClick={() => append({})}>
+                onClick={() =>
+                  append({
+                    paymentMethodId: '',
+                    couponBankBinInfos: []
+                  })
+                }>
                 + Add
               </button>
             </div>
