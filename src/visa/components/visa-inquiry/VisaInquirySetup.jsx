@@ -148,12 +148,7 @@ export const VisaInquirySetup = () => {
 
   const changeToReRequestType = (type) => {
     reset();
-    inquiryNumberRef.current.value = null;
-    countrySearchRef.current.value = null;
-    setSelectedCountry(null);
-    setVisaServices([]);
-    setSelectedVisaService(null);
-
+    countrySearchRef.current.setValue(null);
     clearErrors();
     if (type === 1) {
       setIsReRequest(true);
@@ -523,7 +518,12 @@ export const VisaInquirySetup = () => {
 
                     <div className="form-group mb-1 row">
                       <div className="col-lg-4 col-form-label">
-                        <FormLabel id="requestDate" xl title="Request Date" />
+                        <FormLabel
+                          id="requestDate"
+                          xl
+                          title="Request Date"
+                          required
+                        />
                       </div>
                       <div className="col-lg-8">
                         <CustomDatePicker
@@ -539,7 +539,12 @@ export const VisaInquirySetup = () => {
 
                     <div className="form-group mb-1 row">
                       <div className="col-lg-4 col-form-label">
-                        <FormLabel id="customerName" xl title="Customer Name" />
+                        <FormLabel
+                          id="customerName"
+                          xl
+                          title="Customer Name"
+                          required
+                        />
                       </div>
                       <div className="col-lg-8">
                         <CustomInput
@@ -559,6 +564,7 @@ export const VisaInquirySetup = () => {
                           id="customerMobile"
                           xl
                           title="Mobile Number"
+                          required
                         />
                       </div>
                       <div className="col-lg-8">
@@ -659,7 +665,7 @@ export const VisaInquirySetup = () => {
                           id="visaType"
                           required
                           xl
-                          title="Visa Type"
+                          title="  Visa Type"
                         />
                       </div>
                       <div className="col-lg-8">
