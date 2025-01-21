@@ -179,6 +179,10 @@ const FlightRoutes = [
     element: <GenerateNewInvoice />
   },
   {
+    path: ':parentMenu/invoice-registry/:bookingId/update-invoice/:invoiceId',
+    element: <GenerateNewInvoice />
+  },
+  {
     path: 'auto-issued-tickets',
     element: <AutoIssuedTickets />
   },

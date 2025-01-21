@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
@@ -9,18 +10,54 @@ import RefundInvoiceV2 from '../components/BookingAndTicket/Invoices/RefundInvoi
 import PageTitle from '../components/SharedLayouts/PageTitle';
 
 const GenerateNewInvoice = () => {
-  const { parentMenu = '' } = useParams();
+  const { parentMenu = '', invoiceId, bookingId } = useParams();
   const dynamicActiveMenu = convertHyphenatedToTitleCase(parentMenu);
+  const [invoiceData, setInvoiceData] = useState({});
   const [invoiceType, setInvoiceType] = useState(null);
-  const { register, handleSubmit, reset } = useForm();
+  const { register, handleSubmit, setValue } = useForm();
+
+  const { isLoading: invoiceDataLoading } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForReissueByPassenger/${parseInt(bookingId)}`
+    ],
+    {
+      enabled:
+        Boolean(bookingId) && Boolean(!invoiceId) && Boolean(invoiceType === 1),
+      onSuccess: ({ data }) => {
+        setInvoiceData(data);
+      }
+    }
+  );
+
+  const {
+    isLoading: invoiceDataLoadingForUpdate,
+    refetch: refetchInvoiceDataForUpdate
+  } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForReissueByPassengerForUpdate/${parseInt(invoiceId)}`,
+      invoiceId
+    ],
+    {
+      enabled: Boolean(invoiceId),
+      onSuccess: ({ data }) => {
+        setInvoiceData(data);
+
+        let invoiceType = null;
+
+        if (data.invoiceTypeId === 2) {
+          invoiceType = 1;
+        } else if (data.setInvoiceTypeId === 3) {
+          invoiceType = 2;
+        }
+
+        setInvoiceType(invoiceType);
+        setValue('invoiceType', invoiceType);
+      }
+    }
+  );
 
   const onSubmit = (data) => {
     setInvoiceType(parseInt(data.invoiceType));
-  };
-
-  const handleReset = () => {
-    setInvoiceType(null);
-    reset();
   };
 
   return (
@@ -48,6 +85,7 @@ const GenerateNewInvoice = () => {
                     </label>
                     <div className="col-lg-4">
                       <select
+                        disabled={!!invoiceId}
                         className="form-select"
                         id="val-invoiceType"
                         name="val-invoiceType"
@@ -72,14 +110,11 @@ const GenerateNewInvoice = () => {
                       </select>
                     </div>
                     <div className="col-lg-4">
-                      <button type="submit" className="btn btn-primary me-2">
-                        Apply
-                      </button>
                       <button
-                        type="reset"
-                        onClick={() => handleReset()}
-                        className="btn btn-danger">
-                        Reset
+                        disabled={!!invoiceId}
+                        type="submit"
+                        className="btn btn-primary me-2">
+                        Apply
                       </button>
                     </div>
                   </div>
@@ -88,8 +123,21 @@ const GenerateNewInvoice = () => {
             </form>
           </div>
           <div>
-            {invoiceType === 1 && <ReIssueInvoiceV2 />}
-            {invoiceType === 2 && <RefundInvoiceV2 />}
+            {invoiceType === 1 && invoiceData && (
+              <ReIssueInvoiceV2
+                invoiceData={invoiceData}
+                invoiceId={invoiceId}
+                refetch={refetchInvoiceDataForUpdate}
+                isLoading={invoiceDataLoading}
+                isLoadingUpdate={invoiceDataLoadingForUpdate}
+              />
+            )}
+            {invoiceType === 2 && (
+              <RefundInvoiceV2
+                invoiceData={invoiceData}
+                invoiceId={invoiceId}
+              />
+            )}
           </div>
         </div>
       </div>

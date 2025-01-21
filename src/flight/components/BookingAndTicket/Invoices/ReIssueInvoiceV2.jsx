@@ -1,5 +1,4 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -10,26 +9,19 @@ import useFlightCreate from '../../../hooks/useFlightCreate';
 import CustomLoading from '../../SharedLayouts/CustomLoading';
 import { notifyError } from '../../SharedLayouts/Toaster';
 
-const ReIssueInvoiceV2 = () => {
+const ReIssueInvoiceV2 = ({
+  invoiceData,
+  invoiceId,
+  refetch,
+  isLoading,
+  isLoadingUpdate
+}) => {
   const { bookingId } = useParams();
   const [convenienceFee, setConvenienceFee] = useState(0);
   const [subTotal, setSubTotal] = useState(0);
   const [grandTotal, setGrandTotal] = useState(0);
   const [isAllChecked, setIsAllChecked] = useState(false);
   const navigate = useNavigate();
-
-  const {
-    isLoading: invoiceDataLoading,
-    data: { data: invoiceData = {} } = {}
-  } = useQuery(
-    [
-      `/api/AllTicket/GetInvoiceInfoForReissueByPassenger/${parseInt(bookingId)}`
-    ],
-    {
-      enabled: Boolean(bookingId)
-    }
-  );
-
   const positiveNumberSchema = yup
     .number()
     .nullable()
@@ -51,25 +43,28 @@ const ReIssueInvoiceV2 = () => {
     )
   });
 
+  const defaultValues = {
+    remarks: invoiceData?.remarks || '',
+    passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
+      bookingPassengerId: passenger.bookingPassengerId,
+      isChecked: passenger?.isChecked || false,
+      increasedBasePurchasePrice: passenger?.increasedBasePurchasePrice || '',
+      increasedTaxPurchasePrice: passenger?.increasedTaxPurchasePrice || '',
+      reissuePenalty: passenger?.reissuePenalty || '',
+      serviceCharge: passenger?.serviceCharge || ''
+    }))
+  };
+
   const {
     register,
     handleSubmit,
     watch,
     setValue,
+    reset,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(schema),
-    defaultValues: {
-      remarks: '',
-      passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
-        bookingPassengerId: passenger.bookingPassengerId,
-        isChecked: false,
-        increasedBasePurchasePrice: '',
-        increasedTaxPurchasePrice: '',
-        reissuePenalty: '',
-        serviceCharge: ''
-      }))
-    }
+    defaultValues: defaultValues
   });
 
   const allFormData = watch();
@@ -190,9 +185,19 @@ const ReIssueInvoiceV2 = () => {
     invoiceAddMutate(payload);
   };
 
+  const handleReset = () => {
+    if (invoiceId) {
+      refetch();
+    } else {
+      reset({ ...defaultValues });
+      setIsAllChecked(false);
+    }
+  };
+
   return (
     <Fragment>
-      {invoiceDataLoading && <CustomLoading />}
+      {!invoiceId && isLoading && <CustomLoading />}
+      {invoiceId && isLoadingUpdate && <CustomLoading />}
       {!invoiceData.bookingDate ? (
         <div className="alert alert-warning mt-5" role="alert">
           No Data Found!
@@ -258,7 +263,7 @@ const ReIssueInvoiceV2 = () => {
                   </tr>
                 </tbody>
                 <tbody>
-                  {invoiceData?.passengersInfo?.map((passenger, index) => (
+                  {invoiceData?.passengersInfo?.map((_, index) => (
                     <tr key={index + 1}>
                       <td>
                         <div className="form-check">
@@ -447,9 +452,17 @@ const ReIssueInvoiceV2 = () => {
             />
           </div>
           <div className="my-4 d-flex justify-content-end">
-            <button className="btn btn-primary">
+            <button className="btn btn-primary me-2" type="submit">
               {invoiceAddLoading ? 'Saving' : 'Save'}
             </button>
+            {!invoiceId && (
+              <button
+                className="btn btn-danger"
+                type="button"
+                onClick={() => handleReset()}>
+                Reset
+              </button>
+            )}
           </div>
         </form>
       )}
