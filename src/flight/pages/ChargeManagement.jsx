@@ -58,6 +58,21 @@ const ChargeManagement = () => {
         )
         .required('Re Issue Service Charge is Required'),
 
+      reissueConvenienceRate: yup
+        .string()
+        .trim()
+        .test(
+          '2DigitAndMax16Num',
+          'Min 1 digit, Max 16 digits, after Decimal point 4 digits.',
+          (value) => {
+            if (value) {
+              return !!decimalNumberRequiredRegExp?.exec(value);
+            }
+            return true;
+          }
+        )
+        .required('Re Issue Convenience Rate is Required'),
+
       refundPenalty: yup
         .string()
         .trim()
@@ -87,6 +102,21 @@ const ChargeManagement = () => {
           }
         )
         .required('Refund Service Charge is Required'),
+
+      refundConvenienceRate: yup
+        .string()
+        .trim()
+        .test(
+          '2DigitAndMax16Num',
+          'Min 1 digit, Max 16 digits, after Decimal point 4 digits.',
+          (value) => {
+            if (value) {
+              return !!decimalNumberRequiredRegExp?.exec(value);
+            }
+            return true;
+          }
+        )
+        .required('Refund Convenience Rate is Required'),
 
       aitFeesType: yup
         .mixed()
@@ -143,7 +173,7 @@ const ChargeManagement = () => {
 
   // charge management create and update mutation
   const {
-    mutate: chargeManagamentAddUpdateMutatae,
+    mutate: chargeManagementAddUpdateMutate,
     isLoading: chargeManagementAddUpdateLoading
   } = useFlightCreate({
     endpoint: '/api/ChargeManagement/AddUpdate',
@@ -156,8 +186,10 @@ const ChargeManagement = () => {
     reset();
     setValue('reissuePenalty', `${data.reissuePenalty}`);
     setValue('reissueServiceCharge', `${data.reissueServiceCharge}`);
+    setValue('reissueConvenienceRate', `${data.reissueConvenienceRate}`);
     setValue('refundPenalty', `${data.refundPenalty}`);
     setValue('refundServiceCharge', `${data.refundServiceCharge}`);
+    setValue('refundConvenienceRate', `${data.refundConvenienceRate}`);
     setValue('aitFeesType', `${data.aitFeesType}`);
     setValue('aitFees', data.aitFees);
   };
@@ -165,7 +197,7 @@ const ChargeManagement = () => {
   // submit form
   const onSubmit = (data) => {
     data['id'] = chargeManagementData?.id;
-    chargeManagamentAddUpdateMutatae(data);
+    chargeManagementAddUpdateMutate(data);
   };
 
   // markup submit form
@@ -199,18 +231,17 @@ const ChargeManagement = () => {
       inputProps: {
         type: 'number'
       }
-    },
-    {
-      name: 'reissueServiceCharge',
-      label: 'Re-Issue Service Charge',
+    }, {
+      name: 'refundPenalty',
+      label: 'Refund Penalty',
       required: true,
       inputProps: {
         type: 'number'
       }
     },
     {
-      name: 'refundPenalty',
-      label: 'Refund Penalty',
+      name: 'reissueServiceCharge',
+      label: 'Re-Issue Service Charge',
       required: true,
       inputProps: {
         type: 'number'
@@ -223,7 +254,23 @@ const ChargeManagement = () => {
       inputProps: {
         type: 'number'
       }
-    }
+    },
+    {
+      name: 'reissueConvenienceRate',
+      label: 'Re-Issue Convenience Rate',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'refundConvenienceRate',
+      label: 'Refund Convenience Rate',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
   ];
 
   return (
