@@ -67,20 +67,14 @@ export const VisaServiceCreationStepOne = ({
   //api calls
   //visa service name
   const { data: inheritFromVisaNameList } = useGetQuery(
-    [`inherit-from-dropdown + ${debouncedSearchTerm}`],
+    ['inherit-from-dropdown', debouncedSearchTerm],
     `countryWiseVisaService/countryWiseVisaService/dropDown`,
     {
-      select: (data) =>
-        data?.map((item) => ({
-          label: item?.name,
-          value: item?.id
-        }))
+      select: (data) => data?.content
     },
-    debouncedSearchTerm
-      ? {
-          searchText: debouncedSearchTerm
-        }
-      : null
+    {
+      searchText: debouncedSearchTerm
+    }
   );
 
   //visa service on change of inherit From
@@ -163,13 +157,19 @@ export const VisaServiceCreationStepOne = ({
   };
 
   const handleInheritFrom = (v) => {
-    if (!v?.value) {
-      reset();
-    }
     setInheritedFromId(v?.value);
     setValue('inheritFrom', v);
     setInheritFromChanged(false);
-    clearErrors();
+  };
+
+  const handleSearchVisaService = (newValue, action) => {
+    if (action.action === 'input-change') {
+      setInheritFromText(newValue);
+    }
+  };
+
+  const handleBlurVisaService = () => {
+    setInheritFromText('');
   };
 
   useEffect(() => {
@@ -220,10 +220,12 @@ export const VisaServiceCreationStepOne = ({
                   placeholder="Write Inherit From - Visa Service Name"
                   label="Inherit From - Visa Service Name"
                   options={inheritFromVisaNameList}
+                  onSearch={handleSearchVisaService}
                   onChange={handleInheritFrom}
-                  handleSearch={(value) => {
-                    setInheritFromText(value);
-                  }}
+                  onBlur={handleBlurVisaService}
+                  getOptionLabel={(option) => option?.displayName}
+                  getOptionValue={(option) => option?.id}
+                  isClearable
                 />
               </div>
             </div>
