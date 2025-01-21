@@ -11,6 +11,8 @@ import { stepTwoSchema } from './step-two-form-options';
 import CustomSubmit from '../../../../shared/hook-form-components/CustomSubmitComponent';
 import { CustomEditor } from '../../../../shared/hook-form-components';
 
+const getTabClass = (error) => (error ? 'text-danger' : '');
+
 export const VisaServiceCreationStepTwo = ({
   formData,
   state,
@@ -87,7 +89,12 @@ export const VisaServiceCreationStepTwo = ({
                     defaultActiveKey="application_guideline"
                     className="custom-tab border-0">
                     <Tab
-                      title="Application Guideline"
+                      title={
+                        <span
+                          className={getTabClass(errors.applicationGuideline)}>
+                          Application Guidelines *
+                        </span>
+                      }
                       eventKey="application_guideline">
                       <CustomEditor
                         value={formData?.applicationGuideline ?? ''}
@@ -96,7 +103,13 @@ export const VisaServiceCreationStepTwo = ({
                       />
                     </Tab>
 
-                    <Tab title="Who Can Apply" eventKey="who_can_apply">
+                    <Tab
+                      title={
+                        <span className={getTabClass(errors.whoCanApply)}>
+                          Who Can Apply *
+                        </span>
+                      }
+                      eventKey="who_can_apply">
                       <CustomEditor
                         value={formData?.whoCanApply ?? ''}
                         control={control}
@@ -105,7 +118,11 @@ export const VisaServiceCreationStepTwo = ({
                     </Tab>
 
                     <Tab
-                      title="List of Required Document"
+                      title={
+                        <span className={getTabClass(errors.requiredDocuments)}>
+                          List of Required Document *
+                        </span>
+                      }
                       eventKey="required_document">
                       <CustomEditor
                         value={formData?.requiredDocuments ?? ''}
