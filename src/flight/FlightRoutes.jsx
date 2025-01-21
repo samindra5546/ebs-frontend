@@ -39,7 +39,7 @@ const PendingManualRefund = lazy(
   () => import('./pages/PendingManualRefund.jsx')
 );
 const RefundApprovalQueue = lazy(() => import('./pages/RefundApprovalQueue.jsx'));
-const IssueReissueReport =  lazy(() => import('./pages/IssueReissueReport.jsx'));
+const IssueReissueReport = lazy(() => import('./pages/IssueReissueReport.jsx'));
 const ReissueReport = lazy(() => import('./pages/ReissueReport.jsx'));
 const TicketModeration = lazy(() => import('./pages/TicketModeration.jsx'));
 const PendingManualTicket = lazy(
