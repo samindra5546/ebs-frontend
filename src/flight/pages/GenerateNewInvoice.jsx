@@ -9,11 +9,10 @@ import RefundInvoiceV2 from '../components/BookingAndTicket/Invoices/RefundInvoi
 import PageTitle from '../components/SharedLayouts/PageTitle';
 
 const GenerateNewInvoice = () => {
-  const { bookingId = '', parentMenu = '' } = useParams();
+  const { parentMenu = '' } = useParams();
   const dynamicActiveMenu = convertHyphenatedToTitleCase(parentMenu);
   const [invoiceType, setInvoiceType] = useState(null);
   const { register, handleSubmit, reset } = useForm();
-  console.log(bookingId);
 
   const onSubmit = (data) => {
     setInvoiceType(parseInt(data.invoiceType));
@@ -99,4 +98,3 @@ const GenerateNewInvoice = () => {
 };
 
 export default GenerateNewInvoice;
-

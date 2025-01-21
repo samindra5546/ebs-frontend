@@ -88,10 +88,18 @@ const RefundInvoiceV2 = () => {
                     <td>{ticketNumber}</td>
                     <td>{paxName}</td>
                     <td>{paxType}</td>
-                    <td className="text-end">{markup}</td>
-                    <td className="text-end">{baseFare}</td>
-                    <td className="text-end">{tax}</td>
-                    <td className="text-end">{discount}</td>
+                    <td className="text-end">
+                      {markup?.toLocaleString('en-IN') ?? 0}
+                    </td>
+                    <td className="text-end">
+                      {baseFare?.toLocaleString('en-IN') ?? 0}
+                    </td>
+                    <td className="text-end">
+                      {tax?.toLocaleString('en-IN') ?? 0}
+                    </td>
+                    <td className="text-end">
+                      {discount?.toLocaleString('en-IN') ?? 0}
+                    </td>
                     <td>
                       <input
                         type="text"
@@ -130,9 +138,9 @@ const RefundInvoiceV2 = () => {
           </table>
         </div>
       </div>
-      <div className="d-flex align-items-center gap-3 pt-3">
+      <div className="d-flex gap-3 pt-3">
         <h4>Remarks: </h4>
-        <input type="text" className="form-control table-input" />
+        <textarea rows={2} type="text" className="form-control table-input" />
       </div>
       <div className="my-4 d-flex justify-content-end">
         <button className="btn btn-primary">Save</button>
@@ -142,4 +150,3 @@ const RefundInvoiceV2 = () => {
 };
 
 export default RefundInvoiceV2;
-

@@ -105,3 +105,23 @@ export function showSubmitButtonText({
 export const twoDigitAfterDecimalPointRegExp = /^\d+(?:\.\d{1,2})?$/;
 export const min1Max16TwoDigitAfterDecimalPointRegExp =
   /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/;
+
+export const handleNumberInput = (e) => {
+  const allowedKeys = [
+    'Backspace',
+    'ArrowLeft',
+    'ArrowRight',
+    'ArrowUp',
+    'ArrowDown',
+    'Tab'
+  ];
+
+  if (e.key === '+' || e.key === '-') {
+    e.preventDefault();
+    return;
+  }
+
+  if (!allowedKeys.includes(e.key) && !/^[0-9+-]$/.test(e.key)) {
+    e.preventDefault();
+  }
+};

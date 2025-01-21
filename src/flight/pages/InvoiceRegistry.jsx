@@ -60,7 +60,6 @@ const InvoiceRegistry = () => {
             />
 
             {/* New Invoice  */}
-            {console.log(pathname.substring(1))}
             <div className="custom-button">
               <Link to={`/${pathname?.substring(1)}/generate-new-invoice`}>
                 <button className="btn">Generate New Invoice</button>
