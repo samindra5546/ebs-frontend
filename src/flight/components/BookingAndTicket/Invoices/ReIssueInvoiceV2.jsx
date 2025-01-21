@@ -245,11 +245,11 @@ const ReIssueInvoiceV2 = () => {
                     <td>Ticket Number</td>
                     <td>Pax Name</td>
                     <td>Pax Type</td>
-                    <td className="text-end">Markup</td>
                     <td className="text-end">Base Fare</td>
                     <td className="text-end">Tax</td>
                     <td style={{ width: '160px' }}>Increase Base</td>
                     <td style={{ width: '160px' }}>Increase Tax</td>
+                    <td className="text-end">Markup</td>
                     <td style={{ width: '160px' }}>Re-issue Penalty</td>
                     <td style={{ width: '160px' }}>Service Charge</td>
                     <td style={{ width: '150px' }} className="text-end">
@@ -283,7 +283,7 @@ const ReIssueInvoiceV2 = () => {
                           readOnly
                           {...register(
                             `passengersInfo.${index}.bookingPassengerId`
-                          )} // Optional: to register the input for form handling
+                          )}
                         />
                       </td>
                       <td className="d-none">
@@ -296,7 +296,7 @@ const ReIssueInvoiceV2 = () => {
                           readOnly
                           {...register(
                             `passengersInfo.${index}.bookingInvoicePassengerDetailId`
-                          )} // Optional: to register the input for form handling
+                          )}
                         />
                       </td>
                       <td>
@@ -308,11 +308,7 @@ const ReIssueInvoiceV2 = () => {
                       <td>
                         {invoiceData?.passengersInfo[index]?.passengerTypeName}
                       </td>
-                      <td className="text-end">
-                        {invoiceData.passengersInfo[
-                          index
-                        ].markup?.toLocaleString('en-IN') ?? 0}
-                      </td>
+
                       <td className="text-end">
                         {invoiceData.passengersInfo[
                           index
@@ -366,6 +362,11 @@ const ReIssueInvoiceV2 = () => {
                               ?.increasedTaxPurchasePrice?.message
                           }
                         </div>
+                      </td>
+                      <td className="text-end">
+                        {invoiceData.passengersInfo[
+                          index
+                        ].markup?.toLocaleString('en-IN') ?? 0}
                       </td>
                       <td>
                         <input
