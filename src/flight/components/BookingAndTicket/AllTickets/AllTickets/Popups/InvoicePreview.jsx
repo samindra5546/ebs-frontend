@@ -117,7 +117,7 @@ const InvoicePreview = ({
                         <span className="fw-bold">PNR: </span>
                         {reIssueInvoiceData.pnr}
                       </td>
-                      <td>
+                      <td className="text-end">
                         <span className="fw-bold">Airline PNR: </span>
                         {reIssueInvoiceData.airlinePNR}
                       </td>
@@ -218,22 +218,28 @@ const InvoicePreview = ({
                       <td colSpan={12} style={{ height: '40px' }}></td>
                     </tr>
                     <tr>
-                      <td colSpan={10}></td>
-                      <td className="fw-bold">Sub Total</td>
+                      <td colSpan={9}></td>
+                      <td className="fw-bold" colSpan={2}>
+                        Sub Total
+                      </td>
                       <td className="text-end fw-bold">
                         {reIssueInvoiceData?.subTotal}
                       </td>
                     </tr>
                     <tr>
-                      <td colSpan={10}></td>
-                      <td className="fw-bold">Convenience Fee</td>
+                      <td colSpan={9}></td>
+                      <td className="fw-bold" colSpan={2}>
+                        Convenience Fee(%)
+                      </td>
                       <td className="text-end fw-bold">
-                        {reIssueInvoiceData.convenienceFeeRate + '%'}
+                        {reIssueInvoiceData.convenienceFeeRate}
                       </td>
                     </tr>
                     <tr>
-                      <td colSpan={10}></td>
-                      <td className="fw-bold">Grand Total</td>
+                      <td colSpan={9}></td>
+                      <td className="fw-bold" colSpan={2}>
+                        Grand Total
+                      </td>
                       <td className="text-end fw-bold">
                         {reIssueInvoiceData?.grandTotal}
                       </td>
@@ -244,7 +250,7 @@ const InvoicePreview = ({
               <p>Remarks: {reIssueInvoiceData?.remarks || 'N/A'}</p>
             </div>
           ) : (
-            <div className="p-4">
+            <div className="">
               {refundInvoiceDataLoading && <CustomLoading />}
               <div className="table-responsive my-2">
                 <table className="table table-information table-borderless">
@@ -263,7 +269,7 @@ const InvoicePreview = ({
                         <span className="fw-bold">PNR: </span>
                         {refundInvoiceData.pnr}
                       </td>
-                      <td>
+                      <td className="text-end">
                         <span className="fw-bold">Airline PNR: </span>
                         {refundInvoiceData.airlinePNR}
                       </td>
@@ -353,22 +359,28 @@ const InvoicePreview = ({
                       <td colSpan={10} style={{ height: '40px' }}></td>
                     </tr>
                     <tr>
-                      <td colSpan={9}></td>
-                      <td className="fw-bold">Sub Total</td>
+                      <td colSpan={8}></td>
+                      <td className="fw-bold" colSpan={2}>
+                        Sub Total
+                      </td>
                       <td className="text-end fw-bold">
                         {refundInvoiceData?.subTotal}
                       </td>
                     </tr>
                     <tr>
-                      <td colSpan={9}></td>
-                      <td className="fw-bold">Convenience Fee</td>
+                      <td colSpan={8}></td>
+                      <td className="fw-bold" colSpan={2}>
+                        Convenience Fee(%)
+                      </td>
                       <td className="text-end fw-bold">
-                        {refundInvoiceData.convenienceFeeRate + '%'}
+                        {refundInvoiceData.convenienceFeeRate}
                       </td>
                     </tr>
                     <tr>
-                      <td colSpan={9}></td>
-                      <td className="fw-bold">Grand Total</td>
+                      <td colSpan={8}></td>
+                      <td className="fw-bold" colSpan={2}>
+                        Grand Total
+                      </td>
                       <td className="text-end fw-bold">
                         {refundInvoiceData?.grandTotal}
                       </td>

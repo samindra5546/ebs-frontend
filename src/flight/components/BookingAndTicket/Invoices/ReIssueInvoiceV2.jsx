@@ -221,7 +221,7 @@ const ReIssueInvoiceV2 = ({
                     <span className="fw-bold">PNR: </span>
                     {invoiceData.pnr}
                   </td>
-                  <td>
+                  <td className="text-end">
                     <span className="fw-bold">Airline PNR: </span>
                     {invoiceData.airlinePNR}
                   </td>
