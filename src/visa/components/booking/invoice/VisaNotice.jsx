@@ -6,9 +6,8 @@ export const VisaNotice = ({ data }) => {
     <DetailsSection
       title="Important Notice For Travellers"
       data={data?.visaNotice}
-      contentIndent
+      // contentIndent
       spaceBetween
     />
   );
 };
-
