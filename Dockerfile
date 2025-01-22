@@ -1,16 +1,16 @@
 # Build stage
-FROM node:lts-alpine AS builder
+FROM node:20-alpine AS builder
 WORKDIR /app
 COPY package.json ./
-RUN yarn install
+RUN corepack enable && pnpm install --no-lockfile
 COPY . .
-RUN yarn run build
+RUN pnpm run build
 
 # Run stage
-FROM node:lts-alpine AS runner
-ENV NODE_ENV=production
-WORKDIR /app
-COPY --from=builder /app/build /app
-RUN npm install -g serve
+FROM nginx:alpine
+COPY --from=builder /app/build /usr/share/nginx/html
+
+RUN echo 'server { listen 3000; server_name _; root /usr/share/nginx/html; index index.html; location / { try_files $uri $uri/ /index.html; } }' > /etc/nginx/conf.d/default.conf
+
 EXPOSE 3000
-CMD ["serve", "-s", "-p", "3000"]
+CMD ["nginx", "-g", "daemon off;"]
