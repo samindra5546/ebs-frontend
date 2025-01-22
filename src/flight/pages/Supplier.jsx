@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -185,9 +185,22 @@ const Supplier = () => {
     .required();
 
   // Module submit form
-  const { handleSubmit, setValue, setFocus, reset, watch, control } = useForm({
+  const {
+    handleSubmit,
+    setValue,
+    setFocus,
+    reset,
+    watch,
+    control,
+    clearErrors
+  } = useForm({
     mode: 'onChange',
     resolver: yupResolver(supplierSchema)
+  });
+
+  const selectedAirlinePreferenceType = useWatch({
+    control,
+    name: 'airlinePreferenceType'
   });
 
   const isAggreator = watch('supplierType') === aggreator;
@@ -198,10 +211,6 @@ const Supplier = () => {
       setValue('airlinePreferenceType', null);
       setValue('airlines', []);
     }
-
-    if (isAggreator || isGds) {
-      setValue('airlinePreferenceType', 0);
-    }
   }, [isAggreator, isGds, supplierId]);
 
   useEffect(() => {
@@ -209,6 +218,12 @@ const Supplier = () => {
       setValue('airlines', []);
     }
   }, [watch('airlinePreferenceType')]);
+
+  useEffect(() => {
+    if (!selectedAirlinePreferenceType) {
+      clearErrors('airlines');
+    }
+  }, [selectedAirlinePreferenceType]);
 
   const onSubmit = (data) => {
     if (supplierId) {
@@ -238,18 +253,18 @@ const Supplier = () => {
   const setFormValues = (data) => {
     reset();
     setSupplierId(data?.id);
-    setValue('name', data.name);
-    setValue('description', data.description);
-    setValue('isActive', data.isActive);
-    setValue('feesType', `${data.feesType}`);
-    setValue('feesValue', data.feesValue);
-    setValue('supplierType', `${data.supplierType}`);
-    setValue('commonSupplierId', `${data.commonSupplierId}`);
-    setValue('supplierCode', `${data.supplierCode}`);
-    setValue('supplierShortCode', `${data.supplierShortCode}`);
-    setValue('airlinePreferenceType', data.airlinePreferenceType ?? 0);
-    setValue('airlines', data.airlines);
-    setValue('supplierColorCode', `${data.supplierColorCode}`);
+    setValue('name', data?.name);
+    setValue('description', data?.description);
+    setValue('isActive', data?.isActive);
+    setValue('feesType', `${data?.feesType}`);
+    setValue('feesValue', data?.feesValue);
+    setValue('supplierType', `${data?.supplierType}`);
+    setValue('commonSupplierId', `${data?.commonSupplierId}`);
+    setValue('supplierCode', `${data?.supplierCode}`);
+    setValue('supplierShortCode', `${data?.supplierShortCode}`);
+    setValue('airlinePreferenceType', data?.airlinePreferenceType ?? 0);
+    setValue('airlines', data?.airlines);
+    setValue('supplierColorCode', `${data?.supplierColorCode}`);
     setFocus('name');
     window.scrollTo({
       behavior: 'smooth',
