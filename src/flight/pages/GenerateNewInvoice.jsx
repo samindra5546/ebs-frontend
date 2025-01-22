@@ -169,17 +169,7 @@ const GenerateNewInvoice = () => {
             </form>
           </div>
           <div>
-            {!(
-              reissueInvoiceData?.bookingId || refundInvoiceData?.bookingId
-            ) && (
-              <div
-                className="alert alert-warning mt-5 text-center"
-                role="alert">
-                No Data Found!
-              </div>
-            )}
-
-            {invoiceType === 1 && reissueInvoiceData && (
+            {invoiceType === 1 && (
               <ReIssueInvoiceV2
                 invoiceData={reissueInvoiceData}
                 invoiceId={invoiceId}
@@ -188,7 +178,7 @@ const GenerateNewInvoice = () => {
                 isLoadingUpdate={reissueInvoiceDataLoadingForUpdate}
               />
             )}
-            {invoiceType === 2 && refundInvoiceData && (
+            {invoiceType === 2 && (
               <RefundInvoiceV2
                 invoiceData={refundInvoiceData}
                 invoiceId={invoiceId}

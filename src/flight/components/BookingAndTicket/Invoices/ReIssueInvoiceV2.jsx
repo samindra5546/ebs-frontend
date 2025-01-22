@@ -198,7 +198,7 @@ const ReIssueInvoiceV2 = ({
     <Fragment>
       {!invoiceId && isLoading && <CustomLoading />}
       {invoiceId && isLoadingUpdate && <CustomLoading />}
-      {!invoiceData.bookingDate && !isLoading && !isLoadingUpdate ? (
+      {!invoiceData.bookingDate ? (
         <div className="alert alert-warning mt-5 text-center" role="alert">
           No Data Found!
         </div>
@@ -221,7 +221,7 @@ const ReIssueInvoiceV2 = ({
                     <span className="fw-bold">PNR: </span>
                     {invoiceData.pnr}
                   </td>
-                  <td>
+                  <td className="text-end">
                     <span className="fw-bold">Airline PNR: </span>
                     {invoiceData.airlinePNR}
                   </td>
