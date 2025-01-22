@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import GenerateInvoice from './Popups/GenerateInvoice';
 
 const TicketVoidStatus = 8;
@@ -13,6 +13,7 @@ const InvoiceRegistryGenerateAction = ({
 }) => {
   const [modalShow, setModalShow] = useState(false);
   const { parentMenu = '' } = useParams();
+  const { pathname } = useLocation();
 
   const actionEnabled =
     [
@@ -26,10 +27,20 @@ const InvoiceRegistryGenerateAction = ({
 
   return (
     <div className="custom-button">
+      {/* Old    // Please do not remove this code
       {!!actionEnabled && (
         <button className="btn" onClick={() => setModalShow(true)}>
           Generate New Invoice
         </button>
+      )} */}
+
+      {/* New  */}
+      {!!actionEnabled && (
+        <div className="custom-button">
+          <Link to={`/${pathname?.substring(1)}/generate-new-invoice`}>
+            <button className="btn">Generate New Invoice</button>
+          </Link>
+        </div>
       )}
 
       {!!actionEnabled && !!modalShow && (

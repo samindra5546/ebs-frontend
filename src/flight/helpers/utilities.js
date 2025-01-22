@@ -113,7 +113,9 @@ export const handleNumberInput = (e) => {
     'ArrowRight',
     'ArrowUp',
     'ArrowDown',
-    'Tab'
+    'Tab',
+    'Delete',
+    'Enter'
   ];
 
   if (e.key === '+' || e.key === '-') {

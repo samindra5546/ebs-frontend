@@ -2,6 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
+import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import { handleNumberInput } from '../../../helpers/utilities';
@@ -85,7 +86,7 @@ const RefundInvoiceV2 = ({
       );
     }, 0);
 
-    const convenienceFee = Math.ceil(
+    const convenienceFee = Math.floor(
       (subTotal * invoiceData.convenienceFeeRate) / 100
     );
 
@@ -151,6 +152,29 @@ const RefundInvoiceV2 = ({
       remarks: formData.remarks,
       passengersInfo: sanitizedPassengers
     };
+
+    const totalValue = formData?.passengersInfo?.reduce((total, passenger) => {
+      return (
+        total +
+        (parseFloat(passenger.refundPenalty) || 0) +
+        (parseFloat(passenger.serviceCharge) || 0)
+      );
+    }, 0);
+
+    if (totalValue <= 0) {
+      // Show confirmation alert if totalValue <= 0
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'Submit this Refund Invoice with 0 penalty and 0 service charge!',
+        showCancelButton: true,
+        confirmButtonText: 'Confirm'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          invoiceAddMutate(payload);
+        }
+      });
+      return;
+    }
 
     invoiceAddMutate(payload);
   };
@@ -356,7 +380,10 @@ const RefundInvoiceV2 = ({
             />
           </div>
           <div className="my-4 d-flex justify-content-end">
-            <button className="btn btn-primary me-2" type="submit" disabled={invoiceAddUpdateLoading}>
+            <button
+              className="btn btn-primary me-2"
+              type="submit"
+              disabled={invoiceAddUpdateLoading}>
               {invoiceId ? 'Update' : 'Save'}
             </button>
             {!invoiceId && (
