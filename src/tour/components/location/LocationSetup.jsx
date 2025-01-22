@@ -28,13 +28,17 @@ export const LocationSetup = () => {
   const { state } = useLocation();
 
   const { data: singleLocationData, refetch: singleLocationRefetch } =
-    useGetQuery(['individual_location'], `/locations/${state}`);
+    useGetQuery(['individual_location'], `/locations/${state}`, {
+      onSuccess: (res) => {
+        setInitialFormData(res);
+        setCountryId(res?.country?.id);
+      }
+    });
+
   const navigate = useNavigate();
   const [togglePointOfInterest, setTogglePointOfInterest] = useState(false);
   const [locationSetupId, setLocationSetupId] = useState(null);
-  const [countryId, setCountryId] = useState(
-    singleLocationData?.country?.id ?? ''
-  );
+  const [countryId, setCountryId] = useState('');
   const [loadingState, setLoadingState] = useState({
     // locationContents: false,
     pointsOfInterestContents: false
@@ -50,17 +54,15 @@ export const LocationSetup = () => {
     locationImage: null,
     pointsOfInterests: []
   };
-  const [initialFormData, setInitialFormData] = useState(
-    singleLocationData ? singleLocationData : initialData
-  );
+  const [initialFormData, setInitialFormData] = useState(initialData);
   const [locationTagSorts, setLocationTagSorts] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   // Location submit form
   const {
     register,
     handleSubmit,
     setValue,
-    getValues,
     reset,
     control,
     watch,
@@ -89,7 +91,7 @@ export const LocationSetup = () => {
       apiEndPoint: `/locations/${locationSetupId}`,
       options: {
         onSuccess: (res) => {
-          setInitialFormData(res?.data?.data);
+          singleLocationRefetch();
           setValue('locationCode', res?.data?.data?.code);
         }
       }
@@ -225,8 +227,20 @@ export const LocationSetup = () => {
     return cleanedData;
   };
 
-  const updateHandler = async (data) => {
-    setLocationSetupId(data.id);
+  const pathToImageGenerate = async (path) => {
+    try {
+      const response = await fetch(path);
+      const blob = await response?.blob();
+      const urlObj = new URL(path);
+      const fileName = urlObj.pathname.split('/').pop();
+      const existingFile = new File([blob], fileName);
+      return existingFile;
+    } catch (error) {
+      throw new Error('Image Loading Failed', error);
+    }
+  };
+
+  const setBasicFormValues = (data) => {
     setValue('locationName', data.locationName);
     setValue('locationCode', data.code);
     setValue('description', data.description);
@@ -238,96 +252,79 @@ export const LocationSetup = () => {
     setValue('weather', data.weather);
     setValue('isActive', data.isActive);
     setValue('countryId', data?.country?.id);
-    setValue('locationImage.file', null);
-    setCountryId(data?.country?.id);
-    const transformedCity = {
-      label: `${data.city.cityName}(${data.city.cityCode})`,
-      value: data.city.id
-    };
+  };
 
-    setValue('cityId', transformedCity);
+  const handlePointsOfInterest = async (pointsOfInterests) => {
+    if (!Array.isArray(pointsOfInterests) || pointsOfInterests.length === 0)
+      return null;
 
-    if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
-      setLocationTagSorts(data.locationTagSorts);
-    }
-    if (data?.path) {
-      try {
-        const response = await fetch(data.path);
-        const blob = await response?.blob();
-        const urlObj = new URL(data.path);
-        const fileName = urlObj.pathname.split('/').pop();
-        const existingFile = new File([blob], fileName);
-        setValue('locationImage.file', existingFile);
-      } catch (error) {
-        console.error('Image Loading Failed', error);
-      }
-    }
-    if (
-      Array.isArray(data?.pointsOfInterests) &&
-      data?.pointsOfInterests.length > 0
-    ) {
-      setLoadingState((prev) => ({ ...prev, pointsOfInterestContents: true }));
-      setTogglePointOfInterest(true);
+    setTogglePointOfInterest(true);
 
-      const poiPromise = data.pointsOfInterests.map(
-        async (item, parentIndex) => {
-          setValue(`pointsOfInterests[${parentIndex}].poiName`, item.poiName);
-          setValue(
-            `pointsOfInterests[${parentIndex}].description`,
-            item.description
-          );
-          setValue(`pointsOfInterests[${parentIndex}].isActive`, item.isActive);
-          setValue(`pointsOfInterests[${parentIndex}].id`, item.id);
+    const poiPromises = pointsOfInterests.map(async (item) => {
+      const _data = {
+        poiName: item.poiName,
+        description: item.description,
+        isActive: item.isActive,
+        id: item.id
+      };
 
-          if (
-            item.pointsOfInterestContents &&
-            Array.isArray(item.pointsOfInterestContents)
-          ) {
-            const contentPromises = item.pointsOfInterestContents.map(
-              async (content, index) => {
-                try {
-                  const response = await fetch(content?.path);
-                  const blob = await response.blob();
-                  const urlObj = new URL(content?.path);
-                  const fileName = urlObj.pathname.split('/').pop();
-                  const existingFile = new File([blob], fileName);
+      if (
+        item.pointsOfInterestContents &&
+        Array.isArray(item.pointsOfInterestContents)
+      ) {
+        const contents = item.pointsOfInterestContents.map(async (content) => {
+          const _file = await pathToImageGenerate(content?.path);
+          return {
+            ...content,
+            file: _file,
+            path: _file?.name
+          };
+        });
+        const _contents = await Promise.all(contents);
 
-                  setValue(
-                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`,
-                    existingFile?.name
-                  );
-                  setValue(
-                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.file`,
-                    existingFile
-                  );
-                  setValue(
-                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.id`,
-                    content?.id
-                  );
-                  setValue(
-                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
-                    content?.position
-                  );
-                  // setValue(
-                  //   `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`,
-                  //   content?.videoLink
-                  // );
-                } catch (error) {
-                  // toast.error('Image Loading Failed');
-                }
-              }
-            );
-
-            // Wait for all contentPromises to resolve before continuing
-            await Promise.all(contentPromises);
-          }
+        if (_contents.length > 0) {
+          _data.pointsOfInterestContents = _contents;
         }
+      }
+      return _data;
+    });
+
+    return await Promise.all(poiPromises);
+  };
+
+  const updateHandler = async (data) => {
+    try {
+      setIsLoading(true);
+      // update states
+      setLocationSetupId(data.id);
+      setCountryId(data?.country?.id);
+
+      setBasicFormValues(data);
+
+      if (data?.path) {
+        const existingFile = await pathToImageGenerate(data?.path);
+        setValue('locationImage.file', existingFile);
+      }
+
+      const transformedCity = {
+        label: `${data?.city?.cityName}(${data?.city?.cityCode})`,
+        value: data.city.id
+      };
+      setValue('cityId', transformedCity);
+
+      if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
+        setLocationTagSorts(data.locationTagSorts);
+      }
+
+      const pointsOfInterest = await handlePointsOfInterest(
+        data.pointsOfInterests
       );
-      await Promise.all(poiPromise);
-      setLoadingState((prev) => ({
-        ...prev,
-        pointsOfInterestContents: false
-      }));
+
+      setValue('pointsOfInterests', pointsOfInterest);
+    } catch (error) {
+      console.error('Error updating location:', error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -371,7 +368,7 @@ export const LocationSetup = () => {
     }
   };
 
-  const firstEmptyRow = [];
+  if (isLoading) return <CustomLoader />;
 
   return (
     <>
@@ -639,25 +636,19 @@ export const LocationSetup = () => {
 
           {togglePointOfInterest && (
             <div className="form-group mb-3 row mt-2">
-              {loadingState.pointsOfInterestContents ? (
-                <CustomLoader />
-              ) : (
-                <PointsOfInterest
-                  setAddPoi={setTogglePointOfInterest}
-                  getValues={getValues}
-                  errors={errors}
-                  clearErrors={clearErrors}
-                  setError={setError}
-                  register={register}
-                  setValue={setValue}
-                  watch={watch}
-                  control={control}
-                  pointsOfInterests={firstEmptyRow}
-                  fields={fields}
-                  append={append}
-                  remove={remove}
-                />
-              )}
+              <PointsOfInterest
+                setAddPoi={setTogglePointOfInterest}
+                errors={errors}
+                clearErrors={clearErrors}
+                setError={setError}
+                register={register}
+                setValue={setValue}
+                watch={watch}
+                control={control}
+                fields={fields}
+                append={append}
+                remove={remove}
+              />
             </div>
           )}
         </div>
@@ -674,6 +665,7 @@ export const LocationSetup = () => {
                   reset(initialData);
                 }
               }}
+              disableButton={Object.keys(errors).length > 0}
               onUpdate={() => {
                 navigate('/location-list');
               }}

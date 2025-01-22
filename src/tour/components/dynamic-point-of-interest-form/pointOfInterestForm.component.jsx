@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Controller, useFieldArray } from 'react-hook-form';
 import { FaTrashAlt } from 'react-icons/fa';
 import { useGetQuery } from '../../../shared/api/Mutations';
@@ -14,14 +14,10 @@ function PointsOfInterest({
   control,
   watch,
   setValue,
-  getValues,
-  pointsOfInterests = [],
   remove,
   append,
   fields
 }) {
-  
-
   return (
     <>
       {fields?.map((item, index, arr) => {
@@ -38,12 +34,8 @@ function PointsOfInterest({
             remove={remove}
             watch={watch}
             setValue={setValue}
-            getValues={getValues}
-            pointsOfInterests={pointsOfInterests}
+            pointsOfInterests={item}
             setAddPoi={setAddPoi}
-            pointsOfInterestContents={
-              pointsOfInterests[index]?.pointsOfInterestContents
-            }
           />
         );
       })}
@@ -89,13 +81,8 @@ function SinglePointOfInterest({
   control,
   remove,
   watch,
-  setValue,
-  getValues,
-
-  pointsOfInterestContents
+  setValue
 }) {
-  const [poiStatus, setPoiStatus] = useState(true);
-
   return (
     <div className="container px-5" style={{ position: 'relative' }}>
       <div className="card shadow-md border border-primary">
@@ -186,7 +173,7 @@ function SinglePointOfInterest({
                   </label>
                   <div className="col-lg-6">
                     <div className="form-check form-switch">
-                      <input
+                      {/* <input
                         defaultChecked={
                           getValues(`pointsOfInterests.${index}.isActive`) !=
                           undefined
@@ -199,13 +186,13 @@ function SinglePointOfInterest({
                         id="isActive"
                         onClick={() => setPoiStatus(!poiStatus)}
                         {...register(`pointsOfInterests.${index}.isActive`)}
-                      />
-                      <label htmlFor="isActive" className="form-check-label">
+                      /> */}
+                      {/* <label htmlFor="isActive" className="form-check-label">
                         {getValues(`pointsOfInterests.${index}.isActive`) ==
                         true
                           ? 'Active'
                           : 'Inactive'}
-                      </label>
+                      </label> */}
                     </div>
                   </div>
                 </div>
@@ -220,11 +207,9 @@ function SinglePointOfInterest({
                   errors={errors}
                   setError={setError}
                   clearErrors={clearErrors}
-                  getValues={getValues}
                   setValue={setValue}
                   watch={watch}
                   control={control}
-                  pointsOfInterestContents={pointsOfInterestContents}
                 />
               </div>
             </div>
@@ -242,8 +227,7 @@ function ImageTable({
   control,
   watch,
   setValue,
-  getValues,
-  pointsOfInterestContents = [],
+
   index: parentIndex,
   register
 }) {
@@ -283,8 +267,6 @@ function ImageTable({
               remove={remove}
               watch={watch}
               setValue={setValue}
-              getValues={getValues}
-              image={pointsOfInterestContents}
             />
           );
         })}
@@ -318,12 +300,9 @@ function ImageTableRows({
   clearErrors,
   setValue = () => {},
   register,
-  parentIndex,
-  image = []
+  parentIndex
+  // image = []
 }) {
-  // const [imageIndex, setImageIndex] = useState(0)
-  const [errorState, setErrorState] = useState('');
-
   const positionWatch = watch(
     `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`
   );
@@ -334,32 +313,26 @@ function ImageTableRows({
 
   useEffect(() => {
     positionValidation();
-  }, [positionWatch]);
+  }, [positionWatch, poiContentsWatch]);
 
   const positionValidation = () => {
-    if (
-      poiContentsWatch
-        ?.map((item) => item?.position)
-        ?.filter((item) => item == '2').length < 1 &&
-      positionWatch == 1
-    ) {
+    const coverCount = poiContentsWatch
+      ?.map((item) => item?.position)
+      ?.filter((item) => item == '2').length;
+
+    if (coverCount < 1) {
       setError(
         `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.positionError`,
         {
-          message: `At Least One Image Should be Cover`,
+          message: `At least one image should be Cover`,
           type: 'custom'
         }
       );
-    } else if (
-      poiContentsWatch
-        ?.map((item) => item?.position)
-        ?.filter((item) => item == '2').length > 1 &&
-      positionWatch == 2
-    ) {
+    } else if (coverCount > 1) {
       setError(
         `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.positionError`,
         {
-          message: `Only One Image Should be Cover`,
+          message: `Only one image should be Cover`,
           type: 'custom'
         }
       );
