@@ -394,8 +394,6 @@ const Coupon = () => {
   ]);
 
   const setFormValues = (data) => {
-    console.log('data', data);
-    
     reset(defaultValues);
 
     const mapCouponBankBinInfos = (bin, paymentMethodBankInfo) => {
