@@ -12,11 +12,13 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 const GenerateNewInvoice = () => {
   const { parentMenu = '', invoiceId, bookingId } = useParams();
   const dynamicActiveMenu = convertHyphenatedToTitleCase(parentMenu);
-  const [invoiceData, setInvoiceData] = useState({});
+  const [reissueInvoiceData, setReissueInvoiceData] = useState({});
+  const [refundInvoiceData, setRefundInvoiceData] = useState({});
   const [invoiceType, setInvoiceType] = useState(null);
   const { register, handleSubmit, setValue } = useForm();
 
-  const { isLoading: invoiceDataLoading } = useQuery(
+  // Reissue Invoice
+  const { isLoading: reissueInvoiceDataLoading } = useQuery(
     [
       `/api/AllTicket/GetInvoiceInfoForReissueByPassenger/${parseInt(bookingId)}`
     ],
@@ -24,14 +26,14 @@ const GenerateNewInvoice = () => {
       enabled:
         Boolean(bookingId) && Boolean(!invoiceId) && Boolean(invoiceType === 1),
       onSuccess: ({ data }) => {
-        setInvoiceData(data);
+        setReissueInvoiceData(data);
       }
     }
   );
 
   const {
-    isLoading: invoiceDataLoadingForUpdate,
-    refetch: refetchInvoiceDataForUpdate
+    isLoading: reissueInvoiceDataLoadingForUpdate,
+    refetch: refetchReissueInvoiceDataForUpdate
   } = useQuery(
     [
       `/api/AllTicket/GetInvoiceInfoForReissueByPassengerForUpdate/${parseInt(invoiceId)}`,
@@ -40,13 +42,55 @@ const GenerateNewInvoice = () => {
     {
       enabled: Boolean(invoiceId),
       onSuccess: ({ data }) => {
-        setInvoiceData(data);
+        setReissueInvoiceData(data);
 
         let invoiceType = null;
 
         if (data.invoiceTypeId === 2) {
           invoiceType = 1;
-        } else if (data.setInvoiceTypeId === 3) {
+        } else if (data.invoiceTypeId === 3) {
+          invoiceType = 2;
+        }
+
+        setInvoiceType(invoiceType);
+        setValue('invoiceType', invoiceType);
+      }
+    }
+  );
+
+  //Refund Invoice
+  const { isLoading: refundInvoiceDataLoading } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForRefundByPassenger/${parseInt(bookingId)}`
+    ],
+    {
+      enabled:
+        Boolean(bookingId) && Boolean(!invoiceId) && Boolean(invoiceType === 2),
+      onSuccess: ({ data }) => {
+        setRefundInvoiceData(data);
+      }
+    }
+  );
+
+  // Refund
+  const {
+    isLoading: refundInvoiceDataLoadingForUpdate,
+    refetch: refetchRefundInvoiceDataForUpdate
+  } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForRefundByPassengerForUpdate/${parseInt(invoiceId)}`,
+      invoiceId
+    ],
+    {
+      enabled: Boolean(invoiceId),
+      onSuccess: ({ data }) => {
+        setRefundInvoiceData(data);
+
+        let invoiceType = null;
+
+        if (data.invoiceTypeId === 2) {
+          invoiceType = 1;
+        } else if (data.invoiceTypeId === 3) {
           invoiceType = 2;
         }
 
@@ -123,19 +167,22 @@ const GenerateNewInvoice = () => {
             </form>
           </div>
           <div>
-            {invoiceType === 1 && invoiceData && (
+            {invoiceType === 1 && reissueInvoiceData && (
               <ReIssueInvoiceV2
-                invoiceData={invoiceData}
+                invoiceData={reissueInvoiceData}
                 invoiceId={invoiceId}
-                refetch={refetchInvoiceDataForUpdate}
-                isLoading={invoiceDataLoading}
-                isLoadingUpdate={invoiceDataLoadingForUpdate}
+                refetch={refetchReissueInvoiceDataForUpdate}
+                isLoading={reissueInvoiceDataLoading}
+                isLoadingUpdate={reissueInvoiceDataLoadingForUpdate}
               />
             )}
-            {invoiceType === 2 && (
+            {invoiceType === 2 && refundInvoiceData && (
               <RefundInvoiceV2
-                invoiceData={invoiceData}
+                invoiceData={refundInvoiceData}
                 invoiceId={invoiceId}
+                refetch={refetchRefundInvoiceDataForUpdate}
+                isLoading={refundInvoiceDataLoading}
+                isLoadingUpdate={refundInvoiceDataLoadingForUpdate}
               />
             )}
           </div>

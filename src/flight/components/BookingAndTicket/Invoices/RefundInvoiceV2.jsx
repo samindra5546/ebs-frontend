@@ -1,151 +1,376 @@
-import React from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { Fragment, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useNavigate, useParams } from 'react-router-dom';
+import * as yup from 'yup';
+import { prettyDateTime } from '../../../../utilities/dateFormatter';
+import { handleNumberInput } from '../../../helpers/utilities';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import CustomLoading from '../../SharedLayouts/CustomLoading';
 
-const data = [
-  {
-    id: 1,
-    ticketNumber: 'TKT387485365',
-    paxName: 'Ahsan',
-    paxType: 'Adult',
-    markup: 10,
-    baseFare: 3000,
-    tax: 100,
-    discount: 10
-  },
-  {
-    id: 2,
-    ticketNumber: 'TKT387485366',
-    paxName: 'Ahmed',
-    paxType: 'Adult',
-    markup: 110,
-    baseFare: 4000,
-    tax: 100,
-    discount: 10
-  },
-  {
-    id: 3,
-    ticketNumber: 'TKT387485365',
-    paxName: 'Rakib',
-    paxType: 'Adult',
-    markup: 100,
-    baseFare: 6000,
-    tax: 120,
-    discount: 10
-  }
-];
+const RefundInvoiceV2 = ({
+  invoiceData,
+  invoiceId,
+  refetch,
+  isLoading,
+  isLoadingUpdate
+}) => {
+  const { bookingId } = useParams();
+  const [convenienceFee, setConvenienceFee] = useState(0);
+  const [subTotal, setSubTotal] = useState(0);
+  const [grandTotal, setGrandTotal] = useState(0);
+  const navigate = useNavigate();
+  const positiveNumberSchema = yup
+    .number()
+    .nullable()
+    .transform((value) => (value === '' || isNaN(value) ? null : value))
+    .test('is-positive', 'Value cannot be negative', (value) => {
+      return value === null || value === undefined || value >= 0;
+    });
 
-const RefundInvoiceV2 = () => {
+  const schema = yup.object({
+    remarks: yup.string().optional(),
+    passengersInfo: yup.array().of(
+      yup.object({
+        refundPenalty: positiveNumberSchema,
+        serviceCharge: positiveNumberSchema
+      })
+    )
+  });
+
+  const defaultValues = {
+    remarks: invoiceData?.remarks || '',
+    passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
+      bookingPassengerId: passenger.bookingPassengerId,
+      refundPenalty: passenger?.refundPenalty || '',
+      serviceCharge: passenger?.serviceCharge || ''
+    }))
+  };
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    reset,
+    formState: { errors }
+  } = useForm({
+    resolver: yupResolver(schema),
+    defaultValues: defaultValues
+  });
+
+  const allFormData = watch();
+  const passengersInfo = watch('passengersInfo');
+
+  const recalculateTotals = () => {
+    const subTotal = passengersInfo?.reduce((sum, passenger, index) => {
+      const markup = parseFloat(invoiceData.passengersInfo[index]?.markup) || 0;
+      const basePurchasePrice =
+        parseFloat(invoiceData.passengersInfo[index]?.basePurchasePrice) || 0;
+      const baseTaxPrice =
+        parseFloat(invoiceData.passengersInfo[index]?.taxPurchasePrice) || 0;
+      const discount =
+        parseFloat(invoiceData.passengersInfo[index]?.discount) || 0;
+
+      const refundPenalty = parseFloat(passenger.refundPenalty) || 0;
+      const serviceCharge = parseFloat(passenger.serviceCharge) || 0;
+
+      return (
+        sum +
+        (markup +
+          basePurchasePrice +
+          baseTaxPrice -
+          discount -
+          refundPenalty -
+          serviceCharge)
+      );
+    }, 0);
+
+    const convenienceFee = Math.ceil(
+      (subTotal * invoiceData.convenienceFeeRate) / 100
+    );
+
+    const gTotal = subTotal + convenienceFee;
+
+    setSubTotal(subTotal);
+    setConvenienceFee(convenienceFee);
+    setGrandTotal(gTotal);
+  };
+
+  useEffect(() => {
+    recalculateTotals();
+  }, [passengersInfo, allFormData]);
+
+  const calculatePassengerTotal = (index) => {
+    const watchedPassenger = passengersInfo[index] || {};
+    const basePurchasePrice =
+      parseFloat(invoiceData.passengersInfo[index]?.basePurchasePrice) || 0;
+    const tax =
+      parseFloat(invoiceData.passengersInfo[index]?.taxPurchasePrice) || 0;
+    const markup = parseFloat(invoiceData.passengersInfo[index]?.markup) || 0;
+
+    const penalty = parseFloat(watchedPassenger.refundPenalty) || 0;
+    const serviceCharge = parseFloat(watchedPassenger.serviceCharge) || 0;
+
+    return basePurchasePrice + tax + markup + penalty + serviceCharge;
+  };
+
+  const { mutate: invoiceAddMutate, isLoading: invoiceAddUpdateLoading } =
+    useFlightCreate({
+      endpoint: '/api/AllTicket/AddUpdateRefundInvoiceByPassenger',
+      onSuccess: () => {
+        navigate(-1);
+      }
+    });
+
+  const onSubmit = (formData) => {
+    const sanitizedPassengers = formData?.passengersInfo?.map((passenger) => {
+      // Find the corresponding data from the API
+      const apiPassenger = invoiceData?.passengersInfo?.find(
+        (apiData) => apiData.bookingPassengerId === passenger.bookingPassengerId
+      );
+
+      return {
+        ...passenger,
+        bookingPassengerId: parseFloat(passenger.bookingPassengerId),
+        bookingInvoicePassengerDetailId: parseFloat(
+          passenger.bookingInvoicePassengerDetailId
+        ),
+        refundPenalty: passenger.refundPenalty || 0,
+        serviceCharge: passenger.serviceCharge || 0,
+        basePurchasePrice: apiPassenger?.basePurchasePrice || 0, // Use value from API
+        taxPurchasePrice: apiPassenger?.taxPurchasePrice || 0, // Use value from API
+        discount: apiPassenger?.discount || 0, // Use value from API
+        markup: apiPassenger?.markup || 0 // Use value from API
+      };
+    });
+
+    const payload = {
+      bookingId: parseFloat(bookingId),
+      invoiceId: invoiceData?.invoiceId,
+      convenienceFeeRate: invoiceData?.convenienceFeeRate,
+      remarks: formData.remarks,
+      passengersInfo: sanitizedPassengers
+    };
+
+    invoiceAddMutate(payload);
+  };
+
+  const handleReset = () => {
+    if (invoiceId) {
+      refetch();
+    } else {
+      reset({ ...defaultValues });
+    }
+  };
+
   return (
-    <div>
-      <div className="d-flex justify-content-between mt-5 mb-3">
-        <h4>Booking Date: 15-10-2025</h4>
-        <h4>PNR: 78UU9Z</h4>
-        <h4>Airline PNR: 78UU9Z</h4>
-      </div>
-      <div>
-        <div className="table-responsive">
-          <table className="table table-information table-borderless">
-            <tbody className="title fw-bold">
-              <tr>
-                <td>Select</td>
-                <td>Ticket Number</td>
-                <td>Pax Name</td>
-                <td>Pax Type</td>
-                <td className="text-end">Markup</td>
-                <td className="text-end">Base Fare</td>
-                <td className="text-end">Tax</td>
-                <td className="text-end">Discount Amount</td>
-                <td style={{ width: '170px' }}>Refund Penalty</td>
-                <td style={{ width: '170px' }}>Service Charge</td>
-                <td style={{ width: '150px' }} className="text-end">
-                  Total
-                </td>
-              </tr>
-            </tbody>
-            <tbody>
-              {data.map(
-                (
-                  {
-                    ticketNumber,
-                    paxName,
-                    paxType,
-                    markup,
-                    baseFare,
-                    tax,
-                    discount
-                  },
-                  i
-                ) => (
-                  <tr key={i + 1}>
-                    <td>
-                      <div className="form-check">
-                        <input
-                          type="checkbox"
-                          className="form-check-input"
-                          id="exampleCheck1"
-                        />
-                      </div>
-                    </td>
-                    <td>{ticketNumber}</td>
-                    <td>{paxName}</td>
-                    <td>{paxType}</td>
-                    <td className="text-end">
-                      {markup?.toLocaleString('en-IN') ?? 0}
-                    </td>
-                    <td className="text-end">
-                      {baseFare?.toLocaleString('en-IN') ?? 0}
-                    </td>
-                    <td className="text-end">
-                      {tax?.toLocaleString('en-IN') ?? 0}
-                    </td>
-                    <td className="text-end">
-                      {discount?.toLocaleString('en-IN') ?? 0}
-                    </td>
-                    <td>
-                      <input
-                        type="text"
-                        className="form-control table-input  p-2"
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="text"
-                        className="form-control table-input  p-2"
-                      />
-                    </td>
-                    <td className="text-end">0</td>
-                  </tr>
-                )
-              )}
-              <tr>
-                <td colSpan={11} style={{ height: '40px' }}></td>
-              </tr>
-              <tr>
-                <td colSpan={9}></td>
-                <td className="fw-bold">Sub Total</td>
-                <td className="text-end fw-bold">2070</td>
-              </tr>
-              <tr>
-                <td colSpan={9}></td>
-                <td className="fw-bold">Convenience Fee(2%)</td>
-                <td className="text-end fw-bold">41.4</td>
-              </tr>
-              <tr>
-                <td colSpan={9}></td>
-                <td className="fw-bold">Grand Total</td>
-                <td className="text-end fw-bold">3000</td>
-              </tr>
-            </tbody>
-          </table>
+    <Fragment>
+      {!invoiceId && isLoading && <CustomLoading />}
+      {invoiceId && isLoadingUpdate && <CustomLoading />}
+      {!invoiceData.bookingDate && !isLoading && !isLoadingUpdate ? (
+        <div className="alert alert-warning mt-5" role="alert">
+          No Data Found!
         </div>
-      </div>
-      <div className="d-flex gap-3 pt-3">
-        <h4>Remarks: </h4>
-        <textarea rows={2} type="text" className="form-control table-input" />
-      </div>
-      <div className="my-4 d-flex justify-content-end">
-        <button className="btn btn-primary">Save</button>
-      </div>
-    </div>
+      ) : (
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <div className="table-responsive mt-5 mb-2">
+            <table className="table table-information table-borderless">
+              <thead className="d-none">
+                <tr>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <span className="fw-bold">Booking Date: </span>
+                    {prettyDateTime(invoiceData.bookingDate)}
+                  </td>
+                  <td>
+                    <span className="fw-bold">PNR: </span>
+                    {invoiceData.pnr}
+                  </td>
+                  <td>
+                    <span className="fw-bold">Airline PNR: </span>
+                    {invoiceData.airlinePNR}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div className="table-responsive">
+              <table className="table table-information table-borderless">
+                <tbody className="title fw-bold">
+                  <tr>
+                    <td>SL</td>
+                    <td className="d-none">bookingPassengerId</td>
+                    <td className="d-none">bookingInvoicePassengerDetailId</td>
+                    <td>Ticket Number</td>
+                    <td>Pax Name</td>
+                    <td>Pax Type</td>
+                    <td className="text-end">Base Fare</td>
+                    <td className="text-end">Tax</td>
+                    <td className="text-end">Markup</td>
+                    <td className="text-end">Discount</td>
+                    <td style={{ width: '160px' }}>Refund Penalty</td>
+                    <td style={{ width: '160px' }}>Service Charge</td>
+                    <td style={{ width: '150px' }} className="text-end">
+                      Total
+                    </td>
+                  </tr>
+                </tbody>
+                <tbody>
+                  {invoiceData?.passengersInfo?.map((_, index) => (
+                    <tr key={index + 1}>
+                      <td>{index + 1}</td>
+                      <td className="d-none">
+                        <input
+                          type="text"
+                          value={
+                            invoiceData?.passengersInfo[index]
+                              ?.bookingPassengerId || 0
+                          }
+                          readOnly
+                          {...register(
+                            `passengersInfo.${index}.bookingPassengerId`
+                          )}
+                        />
+                      </td>
+                      <td className="d-none">
+                        <input
+                          type="text"
+                          value={
+                            invoiceData?.passengersInfo[index]
+                              ?.bookingInvoicePassengerDetailId || 0
+                          }
+                          readOnly
+                          {...register(
+                            `passengersInfo.${index}.bookingInvoicePassengerDetailId`
+                          )}
+                        />
+                      </td>
+                      <td>
+                        {invoiceData?.passengersInfo[index]?.ticketNumber}
+                      </td>
+                      <td>
+                        {invoiceData?.passengersInfo[index]?.passengerName}
+                      </td>
+                      <td>
+                        {invoiceData?.passengersInfo[index]?.passengerTypeName}
+                      </td>
+                      <td className="text-end">
+                        {invoiceData.passengersInfo[
+                          index
+                        ].basePurchasePrice?.toLocaleString('en-IN') ?? 0}
+                      </td>
+                      <td className="text-end">
+                        {invoiceData.passengersInfo[
+                          index
+                        ].taxPurchasePrice?.toLocaleString('en-IN') ?? 0}
+                      </td>
+                      <td className="text-end">
+                        {invoiceData.passengersInfo[
+                          index
+                        ].markup?.toLocaleString('en-IN') ?? 0}
+                      </td>
+                      <td className="text-end">
+                        {invoiceData.passengersInfo[
+                          index
+                        ].discount?.toLocaleString('en-IN') ?? 0}
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          onKeyDown={handleNumberInput}
+                          className="form-control table-input"
+                          value={passengersInfo[index]?.refundPenalty || ''}
+                          {...register(
+                            `passengersInfo.${index}.refundPenalty`,
+                            {
+                              valueAsNumber: true
+                            }
+                          )}
+                        />
+                        <div className="text-danger">
+                          {
+                            errors?.passengersInfo?.[index]?.refundPenalty
+                              ?.message
+                          }
+                        </div>
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          onKeyDown={handleNumberInput}
+                          className="form-control table-input"
+                          value={passengersInfo[index]?.serviceCharge || ''}
+                          {...register(
+                            `passengersInfo.${index}.serviceCharge`,
+                            {
+                              valueAsNumber: true
+                            }
+                          )}
+                        />
+                        <div className="text-danger">
+                          {
+                            errors?.passengersInfo?.[index]?.serviceCharge
+                              ?.message
+                          }
+                        </div>
+                      </td>
+                      <td className="text-end">
+                        {calculatePassengerTotal(index)}
+                      </td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td colSpan={11} style={{ height: '40px' }}></td>
+                  </tr>
+                  <tr>
+                    <td colSpan={9}></td>
+                    <td className="fw-bold">Sub Total</td>
+                    <td className="text-end fw-bold">{subTotal}</td>
+                  </tr>
+                  <tr>
+                    <td colSpan={9}></td>
+                    <td className="fw-bold">{`Convenience Fee(${invoiceData.convenienceFeeRate}%)`}</td>
+                    <td className="text-end fw-bold">{convenienceFee}</td>
+                  </tr>
+                  <tr>
+                    <td colSpan={9}></td>
+                    <td className="fw-bold">Grand Total</td>
+                    <td className="text-end fw-bold">{grandTotal}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className="d-flex gap-3 pt-3">
+            <h4>Remarks: </h4>
+            <textarea
+              rows={2}
+              type="text"
+              className="form-control table-input"
+              {...register('remarks')}
+            />
+          </div>
+          <div className="my-4 d-flex justify-content-end">
+            <button className="btn btn-primary me-2" type="submit" disabled={invoiceAddUpdateLoading}>
+              {invoiceId ? 'Update' : 'Save'}
+            </button>
+            {!invoiceId && (
+              <button
+                className="btn btn-danger"
+                type="button"
+                onClick={() => handleReset()}>
+                Reset
+              </button>
+            )}
+          </div>
+        </form>
+      )}
+    </Fragment>
   );
 };
 

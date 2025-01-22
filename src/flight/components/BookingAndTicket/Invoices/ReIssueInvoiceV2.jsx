@@ -135,7 +135,7 @@ const ReIssueInvoiceV2 = ({
     return basePrice + taxPrice + penalty + serviceCharge;
   };
 
-  const { mutate: invoiceAddMutate, isLoading: invoiceAddLoading } =
+  const { mutate: invoiceAddMutate, isLoading: invoiceAddUpdateLoading } =
     useFlightCreate({
       endpoint: '/api/AllTicket/AddUpdateReissueInvoiceByPassenger',
       onSuccess: () => {
@@ -160,8 +160,8 @@ const ReIssueInvoiceV2 = ({
 
     const sanitizedPassengers = formData?.passengersInfo?.map((passenger) => ({
       ...passenger,
-      bookingPassengerId: parseInt(passenger.bookingPassengerId),
-      bookingInvoicePassengerDetailId: parseInt(
+      bookingPassengerId: parseFloat(passenger.bookingPassengerId),
+      bookingInvoicePassengerDetailId: parseFloat(
         passenger.bookingInvoicePassengerDetailId
       ),
       increasedBasePurchasePrice: passenger.increasedBasePurchasePrice || 0,
@@ -175,7 +175,7 @@ const ReIssueInvoiceV2 = ({
       ?.map(({ ...rest }) => rest);
 
     const payload = {
-      bookingId: parseInt(bookingId),
+      bookingId: parseFloat(bookingId),
       invoiceId: invoiceData?.invoiceId,
       convenienceFeeRate: invoiceData?.convenienceFeeRate,
       remarks: formData.remarks,
@@ -198,7 +198,7 @@ const ReIssueInvoiceV2 = ({
     <Fragment>
       {!invoiceId && isLoading && <CustomLoading />}
       {invoiceId && isLoadingUpdate && <CustomLoading />}
-      {!invoiceData.bookingDate ? (
+      {!invoiceData.bookingDate && !isLoading && !isLoadingUpdate ? (
         <div className="alert alert-warning mt-5" role="alert">
           No Data Found!
         </div>
@@ -452,8 +452,11 @@ const ReIssueInvoiceV2 = ({
             />
           </div>
           <div className="my-4 d-flex justify-content-end">
-            <button className="btn btn-primary me-2" type="submit">
-              {invoiceAddLoading ? 'Saving' : 'Save'}
+            <button
+              className="btn btn-primary me-2"
+              type="submit"
+              disabled={invoiceAddUpdateLoading}>
+              {invoiceId ? 'Update' : 'Save'}
             </button>
             {!invoiceId && (
               <button
