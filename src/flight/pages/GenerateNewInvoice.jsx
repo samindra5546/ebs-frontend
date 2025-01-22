@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { convertHyphenatedToTitleCase } from '../../utilities/helperUtils';
@@ -16,6 +16,8 @@ const GenerateNewInvoice = () => {
   const [refundInvoiceData, setRefundInvoiceData] = useState({});
   const [invoiceType, setInvoiceType] = useState(null);
   const { register, handleSubmit, setValue } = useForm();
+  const { search } = useLocation();
+  const invoiceTypeFromParent = parseInt(search.slice(6));
 
   // Reissue Invoice
   const { isLoading: reissueInvoiceDataLoading } = useQuery(
@@ -40,7 +42,7 @@ const GenerateNewInvoice = () => {
       invoiceId
     ],
     {
-      enabled: Boolean(invoiceId),
+      enabled: Boolean(invoiceId) && Boolean(invoiceTypeFromParent === 2),
       onSuccess: ({ data }) => {
         setReissueInvoiceData(data);
 
@@ -82,7 +84,7 @@ const GenerateNewInvoice = () => {
       invoiceId
     ],
     {
-      enabled: Boolean(invoiceId),
+      enabled: Boolean(invoiceId) && Boolean(invoiceTypeFromParent === 3),
       onSuccess: ({ data }) => {
         setRefundInvoiceData(data);
 
@@ -167,6 +169,16 @@ const GenerateNewInvoice = () => {
             </form>
           </div>
           <div>
+            {!(
+              reissueInvoiceData?.bookingId || refundInvoiceData?.bookingId
+            ) && (
+              <div
+                className="alert alert-warning mt-5 text-center"
+                role="alert">
+                No Data Found!
+              </div>
+            )}
+
             {invoiceType === 1 && reissueInvoiceData && (
               <ReIssueInvoiceV2
                 invoiceData={reissueInvoiceData}

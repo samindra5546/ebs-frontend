@@ -192,7 +192,7 @@ const RefundInvoiceV2 = ({
       {!invoiceId && isLoading && <CustomLoading />}
       {invoiceId && isLoadingUpdate && <CustomLoading />}
       {!invoiceData.bookingDate && !isLoading && !isLoadingUpdate ? (
-        <div className="alert alert-warning mt-5" role="alert">
+        <div className="alert alert-warning mt-5 text-center" role="alert">
           No Data Found!
         </div>
       ) : (

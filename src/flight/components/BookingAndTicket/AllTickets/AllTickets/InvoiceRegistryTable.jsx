@@ -186,7 +186,7 @@ const InvoiceRegistryTable = ({
               componentCode={getInvoiceEditComponentCode(row?.invoiceTypeId)}>
               {row?.hasInvoiceEditable ? (
                 <Link
-                  to={`/${pathname?.substring(1)}/update-invoice/${row?.id}`}>
+                  to={`/${pathname?.substring(1)}/update-invoice/${row?.id}?type=${row?.invoiceTypeId}`}>
                   <button
                     className="btn p-0"
                     title="Edit Invoice"
