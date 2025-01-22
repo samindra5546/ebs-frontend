@@ -40,6 +40,7 @@ const PendingManualRefund = lazy(
 );
 const RefundApprovalQueue = lazy(() => import('./pages/RefundApprovalQueue.jsx'));
 const IssueReissueReport = lazy(() => import('./pages/IssueReissueReport.jsx'));
+const TicketRefundReport = lazy(() => import('./pages/TicketRefundReport.jsx'));
 const ReissueReport = lazy(() => import('./pages/ReissueReport.jsx'));
 const TicketModeration = lazy(() => import('./pages/TicketModeration.jsx'));
 const PendingManualTicket = lazy(
@@ -243,6 +244,10 @@ const FlightRoutes = [
   {
     path: 'void-report',
     element: <VoidReport />
+  },
+  {
+    path: 'ticket-refund-report',
+    element: <TicketRefundReport />
   },
   {
     path: 'issue-reissue-report',

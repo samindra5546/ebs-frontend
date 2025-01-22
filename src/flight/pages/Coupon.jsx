@@ -129,12 +129,7 @@ const Coupon = () => {
       .number()
       .typeError('The field cannot be left blank.')
       .required('The field cannot be left blank.')
-      .min(1, 'Must be greater than zero.')
-      .test({
-        name: 'is-decimal',
-        message: 'Should have at most two decimal places',
-        test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
-      }),
+      .min(0, 'Minimum Sales Amount must be greater than or equal to Zero(0).'),
     couponPaymentMethods: yup
       .array()
       .of(
