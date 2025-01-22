@@ -131,7 +131,7 @@ function IssueReissueReport() {
                           fontWeight: 'bold'
                         }}>
                         <td></td>
-                        <td colSpan={2}>Sales Details</td>
+                        <td colSpan={2}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
                         <td colSpan={13}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
