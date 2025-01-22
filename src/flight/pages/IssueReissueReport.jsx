@@ -159,8 +159,8 @@ function IssueReissueReport() {
                         {/* booking info */}
                         <th rowSpan={2}>Booking ID</th>
                         <th colSpan={3}>Manual Issue</th>
-                        <th colSpan={2}>Booking Date &amp; Time</th>
-                        <th colSpan={2}>Issue Date &amp; Time</th>
+                        <th colSpan={2}>Booking</th>
+                        <th colSpan={2}>Ticket Issue</th>
                         <th rowSpan={2}>Trip Type</th>
                         <th colSpan={2}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
