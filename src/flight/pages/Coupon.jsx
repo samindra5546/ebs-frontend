@@ -125,6 +125,16 @@ const Coupon = () => {
         message: 'Should have at most two decimal places',
         test: (val) => maxTwoDecimalPlaces(val)
       }),
+    minimumSalesAmount: yup
+      .number()
+      .typeError('The field cannot be left blank.')
+      .required('The field cannot be left blank.')
+      .min(1, 'Must be greater than zero.')
+      .test({
+        name: 'is-decimal',
+        message: 'Should have at most two decimal places',
+        test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+      }),
     couponPaymentMethods: yup
       .array()
       .of(
@@ -190,6 +200,7 @@ const Coupon = () => {
     activationEnd: null,
     couponPaymentMethods: [{}],
     maximumDiscountAmount: null,
+    minimumSalesAmount: null,
     discountRate: null,
     flightType: null,
     defaultPaymentMethodId: null,
@@ -251,6 +262,30 @@ const Coupon = () => {
       required: true
     },
     {
+      name: 'discountRate',
+      label: 'Discount Rate (%)',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'maximumDiscountAmount',
+      label: 'Max Discount Amount',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'minimumSalesAmount',
+      label: 'Min Base Price',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
       name: 'validFrom',
       label: (
         <>
@@ -262,14 +297,6 @@ const Coupon = () => {
       inputProps: {
         readOnly: isBeforeCurrentDateTime(couponForUpdate?.validFrom),
         min: new Date()
-      }
-    },
-    {
-      name: 'discountRate',
-      label: 'Discount Rate (%)',
-      required: true,
-      inputProps: {
-        type: 'number'
       }
     },
     {
@@ -286,14 +313,7 @@ const Coupon = () => {
         min: watch('validFrom') || new Date()
       }
     },
-    {
-      name: 'maximumDiscountAmount',
-      label: 'Max Discount Amount',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
+    
     {
       name: 'activationStart',
       label: (
@@ -308,15 +328,6 @@ const Coupon = () => {
         ),
         min: new Date(),
         max: watch('validFrom')
-      }
-    },
-    {
-      name: 'defaultPaymentMethodId',
-      label: 'Default Payment Method',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: paymentMethodOptions
       }
     },
     {
@@ -344,12 +355,12 @@ const Coupon = () => {
       }
     },
     {
-      name: 'isActive',
-      label: 'Status',
-      controller: SwitchInputController,
+      name: 'defaultPaymentMethodId',
+      label: 'Default Payment Method',
+      required: true,
+      controller: ReactSelectInputController,
       inputProps: {
-        activeText: 'Active',
-        inactiveText: 'Inactive'
+        options: paymentMethodOptions
       }
     },
     {
@@ -365,6 +376,15 @@ const Coupon = () => {
       controller: TextAreaInputController,
       inputProps: {
         rowNumber: 2
+      }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     }
   ];
@@ -398,6 +418,7 @@ const Coupon = () => {
       activationStart: data?.activationStart,
       activationEnd: data?.activationEnd,
       maximumDiscountAmount: data?.maximumDiscountAmount ?? '',
+      minimumSalesAmount: data?.minimumSalesAmount ?? '',
       discountRate: data?.discountRate || '',
       flightType: data?.flightType,
       defaultPaymentMethodId: data?.defaultPaymentMethodId,
