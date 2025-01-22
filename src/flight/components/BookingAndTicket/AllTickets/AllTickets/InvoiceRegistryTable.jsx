@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { AiFillEdit, AiFillMail, AiFillPrinter } from 'react-icons/ai';
+import {
+  AiFillEdit,
+  AiFillEye,
+  AiFillMail,
+  AiFillPrinter
+} from 'react-icons/ai';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../../../../constants/PermissionComponentCode';
@@ -12,6 +17,7 @@ import EditCustomInvoice from './AllTicketInvoice/EditCustomInvoice';
 import EditReIssuedInvoice from './AllTicketInvoice/EditReIssuedInvoice';
 import EditRefundedInvoice from './AllTicketInvoice/EditRefundedInvoice';
 import DownloadInvoice from './Popups/DownloadInvoice';
+import InvoicePreview from './Popups/InvoicePreview';
 import SendInvoiceEmail from './Popups/SendInvoiceEmail';
 
 const TicketVoidStatus = 8;
@@ -76,6 +82,7 @@ const InvoiceRegistryTable = ({
   refetchAllInvoices,
   ticketBookingId = null
 }) => {
+  const [invoiceForPreviewId, setInvoiceForPreviewId] = useState(null);
   const [invoiceForDownloadId, setInvoiceForDownloadId] = useState(null);
   const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
   const [invoiceTypeId, setInvoiceTypeId] = useState(null);
@@ -184,6 +191,18 @@ const InvoiceRegistryTable = ({
           {!!actionEnabled && (
             <PermissionWrapper
               componentCode={getInvoiceEditComponentCode(row?.invoiceTypeId)}>
+              <button
+                className="btn p-0"
+                title="View Invoice"
+                disabled={
+                  !(row?.invoiceTypeId === 2 || row?.invoiceTypeId === 3)
+                }
+                onClick={() => {
+                  setInvoiceForPreviewId(row?.id);
+                  setInvoiceTypeId(row?.invoiceTypeId);
+                }}>
+                <AiFillEye className="cusotom-icon" />
+              </button>
               {row?.hasInvoiceEditable ? (
                 <Link
                   to={`/${pathname?.substring(1)}/update-invoice/${row?.id}?type=${row?.invoiceTypeId}`}>
@@ -244,6 +263,26 @@ const InvoiceRegistryTable = ({
         tableLoading={allInvoicesLoading}
       />
 
+      {/* Preview Invoice  Modal */}
+      {!!invoiceForPreviewId && (
+        <InvoicePreview
+          open={!!invoiceForPreviewId}
+          handleClose={() => setInvoiceForPreviewId(null)}
+          bookingInvoiceId={invoiceForPreviewId}
+          invoiceTypeId={invoiceTypeId}
+        />
+      )}
+
+      {/* Download Invoice Confirm Modal */}
+      {!!invoiceForDownloadId && (
+        <DownloadInvoice
+          open={!!invoiceForDownloadId}
+          handleClose={() => setInvoiceForDownloadId(null)}
+          bookingInvoiceId={invoiceForDownloadId}
+          invoiceTypeId={invoiceTypeId}
+          ticketBookingId={ticketBookingId}
+        />
+      )}
       {/* Download Invoice Confirm Modal */}
       {!!invoiceForDownloadId && (
         <DownloadInvoice
