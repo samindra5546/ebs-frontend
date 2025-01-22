@@ -432,7 +432,7 @@ const CreateOrUpdatePeriod = () => {
                   headings={headings}
                   data={data?.data}
                   isLoading={isLoading}
-                  actionIcons={actionIcons}
+                  // actionIcons={actionIcons}
                   page={page}
                   setPage={setPage}
                   size={size}
