@@ -191,7 +191,7 @@ const RefundInvoiceV2 = ({
     <Fragment>
       {!invoiceId && isLoading && <CustomLoading />}
       {invoiceId && isLoadingUpdate && <CustomLoading />}
-      {!invoiceData.bookingDate && !isLoading && !isLoadingUpdate ? (
+      {!invoiceData.bookingDate ? (
         <div className="alert alert-warning mt-5 text-center" role="alert">
           No Data Found!
         </div>
