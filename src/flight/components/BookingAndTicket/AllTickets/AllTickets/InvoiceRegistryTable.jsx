@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AiFillEdit, AiFillMail, AiFillPrinter } from 'react-icons/ai';
-import { useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../../../../constants/PermissionComponentCode';
 import {
@@ -81,6 +81,7 @@ const InvoiceRegistryTable = ({
   const [invoiceTypeId, setInvoiceTypeId] = useState(null);
   const [invoiceId, setInvoiceId] = useState(null);
   const { parentMenu = '' } = useParams();
+  const { pathname } = useLocation();
 
   const actionEnabled =
     [
@@ -183,16 +184,25 @@ const InvoiceRegistryTable = ({
           {!!actionEnabled && (
             <PermissionWrapper
               componentCode={getInvoiceEditComponentCode(row?.invoiceTypeId)}>
-              <button
-                className="btn p-0"
-                title="Edit Invoice"
-                disabled={!row?.hasInvoiceEditable}
-                onClick={() => {
-                  setInvoiceId(row.id);
-                  setInvoiceTypeId(row?.invoiceTypeId);
-                }}>
-                <AiFillEdit className="cusotom-icon" />
-              </button>
+              {row?.hasInvoiceEditable ? (
+                <Link
+                  to={`/${pathname?.substring(1)}/update-invoice/${row?.id}?type=${row?.invoiceTypeId}`}>
+                  <button
+                    className="btn p-0"
+                    title="Edit Invoice"
+                    disabled={!row?.hasInvoiceEditable}
+                    onClick={() => {
+                      setInvoiceId(row.id);
+                      setInvoiceTypeId(row?.invoiceTypeId);
+                    }}>
+                    <AiFillEdit className="cusotom-icon" />
+                  </button>
+                </Link>
+              ) : (
+                <button className="btn p-0" title="Edit Invoice" disabled>
+                  <AiFillEdit className="cusotom-icon" />
+                </button>
+              )}
             </PermissionWrapper>
           )}
 
