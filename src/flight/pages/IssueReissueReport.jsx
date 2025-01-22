@@ -254,7 +254,7 @@ function IssueReissueReport() {
                       <TableLoaderSkeleton />
                     ) : (
                       <>
-                        {!allData?.data?.data?.length === 0 && (
+                        {allData?.data?.data?.length === 0 && (
                           <TableEmptyMessage />
                         )}
                         <tbody>
