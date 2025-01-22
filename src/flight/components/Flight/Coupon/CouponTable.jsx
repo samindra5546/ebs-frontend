@@ -65,6 +65,11 @@ const CouponTable = ({
       renderCell: ({ value }) => value?.toLocaleString('en-IN')
     },
     {
+      field: 'minimumSalesAmount',
+      headerName: 'Min Base Price',
+      renderCell: ({ value }) => value?.toLocaleString('en-IN')
+    },
+    {
       field: 'flightTypeName',
       headerName: 'Flight Type'
     },
