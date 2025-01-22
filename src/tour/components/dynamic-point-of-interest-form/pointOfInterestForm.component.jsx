@@ -172,28 +172,27 @@ function SinglePointOfInterest({
                     Status
                   </label>
                   <div className="col-lg-6">
-                    <div className="form-check form-switch">
-                      {/* <input
-                        defaultChecked={
-                          getValues(`pointsOfInterests.${index}.isActive`) !=
-                          undefined
-                            ? getValues(`pointsOfInterests.${index}.isActive`)
-                            : true
-                        }
-                        className="form-check-input"
-                        type="checkbox"
-                        role="switch"
-                        id="isActive"
-                        onClick={() => setPoiStatus(!poiStatus)}
-                        {...register(`pointsOfInterests.${index}.isActive`)}
-                      /> */}
-                      {/* <label htmlFor="isActive" className="form-check-label">
-                        {getValues(`pointsOfInterests.${index}.isActive`) ==
-                        true
-                          ? 'Active'
-                          : 'Inactive'}
-                      </label> */}
-                    </div>
+                    <Controller
+                      control={control}
+                      name={`pointsOfInterests.${index}.isActive`}
+                      render={({ field }) => (
+                        <div className="form-check form-switch">
+                          <input
+                            className="form-check-input"
+                            type="checkbox"
+                            role="switch"
+                            id="isActive"
+                            {...field}
+                            checked={field.value}
+                          />
+                          <label
+                            htmlFor="isActive"
+                            className="form-check-label">
+                            {field.value ? 'Active' : 'Inactive'}
+                          </label>
+                        </div>
+                      )}
+                    />
                   </div>
                 </div>
               </div>
