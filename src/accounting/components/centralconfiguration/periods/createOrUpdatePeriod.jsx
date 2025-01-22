@@ -34,7 +34,11 @@ const { CONFIG_TITLE_TXT, PERIOD_TXT, PERIOD_LIST_TXT, PERIOD_CREATE_TXT } =
 const PeriodValidationSchema = yup
   .object({
     financialYearId: yup.string().trim().required('Financial Year is required'),
-    name: yup.string().trim().required('Name is required'),
+    name: yup
+      .string()
+      .trim()
+      .required('Name is required')
+      .matches(/^\d+$/, 'Name must be an integer number'),
     fromDate: yup.string().trim().required('Start Date is required'),
     toDate: yup.string().trim().required('Start Date is required')
   })
@@ -428,7 +432,7 @@ const CreateOrUpdatePeriod = () => {
                   headings={headings}
                   data={data?.data}
                   isLoading={isLoading}
-                  actionIcons={actionIcons}
+                  // actionIcons={actionIcons}
                   page={page}
                   setPage={setPage}
                   size={size}
