@@ -109,10 +109,14 @@ const RefundInvoiceV2 = ({
       parseFloat(invoiceData.passengersInfo[index]?.taxPurchasePrice) || 0;
     const markup = parseFloat(invoiceData.passengersInfo[index]?.markup) || 0;
 
+    const discount =
+      parseFloat(invoiceData.passengersInfo[index]?.discount) || 0;
     const penalty = parseFloat(watchedPassenger.refundPenalty) || 0;
     const serviceCharge = parseFloat(watchedPassenger.serviceCharge) || 0;
 
-    return basePurchasePrice + tax + markup + penalty + serviceCharge;
+    return (
+      basePurchasePrice + tax + markup - discount - penalty - serviceCharge
+    );
   };
 
   const { mutate: invoiceAddMutate, isLoading: invoiceAddUpdateLoading } =

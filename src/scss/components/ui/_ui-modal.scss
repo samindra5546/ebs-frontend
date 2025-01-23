@@ -34,19 +34,23 @@
 }
 
 @media (min-width: 1400px) {
-  .modal-width-2xl>.modal-xl {
+  .modal-width-2xl > .modal-xl {
     max-width: 1320px !important;
   }
-  .modal-width-3xl>.modal-xl {
+  .modal-width-3xl > .modal-xl {
     max-width: calc(100% - 10%) !important;
   }
 }
 
 @media (min-width: 1600px) {
-  .modal-width-2xl>.modal-xl {
+  .modal-width-2xl > .modal-xl {
     max-width: 1560px !important;
   }
-  .modal-width-3xl>.modal-xl {
+  .modal-width-3xl > .modal-xl {
     max-width: calc(100% - 10%) !important;
   }
+}
+
+.custom-modal-width {
+  max-width: 1300px !important;
 }
