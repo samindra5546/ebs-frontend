@@ -5,6 +5,7 @@ import InvoicePreview from '../AllTickets/AllTickets/Popups/InvoicePreview';
 const FareDetails = ({ ticket = {} }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedInvoiceTypeId, setSelectedInvoiceTypeId] = useState(null);
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
 
   const segregateChildType =
     ticket?.eTicketHistoryFareDetails?.some((pax) => pax.type === 'CHD') &&
@@ -126,8 +127,9 @@ const FareDetails = ({ ticket = {} }) => {
                   <button
                     className="bg-transparent py-1"
                     onClick={() => {
-                      setIsOpen(true);
+                      setSelectedInvoiceId(totalAdjustment?.id);
                       setSelectedInvoiceTypeId(totalAdjustment?.invoiceTypeId);
+                      setIsOpen(true);
                     }}>
                     {totalAdjustment?.invoiceType}{' '}
                     <span className="" style={linkStyle}>
@@ -144,8 +146,12 @@ const FareDetails = ({ ticket = {} }) => {
 
           <InvoicePreview
             open={isOpen}
-            handleClose={() => setIsOpen(false)}
-            bookingInvoiceId={currBookingId}
+            handleClose={() => {
+              setSelectedInvoiceId(null);
+              setSelectedInvoiceTypeId(null);
+              setIsOpen(false);
+            }}
+            bookingInvoiceId={selectedInvoiceId}
             invoiceTypeId={selectedInvoiceTypeId}
           />
 
