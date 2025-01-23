@@ -11,7 +11,7 @@ const MyJoditEditor = ({ control, value = '', name }) => {
       render={({ field: { value, onChange }, fieldState: { error } }) => (
         <>
           <RootRichtextEditor value={value} onChange={onChange} />
-          {error && <p className="text-danger">{error.message}</p>}
+          {error && <p className="text-danger mt-2">{error.message}</p>}
         </>
       )}
     />
