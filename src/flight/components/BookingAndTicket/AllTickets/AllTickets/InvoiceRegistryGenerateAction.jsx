@@ -1,3 +1,5 @@
+// NB: Do not remove commented code
+
 import React, { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import GenerateInvoice from './Popups/GenerateInvoice';
@@ -27,12 +29,14 @@ const InvoiceRegistryGenerateAction = ({
 
   return (
     <div className="custom-button">
-      {/* Old    // Please do not remove this code
-      {!!actionEnabled && (
-        <button className="btn" onClick={() => setModalShow(true)}>
-          Generate New Invoice
-        </button>
-      )} */}
+      {/* NB: Please do not remove this code */}
+
+      {/* Old  */}
+      {/* {!!actionEnabled && ( */}
+      {/* <button className="btn" onClick={() => setModalShow(true)}> */}
+      {/* Generate New Invoice */}
+      {/* </button> */}
+      {/* )} */}
 
       {/* New  */}
       {!!actionEnabled && (
