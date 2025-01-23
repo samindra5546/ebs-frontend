@@ -3,10 +3,15 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import useHookForm from '../../../shared/hooks/useHookForm';
 
-import { useFieldArray, useWatch } from 'react-hook-form';
 import moment from 'moment';
-import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { useFieldArray, useWatch } from 'react-hook-form';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import {
   CustomAdvanceSelect,
   CustomCheck,
@@ -15,11 +20,6 @@ import {
   CustomSelect,
   CustomSubmit
 } from '../../../shared/hook-form-components';
-import {
-  useGetQuery,
-  usePostMutation,
-  usePutMutation
-} from '../../../shared/api/Mutations';
 
 const CouponSetup = () => {
   const { state } = useLocation();
@@ -86,69 +86,56 @@ const CouponSetup = () => {
         .typeError('Default payment method is required'),
       validFrom: yup
         .date()
-        .required('Check In from date is required')
-        .typeError('Check In from date is required')
+        .required('Check in from date is required')
+        .typeError('Check in from date is required')
         .test(
-          'is-before-or-equal',
-          'Check in From date can not be greater than check in to date',
+          'is-before-or-equal-validFrom',
+          'Check in from date can not be greater than check in to date',
           function (validFrom) {
             const { validTo } = this.parent;
 
-            // Ensure both validFrom and validTo are valid dates
-            const validFromDate = new Date(validFrom);
-            const validToDate = new Date(validTo);
-
-            // Check if validTo is defined and is a valid date
-            if (validTo && !isNaN(validToDate.getTime())) {
-              return validFromDate <= validToDate;
-            }
-
-            // If validTo is not provided or is an invalid date, pass the validation
-            return true;
+            if (!validFrom || !validTo) return false;
+            return moment(validTo).isAfter(validFrom, 'day');
           }
         ),
       validTo: yup
         .date()
-        .required('Check In to date is required')
-        .typeError('Check In to date is required'),
+        .required('Check in to date is required')
+        .typeError('Check in to date is required')
+        .test(
+          'is-after-or-equal-validTo',
+          'Check in to date can not be same as check in from date',
+          function (validTo) {
+            const { validFrom } = this.parent;
+
+            if (!validFrom || !validTo) return false;
+            return moment(validTo).isAfter(validFrom, 'day');
+          }
+        ),
       activationStart: yup
         .date()
         .nullable()
         .test(
-          'activationStart-required',
-          'Reservation from is required if reservation in to is provided',
+          'is-before-or-equal-activationStart',
+          'Reservation from date can not be greater than reservation to date',
           function (activationStart) {
             const { activationEnd } = this.parent;
-            if (activationEnd && !activationStart) {
-              return false;
-            }
-            return true;
-          }
-        )
-        .test(
-          'activationStart',
-          'Reservation from can not be greater than reservation in to',
-          function (value) {
-            const activationEnd = this.resolve(yup.ref('activationEnd'));
-            return (
-              !activationEnd ||
-              !value ||
-              moment(value).isSameOrBefore(activationEnd)
-            );
+
+            if (!activationStart || !activationEnd) return false;
+            return moment(activationEnd).isAfter(activationStart, 'day');
           }
         ),
       activationEnd: yup
         .date()
         .nullable()
         .test(
-          'activationEnd-required',
-          'Reservation in to is required if reservation from is provided',
+          'is-after-or-equal-activationEnd',
+          'Reservation from and to date can not be same',
           function (activationEnd) {
             const { activationStart } = this.parent;
-            if (activationStart && !activationEnd) {
-              return false;
-            }
-            return true;
+
+            if (!activationStart || !activationEnd) return false;
+            return moment(activationEnd).isAfter(activationStart, 'day');
           }
         ),
       paymentOptions: yup.array().of(
@@ -481,7 +468,7 @@ const CouponSetup = () => {
                     isMultiline
                   />
                 </div>
-                <div className="col-lg-5 mb-3">
+                <div className="col-lg-6 mb-3">
                   <CustomCheck
                     type="switch"
                     label="Status"
@@ -492,7 +479,7 @@ const CouponSetup = () => {
                       { label: 'Inactive', value: false }
                     ]}
                     isSwitchSingleItem
-                    // inlineLabel
+                    inlineLabel
                     isRequired
                   />
                 </div>
