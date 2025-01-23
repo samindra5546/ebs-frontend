@@ -11,7 +11,8 @@ import { stepTwoSchema } from './step-two-form-options';
 import CustomSubmit from '../../../../shared/hook-form-components/CustomSubmitComponent';
 import { CustomEditor } from '../../../../shared/hook-form-components';
 
-const getTabClass = (error) => (error ? 'text-danger' : '');
+const getTabClass = (error, isActive) =>
+  error && !isActive ? 'text-danger' : '';
 
 export const VisaServiceCreationStepTwo = ({
   formData,
@@ -19,6 +20,7 @@ export const VisaServiceCreationStepTwo = ({
   prevStep = () => {}
 }) => {
   const [updatedServiceId, setUpdatedServiceId] = useState(null);
+  const [activeTab, setActiveTab] = useState('application_guideline');
   const navigate = useNavigate();
 
   const {
@@ -86,14 +88,21 @@ export const VisaServiceCreationStepTwo = ({
                 {/* note: the inline style will be updated later */}
                 <div className="card-body" style={{ minHeight: '600px' }}>
                   <Tabs
+                    onSelect={(k) => setActiveTab(k)}
                     defaultActiveKey="application_guideline"
                     className="custom-tab border-0">
                     <Tab
                       title={
-                        <span
-                          className={getTabClass(errors.applicationGuideline)}>
-                          Application Guidelines *
-                        </span>
+                        <>
+                          <span
+                            className={getTabClass(
+                              errors.applicationGuideline,
+                              activeTab === 'application_guideline'
+                            )}>
+                            Application Guidelines
+                          </span>
+                          <span className="text-danger"> * </span>
+                        </>
                       }
                       eventKey="application_guideline">
                       <CustomEditor
@@ -105,9 +114,16 @@ export const VisaServiceCreationStepTwo = ({
 
                     <Tab
                       title={
-                        <span className={getTabClass(errors.whoCanApply)}>
-                          Who Can Apply *
-                        </span>
+                        <>
+                          <span
+                            className={getTabClass(
+                              errors.whoCanApply,
+                              activeTab === 'who_can_apply'
+                            )}>
+                            Who Can Apply
+                          </span>
+                          <span className="text-danger"> * </span>
+                        </>
                       }
                       eventKey="who_can_apply">
                       <CustomEditor
@@ -119,9 +135,16 @@ export const VisaServiceCreationStepTwo = ({
 
                     <Tab
                       title={
-                        <span className={getTabClass(errors.requiredDocuments)}>
-                          List of Required Document *
-                        </span>
+                        <>
+                          <span
+                            className={getTabClass(
+                              errors.requiredDocuments,
+                              activeTab === 'required_document'
+                            )}>
+                            List of Required Document
+                          </span>
+                          <span className="text-danger"> * </span>
+                        </>
                       }
                       eventKey="required_document">
                       <CustomEditor
