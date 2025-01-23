@@ -3,15 +3,15 @@
   <defs>
     <style>
       .cls-1 {
-        fill: #d82128;
+        fill: #ffffff;
       }
 
       .cls-2 {
-        fill: url(#linear-gradient-2);
+        fill: #ffffff;
       }
 
       .cls-3 {
-        fill: url(#linear-gradient-3);
+        fill: #ffffff;
       }
 
       .cls-4 {
@@ -23,11 +23,11 @@
       }
 
       .cls-6 {
-        fill: #294a50;
+        fill: #ffffff;
       }
 
       .cls-7 {
-        fill: url(#linear-gradient);
+        fill: #ffffff;
       }
     </style>
     <linearGradient id="linear-gradient" x1="112.63" y1="172.77" x2="261.26" y2="172.77" gradientUnits="userSpaceOnUse">
