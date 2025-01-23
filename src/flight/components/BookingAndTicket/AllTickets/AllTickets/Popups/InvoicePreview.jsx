@@ -38,6 +38,13 @@ const InvoicePreview = ({
     }
   );
 
+  const filteredReissueInvoiceData = {
+    ...reIssueInvoiceData,
+    passengersInfo: reIssueInvoiceData?.passengersInfo?.filter(
+      (passenger) => passenger.isChecked
+    )
+  };
+
   // Refund
   const {
     isLoading: refundInvoiceDataLoading,
@@ -58,7 +65,8 @@ const InvoicePreview = ({
   );
 
   const calculatePassengerTotalForReissue = (index) => {
-    const allPassengers = reIssueInvoiceData.passengersInfo[index] || {};
+    const allPassengers =
+      filteredReissueInvoiceData.passengersInfo[index] || {};
     const basePrice = parseFloat(allPassengers.basePurchasePrice) || 0;
     const tax = parseFloat(allPassengers.taxPurchasePrice) || 0;
     const markup = parseFloat(allPassengers.markup) || 0;
@@ -111,7 +119,7 @@ const InvoicePreview = ({
           {invoiceTypeLabel === 'Reissue' ? (
             <div>
               {reissueInvoiceDataLoading && <CustomLoading />}
-              {!reIssueInvoiceData.bookingDate ? (
+              {!filteredReissueInvoiceData.bookingDate ? (
                 <div
                   className="alert alert-warning mt-5 text-center"
                   role="alert">
@@ -130,15 +138,17 @@ const InvoicePreview = ({
                         <tr>
                           <td>
                             <span className="fw-bold">Booking Date: </span>
-                            {prettyDateTime(reIssueInvoiceData.bookingDate)}
+                            {prettyDateTime(
+                              filteredReissueInvoiceData.bookingDate
+                            )}
                           </td>
                           <td>
                             <span className="fw-bold">PNR: </span>
-                            {reIssueInvoiceData.pnr}
+                            {filteredReissueInvoiceData.pnr}
                           </td>
                           <td className="text-end">
                             <span className="fw-bold">Airline PNR: </span>
-                            {reIssueInvoiceData.airlinePNR}
+                            {filteredReissueInvoiceData.airlinePNR}
                           </td>
                         </tr>
                       </tbody>
@@ -167,72 +177,79 @@ const InvoicePreview = ({
                         </tr>
                       </tbody>
                       <tbody>
-                        {reIssueInvoiceData?.passengersInfo?.map((_, index) => (
-                          <tr key={index + 1}>
-                            <td>{index + 1}</td>
-                            <td>
-                              {
-                                reIssueInvoiceData?.passengersInfo[index]
-                                  ?.ticketNumber
-                              }
-                            </td>
-                            <td>
-                              {
-                                reIssueInvoiceData?.passengersInfo[index]
-                                  ?.passengerName
-                              }
-                            </td>
-                            <td>
-                              {
-                                reIssueInvoiceData?.passengersInfo[index]
-                                  ?.passengerTypeName
-                              }
-                            </td>
-                            <td className="text-end">
-                              {reIssueInvoiceData.passengersInfo[
-                                index
-                              ].basePurchasePrice?.toLocaleString('en-IN') ?? 0}
-                            </td>
-                            <td className="text-end">
-                              {reIssueInvoiceData.passengersInfo[
-                                index
-                              ].taxPurchasePrice?.toLocaleString('en-IN') ?? 0}
-                            </td>
-                            <td className="text-end">
-                              {reIssueInvoiceData.passengersInfo[
-                                index
-                              ].increasedBasePurchasePrice?.toLocaleString(
-                                'en-IN'
-                              ) ?? 0}
-                            </td>
-                            <td className="text-end">
-                              {reIssueInvoiceData.passengersInfo[
-                                index
-                              ].increasedTaxPurchasePrice?.toLocaleString(
-                                'en-IN'
-                              ) ?? 0}
-                            </td>
-                            <td className="text-end">
-                              {reIssueInvoiceData.passengersInfo[
-                                index
-                              ].markup?.toLocaleString('en-IN') ?? 0}
-                            </td>
-                            <td className="text-end">
-                              {reIssueInvoiceData.passengersInfo[
-                                index
-                              ].reissuePenalty?.toLocaleString('en-IN') ?? 0}
-                            </td>
-                            <td className="text-end">
-                              {reIssueInvoiceData.passengersInfo[
-                                index
-                              ].serviceCharge?.toLocaleString('en-IN') ?? 0}
-                            </td>
+                        {filteredReissueInvoiceData?.passengersInfo?.map(
+                          (_, index) => (
+                            <tr key={index + 1}>
+                              <td>{index + 1}</td>
+                              <td>
+                                {
+                                  filteredReissueInvoiceData?.passengersInfo[
+                                    index
+                                  ]?.ticketNumber
+                                }
+                              </td>
+                              <td>
+                                {
+                                  filteredReissueInvoiceData?.passengersInfo[
+                                    index
+                                  ]?.passengerName
+                                }
+                              </td>
+                              <td>
+                                {
+                                  filteredReissueInvoiceData?.passengersInfo[
+                                    index
+                                  ]?.passengerTypeName
+                                }
+                              </td>
+                              <td className="text-end">
+                                {filteredReissueInvoiceData.passengersInfo[
+                                  index
+                                ].basePurchasePrice?.toLocaleString('en-IN') ??
+                                  0}
+                              </td>
+                              <td className="text-end">
+                                {filteredReissueInvoiceData.passengersInfo[
+                                  index
+                                ].taxPurchasePrice?.toLocaleString('en-IN') ??
+                                  0}
+                              </td>
+                              <td className="text-end">
+                                {filteredReissueInvoiceData.passengersInfo[
+                                  index
+                                ].increasedBasePurchasePrice?.toLocaleString(
+                                  'en-IN'
+                                ) ?? 0}
+                              </td>
+                              <td className="text-end">
+                                {filteredReissueInvoiceData.passengersInfo[
+                                  index
+                                ].increasedTaxPurchasePrice?.toLocaleString(
+                                  'en-IN'
+                                ) ?? 0}
+                              </td>
+                              <td className="text-end">
+                                {filteredReissueInvoiceData.passengersInfo[
+                                  index
+                                ].markup?.toLocaleString('en-IN') ?? 0}
+                              </td>
+                              <td className="text-end">
+                                {filteredReissueInvoiceData.passengersInfo[
+                                  index
+                                ].reissuePenalty?.toLocaleString('en-IN') ?? 0}
+                              </td>
+                              <td className="text-end">
+                                {filteredReissueInvoiceData.passengersInfo[
+                                  index
+                                ].serviceCharge?.toLocaleString('en-IN') ?? 0}
+                              </td>
 
-                            <td className="text-end">
-                              {calculatePassengerTotalForReissue(index)}
-                            </td>
-                          </tr>
-                        ))}
+                              <td className="text-end">
+                                {calculatePassengerTotalForReissue(index)}
+                              </td>
+                            </tr>
+                          )
+                        )}
                         <tr>
                           <td colSpan={12} style={{ height: '40px' }}></td>
                         </tr>
@@ -242,7 +259,7 @@ const InvoicePreview = ({
                             Sub Total
                           </td>
                           <td className="text-end fw-bold">
-                            {reIssueInvoiceData?.subTotal}
+                            {filteredReissueInvoiceData?.subTotal}
                           </td>
                         </tr>
                         <tr>
@@ -251,7 +268,7 @@ const InvoicePreview = ({
                             Convenience Fee(%)
                           </td>
                           <td className="text-end fw-bold">
-                            {reIssueInvoiceData.convenienceFeeRate}
+                            {filteredReissueInvoiceData.convenienceFeeRate}
                           </td>
                         </tr>
                         <tr>
@@ -260,13 +277,13 @@ const InvoicePreview = ({
                             Grand Total
                           </td>
                           <td className="text-end fw-bold">
-                            {reIssueInvoiceData?.grandTotal}
+                            {filteredReissueInvoiceData?.grandTotal}
                           </td>
                         </tr>
                       </tbody>
                     </table>
                   </div>
-                  <p>Remarks: {reIssueInvoiceData?.remarks || 'N/A'}</p>
+                  <p>Remarks: {filteredReissueInvoiceData?.remarks || 'N/A'}</p>
                 </div>
               )}
             </div>
@@ -417,7 +434,7 @@ const InvoicePreview = ({
                       </tbody>
                     </table>
                   </div>
-                  <p>Remarks: {reIssueInvoiceData?.remarks || 'N/A'}</p>
+                  <p>Remarks: {refundInvoiceData?.remarks || 'N/A'}</p>
                 </div>
               )}
             </div>
