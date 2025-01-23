@@ -10,12 +10,7 @@ const BookingDetailsHeader = ({ data = {} }) => {
             www.firsttrip.com
           </a>
         </div>
-        <img
-          src={FirstTripLogoRed}
-          alt="brand-logo"
-          width={150}
-          height="auto"
-        />
+        <img src={FirstTripLogoRed} alt="brand-logo" height={55} />
       </div>
       {/* <div className="col">
         <h3 className="header-tag">Booking Details</h3>
