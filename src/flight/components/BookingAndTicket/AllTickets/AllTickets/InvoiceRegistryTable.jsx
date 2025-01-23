@@ -1,6 +1,11 @@
 import { useState } from 'react';
-import { AiFillEdit, AiFillMail, AiFillPrinter } from 'react-icons/ai';
-import { useParams } from 'react-router-dom';
+import {
+  AiFillEdit,
+  AiFillEye,
+  AiFillMail,
+  AiFillPrinter
+} from 'react-icons/ai';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../../../../constants/PermissionComponentCode';
 import {
@@ -12,6 +17,7 @@ import EditCustomInvoice from './AllTicketInvoice/EditCustomInvoice';
 import EditReIssuedInvoice from './AllTicketInvoice/EditReIssuedInvoice';
 import EditRefundedInvoice from './AllTicketInvoice/EditRefundedInvoice';
 import DownloadInvoice from './Popups/DownloadInvoice';
+import InvoicePreview from './Popups/InvoicePreview';
 import SendInvoiceEmail from './Popups/SendInvoiceEmail';
 
 const TicketVoidStatus = 8;
@@ -76,11 +82,13 @@ const InvoiceRegistryTable = ({
   refetchAllInvoices,
   ticketBookingId = null
 }) => {
+  const [invoiceForPreviewId, setInvoiceForPreviewId] = useState(null);
   const [invoiceForDownloadId, setInvoiceForDownloadId] = useState(null);
   const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
   const [invoiceTypeId, setInvoiceTypeId] = useState(null);
   const [invoiceId, setInvoiceId] = useState(null);
   const { parentMenu = '' } = useParams();
+  const { pathname } = useLocation();
 
   const actionEnabled =
     [
@@ -185,14 +193,36 @@ const InvoiceRegistryTable = ({
               componentCode={getInvoiceEditComponentCode(row?.invoiceTypeId)}>
               <button
                 className="btn p-0"
-                title="Edit Invoice"
-                disabled={!row?.hasInvoiceEditable}
+                title="View Invoice"
+                disabled={
+                  !(row?.invoiceTypeId === 2 || row?.invoiceTypeId === 3)
+                }
                 onClick={() => {
-                  setInvoiceId(row.id);
+                  setInvoiceForPreviewId(row?.id);
                   setInvoiceTypeId(row?.invoiceTypeId);
                 }}>
-                <AiFillEdit className="cusotom-icon" />
+                <AiFillEye className="cusotom-icon" />
               </button>
+              {row?.hasInvoiceEditable ? (
+                <Link
+                  to={`/${pathname?.substring(1)}/update-invoice/${row?.id}?type=${row?.invoiceTypeId}`}>
+                  <button
+                    className="btn p-0"
+                    title="Edit Invoice"
+                    disabled={!row?.hasInvoiceEditable}
+                    // onClick={() => {
+                    //   setInvoiceId(row.id);
+                    //   setInvoiceTypeId(row?.invoiceTypeId);
+                    // }}
+                  >
+                    <AiFillEdit className="cusotom-icon" />
+                  </button>
+                </Link>
+              ) : (
+                <button className="btn p-0" title="Edit Invoice" disabled>
+                  <AiFillEdit className="cusotom-icon" />
+                </button>
+              )}
             </PermissionWrapper>
           )}
 
@@ -233,6 +263,16 @@ const InvoiceRegistryTable = ({
         data={allInvoices}
         tableLoading={allInvoicesLoading}
       />
+
+      {/* Preview Invoice  Modal */}
+      {!!invoiceForPreviewId && (
+        <InvoicePreview
+          open={!!invoiceForPreviewId}
+          handleClose={() => setInvoiceForPreviewId(null)}
+          bookingInvoiceId={invoiceForPreviewId}
+          invoiceTypeId={invoiceTypeId}
+        />
+      )}
 
       {/* Download Invoice Confirm Modal */}
       {!!invoiceForDownloadId && (

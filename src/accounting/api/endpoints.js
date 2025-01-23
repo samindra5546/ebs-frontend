@@ -52,8 +52,13 @@ export const API = {
   UpdateHolidayYear: `${ApiPrefix}/YearlyHoliday/Update`, // put
   AddHolidayYear: `${ApiPrefix}/YearlyHoliday/Add`, // put
   DeleteHolidayYear: `${ApiPrefix}/YearlyHoliday/Delete`, // delete
-
   GetHolidayYearById: `${ApiPrefix}/YearlyHoliday/GetByFinancialYearId/`, // get by id
+
+  //Period Api
+  AddPeriod: `${ApiPrefix}/Period/Add`,
+  getAllPeriod: `${ApiPrefix}/Period/GetAll?`,
+  updatePeriod: `${ApiPrefix}/Period/Update`, //update
+  deletePeriod: `${ApiPrefix}/Period/Delete`,
 
   //Currency setup Api
   AddCurrency: `${ApiPrefix}/CurrencyInformation/Add`,
