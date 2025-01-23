@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Modal } from 'react-bootstrap';
 import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
+import { notifyError } from '../../../../SharedLayouts/Toaster';
 
 const InvoicePreview = ({
   open = false,
@@ -28,7 +29,12 @@ const InvoicePreview = ({
       bookingInvoiceId
     ],
     {
-      enabled: Boolean(bookingInvoiceId) && Boolean(invoiceTypeId === 2)
+      enabled: Boolean(bookingInvoiceId) && Boolean(invoiceTypeId === 2),
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
     }
   );
 
@@ -42,7 +48,12 @@ const InvoicePreview = ({
       bookingInvoiceId
     ],
     {
-      enabled: Boolean(bookingInvoiceId) && Boolean(invoiceTypeId === 3)
+      enabled: Boolean(bookingInvoiceId) && Boolean(invoiceTypeId === 3),
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
     }
   );
 
@@ -100,295 +111,315 @@ const InvoicePreview = ({
           {invoiceTypeLabel === 'Reissue' ? (
             <div>
               {reissueInvoiceDataLoading && <CustomLoading />}
-              <div className="table-responsive my-2">
-                <table className="table table-information table-borderless">
-                  <thead className="d-none">
-                    <tr>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>
-                        <span className="fw-bold">Booking Date: </span>
-                        {prettyDateTime(reIssueInvoiceData.bookingDate)}
-                      </td>
-                      <td>
-                        <span className="fw-bold">PNR: </span>
-                        {reIssueInvoiceData.pnr}
-                      </td>
-                      <td className="text-end">
-                        <span className="fw-bold">Airline PNR: </span>
-                        {reIssueInvoiceData.airlinePNR}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <div className="table-responsive">
-                <table className="table table-information table-borderless">
-                  <tbody className="title fw-bold">
-                    <tr>
-                      <td>SL</td>
-                      <td className="d-none">bookingPassengerId</td>
-                      <td className="d-none">
-                        bookingInvoicePassengerDetailId
-                      </td>
-                      <td>Ticket Number</td>
-                      <td>Pax Name</td>
-                      <td>Pax Type</td>
-                      <td className="text-end">Base Fare</td>
-                      <td className="text-end">Tax</td>
-                      <td className="text-end">Increase Base</td>
-                      <td className="text-end">Increase Tax</td>
-                      <td className="text-end">Markup</td>
-                      <td className="text-end">Re-issue Penalty</td>
-                      <td className="text-end">Service Charge</td>
-                      <td className="text-end">Total</td>
-                    </tr>
-                  </tbody>
-                  <tbody>
-                    {reIssueInvoiceData?.passengersInfo?.map((_, index) => (
-                      <tr key={index + 1}>
-                        <td>{index + 1}</td>
-                        <td>
-                          {
-                            reIssueInvoiceData?.passengersInfo[index]
-                              ?.ticketNumber
-                          }
-                        </td>
-                        <td>
-                          {
-                            reIssueInvoiceData?.passengersInfo[index]
-                              ?.passengerName
-                          }
-                        </td>
-                        <td>
-                          {
-                            reIssueInvoiceData?.passengersInfo[index]
-                              ?.passengerTypeName
-                          }
-                        </td>
-                        <td className="text-end">
-                          {reIssueInvoiceData.passengersInfo[
-                            index
-                          ].basePurchasePrice?.toLocaleString('en-IN') ?? 0}
-                        </td>
-                        <td className="text-end">
-                          {reIssueInvoiceData.passengersInfo[
-                            index
-                          ].taxPurchasePrice?.toLocaleString('en-IN') ?? 0}
-                        </td>
-                        <td className="text-end">
-                          {reIssueInvoiceData.passengersInfo[
-                            index
-                          ].increasedBasePurchasePrice?.toLocaleString(
-                            'en-IN'
-                          ) ?? 0}
-                        </td>
-                        <td className="text-end">
-                          {reIssueInvoiceData.passengersInfo[
-                            index
-                          ].increasedTaxPurchasePrice?.toLocaleString(
-                            'en-IN'
-                          ) ?? 0}
-                        </td>
-                        <td className="text-end">
-                          {reIssueInvoiceData.passengersInfo[
-                            index
-                          ].markup?.toLocaleString('en-IN') ?? 0}
-                        </td>
-                        <td className="text-end">
-                          {reIssueInvoiceData.passengersInfo[
-                            index
-                          ].reissuePenalty?.toLocaleString('en-IN') ?? 0}
-                        </td>
-                        <td className="text-end">
-                          {reIssueInvoiceData.passengersInfo[
-                            index
-                          ].serviceCharge?.toLocaleString('en-IN') ?? 0}
-                        </td>
+              {!reIssueInvoiceData.bookingDate ? (
+                <div
+                  className="alert alert-warning mt-5 text-center"
+                  role="alert">
+                  No Data Found!
+                </div>
+              ) : (
+                <div>
+                  <div className="table-responsive my-2">
+                    <table className="table table-information table-borderless">
+                      <thead className="d-none">
+                        <tr>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>
+                            <span className="fw-bold">Booking Date: </span>
+                            {prettyDateTime(reIssueInvoiceData.bookingDate)}
+                          </td>
+                          <td>
+                            <span className="fw-bold">PNR: </span>
+                            {reIssueInvoiceData.pnr}
+                          </td>
+                          <td className="text-end">
+                            <span className="fw-bold">Airline PNR: </span>
+                            {reIssueInvoiceData.airlinePNR}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="table-responsive">
+                    <table className="table table-information table-borderless">
+                      <tbody className="title fw-bold">
+                        <tr>
+                          <td>SL</td>
+                          <td className="d-none">bookingPassengerId</td>
+                          <td className="d-none">
+                            bookingInvoicePassengerDetailId
+                          </td>
+                          <td>Ticket Number</td>
+                          <td>Pax Name</td>
+                          <td>Pax Type</td>
+                          <td className="text-end">Base Fare</td>
+                          <td className="text-end">Tax</td>
+                          <td className="text-end">Increase Base</td>
+                          <td className="text-end">Increase Tax</td>
+                          <td className="text-end">Markup</td>
+                          <td className="text-end">Re-issue Penalty</td>
+                          <td className="text-end">Service Charge</td>
+                          <td className="text-end">Total</td>
+                        </tr>
+                      </tbody>
+                      <tbody>
+                        {reIssueInvoiceData?.passengersInfo?.map((_, index) => (
+                          <tr key={index + 1}>
+                            <td>{index + 1}</td>
+                            <td>
+                              {
+                                reIssueInvoiceData?.passengersInfo[index]
+                                  ?.ticketNumber
+                              }
+                            </td>
+                            <td>
+                              {
+                                reIssueInvoiceData?.passengersInfo[index]
+                                  ?.passengerName
+                              }
+                            </td>
+                            <td>
+                              {
+                                reIssueInvoiceData?.passengersInfo[index]
+                                  ?.passengerTypeName
+                              }
+                            </td>
+                            <td className="text-end">
+                              {reIssueInvoiceData.passengersInfo[
+                                index
+                              ].basePurchasePrice?.toLocaleString('en-IN') ?? 0}
+                            </td>
+                            <td className="text-end">
+                              {reIssueInvoiceData.passengersInfo[
+                                index
+                              ].taxPurchasePrice?.toLocaleString('en-IN') ?? 0}
+                            </td>
+                            <td className="text-end">
+                              {reIssueInvoiceData.passengersInfo[
+                                index
+                              ].increasedBasePurchasePrice?.toLocaleString(
+                                'en-IN'
+                              ) ?? 0}
+                            </td>
+                            <td className="text-end">
+                              {reIssueInvoiceData.passengersInfo[
+                                index
+                              ].increasedTaxPurchasePrice?.toLocaleString(
+                                'en-IN'
+                              ) ?? 0}
+                            </td>
+                            <td className="text-end">
+                              {reIssueInvoiceData.passengersInfo[
+                                index
+                              ].markup?.toLocaleString('en-IN') ?? 0}
+                            </td>
+                            <td className="text-end">
+                              {reIssueInvoiceData.passengersInfo[
+                                index
+                              ].reissuePenalty?.toLocaleString('en-IN') ?? 0}
+                            </td>
+                            <td className="text-end">
+                              {reIssueInvoiceData.passengersInfo[
+                                index
+                              ].serviceCharge?.toLocaleString('en-IN') ?? 0}
+                            </td>
 
-                        <td className="text-end">
-                          {calculatePassengerTotalForReissue(index)}
-                        </td>
-                      </tr>
-                    ))}
-                    <tr>
-                      <td colSpan={12} style={{ height: '40px' }}></td>
-                    </tr>
-                    <tr>
-                      <td colSpan={9}></td>
-                      <td className="fw-bold" colSpan={2}>
-                        Sub Total
-                      </td>
-                      <td className="text-end fw-bold">
-                        {reIssueInvoiceData?.subTotal}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td colSpan={9}></td>
-                      <td className="fw-bold" colSpan={2}>
-                        Convenience Fee(%)
-                      </td>
-                      <td className="text-end fw-bold">
-                        {reIssueInvoiceData.convenienceFeeRate}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td colSpan={9}></td>
-                      <td className="fw-bold" colSpan={2}>
-                        Grand Total
-                      </td>
-                      <td className="text-end fw-bold">
-                        {reIssueInvoiceData?.grandTotal}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p>Remarks: {reIssueInvoiceData?.remarks || 'N/A'}</p>
+                            <td className="text-end">
+                              {calculatePassengerTotalForReissue(index)}
+                            </td>
+                          </tr>
+                        ))}
+                        <tr>
+                          <td colSpan={12} style={{ height: '40px' }}></td>
+                        </tr>
+                        <tr>
+                          <td colSpan={9}></td>
+                          <td className="fw-bold" colSpan={2}>
+                            Sub Total
+                          </td>
+                          <td className="text-end fw-bold">
+                            {reIssueInvoiceData?.subTotal}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td colSpan={9}></td>
+                          <td className="fw-bold" colSpan={2}>
+                            Convenience Fee(%)
+                          </td>
+                          <td className="text-end fw-bold">
+                            {reIssueInvoiceData.convenienceFeeRate}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td colSpan={9}></td>
+                          <td className="fw-bold" colSpan={2}>
+                            Grand Total
+                          </td>
+                          <td className="text-end fw-bold">
+                            {reIssueInvoiceData?.grandTotal}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p>Remarks: {reIssueInvoiceData?.remarks || 'N/A'}</p>
+                </div>
+              )}
             </div>
           ) : (
             <div className="">
               {refundInvoiceDataLoading && <CustomLoading />}
-              <div className="table-responsive my-2">
-                <table className="table table-information table-borderless">
-                  <thead className="d-none">
-                    <tr>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>
-                        <span className="fw-bold">Booking Date: </span>
-                        {prettyDateTime(refundInvoiceData.bookingDate)}
-                      </td>
-                      <td>
-                        <span className="fw-bold">PNR: </span>
-                        {refundInvoiceData.pnr}
-                      </td>
-                      <td className="text-end">
-                        <span className="fw-bold">Airline PNR: </span>
-                        {refundInvoiceData.airlinePNR}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <div className="table-responsive">
-                <table className="table table-information table-borderless">
-                  <tbody className="title fw-bold">
-                    <tr>
-                      <td>SL</td>
-                      <td className="d-none">bookingPassengerId</td>
-                      <td className="d-none">
-                        bookingInvoicePassengerDetailId
-                      </td>
-                      <td>Ticket Number</td>
-                      <td>Pax Name</td>
-                      <td>Pax Type</td>
-                      <td className="text-end">Base Fare</td>
-                      <td className="text-end">Tax</td>
-                      <td className="text-end">Markup</td>
-                      <td className="text-end">Discount</td>
-                      <td className="text-end">Refund Penalty</td>
-                      <td className="text-end">Service Charge</td>
-                      <td className="text-end">Total</td>
-                    </tr>
-                  </tbody>
-                  <tbody>
-                    {refundInvoiceData?.passengersInfo?.map((_, index) => (
-                      <tr key={index + 1}>
-                        <td>{index + 1}</td>
-                        <td>
-                          {
-                            refundInvoiceData?.passengersInfo[index]
-                              ?.ticketNumber
-                          }
-                        </td>
-                        <td>
-                          {
-                            refundInvoiceData?.passengersInfo[index]
-                              ?.passengerName
-                          }
-                        </td>
-                        <td>
-                          {
-                            refundInvoiceData?.passengersInfo[index]
-                              ?.passengerTypeName
-                          }
-                        </td>
-                        <td className="text-end">
-                          {refundInvoiceData.passengersInfo[
-                            index
-                          ].basePurchasePrice?.toLocaleString('en-IN') ?? 0}
-                        </td>
-                        <td className="text-end">
-                          {refundInvoiceData.passengersInfo[
-                            index
-                          ].taxPurchasePrice?.toLocaleString('en-IN') ?? 0}
-                        </td>
-                        <td className="text-end">
-                          {refundInvoiceData.passengersInfo[
-                            index
-                          ].markup?.toLocaleString('en-IN') ?? 0}
-                        </td>
-                        <td className="text-end">
-                          {refundInvoiceData.passengersInfo[
-                            index
-                          ].discount?.toLocaleString('en-IN') ?? 0}
-                        </td>
-                        <td className="text-end">
-                          {refundInvoiceData.passengersInfo[
-                            index
-                          ].reissuePenalty?.toLocaleString('en-IN') ?? 0}
-                        </td>
-                        <td className="text-end">
-                          {refundInvoiceData.passengersInfo[
-                            index
-                          ].serviceCharge?.toLocaleString('en-IN') ?? 0}
-                        </td>
-                        <td className="text-end">
-                          {calculatePassengerTotalForRefund(index)}
-                        </td>
-                      </tr>
-                    ))}
-                    <tr>
-                      <td colSpan={10} style={{ height: '40px' }}></td>
-                    </tr>
-                    <tr>
-                      <td colSpan={8}></td>
-                      <td className="fw-bold" colSpan={2}>
-                        Sub Total
-                      </td>
-                      <td className="text-end fw-bold">
-                        {refundInvoiceData?.subTotal}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td colSpan={8}></td>
-                      <td className="fw-bold" colSpan={2}>
-                        Convenience Fee(%)
-                      </td>
-                      <td className="text-end fw-bold">
-                        {refundInvoiceData.convenienceFeeRate}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td colSpan={8}></td>
-                      <td className="fw-bold" colSpan={2}>
-                        Grand Total
-                      </td>
-                      <td className="text-end fw-bold">
-                        {refundInvoiceData?.grandTotal}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p>Remarks: {reIssueInvoiceData?.remarks || 'N/A'}</p>
+              {!refundInvoiceData.bookingDate ? (
+                <div
+                  className="alert alert-warning mt-5 text-center"
+                  role="alert">
+                  No Data Found!
+                </div>
+              ) : (
+                <div>
+                  <div className="table-responsive my-2">
+                    <table className="table table-information table-borderless">
+                      <thead className="d-none">
+                        <tr>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>
+                            <span className="fw-bold">Booking Date: </span>
+                            {prettyDateTime(refundInvoiceData.bookingDate)}
+                          </td>
+                          <td>
+                            <span className="fw-bold">PNR: </span>
+                            {refundInvoiceData.pnr}
+                          </td>
+                          <td className="text-end">
+                            <span className="fw-bold">Airline PNR: </span>
+                            {refundInvoiceData.airlinePNR}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="table-responsive">
+                    <table className="table table-information table-borderless">
+                      <tbody className="title fw-bold">
+                        <tr>
+                          <td>SL</td>
+                          <td className="d-none">bookingPassengerId</td>
+                          <td className="d-none">
+                            bookingInvoicePassengerDetailId
+                          </td>
+                          <td>Ticket Number</td>
+                          <td>Pax Name</td>
+                          <td>Pax Type</td>
+                          <td className="text-end">Base Fare</td>
+                          <td className="text-end">Tax</td>
+                          <td className="text-end">Markup</td>
+                          <td className="text-end">Discount</td>
+                          <td className="text-end">Refund Penalty</td>
+                          <td className="text-end">Service Charge</td>
+                          <td className="text-end">Total</td>
+                        </tr>
+                      </tbody>
+                      <tbody>
+                        {refundInvoiceData?.passengersInfo?.map((_, index) => (
+                          <tr key={index + 1}>
+                            <td>{index + 1}</td>
+                            <td>
+                              {
+                                refundInvoiceData?.passengersInfo[index]
+                                  ?.ticketNumber
+                              }
+                            </td>
+                            <td>
+                              {
+                                refundInvoiceData?.passengersInfo[index]
+                                  ?.passengerName
+                              }
+                            </td>
+                            <td>
+                              {
+                                refundInvoiceData?.passengersInfo[index]
+                                  ?.passengerTypeName
+                              }
+                            </td>
+                            <td className="text-end">
+                              {refundInvoiceData.passengersInfo[
+                                index
+                              ].basePurchasePrice?.toLocaleString('en-IN') ?? 0}
+                            </td>
+                            <td className="text-end">
+                              {refundInvoiceData.passengersInfo[
+                                index
+                              ].taxPurchasePrice?.toLocaleString('en-IN') ?? 0}
+                            </td>
+                            <td className="text-end">
+                              {refundInvoiceData.passengersInfo[
+                                index
+                              ].markup?.toLocaleString('en-IN') ?? 0}
+                            </td>
+                            <td className="text-end">
+                              {refundInvoiceData.passengersInfo[
+                                index
+                              ].discount?.toLocaleString('en-IN') ?? 0}
+                            </td>
+                            <td className="text-end">
+                              {refundInvoiceData.passengersInfo[
+                                index
+                              ].reissuePenalty?.toLocaleString('en-IN') ?? 0}
+                            </td>
+                            <td className="text-end">
+                              {refundInvoiceData.passengersInfo[
+                                index
+                              ].serviceCharge?.toLocaleString('en-IN') ?? 0}
+                            </td>
+                            <td className="text-end">
+                              {calculatePassengerTotalForRefund(index)}
+                            </td>
+                          </tr>
+                        ))}
+                        <tr>
+                          <td colSpan={10} style={{ height: '40px' }}></td>
+                        </tr>
+                        <tr>
+                          <td colSpan={8}></td>
+                          <td className="fw-bold" colSpan={2}>
+                            Sub Total
+                          </td>
+                          <td className="text-end fw-bold">
+                            {refundInvoiceData?.subTotal}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td colSpan={8}></td>
+                          <td className="fw-bold" colSpan={2}>
+                            Convenience Fee(%)
+                          </td>
+                          <td className="text-end fw-bold">
+                            {refundInvoiceData.convenienceFeeRate}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td colSpan={8}></td>
+                          <td className="fw-bold" colSpan={2}>
+                            Grand Total
+                          </td>
+                          <td className="text-end fw-bold">
+                            {refundInvoiceData?.grandTotal}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p>Remarks: {reIssueInvoiceData?.remarks || 'N/A'}</p>
+                </div>
+              )}
             </div>
           )}
         </div>
