@@ -730,6 +730,7 @@ export const PackageInquirySetup = () => {
 
                         <div className="col-lg-8">
                           <input
+                            disabled
                             type="text"
                             className="form-control"
                             placeholder="Write tour location"
@@ -860,3 +861,4 @@ export const PackageInquirySetup = () => {
     </Fragment>
   );
 };
+

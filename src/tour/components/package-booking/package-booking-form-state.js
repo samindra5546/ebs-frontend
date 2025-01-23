@@ -304,14 +304,14 @@ export function getPackageBookingFormSchema() {
       //     })
       //   )
       //   .notRequired(),
-      otherPolicy: yup
-        .string()
-        .test('max-trimmed-length', 'Maximum 1000 characters', (value) => {
-          if (!value) return true;
-          const plainText = value.replace(/<[^>]*>/g, '').replace(/\s+/g, '');
-          return plainText.length <= 1000;
-        })
-        .notRequired(),
+      // otherPolicy: yup
+      //   .string()
+      //   .test('max-trimmed-length', 'Maximum 1000 characters', (value) => {
+      //     if (!value) return true;
+      //     const plainText = value.replace(/<[^>]*>/g, '').replace(/\s+/g, '');
+      //     return plainText.length <= 1000;
+      //   })
+      //   .notRequired(),
 
       // travelers information
       travelerInformation: travelerSchema,
