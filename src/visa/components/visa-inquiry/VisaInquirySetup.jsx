@@ -456,6 +456,7 @@ export const VisaInquirySetup = () => {
                             onClick={() => {
                               setIsCreate(true);
                               changeToReRequestType(1);
+                              inquiryNumberRef.current.value = null;
                             }}
                           />
                           <span
@@ -518,7 +519,12 @@ export const VisaInquirySetup = () => {
 
                     <div className="form-group mb-1 row">
                       <div className="col-lg-4 col-form-label">
-                        <FormLabel id="requestDate" xl title="Request Date" />
+                        <FormLabel
+                          id="requestDate"
+                          xl
+                          title="Request Date"
+                          required
+                        />
                       </div>
                       <div className="col-lg-8">
                         <CustomDatePicker
@@ -534,7 +540,12 @@ export const VisaInquirySetup = () => {
 
                     <div className="form-group mb-1 row">
                       <div className="col-lg-4 col-form-label">
-                        <FormLabel id="customerName" xl title="Customer Name" />
+                        <FormLabel
+                          id="customerName"
+                          xl
+                          title="Customer Name"
+                          required
+                        />
                       </div>
                       <div className="col-lg-8">
                         <CustomInput
@@ -554,6 +565,7 @@ export const VisaInquirySetup = () => {
                           id="customerMobile"
                           xl
                           title="Mobile Number"
+                          required
                         />
                       </div>
                       <div className="col-lg-8">
@@ -773,3 +785,4 @@ export const VisaInquirySetup = () => {
     </>
   );
 };
+
