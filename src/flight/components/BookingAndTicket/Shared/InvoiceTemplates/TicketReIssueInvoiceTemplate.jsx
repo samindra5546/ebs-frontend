@@ -2,12 +2,9 @@ import React, { forwardRef, useMemo } from 'react';
 import Barcode from 'react-barcode';
 import FirstTripLogoRed from '../../../../../images/logo/firsttrip-red-logo.png';
 import { invoiceDateFormatter } from '../../../../../utilities/dateFormatter';
-import BaggageAllowence from './Common/BaggageAllowence';
 import ContactUser from './Common/ContactUser';
-import FlightItinenary from './Common/FlightItinenary';
 import NoticeForTravellers from './Common/NoticeForTravellers';
 import OrderForTicketReIssue from './Common/OrderForTicketReIssue';
-import PassengerInfo from './Common/PassengerInfo';
 import SectionHeader from './Common/SectionHeader';
 
 const TicketReIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
@@ -17,10 +14,15 @@ const TicketReIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         <div className="row">
           <div className="col-6 d-flex flex-column align-items-start">
             <div className="brand-logo-container">
-              <img height={43} width={197} src={FirstTripLogoRed} alt="brand-logo" />
+              <img
+                height={43}
+                width={197}
+                src={FirstTripLogoRed}
+                alt="brand-logo"
+              />
             </div>
             <table className="mt-3">
-              <thead className='d-none'>
+              <thead className="d-none">
                 <tr>
                   <th></th>
                 </tr>
@@ -70,12 +72,12 @@ const TicketReIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         </div>
 
         {/* Passenger Info */}
-        {!!ticketData?.passengerInfos?.length && (
+        {/* {!!ticketData?.passengerInfos?.length && (
           <div className="break-avoid">
             <SectionHeader headerText="Passenger Info" />
             <PassengerInfo passengerList={ticketData?.passengerInfos} />
           </div>
-        )}
+        )} */}
 
         {/* B2C User contact */}
         {!!ticketData?.contact?.email && (
@@ -86,11 +88,11 @@ const TicketReIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         )}
 
         {/* Flight Itinerary */}
-        <div className="break-avoid">
+        {/* <div className="break-avoid">
           <SectionHeader headerText="Itinerary" />
-        </div>
+        </div> */}
 
-        <div className="break-avoid">
+        {/* <div className="break-avoid">
           {ticketData?.itineraries?.map((item, idx) => {
             return (
               !!item?.itinerarySegmentName &&
@@ -109,12 +111,12 @@ const TicketReIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
               )
             );
           })}
-        </div>
+        </div> */}
 
         {/* Baggage Allowance */}
-        {!!ticketData?.itineraries?.length && (
+        {/* {!!ticketData?.itineraries?.length && (
           <BaggageAllowence flightSegmentData={ticketData?.itineraries} />
-        )}
+        )} */}
 
         {/* Order Details */}
         <div className="break-avoid">

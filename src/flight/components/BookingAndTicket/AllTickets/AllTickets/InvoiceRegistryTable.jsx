@@ -210,10 +210,11 @@ const InvoiceRegistryTable = ({
                     className="btn p-0"
                     title="Edit Invoice"
                     disabled={!row?.hasInvoiceEditable}
-                    onClick={() => {
-                      setInvoiceId(row.id);
-                      setInvoiceTypeId(row?.invoiceTypeId);
-                    }}>
+                    // onClick={() => {
+                    //   setInvoiceId(row.id);
+                    //   setInvoiceTypeId(row?.invoiceTypeId);
+                    // }}
+                  >
                     <AiFillEdit className="cusotom-icon" />
                   </button>
                 </Link>
@@ -273,16 +274,6 @@ const InvoiceRegistryTable = ({
         />
       )}
 
-      {/* Download Invoice Confirm Modal */}
-      {!!invoiceForDownloadId && (
-        <DownloadInvoice
-          open={!!invoiceForDownloadId}
-          handleClose={() => setInvoiceForDownloadId(null)}
-          bookingInvoiceId={invoiceForDownloadId}
-          invoiceTypeId={invoiceTypeId}
-          ticketBookingId={ticketBookingId}
-        />
-      )}
       {/* Download Invoice Confirm Modal */}
       {!!invoiceForDownloadId && (
         <DownloadInvoice
