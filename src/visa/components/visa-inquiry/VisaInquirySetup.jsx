@@ -456,6 +456,7 @@ export const VisaInquirySetup = () => {
                             onClick={() => {
                               setIsCreate(true);
                               changeToReRequestType(1);
+                              inquiryNumberRef.current.value = null;
                             }}
                           />
                           <span
