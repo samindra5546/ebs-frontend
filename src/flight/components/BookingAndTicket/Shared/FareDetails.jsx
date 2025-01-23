@@ -5,6 +5,12 @@ const FareDetails = ({ ticket = {} }) => {
     ticket?.eTicketHistoryFareDetails?.some((pax) => pax.type === 'CHD') &&
     ticket?.eTicketHistoryFareDetails?.some((pax) => pax.type === 'CNN');
 
+  const totalAdjustmentAmountsLength = ticket?.totalAdjustmentAmounts?.length;
+
+  const totalAdjustmentAmounts = ticket?.totalAdjustmentAmounts?.sort(
+    (a, b) => a?.id - b?.id
+  );
+
   return (
     <div className=" table-responsive">
       <table className="table table-borderless table-information">
@@ -101,6 +107,28 @@ const FareDetails = ({ ticket = {} }) => {
               {ticket?.totalCustomerReceivable?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
+          {totalAdjustmentAmountsLength > 0 &&
+            totalAdjustmentAmounts?.map((totalAdjustment, index) => (
+              <tr key={index}>
+                <td colSpan={6}></td>
+                <td>
+                  {totalAdjustment?.invoiceType} (
+                  {totalAdjustment?.invoiceNumber})
+                </td>
+                <td className="text-end">
+                  {totalAdjustment?.totalAmount?.toLocaleString('en-IN') ?? 0}
+                </td>
+              </tr>
+            ))}
+          {totalAdjustmentAmountsLength > 0 && (
+            <tr className="">
+              <td colSpan={6}></td>
+              <td className="title">Updated Grand Total</td>
+              <td className="title text-end">
+                {ticket?.TotalUpdatedGrossSellingPrice?.toLocaleString('en-IN') ?? 0}
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     </div>
