@@ -366,7 +366,7 @@ const InvoicePreview = ({
                             <td className="text-end">
                               {refundInvoiceData.passengersInfo[
                                 index
-                              ].reissuePenalty?.toLocaleString('en-IN') ?? 0}
+                              ].refundPenalty?.toLocaleString('en-IN') ?? 0}
                             </td>
                             <td className="text-end">
                               {refundInvoiceData.passengersInfo[
