@@ -8,6 +8,7 @@ import {
   usePutMutation
 } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import {
@@ -16,12 +17,11 @@ import {
   CustomDatePicker,
   CustomInput
 } from '../../../shared/hook-form-components';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import InquiryHistoryListComponent from './InquiryHistoryListComponent';
-import FormLabel from '../../../shared/components/FormLabel';
-import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 const InquirySetup = () => {
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
@@ -215,6 +215,22 @@ const InquirySetup = () => {
       setSelectedInquiryId(null);
     } else {
       setSelectedInquiryId(el.value);
+    }
+  };
+
+  const handleReset = () => {
+    if (latestResponseRow) {
+      setValue('responseText', selectedInquiryHistory?.responseText || '');
+      setValue(
+        'nextReminderDate',
+        selectedInquiryHistory?.nextReminderDate || null
+      );
+      setValue('inquiryStatus', selectedInquiryHistory?.inquiryStatus || '');
+    } else {
+      setValue('responseText', '');
+      setValue('nextReminderDate', null);
+      setValue('inquiryStatus', 2);
+      setLatestResponseRow('');
     }
   };
 
@@ -432,24 +448,7 @@ const InquirySetup = () => {
                         inquiryResponseAddLoading || responseUpdateLoading
                       }
                       isCancelButton={false}
-                      false
-                      onReset={() => {
-                        latestResponseRow
-                          ? reset({
-                              responseText:
-                                selectedInquiryHistory?.responseText,
-                              nextReminderDate:
-                                selectedInquiryHistory?.nextReminderDate,
-                              inquiryStatus:
-                                selectedInquiryHistory?.inquiryStatus
-                            })
-                          : reset({
-                              responseText: '',
-                              nextReminderDate: null,
-                              inquiryStatus: 2,
-                              latestResponseRow: setLatestResponseRow('')
-                            });
-                      }}
+                      onReset={handleReset}
                     />
                   </div>
                 )}
