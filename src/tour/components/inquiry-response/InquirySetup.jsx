@@ -185,9 +185,9 @@ const InquirySetup = () => {
     if (data.inquiryStatus == 4) {
       data.nextReminderDate = null;
     } else {
-      const formattedNextReminderDate = moment
-        .utc(data?.nextReminderDate || new Date())
-        .format('YYYY-MM-DDTHH:mm:ss.SSS');
+      const formattedNextReminderDate = moment(data.nextReminderDate).format(
+        'YYYY-MM-DDTHH:mm:ss.SSS'
+      );
       data.nextReminderDate = formattedNextReminderDate;
     }
 
@@ -386,10 +386,13 @@ const InquirySetup = () => {
                       <CustomDatePicker
                         autoComplete="off"
                         hideLabel
+                        showTimeInput
+                        format="dd-MMM-yyyy - HH:mm"
                         id="nextReminderDate"
                         name={'nextReminderDate'}
                         control={control}
                         min={moment(new Date()).toDate()}
+                        isOKEnabled
                       />
                     </div>
                   </div>
@@ -473,3 +476,4 @@ const InquirySetup = () => {
 };
 
 export default InquirySetup;
+
