@@ -187,7 +187,7 @@ function TicketRefundNestedView({ passengerDetails, parentData = {} }) {
 
   return (
     passengerLength > 0 &&
-    rowsConfig?.map(({ key, render, isNumber, isParent, isDate = false }) => (
+    rowsConfig?.map(({ key, render, isNumber, isParent }) => (
       <td key={key} className="p-0">
         <div className={commonFlexProperty}>
           {isParent ? (
