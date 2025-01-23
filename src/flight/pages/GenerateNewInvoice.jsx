@@ -8,6 +8,7 @@ import { convertHyphenatedToTitleCase } from '../../utilities/helperUtils';
 import ReIssueInvoiceV2 from '../components/BookingAndTicket/Invoices/ReIssueInvoiceV2';
 import RefundInvoiceV2 from '../components/BookingAndTicket/Invoices/RefundInvoiceV2';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { notifyError } from '../components/SharedLayouts/Toaster';
 
 const GenerateNewInvoice = () => {
   const { parentMenu = '', invoiceId, bookingId } = useParams();
@@ -29,6 +30,11 @@ const GenerateNewInvoice = () => {
         Boolean(bookingId) && Boolean(!invoiceId) && Boolean(invoiceType === 1),
       onSuccess: ({ data }) => {
         setReissueInvoiceData(data);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
       }
     }
   );
@@ -56,6 +62,11 @@ const GenerateNewInvoice = () => {
 
         setInvoiceType(invoiceType);
         setValue('invoiceType', invoiceType);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
       }
     }
   );
@@ -70,6 +81,11 @@ const GenerateNewInvoice = () => {
         Boolean(bookingId) && Boolean(!invoiceId) && Boolean(invoiceType === 2),
       onSuccess: ({ data }) => {
         setRefundInvoiceData(data);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
       }
     }
   );
@@ -98,6 +114,11 @@ const GenerateNewInvoice = () => {
 
         setInvoiceType(invoiceType);
         setValue('invoiceType', invoiceType);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
       }
     }
   );
