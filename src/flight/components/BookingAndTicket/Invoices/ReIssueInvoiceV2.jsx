@@ -50,6 +50,7 @@ const ReIssueInvoiceV2 = ({
       isChecked: passenger?.isChecked || false,
       increasedBasePurchasePrice: passenger?.increasedBasePurchasePrice || '',
       increasedTaxPurchasePrice: passenger?.increasedTaxPurchasePrice || '',
+      increasedMarkupAmount: passenger?.increasedMarkupAmount || '',
       reissuePenalty: passenger?.reissuePenalty || '',
       serviceCharge: passenger?.serviceCharge || ''
     }))
@@ -71,13 +72,14 @@ const ReIssueInvoiceV2 = ({
   const passengersInfo = watch('passengersInfo');
 
   const recalculateTotals = () => {
-    const subTotal = passengersInfo?.reduce((sum, passenger) => {
+    const subTotal = passengersInfo?.reduce((sum, passenger, index) => {
       const basePrice = parseFloat(passenger.increasedBasePurchasePrice) || 0;
       const taxPrice = parseFloat(passenger.increasedTaxPurchasePrice) || 0;
       const penalty = parseFloat(passenger.reissuePenalty) || 0;
       const service = parseFloat(passenger.serviceCharge) || 0;
+      const markup = calculateIncreaseMarkup(index);
 
-      return sum + basePrice + taxPrice + penalty + service;
+      return sum + basePrice + taxPrice + penalty + service + markup;
     }, 0);
 
     const convenienceFee = Math.ceil(
@@ -131,8 +133,44 @@ const ReIssueInvoiceV2 = ({
       parseFloat(watchedPassenger.increasedTaxPurchasePrice) || 0;
     const penalty = parseFloat(watchedPassenger.reissuePenalty) || 0;
     const serviceCharge = parseFloat(watchedPassenger.serviceCharge) || 0;
+    const markup = calculateIncreaseMarkup(index);
 
-    return basePrice + taxPrice + penalty + serviceCharge;
+    return basePrice + taxPrice + markup + penalty + serviceCharge;
+  };
+
+  const calculateIncreaseMarkup = (index) => {
+    const watchedPassenger = passengersInfo[index] || {};
+    const apiData = invoiceData?.passengersInfo[index] || {};
+
+    if (apiData.markupType === 'P') {
+      const markup = Math.ceil(
+        (watchedPassenger.increasedBasePurchasePrice || 0) *
+          (apiData.markupRate / 100)
+      );
+      return markup;
+    } else if (apiData.markupType === 'F') {
+      const markup = Math.ceil(
+        (apiData.currentMarkupAmount *
+          (watchedPassenger.increasedBasePurchasePrice || 0)) /
+          apiData.currentBasePurchasePrice
+      );
+      return markup;
+    } else {
+      return 0;
+    }
+  };
+
+  const markupType = (index) => {
+    const apiData = invoiceData?.passengersInfo[index] || {};
+    if (apiData.markupType === 'P') {
+      const type = ` (${apiData.markupRate}%)`;
+      return type;
+    } else if (apiData.markupType === 'F') {
+      const type = ` (${apiData.markupType})`;
+      return type;
+    } else {
+      return '';
+    }
   };
 
   const { mutate: invoiceAddMutate, isLoading: invoiceAddUpdateLoading } =
@@ -158,17 +196,20 @@ const ReIssueInvoiceV2 = ({
       return;
     }
 
-    const sanitizedPassengers = formData?.passengersInfo?.map((passenger) => ({
-      ...passenger,
-      bookingPassengerId: parseFloat(passenger.bookingPassengerId),
-      bookingInvoicePassengerDetailId: parseFloat(
-        passenger.bookingInvoicePassengerDetailId
-      ),
-      increasedBasePurchasePrice: passenger.increasedBasePurchasePrice || 0,
-      increasedTaxPurchasePrice: passenger.increasedTaxPurchasePrice || 0,
-      reissuePenalty: passenger.reissuePenalty || 0,
-      serviceCharge: passenger.serviceCharge || 0
-    }));
+    const sanitizedPassengers = formData?.passengersInfo?.map(
+      (passenger, index) => ({
+        ...passenger,
+        bookingPassengerId: parseFloat(passenger.bookingPassengerId),
+        bookingInvoicePassengerDetailId: parseFloat(
+          passenger.bookingInvoicePassengerDetailId
+        ),
+        increasedBasePurchasePrice: passenger.increasedBasePurchasePrice || 0,
+        increasedTaxPurchasePrice: passenger.increasedTaxPurchasePrice || 0,
+        increasedMarkupAmount: calculateIncreaseMarkup(index) || 0,
+        reissuePenalty: passenger.reissuePenalty || 0,
+        serviceCharge: passenger.serviceCharge || 0
+      })
+    );
 
     const filteredPassengers = sanitizedPassengers
       ?.filter((p) => p.isChecked)
@@ -181,7 +222,6 @@ const ReIssueInvoiceV2 = ({
       remarks: formData.remarks,
       passengersInfo: filteredPassengers
     };
-
     invoiceAddMutate(payload);
   };
 
@@ -252,9 +292,10 @@ const ReIssueInvoiceV2 = ({
                     <td>Pax Type</td>
                     <td className="text-end">Base Fare</td>
                     <td className="text-end">Tax</td>
+                    <td className="text-end">Markup</td>
                     <td style={{ width: '160px' }}>Increase Base</td>
                     <td style={{ width: '160px' }}>Increase Tax</td>
-                    <td className="text-end">Markup</td>
+                    <td style={{ width: '160px' }}>Increase Markup</td>
                     <td style={{ width: '160px' }}>Re-issue Penalty</td>
                     <td style={{ width: '160px' }}>Service Charge</td>
                     <td style={{ width: '150px' }} className="text-end">
@@ -317,12 +358,19 @@ const ReIssueInvoiceV2 = ({
                       <td className="text-end">
                         {invoiceData.passengersInfo[
                           index
-                        ].basePurchasePrice?.toLocaleString('en-IN') ?? 0}
+                        ].currentBasePurchasePrice?.toLocaleString('en-IN') ??
+                          0}
                       </td>
                       <td className="text-end">
                         {invoiceData.passengersInfo[
                           index
-                        ].taxPurchasePrice?.toLocaleString('en-IN') ?? 0}
+                        ].currentTaxPurchasePrice?.toLocaleString('en-IN') ?? 0}
+                      </td>
+                      <td className="text-end">
+                        {invoiceData.passengersInfo[
+                          index
+                        ].currentMarkupAmount?.toLocaleString('en-IN') ?? 0}
+                        {markupType(index)}
                       </td>
                       <td>
                         <input
@@ -368,10 +416,24 @@ const ReIssueInvoiceV2 = ({
                           }
                         </div>
                       </td>
-                      <td className="text-end">
-                        {invoiceData.passengersInfo[
-                          index
-                        ].markup?.toLocaleString('en-IN') ?? 0}
+                      <td>
+                        <input
+                          type="text"
+                          onKeyDown={handleNumberInput}
+                          className="form-control table-input"
+                          disabled
+                          value={calculateIncreaseMarkup(index)}
+                          {...register(
+                            `passengersInfo.${index}.increasedMarkupAmount`,
+                            { valueAsNumber: true }
+                          )}
+                        />
+                        <div className="text-danger">
+                          {
+                            errors?.passengersInfo?.[index]
+                              ?.increasedMarkupAmount?.message
+                          }
+                        </div>
                       </td>
                       <td>
                         <input
@@ -421,21 +483,29 @@ const ReIssueInvoiceV2 = ({
                     </tr>
                   ))}
                   <tr>
-                    <td colSpan={13} style={{ height: '40px' }}></td>
+                    <td style={{ height: '40px' }}></td>
                   </tr>
                   <tr>
                     <td colSpan={11}></td>
-                    <td className="fw-bold">Sub Total</td>
+                    <td className="fw-bold" colSpan={2}>
+                      Sub Total
+                    </td>
                     <td className="text-end fw-bold">{subTotal}</td>
                   </tr>
                   <tr>
                     <td colSpan={11}></td>
-                    <td className="fw-bold">{`Convenience Fee(${invoiceData.convenienceFeeRate}%)`}</td>
+                    <td
+                      className="fw-bold"
+                      colSpan={
+                        2
+                      }>{`Convenience Fee(${invoiceData.convenienceFeeRate}%)`}</td>
                     <td className="text-end fw-bold">{convenienceFee}</td>
                   </tr>
                   <tr>
                     <td colSpan={11}></td>
-                    <td className="fw-bold">Grand Total</td>
+                    <td className="fw-bold" colSpan={2}>
+                      Grand Total
+                    </td>
                     <td className="text-end fw-bold">{grandTotal}</td>
                   </tr>
                 </tbody>
