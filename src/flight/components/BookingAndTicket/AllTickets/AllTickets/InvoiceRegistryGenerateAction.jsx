@@ -32,11 +32,11 @@ const InvoiceRegistryGenerateAction = ({
       {/* NB: Please do not remove this code */}
 
       {/* Old  */}
-      {/* {!!actionEnabled && ( */}
-      {/* <button className="btn" onClick={() => setModalShow(true)}> */}
-      {/* Generate New Invoice */}
-      {/* </button> */}
-      {/* )} */}
+      {/* {!!actionEnabled && (
+      <button className="btn" onClick={() => setModalShow(true)}>
+      Generate New Invoice
+      </button>
+      )} */}
 
       {/* New  */}
       {!!actionEnabled && (
