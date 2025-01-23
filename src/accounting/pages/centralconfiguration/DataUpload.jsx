@@ -22,6 +22,7 @@ export default function DataUpload() {
   const [fileError, setFileError] = useState(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [dataUploadLoading, setDataUploadLoading] = useState(false);
+  const [isPreparing, setIsPreparing] = useState(false);
 
   const {
     handleSubmit,
@@ -108,6 +109,7 @@ export default function DataUpload() {
 
   function onSubmit(data) {
     const file = data?.files?.[0];
+    if (file) setIsPreparing(true);
 
     const reader = new FileReader();
     reader.onload = async (e) => {
@@ -118,6 +120,7 @@ export default function DataUpload() {
 
       const headerRow = sheetData[0];
       const isValid = checkColumns(headerRow);
+      setIsPreparing(false);
 
       if (isValid) {
         setFileError(null);
@@ -182,15 +185,20 @@ export default function DataUpload() {
                 <h4 className="card-title">Data Upload</h4>
               </div>
               <div className="card-body">
-                {dataUploadLoading && (
-                  <div className="mb-3">
-                    {/* <Spinner
-                      animation="border"
-                      className="text-primary"
-                      role="output">
-                      <span className="visually-hidden">Loading...</span>
-                    </Spinner> */}
+                <div className="mb-3">
+                  {isPreparing && (
+                    <div className="d-flex justify-content-center align-items-center gap-3">
+                      <Spinner
+                        animation="border"
+                        className="text-primary"
+                        role="output">
+                        <span className="visually-hidden">Preparing...</span>
+                      </Spinner>
+                      <h5 className="mb-0">Preparing to upload...</h5>
+                    </div>
+                  )}
 
+                  {dataUploadLoading && (
                     <ProgressBar
                       striped
                       animated
@@ -203,9 +211,9 @@ export default function DataUpload() {
                         height: '1.75rem'
                       }}
                     />
-                    {/* <h4 className="mb-0">Your data is uploading...</h4> */}
-                  </div>
-                )}
+                  )}
+                </div>
+
                 <div className="form-validation">
                   <form
                     encType="multipart/form-data"
