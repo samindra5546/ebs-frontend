@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Fragment, useState } from 'react';
-import { Spinner, ProgressBar } from 'react-bootstrap';
+import { Spinner } from 'react-bootstrap';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { BsFileEarmarkExcel } from 'react-icons/bs';
 import Select from 'react-select';
@@ -14,14 +14,12 @@ import CustomAttachment from '../../../requisition/components/custom/CustomAttac
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
-// import usePost from '../../hooks/use-post.hook';
+import usePost from '../../hooks/use-post.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
 export default function DataUpload() {
   const [fileError, setFileError] = useState(null);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [dataUploadLoading, setDataUploadLoading] = useState(false);
+  const [isPreparing, setIsPreparing] = useState(false);
 
   const {
     handleSubmit,
@@ -99,18 +97,19 @@ export default function DataUpload() {
   const handleDownloadExcel = () =>
     downloadExcel(downloadUrl, {}, `${fileName}-file-format`);
 
-  // const { mutate: dataUploadMutation, isLoading: dataUploadLoading } = usePost(
-  //   `api/DataUpload/UploadExcelFile?fieldType=${selectedExcelTypeId}`,
-  //   onSuccess,
-  //   errorMessageHandler,
-  //   true
-  // );
+  const { mutate: dataUploadMutation, isLoading: dataUploadLoading } = usePost(
+    `api/DataUpload/UploadExcelFile?fieldType=${selectedExcelTypeId}`,
+    onSuccess,
+    errorMessageHandler,
+    true
+  );
 
   function onSubmit(data) {
     const file = data?.files?.[0];
+    if (file) setIsPreparing(true);
 
     const reader = new FileReader();
-    reader.onload = async (e) => {
+    reader.onload = (e) => {
       const data = new Uint8Array(e.target.result);
       const workbook = XLSX.read(data, { type: 'array' });
       const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
@@ -118,39 +117,11 @@ export default function DataUpload() {
 
       const headerRow = sheetData[0];
       const isValid = checkColumns(headerRow);
+      setIsPreparing(false);
 
       if (isValid) {
         setFileError(null);
-        // dataUploadMutation({ formFile: file });
-        setDataUploadLoading(true);
-        setUploadProgress(0);
-
-        const formData = new FormData();
-        formData.append('formFile', file);
-        formData.append('excelTypeId', data.excelTypeId);
-
-        try {
-          const resp = await accountingAxiosInstance.post(
-            `api/DataUpload/UploadExcelFile?fieldType=${selectedExcelTypeId}`,
-            formData,
-            {
-              headers: {
-                'Content-Type': 'multipart/form-data'
-              },
-              onUploadProgress: (progressEvent) => {
-                const progress = Math.round(
-                  (progressEvent.loaded / progressEvent.total) * 100
-                );
-                setUploadProgress(progress);
-              }
-            }
-          );
-          onSuccess(resp?.data?.message || null);
-          setDataUploadLoading(false);
-        } catch (error) {
-          setDataUploadLoading(false);
-          errorMessageHandler(error || 'Error occurred');
-        }
+        dataUploadMutation({ formFile: file });
       } else {
         setFileError(
           'Invalid column structure. please check your local file column header with provided one.'
@@ -183,27 +154,27 @@ export default function DataUpload() {
               </div>
               <div className="card-body">
                 {dataUploadLoading && (
-                  <div className="mb-3">
-                    {/* <Spinner
+                  <div className="d-flex justify-content-center align-items-center gap-2 mb-3">
+                    <Spinner
                       animation="border"
                       className="text-primary"
                       role="output">
                       <span className="visually-hidden">Loading...</span>
-                    </Spinner> */}
+                    </Spinner>
 
-                    <ProgressBar
-                      striped
-                      animated
-                      variant="primary"
-                      now={uploadProgress}
-                      label={`Uploading ${uploadProgress}%`}
-                      style={{
-                        fontSize: '1rem',
-                        padding: '2px',
-                        height: '1.75rem'
-                      }}
-                    />
-                    {/* <h4 className="mb-0">Your data is uploading...</h4> */}
+                    <h4 className="mb-0">Your data is uploading...</h4>
+                  </div>
+                )}
+                {isPreparing && (
+                  <div className="d-flex justify-content-center align-items-center gap-2 mb-3">
+                    <Spinner
+                      animation="border"
+                      className="text-primary"
+                      role="output">
+                      <span className="visually-hidden">Preparing...</span>
+                    </Spinner>
+
+                    <h4 className="mb-0">Preparing to upload...</h4>
                   </div>
                 )}
                 <div className="form-validation">
@@ -269,7 +240,7 @@ export default function DataUpload() {
                                 onClick={handleDownloadExcel}
                                 className="text-decoration-underline text-primary px-3 py-2 rounded">
                                 <BsFileEarmarkExcel /> Download this [{fileName}
-                                ] excel file to get the correct file format
+                                ]excel file to get the correct file format
                               </button>
                             )}
                           </div>
