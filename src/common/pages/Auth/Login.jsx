@@ -6,7 +6,7 @@ import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
-import logo from '../../../images/logo/logo-full.svg';
+import logo from '../../../images/logo/logo-new.svg';
 import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import {
   clearLocalStorage,
