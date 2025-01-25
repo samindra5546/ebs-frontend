@@ -40,10 +40,7 @@ const GenerateNewInvoice = () => {
     }
   );
 
-  const {
-    isLoading: reissueInvoiceDataLoadingForUpdate,
-    refetch: refetchReissueInvoiceDataForUpdate
-  } = useQuery(
+  const { isLoading: reissueInvoiceDataLoadingForUpdate } = useQuery(
     [
       `/api/AllTicket/GetInvoiceInfoForReissueByPassengerForUpdate/${parseInt(invoiceId)}`,
       invoiceId
@@ -92,10 +89,7 @@ const GenerateNewInvoice = () => {
   );
 
   // Refund
-  const {
-    isLoading: refundInvoiceDataLoadingForUpdate,
-    refetch: refetchRefundInvoiceDataForUpdate
-  } = useQuery(
+  const { isLoading: refundInvoiceDataLoadingForUpdate } = useQuery(
     [
       `/api/AllTicket/GetInvoiceInfoForRefundByPassengerForUpdate/${parseInt(invoiceId)}`,
       invoiceId
@@ -198,7 +192,6 @@ const GenerateNewInvoice = () => {
               <ReIssueInvoiceV2
                 invoiceData={reissueInvoiceData}
                 invoiceId={invoiceId}
-                refetch={refetchReissueInvoiceDataForUpdate}
                 isLoading={reissueInvoiceDataLoading}
                 isLoadingUpdate={reissueInvoiceDataLoadingForUpdate}
               />
@@ -210,7 +203,6 @@ const GenerateNewInvoice = () => {
               <RefundInvoiceV2
                 invoiceData={refundInvoiceData}
                 invoiceId={invoiceId}
-                refetch={refetchRefundInvoiceDataForUpdate}
                 isLoading={refundInvoiceDataLoading}
                 isLoadingUpdate={refundInvoiceDataLoadingForUpdate}
               />

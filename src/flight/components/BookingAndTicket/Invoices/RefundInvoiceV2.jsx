@@ -12,7 +12,6 @@ import CustomLoading from '../../SharedLayouts/CustomLoading';
 const RefundInvoiceV2 = ({
   invoiceData,
   invoiceId,
-  refetch,
   isLoading,
   isLoadingUpdate
 }) => {
@@ -53,6 +52,7 @@ const RefundInvoiceV2 = ({
     handleSubmit,
     watch,
     reset,
+    setValue,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(schema),
@@ -183,9 +183,26 @@ const RefundInvoiceV2 = ({
     invoiceAddMutate(payload);
   };
 
+  const setFormValues = (data, prefix = '') => {
+    Object.keys(data).forEach((key) => {
+      const value = data[key];
+      const fieldName = prefix ? `${prefix}.${key}` : key;
+
+      if (Array.isArray(value)) {
+        value.forEach((item, index) => {
+          setFormValues(item, `${fieldName}[${index}]`);
+        });
+      } else if (typeof value === 'object' && value !== null) {
+        setFormValues(value, fieldName);
+      } else {
+        setValue(fieldName, value);
+      }
+    });
+  };
+
   const handleReset = () => {
     if (invoiceId) {
-      refetch();
+      setFormValues(invoiceData);
     } else {
       reset({ ...defaultValues });
     }
@@ -389,14 +406,12 @@ const RefundInvoiceV2 = ({
             disabled={invoiceAddUpdateLoading}>
             {invoiceId ? 'Update' : 'Save'}
           </button>
-          {!invoiceId && (
-            <button
-              className="btn btn-danger"
-              type="button"
-              onClick={() => handleReset()}>
-              Reset
-            </button>
-          )}
+          <button
+            className="btn btn-danger"
+            type="button"
+            onClick={() => handleReset()}>
+            Reset
+          </button>
         </div>
       </form>
     );
