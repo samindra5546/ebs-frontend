@@ -441,7 +441,7 @@ const ReIssueInvoiceV2 = ({
                         onKeyDown={handleNumberInput}
                         className="form-control table-input"
                         disabled
-                        value={calculateIncreaseMarkup(index)}
+                        value={calculateIncreaseMarkup(index) || ''}
                         {...register(
                           `passengersInfo.${index}.increasedMarkupAmount`,
                           { valueAsNumber: true }

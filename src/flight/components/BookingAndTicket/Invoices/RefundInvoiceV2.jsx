@@ -86,7 +86,7 @@ const RefundInvoiceV2 = ({
       );
     }, 0);
 
-    const convenienceFee = Math.floor(
+    const convenienceFee = Math.ceil(
       (subTotal * invoiceData.convenienceFeeRate) / 100
     );
 
