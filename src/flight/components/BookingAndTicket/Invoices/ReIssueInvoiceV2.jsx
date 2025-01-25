@@ -234,313 +234,311 @@ const ReIssueInvoiceV2 = ({
     }
   };
 
-  return (
-    <Fragment>
-      {!invoiceId && isLoading && <CustomLoading />}
-      {invoiceId && isLoadingUpdate && <CustomLoading />}
-      {!invoiceData.bookingDate ? (
+  const renderReissueInvoice = () => {
+    if (!invoiceId && isLoading) {
+      return <CustomLoading />;
+    }
+
+    if (invoiceId && isLoadingUpdate) {
+      return <CustomLoading />;
+    }
+
+    if (!invoiceData.bookingDate) {
+      return (
         <div className="alert alert-warning mt-5 text-center" role="alert">
           No Data Found!
         </div>
-      ) : (
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="table-responsive mt-5 mb-2">
+      );
+    }
+
+    return (
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="table-responsive mt-5 mb-2">
+          <table className="table table-information table-borderless">
+            <thead className="d-none">
+              <tr>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span className="fw-bold">Booking Date: </span>
+                  {prettyDateTime(invoiceData.bookingDate)}
+                </td>
+                <td>
+                  <span className="fw-bold">PNR: </span>
+                  {invoiceData.pnr}
+                </td>
+                <td className="text-end">
+                  <span className="fw-bold">Airline PNR: </span>
+                  {invoiceData.airlinePNR}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div className="table-responsive">
             <table className="table table-information table-borderless">
-              <thead className="d-none">
-                <tr>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
+              <tbody className="title fw-bold">
                 <tr>
                   <td>
-                    <span className="fw-bold">Booking Date: </span>
-                    {prettyDateTime(invoiceData.bookingDate)}
+                    <div className="form-check">
+                      <input
+                        type="checkbox"
+                        className="form-check-input"
+                        checked={isAllChecked}
+                        onChange={handleGlobalCheckboxChange}
+                      />
+                    </div>
                   </td>
-                  <td>
-                    <span className="fw-bold">PNR: </span>
-                    {invoiceData.pnr}
-                  </td>
-                  <td className="text-end">
-                    <span className="fw-bold">Airline PNR: </span>
-                    {invoiceData.airlinePNR}
+                  <td>SL</td>
+                  <td className="d-none">bookingPassengerId</td>
+                  <td className="d-none">bookingInvoicePassengerDetailId</td>
+                  <td>Ticket Number</td>
+                  <td>Pax Name</td>
+                  <td>Pax Type</td>
+                  <td className="text-end">Base Fare</td>
+                  <td className="text-end">Tax</td>
+                  <td className="text-end">Markup</td>
+                  <td style={{ width: '160px' }}>Increase Base</td>
+                  <td style={{ width: '160px' }}>Increase Tax</td>
+                  <td style={{ width: '160px' }}>Increase Markup</td>
+                  <td style={{ width: '160px' }}>Re-issue Penalty</td>
+                  <td style={{ width: '160px' }}>Service Charge</td>
+                  <td style={{ width: '150px' }} className="text-end">
+                    Total
                   </td>
                 </tr>
               </tbody>
-            </table>
-          </div>
-          <div>
-            <div className="table-responsive">
-              <table className="table table-information table-borderless">
-                <tbody className="title fw-bold">
-                  <tr>
+              <tbody>
+                {invoiceData?.passengersInfo?.map((_, index) => (
+                  <tr key={index + 1}>
                     <td>
                       <div className="form-check">
                         <input
                           type="checkbox"
                           className="form-check-input"
-                          checked={isAllChecked}
-                          onChange={handleGlobalCheckboxChange}
+                          {...register(`passengersInfo.${index}.isChecked`)}
+                          onChange={(e) =>
+                            handleCheckboxChange(index, e.target.checked)
+                          }
                         />
                       </div>
                     </td>
-                    <td>SL</td>
-                    <td className="d-none">bookingPassengerId</td>
-                    <td className="d-none">bookingInvoicePassengerDetailId</td>
-                    <td>Ticket Number</td>
-                    <td>Pax Name</td>
-                    <td>Pax Type</td>
-                    <td className="text-end">Base Fare</td>
-                    <td className="text-end">Tax</td>
-                    <td className="text-end">Markup</td>
-                    <td style={{ width: '160px' }}>Increase Base</td>
-                    <td style={{ width: '160px' }}>Increase Tax</td>
-                    <td style={{ width: '160px' }}>Increase Markup</td>
-                    <td style={{ width: '160px' }}>Re-issue Penalty</td>
-                    <td style={{ width: '160px' }}>Service Charge</td>
-                    <td style={{ width: '150px' }} className="text-end">
-                      Total
+                    <td>{index + 1}</td>
+                    <td className="d-none">
+                      <input
+                        type="text"
+                        value={
+                          invoiceData?.passengersInfo[index]
+                            ?.bookingPassengerId || 0
+                        }
+                        readOnly
+                        {...register(
+                          `passengersInfo.${index}.bookingPassengerId`
+                        )}
+                      />
                     </td>
-                  </tr>
-                </tbody>
-                <tbody>
-                  {invoiceData?.passengersInfo?.map((_, index) => (
-                    <tr key={index + 1}>
-                      <td>
-                        <div className="form-check">
-                          <input
-                            type="checkbox"
-                            className="form-check-input"
-                            {...register(`passengersInfo.${index}.isChecked`)}
-                            onChange={(e) =>
-                              handleCheckboxChange(index, e.target.checked)
-                            }
-                          />
-                        </div>
-                      </td>
-                      <td>{index + 1}</td>
-                      <td className="d-none">
-                        <input
-                          type="text"
-                          value={
-                            invoiceData?.passengersInfo[index]
-                              ?.bookingPassengerId || 0
-                          }
-                          readOnly
-                          {...register(
-                            `passengersInfo.${index}.bookingPassengerId`
-                          )}
-                        />
-                      </td>
-                      <td className="d-none">
-                        <input
-                          type="text"
-                          value={
-                            invoiceData?.passengersInfo[index]
-                              ?.bookingInvoicePassengerDetailId || 0
-                          }
-                          readOnly
-                          {...register(
-                            `passengersInfo.${index}.bookingInvoicePassengerDetailId`
-                          )}
-                        />
-                      </td>
-                      <td>
-                        {invoiceData?.passengersInfo[index]?.ticketNumber}
-                      </td>
-                      <td>
-                        {invoiceData?.passengersInfo[index]?.passengerName}
-                      </td>
-                      <td>
-                        {invoiceData?.passengersInfo[index]?.passengerTypeName}
-                      </td>
+                    <td className="d-none">
+                      <input
+                        type="text"
+                        value={
+                          invoiceData?.passengersInfo[index]
+                            ?.bookingInvoicePassengerDetailId || 0
+                        }
+                        readOnly
+                        {...register(
+                          `passengersInfo.${index}.bookingInvoicePassengerDetailId`
+                        )}
+                      />
+                    </td>
+                    <td>{invoiceData?.passengersInfo[index]?.ticketNumber}</td>
+                    <td>{invoiceData?.passengersInfo[index]?.passengerName}</td>
+                    <td>
+                      {invoiceData?.passengersInfo[index]?.passengerTypeName}
+                    </td>
 
-                      <td className="text-end">
-                        {invoiceData.passengersInfo[
-                          index
-                        ].currentBasePurchasePrice?.toLocaleString('en-IN') ??
-                          0}
-                      </td>
-                      <td className="text-end">
-                        {invoiceData.passengersInfo[
-                          index
-                        ].currentTaxPurchasePrice?.toLocaleString('en-IN') ?? 0}
-                      </td>
-                      <td className="text-end">
-                        {invoiceData.passengersInfo[
-                          index
-                        ].currentMarkupAmount?.toLocaleString('en-IN') ?? 0}
-                        {markupType(index)}
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          onKeyDown={handleNumberInput}
-                          className="form-control table-input "
-                          disabled={!passengersInfo[index].isChecked}
-                          value={
-                            passengersInfo[index]?.increasedBasePurchasePrice ||
-                            ''
-                          }
-                          {...register(
-                            `passengersInfo.${index}.increasedBasePurchasePrice`,
-                            { valueAsNumber: true }
-                          )}
-                        />
-                        <div className="text-danger">
-                          {
-                            errors?.passengersInfo?.[index]
-                              ?.increasedBasePurchasePrice?.message
-                          }
-                        </div>
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          onKeyDown={handleNumberInput}
-                          className="form-control table-input"
-                          disabled={!passengersInfo[index].isChecked}
-                          value={
-                            passengersInfo[index]?.increasedTaxPurchasePrice ||
-                            ''
-                          }
-                          {...register(
-                            `passengersInfo.${index}.increasedTaxPurchasePrice`,
-                            { valueAsNumber: true }
-                          )}
-                        />{' '}
-                        <div className="text-danger">
-                          {
-                            errors?.passengersInfo?.[index]
-                              ?.increasedTaxPurchasePrice?.message
-                          }
-                        </div>
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          onKeyDown={handleNumberInput}
-                          className="form-control table-input"
-                          disabled
-                          value={calculateIncreaseMarkup(index)}
-                          {...register(
-                            `passengersInfo.${index}.increasedMarkupAmount`,
-                            { valueAsNumber: true }
-                          )}
-                        />
-                        <div className="text-danger">
-                          {
-                            errors?.passengersInfo?.[index]
-                              ?.increasedMarkupAmount?.message
-                          }
-                        </div>
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          onKeyDown={handleNumberInput}
-                          className="form-control table-input"
-                          disabled={!passengersInfo[index].isChecked}
-                          value={passengersInfo[index]?.reissuePenalty || ''}
-                          {...register(
-                            `passengersInfo.${index}.reissuePenalty`,
-                            {
-                              valueAsNumber: true
-                            }
-                          )}
-                        />
-                        <div className="text-danger">
-                          {
-                            errors?.passengersInfo?.[index]?.reissuePenalty
-                              ?.message
-                          }
-                        </div>
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          onKeyDown={handleNumberInput}
-                          className="form-control table-input"
-                          disabled={!passengersInfo[index].isChecked}
-                          value={passengersInfo[index]?.serviceCharge || ''}
-                          {...register(
-                            `passengersInfo.${index}.serviceCharge`,
-                            {
-                              valueAsNumber: true
-                            }
-                          )}
-                        />
-                        <div className="text-danger">
-                          {
-                            errors?.passengersInfo?.[index]?.serviceCharge
-                              ?.message
-                          }
-                        </div>
-                      </td>
-                      <td className="text-end">
-                        {calculatePassengerTotal(index)}
-                      </td>
-                    </tr>
-                  ))}
-                  <tr>
-                    <td style={{ height: '40px' }}></td>
-                  </tr>
-                  <tr>
-                    <td colSpan={11}></td>
-                    <td className="fw-bold" colSpan={2}>
-                      Sub Total
+                    <td className="text-end">
+                      {invoiceData.passengersInfo[
+                        index
+                      ].currentBasePurchasePrice?.toLocaleString('en-IN') ?? 0}
                     </td>
-                    <td className="text-end fw-bold">{subTotal}</td>
-                  </tr>
-                  <tr>
-                    <td colSpan={11}></td>
-                    <td
-                      className="fw-bold"
-                      colSpan={
-                        2
-                      }>{`Convenience Fee(${invoiceData.convenienceFeeRate}%)`}</td>
-                    <td className="text-end fw-bold">{convenienceFee}</td>
-                  </tr>
-                  <tr>
-                    <td colSpan={11}></td>
-                    <td className="fw-bold" colSpan={2}>
-                      Grand Total
+                    <td className="text-end">
+                      {invoiceData.passengersInfo[
+                        index
+                      ].currentTaxPurchasePrice?.toLocaleString('en-IN') ?? 0}
                     </td>
-                    <td className="text-end fw-bold">{grandTotal}</td>
+                    <td className="text-end">
+                      {invoiceData.passengersInfo[
+                        index
+                      ].currentMarkupAmount?.toLocaleString('en-IN') ?? 0}
+                      {markupType(index)}
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        onKeyDown={handleNumberInput}
+                        className="form-control table-input "
+                        disabled={!passengersInfo[index].isChecked}
+                        value={
+                          passengersInfo[index]?.increasedBasePurchasePrice ||
+                          ''
+                        }
+                        {...register(
+                          `passengersInfo.${index}.increasedBasePurchasePrice`,
+                          { valueAsNumber: true }
+                        )}
+                      />
+                      <div className="text-danger">
+                        {
+                          errors?.passengersInfo?.[index]
+                            ?.increasedBasePurchasePrice?.message
+                        }
+                      </div>
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        onKeyDown={handleNumberInput}
+                        className="form-control table-input"
+                        disabled={!passengersInfo[index].isChecked}
+                        value={
+                          passengersInfo[index]?.increasedTaxPurchasePrice || ''
+                        }
+                        {...register(
+                          `passengersInfo.${index}.increasedTaxPurchasePrice`,
+                          { valueAsNumber: true }
+                        )}
+                      />{' '}
+                      <div className="text-danger">
+                        {
+                          errors?.passengersInfo?.[index]
+                            ?.increasedTaxPurchasePrice?.message
+                        }
+                      </div>
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        onKeyDown={handleNumberInput}
+                        className="form-control table-input"
+                        disabled
+                        value={calculateIncreaseMarkup(index)}
+                        {...register(
+                          `passengersInfo.${index}.increasedMarkupAmount`,
+                          { valueAsNumber: true }
+                        )}
+                      />
+                      <div className="text-danger">
+                        {
+                          errors?.passengersInfo?.[index]?.increasedMarkupAmount
+                            ?.message
+                        }
+                      </div>
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        onKeyDown={handleNumberInput}
+                        className="form-control table-input"
+                        disabled={!passengersInfo[index].isChecked}
+                        value={passengersInfo[index]?.reissuePenalty || ''}
+                        {...register(`passengersInfo.${index}.reissuePenalty`, {
+                          valueAsNumber: true
+                        })}
+                      />
+                      <div className="text-danger">
+                        {
+                          errors?.passengersInfo?.[index]?.reissuePenalty
+                            ?.message
+                        }
+                      </div>
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        onKeyDown={handleNumberInput}
+                        className="form-control table-input"
+                        disabled={!passengersInfo[index].isChecked}
+                        value={passengersInfo[index]?.serviceCharge || ''}
+                        {...register(`passengersInfo.${index}.serviceCharge`, {
+                          valueAsNumber: true
+                        })}
+                      />
+                      <div className="text-danger">
+                        {
+                          errors?.passengersInfo?.[index]?.serviceCharge
+                            ?.message
+                        }
+                      </div>
+                    </td>
+                    <td className="text-end">
+                      {calculatePassengerTotal(index)}
+                    </td>
                   </tr>
-                </tbody>
-              </table>
-            </div>
+                ))}
+                <tr>
+                  <td style={{ height: '40px' }}></td>
+                </tr>
+                <tr>
+                  <td colSpan={11}></td>
+                  <td className="fw-bold" colSpan={2}>
+                    Sub Total
+                  </td>
+                  <td className="text-end fw-bold">{subTotal}</td>
+                </tr>
+                <tr>
+                  <td colSpan={11}></td>
+                  <td
+                    className="fw-bold"
+                    colSpan={
+                      2
+                    }>{`Convenience Fee(${invoiceData.convenienceFeeRate}%)`}</td>
+                  <td className="text-end fw-bold">{convenienceFee}</td>
+                </tr>
+                <tr>
+                  <td colSpan={11}></td>
+                  <td className="fw-bold" colSpan={2}>
+                    Grand Total
+                  </td>
+                  <td className="text-end fw-bold">{grandTotal}</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div className="d-flex gap-3 pt-3">
-            <h4>Remarks: </h4>
-            <textarea
-              rows={2}
-              type="text"
-              className="form-control table-input"
-              {...register('remarks')}
-            />
-          </div>
-          <div className="my-4 d-flex justify-content-end">
+        </div>
+        <div className="d-flex gap-3 pt-3">
+          <h4>Remarks: </h4>
+          <textarea
+            rows={2}
+            type="text"
+            className="form-control table-input"
+            {...register('remarks')}
+          />
+        </div>
+        <div className="my-4 d-flex justify-content-end">
+          <button
+            className="btn btn-primary me-2"
+            type="submit"
+            disabled={invoiceAddUpdateLoading}>
+            {invoiceId ? 'Update' : 'Save'}
+          </button>
+          {!invoiceId && (
             <button
-              className="btn btn-primary me-2"
-              type="submit"
-              disabled={invoiceAddUpdateLoading}>
-              {invoiceId ? 'Update' : 'Save'}
+              className="btn btn-danger"
+              type="button"
+              onClick={() => handleReset()}>
+              Reset
             </button>
-            {!invoiceId && (
-              <button
-                className="btn btn-danger"
-                type="button"
-                onClick={() => handleReset()}>
-                Reset
-              </button>
-            )}
-          </div>
-        </form>
-      )}
-    </Fragment>
-  );
+          )}
+        </div>
+      </form>
+    );
+  };
+
+  return <Fragment>{renderReissueInvoice()}</Fragment>;
 };
 
 export default ReIssueInvoiceV2;

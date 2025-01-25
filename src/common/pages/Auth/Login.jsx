@@ -122,8 +122,10 @@ const Login = () => {
             <div className="col-lg-12 text-center copyright-notice">
               <span>
                 © Copyright by{' '}
-                <strong className="text-primary">FirstTrip 2023</strong>. All
-                rights reserved.
+                <strong className="text-primary">
+                  FirstTrip {new Date().getFullYear()} .
+                </strong>{' '}
+                All rights reserved.
               </span>
             </div>
           </div>
