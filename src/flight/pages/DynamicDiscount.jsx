@@ -13,6 +13,7 @@ import TripDetailsInputs from '../components/Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../components/Common/TripDetailsRemarksStatus';
 import DynamicDiscountInputExtras from '../components/Flight/DynamicDiscount/DynamicDiscountInputExtras';
 import DynamicDiscountTable from '../components/Flight/DynamicDiscount/DynamicDiscountTable';
+import PromoCodeModal from '../components/Flight/DynamicDiscount/PromoCodeModal';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../components/SharedLayouts/Toaster';
 import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
@@ -144,6 +145,7 @@ const dynamicDiscountSchema = yup.object().shape({
       test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
     }),
   isActive: yup.boolean().required('isActive is required'),
+  isPromoCode: yup.boolean().required('Has Promo-Code is required'),
   remarks: yup
     .string()
     .notRequired()
@@ -161,6 +163,8 @@ const dynamicDiscountSchema = yup.object().shape({
 
 const DynamicDiscount = () => {
   const [discountForUpdateId, setDiscountForUpdateId] = useState(null);
+  const [openPromoModal, setOpenPromoModal] = useState(false);
+  const [idForUpdate, setIdForUpdate] = useState(null);
 
   // page and size for pagination
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -171,6 +175,9 @@ const DynamicDiscount = () => {
   const isFieldActive = (fieldName) => {
     return !!activeFields[fieldName];
   };
+
+  const handleOpenPromoModal = () => setOpenPromoModal(true);
+  const handleClosePromoModal = () => setOpenPromoModal(false);
 
   const toggleActiveField = (fieldName, value = null) => {
     setActiveFields((prev) => ({
@@ -218,7 +225,7 @@ const DynamicDiscount = () => {
   });
 
   const setFormValues = (data) => {
-    reset()
+    reset();
     const newFormValues = data ?? dynamicDiscountForUpdate;
     setActiveFields({
       'airlines-switch': Boolean(newFormValues?.airlineFlag !== 'None'),
@@ -424,6 +431,44 @@ const DynamicDiscount = () => {
                 />
 
                 <hr />
+                <div className="form-group mb-3 row">
+                  <label
+                    className="col-lg-4 col-form-label"
+                    htmlFor="isPromoCode">
+                    Promo Code?
+                  </label>
+                  <div className="col-lg-6">
+                    <div className="form-check form-switch">
+                      <Controller
+                        control={control}
+                        name="isPromoCode"
+                        defaultValue={true}
+                        render={({ field, fieldState: { error } }) => (
+                          <>
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              role="switch"
+                              id="isPromoCode"
+                              checked={field.value}
+                              {...field}
+                            />
+
+                            {!!error && (
+                              <p className="text-danger m-0">
+                                {error?.message}
+                              </p>
+                            )}
+                          </>
+                        )}
+                      />
+                      <label className="form-check-label" htmlFor="isPromoCode">
+                        Active
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
                 <DynamicDiscountInputExtras control={control} />
 
                 <TripDetailsRemarksStatus
@@ -451,9 +496,7 @@ const DynamicDiscount = () => {
                       <button
                         type="button"
                         className="btn btn-info"
-                        onClick={() =>
-                          handleReset(!discountForUpdateId)
-                        }>
+                        onClick={() => handleReset(!discountForUpdateId)}>
                         Reset
                       </button>
                     )}
@@ -480,6 +523,7 @@ const DynamicDiscount = () => {
             </div>
             <div className="card-body">
               <DynamicDiscountTable
+                setOpenPromoModal={setOpenPromoModal}
                 data={allDynamicDiscounts}
                 dataLoading={isAllDynamicDiscountsLoading}
                 page={page}
@@ -490,9 +534,16 @@ const DynamicDiscount = () => {
                   setDiscountForUpdateId(id);
                   reset();
                 }}
+                setIdForUpdate={setIdForUpdate}
                 refetch={refetchAllDynamicDiscounts}
                 discountForUpdateId={discountForUpdateId}
                 handleDuplicate={handleDuplicate}
+              />
+
+              <PromoCodeModal
+                updateId={idForUpdate}
+                openPromoModal={openPromoModal}
+                handleClosePromoModal={handleClosePromoModal}
               />
             </div>
           </div>
@@ -503,4 +554,3 @@ const DynamicDiscount = () => {
 };
 
 export default DynamicDiscount;
-
