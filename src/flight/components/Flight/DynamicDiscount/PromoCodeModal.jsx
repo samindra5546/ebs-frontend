@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Modal, Table } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
@@ -28,7 +29,22 @@ function PromoCodeModal({ openPromoModal, handleClosePromoModal, updateId }) {
   });
 
   // get blackout dates
-  
+  const { data: { data: promoCodeBlackoutDateData = {} } = {} } = useQuery(
+    [`/api/DynamicDiscount/GetBlackoutDateListData/${updateId}`],
+    {
+      enabled: !!updateId,
+      onSuccess: ({ data = {} }) => {
+        const cData = data?.map((d) => ({
+          date: d?.blackoutDate,
+          showDate: formatDatewithMonth(d?.blackoutDate)
+        }));
+        setTempTableData((prevState) => [...prevState, cData]);
+        console.log('s data', data);
+      }
+    }
+  );
+
+  console.log('promoCodeBlackoutDateData: ', promoCodeBlackoutDateData);
 
   // PUT mutation
   const {
@@ -56,6 +72,44 @@ function PromoCodeModal({ openPromoModal, handleClosePromoModal, updateId }) {
   const selectedFromDate = useWatch({ control, name: 'fromDate' });
   const selectedToDate = useWatch({ control, name: 'toDate' });
 
+  const addDataListHandler = () => {
+    {
+      const wFromDate = getValues('fromDate');
+      const wToDate = getValues('toDate');
+
+      const fromDate = new Date(wFromDate);
+      const toDate = new Date(wToDate);
+
+      const dateList = [];
+      let currentDate = new Date(fromDate);
+
+      if (toDate < currentDate) {
+        setError('toDate', {
+          type: 'custom',
+          message: "To date can't be smaller than from-date"
+        });
+      } else {
+        clearErrors('toDate');
+      }
+
+      while (currentDate <= toDate) {
+        dateList.push({
+          showDate: formatDatewithMonth(currentDate),
+          date: currentDate
+        });
+
+        currentDate.setDate(currentDate.getDate() + 1);
+      }
+
+      setTempTableData(
+        dateList?.map((dateL) => ({
+          ...dateL,
+          blackoutDate: dateL?.showDate
+        }))
+      );
+    }
+  };
+
   return (
     <Modal
       show={openPromoModal}
@@ -81,7 +135,6 @@ function PromoCodeModal({ openPromoModal, handleClosePromoModal, updateId }) {
                     name="fromDate"
                     control={control}
                   />
-                  {console.log('e', errors)}
                 </div>
               </div>
             </div>
@@ -103,43 +156,7 @@ function PromoCodeModal({ openPromoModal, handleClosePromoModal, updateId }) {
               <button
                 className="btn btn-primary w-100"
                 type="button"
-                onClick={() => {
-                  const wFromDate = getValues('fromDate');
-                  const wToDate = getValues('toDate');
-
-                  const fromDate = new Date(wFromDate);
-                  const toDate = new Date(wToDate);
-
-                  const dateList = [];
-                  let currentDate = new Date(fromDate);
-
-                  let sl = 1;
-
-                  if (toDate < currentDate) {
-                    setError('toDate', {
-                      type: 'custom',
-                      message: "To date can't be smaller than from-date"
-                    });
-                  } else {
-                    clearErrors('toDate');
-                  }
-
-                  while (currentDate <= toDate) {
-                    dateList.push({
-                      showDate: formatDatewithMonth(currentDate),
-                      date: currentDate
-                    });
-
-                    currentDate.setDate(currentDate.getDate() + 1);
-                  }
-
-                  setTempTableData(
-                    dateList?.map((dateL) => ({
-                      ...dateL,
-                      blackoutDate: dateL?.showDate
-                    }))
-                  );
-                }}>
+                onClick={addDataListHandler}>
                 Add
               </button>
             </div>
@@ -173,6 +190,7 @@ function PromoCodeModal({ openPromoModal, handleClosePromoModal, updateId }) {
                     <td>{tempData?.blackoutDate}</td>
                     <td>
                       <button
+                        type="button"
                         className="btn text-danger rounded border"
                         onClick={() => {
                           setTempTableData((prevState) => {
