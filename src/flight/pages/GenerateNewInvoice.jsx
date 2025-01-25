@@ -7,6 +7,7 @@ import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { convertHyphenatedToTitleCase } from '../../utilities/helperUtils';
 import ReIssueInvoiceV2 from '../components/BookingAndTicket/Invoices/ReIssueInvoiceV2';
 import RefundInvoiceV2 from '../components/BookingAndTicket/Invoices/RefundInvoiceV2';
+import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 
@@ -190,6 +191,9 @@ const GenerateNewInvoice = () => {
             </form>
           </div>
           <div>
+            {invoiceId &&
+              reissueInvoiceDataLoadingForUpdate &&
+              invoiceTypeFromParent === 2 && <CustomLoading />}
             {invoiceType === 1 && (
               <ReIssueInvoiceV2
                 invoiceData={reissueInvoiceData}
@@ -199,6 +203,9 @@ const GenerateNewInvoice = () => {
                 isLoadingUpdate={reissueInvoiceDataLoadingForUpdate}
               />
             )}
+            {invoiceId &&
+              refundInvoiceDataLoadingForUpdate &&
+              invoiceTypeFromParent === 3 && <CustomLoading />}
             {invoiceType === 2 && (
               <RefundInvoiceV2
                 invoiceData={refundInvoiceData}

@@ -90,7 +90,7 @@ const RefundInvoiceV2 = ({
       (subTotal * invoiceData.convenienceFeeRate) / 100
     );
 
-    const gTotal = subTotal + convenienceFee;
+    const gTotal = subTotal - convenienceFee;
 
     setSubTotal(subTotal);
     setConvenienceFee(convenienceFee);
