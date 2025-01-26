@@ -523,7 +523,7 @@ const DynamicDiscount = () => {
             </div>
             <div className="card-body">
               <DynamicDiscountTable
-                setOpenPromoModal={setOpenPromoModal}
+                handleOpenPromoModal={handleOpenPromoModal}
                 data={allDynamicDiscounts}
                 dataLoading={isAllDynamicDiscountsLoading}
                 page={page}
