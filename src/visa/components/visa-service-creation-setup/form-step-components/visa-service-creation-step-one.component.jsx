@@ -157,7 +157,7 @@ export const VisaServiceCreationStepOne = ({
   };
 
   const handleInheritFrom = (v) => {
-    setInheritedFromId(v?.value);
+    setInheritedFromId(v?.id);
     setValue('inheritFrom', v);
     setInheritFromChanged(false);
   };

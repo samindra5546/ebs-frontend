@@ -1,5 +1,5 @@
 import moment from 'moment';
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
@@ -73,15 +73,15 @@ const SpecialCouponSetup = () => {
         ),
       validFrom: yup
         .date()
-        .required('Check In from date is required')
-        .typeError('Check In from date is required')
+        .required('Check in from date is required')
+        .typeError('Check in from date is required')
         .test(
           'is-before-or-equal-validFrom',
           'Check in from date can not be greater than check in to date',
           function (validFrom) {
             const { validTo } = this.parent;
 
-            if (!validFrom || !validTo) return false;
+            if (!validFrom || !validTo) return true;
             return moment(validTo).isAfter(validFrom, 'day');
           }
         ),
@@ -91,11 +91,11 @@ const SpecialCouponSetup = () => {
         .typeError('Check in to date is required')
         .test(
           'is-after-or-equal-validTo',
-          'Check in to date can not be same as check in from date',
+          'Check in to date can not be less than check in from date',
           function (validTo) {
             const { validFrom } = this.parent;
 
-            if (!validFrom || !validTo) return false;
+            if (!validFrom || !validTo) return true;
             return moment(validTo).isAfter(validFrom, 'day');
           }
         ),
@@ -104,12 +104,12 @@ const SpecialCouponSetup = () => {
         .nullable()
         .test(
           'is-before-or-equal-activationStart',
-          'Reservation from date can not be greater than reservation to date',
+          'Reservation From date can not be greater than Reservation To date',
           function (activationStart) {
             const { activationEnd } = this.parent;
 
-            if (!activationStart || !activationEnd) return false;
-            return moment(activationEnd).isAfter(activationStart, 'day');
+            if (!activationStart || !activationEnd) return true;
+            return moment(activationEnd).isAfter(activationStart, 'minute');
           }
         ),
       activationEnd: yup
@@ -117,12 +117,11 @@ const SpecialCouponSetup = () => {
         .nullable()
         .test(
           'is-after-or-equal-activationEnd',
-          'Reservation from and to date can not be same',
+          'Reservation To date can not be less than Reservation From date',
           function (activationEnd) {
             const { activationStart } = this.parent;
-
-            if (!activationStart || !activationEnd) return false;
-            return moment(activationEnd).isAfter(activationStart, 'day');
+            if (!activationStart || !activationEnd) return true;
+            return moment(activationEnd).isAfter(activationStart, 'minute');
           }
         )
     })
@@ -157,6 +156,12 @@ const SpecialCouponSetup = () => {
     const { ...rest } = data;
     const newData = {
       ...rest,
+      validTo: data?.validTo
+        ? moment(data?.validTo).format('YYYY-MM-DD')
+        : null,
+      validFrom: data?.validFrom
+        ? moment(data?.validFrom).format('YYYY-MM-DD')
+        : null,
       activationStart: data?.activationStart ? data?.activationStart : null,
       activationEnd: data?.activationEnd ? data?.activationEnd : null
     };
@@ -168,10 +173,26 @@ const SpecialCouponSetup = () => {
     }
   };
 
-  const [validFromDate, activationStartDate] = useWatch({
-    name: ['validFrom', 'activationStart'],
-    control: control
-  });
+  const [validFromDate, validToDate, activationStartDate, activationEndDate] =
+    useWatch({
+      name: ['validFrom', 'validTo', 'activationStart', 'activationEnd'],
+      control: control
+    });
+
+  useEffect(() => {
+    if (validFromDate && validToDate) {
+      trigger(['validFrom', 'validTo']);
+    }
+    if (activationStartDate && activationEndDate) {
+      trigger(['activationStart', 'activationEnd']);
+    }
+  }, [
+    activationStartDate,
+    activationEndDate,
+    validFromDate,
+    validToDate,
+    trigger
+  ]);
 
   return (
     <Fragment>
@@ -206,7 +227,7 @@ const SpecialCouponSetup = () => {
                     control={control}
                     showTimeInput
                     min={couponId || isSubmitted ? null : new Date()}
-                    format="dd-MMM-yyyy - HH:mm"
+                    format="yyyy-MM-dd HH:mm"
                     isClearable
                     isOKEnabled
                   />
@@ -236,7 +257,7 @@ const SpecialCouponSetup = () => {
                         ? moment(activationStartDate).toDate()
                         : new Date()
                     }
-                    format="dd-MMM-yyyy - HH:mm"
+                    format="yyyy-MM-dd HH:mm"
                     isClearable
                     isOKEnabled
                   />
@@ -261,10 +282,7 @@ const SpecialCouponSetup = () => {
                     label="Check In From"
                     isRequired
                     control={control}
-                    showTimeInput
                     min={couponId || isSubmitted ? null : new Date()}
-                    format="dd-MMM-yyyy - HH:mm"
-                    isOKEnabled
                   />
                 </div>
               </div>
@@ -287,14 +305,11 @@ const SpecialCouponSetup = () => {
                     label="Check In To"
                     isRequired
                     control={control}
-                    showTimeInput
                     min={
                       validFromDate
                         ? moment(validFromDate).toDate()
                         : new Date()
                     }
-                    format="dd-MMM-yyyy - HH:mm"
-                    isOKEnabled
                   />
                 </div>
               </div>
@@ -337,3 +352,4 @@ const SpecialCouponSetup = () => {
 };
 
 export default SpecialCouponSetup;
+
