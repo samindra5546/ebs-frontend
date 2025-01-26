@@ -6,7 +6,7 @@ import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
-import logo from '../../../images/logo/logo-new.svg';
+import logo from '../../../images/logo/logo-full.svg';
 import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import {
   clearLocalStorage,
@@ -122,10 +122,8 @@ const Login = () => {
             <div className="col-lg-12 text-center copyright-notice">
               <span>
                 © Copyright by{' '}
-                <strong className="text-primary">
-                  FirstTrip {new Date().getFullYear()} .
-                </strong>{' '}
-                All rights reserved.
+                <strong className="text-primary">FirstTrip 2023</strong>. All
+                rights reserved.
               </span>
             </div>
           </div>

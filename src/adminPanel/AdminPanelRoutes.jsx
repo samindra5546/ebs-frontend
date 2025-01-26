@@ -15,9 +15,6 @@ const HotDeals = lazy(() => import('./pages/HotDeals.jsx'));
 const SpecialOffer = lazy(() => import('./pages/SpecialOffer.jsx'));
 const HolidayPackages = lazy(() => import('./pages/HolidayPackages.jsx'));
 const EmailTemplate = lazy(() => import('./pages/EmailTemplate.jsx'));
-const PromotionalNotification = lazy(
-  () => import('./pages/PromotionalNotification.jsx')
-);
 const HeroBanner = lazy(() => import('./pages/HeroBanner.jsx'));
 const SMSTemplate = lazy(() => import('./pages/SMSTemplate.jsx'));
 const PaymentMethod = lazy(() => import('./pages/PaymentMethod.jsx'));
@@ -126,10 +123,6 @@ const AdminPanelRoutes = [
   {
     path: 'email-template',
     element: <EmailTemplate />
-  },
-  {
-    path: 'promotional-notification',
-    element: <PromotionalNotification />
   },
   {
     path: 'sms-template',
