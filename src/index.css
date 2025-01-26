@@ -90,7 +90,6 @@ tfoot th {
   border-bottom: 5px solid var(--primary); /* Change 'border-top' to 'border-bottom' */
 }
 
-
 .react-datepicker-wrapper {
   width: 100%;
 }
@@ -110,3 +109,7 @@ input[type='number'] {
   font-weight: bolder;
 }
 
+.custom-modal-width .modal-dialog {
+  max-width: 10px; /* Set your desired width */
+  background-color: red;
+}
