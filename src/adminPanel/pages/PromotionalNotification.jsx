@@ -10,7 +10,6 @@ import ImageInputController from '../../common/components/FormComponents/ImageIn
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
-import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
@@ -33,9 +32,9 @@ const PromotionalNotification = () => {
   const { ImageConfiguration = {} } = useConfigurationContext();
 
   const PromotionalNotificationImageWidth =
-    ImageConfiguration?.PromotionalNotificationImageWidth;
+    ImageConfiguration?.PromotionalNotificationImageUrlWidth;
   const PromotionalNotificationImageWidthHeight =
-    ImageConfiguration?.PromotionalNotificationImageWidthHeight;
+    ImageConfiguration?.PromotionalNotificationImageUrlHeight;
 
   const payload = { pageNumber: page, pageSize: size, name: searchParam };
 
@@ -186,10 +185,7 @@ const PromotionalNotification = () => {
       mode: 'onChange',
       resolver: yupResolver(
         notificationId ? notifaction_update_schema : notification_create_schema
-      ),
-      defaultValues: {
-        isNotificationSent: false
-      }
+      )
     });
 
   const onSubmit = (data) => {
@@ -215,7 +211,6 @@ const PromotionalNotification = () => {
     setValue('scheduledTime', data.scheduledTime);
     setValue('message', data.message);
     setValue('image', data.bannerUrl);
-    setValue('isNotificationSent', data.isNotificationSent);
     setFocus('name');
 
     window.scrollTo({
@@ -239,22 +234,6 @@ const PromotionalNotification = () => {
       }
     },
     {
-      name: 'scheduledTime',
-      required: true,
-      controller: DatePickerController,
-      inputProps: {
-        min: new Date()
-      }
-    },
-    {
-      name: 'isNotificationSent',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No'
-      }
-    },
-    {
       name: 'message',
       required: true,
       controller: TextAreaInputController,
@@ -270,6 +249,14 @@ const PromotionalNotification = () => {
       inputProps: {
         recommendation: `(Recommended size: Width: ${PromotionalNotificationImageWidth}px X Height: ${PromotionalNotificationImageWidthHeight}px)`,
         aspectRatio: 6 / 2
+      }
+    },
+    {
+      name: 'scheduledTime',
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        min: new Date()
       }
     }
   ];
