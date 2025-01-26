@@ -43,7 +43,9 @@ const ConfigurationProvider = ({ children }) => {
         CommonSupplierImageUrlHeight: '200',
         CommonSupplierImageUrlWidth: '200',
         BankInfoEmiImageUrlHeight: '200',
-        BankInfoEmiImageUrlWidth: '200'
+        BankInfoEmiImageUrlWidth: '200',
+        PromotionalNotificationImageUrlHeight: '1024',
+        PromotionalNotificationImageUrlWidth: '1024'
       }
     }
   } = useQuery(
