@@ -212,7 +212,7 @@ const InvoicePreview = ({
                 <td colSpan={10}></td>
                 <td className="fw-bold" colSpan={2}>
                   Convenience Fee
-                  {`(${filteredReissueInvoiceData.convenienceFeeRate}%)`}
+                  {`(${filteredReissueInvoiceData.convenienceFeeRate}%)(+)`}
                 </td>
                 <td className="text-end fw-bold">
                   {filteredReissueInvoiceData.convenienceFeeAmount?.toLocaleString(
@@ -235,6 +235,11 @@ const InvoicePreview = ({
           </table>
         </div>
         <p>Remarks: {filteredReissueInvoiceData?.remarks || 'N/A'}</p>
+        <p className="text-red">
+          Total = Increase Base + Increase Tax + Increase Markup + Reissue
+          Penalty + Service Charge <br />
+          Grand Total = Sub Total + Convenience Fee
+        </p>
       </div>
     );
   };
@@ -367,7 +372,7 @@ const InvoicePreview = ({
                 <td colSpan={8}></td>
                 <td className="fw-bold" colSpan={2}>
                   Convenience Fee
-                  {`(${refundInvoiceData.convenienceFeeRate}%)`}
+                  {`(${refundInvoiceData.convenienceFeeRate}%)(-)`}
                 </td>
                 <td className="text-end fw-bold">
                   {refundInvoiceData.convenienceFeeAmount?.toLocaleString(
@@ -378,7 +383,7 @@ const InvoicePreview = ({
               <tr>
                 <td colSpan={8}></td>
                 <td className="fw-bold" colSpan={2}>
-                  Grand Total
+                  Refund Amount
                 </td>
                 <td className="text-end fw-bold">
                   {refundInvoiceData?.grandTotal?.toLocaleString('en-IN')}
@@ -388,6 +393,11 @@ const InvoicePreview = ({
           </table>
         </div>
         <p>Remarks: {refundInvoiceData?.remarks || 'N/A'}</p>
+        <p className="text-red">
+          Total = Base Fare + Tax + Markup - Discount - Refund Penalty - Service
+          Charge <br />
+          Refund Amount = Sub Total - Convenience Fee
+        </p>
       </div>
     );
   };

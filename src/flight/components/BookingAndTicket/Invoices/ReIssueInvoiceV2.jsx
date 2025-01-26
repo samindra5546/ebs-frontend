@@ -513,7 +513,7 @@ const ReIssueInvoiceV2 = ({
                     className="fw-bold"
                     colSpan={
                       2
-                    }>{`Convenience Fee(${invoiceData.convenienceFeeRate}%)`}</td>
+                    }>{`Convenience Fee(${invoiceData.convenienceFeeRate}%)(+)`}</td>
                   <td className="text-end fw-bold">
                     {convenienceFee?.toLocaleString('en-IN')}
                   </td>
@@ -555,6 +555,12 @@ const ReIssueInvoiceV2 = ({
             Reset
           </button>
         </div>
+
+        <p className="text-red mt-4">
+          Total = Increase Base + Increase Tax + Increase Markup + Reissue
+          Penalty + Service Charge <br />
+          Grand Total = Sub Total + Convenience Fee
+        </p>
       </form>
     );
   };

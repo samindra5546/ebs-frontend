@@ -66,12 +66,7 @@ const PromotionalNotificationTable = ({
       }
     },
     {
-      field: 'message',
-      renderCell: ({ value }) => {
-        return value
-          ? value?.replace(/<[^>]*>|&[a-z0-9#]+;/gi, ' ').slice(0, 15) + '...'
-          : 'N/A';
-      }
+      field: 'message'
     },
     {
       headerName: 'Image',
