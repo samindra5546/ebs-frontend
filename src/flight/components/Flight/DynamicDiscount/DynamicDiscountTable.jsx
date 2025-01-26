@@ -11,8 +11,10 @@ const DynamicDiscountTable = ({
   page,
   size,
   updateHandler,
+  setIdForUpdate,
   discountForUpdateId,
-  handleDuplicate
+  handleDuplicate,
+  handleOpenPromoModal
 }) => {
   const columns = [
     {
@@ -67,11 +69,37 @@ const DynamicDiscountTable = ({
         )
     },
     {
+      field: 'isPromoCode',
+      headerName: 'Promo Code',
+      renderCell: ({ value }) =>
+        value ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> Active
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> Inactive
+          </div>
+        )
+    },
+    {
       field: 'actions',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
+          {row?.isPromoCode && (
+            <button
+              title="Set Blackout Date"
+              onClick={() => {
+                handleOpenPromoModal();
+                setIdForUpdate(row?.id);
+              }}
+              className="btn btn-info shadow btn-xs sharp me-1">
+              <i className="fa-solid fa-calendar"></i>
+            </button>
+          )}
+
           <PermissionWrapper componentCode={FlightComponentCode?.Update}>
             <button
               onClick={() => updateHandler(row?.id)}

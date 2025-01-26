@@ -491,7 +491,7 @@ const ReIssueInvoiceV2 = ({
                       </div>
                     </td>
                     <td className="text-end">
-                      {calculatePassengerTotal(index)}
+                      {calculatePassengerTotal(index)?.toLocaleString('en-IN')}
                     </td>
                   </tr>
                 ))}
@@ -503,7 +503,9 @@ const ReIssueInvoiceV2 = ({
                   <td className="fw-bold" colSpan={2}>
                     Sub Total
                   </td>
-                  <td className="text-end fw-bold">{subTotal}</td>
+                  <td className="text-end fw-bold">
+                    {subTotal?.toLocaleString('en-IN')}
+                  </td>
                 </tr>
                 <tr>
                   <td colSpan={11}></td>
@@ -511,15 +513,19 @@ const ReIssueInvoiceV2 = ({
                     className="fw-bold"
                     colSpan={
                       2
-                    }>{`Convenience Fee(${invoiceData.convenienceFeeRate}%)`}</td>
-                  <td className="text-end fw-bold">{convenienceFee}</td>
+                    }>{`Convenience Fee(${invoiceData.convenienceFeeRate}%)(+)`}</td>
+                  <td className="text-end fw-bold">
+                    {convenienceFee?.toLocaleString('en-IN')}
+                  </td>
                 </tr>
                 <tr>
                   <td colSpan={11}></td>
                   <td className="fw-bold" colSpan={2}>
                     Grand Total
                   </td>
-                  <td className="text-end fw-bold">{grandTotal}</td>
+                  <td className="text-end fw-bold">
+                    {grandTotal?.toLocaleString('en-IN')}
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -549,6 +555,12 @@ const ReIssueInvoiceV2 = ({
             Reset
           </button>
         </div>
+
+        <p className="text-red mt-4">
+          Total = Increase Base + Increase Tax + Increase Markup + Reissue
+          Penalty + Service Charge <br />
+          Grand Total = Sub Total + Convenience Fee
+        </p>
       </form>
     );
   };

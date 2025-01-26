@@ -203,17 +203,21 @@ const InvoicePreview = ({
                   Sub Total
                 </td>
                 <td className="text-end fw-bold">
-                  {filteredReissueInvoiceData?.subTotal}
+                  {filteredReissueInvoiceData?.subTotal?.toLocaleString(
+                    'en-IN'
+                  )}
                 </td>
               </tr>
               <tr>
                 <td colSpan={10}></td>
                 <td className="fw-bold" colSpan={2}>
                   Convenience Fee
-                  {`(${filteredReissueInvoiceData.convenienceFeeRate}%)`}
+                  {`(${filteredReissueInvoiceData.convenienceFeeRate}%)(+)`}
                 </td>
                 <td className="text-end fw-bold">
-                  {filteredReissueInvoiceData.convenienceFeeAmount}
+                  {filteredReissueInvoiceData.convenienceFeeAmount?.toLocaleString(
+                    'en-IN'
+                  )}
                 </td>
               </tr>
               <tr>
@@ -222,13 +226,20 @@ const InvoicePreview = ({
                   Grand Total
                 </td>
                 <td className="text-end fw-bold">
-                  {filteredReissueInvoiceData?.grandTotal}
+                  {filteredReissueInvoiceData?.grandTotal?.toLocaleString(
+                    'en-IN'
+                  )}
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
         <p>Remarks: {filteredReissueInvoiceData?.remarks || 'N/A'}</p>
+        <p className="text-red">
+          Total = Increase Base + Increase Tax + Increase Markup + Reissue
+          Penalty + Service Charge <br />
+          Grand Total = Sub Total + Convenience Fee
+        </p>
       </div>
     );
   };
@@ -354,32 +365,39 @@ const InvoicePreview = ({
                   Sub Total
                 </td>
                 <td className="text-end fw-bold">
-                  {refundInvoiceData?.subTotal}
+                  {refundInvoiceData?.subTotal?.toLocaleString('en-IN')}
                 </td>
               </tr>
               <tr>
                 <td colSpan={8}></td>
                 <td className="fw-bold" colSpan={2}>
                   Convenience Fee
-                  {`(${refundInvoiceData.convenienceFeeRate}%)`}
+                  {`(${refundInvoiceData.convenienceFeeRate}%)(-)`}
                 </td>
                 <td className="text-end fw-bold">
-                  {refundInvoiceData.convenienceFeeAmount}
+                  {refundInvoiceData.convenienceFeeAmount?.toLocaleString(
+                    'en-IN'
+                  )}
                 </td>
               </tr>
               <tr>
                 <td colSpan={8}></td>
                 <td className="fw-bold" colSpan={2}>
-                  Grand Total
+                  Refund Amount
                 </td>
                 <td className="text-end fw-bold">
-                  {refundInvoiceData?.grandTotal}
+                  {refundInvoiceData?.grandTotal?.toLocaleString('en-IN')}
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
         <p>Remarks: {refundInvoiceData?.remarks || 'N/A'}</p>
+        <p className="text-red">
+          Total = Base Fare + Tax + Markup - Discount - Refund Penalty - Service
+          Charge <br />
+          Refund Amount = Sub Total - Convenience Fee
+        </p>
       </div>
     );
   };
