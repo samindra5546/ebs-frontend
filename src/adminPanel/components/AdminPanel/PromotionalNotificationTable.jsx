@@ -94,20 +94,6 @@ const PromotionalNotificationTable = ({
         )
     },
     {
-      field: 'isNotificationSent',
-      bodyClasses: 'text-center ',
-      renderCell: ({ value }) =>
-        value ? (
-          <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-success me-1"></i> Yes
-          </div>
-        ) : (
-          <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-danger me-1"></i> No
-          </div>
-        )
-    },
-    {
       field: 'actions',
       headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
