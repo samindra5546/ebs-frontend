@@ -364,7 +364,7 @@ const RefundInvoiceV2 = ({
                       </div>
                     </td>
                     <td className="text-end">
-                      {calculatePassengerTotal(index)}
+                      {calculatePassengerTotal(index)?.toLocaleString('en-IN')}
                     </td>
                   </tr>
                 ))}
@@ -374,17 +374,23 @@ const RefundInvoiceV2 = ({
                 <tr>
                   <td colSpan={9}></td>
                   <td className="fw-bold">Sub Total</td>
-                  <td className="text-end fw-bold">{subTotal}</td>
+                  <td className="text-end fw-bold">
+                    {subTotal?.toLocaleString('en-IN')}
+                  </td>
                 </tr>
                 <tr>
                   <td colSpan={9}></td>
                   <td className="fw-bold">{`Convenience Fee(${invoiceData.convenienceFeeRate}%)`}</td>
-                  <td className="text-end fw-bold">{convenienceFee}</td>
+                  <td className="text-end fw-bold">
+                    {convenienceFee?.toLocaleString('en-IN')}
+                  </td>
                 </tr>
                 <tr>
                   <td colSpan={9}></td>
                   <td className="fw-bold">Grand Total</td>
-                  <td className="text-end fw-bold">{grandTotal}</td>
+                  <td className="text-end fw-bold">
+                    {grandTotal?.toLocaleString('en-IN')}
+                  </td>
                 </tr>
               </tbody>
             </table>
