@@ -184,11 +184,9 @@ function PromoCodeModal({
               </tr>
             </thead>
 
-            <tbody>
-              {blackoutDateListIsLoading && (
-                <TableLoaderSkeleton rowCount={3} />
-              )}
+            {blackoutDateListIsLoading && <TableLoaderSkeleton rowCount={6} />}
 
+            <tbody>
               {!blackoutDateListIsLoading && !(tempTableData?.length > 0) && (
                 <tr>
                   <td colSpan={3}>
