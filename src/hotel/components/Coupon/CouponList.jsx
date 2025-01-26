@@ -12,9 +12,10 @@ import {
   WithToolTip
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
-import { dateFormatterWithTime } from '../../../shared/utils/dateFormatter';
-
-// import { dateFormatterWithTime } from '../../../shared/utils/dateFormatter';
+import {
+  dateFormatterWithoutTime,
+  dateFormatterWithTime
+} from '../../../shared/utils/dateFormatter';
 
 const CouponList = () => {
   const { data, isLoading, refetch } = useGetQuery(
@@ -141,7 +142,7 @@ const CouponList = () => {
                     <>
                       <i className="fa-regular fa-calendar text-secondary"></i>
                       <span>
-                        {dateFormatterWithTime(row.original.validFrom)}
+                        {dateFormatterWithoutTime(row.original.validFrom)}
                       </span>
                     </>
                   )}
@@ -155,7 +156,9 @@ const CouponList = () => {
                     <>
                       <i className="text-secondary fa-solid fa-calendar"></i>
 
-                      <span>{dateFormatterWithTime(row.original.validTo)}</span>
+                      <span>
+                        {dateFormatterWithoutTime(row.original.validTo)}
+                      </span>
                     </>
                   )}
                 </div>
@@ -201,3 +204,4 @@ const CouponList = () => {
 };
 
 export default CouponList;
+
