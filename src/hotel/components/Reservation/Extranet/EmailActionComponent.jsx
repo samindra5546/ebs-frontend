@@ -7,14 +7,14 @@ import CustomModal from '../../../../shared/components/CustomModal';
 //import { schema } from './ReservationValidation';
 import { usePostMutation } from '../../../../shared/api/Mutations';
 
-export const EmailActionComponent = ({ data, refetch }) => {
+export const EmailActionComponent = ({ data }) => {
   const { id, isCustomerEmailFailed,isSupplierEmailFailed  } = data;
   const [showModal, setShowModal] = useState(false);
 
   const {
     mutate: PostCancelMutation,
   } = usePostMutation(`/bookings/${id}/emails`, {
-    onSuccess: (response) => {
+    onSuccess: () => {
       setShowModal(false); 
     }
   });

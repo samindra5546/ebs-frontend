@@ -77,7 +77,7 @@ const StepThree = ({
           startTime: rest?.startTime
             ? moment(rest.startTime, 'HH:mm').format('h:mm A')
             : null,
-          endTime: rest?.startTime
+          endTime: rest?.endTime
             ? moment(rest.endTime, 'HH:mm').format('h:mm A')
             : null,
           itineraryElementIds: itineraryElements?.map(
