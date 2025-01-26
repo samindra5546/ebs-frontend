@@ -12,16 +12,15 @@ export const ReservationModal = ({
   editData,
   setShowModal,
   editDataId,
-  refetch
+  fetchSearchResults
 }) => {
-  const { mutate: PutBookingMutation } = useHotelPatch(
-    `/bookings/${editDataId}`,
-    {
-      onSuccess: (response) => {
+  const { mutate: PutBookingMutation, isLoading: isUpdatingBooking } =
+    useHotelPatch(`/bookings/${editDataId}`, {
+      onSuccess: () => {
+        fetchSearchResults();
         setShowModal(false);
       }
-    }
-  );
+    });
 
   const { handleSubmit, control } = useHookForm({
     resolver: yupResolver(hotelReferenceSchema)
@@ -122,7 +121,10 @@ export const ReservationModal = ({
           </Col>
           <Row className="mt-4">
             <Col className="d-flex justify-content-end gap-4">
-              <Button variant="secondary" type="submit">
+              <Button
+                disabled={isUpdatingBooking}
+                variant="secondary"
+                type="submit">
                 Update
               </Button>
             </Col>
