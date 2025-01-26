@@ -45,15 +45,13 @@ const PromotionalNotificationTable = ({
     {
       field: 'id',
       headerName: 'SL',
-      headerClasses: 'w-5 text-center sticky-col-left',
-      bodyClasses: 'text-center fw-bold sticky-col-left',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
       field: 'name',
-      headerName: 'Name',
-      headerClasses: ' sticky-col-left',
-      bodyClasses: ' sticky-col-left'
+      headerName: 'Name'
     },
     {
       field: 'targetUserName',
@@ -91,20 +89,6 @@ const PromotionalNotificationTable = ({
           </div>
         ) : (
           <span>Not Available</span>
-        )
-    },
-    {
-      field: 'isNotificationSent',
-      bodyClasses: 'text-center ',
-      renderCell: ({ value }) =>
-        value ? (
-          <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-success me-1"></i> Yes
-          </div>
-        ) : (
-          <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-danger me-1"></i> No
-          </div>
         )
     },
     {
