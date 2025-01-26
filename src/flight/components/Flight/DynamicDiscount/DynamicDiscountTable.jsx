@@ -14,7 +14,7 @@ const DynamicDiscountTable = ({
   setIdForUpdate,
   discountForUpdateId,
   handleDuplicate,
-  setOpenPromoModal
+  handleOpenPromoModal
 }) => {
   const columns = [
     {
@@ -91,8 +91,8 @@ const DynamicDiscountTable = ({
           {row?.isPromoCode && (
             <button
               title="Set Blackout Date"
-              onClick={(e) => {
-                setOpenPromoModal(e);
+              onClick={() => {
+                handleOpenPromoModal();
                 setIdForUpdate(row?.id);
               }}
               className="btn btn-info shadow btn-xs sharp me-1">

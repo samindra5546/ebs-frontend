@@ -1,10 +1,13 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Modal, Table } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
+import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 
 function PromoCodeModal({
   openPromoModal,
@@ -19,25 +22,29 @@ function PromoCodeModal({
     defaultValues: {
       fromDate: new Date(),
       toDate: new Date()
-    }
+    },
+    resolver: yupResolver(
+      yup.object().shape({
+        fromDate: yup.string().required('From Date is required!'),
+        toDate: yup.string().required('To Date is required!')
+      })
+    )
   });
 
   // get blackout dates
-  const { data: { data: promoCodeBlackoutDateData = {} } = {} } = useQuery(
-    [`/api/DynamicDiscount/GetBlackoutDateListData/${updateId}`],
-    {
-      enabled: !!updateId,
-      onSuccess: ({ data = {} }) => {
-        const cData = data?.map((d) => ({
-          showDate: formatDatewithMonth(d?.blackoutDate),
-          blackoutDate: new Date(
-            new Date(d?.blackoutDate)?.setHours(0, 0, 0, 0)
-          )
-        }));
-        setTempTableData(formatDateArray(cData));
-      }
+  const {
+    data: { data: promoCodeBlackoutDateData = {} } = {},
+    isLoading: blackoutDateListIsLoading
+  } = useQuery([`/api/DynamicDiscount/GetBlackoutDateListData/${updateId}`], {
+    enabled: !!updateId,
+    onSuccess: ({ data = {} }) => {
+      const cData = data?.map((d) => ({
+        showDate: formatDatewithMonth(d?.blackoutDate),
+        blackoutDate: new Date(new Date(d?.blackoutDate)?.setHours(0, 0, 0, 0))
+      }));
+      setTempTableData(formatDateArray(cData));
     }
-  );
+  });
 
   // PUT mutation
   const {
@@ -73,7 +80,7 @@ function PromoCodeModal({
     );
 
   const addDataListHandler = () => {
-    const fromDate = new Date(selectedFromDate); 
+    const fromDate = new Date(selectedFromDate);
     const toDate = new Date(selectedToDate);
 
     const dateList = [];
@@ -178,7 +185,11 @@ function PromoCodeModal({
             </thead>
 
             <tbody>
-              {!(tempTableData?.length > 0) && (
+              {blackoutDateListIsLoading && (
+                <TableLoaderSkeleton rowCount={3} />
+              )}
+
+              {!blackoutDateListIsLoading && !(tempTableData?.length > 0) && (
                 <tr>
                   <td colSpan={3}>
                     <div className="text-danger text-center w-100 mx-auto py-1 px-2 font-w500 fs-16 d-inline-block">
@@ -188,7 +199,8 @@ function PromoCodeModal({
                 </tr>
               )}
 
-              {tempTableData?.length > 0 &&
+              {!blackoutDateListIsLoading &&
+                tempTableData?.length > 0 &&
                 tempTableData?.map((tempData, index) => (
                   <tr key={index}>
                     <td>{index + 1}</td>
