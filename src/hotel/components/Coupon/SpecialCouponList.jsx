@@ -7,9 +7,14 @@ import {
   ActiveInactive,
   CreateOrBackToList,
   DeleteAction,
-  EditAction
+  EditAction,
+  WithToolTip
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
+import {
+  dateFormatterWithoutTime,
+  dateFormatterWithTime
+} from '../../../shared/utils/dateFormatter';
 
 // import { dateFormatterWithTime } from '../../../shared/utils/dateFormatter';
 
@@ -58,24 +63,82 @@ const SpecialCouponList = () => {
       header: () => <span>Max discount</span>
     },
     {
-      key: 'activationStart',
-      header: () => <span>Reservation from</span>
-      // cell: (p) => dateFormatterWithTime(p.getValue())
+      key: 'activation',
+      header: () => <span>Reservation From/ Reservation To</span>,
+      cell: ({ row }) => {
+        return (
+          <div>
+            <div>
+              <WithToolTip text="Reservation From">
+                <div className="d-flex gap-2 align-items-center justify-content-center">
+                  {row?.original?.activationStart && (
+                    <>
+                      <i className="fa-regular fa-calendar text-secondary"></i>
+                      <span>
+                        {dateFormatterWithTime(row.original.activationStart)}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </WithToolTip>
+            </div>
+            <div className="mt-2">
+              <WithToolTip text="Reservation To">
+                <div className="d-flex gap-2 align-items-center justify-content-center">
+                  {row?.original?.activationEnd && (
+                    <>
+                      <i className="text-secondary fa-solid fa-calendar"></i>
+
+                      <span>
+                        {dateFormatterWithTime(row.original.activationEnd)}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </WithToolTip>
+            </div>
+          </div>
+        );
+      }
     },
     {
-      key: 'activationEnd',
-      header: () => <span>Reservation to</span>
-      // cell: (p) => dateFormatterWithTime(p.getValue())
-    },
-    {
-      key: 'validFrom',
-      header: () => <span>Check In From</span>
-      // cell: (p) => dateFormatterWithTime(p.getValue())
-    },
-    {
-      key: 'validTo',
-      header: () => <span>Check In To</span>
-      // cell: (p) => dateFormatterWithTime(p.getValue())
+      key: 'valid',
+      header: () => <span>Check-in from/ Check-in To</span>,
+      cell: ({ row }) => {
+        return (
+          <div>
+            <div>
+              <WithToolTip text="Check-in from">
+                <div className="d-flex gap-2 align-items-center justify-content-center">
+                  {row?.original?.validFrom && (
+                    <>
+                      <i className="fa-regular fa-calendar text-secondary"></i>
+                      <span>
+                        {dateFormatterWithoutTime(row.original.validFrom)}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </WithToolTip>
+            </div>
+            <div className="mt-2">
+              <WithToolTip text="Check-in To">
+                <div className="d-flex gap-2 align-items-center justify-content-center">
+                  {row?.original?.validTo && (
+                    <>
+                      <i className="text-secondary fa-solid fa-calendar"></i>
+
+                      <span>
+                        {dateFormatterWithoutTime(row.original.validTo)}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </WithToolTip>
+            </div>
+          </div>
+        );
+      }
     },
     {
       key: 'isAllowWithCoupon',
@@ -111,3 +174,4 @@ const SpecialCouponList = () => {
 };
 
 export default SpecialCouponList;
+
