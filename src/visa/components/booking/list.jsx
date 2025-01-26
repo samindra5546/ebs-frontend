@@ -233,12 +233,18 @@ const VisaBookingList = () => {
     {
       name: 'fromDate',
       label: 'From Date',
-      type: 'date'
+      type: 'date',
+      fieldProps: {
+        disabled: !isDateSelected
+      }
     },
     {
       name: 'toDate',
       label: 'To Date',
-      type: 'date'
+      type: 'date',
+      fieldProps: {
+        disabled: !isDateSelected
+      }
     }
   ];
 
@@ -302,3 +308,4 @@ const VisaBookingList = () => {
 };
 
 export default VisaBookingList;
+

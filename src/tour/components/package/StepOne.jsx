@@ -708,17 +708,18 @@ const StepOne = ({
                       name={`videoLinks.${index}.linkUrl`}
                     />
 
-                    <button
-                      type="button"
-                      className="btn btn-danger shadow btn-xs sharp position-absolute top-50"
-                      style={{
-                        right: '1.4rem',
-                        transform: 'translateY(-50%)'
-                      }}
-                      onClick={() => remove(index)}
-                      disabled={mainArr.length === 1}>
-                      <i className="fa fa-trash"></i>
-                    </button>
+                    {mainArr?.length > 1 && (
+                      <button
+                        type="button"
+                        className="btn btn-danger shadow btn-xs sharp position-absolute top-50"
+                        style={{
+                          right: '1.4rem',
+                          transform: 'translateY(-50%)'
+                        }}
+                        onClick={() => remove(index)}>
+                        <i className="fa fa-trash"></i>
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>

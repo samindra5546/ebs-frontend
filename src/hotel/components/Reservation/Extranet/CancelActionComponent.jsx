@@ -11,7 +11,7 @@ import useHookForm from '../../../../shared/hooks/useHookForm';
 import { schema } from './ReservationValidation';
 import { usePutMutation } from '../../../../shared/api/Mutations';
 
-export const CancelActionComponent = ({ data, refetch }) => {
+export const CancelActionComponent = ({ data }) => {
   const { id, cancellationReason } = data;
   const [showModal, setShowModal] = useState(false);
 
@@ -29,7 +29,7 @@ export const CancelActionComponent = ({ data, refetch }) => {
   const {
     mutate: PutCancelMutation,
   } = usePutMutation(`/bookings/${id}/cancellation`, {
-    onSuccess: (response) => {
+    onSuccess: () => {
       setShowModal(false);
     }
   });
