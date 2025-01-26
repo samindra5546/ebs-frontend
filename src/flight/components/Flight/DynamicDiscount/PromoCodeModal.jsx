@@ -6,21 +6,15 @@ import DatePickerController from '../../../../common/components/FormComponents/D
 import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 
-function PromoCodeModal({ openPromoModal, handleClosePromoModal, updateId }) {
+function PromoCodeModal({
+  openPromoModal,
+  handleClosePromoModal,
+  updateId,
+  setIdForUpdate
+}) {
   const [tempTableData, setTempTableData] = useState([]);
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    getValues,
-    setValue,
-    setFocus,
-    watch,
-    setError,
-    clearErrors,
-    formState: { errors }
-  } = useForm({
+  const { control, handleSubmit, reset, setError, clearErrors } = useForm({
     mode: 'onChange',
     defaultValues: {
       fromDate: new Date(),
@@ -35,16 +29,15 @@ function PromoCodeModal({ openPromoModal, handleClosePromoModal, updateId }) {
       enabled: !!updateId,
       onSuccess: ({ data = {} }) => {
         const cData = data?.map((d) => ({
-          date: d?.blackoutDate,
-          showDate: formatDatewithMonth(d?.blackoutDate)
+          showDate: formatDatewithMonth(d?.blackoutDate),
+          blackoutDate: new Date(
+            new Date(d?.blackoutDate)?.setHours(0, 0, 0, 0)
+          )
         }));
-        setTempTableData((prevState) => [...prevState, cData]);
-        console.log('s data', data);
+        setTempTableData(formatDateArray(cData));
       }
     }
   );
-
-  console.log('promoCodeBlackoutDateData: ', promoCodeBlackoutDateData);
 
   // PUT mutation
   const {
@@ -53,6 +46,8 @@ function PromoCodeModal({ openPromoModal, handleClosePromoModal, updateId }) {
   } = useFlightUpdate({
     endpoint: '/api/DynamicDiscount/UpdateBlackoutDates',
     onSuccess: () => {
+      reset();
+      setIdForUpdate(null);
       setTempTableData(null);
       handleClosePromoModal();
     }
@@ -62,7 +57,7 @@ function PromoCodeModal({ openPromoModal, handleClosePromoModal, updateId }) {
     const payload = {
       id: updateId,
       blackoutDates: [
-        ...(tempTableData?.map((data) => ({ date: data?.date })) || [])
+        ...(tempTableData?.map((data) => ({ date: data?.blackoutDate })) || [])
       ]
     };
 
@@ -72,42 +67,48 @@ function PromoCodeModal({ openPromoModal, handleClosePromoModal, updateId }) {
   const selectedFromDate = useWatch({ control, name: 'fromDate' });
   const selectedToDate = useWatch({ control, name: 'toDate' });
 
+  const formatDateArray = (dateArray) =>
+    dateArray?.sort(
+      (a, b) => a?.blackoutDate?.getTime() - b?.blackoutDate?.getTime()
+    );
+
   const addDataListHandler = () => {
-    {
-      const wFromDate = getValues('fromDate');
-      const wToDate = getValues('toDate');
+    const fromDate = new Date(selectedFromDate); 
+    const toDate = new Date(selectedToDate);
 
-      const fromDate = new Date(wFromDate);
-      const toDate = new Date(wToDate);
+    const dateList = [];
+    let currentDate = new Date(fromDate);
 
-      const dateList = [];
-      let currentDate = new Date(fromDate);
-
-      if (toDate < currentDate) {
-        setError('toDate', {
-          type: 'custom',
-          message: "To date can't be smaller than from-date"
-        });
-      } else {
-        clearErrors('toDate');
-      }
-
-      while (currentDate <= toDate) {
-        dateList.push({
-          showDate: formatDatewithMonth(currentDate),
-          date: currentDate
-        });
-
-        currentDate.setDate(currentDate.getDate() + 1);
-      }
-
-      setTempTableData(
-        dateList?.map((dateL) => ({
-          ...dateL,
-          blackoutDate: dateL?.showDate
-        }))
-      );
+    if (toDate < currentDate) {
+      setError('toDate', {
+        type: 'custom',
+        message: "To date can't be smaller than from-date"
+      });
+    } else {
+      clearErrors('toDate');
     }
+
+    while (currentDate <= toDate) {
+      dateList.push({
+        showDate: formatDatewithMonth(currentDate),
+        blackoutDate: new Date(currentDate?.setHours(0, 0, 0, 0))
+      });
+
+      currentDate.setDate(currentDate.getDate() + 1);
+    }
+
+    const calculateFinalDate = (prevState) => {
+      return [
+        ...(prevState || []),
+        ...(dateList?.filter(
+          (date) => !prevState?.some((ps) => ps?.showDate === date?.showDate)
+        ) || [])
+      ];
+    };
+
+    setTempTableData((prevState) =>
+      formatDateArray(calculateFinalDate(prevState))
+    );
   };
 
   return (
@@ -115,9 +116,13 @@ function PromoCodeModal({ openPromoModal, handleClosePromoModal, updateId }) {
       show={openPromoModal}
       centered={'center'}
       size={'xl'}
-      onHide={handleClosePromoModal}>
+      onHide={() => {
+        handleClosePromoModal();
+        setIdForUpdate(null);
+        reset();
+      }}>
       <Modal.Header closeButton>
-        <Modal.Title>Promo Code Blackout Date:</Modal.Title>
+        <Modal.Title>Blackout Date:</Modal.Title>
       </Modal.Header>
 
       <Modal.Body>
@@ -187,7 +192,7 @@ function PromoCodeModal({ openPromoModal, handleClosePromoModal, updateId }) {
                 tempTableData?.map((tempData, index) => (
                   <tr key={index}>
                     <td>{index + 1}</td>
-                    <td>{tempData?.blackoutDate}</td>
+                    <td>{tempData?.showDate}</td>
                     <td>
                       <button
                         type="button"
@@ -195,8 +200,7 @@ function PromoCodeModal({ openPromoModal, handleClosePromoModal, updateId }) {
                         onClick={() => {
                           setTempTableData((prevState) => {
                             return prevState?.filter(
-                              (ps) =>
-                                ps?.blackoutDate !== tempData?.blackoutDate
+                              (ps) => ps?.showDate !== tempData?.showDate
                             );
                           });
                         }}>

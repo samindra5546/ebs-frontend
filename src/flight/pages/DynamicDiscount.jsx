@@ -541,6 +541,7 @@ const DynamicDiscount = () => {
               />
 
               <PromoCodeModal
+                setIdForUpdate={setIdForUpdate}
                 updateId={idForUpdate}
                 openPromoModal={openPromoModal}
                 handleClosePromoModal={handleClosePromoModal}
