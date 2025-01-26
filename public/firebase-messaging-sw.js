@@ -29,23 +29,18 @@ self?.addEventListener('notificationclick', (event) => {
 });
 
 // Push event handling
-self.addEventListener('push', async (event) => {
+self.addEventListener('push', (event) => {
   try {
-    const payload = event.data?.json();
-    if (!payload) return;
-
-    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const sentClientIds = new Set();
-    for (const client of clients) {
-      try {
-        if (client?.id && !sentClientIds.has(client.id)) {
-          client.postMessage({ type: 'push-notification', payload });
-          sentClientIds.add(client.id);
-        }
-      } catch (clientError) {
-        console.error(`Error sending message to client ${client?.id}:`, clientError);
-      }
-    }
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clients) => {
+        clients.forEach((client) => {
+          client.postMessage({
+            type: 'push-notification',
+            payload: event.data?.json()
+          });
+        });
+      });
   } catch (error) {
     console.error('Error handling push event:', error);
   }
