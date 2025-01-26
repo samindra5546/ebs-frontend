@@ -7,6 +7,7 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 import useAdminPanelDelete from '../../hooks/useAdminPanelDelete';
 
 const PromotionalNotificationTable = ({
@@ -55,7 +56,10 @@ const PromotionalNotificationTable = ({
       bodyClasses: ' sticky-col-left'
     },
     {
-      field: 'targetUserName'
+      field: 'targetUserName',
+      renderCell: ({ value }) => {
+        return convertToTitleCase(value) ?? 'N/A';
+      }
     },
     {
       field: 'scheduledTime',
