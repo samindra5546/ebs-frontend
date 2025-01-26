@@ -1,12 +1,13 @@
-// NB: Do not remove commented code
-
 import React, { forwardRef, useMemo } from 'react';
 import Barcode from 'react-barcode';
 import FirstTripLogoRed from '../../../../../images/logo/firsttrip-red-logo.png';
 import { invoiceDateFormatter } from '../../../../../utilities/dateFormatter';
+import BaggageAllowence from './Common/BaggageAllowence';
 import ContactUser from './Common/ContactUser';
+import FlightItinenary from './Common/FlightItinenary';
 import NoticeForTravellers from './Common/NoticeForTravellers';
 import OrderForTicketRefund from './Common/OrderForTicketRefund';
+import PassengerInfo from './Common/PassengerInfo';
 import SectionHeader from './Common/SectionHeader';
 
 const TicketRefundInvoiceTemplate = ({ ticketData = {} }, ref) => {
@@ -16,15 +17,10 @@ const TicketRefundInvoiceTemplate = ({ ticketData = {} }, ref) => {
         <div className="row">
           <div className="col-6 d-flex flex-column align-items-start">
             <div className="brand-logo-container">
-              <img
-                height={43}
-                width={197}
-                src={FirstTripLogoRed}
-                alt="brand-logo"
-              />
+              <img height={43} width={197} src={FirstTripLogoRed} alt="brand-logo" />
             </div>
             <table className="mt-3">
-              <thead className="d-none">
+              <thead className='d-none'>
                 <tr>
                   <th></th>
                 </tr>
@@ -65,8 +61,8 @@ const TicketRefundInvoiceTemplate = ({ ticketData = {} }, ref) => {
               />
 
               <div className="d-flex justify-content-end align-items-center gap-3">
-                <h6 className="fw-normal mb-0">PNR</h6>
-                <h3 className="text-black mb-0">{ticketData?.pnr ?? 'N/A'}</h3>
+              <h6 className="fw-normal mb-0">PNR</h6>
+              <h3 className="text-black mb-0">{ticketData?.pnr ?? 'N/A'}</h3>
               </div>
             </div>
             <h3 className="font-w600 text-accent">Flights</h3>
@@ -74,12 +70,12 @@ const TicketRefundInvoiceTemplate = ({ ticketData = {} }, ref) => {
         </div>
 
         {/* Passenger Info */}
-        {/* {!!ticketData?.passengerInfos?.length && (
+        {!!ticketData?.passengerInfos?.length && (
           <div className="break-avoid">
             <SectionHeader headerText="Passenger Info" />
             <PassengerInfo passengerList={ticketData?.passengerInfos} />
           </div>
-        )} */}
+        )}
 
         {/* B2C User contact */}
         {!!ticketData?.contact?.email && (
@@ -90,11 +86,11 @@ const TicketRefundInvoiceTemplate = ({ ticketData = {} }, ref) => {
         )}
 
         {/* Flight Itinerary */}
-        {/* <div className="break-avoid">
+        <div className="break-avoid">
           <SectionHeader headerText="Itinerary" />
-        </div> */}
+        </div>
 
-        {/* <div className="break-avoid">
+        <div className="break-avoid">
           {ticketData?.itineraries?.map((item, idx) => {
             return (
               !!item?.itinerarySegmentName &&
@@ -113,12 +109,12 @@ const TicketRefundInvoiceTemplate = ({ ticketData = {} }, ref) => {
               )
             );
           })}
-        </div> */}
+        </div>
 
         {/* Baggage Allowance */}
-        {/* {!!ticketData?.itineraries?.length && (
+        {!!ticketData?.itineraries?.length && (
           <BaggageAllowence flightSegmentData={ticketData?.itineraries} />
-        )} */}
+        )}
 
         {/* Order Details */}
         <div className="break-avoid">

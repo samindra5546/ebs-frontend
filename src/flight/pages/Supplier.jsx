@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -150,7 +150,7 @@ const Supplier = () => {
       airlines: yup
         .array()
         .when('airlinePreferenceType', (value, schema) =>
-          !!value[0] && (isAggreator || isGds)
+          value[0] && (isAggreator || isGds)
             ? schema.min(1, 'Airlines is required')
             : schema.notRequired()
         ),
@@ -185,22 +185,9 @@ const Supplier = () => {
     .required();
 
   // Module submit form
-  const {
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    watch,
-    control,
-    clearErrors
-  } = useForm({
+  const { handleSubmit, setValue, setFocus, reset, watch, control } = useForm({
     mode: 'onChange',
     resolver: yupResolver(supplierSchema)
-  });
-
-  const selectedAirlinePreferenceType = useWatch({
-    control,
-    name: 'airlinePreferenceType'
   });
 
   const isAggreator = watch('supplierType') === aggreator;
@@ -213,18 +200,6 @@ const Supplier = () => {
     }
   }, [isAggreator, isGds, supplierId]);
 
-  useEffect(() => {
-    if (watch('airlinePreferenceType') === 0) {
-      setValue('airlines', []);
-    }
-  }, [watch('airlinePreferenceType')]);
-
-  useEffect(() => {
-    if (!selectedAirlinePreferenceType) {
-      clearErrors('airlines');
-    }
-  }, [selectedAirlinePreferenceType]);
-
   const onSubmit = (data) => {
     if (supplierId) {
       data.id = supplierId;
@@ -232,19 +207,13 @@ const Supplier = () => {
         watch('supplierType') === aggreator
           ? {
               ...data,
-              supplierType: parseInt(data.supplierType),
-              ...(watch('airlinePreferenceType') === 0 && {
-                airlinePreferenceType: null
-              })
+              supplierType: parseInt(data.supplierType)
             }
           : {
               ...data,
               supplierType: parseInt(data.supplierType),
               feesType: '',
-              feesValue: 0,
-              ...(watch('airlinePreferenceType') === 0 && {
-                airlinePreferenceType: null
-              })
+              feesValue: 0
             }
       );
     }
@@ -253,32 +222,24 @@ const Supplier = () => {
   const setFormValues = (data) => {
     reset();
     setSupplierId(data?.id);
-    setValue('name', data?.name);
-    setValue('description', data?.description);
-    setValue('isActive', data?.isActive);
-    setValue('feesType', `${data?.feesType}`);
-    setValue('feesValue', data?.feesValue);
-    setValue('supplierType', `${data?.supplierType}`);
-    setValue('commonSupplierId', `${data?.commonSupplierId}`);
-    setValue('supplierCode', `${data?.supplierCode}`);
-    setValue('supplierShortCode', `${data?.supplierShortCode}`);
-    setValue('airlinePreferenceType', data?.airlinePreferenceType ?? 0);
-    setValue('airlines', data?.airlines);
-    setValue('supplierColorCode', `${data?.supplierColorCode}`);
+    setValue('name', data.name);
+    setValue('description', data.description);
+    setValue('isActive', data.isActive);
+    setValue('feesType', `${data.feesType}`);
+    setValue('feesValue', data.feesValue);
+    setValue('supplierType', `${data.supplierType}`);
+    setValue('commonSupplierId', `${data.commonSupplierId}`);
+    setValue('supplierCode', `${data.supplierCode}`);
+    setValue('supplierShortCode', `${data.supplierShortCode}`);
+    setValue('airlinePreferenceType', data.airlinePreferenceType);
+    setValue('airlines', data.airlines);
+    setValue('supplierColorCode', `${data.supplierColorCode}`);
     setFocus('name');
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop
     });
   };
-
-  const airlniesPreferenceTypesOptions = [
-    { id: 0, name: 'Select' },
-    ...airlinesPreferenceTypes.map((st) => ({
-      id: st?.id,
-      name: st?.name
-    }))
-  ];
 
   const formInputs = [
     {
@@ -359,12 +320,11 @@ const Supplier = () => {
       controller: ReactSelectInputController,
       hideField: !(isGds || isAggreator),
       inputProps: {
-        options: airlniesPreferenceTypesOptions,
-        defaultValue: 0
+        options: airlinesPreferenceTypes
       }
     },
     {
-      label: 'Airlines',
+      label: 'Airline Preference',
       name: 'airlines',
       hideField: !(isGds || isAggreator),
       controller: ReactSelectInputController,

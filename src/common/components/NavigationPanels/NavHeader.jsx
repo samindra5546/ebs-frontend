@@ -3,8 +3,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 //images
-import logo1 from '../../../images/logo/logo-new.svg';
-import logo2 from '../../../images/logo/logo-small-white.svg';
+import logo2 from '../../../images/logo/logo-mini.svg';
+import logo1 from '../../../images/logo/logo-white.png';
 
 // theme context
 // import { ThemeContext } from "../../../../context/ThemeContext";
@@ -32,7 +32,7 @@ const NavHeader = () => {
         <img
           src={!toggle ? logo1 : logo2}
           className={
-            !toggle ? `width-180 img-fluid mt-4` : `width-40 img-fluid`
+            !toggle ? `width-180 img-fluid mt-1` : `width-40 img-fluid`
           }
           alt=""
           style={{ transitionDuration: '0.8s' }}
