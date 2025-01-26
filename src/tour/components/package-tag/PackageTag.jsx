@@ -268,7 +268,6 @@ export const PackageTag = () => {
                             xl
                             title="Tag Identifier"
                             id="tagIdentifierId"
-                            required
                           />
                         </div>
                         <div className="col-lg-6">
@@ -276,6 +275,7 @@ export const PackageTag = () => {
                             hideLabel
                             name="tagIdentifierId"
                             control={control}
+                            isClearable={true}
                             options={tagIdentifierList?.map((item) => ({
                               label: item?.name,
                               value: item?.id

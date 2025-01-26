@@ -113,11 +113,6 @@ const CustomDatePicker = ({
 
 const handleInputValueChange = (value) => {
   return value
-    ? new Date(value.getTime() - value.getTimezoneOffset())
-        .toISOString()
-        .slice(0, 19)
-        .concat('Z')
-    : null;
 };
 
 const getInputValue = (fieldValue) => {

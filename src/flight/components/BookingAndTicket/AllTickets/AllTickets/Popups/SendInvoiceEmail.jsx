@@ -7,7 +7,6 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { exportPdfToBase64Async } from '../../../../../../utilities/exportPdfUtils';
 import useFlightCreate from '../../../../../hooks/useFlightCreate';
-import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import DynamicInvoiceByType from '../../../../Common/ReportTemplates/DynamicInvoiceByType';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 import EmailConfigurations from './EmailConfigurations';
@@ -67,31 +66,12 @@ const SendInvoiceEmail = ({
     onSettled: () => setIsMailSending(false)
   });
 
-  const { mutate: emailEticketMutationForReissue } = useFlightUpdate({
-    endpoint: '/api/Email/SendEmailForReissue',
-    isMultiPart: true,
-    onSuccess: () => {
-      handleClose();
-    },
-    onSettled: () => setIsMailSending(false)
-  });
-
   const handleEmailSend = async (data) => {
     setIsMailSending(true);
     data['base64Data'] = await exportPdfToBase64Async(printRef);
     data['to'] = data?.to?.map((e) => e?.value);
     data['cc'] = data?.cc?.map((e) => e?.value);
     data['base64FileName'] = `Invoice ID ${bookingInvoiceId}`;
-
-    if (invoiceTypeId === 2) {
-      data['invoiceId'] = bookingInvoiceId;
-      emailEticketMutationForReissue(
-        toFormData(data, {
-          separator: 'bracket'
-        })
-      );
-      return;
-    }
 
     emailEticketMutation(
       toFormData(data, {
