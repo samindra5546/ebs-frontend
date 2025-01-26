@@ -203,7 +203,9 @@ const InvoicePreview = ({
                   Sub Total
                 </td>
                 <td className="text-end fw-bold">
-                  {filteredReissueInvoiceData?.subTotal}
+                  {filteredReissueInvoiceData?.subTotal?.toLocaleString(
+                    'en-IN'
+                  )}
                 </td>
               </tr>
               <tr>
@@ -213,7 +215,9 @@ const InvoicePreview = ({
                   {`(${filteredReissueInvoiceData.convenienceFeeRate}%)`}
                 </td>
                 <td className="text-end fw-bold">
-                  {filteredReissueInvoiceData.convenienceFeeAmount}
+                  {filteredReissueInvoiceData.convenienceFeeAmount?.toLocaleString(
+                    'en-IN'
+                  )}
                 </td>
               </tr>
               <tr>
@@ -222,7 +226,9 @@ const InvoicePreview = ({
                   Grand Total
                 </td>
                 <td className="text-end fw-bold">
-                  {filteredReissueInvoiceData?.grandTotal}
+                  {filteredReissueInvoiceData?.grandTotal?.toLocaleString(
+                    'en-IN'
+                  )}
                 </td>
               </tr>
             </tbody>
@@ -354,7 +360,7 @@ const InvoicePreview = ({
                   Sub Total
                 </td>
                 <td className="text-end fw-bold">
-                  {refundInvoiceData?.subTotal}
+                  {refundInvoiceData?.subTotal?.toLocaleString('en-IN')}
                 </td>
               </tr>
               <tr>
@@ -364,7 +370,9 @@ const InvoicePreview = ({
                   {`(${refundInvoiceData.convenienceFeeRate}%)`}
                 </td>
                 <td className="text-end fw-bold">
-                  {refundInvoiceData.convenienceFeeAmount}
+                  {refundInvoiceData.convenienceFeeAmount?.toLocaleString(
+                    'en-IN'
+                  )}
                 </td>
               </tr>
               <tr>
@@ -373,7 +381,7 @@ const InvoicePreview = ({
                   Grand Total
                 </td>
                 <td className="text-end fw-bold">
-                  {refundInvoiceData?.grandTotal}
+                  {refundInvoiceData?.grandTotal?.toLocaleString('en-IN')}
                 </td>
               </tr>
             </tbody>
