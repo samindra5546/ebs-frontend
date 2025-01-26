@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect, useRef, useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { FormProvider, useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CustomLoader from '../../../flight/components/SharedLayouts/Loader';
 import {
@@ -20,7 +20,7 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
-import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
+import PointsOfInterest from '../point-of-interest';
 import locationSetupSchema from './LocationSchema';
 import LocationTagSorts from './LocationTagSorts';
 
@@ -59,21 +59,19 @@ export const LocationSetup = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   // Location submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    reset,
-    control,
-    watch,
-    setError,
-    clearErrors,
-    formState: { errors }
-  } = useForm({
+  const methods = useForm({
     mode: 'all',
     resolver: yupResolver(locationSetupSchema),
     defaultValues: initialFormData
   });
+
+  const {
+    setValue,
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors }
+  } = methods;
 
   // location create mutation
   const { mutate: locationCreateMutate, isLoading: locationCreateLoading } =
@@ -368,7 +366,15 @@ export const LocationSetup = () => {
     }
   };
 
-  if (isLoading) return <CustomLoader />;
+  if (isLoading)
+    return (
+      <div className="w-100 h-100 min-vh-100 d-flex justify-content-center align-items-center">
+        <div className="d-flex flex-column p-5 bg-white rounded-lg">
+          <CustomLoader />
+          <p className="my-3 fs-4">Loading Setup...</p>
+        </div>
+      </div>
+    );
 
   return (
     <>
@@ -381,19 +387,20 @@ export const LocationSetup = () => {
         <CreateOrBackToList path="/location-list" type={'list'} />
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <div ref={inputFormRef} />
+      <FormProvider {...methods}>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <div ref={inputFormRef} />
 
-        <div className="row">
-          <div className="col-lg-12">
-            <div className="card">
-              <AppCardHeader
-                title={`${locationSetupId ? 'Update' : 'Create'} Location Info`}
-              />
+          <div className="row">
+            <div className="col-lg-12">
+              <div className="card">
+                <AppCardHeader
+                  title={`${locationSetupId ? 'Update' : 'Create'} Location Info`}
+                />
 
-              <div className="card-body">
-                <div className="form-validation">
-                  {/* <div className="form-group mb-3 row col-lg-8">
+                <div className="card-body">
+                  <div className="form-validation">
+                    {/* <div className="form-group mb-3 row col-lg-8">
                     <CustomInput
                       isRequired
                       position="3/9"
@@ -405,275 +412,269 @@ export const LocationSetup = () => {
                     />
                   </div> */}
 
-                  <div className="row col-lg-12">
-                    <div className="col-lg-6">
-                      <div className="form-group mb-3 row">
-                        <CustomInput
-                          isRequired
-                          position="4/8"
-                          name="locationName"
-                          control={control}
-                          label="Location Name"
-                          placeholder="Enter location name"
-                          handleChange={handleCountryChange}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="col-lg-6">
-                      <div className="form-group mb-3 row">
-                        <CustomInput
-                          isRequired
-                          position="4/8"
-                          name="locationCode"
-                          control={control}
-                          label="Location Code"
-                          placeholder="Enter location code"
-                          // handleChange={handleCountryChange}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="form-group mb-3 row col-lg-12">
-                      <CustomInput
-                        position="2/10"
-                        isMultiline
-                        name="description"
-                        control={control}
-                        label="Description"
-                        placeholder="Write Location description here"
-                        handleChange={handleCountryChange}
-                      />
-                    </div>
-
                     <div className="row col-lg-12">
                       <div className="col-lg-6">
                         <div className="form-group mb-3 row">
-                          <CustomSelect
+                          <CustomInput
                             isRequired
-                            name="countryId"
+                            position="4/8"
+                            name="locationName"
                             control={control}
-                            label="Location Country"
-                            placeholder="Select Country"
-                            options={
-                              countryResponse?.length > 0
-                                ? countryResponse?.map((item) => ({
-                                    label: item?.name,
-                                    value: item?.id
-                                  }))
-                                : []
-                            }
+                            label="Location Name"
+                            placeholder="Enter location name"
                             handleChange={handleCountryChange}
                           />
                         </div>
                       </div>
+
                       <div className="col-lg-6">
                         <div className="form-group mb-3 row">
-                          <CustomAdvanceSelect
+                          <CustomInput
                             isRequired
+                            position="4/8"
+                            name="locationCode"
                             control={control}
-                            name="cityId"
-                            label="City"
-                            options={cityResponse}
-                            placeholder="Select A City"
-                            // inlineLabel={false}
-
-                            // conditions={{
-                            //   getOptionLabel: (option) => option?.label,
-                            //   getOptionValue: (option) => option?.value,
-                            //   isClearable: true
-                            // }}
+                            label="Location Code"
+                            placeholder="Enter location code"
+                            // handleChange={handleCountryChange}
                           />
                         </div>
                       </div>
                     </div>
 
+                    <div>
+                      <div className="form-group mb-3 row col-lg-12">
+                        <CustomInput
+                          position="2/10"
+                          isMultiline
+                          name="description"
+                          control={control}
+                          label="Description"
+                          placeholder="Write Location description here"
+                          handleChange={handleCountryChange}
+                        />
+                      </div>
+
+                      <div className="row col-lg-12">
+                        <div className="col-lg-6">
+                          <div className="form-group mb-3 row">
+                            <CustomSelect
+                              isRequired
+                              name="countryId"
+                              control={control}
+                              label="Location Country"
+                              placeholder="Select Country"
+                              options={
+                                countryResponse?.length > 0
+                                  ? countryResponse?.map((item) => ({
+                                      label: item?.name,
+                                      value: item?.id
+                                    }))
+                                  : []
+                              }
+                              handleChange={handleCountryChange}
+                            />
+                          </div>
+                        </div>
+                        <div className="col-lg-6">
+                          <div className="form-group mb-3 row">
+                            <CustomAdvanceSelect
+                              isRequired
+                              control={control}
+                              name="cityId"
+                              label="City"
+                              options={cityResponse}
+                              placeholder="Select A City"
+                              // inlineLabel={false}
+
+                              // conditions={{
+                              //   getOptionLabel: (option) => option?.label,
+                              //   getOptionValue: (option) => option?.value,
+                              //   isClearable: true
+                              // }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="row col-lg-12">
+                        <div className="col-xl-6">
+                          <div className="form-group mb-3 row">
+                            <CustomInput
+                              name="localLanguage"
+                              control={control}
+                              label="Language"
+                              placeholder="Enter Local Language"
+                            />
+                          </div>
+                        </div>
+                        <div className="col-xl-6">
+                          <div className="form-group mb-3 row">
+                            <CustomInput
+                              name="weather"
+                              control={control}
+                              label="Weather Information"
+                              placeholder="Enter Weather Information"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                     <div className="row col-lg-12">
                       <div className="col-xl-6">
                         <div className="form-group mb-3 row">
                           <CustomInput
-                            name="localLanguage"
+                            name="latitude"
                             control={control}
-                            label="Language"
-                            placeholder="Enter Local Language"
+                            label="Latitude"
+                            placeholder="Enter Latitude"
                           />
                         </div>
                       </div>
                       <div className="col-xl-6">
                         <div className="form-group mb-3 row">
                           <CustomInput
-                            name="weather"
+                            name="longitude"
                             control={control}
-                            label="Weather Information"
-                            placeholder="Enter Weather Information"
+                            label="Longitude"
+                            placeholder="Enter Longitude"
                           />
                         </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="row col-lg-12">
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <CustomInput
-                          name="latitude"
+                    <div className="row col-lg-12">
+                      <div className="col-xl-6">
+                        <div className="form-group mb-3 row">
+                          <CustomInput
+                            isRequired
+                            name="locationMapLink"
+                            control={control}
+                            label="Location Map Link"
+                            placeholder="Enter Map Link"
+                          />
+                        </div>
+                      </div>
+                      <div className="col-xl-6">
+                        <div className="form-group mb-3 row">
+                          <CustomInput
+                            name="localCurrency"
+                            control={control}
+                            label="Local Currency"
+                            placeholder="Enter Local Currency"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="row">
+                      <div className="row col-lg-6">
+                        <div className="col-lg-4">
+                          <FormLabel required={true} title="Location Image" />
+                        </div>
+                        <div className="col-lg-8">
+                          <ImageDropzone
+                            control={control}
+                            aspectRatioInfo={'16/9'}
+                            registerName={`locationImage.file`}
+                            setValue={setValue}
+                            accept={{
+                              'image/jpeg': [],
+                              'image/png': [],
+                              'image/webp': [],
+                              'image/svg': ['.svg']
+                            }}
+                            filePathName={`locationImage.path`}
+                            widthInfo={'300px'}
+                          />
+                        </div>
+                      </div>
+                      <div className="row col-lg-6 mx-1">
+                        <CustomConfirmationCheck
+                          label="Status"
+                          name="isActive"
+                          type="switch"
                           control={control}
-                          label="Latitude"
-                          placeholder="Enter Latitude"
+                          inlineLabel={true}
+                          // hideLabel={true}
+                          isSwitchSingleItem={true}
+                          defaultValue={true}
+                          options={[
+                            { label: 'Active', value: true },
+                            { label: 'Inactive', value: false }
+                          ]}
+                          fieldName="location"
                         />
                       </div>
                     </div>
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <CustomInput
-                          name="longitude"
-                          control={control}
-                          label="Longitude"
-                          placeholder="Enter Longitude"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <div className="row col-lg-12">
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <CustomInput
-                          isRequired
-                          name="locationMapLink"
-                          control={control}
-                          label="Location Map Link"
-                          placeholder="Enter Map Link"
-                        />
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <CustomInput
-                          name="localCurrency"
-                          control={control}
-                          label="Local Currency"
-                          placeholder="Enter Local Currency"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <div className="row">
-                    <div className="row col-lg-6">
-                      <div className="col-lg-4">
-                        <FormLabel required={true} title="Location Image" />
-                      </div>
-                      <div className="col-lg-8">
-                        <ImageDropzone
-                          control={control}
-                          aspectRatioInfo={'16/9'}
-                          registerName={`locationImage.file`}
-                          setValue={setValue}
-                          accept={{
-                            'image/jpeg': [],
-                            'image/png': [],
-                            'image/webp': [],
-                            'image/svg': ['.svg']
-                          }}
-                          filePathName={`locationImage.path`}
-                          widthInfo={'300px'}
-                        />
-                      </div>
-                    </div>
-                    <div className="row col-lg-6 mx-1">
-                      <CustomConfirmationCheck
-                        label="Status"
-                        name="isActive"
-                        type="switch"
-                        control={control}
-                        inlineLabel={true}
-                        // hideLabel={true}
-                        isSwitchSingleItem={true}
-                        defaultValue={true}
-                        options={[
-                          { label: 'Active', value: true },
-                          { label: 'Inactive', value: false }
-                        ]}
-                        fieldName="location"
+
+                    <div
+                      className={`row border border-1 rounded pb-0 pt-2 ${
+                        locationTagSorts.length > 0 ? '' : 'd-none'
+                      }`}>
+                      <LocationTagSorts
+                        locationTagSorts={locationTagSorts}
+                        tagIdentifierResponse={tagIdentifierResponse}
                       />
                     </div>
-                  </div>
-
-                  <div
-                    className={`row border border-1 rounded pb-0 pt-2 ${
-                      locationTagSorts.length > 0 ? '' : 'd-none'
-                    }`}>
-                    <LocationTagSorts
-                      locationTagSorts={locationTagSorts}
-                      tagIdentifierResponse={tagIdentifierResponse}
-                    />
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div ref={inputFormRef} />
+          <div ref={inputFormRef} />
 
-        <div className="card">
-          <AppCardHeader
-            className="border"
-            title={`${locationSetupId ? 'Update' : 'Create'} Point of Interest`}>
-            <div className="form-check form-switch">
-              <input
-                onChange={poiToggleHandler}
-                id="isActive"
-                className="form-check-input"
-                role="switch"
-                type="checkbox"
-                checked={togglePointOfInterest}
-              />
-            </div>
-          </AppCardHeader>
+          <div className="card">
+            <AppCardHeader
+              className="border"
+              title={`${locationSetupId ? 'Update' : 'Create'} Point of Interest`}>
+              <div className="form-check form-switch">
+                <input
+                  onChange={poiToggleHandler}
+                  id="isActive"
+                  className="form-check-input"
+                  role="switch"
+                  type="checkbox"
+                  checked={togglePointOfInterest}
+                />
+              </div>
+            </AppCardHeader>
 
-          {/* fragment for points of interest */}
+            {/* fragment for points of interest */}
 
-          {togglePointOfInterest && (
-            <div className="form-group mb-3 row mt-2">
-              <PointsOfInterest
-                setAddPoi={setTogglePointOfInterest}
-                errors={errors}
-                clearErrors={clearErrors}
-                setError={setError}
-                register={register}
-                setValue={setValue}
-                watch={watch}
-                control={control}
-                fields={fields}
-                append={append}
-                remove={remove}
-              />
-            </div>
-          )}
-        </div>
-
-        <div className="form-group mb-3 row gap-2">
-          <div className="col-lg-8 ms-auto d-flex justify-content-end gap-1">
-            <CustomSubmit
-              isUpdateMood={locationSetupId}
-              isLoading={locationCreateLoading || locationUpdateLoading}
-              onReset={() => {
-                updateHandler(initialFormData);
-                if (!locationSetupId) {
-                  setTogglePointOfInterest(false);
-                  reset(initialData);
-                }
-              }}
-              disableButton={Object.keys(errors).length > 0}
-              onUpdate={() => {
-                navigate('/location-list');
-              }}
-            />
+            {togglePointOfInterest && (
+              <div className="form-group mb-3 row mt-2">
+                <PointsOfInterest
+                  setAddPoi={setTogglePointOfInterest}
+                  control={control}
+                  fields={fields}
+                  append={append}
+                  remove={remove}
+                />
+              </div>
+            )}
           </div>
-        </div>
-      </form>
+
+          <div className="form-group mb-3 row gap-2">
+            <div className="col-lg-8 ms-auto d-flex justify-content-end gap-1">
+              <CustomSubmit
+                isUpdateMood={locationSetupId}
+                isLoading={locationCreateLoading || locationUpdateLoading}
+                onReset={() => {
+                  updateHandler(initialFormData);
+                  if (!locationSetupId) {
+                    setTogglePointOfInterest(false);
+                    reset(initialData);
+                  }
+                }}
+                disableButton={Object.keys(errors).length > 0}
+                onUpdate={() => {
+                  navigate('/location-list');
+                }}
+              />
+            </div>
+          </div>
+        </form>
+      </FormProvider>
     </>
   );
 };
-
