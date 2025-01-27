@@ -431,43 +431,6 @@ const DynamicDiscount = () => {
                 />
 
                 <hr />
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor="isPromoCode">
-                    Promo Code?
-                  </label>
-                  <div className="col-lg-6">
-                    <div className="form-check form-switch">
-                      <Controller
-                        control={control}
-                        name="isPromoCode"
-                        defaultValue={true}
-                        render={({ field, fieldState: { error } }) => (
-                          <>
-                            <input
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              id="isPromoCode"
-                              checked={field.value}
-                              {...field}
-                            />
-
-                            {!!error && (
-                              <p className="text-danger m-0">
-                                {error?.message}
-                              </p>
-                            )}
-                          </>
-                        )}
-                      />
-                      <label className="form-check-label" htmlFor="isPromoCode">
-                        Active
-                      </label>
-                    </div>
-                  </div>
-                </div>
 
                 <DynamicDiscountInputExtras control={control} />
 
