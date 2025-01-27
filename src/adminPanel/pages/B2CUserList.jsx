@@ -280,7 +280,7 @@ export default function B2CUserList() {
   async function passwordResetHandler({ email, userName }) {
     if (email) {
       const { isConfirmed } = await Swal.fire({
-        title: `Reset Password ${isUser && 'for ' + userName}?`,
+        title: `Reset Password ${userName.trim().length ? 'for ' + userName : 'for ' + email}?`,
         text: "You won't be able to revert this!",
         icon: 'warning',
         showCancelButton: true,
