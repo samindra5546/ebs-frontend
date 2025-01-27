@@ -43,6 +43,7 @@ function PromoCodeModal({
         showDate: formatDatewithMonth(d?.blackoutDate),
         blackoutDate: d?.blackoutDate
       }));
+
       setTempTableData(formatDateArray(cData));
     }
   });
@@ -65,7 +66,10 @@ function PromoCodeModal({
     const payload = {
       id: updateId,
       blackoutDates: [
-        ...(tempTableData?.map((data) => ({ date: data?.blackoutDate })) || [])
+        ...(tempTableData?.map((data) => ({
+          date:
+            moment(data?.blackoutDate)?.format('YYYY-MM-DD') + 'T00:00:00.000Z'
+        })) || [])
       ]
     };
 
@@ -75,7 +79,10 @@ function PromoCodeModal({
   const selectedFromDate = useWatch({ control, name: 'fromDate' });
   const selectedToDate = useWatch({ control, name: 'toDate' });
 
-  const formatDateArray = (dateArray) => dateArray?.sort();
+  const formatDateArray = (dateArray) =>
+    dateArray?.sort(
+      (a, b) => new Date(a?.blackoutDate) - new Date(b?.blackoutDate)
+    );
 
   const addDataListHandler = () => {
     const fromDate = new Date(selectedFromDate);
@@ -96,7 +103,8 @@ function PromoCodeModal({
     while (currentDate <= toDate) {
       dateList.push({
         showDate: formatDatewithMonth(currentDate),
-        blackoutDate: moment(currentDate)?.format('YYYY-MM-DD') + 'T00:00:00.000Z'
+        blackoutDate:
+          moment(currentDate)?.format('YYYY-MM-DD') + 'T00:00:00.000Z'
       });
 
       currentDate.setDate(currentDate.getDate() + 1);
