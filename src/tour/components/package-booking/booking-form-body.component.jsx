@@ -826,7 +826,7 @@ export const BookingFormBody = ({
               <div className="col-xl-6">
                 <AppTourReadonlyInput
                   data={tourCode ? tourCode : 'Auto Generated Code'}
-                  label="Tour Code"
+                  label="Holiday Code"
                   // isRequired
                   dimmed
                 />
@@ -895,7 +895,7 @@ export const BookingFormBody = ({
                 {fetchedFormData?.locationId ? (
                   <AppTourReadonlyInput
                     data={inquiryLocation}
-                    label="Tour Location"
+                    label="Holiday Location"
                     isRequired
                     dimmed
                   />
@@ -908,7 +908,7 @@ export const BookingFormBody = ({
                       setValue('inquiryLocation', e?.label);
                     }}
                     fieldName="tourLocation"
-                    label="Tour Location"
+                    label="Holiday Location"
                     items={locations}
                     isRequired
                     control={control}
@@ -976,8 +976,8 @@ export const BookingFormBody = ({
               <div className="col-lg-6">
                 <AppInput
                   name="tourName"
-                  label="Tour Name"
-                  placeholder="Enter tour name"
+                  label="Holiday Name"
+                  placeholder="Enter holiday name"
                   isRequired
                   disabled={shouldPackagePropertyFieldBeImmutable()}
                   register={register}
@@ -987,8 +987,8 @@ export const BookingFormBody = ({
                 <AppSelectControlled
                   items={tourDirections}
                   name="tourDirection"
-                  label="Tour Direction"
-                  placeholder="Select tour direction"
+                  label="Holiday Direction"
+                  placeholder="Select holiday direction"
                   isRequired
                   disabled={shouldPackagePropertyFieldBeImmutable()}
                   control={control}
@@ -1045,8 +1045,8 @@ export const BookingFormBody = ({
               <div className="col-xl-12">
                 <AppTextarea
                   name="tourDescription"
-                  label="Tour Highlights"
-                  placeholder="Enter tour description"
+                  label="Holiday Highlights"
+                  placeholder="Enter holiday highlights"
                   rows={5}
                   isRequired
                   twoColumns
