@@ -401,7 +401,7 @@ const CouponSetup = () => {
                     label="Reservation From"
                     control={control}
                     showTimeInput
-                    min={currentValue?.activationStart ? null : new Date()}
+                    min={new Date()}
                     format="yyyy-MM-dd HH:mm"
                     isOKEnabled
                     isClearable
@@ -457,7 +457,7 @@ const CouponSetup = () => {
                     label="Check In From"
                     isRequired
                     control={control}
-                    min={currentValue?.validFrom ? null : new Date()}
+                    min={new Date()}
                   />
                 </div>
               </div>
@@ -600,4 +600,3 @@ const CouponSetup = () => {
 };
 
 export default CouponSetup;
-
