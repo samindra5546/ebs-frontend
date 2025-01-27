@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import React, { useState } from 'react';
 import { Modal, Table } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
@@ -40,7 +41,7 @@ function PromoCodeModal({
     onSuccess: ({ data = {} }) => {
       const cData = data?.map((d) => ({
         showDate: formatDatewithMonth(d?.blackoutDate),
-        blackoutDate: new Date(new Date(d?.blackoutDate)?.setHours(0, 0, 0, 0))
+        blackoutDate: d?.blackoutDate
       }));
       setTempTableData(formatDateArray(cData));
     }
@@ -74,10 +75,7 @@ function PromoCodeModal({
   const selectedFromDate = useWatch({ control, name: 'fromDate' });
   const selectedToDate = useWatch({ control, name: 'toDate' });
 
-  const formatDateArray = (dateArray) =>
-    dateArray?.sort(
-      (a, b) => a?.blackoutDate?.getTime() - b?.blackoutDate?.getTime()
-    );
+  const formatDateArray = (dateArray) => dateArray?.sort();
 
   const addDataListHandler = () => {
     const fromDate = new Date(selectedFromDate);
@@ -98,7 +96,7 @@ function PromoCodeModal({
     while (currentDate <= toDate) {
       dateList.push({
         showDate: formatDatewithMonth(currentDate),
-        blackoutDate: new Date(currentDate?.setHours(0, 0, 0, 0))
+        blackoutDate: moment(currentDate)?.format('YYYY-MM-DD') + 'T00:00:00.000Z'
       });
 
       currentDate.setDate(currentDate.getDate() + 1);
@@ -225,10 +223,7 @@ function PromoCodeModal({
             <button
               type="submit"
               className="btn btn-primary px-5"
-              disabled={
-                !(tempTableData?.length > 0) ||
-                promoCodeBlackoutDateUpdateLoading
-              }>
+              disabled={promoCodeBlackoutDateUpdateLoading}>
               Submit
             </button>
           </div>
