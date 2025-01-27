@@ -1,4 +1,5 @@
 import { Table } from 'react-bootstrap';
+import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 
 export default function AddOns({ addOnsInfo = [] }) {
   const addOnsInfoWithUniquePassengerNames = addOnsInfo?.reduce(
@@ -30,8 +31,8 @@ export default function AddOns({ addOnsInfo = [] }) {
         addOns?.push(passenger);
       }
 
-      passenger?.addOns?.push(addOnTypeName ?? 'N/A');
-      passenger?.amounts?.push(amount ?? 0);
+      passenger?.addOns?.push(convertToTitleCase(addOnTypeName) ?? 'N/A');
+      passenger?.amounts?.push(amount ?? '');
       passenger?.shortDescriptions?.push(shortDescription ?? '');
       passenger?.fullDescriptions?.push(fullDescription ?? '');
       return addOns;
