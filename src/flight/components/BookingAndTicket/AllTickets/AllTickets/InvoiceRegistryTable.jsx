@@ -188,21 +188,21 @@ const InvoiceRegistryTable = ({
       headerClasses: 'w-5 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
+          <PermissionWrapper componentCode={FlightComponentCode.InvoiceView}>
+            <button
+              className="btn p-0"
+              title="View Invoice"
+              disabled={!(row?.invoiceTypeId === 2 || row?.invoiceTypeId === 3)}
+              onClick={() => {
+                setInvoiceForPreviewId(row?.id);
+                setInvoiceTypeId(row?.invoiceTypeId);
+              }}>
+              <AiFillEye className="cusotom-icon" />
+            </button>
+          </PermissionWrapper>
           {!!actionEnabled && (
             <PermissionWrapper
               componentCode={getInvoiceEditComponentCode(row?.invoiceTypeId)}>
-              <button
-                className="btn p-0"
-                title="View Invoice"
-                disabled={
-                  !(row?.invoiceTypeId === 2 || row?.invoiceTypeId === 3)
-                }
-                onClick={() => {
-                  setInvoiceForPreviewId(row?.id);
-                  setInvoiceTypeId(row?.invoiceTypeId);
-                }}>
-                <AiFillEye className="cusotom-icon" />
-              </button>
               {row?.hasInvoiceEditable ? (
                 <Link
                   to={`/${pathname?.substring(1)}/update-invoice/${row?.id}?type=${row?.invoiceTypeId}`}>
