@@ -10,33 +10,41 @@ import { BsEye } from 'react-icons/bs';
 import { toast } from 'react-toastify';
 import accountingAxiosInstance from '../../../accounting/utils/accountingAxiosInstance';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
-import CreateVoucherReviewPost from './../../components/voucher/voucherReview/CreateVoucherReviewPost';
+// import CreateVoucherReviewPost from './../../components/voucher/voucherReview/CreateVoucherReviewPost';
 import { ErrorResponseHandler } from './../../utils/error-handler';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import Swal from 'sweetalert2';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
+import { useUserContext } from '../../../context/UserProvider';
+import { postingKeyTypes } from '../../utils/constants';
+import amountFormatter from '../../utils/other-text';
+import CommonTooltip from '../../components/common/CommonTooltip';
 
 // api endpoints
 const {
   fiscaldropdownyear,
   GetSingleFiscalYear,
   CALC_YEAR_CLOSE,
-  GET_PREPOSTING_TRANSACTION_BY_ID_API,
+  GetModuleWiseTransaction,
   CONF_YEAR_CLOSE,
-  GetAllTransaction
+  ModuleWiseTransactionReport
 } = API;
 
 const { PROCESS_TITLE_TXT, FISCAL_TXT } = BREADCRUMB_TEXT.process;
 
 function FiscalYearClosing() {
+  const { userData } = useUserContext();
+
   const {
     hasViewPermission,
     hasPermission: hasPermissionPrePostingForYearClosing
   } = useAccessPermission(AccountingComponentCode.PrePostingForYearClosing);
 
   const [isOpenVoucher, setIsOpenVoucher] = useState(false);
+  const [apiResponse, setApiResponse] = useState({});
   const [voucherInfo, setVoucherInfo] = useState({
     transNo: '',
     transDate: '',
@@ -44,10 +52,10 @@ function FiscalYearClosing() {
     prePostingTransactionId: '',
     voucherCategory: ''
   });
+  const [voucherDetails, setVoucherDetails] = useState([]);
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
-  const [voucherDetails, setVoucherDetails] = useState([]);
   const [fiscalYearId, setFiscalYearId] = useState(0);
   const [transactionID, setTransactionID] = useState(0);
   const [fiscalYearInfo, setFiscalYearInfo] = useState({
@@ -70,8 +78,8 @@ function FiscalYearClosing() {
 
   // get all transactions data [table data]
   const { data, isLoading, refetch } = useGET(
-    GetAllTransaction +
-      `PageNumber=${page}&PageSize=${size}&IsBranchWise=false&IsUserWise=false&IsClosingYear=true`,
+    ModuleWiseTransactionReport +
+      `?PageNumber=${page}&PageSize=${size}&IsProcessCompletedYear=true`,
     null,
     hasViewPermission
   );
@@ -80,23 +88,39 @@ function FiscalYearClosing() {
   const fetchPrePostingTransaction = async (transactionId) => {
     try {
       const txnResponse = await accountingAxiosInstance.get(
-        GET_PREPOSTING_TRANSACTION_BY_ID_API + transactionId
+        `${GetModuleWiseTransaction}/` + transactionId
       );
+      // console.log('all data', txnResponse?.data?.data);
 
+      setApiResponse(txnResponse?.data?.data);
       const _voucherInfoDetails =
-        txnResponse?.data?.data?.transactionDetailsGlobals?.map((item) => ({
+        txnResponse?.data?.data?.moduleWiseTransactionDetails?.map((item) => ({
           ...item,
+          accNo:
+            item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo],
+          accName:
+            item[
+              accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName
+            ],
           drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
           crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
         }));
 
       const _voucherInfo = {
-        transNo: txnResponse?.data?.data?.transNo,
+        entryUser: txnResponse?.data?.data?.entryBy,
+        entryDate: txnResponse?.data?.data?.entryDate,
+        postingUser: txnResponse?.data?.data?.postingBy,
+        postingDate: txnResponse?.data?.data?.postedDate,
+        voucherType: txnResponse?.data?.data?.voucherCategory,
+        transNo: txnResponse?.data?.data?.documentNumber,
         transDate: txnResponse?.data?.data?.transDate,
         clearingDate: txnResponse?.data?.data?.clearingDate,
-        prePostingTransactionId: txnResponse?.data?.data?.id,
+        voucherCategory: txnResponse?.data?.data?.voucherCategoryName,
+        prePostingTransactionId:
+          txnResponse?.data?.data?.prePostingTrnsactionId,
+        transactionMasterId: txnResponse?.data?.data?.transactionMasterId,
         genParticular: txnResponse?.data?.data?.genParticular,
-        voucherCategory: txnResponse?.data?.data?.voucherCategory
+        totalDrCrAmount: txnResponse?.data?.data?.total
       };
 
       setVoucherInfo(_voucherInfo);
@@ -141,7 +165,7 @@ function FiscalYearClosing() {
       );
 
       const _transactionId =
-        prePostingYearClosingResponse?.data?.data?.transactionId ?? 0;
+        prePostingYearClosingResponse?.data?.data?.moduleWiseTransactionId ?? 0;
 
       if (_transactionId > 0) {
         await fetchPrePostingTransaction(_transactionId);
@@ -207,20 +231,68 @@ function FiscalYearClosing() {
 
   // table heading
   const headings = [
-    { label: 'Document No', className: 'w-25', key: 'transNo' },
+    { label: 'Financial Year Name', className: '', key: 'name' },
+    {
+      label: 'Start Date',
+      className: '',
+      key: 'fromDate',
+      render: (value) => {
+        if (value) {
+          return formatDatewithMonth(value);
+        }
+      }
+    },
+    {
+      label: 'End Date',
+      className: '',
+      key: 'toDate',
+      render: (value) => {
+        if (value) {
+          return formatDatewithMonth(value);
+        }
+      }
+    },
+    {
+      label: 'Status',
+      className: 'text-center',
+      key: 'isEffective',
+      render: (value) => {
+        if (value === false) {
+          return (
+            <CommonTooltip text="Inactive" placement="top">
+              ❌
+            </CommonTooltip>
+          );
+        } else {
+          return (
+            <CommonTooltip text="Active" placement="top">
+              ✔️
+            </CommonTooltip>
+          );
+        }
+      }
+    },
+    { label: 'Document No', className: '', key: 'documentNumber' },
     {
       label: 'Document Date',
-      className: 'w-25',
+      className: '',
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
     },
+    // {
+    //   label: 'Clearing Date',
+    //   className: 'w-25',
+    //   key: 'transDate',
+    //   render: (value) => formatDatewithMonth(value)
+    // },
     {
-      label: 'Clearing Date',
-      className: 'w-25',
-      key: 'clearingDate',
-      render: (value) => formatDatewithMonth(value)
+      label: 'Amount',
+      className: 'text-end',
+      key: 'total',
+      render: (value) => amountFormatter(value)
     },
-    { label: 'General Particular', className: 'w-25', key: 'genParticular' }
+    { label: 'General Particular', className: '', key: 'genParticular' },
+    { label: 'Entry User', className: '', key: 'entryBy' }
   ];
 
   // table actions
@@ -238,6 +310,25 @@ function FiscalYearClosing() {
       componentCode: AccountingComponentCode.GetPrePostingTransaction
     }
   ];
+
+  const accountNameNumberMapOnView = new Map([
+    [
+      postingKeyTypes?.Bank,
+      { accNo: 'bankAccountNo', accName: 'bankAccountName' }
+    ],
+    [
+      postingKeyTypes?.Customer,
+      { accNo: 'customerCode', accName: 'customerName' }
+    ],
+    [
+      postingKeyTypes?.GL,
+      { accNo: 'chartOfAccountNo', accName: 'chartofAccountName' }
+    ],
+    [
+      postingKeyTypes?.Vendor,
+      { accNo: 'supplierCode', accName: 'supplierName' }
+    ]
+  ]);
 
   // side effects
   async function getFiscalYearData(id) {
@@ -397,11 +488,25 @@ function FiscalYearClosing() {
                       className="col-12 mt-4"
                       // style={{ border: '1px solid red' }}
                     >
-                      <CreateVoucherReviewPost
+                      {/* <CreateVoucherReviewPost
                         // closebtn={handleCloseForm}
                         voucherInfo={voucherInfo}
                         voucherDetails={voucherDetails}
                         // tabKey={'postedTab'}
+                      /> */}
+
+                      <ViewPostedUnPostedInvoiceDetails
+                        cModuleWiseTransactionDetails={
+                          apiResponse?.moduleWiseTransactionDetails
+                        }
+                        voucherInfo={voucherInfo}
+                        voucherDetails={voucherDetails}
+                        refetch={() => null}
+                        tabKey={null}
+                        createById={apiResponse?.createdBy}
+                        userData={userData}
+                        attachmentFiles={apiResponse?.voucherAttachments}
+                        closebtn={() => null}
                       />
                     </div>
 
@@ -433,6 +538,7 @@ function FiscalYearClosing() {
                         size={size}
                         setSize={setSize}
                         refetch={refetch}
+                        isActionSticky
                       />
                     </>
                   ) : (
