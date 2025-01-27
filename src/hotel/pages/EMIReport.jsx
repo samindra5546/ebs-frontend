@@ -15,14 +15,11 @@ import useTableColumn from '../../shared/hooks/useTableColumn';
 import ReportFilter from './ReportFilter';
 import moment from 'moment';
 import useUrlPagination from '../../shared/hooks/useUrlPagination';
-import * as yup from 'yup'
+import * as yup from 'yup';
 const EMIReport = () => {
   const [apiUrl, setApiUrl] = useState('');
 
-  const { mutate: cpCreateMutate } = usePostFileMutation(
-    '/emi/report/',
-    {}
-  );
+  const { mutate: cpCreateMutate } = usePostFileMutation('/emi/report/', {});
   //download exel/CSV file handler
   const reportDownloadHandler = (downloadType, searchQuery) => {
     const newSearchParam = {
@@ -32,10 +29,7 @@ const EMIReport = () => {
     cpCreateMutate(newSearchParam);
   };
 
-  const { data: bankInfoList } = useGetQuery(
-    ['bank-info'],
-    `/bank/info/`
-  );
+  const { data: bankInfoList } = useGetQuery(['bank-info'], `/bank/info/`);
   const {
     mutate: postEMIReport,
     isLoading: allDataLoading,
@@ -112,15 +106,22 @@ const EMIReport = () => {
 
   const { columnData } = useTableColumn({ columnsData });
   const defaultValues = {
-    fromDate: moment().format('YYYY-MM-DD'),
-    toDate: moment().format('YYYY-MM-DD')
+    fromDate: moment().format('YYYY-MM-DDTHH:mm'),
+    toDate: moment().format('YYYY-MM-DDTHH:mm')
   };
+
   const onFormSubmit = (data, e) => {
     const submitter = e?.nativeEvent?.submitter;
+    // TODO: Temporarily subtracting 6 hours due to date picker component timezone issues.
+    // This should be removed once the date picker component is fixed.
     let newData = {
       ...data,
-      fromDate: moment(data?.fromDate).format('YYYY-MM-DD'),
-      toDate: moment(data?.toDate).format('YYYY-MM-DD')
+      fromDate: moment(data?.fromDate)
+        .subtract(6, 'hours')
+        .format('YYYY-MM-DDTHH:mm'),
+      toDate: moment(data?.toDate)
+        .subtract(6, 'hours')
+        .format('YYYY-MM-DDTHH:mm')
     };
     if (submitter?.name === 'excel') {
       reportDownloadHandler('excel', newData);
@@ -149,18 +150,21 @@ const EMIReport = () => {
       .test(
         'minFromDate',
         'To date cannot be less than from date',
-        function(value) {
+        function (value) {
           const { fromDate } = this.parent;
           return value && fromDate
             ? moment(value).isSameOrAfter(moment(fromDate))
             : true;
         }
       ),
-    bankInfoId: yup.string().required('Selecting a bank is required'),
+    bankInfoId: yup.string().required('Selecting a bank is required')
   });
   return (
     <Fragment>
-      <PageTitle activeMenu={'/hotel-emi-report'} motherMenu="General Reports" />
+      <PageTitle
+        activeMenu={'/hotel-emi-report'}
+        motherMenu="General Reports"
+      />
 
       <div className="row">
         <div className="col-lg-12">
