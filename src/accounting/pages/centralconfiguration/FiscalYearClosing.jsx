@@ -231,47 +231,6 @@ function FiscalYearClosing() {
 
   // table heading
   const headings = [
-    { label: 'Financial Year Name', className: '', key: 'name' },
-    {
-      label: 'Start Date',
-      className: '',
-      key: 'fromDate',
-      render: (value) => {
-        if (value) {
-          return formatDatewithMonth(value);
-        }
-      }
-    },
-    {
-      label: 'End Date',
-      className: '',
-      key: 'toDate',
-      render: (value) => {
-        if (value) {
-          return formatDatewithMonth(value);
-        }
-      }
-    },
-    {
-      label: 'Status',
-      className: 'text-center',
-      key: 'isEffective',
-      render: (value) => {
-        if (value === false) {
-          return (
-            <CommonTooltip text="Inactive" placement="top">
-              ❌
-            </CommonTooltip>
-          );
-        } else {
-          return (
-            <CommonTooltip text="Active" placement="top">
-              ✔️
-            </CommonTooltip>
-          );
-        }
-      }
-    },
     { label: 'Document No', className: '', key: 'documentNumber' },
     {
       label: 'Document Date',
