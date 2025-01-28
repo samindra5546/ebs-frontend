@@ -111,6 +111,7 @@ const ReissueReport = () => {
                   reportDonwloadhandler={reportDonwloadhandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
+                  isLoading={allDataLoading}
                 />
               </div>
               {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}

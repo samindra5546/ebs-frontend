@@ -50,7 +50,7 @@ function TicketRefundReport() {
     )
   );
 
-  console.log('allData: ', allData)
+  console.log('allData: ', allData);
 
   useEffect(() => {
     !!apiUrl && mutate();
@@ -116,6 +116,7 @@ function TicketRefundReport() {
                   reportDonwloadhandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
+                  isLoading={allDataLoading}
                 />
               </div>
               {/* new filter end  */}

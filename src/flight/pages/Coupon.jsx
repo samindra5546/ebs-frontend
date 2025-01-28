@@ -129,7 +129,7 @@ const Coupon = () => {
       .number()
       .typeError('The field cannot be left blank.')
       .required('The field cannot be left blank.')
-      .min(0, 'Minimum Sales Amount must be greater than or equal to Zero(0).'),
+      .min(0, 'Minimum Base Price must be greater than or equal to Zero(0).'),
     couponPaymentMethods: yup
       .array()
       .of(
@@ -277,7 +277,8 @@ const Coupon = () => {
       label: 'Min Base Price',
       required: true,
       inputProps: {
-        type: 'number'
+        type: 'number',
+        placeholder: 'Enter Minimum Base Price'
       }
     },
     {
@@ -308,7 +309,7 @@ const Coupon = () => {
         min: watch('validFrom') || new Date()
       }
     },
-    
+
     {
       name: 'activationStart',
       label: (

@@ -114,6 +114,7 @@ function IssueReissueReport() {
                   reportDonwloadhandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
+                  isLoading={allDataLoading}
                 />
               </div>
               {/* new filter end  */}
