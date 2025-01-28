@@ -114,9 +114,6 @@ const InvoicePreview = ({
                 <td>Ticket Number</td>
                 <td>Pax Name</td>
                 <td>Pax Type</td>
-                <td className="text-end">Base Fare</td>
-                <td className="text-end">Tax</td>
-                <td className="text-end">Markup</td>
                 <td className="text-end">Increase Base</td>
                 <td className="text-end">Increase Tax</td>
                 <td className="text-end">Increase Markup</td>
@@ -146,21 +143,6 @@ const InvoicePreview = ({
                       filteredReissueInvoiceData?.passengersInfo[index]
                         ?.passengerTypeName
                     }
-                  </td>
-                  <td className="text-end">
-                    {filteredReissueInvoiceData.passengersInfo[
-                      index
-                    ].currentBasePurchasePrice?.toLocaleString('en-IN') ?? 0}
-                  </td>
-                  <td className="text-end">
-                    {filteredReissueInvoiceData.passengersInfo[
-                      index
-                    ].currentTaxPurchasePrice?.toLocaleString('en-IN') ?? 0}
-                  </td>
-                  <td className="text-end">
-                    {filteredReissueInvoiceData.passengersInfo[
-                      index
-                    ].currentMarkupAmount?.toLocaleString('en-IN') ?? 0}
                   </td>
                   <td className="text-end">
                     {filteredReissueInvoiceData.passengersInfo[
@@ -198,7 +180,7 @@ const InvoicePreview = ({
                 <td style={{ height: '40px' }}></td>
               </tr>
               <tr>
-                <td colSpan={10}></td>
+                <td colSpan={7}></td>
                 <td className="fw-bold" colSpan={2}>
                   Sub Total
                 </td>
@@ -209,7 +191,7 @@ const InvoicePreview = ({
                 </td>
               </tr>
               <tr>
-                <td colSpan={10}></td>
+                <td colSpan={7}></td>
                 <td className="fw-bold" colSpan={2}>
                   Convenience Fee
                   {`(${filteredReissueInvoiceData.convenienceFeeRate}%)(+)`}
@@ -221,7 +203,7 @@ const InvoicePreview = ({
                 </td>
               </tr>
               <tr>
-                <td colSpan={10}></td>
+                <td colSpan={7}></td>
                 <td className="fw-bold" colSpan={2}>
                   Grand Total
                 </td>

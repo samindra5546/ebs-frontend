@@ -27,6 +27,9 @@ export class FlightComponentCode extends CommonComponentCode {
   static CodInqueryAssign = '0009';
   static CodInqueryID = '0009';
 
+  static ViewBlackoutDate = '0010'
+  static UpdateBlackoutDate = '0011'
+
   // operations
   static ViewInvoiceRegistry = '1001';
 
