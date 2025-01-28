@@ -5,6 +5,7 @@ export const API = {
   GetDropdownForUsers: `${ApiPrefix}/User/DropdownForUsers`, // get
 
   // Financial Year
+  GetFirstActiveFiscalYear: `${ApiPrefix}/FinancialYear/GetFirstActiveFinancialYear`,
   GetAllFiscalYear: `${ApiPrefix}/FinancialYear/GetAll?`, // get
   AddFiscalYear: `${ApiPrefix}/FinancialYear/Add`, // post
   UpdateFiscalYear: `${ApiPrefix}/FinancialYear/Update`, // update
@@ -399,3 +400,4 @@ export const API = {
   POSTING_KEYS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPostingKeys`,
   DOCUMENT_TYPES_DD: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`
 };
+
