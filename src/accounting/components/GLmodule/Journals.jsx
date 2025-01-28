@@ -156,7 +156,6 @@ const Journals = ({
     transDate:
       !!transDate?.data?.lastOpenDate && new Date(transDate?.data?.lastOpenDate)
   };
-  
 
   const {
     handleSubmit,
@@ -940,7 +939,9 @@ const Journals = ({
             }),
             // reconGlId: null,
             glIndicatorId:
-              details?.glIndicatorId && !isNaN(parseInt(details?.glIndicatorId))
+              details?.glIndicatorId &&
+              !isNaN(parseInt(details?.glIndicatorId)) &&
+              parseInt(details?.glIndicatorId) >= 1
                 ? parseInt(details?.glIndicatorId)
                 : null,
             cpc: details?.cpc,
@@ -1003,7 +1004,7 @@ const Journals = ({
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
         cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes,proceed'
+        confirmButtonText: 'Yes, proceed'
       }).then((result) => {
         if (result.isConfirmed) {
           return submitHandler(data);
