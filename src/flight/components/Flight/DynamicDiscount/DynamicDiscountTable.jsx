@@ -88,7 +88,9 @@ const DynamicDiscountTable = ({
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
+          <PermissionWrapper
+            componentCode={FlightComponentCode?.ViewBlackoutDate}>
+            <button
               title="Set Blackout Date"
               onClick={() => {
                 handleOpenPromoModal();
@@ -98,6 +100,7 @@ const DynamicDiscountTable = ({
               className={`btn btn-info shadow btn-xs sharp me-1 ${!row?.isPromoCode ? 'disabled' : ''}`}>
               <i className="fa-solid fa-calendar"></i>
             </button>
+          </PermissionWrapper>
 
           <PermissionWrapper componentCode={FlightComponentCode?.Update}>
             <button
