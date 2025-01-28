@@ -79,7 +79,7 @@ const locationSetupSchema = yup
       .test(
         'is-valid-osm-link',
         'Invalid open street map link',
-        (value) => !!value && isValidOpenStreetMapLink(value)
+        (value) => !!value && isValidGoogleMapLink(value)
       )
       .required('Location map link is required'),
     weather: yup.string().nullable(),
@@ -175,3 +175,36 @@ function isValidOpenStreetMapLink(mapLink) {
   }
 }
 
+export const isValidGoogleMapLink = (mapLink) => {
+  try {
+    // Parse the input string as a URL object
+    const url = new URL(mapLink);
+
+    // Check if the hostname matches valid Google Maps domains
+    const validHosts = ['www.google.com', 'maps.google.com', 'maps.app.goo.gl'];
+    if (!validHosts.includes(url.hostname)) {
+      return false;
+    }
+
+    // Validate the path and parameters based on the hostname
+    if (url.hostname === 'www.google.com') {
+      // Ensure the path starts with "/maps"
+      return url.pathname.startsWith('/maps');
+    }
+
+    if (url.hostname === 'maps.google.com') {
+      // Ensure the path is not empty
+      return url.pathname.length > 1;
+    }
+
+    if (url.hostname === 'maps.app.goo.gl') {
+      // Ensure the path exists (short links typically have a path like "/eRWz9XYuRi77pVo7A")
+      return url.pathname.length > 1;
+    }
+
+    return false; // Return false if none of the conditions match
+  } catch (e) {
+    // Return false for invalid or unparsable URLs
+    return false;
+  }
+};
