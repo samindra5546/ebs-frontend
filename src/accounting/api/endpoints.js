@@ -5,6 +5,7 @@ export const API = {
   GetDropdownForUsers: `${ApiPrefix}/User/DropdownForUsers`, // get
 
   // Financial Year
+  GetFirstActiveFiscalYear: `${ApiPrefix}/FinancialYear/GetFirstActiveFinancialYear`,
   GetAllFiscalYear: `${ApiPrefix}/FinancialYear/GetAll?`, // get
   AddFiscalYear: `${ApiPrefix}/FinancialYear/Add`, // post
   UpdateFiscalYear: `${ApiPrefix}/FinancialYear/Update`, // update
@@ -130,7 +131,7 @@ export const API = {
   // get_dropdown_for_voucher_category: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
   get_requisition_dropdown__url: `${ApiPrefix}/Requisition/DropdownForApprovedRequisition`,
   // pre-posting
-  GET_PREPOSTING_TRANSACTION_BY_ID_API: `${ApiPrefix}/Transaction/GetPrePostingTransaction/`,
+  // GET_YEAR_CLOSE_TRANSACTION_BY_ID: `${ApiPrefix}/Transaction/GetPrePostingTransaction/`,
   delete_transaction_by_id__url: `${ApiPrefix}/Transaction/DeleteUnPostedVoucher`,
 
   //template of transaction
@@ -399,3 +400,4 @@ export const API = {
   POSTING_KEYS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPostingKeys`,
   DOCUMENT_TYPES_DD: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`
 };
+

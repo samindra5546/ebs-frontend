@@ -386,7 +386,6 @@ const TransactionReports = () => {
     isSuccess
   } = useGET(
     `${API.ModuleWiseTransactionReport}?PageNumber=${page}&PageSize=${size}&${query}`
-    // `/api/Report/TransactionSummary?PageNumber=${page}&PageSize=${size}&${query}`
   );
 
   useEffect(() => {
@@ -411,13 +410,7 @@ const TransactionReports = () => {
   // );
 
   // get transaction data
-  const {
-    data,
-    isLoading: transactionDataLoading
-    // isError,
-    // error,
-    // refetch
-  } = useGET(
+  const { data, isLoading: transactionDataLoading } = useGET(
     `${API.GetTransactionReport}?${query}`,
     null,
     isTransactionReportEnabled
