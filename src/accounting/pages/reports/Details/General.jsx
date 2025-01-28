@@ -75,7 +75,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
     entryUser: entryBy,
     entryDate,
     postingBy,
-    postedDate,
+    postingDate: postedDate,
     prePostingTransactionId: prePostingTrnsactionId,
     transactionMasterId,
     voucherCategory: voucherCategoryName
@@ -86,7 +86,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
       show={show}
       onHide={handleClose}
       size="xl"
-      className='modal-width-2xl'
+      className="modal-width-2xl"
       backdrop="static"
       keyboard={false}>
       <Modal.Header closeButton>
@@ -147,3 +147,4 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
 };
 
 export default General;
+
