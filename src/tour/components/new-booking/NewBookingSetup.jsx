@@ -684,25 +684,22 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                     control={control}
                   />
 
-                  {!nonInputVariables?.isPackageActivityBased ? (
-                    <AppInput
-                      type="number"
-                      name="noOfNights"
-                      label="No. of Nights"
-                      placeholder="Enter number of nights"
-                      onChange={(e) => {
-                        if (!Number.isNaN(parseInt(e.target.value))) {
-                          setValue('noOfDays', parseInt(e.target.value) + 1);
-                          clearErrors(['noOfDays']);
-                        } else {
-                          resetField('noOfDays');
-                        }
-                      }}
-                      isRequired
-                      register={register}
-                      errors={errors}
-                    />
-                  ) : null}
+                  <AppSelectControlled
+                    items={packageModes}
+                    onChange={(e) => {
+                      const packageMode = e.target.value;
+                      setNonInputVariables((prev) => ({
+                        ...prev,
+                        isPackageActivityBased:
+                          packageMode === 'ACTIVITY_BASED' ? true : false
+                      }));
+                    }}
+                    name="packageMode"
+                    label="Package Mode"
+                    placeholder="Select package mode"
+                    isRequired
+                    control={control}
+                  />
 
                   <div className="mb-3 row">
                     <div className="col-lg-4">
@@ -767,22 +764,25 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                     </div>
                   </div>
 
-                  <AppSelectControlled
-                    items={packageModes}
-                    onChange={(e) => {
-                      const packageMode = e.target.value;
-                      setNonInputVariables((prev) => ({
-                        ...prev,
-                        isPackageActivityBased:
-                          packageMode === 'ACTIVITY_BASED' ? true : false
-                      }));
-                    }}
-                    name="packageMode"
-                    label="Package Mode"
-                    placeholder="Select package mode"
-                    isRequired
-                    control={control}
-                  />
+                  {!nonInputVariables?.isPackageActivityBased ? (
+                    <AppInput
+                      type="number"
+                      name="noOfNights"
+                      label="No. of Nights"
+                      placeholder="Enter number of nights"
+                      onChange={(e) => {
+                        if (!Number.isNaN(parseInt(e.target.value))) {
+                          setValue('noOfDays', parseInt(e.target.value) + 1);
+                          clearErrors(['noOfDays']);
+                        } else {
+                          resetField('noOfDays');
+                        }
+                      }}
+                      isRequired
+                      register={register}
+                      errors={errors}
+                    />
+                  ) : null}
 
                   {!nonInputVariables?.isPackageActivityBased ? (
                     <AppInput
