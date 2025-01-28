@@ -52,6 +52,14 @@ const TicketActions = ({ ticketData = {} }) => {
     }
   });
 
+  const { mutate: ticketApprovedMutation } = useFlightUpdate({
+    endpoint: '/api/Booking/TicketStatusUpdateForApproval',
+    idempotencyKey: bookingId,
+    onSuccess: () => {
+      navigate(-1);
+    }
+  });
+
   const handleMarkRefunded = async () => {
     const { value, isConfirmed } = await Swal.fire({
       title: 'Are you sure?',
@@ -87,13 +95,29 @@ const TicketActions = ({ ticketData = {} }) => {
   const handleRejected = async () => {
     const { isConfirmed } = await Swal.fire({
       title: 'Are you sure?',
-      text: 'This request will revert to previous boooking state!',
+      text: 'This request will revert to previous booking state!',
       showCancelButton: true,
       confirmButtonText: 'Confirm'
     });
 
     if (isConfirmed) {
       ticketRejectMutation();
+    }
+  };
+
+  const handleApproved = async () => {
+    const { isConfirmed } = await Swal.fire({
+      title: 'Are you sure?',
+      text: 'This request will revert to previous booking state!',
+      showCancelButton: true,
+      confirmButtonText: 'Confirm'
+    });
+
+    if (isConfirmed) {
+      ticketApprovedMutation({
+        bookingId,
+        isVoid: false
+      });
     }
   };
 
@@ -169,6 +193,13 @@ const TicketActions = ({ ticketData = {} }) => {
       enabled:
         ['reissue-requests', 'refund-requests'].includes(parentMenu) &&
         RejectableStatus.includes(bookingFinalStatus)
+    },
+    {
+      title: 'APPROVED',
+      componentCode: FlightComponentCode.MarkAsApproved,
+      action: handleApproved,
+      enabled:
+        ['refund-approval-queue'].includes(parentMenu)
     }
   ];
 
