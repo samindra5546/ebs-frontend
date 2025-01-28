@@ -65,7 +65,7 @@ const PromotionalNotification = () => {
   );
 
   //create schema
-  const notification_create_schema = yup
+  const notification_schema = yup
     .object()
     .shape({
       name: yup
@@ -80,45 +80,15 @@ const PromotionalNotification = () => {
         .required('Message is required'),
       targetUser: validateNumber().required('Choose a target user'),
       scheduledTime: yup.string().required('Scheduled Time is required'),
-      image: yup
-        .mixed()
-        .test('fileSize', 'Maximum file size 2MB', (value) => {
-          return value?.size <= 2 * 1024 * 1024;
-        })
-        .test(
-          'fileDimension',
-          `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-          async (value) => {
-            if (typeof value !== 'string') {
-              return await imageDimensionChecker(value, 1024, 1024);
-            }
-            return true;
-          }
-        )
-        .required('Image is required')
-    })
-    .required();
-
-  const notifaction_update_schema = yup
-    .object()
-    .shape({
-      name: yup
-        .string()
-        .trim()
-        .required('Notification name is required')
-        .max(200, 'Notification name should be less than 200 characters'),
-      message: yup
-        .string()
-        .trim()
-        .max(200, 'Max character limit is 200')
-        .required('Message is required'),
-      targetUser: validateNumber().required('Choose a target user'),
       image: yup.lazy((value) => {
-        if (typeof value === 'object') {
+        if (value && typeof value === 'object') {
           return yup
             .mixed()
-            .test('fileSize', 'Maximum file size 2MB', (value) => {
-              return value?.size <= 2 * 1024 * 1024;
+            .test('fileSize', 'Maximum file size 500KB', (value) => {
+              return value?.size <= 512000;
+            })
+            .test('fileFormat', 'Only PNG format is accepted', (value) => {
+              return value?.type === 'image/png';
             })
             .test(
               'fileDimension',
@@ -129,8 +99,7 @@ const PromotionalNotification = () => {
                 }
                 return true;
               }
-            )
-            .required('Image is required');
+            );
         } else {
           return yup.string().notRequired();
         }
@@ -183,9 +152,7 @@ const PromotionalNotification = () => {
   const { handleSubmit, setValue, setFocus, reset, clearErrors, control } =
     useForm({
       mode: 'onChange',
-      resolver: yupResolver(
-        notificationId ? notifaction_update_schema : notification_create_schema
-      )
+      resolver: yupResolver(notification_schema)
     });
 
   const onSubmit = (data) => {
@@ -248,7 +215,7 @@ const PromotionalNotification = () => {
       controller: ImageInputController,
       inputProps: {
         recommendation: `(Recommended size: Width: ${PromotionalNotificationImageWidth}px X Height: ${PromotionalNotificationImageWidthHeight}px)`,
-        aspectRatio: 6 / 2
+        aspectRatio: 7 / 2
       }
     },
     {

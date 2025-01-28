@@ -66,7 +66,17 @@ const PromotionalNotificationTable = ({
       }
     },
     {
-      field: 'message'
+      field: 'message',
+      renderCell: ({ value }) => {
+        return (
+          <p title={value}>
+            {value
+              ? value?.replace(/<[^>]*>|&[a-z0-9#]+;/gi, ' ').slice(0, 15) +
+                '...'
+              : 'N/A'}
+          </p>
+        );
+      }
     },
     {
       headerName: 'Image',
@@ -85,6 +95,11 @@ const PromotionalNotificationTable = ({
         ) : (
           <span>Not Available</span>
         )
+    },
+
+    {
+      field: 'isNotificationSent',
+      renderCell: ({ value }) => (value ? 'Yes' : 'No')
     },
     {
       field: 'actions',
@@ -108,7 +123,8 @@ const PromotionalNotificationTable = ({
                 onClick={() => {
                   setNotificationId(row?.id);
                   deleteHandler(row?.id);
-                }}>
+                }}
+                disabled={row?.isNotificationSent}>
                 <i className="fa fa-trash"></i>
               </button>
             )}
