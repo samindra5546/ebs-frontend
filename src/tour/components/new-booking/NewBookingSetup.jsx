@@ -59,7 +59,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
     schema: getPackageBookingFormSchema(),
     defaultValues: packageBookingFormDefaultValues
   });
-  
+
   const nonInputVariablesInitial = {
     isPackageActivityBased: false,
     noOfTravelers: 1,
@@ -650,59 +650,11 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                       }
                     }}
                     fieldName="tourCode"
-                    label="Tour Code"
+                    label="Holiday Code"
                     items={packageDropdown}
                     // isRequired
                     control={control}
                   />
-
-                  {/* <SearchableCreatableSelect
-                    onChange={(e) => {
-                      setSelectedPackage && setSelectedPackage(e);
-                      if (!e) {
-                        setValue('tourPackageId', null);
-                        setValue('tourAudiences', null);
-                        resetTourPackageFormFields(resetField);
-                      } else {
-                        if (e?.__isNew__) {
-                          // on custom select/create
-                          Object.assign(e, {
-                            packageId: null,
-                            packageName: e?.value,
-                            label: e?.value
-                          });
-
-                          // set the custom package in the dropdown
-                          setValue('tourPackageId', e?.packageId);
-                          setValue('tourCode', e?.value);
-
-                          // clear the rest of the tour package related fields
-
-                          resetTourPackageFormFields(resetField);
-
-                          // this adds custom package to the package dropdown
-                          setCustomPackage(e);
-                        } else {
-                          // on regular select (non-custom)
-                          setValue('tourPackageId', e?.packageId);
-                          setPackageFetchId(e?.packageId);
-
-                          // setting selected package in the parent (setup) component
-                          // for payment component use
-                          setSelectedPackage({
-                            id: e?.packageId,
-                            code: e?.value,
-                            name: e?.packageName
-                          });
-                        }
-                      }
-                    }}
-                    fieldName="tourCode"
-                    label="Tour Code"
-                    items={packageDropdown}
-                    isRequired
-                    control={control}
-                  /> */}
 
                   <SearchableCreatableSelect
                     onChange={(e) => {
@@ -712,7 +664,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                       setValue('inquiryLocation', e?.label);
                     }}
                     fieldName="tourLocation"
-                    label="Tour Location"
+                    label="Holiday Location"
                     items={locations}
                     isRequired
                     control={control}
@@ -732,25 +684,22 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                     control={control}
                   />
 
-                  {!nonInputVariables?.isPackageActivityBased ? (
-                    <AppInput
-                      type="number"
-                      name="noOfNights"
-                      label="No. of Nights"
-                      placeholder="Enter number of nights"
-                      onChange={(e) => {
-                        if (!Number.isNaN(parseInt(e.target.value))) {
-                          setValue('noOfDays', parseInt(e.target.value) + 1);
-                          clearErrors(['noOfDays']);
-                        } else {
-                          resetField('noOfDays');
-                        }
-                      }}
-                      isRequired
-                      register={register}
-                      errors={errors}
-                    />
-                  ) : null}
+                  <AppSelectControlled
+                    items={packageModes}
+                    onChange={(e) => {
+                      const packageMode = e.target.value;
+                      setNonInputVariables((prev) => ({
+                        ...prev,
+                        isPackageActivityBased:
+                          packageMode === 'ACTIVITY_BASED' ? true : false
+                      }));
+                    }}
+                    name="packageMode"
+                    label="Package Mode"
+                    placeholder="Select package mode"
+                    isRequired
+                    control={control}
+                  />
 
                   <div className="mb-3 row">
                     <div className="col-lg-4">
@@ -784,8 +733,8 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                 <div className="col-lg-6">
                   <AppInput
                     name="tourName"
-                    label="Tour Name"
-                    placeholder="Enter tour name"
+                    label="Holiday Name"
+                    placeholder="Enter holiday name"
                     isRequired
                     register={register}
                     errors={errors}
@@ -794,8 +743,8 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                   <AppSelectControlled
                     items={tourDirections}
                     name="tourDirection"
-                    label="Tour Direction"
-                    placeholder="Select tour direction"
+                    label="Holiday Direction"
+                    placeholder="Select holiday direction"
                     isRequired
                     control={control}
                   />
@@ -815,22 +764,25 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                     </div>
                   </div>
 
-                  <AppSelectControlled
-                    items={packageModes}
-                    onChange={(e) => {
-                      const packageMode = e.target.value;
-                      setNonInputVariables((prev) => ({
-                        ...prev,
-                        isPackageActivityBased:
-                          packageMode === 'ACTIVITY_BASED' ? true : false
-                      }));
-                    }}
-                    name="packageMode"
-                    label="Package Mode"
-                    placeholder="Select package mode"
-                    isRequired
-                    control={control}
-                  />
+                  {!nonInputVariables?.isPackageActivityBased ? (
+                    <AppInput
+                      type="number"
+                      name="noOfNights"
+                      label="No. of Nights"
+                      placeholder="Enter number of nights"
+                      onChange={(e) => {
+                        if (!Number.isNaN(parseInt(e.target.value))) {
+                          setValue('noOfDays', parseInt(e.target.value) + 1);
+                          clearErrors(['noOfDays']);
+                        } else {
+                          resetField('noOfDays');
+                        }
+                      }}
+                      isRequired
+                      register={register}
+                      errors={errors}
+                    />
+                  ) : null}
 
                   {!nonInputVariables?.isPackageActivityBased ? (
                     <AppInput
@@ -847,8 +799,8 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                 <div className="col-xl-12">
                   <AppTextarea
                     name="tourDescription"
-                    label="Tour Highlights"
-                    placeholder="Enter tour description"
+                    label="Holiday Highlights"
+                    placeholder="Enter holiday highlights"
                     rows={5}
                     isRequired
                     twoColumns

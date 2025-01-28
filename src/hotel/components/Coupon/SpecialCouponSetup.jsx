@@ -162,8 +162,12 @@ const SpecialCouponSetup = () => {
       validFrom: data?.validFrom
         ? moment(data?.validFrom).format('YYYY-MM-DD')
         : null,
-      activationStart: data?.activationStart ? data?.activationStart : null,
-      activationEnd: data?.activationEnd ? data?.activationEnd : null
+      activationStart: data?.activationStart
+        ? moment(data.activationStart).format('YYYY-MM-DDTHH:mm')
+        : null,
+      activationEnd: data?.activationEnd
+        ? moment(data.activationEnd).format('YYYY-MM-DDTHH:mm')
+        : null
     };
 
     if (couponId) {
