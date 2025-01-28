@@ -73,7 +73,7 @@ function FiscalYearClosing() {
     msg = 'You want to proceed? This action is irreversible and cannot be undone. Please confirm to continue.',
     isWarning = false,
     confirmButtonText = 'Yes, proceed'
-  }) => {
+  } = {}) => {
     const result = await Swal.fire({
       title: title,
       text: msg,
