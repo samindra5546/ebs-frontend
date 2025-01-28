@@ -36,6 +36,7 @@ const NotificationItem = ({
   return (
     <ListGroupItem
       action
+      as="div"
       disabled={readMutationLoading}
       onClick={handleNotificationOnClickAction}
       className="notification_item">

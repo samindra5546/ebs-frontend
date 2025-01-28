@@ -113,6 +113,7 @@ const TicketIssueReport = () => {
                   reportDonwloadhandler={reportDonwloadhandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
+                  isLoading={allDataLoading}
                 />
               </div>
               {/* new filter end  */}
