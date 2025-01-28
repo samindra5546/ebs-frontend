@@ -102,18 +102,23 @@ const CouponReport = () => {
                     className="primary-table-bordered table-bordered">
                     <thead className="thead-primary">
                       <tr>
-                        <th colSpan={2}></th>
+                        <th></th>
+                        <th colSpan={3} className="text-center">
+                          Discount
+                        </th>
                         <th colSpan={3} className="text-center">
                           Booking
                         </th>
                         <th colSpan={3} className="text-center">
                           Ticket
                         </th>
-                        <th colSpan={4}></th>
+                        <th colSpan={3}></th>
                       </tr>
                       <tr>
                         <th>SL No.</th>
+                        <th>Dynamic Code</th>
                         <th>Coupon Code</th>
+                        <th>Special Coupon Code</th>
                         <th className="text-end">Domestic</th>
                         <th className="text-end">International</th>
                         <th className="text-end">Total</th>
@@ -123,7 +128,6 @@ const CouponReport = () => {
                         <th className="text-end">Total Discount</th>
                         <th className="text-end">GMV</th>
                         <th className="text-end">Total Received</th>
-                        <th className="text-end">Profit Or Loss</th>
                       </tr>
                     </thead>
                     {allDataLoading ? (
@@ -140,7 +144,9 @@ const CouponReport = () => {
                                 onClick={() => handleClick(i)}
                                 className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                                 <td>{(page - 1) * size + (i + 1)}</td>
+                                <td>{data?.discountCode}</td>
                                 <td>{data?.couponCode}</td>
+                                <td>{data?.specialCouponCode}</td>
                                 <td className="text-end">
                                   {data?.totalBookingDomestic}
                                 </td>
@@ -167,9 +173,6 @@ const CouponReport = () => {
                                 </td>
                                 <td className="text-end">
                                   {formatNum(data?.totalReceived)}
-                                </td>
-                                <td className="text-end">
-                                  {formatNum(data?.profitOrLoss)}
                                 </td>
                               </tr>
                             </Fragment>
