@@ -190,9 +190,9 @@ const InquirySetup = () => {
     if (data.inquiryStatus == 5) {
       data.nextReminderDate = null;
     } else {
-      const formattedNextReminderDate = moment
-        .utc(data?.nextReminderDate || new Date())
-        .format('YYYY-MM-DDTHH:mm:ss.SSS');
+      const formattedNextReminderDate = moment(data?.nextReminderDate).format(
+        'YYYY-MM-DDTHH:mm'
+      );
       data.nextReminderDate = formattedNextReminderDate;
     }
 
@@ -615,3 +615,4 @@ const InquirySetup = () => {
 };
 
 export default InquirySetup;
+
