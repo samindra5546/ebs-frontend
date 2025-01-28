@@ -5,7 +5,9 @@ import React, { useState } from 'react';
 import { Modal, Table } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
+import { FlightComponentCode } from '../../../../constants/PermissionComponentCode';
 import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
@@ -227,14 +229,17 @@ function PromoCodeModal({
                 ))}
             </tbody>
           </Table>
-          <div className="text-center">
-            <button
-              type="submit"
-              className="btn btn-primary px-5"
-              disabled={promoCodeBlackoutDateUpdateLoading}>
-              Submit
-            </button>
-          </div>
+          <PermissionWrapper
+            componentCode={FlightComponentCode.UpdateBlackoutDate}>
+            <div className="text-center">
+              <button
+                type="submit"
+                className="btn btn-primary px-5"
+                disabled={promoCodeBlackoutDateUpdateLoading}>
+                Submit
+              </button>
+            </div>
+          </PermissionWrapper>
         </form>
       </Modal.Body>
     </Modal>
