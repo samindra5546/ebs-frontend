@@ -211,7 +211,6 @@ const PromotionalNotification = () => {
     {
       name: 'image',
       label: 'Image',
-      required: true,
       controller: ImageInputController,
       inputProps: {
         recommendation: `(Recommended size: Width: ${PromotionalNotificationImageWidth}px X Height: ${PromotionalNotificationImageWidthHeight}px)`,
