@@ -212,7 +212,8 @@ const CustomSelect = ({
                             disabled={isOptionDisabled(
                               item,
                               JSON.parse(JSON.stringify(options))
-                            )}>
+                            )}
+                            className="text-black">
                             {label}
                           </option>
                         );
@@ -255,4 +256,3 @@ CustomSelect.propTypes = {
   separator       : PropTypes.oneOf(['start', 'center', 'end', 'between', 'around']),
   position        : PropTypes.string
 };
-

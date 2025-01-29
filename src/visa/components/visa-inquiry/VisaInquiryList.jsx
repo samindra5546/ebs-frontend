@@ -357,12 +357,12 @@ const VisaInquiryList = () => {
 
     {
       name: 'fromDate',
-      label: 'From Date',
+      label: 'From Date (Inquiry Date)',
       type: 'date'
     },
     {
       name: 'toDate',
-      label: 'To Date',
+      label: 'To Date (Inquiry Date)',
       type: 'date'
     }
   ];

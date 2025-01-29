@@ -317,7 +317,7 @@ const StepOne = ({
               <div className="row mb-3">
                 <div className="col-lg-6">
                   <CustomInput
-                    label="Tour Code"
+                    label="Holiday Code"
                     defaultValue={formData.packageCode}
                     placeholder="Auto generated code"
                     name="packageCode"
@@ -346,7 +346,7 @@ const StepOne = ({
                     control={control}
                     defaultValue={formData?.locationId}
                     name="locationId"
-                    label="Location/Tour For"
+                    label="Location/Holiday For"
                     options={dataLocationList}
                     handleChange={handleLocationChange}
                     isRequired
@@ -358,7 +358,7 @@ const StepOne = ({
                     control={control}
                     defaultValue={formData?.tourDirection}
                     name="tourDirection"
-                    label="Tour Direction"
+                    label="Holiday Direction"
                     options={
                       dataTourDirectionList?.length
                         ? dataTourDirectionList.map((i) => ({
@@ -565,7 +565,7 @@ const StepOne = ({
                 <div className="col-lg-6">
                   <div className="form-group row align-items-center">
                     <div className="col-lg-4">
-                      <FormLabel title="Tour Operation Duration" />
+                      <FormLabel title="Holiday Operation Duration" />
                     </div>
                     <div className="col-lg-8">
                       <div className="row align-items-center">
@@ -598,7 +598,7 @@ const StepOne = ({
                     control={control}
                     defaultValue={formData?.selectionOfDays}
                     name="selectionOfDays"
-                    label="Tour Operation Days"
+                    label="Holiday Operation Days"
                     options={
                       days && [{ value: 'ALL', label: 'Everyday' }, ...days]
                     }
@@ -708,17 +708,18 @@ const StepOne = ({
                       name={`videoLinks.${index}.linkUrl`}
                     />
 
-                    <button
-                      type="button"
-                      className="btn btn-danger shadow btn-xs sharp position-absolute top-50"
-                      style={{
-                        right: '1.4rem',
-                        transform: 'translateY(-50%)'
-                      }}
-                      onClick={() => remove(index)}
-                      disabled={mainArr.length === 1}>
-                      <i className="fa fa-trash"></i>
-                    </button>
+                    {mainArr?.length > 1 && (
+                      <button
+                        type="button"
+                        className="btn btn-danger shadow btn-xs sharp position-absolute top-50"
+                        style={{
+                          right: '1.4rem',
+                          transform: 'translateY(-50%)'
+                        }}
+                        onClick={() => remove(index)}>
+                        <i className="fa fa-trash"></i>
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>

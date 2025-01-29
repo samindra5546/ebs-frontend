@@ -42,129 +42,125 @@ const CouponSetup = () => {
 
   const [paymentMethods, setPaymentMethods] = useState([]);
 
-  const couponSchema = yup
-    .object({
-      code: yup
-        .string()
-        .trim()
-        .required('Coupon code is required')
-        .min(6, 'Coupon code can not be less than 6 characters')
-        .max(10, 'Coupon code can not be more than 10 characters')
-        .matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric'),
-      discountRate: yup
-        .number()
-        .required('Discount rate is required')
-        .typeError('Discount rate is required')
-        .max(100, 'Discount rate should be max 100')
-        .min(0, 'Discount rate must be positive'),
-      maximumDiscountAmount: yup
-        .number()
-        .required('Maximum discount amount is required')
-        .typeError('Maximum discount amount is required')
-        .min(0, 'Maximum discount amount must be positive')
-        .transform((val, orig) => (orig === '' ? undefined : val))
-        .test(
-          'maximumDiscountAmount',
-          'Total digits must not exceed 6',
-          (value) => {
-            if (!value) {
-              return true;
-            }
-            const stringValue = value.toString();
-            return /^(?:\d{1,6}|\d{1,5}\.\d{1}|\d{1,4}\.\d{1,2}|\d{1,3}\.\d{1,3}|\d{1,2}\.\d{1,4}|\d{1}\.\d{1,5})$/.test(
-              stringValue
-            );
+  const couponSchema = yup.object({
+    code: yup
+      .string()
+      .trim()
+      .required('Coupon code is required')
+      .min(6, 'Coupon code can not be less than 6 characters')
+      .max(10, 'Coupon code can not be more than 10 characters')
+      .matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric'),
+    discountRate: yup
+      .number()
+      .required('Discount rate is required')
+      .typeError('Discount rate is required')
+      .max(100, 'Discount rate should be max 100')
+      .min(0, 'Discount rate must be positive'),
+    maximumDiscountAmount: yup
+      .number()
+      .required('Maximum discount amount is required')
+      .typeError('Maximum discount amount is required')
+      .min(0, 'Maximum discount amount must be positive')
+      .transform((val, orig) => (orig === '' ? undefined : val))
+      .test(
+        'maximumDiscountAmount',
+        'Total digits must not exceed 6',
+        (value) => {
+          if (!value) {
+            return true;
           }
-        ),
-      description: yup
-        .string()
-        .max(200, "Description shouldn't be larger than 200 characters")
-        .required('Description is required'),
-      defaultPaymentMethod: yup
-        .number()
-        .required('Default payment method is required')
-        .typeError('Default payment method is required'),
-      validFrom: yup
-        .date()
-        .required('Check in from date is required')
-        .typeError('Check in from date is required')
-        .test(
-          'is-before-or-equal-validFrom',
-          'Check in from date can not be greater than check in to date',
-          function (validFrom) {
-            const { validTo } = this.parent;
+          const stringValue = value.toString();
+          return /^(?:\d{1,6}|\d{1,5}\.\d{1}|\d{1,4}\.\d{1,2}|\d{1,3}\.\d{1,3}|\d{1,2}\.\d{1,4}|\d{1}\.\d{1,5})$/.test(
+            stringValue
+          );
+        }
+      ),
+    description: yup
+      .string()
+      .max(200, "Description shouldn't be larger than 200 characters")
+      .required('Description is required'),
+    defaultPaymentMethod: yup
+      .number()
+      .required('Default payment method is required')
+      .typeError('Default payment method is required'),
+    validFrom: yup
+      .date()
+      .required('Check in from date is required')
+      .typeError('Check in from date is required')
+      .test(
+        'is-before-or-equal-validFrom',
+        'Check in from date can not be greater than check in to date',
+        function (validFrom) {
+          const { validTo } = this.parent;
 
-            if (!validFrom || !validTo) return false;
-            return moment(validTo).isAfter(validFrom, 'day');
-          }
-        ),
-      validTo: yup
-        .date()
-        .required('Check in to date is required')
-        .typeError('Check in to date is required')
-        .test(
-          'is-after-or-equal-validTo',
-          'Check in to date can not be same as check in from date',
-          function (validTo) {
-            const { validFrom } = this.parent;
+          if (!validFrom || !validTo) return true;
+          return moment(validTo).isAfter(validFrom, 'day');
+        }
+      ),
+    validTo: yup
+      .date()
+      .required('Check in to date is required')
+      .typeError('Check in to date is required')
+      .test(
+        'is-after-or-equal-validTo',
+        'Check in to date can not be less than check in from date',
+        function (validTo) {
+          const { validFrom } = this.parent;
 
-            if (!validFrom || !validTo) return false;
-            return moment(validTo).isAfter(validFrom, 'day');
-          }
-        ),
-      activationStart: yup
-        .date()
-        .nullable()
-        .test(
-          'is-before-or-equal-activationStart',
-          'Reservation from date can not be greater than reservation to date',
-          function (activationStart) {
-            const { activationEnd } = this.parent;
+          if (!validFrom || !validTo) return true;
+          return moment(validTo).isAfter(validFrom, 'day');
+        }
+      ),
+    activationStart: yup
+      .date()
+      .nullable()
+      .test(
+        'is-before-or-equal-activationStart',
+        'Reservation From date can not be greater than Reservation To date',
+        function (activationStart) {
+          const { activationEnd } = this.parent;
 
-            if (!activationStart || !activationEnd) return false;
-            return moment(activationEnd).isAfter(activationStart, 'day');
-          }
-        ),
-      activationEnd: yup
-        .date()
-        .nullable()
-        .test(
-          'is-after-or-equal-activationEnd',
-          'Reservation from and to date can not be same',
-          function (activationEnd) {
-            const { activationStart } = this.parent;
-
-            if (!activationStart || !activationEnd) return false;
-            return moment(activationEnd).isAfter(activationStart, 'day');
-          }
-        ),
-      paymentOptions: yup.array().of(
-        yup.object().shape({
-          paymentMethodId: yup
-            .number()
-            .transform((value) => (isNaN(value) ? undefined : value))
-            .required('Payment method is required'),
-          bins: yup
-            .array()
-            .when('paymentMethodId', ([paymentMethodId], schema) => {
-              const debitCreditId = paymentMethods?.find(
-                (method) => method.label === 'Debit/Credit'
-              )?.value;
-              return paymentMethodId === debitCreditId
-                ? schema
-                    .required('Bank bin is required')
-                    .min(1, 'Bank bin is required')
-                : schema.notRequired();
+          if (!activationStart || !activationEnd) return true;
+          return moment(activationEnd).isAfter(activationStart, 'minute');
+        }
+      ),
+    activationEnd: yup
+      .date()
+      .nullable()
+      .test(
+        'is-after-or-equal-activationEnd',
+        'Reservation To date can not be less than Reservation From date',
+        function (activationEnd) {
+          const { activationStart } = this.parent;
+          if (!activationStart || !activationEnd) return true;
+          return moment(activationEnd).isAfter(activationStart, 'minute');
+        }
+      ),
+    paymentOptions: yup.array().of(
+      yup.object().shape({
+        paymentMethodId: yup
+          .number()
+          .transform((value) => (isNaN(value) ? undefined : value)),
+        bins: yup
+          .array()
+          .when('paymentMethodId', ([paymentMethodId], schema) => {
+            const debitCreditId = paymentMethods?.find(
+              (method) => method.label === 'Debit/Credit'
+            )?.value;
+            return paymentMethodId === debitCreditId
+              ? schema
+                  .required('Bank bin is required')
+                  .min(1, 'Bank bin is required')
+              : schema.notRequired();
+          })
+          .of(
+            yup.object().shape({
+              id: yup.number().required()
             })
-            .of(
-              yup.object().shape({
-                id: yup.number().required()
-              })
-            )
-        })
-      )
-    })
-    .required();
+          )
+      })
+    )
+  });
 
   // hook form
   const { handleSubmit, reset, control, getValues, setValue, trigger } =
@@ -227,20 +223,33 @@ const CouponSetup = () => {
     const { paymentOptions, id, modifiedDate, ...rest } = data;
     const newArray = [];
     paymentOptions?.map((paymentOption) => {
-      const binArray = [];
-      paymentOption?.bins?.map((bin) => {
-        binArray.push(bin?.id);
-      });
-      const newObject = {
-        id: Number.parseInt(paymentOption?.paymentMethodId),
-        bins: binArray
-      };
-      newArray.push(newObject);
+      if (paymentOption?.paymentMethodId) {
+        const binArray = [];
+        paymentOption?.bins?.map((bin) => {
+          binArray.push(bin?.id);
+        });
+        const newObject = {
+          id: Number.parseInt(paymentOption?.paymentMethodId),
+          bins: binArray
+        };
+        newArray.push(newObject);
+      }
     });
+
     const newData = {
       ...rest,
-      activationStart: data?.activationStart ? data?.activationStart : null,
-      activationEnd: data?.activationEnd ? data?.activationEnd : null,
+      validTo: data?.validTo
+        ? moment(data?.validTo).format('YYYY-MM-DD')
+        : null,
+      validFrom: data?.validFrom
+        ? moment(data?.validFrom).format('YYYY-MM-DD')
+        : null,
+      activationStart: data?.activationStart
+        ? moment(data.activationStart).format('YYYY-MM-DDTHH:mm')
+        : null,
+      activationEnd: data?.activationEnd
+        ? moment(data.activationEnd).format('YYYY-MM-DDTHH:mm')
+        : null,
       paymentMethodRequests: newArray
     };
 
@@ -251,8 +260,20 @@ const CouponSetup = () => {
     }
   };
 
-  const [validFromDate, activationStartDate, paymentOptionsValue] = useWatch({
-    name: ['validFrom', 'activationStart', 'paymentOptions'],
+  const [
+    validFromDate,
+    validToDate,
+    activationStartDate,
+    activationEndDate,
+    paymentOptionsValue
+  ] = useWatch({
+    name: [
+      'validFrom',
+      'validTo',
+      'activationStart',
+      'activationEnd',
+      'paymentOptions'
+    ],
     control: control
   });
 
@@ -336,6 +357,21 @@ const CouponSetup = () => {
     });
   }, [paymentOptionsValue, debitCreditMethod, setValue]);
 
+  useEffect(() => {
+    if (validFromDate && validToDate) {
+      trigger(['validFrom', 'validTo']);
+    }
+    if (activationStartDate && activationEndDate) {
+      trigger(['activationStart', 'activationEnd']);
+    }
+  }, [
+    activationStartDate,
+    activationEndDate,
+    validFromDate,
+    validToDate,
+    trigger
+  ]);
+
   return (
     <Fragment>
       <PageTitle activeMenu={'Coupon Setup'} motherMenu="Coupon" />
@@ -366,7 +402,7 @@ const CouponSetup = () => {
                     control={control}
                     showTimeInput
                     min={currentValue?.activationStart ? null : new Date()}
-                    format="dd-MMM-yyyy - HH:mm"
+                    format="yyyy-MM-dd HH:mm"
                     isOKEnabled
                     isClearable
                   />
@@ -396,7 +432,7 @@ const CouponSetup = () => {
                         ? moment(activationStartDate).toDate()
                         : new Date()
                     }
-                    format="dd-MMM-yyyy - HH:mm"
+                    format="yyyy-MM-dd HH:mm"
                     isClearable
                     isOKEnabled
                   />
@@ -421,10 +457,7 @@ const CouponSetup = () => {
                     label="Check In From"
                     isRequired
                     control={control}
-                    showTimeInput
                     min={currentValue?.validFrom ? null : new Date()}
-                    format="dd-MMM-yyyy - HH:mm"
-                    isOKEnabled
                   />
                 </div>
               </div>
@@ -445,14 +478,11 @@ const CouponSetup = () => {
                     label="Check In To"
                     isRequired
                     control={control}
-                    showTimeInput
                     min={
                       validFromDate
                         ? moment(validFromDate).toDate()
                         : new Date()
                     }
-                    format="dd-MMM-yyyy - HH:mm"
-                    isOKEnabled
                   />
                 </div>
               </div>
@@ -503,7 +533,11 @@ const CouponSetup = () => {
                             control={control}
                             options={paymentMethods}
                             label="Payment Method"
-                            isRequired
+                            isRequired={
+                              index === 0 || paymentOptionFields.length === 1
+                                ? true
+                                : false
+                            }
                             isOptionDisabled={(item) => item?.inputDisabled}
                           />
                         </div>
@@ -534,6 +568,7 @@ const CouponSetup = () => {
                     </div>
                   );
                 })}
+
                 <div className="d-flex justify-content-end my-2">
                   <button
                     className="btn btn-primary"
@@ -565,3 +600,4 @@ const CouponSetup = () => {
 };
 
 export default CouponSetup;
+

@@ -826,7 +826,7 @@ export const BookingFormBody = ({
               <div className="col-xl-6">
                 <AppTourReadonlyInput
                   data={tourCode ? tourCode : 'Auto Generated Code'}
-                  label="Tour Code"
+                  label="Holiday Code"
                   // isRequired
                   dimmed
                 />
@@ -895,7 +895,7 @@ export const BookingFormBody = ({
                 {fetchedFormData?.locationId ? (
                   <AppTourReadonlyInput
                     data={inquiryLocation}
-                    label="Tour Location"
+                    label="Holiday Location"
                     isRequired
                     dimmed
                   />
@@ -908,7 +908,7 @@ export const BookingFormBody = ({
                       setValue('inquiryLocation', e?.label);
                     }}
                     fieldName="tourLocation"
-                    label="Tour Location"
+                    label="Holiday Location"
                     items={locations}
                     isRequired
                     control={control}
@@ -976,8 +976,8 @@ export const BookingFormBody = ({
               <div className="col-lg-6">
                 <AppInput
                   name="tourName"
-                  label="Tour Name"
-                  placeholder="Enter tour name"
+                  label="Holiday Name"
+                  placeholder="Enter holiday name"
                   isRequired
                   disabled={shouldPackagePropertyFieldBeImmutable()}
                   register={register}
@@ -987,8 +987,8 @@ export const BookingFormBody = ({
                 <AppSelectControlled
                   items={tourDirections}
                   name="tourDirection"
-                  label="Tour Direction"
-                  placeholder="Select tour direction"
+                  label="Holiday Direction"
+                  placeholder="Select holiday direction"
                   isRequired
                   disabled={shouldPackagePropertyFieldBeImmutable()}
                   control={control}
@@ -1045,8 +1045,8 @@ export const BookingFormBody = ({
               <div className="col-xl-12">
                 <AppTextarea
                   name="tourDescription"
-                  label="Tour Highlights"
-                  placeholder="Enter tour description"
+                  label="Holiday Highlights"
+                  placeholder="Enter holiday highlights"
                   rows={5}
                   isRequired
                   twoColumns
@@ -1127,7 +1127,7 @@ export const BookingFormBody = ({
                       <div className="form-validation mt-4">
                         <div className="row fs-5">
                           <div className="col-xl-12 d-flex justify-content-between">
-                            <label>Adult (Age above 12 years)</label>
+                            <label>Adult (12 years and above)</label>
                             <TourSmallCounter
                               setNonInputVariables={setNonInputVariables}
                               nonInputVariables={nonInputVariables}
@@ -1143,7 +1143,7 @@ export const BookingFormBody = ({
 
                           <div className="col-xl-12">
                             <div className="d-flex justify-content-between mt-2">
-                              <label>Child (Age 2 to 12 years)</label>
+                              <label>Child (2 years - under 12 years)</label>
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1217,7 +1217,7 @@ export const BookingFormBody = ({
 
                           <div className="col-xl-12">
                             <div className="d-flex justify-content-between mt-2">
-                              <label>Infant (Age below 2 years)</label>
+                              <label>Infant (Below 2 years)</label>
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1833,3 +1833,4 @@ function isNumber(value) {
 
   return false; // for all other cases like undefined or null etc.
 }
+
