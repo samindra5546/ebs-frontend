@@ -165,6 +165,7 @@ function PromoCodeModal({
             <div className="col-7">
               <DateRangePicker
                 className="w-100"
+                format="dd MMM yyyy"
                 shouldDisableDate={shouldDisableDate}
                 onChange={(dateRange) => dateRangeHandler(dateRange)}
                 defaultValue={[
@@ -226,7 +227,7 @@ function PromoCodeModal({
             {blackoutDateListIsLoading && <TableLoaderSkeleton rowCount={6} />}
 
             <tbody>
-              {!blackoutDateListIsLoading && !(tempTableData?.length > 0) && (
+              {!blackoutDateListIsLoading && !tempTableData?.length && (
                 <tr>
                   <td colSpan={3}>
                     <div className="text-danger text-center w-100 mx-auto py-1 px-2 font-w500 fs-16 d-inline-block">
@@ -239,7 +240,7 @@ function PromoCodeModal({
               {!blackoutDateListIsLoading &&
                 tempTableData?.length > 0 &&
                 tempTableData?.map((tempData, index) => (
-                  <tr key={index}>
+                  <tr key={index + 1}>
                     <td>{index + 1}</td>
                     <td>{tempData?.showDate}</td>
                     <td>
@@ -264,20 +265,19 @@ function PromoCodeModal({
           </Table>
           <PermissionWrapper
             componentCode={FlightComponentCode.UpdateBlackoutDate}>
-            <div className="d-flex gap-2 justify-content-center ">
+            <div className="d-flex gap-2 justify-content-center">
+              <button
+                type="submit"
+                className="btn btn-primary px-5"
+                disabled={promoCodeBlackoutDateUpdateLoading}>
+                Submit
+              </button>
               <button
                 type="reset"
                 className="btn btn-danger px-5"
                 disabled={promoCodeBlackoutDateUpdateLoading}
                 onClick={handleReset}>
                 Reset
-              </button>
-
-              <button
-                type="submit"
-                className="btn btn-primary px-5"
-                disabled={promoCodeBlackoutDateUpdateLoading}>
-                Submit
               </button>
             </div>
           </PermissionWrapper>
