@@ -194,13 +194,18 @@ const StepFive = ({
             <div className="card-body">
               <div className="row mb-5">
                 <div className="col-lg-6">
-                  <CustomSelect
-                    control={control}
-                    name="packageWiseItinerary"
-                    options={dataPackageWiseItineraryDropdown}
-                    label="Select Itinerary"
-                    handleChange={processItineraryImages}
-                  />
+                  {Array.isArray(dataPackageWiseItineraryDropdown) &&
+                  dataPackageWiseItineraryDropdown.length > 0 ? (
+                    <CustomSelect
+                      control={control}
+                      name="packageWiseItinerary"
+                      options={dataPackageWiseItineraryDropdown}
+                      label="Select Itinerary"
+                      handleChange={processItineraryImages}
+                    />
+                  ) : (
+                    <h5>No itineraries found.</h5>
+                  )}
                 </div>
               </div>
 
