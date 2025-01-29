@@ -36,15 +36,20 @@ function pushNotificationReducer(state, action) {
         { unreadNotifications: [], unreadCount: 0 }
       );
 
-    case INSERT_LIVE_PUSH_NOTIFICATION:
-      if (!action?.payload?.id) return state;
+    case INSERT_LIVE_PUSH_NOTIFICATION: {
+      const pnDto = action?.payload;
+      if (
+        !pnDto?.id ||
+        state?.unreadNotifications?.some(({ id }) => id === pnDto.id)
+      ) {
+        return state;
+      }
+
       return {
         unreadCount: (state?.unreadCount ?? 0) + 1,
-        unreadNotifications: [
-          action.payload,
-          ...(state?.unreadNotifications ?? [])
-        ]
+        unreadNotifications: [pnDto, ...(state?.unreadNotifications ?? [])]
       };
+    }
 
     default:
       return state;
