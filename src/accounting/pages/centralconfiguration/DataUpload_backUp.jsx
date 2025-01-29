@@ -9,14 +9,17 @@ import * as yup from 'yup';
 import FormPermissionWrapper from '../../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+// import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
-import errorMessageHandler from '../../hooks/errorMessageHandler';
+// import errorMessageHandler from '../../hooks/errorMessageHandler';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 // import usePost from '../../hooks/use-post.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+// import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+import { PROD_ACCOUNTING_BASE_URL } from '../../../constants/prodVariables';
+import customFetch from '../../utilities/customFetch';
+import Swal from 'sweetalert2';
 
 export default function DataUpload() {
   const [fileError, setFileError] = useState(null);
@@ -66,7 +69,7 @@ export default function DataUpload() {
   };
 
   function onSuccess(message) {
-    notifySuccess(message || 'Operation Successfully Done!');
+    // notifySuccess(message || 'Operation Successfully Done!');
     reset();
   }
 
@@ -90,8 +93,10 @@ export default function DataUpload() {
 
   function onSubmit(data) {
     const file = data?.files?.[0];
-    if (file) setIsPreparing(true);
+    if (!file) return;
+    setIsPreparing(true);
 
+    // Read File
     const reader = new FileReader();
     reader.onload = async (e) => {
       const data = new Uint8Array(e.target.result);
@@ -99,41 +104,134 @@ export default function DataUpload() {
       const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
       const sheetData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
 
+      // Match Heading
       const headerRow = sheetData[0];
       const isValid = checkColumns(headerRow);
-      setIsPreparing(false);
 
       if (isValid) {
         setFileError(null);
         // dataUploadMutation({ formFile: file });
-        setDataUploadLoading(true);
         setUploadProgress(0);
 
         const formData = new FormData();
         formData.append('formFile', file);
-        formData.append('excelTypeId', data.excelTypeId);
+        // formData.append('excelTypeId', data.excelTypeId);
+
+        // try {
+        //   const resp = await accountingAxiosInstance.post(
+        //     `api/DataUpload/UploadExcelFile?fieldType=${selectedExcelTypeId}`,
+        //     formData,
+        //     {
+        //       headers: {
+        //         'Content-Type': 'multipart/form-data'
+        //       },
+        //       onUploadProgress: (progressEvent) => {
+        //         const progress = Math.round(
+        //           (progressEvent.loaded / progressEvent.total) * 100
+        //         );
+        //         setUploadProgress(progress);
+        //       }
+        //     }
+        //   );
+
+        //   console.log('Response:', resp);
+
+        //   onSuccess(resp?.data?.message || null);
+        //   setDataUploadLoading(false);
+        // } catch (error) {
+        //   setDataUploadLoading(false);
+        //   errorMessageHandler(error || 'Error occurred');
+        // }
 
         try {
-          const resp = await accountingAxiosInstance.post(
-            `api/DataUpload/UploadExcelFile?fieldType=${selectedExcelTypeId}`,
-            formData,
+          const response = await customFetch(
+            `${PROD_ACCOUNTING_BASE_URL}/api/DataUpload/UploadExcelFile?fieldType=${selectedExcelTypeId}`,
             {
+              method: 'POST',
+              body: formData,
               headers: {
-                'Content-Type': 'multipart/form-data'
-              },
-              onUploadProgress: (progressEvent) => {
-                const progress = Math.round(
-                  (progressEvent.loaded / progressEvent.total) * 100
-                );
-                setUploadProgress(progress);
+                Accept: 'text/event-stream',
+                Connection: 'keep-alive'
               }
             }
           );
-          onSuccess(resp?.data?.message || null);
-          setDataUploadLoading(false);
+          // console.log(response.status);
+
+          // Ensure the response is valid
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+
+          // Check if the response body is a readable stream
+          if (!response.body) {
+            throw new Error('Response body is null or not a stream.');
+          }
+
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder('utf-8');
+
+          let completed = false;
+
+          while (!completed) {
+            const { value, done } = await reader.read();
+            // actually done
+            if (done) {
+              completed = true;
+              console.log('Streaming complete');
+              break;
+            }
+
+            const chunk = decoder.decode(value);
+            const jsonMatch = chunk.match(/^data:\s*(\{.*\})/);
+
+            // console.log(chunk); // Log the progress updates from the server
+
+            if (jsonMatch) {
+              try {
+                const jsonData = JSON.parse(jsonMatch[1]);
+
+                if (jsonData?.Data > 0) {
+                  setIsPreparing(false);
+                  setDataUploadLoading(true);
+                }
+
+                setUploadProgress(jsonData?.Data || 0);
+                // console.log(jsonData);
+
+                // forcefully handling error
+                if (!jsonData?.Data) {
+                  completed = true;
+                  setDataUploadLoading(false);
+                  Swal.fire({
+                    text:
+                      jsonData?.Message ||
+                      'An error occurred while uploading. Please try again.',
+                    icon: 'error'
+                  });
+                  break;
+                }
+
+                // forcefully done
+                if (jsonData?.Data === 100 && response.status === 200) {
+                  completed = true;
+                  console.log('Streaming forced complete');
+                  setDataUploadLoading(false);
+                  Swal.fire({
+                    text: 'File upload successful!',
+                    icon: 'success'
+                  });
+                  onSuccess();
+                  break;
+                }
+              } catch (error) {
+                console.error('Error parsing JSON:', error);
+              }
+            } else setFileError('Unexpected error');
+          }
+          // setDataUploadLoading(false);
         } catch (error) {
           setDataUploadLoading(false);
-          errorMessageHandler(error || 'Error occurred');
+          // console.error('Error uploading file:', error);
         }
       } else {
         setFileError(
@@ -143,6 +241,239 @@ export default function DataUpload() {
     };
     reader.readAsArrayBuffer(file);
   }
+
+  //--------------------2nd solution--------------------
+  // async function onSubmit(data) {
+  //   const file = data?.files?.[0];
+  //   if (!file) return;
+
+  //   setIsPreparing(true);
+
+  //   // Read File
+  //   const reader = new FileReader();
+  //   reader.onload = async (e) => {
+  //     const data = new Uint8Array(e.target.result);
+  //     const workbook = XLSX.read(data, { type: 'array' });
+  //     const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+  //     const sheetData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+
+  //     setIsPreparing(false);
+
+  //     // Validate headers
+  //     const isValid = checkColumns(sheetData[0]);
+  //     if (!isValid) {
+  //       setFileError('Invalid column structure. Please check the headers.');
+  //       return;
+  //     }
+
+  //     setFileError(null);
+  //     setDataUploadLoading(true);
+  //     setUploadProgress(0);
+
+  //     // Prepare form data
+  //     const formData = new FormData();
+  //     formData.append('formFile', file);
+
+  //     try {
+  //       const response = await customFetch(
+  //         `${PROD_ACCOUNTING_BASE_URL}/api/DataUpload/UploadExcelFileProgress?fieldType=${selectedExcelTypeId}`,
+  //         {
+  //           method: 'POST',
+  //           body: formData,
+  //           headers: {
+  //             Accept: 'text/event-stream',
+  //             'Cache-Control': 'no-cache',
+  //             Pragma: 'no-cache',
+  //             Connection: 'keep-alive', // Enforce long-lived connection
+  //             'Upgrade-Insecure-Requests': '1' // Sometimes helps enforce HTTP/1.1
+  //           }
+  //         }
+  //       );
+
+  //       if (!response.ok) {
+  //         throw new Error(`HTTP error! Status: ${response.status}`);
+  //       }
+
+  //       if (!response.body) {
+  //         throw new Error('Response body is null or not a stream.');
+  //       }
+
+  //       const reader = response.body.getReader();
+  //       const decoder = new TextDecoder('utf-8');
+  //       let buffer = '';
+
+  //       while (true) {
+  //         const { value, done } = await reader.read();
+  //         if (done) {
+  //           console.log('Streaming complete');
+  //           break;
+  //         }
+
+  //         buffer += decoder.decode(value, { stream: true });
+
+  //         // Process each complete event line
+  //         let lines = buffer.split('\n');
+  //         buffer = lines.pop(); // Keep incomplete chunk for next iteration
+
+  //         for (let line of lines) {
+  //           if (line.startsWith('data:')) {
+  //             try {
+  //               const jsonData = JSON.parse(line.replace(/^data:\s*/, ''));
+  //               setUploadProgress(jsonData?.Data || 0);
+  //               console.log('Progress:', jsonData);
+  //             } catch (error) {
+  //               console.error('Error parsing JSON:', error);
+  //             }
+  //           }
+  //         }
+  //       }
+  //     } catch (error) {
+  //       setDataUploadLoading(false);
+  //       console.error('Error uploading file:', error);
+  //       // setFileError('An error occurred while uploading. Please try again.');
+  //     }
+  //   };
+
+  //   reader.readAsArrayBuffer(file);
+  // }
+  //--------------------2nd solution--------------------
+
+  //--------------------recommended solution--------------------
+  // const response = await fetch(`${PROD_ACCOUNTING_BASE_URL}/api/DataUpload/UploadExcelFileProgress?fieldType=${selectedExcelTypeId}`, {
+  //   method: 'POST',
+  //   body: formData,
+  //   headers: {
+  //     'Accept': 'text/event-stream',
+  //     'Cache-Control': 'no-cache',
+  //     'Connection': 'keep-alive'
+  //   }
+  // });
+
+  // const reader = response.body.getReader();
+  // const decoder = new TextDecoder();
+
+  // while (true) {
+  //   const { done, value } = await reader.read();
+  //   if (done) break;
+  //   console.log("Received chunk:", decoder.decode(value));
+  // }
+  //--------------------recommended solution--------------------
+
+  //--------------------microsoft library solution--------------------
+
+  // const uploadWithSSE = async (
+  //   selectedExcelTypeId = null,
+  //   formData = {},
+  //   setUploadProgress = 0,
+  //   setDataUploadLoading = false,
+  //   setFileError = ''
+  // ) => {
+  //   let accessToken = getAccessToken();
+  //   const url = `${PROD_ACCOUNTING_BASE_URL}/api/DataUpload/UploadExcelFileProgress?fieldType=${selectedExcelTypeId}`;
+
+  //   let retryCount = 0;
+  //   const MAX_RETRIES = 3; // Limit retries to avoid infinite loop
+
+  //   const connectToSSE = async () => {
+  //     await fetchEventSource(url, {
+  //       method: 'POST',
+  //       body: formData,
+  //       headers: {
+  //         Authorization: `Bearer ${accessToken}`,
+  //         Accept: 'text/event-stream',
+  //         'Cache-Control': 'no-cache',
+  //         Connection: 'keep-alive'
+  //       },
+  //       async onopen(response) {
+  //         if (response.status === 401) {
+  //           console.warn('Unauthorized, refreshing token...');
+  //           accessToken = await getRefreshToken();
+  //           if (!accessToken) {
+  //             setFileError('Session expired. Please log in again.');
+  //             throw new Error('Token refresh failed.');
+  //           }
+  //           return connectToSSE(); // Retry with new token
+  //         }
+  //       },
+  //       onmessage(event) {
+  //         try {
+  //           const jsonData = JSON.parse(event.data);
+  //           console.log('Progress:', jsonData);
+
+  //           if (jsonData?.Data) {
+  //             setUploadProgress(jsonData.Data); // Update UI progress
+  //           }
+  //         } catch (error) {
+  //           console.error('Error parsing JSON:', error);
+  //         }
+  //       },
+  //       onerror(err) {
+  //         console.error('SSE error:', err);
+  //         retryCount++;
+
+  //         if (retryCount < MAX_RETRIES) {
+  //           console.log(
+  //             `Retrying SSE connection (${retryCount}/${MAX_RETRIES})...`
+  //           );
+  //           setTimeout(connectToSSE, 3000); // Retry after 3 seconds
+  //         } else {
+  //           setFileError('Failed to establish connection. Please try again.');
+  //           setDataUploadLoading(false);
+  //         }
+  //       },
+  //       onclose() {
+  //         console.log('SSE connection closed.');
+  //         setDataUploadLoading(false);
+  //       }
+  //     });
+  //   };
+
+  //   setDataUploadLoading(true);
+  //   await connectToSSE(); // Start the SSE connection
+  // };
+
+  // async function onSubmit(data) {
+  //   const file = data?.files?.[0];
+  //   if (!file) return;
+
+  //   setIsPreparing(true);
+
+  //   const reader = new FileReader();
+  //   reader.onload = async (e) => {
+  //     const data = new Uint8Array(e.target.result);
+  //     const workbook = XLSX.read(data, { type: 'array' });
+  //     const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+  //     const sheetData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+
+  //     setIsPreparing(false);
+
+  //     // Validate headers
+  //     if (!checkColumns(sheetData[0])) {
+  //       setFileError('Invalid column structure. Please check the headers.');
+  //       return;
+  //     }
+
+  //     setFileError(null);
+  //     setDataUploadLoading(true);
+  //     setUploadProgress(0);
+
+  //     // Prepare form data
+  //     const formData = new FormData();
+  //     formData.append('formFile', file);
+
+  //     // Upload with SSE & update UI progress
+  //     uploadWithSSE(
+  //       selectedExcelTypeId,
+  //       formData,
+  //       setUploadProgress,
+  //       setDataUploadLoading,
+  //       setFileError
+  //     );
+  //   };
+
+  //   reader.readAsArrayBuffer(file);
+  // }
+  //--------------------microsoft library solution--------------------
 
   const handleReset = () => {
     reset();
