@@ -1,6 +1,6 @@
 import React, { forwardRef, useMemo } from 'react';
 import Barcode from 'react-barcode';
-import FirstTripLogoRed from '../../../../../images/logo/firsttrip-red-logo.png';
+import FirstTripLogoRed from '../../../../../images/logo/logo-new.svg';
 import { invoiceDateFormatter } from '../../../../../utilities/dateFormatter';
 import AddOns from './Common/AddOns';
 import BaggageAllowence from './Common/BaggageAllowence';
@@ -19,8 +19,8 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
           <div className="col-6 d-flex flex-column align-items-start">
             <div className="brand-logo-container">
               <img
-                height={43}
-                width={197}
+                height={80}
+                width={180}
                 src={FirstTripLogoRed}
                 alt="brand-logo"
               />
