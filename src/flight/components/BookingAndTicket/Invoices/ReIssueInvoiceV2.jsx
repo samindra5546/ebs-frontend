@@ -36,6 +36,7 @@ const ReIssueInvoiceV2 = ({
       yup.object({
         increasedBasePurchasePrice: positiveNumberSchema,
         increasedTaxPurchasePrice: positiveNumberSchema,
+        exemptAITTax: positiveNumberSchema,
         reissuePenalty: positiveNumberSchema,
         serviceCharge: positiveNumberSchema
       })
@@ -49,6 +50,7 @@ const ReIssueInvoiceV2 = ({
       isChecked: passenger?.isChecked || false,
       increasedBasePurchasePrice: passenger?.increasedBasePurchasePrice || '',
       increasedTaxPurchasePrice: passenger?.increasedTaxPurchasePrice || '',
+      exemptAITTax: passenger?.exemptAITTax || '',
       increasedMarkupAmount: passenger?.increasedMarkupAmount || '',
       reissuePenalty: passenger?.reissuePenalty || '',
       serviceCharge: passenger?.serviceCharge || ''
@@ -204,6 +206,7 @@ const ReIssueInvoiceV2 = ({
         ),
         increasedBasePurchasePrice: passenger.increasedBasePurchasePrice || 0,
         increasedTaxPurchasePrice: passenger.increasedTaxPurchasePrice || 0,
+        exemptAITTax: passenger.exemptAITTax || 0,
         increasedMarkupAmount: calculateIncreaseMarkup(index) || 0,
         reissuePenalty: passenger.reissuePenalty || 0,
         serviceCharge: passenger.serviceCharge || 0
@@ -320,6 +323,7 @@ const ReIssueInvoiceV2 = ({
                   <td className="text-end">Markup</td>
                   <td style={{ width: '160px' }}>Increase Base</td>
                   <td style={{ width: '160px' }}>Increase Tax</td>
+                  <td style={{ width: '160px' }}>Exempt AIT Tax</td>
                   <td style={{ width: '160px' }}>Increase Markup</td>
                   <td style={{ width: '160px' }}>Re-issue Penalty</td>
                   <td style={{ width: '160px' }}>Service Charge</td>
@@ -440,6 +444,21 @@ const ReIssueInvoiceV2 = ({
                         type="text"
                         onKeyDown={handleNumberInput}
                         className="form-control table-input"
+                        disabled={!passengersInfo[index].isChecked}
+                        value={passengersInfo[index]?.exemptAITTax || ''}
+                        {...register(`passengersInfo.${index}.exemptAITTax`, {
+                          valueAsNumber: true
+                        })}
+                      />{' '}
+                      <div className="text-danger">
+                        {errors?.passengersInfo?.[index]?.exemptAITTax?.message}
+                      </div>
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        onKeyDown={handleNumberInput}
+                        className="form-control table-input"
                         disabled
                         value={calculateIncreaseMarkup(index) || ''}
                         {...register(
@@ -499,7 +518,7 @@ const ReIssueInvoiceV2 = ({
                   <td style={{ height: '40px' }}></td>
                 </tr>
                 <tr>
-                  <td colSpan={11}></td>
+                  <td colSpan={12}></td>
                   <td className="fw-bold" colSpan={2}>
                     Sub Total
                   </td>
@@ -508,7 +527,7 @@ const ReIssueInvoiceV2 = ({
                   </td>
                 </tr>
                 <tr>
-                  <td colSpan={11}></td>
+                  <td colSpan={12}></td>
                   <td
                     className="fw-bold"
                     colSpan={
@@ -519,7 +538,7 @@ const ReIssueInvoiceV2 = ({
                   </td>
                 </tr>
                 <tr>
-                  <td colSpan={11}></td>
+                  <td colSpan={12}></td>
                   <td className="fw-bold" colSpan={2}>
                     Grand Total
                   </td>

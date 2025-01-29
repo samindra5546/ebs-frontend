@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -11,11 +11,13 @@ import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
+import { notifyError } from '../components/SharedLayouts/Toaster';
 import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
+import flightAPI from '../helpers/flightAPI';
 import ReportFilter from './ReportFilter';
 
 const CouponReport = () => {
-  const { page, size, rollbackPageByRecords } = useUrlPagination();
+  const { page, size } = useUrlPagination();
 
   const title = 'Coupon Report';
   const [apiUrl, setApiUrl] = useState('');
@@ -35,14 +37,20 @@ const CouponReport = () => {
   };
 
   //getting report data
-  const { isLoading: allDataLoading, data: allData } = useQuery(
-    [
-      `/api/Report/GetCouponReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
-    ],
+  const {
+    mutate,
+    isLoading: allDataLoading,
+    data: { data: allData } = {}
+  } = useMutation(
+    () =>
+      flightAPI.get(
+        `/api/Report/GetCouponReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
+      ),
     {
-      enabled: !!apiUrl,
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
       }
     }
   );
@@ -91,6 +99,7 @@ const CouponReport = () => {
                   reportDonwloadhandler={reportDonwloadhandler}
                   apiUrl={apiUrl}
                   setApiUrl={setApiUrl}
+                  mutate={mutate}
                 />
               </div>
               {/* new filter end  */}
