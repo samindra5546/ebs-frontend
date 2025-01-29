@@ -73,7 +73,7 @@ export const VisaServiceCreationStepOne = ({
       select: (data) => data?.content
     },
     {
-      searchText: debouncedSearchTerm
+      visaServiceName: debouncedSearchTerm
     }
   );
 
