@@ -59,8 +59,6 @@ function TicketRefundReport() {
     }
   );
 
-  console.log('allData: ', allData);
-
   useEffect(() => {
     !!apiUrl && mutate();
   }, [page, size, mutate]);
