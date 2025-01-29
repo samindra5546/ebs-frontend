@@ -15,6 +15,7 @@ import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
+import { notifyError } from '../components/SharedLayouts/Toaster';
 import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
@@ -45,10 +46,18 @@ const TicketIssueReport = () => {
     mutate,
     isLoading: allDataLoading,
     data: { data: allData } = {}
-  } = useMutation(() =>
-    flightAPI.get(
-      `/api/Report/GetTicketIssueReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
-    )
+  } = useMutation(
+    () =>
+      flightAPI.get(
+        `/api/Report/GetTicketIssueReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
+      ),
+    {
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
   );
 
   useEffect(() => {

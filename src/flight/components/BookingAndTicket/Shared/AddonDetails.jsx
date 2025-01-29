@@ -1,3 +1,5 @@
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
+
 export default function AddonDetails({ addonsData = [] }) {
   const groupedAddOns = addonsData.reduce((addOn, item) => {
     const key = `${item.bookingPassengerName}_${item.bookingPassengerTicket}`;
@@ -11,7 +13,7 @@ export default function AddonDetails({ addonsData = [] }) {
     addOn[key].addOns.push({
       id: item.id,
       addOnType: item.addOnType,
-      addOnTypeName: item.addOnTypeName,
+      addOnTypeName: convertToTitleCase(item.addOnTypeName),
       code: item.code,
       shortDescription: item.shortDescription,
       fullDescription: item.fullDescription,
@@ -33,7 +35,9 @@ export default function AddonDetails({ addonsData = [] }) {
             <th>Name</th>
             <th>Ticket Number</th>
             <th>Type</th>
-            <th>Description</th>
+            <th style={{ wordBreak: 'break-word', whiteSpace: 'normal' }}>
+              Description
+            </th>
             <th>Status</th>
             <th>Price</th>
           </tr>
@@ -49,11 +53,13 @@ export default function AddonDetails({ addonsData = [] }) {
                 <td>
                   {addon?.addOns?.length > 0 && (
                     <GroupByAdsRender
-                      data={addon?.addOns?.map((ad) => ad?.addOnTypeName)}
+                      data={addon?.addOns?.map((ad) =>
+                        convertToTitleCase(ad?.addOnTypeName)
+                      )}
                     />
                   )}
                 </td>
-                <td>
+                <td style={{ wordBreak: 'break-word', whiteSpace: 'normal' }}>
                   {addon?.addOns?.length > 0 && (
                     <GroupByAdsRender
                       data={addon?.addOns?.map((ad) => ad?.shortDescription)}
@@ -87,7 +93,7 @@ export default function AddonDetails({ addonsData = [] }) {
 function GroupByAdsRender({ data, isAmount = false }) {
   return data?.map((ad, i) => (
     <div key={i + 1} className="d-flex flex-column">
-      <span className="d-inline-block py-1">
+      <span className="d-inline-block pb-1">
         {ad || (isAmount ? 'Free' : 'N/A')}
       </span>
     </div>
