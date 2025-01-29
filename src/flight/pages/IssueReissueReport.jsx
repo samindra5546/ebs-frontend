@@ -9,6 +9,7 @@ import {
   reportDateFormatter,
   timeFormatter
 } from '../../utilities/dateFormatter';
+import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import IssueReissueNestedInfoViewer from '../components/Flight/IssueReissueNestedInfoViewer';
 import CustomLoading from '../components/SharedLayouts/CustomLoading';
@@ -105,6 +106,8 @@ function IssueReissueReport() {
     }
   ];
 
+  const humanReadableBoolean = (value) => (value ? 'Yes' : 'No');
+
   return (
     <Fragment>
       <PageTitle motherMenu="Reports" activeMenu={title} />
@@ -143,11 +146,11 @@ function IssueReissueReport() {
                         <td></td>
                         <td colSpan={2}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={13}>Booking Info</td>
+                        <td colSpan={27}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
-                        <td colSpan={15}>Purchase Info</td>
-                        <td colSpan={21}>Selling Info</td>
+                        <td colSpan={16}>Purchase Info</td>
+                        <td colSpan={18}>Selling Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
                         <th rowSpan={3}>Transaction Date</th>
@@ -175,6 +178,8 @@ function IssueReissueReport() {
                         <th colSpan={2}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
                         <th rowSpan={2}>Airline PNR</th>
+                        <th colSpan={7}>Charge Rates</th>
+                        <th colSpan={7}>Discount</th>
                         {/* flight info */}
                         <th rowSpan={2}>Route With Segments</th>
                         <th rowSpan={2}>Flight Type</th>
@@ -198,7 +203,7 @@ function IssueReissueReport() {
                         <th rowSpan={2}>Base Fare</th>
                         <th rowSpan={2}>Tax</th>
                         <th rowSpan={3}>Penalty (Re-issue)</th>
-                        <th rowSpan={2}>AIT</th>
+                        <th colSpan={2}>AIT Info</th>
                         <th rowSpan={2}>Airline Commission</th>
                         <th colSpan={7}>Ancillary Services</th>
                         <th rowSpan={2}>Gateway charge</th>
@@ -209,11 +214,8 @@ function IssueReissueReport() {
                         <th rowSpan={2}>AIT</th>
                         <th rowSpan={2}>Markup Amount</th>
                         <th colSpan={7}>Ancillary Services</th>
-                        <th rowSpan={2}>Dynamic Discount Code</th>
                         <th rowSpan={2}>Dynamic Discount Amount</th>
-                        <th rowSpan={2}>Coupon Discount Code</th>
                         <th rowSpan={2}>Coupon Discount Amount</th>
-                        <th rowSpan={2}>Special Coupon Code</th>
                         <th rowSpan={2}>Special Coupon Amount</th>
                         <th rowSpan={2}>Service Charge Amount (re-issue)</th>
                         <th rowSpan={2}>Other Charges</th>
@@ -236,12 +238,31 @@ function IssueReissueReport() {
                         {/* supplier info */}
                         <th>Supplier Name</th>
                         <th>Supplier Type</th>
+                        {/* charge rates */}
+                        <th>Purchase AIT</th>
+                        <th>Supplier Commission</th>
+                        <th>Gateway Charge</th>
+                        <th>Convenience Fees</th>
+                        <th>EMI Bank Charge</th>
+                        <th>EMI Customer Charge</th>
+                        <th>Markup</th>
+                        {/* discount */}
+                        <th>Promo Applied</th>
+                        <th>Discount Code</th>
+                        <th>Discount Rate</th>
+                        <th>Coupon Code</th>
+                        <th>Coupon Rate</th>
+                        <th>Special Coupon Code</th>
+                        <th>Special Coupon Rate</th>
                         {/* All Departures Without segment */}
                         <th>Date</th>
                         <th>Time</th>
                         {/* All Arrivals Without segment */}
                         <th>Date</th>
                         <th>Time</th>
+                        {/* AIT Info */}
+                        <th>Exempt Tax</th>
+                        <th>AIT</th>
                         {/* Ancillary Services Purchase */}
                         <th>Baggage</th>
                         <th>Meals/Food</th>
@@ -336,6 +357,77 @@ function IssueReissueReport() {
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.airlinePnr}
                                 </td>
+                                <td
+                                  rowSpan={passengerLength[i] + 1}
+                                  className="text-end">
+                                  {formatNum(data?.purchaseAITRate)}
+                                </td>
+                                <td
+                                  rowSpan={passengerLength[i] + 1}
+                                  className="text-end">
+                                  {formatNum(data?.supplierCommissionRate)}
+                                </td>
+
+                                <td
+                                  rowSpan={passengerLength[i] + 1}
+                                  className="text-end">
+                                  {formatNum(data?.gatewayChargeRate)}
+                                </td>
+                                <td
+                                  rowSpan={passengerLength[i] + 1}
+                                  className="text-end">
+                                  {formatNum(data?.convenienceFeesRate)}
+                                </td>
+                                <td
+                                  rowSpan={passengerLength[i] + 1}
+                                  className="text-end">
+                                  {formatNum(data?.emiBankChargeRate)}
+                                </td>
+                                <td
+                                  rowSpan={passengerLength[i] + 1}
+                                  className="text-end">
+                                  {formatNum(data?.emiCustomerChargeRate)}
+                                </td>
+
+                                <td
+                                  rowSpan={passengerLength[i] + 1}
+                                  className="text-end">
+                                  {data?.markupRate}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {humanReadableBoolean(
+                                    data?.isPromoCodeApplied
+                                  )}
+                                </td>
+
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.discountCode}
+                                </td>
+
+                                <td
+                                  rowSpan={passengerLength[i] + 1}
+                                  className="text-end">
+                                  {data?.discountRate}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.couponCode}
+                                </td>
+
+                                <td
+                                  rowSpan={passengerLength[i] + 1}
+                                  className="text-end">
+                                  {data?.couponDiscountRate}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.specialCouponCode}
+                                </td>
+
+                                <td
+                                  rowSpan={passengerLength[i] + 1}
+                                  className="text-end">
+                                  {data?.specialCouponDiscountRate}
+                                </td>
+
                                 {/* flight info */}
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.routeDetails}
