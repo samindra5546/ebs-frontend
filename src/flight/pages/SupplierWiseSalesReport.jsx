@@ -17,6 +17,7 @@ import { validateDate } from '../../utilities/validationUtils';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
+import { notifyError } from '../components/SharedLayouts/Toaster';
 import { downloadExcelCsvFile } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 
@@ -53,8 +54,16 @@ const SupplierWiseSalesReport = () => {
     isLoading: allSuppliersReportsDataLoading,
     data: { data: allSuppliersReportsData = {} } = {},
     reset: queryReset
-  } = useMutation((payload) =>
-    flightAPI.post('/api/Report/GetSupplierWiseSalesReportN', payload)
+  } = useMutation(
+    (payload) =>
+      flightAPI.post('/api/Report/GetSupplierWiseSalesReportN', payload),
+    {
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
   );
 
   useEffect(() => {
@@ -579,4 +588,3 @@ ReportDetailsByRoute.propTypes = {
 };
 
 export default SupplierWiseSalesReport;
-

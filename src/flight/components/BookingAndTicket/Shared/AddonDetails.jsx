@@ -1,3 +1,5 @@
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
+
 export default function AddonDetails({ addonsData = [] }) {
   const groupedAddOns = addonsData.reduce((addOn, item) => {
     const key = `${item.bookingPassengerName}_${item.bookingPassengerTicket}`;
@@ -11,7 +13,7 @@ export default function AddonDetails({ addonsData = [] }) {
     addOn[key].addOns.push({
       id: item.id,
       addOnType: item.addOnType,
-      addOnTypeName: item.addOnTypeName,
+      addOnTypeName: convertToTitleCase(item.addOnTypeName),
       code: item.code,
       shortDescription: item.shortDescription,
       fullDescription: item.fullDescription,
@@ -49,7 +51,9 @@ export default function AddonDetails({ addonsData = [] }) {
                 <td>
                   {addon?.addOns?.length > 0 && (
                     <GroupByAdsRender
-                      data={addon?.addOns?.map((ad) => ad?.addOnTypeName)}
+                      data={addon?.addOns?.map((ad) =>
+                        convertToTitleCase(ad?.addOnTypeName)
+                      )}
                     />
                   )}
                 </td>
