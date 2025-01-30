@@ -164,7 +164,8 @@ export const BREADCRUMB_TEXT = {
     DAY_OC_LIST_TXT: 'Day Open Close List',
     DAY_OC_CREATE_TXT: 'Day Open Close / Create',
 
-    FISCAL_TXT: 'Fiscal Year Close'
+    FISCAL_TXT: 'Fiscal Year Close',
+    FISCAL_TXT_REOPEN: 'Fiscal Year Reopen',
   },
 
   //cheque management

@@ -155,6 +155,9 @@ const DayOpenClose = lazy(
 const FiscalYearClosing = lazy(
   () => import('./pages/centralconfiguration/FiscalYearClosing')
 );
+const FiscalYearReopen = lazy(
+  () => import('./pages/periodicalprocess/FiscalYearReopen')
+);
 //#endregion
 
 // -- report configuration -- //
@@ -436,6 +439,10 @@ const AccountingRoutes = [
   {
     path: 'fiscal-year-closing',
     element: <FiscalYearClosing />
+  },
+  {
+    path: 'fiscal-year-reopen',
+    element: <FiscalYearReopen />
   },
   //#endregion
 
