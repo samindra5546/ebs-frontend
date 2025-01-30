@@ -8,6 +8,7 @@ import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import { handleNumberInput } from '../../../helpers/utilities';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import CustomLoading from '../../SharedLayouts/CustomLoading';
+import { notifyError } from '../../SharedLayouts/Toaster';
 
 const RefundInvoiceV2 = ({
   invoiceData,
@@ -128,6 +129,10 @@ const RefundInvoiceV2 = ({
     });
 
   const onSubmit = (formData) => {
+    if (grandTotal < 0) {
+      return notifyError('Refund Amount must be greater than or equal to 0');
+    }
+
     const sanitizedPassengers = formData?.passengersInfo?.map((passenger) => {
       // Find the corresponding data from the API
       const apiPassenger = invoiceData?.passengersInfo?.find(
