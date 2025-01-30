@@ -116,6 +116,7 @@ const InvoicePreview = ({
                 <td>Pax Type</td>
                 <td className="text-end">Increase Base</td>
                 <td className="text-end">Increase Tax</td>
+                <td className="text-end">Exempt AIT Tax</td>
                 <td className="text-end">Increase Markup</td>
                 <td className="text-end">Re-issue Penalty</td>
                 <td className="text-end">Service Charge</td>
@@ -157,6 +158,11 @@ const InvoicePreview = ({
                   <td className="text-end">
                     {filteredReissueInvoiceData.passengersInfo[
                       index
+                    ].exemptAITTax?.toLocaleString('en-IN') ?? 0}
+                  </td>
+                  <td className="text-end">
+                    {filteredReissueInvoiceData.passengersInfo[
+                      index
                     ].increasedMarkupAmount?.toLocaleString('en-IN') ?? 0}
                   </td>
                   <td className="text-end">
@@ -180,7 +186,7 @@ const InvoicePreview = ({
                 <td style={{ height: '40px' }}></td>
               </tr>
               <tr>
-                <td colSpan={7}></td>
+                <td colSpan={8}></td>
                 <td className="fw-bold" colSpan={2}>
                   Sub Total
                 </td>
@@ -191,7 +197,7 @@ const InvoicePreview = ({
                 </td>
               </tr>
               <tr>
-                <td colSpan={7}></td>
+                <td colSpan={8}></td>
                 <td className="fw-bold" colSpan={2}>
                   Convenience Fee
                   {`(${filteredReissueInvoiceData.convenienceFeeRate}%)(+)`}
@@ -203,7 +209,7 @@ const InvoicePreview = ({
                 </td>
               </tr>
               <tr>
-                <td colSpan={7}></td>
+                <td colSpan={8}></td>
                 <td className="fw-bold" colSpan={2}>
                   Grand Total
                 </td>
