@@ -156,13 +156,13 @@ const CRMAllSupportRequestsTable = ({
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           {/* <PermissionWrapper componentCode={CrmComponentCode?.AllSupportTo}> */}
-            <Link to={`/crm-support-response/${row?.supportId}`}>
-              <button
-                className="btn btn-secondary shadow btn-xs sharp me-1"
-                title="Support Response">
-                <i className="fa-solid fa-envelope"></i>
-              </button>
-            </Link>
+          <Link to={`/crm-all-support-requests/${row?.supportId}`}>
+            <button
+              className="btn btn-secondary shadow btn-xs sharp me-1"
+              title="Support Response">
+              <i className="fa-solid fa-envelope"></i>
+            </button>
+          </Link>
           {/* </PermissionWrapper> */}
 
           <PermissionWrapper componentCode={CrmComponentCode?.AllSupportTo}>
