@@ -7,12 +7,8 @@ self.addEventListener('activate', (event) => {
 });
 
 /* global firebase */
-self?.importScripts(
-  'https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js'
-);
-self?.importScripts(
-  'https://www.gstatic.com/firebasejs/10.11.1/firebase-messaging-compat.js'
-);
+self?.importScripts('/firebase/firebase-app-compat.js');
+self?.importScripts('/firebase/firebase-messaging-compat.js');
 
 // Notification click handling
 self?.addEventListener('notificationclick', (event) => {
@@ -34,7 +30,10 @@ self.addEventListener('push', async (event) => {
     const payload = event.data?.json();
     if (!payload) return;
 
-    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const clients = await self.clients.matchAll({
+      type: 'window',
+      includeUncontrolled: true
+    });
     const sentClientIds = new Set();
     for (const client of clients) {
       try {
@@ -43,7 +42,10 @@ self.addEventListener('push', async (event) => {
           sentClientIds.add(client.id);
         }
       } catch (clientError) {
-        console.error(`Error sending message to client ${client?.id}:`, clientError);
+        console.error(
+          `Error sending message to client ${client?.id}:`,
+          clientError
+        );
       }
     }
   } catch (error) {
