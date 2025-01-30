@@ -200,7 +200,6 @@ function FiscalYearClosing() {
           text: `Financial Year : ${fiscalYearInfo?.name} closed successfully.`,
           icon: 'success'
         });
-        // refetch();
         fiscalYearRefetch();
         setIsOpenVoucher(false);
         setYearClosingMessage('');
@@ -229,7 +228,6 @@ function FiscalYearClosing() {
       });
 
       notifySuccess('Operation Successful');
-      // refetch();
       fiscalYearRefetch();
       setIsOpenVoucher(false);
       setYearClosingMessage('');
