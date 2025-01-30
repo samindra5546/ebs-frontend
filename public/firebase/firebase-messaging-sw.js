@@ -40,7 +40,6 @@ self.addEventListener('push', async (event) => {
         if (client?.id && !sentClientIds.has(client.id)) {
           client.postMessage({ type: 'push-notification', payload });
           sentClientIds.add(client.id);
-          console.log('bg ' + client?.id);
         }
       } catch (clientError) {
         console.error(
