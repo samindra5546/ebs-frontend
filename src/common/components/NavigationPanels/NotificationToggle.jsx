@@ -38,16 +38,21 @@ function pushNotificationReducer(state, action) {
 
     case INSERT_LIVE_PUSH_NOTIFICATION: {
       const pnDto = action?.payload;
+      const parsedId = parseInt(pnDto?.id, 10);
+
       if (
-        !pnDto?.id ||
-        state?.unreadNotifications?.some(({ id }) => id === pnDto.id)
+        isNaN(parsedId) ||
+        state?.unreadNotifications?.some(({ id }) => id === parsedId)
       ) {
         return state;
       }
 
       return {
         unreadCount: (state?.unreadCount ?? 0) + 1,
-        unreadNotifications: [pnDto, ...(state?.unreadNotifications ?? [])]
+        unreadNotifications: [
+          { ...pnDto, id: parsedId },
+          ...(state?.unreadNotifications ?? [])
+        ]
       };
     }
 
@@ -128,18 +133,24 @@ const NotificationToggle = () => {
       payload: pnDto
     });
 
-    toast.success(
-      <div>
-        <strong>{pnDto?.pushNotificationTypeName}.</strong>
-        <br />
-        <small>{pnDto?.message}</small>
-      </div>,
-      {
-        onClick: () => {
-          void handleNotificationOnClickAsync(pnDto);
+    if (pnDto?.message) {
+      toast.success(
+        <div>
+          {!!pnDto?.pushNotificationTypeName && (
+            <>
+              <strong>{pnDto?.pushNotificationTypeName}.</strong>
+              <br />
+            </>
+          )}
+          <small>{pnDto?.message}</small>
+        </div>,
+        {
+          onClick: () => {
+            void handleNotificationOnClickAsync(pnDto);
+          }
         }
-      }
-    );
+      );
+    }
   };
 
   return (
