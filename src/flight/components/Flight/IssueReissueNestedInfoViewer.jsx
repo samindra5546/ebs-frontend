@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import React, { Fragment } from "react";
 import { reportDateFormatter } from "../../../utilities/dateFormatter";
 import { formatNum } from "../../../utilities/helperUtils";
 
@@ -12,6 +12,7 @@ function IssueReissueNestedInfoViewer({
   const passengerLength = passengerDetails?.length;
 
   const rowsConfig = [
+    // ticket-status
     {
       key: 'ticketStatus',
       render: (row) => row?.ticketStatus,
@@ -19,6 +20,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // e-ticket number
     {
       key: 'eTicketNumber',
       render: (row) => row?.eTicketNumber,
@@ -26,6 +28,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // name
     {
       key: 'passengerName',
       render: (row) => row?.passengerName,
@@ -33,6 +36,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // type
     {
       key: 'passengerType',
       render: (row) => row?.passengerType,
@@ -40,6 +44,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // mobile
     {
       key: 'passengerMobile',
       render: (row) => row?.passengerMobile,
@@ -47,6 +52,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // email
     {
       key: 'passengerEmail',
       render: (row) => row?.passengerEmail,
@@ -54,6 +60,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // passport number
     {
       key: 'passengerPassport',
       render: (row) => row?.passengerPassport,
@@ -61,6 +68,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // base fare4
     {
       key: 'basePurchasePrice',
       render: (row) => formatNum(row?.basePurchasePrice),
@@ -68,6 +76,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // tax
     {
       key: 'taxPurchasePrice',
       render: (row) => formatNum(row?.taxPurchasePrice),
@@ -75,6 +84,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // penalty (re-issue)
     {
       key: 'reissuePurchasePenalty',
       render: (row) => formatNum(row?.reissuePurchasePenalty),
@@ -82,6 +92,15 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // exempt tax
+    {
+      key: 'aitPurchaseExemptTax',
+      render: (row) => formatNum(row?.aitPurchaseExemptTax),
+      isNumber: true,
+      isParent: false,
+      isDate: false
+    },
+    // ait
     {
       key: 'aitPurchasePrice',
       render: (row) => formatNum(row?.aitPurchasePrice),
@@ -89,6 +108,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // airline commission
     {
       key: 'airlinePurchaseCommission',
       render: (row) => formatNum(row?.airlinePurchaseCommission),
@@ -96,6 +116,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // baggage
     {
       key: 'baggagePurchasePrice',
       render: (row) => formatNum(row?.baggagePurchasePrice),
@@ -103,6 +124,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // meals/food
     {
       key: 'mealsPurchasePrice',
       render: (row) => formatNum(row?.mealsPurchasePrice),
@@ -110,6 +132,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // seat
     {
       key: 'seatPurchasePrice',
       render: (row) => formatNum(row?.seatPurchasePrice),
@@ -117,6 +140,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // wheel chair
     {
       key: 'wheelchairPurchasePrice',
       render: (row) => formatNum(row?.wheelchairPurchasePrice),
@@ -124,6 +148,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // insurance info
     {
       key: 'insurancePurchasePrice',
       render: (row) => formatNum(row?.insurancePurchasePrice),
@@ -131,6 +156,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // baggage protection
     {
       key: 'baggageProtectionPurchasePrice',
       render: (row) => formatNum(row?.baggageProtectionPurchasePrice),
@@ -138,6 +164,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // esim services
     {
       key: 'esimPurchasePrice',
       render: (row) => formatNum(row?.esimPurchasePrice),
@@ -145,6 +172,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // gateway charge
     {
       key: 'gatewayCharge',
       render: (row) => formatNum(row?.gatewayCharge),
@@ -152,6 +180,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // emi charge
     {
       key: 'emiCharge',
       render: (row) => formatNum(row?.emiCharge),
@@ -159,6 +188,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // purchase price
     {
       key: 'totalPurchasePrice',
       render: (row) => formatNum(row?.totalPurchasePrice),
@@ -166,6 +196,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // penalty (re-issue)
     {
       key: 'reissueSellingPenalty',
       render: (row) => formatNum(row?.reissueSellingPenalty),
@@ -173,6 +204,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // ait
     {
       key: 'aitSellingPrice',
       render: (row) => formatNum(row?.aitSellingPrice),
@@ -180,6 +212,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // markup amount
     {
       key: 'markupAmount',
       render: (row) => formatNum(row?.markupAmount),
@@ -187,6 +220,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // baggage
     {
       key: 'baggageSellingPrice',
       render: (row) => formatNum(row?.baggageSellingPrice),
@@ -194,6 +228,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // meals/food
     {
       key: 'mealsSellingPrice',
       render: (row) => formatNum(row?.mealsSellingPrice),
@@ -201,6 +236,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // seat
     {
       key: 'seatSellingPrice',
       render: (row) => formatNum(row?.seatSellingPrice),
@@ -208,6 +244,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // wheel chair
     {
       key: 'wheelchairSellingPrice',
       render: (row) => formatNum(row?.wheelchairSellingPrice),
@@ -215,6 +252,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // insurance fee
     {
       key: 'insuranceSellingPrice',
       render: (row) => formatNum(row?.insuranceSellingPrice),
@@ -222,6 +260,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // baggage protection
     {
       key: 'baggageProtectionSellingPrice',
       render: (row) => formatNum(row?.baggageProtectionSellingPrice),
@@ -229,6 +268,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // esim services
     {
       key: 'esimSellingPrice',
       render: (row) => formatNum(row?.esimSellingPrice),
@@ -236,13 +276,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
-    {
-      key: 'discountCode',
-      render: (row) => row?.discountCode,
-      isNumber: false,
-      isParent: true,
-      isDate: false
-    },
+    // dynamic discount amount
     {
       key: 'discountAmount',
       render: (row) => formatNum(row?.discountAmount),
@@ -250,13 +284,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
-    {
-      key: 'couponCode',
-      render: (row) => row?.couponCode,
-      isNumber: false,
-      isParent: true,
-      isDate: false
-    },
+    // coupon discount amount
     {
       key: 'couponAmount',
       render: (row) => formatNum(row?.couponAmount),
@@ -264,13 +292,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
-    {
-      key: 'specialCouponCode',
-      render: (row) => row?.specialCouponCode,
-      isNumber: false,
-      isParent: true,
-      isDate: false
-    },
+    // special coupon amount
     {
       key: 'specialCouponAmount',
       render: (row) => formatNum(row?.specialCouponAmount),
@@ -278,6 +300,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // service charge amount
     {
       key: 'serviceCharge',
       render: (row) => formatNum(row?.serviceCharge),
@@ -285,6 +308,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // other charges
     {
       key: 'otherCharge',
       render: (row) => formatNum(row?.otherCharge),
@@ -292,6 +316,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // convenience fee
     {
       key: 'convenienceFeesAmount',
       render: (row) => formatNum(row?.convenienceFeesAmount),
@@ -299,6 +324,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // emi charge
     {
       key: 'emiCharge',
       render: (row) => formatNum(row?.emiCharge),
@@ -306,6 +332,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // sales amount
     {
       key: 'totalSellingPrice',
       render: (row) => formatNum(row?.totalSellingPrice),
@@ -313,6 +340,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
+    // transaction id
     {
       key: 'transactionId',
       render: (row) => row?.transactionId,
@@ -320,6 +348,7 @@ function IssueReissueNestedInfoViewer({
       isParent: true,
       isDate: false
     },
+    // transaction date
     {
       key: 'paymentDate',
       render: (row) => row?.paymentDate,
@@ -327,6 +356,7 @@ function IssueReissueNestedInfoViewer({
       isNumber: false,
       isParent: true
     },
+    // gateway
     {
       key: 'paymentGateway',
       render: (row) => row?.paymentGateway,
@@ -334,6 +364,7 @@ function IssueReissueNestedInfoViewer({
       isNumber: false,
       isParent: true
     },
+    // card no / mobile no
     {
       key: 'paymentCardNumber',
       render: (row) => row?.paymentCardNumber,
@@ -341,6 +372,7 @@ function IssueReissueNestedInfoViewer({
       isNumber: false,
       isParent: true
     },
+    // transaction amount
     {
       key: 'transactionAmount',
       render: (row) => formatNum(row?.transactionAmount),
@@ -383,4 +415,4 @@ function IssueReissueNestedInfoViewer({
   );
 }
 
-export default IssueReissueNestedInfoViewer;
+export default React.memo(IssueReissueNestedInfoViewer);
