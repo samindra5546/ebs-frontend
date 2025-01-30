@@ -185,8 +185,8 @@ function IssueReissueReport() {
                         <th rowSpan={2}>Flight Type</th>
                         <th rowSpan={2}>Total Stops</th>
                         <th rowSpan={2}>Total Segments</th>
-                        <th colSpan={2}>All Departures Without Segment</th>
-                        <th colSpan={2}>All Arrivals Without Segment</th>
+                        <th colSpan={2}>All Departures</th>
+                        <th colSpan={2}>All Arrivals</th>
                         <th rowSpan={2}>Carrier</th>
                         <th rowSpan={2}>Cabin Class</th>
                         <th rowSpan={2}>Booking Class</th>

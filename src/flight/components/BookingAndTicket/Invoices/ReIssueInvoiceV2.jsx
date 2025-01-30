@@ -103,6 +103,7 @@ const ReIssueInvoiceV2 = ({
     if (!value) {
       setValue(`passengersInfo.${index}.increasedBasePurchasePrice`, '');
       setValue(`passengersInfo.${index}.increasedTaxPurchasePrice`, '');
+      setValue(`passengersInfo.${index}.exemptAITTax`, '');
       setValue(`passengersInfo.${index}.reissuePenalty`, '');
       setValue(`passengersInfo.${index}.serviceCharge`, '');
     }
@@ -212,6 +213,15 @@ const ReIssueInvoiceV2 = ({
         serviceCharge: passenger.serviceCharge || 0
       })
     );
+
+    for (const passenger of sanitizedPassengers) {
+      if (passenger.increasedTaxPurchasePrice < passenger.exemptAITTax) {
+        notifyError(
+          `Exempt AIT Tax must be less than or equal to Increase Tax for this ticket number: ${passenger.ticketNumber}`
+        );
+        return;
+      }
+    }
 
     const filteredPassengers = sanitizedPassengers
       ?.filter((p) => p.isChecked)
@@ -348,6 +358,16 @@ const ReIssueInvoiceV2 = ({
                       </div>
                     </td>
                     <td>{index + 1}</td>
+                    <td className="d-none">
+                      <input
+                        type="text"
+                        value={
+                          invoiceData?.passengersInfo[index]?.ticketNumber || 0
+                        }
+                        readOnly
+                        {...register(`passengersInfo.${index}.ticketNumber`)}
+                      />
+                    </td>
                     <td className="d-none">
                       <input
                         type="text"
