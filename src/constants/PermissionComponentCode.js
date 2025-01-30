@@ -27,8 +27,8 @@ export class FlightComponentCode extends CommonComponentCode {
   static CodInqueryAssign = '0009';
   static CodInqueryID = '0009';
 
-  static ViewBlackoutDate = '0010'
-  static UpdateBlackoutDate = '0011'
+  static ViewBlackoutDate = '0010';
+  static UpdateBlackoutDate = '0011';
 
   // operations
   static ViewInvoiceRegistry = '1001';
@@ -67,7 +67,8 @@ export class FlightComponentCode extends CommonComponentCode {
   static MarkAsRejected = '1027';
   static MarkAsApproved = '1028';
 
-  static InvoiceView = '1029';
+  static ViewInvoice = '1029';
+  static DeleteInvoice = '1030';
 }
 
 export class GroupFareComponentCode extends CommonComponentCode {
