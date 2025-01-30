@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   AiFillEdit,
@@ -5,6 +6,7 @@ import {
   AiFillMail,
   AiFillPrinter
 } from 'react-icons/ai';
+import { BiSolidTrashAlt } from 'react-icons/bi';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../../../../constants/PermissionComponentCode';
@@ -12,7 +14,10 @@ import {
   dateFormatter,
   timeFormatter
 } from '../../../../../utilities/dateFormatter';
+import flightAPI from '../../../../helpers/flightAPI';
+import { deleteConfirmation } from '../../../../helpers/swalConfirmations';
 import CustomTable from '../../../Common/TableComponents/SimpleTableBuilder';
+import { notifyError, notifySuccess } from '../../../SharedLayouts/Toaster';
 import EditCustomInvoice from './AllTicketInvoice/EditCustomInvoice';
 import EditReIssuedInvoice from './AllTicketInvoice/EditReIssuedInvoice';
 import EditRefundedInvoice from './AllTicketInvoice/EditRefundedInvoice';
@@ -99,6 +104,31 @@ const InvoiceRegistryTable = ({
       'all-tickets'
     ].includes(parentMenu) &&
     !NotEditableStatuses.includes(ticketData?.bookingFinalStatus);
+
+  const { mutate: deleteMutation } = useMutation(
+    (id) =>
+      flightAPI.post(`/api/AllTicket/DeleteInvoiceByPassenger?invoiceId=${id}`),
+    {
+      onSuccess: () => {
+        notifySuccess('Invoice Deleted Successfully');
+        refetchAllInvoices();
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  const handleDelete = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await deleteConfirmation();
+    if (!isConfirmed) return;
+
+    deleteMutation(id);
+  };
 
   const columns = [
     {
@@ -188,7 +218,7 @@ const InvoiceRegistryTable = ({
       headerClasses: 'w-5 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <PermissionWrapper componentCode={FlightComponentCode.InvoiceView}>
+          <PermissionWrapper componentCode={FlightComponentCode.ViewInvoice}>
             <button
               className="btn p-0"
               title="View Invoice"
@@ -251,6 +281,23 @@ const InvoiceRegistryTable = ({
               <AiFillMail className="cusotom-icon" />
             </button>
           </PermissionWrapper>
+
+          {actionEnabled && (
+            <PermissionWrapper
+              componentCode={FlightComponentCode.DeleteInvoice}>
+              <button
+                className="btn p-0"
+                title="Delete Invoice"
+                disabled={
+                  row?.paymentStatus === 'Paid' || row?.invoiceTypeId === 1
+                }
+                onClick={() => {
+                  handleDelete(row?.id);
+                }}>
+                <BiSolidTrashAlt className="cusotom-icon" />
+              </button>
+            </PermissionWrapper>
+          )}
         </div>
       )
     }
