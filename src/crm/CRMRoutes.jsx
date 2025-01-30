@@ -56,6 +56,9 @@ const CRMAllInProgressRequests = lazy(
 );
 
 // CRM all support reports
+const CRMSupportResponse = lazy(
+  () => import('./pages/CRMAllSupport/CRMSupportResponse/CRMSupportResponse')
+);
 const CRMAllCustomers = lazy(
   () => import('./pages/CRMSupportReports/CRMAllCustomers/CRMAllCustomers')
 );
@@ -77,6 +80,10 @@ const CRMRoutes = [
   {
     path: 'crm-create-support-ticket',
     element: <CRMCreateSupportTicket />
+  },
+  {
+    path: 'crm-support-response/:id',
+    element: <CRMSupportResponse />
   },
   {
     path: 'crm-unassigned-requests',
