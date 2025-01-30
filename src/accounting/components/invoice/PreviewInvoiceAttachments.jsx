@@ -123,13 +123,42 @@ function FilePreview({
     );
   }
 
+  const downloadFile = (url, fileName) => {
+    fetch(url)
+      .then((response) => response.blob())
+      .then((blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+      })
+      .catch((err) => console.error('File download failed:', err));
+  };
+
   return (
     <Fragment>
-      <a
+      {/* <a
         className={`${styles['file-preview-style']} ${styles['xlc-bg']} img-fluid d-flex justify-content-center align-items-center text-center`}
         href={`${baseUrl}/${filePath}`}
         target="_blank"
         rel="noreferrer">
+        There is no preview available. <br />
+        Click To Download.
+      </a> */}
+
+      <a
+        className={`${styles['file-preview-style']} ${styles['xlc-bg']} img-fluid d-flex justify-content-center align-items-center text-center`}
+        href="#"
+        onClick={() => {
+          return downloadFile(
+            `${baseUrl}/${filePath}`,
+            name || 'downloaded_file'
+          );
+        }}>
         There is no preview available. <br />
         Click To Download.
       </a>

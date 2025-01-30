@@ -73,19 +73,26 @@ const VoucherTypeParticularMap = () => {
     .required();
 
   const headings = [
-    { label: 'Voucher Type', className: '', key: 'voucherType' },
+    { label: 'Service Name', className: '', key: 'serviceName' },
+    { label: 'Operation', className: '', key: 'operationName' },
     { label: 'Type Code', className: '', key: 'voucherTypeCode' },
-
+    { label: 'Voucher Type', className: '', key: 'voucherType' },
+    { label: 'Particular Code', className: '', key: 'voucherParticularCode' },
     {
       label: 'Voucher Particular',
       className: '',
       key: 'voucherParticularName'
     },
-    { label: 'Particular Code', className: '', key: 'voucherParticularCode' },
-    // { label: 'Document Type', className: '', key: 'transactionTypeName' },
+    { label: 'Posting Key', className: '', key: 'postingKeyName' },
+    {
+      label: 'SPGL',
+      className: '',
+      key: 'glIndicatorName',
+      render: (value, item) => {
+        return value ? `${value} (${item?.indicator})` : '';
+      }
+    }
 
-    { label: 'Operation', className: '', key: 'operationName' },
-    { label: 'Service Name', className: '', key: 'serviceName' }
     // {
     //   label: 'Supplier Wise Map',
     //   className: 'w-10 text-center',

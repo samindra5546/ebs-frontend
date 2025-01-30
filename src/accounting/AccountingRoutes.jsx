@@ -77,7 +77,7 @@ const UserBranch = lazy(
   () => import('./pages/centralconfiguration/UserBranch')
 );
 const DataUpload = lazy(
-  () => import('./pages/centralconfiguration/DataUpload')
+  () => import('./pages/centralconfiguration/DataUpload_backUp')
 );
 const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
 const PostingKey = lazy(
