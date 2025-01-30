@@ -600,4 +600,3 @@ const CouponSetup = () => {
 };
 
 export default CouponSetup;
-

@@ -1,21 +1,24 @@
-import React, { Fragment, useState } from 'react';
-// import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { useLocation } from 'react-router-dom';
+import React, { Fragment, useState, useEffect } from 'react';
+// Remove unused Button import
+import { useLocation, useNavigate } from 'react-router-dom';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import { VisaServiceCreationStepOne } from './form-step-components/visa-service-creation-step-one.component';
 import { VisaServiceCreationStepTwo } from './form-step-components/visa-service-creation-step-two.component';
-import { scrollToTopOnAction } from '../../../utilities/helperUtils';
-
-const COLOR_CODE = '#362465';
-const stepData = [
-  { id: 1, name: 'Setup and Pricing' },
-  { id: 2, name: 'Guidelines' }
-];
+import { CustomAmountInput } from '../../../shared/hook-form-components';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
+import { schema as stepOneSchema } from './form-step-components/step-one-form-options';
+import { stepTwoSchema } from './form-step-components/step-two-form-options';
+import * as yup from 'yup';
 
 const VisaServiceCreationSetup = () => {
   const { state } = useLocation();
   const visaService = state?.visaService;
+  const navigate = useNavigate();
+  const [updatedServiceId, setUpdatedServiceId] = useState(null);
 
   const [formData, setFormData] = useState({
     visaServiceName: '',
@@ -38,35 +41,87 @@ const VisaServiceCreationSetup = () => {
     additionalInformation: '',
     policy: ''
   });
-  const [step, setStep] = useState(1);
-  const prevStep = () => {
-    setStep((current) => current - 1);
-  };
-  const nextStep = () => {
-    setStep((current) => current + 1);
+
+  // Merge validation schemas
+  const combinedSchema = yup.object().shape({
+    ...stepOneSchema.fields,
+    ...stepTwoSchema.fields,
+    visaFeePerPerson: yup
+      .number()
+      .typeError('Visa Fee is required')
+      .required('Visa Fee is required')
+      .min(0, 'Must be greater than or equal to 0')
+      .integer('Visa Fee must be an integer'),
+    serviceChargePerPerson: yup
+      .number()
+      .typeError('Service Charge is required')
+      .required('Service Charge is required')
+      .min(0, 'Must be greater than or equal to 0')
+      .integer('Service Charge must be an integer')
+  });
+
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    watch,
+    clearErrors,
+    formState: { errors }
+  } = useHookForm({
+    defaultValues: formData,
+    schema: combinedSchema
+  });
+
+  // Add mutation hooks
+  const {
+    mutate: coutryWiseVisaPostMutate,
+    isLoading: countryWiseVisaPostLoading
+  } = usePostMutation(`/countryWiseVisaService`, {
+    onSuccess: (response) => {
+      navigate('/visa-service-list/create', {
+        state: {
+          inheritFromId: response?.data?.data
+        }
+      });
+    }
+  });
+
+  const {
+    mutate: coutryWiseVisaUpdateMutate,
+    isLoading: countryWiseVisaUpdateLoading
+  } = usePutMutation(`/countryWiseVisaService/${updatedServiceId}`, {
+    onSuccess: () => {}
+  });
+
+  const onSubmit = (data) => {
+    const { inheritFrom, ...submitData } = data;
+
+    // Ensure visaCountryId is properly formatted
+    const formattedData = {
+      ...submitData,
+      visaCountryId: submitData.visaCountryId?.id || submitData.visaCountryId
+    };
+
+    if (!state) {
+      coutryWiseVisaPostMutate(formattedData);
+    } else {
+      coutryWiseVisaUpdateMutate(formattedData);
+    }
   };
 
-  const stepForms = [
-    <VisaServiceCreationStepOne
-      state={state}
-      key={0}
-      formData={formData}
-      setFormData={setFormData}
-      nextStep={nextStep}
-    />,
-    <VisaServiceCreationStepTwo
-      state={state}
-      key={1}
-      formData={formData}
-      setFormData={setFormData}
-      prevStep={prevStep}
-    />
-  ];
+  useEffect(() => {
+    setUpdatedServiceId(state?.inheritFromId);
+  }, [state?.inheritFromId]);
 
-  const StepFormComponent = () => {
-    scrollToTopOnAction();
-    return stepForms[step - 1];
-  };
+  // Update fee calculation effect
+  useEffect(() => {
+    const visaFeePerPerson = parseFloat(watch('visaFeePerPerson')) || 0;
+    const serviceChargePerPerson =
+      parseFloat(watch('serviceChargePerPerson')) || 0;
+    const total = visaFeePerPerson + serviceChargePerPerson;
+
+    setValue('totalChargePerPersonInWeb', total);
+  }, [watch('visaFeePerPerson'), watch('serviceChargePerPerson')]);
 
   return (
     <Fragment>
@@ -82,77 +137,86 @@ const VisaServiceCreationSetup = () => {
         <CreateOrBackToList path="/visa-service-list" type={'list'} />
       </div>
 
-      <div className="d-flex justify-content-end mb-5">
-        <StepCountComponent
-          stepData={stepData}
-          step={step}
-          setStep={setStep}
-          COLOR_CODE={COLOR_CODE}
-          isEditMode={!!visaService?.id}
-        />
-      </div>
       <div className="jodit-react-container">
-        <StepFormComponent />
+        <form onSubmit={handleSubmit(onSubmit)}>
+          {/* Visa Service Setup Section */}
+          <VisaServiceCreationStepOne
+            state={state}
+            formData={formData}
+            setFormData={setFormData}
+            control={control}
+            setValue={setValue}
+            clearErrors={clearErrors}
+            errors={errors}
+          />
+
+          {/* Visa Guidelines Section */}
+          <VisaServiceCreationStepTwo
+            state={state}
+            formData={formData}
+            control={control}
+            errors={errors}
+          />
+
+          {/* Pricing Details section */}
+          <div className="card">
+            <AppCardHeader title="Pricing Details" />
+            <div className="card-body">
+              <div
+                className="d-flex flex-column justify-content-end align-items-end gap-2 w-lg-50"
+                style={{ marginLeft: 'auto' }}>
+                <CustomAmountInput
+                  control={control}
+                  label="Visa Fee (Per Person)"
+                  name="visaFeePerPerson"
+                  onChange={(event, handler) => {
+                    handler(event);
+                  }}
+                  isRequired
+                />
+                <CustomAmountInput
+                  control={control}
+                  label="Service Charge (Per Person)"
+                  name="serviceChargePerPerson"
+                  onChange={(event, handler) => {
+                    handler(event);
+                  }}
+                  isRequired
+                />
+                <CustomAmountInput
+                  control={control}
+                  label="Per Person price in Web :"
+                  name="totalChargePerPersonInWeb"
+                  defaultValue={0}
+                  conditions={{
+                    disabled: true,
+                    readOnly: true,
+                    formattedValueOptions: {
+                      method: 'NA'
+                    }
+                  }}
+                  isFormattedValue
+                  isRequired
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="d-flex justify-content-end mt-4">
+            <CustomSubmit
+              isUpdateMood={state}
+              isLoading={
+                countryWiseVisaUpdateLoading || countryWiseVisaPostLoading
+              }
+              isSubmitOnly
+              submitClassName="px-5"
+            />
+          </div>
+        </form>
       </div>
     </Fragment>
   );
 };
 
-const StepCountComponent = ({
-  stepData,
-  step,
-  setStep,
-  COLOR_CODE,
-  isEditMode
-}) => {
-  return (
-    <div className="d-flex mt-2 gap-3">
-      {stepData.map((item, index) => {
-        const isActive = isEditMode || item.id <= step;
-        return (
-          <div
-            key={index}
-            style={{ cursor: isActive ? 'pointer' : '' }}
-            onClick={() => isActive && setStep(item?.id)}>
-            <span
-              key={index}
-              style={{
-                width: '20px',
-                aspectRatio: 1,
-                backgroundColor: item.id <= step ? COLOR_CODE : 'white',
-                color: item.id <= step ? 'white' : 'gray',
-                borderRadius: '50%',
-                padding: '8px 14px',
-                fontWeight: 'bold'
-              }}>
-              {item.id}
-            </span>
-
-            {/* enable OverlayTrigger if the tooltip is needed */}
-            {/* <OverlayTrigger
-              placement="top"
-              overlay={
-                <Tooltip placement="top" className="in" id="tooltip-top">
-                  {' '}
-                  {item.Description}
-                </Tooltip>
-              }> */}
-            <span
-              style={{
-                marginLeft: '10px',
-                fontWeight: isActive ? 'bold' : 'normal'
-              }}>
-              {item.name}
-              <span className={`${step - 1 < index + 1 && 'invisible'} ms-1`}>
-                &gt;
-              </span>
-            </span>
-            {/* </OverlayTrigger> */}
-          </div>
-        );
-      })}
-    </div>
-  );
-};
 export default VisaServiceCreationSetup;
 
