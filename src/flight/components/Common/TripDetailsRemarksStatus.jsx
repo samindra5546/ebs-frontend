@@ -1,8 +1,11 @@
 import { Controller } from 'react-hook-form';
+import { useLocation } from 'react-router-dom';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import { isBeforeCurrentDateTime } from '../../../utilities/dateFormatter';
 
 const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
+  const { pathname } = useLocation();
+
   return (
     <div className="row">
       <div className="col-xl-6">
@@ -79,39 +82,41 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
       </div>
 
       <div className="col-lg-6">
-        <div className="form-group mb-3 row">
-          <label className="col-lg-4 col-form-label" htmlFor="isPromoCode">
-            Promo Code?
-          </label>
-          <div className="col-lg-6">
-            <div className="form-check form-switch">
-              <Controller
-                control={control}
-                name="isPromoCode"
-                defaultValue={true}
-                render={({ field, fieldState: { error } }) => (
-                  <>
-                    <input
-                      className="form-check-input"
-                      type="checkbox"
-                      role="switch"
-                      id="isPromoCode"
-                      checked={field.value}
-                      {...field}
-                    />
+        {pathname === '/dynamic-discount' && (
+          <div className="form-group mb-3 row">
+            <label className="col-lg-4 col-form-label" htmlFor="isPromoCode">
+              Promo Code?
+            </label>
+            <div className="col-lg-6">
+              <div className="form-check form-switch">
+                <Controller
+                  control={control}
+                  name="isPromoCode"
+                  defaultValue={true}
+                  render={({ field, fieldState: { error } }) => (
+                    <>
+                      <input
+                        className="form-check-input"
+                        type="checkbox"
+                        role="switch"
+                        id="isPromoCode"
+                        checked={field.value}
+                        {...field}
+                      />
 
-                    {!!error && (
-                      <p className="text-danger m-0">{error?.message}</p>
-                    )}
-                  </>
-                )}
-              />
-              <label className="form-check-label" htmlFor="isPromoCode">
-                Active
-              </label>
+                      {!!error && (
+                        <p className="text-danger m-0">{error?.message}</p>
+                      )}
+                    </>
+                  )}
+                />
+                <label className="form-check-label" htmlFor="isPromoCode">
+                  Active
+                </label>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         <div className="form-group mb-3 row">
           <label className="col-lg-4 col-form-label" htmlFor="isActive">
