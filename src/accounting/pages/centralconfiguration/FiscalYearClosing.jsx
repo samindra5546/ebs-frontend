@@ -20,6 +20,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
 import { useUserContext } from '../../../context/UserProvider';
 import { postingKeyTypes } from '../../utils/constants';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 // import amountFormatter from '../../utils/other-text';
 // import CommonTooltip from '../../components/common/CommonTooltip';
 
@@ -29,7 +30,8 @@ const {
   // GetSingleFiscalYear,
   CALC_YEAR_CLOSE,
   GetModuleWiseTransaction,
-  CONF_YEAR_CLOSE
+  CONF_YEAR_CLOSE,
+  DELETE_TNX_REV_ENTRY
   // ModuleWiseTransactionReport
 } = API;
 
@@ -198,7 +200,6 @@ function FiscalYearClosing() {
           text: `Financial Year : ${fiscalYearInfo?.name} closed successfully.`,
           icon: 'success'
         });
-        // refetch();
         fiscalYearRefetch();
         setIsOpenVoucher(false);
         setYearClosingMessage('');
@@ -211,6 +212,33 @@ function FiscalYearClosing() {
         });
       }
     }
+  };
+
+  const handleCancelCalculation = async () => {
+    // const confirmation = await checkForConfirmation({
+    //   title: 'Fiscal Year Closing!',
+    //   confirmButtonText: 'Close Fiscal Year'
+    // });
+    // if (confirmation) {
+    try {
+      await accountingAxiosInstance.post(DELETE_TNX_REV_ENTRY, {
+        financialYearId: fiscalYearId,
+        transactionId: transactionID,
+        priodicalProcessType: PeriodicalProcess.YearEnd
+      });
+
+      notifySuccess('Operation Successful');
+      fiscalYearRefetch();
+      setIsOpenVoucher(false);
+      setYearClosingMessage('');
+      setTransactionID(0);
+    } catch (error) {
+      Swal.fire({
+        text: ErrorResponseHandler(error),
+        icon: 'error'
+      });
+    }
+    // }
   };
 
   const accountNameNumberMapOnView = new Map([
@@ -346,7 +374,14 @@ function FiscalYearClosing() {
                       />
                     </div>
 
-                    <div className="col-12 text-center mt-0 pt-0">
+                    <div className="d-flex gap-3 col-12 text-center mt-4 pt-0 justify-content-end">
+                      <button
+                        onClick={handleCancelCalculation}
+                        className="btn btn-danger"
+                        disabled={isLoading}>
+                        Cancel Calculation
+                      </button>
+
                       <button
                         onClick={handleConfirmYearClose}
                         className="btn btn-primary"
@@ -364,6 +399,11 @@ function FiscalYearClosing() {
     </Fragment>
   );
 }
+
+const PeriodicalProcess = {
+  YearEnd: 1,
+  Reopen: 2
+};
 
 export default FiscalYearClosing;
 

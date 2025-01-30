@@ -6,16 +6,17 @@ export const API = {
 
   // Financial Year
   GetFirstActiveFiscalYear: `${ApiPrefix}/FinancialYear/GetFirstActiveFinancialYear`,
-  GetAllFiscalYear: `${ApiPrefix}/FinancialYear/GetAll?`, // get
+  GetAllFiscalYear: `${ApiPrefix}/FinancialYear/GetAll?`,
   AddFiscalYear: `${ApiPrefix}/FinancialYear/Add`, // post
   UpdateFiscalYear: `${ApiPrefix}/FinancialYear/Update`, // update
   GetSingleFiscalYear: `${ApiPrefix}/FinancialYear/Get/`, // get single
-  fiscaldropdownyear: `${ApiPrefix}/FinancialYear/DropdownForFinancialYears`, // get
+  fiscaldropdownyear: `${ApiPrefix}/FinancialYear/DropdownForFinancialYears`,
   DeleteFiscalYear: `${ApiPrefix}/FinancialYear/Delete`, // delete
-  IsActive: `${ApiPrefix}/FinancialYear/CanActiveFinancialYear`, // get
-  GlCode: `${ApiPrefix}/ChartofAccount/GetByGLCode`, //get
-  GetLastYear: `${ApiPrefix}/FinancialYear/GetLastFinancialYear`, // get
-  GetAllRetaindedGL: `${ApiPrefix}/FinancialYear/GetAllRetainedGL`, // get
+  IsActive: `${ApiPrefix}/FinancialYear/CanActiveFinancialYear`,
+  GlCode: `${ApiPrefix}/ChartofAccount/GetByGLCode`,
+  GetLastYear: `${ApiPrefix}/FinancialYear/GetLastFinancialYear`,
+  GetAllRetaindedGL: `${ApiPrefix}/FinancialYear/GetAllRetainedGL`,
+  GetReopenFinancialYear: `${ApiPrefix}/FinancialYear/FinancialYearForReopen`,
 
   //weekend api
   AddWeekend: `${ApiPrefix}/WeekEnd/Add`, //add
@@ -220,7 +221,10 @@ export const API = {
   GetAllOpenCloseDate: `${ApiPrefix}/ValidTransactionDate/GetAllTransactionDates`,
   // POST_PREPOSTING_YEAR_CLOSING_API: `${ApiPrefix}/Transaction/PrePostingForYearClosing`,
   CALC_YEAR_CLOSE: `${ApiPrefix}/Transaction/CalculateYearClose`,
+  CALC_YEAR_REOPEN: `${ApiPrefix}/Transaction/CalculateYearReopen`,
   CONF_YEAR_CLOSE: `${ApiPrefix}/Transaction/ConfirmYearClose`,
+  CONF_YEAR_REOPEN: `${ApiPrefix}/Transaction/ConfirmYearReopen`,
+  DELETE_TNX_REV_ENTRY: `${ApiPrefix}/Transaction/DeleteTransactionReverseEntry`,
 
   //-------------------------------- ota integration --------------------------------
   GET_ALL_MAPPING_API: `${ApiPrefix}/Mapping/GetAll?`, // get api for [common, supplier, chart-of-parent-account]
