@@ -181,41 +181,39 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
       `countryTagSorts.${index}.tagIdentifierId`
     );
 
+    const selectedSortOrder = watch(`countryTagSorts.${index}.displayPosition`);
+
     const unUsed = useMemo(() => {
       return identifiersAndSortOrder?.find(
         (item) => item.id == selectedTagIdentifier
       );
     }, [selectedTagIdentifier, identifiersAndSortOrder]);
 
+    // get all selected sort orders except current index
+    const selectedSortOrders = useMemo(() => {
+      const values = getValues('countryTagSorts');
+      return values
+        ?.filter((_, i) => i !== index)
+        .map((item) => item?.displayPosition)
+        .filter(Boolean);
+    }, [index]);
+
     const handleTagIdentifierChange = (index, v) => {
       setValue(`countryTagSorts.${index}.displayPosition`, '');
       setValue(`countryTagSorts.${index}.tagIdentifierId`, v?.target?.value);
     };
 
-    if (visaCountryId) {
-      if (formData?.stepOne?.countryTagSorts[0]?.tagIdentifierId == 1) {
-        setSpecialOffers(
-          formData?.stepOne?.countryTagSorts[0]?.displayPosition
-        );
-      }
-
-      if (formData?.stepOne?.countryTagSorts[1]?.tagIdentifierId == 1) {
-        setSpecialOffers(
-          formData?.stepOne?.countryTagSorts[1]?.displayPosition
-        );
-      }
-
-      if (formData?.stepOne?.countryTagSorts[0]?.tagIdentifierId == 2) {
-        setHotDeals(formData?.stepOne?.countryTagSorts[0]?.displayPosition);
-      }
-
-      if (formData?.stepOne?.countryTagSorts[1]?.tagIdentifierId == 2) {
-        setHotDeals(formData?.stepOne?.countryTagSorts[1]?.displayPosition);
-      }
-    }
+    // get already selected tag identifiers excluding current index
+    const selectedIdentifiers = useMemo(() => {
+      const values = getValues('countryTagSorts');
+      return values
+        ?.filter((_, i) => i !== index)
+        .map((item) => item?.tagIdentifierId)
+        .filter(Boolean);
+    }, [index]);
 
     return (
-      <div className="row  mb-4 mb-lg-3 mt-lg-1">
+      <div className="row mb-4 mb-lg-3 mt-lg-1">
         <div className="row col-12 col-lg-11 mb-lg-0">
           <div className="form-group row col-lg-6">
             <label
@@ -235,9 +233,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
                   <option
                     key={item.id}
                     value={item.id}
-                    hidden={getValues(`countryTagSorts`)?.find(
-                      (i) => i?.tagIdentifierId == item.id
-                    )}>
+                    hidden={selectedIdentifiers.includes(item.id.toString())}>
                     {item.displayName}
                   </option>
                 ))}
@@ -247,72 +243,30 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
 
           <div className="form-group row col-lg-6">
             <label
-              className="col-5 col-lg-4  offset-lg-1 offset-sm-0 col-form-label"
+              className="col-5 col-lg-4 offset-lg-1 offset-sm-0 col-form-label"
               htmlFor={`countryTagSorts.${index}.displayPosition`}>
               Sort Order
             </label>
 
             <div className="col-lg-7">
-              {visaCountryId ? (
-                <select
-                  className="form-select"
-                  // defaultValue={specialOffers}
-                  {...register(`countryTagSorts.${index}.displayPosition`)}
-                  id={`countryTagSorts.${index}.displayPosition`}>
-                  <option value="">--Select--</option>
-
-                  {formData?.stepOne?.countryTagSorts[0]?.tagIdentifierId ==
-                    1 && <option value={specialOffers}>{specialOffers}</option>}
-
-                  {formData?.stepOne?.countryTagSorts[1]?.tagIdentifierId ==
-                    1 && <option value={specialOffers}>{specialOffers}</option>}
-
-                  {formData?.stepOne?.countryTagSorts[0]?.tagIdentifierId ==
-                    2 && <option value={hotDeals}>{hotDeals}</option>}
-
-                  {formData?.stepOne?.countryTagSorts[1]?.tagIdentifierId ==
-                    2 && <option value={hotDeals}>{hotDeals}</option>}
-
-                  {unUsed?.unUsedSortOrder.map((item) => {
-                    return (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    );
-                  })}
-                </select>
-              ) : (
-                <select
-                  className="form-select"
-                  defaultValue=""
-                  {...register(`countryTagSorts.${index}.displayPosition`)}
-                  id={`countryTagSorts.${index}.displayPosition`}>
-                  <option value="">--Select--</option>
-                  {unUsed?.unUsedSortOrder.map((item) => {
-                    return (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    );
-                  })}
-                </select>
-              )}
-
-              {/* <select
+              <select
                 className="form-select"
-                defaultValue=""
                 {...register(`countryTagSorts.${index}.displayPosition`)}
+                value={selectedSortOrder || ''}
                 id={`countryTagSorts.${index}.displayPosition`}>
                 <option value="">--Select--</option>
-                {unUsed?.unUsedSortOrder.map((item) => {
-                  return (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  );
-                })}
-              </select> */}
-
+                {unUsed?.unUsedSortOrder?.map((item) => (
+                  <option
+                    key={item}
+                    value={item}
+                    hidden={
+                      selectedSortOrders.includes(item) &&
+                      item !== selectedSortOrder
+                    }>
+                    {item}
+                  </option>
+                ))}
+              </select>
               {errors && (
                 <p className="text-danger m-0">
                   {errors.countryTagSorts?.[index]?.displayPosition?.message}
@@ -494,3 +448,4 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
     </Fragment>
   );
 };
+
