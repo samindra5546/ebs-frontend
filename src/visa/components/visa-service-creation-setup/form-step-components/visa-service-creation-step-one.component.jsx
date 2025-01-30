@@ -1,24 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { Button } from 'react-bootstrap';
 import { useGetQuery } from '../../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../../shared/components/card/CardHeader';
 import FormLabel from '../../../../shared/components/FormLabel';
 import {
   CustomAdvanceSelect,
-  CustomAmountInput,
   CustomConfirmationCheck,
   CustomInput,
   CustomSelect
 } from '../../../../shared/hook-form-components/index';
 import { useDebounce } from '../../../../shared/hooks/useDebounce';
-import useHookForm from '../../../../shared/hooks/useHookForm';
-import { schema } from './step-one-form-options';
 
 export const VisaServiceCreationStepOne = ({
   formData,
   setFormData,
-  nextStep,
-  state
+  state,
+  control,
+  setValue,
+  clearErrors,
+  errors
 }) => {
   const [inheritFromText, setInheritFromText] = useState('');
   const [inheritedFromId, setInheritedFromId] = useState(null);
@@ -26,11 +25,6 @@ export const VisaServiceCreationStepOne = ({
   const [countryId, setCountryId] = useState('');
 
   const debouncedSearchTerm = useDebounce(inheritFromText, 500);
-
-  const { handleSubmit, control, reset, setValue, clearErrors } = useHookForm({
-    defaultValues: formData,
-    schema: schema
-  });
 
   const setFormFunction = (item, updateVisaCountryId = true) => {
     setCountryId(item?.visaCountryId);
@@ -57,11 +51,25 @@ export const VisaServiceCreationStepOne = ({
     setValue('requiredDocuments', item.requiredDocuments);
     setValue('additionalInformation', item.additionalInformation);
     setValue('policy', item.policy);
-    setFeeValues({
-      serviceChargePerPerson: item.serviceChargePerPerson,
-      visaFeePerPerson: item.visaFeePerPerson,
-      totalChargePerPersonInWeb: item.totalChargePerPersonInWeb
-    });
+
+    // Clear all form errors after setting values
+    clearErrors([
+      'applicationGuideline',
+      'whoCanApply',
+      'requiredDocuments',
+      'additionalInformation',
+      'policy',
+      'visaServiceName',
+      'validity',
+      'maxStay',
+      'processingTime',
+      'visaModeId',
+      'visaTypeId',
+      'visaEntryTypeId',
+      'visaCountryId',
+      'visaFeePerPerson',
+      'serviceChargePerPerson'
+    ]);
   };
 
   //api calls
@@ -118,42 +126,11 @@ export const VisaServiceCreationStepOne = ({
     'countryWiseVisaService/salesChannel/dropDown'
   );
 
-  const feeDefaults = {
-    visaFeePerPerson: formData?.visaFeePerPerson ?? 0,
-    serviceChargePerPerson: formData?.serviceChargePerPerson ?? 0,
-    totalChargePerPersonInWeb: formData?.totalChargePerPersonInWeb ?? 0
-  };
-  const [feeValues, setFeeValues] = useState(feeDefaults);
-
   const handleContryChange = (e) => {
     setValue('visaCountryId', e);
     if (e) {
       clearErrors('visaCountryId');
     }
-  };
-
-  useEffect(() => {
-    const visaFeePerPerson = parseFloat(feeValues?.visaFeePerPerson) || 0;
-    const serviceChargePerPerson =
-      parseFloat(feeValues?.serviceChargePerPerson) || 0;
-
-    setFeeValues((prev) => ({
-      ...prev,
-      totalChargePerPersonInWeb: visaFeePerPerson + serviceChargePerPerson
-    }));
-    setValue(
-      'totalChargePerPersonInWeb',
-      visaFeePerPerson + serviceChargePerPerson
-    );
-  }, [feeValues?.visaFeePerPerson, feeValues?.serviceChargePerPerson]);
-
-  const onSubmit = (value) => {
-    setFormData((prevFormData) => ({
-      ...prevFormData,
-      ...value,
-      visaCountryId: value?.visaCountryId?.id
-    }));
-    nextStep();
   };
 
   const handleInheritFrom = (v) => {
@@ -196,232 +173,172 @@ export const VisaServiceCreationStepOne = ({
 
   return (
     <div>
-      <form id="stepOneForm" onSubmit={handleSubmit(onSubmit)}>
-        <div className="card">
-          <AppCardHeader title="Visa Service Setup" />
-
-          <div className="card-body">
-            <div className="row mb-3">
-              <div className="col-lg-6 mb-sm-3">
-                <CustomAdvanceSelect
-                  isRequired
-                  name="visaCountryId"
-                  control={control}
-                  label="Country name"
-                  onChange={handleContryChange}
-                  options={countryList}
-                />
-              </div>
-
-              <div className="col-lg-6 mb-sm-3">
-                <CustomAdvanceSelect
-                  name="inheritFrom"
-                  control={control}
-                  placeholder="Write Inherit From - Visa Service Name"
-                  label="Inherit From - Visa Service Name"
-                  options={inheritFromVisaNameList}
-                  onSearch={handleSearchVisaService}
-                  onChange={handleInheritFrom}
-                  onBlur={handleBlurVisaService}
-                  getOptionLabel={(option) => option?.displayName}
-                  getOptionValue={(option) => option?.id}
-                  isClearable
-                />
-              </div>
+      <div className="card">
+        <AppCardHeader title="Visa Service Setup" />
+        <div className="card-body">
+          <div className="row mb-3">
+            <div className="col-lg-6 mb-sm-3">
+              <CustomAdvanceSelect
+                isRequired
+                name="visaCountryId"
+                control={control}
+                label="Country name"
+                onChange={handleContryChange}
+                options={countryList}
+              />
             </div>
 
-            <div className="row mb-3">
-              <div className="col-xl-6 mb-sm-3">
-                <CustomInput
-                  isRequired
-                  name="visaServiceName"
-                  control={control}
-                  label="Visa Service Name"
-                  placeholder="Write Visa Service Name"
-                />
-              </div>
-              <div className="col-xl-6 mb-sm-3">
-                <CustomSelect
-                  isRequired
-                  placeholder="Select Mode"
-                  name="visaModeId"
-                  control={control}
-                  label="Visa Mode"
-                  options={visaModeList?.map((item) => ({
-                    label: item?.name,
-                    value: item?.id
-                  }))}
-                />
-              </div>
+            <div className="col-lg-6 mb-sm-3">
+              <CustomAdvanceSelect
+                name="inheritFrom"
+                control={control}
+                placeholder="Write Inherit From - Visa Service Name"
+                label="Inherit From - Visa Service Name"
+                options={inheritFromVisaNameList}
+                onSearch={handleSearchVisaService}
+                onChange={handleInheritFrom}
+                onBlur={handleBlurVisaService}
+                getOptionLabel={(option) => option?.displayName}
+                getOptionValue={(option) => option?.id}
+                isClearable
+              />
             </div>
+          </div>
 
-            <div className="row mb-3">
-              <div className="col-xl-6 mb-sm-3">
-                <CustomSelect
-                  isRequired
-                  placeholder="Select Visa Type"
-                  name="visaTypeId"
-                  control={control}
-                  label="Visa Type"
-                  options={visaTypeList?.map((item) => ({
-                    label: item?.name,
-                    value: item?.id
-                  }))}
-                />
-              </div>
-              <div className="col-xl-6 mb-sm-3">
-                <CustomSelect
-                  isRequired
-                  placeholder="Select Entry Type"
-                  name="visaEntryTypeId"
-                  control={control}
-                  label="Entry Type"
-                  options={entryTypeList?.map((item) => ({
-                    label: item?.name,
-                    value: item?.id
-                  }))}
-                />
-              </div>
+          <div className="row mb-3">
+            <div className="col-xl-6 mb-sm-3">
+              <CustomInput
+                isRequired
+                name="visaServiceName"
+                control={control}
+                label="Visa Service Name"
+                placeholder="Write Visa Service Name"
+              />
             </div>
+            <div className="col-xl-6 mb-sm-3">
+              <CustomSelect
+                isRequired
+                placeholder="Select Mode"
+                name="visaModeId"
+                control={control}
+                label="Visa Mode"
+                options={visaModeList?.map((item) => ({
+                  label: item?.name,
+                  value: item?.id
+                }))}
+              />
+            </div>
+          </div>
 
-            <div className="row mb-3">
-              <div className="col-xl-6 mb-sm-3">
-                <CustomInput
-                  isRequired
-                  name="validity"
-                  control={control}
-                  label="Validity"
-                  placeholder="Write Validity"
-                />
-              </div>
-              <div className="col-xl-6 mb-sm-3">
-                <CustomInput
-                  isRequired
-                  name="maxStay"
-                  control={control}
-                  label="Maximum Stay"
-                  placeholder="Write Maximum Stay"
-                />
-              </div>
+          <div className="row mb-3">
+            <div className="col-xl-6 mb-sm-3">
+              <CustomSelect
+                isRequired
+                placeholder="Select Visa Type"
+                name="visaTypeId"
+                control={control}
+                label="Visa Type"
+                options={visaTypeList?.map((item) => ({
+                  label: item?.name,
+                  value: item?.id
+                }))}
+              />
             </div>
+            <div className="col-xl-6 mb-sm-3">
+              <CustomSelect
+                isRequired
+                placeholder="Select Entry Type"
+                name="visaEntryTypeId"
+                control={control}
+                label="Entry Type"
+                options={entryTypeList?.map((item) => ({
+                  label: item?.name,
+                  value: item?.id
+                }))}
+              />
+            </div>
+          </div>
 
-            <div className="row mb-3">
-              <div className="col-xl-6 mb-sm-3">
-                <CustomInput
-                  isRequired
-                  name="processingTime"
-                  control={control}
-                  label="Processing Time (In Days)"
-                  placeholder="Write Processing Time"
-                />
-              </div>
-              <div className="col-xl-6 mb-sm-3">
-                <CustomSelect
-                  isRequired
-                  name="salesChannel"
-                  control={control}
-                  label="Sales Channel"
-                  placeholder="Select Sales Channel"
-                  options={salesChannelList?.map((item) => ({
-                    label: item?.name,
-                    value: item?.id
-                  }))}
-                />
-              </div>
+          <div className="row mb-3">
+            <div className="col-xl-6 mb-sm-3">
+              <CustomInput
+                isRequired
+                name="validity"
+                control={control}
+                label="Validity"
+                placeholder="Write Validity"
+              />
             </div>
-            <div className="row mb-3">
-              <div className="col-xl-6">
-                <CustomInput
-                  name="disclaimer"
-                  control={control}
-                  label="Disclaimer"
-                  placeholder="Write Disclaimer"
-                />
-              </div>
-              <div className="col-xl-6">
-                <div className="text-nowrap d-flex gap-2 align-items-center">
-                  <div className="col-lg-4">
-                    <FormLabel title="Status" />
-                  </div>
-                  <div className="col-lg-6 ">
-                    <CustomConfirmationCheck
-                      name="isActive"
-                      type="switch"
-                      control={control}
-                      hideLabel={true}
-                      isSwitchSingleItem={true}
-                      defaultValue={true}
-                      options={[
-                        { label: 'Active', value: true },
-                        { label: 'Inactive', value: false }
-                      ]}
-                      fieldName="visa service"
-                    />
-                  </div>
+            <div className="col-xl-6 mb-sm-3">
+              <CustomInput
+                isRequired
+                name="maxStay"
+                control={control}
+                label="Maximum Stay"
+                placeholder="Write Maximum Stay"
+              />
+            </div>
+          </div>
+
+          <div className="row mb-3">
+            <div className="col-xl-6 mb-sm-3">
+              <CustomInput
+                isRequired
+                name="processingTime"
+                control={control}
+                label="Processing Time (In Days)"
+                placeholder="Write Processing Time"
+              />
+            </div>
+            <div className="col-xl-6 mb-sm-3">
+              <CustomSelect
+                isRequired
+                name="salesChannel"
+                control={control}
+                label="Sales Channel"
+                placeholder="Select Sales Channel"
+                options={salesChannelList?.map((item) => ({
+                  label: item?.name,
+                  value: item?.id
+                }))}
+              />
+            </div>
+          </div>
+
+          <div className="row mb-3">
+            <div className="col-xl-6">
+              <CustomInput
+                name="disclaimer"
+                control={control}
+                label="Disclaimer"
+                placeholder="Write Disclaimer"
+              />
+            </div>
+            <div className="col-xl-6">
+              <div className="text-nowrap d-flex gap-2 align-items-center">
+                <div className="col-lg-4">
+                  <FormLabel title="Status" />
+                </div>
+                <div className="col-lg-6">
+                  <CustomConfirmationCheck
+                    name="isActive"
+                    type="switch"
+                    control={control}
+                    hideLabel={true}
+                    isSwitchSingleItem={true}
+                    defaultValue={true}
+                    options={[
+                      { label: 'Active', value: true },
+                      { label: 'Inactive', value: false }
+                    ]}
+                    fieldName="visa service"
+                  />
                 </div>
               </div>
             </div>
           </div>
         </div>
-
-        <div className="card">
-          <AppCardHeader title="Pricing Details" />
-
-          <div className="card-body">
-            <div
-              className="d-flex flex-column justify-content-end align-items-end gap-2 w-lg-50"
-              style={{ marginLeft: 'auto' }}>
-              <CustomAmountInput
-                control={control}
-                label="Visa Fee (Per Person)"
-                name="visaFeePerPerson"
-                onChange={(event, handler) => {
-                  setFeeValues((prev) => ({
-                    ...prev,
-                    visaFeePerPerson: event.target?.value
-                  }));
-                  handler(event);
-                }}
-                isRequired
-              />
-              <CustomAmountInput
-                control={control}
-                label="Service Charge (Per Person)"
-                name="serviceChargePerPerson"
-                onChange={(event, handler) => {
-                  setFeeValues((prev) => ({
-                    ...prev,
-                    serviceChargePerPerson: event.target?.value
-                  }));
-                  handler(event);
-                }}
-                isRequired
-              />
-              <CustomAmountInput
-                control={control}
-                label="Per Person price in Web :"
-                name="totalChargePerPersonInWeb"
-                defaultValue={0}
-                conditions={{
-                  disabled: true,
-                  readOnly: true,
-                  formattedValueOptions: {
-                    method: 'NA'
-                  }
-                }}
-                isFormattedValue
-                isRequired
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="d-flex justify-content-end">
-          <Button variant="secondary" type="submit" className="px-5">
-            Continue
-          </Button>
-        </div>
-      </form>
+      </div>
     </div>
   );
 };
