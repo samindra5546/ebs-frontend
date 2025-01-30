@@ -146,7 +146,8 @@ function FiscalYearReopen() {
           });
 
         const _transactionId =
-          prePostingYearClosingResponse?.data?.data?.id ?? 0;
+          prePostingYearClosingResponse?.data?.data?.moduleWiseTransactionId ??
+          0;
 
         if (_transactionId > 0) {
           await fetchPrePostingTransaction(_transactionId);
