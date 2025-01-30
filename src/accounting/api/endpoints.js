@@ -221,6 +221,7 @@ export const API = {
   // POST_PREPOSTING_YEAR_CLOSING_API: `${ApiPrefix}/Transaction/PrePostingForYearClosing`,
   CALC_YEAR_CLOSE: `${ApiPrefix}/Transaction/CalculateYearClose`,
   CONF_YEAR_CLOSE: `${ApiPrefix}/Transaction/ConfirmYearClose`,
+  DELETE_TNX_REV_ENTRY: `${ApiPrefix}/Transaction/DeleteTransactionReverseEntry`,
 
   //-------------------------------- ota integration --------------------------------
   GET_ALL_MAPPING_API: `${ApiPrefix}/Mapping/GetAll?`, // get api for [common, supplier, chart-of-parent-account]
