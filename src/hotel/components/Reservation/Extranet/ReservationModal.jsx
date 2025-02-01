@@ -153,7 +153,7 @@ export const ReservationModal = ({
               />
             </Col>
           </Row>
-          <Row className="mt-4">
+          <Row className="pt-4">
             <h4 className="border-bottom">purchase Info</h4>
             <Col md={6}>
               <CustomInput
@@ -168,7 +168,7 @@ export const ReservationModal = ({
                 defaultValue={editData?.purchaseAmount}
               />
             </Col>
-            <Col md={6} className="d-flex flex-column gap-3">
+            <Col md={6} className="d-flex flex-column gap-3 pt-3">
               <div className="upload-box p-3 rounded shadow-sm border border-2 d-flex flex-column align-items-start justify-content-start">
                 <h6 className="fw-bold text-primary">
                   Upload Invoice <span className="text-red">*</span>
