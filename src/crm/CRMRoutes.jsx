@@ -81,10 +81,6 @@ const CRMRoutes = [
     path: 'crm-create-support-ticket',
     element: <CRMCreateSupportTicket />
   },
-  // {
-  //   path: 'crm-support-response/:id',
-  //   element: <CRMSupportResponse />
-  // },
   {
     path: 'crm-unassigned-requests',
     element: <CRMUnassignedRequests />
