@@ -41,7 +41,7 @@ export default function AddonDetails({ addonsData = [] }) {
     },
     []
   );
-  console.log(addOnsInfoWithUniquePassengerNames);
+
   return (
     <div className="table-responsive">
       <table className="table table-borderless table-information">
