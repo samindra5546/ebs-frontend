@@ -51,13 +51,13 @@ const VisaServiceCreationSetup = () => {
       .typeError('Visa Fee is required')
       .required('Visa Fee is required')
       .min(0, 'Must be greater than or equal to 0')
-      .integer('Visa Fee must be an integer'),
+      .integer('Visa Fee must be whole number'),
     serviceChargePerPerson: yup
       .number()
       .typeError('Service Charge is required')
       .required('Service Charge is required')
       .min(0, 'Must be greater than or equal to 0')
-      .integer('Service Charge must be an integer')
+      .integer('Service Charge must be a whole number')
   });
 
   const {
