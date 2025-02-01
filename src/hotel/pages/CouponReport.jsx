@@ -1,5 +1,4 @@
 import { Fragment, useState } from 'react';
-import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import CustomLoading from '../../shared/components/CustomLoading';
 import PageTitle from '../../shared/components/Pagetitle';
 // import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
@@ -9,10 +8,16 @@ import {
 } from '../../shared/api/Mutations';
 import { CustomTable } from '../../shared/components/table/CustomTable';
 import useTableColumn from '../../shared/hooks/useTableColumn';
-import ReportFilter from './ReportFilter';
 import moment from 'moment';
 import useUrlPagination from '../../shared/hooks/useUrlPagination';
-import * as yup from 'yup'
+import * as yup from 'yup';
+import {
+  CustomDatePicker,
+  CustomInput
+} from '../../shared/hook-form-components';
+import useHookForm from '../../shared/hooks/useHookForm';
+import { FaEye } from 'react-icons/fa';
+import { MdFileDownload } from 'react-icons/md';
 const CouponReport = () => {
   const [apiUrl, setApiUrl] = useState('');
 
@@ -33,27 +38,6 @@ const CouponReport = () => {
   } = usePostMutation(`/couponReport`);
   const { setPage } = useUrlPagination();
 
-  const searchFields = [
-    {
-      name: 'fromDate',
-      controller: DatePickerController,
-      required: true,
-      inputProps: {
-        max: new Date()
-      }
-    },
-    {
-      name: 'toDate',
-      controller: DatePickerController,
-      required: true,
-      inputProps: {
-        max: new Date().setHours(23, 59, 59, 999)
-      }
-    },
-    {
-      name: 'couponCode'
-    }
-  ];
   const columnsData = [
     {
       key: 'couponType',
@@ -70,12 +54,12 @@ const CouponReport = () => {
     {
       key: 'discountAmount',
       header: () => <span>Coupon Discount Amount</span>
-    },
+    }
   ];
   const { columnData } = useTableColumn({ columnsData });
   const defaultValues = {
-    fromDate: moment().format('YYYY-MM-DD'),
-    toDate: moment().format('YYYY-MM-DD')
+    fromDate: moment().format('YYYY-MM-DDTHH:mm'),
+    toDate: moment().format('YYYY-MM-DDTHH:mm')
   };
   const schema = yup.object({
     fromDate: yup
@@ -90,20 +74,20 @@ const CouponReport = () => {
       .test(
         'minFromDate',
         'To date cannot be less than from date',
-        function(value) {
+        function (value) {
           const { fromDate } = this.parent;
           return value && fromDate
             ? moment(value).isSameOrAfter(moment(fromDate))
             : true;
         }
-      ),
+      )
   });
   const onFormSubmit = (data, e) => {
     const submitter = e?.nativeEvent?.submitter;
     let newData = {
       ...data,
-      fromDate: moment(data?.fromDate).format('YYYY-MM-DD'),
-      toDate: moment(data?.toDate).format('YYYY-MM-DD')
+      fromDate: moment(data?.fromDate).format('YYYY-MM-DDTHH:mm'),
+      toDate: moment(data?.toDate).format('YYYY-MM-DDTHH:mm')
     };
     if (submitter?.name === 'excel') {
       reportDownloadHandler('excel', newData);
@@ -119,39 +103,125 @@ const CouponReport = () => {
     setPage(1);
     postCouponReport(newData);
   };
+
+  const { control, handleSubmit, reset } = useHookForm({
+    defaultValues,
+    schema
+  });
+
+  const onFormReset = () => {
+    reset(defaultValues);
+    setApiUrl('');
+  };
+
   return (
     <Fragment>
-      <PageTitle activeMenu={'/hotel-coupon-report'} motherMenu="General Reports" />
+      <PageTitle
+        activeMenu={'/hotel-coupon-report'}
+        motherMenu="General Reports"
+      />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            {/* new filter start  */}
-            <div className="card-header">
-              <h4 className="card-title">Coupon Report Filter</h4>
-            </div>
-            <div className="card-body">
-              <ReportFilter
-                searchFields={searchFields}
-                reportDownloadHandler={reportDownloadHandler}
-                apiUrl={apiUrl}
-                setApiUrl={setApiUrl}
-                postReport={postCouponReport}
-                defaultValues={defaultValues}
-                onSubmit={onFormSubmit}
-                schema={schema}
-              />
-            </div>
-            {/* new filter end  */}
-            {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}
-            {allData?.data && apiUrl && (
-              <CustomTable
-                isLoading={allDataLoading}
-                columns={columnData}
-                data={allData?.data?.content}
-                title="Coupon Report List"
-              />
-            )}
+            <form className="form-valide" onSubmit={handleSubmit(onFormSubmit)}>
+              {/* new filter start  */}
+              <div className="card-header">
+                <h4 className="card-title">Coupon Report Filter</h4>
+              </div>
+              <div className="card-body">
+                <div className="row">
+                  {/* three column */}
+                  <div className="col-xl-3">
+                    <div className="form-group col">
+                      <label className="form-label">From Date *</label>
+                      <CustomDatePicker
+                        name="fromDate"
+                        control={control}
+                        showTimeInput
+                        format="yyyy-MM-dd HH:mm"
+                        isOKEnabled
+                        isClearable
+                        hideLabel
+                        max={new Date()}
+                      />
+                    </div>
+                  </div>
+                  <div className="col-xl-3">
+                    <div className="form-group mb-3">
+                      <label className="form-label">To Date *</label>
+                      <CustomDatePicker
+                        name="toDate"
+                        control={control}
+                        showTimeInput
+                        format="yyyy-MM-dd HH:mm"
+                        isOKEnabled
+                        isClearable
+                        hideLabel
+                        max={new Date().setHours(23, 59, 59, 999)}
+                      />
+                    </div>
+                  </div>
+                  <div className="col-xl-3">
+                    <div className="form-group mb-3">
+                      <label className="form-label">Coupon Code</label>
+                      <CustomInput
+                        control={control}
+                        name="couponCode"
+                        placeholder="Coupon Code"
+                        hideLabel
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="form-group me-2 d-flex gap-2">
+                  <button
+                    type="submit"
+                    name="view"
+                    className="btn btn-primary px-3">
+                    <FaEye style={{ fontSize: '17px', marginTop: -3 }} /> View
+                  </button>
+
+                  <button
+                    type="submit"
+                    name="excel"
+                    className="btn btn-success px-3">
+                    <MdFileDownload
+                      style={{ fontSize: '18px', marginTop: -3 }}
+                    />{' '}
+                    Excel
+                  </button>
+
+                  {/* {downloadOption.includes('pdf') && (
+                            <button type="submit" name="pdf" className="btn btn-success px-3">
+                              <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
+                              PDF
+                            </button>
+                          )} */}
+
+                  {/* <button type="submit" name="csv" className="btn btn-success px-3">
+                            <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
+                            CSV
+                          </button> */}
+                  <button
+                    type="button"
+                    onClick={onFormReset}
+                    className="btn btn-danger px-3">
+                    Reset
+                  </button>
+                </div>
+              </div>
+              {/* new filter end  */}
+              {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}
+              {allData?.data && apiUrl && (
+                <CustomTable
+                  isLoading={allDataLoading}
+                  columns={columnData}
+                  data={allData?.data?.content}
+                  title="Coupon Report List"
+                />
+              )}
+            </form>
           </div>
         </div>
       </div>
@@ -159,4 +229,3 @@ const CouponReport = () => {
   );
 };
 export default CouponReport;
-

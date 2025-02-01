@@ -49,13 +49,14 @@ const viSchema = yup
       .string()
       .required('Journey Date is required')
       .test(
-        'is-greater',
+        'is-valid',
         'Journey Date cannot be earlier than Request Date',
         function (value) {
           const { requestDate } = this.parent;
-          return (
-            !requestDate || !value || new Date(value) >= new Date(requestDate)
-          );
+          if (!requestDate || !value) return true;
+          const journey = new Date(value).setHours(0, 0, 0, 0);
+          const request = new Date(requestDate).setHours(0, 0, 0, 0);
+          return journey >= request;
         }
       ),
     noOfTravellers: yup
@@ -262,7 +263,8 @@ export const VisaInquirySetup = () => {
   const onSubmit = (data) => {
     data.isReRequest = isReRequest;
     data.previousInquiryNumber = selectedInquiryNumber?.value?.inquiryNumber;
-    data.journeyDate = moment.utc(data.journeyDate).local();
+    data.journeyDate = moment(data.journeyDate).format('YYYY-MM-DDTHH:mm:ss');
+    data.requestDate = moment(data.requestDate).format('YYYY-MM-DDTHH:mm:ss');
 
     const {
       selectedCountry,

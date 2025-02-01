@@ -71,11 +71,15 @@ export const visaBookingSchema = yup.object({
     .required('No of travellers is required'),
   termsAndCondition: yup
     .string()
-    .test('max-trimmed-length', 'Maximum 999 characters', (value) => {
-      if (!value) return true;
-      const plainText = value.replace(/<[^>]*>/g, '').replace(/\s+/g, '');
-      return plainText.length <= 999;
-    })
+    .test(
+      'max-trimmed-length',
+      'Terms and condition can not be more than 999 characters',
+      (value) => {
+        if (!value) return true;
+        const plainText = value.replace(/<[^>]*>/g, '').replace(/\s+/g, '');
+        return plainText.length <= 999;
+      }
+    )
     .notRequired(),
   remarks: yup
     .string()

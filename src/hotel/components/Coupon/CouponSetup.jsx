@@ -136,36 +136,30 @@ const CouponSetup = () => {
           return moment(activationEnd).isAfter(activationStart, 'minute');
         }
       ),
-    paymentOptions: yup
-      .array()
-      .of(
-        yup.object().shape({
-          paymentMethodId: yup
-            .number()
-            .transform((value) => (isNaN(value) ? undefined : value)),
-          bins: yup
-            .array()
-            .when('paymentMethodId', ([paymentMethodId], schema) => {
-              const debitCreditId = paymentMethods?.find(
-                (method) => method.label === 'Debit/Credit'
-              )?.value;
-              return paymentMethodId === debitCreditId
-                ? schema
-                    .required('Bank bin is required')
-                    .min(1, 'Bank bin is required')
-                : schema.notRequired();
+    paymentOptions: yup.array().of(
+      yup.object().shape({
+        paymentMethodId: yup
+          .number()
+          .transform((value) => (isNaN(value) ? undefined : value)),
+        bins: yup
+          .array()
+          .when('paymentMethodId', ([paymentMethodId], schema) => {
+            const debitCreditId = paymentMethods?.find(
+              (method) => method.label === 'Debit/Credit'
+            )?.value;
+            return paymentMethodId === debitCreditId
+              ? schema
+                  .required('Bank bin is required')
+                  .min(1, 'Bank bin is required')
+              : schema.notRequired();
+          })
+          .of(
+            yup.object().shape({
+              id: yup.number().required()
             })
-            .of(
-              yup.object().shape({
-                id: yup.number().required()
-              })
-            )
-        })
-      )
-      .test({
-        message: 'Payment method is required',
-        test: (arr) => arr.length !== 1
+          )
       })
+    )
   });
 
   // hook form
@@ -229,15 +223,17 @@ const CouponSetup = () => {
     const { paymentOptions, id, modifiedDate, ...rest } = data;
     const newArray = [];
     paymentOptions?.map((paymentOption) => {
-      const binArray = [];
-      paymentOption?.bins?.map((bin) => {
-        binArray.push(bin?.id);
-      });
-      const newObject = {
-        id: Number.parseInt(paymentOption?.paymentMethodId),
-        bins: binArray
-      };
-      newArray.push(newObject);
+      if (paymentOption?.paymentMethodId) {
+        const binArray = [];
+        paymentOption?.bins?.map((bin) => {
+          binArray.push(bin?.id);
+        });
+        const newObject = {
+          id: Number.parseInt(paymentOption?.paymentMethodId),
+          bins: binArray
+        };
+        newArray.push(newObject);
+      }
     });
 
     const newData = {
@@ -248,8 +244,12 @@ const CouponSetup = () => {
       validFrom: data?.validFrom
         ? moment(data?.validFrom).format('YYYY-MM-DD')
         : null,
-      activationStart: data?.activationStart ? data?.activationStart : null,
-      activationEnd: data?.activationEnd ? data?.activationEnd : null,
+      activationStart: data?.activationStart
+        ? moment(data.activationStart).format('YYYY-MM-DDTHH:mm')
+        : null,
+      activationEnd: data?.activationEnd
+        ? moment(data.activationEnd).format('YYYY-MM-DDTHH:mm')
+        : null,
       paymentMethodRequests: newArray
     };
 
@@ -600,4 +600,3 @@ const CouponSetup = () => {
 };
 
 export default CouponSetup;
-
