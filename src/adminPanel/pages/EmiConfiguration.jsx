@@ -195,7 +195,7 @@ export default function EmiConfigurationPage() {
       controller: ReactSelectInputController,
       inputProps: {
         options: emiServiceCodes,
-        readOnly: !!configId,
+        readOnly: !!configId
       }
     },
     {
@@ -205,10 +205,10 @@ export default function EmiConfigurationPage() {
       controller: ReactSelectInputController,
       inputProps: {
         options: paymentMethodOptions,
-        readOnly: !!configId,
+        readOnly: !!configId
       }
     },
-    
+
     {
       name: 'validFrom',
       required: true,
@@ -224,7 +224,10 @@ export default function EmiConfigurationPage() {
       controller: DatePickerController,
       inputProps: {
         readOnly: isBeforeCurrentDateTime(emiForUpdate?.validTo),
-        min: watch('validFrom') || new Date()
+        min:
+          watch('validFrom') && isBeforeCurrentDateTime(watch('validFrom'))
+            ? new Date()
+            : (watch('validFrom') ?? new Date())
       }
     },
     {
@@ -234,7 +237,7 @@ export default function EmiConfigurationPage() {
         activeText: 'Active',
         inactiveText: 'Inactive'
       }
-    },
+    }
   ];
 
   const setFormValues = (data) => {
