@@ -121,6 +121,9 @@ export class CrmComponentCode extends CommonComponentCode {
   static GroupFareBookingList = '0011';
   static MeetGreetBookingInfo = '0012';
   static MeetGreetBookingLilst = '0013';
+
+  static ViewSupportResponse = '0014';
+  static AddSupportResponse = '0015';
 }
 
 export class TourComponentCode extends CommonComponentCode {}
