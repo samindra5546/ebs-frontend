@@ -43,7 +43,7 @@ const PaymentFormTable = ({
       <tbody>
         {formFields?.map((item, index, arr) => (
           <PaymentFormTableRows
-            key={item.paymentMethodId + index}
+            key={index + 1}
             index={index}
             control={control}
             remove={remove}
