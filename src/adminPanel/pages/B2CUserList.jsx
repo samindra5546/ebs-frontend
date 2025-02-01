@@ -52,6 +52,9 @@ export default function B2CUserList() {
       headerName: 'Phone Number'
     },
     {
+      field: 'isDeleted'
+    },
+    {
       field: 'dateOfBirth',
       renderCell: ({ value }) => dateFormatter(value, true)
     },
@@ -103,7 +106,7 @@ export default function B2CUserList() {
                   setUserId(row?.id);
                   handleOpenUserUpdateModal();
                 }}
-                disabled={!row?.isActive}>
+                disabled={!row?.isActive || row?.isDeleted === 'Yes'}>
                 <i className="fas fa-edit"></i>
               </button>
             </PermissionWrapper>
@@ -120,7 +123,7 @@ export default function B2CUserList() {
                     userName: `${row?.firstName || ''} ${row?.lastName || ''}`
                   })
                 }
-                disabled={!row?.isActive}>
+                disabled={!row?.isActive || row?.isDeleted === 'Yes'}>
                 <i className="fas fa-key"></i>
               </button>
             </PermissionWrapper>
@@ -129,17 +132,22 @@ export default function B2CUserList() {
             <PermissionWrapper
               componentCode={AdminComponentCode.B2CUserUpdateStatus}>
               <button
+                style={{
+                  backgroundColor: row?.isActive ? 'green' : '',
+                  color: 'white'
+                }}
                 className={`btn ${
-                  row?.isActive ? 'btn-info' : 'btn-danger'
+                  row?.isActive ? '' : 'btn-danger'
                 } shadow btn-xs sharp me-1`}
-                title="Status"
+                title={row?.isActive ? 'Active' : 'Inactive'}
                 onClick={() =>
                   statusMutationHandler({
                     userId: row?.id,
                     userName: `${row?.firstName || ''} ${row?.lastName || ''}`,
                     currentStatus: row?.isActive
                   })
-                }>
+                }
+                disabled={row?.isDeleted === 'Yes'}>
                 {row?.isActive ? (
                   <i className="fas fa-toggle-on"></i>
                 ) : (
@@ -272,7 +280,7 @@ export default function B2CUserList() {
   async function passwordResetHandler({ email, userName }) {
     if (email) {
       const { isConfirmed } = await Swal.fire({
-        title: `Reset Password ${isUser && 'for ' + userName}?`,
+        title: `Reset Password ${userName.trim().length ? 'for ' + userName : 'for ' + email}?`,
         text: "You won't be able to revert this!",
         icon: 'warning',
         showCancelButton: true,

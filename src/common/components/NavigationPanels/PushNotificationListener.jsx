@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import adminPanelAPI from '../../../adminPanel/helpers/adminPanelAPI';
-import {
-  getFirebaseToken,
-  registerOnMessageCallback
-} from '../../../utilities/firebaseFcm';
+import { getFirebaseToken } from '../../../utilities/firebaseFcm';
 import {
   getLastFcmTokenSyncDate,
   setLastFcmTokenSyncDate
@@ -59,43 +56,25 @@ const PushNotificationListener = ({
     }
   }, [liveNotificationEnabled]);
 
-  useEffect(() => {
-    const handleNotification = (data) => {
-      if (data?.pushNotificationType && data?.bookingId) {
-        handleNewPushNotification(data);
-      }
-    };
-
-    if (isSubscribed) {
-      const unregisterCallback = registerOnMessageCallback((payload) => {
-        const { data = {} } = payload || {};
-        handleNotification(data);
-      });
-
-      const serviceWorkerMessageHandler = (event) => {
-        if (event?.data?.type === 'push-notification') {
-          const { data = {} } = event?.data?.payload || {};
-          handleNotification(data);
-        }
-      };
-
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.addEventListener(
-          'message',
-          serviceWorkerMessageHandler
-        );
-      }
-
-      return () => {
-        unregisterCallback?.();
-        if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.removeEventListener(
-            'message',
-            serviceWorkerMessageHandler
-          );
-        }
-      };
+  const serviceWorkerMessageHandler = (event) => {
+    if (event?.data?.type === 'push-notification') {
+      handleNewPushNotification(event?.data?.payload?.data);
     }
+  };
+
+  useEffect(() => {
+    if (!isSubscribed || !('serviceWorker' in navigator)) return;
+
+    navigator?.serviceWorker?.addEventListener(
+      'message',
+      serviceWorkerMessageHandler
+    );
+
+    return () =>
+      navigator?.serviceWorker?.removeEventListener(
+        'message',
+        serviceWorkerMessageHandler
+      );
   }, [isSubscribed]);
 
   useEffect(() => {
