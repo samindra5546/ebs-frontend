@@ -170,8 +170,7 @@ const CustomAdvanceSelect = ({
       <div
         className={
           inlineLabel && !hideLabel ? `col-lg-${positionValue[1]}` : 'col-lg-12'
-        }
-        >
+        }>
         <Controller
           name={name}
           control={control}
@@ -213,6 +212,7 @@ const CustomAdvanceSelect = ({
                       ...customStyles
                     })
                   }}
+                  menuPortalTarget={document.getElementById('modal-root')}
                   {...otherProps}
                 />
               ) : (
@@ -253,6 +253,7 @@ const CustomAdvanceSelect = ({
                       ...customStyles
                     })
                   }}
+                  menuPortalTarget={document.getElementById('modal-root')}
                   {...otherProps}
                 />
               )}
@@ -299,3 +300,4 @@ CustomAdvanceSelect.propTypes = {
   position      : PropTypes.string,
   ...PropTypes.any  // Other additional props supported by the Select component
 };
+

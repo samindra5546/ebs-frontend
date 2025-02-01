@@ -1,12 +1,12 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import * as yup from 'yup';
 import {
-  useGetQuery,
   usePatchMutation,
   usePostMutation
 } from '../../../shared/api/Mutations';
+import CustomModal from '../../../shared/components/CustomModal';
+import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   BookingAction,
@@ -15,44 +15,34 @@ import {
   ViewAction,
   WithToolTip
 } from '../../../shared/components/table/CustomTableActions';
-import useHookForm from '../../../shared/hooks/useHookForm';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { declineConfirmation } from '../../../shared/utils/swal';
-import { dateFormatter } from '../../../utilities/dateFormatter';
-import { PACKAGE_BOOKING } from '../../constants/constants';
+import {
+  dateFormatter,
+  formatDateOnly
+} from '../../../utilities/dateFormatter';
+import { InquiryStatuses, PACKAGE_BOOKING } from '../../constants/constants';
 import {
   actionableStatusMapping,
   customerTypeMapping,
   statusMapping
 } from '../common/CommonTypes';
-import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
-import CustomModal from '../../../shared/components/CustomModal';
 
-const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
+const GeneralInquiryList = () => {
   const navigate = useNavigate();
-  // const [generalInquiryId, setGeneralInquiryId] = useState(null);
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [searchParam, setSearchParam] = useState({});
   const [showModal, setShowModal] = useState(false);
   const [modalData, setModalData] = useState('');
+
   const { page, size, setPage, setSize, setPagination } = useUrlPagination();
-  const [searchState, setSearchState] = useState({
-    inquiryId: '',
-    bookingNumber: '',
-    name: '',
-    mobile: '',
-    package: '',
-    location: '',
-    inquiryStatus: ''
-  });
+
   const defaultParam = {
-    isAllNull: true,
     inquiryId: null,
-    inquiryLocation: null,
-    mobileNumber: null,
+    location: null,
+    phone: null,
     name: null,
-    packageId: null,
     status: null,
     startDate: null,
     endDate: null
@@ -65,7 +55,6 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       onSuccess: () => {
         Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success');
         refetchGeneralInquiryList();
-        // setGeneralInquiryId(null);
       }
     }
   );
@@ -73,130 +62,10 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     if (tourInquiryId) {
       declineConfirmation().then((result) => {
         if (result.isConfirmed) {
-          // setGeneralInquiryId(tourInquiryId);
           generalInquiryDeclineMutate({ id: tourInquiryId });
         }
       });
     }
-  };
-
-  const { data: inquiryNumbers } = useGetQuery(
-    [searchState?.inquiryId],
-    `tourInquiries/inquiryNumbers/dropDown`,
-    { enabled: isModalOpen },
-    {
-      inquiryNumber: searchState?.inquiryId,
-      inquiryType: 1,
-      isHajjUmrah: false
-    }
-  );
-
-  const { data: locations } = useGetQuery(
-    [searchState?.location],
-    `tourInquiries/inquiryLocations/dropDown`,
-    {
-      enabled: isModalOpen,
-      select: (res) => res.map((item) => ({ label: item, value: item }))
-    },
-    { inquiryLocation: searchState?.location, isHajjUmrah: false }
-  );
-
-  const { data: names } = useGetQuery(
-    [searchState?.name],
-    `tourInquiries/names/dropDown`,
-    {
-      enabled: isModalOpen,
-      select: (res) => res.map((item) => ({ label: item, value: item }))
-    },
-    { name: searchState?.name, inquiryType: 1, isHajjUmrah: false }
-  );
-
-  const { data: mobileNumbers } = useGetQuery(
-    [searchState?.mobile],
-    `tourInquiries/mobileNumbers/dropDown`,
-    {
-      enabled: isModalOpen,
-      select: (res) => res.map((item) => ({ label: item, value: item }))
-    },
-    { mobileNumber: searchState?.mobile, inquiryType: 1, isHajjUmrah: false }
-  );
-
-  const advanceSearchSchema = yup
-    .object({
-      inquiryNumber: yup.array().of(yup.object()).optional().nullable(),
-      location: yup.array().of(yup.object()).optional().nullable(),
-      mobile: yup.array().of(yup.object()).optional().nullable(),
-      name: yup.array().of(yup.object()).optional().nullable(),
-      status: yup.array().of(yup.object()).optional().nullable(),
-      fromDate: yup.string().nullable().optional(),
-      toDate: yup.string().optional().nullable()
-    })
-    .test({
-      test: function (values, schema) {
-        const nonNullFields = Object.values(values).filter((value) => {
-          return (
-            value !== null &&
-            value !== undefined &&
-            Array.isArray(value) &&
-            value.length !== 0
-          );
-        });
-        if (values.fromDate && !values.toDate) {
-          return schema.createError({
-            path: 'toDate',
-            message: `'To Date' cannot be blank when 'From Date' is set`
-          });
-        } else if (values.toDate && !values.fromDate) {
-          if (!values.fromDate) {
-            return schema.createError({
-              path: 'fromDate',
-              message: `'From Date' cannot be blank when 'To Date' is set`
-            });
-          }
-        } else if (values.fromDate && values.toDate) {
-          let fromDate = new Date(values.fromDate);
-          let toDate = new Date(values.toDate);
-          if (fromDate > toDate) {
-            return schema.createError({
-              path: 'fromDate',
-              message: `'From Date' cannot be larger than 'To Date'`
-            });
-          }
-        } else if (nonNullFields.length === 0) {
-          return schema.createError({
-            path: 'search',
-            message: 'At least one field must be filled'
-          });
-        }
-        return true;
-      }
-    });
-
-  const advanceSearchDefault = {
-    inquiryNumber: null,
-    location: null,
-    mobile: null,
-    name: null,
-    status: null,
-    fromDate: null,
-    toDate: null
-  };
-
-  const {
-    handleSubmit,
-    control,
-    reset,
-    formState: { errors }
-  } = useHookForm({
-    schema: advanceSearchSchema,
-    defaultValues: advanceSearchDefault
-  });
-
-  const resetForm = () => {
-    reset(advanceSearchDefault);
-    setPage(1);
-    setSize(10);
-    setIsSearchOn(false);
   };
 
   const {
@@ -211,9 +80,6 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
         if (data?.data) {
           const { content, ...rest } = data.data;
           setPagination(rest);
-          if (isSearchOn) {
-            setIsModalOpen(false);
-          }
         }
       }
     },
@@ -226,27 +92,15 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   );
   const onSubmit = (data) => {
     const params = {};
-    data?.inquiryNumber && data?.inquiryNumber?.length > 0
-      ? (params.inquiryId = data?.inquiryNumber?.map((item) => item?.id))
-      : (params.inquiryId = null);
-    data?.location && data?.location?.length > 0
-      ? (params.inquiryLocation = data?.location?.map((item) => item?.value))
-      : (params.inquiryLocation = null);
-    data?.mobile && data?.mobile?.length > 0
-      ? (params.mobileNumber = data?.mobile?.map((item) => item?.value))
-      : (params.mobileNumber = null);
-    data?.name && data?.name?.length > 0
-      ? (params.name = data?.name?.map((item) => item?.value))
-      : (params.name = null);
-    data?.status && data?.status?.length > 0
-      ? (params.status = data?.status?.map((item) => item?.value))
-      : (params.status = null);
-    data?.fromDate
-      ? (params.startDate = new Date(data?.fromDate).toISOString())
-      : (params.startDate = null);
-    data?.toDate
-      ? (params.endDate = new Date(data?.toDate).toISOString())
-      : (params.endDate = null);
+    params.inquiryId = data?.inquiryId ?? null;
+    params.location = data?.inquiryLocation ?? null;
+    params.phone = data?.mobileNumber ?? null;
+    params.name = data?.customerName ?? null;
+    params.status =
+      data?.status?.length > 0 ? data.status.map((item) => item?.value) : null;
+    params.startDate = data?.startDate ? formatDateOnly(data.startDate) : null;
+    params.endDate = data?.endDate ? formatDateOnly(data.endDate) : null;
+
     setIsSearchOn(true);
     setSearchParam(params);
     setPage(1);
@@ -259,7 +113,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   };
   useEffect(() => {
     refetchGeneralInquiryList();
-  }, [page, size, isSearchOn]);
+  }, [page, size]);
 
   //action function
   const generalInquiryActionFn = (row) => {
@@ -302,14 +156,14 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
 
   const columnsData = [
     {
-      id: 'inquiryNumber',
+      key: 'inquiryNumber',
       header: () => <span>Inquiry ID</span>,
       cell: ({ row }) => {
         return <div className="">{row.original.inquiryNumber}</div>;
       }
     },
     {
-      id: 'tagIdentifier',
+      key: 'tagIdentifier',
       header: () => <span>Personal Info</span>,
       accessorFn: (row) => `${row?.name} ${row?.email} ${row?.mobileNumber}`,
       cell: ({ row }) => {
@@ -335,8 +189,8 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       }
     },
     {
-      id: 'dateOf Inquiry',
-      header: () => <span>Inquiry Date/Preferred Date</span>,
+      key: 'dateOf Inquiry',
+      header: () => <span>Dates</span>,
       accessorFn: (data) =>
         `${dateFormatter(data?.dateOfInquiry)} ${dateFormatter(data?.preferredJourneyDate)}`,
       cell: ({ row }) => {
@@ -366,21 +220,21 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       }
     },
     {
-      id: 'inquiryLocation',
+      key: 'inquiryLocation',
       header: () => <span>Destination</span>,
       cell: ({ row }) => {
         return <div className="">{row.original.inquiryLocation}</div>;
       }
     },
     {
-      id: 'customerLocation',
+      key: 'customerLocation',
       header: () => <span>Leaving From</span>,
       cell: ({ row }) => {
         return <div className="">{row.original.customerLocation}</div>;
       }
     },
     {
-      id: 'nextReminderDate',
+      key: 'nextReminderDate',
       header: () => <span>Next Reminder Date</span>,
       accessorFn: (data) => dateFormatter(data?.nextReminderDate),
       cell: ({ row }) => (
@@ -396,7 +250,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       )
     },
     {
-      id: 'requirement',
+      key: 'requirement',
       header: () => <span>Requirement</span>,
       cell: ({ row }) => (
         <div className="text-center">
@@ -413,7 +267,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       )
     },
     {
-      id: ' customerTypes',
+      key: ' customerTypes',
       header: () => <span>Customer Type</span>,
       cell: ({ row }) => {
         return (
@@ -424,7 +278,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       }
     },
     {
-      id: 'inquiry Status',
+      key: 'inquiryStatus',
       header: () => <span className="d-block text-center ">Status</span>,
       cell: ({ row }) => {
         return (
@@ -440,7 +294,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       }
     },
     {
-      id: 'id',
+      key: 'id',
       header: () => <span>Action</span>,
       cell: ({ row }) => generalInquiryActionFn(row)
     }
@@ -448,10 +302,52 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
 
   const { columnData: generalInquiryColumn } = useTableColumn({ columnsData });
 
+  const advanceSearchFields = [
+    {
+      name: 'inquiryId',
+      label: 'Inquiry ID',
+      type: 'input'
+    },
+    {
+      name: 'inquiryLocation',
+      label: 'Inquiry Location',
+      type: 'input'
+    },
+    {
+      name: 'status',
+      label: 'InquiryStatus',
+      options: InquiryStatuses,
+      type: 'select',
+      fieldProps: {
+        isMultiSelect: true
+      }
+    },
+    {
+      name: 'customerName',
+      label: 'Customer Name',
+      type: 'input'
+    },
+    {
+      name: 'mobileNumber',
+      label: 'Mobile Number',
+      type: 'input'
+    },
+
+    {
+      name: 'startDate',
+      label: 'From Date (Inquiry Date)',
+      type: 'date'
+    },
+    {
+      name: 'endDate',
+      label: 'To Date (Inquiry Date)',
+      type: 'date'
+    }
+  ];
+
   return (
-    <Fragment>
-      <CustomModal 
-      
+    <>
+      <CustomModal
         showModal={showModal}
         onClose={() => setShowModal(false)}
         title="Requirements">
@@ -459,31 +355,27 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
           {modalData}
         </div>
       </CustomModal>
-      <CustomTable
-        isLoading={generalInquiriesLoading}
-        columns={generalInquiryColumn}
-        data={allGeneralInquiries?.data?.content}
-        title="General Inquiry List"
-        serverPagination={true}
+
+      <PageTitle
+        activeMenu="General Inquiries"
+        motherMenu="Tour Inquiry"
+        pageContent="General Inquiries"
       />
 
-      <AdvanceSearchComponentForInquiry
-        isModalOpen={isModalOpen}
-        setIsModalOpen={setIsModalOpen}
-        setSearchState={setSearchState}
-        isTour={false}
-        packageNames={null}
-        inquiryNumbers={inquiryNumbers}
-        inquiryLocations={locations}
-        customerNames={names}
-        contactNumbers={mobileNumbers}
-        control={control}
-        resetForm={resetForm}
-        handleSubmit={handleSubmit}
-        onSubmit={onSubmit}
-        errors={errors}
-      />
-    </Fragment>
+      <div className="row">
+        <div className="col-lg-12">
+          <CustomTable
+            isLoading={generalInquiriesLoading}
+            columns={generalInquiryColumn}
+            serverPagination
+            fieldArray={advanceSearchFields}
+            onSearch={onSubmit}
+            data={allGeneralInquiries?.data?.content}
+            title="General Inquiry List"
+          />
+        </div>
+      </div>
+    </>
   );
 };
 

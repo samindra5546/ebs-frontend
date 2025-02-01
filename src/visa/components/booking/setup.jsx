@@ -1,8 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import { Tab, Tabs } from 'react-bootstrap';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
-import { Tab, Tabs } from 'react-bootstrap';
 import { toast } from 'react-toastify';
 import {
   useGetQuery,
@@ -20,12 +20,12 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components';
 import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import { useDebounce } from '../../../shared/hooks/useDebounce';
 import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
-import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -94,12 +94,22 @@ const VisaBookingSetup = () => {
     { searchText: inquiryNum }
   );
 
+  // const formatSuppliers = (res, filterActive = false) => {
+  //   return res
+  //     ?.filter((item) => (filterActive ? item.isActive : true))
+  //     ?.map((item) => ({ label: item?.displayName, value: item?.id }));
+  // };
+
   const { data: suppliers } = useGetQuery(
-    ['suppliers'],
+    ['suppliers', bookingId],
     '/visaBooking/supplier/dropDown',
     {
       select: (res) =>
-        res?.map((item) => ({ label: item?.displayName, value: item?.id }))
+        res?.map((item) => ({
+          label: item?.displayName,
+          value: item?.id,
+          isDisabled: !item?.isActive // Add `isDisabled` flag based on `isActive`
+        }))
     }
   );
   const { data: deliveryModes } = useGetQuery(
@@ -178,6 +188,7 @@ const VisaBookingSetup = () => {
     control,
     reset,
     trigger,
+    setError,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -390,6 +401,26 @@ const VisaBookingSetup = () => {
 
   const handleSetupSave = (data) => {
     if (!inquiryNumberWatch?.editable) return;
+
+    const selectedSupplier = suppliers?.find(
+      (supplier) => supplier.value === data?.supplierId
+    );
+    if (selectedSupplier?.isDisabled) {
+      // Use setError to display the error for the 'supplierId' field
+      setError(
+        'supplierId',
+        {
+          type: 'manual',
+          message:
+            'The selected supplier is inactive. Please choose a active supplier.'
+        },
+        {
+          shouldFocus: true
+        }
+      );
+      return;
+    }
+
     const payload = {
       inquiryNumber: data.inquiryNumber?.inquiryNumber,
       visaInquiryId: data?.inquiryNumber?.id,
@@ -451,7 +482,7 @@ const VisaBookingSetup = () => {
     };
 
     if (bookingId) {
-      updateVisaBooking(payload);
+      activeTab == 'booking' && updateVisaBooking(payload);
     } else {
       submitVisaBooking(payload);
     }
@@ -623,7 +654,11 @@ const VisaBookingSetup = () => {
                               label="Supplier Name"
                               placeholder="Select Supplier Name"
                               options={suppliers}
+                              // conditions={
+                              //   bookingId && { disabled: true, readOnly: true }
+                              // }
                               isRequired
+                              isOptionDisabled={(option) => option.isDisabled}
                             />
                           </div>
                           <div className="col-lg-6">
@@ -721,11 +756,6 @@ const VisaBookingSetup = () => {
                                 control={control}
                                 name="termsAndCondition"
                               />
-                              {errors && (
-                                <p className="text-danger m-0">
-                                  {errors.termsAndCondition?.message}
-                                </p>
-                              )}
                             </div>
                           </div>
                           <div className="col-lg-12">
@@ -785,6 +815,7 @@ const VisaBookingSetup = () => {
                             name="convinienceFeeBooking"
                             placeholder="__"
                             label="Convenience Fee  :"
+                            conditions={{ step: 'any' }}
                           />
                           {isDeliveryModeCourier && (
                             <CustomAmountInput
@@ -799,6 +830,7 @@ const VisaBookingSetup = () => {
                             name="otherFeeBooking"
                             placeholder="__"
                             label="Other Fee  :"
+                            conditions={{ step: 'any' }}
                           />
                           <CustomAmountInput
                             control={control}
@@ -817,6 +849,7 @@ const VisaBookingSetup = () => {
                             name="discountInAmount"
                             placeholder="__"
                             label="Discount in Amount  :"
+                            conditions={{ step: 'any' }}
                           />
                           <CustomAmountInput
                             control={control}

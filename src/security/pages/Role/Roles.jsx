@@ -4,9 +4,12 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
@@ -67,20 +70,24 @@ const Roles = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Edit"
-              onClick={() => setRoleId(row?.id)}
-              disabled={roleId === row?.id}>
-              <i className="fas fa-edit"></i>
-            </button>
-            <button
-              onClick={() => deleteHandler(row?.id)}
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Delete"
-              disabled={roleDeleteLoading}>
-              <i className="fas fa-trash"></i>
-            </button>
+            <PermissionWrapper componentCode={AdminComponentCode.Update}>
+              <button
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                title="Edit"
+                onClick={() => setRoleId(row?.id)}
+                disabled={roleId === row?.id}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+            <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+              <button
+                onClick={() => deleteHandler(row?.id)}
+                className="btn btn-danger shadow btn-xs sharp"
+                title="Delete"
+                disabled={roleDeleteLoading}>
+                <i className="fas fa-trash"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
@@ -195,49 +202,58 @@ const Roles = () => {
       <PageTitle activeMenu="Roles" motherMenu="User Management" />
 
       <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">{roleId ? `Update` : `Add`} Role</h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
-                  <SimpleFormActions
-                    onFormReset={handleFormReset}
-                    onUpdateReset={() => roleUpdateHandler(singleRoleData)}
-                    isUpdating={!!roleId}
-                    isLoading={roleLoading || roleUpdateLoading}
-                  />
-                </form>
+        <FormPermissionWrapper
+          addComponentCode={AdminComponentCode.Add}
+          updateComponentCode={AdminComponentCode.Update}
+          isUpdating={!!roleId}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">{roleId ? `Update` : `Add`} Role</h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
+                    <SimpleFormActions
+                      onFormReset={handleFormReset}
+                      onUpdateReset={() => roleUpdateHandler(singleRoleData)}
+                      isUpdating={!!roleId}
+                      isLoading={roleLoading || roleUpdateLoading}
+                    />
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title ">Roles List</h4>
-              <TableSearchBar />
-            </div>
-            <div className="card-body">
-              <CustomTable
-                columns={tableColumns}
-                data={allRoles?.data}
-                tableLoading={allRolesLoading}
-              />
+        </FormPermissionWrapper>
+        <FormPermissionWrapper componentCode={AdminComponentCode.View}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+                <h4 className="card-title ">Roles List</h4>
+                <TableSearchBar />
+              </div>
+              <div className="card-body">
+                <CustomTable
+                  columns={tableColumns}
+                  data={allRoles?.data}
+                  tableLoading={allRolesLoading}
+                />
 
-              <TablePagination
-                totalPages={allRoles?.totalPages}
-                totalRecords={allRoles?.totalRecords}
-              />
+                <TablePagination
+                  totalPages={allRoles?.totalPages}
+                  totalRecords={allRoles?.totalRecords}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        </FormPermissionWrapper>
       </div>
     </Fragment>
   );

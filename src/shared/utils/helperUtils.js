@@ -72,3 +72,5 @@ export const getPassengerType = (passengerType) => {
       return passengerType?.toUpperCase();
   }
 };
+
+export const maxTwoDecimalPlaces = (value) => /^\d+(\.\d{1,2})?$/.test(value);

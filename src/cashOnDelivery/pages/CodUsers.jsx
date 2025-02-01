@@ -1,12 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -216,18 +219,23 @@ const CodUsers = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Edit"
-              onClick={() => setCodUserIdForUpdate(row?.id)}>
-              <i className="fas fa-edit"></i>
-            </button>
-            <button
-              onClick={() => handleCodUserDelete(row?.id)}
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Delete">
-              <i className="fas fa-trash"></i>
-            </button>
+            <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+              <button
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                title="Edit"
+                onClick={() => setCodUserIdForUpdate(row?.id)}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+
+            <PermissionWrapper componentCode={FlightComponentCode?.Delete}>
+              <button
+                onClick={() => handleCodUserDelete(row?.id)}
+                className="btn btn-danger shadow btn-xs sharp"
+                title="Delete">
+                <i className="fas fa-trash"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
@@ -296,49 +304,60 @@ const CodUsers = () => {
         motherMenu="Cash on Delivery"
       />
 
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">
-            {!codUserForUpdate?.id ? 'Create' : 'Update'} Cash on Delivery User
-          </h4>
-        </div>
-        <div className="card-body">
-          <form onSubmit={handleSubmit(handleFormSubmit)}>
-            <SimpleFormBuilder control={control} formInputs={filterFormInput} />
+      <FormPermissionWrapper
+        addComponentCode={FlightComponentCode?.Add}
+        updateComponentCode={FlightComponentCode?.Update}
+        isUpdating={!!codUserForUpdate?.id}>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">
+              {!codUserForUpdate?.id ? 'Create' : 'Update'} Cash on Delivery
+              User
+            </h4>
+          </div>
+          <div className="card-body">
+            <form onSubmit={handleSubmit(handleFormSubmit)}>
+              <SimpleFormBuilder
+                control={control}
+                formInputs={filterFormInput}
+              />
 
-            <SimpleFormActions
-              onFormReset={handleFormReset}
-              onUpdateReset={() => setFormValues(codUserForUpdate)}
-              isUpdating={!!codUserForUpdate?.id}
-              isLoading={codUserCreateLoading || codUserUpdateLoading}
-            />
-          </form>
-        </div>
-      </div>
-
-      <div className="card">
-        <div className="card-header d-block">
-          <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">Cash on Delivery User List</h4>
-            <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText="User Name" />
-            </div>
+              <SimpleFormActions
+                onFormReset={handleFormReset}
+                onUpdateReset={() => setFormValues(codUserForUpdate)}
+                isUpdating={!!codUserForUpdate?.id}
+                isLoading={codUserCreateLoading || codUserUpdateLoading}
+              />
+            </form>
           </div>
         </div>
+      </FormPermissionWrapper>
 
-        <div className="card-body">
-          <CustomTable
-            columns={tableColumns}
-            data={allCodUser?.data}
-            tableLoading={allCodUserLoading}
-          />
+      <PermissionWrapper componentCode={FlightComponentCode?.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <div className="d-flex justify-content-between gap-2">
+              <h4 className="card-title">Cash on Delivery User List</h4>
+              <div className="d-flex gap-2 align-items-center">
+                <TableSearchBar placeholderText="User Name" />
+              </div>
+            </div>
+          </div>
 
-          <TablePagination
-            totalPages={allCodUser?.totalPages}
-            totalRecords={allCodUser?.totalRecords}
-          />
+          <div className="card-body">
+            <CustomTable
+              columns={tableColumns}
+              data={allCodUser?.data}
+              tableLoading={allCodUserLoading}
+            />
+
+            <TablePagination
+              totalPages={allCodUser?.totalPages}
+              totalRecords={allCodUser?.totalRecords}
+            />
+          </div>
         </div>
-      </div>
+      </PermissionWrapper>
     </div>
   );
 };

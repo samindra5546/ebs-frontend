@@ -1,6 +1,7 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useGetQuery } from '../../../shared/api/Mutations';
+import * as yup from 'yup';
+import { usePostMutation } from '../../../shared/api/Mutations';
 import {
   ActiveInactive,
   CreateOrBackToList,
@@ -11,16 +12,59 @@ import {
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import {
+  CustomInput,
+  CustomSelect
+} from '../../../shared/hook-form-components';
+
+const packageStatus = [
+  {
+    label: 'Active',
+    value: true
+  },
+  {
+    label: 'Inactive',
+    value: false
+  }
+];
 
 const LocationListComponent = () => {
-  const { data, isLoading, refetch } = useGetQuery(
-    ['location-list'],
-    `/locations`
-  );
+  const hasFetchedInitially = useRef(false); // To track if the mutation was triggered initially
+
+  const { page, size, setPagination } = useUrlPagination();
+
+  const defaultValues = {
+    locationName: '',
+    countryName: '',
+    cityName: '',
+    activeStatus: null
+  };
+  const { control, handleSubmit, reset, getValues, resetField } = useHookForm({
+    defaultValues,
+    schema: yup.object().shape({
+      locationName: yup.string().notRequired(),
+      countryName: yup.string().notRequired(),
+      cityName: yup.string().notRequired(),
+      activeStatus: yup.string().notRequired()
+    })
+  });
+
+  const {
+    data: { data } = {},
+    mutate,
+    isLoading
+  } = usePostMutation('/locations/search', {
+    isDisableToaster: true,
+    onSuccess: ({ data }) => {
+      const { content: _, ...rest } = data;
+      setPagination(rest);
+    }
+  });
 
   const locationActionFn = ({ row }) => {
     const navigate = useNavigate();
-    
 
     return (
       <>
@@ -28,7 +72,7 @@ const LocationListComponent = () => {
           <EditAction
             onCLick={() => {
               navigate('/location-list/create', {
-                state: row?.original
+                state: row?.original?.id
               });
             }}
           />
@@ -37,7 +81,15 @@ const LocationListComponent = () => {
             apiEndpoint={`/locations`}
             title={'Location'}
             id={row?.original?.id}
-            refetch={refetch}
+            refetch={() => {
+              mutate(
+                validFilterOptions({
+                  pageNumber: page,
+                  pageSize: size,
+                  ...getValues()
+                })
+              );
+            }}
           />
         </div>
       </>
@@ -46,8 +98,8 @@ const LocationListComponent = () => {
 
   const columnsData = [
     { key: 'locationName', header: () => <span>Location Name</span> },
-    { key: 'country.name', header: () => <span>Country</span> },
-    { key: 'city.cityName', header: () => <span>City</span> },
+    { key: 'countryName', header: () => <span>Country</span> },
+    { key: 'cityName', header: () => <span>City</span> },
     {
       key: 'description',
       header: () => <span>Description</span>,
@@ -70,21 +122,87 @@ const LocationListComponent = () => {
 
   const { columnData: tourLocationColumn } = useTableColumn({ columnsData });
 
+  function validFilterOptions(filterObject) {
+    return Object.keys(filterObject).reduce(function (
+      accumulator,
+      currentValue
+    ) {
+      return filterObject[currentValue] !== ''
+        ? {
+            ...accumulator,
+            [currentValue]: filterObject[currentValue]
+          }
+        : accumulator;
+    }, {});
+  }
+
+  // Submit handler for form
+  function onSubmit(values) {
+    setPagination({
+      pageNumber: 1,
+      pageSize: size
+    });
+    mutate(
+      validFilterOptions({
+        pageNumber: 1, // Reset to the first page
+        pageSize: size,
+        ...values
+      })
+    );
+  }
+  useEffect(() => {
+    if (!page && !size) return;
+
+    mutate(
+      validFilterOptions({
+        pageNumber: page,
+        pageSize: size,
+        ...getValues()
+      })
+    );
+  }, [page, size]);
+
+  const advanceSearchFields = [
+    {
+      name: 'locationName',
+      placeholder: 'Enter location Name',
+      type: 'input',
+      label: 'Location Name'
+    },
+    {
+      name: 'countryName',
+      label: 'Country Name',
+      placeholder: 'Enter Country Name',
+      type: 'input'
+    },
+    {
+      name: 'cityName',
+      label: 'City Name',
+      placeholder: 'Enter City Name',
+      type: 'input'
+    },
+
+    {
+      name: 'activeStatus',
+      options: packageStatus,
+      label: 'Status',
+      type: 'select'
+    }
+  ];
   return (
     <Fragment>
       <PageTitle activeMenu={'Location List'} motherMenu="Location" />
 
-      <CreateOrBackToList
-        path="/location-list/create"
-        type={'create'}
-        refetch={refetch}
-      />
+      <CreateOrBackToList path="/location-list/create" type={'create'} />
 
       <CustomTable
         isLoading={isLoading}
+        fieldArray={advanceSearchFields}
+        onSearch={onSubmit}
         columns={tourLocationColumn}
-        data={data}
+        data={data?.content}
         title="Location List"
+        serverPagination
       />
     </Fragment>
   );

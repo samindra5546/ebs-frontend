@@ -1,17 +1,16 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
 import React from 'react';
 import { Dropdown } from 'react-bootstrap';
+import { FaUserAlt } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
-import { AUTH_ADMIN_BASE_URL } from '../../../constants/ServerEndpoints';
 import { useUserContext } from '../../../context/UserProvider';
+import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import { removeFirebaseServiceWorker } from '../../../utilities/firebaseFcm';
 import {
   clearLocalStorage,
   getAccessToken,
   getRefreshToken
 } from '../../../utilities/localStorage';
-import { FaUserAlt } from 'react-icons/fa';
 
 const ProfileMenu = () => {
   const queryClient = useQueryClient();
@@ -21,8 +20,8 @@ const ProfileMenu = () => {
 
   const { mutate: logoutMutation } = useMutation(
     ({ refreshToken, accessToken }) =>
-      axios.post(
-        `${AUTH_ADMIN_BASE_URL}/api/Login/user-logout`,
+      encryptedSecurityAPI.post(
+        `/api/Login/user-logout`,
         { refreshToken },
         {
           headers: {
@@ -33,10 +32,12 @@ const ProfileMenu = () => {
   );
 
   const logoutHandler = () => {
-    logoutMutation({
+    const tokenPayload = {
       refreshToken: getRefreshToken(),
       accessToken: getAccessToken()
-    });
+    };
+
+    logoutMutation(tokenPayload);
 
     clearLocalStorage();
     removeFirebaseServiceWorker();

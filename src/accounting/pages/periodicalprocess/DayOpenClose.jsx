@@ -14,8 +14,11 @@ import CreateDayOpenClose from '../../components/periodicalprocess/CreateDayOpen
 import useGET from '../../hooks/use-get.hook';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
-const { PPROCESS_TITLE_TXT, DAYOC_TXT, DAYOC_LIST_TXT, DAYOC_CREATE_TXT } = BREADCRUMB_TEXT.pprocess;
+const { PROCESS_TITLE_TXT, DAY_OC_TXT, DAY_OC_LIST_TXT, DAY_OC_CREATE_TXT } =
+  BREADCRUMB_TEXT.process;
 
 const headings = [
   {
@@ -24,7 +27,7 @@ const headings = [
     key: 'branchName'
   },
   {
-    label: 'Transaction Date',
+    label: 'Document Date',
     className: 'w-25',
     key: 'transDate',
     render: (value) => {
@@ -57,7 +60,7 @@ const headings = [
       } else {
         return (
           <CommonTooltip text="Active" placement="top">
-           ✔️
+            ✔️
           </CommonTooltip>
         );
       }
@@ -78,24 +81,27 @@ const searchFields = [
 ];
 
 const DayOpenClose = () => {
+  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+
   const [searchValues, setSearchValues] = useState({});
-  const [searchlayout, setSearchLayout] = useState(false);
-  const [addbtn, setAddBtn] = useState(false);
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [addBtn, setAddBtn] = useState(false);
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
 
-  const fetchAllOpenandCloseDay = API.GetAllOpenCloseDate;
+  const fetchAllOpen_CloseDay = API.GetAllOpenCloseDate;
 
   // check is searching or not
   const isSearching = useIsSearching(searchValues);
 
   const { data, isLoading, isError, error, refetch } = useGET(
-    fetchAllOpenandCloseDay +
+    fetchAllOpen_CloseDay +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     {
       ...searchValues
-    }
+    },
+    hasViewPermission
   );
 
   const handleAddBtn = () => {
@@ -109,25 +115,27 @@ const DayOpenClose = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu={DAYOC_TXT}
-        motherMenu={PPROCESS_TITLE_TXT}
-        pageContent={DAYOC_TXT}
+        activeMenu={DAY_OC_TXT}
+        motherMenu={PROCESS_TITLE_TXT}
+        pageContent={DAY_OC_TXT}
       />
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addbtn ? DAYOC_CREATE_TXT : DAYOC_LIST_TXT}
+              title={addBtn ? DAY_OC_CREATE_TXT : DAY_OC_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
-              searchlayout={searchlayout}
-              showfilter
-              addbtn={addbtn}
+              searchlayout={searchLayout}
+              addbtn={addBtn}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
             />
-            {/* <div className="card-header fs-3">Financial Report</div> */}
-            {addbtn && <CreateDayOpenClose refetch={refetch} />}
-            {searchlayout && (
+
+            {addBtn && <CreateDayOpenClose refetch={refetch} />}
+
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -135,17 +143,22 @@ const DayOpenClose = () => {
                 searchValues={searchValues}
               />
             )}
+
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>
@@ -155,3 +168,4 @@ const DayOpenClose = () => {
 };
 
 export default DayOpenClose;
+

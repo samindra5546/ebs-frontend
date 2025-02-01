@@ -1,17 +1,19 @@
 // import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef } from 'react';
 import { Modal, Table } from 'react-bootstrap';
-import { dateFormatter } from '../../../../utilities/dateFormatter';
-import AccTableEmptyMessage from '../../common/AccTableComponents/AccTableEmptyMessage';
+import { dateFormatterUTC } from '../../../../utilities/dateFormatter';
 import CommonTooltip from '../../common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import useGET from '../../../hooks/use-get.hook';
-
-import * as pdfMake from 'pdfmake/build/pdfmake';
-import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
 import amountFormatter from '../../../utils/other-text';
+import TableNoDataFound from '../../common/TableNoDataFound';
+
+import pdfMake from 'pdfmake/build/pdfmake';
+import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
+import { API } from '../../../api/endpoints';
 
 // eslint-disable-next-line no-import-assign
+pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -102,8 +104,8 @@ function transactionDetailsPDF({
             [{ text: 'Transaction Summary', style: 'title', colSpan: 2 }, {}],
             // [`Branch Code: ${branchCode}`, `Branch Name: ${branchName}`],
             [
-              `Transaction No: ${transactionNo}`,
-              `Txn Date: ${dateFormatter(transDate)} | Value Date: ${dateFormatter(clearingDate)}`
+              `Document No: ${transactionNo}`,
+              `Document Date: ${dateFormatterUTC(transDate)} | Clearing Date: ${dateFormatterUTC(clearingDate)}`
             ]
           ]
         }
@@ -144,9 +146,9 @@ function transactionDetailsPDF({
               `Posting User: ${postingBy ?? 'N/A'}`
             ],
             [
-              '',
-              `Entry Date : ${dateFormatter(entryDate)}`,
-              `Posting Date : ${dateFormatter(postedDate)}`
+              `Print Date: ${dateFormatterUTC(new Date())}`,
+              `Entry Date : ${dateFormatterUTC(entryDate)}`,
+              `Posting Date : ${dateFormatterUTC(postedDate)}`
             ]
           ]
         }
@@ -184,9 +186,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
   //   );
 
   const { data: { data: transactionReportDetailsData = [] } = {}, isLoading } =
-    useGET(
-      `/api/Report/Transaction?TransactionId=${id}&PostingStatus=${status}`, null, !!id
-    );
+    useGET(`${API.GetModuleWiseTransaction}/${id}`, null, !!id);
 
   let {
     transactionNo,
@@ -305,14 +305,14 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                 </tr> */}
                 <tr>
                   <td className="p-2">
-                    <span className="fw-bolder">Transaction No.: </span>
+                    <span className="fw-bolder">Document No.: </span>
                     {transactionNo}
                   </td>
                   <td className="p-2  text-end">
-                    <span className="fw-bolder">TXN Date :</span>
-                    {' ' + dateFormatter(transDate)} &emsp;
-                    <span className="fw-bolder">Value Date :</span>
-                    {' ' + dateFormatter(clearingDate)}
+                    <span className="fw-bolder">Document Date :</span>
+                    {' ' + dateFormatterUTC(transDate)} &emsp;
+                    <span className="fw-bolder">Clearing Date :</span>
+                    {' ' + dateFormatterUTC(clearingDate)}
                   </td>
                 </tr>
               </thead>
@@ -340,7 +340,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
               </thead>
               <tbody>
                 {transactionDetails?.length === 0 ? (
-                  <AccTableEmptyMessage />
+                  <TableNoDataFound colSpan={5} />
                 ) : (
                   transactionDetails?.map((item = {}, index) => {
                     return (
@@ -407,10 +407,10 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                 <tr>
                   <td className="p-2"></td>
                   <td className="p-2 text-center">
-                    Entry Date : {dateFormatter(entryDate)}
+                    Entry Date : {dateFormatterUTC(entryDate)}
                   </td>
                   <td className="p-2 text-end">
-                    Posting Date : {dateFormatter(postedDate)}
+                    Posting Date : {dateFormatterUTC(postedDate)}
                   </td>
                 </tr>
               </thead>

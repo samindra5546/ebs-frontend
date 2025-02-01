@@ -1,5 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Controller } from 'react-hook-form';
+import { FixedSizeList as List } from 'react-window';
+import get from 'lodash/get';
 
 //import component
 import { Col, Form, ListGroup, Row } from 'react-bootstrap';
@@ -11,8 +13,11 @@ import useGET from '../../hooks/use-get.hook';
 import useClickOutside from '../../hooks/useClickOutside';
 import formatDate from '../../utils/formatDate';
 
-import styles from './CommonInputFields.module.css';
 import './__datepicker__adjust.css';
+import AccDatePickerController from './AccDatePickerController';
+import styles from './CommonInputFields.module.css';
+import AccReactSelectInputController from './FormController/AccReactSelectInputController';
+import Loading from './Loading';
 
 function CommonInputFields({
   label,
@@ -23,6 +28,9 @@ function CommonInputFields({
   placeholder,
   required,
   control,
+  noBottomMargin,
+  floatingLabel,
+  nestedData,
   ...rest
 }) {
   const _components = {
@@ -81,12 +89,19 @@ function CommonInputFields({
         {...rest}
       />
     ),
-
     date: (
       <CustomDate
         name={name}
         control={control}
         placeholder={placeholder}
+        {...rest}
+      />
+    ),
+    datePicker: (
+      <CustomDatePicker
+        showError={false}
+        name={name}
+        control={control}
         {...rest}
       />
     ),
@@ -122,6 +137,14 @@ function CommonInputFields({
         {...rest}
       />
     ),
+    searchableDropdown: (
+      <AccReactSelectInputController
+        control={control}
+        name={name}
+        hideErrorMessage={true}
+        {...rest}
+      />
+    ),
 
     radioGroup: <CustomRadioGroup name={name} control={control} {...rest} />,
     checkboxGroup: <CheckBoxGroup name={name} control={control} {...rest} />
@@ -133,7 +156,10 @@ function CommonInputFields({
       required={required}
       helpingText={helpingText}
       errors={errors}
-      name={name}>
+      name={name}
+      nestedData={nestedData}
+      noBottomMargin={noBottomMargin}
+      floatingLabel={floatingLabel}>
       {_components[type]}
     </CustomFieldLayout>
   ) : null;
@@ -157,6 +183,7 @@ export const CustomInput = ({
           value={value ?? ''}
           {...props}
           {...rest}
+          style={props?.style}
           disabled={disabled}
           onChange={(e) => {
             onChangeCustom && onChangeCustom(e);
@@ -216,10 +243,11 @@ export const CustomCheckbox = ({ name, control, text, ...props }) => {
       control={control}
       render={({ field: { value, ...rest } }) => (
         <Form.Check
-          className="fw-none"
+          className="fw-none fs-5"
           label={text}
+          id={name}
           checked={value || false}
-          style={{ fontSize: 16, fontWeight: 'normal', marginBottom: 0 }}
+          style={{ fontWeight: 'normal', marginBottom: 0 }}
           {...props}
           {...rest}
         />
@@ -235,6 +263,7 @@ const CustomRadioGroup = ({
   control,
   dataLabel,
   dataValue,
+  onChangeCallback,
   ...rest
 }) => {
   const _options = options?.map((option) => ({
@@ -242,28 +271,38 @@ const CustomRadioGroup = ({
     value: option[dataValue] ?? ''
   }));
   return (
-    <div className=" d-flex gap-4 fs-5">
-      {_options?.map((option, index) => (
-        <label key={index}>
-          <Controller
-            {...rest}
-            name={name}
-            control={control}
-            render={({ field }) => {
-              return (
-                <input
-                  type="radio"
-                  {...field}
-                  value={option?.value}
-                  checked={field.value == option.value}
-                />
-              );
-            }}
-          />
-          <span> {option.label}</span>
-        </label>
-      ))}
-    </div>
+    <>
+      {_options?.length > 0 && (
+        <div className=" d-flex gap-4 fs-5 flex-wrap">
+          {_options?.map((option, index) => (
+            <label key={index}>
+              <Controller
+                {...rest}
+                name={name}
+                control={control}
+                render={({ field }) => {
+                  return (
+                    <input
+                      type="radio"
+                      {...field}
+                      value={option?.value}
+                      checked={field.value == option.value}
+                      onChange={(e) => {
+                        field.onChange(e);
+                        if (onChangeCallback) {
+                          onChangeCallback(e.target.value, option);
+                        }
+                      }}
+                    />
+                  );
+                }}
+              />
+              <span> {option.label}</span>
+            </label>
+          ))}
+        </div>
+      )}
+    </>
   );
 };
 
@@ -274,40 +313,169 @@ const CheckBoxGroup = ({
   control,
   dataLabel,
   dataValue,
+  emptyOptionMsg = 'No Options Available',
+  setValue = () => {},
+  getValue = () => {},
+  isLoading = false,
+  showSearch = false,
+  isReset = false,
+  height,
   ...rest
 }) => {
-  const _options = options?.map((option) => ({
-    label: option[dataLabel] ?? '',
-    value: option[dataValue] ?? ''
-  }));
-  return (
-    <div className=" d-flex gap-3 fs-4">
-      {_options?.map((option, index) => (
-        <label key={index}>
-          <Controller
-            name={name}
-            control={control}
-            defaultValue="false"
-            {...rest}
-            render={({ field }) => (
-              <input
-                type="checkbox"
-                id="val-isActive"
-                name="val-isActive"
-                {...field}
-                placeholder="Enter isActive "
-              />
-            )}
-          />
+  const [searchQuery, setSearchQuery] = useState('');
+  const [allSelected, setAllSelected] = useState(false);
 
-          <span> {option.label}</span>
-        </label>
-      ))}
-    </div>
+  const resetForm = () => {
+    setSearchQuery('');
+    setAllSelected('');
+  };
+
+  useEffect(() => {
+    resetForm();
+  }, [isReset]);
+
+  // Map options to include `label`, `value`, and a `uniqueKey`
+  const _options = useMemo(
+    () =>
+      options?.map((option, index) => ({
+        ...option,
+        label: option[dataLabel] ?? '',
+        value: option[dataValue] ?? false,
+        title: option['title'] || '',
+        uniqueKey: `${option[dataValue] ?? false}-${index}`
+      })),
+    [options, dataLabel, dataValue]
+  );
+
+  const defSelectAll = () => {
+    const value = getValue(name);
+    if (value && typeof value === 'object') {
+      const allChecked =
+        // Object.values(value)?.length > 0 &&
+        Object.values(value).every((option) => !!option?.value === true);
+      setAllSelected(!!allChecked);
+    }
+  };
+
+  // Filter options based on search query while preserving `checked` state
+  const filteredOptions = useMemo(() => {
+    return _options?.filter((option) =>
+      option.label.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [searchQuery, _options]);
+
+  useEffect(() => {
+    defSelectAll();
+  }, [filteredOptions]);
+
+  // Handle select/unselect all functionality
+  const handleSelectAll = (isChecked) => {
+    setAllSelected(isChecked);
+    filteredOptions.forEach((option, index) => {
+      setValue(`${name}.${option.uniqueKey}`, {
+        id: option.id,
+        value: isChecked
+      });
+    });
+  };
+
+  return (
+    <>
+      {isLoading ? (
+        <Loading />
+      ) : (
+        <>
+          {_options?.length > 0 && showSearch && (
+            <div className="mb-3">
+              <Row>
+                <Col xl={6} lg={6} md={6}>
+                  <input
+                    type="text"
+                    placeholder="Search..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="form-control"
+                  />
+                </Col>
+                <Col xl={6} lg={6} md={6}>
+                  <div className="d-flex align-items-center">
+                    <input
+                      type="checkbox"
+                      checked={allSelected}
+                      onChange={(e) => handleSelectAll(e.target.checked)}
+                      id="selectAll"
+                      className="form-check-input"
+                    />
+                    <label className="col-form-label ps-2" htmlFor="selectAll">
+                      Select All ({filteredOptions?.length})
+                    </label>
+                  </div>
+                </Col>
+              </Row>
+            </div>
+          )}
+
+          {filteredOptions?.length > 0 ? (
+            <List
+              height={height ? height : 400}
+              itemCount={Math.ceil(filteredOptions.length / 2)}
+              itemSize={35}
+              width="100%">
+              {({ index, style }) => (
+                <div style={{ ...style, display: 'flex' }}>
+                  {[0, 1].map((offset) => {
+                    const optionIndex = index * 2 + offset;
+                    if (optionIndex >= filteredOptions.length) return null;
+
+                    const option = filteredOptions[optionIndex];
+                    return (
+                      <Col key={option.uniqueKey} xl={6} lg={6} md={6} sm={12}>
+                        <label className="fs-4" style={{ width: '100%' }}>
+                          <Controller
+                            name={`${name}.${option.uniqueKey}`}
+                            control={control}
+                            defaultValue={{
+                              id: option.id,
+                              value: option.value
+                            }}
+                            {...rest}
+                            render={({ field: { value, onChange } }) => (
+                              <input
+                                type="checkbox"
+                                id={`val-${option.uniqueKey}`}
+                                className="form-check-input"
+                                checked={Boolean(value?.value)}
+                                disabled={option.disabled}
+                                onChange={(e) => {
+                                  onChange({
+                                    id: option.id,
+                                    value: e.target.checked
+                                  });
+                                  setTimeout(() => {
+                                    defSelectAll();
+                                  }, 0);
+                                }}
+                              />
+                            )}
+                          />
+                          <span title={option?.title}> {option.label}</span>
+                        </label>
+                      </Col>
+                    );
+                  })}
+                </div>
+              )}
+            </List>
+          ) : (
+            <div className="text-center text-danger fs-4">{emptyOptionMsg}</div>
+          )}
+        </>
+      )}
+    </>
   );
 };
 
-export const CustomBooleanRadio = ({ name, control, ...props }) => {
+export const CustomBooleanRadio = ({ name, control, disabled, ...props }) => {
   return (
     <Controller
       name={name}
@@ -322,6 +490,7 @@ export const CustomBooleanRadio = ({ name, control, ...props }) => {
               value={true}
               checked={value === true}
               onChange={() => onChange(true)}
+              disabled={disabled}
               {...rest}
             />
             <Form.Check
@@ -331,6 +500,7 @@ export const CustomBooleanRadio = ({ name, control, ...props }) => {
               value={false}
               checked={value === false}
               onChange={() => onChange(false)}
+              disabled={disabled}
               {...rest}
             />
           </div>
@@ -364,6 +534,17 @@ export const CustomDate = ({ name, control, placeholder, ...props }) => {
           />
         </div>
       )}
+    />
+  );
+};
+
+export const CustomDatePicker = ({ name, control, ...props }) => {
+  return (
+    <AccDatePickerController
+      control={control}
+      name={name}
+      dateOnly
+      {...props}
     />
   );
 };
@@ -428,7 +609,11 @@ export const CustomDropdown = ({
             style={{
               opacity: props.disabled ? (value ? 0.9 : 0.7) : 1,
               color: props.disabled ? (value ? '#000' : '#333') : '#000',
-              transition: 'all .3s ease-in-out'
+              transition: 'all .3s ease-in-out',
+              marginBottom: props.customBottomMargin
+                ? props.customBottomMargin
+                : '',
+              minWidth: props.customMinWidth ? props.customMinWidth : ''
             }}>
             <option value="">{fnShowPlaceholderItem()}</option>
             {_options?.length &&
@@ -759,29 +944,70 @@ export const CustomFieldLayout = ({
   helpingText,
   errors,
   name,
-  children
+  children,
+  noBottomMargin = false,
+  floatingLabel = false,
+  nestedData = false
 }) => {
   return (
-    <Form.Group className="mb-3">
-      <Row>
-        {label && (
-          <Col xs={4}>
-            <Label label={label} required={required} />
+    <Form.Group className={`${noBottomMargin ? '' : 'mb-3'}`}>
+      {floatingLabel ? (
+        <>
+          {label && (
+            <Row>
+              <Col xs={12}>
+                <Label label={label} required={required} />
+              </Col>
+            </Row>
+          )}
+          <Row>
+            <Col xs={12}>
+              {children}
+              {helpingText && (
+                <Form.Text className="text-muted">{helpingText}</Form.Text>
+              )}
+              {errors?.[name] && (
+                <Form.Text className="text-danger">
+                  {' '}
+                  {errors?.[name]?.message}
+                </Form.Text>
+              )}
+            </Col>
+          </Row>
+        </>
+      ) : (
+        <Row>
+          {label && (
+            <Col xs={4}>
+              <Label label={label} required={required} />
+            </Col>
+          )}
+          <Col xs={label ? 8 : 12}>
+            {children}
+            {helpingText && (
+              <Form.Text className="text-muted">{helpingText}</Form.Text>
+            )}
+
+            {nestedData ? (
+              <>
+                {errors && Object.keys(errors).length > 0 && (
+                  <Form.Text className="text-danger">
+                    {get(errors, name, '')?.message}
+                  </Form.Text>
+                )}
+              </>
+            ) : (
+              <>
+                {errors?.[name] && (
+                  <Form.Text className="text-danger">
+                    {errors?.[name]?.message}
+                  </Form.Text>
+                )}
+              </>
+            )}
           </Col>
-        )}
-        <Col xs={label ? 8 : 12}>
-          {children}
-          {helpingText && (
-            <Form.Text className="text-muted">{helpingText}</Form.Text>
-          )}
-          {errors?.[name] && (
-            <Form.Text className="text-danger">
-              {' '}
-              {errors?.[name]?.message}
-            </Form.Text>
-          )}
-        </Col>
-      </Row>
+        </Row>
+      )}
     </Form.Group>
   );
 };

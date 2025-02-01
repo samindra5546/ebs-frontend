@@ -1,7 +1,8 @@
 import React, { forwardRef, useMemo } from 'react';
 import Barcode from 'react-barcode';
-import FirstTripLogoRed from '../../../../../images/logo/firsttrip-red-logo.svg';
+import FirstTripLogoRed from '../../../../../images/logo/logo-new.svg';
 import { invoiceDateFormatter } from '../../../../../utilities/dateFormatter';
+import AddOns from './Common/AddOns';
 import BaggageAllowence from './Common/BaggageAllowence';
 import ContactUser from './Common/ContactUser';
 import FlightItinenary from './Common/FlightItinenary';
@@ -15,11 +16,22 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
     () => (
       <div className="ticket-invoice-template-container" ref={ref}>
         <div className="row">
-          <div className="col-6 d-flex flex-column justify-content-between align-items-start">
+          <div className="col-6 d-flex flex-column align-items-start">
             <div className="brand-logo-container">
-              <img className="w-100" src={FirstTripLogoRed} alt="brand-logo" />
+              <img
+                height={80}
+                width={180}
+                src={FirstTripLogoRed}
+                alt="brand-logo"
+              />
             </div>
             <table className="mt-3">
+              <thead className="d-none">
+                <tr>
+                  <th></th>
+                </tr>
+              </thead>
+
               <tbody>
                 <tr>
                   <td className="font-w600">Booking ID</td>
@@ -43,22 +55,29 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
               www.firsttrip.com
             </a>
 
-            <div className="airline-pnr-container d-flex align-items-end">
-              <h6 className="fw-normal mb-1">PNR</h6>
+            <div className="airline-pnr-container d-flex-col align-items-end">
               <Barcode
+                textAlign="right"
                 value={ticketData?.pnr ?? 'N/A'}
-                height={35}
-                width={1}
-                marginRight={-1}
+                height={40}
+                width={1.5}
                 fontOptions="bold"
+                fontSize={26}
+                marginRight={-1}
+                displayValue={false}
               />
+
+              <div className="d-flex justify-content-end align-items-center gap-2">
+                <h6 className="fw-normal mb-0">PNR</h6>
+                <h3 className="text-black mb-0">{ticketData?.pnr ?? 'N/A'}</h3>
+              </div>
             </div>
             <h3 className="font-w600 text-accent">Flights</h3>
           </div>
         </div>
         {/* Passenger Info */}
         {!!ticketData?.passengerInfos?.length && (
-          <div className="break-avoid">
+          <div className="break-avoid mt-n3">
             <SectionHeader headerText="Passenger Info" />
             <PassengerInfo passengerList={ticketData?.passengerInfos} />
           </div>
@@ -71,9 +90,9 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
           </div>
         )}
 
-        {/* Flight Itinenary */}
+        {/* Flight Itinerary */}
         <div className="break-avoid">
-          <SectionHeader headerText="Itinenary" />
+          <SectionHeader headerText="Itinerary" />
         </div>
 
         <div className="break-avoid">
@@ -97,17 +116,19 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
           })}
         </div>
 
-        {/* Baggage Allowence */}
+        {/* Baggage Allowance */}
         {!!ticketData?.itineraries?.length && (
           <BaggageAllowence flightSegmentData={ticketData?.itineraries} />
         )}
-        {/* Document Details */}
-        {/* {ticketData?.documentDetail && (
+
+        {/* Add-ons section */}
+        {!!ticketData?.bookingAddOns?.length && (
           <div className="break-avoid">
-            <SectionHeader headerText="Document Details" />
-            <DocumentDetails flightList={ticketData?.documentDetail} />
+            <SectionHeader headerText="Add On's" />
+            <AddOns addOnsInfo={ticketData?.bookingAddOns} />
           </div>
-        )} */}
+        )}
+
         {/* Order Details */}
         <div className="break-avoid">
           <SectionHeader headerText="Order Details" />

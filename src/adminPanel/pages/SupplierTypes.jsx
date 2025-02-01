@@ -4,9 +4,12 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -175,19 +178,23 @@ const SupplierTypes = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <button
-              onClick={() => setSupplierTypeId(row?.id)}
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              disabled={supplierTypeId === row?.id}>
-              <i className="fas fa-edit"></i>
-            </button>
-            <button
-              className="btn btn-danger shadow btn-xs sharp"
-              onClick={() => {
-                deleteHandler(row?.id);
-              }}>
-              <i className="fa fa-trash"></i>
-            </button>
+            <PermissionWrapper componentCode={AdminComponentCode.Update}>
+              <button
+                onClick={() => setSupplierTypeId(row?.id)}
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                disabled={supplierTypeId === row?.id}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+            <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+              <button
+                className="btn btn-danger shadow btn-xs sharp"
+                onClick={() => {
+                  deleteHandler(row?.id);
+                }}>
+                <i className="fa fa-trash"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
@@ -204,54 +211,63 @@ const SupplierTypes = () => {
       <PageTitle activeMenu="Supplier Type" motherMenu="Configuration" />
 
       <div className="row">
-        <div className="col-lg-12">
-          <div ref={inputFormRef} />
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {supplierTypeId ? 'Update' : 'Create'} Supplier Type
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                {/* input form section */}
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
-                  <SimpleFormActions
-                    onFormReset={handleFormReset}
-                    onUpdateReset={() => setFormValues(singleSupplierType)}
-                    isUpdating={!!supplierTypeId}
-                    isLoading={
-                      addSupplierTypeLoading || updateSupplierTypeLoading
-                    }
-                  />
-                </form>
+        <FormPermissionWrapper
+          addComponentCode={AdminComponentCode.Add}
+          updateComponentCode={AdminComponentCode.Update}
+          isUpdating={!!supplierTypeId}>
+          <div className="col-lg-12">
+            <div ref={inputFormRef} />
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {supplierTypeId ? 'Update' : 'Create'} Supplier Type
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  {/* input form section */}
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
+                    <SimpleFormActions
+                      onFormReset={handleFormReset}
+                      onUpdateReset={() => setFormValues(singleSupplierType)}
+                      isUpdating={!!supplierTypeId}
+                      isLoading={
+                        addSupplierTypeLoading || updateSupplierTypeLoading
+                      }
+                    />
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </FormPermissionWrapper>
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title">Supplier Type List</h4>
-              <TableSearchBar />
-            </div>
-            <div className="card-body">
-              <CustomTable
-                columns={tableColumns}
-                data={supplierTypeData?.data}
-                tableLoading={supplierTypeDataLoading}
-              />
+          <PermissionWrapper componentCode={AdminComponentCode.View}>
+            <div className="card">
+              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+                <h4 className="card-title">Supplier Type List</h4>
+                <TableSearchBar />
+              </div>
+              <div className="card-body">
+                <CustomTable
+                  columns={tableColumns}
+                  data={supplierTypeData?.data}
+                  tableLoading={supplierTypeDataLoading}
+                />
 
-              <TablePagination
-                totalPages={supplierTypeData?.totalPages}
-                totalRecords={supplierTypeData?.totalRecords}
-              />
+                <TablePagination
+                  totalPages={supplierTypeData?.totalPages}
+                  totalRecords={supplierTypeData?.totalRecords}
+                />
+              </div>
             </div>
-          </div>
+          </PermissionWrapper>
         </div>
       </div>
     </Fragment>

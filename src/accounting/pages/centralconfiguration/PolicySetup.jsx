@@ -16,6 +16,9 @@ import useIsSearching from '../../hooks/useIsSearching';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const searchFields = [
   {
@@ -43,12 +46,19 @@ const { CONFIG_TITLE_TXT, POLICY_TXT, POLICY_LIST_TXT, POLICY_CREATE_TXT } =
 
 const PolicySetup = () => {
   const {
+    hasViewPermission,
+    hasAddPermission,
+    hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
+
+  const {
     formState: { errors }
   } = useForm({});
 
-  const [edititem, setEdititem] = useState();
-  const [searchlayout, setSearchLayout] = useState(false);
-  const [addbtn, setAddBtn] = useState(false);
+  const [editItem, setEditItem] = useState();
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [addBtn, setAddBtn] = useState(false);
   const [title, setTitle] = useState();
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
@@ -58,9 +68,9 @@ const PolicySetup = () => {
     const PolicyByIdEndpoint = `${API.getPolicyId}/${id}`;
     try {
       const response = await accountingAxiosInstance.get(PolicyByIdEndpoint);
-      setEdititem(response?.data?.data);
+      setEditItem(response?.data?.data);
     } catch (error) {
-      //  throw new Error('Error fetching data from API')
+      throw new Error('Error fetching data from API');
     }
   };
 
@@ -75,7 +85,8 @@ const PolicySetup = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
     API.getallbarnchwisePolicy +
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
   const handleAddBtn = () => {
     setAddBtn(true);
@@ -100,7 +111,7 @@ const PolicySetup = () => {
   };
 
   const updatePolicy = API.getupdatePolicy;
-  const { mutate: PolicydUpdate } = usePut(updatePolicy, onSuccess);
+  const { mutate: PolicyUpdate } = usePut(updatePolicy, onSuccess);
 
   const handleDelete = (item) => {
     let payload = {
@@ -111,7 +122,7 @@ const PolicySetup = () => {
     if (item?.policyRuleId) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          PolicydUpdate(payload);
+          PolicyUpdate(payload);
         }
       });
     }
@@ -119,10 +130,10 @@ const PolicySetup = () => {
 
   // All Functionality
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const policyexport = API.PolicyExport;
+  const policyExport = API.PolicyExport;
   const handleExport = () => {
     const fileName = 'PolicyData';
-    downloadExcel(policyexport, searchValues, fileName);
+    downloadExcel(policyExport, searchValues, fileName);
   };
 
   const handleCloseForm = () => {
@@ -134,13 +145,15 @@ const PolicySetup = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Update
     }
   ];
 
@@ -156,32 +169,33 @@ const PolicySetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addbtn ? POLICY_CREATE_TXT : POLICY_LIST_TXT}
+              title={addBtn ? POLICY_CREATE_TXT : POLICY_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
-              searchlayout={searchlayout}
-              showfilter
-              addbtn={addbtn}
+              searchlayout={searchLayout}
+              addbtn={addBtn}
               data={data}
               showAddAction={false}
               handleExport={handleExport}
-              enableExport
               excelIsLoading={excelLoading}
               // setEditId={setEditId}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
+              enableExport={hasDownloadPermission}
             />
-            {addbtn && (
+
+            {addBtn && (hasAddPermission || hasUpdatePermission) && (
               <CreateOrUpdatePolicy
                 closebtn={handleCloseForm}
-                edititem={edititem}
+                edititem={editItem}
                 title={title}
                 refetch={refetch}
                 handleEdit={handleEdit}
               />
             )}
 
-            {/* Searching Component  ......................*/}
-            {searchlayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -191,17 +205,21 @@ const PolicySetup = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

@@ -13,8 +13,7 @@ import useGET from '../../hooks/use-get.hook';
 // import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 import amountFormatter from '../../utils/other-text';
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
+
 import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
 import formatTransaction from './transactionHelper';
 import { FaList } from 'react-icons/fa';
@@ -29,6 +28,10 @@ import formatDate from '../../utils/formatDate';
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from './vfs_fonts';
+
+pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -179,37 +182,59 @@ const FinancialReportPreview = ({ params }) => {
       return {
         'Account No': obj?.accountNo,
         'Account Name': obj?.accountName,
-        'This Year': obj?.parentAccountBalance,
-        // obj?.parentAccountBalance > 0
-        //   ? amountFormatter(obj?.parentAccountBalance)
-        //   : `(${amountFormatter(Math.abs(obj?.parentAccountBalance))})`,
+        [`Amount ${currentYearDateRange}`]:
+          // obj?.parentAccountBalance,
 
-        // (() => {
-        //   const { amount } = formatTransaction(
-        //     obj?.accTypeId,
-        //     obj?.parentAccountBalance
-        //   );
-        //   return `${amount}`;
-        // })(),
-        'Last Year': obj?.preParentAccountBalance
-        // obj?.preParentAccountBalance > 0
-        //   ? amountFormatter(obj?.preParentAccountBalance)
-        //   : `(${amountFormatter(Math.abs(obj?.preParentAccountBalance))})`
+          // obj?.parentAccountBalance > 0
+          //   ? amountFormatter(obj?.parentAccountBalance)
+          //   : `(${amountFormatter(Math.abs(obj?.parentAccountBalance))})`,
 
-        // (() => {
-        //   const { amount } = formatTransaction(
-        //     obj?.accTypeId,
-        //     obj?.preParentAccountBalance
-        //   );
-        //   return `${amount}`;
-        // })()
+          (() => {
+            const { amount } = formatTransaction(
+              obj?.accTypeId,
+              obj?.parentAccountBalance
+            );
+            return `${amount}`;
+          })(),
+        [`Amount ${previousYearDateRange}`]:
+          // obj?.preParentAccountBalance
+
+          // obj?.preParentAccountBalance > 0
+          //   ? amountFormatter(obj?.preParentAccountBalance)
+          //   : `(${amountFormatter(Math.abs(obj?.preParentAccountBalance))})`
+
+          (() => {
+            const { amount } = formatTransaction(
+              obj?.accTypeId,
+              obj?.preParentAccountBalance
+            );
+            return `${amount}`;
+          })()
       };
     };
+
+    const grantTotalRow = {
+      'Account No': '',
+      'Account Name': 'Net Profit / Loss :',
+      [`Amount ${currentYearDateRange}`]:
+        data?.data?.presentDifference >= 0
+          ? amountFormatter(data?.data?.presentDifference ?? 0)
+          : `(${amountFormatter(
+              Math.abs(data?.data?.presentDifference ?? 0)
+            )})`,
+      [`Amount ${previousYearDateRange}`]:
+        data?.data?.pastDifference >= 0
+          ? amountFormatter(data?.data?.pastDifference ?? 0)
+          : `(${amountFormatter(Math.abs(data?.data?.pastDifference) ?? 0)})`
+    };
+
     exportToExcel(
       data?.data?.chartofAccountTree,
       'Financial Report',
       setIsLoading,
-      transformProperties
+      transformProperties,
+      false,
+      queryParams?.reportType === 'IS' ? grantTotalRow : null
     );
   };
 
@@ -351,7 +376,7 @@ const FinancialReportPreview = ({ params }) => {
       },
       {
         text: `${
-          data?.data?.presentDifference > 0
+          data?.data?.presentDifference >= 0
             ? amountFormatter(data?.data?.presentDifference ?? 0)
             : `(${amountFormatter(
                 Math.abs(data?.data?.presentDifference ?? 0)
@@ -362,7 +387,7 @@ const FinancialReportPreview = ({ params }) => {
       },
       {
         text: `${
-          data?.data?.pastDifference > 0
+          data?.data?.pastDifference >= 0
             ? amountFormatter(data?.data?.pastDifference ?? 0)
             : `(${amountFormatter(Math.abs(data?.data?.pastDifference) ?? 0)})`
         }`,
@@ -511,7 +536,7 @@ const FinancialReportPreview = ({ params }) => {
         navigate('/ledger-report-summary', {
           state: {
             filtering: {
-              dateFilter: queryParams?.dateFilter,
+              // dateFilter: queryParams?.dateFilter,
               isIgnoreZero: queryParams?.isIgnoreZero,
               IsIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
               accountNumber: item?.accountNo,
@@ -655,7 +680,7 @@ const FinancialReportPreview = ({ params }) => {
               totalDr={
                 queryParams?.reportType === 'BS'
                   ? ''
-                  : data?.data?.presentDifference > 0
+                  : data?.data?.presentDifference >= 0
                     ? amountFormatter(data?.data?.presentDifference ?? 0)
                     : `(${amountFormatter(
                         Math.abs(data?.data?.presentDifference ?? 0)
@@ -664,7 +689,7 @@ const FinancialReportPreview = ({ params }) => {
               totalCr={
                 queryParams?.reportType === 'BS'
                   ? ''
-                  : data?.data?.pastDifference > 0
+                  : data?.data?.pastDifference >= 0
                     ? amountFormatter(data?.data?.pastDifference ?? 0)
                     : `(${amountFormatter(
                         Math.abs(data?.data?.pastDifference) ?? 0

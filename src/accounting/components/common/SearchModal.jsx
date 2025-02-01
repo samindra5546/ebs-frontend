@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Form } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import { API } from '../../api/endpoints';
@@ -9,6 +9,7 @@ import CommonModal from './CommonModal';
 import { AiOutlineSelect } from 'react-icons/ai';
 import { SearchLoader } from '../../assets';
 import useGET from '../../hooks/use-get.hook';
+import { allowOnlyIntegerNumber } from "../../utils/commonFunc";
 import CommonTable from './CommonTable';
 
 const ShowSearchList = ({
@@ -45,7 +46,7 @@ const ShowSearchList = ({
       icon: <AiOutlineSelect color="#610EC8" fontWeight={'800'} size={16} />,
       handler: handleEdit,
       bgColor: '#EDE1FC',
-      tooltip: 'select'
+      tooltip: 'Select'
     }
   ];
 
@@ -58,7 +59,7 @@ const ShowSearchList = ({
 
         <span
           className="d-inline-block p-1"
-          style={{ fontSize: '16px', color: '#9568ff' }}>
+          style={{ fontSize: '16px', color: 'var(--primary)' }}>
           Loading...
         </span>
       </div>
@@ -106,7 +107,9 @@ const SearchModal = ({
   showHeadOffice,
   // category,
   status,
-  hasScrollAnimation = true
+  hasScrollAnimation = true,
+  allowedTransaction = '',
+  customQuery = ''
 }) => {
   const [page, setPage] = useState(1);
   const [searchPage, setSearchPage] = useState(1);
@@ -140,6 +143,8 @@ const SearchModal = ({
       &pageNumber=${search ? searchPage : page}
       &pageSize=${pagesize}
       &showHeadOffice=${showHeadOffice ?? false}` +
+      `${allowedTransaction ? `&allowedTransaction=${allowedTransaction}` : ''}` +
+      `${customQuery ? `${customQuery}` : ''}` +
       `${params ? params : ''}`,
     {},
     show
@@ -269,8 +274,9 @@ const SearchModal = ({
                           <input
                             type="number"
                             className="form-control"
-                            {...field}
                             placeholder="Account No."
+                            onKeyPress={allowOnlyIntegerNumber}
+                            {...field}
                           />
                         )}
                       />

@@ -20,8 +20,8 @@ const RedisCacheClear = () => {
       onSuccess: () => {
         dataRefetch();
       },
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (response) => {
+        handleOnErrorValidationMessage(response);
       }
     });
 
@@ -69,7 +69,7 @@ const RedisCacheClear = () => {
                             <label
                               className="col-lg-3 col-form-label"
                               htmlFor="val-receiverId">
-                              Redis Key
+                              Redis Key{' '}
                               <span className="text-danger">&nbsp;*</span>
                             </label>
                             <div className="col-lg-9">

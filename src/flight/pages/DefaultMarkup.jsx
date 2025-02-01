@@ -5,15 +5,19 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
+import { min1Max16TwoDigitAfterDecimalPointRegExp, twoDigitAfterDecimalPointRegExp } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightDelete from '../hooks/useFlightDelete';
@@ -96,10 +100,10 @@ const DefaultMarkup = () => {
           (value, context) => {
             // Check the condition based on type
             if (context.parent.markupType === 'P') {
-              return (
+              return !!(
                 parseInt(value) > 0 &&
                 parseInt(value) < 100 &&
-                value.match(/^\d+(?:\.\d{1,2})?$/)
+                twoDigitAfterDecimalPointRegExp?.exec(value)
               );
             }
             return true;
@@ -111,7 +115,7 @@ const DefaultMarkup = () => {
           (value, context) => {
             // Check the condition based on type
             if (context.parent.markupType === 'F') {
-              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+              return !!min1Max16TwoDigitAfterDecimalPointRegExp?.exec(value);
             }
             return true;
           }
@@ -260,19 +264,24 @@ const DefaultMarkup = () => {
       headerClasses: 'text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => setMarkUpId(row?.id)}
-            className="btn btn-primary shadow btn-xs sharp me-1"
-            disabled={markUpId === row?.id}>
-            <i className="fas fa-edit"></i>
-          </button>
-          <button
-            className="btn btn-danger shadow btn-xs sharp"
-            onClick={() => {
-              markUpDeleteHandler(row?.id);
-            }}>
-            <i className="fa fa-trash"></i>
-          </button>
+          <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+            <button
+              onClick={() => setMarkUpId(row?.id)}
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              disabled={markUpId === row?.id}>
+              <i className="fas fa-edit"></i>
+            </button>
+          </PermissionWrapper>
+
+          <PermissionWrapper componentCode={FlightComponentCode?.Delete}>
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              onClick={() => {
+                markUpDeleteHandler(row?.id);
+              }}>
+              <i className="fa fa-trash"></i>
+            </button>
+          </PermissionWrapper>
         </div>
       )
     }
@@ -284,53 +293,64 @@ const DefaultMarkup = () => {
       <PageTitle activeMenu="Default Markup" motherMenu="Configuration" />
 
       <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {markUpId ? 'Update' : 'Create'} Default Markup
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
-                  <SimpleFormActions
-                    onFormReset={handleFormReset}
-                    onUpdateReset={() => setFormValues(singleMarkup)}
-                    isUpdating={!!markUpId}
-                    isLoading={
-                      defaultMarkUpAddLoading || defaultMarkUpUpdateLoading
-                    }
-                  />
-                </form>
+        <FormPermissionWrapper
+          addComponentCode={FlightComponentCode?.Add}
+          updateComponentCode={FlightComponentCode?.Update}
+          isUpdating={!!markUpId}
+          >
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {markUpId ? 'Update' : 'Create'} Default Markup
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
+                    <SimpleFormActions
+                      onFormReset={handleFormReset}
+                      onUpdateReset={() => setFormValues(singleMarkup)}
+                      isUpdating={!!markUpId}
+                      isLoading={
+                        defaultMarkUpAddLoading || defaultMarkUpUpdateLoading
+                      }
+                    />
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title">Default Markup List</h4>
-              <TableSearchBar />
-            </div>
-            <div className="card-body">
-              <CustomTable
-                columns={tableColumns}
-                data={allMarkups?.data}
-                tableLoading={allDefaultMarkUpLoading}
-              />
+        </FormPermissionWrapper>
 
-              <TablePagination
-                totalPages={allMarkups?.totalPages}
-                totalRecords={allMarkups?.totalRecords}
-              />
+        <PermissionWrapper componentCode={FlightComponentCode?.View}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+                <h4 className="card-title">Default Markup List</h4>
+                <TableSearchBar />
+              </div>
+              <div className="card-body">
+                <CustomTable
+                  columns={tableColumns}
+                  data={allMarkups?.data}
+                  tableLoading={allDefaultMarkUpLoading}
+                />
+
+                <TablePagination
+                  totalPages={allMarkups?.totalPages}
+                  totalRecords={allMarkups?.totalRecords}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        </PermissionWrapper>
       </div>
     </Fragment>
   );

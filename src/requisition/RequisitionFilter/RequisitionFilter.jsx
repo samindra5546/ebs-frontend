@@ -10,7 +10,7 @@ import CommonInputFields from '../../accounting/components/common/CommonInputFie
 import { getCurrentDate } from '../../utilities/dateFormatter';
 import AccDatePickerController from '../../accounting/components/common/AccDatePickerController';
 
-const RequisitionFilter = ({ setSearchValues }) => {
+const RequisitionFilter = ({ setSearchValues, userApprovers = [] }) => {
   // const [isLoading, setIsLoading] = useState(false);
   const trimEmptyValues = (obj) => {
     for (let key in obj) {
@@ -85,9 +85,9 @@ const RequisitionFilter = ({ setSearchValues }) => {
   });
 
   // Approver list
-  const { data: userApprovers } = useGET({
-    apiEndpoint: API.GET_APPROVER_USERS
-  });
+  // const { data: userApprovers } = useGET({
+  //   apiEndpoint: API.GET_APPROVER_USERS
+  // });
 
   // Status list
   const { data: statusDropdownData } = useGET({

@@ -3,11 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
@@ -221,57 +224,64 @@ const Banner = () => {
         pageContent="Banner"
       />
       <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {bannerId ? 'Update' : 'Create'} Banner
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form
-                  className="form-valide"
-                  onSubmit={handleSubmit(handleFormSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
-                  <SimpleFormActions
-                    onFormReset={() => {
-                      reset();
-                      setBannerId('');
-                    }}
-                    onUpdateReset={() => singleRefetch()}
-                    isUpdating={bannerId}
-                    isLoading={addBannerLoading || bannerUpdateLoading}
-                  />
-                </form>
+        <FormPermissionWrapper
+          addComponentCode={AdminComponentCode.Add}
+          updateComponentCode={AdminComponentCode.Update}
+          isUpdating={!!bannerId}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {bannerId ? 'Update' : 'Create'} Banner
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(handleFormSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
+                    <SimpleFormActions
+                      onFormReset={() => {
+                        reset();
+                        setBannerId('');
+                      }}
+                      onUpdateReset={() => singleRefetch()}
+                      isUpdating={bannerId}
+                      isLoading={addBannerLoading || bannerUpdateLoading}
+                    />
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Banner List</h4>
-            </div>
-            <div className="card-body">
-              <BannerTable
-                data={bannerData}
-                dataLoading={bannerDataLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-                setId={setBannerId}
-                id={bannerId}
-                reset={reset}
-              />
+        </FormPermissionWrapper>
+        <PermissionWrapper componentCode={AdminComponentCode.View}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between gap-2">
+                <h4 className="card-title">Banner List</h4>
+              </div>
+              <div className="card-body">
+                <BannerTable
+                  data={bannerData}
+                  dataLoading={bannerDataLoading}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                  setId={setBannerId}
+                  id={bannerId}
+                  reset={reset}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        </PermissionWrapper>
       </div>
     </div>
   );

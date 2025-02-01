@@ -1,30 +1,44 @@
-import React, { useState } from 'react';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonTable from '../../components/common/CommonTable';
-import CommonModal from '../../components/common/CommonModal';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import * as yup from 'yup';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonModal from '../../components/common/CommonModal';
+import CommonTable from '../../components/common/CommonTable';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
-import useIsSearching from '../../hooks/useIsSearching';
 import useDelete from '../../hooks/use-delete';
-import usePost from '../../hooks/use-post.hook';
 import useGET from '../../hooks/use-get.hook';
+import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
+import useIsSearching from '../../hooks/useIsSearching';
 
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import CommonInputFields from '../../components/common/CommonInputFields';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { isEmptyObject } from '../../utils/commonFunc';
 import styles from '../chequeManagement/common.module.css';
+
 const Operation = () => {
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    // hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
+
   const operationAddSchema = yup
     .object({
       operationName: yup.string().trim().required('Operation name is required'),
+      operationCode: yup.string().trim().required('Operation code is required'),
       serviceId: yup.string().trim().required('Service name is required')
     })
     .required();
@@ -81,6 +95,7 @@ const Operation = () => {
 
   const headings = [
     { label: 'Operation Name', className: '', key: 'operationName' },
+    { label: 'Operation Code', className: '', key: 'operationCode' },
     { label: 'Service Name', className: '', key: 'serviceName' }
   ];
 
@@ -100,20 +115,27 @@ const Operation = () => {
     setEditableItem({});
   };
 
+  const initialValues = {
+    operationName: '',
+    operationCode: '',
+    serviceId: ''
+  };
+
   const {
-    register,
     handleSubmit,
     reset,
-    // control,
-    setValue,
-    // clearErrors,
-    formState: { errors }
+    control,
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(operationAddSchema),
-    values: {
-      operationName: editableItem?.operationName,
-      serviceId: editableItem?.serviceId
-    }
+    defaultValues: initialValues,
+    values: isEmptyObject(editableItem)
+      ? initialValues
+      : {
+          operationName: editableItem?.operationName,
+          operationCode: editableItem?.operationCode,
+          serviceId: editableItem?.serviceId?.toString()
+        }
   });
 
   const onSuccess = (message) => {
@@ -154,32 +176,22 @@ const Operation = () => {
   };
 
   const onSubmit = (data) => {
+    data.id = editableItem?.id;
+
+    const payload = {
+      ...data,
+      serviceId: parseInt(data?.serviceId)
+    };
+
     if (isUpdating) {
-      data.id = editableItem?.id;
-      UpdateOperation(data);
+      UpdateOperation(payload);
     } else {
-      AddOperation(data);
+      AddOperation(payload);
     }
   };
 
   // clear form data
-  const fnClear = () => {
-    if (isUpdating) {
-      setValue('operationName', editableItem?.operationName);
-      setValue('serviceId', editableItem?.serviceId);
-    } else {
-      reset();
-    }
-  };
-
-  const handleKeyPress = (event) => {
-    const inputChar = String.fromCharCode(event.charCode);
-    const regex = /^[A-Za-z\s]+$/; // Allow letters (A-Z, a-z) and space
-
-    if (!regex.test(inputChar)) {
-      event.preventDefault(); // Prevent input of other characters
-    }
-  };
+  const fnClear = () => reset();
 
   const searchFields = [
     {
@@ -187,6 +199,12 @@ const Operation = () => {
       name: 'operationName',
       type: 'text',
       placeholder: 'Enter Operation Name'
+    },
+    {
+      label: 'Operation Code',
+      name: 'operationCode',
+      type: 'text',
+      placeholder: 'Enter Operation Code'
     },
     {
       label: 'Service Name',
@@ -205,13 +223,15 @@ const Operation = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -222,7 +242,8 @@ const Operation = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
     API.OPERATION_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
 
   return (
@@ -239,9 +260,12 @@ const Operation = () => {
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
+              // enableExport={hasDownloadPermission}
             />
             {/*...................... Modal Form ......................*/}
-            {isAdd && (
+            {isAdd && (hasAddPermission || hasUpdatePermission) && (
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
@@ -255,30 +279,47 @@ const Operation = () => {
 
                   <form onSubmit={handleSubmit(onSubmit)}>
                     <>
-                      <div className="form-group mb-3 row">
+                      {/* operation name */}
+                      <div className="form-group row">
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-operationName">
                           Operation Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
+
                         <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-operationName"
-                            name="val-operationName"
+                          <CommonInputFields
+                            className={'form-control mb-0'}
+                            type={'text'}
+                            control={control}
+                            name={'operationName'}
                             placeholder="New Operation"
-                            {...register('operationName')}
-                            onChange={handleKeyPress}
+                            errors={errors}
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.operationName?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
+
+                      {/* operation-code */}
+                      <div className="form-group row">
+                        <label
+                          className="col-lg-12 col-form-label"
+                          htmlFor="val-operationCode">
+                          Operation Code
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-12">
+                          <CommonInputFields
+                            control={control}
+                            name={'operationCode'}
+                            type="text"
+                            errors={errors}
+                            placeholder={'Operation Code'}
+                          />
+                        </div>
+                      </div>
+
+                      {/* service name */}
                       <div className="form-group row">
                         <label
                           className="col-lg-12 col-form-label"
@@ -286,36 +327,30 @@ const Operation = () => {
                           Service Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
+
                         <div className="col-lg-12">
-                          <select
-                            className="form-select"
-                            id="val-serviceId"
-                            name="val-serviceId"
-                            {...register('serviceId')}>
-                            <option value={''} hidden>
-                              Please Select A Service
-                            </option>
-                            {ServiceDropDown?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.serviceId?.message}
-                            </p>
-                          )}
+                          <CommonInputFields
+                            placeholder={'Please Select A Service'}
+                            control={control}
+                            name={'serviceId'}
+                            type={'dropdown'}
+                            dataLabel={'name'}
+                            dataValue={'id'}
+                            options={ServiceDropDown || []}
+                            errors={errors}
+                          />
                         </div>
                       </div>
 
                       <div className="d-flex justify-content-end gap-3 mt-4">
                         <button
-                          type="button"
+                          type="reset"
                           className="btn btn-danger"
                           onClick={fnClear}
                           disabled={
-                            addOperationInProgress || updateOperationInProgress
+                            addOperationInProgress ||
+                            updateOperationInProgress ||
+                            !isDirty
                           }>
                           Reset
                         </button>
@@ -324,7 +359,9 @@ const Operation = () => {
                           type="submit"
                           className="btn btn-primary"
                           disabled={
-                            addOperationInProgress || updateOperationInProgress
+                            addOperationInProgress ||
+                            updateOperationInProgress ||
+                            !isDirty
                           }>
                           Save
                         </button>
@@ -336,7 +373,7 @@ const Operation = () => {
             )}
 
             {/*...................... Filter Component  ......................*/}
-            {searchLayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -346,17 +383,21 @@ const Operation = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>
@@ -366,4 +407,3 @@ const Operation = () => {
 };
 
 export default Operation;
-

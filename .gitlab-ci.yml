@@ -1,0 +1,30 @@
+variables:
+    Image_Name: first-trip-ota-admin-frontend
+    TAG: "${CI_PIPELINE_IID}"
+    Dockerfile_Path: /opt/first-trip-ota-b2c-admin-frontend/Dockerfile 
+
+stages:
+    - build_stage
+    - deploy_stage
+
+build:
+    stage: build_stage
+    script:
+        - cp $Dockerfile_Path $CI_PROJECT_DIR  # Copy Dockerfile to the project directory
+        - docker build -t $Image_Name:"$TAG" .
+    tags:
+        - b2c-deployment-dev
+    only:
+        - b2c-first-trip/deployment-dev
+
+deploy:
+    stage: deploy_stage
+    image:
+        name: $Image_Name:"$TAG"
+    script:
+        - docker rm -f first-trip-ota-admin-frontend
+        - docker run -d -p 5000:3000  --name first-trip-ota-admin-frontend --restart always $Image_Name:"$TAG"
+    tags:
+        - b2c-deployment-dev
+    only:
+        - b2c-first-trip/deployment-dev

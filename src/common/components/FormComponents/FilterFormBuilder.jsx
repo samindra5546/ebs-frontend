@@ -3,6 +3,7 @@ import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import useUrlPagination from '../../hooks/useUrlPagination';
+import PermissionWrapper from '../AuthorizationComponents/PermissionWrapper';
 import TextInputController from './TextInputController';
 
 const FilterFormBuilder = ({
@@ -19,17 +20,13 @@ const FilterFormBuilder = ({
       title: filterButtonText,
       className: 'btn btn-primary px-3'
     }
-  ]
+  ],
+  mutate
 }) => {
-  if (!searchFields?.length) {
-    return;
-  }
-
+  const { setPage } = useUrlPagination();
   const { control, handleSubmit, reset, setValue } = useForm({
     resolver: validationSchema ? yupResolver(validationSchema) : null
   });
-
-  const { setPage } = useUrlPagination();
 
   const onFormSubmit = (data, e) => {
     const submitter = e?.nativeEvent?.submitter;
@@ -51,6 +48,7 @@ const FilterFormBuilder = ({
 
     setQueryFilters(searchQuery);
     setPage(1);
+    mutate();
   };
 
   const onFormReset = () => {
@@ -60,7 +58,7 @@ const FilterFormBuilder = ({
 
   useEffect(() => {
     if (typeof defaultValues === 'object') {
-      Object.entries(defaultValues)?.map(([key, value]) => {
+      Object.entries(defaultValues)?.forEach(([key, value]) => {
         setValue(key, value);
       });
     }
@@ -69,6 +67,10 @@ const FilterFormBuilder = ({
   useEffect(() => {
     !show && onFormReset();
   }, [show]);
+
+  if (!searchFields?.length) {
+    return;
+  }
 
   return (
     <div className={`collapsible ${show ? 'open' : ''}`}>
@@ -108,17 +110,20 @@ const FilterFormBuilder = ({
           </div>
 
           <div className="form-group my-2">
-            {submitActionButtons?.map(({ title, className, name, icon }) => (
-              <button
-                key={title}
-                type="submit"
-                name={name}
-                className={`${className} me-2`}
-                disabled={disableButtons}>
-                {icon}
-                {title}
-              </button>
-            ))}
+            {submitActionButtons?.map(
+              ({ title, className, name, icon, permissionCode = '0001' }) => (
+                <PermissionWrapper componentCode={permissionCode} key={name}>
+                  <button
+                    type="submit"
+                    name={name}
+                    className={`${className} me-2`}
+                    disabled={disableButtons}>
+                    {icon}
+                    {title}
+                  </button>
+                </PermissionWrapper>
+              )
+            )}
             <button
               type="button"
               disabled={disableButtons}

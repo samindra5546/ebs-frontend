@@ -1,6 +1,7 @@
 import moment from 'moment';
 import React from 'react';
 import { Table } from 'react-bootstrap';
+import { getPassengerType } from '../../../../../helpers/utilities';
 
 const PassengerInfo = ({ passengerList = [] }) => {
   return (
@@ -11,17 +12,17 @@ const PassengerInfo = ({ passengerList = [] }) => {
             <th>Name</th>
             <th>Passenger Type</th>
             <th>Status</th>
-            <th>Ticket Number</th>
+            <th>E-Ticket Number</th>
             <th>Date of Issues</th>
           </tr>
         </thead>
         <tbody>
           {passengerList.map((passenger, index) => {
             return (
-              <tr key={index}>
+              <tr key={index + 1}>
                 <td>{passenger?.name || 'N/A'}</td>
-                <td>{passenger?.passengerType || 'N/A'}</td>
-                <td>{passenger?.status || 'N/A'}</td>
+                <td>{getPassengerType(passenger?.passengerType) || 'N/A'}</td>
+                <td>{("Ticket " + passenger?.status) || 'N/A'}</td>
                 <td>{passenger?.eTicketNumber || 'N/A'}</td>
                 <td>
                   {passenger?.ticketIssueDate

@@ -62,9 +62,6 @@ const ChangeDefaultPassword = () => {
     {
       onSuccess: () => {
         queryClient.resetQueries();
-      },
-      onError: () => {
-        // clearLocalStorage();
       }
     }
   );
@@ -96,8 +93,7 @@ const ChangeDefaultPassword = () => {
                     <label
                       className="col-lg-12 col-form-label d-none"
                       htmlFor="val-newPassword">
-                      New Password
-                      <span className="text-danger">&nbsp;*</span>
+                      New Password <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-12">
                       <div className="d-flex align-items-center gap-2 position-relative">
@@ -134,7 +130,7 @@ const ChangeDefaultPassword = () => {
                     <label
                       className="col-lg-12 col-form-label d-none"
                       htmlFor="val-confirmPassword">
-                      Confirm Password
+                      Confirm Password{' '}
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-12">
@@ -186,7 +182,7 @@ const ChangeDefaultPassword = () => {
             </div>
             <div className="col-lg-12 text-center copyright-notice">
               <span>
-                © Copyright by&nbsp;
+                © Copyright by&nbsp;{' '}
                 <strong className="text-primary">FirstTrip 2023</strong>. All
                 rights reserved.
               </span>

@@ -51,8 +51,8 @@ const SpecialOffers = () => {
 
     {
       cacheTime: 0,
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (response) => {
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -62,8 +62,8 @@ const SpecialOffers = () => {
     [`/api/CommonDropdown/DropdownForB2CServiceCode`],
     {
       cacheTime: 0,
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (response) => {
+        handleOnErrorValidationMessage(response);
       }
     }
   );

@@ -222,8 +222,7 @@ const HolidayPackages = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-holiday-packages-name">
-                          Name
-                          <span className="text-danger ps-1">*</span>
+                          Name <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -247,8 +246,7 @@ const HolidayPackages = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-from-serviceCode">
-                          Service
-                          <span className="text-danger">&nbsp;*</span>
+                          Service <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -276,8 +274,7 @@ const HolidayPackages = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-from-platformType">
-                          Platform Type
-                          <span className="text-danger">&nbsp;*</span>
+                          Platform Type <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -304,8 +301,7 @@ const HolidayPackages = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-web-url-name">
-                          Web URL
-                          <span className="text-danger ps-1">*</span>
+                          Web URL <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -328,8 +324,7 @@ const HolidayPackages = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-description">
-                          Description
-                          <span className="text-danger ps-1">*</span>
+                          Description <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
                           <textarea
@@ -353,8 +348,7 @@ const HolidayPackages = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-image">
-                          Image
-                          <span className="text-danger">&nbsp;*</span>
+                          Image <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-7" id="val-image">
                           <ImageDropzone

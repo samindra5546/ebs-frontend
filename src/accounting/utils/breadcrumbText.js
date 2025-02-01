@@ -16,6 +16,10 @@ export const BREADCRUMB_TEXT = {
     CURRENCY_LIST_TXT: 'Currency List',
     CURRENCY_CREATE_TXT: 'Currency / Create',
 
+    PERIOD_TXT: 'Period',
+    PERIOD_LIST_TXT: 'Period List',
+    PERIOD_CREATE_TXT: 'Period / Create',
+
     CURRENCY_RATE_TXT: 'Currency Rate',
     CURRENCY_RATE_LIST_TXT: 'Currency Rate List',
     CURRENCY_RATE_CREATE_TXT: 'Currency Rate / Create',
@@ -38,9 +42,9 @@ export const BREADCRUMB_TEXT = {
     POLICY_LIST_TXT: 'Policy List',
     POLICY_CREATE_TXT: 'Policy / Create',
 
-    SUBGL_TXT: 'Subsidiary Ledger',
-    SUBGL_LIST_TXT: 'Subsidiary Ledger List',
-    SUBGL_CREATE_TXT: 'Subsidiary Ledger / Create',
+    SUBGL_TXT: 'General Ledger',
+    SUBGL_LIST_TXT: 'General Ledger List',
+    SUBGL_CREATE_TXT: 'General Ledger / Create',
 
     WEEKEND_TXT: 'Weekend',
     WEEKEND_LIST_TXT: 'Weekend List',
@@ -72,7 +76,7 @@ export const BREADCRUMB_TEXT = {
 
     ALL_IN_ONE: 'All In One Map Directory',
     ALL_IN_ONE_LIST: 'All Map List',
-    
+
     CFS_COA_MAP: 'CFS-COA Map'
   },
 
@@ -92,31 +96,80 @@ export const BREADCRUMB_TEXT = {
 
     CASHFLOW_TXT: 'Cash Flow Statement Report',
     CASHFLOW_PREVIEW_TXT: 'Cash Flow Statement Report Preview',
+
     FINANCE_TXT: 'Financial Statement Report',
     FINANCE_PREVIEW_TXT: 'Financial Statement Report Preview',
-    LEDGER_TXT: 'Ledger Report',
-    LEDGER_SUM_TXT: 'Ledger Summary Report',
-    LEDGER_PREVIEW_TXT: 'Ledger Report Preview',
+
+    LEDGER_TXT: 'General Ledger Report',
+    LEDGER_SUM_TXT: 'GL Summary Report',
+    LEDGER_PREVIEW_TXT: 'GL Report Preview',
+
     TRANSACTION_TXT: 'Transaction Report',
     TRANSACTION_PREVIEW_TXT: 'Transaction Report Preview',
+
     TRAILBALANCE_TXT: 'Trial Balance Report',
-    TRAILBALANCE_PREVIEW_TXT: 'Trial Balance Report Preview'
+    TRAILBALANCE_PREVIEW_TXT: 'Trial Balance Report Preview',
+
+    CUST_LEDGER_TXT: 'Customer Ledger Report',
+    CUST_LEDGER_FILTER_TXT: 'Customer Ledger Report Filters',
+    CUST_LEDGER_PREVIEW_TXT: 'Customer Ledger Report Preview',
+
+    SUP_LEDGER_TXT: 'Supplier Ledger Report',
+    SUP_LEDGER_FILTER_TXT: 'Supplier Ledger Report Filters',
+    SUP_LEDGER_PREVIEW_TXT: 'Supplier Ledger Report Preview',
+
+    BANK_LEDGER_TXT: 'Bank Ledger Report',
+    BANK_LEDGER_FILTER_TXT: 'Bank Ledger Report Filters',
+    BANK_LEDGER_PREVIEW_TXT: 'Bank Ledger Report Preview'
+  },
+
+  //GL Module
+  glModule: {
+    CONFIG_TITLE_TXT: 'GL Module',
+
+    PARENT_TXT: 'Parent GL',
+    PARENT_LIST_TXT: 'Parent GL List',
+    PARENT_CREATE_TXT: `Parent GL / Create`,
+
+    SUBGL_TXT: 'General Ledger',
+    SUBGL_LIST_TXT: 'General Ledger List',
+    SUBGL_CREATE_TXT: 'General Ledger / Create',
+
+    JV_ENTRY: 'JV Entry'
+  },
+
+  // account payable
+  accPayable: {
+    TITLE_TEXT: 'Account Payable',
+    SUPPLIER_TITLE_TEXT: 'Supplier',
+    SUPPLIER_LIST: 'Supplier List',
+    SUPPLIER_RECON_TITLE_TEXT: 'Supplier Recon GL Config',
+    SUPPLIER_RECON_LIST: 'Supplier Recon GL Config List'
+  },
+
+  // account receivable
+  accReceivable: {
+    TITLE_TEXT: 'Account Receivable',
+    CUSTOMER_TITLE_TEXT: 'Customer',
+    CUSTOMER_LIST: 'Customer List',
+    CUSTOMER_RECON_TITLE_TEXT: 'Customer Recon GL Config',
+    CUSTOMER_RECON_LIST: 'Customer Recon GL Config List'
   },
 
   // periodical process
-  pprocess: {
-    PPROCESS_TITLE_TXT: 'Periodical Process',
+  process: {
+    PROCESS_TITLE_TXT: 'Periodical Process',
 
-    DAYOC_TXT: 'Day Open Close',
-    DAYOC_LIST_TXT: 'Day Open Close List',
-    DAYOC_CREATE_TXT: 'Day Open Close / Create',
+    DAY_OC_TXT: 'Day Open Close',
+    DAY_OC_LIST_TXT: 'Day Open Close List',
+    DAY_OC_CREATE_TXT: 'Day Open Close / Create',
 
     FISCAL_TXT: 'Fiscal Year Close'
   },
 
   //cheque management
   chequeManagement: {
-    MOTHER_MENU: 'Cheque Management',
+    MOTHER_MENU: 'Bank',
 
     BANK_INFO: 'Bank Info',
     BANK_LIST: 'Bank List',

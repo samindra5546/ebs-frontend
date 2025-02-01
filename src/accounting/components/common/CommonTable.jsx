@@ -2,28 +2,31 @@ import React, { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
 
 import ReactPagination from '../../../flight/components/SharedLayouts/ReactPagination';
-import TableLoaderSkeleton from '../../../flight/components/SharedLayouts/TableLoaderSkeleton';
+import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
 import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 import CommonTooltip from './CommonTooltip';
 import TableNoDataFound from './TableNoDataFound';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 
 function CActionButton({ action, index, item, hasScrollAnimation = true }) {
   return (
-    <CommonTooltip text={action?.tooltip}>
-      <button
-        key={index}
-        onClick={() => {
-          action?.handler(item);
-          hasScrollAnimation ? scrollToTopOnAction() : '';
-        }}
-        className={` btn  shadow btn-xs sharp me-1 ${action?.bgColor}`}
-        style={{
-          backgroundColor: action?.bgColor
-        }} // Set the background color
-        disabled={action?.disableHandler && action?.disableHandler(item)}>
-        {action?.icon}
-      </button>
-    </CommonTooltip>
+    <PermissionWrapper componentCode={action?.componentCode}>
+      <CommonTooltip text={action?.tooltip}>
+        <button
+          key={index}
+          onClick={() => {
+            action?.handler(item);
+            hasScrollAnimation ? scrollToTopOnAction() : '';
+          }}
+          className={`btn shadow btn-xs sharp me-1 ${action?.bgColor}`}
+          style={{
+            backgroundColor: action?.bgColor
+          }} // Set the background color
+          disabled={action?.disableHandler && action?.disableHandler(item)}>
+          {action?.icon}
+        </button>
+      </CommonTooltip>
+    </PermissionWrapper>
   );
 }
 
@@ -91,7 +94,15 @@ const CommonTable = ({
                   <tr key={index}>
                     <td>{(page - 1) * size + index + 1}</td>
                     {headings?.map((heading, colIndex) => (
-                      <td key={colIndex} className={heading.className}>
+                      <td key={colIndex} className={heading.className}
+                      
+                      style={{
+                        // maxWidth: '150px', // Set your desired width
+                        // wordWrap: 'break-word', // Allows long words to wrap
+                        // whiteSpace: 'normal', // Ensures content can wrap
+                        ...heading.style, // Retain any other styles passed
+                      }}
+                      >
                         {heading.render
                           ? heading.render(item[heading.key], item)
                           : item[heading.key]}

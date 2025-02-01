@@ -20,10 +20,10 @@ const CheckBoxInputController = ({
             id={`input-${name}`}
             className="form-check-input"
             type="checkbox"
-            role="checkbox"
             readOnly={readOnly}
             checked={value}
             onChange={onChange}
+            disabled={readOnly}
           />
 
           {!!activeText && (

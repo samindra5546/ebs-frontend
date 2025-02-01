@@ -1,16 +1,15 @@
-import React, { Fragment, useMemo, useState } from 'react';
-import { Button } from 'react-bootstrap';
+import moment from 'moment';
+import React, { useState } from 'react';
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
-import { useGetQuery } from '../../../shared/api/Mutations';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import {
-  MAX_IMAGE_SIZE,
-  isValidFileType
-} from '../../../shared/utils/validation';
-import { configs } from '../../tour-configs/config';
+import { adaptItineraryResponseToInput } from './CreateOrEditPackage';
 import ItineraryItem from './ItineraryItem';
+import { stepThreeSchema } from './packageSchema';
+import StepButtons from './StepButtons';
 
 const StepThree = ({
   nextStep,
@@ -18,11 +17,12 @@ const StepThree = ({
   formData,
   setFormData,
   getFormStateValue,
-  runtimeBackup,
-  setRuntimeBackup
+  packageId,
+  render,
+  isDetailsLoading
 }) => {
   const [isItineraryShown, setIsItineraryShown] = useState(
-    formData?.isItineraryShown || !!runtimeBackup.stepThree
+    formData?.isItineraryShown
   );
 
   const { data: itineraryElements } = useGetQuery(
@@ -30,214 +30,166 @@ const StepThree = ({
     '/tourPackages/itineraryElement'
   );
 
-  const totalDays = useMemo(
-    () => getFormStateValue({ step: 'stepOne', key: 'noOfDays' }),
-    []
+  // This post/save is internally an update operation in the backend
+  const { mutate: updateStep, isLoading } = usePostMutation(
+    '/tourPackages/save/stepThree',
+    {
+      onSuccess: (res) => {
+        stepForward(res?.data?.data);
+      }
+    }
   );
 
-  const itinerarySchema = yup.object().shape({
-    itineraries: yup.array().of(
-      yup.object().shape({
-        itineraryDay: yup.number().required('Select Day required'),
-        itineraryTitle: yup
-          .string()
-          .max(
-            configs.MAX_INPUT_TEXT,
-            `Maximum character should be ${configs.MAX_INPUT_TEXT}`
-          )
-          .required('Itinerary title required'),
-        itineraryElementId: yup
-          .number()
-          .typeError('Element required')
-          .required('Element required'),
-        startTime: yup.string().required('Start Time required'),
-        endTime: yup.string().optional().nullable(),
-        description: yup
-          .string()
-          .max(500, 'Itinerary description must be at most 500 characters')
-          .optional()
-          .nullable(),
-        itineraryContents: yup
-          .array()
-          .of(
-            yup.object().shape({
-              file: yup
-                .mixed()
-                .test('is-valid-type', 'Not valid image type', (value) => {
-                  if (typeof value === 'string') return true;
-                  return isValidFileType(
-                    value && value.name.toLowerCase(),
-                    'image'
-                  );
-                })
-                .test(
-                  'is-valid-size',
-                  `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
-                  (value) => {
-                    if (typeof value === 'string') return true;
-                    return value && value.size <= MAX_IMAGE_SIZE;
-                  }
-                )
-                .test(
-                  'imageDimensions',
-                  'Image dimensions must be at least 240x88 px',
-                  async (file) => {
-                    if (!file) return true; // If no file is provided, don't perform the validation.
-                    if (typeof file === 'string') return true;
-                    const img = new Image();
-                    img.src = URL.createObjectURL(file);
-                    return new Promise((resolve) => {
-                      img.onload = () => {
-                        if (!img.width || !img.height) resolve(false); // Ensure that the width and height properties exist.
-
-                        // Define your criteria for width and height here.
-                        const minWidth = 240;
-                        const minHeight = 88;
-
-                        resolve(
-                          img.width >= minWidth && img.height >= minHeight
-                        );
-                      };
-                    });
-                  }
-                )
-                .required('Image required'),
-              position: yup
-                .number()
-                .required('Image Position required')
-                .transform((val, org) => (org === '' ? undefined : val)),
-              isActive: yup
-                .boolean()
-                .transform((val, orig) => (!orig ? true : val))
-                .optional()
-            })
-          )
-          .test(
-            'unique-cover-position',
-            '* only one item can have the "COVER" position, and at least one item must have the "COVER" position',
-            (value) => {
-              const coverCount = value.filter(
-                (item) => item.position === 2
-              ).length;
-              return coverCount === 1;
-            }
-          )
-      })
-    )
-  });
-
   const {
-    register,
     handleSubmit,
-    setValue,
-    watch,
-    formState: { errors },
+    formState: { dirtyFields },
     control,
     reset,
-    getValues
+    getValues,
+    setValue
   } = useHookForm({
-    schema: isItineraryShown ? itinerarySchema : yup.object(),
-    defaultValues: runtimeBackup.stepThree ? runtimeBackup.stepThree : formData
+    schema: isItineraryShown ? stepThreeSchema : yup.object(),
+    defaultValues: formData
   });
 
   const checkboxHandler = () => {
-    setIsItineraryShown(!isItineraryShown);
+    setIsItineraryShown((prev) => !prev);
     reset();
   };
 
-  const { fields, append, remove } = useFieldArray({
+  const {
+    fields: itineraryInputArray,
+    append,
+    remove
+  } = useFieldArray({
     control,
     name: 'itineraries'
   });
 
   const onSubmit = (data) => {
-    setFormData((prev) => ({
-      ...prev,
-      stepThree: { ...data, isItineraryShown }
-    }));
-    setRuntimeBackup((prevState) => ({ ...prevState, stepThree: null }));
+    const payload = {
+      packageId,
+      itineraryRequests: data.itineraries?.map((eachItinerary) => {
+        const { itineraryElements, ...rest } = eachItinerary;
+        return {
+          ...rest,
+          itineraryId: rest?.itineraryId ? rest.itineraryId : null,
+          startTime: rest?.startTime
+            ? moment(rest.startTime, 'HH:mm').format('h:mm A')
+            : null,
+          endTime: rest?.endTime
+            ? moment(rest.endTime, 'HH:mm').format('h:mm A')
+            : null,
+          itineraryElementIds: itineraryElements?.map(
+            (eachElement) => eachElement?.value
+          )
+        };
+      })
+    };
 
+    updateStep(payload);
+  };
+
+  function updateCentralState() {
+    setFormData((prev) => ({ ...prev, stepThree: getValues() }));
+  }
+
+  function stepForward(data) {
+    const { tourPackageItinerary } = data ?? {};
+    setValue(
+      'itineraries',
+      adaptItineraryResponseToInput(tourPackageItinerary)
+    );
+
+    updateCentralState();
     nextStep();
-  };
+  }
 
-  const handlePrevious = () => {
-    if (isItineraryShown) {
-      setRuntimeBackup((prevState) => ({
-        ...prevState,
-        stepThree: getValues()
-      }));
-    }
+  function stepBackward() {
+    updateCentralState();
     prevStep();
-  };
+  }
 
   return (
-    <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
-      <div className="card">
-        <AppCardHeader
-          className={!isItineraryShown ? 'border-bottom-0' : ''}
-          title="Itinerary">
-          <div className="form-check form-switch">
-            <input
-              style={{ marginLeft: '-20px' }}
-              className="form-check-input"
-              type="checkbox"
-              role="switch"
-              checked={isItineraryShown}
-              onChange={checkboxHandler}
-            />
+    <>
+      {render
+        ? render({
+            handleNext: () => {
+              if (Object.keys(dirtyFields).length) {
+                // Form is modified
+                updateCentralState();
+              }
+            }
+          })
+        : null}
+
+      {isDetailsLoading ? (
+        <div
+          className="w-100 h-100 d-flex justify-content-center align-items-center"
+          style={{ minHeight: '40vh' }}>
+          <Loader />
+        </div>
+      ) : (
+        <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
+          <div className="card">
+            <AppCardHeader
+              className={!isItineraryShown ? 'border-bottom-0' : ''}
+              title="Itinerary">
+              <div className="form-check form-switch">
+                <input
+                  style={{ marginLeft: '-20px' }}
+                  className="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  checked={isItineraryShown}
+                  onChange={checkboxHandler}
+                />
+              </div>
+            </AppCardHeader>
+
+            {isItineraryShown ? (
+              <div className="card-body">
+                {Array.isArray(itineraryInputArray) &&
+                  itineraryInputArray.map((item, index) => (
+                    <ItineraryItem
+                      key={item.id}
+                      control={control}
+                      totalDays={() =>
+                        getFormStateValue({
+                          step: 'stepOne',
+                          key: 'noOfDays'
+                        })
+                      }
+                      itineraryElements={itineraryElements}
+                      itemData={item}
+                      index={index}
+                      remove={remove}
+                    />
+                  ))}
+
+                <div className="d-flex justify-content-end">
+                  <button
+                    className="btn btn-primary"
+                    type="button"
+                    onClick={() => append({}, { shouldFocus: false })}>
+                    Add Itinerary
+                  </button>
+                </div>
+              </div>
+            ) : null}
           </div>
-        </AppCardHeader>
 
-        {isItineraryShown ? (
-          <div className="card-body">
-            {fields.length > 0 &&
-              fields.map((item, index) => (
-                <Fragment key={item.id}>
-                  <ItineraryItem
-                    key={item.id}
-                    control={control}
-                    register={register}
-                    setValue={setValue}
-                    totalDays={totalDays}
-                    watch={watch}
-                    itineraryElements={itineraryElements}
-                    fieldsLength={fields?.length}
-                    index={index}
-                    remove={remove}
-                  />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.itineraries?.[index]?.itineraryContents?.message}
-                    </p>
-                  )}
-                </Fragment>
-              ))}
-
-            <div className="d-flex justify-content-end">
-              <button
-                className="btn btn-primary"
-                type="button"
-                onClick={() => append({ itineraryContents: [{}] })}>
-                Add Itinerary
-              </button>
-            </div>
-          </div>
-        ) : null}
-      </div>
-
-      <div className="d-flex gap-3 float-end">
-        <Button
-          variant="outline-secondary"
-          onClick={handlePrevious}
-          className="px-5">
-          Previous
-        </Button>
-
-        <Button variant="secondary" type="submit" className="px-5">
-          Continue
-        </Button>
-      </div>
-    </form>
+          <StepButtons
+            handleStepBackward={stepBackward}
+            handleStepForward={stepForward}
+            mutationType="update"
+            isMutationLoading={
+              isLoading || !isItineraryShown || !itineraryInputArray.length
+            }
+          />
+        </form>
+      )}
+    </>
   );
 };
 

@@ -1,35 +1,51 @@
 import React, { useState } from 'react';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonTable from '../../components/common/CommonTable';
-import CommonModal from '../../components/common/CommonModal';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonModal from '../../components/common/CommonModal';
+import CommonTable from '../../components/common/CommonTable';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import Select from 'react-select';
-import * as yup from 'yup';
+// import Select from 'react-select';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useForm, Controller } from 'react-hook-form';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { useForm } from 'react-hook-form';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import * as yup from 'yup';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
-import useIsSearching from '../../hooks/useIsSearching';
 import useDelete from '../../hooks/use-delete';
-import usePost from '../../hooks/use-post.hook';
 import useGET from '../../hooks/use-get.hook';
+import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
+import useIsSearching from '../../hooks/useIsSearching';
 
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import CommonInputFields from '../../components/common/CommonInputFields';
+import ReactSelectInputController from '../../components/common/FormController/ReactSelectInputController';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { isEmptyObject, onChangeSelectInput } from '../../utils/commonFunc';
 import styles from '../chequeManagement/common.module.css';
-import AccReactSelectInputController from '../../components/common/FormController/AccReactSelectInputController';
 
 const VoucherType = () => {
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    // hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
+
   const voucherTypeAddSchema = yup
     .object({
       operationId: yup.string().trim().required('Operation name is required'),
       code: yup.string().trim().required('Code is required'),
-      voucherName: yup.string().trim().required('Voucher name is required')
+      voucherName: yup.string().trim().required('Voucher name is required'),
+      voucherCategoryId: yup
+        .string()
+        .trim()
+        .required('Document Type is required')
     })
     .required();
 
@@ -47,7 +63,8 @@ const VoucherType = () => {
   const headings = [
     { label: 'Operation Name', className: '', key: 'operationName' },
     { label: 'Voucher Name', className: '', key: 'voucherName' },
-    { label: 'Voucher Code', className: '', key: 'code' }
+    { label: 'Voucher Code', className: '', key: 'code' },
+    { label: 'Document Type', className: '', key: 'voucherCategoryName' }
   ];
 
   const handleEdit = (data) => {
@@ -66,21 +83,30 @@ const VoucherType = () => {
     setEditableItem({});
   };
 
+  const initialValues = {
+    code: '',
+    operationId: '',
+    voucherName: '',
+    voucherCategoryId: ''
+  };
+
   const {
-    register,
     handleSubmit,
     reset,
     control,
     setValue,
-    // clearErrors,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(voucherTypeAddSchema),
-    values: {
-      operationId: editableItem?.operationId,
-      code: editableItem?.code,
-      voucherName: editableItem?.voucherName
-    }
+    defaultValues: initialValues,
+    values: isEmptyObject(editableItem)
+      ? initialValues
+      : {
+          code: editableItem?.code,
+          operationId: editableItem?.operationId,
+          voucherName: editableItem?.voucherName,
+          voucherCategoryId: editableItem?.voucherCategoryId
+        }
   });
 
   const onSuccess = (message) => {
@@ -111,6 +137,10 @@ const VoucherType = () => {
     onSuccess
   );
 
+  const { data: { data: documentTypeList } = { data: [] } } = useGET(
+    API.DOCUMENT_TYPES_DD
+  );
+
   const handleDelete = (item) => {
     let id = item?.id;
     if (id) {
@@ -132,24 +162,8 @@ const VoucherType = () => {
   };
 
   // clear form data
-  const fnClear = () => {
-    if (isUpdating) {
-      setValue('operationId', editableItem?.operationId);
-      setValue('code', editableItem?.code);
-      setValue('voucherName', editableItem?.voucherName);
-    } else {
-      reset();
-    }
-  };
+  const fnClear = () => reset();
 
-  const handleKeyPress = (event) => {
-    const inputChar = String.fromCharCode(event.charCode);
-    const regex = /^[A-Za-z\s]+$/; // Allow letters (A-Z, a-z) and space
-
-    if (!regex.test(inputChar)) {
-      event.preventDefault(); // Prevent input of other characters
-    }
-  };
   // Get operation dropdown list
   const { data: operationDropdownList } = useGET(API.DROPDOWN_OPERATION);
   const OperationOptions =
@@ -180,6 +194,16 @@ const VoucherType = () => {
       name: 'code',
       type: 'text',
       placeholder: 'Enter Code'
+    },
+    {
+      label: 'Document Type',
+      name: 'voucherCategoryId',
+      type: 'dropdown',
+      placeholder: 'Select Document Type',
+      dataLabel: 'name',
+      dataValue: 'id',
+      options: documentTypeList,
+      isSearchable: true
     }
   ];
 
@@ -189,13 +213,15 @@ const VoucherType = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -206,7 +232,8 @@ const VoucherType = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
     API.VOUCHER_TYPE_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
 
   return (
@@ -222,13 +249,12 @@ const VoucherType = () => {
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              // handleExport={handleExport}
-              // enableExport
-              // excelIsLoading={excelLoading}
               refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
             />
             {/*...................... Modal Form ......................*/}
-            {isAdd && (
+            {isAdd && (hasAddPermission || hasUpdatePermission) && (
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
@@ -242,7 +268,8 @@ const VoucherType = () => {
 
                   <form onSubmit={handleSubmit(onSubmit)}>
                     <>
-                      <div className="form-group mb-2 row">
+                      {/* operation */}
+                      <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-operationId">
@@ -250,50 +277,25 @@ const VoucherType = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
-                          {/* <Controller
-                            control={control}
-                            name="operationId"
-                            defaultValue={null}
-                            render={({ field: { onChange, value, ref } }) => {
-                              const selectedBankBranch = OperationOptions?.find(
-                                (e) => value === e?.id
-                              );
-
-                              return (
-                                <Select
-                                  inputRef={ref}
-                                  inputId="val-operationId"
-                                  options={OperationOptions}
-                                  getOptionLabel={(option) => option?.name}
-                                  getOptionValue={(option) => option?.id}
-                                  onChange={(e) => onChange(e.id)}
-                                  value={selectedBankBranch ?? null}
-                                  classNamePrefix="select"
-                                  placeholder="Select an operation"
-                                  style={{
-                                    lineHeight: '35px',
-                                    color: '#7e7e7e',
-                                    paddingLeft: ' 15px'
-                                  }}
-                                />
-                              );
-                            }}
-                          /> */}
-                          <AccReactSelectInputController
+                          <ReactSelectInputController
                             control={control}
                             name="operationId"
                             options={OperationOptions}
+                            onChange={(obj) =>
+                              onChangeSelectInput({
+                                obj,
+                                name: 'operationId',
+                                value: obj?.id,
+                                setValue
+                              })
+                            }
                             isClearable
                           />
-                          {/* {errors && (
-                            <p className="text-danger m-0">
-                              {errors.operationId?.message}
-                            </p>
-                          )} */}
                         </div>
                       </div>
 
-                      <div className="form-group mb-2 row">
+                      {/* voucher name */}
+                      <div className="form-group row">
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-voucherName">
@@ -301,23 +303,17 @@ const VoucherType = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-voucherName"
-                            name="val-voucherName"
+                          <CommonInputFields
+                            control={control}
+                            name={'voucherName'}
+                            errors={errors}
+                            type={'text'}
                             placeholder="New Voucher Name"
-                            {...register('voucherName')}
-                            onChange={handleKeyPress}
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.voucherName?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
 
+                      {/* code */}
                       <div className="form-group row">
                         <label
                           className="col-lg-12 col-form-label"
@@ -326,30 +322,51 @@ const VoucherType = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-code"
-                            name="val-code"
+                          <CommonInputFields
+                            control={control}
+                            name={'code'}
+                            type={'text'}
+                            errors={errors}
                             placeholder="Voucher Code"
-                            {...register('code')}
-                            onChange={handleKeyPress}
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.code?.message}
-                            </p>
-                          )}
+                        </div>
+                      </div>
+
+                      {/* Document type */}
+                      <div className="form-group mb-2 mt-2 row">
+                        <label
+                          className="col-lg-12 col-form-label"
+                          htmlFor="val-voucherCategoryId">
+                          Select Document Type
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-12">
+                          <ReactSelectInputController
+                            control={control}
+                            name="voucherCategoryId"
+                            options={documentTypeList}
+                            onChange={(obj) =>
+                              onChangeSelectInput({
+                                obj,
+                                name: 'voucherCategoryId',
+                                value: obj?.id,
+                                setValue
+                              })
+                            }
+                            isClearable
+                          />
                         </div>
                       </div>
 
                       <div className="d-flex justify-content-end gap-3 mt-4">
                         <button
-                          type="button"
+                          type="reset"
                           className="btn btn-danger"
                           onClick={fnClear}
                           disabled={
-                            addVoucherInProgress || updateVoucherInProgress
+                            addVoucherInProgress ||
+                            updateVoucherInProgress ||
+                            !isDirty
                           }>
                           Reset
                         </button>
@@ -358,7 +375,9 @@ const VoucherType = () => {
                           type="submit"
                           className="btn btn-primary"
                           disabled={
-                            addVoucherInProgress || updateVoucherInProgress
+                            addVoucherInProgress ||
+                            updateVoucherInProgress ||
+                            !isDirty
                           }>
                           Save
                         </button>
@@ -370,7 +389,7 @@ const VoucherType = () => {
             )}
 
             {/*...................... Filter Component  ......................*/}
-            {searchLayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -380,17 +399,21 @@ const VoucherType = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>
@@ -400,4 +423,3 @@ const VoucherType = () => {
 };
 
 export default VoucherType;
-

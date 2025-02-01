@@ -31,8 +31,6 @@
     }
 
     .page-link {
-      // height: 3.125rem;
-
       z-index: 1;
       padding: 0;
       width: 2.5rem;
@@ -45,7 +43,6 @@
       background: rgba(255, 255, 255, 0.15);
       color: $dark;
       margin-left: 7px;
-      // line-height: 2.375rem;
       border: 0.0625rem solid $border;
       @at-root [data-theme-version='dark'] & {
         border-color: $d-border;
@@ -79,7 +76,6 @@
     }
 
     .page-link {
-      // width: 4.0625rem;
       color: $dark;
       @include transitionMedium;
     }
@@ -251,14 +247,12 @@
     .page-item {
       margin-right: 0.4375rem;
 
-      .page-link,
       .page-link {
         width: 2.5rem;
         height: 2.5rem;
         padding: 0;
         line-height: 2.5rem;
         border-radius: 50% !important;
-        padding: 0;
       }
       &.page-indicator {
         .page-link {

@@ -15,6 +15,9 @@ const HotDeals = lazy(() => import('./pages/HotDeals.jsx'));
 const SpecialOffer = lazy(() => import('./pages/SpecialOffer.jsx'));
 const HolidayPackages = lazy(() => import('./pages/HolidayPackages.jsx'));
 const EmailTemplate = lazy(() => import('./pages/EmailTemplate.jsx'));
+const PromotionalNotification = lazy(
+  () => import('./pages/PromotionalNotification.jsx')
+);
 const HeroBanner = lazy(() => import('./pages/HeroBanner.jsx'));
 const SMSTemplate = lazy(() => import('./pages/SMSTemplate.jsx'));
 const PaymentMethod = lazy(() => import('./pages/PaymentMethod.jsx'));
@@ -23,6 +26,7 @@ const NotificationSetup = lazy(() => import('./pages/NotificationSetup.jsx'));
 const PushNotificationPermission = lazy(
   () => import('./pages/PushNotificationPermission.jsx')
 );
+const APIConsumer = lazy(() => import('./pages/APIConsumer.jsx'));
 const Airlines = lazy(() => import('./pages/Airlines.jsx'));
 const Airports = lazy(() => import('./pages/Airport.jsx'));
 const Company = lazy(() => import('./pages/Company.jsx'));
@@ -36,16 +40,20 @@ const PaymentReceivedAll = lazy(() => import('./pages/PaymentReceivedAll.jsx'));
 const GeneralConfiguration = lazy(
   () => import('./pages/GeneralConfiguration.jsx')
 );
+const EmiConfigurationPage = lazy(() => import('./pages/EmiConfiguration.jsx'));
 const PaymentSummaryReport = lazy(
   () => import('./pages/PaymentSummaryReport.jsx')
 );
 const ManualRefund = lazy(() => import('./pages/ManualRefund.jsx'));
 const RefundDetails = lazy(() => import('./pages/RefundDetails.jsx'));
 const ToBeRefund = lazy(() => import('./pages/ToBeRefund.jsx'));
-const Overview = lazy(() => import('./pages/Overview.jsx'));
+const Overview = lazy(() => import('./pages/Overview2.jsx'));
 const PromotionalBanner = lazy(() => import('./pages/PromotionalBanner.jsx'));
 const Banner = lazy(() => import('./pages/Banner.jsx'));
+const BankInfo = lazy(() => import('./pages/BankInfo.jsx'));
+const BankBinInfo = lazy(() => import('./pages/BankBinInfo.jsx'));
 const SupplierType = lazy(() => import('./pages/SupplierTypes.jsx'));
+const PaymentGatewayRequestLog = lazy(() => import('./pages/PaymentGatewayRequestLog.jsx'));
 const JSONToXMLConversion = lazy(
   () => import('./pages/JSONToXMLConversion.jsx')
 );
@@ -89,6 +97,14 @@ const AdminPanelRoutes = [
     element: <PaymentMethod />
   },
   {
+    path: 'bank-info',
+    element: <BankInfo />
+  },
+  {
+    path: 'bank-bin-info',
+    element: <BankBinInfo />
+  },
+  {
     path: 'country',
     element: <Country />
   },
@@ -101,12 +117,20 @@ const AdminPanelRoutes = [
     element: <PushNotificationPermission />
   },
   {
+    path: 'api-consumer',
+    element: <APIConsumer />
+  },
+  {
     path: 'notification-setup',
     element: <NotificationSetup />
   },
   {
     path: 'email-template',
     element: <EmailTemplate />
+  },
+  {
+    path: 'promotional-notification',
+    element: <PromotionalNotification />
   },
   {
     path: 'sms-template',
@@ -165,6 +189,10 @@ const AdminPanelRoutes = [
     element: <GeneralConfiguration />
   },
   {
+    path: 'emi-configuration',
+    element: <EmiConfigurationPage />
+  },
+  {
     path: 'to-be-refund-list',
     element: <ToBeRefund />
   },
@@ -187,6 +215,10 @@ const AdminPanelRoutes = [
   {
     path: 'json-to-xml-conversion',
     element: <JSONToXMLConversion />
+  },
+  {
+    path: 'payment-gateway-request-log',
+    element: <PaymentGatewayRequestLog />
   },
   {
     path: '/b2c-user-list',

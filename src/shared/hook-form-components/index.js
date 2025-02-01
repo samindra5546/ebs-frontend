@@ -10,3 +10,4 @@ export { default as CustomSelect } from './CustomSelect';
 export { default as CustomEditor } from './MyJoditEditor';
 export { default as CustomInputWithUnit } from './CustomInputWithUnit';
 export { default as CustomConfirmationCheck } from './CustomConfirmationCheck';
+export { default as CustomSubmit } from './CustomSubmitComponent';

@@ -1,6 +1,7 @@
 import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 
+import PropTypes from 'prop-types';
 import Swal from 'sweetalert2';
 import { deleteConfirmation } from '../../helpers/swalConfirmations';
 import useFlightDelete from '../../hooks/useFlightDelete';
@@ -74,7 +75,7 @@ const CurrencyTable = ({
                   isActive = false
                 } = item;
                 return (
-                  <tr key={idx}>
+                  <tr key={idx + 1}>
                     <th className="text-center">
                       {(page - 1) * size + (idx + 1)}
                     </th>
@@ -130,6 +131,15 @@ const CurrencyTable = ({
       />
     </Fragment>
   );
+};
+
+CurrencyTable.propTypes = {
+  data: PropTypes.object,
+  dataLoading: PropTypes.bool,
+  updateHandler: PropTypes.func,
+  page: PropTypes.number,
+  size: PropTypes.number,
+  refetch: PropTypes.func,
 };
 
 export default CurrencyTable;

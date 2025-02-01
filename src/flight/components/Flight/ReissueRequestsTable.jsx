@@ -1,5 +1,7 @@
 import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { FlightComponentCode } from '../../../constants/PermissionComponentCode';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import CustomTable from '../Common/TableComponents/SimpleTableBuilder';
@@ -56,7 +58,7 @@ const ReissueRequestsTable = ({
       renderCell: ({ value }) => {
         return value?.split(',')?.map((route, idx) => {
           return (
-            <p key={idx} className="m-0">
+            <p key={idx + 1} className="m-0">
               {route}
             </p>
           );
@@ -68,7 +70,7 @@ const ReissueRequestsTable = ({
       renderCell: ({ value }) => {
         return value?.split(',')?.map((date, idx) => {
           return (
-            <p key={idx} className="m-0">
+            <p key={idx + 1} className="m-0">
               {prettyDateTime(date, true)}
             </p>
           );
@@ -81,7 +83,7 @@ const ReissueRequestsTable = ({
       renderCell: ({ value }) => {
         return value?.split(',')?.map((p, i) => {
           return (
-            <p key={i} className="m-0">
+            <p key={i + 1} className="m-0">
               {p}
             </p>
           );
@@ -96,6 +98,22 @@ const ReissueRequestsTable = ({
     },
     {
       field: 'tripType'
+    },
+    {
+      field: 'mealAddOns',
+      headerName: 'Meal'
+    },
+    {
+      field: 'wheelChairAddOns',
+      headerName: 'Wheelchair'
+    },
+    {
+      field: 'travelInsuranceAddOns',
+      headerName: 'Travel Insurance'
+    },
+    {
+      field: 'emiAddOns',
+      headerName: 'EMI'
     },
     {
       field: 'customerStatus',
@@ -127,11 +145,14 @@ const ReissueRequestsTable = ({
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
         return (
-          <Link
-            to={`/${pathname?.substring(1)}/invoice-registry/${row?.id}`}
-            title="View Details">
-            <AiFillEye className="text-primary fs-3" />
-          </Link>
+          <PermissionWrapper
+            componentCode={FlightComponentCode?.ViewInvoiceRegistry}>
+            <Link
+              to={`/${pathname?.substring(1)}/invoice-registry/${row?.id}`}
+              title="View Details">
+              <AiFillEye className="text-primary fs-3" />
+            </Link>
+          </PermissionWrapper>
         );
       }
     }

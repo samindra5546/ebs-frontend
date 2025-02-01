@@ -1,10 +1,20 @@
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
 import React, { Fragment, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
+import { AUTH_ADMIN_BASE_URL } from '../../../constants/ServerEndpoints';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../../flight/hooks/useFlightCreate';
+import { removeFirebaseServiceWorker } from '../../../utilities/firebaseFcm';
+import {
+  clearLocalStorage,
+  getAccessToken,
+  getRefreshToken
+} from '../../../utilities/localStorage';
+import useSecurityCreate from '../../hooks/useSecurityCreate';
 
 // change password form schema
 const passwordChangeSchema = yup
@@ -30,6 +40,8 @@ const ChangePassword = () => {
   const [oldPasswordView, setOldPasswordView] = useState(false);
   const [newPasswordView, setNewPasswordView] = useState(false);
   const [confirmPasswordView, setConfirmPasswordView] = useState(false);
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const {
     register,
     handleSubmit,
@@ -41,12 +53,38 @@ const ChangePassword = () => {
     resolver: yupResolver(passwordChangeSchema)
   });
 
+  const { mutate: logoutMutation } = useMutation(
+    ({ refreshToken, accessToken }) =>
+      axios.post(
+        `${AUTH_ADMIN_BASE_URL}/api/Login/user-logout`,
+        { refreshToken },
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`
+          }
+        }
+      )
+  );
+
+  const logoutHandler = () => {
+    logoutMutation({
+      refreshToken: getRefreshToken(),
+      accessToken: getAccessToken()
+    });
+
+    clearLocalStorage();
+    removeFirebaseServiceWorker();
+    queryClient.resetQueries();
+    navigate('/login', { state: null });
+  };
+
   // mutation
   const { mutate: changePasswordMutation, isLoading: isPasswordLoading } =
-    useFlightCreate({
+    useSecurityCreate({
       endpoint: '/api/User/ChangeUserOwnPassword',
       onSuccess: () => {
         reset();
+        logoutHandler();
       }
     });
 
@@ -81,8 +119,7 @@ const ChangePassword = () => {
                     <label
                       className="col-lg-4 col-form-label"
                       htmlFor="val-oldPassword">
-                      Old Password
-                      <span className="text-danger">&nbsp;*</span>
+                      Old Password <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">
                       <div className="d-flex align-items-center gap-2 position-relative">
@@ -114,8 +151,7 @@ const ChangePassword = () => {
                     <label
                       className="col-lg-4 col-form-label"
                       htmlFor="val-newPassword">
-                      New Password
-                      <span className="text-danger">&nbsp;*</span>
+                      New Password <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">
                       <div className="d-flex align-items-center gap-2 position-relative">
@@ -148,7 +184,7 @@ const ChangePassword = () => {
                     <label
                       className="col-lg-4 col-form-label"
                       htmlFor="val-confirmPassword">
-                      Confirm Password
+                      Confirm Password{' '}
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">

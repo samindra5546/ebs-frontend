@@ -23,8 +23,18 @@ import usePut from '../../hooks/use-put.hook';
 import styles from '../chequeManagement/common.module.css';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import AccReactSelectInputController from '../../components/common/FormController/AccReactSelectInputController';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const ParticularWiseGLmap = () => {
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    // hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
+
   const navigate = useNavigate();
   const { PARTICULAR_W_GL_MAP, INTEGRATION_TITLE_TXT } =
     BREADCRUMB_TEXT.otaIntegration;
@@ -43,8 +53,6 @@ const ParticularWiseGLmap = () => {
   ];
 
   const {
-    // register,
-    reset,
     control,
     handleSubmit,
     setValue,
@@ -123,16 +131,20 @@ const ParticularWiseGLmap = () => {
 
   const ParticularTypeOptions = [
     {
-      name: 'Common',
-      id: '1'
+      name: 'Vendor',
+      id: 1
     },
     {
-      name: 'Supplier',
-      id: '2'
+      name: 'Customer',
+      id: 2
     },
     {
-      name: 'NonSupplier',
-      id: '3'
+      name: 'Bank',
+      id: 3
+    },
+    {
+      name: 'GL',
+      id: 4
     }
   ];
 
@@ -141,7 +153,7 @@ const ParticularWiseGLmap = () => {
       id: item.id,
       name: `${item.name} - (${item?.code})`
     })) ?? [];
-    
+
   const searchFields = [
     {
       label: 'Particular Name',
@@ -274,20 +286,23 @@ const ParticularWiseGLmap = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
   // Get all voucher particular GL map list
   const { data, isLoading, isError, error, refetch } = useGET(
     API.GET_ALL_MAPPING_API + `PageNumber=${page}&PageSize=${size}`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
 
   return (
@@ -302,16 +317,17 @@ const ParticularWiseGLmap = () => {
           <div className="card">
             <CommonCardHeader
               title={'Particular wise GL Map List'}
-              // disabledFilter
               handleAdd={handleAddBtn}
               enableExport={false}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
             />
 
             {/*...................... Filter Component  ......................*/}
-            {searchLayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -321,21 +337,25 @@ const ParticularWiseGLmap = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-                isActionSticky
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                  isActionSticky
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
 
-            {isUpdating && (
+            {isUpdating && hasUpdatePermission && (
               <CommonModal show={true} size={'lg'}>
                 <div>
                   <div className="d-flex justify-content-between">

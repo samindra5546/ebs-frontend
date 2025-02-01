@@ -1,30 +1,31 @@
 import moment from 'moment';
+import PropTypes from 'prop-types';
 import React from 'react';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import * as yup from 'yup';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import TextInputController from '../../common/components/FormComponents/TextInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 
 const ReportFilter = ({
   searchFields = [],
   reportDonwloadhandler,
-  setApiUrl
+  setApiUrl,
+  mutate,
+  isLoading
 }) => {
-  if (!searchFields?.length) {
-    return;
-  }
-
   const { setPage } = useUrlPagination();
 
   const filter_schema = yup.object().shape({
     fromDate: yup
       .string()
       .required('From date is required')
-      .test('minToday', 'From date can not greter than today', (value) =>
+      .test('minToday', 'From date can not greater than today', (value) =>
         value ? moment(value).isSameOrBefore(moment(), 'day') : true
       ),
     toDate: yup
@@ -70,12 +71,17 @@ const ReportFilter = ({
 
     setApiUrl(searchQuery);
     setPage(1);
+    mutate();
   };
 
   const onFormReset = () => {
     reset({ ...defaultValues });
     setApiUrl('');
   };
+
+  if (!searchFields?.length) {
+    return;
+  }
 
   return (
     <div>
@@ -107,16 +113,28 @@ const ReportFilter = ({
           )}
         </div>
         <div className="form-group me-2 d-flex gap-2">
-          <button type="submit" name="view" className="btn btn-primary px-3">
-            <FaEye style={{ fontSize: '17px', marginTop: -3 }} /> View
-          </button>
-          <button type="submit" name="excel" className="btn btn-success px-3">
-            <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} /> Excel
-          </button>
-          <button type="submit" name="csv" className="btn btn-success px-3">
-            <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
-            CSV
-          </button>
+          <PermissionWrapper componentCode={FlightComponentCode?.View}>
+            <button
+              type="submit"
+              name="view"
+              className="btn btn-primary px-3"
+              disabled={isLoading}>
+              <FaEye style={{ fontSize: '17px', marginTop: -3 }} />
+              {isLoading ? ' Viewing...' : ' View'}
+            </button>
+          </PermissionWrapper>
+
+          <PermissionWrapper componentCode={FlightComponentCode?.DownloadFile}>
+            <button type="submit" name="excel" className="btn btn-success px-3">
+              <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />{' '}
+              Excel
+            </button>
+
+            <button type="submit" name="csv" className="btn btn-success px-3">
+              <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
+              CSV
+            </button>
+          </PermissionWrapper>
           <button
             type="button"
             onClick={onFormReset}
@@ -127,6 +145,12 @@ const ReportFilter = ({
       </form>
     </div>
   );
+};
+
+ReportFilter.propTypes = {
+  searchFields: PropTypes.array,
+  reportDonwloadhandler: PropTypes.func,
+  setApiUrl: PropTypes.func
 };
 
 export default ReportFilter;

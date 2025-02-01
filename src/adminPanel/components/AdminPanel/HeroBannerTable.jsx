@@ -1,5 +1,7 @@
 import React, { Fragment, useState } from 'react';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
@@ -92,17 +94,15 @@ const HeroBannerTable = ({
       headerName: 'Banner Image',
       renderCell: ({ row }) => {
         return row.imageUrl ? (
-          <>
-            <img
-              src={row.imageUrl ?? 'https://via.placeholder.com/1920x456'}
-              alt=""
-              className="rounded d-block table-image-view"
-              width={'100px'}
-              height={'40px'}
-            />
-          </>
+          <img
+            src={row.imageUrl ?? 'https://via.placeholder.com/1920x456'}
+            alt=""
+            className="rounded d-block table-image-view"
+            width={'100px'}
+            height={'40px'}
+          />
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },
@@ -111,17 +111,15 @@ const HeroBannerTable = ({
       headerName: 'Home Ads Image',
       renderCell: ({ row }) => {
         return row?.homeAdsUrl ? (
-          <>
-            <img
-              src={row?.homeAdsUrl ?? 'https://via.placeholder.com/1920x456'}
-              alt=""
-              className="rounded d-block table-image-view"
-              width={'100px'}
-              height={'40px'}
-            />
-          </>
+          <img
+            src={row?.homeAdsUrl ?? 'https://via.placeholder.com/1920x456'}
+            alt=""
+            className="rounded d-block table-image-view"
+            width={'100px'}
+            height={'40px'}
+          />
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },
@@ -150,36 +148,43 @@ const HeroBannerTable = ({
       headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => updateHandler(row?.id)}
-            disabled={id === row?.id}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-edit"></i>
-          </button>
-          <button
-            className={'btn btn-success shadow btn-xs sharp me-1'}
-            title="Make active"
-            disabled={row?.isActive}
-            onClick={() => statusUpdateHandler(row?.id)}>
-            <i
-              className={`${
-                row?.isActive
-                  ? 'fa-solid fa-toggle-on'
-                  : 'fa-solid fa-toggle-off'
-              }`}></i>
-          </button>
-          {deleteLoading && heroBannerId === row?.id ? (
-            <Loader />
-          ) : (
+          <PermissionWrapper componentCode={AdminComponentCode.Update}>
             <button
-              className="btn btn-danger shadow btn-xs sharp"
-              onClick={() => {
-                deleteHandler(row?.id);
-                setHeroBannerId(row?.id);
-              }}>
-              <i className="fa fa-trash"></i>
+              onClick={() => updateHandler(row?.id)}
+              disabled={id === row?.id}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fas fa-edit"></i>
             </button>
-          )}
+          </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.HeroBannerStatusUpdate}>
+            <button
+              className={'btn btn-success shadow btn-xs sharp me-1'}
+              title="Make active"
+              disabled={row?.isActive}
+              onClick={() => statusUpdateHandler(row?.id)}>
+              <i
+                className={`${
+                  row?.isActive
+                    ? 'fa-solid fa-toggle-on'
+                    : 'fa-solid fa-toggle-off'
+                }`}></i>
+            </button>
+          </PermissionWrapper>
+          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+            {deleteLoading && heroBannerId === row?.id ? (
+              <Loader />
+            ) : (
+              <button
+                className="btn btn-danger shadow btn-xs sharp"
+                onClick={() => {
+                  deleteHandler(row?.id);
+                  setHeroBannerId(row?.id);
+                }}>
+                <i className="fa fa-trash"></i>
+              </button>
+            )}
+          </PermissionWrapper>
         </div>
       )
     }

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
+import { getPassengerType } from '../../../../../helpers/utilities';
 
 const OrderForTicketIssue = ({
   orderDetailsInfo = {},
@@ -38,7 +39,8 @@ const OrderForTicketIssue = ({
               <td></td>
               <td className="">
                 <h6 className="font-w600 m-0">
-                  {item?.passengerType} x {item?.count} Traveler
+                  {getPassengerType(item?.passengerType)} x {item?.count}{' '}
+                  Traveler
                 </h6>
                 <p>
                   Base Fare ({item?.count} X{' '}
@@ -85,7 +87,15 @@ const OrderForTicketIssue = ({
                   </strong>
                 </p>
               )}
+
+              {!!orderDetailsInfo?.totalEMIFeesAmount && (
+                <p>
+                  EMI{' '}
+                  {`(${orderDetailsInfo?.emiCustomerChargeRate || 0}% for ${orderDetailsInfo?.emiMonth || 0} Month${orderDetailsInfo?.emiMonth > 1 ? 's' : ''})`}{' '}
+                </p>
+              )}
             </td>
+
             <td className="text-end pe-5">
               <p>{orderDetailsInfo?.subTotal?.toLocaleString('en-IN')}</p>
               <p>
@@ -110,6 +120,14 @@ const OrderForTicketIssue = ({
                   )}
                 </p>
               )}
+
+              {!!orderDetailsInfo?.totalEMIFeesAmount && (
+                <p>
+                  {orderDetailsInfo?.totalEMIFeesAmount?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
             </td>
           </tr>
 
@@ -123,20 +141,18 @@ const OrderForTicketIssue = ({
                 You pay (for {travellerCount}{' '}
                 {travellerCount > 1 ? 'travelers' : 'traveller'})
               </p>
-              {!!totalSavingAmount && (
-                <p className="text-success ps-1">You Save</p>
-              )}
+              <p className="text-success ps-1">You Save</p>
             </td>
 
             <td className="text-end ps-0 pe-4">
               <p className="font-w600 colored-cell pe-4">
                 {orderDetailsInfo?.grandTotal?.toLocaleString('en-IN')}
               </p>
-              {!!totalSavingAmount && (
-                <p className="text-success pe-4">
-                  {totalSavingAmount?.toLocaleString('en-IN')}
-                </p>
-              )}
+              <p className="text-success pe-4">
+                {totalSavingAmount
+                  ? totalSavingAmount?.toLocaleString('en-IN')
+                  : '0'}
+              </p>
             </td>
           </tr>
         </tbody>

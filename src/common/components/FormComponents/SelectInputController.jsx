@@ -16,7 +16,7 @@ const SelectInputController = ({
         <select
           className="form-select"
           id={`input-${name}`}
-          value={value ? value : ''}
+          value={value ?? ''}
           {...field}>
           <option value="" hidden>
             -- Select --

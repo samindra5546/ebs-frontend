@@ -165,7 +165,7 @@ const VisaPackageReport = () => {
 
     const reqBody = {
       fromDate: formattedDate(data?.fromDate),
-      toDate: formattedDate(moment(data?.toDate).add(1, 'days').toDate()),
+      toDate: formattedDate(data?.toDate),
       isBookingDate: data?.isBookingDate,
       countryId: reportCountryList,
       visaPackageId: packagesNameList
@@ -204,31 +204,20 @@ const VisaPackageReport = () => {
 
               <div className="col-lg-12 d-flex justify-content-center align-items-center my-5 ps-5">
                 <div>
-                  <div className="form-check form-check-inline cursor-pointer">
-                    <input
-                      className="form-check-input me-0"
-                      type="radio"
-                      value={1}
-                      {...register('reportType')}
-                      defaultChecked
-                      id="inlineRadio1"
-                    />
-                    <label className="form-check-label" htmlFor="inlineRadio1">
-                      Visa Package Details Report
-                    </label>
-                  </div>
-                  <div className="form-check form-check-inline cursor-pointer">
-                    <input
-                      className="form-check-input me-0"
-                      type="radio"
-                      value={2}
-                      {...register('reportType')}
-                      id="inlineRadio2"
-                    />
-                    <label className="form-check-label" htmlFor="inlineRadio2">
-                      Visa Package Summary Report
-                    </label>
-                  </div>
+                  <CustomCheck
+                    type="radio"
+                    hideLabel
+                    radioGap="4"
+                    name="reportType"
+                    control={control}
+                    isRequired
+                    options={[
+                      { label: ' Visa Package Details Report', value: 1 },
+                      { label: '  Visa Package Summary Report', value: 2 }
+                    ]}
+                    isSwitchSingleItem={false}
+                    inlineLabel
+                  />
                 </div>
               </div>
             </div>

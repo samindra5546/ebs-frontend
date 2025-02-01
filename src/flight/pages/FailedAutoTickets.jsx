@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import AdvanceFilter from '../components/Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import FailedAutoTicketsTable from '../components/Flight/FailedAutoTicketsTable';
@@ -33,37 +35,40 @@ const FailedAutoTickets = () => {
   return (
     <Fragment>
       <PageTitle activeMenu="Failed Auto Tickets" motherMenu="Action Center" />
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title">Failed Auto Tickets</h4>
-              <div className="d-flex gap-2 align-items-center">
-                <AdvanceFilterIcon
+
+      <PermissionWrapper componentCode={FlightComponentCode?.View}>
+        <div className="row">
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+                <h4 className="card-title">Failed Auto Tickets</h4>
+                <div className="d-flex gap-2 align-items-center">
+                  <AdvanceFilterIcon
+                    show={show}
+                    handleShow={handleShow}
+                    handleClose={handleClose}
+                  />
+                </div>
+              </div>
+
+              <div className="card-body">
+                <AdvanceFilter
                   show={show}
-                  handleShow={handleShow}
-                  handleClose={handleClose}
+                  setAdvanceSearchQuery={setAdvanceSearchQuery}
+                />
+                <FailedAutoTicketsTable
+                  allFailedAutoTicketData={allFailedAutoTicketData}
+                  allFailedAutoTicketLoading={allFailedAutoTicketLoading}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
                 />
               </div>
             </div>
-
-            <div className="card-body">
-              <AdvanceFilter
-                show={show}
-                setAdvanceSearchQuery={setAdvanceSearchQuery}
-              />
-              <FailedAutoTicketsTable
-                allFailedAutoTicketData={allFailedAutoTicketData}
-                allFailedAutoTicketLoading={allFailedAutoTicketLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-              />
-            </div>
           </div>
         </div>
-      </div>
+      </PermissionWrapper>
     </Fragment>
   );
 };

@@ -7,6 +7,23 @@ import {
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 const CRMCustomerSupportRequests = ({ data = [] }) => {
+  function conditionalIconClassNameRendering(item) {
+    switch (item?.status) {
+      case 'Unassigned':
+        return 'text-warning';
+      case 'InProgress':
+        return 'text-info';
+      case 'OnHold':
+        return 'text-primary';
+      case 'Resolved':
+        return 'text-success';
+      case 'Archived':
+        return 'text-danger';
+      default:
+        return '';
+    }
+  }
+
   return (
     <div>
       <h4 className="fs-4 mb-2">Suppport Information:</h4>
@@ -38,9 +55,9 @@ const CRMCustomerSupportRequests = ({ data = [] }) => {
         </thead>
         {data.length > 0 ? (
           <tbody>
-            {data.map((item = {}, index) => {
+            {data.map((item, index) => {
               return (
-                <tr key={index}>
+                <tr key={index + 1}>
                   <td>{item?.supportCode ?? 'N/A'}</td>
                   <td>
                     {item?.createdDate ? (
@@ -62,8 +79,7 @@ const CRMCustomerSupportRequests = ({ data = [] }) => {
                         target="_blank"
                         className="d-flex gap-2 align-items-center"
                         rel="noreferrer">
-                        View Attachment
-                        <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                        View Attachment<i className="fa-solid fa-arrow-up-right-from-square"></i>
                       </a>
                     ) : (
                       'N/A'
@@ -75,19 +91,7 @@ const CRMCustomerSupportRequests = ({ data = [] }) => {
                     {item?.status ? (
                       <div className="d-flex align-items-center">
                         <i
-                          className={`fa fa-circle ${
-                            item?.status === 'Unassigned'
-                              ? 'text-warning'
-                              : item?.status === 'InProgress'
-                                ? 'text-info'
-                                : item?.status === 'OnHold'
-                                  ? 'text-primary'
-                                  : item?.status === 'Resolved'
-                                    ? 'text-success'
-                                    : item?.status === 'Archived'
-                                      ? 'text-danger'
-                                      : ''
-                          } me-1`}
+                          className={`fa fa-circle ${conditionalIconClassNameRendering(item)} me-1`}
                         />
                         {convertToTitleCase(item?.status)}
                       </div>

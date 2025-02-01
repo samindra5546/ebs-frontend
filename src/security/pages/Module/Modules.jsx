@@ -4,9 +4,12 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
@@ -164,23 +167,27 @@ const Modules = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center h4">
-            <button
-              onClick={() => setModuleId(row?.id)}
-              disabled={row?.id === moduleId}
-              className="btn btn-primary shadow btn-xs sharp me-1">
-              <i className="fas fa-edit"></i>
-            </button>
-            {moduleDeleteLoading && moduleId === row?.id ? (
-              <Loader moduleDeleteLoading />
-            ) : (
+            <PermissionWrapper componentCode={AdminComponentCode.Update}>
               <button
-                className="btn btn-danger shadow btn-xs sharp"
-                onClick={() => {
-                  moduleDeleteHandler(row?.id);
-                }}>
-                <i className="fa fa-trash"></i>
+                onClick={() => setModuleId(row?.id)}
+                disabled={row?.id === moduleId}
+                className="btn btn-primary shadow btn-xs sharp me-1">
+                <i className="fas fa-edit"></i>
               </button>
-            )}
+            </PermissionWrapper>
+            <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+              {moduleDeleteLoading && moduleId === row?.id ? (
+                <Loader moduleDeleteLoading />
+              ) : (
+                <button
+                  className="btn btn-danger shadow btn-xs sharp"
+                  onClick={() => {
+                    moduleDeleteHandler(row?.id);
+                  }}>
+                  <i className="fa fa-trash"></i>
+                </button>
+              )}
+            </PermissionWrapper>
           </div>
         );
       }
@@ -197,55 +204,62 @@ const Modules = () => {
       />
 
       <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {moduleId ? 'Update' : 'Create'} Module
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form
-                  className="form-valide"
-                  action="#"
-                  method="post"
-                  onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
-                  <SimpleFormActions
-                    onFormReset={handleFormReset}
-                    onUpdateReset={() => setFormValues(singleModule)}
-                    isUpdating={!!moduleId}
-                    isLoading={moduleLoading || moduleUpdateLoading}
-                  />
-                </form>
+        <FormPermissionWrapper
+          addComponentCode={AdminComponentCode.Add}
+          updateComponentCode={AdminComponentCode.Update}
+          isUpdating={!!moduleId}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {moduleId ? 'Update' : 'Create'} Module
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    action="#"
+                    method="post"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
+                    <SimpleFormActions
+                      onFormReset={handleFormReset}
+                      onUpdateReset={() => setFormValues(singleModule)}
+                      isUpdating={!!moduleId}
+                      isLoading={moduleLoading || moduleUpdateLoading}
+                    />
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title">Modules List</h4>
-              <TableSearchBar />
-            </div>
-            <div className="card-body">
-              <CustomTable
-                columns={tableColumns}
-                data={allModules?.data}
-                tableLoading={allModulesLoading}
-              />
+        </FormPermissionWrapper>
+        <PermissionWrapper componentCode={AdminComponentCode.View}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+                <h4 className="card-title">Modules List</h4>
+                <TableSearchBar />
+              </div>
+              <div className="card-body">
+                <CustomTable
+                  columns={tableColumns}
+                  data={allModules?.data}
+                  tableLoading={allModulesLoading}
+                />
 
-              <TablePagination
-                totalPages={allModules?.totalPages}
-                totalRecords={allModules?.totalRecords}
-              />
+                <TablePagination
+                  totalPages={allModules?.totalPages}
+                  totalRecords={allModules?.totalRecords}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        </PermissionWrapper>
       </div>
     </Fragment>
   );

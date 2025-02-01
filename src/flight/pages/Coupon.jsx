@@ -3,12 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { isBeforeCurrentDateTime } from '../../utilities/dateFormatter';
 import { validateNumber } from '../../utilities/validationUtils';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
@@ -19,6 +22,7 @@ import { validAndActivationValidationSchemaInject } from '../helpers/commonValid
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
+import { maxTwoDecimalPlaces } from '../../shared/utils/helperUtils';
 
 const Coupon = () => {
   // coupon id setup
@@ -108,7 +112,7 @@ const Coupon = () => {
       .test({
         name: 'is-decimal',
         message: 'Should have at most two decimal places',
-        test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+        test: (val) => maxTwoDecimalPlaces(val)
       }),
     maximumDiscountAmount: yup
       .number()
@@ -119,8 +123,13 @@ const Coupon = () => {
       .test({
         name: 'is-decimal',
         message: 'Should have at most two decimal places',
-        test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+        test: (val) => maxTwoDecimalPlaces(val)
       }),
+    minimumSalesAmount: yup
+      .number()
+      .typeError('The field cannot be left blank.')
+      .required('The field cannot be left blank.')
+      .min(0, 'Minimum Base Price must be greater than or equal to Zero(0).'),
     couponPaymentMethods: yup
       .array()
       .of(
@@ -157,8 +166,8 @@ const Coupon = () => {
       .test(
         'defaultRequired',
         'At least one method should match the Default Payment Method',
-        (value = [], schema) => {
-          return value.some(
+        (value, schema) => {
+          return value?.some(
             (e) => e?.paymentMethodId === schema?.parent?.defaultPaymentMethodId
           );
         }
@@ -186,6 +195,7 @@ const Coupon = () => {
     activationEnd: null,
     couponPaymentMethods: [{}],
     maximumDiscountAmount: null,
+    minimumSalesAmount: null,
     discountRate: null,
     flightType: null,
     defaultPaymentMethodId: null,
@@ -247,6 +257,31 @@ const Coupon = () => {
       required: true
     },
     {
+      name: 'discountRate',
+      label: 'Discount Rate (%)',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'maximumDiscountAmount',
+      label: 'Max Discount Amount',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'minimumSalesAmount',
+      label: 'Min Base Price',
+      required: true,
+      inputProps: {
+        type: 'number',
+        placeholder: 'Enter Minimum Base Price'
+      }
+    },
+    {
       name: 'validFrom',
       label: (
         <>
@@ -258,14 +293,6 @@ const Coupon = () => {
       inputProps: {
         readOnly: isBeforeCurrentDateTime(couponForUpdate?.validFrom),
         min: new Date()
-      }
-    },
-    {
-      name: 'discountRate',
-      label: 'Discount Rate (%)',
-      required: true,
-      inputProps: {
-        type: 'number'
       }
     },
     {
@@ -282,14 +309,7 @@ const Coupon = () => {
         min: watch('validFrom') || new Date()
       }
     },
-    {
-      name: 'maximumDiscountAmount',
-      label: 'Max Discount Amount',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
+
     {
       name: 'activationStart',
       label: (
@@ -304,15 +324,6 @@ const Coupon = () => {
         ),
         min: new Date(),
         max: watch('validFrom')
-      }
-    },
-    {
-      name: 'defaultPaymentMethodId',
-      label: 'Default Payment Method',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: paymentMethodOptions
       }
     },
     {
@@ -340,12 +351,12 @@ const Coupon = () => {
       }
     },
     {
-      name: 'isActive',
-      label: 'Status',
-      controller: SwitchInputController,
+      name: 'defaultPaymentMethodId',
+      label: 'Default Payment Method',
+      required: true,
+      controller: ReactSelectInputController,
       inputProps: {
-        activeText: 'Active',
-        inactiveText: 'Inactive'
+        options: paymentMethodOptions
       }
     },
     {
@@ -362,6 +373,15 @@ const Coupon = () => {
       inputProps: {
         rowNumber: 2
       }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
     }
   ];
 
@@ -373,12 +393,28 @@ const Coupon = () => {
   const setFormValues = (data) => {
     reset(defaultValues);
 
+    const mapCouponBankBinInfos = (bin, paymentMethodBankInfo) => {
+      return paymentMethodBankInfo.find(
+        (item) => item.id === bin?.bankBinInfoId
+      );
+    };
+
+    const mapCouponPaymentMethods = (method, paymentMethodBankInfo) => {
+      return {
+        paymentMethodId: method?.paymentMethodId || '',
+        couponBankBinInfos: method?.couponBankBinInfos?.map((bin) =>
+          mapCouponBankBinInfos(bin, paymentMethodBankInfo)
+        )
+      };
+    };
+
     const payload = {
       validFrom: data?.validFrom,
       validTo: data?.validTo,
       activationStart: data?.activationStart,
       activationEnd: data?.activationEnd,
       maximumDiscountAmount: data?.maximumDiscountAmount ?? '',
+      minimumSalesAmount: data?.minimumSalesAmount ?? '',
       discountRate: data?.discountRate || '',
       flightType: data?.flightType,
       defaultPaymentMethodId: data?.defaultPaymentMethodId,
@@ -387,16 +423,9 @@ const Coupon = () => {
       resourcePath: data?.resourcePath,
       externalLink: data?.externalLink,
       isActive: data?.isActive,
-      couponPaymentMethods: data?.couponPaymentMethods?.map((method) => {
-        return {
-          paymentMethodId: method?.paymentMethodId || '',
-          couponBankBinInfos: method?.couponBankBinInfos?.map((bin) => {
-            return paymentMethodBankInfo.find(
-              (item) => item.id === bin?.bankBinInfoId
-            );
-          })
-        };
-      })
+      couponPaymentMethods: data?.couponPaymentMethods?.map((method) =>
+        mapCouponPaymentMethods(method, paymentMethodBankInfo)
+      )
     };
 
     reset(payload);
@@ -411,109 +440,117 @@ const Coupon = () => {
   return (
     <Fragment>
       <PageTitle activeMenu="Coupon" motherMenu="Promotion" />
-
       <div className="row">
-        <div className="col-lg-12">
-          <div ref={inputFormRef} />
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {couponId ? 'Update' : 'Create'} Coupon
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
+        <FormPermissionWrapper
+          addComponentCode={FlightComponentCode?.Add}
+          updateComponentCode={FlightComponentCode?.Update}
+          isUpdating={!!couponId}>
+          <div className="col-lg-12">
+            <div ref={inputFormRef} />
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {couponId ? 'Update' : 'Create'} Coupon
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
 
-                  <div className="row">
-                    <div>
-                      <hr />
-                    </div>
-                    <div>
-                      <PaymentFormTable
-                        control={control}
-                        watch={watch}
-                        paymentMethodTypeData={paymentMethodOptions}
-                        paymentMethodBankBinInfo={paymentMethodBankInfo}
-                      />
-                      {!!errors?.couponPaymentMethods?.root && (
-                        <p className="text-danger mb-4 mx-2">
-                          {errors?.couponPaymentMethods?.root?.message}
-                        </p>
-                      )}
-                    </div>
+                    <div className="row">
+                      <div>
+                        <hr />
+                      </div>
+                      <div>
+                        <PaymentFormTable
+                          control={control}
+                          watch={watch}
+                          paymentMethodTypeData={paymentMethodOptions}
+                          paymentMethodBankBinInfo={paymentMethodBankInfo}
+                        />
+                        {!!errors?.couponPaymentMethods?.root && (
+                          <p className="text-danger mb-4 mx-2">
+                            {errors?.couponPaymentMethods?.root?.message}
+                          </p>
+                        )}
+                      </div>
 
-                    <div className="col-xl-12">
-                      <div className="form-group ps-2  gap-2">
-                        <div className="ms-auto d-flex gap-1">
-                          {!couponId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={couponCreateLoading}>
-                              {couponCreateLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={updateCouponLoading}>
-                              {updateCouponLoading ? 'Updating...' : 'Update'}
-                            </button>
-                          )}
+                      <div className="col-xl-12">
+                        <div className="form-group ps-2  gap-2">
+                          <div className="ms-auto d-flex gap-1">
+                            {!couponId ? (
+                              <button
+                                type="submit"
+                                className="btn btn-primary"
+                                disabled={couponCreateLoading}>
+                                {couponCreateLoading ? `Saving...` : 'Save'}
+                              </button>
+                            ) : (
+                              <button
+                                type="submit"
+                                className="btn btn-primary"
+                                disabled={updateCouponLoading}>
+                                {updateCouponLoading ? 'Updating...' : 'Update'}
+                              </button>
+                            )}
 
-                          {couponId && (
+                            {couponId && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setFormValues(couponForUpdate);
+                                }}
+                                className="btn btn-info">
+                                Reset
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => {
-                                setFormValues(couponForUpdate);
+                                reset(defaultValues);
+                                setCouponId(null);
                               }}
-                              className="btn btn-info">
-                              Reset
+                              className="btn btn-danger">
+                              {couponId ? 'Cancel' : 'Reset'}
                             </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset(defaultValues);
-                              setCouponId(null);
-                            }}
-                            className="btn btn-danger">
-                            {couponId ? 'Cancel' : 'Reset'}
-                          </button>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </form>
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </FormPermissionWrapper>
 
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Coupons List</h4>
-              <TableSearchBar placeholderText="Enter Coupon Code" />
-            </div>
-            <div className="card-body">
-              <CouponTable
-                data={allCouponsData}
-                dataLoading={allCouponsLoading}
-                page={page}
-                size={size}
-                refetch={refetch}
-                couponId={couponId}
-                setCouponId={setCouponId}
-              />
+        <PermissionWrapper componentCode={FlightComponentCode?.View}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between gap-2">
+                <h4 className="card-title">Coupons List</h4>
+                <TableSearchBar placeholderText="Enter Coupon Code" />
+              </div>
+              <div className="card-body">
+                <CouponTable
+                  data={allCouponsData}
+                  dataLoading={allCouponsLoading}
+                  page={page}
+                  size={size}
+                  refetch={refetch}
+                  couponId={couponId}
+                  setCouponId={setCouponId}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        </PermissionWrapper>
       </div>
     </Fragment>
   );

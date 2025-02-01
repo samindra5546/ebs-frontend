@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import React, { useEffect, useState } from 'react';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -8,12 +8,13 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import ReportFilter from '../../flight/pages/ReportFilter';
 import { dateFormatter } from '../../utilities/dateFormatter';
-import { convertToTitleCase } from '../../utilities/helperUtils';
+import { convertToTitleCase, formatNum } from '../../utilities/helperUtils';
 import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
+import adminPanelAPI from '../helpers/adminPanelAPI';
 
 const PaymentSummaryReport = () => {
   const [queryFilters, setQueryFilters] = useState('');
-  const { page, size, rollbackPageByRecords } = useUrlPagination();
+  const { page, size } = useUrlPagination();
 
   const { data: { data: allServices = [] } = {} } = useQuery([
     '/api/PaymentReceive/GetDropdownForService'
@@ -78,23 +79,33 @@ const PaymentSummaryReport = () => {
     },
     {
       field: 'netinvoiceamount',
-      headerName: 'Total Service Amount'
+      headerName: 'Total Service Amount',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'totalpaidamount',
-      headerName: 'Total Paid'
+      headerName: 'Total Paid',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'totaldueamount',
-      headerName: 'Total Due'
+      headerName: 'Total Due',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'totalsuppliercost',
-      headerName: 'Supplier Payment'
+      headerName: 'Supplier Payment',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'grossmargin',
-      headerName: 'Gross Margin'
+      headerName: 'Gross Margin',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'paymentstatus',
@@ -149,20 +160,18 @@ const PaymentSummaryReport = () => {
   ];
 
   const {
-    data: { data: allPaymentData = {} } = {},
-    isLoading: allCodPaymentLoading
-  } = useQuery(
-    [
-      `/api/PaymentReceive/GetPaymentSummaryReport?PageNumber=${page}&PageSize=${size}&${queryFilters}`,
-      queryFilters
-    ],
-    {
-      enabled: !!queryFilters,
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
-      }
-    }
+    mutate,
+    isLoading: allCodPaymentLoading,
+    data: { data: { data: allPaymentData = {} } = {} } = {}
+  } = useMutation(() =>
+    adminPanelAPI.get(
+      `/api/PaymentReceive/GetPaymentSummaryReport?PageNumber=${page}&PageSize=${size}&${queryFilters}`
+    )
   );
+
+  useEffect(() => {
+    !!queryFilters && mutate();
+  }, [page, size, mutate]);
 
   return (
     <div>
@@ -176,8 +185,8 @@ const PaymentSummaryReport = () => {
           <ReportFilter
             searchFields={searchFields}
             reportDonwloadhandler={reportDonwloadhandler}
-            apiUrl={queryFilters}
             setApiUrl={setQueryFilters}
+            mutate={mutate}
           />
         </div>
         {queryFilters && (

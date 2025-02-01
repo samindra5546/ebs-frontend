@@ -3,20 +3,26 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { scrollToForm } from '../../utilities/helperUtils';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import TripDetailsInputs from '../components/Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../components/Common/TripDetailsRemarksStatus';
 import DynamicDiscountInputExtras from '../components/Flight/DynamicDiscount/DynamicDiscountInputExtras';
 import DynamicDiscountTable from '../components/Flight/DynamicDiscount/DynamicDiscountTable';
+import PromoCodeModal from '../components/Flight/DynamicDiscount/PromoCodeModal';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../components/SharedLayouts/Toaster';
 import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
 import flightAPI from '../helpers/flightAPI';
+import { showSubmitButtonText } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
+import { maxTwoDecimalPlaces } from '../../shared/utils/helperUtils';
 
 const FLAG_TYPES = ['None', 'All', 'Only', 'AllExcept'];
 const REQUIRED_FLAG_TYPES = ['Only', 'AllExcept'];
@@ -126,7 +132,7 @@ const dynamicDiscountSchema = yup.object().shape({
     .test({
       name: 'is-decimal',
       message: 'Should have at most two decimal places',
-      test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+      test: (val) => maxTwoDecimalPlaces(val)
     }),
   maximumDiscountAmount: yup
     .number()
@@ -137,9 +143,10 @@ const dynamicDiscountSchema = yup.object().shape({
     .test({
       name: 'is-decimal',
       message: 'Should have at most two decimal places',
-      test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+      test: (val) => maxTwoDecimalPlaces(val)
     }),
   isActive: yup.boolean().required('isActive is required'),
+  isPromoCode: yup.boolean().required('Has Promo-Code is required'),
   remarks: yup
     .string()
     .notRequired()
@@ -157,6 +164,8 @@ const dynamicDiscountSchema = yup.object().shape({
 
 const DynamicDiscount = () => {
   const [discountForUpdateId, setDiscountForUpdateId] = useState(null);
+  const [openPromoModal, setOpenPromoModal] = useState(false);
+  const [idForUpdate, setIdForUpdate] = useState(null);
 
   // page and size for pagination
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -168,10 +177,13 @@ const DynamicDiscount = () => {
     return !!activeFields[fieldName];
   };
 
+  const handleOpenPromoModal = () => setOpenPromoModal(true);
+  const handleClosePromoModal = () => setOpenPromoModal(false);
+
   const toggleActiveField = (fieldName, value = null) => {
     setActiveFields((prev) => ({
       ...prev,
-      [fieldName]: value ? value : !activeFields[fieldName]
+      [fieldName]: value || !activeFields[fieldName]
     }));
   };
 
@@ -214,7 +226,7 @@ const DynamicDiscount = () => {
   });
 
   const setFormValues = (data) => {
-    reset()
+    reset();
     const newFormValues = data ?? dynamicDiscountForUpdate;
     setActiveFields({
       'airlines-switch': Boolean(newFormValues?.airlineFlag !== 'None'),
@@ -311,179 +323,197 @@ const DynamicDiscount = () => {
   return (
     <div>
       <PageTitle motherMenu="Dynamic Selection" activeMenu="Discount" />
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Add Dynamic Discount</h4>
-        </div>
-        <div className="card-body">
-          <form onSubmit={handleSubmit(handleFormSubmit)}>
-            <div className="form-validation">
-              {/* Name */}
-              <div className="form-group mb-3 row">
-                <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                  <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
-                    Discount Name
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                </div>
-                <Controller
-                  control={control}
-                  name="name"
-                  defaultValue={''}
-                  render={({ field, fieldState: { error } }) => (
-                    <div className="col-lg-8">
-                      <input
-                        className="form-control"
-                        id="val-name"
-                        name="val-name"
-                        placeholder="Enter Dynamic Discount Name"
-                        {...field}
-                      />
-                      {error && (
-                        <p className="text-danger m-0">{error?.message}</p>
-                      )}
-                    </div>
-                  )}
-                />
-              </div>
-              {/* Code */}
-              <div className="form-group mb-3 row">
-                <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                  <label htmlFor="val-discountCode" className="mb-1 ms-4 ps-1">
-                    Discount Code
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                </div>
-                <Controller
-                  control={control}
-                  name="discountCode"
-                  defaultValue={''}
-                  render={({ field, fieldState: { error } }) => (
-                    <div className="col-lg-8">
-                      <input
-                        className="form-control"
-                        id="val-discountCode"
-                        name="val-discountCode"
-                        placeholder="Enter Dynamic Discount Code"
-                        {...field}
-                      />
-                      {error && (
-                        <p className="text-danger m-0">{error?.message}</p>
-                      )}
-                    </div>
-                  )}
-                />
-              </div>
-
-              <div className="form-group mb-3 row">
-                <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                  <label htmlFor="val-description" className="mb-1 ms-4 ps-1">
-                    Description
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                </div>
-                <div className="col-lg-8">
+      <FormPermissionWrapper
+        addComponentCode={FlightComponentCode?.Add}
+        updateComponentCode={FlightComponentCode?.Update}
+        isUpdating={!!dynamicDiscountForUpdate?.id}>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">
+              {dynamicDiscountForUpdate?.id ? 'Update ' : 'Add'} Dynamic
+              Discount
+            </h4>
+          </div>
+          <div className="card-body">
+            <form onSubmit={handleSubmit(handleFormSubmit)}>
+              <div className="form-validation">
+                {/* Name */}
+                <div className="form-group mb-3 row">
+                  <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+                    <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
+                      Discount Name<span className="text-danger">&nbsp;*</span>
+                    </label>
+                  </div>
                   <Controller
                     control={control}
-                    name="description"
+                    name="name"
                     defaultValue={''}
                     render={({ field, fieldState: { error } }) => (
-                      <>
-                        <textarea
-                          className="form-txtarea form-control no-resize"
-                          id="val-description"
-                          name="val-description"
-                          rows="4"
-                          placeholder="Write description"
+                      <div className="col-lg-8">
+                        <input
+                          className="form-control"
+                          id="val-name"
+                          name="val-name"
+                          placeholder="Enter Dynamic Discount Name"
                           {...field}
                         />
-
-                        {!!error && (
+                        {error && (
                           <p className="text-danger m-0">{error?.message}</p>
                         )}
-                      </>
+                      </div>
                     )}
                   />
                 </div>
-              </div>
+                {/* Code */}
+                <div className="form-group mb-3 row">
+                  <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+                    <label
+                      htmlFor="val-discountCode"
+                      className="mb-1 ms-4 ps-1">
+                      Discount Code<span className="text-danger">&nbsp;*</span>
+                    </label>
+                  </div>
+                  <Controller
+                    control={control}
+                    name="discountCode"
+                    defaultValue={''}
+                    render={({ field, fieldState: { error } }) => (
+                      <div className="col-lg-8">
+                        <input
+                          className="form-control"
+                          id="val-discountCode"
+                          name="val-discountCode"
+                          placeholder="Enter Dynamic Discount Code"
+                          {...field}
+                        />
+                        {error && (
+                          <p className="text-danger m-0">{error?.message}</p>
+                        )}
+                      </div>
+                    )}
+                  />
+                </div>
 
-              <TripDetailsInputs
-                control={control}
-                toggleActiveField={toggleActiveField}
-                isFieldActive={isFieldActive}
-              />
+                <div className="form-group mb-3 row">
+                  <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+                    <label htmlFor="val-description" className="mb-1 ms-4 ps-1">
+                      Description<span className="text-danger">&nbsp;*</span>
+                    </label>
+                  </div>
+                  <div className="col-lg-8">
+                    <Controller
+                      control={control}
+                      name="description"
+                      defaultValue={''}
+                      render={({ field, fieldState: { error } }) => (
+                        <>
+                          <textarea
+                            className="form-txtarea form-control no-resize"
+                            id="val-description"
+                            name="val-description"
+                            rows="4"
+                            placeholder="Write description"
+                            {...field}
+                          />
 
-              <hr />
-              <DynamicDiscountInputExtras control={control} />
+                          {!!error && (
+                            <p className="text-danger m-0">{error?.message}</p>
+                          )}
+                        </>
+                      )}
+                    />
+                  </div>
+                </div>
 
-              <TripDetailsRemarksStatus
-                control={control}
-                watch={watch}
-                updateHanderData={dynamicDiscountForUpdate}
-              />
+                <TripDetailsInputs
+                  control={control}
+                  toggleActiveField={toggleActiveField}
+                  isFieldActive={isFieldActive}
+                />
 
-              {/* actions */}
-              <div className="form-group mb-3 row gap-2">
-                <div className="col-lg-10 ms-auto d-flex gap-1">
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    disabled={
-                      isDiscountSubmissionLoading || discountUpdateLoading
-                    }>
-                    {isDiscountSubmissionLoading || discountUpdateLoading
-                      ? 'Loading...'
-                      : dynamicDiscountForUpdate?.id
-                        ? 'Update'
-                        : 'Add'}
-                  </button>
-                  {!!dynamicDiscountForUpdate?.id && (
+                <hr />
+
+                <DynamicDiscountInputExtras control={control} />
+
+                <TripDetailsRemarksStatus
+                  control={control}
+                  watch={watch}
+                  updateHanderData={dynamicDiscountForUpdate}
+                />
+
+                {/* actions */}
+                <div className="form-group mb-3 row gap-2">
+                  <div className="col-lg-10 ms-auto d-flex gap-1">
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={
+                        isDiscountSubmissionLoading || discountUpdateLoading
+                      }>
+                      {showSubmitButtonText({
+                        id: dynamicDiscountForUpdate?.id,
+                        updateLoading: discountUpdateLoading,
+                        createLoading: isDiscountSubmissionLoading
+                      })}
+                    </button>
+                    {!!dynamicDiscountForUpdate?.id && (
+                      <button
+                        type="button"
+                        className="btn btn-info"
+                        onClick={() => handleReset(!discountForUpdateId)}>
+                        Reset
+                      </button>
+                    )}
                     <button
                       type="button"
-                      className="btn btn-info"
-                      onClick={() =>
-                        handleReset(discountForUpdateId ? false : true)
-                      }>
-                      Reset
+                      className="btn btn-danger"
+                      onClick={() => handleReset(true)}>
+                      {dynamicDiscountForUpdate?.id ? 'Cancel' : 'Reset'}
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    className="btn btn-danger"
-                    onClick={() => handleReset(true)}>
-                    {dynamicDiscountForUpdate?.id ? 'Cancel' : 'Reset'}
-                  </button>
+                  </div>
                 </div>
               </div>
+            </form>
+          </div>
+        </div>
+      </FormPermissionWrapper>
+
+      <PermissionWrapper componentCode={FlightComponentCode?.View}>
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+              <h4 className="card-title">Dynamic Discount List</h4>
+              <TableSearchBar />
             </div>
-          </form>
-        </div>
-      </div>
-      <div className="col-lg-12">
-        <div className="card">
-          <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-            <h4 className="card-title">Dynamic Discount List</h4>
-            <TableSearchBar />
+            <div className="card-body">
+              <DynamicDiscountTable
+                handleOpenPromoModal={handleOpenPromoModal}
+                data={allDynamicDiscounts}
+                dataLoading={isAllDynamicDiscountsLoading}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
+                updateHandler={(id) => {
+                  setDiscountForUpdateId(id);
+                  reset();
+                }}
+                setIdForUpdate={setIdForUpdate}
+                refetch={refetchAllDynamicDiscounts}
+                discountForUpdateId={discountForUpdateId}
+                handleDuplicate={handleDuplicate}
+              />
+
+              <PromoCodeModal
+                setIdForUpdate={setIdForUpdate}
+                updateId={idForUpdate}
+                openPromoModal={openPromoModal}
+                handleClosePromoModal={handleClosePromoModal}
+              />
+            </div>
           </div>
-          <div className="card-body">
-            <DynamicDiscountTable
-              data={allDynamicDiscounts}
-              dataLoading={isAllDynamicDiscountsLoading}
-              page={page}
-              setPage={setPage}
-              size={size}
-              setSize={setSize}
-              updateHandler={(id) => {
-                setDiscountForUpdateId(id);
-                reset();
-              }}
-              refetch={refetchAllDynamicDiscounts}
-              discountForUpdateId={discountForUpdateId}
-              handleDuplicate={handleDuplicate}
-            />
-          </div>
         </div>
-      </div>
+      </PermissionWrapper>
     </div>
   );
 };

@@ -46,12 +46,17 @@ const CashFlowTable = ({
     }));
   };
 
-  const removeFromForm = (rowIndex, objectIndex) => {
+  const removeFromForm = (rowIndex, objectIndex, itemId) => {
     const values = getValues(`${rowIndex}`); // Get the array at the specified rowIndex
+    // console.log(`rowIndex: ${rowIndex}`);
+    // console.log(`fieldIndex: ${objectIndex}`);
 
-    if (values && values[objectIndex]) {
+    // console.log(values);
+    // console.log(values[itemId][objectIndex]);
+
+    if (values && values[itemId][objectIndex]) {
       // Unregister all fields for the specific object
-      const fieldsToUnregister = Object.keys(values[objectIndex]).map(
+      const fieldsToUnregister = Object.keys(values[itemId][objectIndex]).map(
         (fieldName) => `${rowIndex}.${objectIndex}.${fieldName}`
       );
 
@@ -60,23 +65,47 @@ const CashFlowTable = ({
       });
 
       // Remove the object from the form data array
-      const updatedArray = values.filter((_, idx) => idx !== objectIndex);
+      const updatedArray = values[itemId]?.filter(
+        (_, idx) => idx !== objectIndex
+      );
 
-      // Update the form data array with the new state
-      setValue(`${rowIndex}`, updatedArray);
+      // If the array is empty after removal, set the value to an empty array
+      if (updatedArray.length === 0) {
+        setValue(`${rowIndex}.${itemId}`, []);
+      } else {
+        // Update the form data array with the new state
+        setValue(`${rowIndex}.${itemId}`, updatedArray);
 
-      // Adjust the field names of the remaining items
-      updatedArray.forEach((item, idx) => {
-        Object.keys(item).forEach((fieldName) => {
-          setValue(`${rowIndex}.${idx}.${fieldName}`, item[fieldName]);
+        // Adjust the field names of the remaining items
+        updatedArray.forEach((item, idx) => {
+          Object.keys(item).forEach((fieldName) => {
+            setValue(
+              `${rowIndex}.${itemId}.${idx}.${fieldName}`,
+              item[fieldName]
+            );
+          });
         });
-      });
+      }
+
+      // // Update the form data array with the new state
+      // setValue(`${rowIndex}`, updatedArray);
+
+      // // Adjust the field names of the remaining items
+      // updatedArray.forEach((item, idx) => {
+      //   Object.keys(item).forEach((fieldName) => {
+      //     setValue(`${rowIndex}.${idx}.${fieldName}`, item[fieldName]);
+      //   });
+      // });
     }
   };
 
   const removeField = (rowIndex, fieldIndex, itemId) => {
+    // console.log(`rowIndex: ${rowIndex}`);
+    // console.log(`fieldIndex: ${fieldIndex}`);
+    // console.log(`itemId: ${itemId}`);
+
     // Remove the form data for the specific field
-    removeFromForm(rowIndex, fieldIndex);
+    removeFromForm(rowIndex, fieldIndex, itemId);
 
     // Update the UI state to reflect the removed item
     setRows((prev) => {
@@ -215,7 +244,8 @@ const CashFlowTable = ({
               {rows[index]?.[item.id]?.map((_, fieldIndex) => (
                 <div
                   className="d-flex gap-3 mt-2 justify-content-evenly"
-                  key={fieldIndex + Math.random().toString(36).substr(2, 9)}>
+                  key={fieldIndex + Math.random().toString(36).substr(2, 9)}
+                  style={{ minWidth: '35rem' }}>
                   <div className="position-relative">
                     <CommonInputFields
                       type={'autocomplete'}
@@ -351,8 +381,8 @@ const CFScoaMap = () => {
     setClearBtnToggle((prev) => !prev);
     notifySuccess(message);
 
-    reset();
     refetch();
+    reset();
     // closeBtn();
   };
 
@@ -384,13 +414,39 @@ const CFScoaMap = () => {
     }
   };
 
+  // const prepareDataToSubmit = (inputData) => {
+  //   const addedItems = [];
+
+  //   Object.keys(inputData).forEach((key) => {
+  //     inputData[key]?.forEach((item) => {
+  //       if (item) {
+  //         const { cashFlowCaptionId, chartOfAccountId } = item[0];
+  //         if (cashFlowCaptionId && chartOfAccountId) {
+  //           addedItems.push({
+  //             cashFlowCaptionId,
+  //             chartOfAccountId
+  //           });
+  //         }
+  //       }
+  //     });
+  //   });
+
+  //   return {
+  //     addedItems,
+  //     deletedItems: deletedRows?.length > 0 ? deletedRows : []
+  //   };
+  // };
+
   const prepareDataToSubmit = (inputData) => {
     const addedItems = [];
 
     Object.keys(inputData).forEach((key) => {
       inputData[key]?.forEach((item) => {
-        if (item) {
+        // Ensure that the item exists and is an array with at least one element
+        if (item && Array.isArray(item) && item[0]) {
           const { cashFlowCaptionId, chartOfAccountId } = item[0];
+
+          // Only add the item if both cashFlowCaptionId and chartOfAccountId are present
           if (cashFlowCaptionId && chartOfAccountId) {
             addedItems.push({
               cashFlowCaptionId,
@@ -449,9 +505,9 @@ const CFScoaMap = () => {
                     method="post"
                     onSubmit={handleSubmit(onSubmit)}>
                     <div
-                    // className="table-responsive "
-                    //   style={tableContainerStyle}
-                    // className="position-relative"
+                      className="table-responsive"
+                      //   style={tableContainerStyle}
+                      // className="position-relative"
                     >
                       <table
                         className="table table-responsive table-striped"
@@ -461,8 +517,12 @@ const CFScoaMap = () => {
                           <tr>
                             <th className="p-2 text-white">Particular</th>
                             <th className="p-2 text-white">Details</th>
-                            <th className="p-2 text-white text-wrap">Sub Ledger Code</th>
-                            <th className="p-2 text-white text-wrap">Sub Ledger Name</th>
+                            <th className="p-2 text-white text-wrap">
+                              Sub Ledger Code
+                            </th>
+                            <th className="p-2 text-white text-wrap">
+                              Sub Ledger Name
+                            </th>
                           </tr>
                         </thead>
 

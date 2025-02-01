@@ -4,6 +4,8 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import RichTextEditorController from '../../common/components/FormComponents/RichTextEditorController';
@@ -11,6 +13,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
@@ -49,9 +52,7 @@ const B2CService = () => {
     refetch,
     data: allB2CService = {}
   } = useQuery(
-    [
-      `/api/B2CService/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
-    ],
+    [`/api/B2CService/GetAll?Name=${searchParam}`],
 
     {
       onSuccess: ({ data = {} }) => {
@@ -258,7 +259,8 @@ const B2CService = () => {
       activeFeaturedIconImage:
         typeof data.activeFeaturedIconImage === 'object'
           ? data.activeFeaturedIconImage
-          : null
+          : null,
+      isactiveFeaturedIconDeleted: !data.activeFeaturedIconImage
     };
 
     if (b2cServiceId) {
@@ -376,75 +378,83 @@ const B2CService = () => {
       />
 
       <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {b2cServiceId ? 'Update' : 'Create'} B2C-Service
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
+        <FormPermissionWrapper
+          addComponentCode={AdminComponentCode.Add}
+          updateComponentCode={AdminComponentCode.Update}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {b2cServiceId ? 'Update' : 'Create'} B2C-Service
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
 
-                  <div className="row form-group">
-                    <div className="col-xl-12">
-                      {/* Description input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-xl-2 col-form-label"
-                          htmlFor="description">
-                          Description
-                        </label>
-                        <div className="col-xl-9">
-                          <RichTextEditorController
-                            control={control}
-                            name="description"
-                          />
+                    <div className="row form-group">
+                      <div className="col-xl-12">
+                        {/* Description input */}
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-xl-2 col-form-label"
+                            htmlFor="description">
+                            Description
+                          </label>
+                          <div className="col-xl-9">
+                            <RichTextEditorController
+                              control={control}
+                              name="description"
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                  <SimpleFormActions
-                    onFormReset={() => {
-                      reset();
-                      setB2cServiceId('');
-                    }}
-                    onUpdateReset={() => singleDataRefetch()}
-                    isUpdating={b2cServiceId}
-                    isLoading={
-                      b2cServiceAddMutateLoading || b2cServiceUpdateLoading
-                    }
-                  />
-                </form>
+                    <SimpleFormActions
+                      onFormReset={() => {
+                        reset();
+                        setB2cServiceId('');
+                      }}
+                      onUpdateReset={() => singleDataRefetch()}
+                      isUpdating={b2cServiceId}
+                      isLoading={
+                        b2cServiceAddMutateLoading || b2cServiceUpdateLoading
+                      }
+                    />
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </FormPermissionWrapper>
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title">B2C-Service List</h4>
-              <TableSearchBar />
+          <PermissionWrapper componentCode={AdminComponentCode.View}>
+            <div className="card">
+              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+                <h4 className="card-title">B2C-Service List</h4>
+                <TableSearchBar />
+              </div>
+              <div className="card-body">
+                <B2CServiceTable
+                  data={allB2CService}
+                  dataLoading={allB2CServiceLoading}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  setId={setB2cServiceId}
+                  refetch={refetch}
+                  b2cServiceId={b2cServiceId}
+                />
+              </div>
             </div>
-            <div className="card-body">
-              <B2CServiceTable
-                data={allB2CService?.data}
-                dataLoading={allB2CServiceLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                setId={setB2cServiceId}
-                refetch={refetch}
-                b2cServiceId={b2cServiceId}
-              />
-            </div>
-          </div>
+          </PermissionWrapper>
         </div>
       </div>
     </Fragment>

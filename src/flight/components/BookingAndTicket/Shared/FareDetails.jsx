@@ -1,9 +1,27 @@
+import { useState } from 'react';
 import { getPassengerType } from '../../../helpers/utilities';
+import InvoicePreview from '../AllTickets/AllTickets/Popups/InvoicePreview';
 
 const FareDetails = ({ ticket = {} }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedInvoiceTypeId, setSelectedInvoiceTypeId] = useState(null);
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
+
   const segregateChildType =
     ticket?.eTicketHistoryFareDetails?.some((pax) => pax.type === 'CHD') &&
     ticket?.eTicketHistoryFareDetails?.some((pax) => pax.type === 'CNN');
+
+  const totalAdjustmentAmountsLength = ticket?.totalAdjustmentAmounts?.length;
+
+  const totalAdjustmentAmounts = ticket?.totalAdjustmentAmounts?.sort(
+    (a, b) => a?.id - b?.id
+  );
+
+  const currBookingId = ticket?.bookingId;
+  const linkStyle = {
+    textDecoration: 'underline',
+    textUnderlineOffset: '2px'
+  };
 
   return (
     <div className=" table-responsive">
@@ -22,7 +40,7 @@ const FareDetails = ({ ticket = {} }) => {
           </tr>
           {ticket?.eTicketHistoryFareDetails?.map((fare, index) => {
             return (
-              <tr className="" key={index}>
+              <tr className="" key={index + 1}>
                 <td>{index + 1}</td>
                 <td>{getPassengerType(fare?.type, segregateChildType)}</td>
                 <td>{fare?.count}</td>
@@ -43,34 +61,14 @@ const FareDetails = ({ ticket = {} }) => {
           })}
           <tr className="">
             <td colSpan={6}></td>
-            <td className="title">Sub Total</td>
+            <td className="title">Air Fare</td>
             <td className="title text-end">
-              {' '}
               {ticket?.totalGrossSellingPrice?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">
             <td colSpan={6}></td>
-            <td>Travel Insurance</td>
-            <td className="text-end">
-              {ticket?.totalInsuranceAmount?.toLocaleString('en-IN') ?? 0}
-            </td>
-          </tr>
-          <tr className="">
-            <td colSpan={6}></td>
-            <td>Platform Fees</td>
-            <td className="text-end">
-              {ticket?.totalPlatformFeesAmount?.toLocaleString('en-IN') ?? 0}
-            </td>
-          </tr>
-          {/* <tr className="">
-            <td colSpan={6}></td>
-            <td>Gateway Charge</td>
-            <td>{ticket?.totalGatewayCharge?.toLocaleString('en-IN') ?? 0}</td>
-          </tr> */}
-          <tr className="">
-            <td colSpan={6}></td>
-            <td>Coupon (-)</td>
+            <td>Coupon Discount (-)</td>
             <td className="text-end">
               {ticket?.totalCouponAmount?.toLocaleString('en-IN') ?? 0}
             </td>
@@ -91,11 +89,84 @@ const FareDetails = ({ ticket = {} }) => {
           </tr>
           <tr className="">
             <td colSpan={6}></td>
+            <td>Travel Insurance</td>
+            <td className="text-end">
+              {ticket?.totalInsuranceAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
+            <td>
+              EMI
+              {!!ticket?.emiCustomerChargeRate &&
+                ` (${ticket?.emiCustomerChargeRate}% for ${ticket?.emiMonth} Month)`}
+            </td>
+            <td className="text-end">
+              {ticket?.totalEMIFeesAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
+            <td>Convenience Fees</td>
+            <td className="text-end">
+              {ticket?.totalPlatformFeesAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
             <td className="title">Grand Total</td>
             <td className="title text-end">
               {ticket?.totalCustomerReceivable?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
+          {totalAdjustmentAmountsLength > 0 &&
+            totalAdjustmentAmounts?.map((totalAdjustment, index) => (
+              <tr key={index}>
+                <td colSpan={6}></td>
+                <td>
+                  <button
+                    className="bg-transparent py-1"
+                    onClick={() => {
+                      setSelectedInvoiceId(totalAdjustment?.id);
+                      setSelectedInvoiceTypeId(totalAdjustment?.invoiceTypeId);
+                      setIsOpen(true);
+                    }}>
+                    {totalAdjustment?.invoiceType}{' '}
+                    <span className="" style={linkStyle}>
+                      {' '}
+                      ({totalAdjustment?.invoiceNumber})
+                    </span>
+                  </button>
+                </td>
+                <td className="text-end">
+                  {totalAdjustment?.totalAmount?.toLocaleString('en-IN') ?? 0}
+                </td>
+              </tr>
+            ))}
+
+          <InvoicePreview
+            open={isOpen}
+            handleClose={() => {
+              setSelectedInvoiceId(null);
+              setSelectedInvoiceTypeId(null);
+              setIsOpen(false);
+            }}
+            bookingInvoiceId={selectedInvoiceId}
+            invoiceTypeId={selectedInvoiceTypeId}
+          />
+
+          {!!ticket?.totalUpdatedCustomerReceivable &&
+            totalAdjustmentAmountsLength > 0 && (
+              <tr className="">
+                <td colSpan={6}></td>
+                <td className="title">Grand Total (Adjusted)</td>
+                <td className="title text-end">
+                  {ticket?.totalUpdatedCustomerReceivable?.toLocaleString(
+                    'en-IN'
+                  ) ?? 0}
+                </td>
+              </tr>
+            )}
         </tbody>
       </table>
     </div>

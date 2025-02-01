@@ -46,7 +46,7 @@ export const ChildPolicySetup = () => {
       policyTitle: yup
         .string()
         .trim()
-        .required('Policy name is required')
+        .required('Child Policy title is required')
         .max(100, 'Policy name should be less than 100 characters'),
       policyDescription: yup.string().trim(),
       policyTypeField: yup.string().required('Policy type is required'),
@@ -204,17 +204,14 @@ export const ChildPolicySetup = () => {
                         </div>
 
                         <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
+                          <CustomInput
+                            hideLabel={true}
+                            fieldCls={'col-lg-12'}
+                            control={control}
+                            name="policyTitle"
                             placeholder="Enter Child Policy Title"
-                            {...register('policyTitle')}
+                            type="text"
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.policyTitle?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                       <div className="form-group mb-3 row">

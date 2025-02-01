@@ -20,6 +20,7 @@ import { AutoComplete } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import formatDate from '../../../utils/formatDate';
 import AccDatePickerController from '../../common/AccDatePickerController';
+import useAccessPermission from '../../../hooks/useAccessPermission';
 
 export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // All Use State ...
@@ -77,6 +78,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     chartofAccountId: data?.setChartOfIdchartofAccountId || ''
   };
 
+  const { hasUpdatePermission, hasAddPermission } = useAccessPermission();
+
   // here use React.Hook.UseForm  *************
   const {
     handleSubmit,
@@ -93,10 +96,14 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // API.GetLastYear
   const {
     data: lastYearData,
-    isLoading: lastYearLoading,
-    isError: lastYearError,
+    // isLoading: lastYearLoading,
+    // isError: lastYearError,
     refetch: GetLastYearRefetch
-  } = useGET(API.GetLastYear);
+  } = useGET(
+    API.GetLastYear,
+    null,
+    hasUpdatePermission || hasAddPermission ? true : false
+  );
 
   const handleEndDateChange = useCallback((date) => {
     const endDate = new Date(date);
@@ -482,14 +489,14 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
             </div>
           </div>
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <button type="submit" className="btn btn-primary mt-2">
-              {id ? 'Update' : 'Submit'}
-            </button>
             <div
               className="btn btn-danger mt-2 align-items-center d-flex"
               onClick={() => handleClear()}>
               Clear
             </div>
+            <button type="submit" className="btn btn-primary mt-2">
+              {id ? 'Update' : 'Submit'}
+            </button>
           </div>
         </form>
 

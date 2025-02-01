@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
@@ -9,11 +9,14 @@ import DatePickerController from '../../common/components/FormComponents/DatePic
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { prettyDateTime } from '../../utilities/dateFormatter';
+import { formatNum } from '../../utilities/helperUtils';
 import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
+import adminPanelAPI from '../helpers/adminPanelAPI';
 
 const ToBeRefund = () => {
   const [searchQueryFilter, setSearchQueryFilter] = useState('');
@@ -21,16 +24,18 @@ const ToBeRefund = () => {
   const navigate = useNavigate();
 
   const {
-    data: { data: allToBeRefund = {} } = {},
-    isLoading: isAllToBeRefundLoading
-  } = useQuery(
-    [
+    mutate,
+    isLoading: isAllToBeRefundLoading,
+    data: { data: { data: allToBeRefund = {} } = {} } = {}
+  } = useMutation(() =>
+    adminPanelAPI.get(
       `/api/ManualRefund/GetAllToBeRefund?PageNumber=${page}&PageSize=${size}&${searchQueryFilter}`
-    ],
-    {
-      enabled: !!searchQueryFilter
-    }
+    )
   );
+
+  useEffect(() => {
+    !!searchQueryFilter && mutate();
+  }, [page, size, mutate]);
 
   const { data: { data: serviceOptions = [] } = {} } = useQuery([
     '/api/ManualRefund/GetDropdownForService'
@@ -171,15 +176,21 @@ const ToBeRefund = () => {
     },
     {
       field: 'totalserviceamount',
-      headerName: 'Total Service Amount'
+      headerName: 'Total Service Amount',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'totalpaidamount',
-      headerName: 'Total Paid Amount'
+      headerName: 'Total Paid Amount',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'totaldueamount',
-      headerName: 'Total Due Amount'
+      headerName: 'Total Due Amount',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'actions',
@@ -211,21 +222,24 @@ const ToBeRefund = () => {
       title: ' View',
       name: 'view',
       icon: <FaEye style={{ fontSize: '17px', marginTop: -3 }} />,
-      className: 'btn btn-primary px-3'
+      className: 'btn btn-primary px-3',
+      permissionCode: AdminComponentCode.View
     },
     {
       id: 2,
       title: ' Excel',
       name: 'excel',
       icon: <MdFileDownload style={{ fontSize: '17px', marginTop: -3 }} />,
-      className: 'btn btn-success px-3'
+      className: 'btn btn-success px-3',
+      permissionCode: AdminComponentCode.DownloadReport
     },
     {
       id: 3,
       title: ' CSV',
       name: 'csv',
       icon: <MdFileDownload style={{ fontSize: '17px', marginTop: -3 }} />,
-      className: 'btn btn-success px-3'
+      className: 'btn btn-success px-3',
+      permissionCode: AdminComponentCode.DownloadReport
     }
   ];
 
@@ -245,6 +259,7 @@ const ToBeRefund = () => {
             filterButtonText="Search"
             submitActionButtons={submitActionButtons}
             reportDonwloadhandler={reportDonwloadhandler}
+            mutate={mutate}
           />
         </div>
       </div>

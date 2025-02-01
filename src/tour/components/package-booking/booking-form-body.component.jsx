@@ -6,9 +6,14 @@ import {
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import FormLabel from '../../../shared/components/FormLabel';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
-import { CustomDatePicker } from '../../../shared/hook-form-components';
-import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
+import {
+  CustomAdvanceSelect,
+  CustomDatePicker,
+  CustomEditor
+} from '../../../shared/hook-form-components';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import {
   BOOKED_PACKAGES_LIST,
@@ -28,20 +33,19 @@ import {
   getPackageBookingFormSchema,
   getTravelerArray,
   packageBookingFormDefaultValues,
-  resetTourPackageFormFields,
   setPackageBookingForm,
   setTourPackageFormSection
 } from './package-booking-form-state';
 import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
-import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const BookingFormBody = ({
   inquiryId,
   bookingId,
   setSelectedPackage,
-  fetchedFormData
+  fetchedFormData,
+  listPath
 }) => {
   const finalPriceWarningMessageRef = useRef(null);
   const grossMarginWarningMessageRef = useRef(null);
@@ -255,6 +259,10 @@ export const BookingFormBody = ({
     isGeneralPolicyFetchSuccess
   ]);
 
+  useEffect(() => {
+    setValue('tourAudiences', fetchedFormData?.tourAudiences);
+  }, [fetchedFormData?.tourAudiences]);
+
   // Submit Function
   const onSubmit = handleSubmit((data) => {
     const travelerListProcessed = [];
@@ -297,7 +305,7 @@ export const BookingFormBody = ({
       tourDirection: data?.tourDirection,
       packageMode: data?.packageMode,
       travelMode: data?.travelMode,
-      audienceId: data?.packageFor,
+      tourAudiences: data?.tourAudiences,
       journeyDate: data?.journeyDate,
       isHajjUmrahPackage: data?.isHajjUmrah,
       tourDescription: data?.tourDescription,
@@ -426,6 +434,7 @@ export const BookingFormBody = ({
             maxTwoDigitsAfterDecimal({ number: data?.perPersonCost })
             // parseFloat(data?.perPersonCost?.toFixed(2))
           );
+        data?.tourAudiences && setValue('tourAudiences', data?.tourAudiences);
 
         setNonInputVariables((prev) => ({
           ...prev,
@@ -815,9 +824,16 @@ export const BookingFormBody = ({
           <div className="form-validation">
             <div className="row">
               <div className="col-xl-6">
-                {fetchedFormData?.packageCode ? (
+                <AppTourReadonlyInput
+                  data={tourCode ? tourCode : 'Auto Generated Code'}
+                  label="Holiday Code"
+                  // isRequired
+                  dimmed
+                />
+
+                {/* {fetchedFormData?.packageCode ? (
                   <AppTourReadonlyInput
-                    data={tourCode}
+                    data={tourCode ? tourCode : 'Auto Generated Code'}
                     label="Tour Code"
                     isRequired
                     dimmed
@@ -831,7 +847,8 @@ export const BookingFormBody = ({
                         if (!inquiryId) {
                           resetTourPackageFormFields(resetField);
                         }
-                        setValue('tourPackageId', null); // manually clear it
+                        setValue('tourPackageId', null);
+                        setValue('tourAudiences', null);
                       } else {
                         if (e?.__isNew__) {
                           // on custom select/create
@@ -873,12 +890,12 @@ export const BookingFormBody = ({
                     isRequired
                     control={control}
                   />
-                )}
+                )} */}
 
                 {fetchedFormData?.locationId ? (
                   <AppTourReadonlyInput
                     data={inquiryLocation}
-                    label="Tour Location"
+                    label="Holiday Location"
                     isRequired
                     dimmed
                   />
@@ -891,7 +908,7 @@ export const BookingFormBody = ({
                       setValue('inquiryLocation', e?.label);
                     }}
                     fieldName="tourLocation"
-                    label="Tour Location"
+                    label="Holiday Location"
                     items={locations}
                     isRequired
                     control={control}
@@ -907,15 +924,24 @@ export const BookingFormBody = ({
                   control={control}
                 />
 
-                <AppSelectControlled
-                  items={audiences}
-                  name="packageFor"
-                  label="Package For"
-                  placeholder="Select audience"
-                  isRequired
-                  disabled={shouldPackagePropertyFieldBeImmutable()}
-                  control={control}
-                />
+                <div className="mb-3 row">
+                  <div className="col-lg-4">
+                    <FormLabel xl title="Package For" />
+                  </div>
+                  <div className="col-lg-6">
+                    <CustomAdvanceSelect
+                      control={control}
+                      // defaultValue={stepOneData?.suitableFor}
+                      name="tourAudiences"
+                      hideLabel
+                      options={audiences}
+                      isRequired
+                      isMultiSelect
+                      position="3/8"
+                      isDisabled={listPath !== 'generalInquiry' && true}
+                    />
+                  </div>
+                </div>
                 {!nonInputVariables?.isPackageActivityBased ? (
                   <AppInput
                     type="number"
@@ -950,8 +976,8 @@ export const BookingFormBody = ({
               <div className="col-lg-6">
                 <AppInput
                   name="tourName"
-                  label="Tour Name"
-                  placeholder="Enter tour name"
+                  label="Holiday Name"
+                  placeholder="Enter holiday name"
                   isRequired
                   disabled={shouldPackagePropertyFieldBeImmutable()}
                   register={register}
@@ -961,8 +987,8 @@ export const BookingFormBody = ({
                 <AppSelectControlled
                   items={tourDirections}
                   name="tourDirection"
-                  label="Tour Direction"
-                  placeholder="Select tour direction"
+                  label="Holiday Direction"
+                  placeholder="Select holiday direction"
                   isRequired
                   disabled={shouldPackagePropertyFieldBeImmutable()}
                   control={control}
@@ -1019,8 +1045,8 @@ export const BookingFormBody = ({
               <div className="col-xl-12">
                 <AppTextarea
                   name="tourDescription"
-                  label="Tour Highlights"
-                  placeholder="Enter tour description"
+                  label="Holiday Highlights"
+                  placeholder="Enter holiday highlights"
                   rows={5}
                   isRequired
                   twoColumns
@@ -1101,7 +1127,7 @@ export const BookingFormBody = ({
                       <div className="form-validation mt-4">
                         <div className="row fs-5">
                           <div className="col-xl-12 d-flex justify-content-between">
-                            <label>Adult (Age above 12 years)</label>
+                            <label>Adult (12 years and above)</label>
                             <TourSmallCounter
                               setNonInputVariables={setNonInputVariables}
                               nonInputVariables={nonInputVariables}
@@ -1117,7 +1143,7 @@ export const BookingFormBody = ({
 
                           <div className="col-xl-12">
                             <div className="d-flex justify-content-between mt-2">
-                              <label>Child (Age 2 to 12 years)</label>
+                              <label>Child (2 years - under 12 years)</label>
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1191,7 +1217,7 @@ export const BookingFormBody = ({
 
                           <div className="col-xl-12">
                             <div className="d-flex justify-content-between mt-2">
-                              <label>Infant (Age below 2 years)</label>
+                              <label>Infant (Below 2 years)</label>
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1368,7 +1394,7 @@ export const BookingFormBody = ({
                     Other Policy
                   </label>
                   <div className="col-lg-9">
-                    <MyJoditEditor
+                    <CustomEditor
                       value={otherPolicy ?? ''}
                       control={control}
                       name="otherPolicy"
@@ -1807,3 +1833,4 @@ function isNumber(value) {
 
   return false; // for all other cases like undefined or null etc.
 }
+

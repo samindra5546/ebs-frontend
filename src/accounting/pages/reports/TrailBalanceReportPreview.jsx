@@ -15,9 +15,6 @@ import { exportToExcel } from '../../utils/exportToExcel';
 // import TableDataLoader from '../../components/common/TableDataLoader';
 import amountFormatter from '../../utils/other-text';
 import formatTransaction from './transactionHelper';
-
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
 import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
 
 //pdfMake
@@ -29,6 +26,11 @@ import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTa
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from './vfs_fonts';
+import ReportCustomTreeTableV2 from '../../../requisition/pages/ReportCustomTreeTableV2';
+
+pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -118,8 +120,8 @@ const TrailBalanceReportPreview = ({ params }) => {
   const detailDataArr = data?.data?.trialBalanceDetailsTree || [];
   const gtDrAmount = data?.data?.gtDrAmount || null;
   const gtCrAmount = data?.data?.gtCrAmount || null;
-  const gtClosingBalance = data?.data?.gtClosingBalance || null;
-  const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
+  // const gtClosingBalance = data?.data?.gtClosingBalance || null;
+  // const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
 
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
@@ -127,15 +129,15 @@ const TrailBalanceReportPreview = ({ params }) => {
         'Account No': obj?.accountNo,
         'Account Name': obj?.accountName,
         'Dr. Amount':
-          obj?.parentAccountBalance > 0
-            ? obj?.parentAccountBalance
+          obj?.parentAccountBalance >= 0
+            ? amountFormatter(obj?.parentAccountBalance)
             : // ? amountFormatter(obj?.parentAccountBalance)
-              0,
+              amountFormatter(0),
         'Cr. Amount':
           obj?.parentAccountBalance < 0
-            ? Math.abs(obj?.parentAccountBalance)
+            ? amountFormatter(Math.abs(obj?.parentAccountBalance))
             : // ? amountFormatter(Math.abs(obj?.parentAccountBalance))
-              0
+              amountFormatter(0)
       };
     };
 
@@ -143,11 +145,41 @@ const TrailBalanceReportPreview = ({ params }) => {
       return {
         'Account No': obj?.accountNo,
         'Account Name': obj?.accountName,
-        'Opening Balance': obj?.openingBalance,
-        'Total Dr.': obj?.totalDrAmount,
-        'Total Cr.': obj?.totalCrAmount,
-        'Closing Balance': obj?.closingBalance
+        'Opening Balance': (() => {
+          const { amount } = formatTransaction(
+            obj?.accTypeId,
+            obj?.openingBalance
+          );
+          return `${amount}`;
+        })(),
+        'Total Dr.': amountFormatter(Math.abs(obj?.totalDrAmount)),
+        'Total Cr.': amountFormatter(Math.abs(obj?.totalCrAmount)),
+        'Closing Balance': (() => {
+          const { amount } = formatTransaction(
+            obj?.accTypeId,
+            obj?.closingBalance
+          );
+          return `${amount}`;
+        })()
       };
+    };
+
+    const grantTotalRow = {
+      'Account No': '',
+      'Account Name': 'Grand Total:',
+      'Dr. Amount': amountFormatter(Math.abs(data?.data?.drAmmount)),
+      'Cr. Amount': amountFormatter(Math.abs(data?.data?.crAmmount))
+    };
+
+    const detailsGrantTotalRow = {
+      'Account No': '',
+      'Account Name': 'Grand Total:',
+      'Opening Balance': amountFormatter(
+        Math.abs(data?.data?.gtOpeningBalance)
+      ),
+      'Total Dr.': amountFormatter(Math.abs(data?.data?.gtDrAmount)),
+      'Total Cr.': amountFormatter(Math.abs(data?.data?.gtCrAmount)),
+      'Closing Balance': amountFormatter(Math.abs(data?.data?.gtClosingBalance))
     };
 
     exportToExcel(
@@ -156,7 +188,11 @@ const TrailBalanceReportPreview = ({ params }) => {
         ? 'Trial Balance Detail Report'
         : 'Trial Balance Report',
       setIsLoading,
-      reportType === 'details' ? transformDetailProperties : transformProperties
+      reportType === 'details'
+        ? transformDetailProperties
+        : transformProperties,
+      false,
+      reportType === 'details' ? detailsGrantTotalRow : grantTotalRow
     );
   };
 
@@ -455,7 +491,8 @@ const TrailBalanceReportPreview = ({ params }) => {
     [
       { text: `Grand Total`, alignment: 'right', bold: true },
       {
-        text: `${amountFormatter(Math.abs(gtOpeningBalance)) || ''}`,
+        text: ``,
+        // text: `${amountFormatter(Math.abs(gtOpeningBalance)) || ''}`,
         alignment: 'right',
         bold: true
       },
@@ -470,7 +507,8 @@ const TrailBalanceReportPreview = ({ params }) => {
         bold: true
       },
       {
-        text: `${amountFormatter(Math.abs(gtClosingBalance)) || ''}`,
+        text: ``,
+        // text: `${amountFormatter(Math.abs(gtClosingBalance)) || ''}`,
         alignment: 'right',
         bold: true
       }
@@ -692,8 +730,10 @@ const TrailBalanceReportPreview = ({ params }) => {
           summaryText: 'Grand Total',
           columns: detailColumns,
           data: detailTableData,
-          gtClosingBalance: amountFormatter(Math.abs(gtClosingBalance)),
-          gtOpeningBalance: amountFormatter(Math.abs(gtOpeningBalance)),
+          gtClosingBalance: '',
+          gtOpeningBalance: '',
+          // gtClosingBalance: amountFormatter(Math.abs(gtClosingBalance)),
+          // gtOpeningBalance: amountFormatter(Math.abs(gtOpeningBalance)),
           gtCrAmount: amountFormatter(Math.abs(gtCrAmount)),
           gtDrAmount: amountFormatter(Math.abs(gtDrAmount)),
           summaryTextColSpan: accType === 'c' ? 1 : 2
@@ -706,6 +746,56 @@ const TrailBalanceReportPreview = ({ params }) => {
           data: tableData,
           summaryTextColSpan: accType === 'c' ? 1 : 2
         };
+
+  const detailsGeneralColumns2 = [
+    {
+      header: '',
+      accessorKey: 'accNameNav'
+    },
+    {
+      header: 'Particulars',
+      accessorKey: 'accountName',
+      cell: (info) => {
+        const { accountName, accountNo } = info.row.original;
+        return (
+          <div
+          // style={{
+          //   paddingLeft: `${info.row.depth * 1}rem`
+          // }}
+          >
+            {`${accountName} (${accountNo})`}
+          </div>
+        );
+      }
+    },
+    {
+      accessorKey: 'openingBalance',
+      header: () => 'Opening Balance',
+
+      cell: (info) => {
+        const { accTypeId, openingBalance } = info.row.original;
+        return 'Test';
+      }
+    },
+    {
+      accessorKey: 'totalDrAmount',
+      header: () => 'Total Dr.',
+      cell: (info) => amountFormatter(Math.abs(info.getValue()))
+    },
+    {
+      accessorKey: 'totalCrAmount',
+      header: () => 'Total Cr.',
+      cell: (info) => amountFormatter(Math.abs(info.getValue()))
+    },
+    {
+      accessorKey: 'closingBalance',
+      header: () => 'Closing Balance',
+      cell: (info) => {
+        const { accTypeId, closingBalance } = info.row.original;
+        return 'Test';
+      }
+    }
+  ];
 
   return (
     <div>
@@ -824,6 +914,11 @@ const TrailBalanceReportPreview = ({ params }) => {
               {...conditionalProps}
               isTree={accType === 'c' ? false : true}
             />
+
+            {/* <ReportCustomTreeTableV2
+              data={sampleData}
+              columns={detailsGeneralColumns2}
+            /> */}
           </div>
         </div>
       ) : (
@@ -838,4 +933,373 @@ const TrailBalanceReportPreview = ({ params }) => {
 };
 
 export default TrailBalanceReportPreview;
+
+const sampleData = [
+  {
+    accountId: 0,
+    accountNo: '10000',
+    isParent: 'P',
+    accTypeId: 1,
+    accountName: 'Assets',
+    parentAccountNo: null,
+    totalDrAmount: '1424.00',
+    totalCrAmount: '-804.00',
+    closingBalance: '620.00',
+    openingBalance: '0.00',
+    level: '1',
+    subTrees: [
+      {
+        accountId: 0,
+        accountNo: '11000',
+        isParent: 'P',
+        accTypeId: 1,
+        accountName: 'Current Asset',
+        parentAccountNo: '10000',
+        totalDrAmount: '1424.00',
+        totalCrAmount: '-804.00',
+        closingBalance: '620.00',
+        openingBalance: '0.00',
+        level: '2',
+        subTrees: [
+          {
+            accountId: 0,
+            accountNo: '11200',
+            isParent: 'P',
+            accTypeId: 1,
+            accountName: 'Trade and Other Receivables',
+            parentAccountNo: '11000',
+            totalDrAmount: '1424.00',
+            totalCrAmount: '-804.00',
+            closingBalance: '620.00',
+            openingBalance: '0.00',
+            level: '3',
+            subTrees: [
+              {
+                accountId: 0,
+                accountNo: '11201',
+                isParent: 'P',
+                accTypeId: 1,
+                accountName: 'Trade Receivables',
+                parentAccountNo: '11200',
+                totalDrAmount: '801.00',
+                totalCrAmount: '-215.00',
+                closingBalance: '586.00',
+                openingBalance: '0.00',
+                level: '4',
+                subTrees: [
+                  {
+                    accountId: 930,
+                    accountNo: '11201002',
+                    isParent: 'C',
+                    accTypeId: 1,
+                    accountName: 'Accounts Receivables-Overseas',
+                    parentAccountNo: '11201',
+                    totalDrAmount: '801.00',
+                    totalCrAmount: '-215.00',
+                    closingBalance: '586.00',
+                    openingBalance: '0.00',
+                    level: '5',
+                    subTrees: []
+                  }
+                ]
+              },
+              {
+                accountId: 0,
+                accountNo: '11203',
+                isParent: 'P',
+                accTypeId: 1,
+                accountName: 'Segment & PLB Receivables',
+                parentAccountNo: '11200',
+                totalDrAmount: '623.00',
+                totalCrAmount: '-589.00',
+                closingBalance: '34.00',
+                openingBalance: '0.00',
+                level: '4',
+                subTrees: [
+                  {
+                    accountId: 938,
+                    accountNo: '11203001',
+                    isParent: 'C',
+                    accTypeId: 1,
+                    accountName: 'Segment Incentive',
+                    parentAccountNo: '11203',
+                    totalDrAmount: '600.00',
+                    totalCrAmount: '-500.00',
+                    closingBalance: '100.00',
+                    openingBalance: '0.00',
+                    level: '5',
+                    subTrees: []
+                  },
+                  {
+                    accountId: 940,
+                    accountNo: '11203002',
+                    isParent: 'C',
+                    accTypeId: 1,
+                    accountName: 'PLB Incentive',
+                    parentAccountNo: '11203',
+                    totalDrAmount: '23.00',
+                    totalCrAmount: '-89.00',
+                    closingBalance: '-66.00',
+                    openingBalance: '0.00',
+                    level: '5',
+                    subTrees: []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    accountId: 0,
+    accountNo: '20000',
+    isParent: 'P',
+    accTypeId: 2,
+    accountName: 'Liablities',
+    parentAccountNo: null,
+    totalDrAmount: '467.00',
+    totalCrAmount: '-1087.00',
+    closingBalance: '620.00',
+    openingBalance: '0.00',
+    level: '1',
+    subTrees: [
+      {
+        accountId: 0,
+        accountNo: '21000',
+        isParent: 'P',
+        accTypeId: 2,
+        accountName: 'Current Liabilities',
+        parentAccountNo: '20000',
+        totalDrAmount: '467.00',
+        totalCrAmount: '-1087.00',
+        closingBalance: '620.00',
+        openingBalance: '0.00',
+        level: '2',
+        subTrees: [
+          {
+            accountId: 0,
+            accountNo: '21100',
+            isParent: 'P',
+            accTypeId: 2,
+            accountName: 'Trade and Other Payables',
+            parentAccountNo: '21000',
+            totalDrAmount: '467.00',
+            totalCrAmount: '-1087.00',
+            closingBalance: '620.00',
+            openingBalance: '0.00',
+            level: '3',
+            subTrees: [
+              {
+                accountId: 0,
+                accountNo: '21101',
+                isParent: 'P',
+                accTypeId: 2,
+                accountName: 'Trade Payables',
+                parentAccountNo: '21100',
+                totalDrAmount: '467.00',
+                totalCrAmount: '-1087.00',
+                closingBalance: '620.00',
+                openingBalance: '0.00',
+                level: '4',
+                subTrees: [
+                  {
+                    accountId: 1002,
+                    accountNo: '21101001',
+                    isParent: 'C',
+                    accTypeId: 2,
+                    accountName: 'Accounts Payables-Local',
+                    parentAccountNo: '21101',
+                    totalDrAmount: '400.00',
+                    totalCrAmount: '-567.00',
+                    closingBalance: '167.00',
+                    openingBalance: '0.00',
+                    level: '5',
+                    subTrees: [
+                      {
+                        accountId: 1002,
+                        accountNo: '21101001',
+                        isParent: 'C',
+                        accTypeId: 2,
+                        accountName: 'Accounts Payables-Local level 6',
+                        parentAccountNo: '21101',
+                        totalDrAmount: '400.00',
+                        totalCrAmount: '-567.00',
+                        closingBalance: '167.00',
+                        openingBalance: '0.00',
+                        level: '6'
+                      }
+                    ]
+                  },
+                  {
+                    accountId: 1006,
+                    accountNo: '21101003',
+                    isParent: 'C',
+                    accTypeId: 2,
+                    accountName: 'Advance from Customer',
+                    parentAccountNo: '21101',
+                    totalDrAmount: '67.00',
+                    totalCrAmount: '-520.00',
+                    closingBalance: '453.00',
+                    openingBalance: '0.00',
+                    level: '5',
+                    subTrees: []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    accountId: 0,
+    accountNo: '50000',
+    isParent: 'P',
+    accTypeId: 5,
+    accountName: 'Expenses',
+    parentAccountNo: null,
+    totalDrAmount: '300.00',
+    totalCrAmount: '-300.00',
+    closingBalance: '0.00',
+    openingBalance: '0.00',
+    level: '1',
+    subTrees: [
+      {
+        accountId: 0,
+        accountNo: '53000',
+        isParent: 'P',
+        accTypeId: 5,
+        accountName: 'General & Administrative Expenses',
+        parentAccountNo: '50000',
+        totalDrAmount: '200.00',
+        totalCrAmount: '-200.00',
+        closingBalance: '0.00',
+        openingBalance: '0.00',
+        level: '2',
+        subTrees: [
+          {
+            accountId: 0,
+            accountNo: '53002',
+            isParent: 'P',
+            accTypeId: 5,
+            accountName: 'Office Support Cost',
+            parentAccountNo: '53000',
+            totalDrAmount: '200.00',
+            totalCrAmount: '-200.00',
+            closingBalance: '0.00',
+            openingBalance: '0.00',
+            level: '3',
+            subTrees: [
+              {
+                accountId: 1236,
+                accountNo: '53002010',
+                isParent: 'C',
+                accTypeId: 5,
+                accountName: 'Food Bill',
+                parentAccountNo: '53002',
+                totalDrAmount: '200.00',
+                totalCrAmount: '-200.00',
+                closingBalance: '0.00',
+                openingBalance: '0.00',
+                level: '4',
+                subTrees: []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        accountId: 0,
+        accountNo: '54000',
+        isParent: 'P',
+        accTypeId: 5,
+        accountName: 'Finance Cost',
+        parentAccountNo: '50000',
+        totalDrAmount: '0.00',
+        totalCrAmount: '-100.00',
+        closingBalance: '0.00',
+        openingBalance: '0.00',
+        level: '2',
+        subTrees: [
+          {
+            accountId: 0,
+            accountNo: '54001',
+            isParent: 'P',
+            accTypeId: 5,
+            accountName: 'Finance Cost',
+            parentAccountNo: '54000',
+            totalDrAmount: '0.00',
+            totalCrAmount: '-100.00',
+            closingBalance: '0.00',
+            openingBalance: '0.00',
+            level: '3',
+            subTrees: [
+              {
+                accountId: 1300,
+                accountNo: '54001004',
+                isParent: 'C',
+                accTypeId: 5,
+                accountName: 'Cash Back Expense',
+                parentAccountNo: '54001',
+                totalDrAmount: '0.00',
+                totalCrAmount: '-100.00',
+                closingBalance: '0.00',
+                openingBalance: '0.00',
+                level: '4',
+                subTrees: []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        accountId: 0,
+        accountNo: '55000',
+        isParent: 'P',
+        accTypeId: 5,
+        accountName: 'Depreciation & Amortization',
+        parentAccountNo: '50000',
+        totalDrAmount: '100.00',
+        totalCrAmount: '0.00',
+        closingBalance: '0.00',
+        openingBalance: '0.00',
+        level: '2',
+        subTrees: [
+          {
+            accountId: 0,
+            accountNo: '55002',
+            isParent: 'P',
+            accTypeId: 5,
+            accountName: 'Amortization',
+            parentAccountNo: '55000',
+            totalDrAmount: '100.00',
+            totalCrAmount: '0.00',
+            closingBalance: '0.00',
+            openingBalance: '0.00',
+            level: '3',
+            subTrees: [
+              {
+                accountId: 1312,
+                accountNo: '55002003',
+                isParent: 'C',
+                accTypeId: 5,
+                accountName: 'Amortization - OTA HR Software System',
+                parentAccountNo: '55002',
+                totalDrAmount: '100.00',
+                totalCrAmount: '0.00',
+                closingBalance: '0.00',
+                openingBalance: '0.00',
+                level: '4',
+                subTrees: []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+];
 

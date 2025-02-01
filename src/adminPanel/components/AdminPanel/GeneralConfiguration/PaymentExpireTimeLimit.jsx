@@ -6,118 +6,52 @@ import * as yup from 'yup';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
+import { validateAmount } from '../../../../utilities/validationUtils';
 import useAdminPanelCreate from '../../../hooks/useAdminPanelCreate';
 
 const PaymentExpireTimeLimit = () => {
   // schema
+
+  const paymentExpireTimeLimitSchema = yup
+    .number()
+    .typeError('This field is Required')
+    .min(
+      0.01,
+      'Enter a number greater than 0 and up to 720, with up to 2 decimal places'
+    )
+    .max(
+      720,
+      'Enter a number between 0.01 and 720, with up to 2 decimal places'
+    )
+    .test(
+      'valid-range',
+      'Enter a number between 0.01 and 720, with up to 2 decimal places',
+      (value) => {
+        if (value === undefined || value === null) return false;
+        const numericValue = parseFloat(value);
+        // Regex to ensure there are up to two decimal places
+        const isValidDecimalPlaces = /^-?\d+(\.\d{1,2})?$/.test(
+          value.toString()
+        );
+        return (
+          isValidDecimalPlaces && numericValue >= 0.01 && numericValue <= 720
+        );
+      }
+    );
+
   const general_configuration_schema = yup
     .object()
     .shape({
-      flightPaymentExpireTimeLimit: yup
-        .string()
-        .test(
-          'min0Maximum720Max2Decimal',
-          'Enter number must be between 0 to 720 and Maximum 2 digit after decimal',
-          (value) => {
-            if (value) {
-              return value.match(
-                /^(?:0*(?:\d{1,2}(?:\.\d{0,2})?)?|720(?:\.0{1,2})?)$/
-              );
-            }
-            return true;
-          }
-        )
-        .required('This is Required'),
-      flightInvoicePaymentExpireTimeLimit: yup
-        .string()
-        .test(
-          'min0Maximum720Max2Decimal',
-          'Enter number must be between 0 to 720 and Maximum 2 digit after decimal',
-          (value) => {
-            if (value) {
-              return value.match(
-                /^(?:0*(?:\d{1,2}(?:\.\d{0,2})?)?|720(?:\.0{1,2})?)$/
-              );
-            }
-            return true;
-          }
-        )
-        .required('This is Required'),
-      groupFarePaymentExpireTimeLimit: yup
-        .string()
-        .test(
-          'min0Maximum720Max2Decimal',
-          'Enter number must be between 0 to 720 and Maximum 2 digit after decimal',
-          (value) => {
-            if (value) {
-              return value.match(
-                /^(?:0*(?:\d{1,2}(?:\.\d{0,2})?)?|720(?:\.0{1,2})?)$/
-              );
-            }
-            return true;
-          }
-        )
-        .required('This is Required'),
-      greetingExpireTimeLimit: yup
-        .string()
-        .test(
-          'min0Maximum720Max2Decimal',
-          'Enter number must be between 0 to 720 and Maximum 2 digit after decimal',
-          (value) => {
-            if (value) {
-              return value.match(
-                /^(?:0*(?:\d{1,2}(?:\.\d{0,2})?)?|720(?:\.0{1,2})?)$/
-              );
-            }
-            return true;
-          }
-        )
-        .required('This is Required'),
-      insurancePaymentExpireTimeLimit: yup
-        .string()
-        .test(
-          'min0Maximum720Max2Decimal',
-          'Enter number must be between 0 to 720 and Maximum 2 digit after decimal',
-          (value) => {
-            if (value) {
-              return value.match(
-                /^(?:0*(?:\d{1,2}(?:\.\d{0,2})?)?|720(?:\.0{1,2})?)$/
-              );
-            }
-            return true;
-          }
-        )
-        .required('This is Required'),
-      tourPaymentExpireTimeLimit: yup
-        .string()
-        .test(
-          'min0Maximum720Max2Decimal',
-          'Enter number must be between 0 to 720 and Maximum 2 digit after decimal',
-          (value) => {
-            if (value) {
-              return value.match(
-                /^(?:0*(?:\d{1,2}(?:\.\d{0,2})?)?|720(?:\.0{1,2})?)$/
-              );
-            }
-            return true;
-          }
-        )
-        .required('This is Required'),
-      visaPaymentExpireTimeLimit: yup
-        .string()
-        .test(
-          'min0Maximum720Max2Decimal',
-          'Enter number must be between 0 to 720 and Maximum 2 digit after decimal',
-          (value) => {
-            if (value) {
-              return value.match(
-                /^(?:0*(?:\d{1,2}(?:\.\d{0,2})?)?|720(?:\.0{1,2})?)$/
-              );
-            }
-            return true;
-          }
-        )
-        .required('This is Required')
+      flightPaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
+      flightInvoicePaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
+      groupFarePaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
+      greetingExpireTimeLimit: paymentExpireTimeLimitSchema,
+      insurancePaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
+      tourPaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
+      visaPaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
+      minimumEligibleEMIAmount: validateAmount()
+        .min(1, "Minimum Eligible EMI Amount can't be zero")
+        .required('Minimum Eligible EMI Amount is required.')
     })
     .required();
 
@@ -147,31 +81,10 @@ const PaymentExpireTimeLimit = () => {
 
   const setFormValues = (data) => {
     reset();
-    setValue(
-      'flightPaymentExpireTimeLimit',
-      `${data.flightPaymentExpireTimeLimit}`
-    );
-    setValue(
-      'flightInvoicePaymentExpireTimeLimit',
-      data.flightInvoicePaymentExpireTimeLimit
-    );
-    setValue(
-      'groupFarePaymentExpireTimeLimit',
-      `${data.groupFarePaymentExpireTimeLimit}`
-    );
-    setValue('greetingExpireTimeLimit', `${data.greetingExpireTimeLimit}`);
-    setValue(
-      'insurancePaymentExpireTimeLimit',
-      `${data.insurancePaymentExpireTimeLimit}`
-    );
-    setValue(
-      'tourPaymentExpireTimeLimit',
-      `${data.tourPaymentExpireTimeLimit}`
-    );
-    setValue(
-      'visaPaymentExpireTimeLimit',
-      `${data.visaPaymentExpireTimeLimit}`
-    );
+
+    inputFields?.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
   };
 
   // submit form
@@ -190,7 +103,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'flightPaymentExpireTimeLimit',
       label: (
         <>
-          Flight <small className="fs-12"> (Hours)</small>
+          Flight <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -202,7 +115,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'flightInvoicePaymentExpireTimeLimit',
       label: (
         <>
-          Flight Invoice <small className="fs-12"> (Hours)</small>
+          Flight Invoice <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -214,7 +127,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'groupFarePaymentExpireTimeLimit',
       label: (
         <>
-          Group Fare <small className="fs-12"> (Hours)</small>
+          Group Fare <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -226,7 +139,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'greetingExpireTimeLimit',
       label: (
         <>
-          Greeting <small className="fs-12"> (Hours)</small>
+          Greeting <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -238,7 +151,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'tourPaymentExpireTimeLimit',
       label: (
         <>
-          Tour <small className="fs-12"> (Hours)</small>
+          Tour <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -250,7 +163,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'visaPaymentExpireTimeLimit',
       label: (
         <>
-          Visa <small className="fs-12"> (Hours)</small>
+          Visa <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -262,11 +175,19 @@ const PaymentExpireTimeLimit = () => {
       name: 'insurancePaymentExpireTimeLimit',
       label: (
         <>
-          Insurance <small className="fs-12"> (Hours)</small>
+          Insurance <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
         placeholder: 'Enter your value',
+        type: 'number'
+      }
+    },
+    {
+      name: 'minimumEligibleEMIAmount',
+      label: 'Minimum EMI Amount',
+      inputProps: {
+        placeholder: 'Enter Minimum Eligible EMI Amount',
         type: 'number'
       }
     }
@@ -281,7 +202,10 @@ const PaymentExpireTimeLimit = () => {
             </div>
             <div className="card-body">
               <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+                <form
+                  className="form-valide"
+                  onSubmit={handleSubmit(onSubmit)}
+                  noValidate>
                   <SimpleFormBuilder
                     formInputs={inputFields}
                     control={control}

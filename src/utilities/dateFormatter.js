@@ -4,6 +4,10 @@ export const dateFormatter = (date) => {
   return !!date && moment(date).format('DD MMM, YYYY');
 };
 
+export const dateFormatterUTC = (date) => {
+  return !!date && moment.utc(date).format('DD MMM, YYYY');
+};
+
 export const timeFormatter = (date) => {
   return !!date && moment(date?.slice(0, 19)).format('HH:mm');
 };
@@ -71,6 +75,10 @@ export const getCurrentDate = () => {
   return moment().format('YYYY-MM-DD');
 };
 
+export const getLastWeekDate = () => {
+  return moment().subtract(7, 'days').format('YYYY-MM-DD');
+};
+
 export const getSubtractedDate = (days) => {
   const today = new Date();
   return today.setDate(today.getDate() - days + 1); // +1 for today
@@ -101,4 +109,8 @@ export const formatDateWithTime12H = (date) => {
   // Use the desired format string to format the date
   // return moment(date).format('LLL');
   return moment.utc(date).format('DD MMM, YYYY hh:mm A');
+};
+
+export const formatDateOnly = (date) => {
+  return moment(date).format('YYYY-MM-DD');
 };

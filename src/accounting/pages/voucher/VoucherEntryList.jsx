@@ -1,44 +1,60 @@
-import { Fragment, useState } from 'react';
-import { Button, Form, Tabs, Tab } from 'react-bootstrap';
-import { MdModeEditOutline, MdDelete } from 'react-icons/md';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { useQuery } from '@tanstack/react-query';
+import { Fragment, useEffect, useState } from 'react';
+import { Button, Form, Tab, Tabs } from 'react-bootstrap';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
-import { API } from '../../api/endpoints';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonTable from '../../components/common/CommonTable';
-import useExcelDownload from '../../hooks/use-download-excel';
-import useGET from '../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { BsEye } from 'react-icons/bs';
-import CreateVoucherReviewPost from '../../components/voucher/voucherReview/CreateVoucherReviewPost';
-import { useNavigate } from 'react-router-dom';
-import { voucher_entry_route__path } from '../../utilities/pathName';
 import Modal from 'react-bootstrap/Modal';
+import { BsEye } from 'react-icons/bs';
+import { useNavigate } from 'react-router-dom';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import { useUserContext } from '../../../context/UserProvider';
 import {
   notifyError,
   notifySuccess
 } from '../../../flight/components/SharedLayouts/Toaster';
-import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
-import { useUserContext } from '../../../context/UserProvider';
-import CommonModal from '../../components/common/CommonModal';
-import amountFormatter from '../../utils/other-text';
-import formatDate from '../../utils/formatDate';
-import useDelete from '../../hooks/use-delete';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { API } from '../../api/endpoints';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonModal from '../../components/common/CommonModal';
+import CommonTable from '../../components/common/CommonTable';
+import CreateVoucherReviewPost from '../../components/voucher/voucherReview/CreateVoucherReviewPost';
+import useDelete from '../../hooks/use-delete';
+import useExcelDownload from '../../hooks/use-download-excel';
+import useGET from '../../hooks/use-get.hook';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { voucher_entry_route__path } from '../../utilities/pathName';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import formatDate from '../../utils/formatDate';
+import amountFormatter from '../../utils/other-text';
+import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 
 const { VOUCHER_TITLE_TXT, VOUCHER_ENTRY_LIST_TXT, VOUCHER_LIST } =
   BREADCRUMB_TEXT.voucher;
 
 export default function VoucherEntryList() {
+  const {
+    hasViewPermission,
+    hasPermission: hasPostingPermission,
+    hasAddPermission
+  } = useAccessPermission(AccountingComponentCode.VoucherPosting);
+
+  const { hasPermission: hasAllExportPermission } = useAccessPermission(
+    AccountingComponentCode.ExportAllTransactions
+  );
+  const { hasPermission: hasPostedExportPermission } = useAccessPermission(
+    AccountingComponentCode.ExportPostedTransactions
+  );
+
   //table heading
   const headings = [
-    { label: 'TXN No', className: 'w-25', key: 'transNo' },
+    { label: 'Document No', className: 'w-25', key: 'transNo' },
     {
-      label: 'TXN Date',
+      label: 'Document Date',
       className: 'w-25',
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
@@ -109,9 +125,9 @@ export default function VoucherEntryList() {
   ];
 
   const reviewHeadings = [
-    { label: 'TXN No', className: 'w-25', key: 'transNo' },
+    { label: 'Document No', className: 'w-25', key: 'transNo' },
     {
-      label: 'TXN Date',
+      label: 'Document Date',
       className: 'w-25',
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
@@ -133,8 +149,9 @@ export default function VoucherEntryList() {
 
   const [key, setKey] = useState('unpostedTab');
   // const [isView, setIsView] = useState(false);
+  const [isDownloadable, setIsDownloadable] = useState(false);
   const [searchValues, setSearchValues] = useState({});
-  const [searchlayout, setSearchLayout] = useState(false);
+  const [searchLayout, setSearchLayout] = useState(false);
   const [postData, setPostDate] = useState([]);
   const [voucherDetails, setVoucherDetails] = useState([]);
   const [voucherInfo, setVoucherInfo] = useState({});
@@ -159,7 +176,8 @@ export default function VoucherEntryList() {
         ? API.GetPostedList
         : API.GetAllReviewTransaction) +
       `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=false&IsClosingYear=false`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
 
   const { data: { data: usersData = [] } = {} } = useQuery([
@@ -199,25 +217,27 @@ export default function VoucherEntryList() {
     }
   ];
 
-  const alltransaction = API.AllTransactionExport;
-  const allreview = API.AllReviewExport;
-  const postedexport = API.PostedVoucherExport;
+  const allTransaction = API.AllTransactionExport;
+  const allReview = API.AllReviewExport;
+  const postedExport = API.PostedVoucherExport;
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
   const handleExport = () => {
     const apiEndpoint =
       key === 'unpostedTab'
-        ? alltransaction
+        ? allTransaction
         : key === 'postedTab'
-          ? postedexport
-          : allreview;
+          ? postedExport
+          : allReview;
+
     const fileName =
       key === 'unpostedTab'
         ? 'UnpostedData'
         : key === 'postedTab'
           ? 'PostedData'
           : 'ReviewedData';
+
     const searchValue = {
       ...searchValues,
       IsBranchWise: true,
@@ -332,7 +352,8 @@ export default function VoucherEntryList() {
           return true;
         }
         return false;
-      }
+      },
+      componentCode: AccountingComponentCode.Update
     },
     {
       // icon:
@@ -348,7 +369,8 @@ export default function VoucherEntryList() {
           return true;
         }
         return false;
-      }
+      },
+      componentCode: AccountingComponentCode.Delete
     },
     {
       icon: <BsEye color="white" size={16} />,
@@ -386,6 +408,18 @@ export default function VoucherEntryList() {
     setSearchValues(searchQuery);
   };
 
+  const downloadPermissionResolver = () => {
+    if (key === 'unpostedTab' && hasAllExportPermission)
+      setIsDownloadable(true);
+    else if (key !== 'unpostedTab' && hasPostedExportPermission)
+      setIsDownloadable(true);
+    else setIsDownloadable(false);
+  };
+
+  useEffect(() => {
+    downloadPermissionResolver();
+  }, [key]);
+
   return (
     <Fragment>
       <PageTitle
@@ -400,76 +434,83 @@ export default function VoucherEntryList() {
             <CommonCardHeader
               title={'Voucher List'}
               setSearchLayout={setSearchLayout}
-              searchlayout={searchlayout}
+              searchlayout={searchLayout}
               handleExport={handleExport}
-              enableExport
+              enableExport={isDownloadable}
               excelIsLoading={excelLoading}
               handleAdd={handleAddBtn}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
             />
-            {searchlayout && (
+
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={getSearchValues}
                 refetch={refetch}
               />
             )}
+
             {/* posted-unposted-review--list */}
             <div className="card-body">
-              <div>
-                <div className="position-relative">
-                  {key === 'unpostedTab' && (
-                    <Button
-                      variant="success"
-                      className={'position-absolute'}
-                      style={{ right: 2, top: -3 }}
-                      onClick={_handlePostTransaction}>
-                      Post
-                    </Button>
+              {hasViewPermission ? (
+                <div>
+                  {hasPostingPermission && (
+                    <div className="position-relative">
+                      {key === 'unpostedTab' && (
+                        <Button
+                          variant="success"
+                          className={'position-absolute'}
+                          style={{ right: 2, top: -3 }}
+                          onClick={_handlePostTransaction}>
+                          Post
+                        </Button>
+                      )}
+                    </div>
                   )}
-                </div>
 
-                <Tabs
-                  defaultActiveKey="unpostedTab"
-                  id="uncontrolled-tab-example"
-                  className="mb-3"
-                  style={{ fontWeight: 'bold', fontSize: '15px' }}
-                  onSelect={(k) => {
-                    setKey(k);
-                    setVoucherInfo({});
-                    setVoucherDetails([]);
-                    // setIsView(false);
-                  }}>
-                  <Tab eventKey="unpostedTab" title="Unposted List">
-                    <CommonTable
-                      headings={headings}
-                      customModal
-                      data={data?.data}
-                      isLoading={isLoading}
-                      actionIcons={actionIcons}
-                      page={page}
-                      setPage={setPage}
-                      size={size}
-                      setSize={setSize}
-                      refetch={refetch}
-                      checkPermission={true}
-                    />
-                  </Tab>
-                  <Tab eventKey="postedTab" title="Posted List">
-                    <CommonTable
-                      headings={reviewHeadings}
-                      data={data?.data}
-                      isLoading={isLoading}
-                      actionIcons={actionIcons}
-                      page={page}
-                      setPage={setPage}
-                      size={size}
-                      setSize={setSize}
-                      refetch={refetch}
-                      checkPermission={true}
-                      isPosted={true}
-                    />
-                  </Tab>
-                  {/* <Tab eventKey="reviewlist" title="Review List">
+                  <Tabs
+                    defaultActiveKey="unpostedTab"
+                    id="uncontrolled-tab-example"
+                    className="mb-3"
+                    style={{ fontWeight: 'bold', fontSize: '15px' }}
+                    onSelect={(k) => {
+                      setKey(k);
+                      setVoucherInfo({});
+                      setVoucherDetails([]);
+                      // setIsView(false);
+                    }}>
+                    <Tab eventKey="unpostedTab" title="Unposted List">
+                      <CommonTable
+                        headings={headings}
+                        customModal
+                        data={data?.data}
+                        isLoading={isLoading}
+                        actionIcons={actionIcons}
+                        page={page}
+                        setPage={setPage}
+                        size={size}
+                        setSize={setSize}
+                        refetch={refetch}
+                        checkPermission={true}
+                      />
+                    </Tab>
+                    <Tab eventKey="postedTab" title="Posted List">
+                      <CommonTable
+                        headings={reviewHeadings}
+                        data={data?.data}
+                        isLoading={isLoading}
+                        actionIcons={actionIcons}
+                        page={page}
+                        setPage={setPage}
+                        size={size}
+                        setSize={setSize}
+                        refetch={refetch}
+                        checkPermission={true}
+                        isPosted={true}
+                      />
+                    </Tab>
+                    {/* <Tab eventKey="reviewlist" title="Review List">
                     <CommonTable
                       headings={reviewHeadings}
                       data={data?.data}
@@ -483,9 +524,13 @@ export default function VoucherEntryList() {
                       checkPermission={true}
                     />
                   </Tab> */}
-                </Tabs>
-              </div>
+                  </Tabs>
+                </div>
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
+
             <CommonModal onClose={handleClose} show={show} size={'xl'}>
               <Modal.Header closeButton>
                 <Modal.Title>Voucher Details</Modal.Title>

@@ -4,8 +4,10 @@ import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
@@ -50,6 +52,9 @@ export default function B2CUserList() {
       headerName: 'Phone Number'
     },
     {
+      field: 'isDeleted'
+    },
+    {
       field: 'dateOfBirth',
       renderCell: ({ value }) => dateFormatter(value, true)
     },
@@ -76,11 +81,10 @@ export default function B2CUserList() {
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            View image
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+            View image<i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },
@@ -94,58 +98,74 @@ export default function B2CUserList() {
         return (
           <div className="d-flex gap-1 justify-content-center">
             {/* edit action */}
-            <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Edit User Info"
-              onClick={() => {
-                setUserId(row?.id);
-                handleOpenUserUpdateModal();
-              }}
-              disabled={!row?.isActive}>
-              <i className="fas fa-edit"></i>
-            </button>
+            <PermissionWrapper componentCode={AdminComponentCode.Update}>
+              <button
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                title="Edit User Info"
+                onClick={() => {
+                  setUserId(row?.id);
+                  handleOpenUserUpdateModal();
+                }}
+                disabled={!row?.isActive || row?.isDeleted === 'Yes'}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
 
             {/* reset passsword action */}
-            <button
-              className="btn btn-warning shadow btn-xs sharp me-1"
-              title="Reset Password"
-              onClick={() =>
-                passwordResetHandler({
-                  email: row?.email || '',
-                  userName: `${row?.firstName || ''} ${row?.lastName || ''}`
-                })
-              }
-              disabled={!row?.isActive}>
-              <i className="fas fa-key"></i>
-            </button>
+            <PermissionWrapper
+              componentCode={AdminComponentCode.B2CUserResetPassword}>
+              <button
+                className="btn btn-warning shadow btn-xs sharp me-1"
+                title="Reset Password"
+                onClick={() =>
+                  passwordResetHandler({
+                    email: row?.email || '',
+                    userName: `${row?.firstName || ''} ${row?.lastName || ''}`
+                  })
+                }
+                disabled={!row?.isActive || row?.isDeleted === 'Yes'}>
+                <i className="fas fa-key"></i>
+              </button>
+            </PermissionWrapper>
 
             {/* change status action */}
-            <button
-              className={`btn ${
-                row?.isActive ? 'btn-info' : 'btn-danger'
-              } shadow btn-xs sharp me-1`}
-              title="Status"
-              onClick={() =>
-                statusMutationHandler({
-                  userId: row?.id,
-                  userName: `${row?.firstName || ''} ${row?.lastName || ''}`,
-                  currentStatus: row?.isActive
-                })
-              }>
-              {row?.isActive ? (
-                <i className="fas fa-toggle-on"></i>
-              ) : (
-                <i className="fas fa-toggle-off"></i>
-              )}
-            </button>
+            <PermissionWrapper
+              componentCode={AdminComponentCode.B2CUserUpdateStatus}>
+              <button
+                style={{
+                  backgroundColor: row?.isActive ? 'green' : '',
+                  color: 'white'
+                }}
+                className={`btn ${
+                  row?.isActive ? '' : 'btn-danger'
+                } shadow btn-xs sharp me-1`}
+                title={row?.isActive ? 'Active' : 'Inactive'}
+                onClick={() =>
+                  statusMutationHandler({
+                    userId: row?.id,
+                    userName: `${row?.firstName || ''} ${row?.lastName || ''}`,
+                    currentStatus: row?.isActive
+                  })
+                }
+                disabled={row?.isDeleted === 'Yes'}>
+                {row?.isActive ? (
+                  <i className="fas fa-toggle-on"></i>
+                ) : (
+                  <i className="fas fa-toggle-off"></i>
+                )}
+              </button>
+            </PermissionWrapper>
 
             {/* user history action */}
-            <button
-              className={`btn btn-secondary shadow btn-xs sharp`}
-              title="History"
-              onClick={() => navigate(`/b2c-user-list/${row?.id}`)}>
-              <i className="fas fa-clock-rotate-left"></i>
-            </button>
+            <PermissionWrapper
+              componentCode={AdminComponentCode.B2CUserHistory}>
+              <button
+                className={`btn btn-secondary shadow btn-xs sharp`}
+                title="History"
+                onClick={() => navigate(`/b2c-user-list/${row?.id}`)}>
+                <i className="fas fa-clock-rotate-left"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
@@ -221,21 +241,24 @@ export default function B2CUserList() {
       title: ' Filter',
       name: 'view',
       icon: <FaEye style={{ fontSize: '17px', marginTop: -3 }} />,
-      className: 'btn btn-primary px-3'
+      className: 'btn btn-primary px-3',
+      permissionCode: AdminComponentCode.View
     },
     {
       id: 2,
       title: ' Excel',
       name: 'excel',
       icon: <MdFileDownload style={{ fontSize: '17px', marginTop: -3 }} />,
-      className: 'btn btn-success px-3'
+      className: 'btn btn-success px-3',
+      permissionCode: AdminComponentCode.DownloadReport
     },
     {
       id: 3,
       title: ' CSV',
       name: 'csv',
       icon: <MdFileDownload style={{ fontSize: '17px', marginTop: -3 }} />,
-      className: 'btn btn-success px-3'
+      className: 'btn btn-success px-3',
+      permissionCode: AdminComponentCode.DownloadReport
     }
   ];
 
@@ -257,7 +280,7 @@ export default function B2CUserList() {
   async function passwordResetHandler({ email, userName }) {
     if (email) {
       const { isConfirmed } = await Swal.fire({
-        title: `Reset Password ${isUser && 'for ' + userName}?`,
+        title: `Reset Password ${userName.trim().length ? 'for ' + userName : 'for ' + email}?`,
         text: "You won't be able to revert this!",
         icon: 'warning',
         showCancelButton: true,
@@ -270,12 +293,9 @@ export default function B2CUserList() {
     }
   }
 
-  async function statusMutationHandler({ userId, userName, currentStatus }) {
+  async function statusMutationHandler({ userId, currentStatus }) {
     if (userId) {
       const { isConfirmed } = await Swal.fire({
-        title: `Set Status ${currentStatus ? 'In-Active' : 'Active'} ${
-          isUser && 'for ' + userName
-        }?`,
         text: `Are you sure to change the status from ${
           currentStatus ? 'Active' : 'Inactive'
         } to ${currentStatus ? 'Inactive' : 'Active'} ?`,
@@ -310,19 +330,20 @@ export default function B2CUserList() {
             reportDonwloadhandler={reportDonwloadhandler}
           />
         </div>
+        <PermissionWrapper componentCode={AdminComponentCode.View}>
+          <div className="card-body table-container">
+            <CustomTable
+              columns={tableColumns}
+              data={b2cUsersList?.data}
+              tableLoading={b2cUsersListLoading}
+            />
 
-        <div className="card-body table-container">
-          <CustomTable
-            columns={tableColumns}
-            data={b2cUsersList?.data}
-            tableLoading={b2cUsersListLoading}
-          />
-
-          <TablePagination
-            totalPages={b2cUsersList?.totalPages}
-            totalRecords={b2cUsersList?.totalRecords}
-          />
-        </div>
+            <TablePagination
+              totalPages={b2cUsersList?.totalPages}
+              totalRecords={b2cUsersList?.totalRecords}
+            />
+          </div>
+        </PermissionWrapper>
       </div>
 
       {isUser && (

@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, useState } from 'react';
 import Dropzone from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 
@@ -18,43 +18,52 @@ const sizeOfFile = (bytes) => {
   );
 };
 
-function ItemContainer({ children, onDrop, onChange, value, item }) {
-  return (
-    <div className={`position-relative h-100 ${styles['item-container']}`}>
-      {children}
-
-      <button
-        type="button"
-        className={`bg-white ${styles['remove-item-btn']}`}
-        onClick={() => {
-          const _files = value?.filter((file) => file?.path !== item?.path);
-          onDrop(_files, onChange);
-        }}>
-        <i
-          type={'button'}
-          className={`material-icons ${styles['material-icons--ad']}`}>
-          close
-        </i>
-      </button>
-    </div>
-  );
-}
-
 const CustomAttachment = ({
+  fileType = {
+    'image/*': ['.png', '.gif', '.jpeg', '.jpg', '.svg', '.pdf'],
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
+      ['.xlsx'],
+    'application/vnd.ms-excel': [
+      '.xls',
+      '.xlt',
+      '.xlm',
+      '.xla',
+      '.xlc',
+      '.xlw'
+    ],
+    'text/csv': ['.csv', '.tsv']
+  },
+  componentTextLabel = 'Image or PDF or Excel', 
   control,
   lengthInfo,
   widthInfo,
   aspectRatioInfo,
   registerName,
-  multiple,
-  disableClearAddBtn = false
+  multiple = false,
+  disableClearAddBtn = false,
+  customStyle = {}
 }) => {
+  const [duplicateError, setDuplicateError] = useState('');
+
   let prevFiles;
 
-  function onDrop(files, onChange) {
+  function onDrop(files, onChange, value) {
     if (files?.length === 0) {
       onChange(null);
+      setDuplicateError('');
       return;
+    }
+
+    // Check for duplicates
+    const duplicateFiles = files.filter((file) =>
+      value?.some((existingFile) => existingFile.name === file.name)
+    );
+
+    if (duplicateFiles.length > 0) {
+      setDuplicateError('You have already selected: ' + duplicateFiles[0].name);
+      return;
+    } else {
+      setDuplicateError(''); // Clear the error if no duplicates
     }
 
     if (prevFiles) {
@@ -88,23 +97,10 @@ const CustomAttachment = ({
         <Fragment>
           <Dropzone
             disabled={disableClearAddBtn}
-            onDrop={(files) => onDrop(files, onChange)}
+            onDrop={(files) => onDrop(files, onChange, value)}
             noClick
-            accept={{
-              'image/*': ['.png', '.gif', '.jpeg', '.jpg', '.svg', '.pdf'],
-              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
-                ['.xlsx'],
-              'application/vnd.ms-excel': [
-                '.xls',
-                '.xlt',
-                '.xlm',
-                '.xla',
-                '.xlc',
-                '.xlw'
-              ],
-              'text/csv': ['.csv', '.tsv']
-            }}
-            multiple={multiple ?? false}>
+            accept={fileType}
+            multiple={multiple}>
             {({ getRootProps, getInputProps, open }) => (
               <div
                 {...getRootProps({
@@ -112,7 +108,8 @@ const CustomAttachment = ({
                   style: {
                     aspectRatio: aspectRatioInfo,
                     width: widthInfo,
-                    maxHeight: 150
+                    maxHeight: 150,
+                    ...customStyle
                   }
                 })}>
                 <input {...getInputProps()} />
@@ -124,7 +121,7 @@ const CustomAttachment = ({
                     opacity: disableClearAddBtn ? 0.6 : 1
                   }}>
                   <p className="text-primary">
-                    Drag and drop your image/pdf/excel here...
+                  Drag and drop your {componentTextLabel} here...
                   </p>
                   <p
                     className="text-primary "
@@ -134,7 +131,7 @@ const CustomAttachment = ({
                     }}>
                     {lengthInfo}
                     <br />
-                    <span className="px-4">Use Only Image or PDF or Excel</span>
+                    <span className="px-4">Use Only {componentTextLabel}</span>
                   </p>
 
                   <button
@@ -142,7 +139,7 @@ const CustomAttachment = ({
                     type="button"
                     onClick={open}
                     className="btn btn-primary mt-2 choose-image-dzone-btn">
-                    Choose [ Image/PDF/Excel ]
+                    Choose [ {componentTextLabel} ]
                   </button>
                 </div>
                 {/* ) : (
@@ -177,7 +174,7 @@ const CustomAttachment = ({
                 )} */}
 
                 {/* clear all  */}
-                {!disableClearAddBtn
+                {(multiple && !disableClearAddBtn)
                   ? value && (
                       <button
                         type="button"
@@ -192,7 +189,7 @@ const CustomAttachment = ({
                     )
                   : null}
                 {/* add more */}
-                {!disableClearAddBtn
+                {(multiple && !disableClearAddBtn)
                   ? value && (
                       <button
                         type="button"
@@ -209,6 +206,12 @@ const CustomAttachment = ({
             )}
           </Dropzone>
 
+          {/* Duplicate file error message */}
+          {duplicateError && (
+            <p className="text-danger mt-2">{duplicateError}</p>
+          )}
+
+          {/* preview */}
           <div className="mt-3">
             {!!value &&
               typeof value !== 'string' &&
@@ -240,6 +243,7 @@ const CustomAttachment = ({
                 </div>
               ))}
           </div>
+
           {!!errors && (
             <p className="text-danger m-0">{errors[registerName]?.message}</p>
           )}
@@ -250,4 +254,3 @@ const CustomAttachment = ({
 };
 
 export default React.memo(CustomAttachment);
-

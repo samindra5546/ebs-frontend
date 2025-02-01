@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
+import { GroupFareComponentCode } from '../../../../../constants/PermissionComponentCode';
 import CustomTable from '../../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import { dateFormatter } from '../../../../../utilities/dateFormatter';
 import SendPaymentClaimEmail from './SendPaymentClaimEmail';
@@ -56,12 +58,15 @@ const PaymentHistoryList = ({ paymentHistory, paymentHistoryLoading }) => {
         return (
           index === 0 && (
             <div className="d-flex gap-1 justify-content-center">
-              <button
-                className="btn btn-warning shadow btn-xs sharp"
-                title="Send Email"
-                onClick={() => setSelectedRow(row)}>
-                <i className="fas fa-envelope"></i>
-              </button>
+              <PermissionWrapper
+                componentCode={GroupFareComponentCode.PaymentClaimAddEmail}>
+                <button
+                  className="btn btn-warning shadow btn-xs sharp"
+                  title="Send Email"
+                  onClick={() => setSelectedRow(row)}>
+                  <i className="fas fa-envelope"></i>
+                </button>
+              </PermissionWrapper>
             </div>
           )
         );
