@@ -172,7 +172,11 @@ const CRMSupportResponse = () => {
 
   return (
     <div>
-      <PageTitle activeMenu="Support Response" motherMenu="All Support" />
+      <PageTitle
+        activeMenu="Support Response"
+        motherMenu="All Support"
+        isBack
+      />
 
       <PermissionWrapper componentCode={CrmComponentCode.AddSupportResponse}>
         <div className="card">
