@@ -71,7 +71,8 @@ const CRMRequestsAssignedTable = ({
     },
     {
       field: 'serviceName',
-      headerName: <>service</>
+      headerName: <>service</>,
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'supportTypeName',
