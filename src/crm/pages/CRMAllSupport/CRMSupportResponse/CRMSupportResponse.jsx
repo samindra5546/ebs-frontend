@@ -5,9 +5,11 @@ import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import people from '../../../../../src/images/contacts/5.jpg';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import FormInputLabel from '../../../../common/components/FormComponents/FormInputLabel';
 import TextAreaInputController from '../../../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
 import TablePagination from '../../../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
@@ -137,7 +139,7 @@ const CRMSupportResponse = () => {
               <div className="flex-grow-1">
                 <p className="text-justify fs-5">{data?.content}</p>
                 <p>
-                  {data?.adminUserName && data?.adminUserName + ' | '}
+                  {data?.userName && data?.userName + ' | '}
                   {prettyDateTime(data?.sentAt, true)}
                 </p>
               </div>
@@ -149,7 +151,7 @@ const CRMSupportResponse = () => {
               <div className="flex-grow-1">
                 <p className="text-justify fs-5 text-end">{data?.content}</p>
                 <p className="text-end">
-                  {data?.b2CUserName && data?.b2CUserName + ' | '}
+                  {data?.userName && data?.userName + ' | '}
                   {prettyDateTime(data?.sentAt, true)}
                 </p>
               </div>
@@ -172,86 +174,92 @@ const CRMSupportResponse = () => {
     <div>
       <PageTitle activeMenu="Support Response" motherMenu="All Support" />
 
-      <div className="card">
-        <div className="card-header d-flex justify-content-between gap-2">
-          <h4 className="card-title">Support Response</h4>
-        </div>
-        <div className="card-body">
-          <form
-            className="row col-xl-8  form-group"
-            onSubmit={handleSubmit(onSubmit)}>
-            <div className="form-group mb-3 row">
-              <div className="col-lg-4">
-                <FormInputLabel
-                  required
-                  inputName="content"
-                  label="Support Response"
-                />
+      <PermissionWrapper componentCode={CrmComponentCode.AddSupportResponse}>
+        <div className="card">
+          <div className="card-header d-flex justify-content-between gap-2">
+            <h4 className="card-title">Support Response</h4>
+          </div>
+          <div className="card-body">
+            <form
+              className="row col-xl-8  form-group"
+              onSubmit={handleSubmit(onSubmit)}>
+              <div className="form-group mb-3 row">
+                <div className="col-lg-4">
+                  <FormInputLabel
+                    required
+                    inputName="content"
+                    label="Support Response"
+                  />
+                </div>
+                <div className="col-lg-6">
+                  <TextAreaInputController
+                    placeholder={'Enter Your Support Response'}
+                    control={control}
+                    rowNumber={3}
+                    name="content"
+                  />
+                </div>
               </div>
-              <div className="col-lg-6">
-                <TextAreaInputController
-                  placeholder={'Enter Your Support Response'}
-                  control={control}
-                  rowNumber={3}
-                  name="content"
-                />
+              <div className="form-group mb-3 row">
+                <div className="col-lg-4">
+                  <FormInputLabel
+                    inputName="attachmentFile"
+                    label="Support Document"
+                  />
+                </div>
+                <div className="col-lg-6">
+                  <input
+                    className="form-control"
+                    {...register('attachmentFile')}
+                    name="attachmentFile"
+                    type="file"
+                  />
+                  {errors?.attachmentFile?.message && (
+                    <p className="text-danger">
+                      {errors?.attachmentFile?.message}
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
-            <div className="form-group mb-3 row">
-              <div className="col-lg-4">
-                <FormInputLabel
-                  inputName="attachmentFile"
-                  label="Support Document"
-                />
-              </div>
-              <div className="col-lg-6">
-                <input
-                  className="form-control"
-                  {...register('attachmentFile')}
-                  name="attachmentFile"
-                  type="file"
-                />
-                {errors?.attachmentFile?.message && (
-                  <p className="text-danger">
-                    {errors?.attachmentFile?.message}
-                  </p>
-                )}
-              </div>
-            </div>
 
-            <div className="row">
-              <div className="col-lg-4"></div>
-              <div className={'col-lg-2 px-0 ms-3'}>
-                <button type="submit" className="btn btn-primary w-100">
-                  Send
-                </button>
+              <div className="row">
+                <div className="col-lg-4"></div>
+                <div className={'col-lg-2 px-0 ms-3'}>
+                  <button type="submit" className="btn btn-primary w-100">
+                    Send
+                  </button>
+                </div>
+                <div className={'col-lg-2 px-1 ms-1'}>
+                  <button
+                    type="reset"
+                    className="btn btn-danger w-100"
+                    onClick={() => reset()}>
+                    Reset
+                  </button>
+                </div>
               </div>
-              <div className={'col-lg-2 px-1 ms-1'}>
-                <button
-                  type="reset"
-                  className="btn btn-danger w-100"
-                  onClick={() => reset()}>
-                  Reset
-                </button>
-              </div>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
-      </div>
+      </PermissionWrapper>
 
-      <div className="card">
-        <div className="card-header d-flex justify-content-between gap-2">
-          <h4 className="card-title">Support Response View</h4>
+      <PermissionWrapper componentCode={CrmComponentCode.ViewSupportResponse}>
+        <div className="card">
+          <div className="card-header d-flex justify-content-between gap-2">
+            <h4 className="card-title">Support Response View</h4>
+          </div>
+          <div className="card-body">
+            {renderResponseData()}
+
+            {!!supportResponseData?.data?.length && (
+              <TablePagination
+                totalPages={supportResponseData?.totalPages}
+                totalRecords={supportResponseData?.totalRecords}
+              />
+            )}
+          </div>
         </div>
-        <div className="card-body">{renderResponseData()}</div>
-
-        {!!supportResponseData?.data?.length && (
-          <TablePagination
-            totalPages={supportResponseData?.totalPages}
-            totalRecords={supportResponseData?.totalRecords}
-          />
-        )}
-      </div>
+      </PermissionWrapper>
     </div>
   );
 };

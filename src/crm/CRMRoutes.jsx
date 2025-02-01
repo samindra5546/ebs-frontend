@@ -98,7 +98,11 @@ const CRMRoutes = [
     element: <CRMAllSupportRequests />
   },
   {
-    path: 'crm-all-support-requests/:id',
+    path: 'crm-requests-assigned-me/response/:id',
+    element: <CRMSupportResponse />
+  },
+  {
+    path: 'crm-all-support-requests/response/:id',
     element: <CRMSupportResponse />
   },
   {

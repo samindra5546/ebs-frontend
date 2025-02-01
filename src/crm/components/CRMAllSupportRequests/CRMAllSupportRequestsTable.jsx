@@ -157,7 +157,7 @@ const CRMAllSupportRequestsTable = ({
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper
             componentCode={CrmComponentCode?.ViewSupportResponse}>
-            <Link to={`/crm-all-support-requests/${row?.supportId}`}>
+            <Link to={`/crm-all-support-requests/response/${row?.supportId}`}>
               <button
                 className="btn btn-secondary shadow btn-xs sharp me-1"
                 title="Support Response">
