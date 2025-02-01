@@ -103,10 +103,10 @@ const PaymentMethodTable = ({
             Logo
           </th>
           <th scope="col" className="">
-            Payment Gateway Channel
+            Gateway Channel
           </th>
           <th scope="col" className="">
-            Payment Gateway Card Type
+            Gateway Card Type
           </th>
           <th scope="col" className="">
             Gateway Charge Rate
