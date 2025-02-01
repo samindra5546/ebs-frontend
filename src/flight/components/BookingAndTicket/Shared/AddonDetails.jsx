@@ -5,12 +5,14 @@ export default function AddonDetails({ addonsData = [] }) {
   const addOnsInfoWithUniquePassengerNames = addonsData?.reduce(
     (addOns, item) => {
       const {
+        addOnType,
         bookingPassengerName,
         bookingPassengerTicket,
         addOnTypeName,
         amount,
         shortDescription,
         statusName,
+        code,
         ...rest
       } = item;
 
@@ -22,6 +24,7 @@ export default function AddonDetails({ addonsData = [] }) {
 
       if (!passenger) {
         passenger = {
+          addOnTypes: [],
           bookingPassengerName,
           bookingPassengerTicket,
           addOns: [],
@@ -33,9 +36,12 @@ export default function AddonDetails({ addonsData = [] }) {
         addOns?.push(passenger);
       }
 
+      passenger?.addOnTypes?.push(addOnType);
       passenger?.addOns?.push(convertToTitleCase(addOnTypeName) ?? 'N/A');
       passenger?.amounts?.push(amount ?? '');
-      passenger?.shortDescriptions?.push(shortDescription ?? '');
+      passenger?.shortDescriptions?.push(
+        addOnType === 5 ? (code ?? '') : (shortDescription ?? '')
+      );
       passenger?.statuses?.push(statusName ?? '');
       return addOns;
     },

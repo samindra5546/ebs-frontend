@@ -7,10 +7,11 @@ export default function AddOns({ addOnsInfo = [] }) {
     (addOns, item) => {
       const {
         bookingPassengerName,
+        addOnType,
         addOnTypeName,
         amount,
         shortDescription,
-        fullDescription,
+        code,
         ...rest
       } = item;
 
@@ -22,20 +23,21 @@ export default function AddOns({ addOnsInfo = [] }) {
 
       if (!passenger) {
         passenger = {
+          addOnTypes: [],
           bookingPassengerName,
           addOns: [],
           amounts: [],
           shortDescriptions: [],
-          fullDescriptions: [],
           ...rest
         };
         addOns?.push(passenger);
       }
-
+      passenger?.addOnTypes?.push(addOnType);
       passenger?.addOns?.push(convertToTitleCase(addOnTypeName) ?? 'N/A');
       passenger?.amounts?.push(amount ?? '');
-      passenger?.shortDescriptions?.push(shortDescription ?? '');
-      passenger?.fullDescriptions?.push(fullDescription ?? '');
+      passenger?.shortDescriptions?.push(
+        addOnType === 5 ? (code ?? '') : (shortDescription ?? '')
+      );
       return addOns;
     },
     []
