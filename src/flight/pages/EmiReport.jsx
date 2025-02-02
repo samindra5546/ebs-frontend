@@ -308,12 +308,12 @@ const EmiReport = () => {
                                   {prettyDateTime(data?.transactionDate, true)}
                                 </td>
                                 <td>{data?.cardNumber}</td>
-                                <td>{data?.cardholderName}</td>
+                                <td>{data?.cardHolderName}</td>
                                 <td>{data?.tenure}</td>
                                 <td>{data?.transactionAmount}</td>
                                 <td>{data?.approvalCode}</td>
                                 <td>{data?.orderId}</td>
-                                <td>{data?.mobileNo}</td>
+                                <td>{data?.mobileNumber}</td>
                                 <td>{data?.emiChargeTo}</td>
                                 <td>{data?.issuingBank}</td>
                                 <td>{data?.merchantName}</td>

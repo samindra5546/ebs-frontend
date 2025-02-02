@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 .ticket-invoice-container {
   min-width: 800px;
   font-size: 13px;
@@ -100,7 +102,7 @@
 
     background-image: linear-gradient(
       to right,
-      lighten($accent, 30%) 33%,
+      color.adjust($accent, $lightness: 30%) 33%,
       rgba(255, 255, 255, 0) 0%
     );
     background-position: bottom;
@@ -116,13 +118,12 @@
     position: relative;
     background-image: linear-gradient(
       to right,
-      lighten($accent, 30%) 33%,
+      color.adjust($accent, $lightness: 30%) 33%,
       rgba(255, 255, 255, 0) 0%
     );
     background-position: bottom;
     background-size: 18px 1.5px;
     background-repeat: repeat-x;
-
 
     .ticket-header-text {
       position: absolute;
@@ -298,7 +299,7 @@
 
     background-image: linear-gradient(
       to right,
-      lighten($accent, 30%) 33%,
+      color.adjust($accent, $lightness: 30%) 33%,
       rgba(255, 255, 255, 0) 0%
     );
     background-position: bottom;
