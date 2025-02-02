@@ -103,7 +103,7 @@ const locationSetupSchema = yup
           })
       })
       .required('Location image object is required'),
-    pointsOfInterests: yup.array().of(pointOfInterestSchema)
+    pointsOfInterests: yup.array().of(pointOfInterestSchema).nullable().default([])
   })
   .required();
 
