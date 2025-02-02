@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 //common mega-menu styles
 [data-sidebar-style='full'][data-layout='vertical'] .menu-toggle,
 [data-sidebar-style='mini'][data-layout='vertical'] {
@@ -194,39 +196,42 @@
               }
 
               @at-root [data-sibebarbg='color_2']#{&} {
-                border-color: darken($color_pallate_2, 20%);
+                border-color: color.adjust($color_pallate_2, $lightness: -20%);
               }
 
               @at-root [data-sibebarbg='color_3']#{&} {
-                border-color: darken($color_pallate_3, 20%);
+                border-color: color.adjust($color_pallate_3, $lightness: -20%);
               }
 
               @at-root [data-sibebarbg='color_4']#{&} {
-                border-color: darken($color_pallate_4, 20%);
+                border-color: color.adjust($color_pallate_4, $lightness: -20%);
               }
 
               @at-root [data-sibebarbg='color_5']#{&} {
-                border-color: darken($color_pallate_5, 20%);
+                border-color: color.adjust($color_pallate_5, $lightness: -20%);
               }
 
               @at-root [data-sibebarbg='color_6']#{&} {
-                border-color: darken($color_pallate_6, 20%);
+                border-color: color.adjust($color_pallate_6, $lightness: -20%);
               }
 
               @at-root [data-sibebarbg='color_7']#{&} {
-                border-color: darken($color_pallate_7, 20%);
+                border-color: color.adjust($color_pallate_7, $lightness: -20%);
               }
 
               @at-root [data-sibebarbg='color_8']#{&} {
-                border-color: darken($color_pallate_8, 20%);
+                border-color: color.adjust($color_pallate_8, $lightness: -20%);
               }
 
               @at-root [data-sibebarbg='color_9']#{&} {
-                border-color: darken($color_pallate_9, 20%);
+                border-color: color.adjust($color_pallate_9, $lightness: -20%);
               }
 
               @at-root [data-sibebarbg='color_10']#{&} {
-                border-color: darken($color_pallate_10, 20%);
+                border-color: color.adjust(
+                  $color_pallate_10,
+                  $lightness: - 20%
+                );
               }
 
               a {
@@ -258,43 +263,70 @@
                 top: 0;
 
                 @at-root [data-theme-version='dark']#{&} {
-                  background-color: lighten($color: $d-bg, $amount: 3.2%);
+                  background-color: color.adjust($d-bg, $lightness: 3.2%);
                 }
 
                 @at-root [data-sibebarbg='color_2']#{&} {
-                  background-color: darken($color_pallate_2, 10%);
+                  background-color: color.adjust(
+                    $color_pallate_2,
+                    $lightness: -10%
+                  );
                 }
 
                 @at-root [data-sibebarbg='color_3']#{&} {
-                  background-color: darken($color_pallate_3, 10%);
+                  background-color: color.adjust(
+                    $color_pallate_3,
+                    $lightness: -10%
+                  );
                 }
 
                 @at-root [data-sibebarbg='color_4']#{&} {
-                  background-color: darken($color_pallate_4, 10%);
+                  background-color: color.adjust(
+                    $color_pallate_4,
+                    $lightness: -10%
+                  );
                 }
 
                 @at-root [data-sibebarbg='color_5']#{&} {
-                  background-color: darken($color_pallate_5, 10%);
+                  background-color: color.adjust(
+                    $color_pallate_5,
+                    $lightness: -10%
+                  );
                 }
 
                 @at-root [data-sibebarbg='color_6']#{&} {
-                  background-color: darken($color_pallate_6, 10%);
+                  background-color: color.adjust(
+                    $color_pallate_6,
+                    $lightness: -10%
+                  );
                 }
 
                 @at-root [data-sibebarbg='color_7']#{&} {
-                  background-color: darken($color_pallate_7, 10%);
+                  background-color: color.adjust(
+                    $color_pallate_7,
+                    $lightness: -10%
+                  );
                 }
 
                 @at-root [data-sibebarbg='color_8']#{&} {
-                  background-color: darken($color_pallate_8, 10%);
+                  background-color: color.adjust(
+                    $color_pallate_8,
+                    $lightness: -10%
+                  );
                 }
 
                 @at-root [data-sibebarbg='color_9']#{&} {
-                  background-color: darken($color_pallate_9, 10%);
+                  background-color: color.adjust(
+                    $color_pallate_9,
+                    $lightness: -10%
+                  );
                 }
 
                 @at-root [data-sibebarbg='color_10']#{&} {
-                  background-color: darken($color_pallate_10, 10%);
+                  background-color: color.adjust(
+                    $color_pallate_10,
+                    $lightness: -10%
+                  );
                 }
               }
 
