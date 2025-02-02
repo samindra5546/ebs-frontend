@@ -8,6 +8,7 @@ import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
 import TableLoaderSkeleton from '../../../../flight/components/SharedLayouts/TableLoaderSkeleton';
 import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
+import TableEmptyMessage from '../../../../shared/components/table/TableEmptyMessage';
 import useAdminPanelCreate from '../../../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../../../hooks/useAdminPanelDelete';
 import PaymentMethodDraggableItem from './PaymentMethodDraggableItem';
@@ -84,6 +85,39 @@ const PaymentMethodTable = ({
     reorderMutation(payload);
   };
 
+  const renderData = () => {
+    if (dataLoading || reorderLoading) {
+      return <TableLoaderSkeleton rowCount={size} />;
+    }
+
+    if (!data?.data?.length) {
+      return <TableEmptyMessage />;
+    }
+
+    return (
+      <tbody>
+        <DndContext
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}>
+          <SortableContext
+            items={data?.data ?? []}
+            strategy={verticalListSortingStrategy}>
+            {data?.data?.map((paymentMethod, i) => (
+              <PaymentMethodDraggableItem
+                i={i}
+                key={i + 1}
+                paymentMethod={paymentMethod}
+                paymentMethodUpdateHandler={setId}
+                paymentMethodDeleteHandler={paymentMethodDeleteHandler}
+                paymentMethodIdFromParent={id}
+              />
+            ))}
+          </SortableContext>
+        </DndContext>
+      </tbody>
+    );
+  };
+
   return (
     <Table
       responsive
@@ -127,6 +161,9 @@ const PaymentMethodTable = ({
             Is Bank
           </th>
           <th scope="col" className="">
+            Is Default Gateway
+          </th>
+          <th scope="col" className="">
             Status
           </th>
           <th
@@ -137,31 +174,7 @@ const PaymentMethodTable = ({
           </th>
         </tr>
       </thead>
-
-      {dataLoading || reorderLoading ? (
-        <TableLoaderSkeleton rowCount={size} />
-      ) : (
-        <tbody>
-          <DndContext
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}>
-            <SortableContext
-              items={data?.data ?? []}
-              strategy={verticalListSortingStrategy}>
-              {data?.data?.map((paymentMethod, i) => (
-                <PaymentMethodDraggableItem
-                  i={i}
-                  key={i + 1}
-                  paymentMethod={paymentMethod}
-                  paymentMethodUpdateHandler={setId}
-                  paymentMethodDeleteHandler={paymentMethodDeleteHandler}
-                  paymentMethodIdFromParent={id}
-                />
-              ))}
-            </SortableContext>
-          </DndContext>
-        </tbody>
-      )}
+      {renderData()}
     </Table>
   );
 };
