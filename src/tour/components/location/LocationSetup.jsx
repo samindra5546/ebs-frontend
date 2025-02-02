@@ -147,16 +147,16 @@ export const LocationSetup = () => {
   };
 
   const onSubmit = (data) => {
+    // ensure pointsOfInterests is an array even if null
     const { pointsOfInterests = [] } = data;
 
-    // const filteredLocationContents = locationContents.filter(
-    //   (content) => content.position && content.path
-    // );
-
-    const poiImages = pointsOfInterests.reduce((acc, item) => {
-      const content = item?.pointsOfInterestContents || [];
-      return acc.concat(content.map((contentItem) => contentItem?.file));
-    }, []);
+    // safely handle the reduce operation with null check
+    const poiImages = Array.isArray(pointsOfInterests)
+      ? pointsOfInterests.reduce((acc, item) => {
+          const content = item?.pointsOfInterestContents || [];
+          return acc.concat(content.map((contentItem) => contentItem?.file));
+        }, [])
+      : [];
 
     const locationImage = data.locationImage?.file;
 
@@ -165,7 +165,6 @@ export const LocationSetup = () => {
 
     const filteredObject = {
       ...data,
-      // locationContents: filteredLocationContents,
       cityId: data?.cityId?.value
     };
 
@@ -201,9 +200,9 @@ export const LocationSetup = () => {
     };
 
     const cleanedData = {
-      pointsOfInterests: jsonData.pointsOfInterests?.map(
-        removeFilePropertiesFromNestedJson
-      ),
+      pointsOfInterests:
+        jsonData.pointsOfInterests?.map(removeFilePropertiesFromNestedJson) ||
+        [], // fallback to empty array
       // locationImage: jsonData.locationImage
       //   ? removeFileProperties(jsonData.locationImage)
       //   : null,
@@ -254,7 +253,7 @@ export const LocationSetup = () => {
 
   const handlePointsOfInterest = async (pointsOfInterests) => {
     if (!Array.isArray(pointsOfInterests) || pointsOfInterests.length === 0)
-      return null;
+      return []; // return empty array instead of null
 
     setTogglePointOfInterest(true);
 
