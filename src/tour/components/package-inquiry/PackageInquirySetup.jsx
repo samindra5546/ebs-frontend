@@ -102,7 +102,7 @@ export const PackageInquirySetup = () => {
         .required('Name is required')
         .matches(
           /^[a-zA-Z\s.'-]+$/,
-          'Name must contain only English characters'
+          'Name must contain only english characters'
         ),
       customerEmail: yup
         .string()
@@ -113,7 +113,7 @@ export const PackageInquirySetup = () => {
         .string()
         .trim()
         .required('Mobile number is required')
-        .matches(mobileNumberPattern, 'Enter a valid Mobile Number'),
+        .matches(mobileNumberPattern, 'Enter a valid mobile number'),
       customerNeed: yup.string().trim().nullable(),
       isHajjUmrah: yup.boolean(),
       journeyDate: yup.date().required('Date is required'),
