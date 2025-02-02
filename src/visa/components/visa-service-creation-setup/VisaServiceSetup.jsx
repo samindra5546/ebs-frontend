@@ -48,16 +48,16 @@ const VisaServiceCreationSetup = () => {
     ...stepTwoSchema.fields,
     visaFeePerPerson: yup
       .number()
-      .typeError('Visa Fee is required')
-      .required('Visa Fee is required')
+      .typeError('Visa fee is required')
+      .required('Visa fee is required')
       .min(0, 'Must be greater than or equal to 0')
-      .integer('Visa Fee must be whole number'),
+      .integer('Visa fee must be whole number'),
     serviceChargePerPerson: yup
       .number()
-      .typeError('Service Charge is required')
-      .required('Service Charge is required')
+      .typeError('Service charge is required')
+      .required('Service charge is required')
       .min(0, 'Must be greater than or equal to 0')
-      .integer('Service Charge must be a whole number')
+      .integer('Service charge must be a whole number')
   });
 
   const {

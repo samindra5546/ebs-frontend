@@ -12,12 +12,12 @@ export const stepTwoSchema = yup.object().shape({
   applicationGuideline: yup
     .string()
     .trim()
-    .required('Application Guideline is required'),
+    .required('Application guideline is required'),
 
-  whoCanApply: yup.string().trim().required('Specify Who Can Apply'),
+  whoCanApply: yup.string().trim().required('Specify who can apply'),
 
   requiredDocuments: yup
     .string()
     .trim()
-    .required('Mention the Required Documents')
+    .required('Mention the required documents')
 });
