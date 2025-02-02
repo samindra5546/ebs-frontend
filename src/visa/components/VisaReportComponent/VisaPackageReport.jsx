@@ -164,8 +164,8 @@ const VisaPackageReport = () => {
       .join();
 
     const reqBody = {
-      fromDate: formattedDate(data?.fromDate),
-      toDate: formattedDate(data?.toDate),
+      fromDate: moment(data?.fromDate).utc(true).format('YYYY-MM-DD'),
+      toDate: moment(data?.toDate).utc(true).format('YYYY-MM-DD'),
       isBookingDate: data?.isBookingDate,
       countryId: reportCountryList,
       visaPackageId: packagesNameList
@@ -378,3 +378,4 @@ const VisaPackageReport = () => {
 };
 
 export default VisaPackageReport;
+
