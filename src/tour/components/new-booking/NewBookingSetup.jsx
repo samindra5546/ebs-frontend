@@ -718,17 +718,6 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                       />
                     </div>
                   </div>
-
-                  {nonInputVariables?.isPackageActivityBased ? (
-                    <AppInput
-                      name="activityDuration"
-                      label="Activity Duration (In Hours)"
-                      placeholder="Enter the activity duration"
-                      isRequired
-                      register={register}
-                      errors={errors}
-                    />
-                  ) : null}
                 </div>
                 <div className="col-lg-6">
                   <AppInput
@@ -763,6 +752,17 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                       />
                     </div>
                   </div>
+
+                  {nonInputVariables?.isPackageActivityBased ? (
+                    <AppInput
+                      name="activityDuration"
+                      label="Activity Duration (In Hours)"
+                      placeholder="Enter the activity duration"
+                      isRequired
+                      register={register}
+                      errors={errors}
+                    />
+                  ) : null}
 
                   {!nonInputVariables?.isPackageActivityBased ? (
                     <AppInput
