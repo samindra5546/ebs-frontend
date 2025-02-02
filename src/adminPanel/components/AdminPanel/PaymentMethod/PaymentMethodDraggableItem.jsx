@@ -106,6 +106,17 @@ const PaymentMethodDraggableItem = ({
         )}
       </td>
       <td {...attributes} {...listeners}>
+        {paymentMethod?.isDefaultPaymentGateway ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> Yes
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> No
+          </div>
+        )}
+      </td>
+      <td {...attributes} {...listeners}>
         {paymentMethod?.isActive ? (
           <div className="d-flex align-items-center">
             <i className="fa fa-circle text-success me-1"></i> Active

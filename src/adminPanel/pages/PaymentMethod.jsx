@@ -264,6 +264,7 @@ const PaymentMethod = () => {
     setValue('isCash', data.isCash);
     setValue('isActive', data.isActive);
     setValue('isBank', data.isBank);
+    setValue('isDefaultPaymentGateway', data.isDefaultPaymentGateway);
 
     setFocus('name');
     window.scrollTo({
@@ -288,6 +289,7 @@ const PaymentMethod = () => {
       }
     },
     {
+      label: 'Gateway Channel',
       name: 'paymentGatewayChannel',
       required: true,
       controller: ReactSelectInputController,
@@ -305,6 +307,7 @@ const PaymentMethod = () => {
       }
     },
     {
+      label: 'Gateway Card Type',
       name: 'paymentGatewayCardType',
       required: true,
       controller: ReactSelectInputController,
@@ -322,11 +325,10 @@ const PaymentMethod = () => {
       }
     },
     {
+      label: 'Gateway Charge(%)',
       name: 'gatewayChargeRate',
-      label: 'Gateway Charge Rate(%)',
       required: true
     },
-
     {
       name: 'isActive',
       label: 'Status',
@@ -338,8 +340,17 @@ const PaymentMethod = () => {
     },
     {
       name: 'convenienceChargeRate',
-      label: 'Convenience Charge Rate(%)',
+      label: 'Convenience Charge(%)',
       required: true
+    },
+    {
+      name: 'isDefaultPaymentGateway',
+      label: 'Is Default Gateway',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No'
+      }
     },
     {
       name: 'logo',
