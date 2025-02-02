@@ -164,8 +164,8 @@ const VisaPackageReport = () => {
       .join();
 
     const reqBody = {
-      fromDate: moment(data?.fromDate).format('YYYY-MM-DD'),
-      toDate: moment(data?.toDate).format('YYYY-MM-DD'),
+      fromDate: moment(data?.fromDate).utc(true).format('YYYY-MM-DD'),
+      toDate: moment(data?.toDate).utc(true).format('YYYY-MM-DD'),
       isBookingDate: data?.isBookingDate,
       countryId: reportCountryList,
       visaPackageId: packagesNameList
