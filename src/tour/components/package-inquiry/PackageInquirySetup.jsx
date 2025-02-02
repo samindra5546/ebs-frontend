@@ -98,8 +98,12 @@ export const PackageInquirySetup = () => {
       customerName: yup
         .string()
         .trim()
+        .max(100, 'Maximum customer name length can be 100 characters')
         .required('Name is required')
-        .max(100, 'Maximum customer name length can be 100 characters'),
+        .matches(
+          /^[a-zA-Z\s.'-]+$/,
+          'Name must contain only english characters'
+        ),
       customerEmail: yup
         .string()
         .trim()
@@ -109,7 +113,7 @@ export const PackageInquirySetup = () => {
         .string()
         .trim()
         .required('Mobile number is required')
-        .matches(mobileNumberPattern, 'Enter a valid Mobile Number'),
+        .matches(mobileNumberPattern, 'Enter a valid mobile number'),
       customerNeed: yup.string().trim().nullable(),
       isHajjUmrah: yup.boolean(),
       journeyDate: yup.date().required('Date is required'),
