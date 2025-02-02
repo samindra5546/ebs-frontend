@@ -17,7 +17,10 @@ import TablePagination from '../components/Common/TableComponents/TablePaginatio
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
-import { min1Max16TwoDigitAfterDecimalPointRegExp, twoDigitAfterDecimalPointRegExp } from '../helpers/utilities';
+import {
+  min1Max16TwoDigitAfterDecimalPointRegExp,
+  twoDigitAfterDecimalPointRegExp
+} from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightDelete from '../hooks/useFlightDelete';
@@ -100,8 +103,8 @@ const DefaultSupplierCommission = () => {
             // Check the condition based on commissionType
             if (context.parent.commissionType === 'P') {
               return !!(
-                parseInt(value) > 0 &&
-                parseInt(value) < 100 &&
+                parseFloat(value) > 0 &&
+                parseFloat(value) < 100 &&
                 twoDigitAfterDecimalPointRegExp?.exec(value)
               );
             }
@@ -348,4 +351,3 @@ const DefaultSupplierCommission = () => {
 };
 
 export default DefaultSupplierCommission;
-
