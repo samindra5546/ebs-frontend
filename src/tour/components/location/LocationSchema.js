@@ -78,7 +78,7 @@ const locationSetupSchema = yup
       .string()
       .test(
         'is-valid-osm-link',
-        'Invalid open street map link',
+        'Invalid google map link',
         (value) => !!value && isValidGoogleMapLink(value)
       )
       .required('Location map link is required'),
@@ -103,7 +103,7 @@ const locationSetupSchema = yup
           })
       })
       .required('Location image object is required'),
-    pointsOfInterests: yup.array().of(pointOfInterestSchema)
+    pointsOfInterests: yup.array().of(pointOfInterestSchema).nullable().default([])
   })
   .required();
 

@@ -103,7 +103,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'flightPaymentExpireTimeLimit',
       label: (
         <>
-          Flight <small className="fs-12"> (Hours)</small>
+          Flight <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -115,7 +115,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'flightInvoicePaymentExpireTimeLimit',
       label: (
         <>
-          Flight Invoice <small className="fs-12"> (Hours)</small>
+          Flight Invoice <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -127,7 +127,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'groupFarePaymentExpireTimeLimit',
       label: (
         <>
-          Group Fare <small className="fs-12"> (Hours)</small>
+          Group Fare <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -139,7 +139,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'greetingExpireTimeLimit',
       label: (
         <>
-          Greeting <small className="fs-12"> (Hours)</small>
+          Greeting <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -151,7 +151,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'tourPaymentExpireTimeLimit',
       label: (
         <>
-          Tour <small className="fs-12"> (Hours)</small>
+          Tour <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -163,7 +163,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'visaPaymentExpireTimeLimit',
       label: (
         <>
-          Visa <small className="fs-12"> (Hours)</small>
+          Visa <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -175,7 +175,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'insurancePaymentExpireTimeLimit',
       label: (
         <>
-          Insurance <small className="fs-12"> (Hours)</small>
+          Insurance <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {

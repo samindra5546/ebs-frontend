@@ -12,20 +12,23 @@ export class AdminComponentCode extends CommonComponentCode {
   static B2CUserResetPassword = '0008';
   static B2CUserUpdateStatus = '0009';
   static B2CUserHistory = '0010';
-  static B2CUserTreeViewHistory = '0011'
-  static B2CUSerTreeHistoryDetail = '0012'
-  static GetApiKey = '0013'
+  static B2CUserTreeViewHistory = '0011';
+  static B2CUSerTreeHistoryDetail = '0012';
+  static GetApiKey = '0013';
 }
 export class FlightComponentCode extends CommonComponentCode {
-  static SendEmail = "0005";
-  static DownloadFile = "0006";
+  static SendEmail = '0005';
+  static DownloadFile = '0006';
   // admin
-  static TopAirlineReorder = "0007";
-  static InsuranceRequestDropdown = "0007";
-  static CodInqueryResponseList = "0007";
-  static CodInqueryDeclined = "0008";
-  static CodInqueryAssign = "0009"
-  static CodInqueryID = "0009"
+  static TopAirlineReorder = '0007';
+  static InsuranceRequestDropdown = '0007';
+  static CodInqueryResponseList = '0007';
+  static CodInqueryDeclined = '0008';
+  static CodInqueryAssign = '0009';
+  static CodInqueryID = '0009';
+
+  static ViewBlackoutDate = '0010';
+  static UpdateBlackoutDate = '0011';
 
   // operations
   static ViewInvoiceRegistry = '1001';
@@ -62,6 +65,10 @@ export class FlightComponentCode extends CommonComponentCode {
   static MarkAsManualRefunded = '1025';
   static MarkAsCancelled = '1026';
   static MarkAsRejected = '1027';
+  static MarkAsApproved = '1028';
+
+  static ViewInvoice = '1029';
+  static DeleteInvoice = '1030';
 }
 
 export class GroupFareComponentCode extends CommonComponentCode {
@@ -91,29 +98,29 @@ export class MeetAndGreetComponentCode extends CommonComponentCode {
 }
 
 export class CrmComponentCode extends CommonComponentCode {
-  static SendEmail = "0005";
-  static DownloadFile = "0006";
-  
-  static ArchiveSupport = "0007";
-  static SupportTicketTo = "0008";
-  
-  static HoldOn = "0007";
-  static HandOver = "0008";
-  static Resoved = "0009";
-  static Archived = "0010";
+  static SendEmail = '0005';
+  static DownloadFile = '0006';
 
-  static AllSupportTo = "0011";
-  static ChangeStatus = "0012";
+  static ArchiveSupport = '0007';
+  static SupportTicketTo = '0008';
 
-  static UploadLead = "0007";
+  static HoldOn = '0007';
+  static HandOver = '0008';
+  static Resoved = '0009';
+  static Archived = '0010';
 
-  static CustomerDetails = "0007";
-  static FlightBookingInfo = "0008";
-  static FlightBookingList = "0009";
-  static GroupFareBookingInfo = "0010";
-  static GroupFareBookingList = "0011";
-  static MeetGreetBookingInfo = "0012";
-  static MeetGreetBookingLilst = "0013";
+  static AllSupportTo = '0011';
+  static ChangeStatus = '0012';
+
+  static UploadLead = '0007';
+
+  static CustomerDetails = '0007';
+  static FlightBookingInfo = '0008';
+  static FlightBookingList = '0009';
+  static GroupFareBookingInfo = '0010';
+  static GroupFareBookingList = '0011';
+  static MeetGreetBookingInfo = '0012';
+  static MeetGreetBookingLilst = '0013';
 }
 
 export class TourComponentCode extends CommonComponentCode {}
@@ -157,4 +164,3 @@ export class RequisitionComponentCode extends CommonComponentCode {
   static UpdateStatus = '3300';
   static SendForApproval = '3400';
 }
-

@@ -13,6 +13,7 @@ import TripDetailsInputs from '../components/Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../components/Common/TripDetailsRemarksStatus';
 import DynamicDiscountInputExtras from '../components/Flight/DynamicDiscount/DynamicDiscountInputExtras';
 import DynamicDiscountTable from '../components/Flight/DynamicDiscount/DynamicDiscountTable';
+import PromoCodeModal from '../components/Flight/DynamicDiscount/PromoCodeModal';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../components/SharedLayouts/Toaster';
 import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
@@ -145,6 +146,7 @@ const dynamicDiscountSchema = yup.object().shape({
       test: (val) => maxTwoDecimalPlaces(val)
     }),
   isActive: yup.boolean().required('isActive is required'),
+  isPromoCode: yup.boolean().required('Has Promo-Code is required'),
   remarks: yup
     .string()
     .notRequired()
@@ -162,6 +164,8 @@ const dynamicDiscountSchema = yup.object().shape({
 
 const DynamicDiscount = () => {
   const [discountForUpdateId, setDiscountForUpdateId] = useState(null);
+  const [openPromoModal, setOpenPromoModal] = useState(false);
+  const [idForUpdate, setIdForUpdate] = useState(null);
 
   // page and size for pagination
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -172,6 +176,9 @@ const DynamicDiscount = () => {
   const isFieldActive = (fieldName) => {
     return !!activeFields[fieldName];
   };
+
+  const handleOpenPromoModal = () => setOpenPromoModal(true);
+  const handleClosePromoModal = () => setOpenPromoModal(false);
 
   const toggleActiveField = (fieldName, value = null) => {
     setActiveFields((prev) => ({
@@ -425,6 +432,7 @@ const DynamicDiscount = () => {
                 />
 
                 <hr />
+
                 <DynamicDiscountInputExtras control={control} />
 
                 <TripDetailsRemarksStatus
@@ -479,6 +487,7 @@ const DynamicDiscount = () => {
             </div>
             <div className="card-body">
               <DynamicDiscountTable
+                handleOpenPromoModal={handleOpenPromoModal}
                 data={allDynamicDiscounts}
                 dataLoading={isAllDynamicDiscountsLoading}
                 page={page}
@@ -489,9 +498,17 @@ const DynamicDiscount = () => {
                   setDiscountForUpdateId(id);
                   reset();
                 }}
+                setIdForUpdate={setIdForUpdate}
                 refetch={refetchAllDynamicDiscounts}
                 discountForUpdateId={discountForUpdateId}
                 handleDuplicate={handleDuplicate}
+              />
+
+              <PromoCodeModal
+                setIdForUpdate={setIdForUpdate}
+                updateId={idForUpdate}
+                openPromoModal={openPromoModal}
+                handleClosePromoModal={handleClosePromoModal}
               />
             </div>
           </div>
@@ -502,4 +519,3 @@ const DynamicDiscount = () => {
 };
 
 export default DynamicDiscount;
-

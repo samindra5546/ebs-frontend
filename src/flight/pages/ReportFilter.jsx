@@ -16,7 +16,8 @@ const ReportFilter = ({
   searchFields = [],
   reportDonwloadhandler,
   setApiUrl,
-  mutate
+  mutate,
+  isLoading
 }) => {
   const { setPage } = useUrlPagination();
 
@@ -113,8 +114,13 @@ const ReportFilter = ({
         </div>
         <div className="form-group me-2 d-flex gap-2">
           <PermissionWrapper componentCode={FlightComponentCode?.View}>
-            <button type="submit" name="view" className="btn btn-primary px-3">
-              <FaEye style={{ fontSize: '17px', marginTop: -3 }} /> View
+            <button
+              type="submit"
+              name="view"
+              className="btn btn-primary px-3"
+              disabled={isLoading}>
+              <FaEye style={{ fontSize: '17px', marginTop: -3 }} />
+              {isLoading ? ' Viewing...' : ' View'}
             </button>
           </PermissionWrapper>
 

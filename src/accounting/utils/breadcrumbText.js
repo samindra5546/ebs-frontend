@@ -16,6 +16,10 @@ export const BREADCRUMB_TEXT = {
     CURRENCY_LIST_TXT: 'Currency List',
     CURRENCY_CREATE_TXT: 'Currency / Create',
 
+    PERIOD_TXT: 'Period',
+    PERIOD_LIST_TXT: 'Period List',
+    PERIOD_CREATE_TXT: 'Period / Create',
+
     CURRENCY_RATE_TXT: 'Currency Rate',
     CURRENCY_RATE_LIST_TXT: 'Currency Rate List',
     CURRENCY_RATE_CREATE_TXT: 'Currency Rate / Create',

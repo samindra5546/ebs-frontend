@@ -36,6 +36,14 @@ const TableBody = ({
   setRows
   // triggerClear
 }) => {
+  const hasDefault = (item) => {
+    return (
+      item?.chartOfAccountAndParticularMaps?.some(
+        (obj) => obj.isDefault === true
+      ) || false
+    );
+  };
+
   const appendField = (rowIndex, item) => {
     setRows((prev) => ({
       ...prev,
@@ -276,7 +284,7 @@ const TableBody = ({
                           );
                           setValue(
                             `${index}.${item.id}.${fieldIndex}.isDefault`,
-                            'Yes'
+                            hasDefault(item) ? 'No' : null
                           );
                           setValue(
                             `${index}.${item.id}.${fieldIndex}.voucherParticularId`,
@@ -326,6 +334,7 @@ const TableBody = ({
                       dataLabel="name"
                       dataValue="value"
                       options={isDefaultOptions}
+                      disabled={hasDefault(item) ? true : false}
                     />
 
                     <Button
@@ -462,6 +471,14 @@ function CreateParticularWiseGLMap() {
     // ${currentTab === COMMON_TAB_NAME ? '&isCommon=true' : ''}`
   );
 
+  const hasDefault = (item) => {
+    return (
+      item?.chartOfAccountAndParticularMaps?.some(
+        (obj) => obj.isDefault === true
+      ) || false
+    );
+  };
+
   const getItemFromParentGlTable = (data, item) => {
     // console.log(data);
     // console.log(curParentGLCodeName);
@@ -488,7 +505,10 @@ function CreateParticularWiseGLMap() {
         `${rowIndex}.${itemId}.${fieldIndex}.chartOfParentAccountId`,
         data?.accParentId
       );
-      setValue(`${rowIndex}.${itemId}.${fieldIndex}.isDefault`, 'Yes');
+      setValue(
+        `${rowIndex}.${itemId}.${fieldIndex}.isDefault`,
+        hasDefault(item) ? 'No' : null
+      );
     }
   };
 
@@ -521,25 +541,46 @@ function CreateParticularWiseGLMap() {
       });
     });
 
+    const defaultCount = addedItems?.filter((item) => item?.isDefault)?.length;
+    if (defaultCount > 1) {
+      throw new Error('Only one item can have Is Default set to YES');
+    }
+
     return {
       addedItems,
       deletedItems: deletedRows?.length > 0 ? deletedRows : []
     };
   };
 
+  // const onSubmit = (data) => {
+  //   console.log(data);
+  //   console.log(prepareDataToSubmit(data));
+
+  //   const formData = prepareDataToSubmit(data);
+
+  //   if (
+  //     formData?.addedItems?.length === 0 &&
+  //     formData?.deletedItems?.length === 0
+  //   ) {
+  //     notifyWarning('Can not submit empty data!');
+  //     return;
+  //   } else mutate(formData);
+  // };
+
   const onSubmit = (data) => {
-    // console.log(data);
-    // console.log(prepareDataToSubmit(data));
-
-    const formData = prepareDataToSubmit(data);
-
-    if (
-      formData?.addedItems?.length === 0 &&
-      formData?.deletedItems?.length === 0
-    ) {
-      notifyWarning('Can not submit empty data!');
-      return;
-    } else mutate(formData);
+    try {
+      const formData = prepareDataToSubmit(data);
+      if (
+        formData?.addedItems?.length === 0 &&
+        formData?.deletedItems?.length === 0
+      ) {
+        notifyWarning('Cannot submit empty data!');
+        return;
+      }
+      mutate(formData);
+    } catch (error) {
+      notifyWarning(error.message);
+    }
   };
 
   return (
@@ -690,6 +731,7 @@ function CreateParticularWiseGLMap() {
     </>
   );
 }
+
 export default CreateParticularWiseGLMap;
 
 // tab names

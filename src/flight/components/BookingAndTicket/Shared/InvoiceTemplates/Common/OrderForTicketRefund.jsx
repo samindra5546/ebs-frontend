@@ -28,8 +28,8 @@ const OrderForTicketRefund = ({
               <p className="font-w600">Original Ticket Price</p>
               <p>Booking ID {bookingId}</p>
             </td>
-            <td className="text-end pe-5 colored-refund-text">
-              -{orderDetails?.originalTicketPrice?.toLocaleString('en-IN')}
+            <td className="text-end pe-5">
+              {orderDetails?.originalTicketPrice?.toLocaleString('en-IN')}
             </td>
           </tr>
 
@@ -37,7 +37,18 @@ const OrderForTicketRefund = ({
             <td></td>
             <td></td>
             <td>
-              <p className="font-w600">Refund Penalty</p>
+              <p className="font-w600">Discount (-)</p>
+            </td>
+            <td className="text-end pe-5">
+              {orderDetails?.discount?.toLocaleString('en-IN')}
+            </td>
+          </tr>
+
+          <tr>
+            <td></td>
+            <td></td>
+            <td>
+              <p className="font-w600">Refund Penalty (-)</p>
             </td>
             <td className="text-end pe-5">
               {orderDetails?.refundPenalty?.toLocaleString('en-IN')}
@@ -48,7 +59,7 @@ const OrderForTicketRefund = ({
             <td></td>
             <td></td>
             <td>
-              <p className="font-w600">FirstTrip Service Charge</p>
+              <p className="font-w600">FirstTrip Service Charge (-)</p>
               {!!orderDetails?.totalEMIFeesAmount && (
                 <p>
                   EMI{' '}
@@ -58,12 +69,16 @@ const OrderForTicketRefund = ({
             </td>
             <td className="text-end pe-5">
               <p>
-              {orderDetails?.firstTripServiceCharge?.toLocaleString('en-IN')}
+                {orderDetails?.firstTripServiceCharge?.toLocaleString('en-IN')}
               </p>
 
-              {!!orderDetails?.totalEMIFeesAmount && <p>
-              {(orderDetails?.totalEMIFeesAmount || 0)?.toLocaleString('en-IN')}
-              </p>}
+              {!!orderDetails?.totalEMIFeesAmount && (
+                <p>
+                  {(orderDetails?.totalEMIFeesAmount || 0)?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
             </td>
           </tr>
 
@@ -93,7 +108,7 @@ const OrderForTicketRefund = ({
             </td>
             <td className="text-end ps-0 pe-4">
               <p className="font-w600 colored-refund-bg pe-4">
-                -{orderDetails?.refundAmount?.toLocaleString('en-IN')}
+                {orderDetails?.refundAmount?.toLocaleString('en-IN')}
               </p>
             </td>
           </tr>
