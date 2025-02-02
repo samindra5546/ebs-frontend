@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 // Basic Input
 
 .form-control {
@@ -282,7 +284,7 @@ textarea.form-control {
   }
 }
 .ck.ck-editor__main > .ck-editor__editable {
-  background: lighten($dark, 55%) !important;
+  background: color.adjust($dark, $lightness: 55%) !important;
 }
 .modal-grid {
   background: $body-bg;
