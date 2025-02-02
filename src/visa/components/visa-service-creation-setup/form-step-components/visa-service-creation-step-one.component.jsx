@@ -9,7 +9,7 @@ import {
   CustomSelect
 } from '../../../../shared/hook-form-components/index';
 import { useDebounce } from '../../../../shared/hooks/useDebounce';
-import CustomLoader from '../../../../flight/components/SharedLayouts/CustomLoader';
+import CustomLoader from '../../../../flight/components/SharedLayouts/Loader';
 
 export const VisaServiceCreationStepOne = ({
   formData,
@@ -173,7 +173,15 @@ export const VisaServiceCreationStepOne = ({
     }
   }, [countryList, countryId, state, formData, inheritFromChanged]);
 
-  if (isVisaDataLoading) return <CustomLoader />;
+  if (isVisaDataLoading && inheritedFromId)
+    return (
+      <div className="w-100 h-100 min-vh-100 d-flex justify-content-center align-items-center">
+        <div className="d-flex flex-column p-5 bg-white rounded-lg">
+          <CustomLoader />
+          <p className="my-3 fs-4">Loading...</p>
+        </div>
+      </div>
+    );
 
   return (
     <div>
