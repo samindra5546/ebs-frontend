@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
 import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
 import { validateAmount } from '../../../../utilities/validationUtils';
 import useAdminPanelCreate from '../../../hooks/useAdminPanelCreate';
@@ -56,8 +57,9 @@ const PaymentExpireTimeLimit = () => {
     .required();
 
   const {
-    data: { data: generalConfigurationData = {}, isLoading } = {},
-    refetch: dataRefetch
+    data: { data: generalConfigurationData = {} } = {},
+    refetch: dataRefetch,
+    isLoading
   } = useQuery([`/api/GeneralConfiguration/GetCurrentGeneralConfiguration`], {
     cacheTime: 0,
     onSuccess: (res) => {
@@ -202,22 +204,28 @@ const PaymentExpireTimeLimit = () => {
             </div>
             <div className="card-body">
               <div className="form-validation">
-                <form
-                  className="form-valide"
-                  onSubmit={handleSubmit(onSubmit)}
-                  noValidate>
-                  <SimpleFormBuilder
-                    formInputs={inputFields}
-                    control={control}
-                    isLoading={isLoading}
-                  />
+                {isLoading ? (
+                  <CustomLoading fullscreen={false} />
+                ) : (
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}
+                    noValidate>
+                    <SimpleFormBuilder
+                      formInputs={inputFields}
+                      control={control}
+                      isLoading={isLoading}
+                    />
 
-                  <SimpleFormActions
-                    saveText={'Save Changes'}
-                    isLoading={generalConfigurationLoading}
-                    onFormReset={() => setFormValues(generalConfigurationData)}
-                  />
-                </form>
+                    <SimpleFormActions
+                      saveText={'Save Changes'}
+                      isLoading={generalConfigurationLoading}
+                      onFormReset={() =>
+                        setFormValues(generalConfigurationData)
+                      }
+                    />
+                  </form>
+                )}
               </div>
             </div>
           </div>

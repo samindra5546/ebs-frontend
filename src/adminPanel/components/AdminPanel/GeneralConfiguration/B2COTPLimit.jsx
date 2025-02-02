@@ -4,11 +4,13 @@ import React, { useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import FormInputLabel from '../../../../common/components/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
+import { AdminComponentCode } from '../../../../constants/PermissionComponentCode';
 import SimpleTableBuilder from '../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import CustomLoading from '../../../../shared/components/CustomLoading';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
@@ -158,16 +160,18 @@ const B2COTPLimit = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Edit"
-              // disabled={organizationIdForUpdate?.id === row?.id}
-              onClick={() => {
-                openModal();
-                setOtpId(row?.id);
-              }}>
-              <i className="fas fa-edit"></i>
-            </button>
+            <PermissionWrapper componentCode={AdminComponentCode.Update}>
+              <button
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                title="Edit"
+                // disabled={organizationIdForUpdate?.id === row?.id}
+                onClick={() => {
+                  openModal();
+                  setOtpId(row?.id);
+                }}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
