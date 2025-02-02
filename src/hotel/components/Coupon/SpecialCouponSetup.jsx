@@ -81,8 +81,11 @@ const SpecialCouponSetup = () => {
           function (validFrom) {
             const { validTo } = this.parent;
 
-            if (!validFrom || !validTo) return true;
-            return moment(validTo).isAfter(validFrom, 'day');
+            if (!validFrom || !validTo || !moment(validTo).isValid())
+              return true;
+            return moment(validTo)
+              .startOf('day')
+              .isSameOrAfter(moment(validFrom).startOf('day'));
           }
         ),
       validTo: yup
@@ -95,8 +98,11 @@ const SpecialCouponSetup = () => {
           function (validTo) {
             const { validFrom } = this.parent;
 
-            if (!validFrom || !validTo) return true;
-            return moment(validTo).isAfter(validFrom, 'day');
+            if (!validFrom || !validTo || !moment(validFrom).isValid())
+              return true;
+            return moment(validTo)
+              .startOf('day')
+              .isSameOrAfter(moment(validFrom).startOf('day'));
           }
         ),
       activationStart: yup
