@@ -4,6 +4,7 @@ import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import PaymentExpireTimeLimit from '../components/AdminPanel/GeneralConfiguration/PaymentExpireTimeLimit';
 import RedisCacheClear from '../components/AdminPanel/GeneralConfiguration/RedisCacheClear';
+import B2COTPLimit from '../components/AdminPanel/GeneralConfiguration/B2COTPLimit';
 
 const GeneralConfiguration = () => {
   return (
@@ -20,6 +21,10 @@ const GeneralConfiguration = () => {
       <PermissionWrapper componentCode={AdminComponentCode.Add}>
         <RedisCacheClear />
       </PermissionWrapper>
+
+      {/* <PermissionWrapper componentCode={AdminComponentCode.Add}> */}
+      <B2COTPLimit />
+      {/* </PermissionWrapper> */}
     </Fragment>
   );
 };

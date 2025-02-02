@@ -56,7 +56,7 @@ const PaymentExpireTimeLimit = () => {
     .required();
 
   const {
-    data: { data: generalConfigurationData = {} } = {},
+    data: { data: generalConfigurationData = {}, isLoading } = {},
     refetch: dataRefetch
   } = useQuery([`/api/GeneralConfiguration/GetCurrentGeneralConfiguration`], {
     cacheTime: 0,
@@ -209,6 +209,7 @@ const PaymentExpireTimeLimit = () => {
                   <SimpleFormBuilder
                     formInputs={inputFields}
                     control={control}
+                    isLoading={isLoading}
                   />
 
                   <SimpleFormActions

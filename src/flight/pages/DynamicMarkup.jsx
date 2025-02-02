@@ -8,6 +8,7 @@ import PermissionWrapper from '../../common/components/AuthorizationComponents/P
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { scrollToForm } from '../../utilities/helperUtils';
+import { greaterThanZeroRegExp } from '../../utilities/validationUtils';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import TripDetailsInputs from '../components/Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../components/Common/TripDetailsRemarksStatus';
@@ -24,7 +25,6 @@ import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const FLAG_TYPES = ['None', 'All', 'Only', 'AllExcept'];
 const REQUIRED_FLAG_TYPES = ['Only', 'AllExcept'];
-const greaterThanZeroRegExp = /^\d+(?:\.\d{1,2})?$/;
 const TwoDigitAndMax16NumRegExp = /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/;
 
 const dynamicMarkupSchema = yup.object().shape({
@@ -115,18 +115,17 @@ const dynamicMarkupSchema = yup.object().shape({
   markupType: yup.string().oneOf(['F', 'P'], 'Markup type is required'),
   markupValue: yup
     .string()
-    .test('isValue', 'Value type is not selected', (value, context) => {
-      return !!context.parent.markupValue;
+    .test('isValue', 'Markup type is not selected', (value, context) => {
+      return !!context.parent.markupType;
     })
     .test(
       'greaterThanZero',
-      'Min 1 digit, Max input value 99, after Decimal point 2 digits.',
+      'Value must be greater than 0 and less than 100, with up to 2 decimal places',
       (value, context) => {
-        // Check the condition based on type
         if (context.parent.markupType === 'P') {
           return !!(
-            parseInt(value) > 0 &&
-            parseInt(value) < 100 &&
+            parseFloat(value) > 0 &&
+            parseFloat(value) < 100 &&
             greaterThanZeroRegExp?.exec(value)
           );
         }
@@ -139,7 +138,7 @@ const dynamicMarkupSchema = yup.object().shape({
       (value, context) => {
         // Check the condition based on type
         if (context.parent.markupType === 'F') {
-          return !!TwoDigitAndMax16NumRegExp?.exec(value)
+          return !!TwoDigitAndMax16NumRegExp?.exec(value);
         }
         return true;
       }
@@ -321,7 +320,8 @@ const DynamicMarkup = () => {
                 <div className="form-group mb-3 row">
                   <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                     <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
-                      Dynamic Markup Name<span className="text-danger">&nbsp;*</span>
+                      Dynamic Markup Name{' '}
+                      <span className="text-danger">&nbsp;*</span>
                     </label>
                   </div>
                   <Controller
