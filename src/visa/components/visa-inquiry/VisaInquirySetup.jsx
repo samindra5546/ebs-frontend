@@ -23,6 +23,7 @@ const noErrorValueForSelect = '_';
 const mobileNumberPattern = /^[0-9\-\+\(\)\s]{9,15}$/gm;
 const emailAddressPattern =
   /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
+const englishNamePattern = /^[a-zA-Z\s.'-]+$/;
 
 // * Schema
 const viSchema = yup
@@ -31,6 +32,7 @@ const viSchema = yup
       .string()
       .trim()
       .required('Name is required')
+      .matches(englishNamePattern, 'Name must contain only English characters')
       .min(3, 'Customer name cannot be less than 3 characters')
       .max(100, 'Customer name cannot exceed 100 characters'),
     customerEmail: yup

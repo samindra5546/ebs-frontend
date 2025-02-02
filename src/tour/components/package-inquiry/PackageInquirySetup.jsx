@@ -98,8 +98,12 @@ export const PackageInquirySetup = () => {
       customerName: yup
         .string()
         .trim()
+        .max(100, 'Maximum customer name length can be 100 characters')
         .required('Name is required')
-        .max(100, 'Maximum customer name length can be 100 characters'),
+        .matches(
+          /^[a-zA-Z\s.'-]+$/,
+          'Name must contain only English characters'
+        ),
       customerEmail: yup
         .string()
         .trim()
