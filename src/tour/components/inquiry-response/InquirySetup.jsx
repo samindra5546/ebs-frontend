@@ -62,6 +62,7 @@ const InquirySetup = () => {
           yup
             .date()
             .required('Date is required for Reminder status')
+            .min(new Date(), 'Reminder date & time cannot be in the past')
             .typeError('Put a valid next reminder date'),
         otherwise: () => yup.date().notRequired()
       })
