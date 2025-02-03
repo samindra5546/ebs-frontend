@@ -2,9 +2,9 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
 COPY package.json ./
-RUN corepack enable && pnpm install --no-lockfile
+RUN yarn --no-lockfile
 COPY . .
-RUN pnpm run build
+RUN yarn build
 
 # Run stage
 FROM nginx:alpine
