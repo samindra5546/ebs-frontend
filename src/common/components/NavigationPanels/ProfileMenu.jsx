@@ -4,6 +4,7 @@ import { Dropdown } from 'react-bootstrap';
 import { FaUserAlt } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
 import { useUserContext } from '../../../context/UserProvider';
+import { notifyInfo } from '../../../flight/components/SharedLayouts/Toaster';
 import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import { removeFirebaseServiceWorker } from '../../../utilities/firebaseFcm';
 import {
@@ -50,6 +51,7 @@ const ProfileMenu = () => {
 
     const handler = (event) => {
       if (event?.data?.type === 'remove-active-session') {
+        notifyInfo('Session Expired!');
         logoutHandler();
       }
     };
