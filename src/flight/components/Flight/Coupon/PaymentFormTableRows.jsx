@@ -10,7 +10,8 @@ const PaymentFormTableRows = ({
   control,
   remove,
   paymentMethodTypeData = [],
-  paymentMethodBankBinInfo = []
+  paymentMethodBankBinInfo = [],
+  setValue
 }) => {
   const paymentMethodId = useWatch({
     control,
@@ -26,6 +27,25 @@ const PaymentFormTableRows = ({
     }
   );
 
+  useEffect(() => {
+    setValue(`couponPaymentMethods.${index}.paymentMethodId`, paymentMethodId);
+  }, [paymentMethodId]);
+
+  useEffect(() => {
+    if (paymentMethodTypeDetails?.id) {
+      setValue(
+        `couponPaymentMethods.${index}.isBank`,
+        paymentMethodTypeDetails?.isBank || false
+      );
+    }
+  }, [paymentMethodTypeDetails?.id, control, index]);
+
+  useEffect(() => {
+    if (paymentMethodTypeDetails?.id && !paymentMethodTypeDetails?.isBank) {
+      setValue(`couponPaymentMethods.${index}.couponBankBinInfos`, []);
+    }
+  }, [paymentMethodTypeDetails?.id, control, index]);
+
   return (
     <tr>
       {/* Payment Method */}
@@ -36,58 +56,33 @@ const PaymentFormTableRows = ({
           options={paymentMethodTypeData}
           name={`couponPaymentMethods.${index}.paymentMethodId`}
         />
-
-        <Controller
-          control={control}
-          defaultValue={''}
-          name={`couponPaymentMethods.${index}.isBank`}
-          render={({ field: { onChange } }) => {
-            useEffect(() => {
-              if (paymentMethodTypeDetails?.id) {
-                onChange(paymentMethodTypeDetails?.isBank || false);
-              }
-            }, [paymentMethodTypeDetails?.id]);
-          }}
-        />
       </td>
-      {/* Paymenrt Bank info */}
+
+      {/* Payment Bank Info */}
       <td className="align-top">
         <Controller
           control={control}
-          // defaultValue={[]}
           name={`couponPaymentMethods.${index}.couponBankBinInfos`}
           render={({
             field: { name, value = [], onChange },
             fieldState: { error }
-          }) => {
-            useEffect(() => {
-              if (
-                paymentMethodTypeDetails?.id &&
-                !paymentMethodTypeDetails?.isBank
-              ) {
-                onChange([]);
-              }
-            }, [paymentMethodTypeDetails?.id]);
-
-            return (
-              <>
-                <ReactSelectInput
-                  isMulti
-                  id={name}
-                  options={paymentMethodBankBinInfo}
-                  readOnly={!paymentMethodTypeDetails?.isBank}
-                  value={value}
-                  onChange={onChange}
-                />
-
-                {error && (
-                  <p className="text-danger m-0">
-                    {error?.message ?? 'This field is required'}
-                  </p>
-                )}
-              </>
-            );
-          }}
+          }) => (
+            <>
+              <ReactSelectInput
+                isMulti
+                id={name}
+                options={paymentMethodBankBinInfo}
+                readOnly={!paymentMethodTypeDetails?.isBank}
+                value={value}
+                onChange={onChange}
+              />
+              {error && (
+                <p className="text-danger m-0">
+                  {error?.message ?? 'This field is required'}
+                </p>
+              )}
+            </>
+          )}
         />
       </td>
 

@@ -58,6 +58,7 @@ const Coupon = () => {
       enabled: !!couponId,
       cacheTime: 0,
       onSuccess: ({ data }) => {
+        console.log(data);
         setFormValues(data);
       },
       onError: (response) => {
@@ -221,6 +222,7 @@ const Coupon = () => {
     control,
     reset,
     watch,
+    setValue,
     formState: { errors }
   } = useForm({
     mode: 'onChange',
@@ -483,6 +485,7 @@ const Coupon = () => {
                           watch={watch}
                           paymentMethodTypeData={paymentMethodOptions}
                           paymentMethodBankBinInfo={paymentMethodBankInfo}
+                          setValue={setValue}
                         />
                         {!!errors?.couponPaymentMethods?.root && (
                           <p className="text-danger mb-4 mx-2">
