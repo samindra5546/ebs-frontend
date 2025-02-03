@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Dropdown } from 'react-bootstrap';
 import { FaUserAlt } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
 import { useUserContext } from '../../../context/UserProvider';
+import { notifyInfo } from '../../../flight/components/SharedLayouts/Toaster';
 import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import { removeFirebaseServiceWorker } from '../../../utilities/firebaseFcm';
 import {
@@ -44,6 +45,42 @@ const ProfileMenu = () => {
     queryClient.resetQueries();
     navigate('/login', { state: null });
   };
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+
+    const handler = (event) => {
+      if (event?.data?.type === 'remove-active-session') {
+        notifyInfo('Session Expired!');
+        logoutHandler();
+      }
+    };
+
+    navigator.serviceWorker.addEventListener('message', handler);
+    return () =>
+      navigator.serviceWorker.removeEventListener('message', handler);
+  }, []);
+
+  useEffect(() => {
+    const checkSessionFlag = async () => {
+      try {
+        const cachedResponse = await caches.match(
+          '/firebase/remove-active-session'
+        );
+
+        if (cachedResponse && (await cachedResponse.text()) === 'true') {
+          await caches.delete('auth-event-cache');
+          logoutHandler();
+        }
+      } catch (error) {
+        console.error('Cache operation failed', error);
+      }
+    };
+
+    if ('caches' in window) {
+      checkSessionFlag();
+    }
+  }, []);
 
   return (
     <Dropdown as="li" className="nav-item dropdown ">
