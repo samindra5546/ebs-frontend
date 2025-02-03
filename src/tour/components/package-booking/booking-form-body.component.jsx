@@ -39,6 +39,7 @@ import {
 import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
+import moment from 'moment';
 
 export const BookingFormBody = ({
   inquiryId,
@@ -291,7 +292,7 @@ export const BookingFormBody = ({
     let payload = {
       name: data?.bookingName,
       mobileNumber: data?.mobileNumber,
-      bookingDate: data?.bookingDate,
+      bookingDate: moment(data?.bookingDate).utc(true).format('YYYY-MM-DD'),
       email: data?.bookingEmail,
       address: data?.invoiceAddress,
       packageName: data?.tourName,
@@ -306,7 +307,7 @@ export const BookingFormBody = ({
       packageMode: data?.packageMode,
       travelMode: data?.travelMode,
       tourAudiences: data?.tourAudiences,
-      journeyDate: data?.journeyDate,
+      journeyDate: moment(data?.journeyDate).utc(true).format('YYYY-MM-DD'),
       isHajjUmrahPackage: data?.isHajjUmrah,
       tourDescription: data?.tourDescription,
       packageBookingMethod: data?.tourPackageId ? 2 : 1, // 1 for inquiry-based booking
