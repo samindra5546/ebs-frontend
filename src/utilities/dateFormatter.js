@@ -94,6 +94,10 @@ export const reportDateFormatter = (date) => {
   return !!date && moment(date).format('DD MMM YYYY');
 };
 
+export const reportDateFormatterUTC = (date) => {
+  return !!date && moment.utc(date).format('DD MMM YYYY');
+};
+
 export const formatDatewithTime = (date) => {
   if (!date) return '';
 

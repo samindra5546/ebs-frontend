@@ -11,7 +11,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../../../../constants/PermissionComponentCode';
 import {
-  dateFormatter,
+  dateFormatterUTC,
   timeFormatter
 } from '../../../../../utilities/dateFormatter';
 import flightAPI from '../../../../helpers/flightAPI';
@@ -141,7 +141,7 @@ const InvoiceRegistryTable = ({
       ),
       renderCell: ({ value }) => (
         <>
-          {dateFormatter(value)} <br />
+          {dateFormatterUTC(value)} <br />
           {timeFormatter(value)}
         </>
       )
@@ -200,7 +200,7 @@ const InvoiceRegistryTable = ({
       renderCell: ({ value }) =>
         !!value && (
           <>
-            {dateFormatter(value)} <br />
+            {dateFormatterUTC(value)} <br />
             {timeFormatter(value)}
           </>
         )

@@ -1,5 +1,5 @@
 import React, { Fragment } from "react";
-import { reportDateFormatter } from "../../../utilities/dateFormatter";
+import { reportDateFormatterUTC } from "../../../utilities/dateFormatter";
 import { formatNum } from "../../../utilities/helperUtils";
 
 function IssueReissueNestedInfoViewer({
@@ -393,7 +393,7 @@ function IssueReissueNestedInfoViewer({
               {isNumber
                 ? formatNum(parentData?.[key])
                 : isDate
-                  ? reportDateFormatter(parentData?.[key])
+                  ? reportDateFormatterUTC(parentData?.[key])
                   : parentData?.[key]}
             </span>
           ) : (
