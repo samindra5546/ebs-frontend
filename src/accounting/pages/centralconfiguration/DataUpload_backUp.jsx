@@ -108,7 +108,6 @@ export default function DataUpload() {
       const headerRow = sheetData[0];
       const isValid = checkColumns(headerRow);
 
-
       if (isValid) {
         setFileError(null);
         // dataUploadMutation({ formFile: file });
@@ -481,6 +480,7 @@ export default function DataUpload() {
   const handleReset = () => {
     reset();
     setFileError(null);
+    isPreparing(false);
   };
 
   return (
