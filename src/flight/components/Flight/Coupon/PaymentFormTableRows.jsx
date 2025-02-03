@@ -29,7 +29,7 @@ const PaymentFormTableRows = ({
 
   useEffect(() => {
     setValue(`couponPaymentMethods.${index}.paymentMethodId`, paymentMethodId);
-  }, [paymentMethodId]);
+  }, [paymentMethodId, index]);
 
   useEffect(() => {
     if (paymentMethodTypeDetails?.id) {
