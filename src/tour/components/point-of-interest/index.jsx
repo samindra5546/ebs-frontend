@@ -1,7 +1,7 @@
 import React from 'react';
 import { SinglePointOfInterest } from './singlePointOfInterest';
 
-function PointsOfInterest({ setAddPoi, control, remove, append, fields }) {
+function PointsOfInterest({ control, remove, append, fields }) {
   return (
     <>
       {fields?.map((item, index, arr) => {
@@ -13,7 +13,6 @@ function PointsOfInterest({ setAddPoi, control, remove, append, fields }) {
             control={control}
             remove={remove}
             pointsOfInterests={item}
-            setAddPoi={setAddPoi}
           />
         );
       })}
@@ -36,7 +35,6 @@ function PointsOfInterest({ setAddPoi, control, remove, append, fields }) {
                 {
                   file: null,
                   position: ''
-                  // videoLink: ''
                 }
               ]
             });
