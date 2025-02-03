@@ -51,7 +51,7 @@ const ProfileMenu = () => {
 
     const handler = (event) => {
       if (event?.data?.type === 'remove-active-session') {
-        notifyInfo('Session Expired!');
+        notifyInfo('Session terminated by admin.');
         logoutHandler();
       }
     };
