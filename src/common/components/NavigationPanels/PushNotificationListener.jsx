@@ -35,23 +35,23 @@ const PushNotificationListener = ({
   handleNotificationOnClickAsync,
   handleNewPushNotification
 }) => {
-  const [notificationPermission, setNotificationPermission] = useState(Notification.permission);
+  const [liveNotificationEnabled, setLiveNotificationEnabled] = useState(null);
   const [isSubscribed, setIsSubscribed] = useState(false);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const { pathname } = useLocation();
 
   useEffect(() => {
-    if (notificationPermission === 'default') {
-      Notification.requestPermission().then(setNotificationPermission);
-    }
+    Notification.requestPermission().then((permission) =>
+      setLiveNotificationEnabled(permission === 'granted')
+    );
   }, []);
 
   useEffect(() => {
-    if (notificationPermission === 'granted') {
+    if (liveNotificationEnabled) {
       handleTokenSynchronization().then(setIsSubscribed);
     }
-  }, [notificationPermission]);
+  }, [liveNotificationEnabled]);
 
   useEffect(() => {
     if (!isSubscribed || !('serviceWorker' in navigator)) return;
@@ -63,7 +63,8 @@ const PushNotificationListener = ({
     };
 
     navigator.serviceWorker.addEventListener('message', handler);
-    return () => navigator.serviceWorker.removeEventListener('message', handler);
+    return () =>
+      navigator.serviceWorker.removeEventListener('message', handler);
   }, [isSubscribed]);
 
   useEffect(() => {
@@ -80,123 +81,124 @@ const PushNotificationListener = ({
     }
   }, []);
 
-  if (notificationPermission !== 'granted') {
-    return (
-      <Modal show backdrop="static">
-        <Modal.Body className="text-center p-4">
-          <h5 className="fw-bold">Notification Permission Required!</h5>
-          <p className="text-muted">
-            You must enable notifications in your browser settings to use the
-            system.
-          </p>
-          <div className="text-start">
-            <h6 className="fw-semibold mb-2">
-              Instructions based on your browser:
-            </h6>
-            <Accordion>
-              <Accordion.Item eventKey="0" className='mb-2'>
-                <Accordion.Header>Google Chrome</Accordion.Header>
-                <Accordion.Body>
-                  <ol className="ps-3">
-                    <li>Click the padlock icon (🔒) in the address bar.</li>
-                    <li>
-                      Locate &quot;Notifications&quot; in the dropdown menu.
-                    </li>
-                    <li>Toggle the switch to enable notifications.</li>
-                    <li>Refresh the page to apply changes.</li>
-                  </ol>
-                  <a
-                    href="https://support.google.com/chrome/answer/3220216"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="d-block mt-2 fw-semibold text-primary">
-                    📖 View official instructions
-                  </a>
-                </Accordion.Body>
-              </Accordion.Item>
+  if (liveNotificationEnabled === null || liveNotificationEnabled === true)
+    return;
 
-              <Accordion.Item eventKey="1" className='mb-2'>
-                <Accordion.Header>Mozilla Firefox</Accordion.Header>
-                <Accordion.Body>
-                  <ol className="ps-3">
-                    <li>Click the padlock icon (🔒) in the address bar.</li>
-                    <li>
-                      Click the arrow symbol (&gt;) beside &quot;Connection
-                      status.&quot;
-                    </li>
-                    <li>
-                      Select &quot;More Information,&quot; then go to the
-                      &quot;Permissions&quot; tab.
-                    </li>
-                    <li>
-                      Under &quot;Send Notifications,&quot; uncheck &quot;Use
-                      Default&quot; and select &quot;Allow.&quot;
-                    </li>
-                  </ol>
-                  <a
-                    href="https://support.mozilla.org/en-US/kb/push-notifications-firefox"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="d-block mt-2 fw-semibold text-primary">
-                    📖 View official instructions
-                  </a>
-                </Accordion.Body>
-              </Accordion.Item>
+  return (
+    <Modal show backdrop="static">
+      <Modal.Body className="text-center p-4">
+        <h5 className="fw-bold">Notification Permission Required!</h5>
+        <p className="text-muted">
+          You must enable notifications in your browser settings to use the
+          system.
+        </p>
+        <div className="text-start">
+          <h6 className="fw-semibold mb-2">
+            Instructions based on your browser:
+          </h6>
+          <Accordion>
+            <Accordion.Item eventKey="0" className="mb-2">
+              <Accordion.Header>Google Chrome</Accordion.Header>
+              <Accordion.Body>
+                <ol className="ps-3">
+                  <li>Click the padlock icon (🔒) in the address bar.</li>
+                  <li>
+                    Locate &quot;Notifications&quot; in the dropdown menu.
+                  </li>
+                  <li>Toggle the switch to enable notifications.</li>
+                  <li>Refresh the page to apply changes.</li>
+                </ol>
+                <a
+                  href="https://support.google.com/chrome/answer/3220216"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="d-block mt-2 fw-semibold text-primary">
+                  📖 View official instructions
+                </a>
+              </Accordion.Body>
+            </Accordion.Item>
 
-              <Accordion.Item eventKey="2" className='mb-2'>
-                <Accordion.Header>Microsoft Edge</Accordion.Header>
-                <Accordion.Body>
-                  <ol className="ps-3">
-                    <li>Click the padlock icon (🔒) in the address bar.</li>
-                    <li>
-                      Under &quot;Permissions for this site,&quot; find
-                      &quot;Notifications.&quot;
-                    </li>
-                    <li>Choose &quot;Allow&quot; from the dropdown menu.</li>
-                    <li>Refresh the page to apply changes.</li>
-                  </ol>
-                  <a
-                    href="https://support.microsoft.com/en-us/microsoft-edge/manage-website-notifications-in-microsoft-edge-0c555609-5bf2-479d-a59d-fb30a0b80b2b"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="d-block mt-2 fw-semibold text-primary">
-                    📖 View official instructions
-                  </a>
-                </Accordion.Body>
-              </Accordion.Item>
+            <Accordion.Item eventKey="1" className="mb-2">
+              <Accordion.Header>Mozilla Firefox</Accordion.Header>
+              <Accordion.Body>
+                <ol className="ps-3">
+                  <li>Click the padlock icon (🔒) in the address bar.</li>
+                  <li>
+                    Click the arrow symbol (&gt;) beside &quot;Connection
+                    status.&quot;
+                  </li>
+                  <li>
+                    Select &quot;More Information,&quot; then go to the
+                    &quot;Permissions&quot; tab.
+                  </li>
+                  <li>
+                    Under &quot;Send Notifications,&quot; uncheck &quot;Use
+                    Default&quot; and select &quot;Allow.&quot;
+                  </li>
+                </ol>
+                <a
+                  href="https://support.mozilla.org/en-US/kb/push-notifications-firefox"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="d-block mt-2 fw-semibold text-primary">
+                  📖 View official instructions
+                </a>
+              </Accordion.Body>
+            </Accordion.Item>
 
-              <Accordion.Item eventKey="3" className='mb-2'>
-                <Accordion.Header>Safari</Accordion.Header>
-                <Accordion.Body>
-                  <ol className="ps-3">
-                    <li>
-                      Click &quot;Safari&quot; in the menu bar, then select
-                      &quot;Preferences.&quot;
-                    </li>
-                    <li>
-                      Click the &quot;Websites&quot; tab, then select
-                      &quot;Notifications.&quot;
-                    </li>
-                    <li>
-                      Locate the website and set its notification preference to
-                      &quot;Allow.&quot;
-                    </li>
-                  </ol>
-                  <a
-                    href="https://support.apple.com/guide/safari/manage-website-notifications-sfri40734/mac"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="d-block mt-2 fw-semibold text-primary">
-                    📖 View official instructions
-                  </a>
-                </Accordion.Body>
-              </Accordion.Item>
-            </Accordion>
-          </div>
-        </Modal.Body>
-      </Modal>
-    );
-  }
+            <Accordion.Item eventKey="2" className="mb-2">
+              <Accordion.Header>Microsoft Edge</Accordion.Header>
+              <Accordion.Body>
+                <ol className="ps-3">
+                  <li>Click the padlock icon (🔒) in the address bar.</li>
+                  <li>
+                    Under &quot;Permissions for this site,&quot; find
+                    &quot;Notifications.&quot;
+                  </li>
+                  <li>Choose &quot;Allow&quot; from the dropdown menu.</li>
+                  <li>Refresh the page to apply changes.</li>
+                </ol>
+                <a
+                  href="https://support.microsoft.com/en-us/microsoft-edge/manage-website-notifications-in-microsoft-edge-0c555609-5bf2-479d-a59d-fb30a0b80b2b"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="d-block mt-2 fw-semibold text-primary">
+                  📖 View official instructions
+                </a>
+              </Accordion.Body>
+            </Accordion.Item>
+
+            <Accordion.Item eventKey="3" className="mb-2">
+              <Accordion.Header>Safari</Accordion.Header>
+              <Accordion.Body>
+                <ol className="ps-3">
+                  <li>
+                    Click &quot;Safari&quot; in the menu bar, then select
+                    &quot;Preferences.&quot;
+                  </li>
+                  <li>
+                    Click the &quot;Websites&quot; tab, then select
+                    &quot;Notifications.&quot;
+                  </li>
+                  <li>
+                    Locate the website and set its notification preference to
+                    &quot;Allow.&quot;
+                  </li>
+                </ol>
+                <a
+                  href="https://support.apple.com/guide/safari/manage-website-notifications-sfri40734/mac"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="d-block mt-2 fw-semibold text-primary">
+                  📖 View official instructions
+                </a>
+              </Accordion.Body>
+            </Accordion.Item>
+          </Accordion>
+        </div>
+      </Modal.Body>
+    </Modal>
+  );
 };
 
 export default PushNotificationListener;

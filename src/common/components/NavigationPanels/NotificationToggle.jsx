@@ -40,10 +40,12 @@ function pushNotificationReducer(state, action) {
       const pnDto = action?.payload;
       const parsedId = parseInt(pnDto?.id, 10);
 
-      if (
+      const isInvalidToAdd =
         isNaN(parsedId) ||
-        state?.unreadNotifications?.some(({ id }) => id === parsedId)
-      ) {
+        !parsedId ||
+        state?.unreadNotifications?.some(({ id }) => id === parsedId);
+
+      if (isInvalidToAdd) {
         return state;
       }
 
