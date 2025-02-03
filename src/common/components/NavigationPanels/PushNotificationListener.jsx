@@ -58,7 +58,7 @@ const PushNotificationListener = ({
 
     const handler = (event) => {
       if (event?.data?.type === 'push-notification') {
-        handleNewPushNotification(event?.data?.payload?.data);
+        handleNewPushNotification(event?.data?.payload);
       }
     };
 
