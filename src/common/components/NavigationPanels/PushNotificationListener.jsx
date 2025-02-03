@@ -35,53 +35,35 @@ const PushNotificationListener = ({
   handleNotificationOnClickAsync,
   handleNewPushNotification
 }) => {
-  const [notificationPermission, setNotificationPermission] = useState();
+  const [notificationPermission, setNotificationPermission] = useState(Notification.permission);
   const [isSubscribed, setIsSubscribed] = useState(false);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const { pathname } = useLocation();
 
-  const isPermissionGranted = notificationPermission === 'granted';
-
   useEffect(() => {
-    setNotificationPermission(Notification.permission);
-  }, [Notification.permission]);
-
-  useEffect(() => {
-    if (Notification.permission === 'default') {
-      Notification.requestPermission().then((permission) => {
-        setNotificationPermission(permission === 'granted');
-      });
+    if (notificationPermission === 'default') {
+      Notification.requestPermission().then(setNotificationPermission);
     }
   }, []);
 
   useEffect(() => {
-    if (isPermissionGranted) {
-      handleTokenSynchronization().then((enableSubscription) =>
-        setIsSubscribed(enableSubscription)
-      );
+    if (notificationPermission === 'granted') {
+      handleTokenSynchronization().then(setIsSubscribed);
     }
-  }, [isPermissionGranted]);
-
-  const serviceWorkerMessageHandler = (event) => {
-    if (event?.data?.type === 'push-notification') {
-      handleNewPushNotification(event?.data?.payload?.data);
-    }
-  };
+  }, [notificationPermission]);
 
   useEffect(() => {
     if (!isSubscribed || !('serviceWorker' in navigator)) return;
 
-    navigator?.serviceWorker?.addEventListener(
-      'message',
-      serviceWorkerMessageHandler
-    );
+    const handler = (event) => {
+      if (event?.data?.type === 'push-notification') {
+        handleNewPushNotification(event?.data?.payload?.data);
+      }
+    };
 
-    return () =>
-      navigator?.serviceWorker?.removeEventListener(
-        'message',
-        serviceWorkerMessageHandler
-      );
+    navigator.serviceWorker.addEventListener('message', handler);
+    return () => navigator.serviceWorker.removeEventListener('message', handler);
   }, [isSubscribed]);
 
   useEffect(() => {
@@ -90,9 +72,7 @@ const PushNotificationListener = ({
       if (notificationBase64) {
         setSearchParams();
         try {
-          const decodedData = JSON.parse(atob(notificationBase64));
-          console.info('Background Notification: ', decodedData);
-          handleNotificationOnClickAsync(decodedData);
+          handleNotificationOnClickAsync(JSON.parse(atob(notificationBase64)));
         } catch (error) {
           console.error('Failed to decode and parse notification data:', error);
         }
@@ -100,7 +80,7 @@ const PushNotificationListener = ({
     }
   }, []);
 
-  if (!isPermissionGranted) {
+  if (notificationPermission !== 'granted') {
     return (
       <Modal show backdrop="static">
         <Modal.Body className="text-center p-4">
@@ -110,11 +90,11 @@ const PushNotificationListener = ({
             system.
           </p>
           <div className="text-start">
-            <h6 className="fw-semibold mb-3">
+            <h6 className="fw-semibold mb-2">
               Instructions based on your browser:
             </h6>
             <Accordion>
-              <Accordion.Item eventKey="0">
+              <Accordion.Item eventKey="0" className='mb-2'>
                 <Accordion.Header>Google Chrome</Accordion.Header>
                 <Accordion.Body>
                   <ol className="ps-3">
@@ -135,7 +115,7 @@ const PushNotificationListener = ({
                 </Accordion.Body>
               </Accordion.Item>
 
-              <Accordion.Item eventKey="1">
+              <Accordion.Item eventKey="1" className='mb-2'>
                 <Accordion.Header>Mozilla Firefox</Accordion.Header>
                 <Accordion.Body>
                   <ol className="ps-3">
@@ -163,7 +143,7 @@ const PushNotificationListener = ({
                 </Accordion.Body>
               </Accordion.Item>
 
-              <Accordion.Item eventKey="2">
+              <Accordion.Item eventKey="2" className='mb-2'>
                 <Accordion.Header>Microsoft Edge</Accordion.Header>
                 <Accordion.Body>
                   <ol className="ps-3">
@@ -185,7 +165,7 @@ const PushNotificationListener = ({
                 </Accordion.Body>
               </Accordion.Item>
 
-              <Accordion.Item eventKey="3">
+              <Accordion.Item eventKey="3" className='mb-2'>
                 <Accordion.Header>Safari</Accordion.Header>
                 <Accordion.Body>
                   <ol className="ps-3">
