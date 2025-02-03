@@ -116,7 +116,7 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
   commissionType: yup.string().oneOf(['F', 'P'], 'Commission type is required'),
   commissionValue: yup
     .string()
-    .test('isValue', 'Value type is not selected', (value, context) => {
+    .test('isValue', 'Commission type is not selected', (value, context) => {
       return !!context.parent.commissionType;
     })
     .test(
@@ -126,8 +126,8 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
         // Check the condition based on type
         if (context.parent.commissionType === 'P') {
           return !!(
-            parseInt(value) > 0 &&
-            parseInt(value) < 100 &&
+            parseFloat(value) > 0 &&
+            parseFloat(value) < 100 &&
             twoDecimalPointRegExp?.exec(value)
           );
         }
@@ -335,7 +335,8 @@ const DynamicSupplierCommision = () => {
                 <div className="form-group mb-3 row">
                   <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                     <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
-                      Commission Name<span className="text-danger">&nbsp;*</span>
+                      Commission Name{' '}
+                      <span className="text-danger">&nbsp;*</span>
                     </label>
                   </div>
                   <Controller
