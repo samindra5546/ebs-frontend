@@ -36,7 +36,6 @@ export const LocationSetup = () => {
     });
 
   const navigate = useNavigate();
-  const [togglePointOfInterest, setTogglePointOfInterest] = useState(false);
   const [locationSetupId, setLocationSetupId] = useState(null);
   const [countryId, setCountryId] = useState('');
   const [loadingState, setLoadingState] = useState({
@@ -255,8 +254,6 @@ export const LocationSetup = () => {
     if (!Array.isArray(pointsOfInterests) || pointsOfInterests.length === 0)
       return []; // return empty array instead of null
 
-    setTogglePointOfInterest(true);
-
     const poiPromises = pointsOfInterests.map(async (item) => {
       const _data = {
         poiName: item.poiName,
@@ -341,29 +338,6 @@ export const LocationSetup = () => {
     control,
     name: 'pointsOfInterests'
   });
-
-  const poiToggleHandler = () => {
-    setTogglePointOfInterest((addPoi) => !addPoi);
-
-    if (
-      singleLocationData
-        ? singleLocationData.pointsOfInterests.length === 0
-        : fields.length === 0
-    ) {
-      append({
-        poiName: '',
-        description: '',
-        isActive: true,
-        pointsOfInterestContents: [
-          {
-            file: null,
-            position: ''
-            // videoLink: ''
-          }
-        ]
-      });
-    }
-  };
 
   if (isLoading)
     return (
@@ -625,32 +599,17 @@ export const LocationSetup = () => {
           <div className="card">
             <AppCardHeader
               className="border"
-              title={`${locationSetupId ? 'Update' : 'Create'} Point of Interest`}>
-              <div className="form-check form-switch">
-                <input
-                  onChange={poiToggleHandler}
-                  id="isActive"
-                  className="form-check-input"
-                  role="switch"
-                  type="checkbox"
-                  checked={togglePointOfInterest}
-                />
-              </div>
-            </AppCardHeader>
+              title={`${locationSetupId ? 'Update' : 'Create'} Point of Interest`}
+            />
 
-            {/* fragment for points of interest */}
-
-            {togglePointOfInterest && (
-              <div className="form-group mb-3 row mt-2">
-                <PointsOfInterest
-                  setAddPoi={setTogglePointOfInterest}
-                  control={control}
-                  fields={fields}
-                  append={append}
-                  remove={remove}
-                />
-              </div>
-            )}
+            <div className="form-group mb-3 row mt-2">
+              <PointsOfInterest
+                control={control}
+                fields={fields}
+                append={append}
+                remove={remove}
+              />
+            </div>
           </div>
 
           <div className="form-group mb-3 row gap-2">
@@ -661,7 +620,6 @@ export const LocationSetup = () => {
                 onReset={() => {
                   updateHandler(initialFormData);
                   if (!locationSetupId) {
-                    setTogglePointOfInterest(false);
                     reset(initialData);
                   }
                 }}

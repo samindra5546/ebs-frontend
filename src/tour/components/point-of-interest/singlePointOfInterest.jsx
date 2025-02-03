@@ -3,7 +3,6 @@ import { Controller, useFormContext } from 'react-hook-form';
 import { ImageTable } from './imageTable';
 
 function SinglePointOfInterest({
-  setAddPoi,
   index,
   disableDelete,
   control,
@@ -26,8 +25,6 @@ function SinglePointOfInterest({
               <button
                 onClick={() => {
                   remove(index);
-
-                  disableDelete && setAddPoi(false);
                 }}
                 type="button"
                 className="btn btn-danger ">
