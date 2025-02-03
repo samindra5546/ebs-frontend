@@ -36,7 +36,6 @@ export const LocationSetup = () => {
     });
 
   const navigate = useNavigate();
-  const [togglePointOfInterest, setTogglePointOfInterest] = useState(false);
   const [locationSetupId, setLocationSetupId] = useState(null);
   const [countryId, setCountryId] = useState('');
   const [loadingState, setLoadingState] = useState({
@@ -147,16 +146,16 @@ export const LocationSetup = () => {
   };
 
   const onSubmit = (data) => {
+    // ensure pointsOfInterests is an array even if null
     const { pointsOfInterests = [] } = data;
 
-    // const filteredLocationContents = locationContents.filter(
-    //   (content) => content.position && content.path
-    // );
-
-    const poiImages = pointsOfInterests.reduce((acc, item) => {
-      const content = item?.pointsOfInterestContents || [];
-      return acc.concat(content.map((contentItem) => contentItem?.file));
-    }, []);
+    // safely handle the reduce operation with null check
+    const poiImages = Array.isArray(pointsOfInterests)
+      ? pointsOfInterests.reduce((acc, item) => {
+          const content = item?.pointsOfInterestContents || [];
+          return acc.concat(content.map((contentItem) => contentItem?.file));
+        }, [])
+      : [];
 
     const locationImage = data.locationImage?.file;
 
@@ -165,7 +164,6 @@ export const LocationSetup = () => {
 
     const filteredObject = {
       ...data,
-      // locationContents: filteredLocationContents,
       cityId: data?.cityId?.value
     };
 
@@ -201,9 +199,9 @@ export const LocationSetup = () => {
     };
 
     const cleanedData = {
-      pointsOfInterests: jsonData.pointsOfInterests?.map(
-        removeFilePropertiesFromNestedJson
-      ),
+      pointsOfInterests:
+        jsonData.pointsOfInterests?.map(removeFilePropertiesFromNestedJson) ||
+        [], // fallback to empty array
       // locationImage: jsonData.locationImage
       //   ? removeFileProperties(jsonData.locationImage)
       //   : null,
@@ -254,9 +252,7 @@ export const LocationSetup = () => {
 
   const handlePointsOfInterest = async (pointsOfInterests) => {
     if (!Array.isArray(pointsOfInterests) || pointsOfInterests.length === 0)
-      return null;
-
-    setTogglePointOfInterest(true);
+      return []; // return empty array instead of null
 
     const poiPromises = pointsOfInterests.map(async (item) => {
       const _data = {
@@ -342,29 +338,6 @@ export const LocationSetup = () => {
     control,
     name: 'pointsOfInterests'
   });
-
-  const poiToggleHandler = () => {
-    setTogglePointOfInterest((addPoi) => !addPoi);
-
-    if (
-      singleLocationData
-        ? singleLocationData.pointsOfInterests.length === 0
-        : fields.length === 0
-    ) {
-      append({
-        poiName: '',
-        description: '',
-        isActive: true,
-        pointsOfInterestContents: [
-          {
-            file: null,
-            position: ''
-            // videoLink: ''
-          }
-        ]
-      });
-    }
-  };
 
   if (isLoading)
     return (
@@ -626,32 +599,17 @@ export const LocationSetup = () => {
           <div className="card">
             <AppCardHeader
               className="border"
-              title={`${locationSetupId ? 'Update' : 'Create'} Point of Interest`}>
-              <div className="form-check form-switch">
-                <input
-                  onChange={poiToggleHandler}
-                  id="isActive"
-                  className="form-check-input"
-                  role="switch"
-                  type="checkbox"
-                  checked={togglePointOfInterest}
-                />
-              </div>
-            </AppCardHeader>
+              title={`${locationSetupId ? 'Update' : 'Create'} Point of Interest`}
+            />
 
-            {/* fragment for points of interest */}
-
-            {togglePointOfInterest && (
-              <div className="form-group mb-3 row mt-2">
-                <PointsOfInterest
-                  setAddPoi={setTogglePointOfInterest}
-                  control={control}
-                  fields={fields}
-                  append={append}
-                  remove={remove}
-                />
-              </div>
-            )}
+            <div className="form-group mb-3 row mt-2">
+              <PointsOfInterest
+                control={control}
+                fields={fields}
+                append={append}
+                remove={remove}
+              />
+            </div>
           </div>
 
           <div className="form-group mb-3 row gap-2">
@@ -662,7 +620,6 @@ export const LocationSetup = () => {
                 onReset={() => {
                   updateHandler(initialFormData);
                   if (!locationSetupId) {
-                    setTogglePointOfInterest(false);
                     reset(initialData);
                   }
                 }}
