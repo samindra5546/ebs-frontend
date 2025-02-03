@@ -10,7 +10,8 @@ const RichTextEditorController = ({
   placeholder = null,
   hideErrorMessage = false,
   minHeight = '',
-  isReadOnly = false
+  isReadOnly = false,
+  showCustomButtons = false
 }) => {
   const editor = useRef(null);
   const getPlaceholderTextFromName = (name) => {
@@ -20,8 +21,6 @@ const RichTextEditorController = ({
 
   const editorButtons =
     'bold,underline,strikethrough,italic,eraser,ul,ol,font,fontsize,paragraph,lineHeight,superscript,subscript,classSpan,spellcheck,cut,copy,paste,selectall,copyformat,hr,table,link,symbols,indent,outdent,left,brush,undo,redo,find,source,fullsize,preview,print';
-
-  // 'bold,underline,strikethrough,italic,eraser,ul,ol,font,fontsize,paragraph,lineHeight,superscript,subscript,classSpan,file,image,video,speechRecognize,spellcheck,cut,copy,paste,selectall,copyformat,hr,table,link,symbols,indent,outdent,left,brush,undo,redo,find,source,fullsize,preview,print';
 
   return (
     <Controller
@@ -39,7 +38,11 @@ const RichTextEditorController = ({
                 insertImageAsBase64URI: true
               },
               readonly: isReadOnly,
-              buttons: editorButtons
+              ...(showCustomButtons
+                ? {
+                    buttons: editorButtons
+                  }
+                : {})
             }}
             value={value}
             onBlur={(newContent) => {
