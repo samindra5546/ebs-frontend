@@ -47,10 +47,6 @@ self.addEventListener('push', async (event) => {
               client.postMessage({ type: 'remove-active-session' });
               break;
 
-            case '144452':
-              client.postMessage({ type: 'update-user-profile' });
-              break;
-
             default:
               client.postMessage({
                 type: 'push-notification',
