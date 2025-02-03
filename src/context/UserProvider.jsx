@@ -1,5 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { createContext, useCallback, useContext, useMemo } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo
+} from 'react';
 
 const UserContext = createContext();
 
@@ -26,6 +32,20 @@ const UserProvider = ({ children }) => {
       cacheTime: 0
     }
   );
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+
+    const handler = (event) => {
+      if (event?.data?.type === 'update-user-profile') {
+        userRefetch();
+      }
+    };
+
+    navigator.serviceWorker.addEventListener('message', handler);
+    return () =>
+      navigator.serviceWorker.removeEventListener('message', handler);
+  }, []);
 
   const authorizedRoutes = useMemo(
     () => new Set(authorizedMenus.map((item) => item.frontendRoute)),

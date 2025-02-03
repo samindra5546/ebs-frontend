@@ -42,13 +42,21 @@ self.addEventListener('push', async (event) => {
         if (client?.id && !sentClientIds.has(client.id)) {
           sentClientIds.add(client.id);
 
-          if (notificationData?.pushNotificationType == '144451') {
-            client.postMessage({ type: 'remove-active-session' });
-          } else {
-            client.postMessage({
-              type: 'push-notification',
-              payload: notificationData
-            });
+          switch (notificationData?.pushNotificationType?.toString()) {
+            case '144451':
+              client.postMessage({ type: 'remove-active-session' });
+              break;
+
+            case '144452':
+              client.postMessage({ type: 'update-user-profile' });
+              break;
+
+            default:
+              client.postMessage({
+                type: 'push-notification',
+                payload: notificationData
+              });
+              break;
           }
         }
       } catch (clientError) {
