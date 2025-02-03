@@ -85,35 +85,22 @@ const CouponSetup = () => {
       .typeError('Default payment method is required'),
     validFrom: yup
       .date()
-      .required('Check in from date is required')
-      .typeError('Check in from date is required')
-      .test(
-        'is-before-or-equal-validFrom',
-        'Check in from date can not be greater than check in to date',
-        function (validFrom) {
-          const { validTo } = this.parent;
-
-          if (!validFrom || !validTo || !moment(validTo).isValid()) return true;
-          return moment(validTo)
-            .startOf('day')
-            .isSameOrAfter(moment(validFrom).startOf('day'));
-        }
-      ),
+      .required('Please select check in from date')
+      .typeError('Please select check in from date'),
     validTo: yup
       .date()
-      .required('Check in to date is required')
-      .typeError('Check in to date is required')
+      .required('Please select check in to date')
+      .typeError('Please select check in to date')
       .test(
-        'is-after-or-equal-validTo',
-        'Check in to date can not be less than check in from date',
+        'is-after-validFrom',
+        'Check in to date should be at least one day after check in from date',
         function (validTo) {
           const { validFrom } = this.parent;
-
           if (!validFrom || !validTo || !moment(validFrom).isValid())
             return true;
           return moment(validTo)
             .startOf('day')
-            .isSameOrAfter(moment(validFrom).startOf('day'));
+            .isAfter(moment(validFrom).startOf('day'));
         }
       ),
     activationStart: yup
@@ -121,7 +108,7 @@ const CouponSetup = () => {
       .nullable()
       .test(
         'is-before-or-equal-activationStart',
-        'Reservation From date can not be greater than Reservation To date',
+        'Reservation to date should be after reservation from date',
         function (activationStart) {
           const { activationEnd } = this.parent;
 
@@ -134,7 +121,7 @@ const CouponSetup = () => {
       .nullable()
       .test(
         'is-after-or-equal-activationEnd',
-        'Reservation To date can not be less than Reservation From date',
+        'Reservation from date should be before reservation to date',
         function (activationEnd) {
           const { activationStart } = this.parent;
           if (!activationStart || !activationEnd) return true;
