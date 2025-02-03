@@ -202,7 +202,7 @@ const TicketImportByPNR = () => {
             .transform((p, o) => (o === '' ? null : p))
             .notRequired()
             .test('isRequired', 'Required field', (value) => {
-              return isAdultAvailable ? value !== null && value > 0 : true;
+              return isAdultAvailable ? value !== null : true;
             }),
           childBaggageUnit: yup
             .string()
@@ -215,7 +215,7 @@ const TicketImportByPNR = () => {
             .transform((p, o) => (o === '' ? null : p))
             .notRequired()
             .test('isRequired', 'Required field', (value) => {
-              return isChildAvailable ? value !== null && value > 0 : true;
+              return isChildAvailable ? value !== null : true;
             }),
           infantBaggageUnit: yup
             .string()
@@ -228,7 +228,7 @@ const TicketImportByPNR = () => {
             .transform((p, o) => (o === '' ? null : p))
             .notRequired()
             .test('isRequired', 'Required field', (value) => {
-              return isInfantAvailable ? value !== null && value > 0 : true;
+              return isInfantAvailable ? value !== null : true;
             })
         })
       )
