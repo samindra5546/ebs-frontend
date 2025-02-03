@@ -108,6 +108,7 @@ export default function DataUpload() {
       const headerRow = sheetData[0];
       const isValid = checkColumns(headerRow);
 
+
       if (isValid) {
         setFileError(null);
         // dataUploadMutation({ formFile: file });
@@ -235,6 +236,7 @@ export default function DataUpload() {
           // console.error('Error uploading file:', error);
         }
       } else {
+        setIsPreparing(false);
         setFileError(
           'Invalid column structure. please check your local file column header with provided one.'
         );
