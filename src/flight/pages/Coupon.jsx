@@ -222,6 +222,7 @@ const Coupon = () => {
     control,
     reset,
     watch,
+    setValue,
     formState: { errors }
   } = useForm({
     mode: 'onChange',
@@ -484,6 +485,7 @@ const Coupon = () => {
                           watch={watch}
                           paymentMethodTypeData={paymentMethodOptions}
                           paymentMethodBankBinInfo={paymentMethodBankInfo}
+                          setValue={setValue}
                         />
                         {!!errors?.couponPaymentMethods?.root && (
                           <p className="text-danger mb-4 mx-2">
