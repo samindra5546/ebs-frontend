@@ -6,7 +6,7 @@ import DatePickerController from '../../common/components/FormComponents/DatePic
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import {
-  reportDateFormatterUTC,
+  reportDateFormatter,
   timeFormatter
 } from '../../utilities/dateFormatter';
 import { formatNum } from '../../utilities/helperUtils';
@@ -322,7 +322,7 @@ function IssueReissueReport() {
                                   {data?.bookingId}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {reportDateFormatterUTC(data?.postingDate)}
+                                  {reportDateFormatter(data?.postingDate)}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {timeFormatter(data?.postingDate)}
@@ -331,13 +331,13 @@ function IssueReissueReport() {
                                   {data?.postingUserName}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {reportDateFormatterUTC(data?.bookingDate)}
+                                  {reportDateFormatter(data?.bookingDate)}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {timeFormatter(data?.bookingDate)}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {reportDateFormatterUTC(data?.issueDate)}
+                                  {reportDateFormatter(data?.issueDate)}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {timeFormatter(data?.issueDate)}
@@ -445,14 +445,14 @@ function IssueReissueReport() {
                                 </td>
 
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {reportDateFormatterUTC(data?.departureDate)}
+                                  {reportDateFormatter(data?.departureDate)}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {timeFormatter(data?.departureDate)}
                                 </td>
 
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {reportDateFormatterUTC(data?.arrivalDate)}
+                                  {reportDateFormatter(data?.arrivalDate)}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {timeFormatter(data?.arrivalDate)}
