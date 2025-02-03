@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Accordion, Modal } from 'react-bootstrap';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import adminPanelAPI from '../../../adminPanel/helpers/adminPanelAPI';
 import { getFirebaseToken } from '../../../utilities/firebaseFcm';
@@ -7,10 +8,11 @@ import {
   setLastFcmTokenSyncDate
 } from '../../../utilities/localStorage';
 
-const handleTokenSynchronization = async (firebaseToken) => {
-  if (!firebaseToken) return false;
-
+const handleTokenSynchronization = async () => {
   try {
+    const firebaseToken = await getFirebaseToken();
+    if (!firebaseToken) return false;
+
     const today = new Date().toISOString().slice(0, 10);
     const lastSync = getLastFcmTokenSyncDate();
     if (lastSync === `${today}:${firebaseToken}`) return true;
@@ -30,31 +32,36 @@ const handleTokenSynchronization = async (firebaseToken) => {
 };
 
 const PushNotificationListener = ({
-  liveNotificationEnabled,
-  setLiveNotificationEnabled,
   handleNotificationOnClickAsync,
   handleNewPushNotification
 }) => {
+  const [notificationPermission, setNotificationPermission] = useState();
   const [isSubscribed, setIsSubscribed] = useState(false);
-  const [searchParams, setSearchParams] = useSearchParams();
 
+  const [searchParams, setSearchParams] = useSearchParams();
   const { pathname } = useLocation();
 
+  const isPermissionGranted = notificationPermission === 'granted';
+
   useEffect(() => {
-    Notification.requestPermission().then((permission) => {
-      setLiveNotificationEnabled(permission === 'granted');
-    });
+    setNotificationPermission(Notification.permission);
+  }, [Notification.permission]);
+
+  useEffect(() => {
+    if (Notification.permission === 'default') {
+      Notification.requestPermission().then((permission) => {
+        setNotificationPermission(permission === 'granted');
+      });
+    }
   }, []);
 
   useEffect(() => {
-    if (liveNotificationEnabled) {
-      getFirebaseToken().then((firebaseToken) => {
-        handleTokenSynchronization(firebaseToken).then((enableSubscription) =>
-          setIsSubscribed(enableSubscription)
-        );
-      });
+    if (isPermissionGranted) {
+      handleTokenSynchronization().then((enableSubscription) =>
+        setIsSubscribed(enableSubscription)
+      );
     }
-  }, [liveNotificationEnabled]);
+  }, [isPermissionGranted]);
 
   const serviceWorkerMessageHandler = (event) => {
     if (event?.data?.type === 'push-notification') {
@@ -92,6 +99,124 @@ const PushNotificationListener = ({
       }
     }
   }, []);
+
+  if (!isPermissionGranted) {
+    return (
+      <Modal show backdrop="static">
+        <Modal.Body className="text-center p-4">
+          <h5 className="fw-bold">Notification Permission Required!</h5>
+          <p className="text-muted">
+            You must enable notifications in your browser settings to use the
+            system.
+          </p>
+          <div className="text-start">
+            <h6 className="fw-semibold mb-3">
+              Instructions based on your browser:
+            </h6>
+            <Accordion>
+              <Accordion.Item eventKey="0">
+                <Accordion.Header>Google Chrome</Accordion.Header>
+                <Accordion.Body>
+                  <ol className="ps-3">
+                    <li>Click the padlock icon (🔒) in the address bar.</li>
+                    <li>
+                      Locate &quot;Notifications&quot; in the dropdown menu.
+                    </li>
+                    <li>Toggle the switch to enable notifications.</li>
+                    <li>Refresh the page to apply changes.</li>
+                  </ol>
+                  <a
+                    href="https://support.google.com/chrome/answer/3220216"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="d-block mt-2 fw-semibold text-primary">
+                    📖 View official instructions
+                  </a>
+                </Accordion.Body>
+              </Accordion.Item>
+
+              <Accordion.Item eventKey="1">
+                <Accordion.Header>Mozilla Firefox</Accordion.Header>
+                <Accordion.Body>
+                  <ol className="ps-3">
+                    <li>Click the padlock icon (🔒) in the address bar.</li>
+                    <li>
+                      Click the arrow symbol (&gt;) beside &quot;Connection
+                      status.&quot;
+                    </li>
+                    <li>
+                      Select &quot;More Information,&quot; then go to the
+                      &quot;Permissions&quot; tab.
+                    </li>
+                    <li>
+                      Under &quot;Send Notifications,&quot; uncheck &quot;Use
+                      Default&quot; and select &quot;Allow.&quot;
+                    </li>
+                  </ol>
+                  <a
+                    href="https://support.mozilla.org/en-US/kb/push-notifications-firefox"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="d-block mt-2 fw-semibold text-primary">
+                    📖 View official instructions
+                  </a>
+                </Accordion.Body>
+              </Accordion.Item>
+
+              <Accordion.Item eventKey="2">
+                <Accordion.Header>Microsoft Edge</Accordion.Header>
+                <Accordion.Body>
+                  <ol className="ps-3">
+                    <li>Click the padlock icon (🔒) in the address bar.</li>
+                    <li>
+                      Under &quot;Permissions for this site,&quot; find
+                      &quot;Notifications.&quot;
+                    </li>
+                    <li>Choose &quot;Allow&quot; from the dropdown menu.</li>
+                    <li>Refresh the page to apply changes.</li>
+                  </ol>
+                  <a
+                    href="https://support.microsoft.com/en-us/microsoft-edge/manage-website-notifications-in-microsoft-edge-0c555609-5bf2-479d-a59d-fb30a0b80b2b"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="d-block mt-2 fw-semibold text-primary">
+                    📖 View official instructions
+                  </a>
+                </Accordion.Body>
+              </Accordion.Item>
+
+              <Accordion.Item eventKey="3">
+                <Accordion.Header>Safari</Accordion.Header>
+                <Accordion.Body>
+                  <ol className="ps-3">
+                    <li>
+                      Click &quot;Safari&quot; in the menu bar, then select
+                      &quot;Preferences.&quot;
+                    </li>
+                    <li>
+                      Click the &quot;Websites&quot; tab, then select
+                      &quot;Notifications.&quot;
+                    </li>
+                    <li>
+                      Locate the website and set its notification preference to
+                      &quot;Allow.&quot;
+                    </li>
+                  </ol>
+                  <a
+                    href="https://support.apple.com/guide/safari/manage-website-notifications-sfri40734/mac"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="d-block mt-2 fw-semibold text-primary">
+                    📖 View official instructions
+                  </a>
+                </Accordion.Body>
+              </Accordion.Item>
+            </Accordion>
+          </div>
+        </Modal.Body>
+      </Modal>
+    );
+  }
 };
 
 export default PushNotificationListener;

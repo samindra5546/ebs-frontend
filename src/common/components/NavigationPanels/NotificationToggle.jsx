@@ -64,7 +64,6 @@ function pushNotificationReducer(state, action) {
 
 const NotificationToggle = () => {
   const [showNotificationPanel, setShowNotificationPanel] = useState(false);
-  const [liveNotificationEnabled, setLiveNotificationEnabled] = useState(false);
 
   const [fetchMoreRef, fetchMoreRefInView] = useInView();
   const navigate = useNavigate();
@@ -153,95 +152,91 @@ const NotificationToggle = () => {
     }
   };
 
+  const notificationSupported =
+    'Notification' in window &&
+    (window.location.protocol === 'https:' ||
+      window.location.hostname === 'localhost');
+
   return (
-    <Dropdown
-      id="notification_dropdown"
-      align="end"
-      show={showNotificationPanel}
-      onToggle={() => setShowNotificationPanel((prev) => !prev)}>
-      <Dropdown.Toggle
-        className="nav-link i-false c-pointer header-nav-toggle notification_toggle"
-        variant="">
+    <>
+      {notificationSupported && (
         <PushNotificationListener
-          liveNotificationEnabled={liveNotificationEnabled}
-          setLiveNotificationEnabled={setLiveNotificationEnabled}
           handleNewPushNotification={handleNewPushNotification}
           handleNotificationOnClickAsync={handleNotificationOnClickAsync}
         />
-        <FaBell />
-        {!!unreadCount && (
-          <span className="badge badge-pill badge-danger notification_badge">
-            {unreadCount > 99 ? '99+' : unreadCount}
-          </span>
-        )}
-      </Dropdown.Toggle>
+      )}
 
-      <Dropdown.Menu className="p-0 notification_dropdown_popup">
-        <ListGroup className="notification_container">
-          <ListGroupItem className="notification_header">
-            <h6>Notifications</h6>
-            <p>
-              You have <strong>{unreadCount}</strong> unread messages
-            </p>
+      <Dropdown
+        id="notification_dropdown"
+        align="end"
+        show={showNotificationPanel}
+        onToggle={() => setShowNotificationPanel((prev) => !prev)}>
+        <Dropdown.Toggle
+          className="nav-link i-false c-pointer header-nav-toggle notification_toggle"
+          variant="">
+          <FaBell />
+          {!!unreadCount && (
+            <span className="badge badge-pill badge-danger notification_badge">
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </span>
+          )}
+        </Dropdown.Toggle>
 
-            {!liveNotificationEnabled && (
-              <small className="text-warning">
-                To enable push notifications, please{' '}
-                <a
-                  href="https://support.google.com/chrome/answer/3220216?co=GENIE.Platform%3DDesktop&hl=en"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-accent">
-                  follow this instructions
-                </a>{' '}
-                .
-              </small>
-            )}
-          </ListGroupItem>
+        <Dropdown.Menu className="p-0 notification_dropdown_popup">
+          <ListGroup className="notification_container">
+            <ListGroupItem className="notification_header">
+              <h6>Notifications</h6>
+              <p>
+                You have <strong>{unreadCount}</strong> unread messages
+              </p>
+            </ListGroupItem>
 
-          <div className="notification_container_list">
-            {unreadNotifications?.map((notification, idx, notificationList) => (
-              <Fragment key={`${notification?.id}_${idx + 1}`}>
-                <NotificationItem
-                  notificationData={notification}
-                  handleNotificationReadAsync={handleNotificationReadAsync}
-                  handleNotificationOnClickAsync={
-                    handleNotificationOnClickAsync
-                  }
-                />
+            <div className="notification_container_list">
+              {unreadNotifications?.map(
+                (notification, idx, notificationList) => (
+                  <Fragment key={`${notification?.id}_${idx + 1}`}>
+                    <NotificationItem
+                      notificationData={notification}
+                      handleNotificationReadAsync={handleNotificationReadAsync}
+                      handleNotificationOnClickAsync={
+                        handleNotificationOnClickAsync
+                      }
+                    />
 
-                {unreadCount > 15 &&
-                  notificationList?.length >= 15 &&
-                  idx === notificationList?.length - 5 && (
-                    <div ref={fetchMoreRef} />
-                  )}
-              </Fragment>
-            ))}
+                    {unreadCount > 15 &&
+                      notificationList?.length >= 15 &&
+                      idx === notificationList?.length - 5 && (
+                        <div ref={fetchMoreRef} />
+                      )}
+                  </Fragment>
+                )
+              )}
 
-            {!!hasNextPage && (
-              <div className="load_more_container">
-                <button
-                  type="button"
-                  className="btn btn-primary load_more_btn"
-                  disabled={isFetchingNextPage}
-                  onClick={() => fetchNextPage()}>
-                  {isFetchingNextPage
-                    ? 'Loading more notifications...'
-                    : 'Load more notifications'}
-                </button>
-              </div>
-            )}
-          </div>
+              {!!hasNextPage && (
+                <div className="load_more_container">
+                  <button
+                    type="button"
+                    className="btn btn-primary load_more_btn"
+                    disabled={isFetchingNextPage}
+                    onClick={() => fetchNextPage()}>
+                    {isFetchingNextPage
+                      ? 'Loading more notifications...'
+                      : 'Load more notifications'}
+                  </button>
+                </div>
+              )}
+            </div>
 
-          <ListGroupItem
-            action
-            onClick={() => handleNavigation('/push-notification')}
-            className="notification_all_view">
-            <p>View all notifications</p>
-          </ListGroupItem>
-        </ListGroup>
-      </Dropdown.Menu>
-    </Dropdown>
+            <ListGroupItem
+              action
+              onClick={() => handleNavigation('/push-notification')}
+              className="notification_all_view">
+              <p>View all notifications</p>
+            </ListGroupItem>
+          </ListGroup>
+        </Dropdown.Menu>
+      </Dropdown>
+    </>
   );
 };
 
