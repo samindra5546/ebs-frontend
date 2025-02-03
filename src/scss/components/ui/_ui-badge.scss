@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 .badge {
   line-height: 1.5;
   border-radius: $radius-sm;
@@ -21,41 +23,41 @@
   }
   &.badge-primary {
     background-color: $primary-light !important;
-    border-color: lighten($primary, 30%);
+    border-color: color.adjust($primary, $lightness: 30%);
     color: $white;
   }
   &.badge-success {
     background-color: $success-light;
-    border-color: lighten($success, 30%);
+    border-color: color.adjust($success, $lightness: 30%);
     color: $success;
   }
   &.badge-info {
     background-color: $info-light;
-    border-color: lighten($info, 30%);
+    border-color: color.adjust($info, $lightness: 30%);
     color: $info;
   }
   &.badge-secondary {
     background-color: $secondary-light;
-    border-color: lighten($secondary, 15%);
+    border-color: color.adjust($secondary, $lightness: 15%);
     color: $secondary;
   }
   &.badge-warning {
     background-color: $warning-light;
-    border-color: lighten($warning, 50%);
+    border-color: color.adjust($warning, $lightness: 50%);
     color: $warning;
   }
   &.badge-danger {
     background-color: $danger-light;
-    border-color: lighten($danger, 30%);
+    border-color: color.adjust($danger, $lightness: 30%);
     color: $danger;
   }
   &.badge-dark {
     background-color: $dark-light;
-    border-color: lighten($dark, 30%);
+    border-color: color.adjust($dark, $lightness: 30%);
     color: $dark;
   }
   &.badge-light {
-    background-color: lighten($light, 3%);
+    background-color: color.adjust($light, $lightness: 3%);
     border-color: $light;
     color: $dark;
   }

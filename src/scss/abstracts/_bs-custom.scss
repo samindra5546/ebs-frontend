@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 //to ignore cli warning about deprecated mixin
 $enable-deprecation-messages: false;
 $ignore-warning: true;
@@ -49,19 +51,21 @@ $green: #297f00;
 $teal: #20c997 !default;
 $cyan: #3065d0;
 
-$grays: (
-  ) !default;
+$grays: () !default;
 // stylelint-disable-next-line scss/dollar-variable-default
-$grays: map-merge(('100': $gray-100,
-      '200': $gray-200,
-      '300': $gray-300,
-      '400': $gray-400,
-      '500': $gray-500,
-      '600': $gray-600,
-      '700': $gray-700,
-      '800': $gray-800,
-      '900': $gray-900 ),
-    $grays
+$grays: map-merge(
+  (
+    '100': $gray-100,
+    '200': $gray-200,
+    '300': $gray-300,
+    '400': $gray-400,
+    '500': $gray-500,
+    '600': $gray-600,
+    '700': $gray-700,
+    '800': $gray-800,
+    '900': $gray-900
+  ),
+  $grays
 );
 
 $muted: #89879f;
@@ -69,41 +73,42 @@ $text-muted: #89879f;
 $mine-shaft: #262626;
 $ebony-clay: #232833;
 
-$colors: (
-  ) !default;
+$colors: () !default;
 // stylelint-disable-next-line scss/dollar-variable-default
-$colors: map-merge(('blue': $blue,
-      'indigo': $indigo,
-      'purple': $purple,
-      'pink': $pink,
-      'red': $red,
-      'orange': $orange,
-      'yellow': $yellow,
-      'green': $green,
-      'teal': $teal,
-      'cyan': $cyan,
-      'white': $white,
-      'gray': $gray-600,
-      'gray-dark': $gray-800 ),
-    $colors
+$colors: map-merge(
+  (
+    'blue': $blue,
+    'indigo': $indigo,
+    'purple': $purple,
+    'pink': $pink,
+    'red': $red,
+    'orange': $orange,
+    'yellow': $yellow,
+    'green': $green,
+    'teal': $teal,
+    'cyan': $cyan,
+    'white': $white,
+    'gray': $gray-600,
+    'gray-dark': $gray-800
+  ),
+  $colors
 );
 
-
 // new
-$primary: #14A5AB !default;
+$primary: #14a5ab !default;
 $accent: #333333 !default;
 $secondary: #333333 !default;
-$success: #14A5AB !default;
-$info: #1564B5 !default;
-$warning: #FFBB33 !default;
-$danger: #B2192C !default;
+$success: #14a5ab !default;
+$info: #1564b5 !default;
+$warning: #ffbb33 !default;
+$danger: #b2192c !default;
 $light: #f3f3f3 !default;
 $dark: #6e6e6e;
 $brand: #db0011;
-$danger-tint: #F9EFF0;
-$warning-tint: #FFFAF1;
-$success-tint: #EEF9F9;
-$info-tint: #EEF4FA;
+$danger-tint: #f9eff0;
+$warning-tint: #fffaf1;
+$success-tint: #eef9f9;
+$info-tint: #eef4fa;
 
 :root {
   --primary: #{$primary};
@@ -112,9 +117,9 @@ $info-tint: #EEF4FA;
   --success: #{$success};
   --danger: #{$danger};
   --light: #{$light};
-  --secondary-dark: #{darken($secondary, 10)};
-  --primary-hover: #{darken($primary, 10)};
-  --primary-dark: #{darken($primary, 30)};
+  --secondary-dark: #{color.adjust($secondary, $lightness: -10%)};
+  --primary-hover: #{color.adjust($primary, $lightness: -10%)};
+  --primary-dark: #{color.adjust($primary, $lightness: -30%)};
   --rgba-primary-1: #{rgba($primary, 0.1)};
   --rgba-primary-2: #{rgba($primary, 0.2)};
   --rgba-primary-3: #{rgba($primary, 0.3)};
@@ -139,18 +144,20 @@ $info-tint: #EEF4FA;
   --toastify-icon-color-success: #{$success} !important;
 }
 
-$theme-colors: (
-  ) !default;
+$theme-colors: () !default;
 // stylelint-disable-next-line scss/dollar-variable-default
-$theme-colors: map-merge(('primary': $primary,
-      'secondary': $secondary,
-      'success': $success,
-      'info': $info,
-      'warning': $warning,
-      'danger': $danger,
-      'light': $light,
-      'dark': $dark ),
-    $theme-colors
+$theme-colors: map-merge(
+  (
+    'primary': $primary,
+    'secondary': $secondary,
+    'success': $success,
+    'info': $info,
+    'warning': $warning,
+    'danger': $danger,
+    'light': $light,
+    'dark': $dark
+  ),
+  $theme-colors
 );
 
 $heading-primary-size: 1.8rem;
