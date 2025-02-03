@@ -202,6 +202,7 @@ export default function DataUpload() {
                 if (!jsonData?.Data) {
                   completed = true;
                   setDataUploadLoading(false);
+                  setIsPreparing(false);
                   Swal.fire({
                     text:
                       jsonData?.Message ||
@@ -516,7 +517,7 @@ export default function DataUpload() {
                       animated
                       variant="primary"
                       now={uploadProgress}
-                      label={`Uploading ${uploadProgress}%`}
+                      label={`${uploadProgress > 20 ? `Uploading ${uploadProgress}%` : `${uploadProgress}%`}`}
                       style={{
                         fontSize: '1rem',
                         padding: '2px',
@@ -556,6 +557,7 @@ export default function DataUpload() {
                                   return (
                                     <Select
                                       inputRef={ref}
+                                      isDisabled={dataUploadLoading}
                                       inputId="val-excelTypeId"
                                       options={excelTypes}
                                       getOptionLabel={(option) => option?.name}
@@ -616,6 +618,7 @@ export default function DataUpload() {
                           control={control}
                           aspectRatioInfo={'100/100'}
                           registerName={'files'}
+                          disableClearAddBtn={dataUploadLoading}
                         />
                       </div>
                     </div>
