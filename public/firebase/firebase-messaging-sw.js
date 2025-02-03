@@ -27,25 +27,46 @@ self?.addEventListener('notificationclick', (event) => {
 // Push event handling
 self.addEventListener('push', async (event) => {
   try {
-    const payload = event.data?.json();
-    if (!payload) return;
+    const fcmEventData = event.data?.json();
+    const notificationData = fcmEventData?.data;
+    if (!notificationData) return;
 
     const clients = await self.clients.matchAll({
       type: 'window',
       includeUncontrolled: true
     });
+
     const sentClientIds = new Set();
     for (const client of clients) {
       try {
         if (client?.id && !sentClientIds.has(client.id)) {
-          client.postMessage({ type: 'push-notification', payload });
           sentClientIds.add(client.id);
+
+          switch (notificationData?.pushNotificationType?.toString()) {
+            case '144451':
+              client.postMessage({ type: 'remove-active-session' });
+              break;
+
+            default:
+              client.postMessage({
+                type: 'push-notification',
+                payload: notificationData
+              });
+              break;
+          }
         }
       } catch (clientError) {
         console.error(
           `Error sending message to client ${client?.id}:`,
           clientError
         );
+      }
+    }
+
+    if (!clients?.length) {
+      if (notificationData?.pushNotificationType == '144451') {
+        const cache = await caches.open('auth-event-cache');
+        await cache.put('remove-active-session', new Response('true'));
       }
     }
   } catch (error) {
