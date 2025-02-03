@@ -171,7 +171,8 @@ const CouponSetup = () => {
           ? res.map((paymentMethod) => ({
               label: paymentMethod?.name,
               value: paymentMethod?.id,
-              inputDisabled: false
+              inputDisabled: false,
+              isBank: paymentMethod?.isBank
             }))
           : []
     }
@@ -309,7 +310,7 @@ const CouponSetup = () => {
   }, [paymentOptionsValue]);
 
   const debitCreditMethod = paymentMethods.find(
-    (paymentMethod) => paymentMethod.label === 'Debit/Credit'
+    (paymentMethod) => paymentMethod.isBank
   )?.value;
 
   const defaultPaymentOptions = useMemo(() => {
@@ -363,6 +364,19 @@ const CouponSetup = () => {
     validToDate,
     trigger
   ]);
+
+  useEffect(() => {
+    paymentOptionsValue?.forEach((item, index) => {
+      const selectedMethod = paymentMethods.find(
+        (method) => method.value === parseInt(item?.paymentMethodId)
+      );
+
+      // clear bins if payment method is not a bank
+      if (!selectedMethod?.isBank && item?.bins?.length > 0) {
+        setValue(`paymentOptions.${index}.bins`, null);
+      }
+    });
+  }, [paymentOptionsValue, paymentMethods, setValue]);
 
   return (
     <Fragment>
@@ -514,7 +528,11 @@ const CouponSetup = () => {
                   const paymentMethodId = parseInt(
                     paymentOptionsValue[index]?.paymentMethodId
                   );
-                  const isDebitCredit = paymentMethodId === debitCreditMethod;
+
+                  const selectedMethod = paymentMethods.find(
+                    (method) => method.value === paymentMethodId
+                  );
+                  const isBank = selectedMethod?.isBank;
 
                   return (
                     <div key={item?.id}>
@@ -542,8 +560,8 @@ const CouponSetup = () => {
                               label="Bank Bin's"
                               options={bankbinData}
                               isMultiSelect
-                              isRequired={isDebitCredit}
-                              isDisabled={!isDebitCredit}
+                              isRequired={isBank}
+                              isDisabled={!isBank}
                             />
                           </div>
                           <div>
