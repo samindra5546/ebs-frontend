@@ -159,11 +159,15 @@ export default function DataUpload() {
 
           // Ensure the response is valid
           if (!response.ok) {
+            setIsPreparing(false);
+            setFileError('Unknown Error! Please try again later.');
             throw new Error(`HTTP error! status: ${response.status}`);
           }
 
           // Check if the response body is a readable stream
           if (!response.body) {
+            setIsPreparing(false);
+            setFileError('Unknown Error! Please try again later.');
             throw new Error('Response body is null or not a stream.');
           }
 
@@ -202,6 +206,7 @@ export default function DataUpload() {
                 if (!jsonData?.Data) {
                   completed = true;
                   setDataUploadLoading(false);
+                  setIsPreparing(false);
                   Swal.fire({
                     text:
                       jsonData?.Message ||
@@ -234,6 +239,7 @@ export default function DataUpload() {
           // console.error('Error uploading file:', error);
         }
       } else {
+        setIsPreparing(false);
         setFileError(
           'Invalid column structure. please check your local file column header with provided one.'
         );
@@ -478,6 +484,7 @@ export default function DataUpload() {
   const handleReset = () => {
     reset();
     setFileError(null);
+    isPreparing(false);
   };
 
   return (
@@ -516,7 +523,7 @@ export default function DataUpload() {
                       animated
                       variant="primary"
                       now={uploadProgress}
-                      label={`Uploading ${uploadProgress}%`}
+                      label={`${uploadProgress > 20 ? `Uploading ${uploadProgress}%` : `${uploadProgress}%`}`}
                       style={{
                         fontSize: '1rem',
                         padding: '2px',
@@ -556,6 +563,7 @@ export default function DataUpload() {
                                   return (
                                     <Select
                                       inputRef={ref}
+                                      isDisabled={dataUploadLoading}
                                       inputId="val-excelTypeId"
                                       options={excelTypes}
                                       getOptionLabel={(option) => option?.name}
@@ -616,6 +624,7 @@ export default function DataUpload() {
                           control={control}
                           aspectRatioInfo={'100/100'}
                           registerName={'files'}
+                          disableClearAddBtn={dataUploadLoading}
                         />
                       </div>
                     </div>
