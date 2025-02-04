@@ -49,7 +49,8 @@ const StepTwo = ({
 
   const { fields, append, remove } = useFieldArray({
     name: 'faq',
-    control
+    control,
+    keyName: 'key'
   });
 
   const { mutate: visaCountryCreateMutate, isLoading: addCountryLoading } =
@@ -86,13 +87,18 @@ const StepTwo = ({
       (tag) => tag.tagIdentifierId != ''
     );
 
+    const serializedFaqs = data?.faq.map((faq, idx) => ({
+      ...faq,
+      serialNumber: idx + 1
+    }));
+
     const obj = {
       countryId: formData?.isEditMode
         ? formData?.stepOne?.countryId
         : formData?.stepOne?.countryId?.value,
       isActive: formData?.stepOne?.isActive,
       tagIdentifierRequests: result,
-      countryWiseFAQRequests: data.faq
+      countryWiseFAQRequests: serializedFaqs
     };
 
     requestForm.append('request', JSON.stringify(obj));
@@ -114,7 +120,7 @@ const StepTwo = ({
 
             <div className="card-body ">
               {fields.map((field, index) => (
-                <Fragment key={index}>
+                <Fragment key={field.key}>
                   <div className="row border rounded border-2 mb-3">
                     <div className="d-flex justify-content-between">
                       <button
@@ -168,7 +174,13 @@ const StepTwo = ({
                         <button
                           type="button"
                           className="btn btn-lg btn-success shadow px-2 py-0"
-                          onClick={() => append({ question: '', answer: '' })}>
+                          onClick={() =>
+                            append({
+                              question: '',
+                              answer: '',
+                              serialNumber: fields.length + 1
+                            })
+                          }>
                           <i className="bi bi-plus-circle-fill"></i>
                         </button>
                         {index > 0 ? (
@@ -182,8 +194,7 @@ const StepTwo = ({
                           <button
                             disabled
                             type="button"
-                            className="btn btn-lg btn-danger shadow px-2 py-0"
-                            onClick={() => remove(index)}>
+                            className="btn btn-lg btn-danger shadow px-2 py-0">
                             <i className="bi bi-trash-fill"></i>
                           </button>
                         )}
