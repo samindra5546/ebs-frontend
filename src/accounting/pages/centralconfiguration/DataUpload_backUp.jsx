@@ -159,11 +159,15 @@ export default function DataUpload() {
 
           // Ensure the response is valid
           if (!response.ok) {
+            setIsPreparing(false);
+            setFileError('Unknown Error! Please try again later.');
             throw new Error(`HTTP error! status: ${response.status}`);
           }
 
           // Check if the response body is a readable stream
           if (!response.body) {
+            setIsPreparing(false);
+            setFileError('Unknown Error! Please try again later.');
             throw new Error('Response body is null or not a stream.');
           }
 
