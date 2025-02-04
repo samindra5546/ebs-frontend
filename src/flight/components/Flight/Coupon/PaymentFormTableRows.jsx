@@ -6,6 +6,7 @@ import ReactSelectInputController from '../../../../common/components/FormCompon
 
 const PaymentFormTableRows = ({
   index,
+  item,
   disableDelete = true,
   control,
   remove,
@@ -29,6 +30,10 @@ const PaymentFormTableRows = ({
 
   useEffect(() => {
     setValue(`couponPaymentMethods.${index}.paymentMethodId`, paymentMethodId);
+    setValue(
+      `couponPaymentMethods.${index}.couponBankBinInfos`,
+      item?.couponBankBinInfos
+    );
   }, [paymentMethodId, index]);
 
   useEffect(() => {
@@ -38,9 +43,6 @@ const PaymentFormTableRows = ({
         paymentMethodTypeDetails?.isBank || false
       );
     }
-  }, [paymentMethodTypeDetails?.id, control, index]);
-
-  useEffect(() => {
     if (paymentMethodTypeDetails?.id && !paymentMethodTypeDetails?.isBank) {
       setValue(`couponPaymentMethods.${index}.couponBankBinInfos`, []);
     }
