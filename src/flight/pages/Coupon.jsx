@@ -58,7 +58,6 @@ const Coupon = () => {
       enabled: !!couponId,
       cacheTime: 0,
       onSuccess: ({ data }) => {
-        console.log(data);
         setFormValues(data);
       },
       onError: (response) => {
