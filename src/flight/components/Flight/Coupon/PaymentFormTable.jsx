@@ -17,7 +17,7 @@ const PaymentFormTable = ({
   });
 
   const formFields = watch('couponPaymentMethods', fields);
-// console.log(formFields);
+
   return (
     <Table className="form-table">
       <thead>
@@ -45,6 +45,7 @@ const PaymentFormTable = ({
         {formFields?.map((item, index, arr) => (
           <PaymentFormTableRows
             key={index + 1}
+            item={item}
             index={index}
             control={control}
             remove={remove}
