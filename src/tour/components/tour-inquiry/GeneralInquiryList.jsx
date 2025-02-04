@@ -53,7 +53,7 @@ const GeneralInquiryList = () => {
     `tourInquiries/decline`,
     {
       onSuccess: () => {
-        Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success');
+        Swal.fire('Declined!', `Holiday Inquiry has been declined.`, 'success');
         refetchGeneralInquiryList();
       }
     }
@@ -358,7 +358,7 @@ const GeneralInquiryList = () => {
 
       <PageTitle
         activeMenu="General Inquiries"
-        motherMenu="Tour Inquiry"
+        motherMenu="Holiday Inquiry"
         pageContent="General Inquiries"
       />
 

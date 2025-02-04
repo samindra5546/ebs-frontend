@@ -73,7 +73,7 @@ const stepOneSchema = yup
       .number()
       .typeError('Location is required')
       .required('Location is required'),
-    tourDirection: yup.string().trim().required('Tour direction is required'),
+    tourDirection: yup.string().trim().required('Holiday direction is required'),
     // countryId: yup
     //   .number()
     //   .transform((val, orig) => (orig == '' ? 0 : val))
@@ -181,7 +181,7 @@ const stepOneSchema = yup
       )
       .transform((val, orig) => (orig == '' ? undefined : val))
       .min(1, 'Select at least one day')
-      .required('Tour operation days is required'),
+      .required('Holiday operation days is required'),
     salesChannel: yup
       .number()
       .required('Sales channel is required')
@@ -351,8 +351,8 @@ const stepTwoSchema = yup
       .max(100, 'Disclaimer should be under 100 character'),
     tourShortDescription: yup
       .string()
-      .required('Tour Description required')
-      .max(200, 'Tour Description should be under 200 character')
+      .required('Holiday Description required')
+      .max(200, 'Holiday Description should be under 200 character')
   })
   .required();
 
@@ -538,3 +538,4 @@ export {
   stepThreeSchema,
   stepTwoSchema
 };
+
