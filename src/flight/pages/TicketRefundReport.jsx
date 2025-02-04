@@ -147,7 +147,7 @@ function TicketRefundReport() {
                         <td colSpan={13}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
-                        <td colSpan={18}>Refund Info</td>
+                        <td colSpan={19}>Refund Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
                         <th rowSpan={3}>Transaction Date</th>
@@ -179,8 +179,8 @@ function TicketRefundReport() {
                         <th rowSpan={2}>Flight Type</th>
                         <th rowSpan={2}>Total Stops</th>
                         <th rowSpan={2}>Total Segments</th>
-                        <th colSpan={2}>All Departures Without Segment</th>
-                        <th colSpan={2}>All Arrivals Without Segment</th>
+                        <th colSpan={2}>All Departures</th>
+                        <th colSpan={2}>All Arrivals</th>
                         <th rowSpan={2}>Carrier</th>
                         <th rowSpan={2}>Cabin Class</th>
                         <th rowSpan={2}>Booking Class</th>
@@ -205,8 +205,9 @@ function TicketRefundReport() {
                         <th rowSpan={2}>Special Coupon Code</th>
                         <th rowSpan={2}>Special Coupon Amount</th>
                         <th rowSpan={2}>Total Discount</th>
+                        <th rowSpan={2}>Service Charges</th>
+                        <th rowSpan={2}>Convenience Fees</th>
                         <th rowSpan={2}>Refund Penalty</th>
-                        <th rowSpan={2}>Refund Service Charges</th>
                         <th rowSpan={2}>Refund Amount</th>
                         <th rowSpan={2}>Refund Type</th>
                         <th rowSpan={2}>Reservation User</th>
@@ -228,10 +229,10 @@ function TicketRefundReport() {
                         {/* supplier info */}
                         <th>Supplier Name</th>
                         <th>Supplier Type</th>
-                        {/* All Departures Without segment */}
+                        {/* All Departures */}
                         <th>Date</th>
                         <th>Time</th>
-                        {/* All Arrivals Without segment */}
+                        {/* All Arrivals */}
                         <th>Date</th>
                         <th>Time</th>
                       </tr>
