@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Dropdown } from 'react-bootstrap';
 import { FaUserAlt } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
 import { useUserContext } from '../../../context/UserProvider';
+import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import { removeFirebaseServiceWorker } from '../../../utilities/firebaseFcm';
 import {
@@ -44,6 +45,56 @@ const ProfileMenu = () => {
     queryClient.resetQueries();
     navigate('/login', { state: null });
   };
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    const handler = (event) => {
+      if (event?.data?.type === 'remove-active-session') {
+        logoutHandler();
+
+        const title =
+          event?.data?.payload?.pushNotificationTypeName ||
+          'Session Terminated';
+        const message =
+          event?.data?.payload?.message ||
+          'Your current session has been terminated by admin.';
+
+        notifyError(
+          <div>
+            {!!title && (
+              <>
+                <strong>{title}!</strong>
+                <br />
+              </>
+            )}
+            <small>{message}</small>
+          </div>
+        );
+      }
+    };
+
+    navigator.serviceWorker.addEventListener('message', handler);
+    return () =>
+      navigator.serviceWorker.removeEventListener('message', handler);
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        if (!('caches' in window) && !userData?.id) return;
+        const sessionCache = await caches.match(
+          '/firebase/remove-active-session'
+        );
+        if (sessionCache && (await sessionCache.text()) === 'true') {
+          await caches.delete('auth-event-cache');
+          logoutHandler();
+          return;
+        }
+      } catch (error) {
+        console.error('Session cache validation failed', error);
+      }
+    })();
+  }, [userData?.id]);
 
   return (
     <Dropdown as="li" className="nav-item dropdown ">

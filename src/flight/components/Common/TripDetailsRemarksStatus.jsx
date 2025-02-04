@@ -92,7 +92,7 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
                 <Controller
                   control={control}
                   name="isPromoCode"
-                  defaultValue={true}
+                  defaultValue={false}
                   render={({ field, fieldState: { error } }) => (
                     <>
                       <input
