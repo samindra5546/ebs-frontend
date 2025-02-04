@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect, useRef, useState } from 'react';
 import { FormProvider, useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
-import CustomLoader from '../../../flight/components/SharedLayouts/Loader';
 import {
   useGetQuery,
   usePostMutation,
@@ -23,6 +22,7 @@ import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitCompo
 import PointsOfInterest from '../point-of-interest';
 import locationSetupSchema from './LocationSchema';
 import LocationTagSorts from './LocationTagSorts';
+import CustomLoading from '../../../shared/components/CustomLoading';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
@@ -342,10 +342,7 @@ export const LocationSetup = () => {
   if (isLoading)
     return (
       <div className="w-100 h-100 min-vh-100 d-flex justify-content-center align-items-center">
-        <div className="d-flex flex-column p-5 bg-white rounded-lg">
-          <CustomLoader />
-          <p className="my-3 fs-4">Loading Setup...</p>
-        </div>
+        <CustomLoading />
       </div>
     );
 

@@ -178,8 +178,8 @@ export function getPackageBookingFormSchema() {
       tourName: yup
         .string()
         .max(200, 'Maximum 200 characters')
-        .required('Tour name is required'),
-      tourLocation: yup.mixed().required('Tour location is required'),
+        .required('Holiday name is required'),
+      tourLocation: yup.mixed().required('Holiday location is required'),
       inquiryLocation: yup.mixed().when(['tourLocation'], {
         is: (tourLocation) => tourLocation,
         then: (schema) => schema.notRequired(),
@@ -188,7 +188,7 @@ export function getPackageBookingFormSchema() {
       tourDirection: yup
         .string()
         .oneOf(['IN_BOUND', 'OUT_BOUND'], 'Select an option')
-        .required('Tour direction is required'),
+        .required('Holiday direction is required'),
       travelMode: yup
         .string()
         .oneOf(['WITH_FLIGHT', 'WITHOUT_FLIGHT'], 'Select an option')
@@ -280,7 +280,7 @@ export function getPackageBookingFormSchema() {
       tourDescription: yup
         .string()
         .max(200, 'Maximum 200 characters')
-        .required('Tour Highlights is required'),
+        .required('Holiday Highlights is required'),
       paymentInstruction: yup
         .string()
         .max(1000, 'Maximum 1000 characters')
