@@ -19,6 +19,7 @@ import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
+import { commaDate, commaTime } from '../helpers/utilities';
 import ReportFilter from './ReportFilter';
 
 function IssueReissueReport() {
@@ -445,17 +446,17 @@ function IssueReissueReport() {
                                 </td>
 
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {reportDateFormatter(data?.departureDate)}
+                                  {commaDate(data?.departureDate)}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {timeFormatter(data?.departureDate)}
+                                  {commaTime(data?.departureDate)}
                                 </td>
 
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {reportDateFormatter(data?.arrivalDate)}
+                                  {commaDate(data?.arrivalDate)}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {timeFormatter(data?.arrivalDate)}
+                                  {commaTime(data?.arrivalDate)}
                                 </td>
 
                                 <td rowSpan={passengerLength[i] + 1}>
