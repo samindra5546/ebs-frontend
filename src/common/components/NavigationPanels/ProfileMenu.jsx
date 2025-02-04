@@ -4,7 +4,7 @@ import { Dropdown } from 'react-bootstrap';
 import { FaUserAlt } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
 import { useUserContext } from '../../../context/UserProvider';
-import { notifyInfo } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import { removeFirebaseServiceWorker } from '../../../utilities/firebaseFcm';
 import {
@@ -48,11 +48,28 @@ const ProfileMenu = () => {
 
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
-
     const handler = (event) => {
       if (event?.data?.type === 'remove-active-session') {
-        notifyInfo('Session terminated by admin.');
         logoutHandler();
+
+        const title =
+          event?.data?.payload?.pushNotificationTypeName ||
+          'Session Terminated';
+        const message =
+          event?.data?.payload?.message ||
+          'Your current session has been terminated by admin.';
+
+        notifyError(
+          <div>
+            {!!title && (
+              <>
+                <strong>{title}!</strong>
+                <br />
+              </>
+            )}
+            <small>{message}</small>
+          </div>
+        );
       }
     };
 
@@ -62,25 +79,22 @@ const ProfileMenu = () => {
   }, []);
 
   useEffect(() => {
-    const checkSessionFlag = async () => {
+    (async () => {
       try {
-        const cachedResponse = await caches.match(
+        if (!('caches' in window) && !userData?.id) return;
+        const sessionCache = await caches.match(
           '/firebase/remove-active-session'
         );
-
-        if (cachedResponse && (await cachedResponse.text()) === 'true') {
+        if (sessionCache && (await sessionCache.text()) === 'true') {
           await caches.delete('auth-event-cache');
           logoutHandler();
+          return;
         }
       } catch (error) {
-        console.error('Cache operation failed', error);
+        console.error('Session cache validation failed', error);
       }
-    };
-
-    if ('caches' in window) {
-      checkSessionFlag();
-    }
-  }, []);
+    })();
+  }, [userData?.id]);
 
   return (
     <Dropdown as="li" className="nav-item dropdown ">
