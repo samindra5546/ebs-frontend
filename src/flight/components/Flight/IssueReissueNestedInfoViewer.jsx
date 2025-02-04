@@ -68,7 +68,7 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
-    // base fare4
+    // base fare
     {
       key: 'basePurchasePrice',
       render: (row) => formatNum(row?.basePurchasePrice),
@@ -80,14 +80,6 @@ function IssueReissueNestedInfoViewer({
     {
       key: 'taxPurchasePrice',
       render: (row) => formatNum(row?.taxPurchasePrice),
-      isNumber: true,
-      isParent: false,
-      isDate: false
-    },
-    // penalty (re-issue)
-    {
-      key: 'reissuePurchasePenalty',
-      render: (row) => formatNum(row?.reissuePurchasePenalty),
       isNumber: true,
       isParent: false,
       isDate: false
@@ -108,10 +100,26 @@ function IssueReissueNestedInfoViewer({
       isParent: false,
       isDate: false
     },
-    // airline commission
+    // penalty (re-issue)
     {
-      key: 'airlinePurchaseCommission',
-      render: (row) => formatNum(row?.airlinePurchaseCommission),
+      key: 'reissuePurchasePenalty',
+      render: (row) => formatNum(row?.reissuePurchasePenalty),
+      isNumber: true,
+      isParent: false,
+      isDate: false
+    },
+    // supplier commission
+    {
+      key: 'supplierPurchaseCommission',
+      render: (row) => formatNum(row?.supplierPurchaseCommission),
+      isNumber: true,
+      isParent: false,
+      isDate: false
+    },
+    // supplier price
+    {
+      key: 'supplierPurchasePrice',
+      render: (row) => formatNum(row?.supplierPurchasePrice),
       isNumber: true,
       isParent: false,
       isDate: false
