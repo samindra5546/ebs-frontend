@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 export const CardComponent = ({
   name,
@@ -28,7 +28,7 @@ export const CardComponent = ({
                 ? { cursor: 'not-allowed' }
                 : { cursor: 'pointer' }
             }>
-            <h4 className="mb-0">Tour</h4>
+            <h4 className="mb-0">Holiday</h4>
             <h3 className="p-0">
               <u>{tourCount}</u>
             </h3>

@@ -87,7 +87,7 @@ const ReportTable = ({ isLoading, data, reportValue = '1' }) => {
       header: () => <span>Total Due Amount</span>
     }),
     columnHelper.accessor('bookingStatus', {
-      header: () => <span>Tour Status</span>
+      header: () => <span>Holiday Status</span>
     }),
     columnHelper.accessor('grossMargin', {
       header: () => <span>Gross Margin</span>
@@ -116,7 +116,7 @@ const ReportTable = ({ isLoading, data, reportValue = '1' }) => {
             isLoading={isLoading}
             columns={detailReportListColumns}
             data={data?.reportList || []}
-            title="Tour Package Details Report"
+            title="Holiday Package Details Report"
           />
         </>
       ) : (
@@ -125,7 +125,7 @@ const ReportTable = ({ isLoading, data, reportValue = '1' }) => {
             isLoading={isLoading}
             columns={summaryReportListColumns}
             data={data?.summaryReport || []}
-            title="Tour Package Summary Report"
+            title="Holiday Package Summary Report"
           />
         </>
       )}

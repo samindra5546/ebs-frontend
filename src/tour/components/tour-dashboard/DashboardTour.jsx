@@ -1,6 +1,6 @@
 import React from 'react';
-import { CardComponent } from './CardComponent';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import { CardComponent } from './CardComponent';
 
 export const DashboardTour = () => {
   const {
@@ -20,7 +20,7 @@ export const DashboardTour = () => {
       hajjLink: { url: '/general-inquiry', isActive: false }
     },
     tourInquiry: {
-      name: 'Tour Package Inquiry',
+      name: 'Holiday Package Inquiry',
       tourLink: {
         url: '/tour-package-inquiry',
         isActive: true
