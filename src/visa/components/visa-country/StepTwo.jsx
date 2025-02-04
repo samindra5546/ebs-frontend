@@ -50,7 +50,6 @@ const StepTwo = ({
   const { fields, append, remove } = useFieldArray({
     name: 'faq',
     control,
-    keyName: 'key'
   });
 
   const { mutate: visaCountryCreateMutate, isLoading: addCountryLoading } =
@@ -120,7 +119,7 @@ const StepTwo = ({
 
             <div className="card-body ">
               {fields.map((field, index) => (
-                <Fragment key={field.key}>
+                <Fragment key={field.id}>
                   <div className="row border rounded border-2 mb-3">
                     <div className="d-flex justify-content-between">
                       <button
