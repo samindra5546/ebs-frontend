@@ -25,11 +25,25 @@ self?.addEventListener('notificationclick', (event) => {
 });
 
 // Push event handling
+function getEventTypeByNotificationType(notificationType = '') {
+  switch (notificationType) {
+    case '144451':
+      return 'remove-active-session';
+
+    default:
+      return 'push-notification';
+  }
+}
+
 self.addEventListener('push', async (event) => {
   try {
     const fcmEventData = event.data?.json();
     const notificationData = fcmEventData?.data;
+
     if (!notificationData) return;
+    const notificationType = notificationData?.pushNotificationType?.toString();
+    const notificationEventType =
+      getEventTypeByNotificationType(notificationType);
 
     const clients = await self.clients.matchAll({
       type: 'window',
@@ -42,18 +56,10 @@ self.addEventListener('push', async (event) => {
         if (client?.id && !sentClientIds.has(client.id)) {
           sentClientIds.add(client.id);
 
-          switch (notificationData?.pushNotificationType?.toString()) {
-            case '144451':
-              client.postMessage({ type: 'remove-active-session' });
-              break;
-
-            default:
-              client.postMessage({
-                type: 'push-notification',
-                payload: notificationData
-              });
-              break;
-          }
+          client.postMessage({
+            type: notificationEventType,
+            payload: notificationData
+          });
         }
       } catch (clientError) {
         console.error(
@@ -63,11 +69,9 @@ self.addEventListener('push', async (event) => {
       }
     }
 
-    if (!clients?.length) {
-      if (notificationData?.pushNotificationType == '144451') {
-        const cache = await caches.open('auth-event-cache');
-        await cache.put('remove-active-session', new Response('true'));
-      }
+    if (notificationType == '144451' && !clients?.length) {
+      const cache = await caches.open('auth-event-cache');
+      await cache.put('remove-active-session', new Response('true'));
     }
   } catch (error) {
     console.error('Error handling push event:', error);
