@@ -63,7 +63,7 @@ const ProfileMenu = () => {
           <div>
             {!!title && (
               <>
-                <strong>{title}.</strong>
+                <strong>{title}!</strong>
                 <br />
               </>
             )}
