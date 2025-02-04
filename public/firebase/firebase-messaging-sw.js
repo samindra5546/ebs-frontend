@@ -42,6 +42,8 @@ self.addEventListener('push', async (event) => {
 
     if (!notificationData) return;
     const notificationType = notificationData?.pushNotificationType?.toString();
+    const notificationEventType =
+      getEventTypeByNotificationType(notificationType);
 
     const clients = await self.clients.matchAll({
       type: 'window',
@@ -55,7 +57,7 @@ self.addEventListener('push', async (event) => {
           sentClientIds.add(client.id);
 
           client.postMessage({
-            type: getEventTypeByNotificationType(notificationType),
+            type: notificationEventType,
             payload: notificationData
           });
         }
