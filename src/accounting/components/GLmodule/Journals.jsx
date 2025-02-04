@@ -1644,10 +1644,10 @@ const Journals = ({
     setValue(`transactionDetailsGlobals.${index}.cpc`, '', {
       shouldDirty: true
     });
-    setValue(`transactionDetailsGlobals.${index}.drAmount`, 0, {
+    setValue(`transactionDetailsGlobals.${index}.drAmount`, null, {
       shouldDirty: true
     });
-    setValue(`transactionDetailsGlobals.${index}.crAmount`, 0, {
+    setValue(`transactionDetailsGlobals.${index}.crAmount`, null, {
       shouldDirty: true
     });
     setValue(`transactionDetailsGlobals.${index}.accParticular`, '', {

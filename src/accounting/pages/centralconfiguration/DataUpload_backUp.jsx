@@ -160,8 +160,23 @@ export default function DataUpload() {
           // Ensure the response is valid
           if (!response.ok) {
             setIsPreparing(false);
-            setFileError('Unknown Error! Please try again later.');
-            throw new Error(`HTTP error! status: ${response.status}`);
+
+            try {
+              const errorData = await response.json();
+              Swal.fire({
+                text:
+                  errorData.message ||
+                  'An error occurred while uploading. Please try again.',
+                icon: 'error'
+              });
+            } catch (jsonError) {
+              setFileError('Unknown Error! Please try again later.');
+              // console.log('Error parsing JSON response:', jsonError);
+            }
+
+            // setFileError('Unknown Error! Please try again later.');
+            // console.log(response?.body);
+            // throw new Error(`HTTP error! status: ${response.status}`);
           }
 
           // Check if the response body is a readable stream
@@ -186,30 +201,33 @@ export default function DataUpload() {
             }
 
             const chunk = decoder.decode(value);
-            const jsonMatch = chunk.match(/^data:\s*(\{.*\})/);
+            // console.log(JSON.parse(chunk));
+            // const jsonMatch = chunk.match(/^data:\s*(\{.*\})/);
 
             // console.log(chunk); // Log the progress updates from the server
 
-            if (jsonMatch) {
+            // if (jsonMatch) {
+            if (chunk) {
               try {
-                const jsonData = JSON.parse(jsonMatch[1]);
+                const jsonData = JSON.parse(chunk);
+                // const jsonData = JSON.parse(jsonMatch[1]);
 
-                if (jsonData?.Data > 0) {
+                if (jsonData?.data > 0) {
                   setIsPreparing(false);
                   setDataUploadLoading(true);
                 }
 
-                setUploadProgress(jsonData?.Data || 0);
+                setUploadProgress(jsonData?.data || 0);
                 // console.log(jsonData);
 
                 // forcefully handling error
-                if (!jsonData?.Data) {
+                if (!jsonData?.data) {
                   completed = true;
                   setDataUploadLoading(false);
                   setIsPreparing(false);
                   Swal.fire({
                     text:
-                      jsonData?.Message ||
+                      jsonData?.message ||
                       'An error occurred while uploading. Please try again.',
                     icon: 'error'
                   });
@@ -217,7 +235,7 @@ export default function DataUpload() {
                 }
 
                 // forcefully done
-                if (jsonData?.Data === 100 && response.status === 200) {
+                if (jsonData?.data === 100 && response.status === 200) {
                   completed = true;
                   console.log('Streaming forced complete');
                   setDataUploadLoading(false);
@@ -231,7 +249,10 @@ export default function DataUpload() {
               } catch (error) {
                 console.error('Error parsing JSON:', error);
               }
-            } else setFileError('Unexpected error');
+            } else {
+              setIsPreparing(false);
+              setFileError('Unexpected error');
+            }
           }
           // setDataUploadLoading(false);
         } catch (error) {
@@ -325,7 +346,7 @@ export default function DataUpload() {
   //           if (line.startsWith('data:')) {
   //             try {
   //               const jsonData = JSON.parse(line.replace(/^data:\s*/, ''));
-  //               setUploadProgress(jsonData?.Data || 0);
+  //               setUploadProgress(jsonData?.data || 0);
   //               console.log('Progress:', jsonData);
   //             } catch (error) {
   //               console.error('Error parsing JSON:', error);
@@ -406,7 +427,7 @@ export default function DataUpload() {
   //           const jsonData = JSON.parse(event.data);
   //           console.log('Progress:', jsonData);
 
-  //           if (jsonData?.Data) {
+  //           if (jsonData?.data) {
   //             setUploadProgress(jsonData.Data); // Update UI progress
   //           }
   //         } catch (error) {
@@ -484,7 +505,7 @@ export default function DataUpload() {
   const handleReset = () => {
     reset();
     setFileError(null);
-    isPreparing(false);
+    setIsPreparing(false);
   };
 
   return (
