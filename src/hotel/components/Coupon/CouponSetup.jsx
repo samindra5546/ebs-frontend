@@ -136,10 +136,10 @@ const CouponSetup = () => {
         bins: yup
           .array()
           .when('paymentMethodId', ([paymentMethodId], schema) => {
-            const debitCreditId = paymentMethods?.find(
-              (method) => method.label === 'Debit/Credit'
-            )?.value;
-            return paymentMethodId === debitCreditId
+            const selectedMethod = paymentMethods.find(
+              (method) => method.value === paymentMethodId
+            );
+            return selectedMethod?.isBank
               ? schema
                   .required('Bank bin is required')
                   .min(1, 'Bank bin is required')
@@ -378,6 +378,26 @@ const CouponSetup = () => {
     });
   }, [paymentOptionsValue, paymentMethods, setValue]);
 
+  useEffect(() => {
+    if (state) {
+      const paymentOptionsWithBins = state.paymentOptions.map((option) => ({
+        paymentMethodId: option.paymentMethodId,
+        bins: option.bins.map((bin) => ({
+          id: bin.id,
+          name: bin.name
+        }))
+      }));
+      setCurrentValue({
+        ...state,
+        paymentOptions: paymentOptionsWithBins
+      });
+      reset({
+        ...state,
+        paymentOptions: paymentOptionsWithBins
+      });
+    }
+  }, [state, reset]);
+
   return (
     <Fragment>
       <PageTitle activeMenu={'Coupon Setup'} motherMenu="Coupon" />
@@ -562,6 +582,12 @@ const CouponSetup = () => {
                               isMultiSelect
                               isRequired={isBank}
                               isDisabled={!isBank}
+                              errorMessage={
+                                isBank &&
+                                !paymentOptionsValue[index]?.bins?.length
+                                  ? 'Bank bin is required'
+                                  : undefined
+                              }
                             />
                           </div>
                           <div>
