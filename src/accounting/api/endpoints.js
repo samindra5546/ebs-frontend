@@ -402,6 +402,7 @@ export const API = {
   RECON_GL_FOR_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForReconGLFor`,
   PERIODS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPeriods`,
   POSTING_KEYS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPostingKeys`,
-  DOCUMENT_TYPES_DD: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`
+  DOCUMENT_TYPES_DD: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
+  SERVICES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForServices`
 };
 
