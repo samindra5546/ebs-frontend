@@ -4,9 +4,9 @@ import { Dropdown, ListGroup, ListGroupItem } from 'react-bootstrap';
 import { FaBell } from 'react-icons/fa';
 import { useInView } from 'react-intersection-observer';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'react-toastify';
 import adminPanelAPI from '../../../adminPanel/helpers/adminPanelAPI';
 import { getNotificationActionPath } from '../../../constants/notificationVariables';
+import { notifyInfo } from '../../../flight/components/SharedLayouts/Toaster';
 import NotificationItem from './NotificationItem';
 import PushNotificationListener from './PushNotificationListener';
 
@@ -135,7 +135,7 @@ const NotificationToggle = () => {
     });
 
     if (pnDto?.message) {
-      toast.success(
+      notifyInfo(
         <div>
           {!!pnDto?.pushNotificationTypeName && (
             <>
