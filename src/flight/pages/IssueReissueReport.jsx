@@ -150,7 +150,7 @@ function IssueReissueReport() {
                         <td colSpan={27}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
-                        <td colSpan={16}>Purchase Info</td>
+                        <td colSpan={17}>Purchase Info</td>
                         <td colSpan={18}>Selling Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
@@ -203,9 +203,11 @@ function IssueReissueReport() {
                         {/* Purchase Info */}
                         <th rowSpan={2}>Base Fare</th>
                         <th rowSpan={2}>Tax</th>
+                        <th rowSpan={2}>Exempt AIT Tax</th>
+                        <th rowSpan={2}>AIT</th>
                         <th rowSpan={3}>Penalty (Re-issue)</th>
-                        <th colSpan={2}>AIT Info</th>
-                        <th rowSpan={2}>Airline Commission</th>
+                        <th rowSpan={2}>Supplier Commission</th>
+                        <th rowSpan={2}>Supplier Price</th>
                         <th colSpan={7}>Ancillary Services</th>
                         <th rowSpan={2}>Gateway charge</th>
                         <th rowSpan={2}>EMI Charge</th>
@@ -261,9 +263,6 @@ function IssueReissueReport() {
                         {/* All Arrivals Without segment */}
                         <th>Date</th>
                         <th>Time</th>
-                        {/* AIT Info */}
-                        <th>Exempt Tax</th>
-                        <th>AIT</th>
                         {/* Ancillary Services Purchase */}
                         <th>Baggage</th>
                         <th>Meals/Food</th>

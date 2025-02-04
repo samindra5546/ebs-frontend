@@ -118,14 +118,20 @@ function TicketRefundNestedView({ passengerDetails, parentData = {} }) {
       isParent: false
     },
     {
-      key: 'refundPenalty',
-      render: (row) => formatNum(row?.refundPenalty),
+      key: 'serviceCharge',
+      render: (row) => formatNum(row?.serviceCharge),
       isNumber: true,
       isParent: false
     },
     {
-      key: 'serviceCharge',
-      render: (row) => formatNum(row?.serviceCharge),
+      key: 'convenienceFees',
+      render: (row) => formatNum(row?.convenienceFees),
+      isNumber: true,
+      isParent: false
+    },
+    {
+      key: 'refundPenalty',
+      render: (row) => formatNum(row?.refundPenalty),
       isNumber: true,
       isParent: false
     },
