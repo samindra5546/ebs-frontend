@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Accordion, Modal } from 'react-bootstrap';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import adminPanelAPI from '../../../adminPanel/helpers/adminPanelAPI';
+import { getNotificationToastType } from '../../../constants/notificationVariables';
 import { getFirebaseToken } from '../../../utilities/firebaseFcm';
 import {
   getLastFcmTokenSyncDate,
@@ -41,6 +43,32 @@ const PushNotificationListener = ({
   const [searchParams, setSearchParams] = useSearchParams();
   const { pathname } = useLocation();
 
+  const handler = (event) => {
+    if (event?.data?.type !== 'push-notification') return;
+
+    const pnDto = event.data.payload;
+    handleNewPushNotification(pnDto);
+
+    if (!pnDto?.message) return;
+
+    toast(
+      <div>
+        {pnDto?.pushNotificationTypeName && (
+          <>
+            <strong>{pnDto.pushNotificationTypeName}.</strong>
+            <br />
+          </>
+        )}
+        <small>{pnDto.message}</small>
+      </div>,
+      {
+        position: 'bottom-right',
+        type: getNotificationToastType(pnDto?.pushNotificationType),
+        onClick: () => void handleNotificationOnClickAsync(pnDto)
+      }
+    );
+  };
+
   useEffect(() => {
     Notification.requestPermission().then((permission) =>
       setLiveNotificationEnabled(permission === 'granted')
@@ -55,12 +83,6 @@ const PushNotificationListener = ({
 
   useEffect(() => {
     if (!isSubscribed || !('serviceWorker' in navigator)) return;
-
-    const handler = (event) => {
-      if (event?.data?.type === 'push-notification') {
-        handleNewPushNotification(event?.data?.payload);
-      }
-    };
 
     navigator.serviceWorker.addEventListener('message', handler);
     return () =>
