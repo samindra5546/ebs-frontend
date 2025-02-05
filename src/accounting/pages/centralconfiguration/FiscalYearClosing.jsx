@@ -261,7 +261,7 @@ function FiscalYearClosing() {
   ]);
 
   useEffect(() => {
-    setDisableFiscalYearBtn(fiscalYearData?.data?.isYearClosing);
+    setDisableFiscalYearBtn(fiscalYearData?.data?.isProcessCompleted);
     setFiscalYearId(fiscalYearData?.data?.id);
     setFiscalYearInfo({
       id: fiscalYearData?.data?.id,
@@ -270,14 +270,14 @@ function FiscalYearClosing() {
       toDate: fiscalYearData?.data?.toDate,
       chartofAccountId: fiscalYearData?.data?.chartofAccountId,
       isEffective: fiscalYearData?.data?.isEffective,
-      isYearClosing: fiscalYearData?.data?.isYearClosing
+      isYearClosing: fiscalYearData?.data?.isProcessCompleted
     });
 
     setValue('financialYearName', fiscalYearData?.data?.name);
     setValue('fromDate', fiscalYearData?.data?.fromDate);
     setValue('toDate', fiscalYearData?.data?.toDate);
 
-    if (fiscalYearData?.data?.isYearClosing)
+    if (fiscalYearData?.data?.isProcessCompleted)
       fetchPrePostingTransaction(fiscalYearData?.data?.moduleWiseTransactionId);
   }, [fiscalYearData]);
 
