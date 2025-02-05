@@ -6,11 +6,12 @@ import DatePickerController from '../../common/components/FormComponents/DatePic
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import {
+  prettyDateTime,
   reportDateFormatter,
   timeFormatter
 } from '../../utilities/dateFormatter';
+import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
-import TicketRefundNestedView from '../components/Flight/TicketRefundNestedView';
 import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
@@ -69,7 +70,7 @@ function TicketRefundReport() {
   }, [allData?.data?.data]);
 
   const passengerLength = allData?.data?.data?.map(
-    (data) => data.passengerInfoList?.length
+    (data) => data?.passengerDetails?.length
   );
 
   const searchFields = [
@@ -357,14 +358,118 @@ function TicketRefundReport() {
                                   className="text-end">
                                   {data?.ticketCount}
                                 </td>
-
-                                <TicketRefundNestedView
-                                  passengerDetails={
-                                    data?.passengerDetails || []
-                                  }
-                                  parentData={data}
-                                />
                               </tr>
+                              {data?.passengerDetails?.map(
+                                (passenger, index) => (
+                                  <tr
+                                    key={index + 1}
+                                    onClick={() => handleClick(i)}
+                                    className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
+                                    <td>{passenger?.ticketStatus}</td>
+                                    <td>{passenger?.eTicketNumber}</td>
+                                    <td>{passenger?.passengerName}</td>
+                                    <td>{passenger?.passengerType}</td>
+                                    <td>{passenger?.passengerMobile}</td>
+                                    <td>{passenger?.passengerEmail}</td>
+                                    <td>{passenger?.passengerPassport}</td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.basePurchasePrice)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.taxPurchasePrice)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.markupAmount)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.airFare)}
+                                    </td>
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.discountCode}
+                                      </td>
+                                    )}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.discountAmount)}
+                                    </td>
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.couponCode}
+                                      </td>
+                                    )}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.couponAmount)}
+                                    </td>
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.specialCouponCode}
+                                      </td>
+                                    )}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.specialCouponAmount
+                                      )}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.totalDiscount)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.serviceCharge)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.convenienceFees)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.refundPenalty)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.refundAmount)}
+                                    </td>
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.isVoid ? 'Void' : 'Refund'}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.reservationUserName}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.reconcileUserName}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.revenueUserName}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.transactionId}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {prettyDateTime(data?.paymentDate, true)}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.paymentGateway}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td
+                                        rowSpan={passengerLength?.[i] + 1}
+                                        className="text-end">
+                                        {formatNum(data?.transactionAmount)}
+                                      </td>
+                                    )}
+                                  </tr>
+                                )
+                              )}
                             </Fragment>
                           ))}
                         </tbody>
