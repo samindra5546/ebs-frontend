@@ -147,8 +147,12 @@ function FiscalYearClosing() {
     const confirmation = await checkForConfirmation();
     if (confirmation) {
       try {
+        setDisableFiscalYearBtn(true);
         const prePostingYearClosingResponse =
-          await accountingAxiosInstance.post(CALC_YEAR_CLOSE, fiscalYearInfo);
+          await accountingAxiosInstance.post(CALC_YEAR_CLOSE, {
+            financialYearId: fiscalYearInfo?.financialYearId,
+            transactionId: fiscalYearInfo?.transactionId
+          });
         const _transactionId =
           prePostingYearClosingResponse?.data?.data?.moduleWiseTransactionId ??
           0;
@@ -176,6 +180,7 @@ function FiscalYearClosing() {
           }
         }
       } catch (error) {
+        setDisableFiscalYearBtn(false);
         Swal.fire({
           text: ErrorResponseHandler(error),
           icon: 'error'
@@ -265,6 +270,8 @@ function FiscalYearClosing() {
     setFiscalYearId(fiscalYearData?.data?.id);
     setFiscalYearInfo({
       id: fiscalYearData?.data?.id,
+      financialYearId: fiscalYearData?.data?.id,
+      transactionId: fiscalYearData?.data?.moduleWiseTransactionId,
       name: fiscalYearData?.data?.name,
       fromDate: fiscalYearData?.data?.fromDate,
       toDate: fiscalYearData?.data?.toDate,
@@ -276,6 +283,7 @@ function FiscalYearClosing() {
     setValue('financialYearName', fiscalYearData?.data?.name);
     setValue('fromDate', fiscalYearData?.data?.fromDate);
     setValue('toDate', fiscalYearData?.data?.toDate);
+    setTransactionID(fiscalYearData?.data?.moduleWiseTransactionId);
 
     if (fiscalYearData?.data?.isProcessCompleted)
       fetchPrePostingTransaction(fiscalYearData?.data?.moduleWiseTransactionId);
