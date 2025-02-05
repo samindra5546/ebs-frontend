@@ -20,7 +20,7 @@ const InsuranceRequestTable = ({ data, dataLoading, page, size }) => {
 
     {
       field: 'bookingDate',
-      renderCell: ({ value }) => prettyDateTime(value)
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'enrollmentId'

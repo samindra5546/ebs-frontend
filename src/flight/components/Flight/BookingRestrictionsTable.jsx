@@ -27,11 +27,11 @@ const BookingRestrictionsTable = ({
     },
     {
       field: 'validFrom',
-      renderCell: ({ value }) => prettyDateTime(value)
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'validTo',
-      renderCell: ({ value }) => prettyDateTime(value)
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'isActive',
