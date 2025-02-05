@@ -2,11 +2,11 @@ import React from 'react';
 import AttachmentViewTableCell from '../../../../common/components/TableComponents/AttachmentViewTableCell';
 import CustomTable from '../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../../flight/components/Common/TableComponents/TablePagination';
+import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import {
-  dateFormatter,
-  timeFormatter
-} from '../../../../utilities/dateFormatter';
-import { convertToTitleCase, formatNum } from '../../../../utilities/helperUtils';
+  convertToTitleCase,
+  formatNum
+} from '../../../../utilities/helperUtils';
 
 const PaymentReceivedAllTable = ({
   data,
@@ -32,11 +32,7 @@ const PaymentReceivedAllTable = ({
     {
       field: 'requestdate',
       headerName: 'Request Date',
-      renderCell: ({ value }) => (
-        <>
-          {dateFormatter(value)} :{timeFormatter(value)}
-        </>
-      )
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
 
     {
@@ -54,20 +50,12 @@ const PaymentReceivedAllTable = ({
     {
       field: 'bookingdate',
       headerName: 'Booking Date',
-      renderCell: ({ value }) => (
-        <>
-          {dateFormatter(value)} :{timeFormatter(value)}
-        </>
-      )
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'paymentdate',
       headerName: 'Payment Date',
-      renderCell: ({ value }) => (
-        <>
-          {dateFormatter(value)} :{timeFormatter(value)}
-        </>
-      )
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     { field: 'createbyusername', headerName: 'Payment Received By' },
     {
