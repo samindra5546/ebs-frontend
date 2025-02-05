@@ -50,15 +50,15 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
                 className={`col-lg-4 col-form-label ${
                   error ? 'text-danger' : ''
                 }`}
-                htmlFor="val-Supplier">
+                htmlFor="val-SupplierPNR">
                 Supplier PNR:
               </label>
               <div className="col-lg-6">
                 <input
                   type="text"
                   className={`form-control  ${error ? 'border-danger' : ''}`}
-                  id="val-Supplier"
-                  name="val-Supplier"
+                  id="val-SupplierPNR"
+                  name="val-SupplierPNR"
                   {...field}
                 />
               </div>
