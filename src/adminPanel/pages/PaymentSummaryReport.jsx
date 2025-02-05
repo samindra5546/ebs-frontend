@@ -54,7 +54,8 @@ const PaymentSummaryReport = () => {
     },
     {
       field: 'servicename',
-      headerName: 'Service Name'
+      headerName: 'Service Name',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'bookingdate',

@@ -129,7 +129,7 @@ const B2COTPLimit = () => {
       }
     },
     {
-      field: 'createdByName'
+      field: 'lastUpdatedBy'
     },
     {
       field: 'maxAttempts'
@@ -261,4 +261,3 @@ const B2COTPLimit = () => {
 };
 
 export default B2COTPLimit;
-

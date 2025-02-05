@@ -14,7 +14,7 @@ import CustomTable from '../../flight/components/Common/TableComponents/SimpleTa
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { prettyDateTime } from '../../utilities/dateFormatter';
-import { formatNum } from '../../utilities/helperUtils';
+import { convertToTitleCase, formatNum } from '../../utilities/helperUtils';
 import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
 import adminPanelAPI from '../helpers/adminPanelAPI';
 
@@ -150,7 +150,8 @@ const ToBeRefund = () => {
     },
     {
       field: 'servicename',
-      headerName: 'Service Name'
+      headerName: 'Service Name',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'serviceshortdescription',

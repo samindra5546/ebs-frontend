@@ -6,7 +6,6 @@ import { useInView } from 'react-intersection-observer';
 import { useNavigate } from 'react-router-dom';
 import adminPanelAPI from '../../../adminPanel/helpers/adminPanelAPI';
 import { getNotificationActionPath } from '../../../constants/notificationVariables';
-import { notifyInfo } from '../../../flight/components/SharedLayouts/Toaster';
 import NotificationItem from './NotificationItem';
 import PushNotificationListener from './PushNotificationListener';
 
@@ -133,25 +132,6 @@ const NotificationToggle = () => {
       type: INSERT_LIVE_PUSH_NOTIFICATION,
       payload: pnDto
     });
-
-    if (pnDto?.message) {
-      notifyInfo(
-        <div>
-          {!!pnDto?.pushNotificationTypeName && (
-            <>
-              <strong>{pnDto?.pushNotificationTypeName}.</strong>
-              <br />
-            </>
-          )}
-          <small>{pnDto?.message}</small>
-        </div>,
-        {
-          onClick: () => {
-            void handleNotificationOnClickAsync(pnDto);
-          }
-        }
-      );
-    }
   };
 
   const notificationSupported =
