@@ -211,6 +211,7 @@ export default function DataUpload() {
               try {
                 const jsonData = JSON.parse(chunk);
                 // const jsonData = JSON.parse(jsonMatch[1]);
+                // console.log(jsonData);
 
                 if (jsonData?.data > 0) {
                   setIsPreparing(false);
@@ -218,7 +219,6 @@ export default function DataUpload() {
                 }
 
                 setUploadProgress(jsonData?.data || 0);
-                // console.log(jsonData);
 
                 // forcefully handling error
                 if (!jsonData?.data) {
@@ -235,9 +235,9 @@ export default function DataUpload() {
                 }
 
                 // forcefully done
-                if (jsonData?.data === 100 && response.status === 200) {
+                if (jsonData?.isCompleted === true && response.status === 200) {
                   completed = true;
-                  console.log('Streaming forced complete');
+                  // console.log('Streaming forced complete');
                   setDataUploadLoading(false);
                   Swal.fire({
                     text: 'File upload successful!',
