@@ -331,7 +331,7 @@ function FiscalYearReopen() {
                 {hasPermissionPrePostingForYearClosing && (
                   <div className="col-12 text-center mt-3">
                     <button
-                      disabled={!disableFiscalYearBtn}
+                      disabled={disableFiscalYearBtn}
                       className="btn btn-secondary"
                       onClick={handleYearOpen}>
                       Calculate Year Reopen Balance

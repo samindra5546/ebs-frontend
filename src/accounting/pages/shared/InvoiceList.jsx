@@ -49,6 +49,8 @@ import { postingKeyTypes } from '../../utils/constants';
 import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
 import amountFormatter from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -145,6 +147,28 @@ export default function InvoiceList() {
     AccountingComponentCode.ExportPostedTransactions
   );
 
+  const [isAllChecked, setIsAllChecked] = useState(false);
+
+  const handleCheckboxChange = (e) => {
+    const isChecked = e.target.checked;
+    setIsAllChecked(isChecked);
+
+    if (isChecked) {
+      setPostDate(
+        data?.data?.data?.map((item) => ({
+          transNo: item?.documentNumber?.trim()
+        }))
+      );
+    } else {
+      setPostDate([]);
+    }
+  };
+
+  const uncheckCheckbox = () => {
+    setIsAllChecked(false);
+    setPostDate([]);
+  };
+
   //table heading
   const headings = [
     { label: 'Document Number', className: 'w-25', key: 'documentNumber' },
@@ -171,17 +195,19 @@ export default function InvoiceList() {
       label: (
         <Form.Check
           label={'All'}
-          onChange={(e) => {
-            if (e.target.checked) {
-              setPostDate(
-                data?.data?.data?.map((item) => ({
-                  transNo: item?.documentNumber?.trim()
-                }))
-              );
-            } else {
-              setPostDate([]);
-            }
-          }}
+          checked={isAllChecked} // Bind the checkbox's checked state
+          onChange={handleCheckboxChange} // Handle checkbox change
+          // onChange={(e) => {
+          //   if (e.target.checked) {
+          //     setPostDate(
+          //       data?.data?.data?.map((item) => ({
+          //         transNo: item?.documentNumber?.trim()
+          //       }))
+          //     );
+          //   } else {
+          //     setPostDate([]);
+          //   }
+          // }}
         />
       ),
       className: 'w-25',
@@ -561,11 +587,12 @@ export default function InvoiceList() {
     }
   ];
 
-  const { mutate: invoicePostMutate, loading: invoicePostLoading } = usePost(
+  const { mutate: invoicePostMutate, isLoading: invoicePostLoading } = usePost(
     API.PostTransaction,
     (msg) => {
       notifySuccess(msg);
-      setPostDate([]);
+      // setPostDate([]);
+      uncheckCheckbox();
       refetch();
     },
     errorMessageHandler
@@ -573,7 +600,7 @@ export default function InvoiceList() {
 
   const _handlePostTransaction = async () => {
     if (!postData?.length) {
-      notifyError('Must be select one transaction');
+      notifyError('At least one transaction must be selected!');
       return;
     }
 
@@ -659,6 +686,18 @@ export default function InvoiceList() {
   useEffect(() => {
     downloadPermissionResolver();
   }, [key]);
+
+  useEffect(() => {
+    if (invoicePostLoading) {
+      toast.loading('Posting in progress...', {
+        toastId: 'posting-toast',
+        autoClose: false,
+        closeButton: false
+      });
+    } else {
+      toast.dismiss('posting-toast');
+    }
+  }, [invoicePostLoading]);
 
   return (
     <Fragment>
