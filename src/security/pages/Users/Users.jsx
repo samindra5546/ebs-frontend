@@ -59,6 +59,10 @@ const Users = () => {
       }
     }
   );
+
+  const filteredRoles =
+    userData.roleId !== 1 ? roles.filter((role) => role.id !== 1) : roles;
+
   const userSchema = yup
     .object()
     .shape({
@@ -167,7 +171,7 @@ const Users = () => {
       required: true,
       controller: SelectInputController,
       inputProps: {
-        options: roles
+        options: filteredRoles
       }
     },
     {
