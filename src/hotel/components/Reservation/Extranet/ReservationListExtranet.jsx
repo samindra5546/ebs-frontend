@@ -80,8 +80,6 @@ const ReservationListAdmin = () => {
   const bookingListAction = (row) => {
     const { bookingStatus } = row.original;
 
-    console.log(row.original, `row.original`);
-
     return (
       <div className="d-flex gap-1 justify-content-start">
         {bookingStatus && String(bookingStatus)?.toLowerCase() == 'paid' && (
