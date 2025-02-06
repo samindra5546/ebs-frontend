@@ -65,10 +65,7 @@ const ReservationListAdmin = () => {
 
   // Mutations
   const { mutate: bookingInvoiceMutate } = usePostFileMutation(
-    `/bookings/${bookingId}/invoice`,
-    {
-      enabled: !!bookingId
-    }
+    `/bookings/${bookingId}/invoice`
   );
 
   //download pdf file handler
