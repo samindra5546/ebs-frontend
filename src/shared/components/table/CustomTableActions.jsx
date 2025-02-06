@@ -30,6 +30,10 @@ export const ViewAction = ({ onCLick, label }) => {
   return <ActionButton type="view" label={label} onCLick={onCLick} />;
 };
 
+export const DownloadAction = ({ onCLick, label }) => {
+  return <ActionButton type="download" label={label} onCLick={onCLick} />;
+};
+
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
   const { mutate: deleteMutate, isLoading: deleteLoading } = useDeleteMutation(
     apiEndpoint,
@@ -58,7 +62,6 @@ export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
     <div
       className="d-flex gap-1 justify-content-center "
       onClick={() => deleteHandler(id)}>
-        
       {/* <OverlayTrigger
         placement="top"
         overlay={

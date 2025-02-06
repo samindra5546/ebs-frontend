@@ -46,6 +46,11 @@ const ACTION_BTN_INIT_DATA = {
     label: 'View',
     iconClass: 'fa-solid fa-eye',
     btnClass: 'btn-primary'
+  },
+  download: {
+    label: 'Download',
+    iconClass: 'fas fa-download',
+    btnClass: 'btn-primary'
   }
 };
 
@@ -90,3 +95,4 @@ const ActionButton = ({
 };
 
 export default ActionButton;
+
