@@ -5,16 +5,18 @@ export const API = {
   GetDropdownForUsers: `${ApiPrefix}/User/DropdownForUsers`, // get
 
   // Financial Year
-  GetAllFiscalYear: `${ApiPrefix}/FinancialYear/GetAll?`, // get
+  GetFirstActiveFiscalYear: `${ApiPrefix}/FinancialYear/GetFirstActiveFinancialYear`,
+  GetAllFiscalYear: `${ApiPrefix}/FinancialYear/GetAll?`,
   AddFiscalYear: `${ApiPrefix}/FinancialYear/Add`, // post
   UpdateFiscalYear: `${ApiPrefix}/FinancialYear/Update`, // update
   GetSingleFiscalYear: `${ApiPrefix}/FinancialYear/Get/`, // get single
-  fiscaldropdownyear: `${ApiPrefix}/FinancialYear/DropdownForFinancialYears`, // get
+  fiscaldropdownyear: `${ApiPrefix}/FinancialYear/DropdownForFinancialYears`,
   DeleteFiscalYear: `${ApiPrefix}/FinancialYear/Delete`, // delete
-  IsActive: `${ApiPrefix}/FinancialYear/CanActiveFinancialYear`, // get
-  GlCode: `${ApiPrefix}/ChartofAccount/GetByGLCode`, //get
-  GetLastYear: `${ApiPrefix}/FinancialYear/GetLastFinancialYear`, // get
-  GetAllRetaindedGL: `${ApiPrefix}/FinancialYear/GetAllRetainedGL`, // get
+  IsActive: `${ApiPrefix}/FinancialYear/CanActiveFinancialYear`,
+  GlCode: `${ApiPrefix}/ChartofAccount/GetByGLCode`,
+  GetLastYear: `${ApiPrefix}/FinancialYear/GetLastFinancialYear`,
+  GetAllRetaindedGL: `${ApiPrefix}/FinancialYear/GetAllRetainedGL`,
+  GetReopenFinancialYear: `${ApiPrefix}/FinancialYear/FinancialYearForReopen`,
 
   //weekend api
   AddWeekend: `${ApiPrefix}/WeekEnd/Add`, //add
@@ -130,7 +132,7 @@ export const API = {
   // get_dropdown_for_voucher_category: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
   get_requisition_dropdown__url: `${ApiPrefix}/Requisition/DropdownForApprovedRequisition`,
   // pre-posting
-  GET_PREPOSTING_TRANSACTION_BY_ID_API: `${ApiPrefix}/Transaction/GetPrePostingTransaction/`,
+  // GET_YEAR_CLOSE_TRANSACTION_BY_ID: `${ApiPrefix}/Transaction/GetPrePostingTransaction/`,
   delete_transaction_by_id__url: `${ApiPrefix}/Transaction/DeleteUnPostedVoucher`,
 
   //template of transaction
@@ -219,7 +221,10 @@ export const API = {
   GetAllOpenCloseDate: `${ApiPrefix}/ValidTransactionDate/GetAllTransactionDates`,
   // POST_PREPOSTING_YEAR_CLOSING_API: `${ApiPrefix}/Transaction/PrePostingForYearClosing`,
   CALC_YEAR_CLOSE: `${ApiPrefix}/Transaction/CalculateYearClose`,
+  CALC_YEAR_REOPEN: `${ApiPrefix}/Transaction/CalculateYearReopen`,
   CONF_YEAR_CLOSE: `${ApiPrefix}/Transaction/ConfirmYearClose`,
+  CONF_YEAR_REOPEN: `${ApiPrefix}/Transaction/ConfirmYearReopen`,
+  DELETE_TNX_REV_ENTRY: `${ApiPrefix}/Transaction/DeleteTransactionReverseEntry`,
 
   //-------------------------------- ota integration --------------------------------
   GET_ALL_MAPPING_API: `${ApiPrefix}/Mapping/GetAll?`, // get api for [common, supplier, chart-of-parent-account]
@@ -397,5 +402,7 @@ export const API = {
   RECON_GL_FOR_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForReconGLFor`,
   PERIODS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPeriods`,
   POSTING_KEYS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPostingKeys`,
-  DOCUMENT_TYPES_DD: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`
+  DOCUMENT_TYPES_DD: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
+  SERVICES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForServices`
 };
+

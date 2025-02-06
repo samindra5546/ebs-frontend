@@ -272,7 +272,8 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   const toDate = watch('toDate');
 
   const handleDatePickerChange = (date, name) => {
-    setValue(name, formatDate(date), { shouldDirty: true });
+    setValue(name, date, { shouldDirty: true });
+    // setValue(name, formatDate(date), { shouldDirty: true });
   };
 
   const handleDateChange = useCallback(() => {

@@ -30,9 +30,15 @@ function Filter({ column, setExpandedAllRow }) {
           setExpandedAllRow(true);
           column.setFilterValue(e.target.value || '');
         }}>
-        <option value={''}>-- Select --</option>
-        <option value={true}>{isReconGLColumnId ? 'Yes' : 'Active'}</option>
-        <option value={false}>{isReconGLColumnId ? 'No' : 'In Active'}</option>
+        <option value={''} className="text-center">
+          -- Select --
+        </option>
+        <option value={true} className="text-center">
+          {isReconGLColumnId ? 'Yes' : '  Active'}
+        </option>
+        <option value={false} className="text-center">
+          {isReconGLColumnId ? 'No' : '  In Active'}
+        </option>
       </select>
     );
   }

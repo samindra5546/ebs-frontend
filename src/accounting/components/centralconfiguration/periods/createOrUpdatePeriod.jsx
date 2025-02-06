@@ -326,7 +326,7 @@ const CreateOrUpdatePeriod = () => {
 
   //get financial dropdown
   const { data: financialYearData, isLoading: financialYearLoading } = useGET(
-    API.fiscaldropdownyear + '?isActive=true'
+    API.fiscaldropdownyear + (addBtn ? '?isActive=true' : '')
   );
 
   //actions
