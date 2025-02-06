@@ -51,7 +51,6 @@ const ReservationListAdmin = () => {
   const [bookingDateSelected, setBookingDateSelected] = useState(null);
   const [inquiryDateSelected, setInquiryDateSelected] = useState(null);
   const [SearchValues, setSearchValues] = useState(null);
-  const [bookingId, setBookingId] = useState(null);
 
   /*const {
     handleSubmit: handleSearchSubmit,
@@ -65,27 +64,30 @@ const ReservationListAdmin = () => {
 
   // Mutations
   const { mutate: bookingInvoiceMutate } = usePostFileMutation(
-    `/bookings/${bookingId}/invoice`
+    `/bookings/invoice`,
+    {}
   );
 
-  //download pdf file handler
-  const invoiceDownloadHandler = (bookingId) => {
+  // Download invoice handler
+  const handleDownloadInvoice = (bookingId) => {
     if (!bookingId) return null;
 
-    setBookingId(bookingId);
-
-    bookingInvoiceMutate();
+    bookingInvoiceMutate({
+      bookingId: bookingId
+    });
   };
 
   const bookingListAction = (row) => {
     const { bookingStatus } = row.original;
+
+    console.log(row.original, `row.original`);
 
     return (
       <div className="d-flex gap-1 justify-content-start">
         {bookingStatus && String(bookingStatus)?.toLowerCase() == 'paid' && (
           <DownloadAction
             label="Download invoice"
-            onCLick={() => invoiceDownloadHandler(row.original.id)}
+            onCLick={() => handleDownloadInvoice(row.original.id)}
           />
         )}
         <EditAction onCLick={() => EditRoomRate(row.original)} />
