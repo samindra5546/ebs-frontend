@@ -4,6 +4,7 @@ import PageTitle from '../../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../../shared/components/table/CustomTable';
 
 import {
+  DownloadAction,
   EditAction,
   TableCellLargeText
 } from '../../../../shared/components/table/CustomTableActions';
@@ -14,7 +15,11 @@ import { dateFormatterWithShortMonth } from '../../../../shared/utils/dateFormat
 import { CancelActionComponent } from './CancelActionComponent';
 import { EmailActionComponent } from './EmailActionComponent';
 
-import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
+import {
+  useGetQuery,
+  usePostFileMutation,
+  usePostMutation
+} from '../../../../shared/api/Mutations';
 
 //import { yupResolver } from '@hookform/resolvers/yup';
 //import { validationSchema } from './ReservationValidation';
@@ -46,6 +51,7 @@ const ReservationListAdmin = () => {
   const [bookingDateSelected, setBookingDateSelected] = useState(null);
   const [inquiryDateSelected, setInquiryDateSelected] = useState(null);
   const [SearchValues, setSearchValues] = useState(null);
+  const [bookingId, setBookingId] = useState(null);
 
   /*const {
     handleSubmit: handleSearchSubmit,
@@ -57,11 +63,34 @@ const ReservationListAdmin = () => {
     resolver: yupResolver(validationSchema)
   });*/
 
+  // Mutations
+  const { mutate: bookingInvoiceMutate } = usePostFileMutation(
+    `/bookings/${bookingId}/invoice`,
+    {
+      enabled: !!bookingId
+    }
+  );
+
+  //download pdf file handler
+  const invoiceDownloadHandler = (bookingId) => {
+    if (!bookingId) return null;
+
+    setBookingId(bookingId);
+
+    bookingInvoiceMutate();
+  };
+
   const bookingListAction = (row) => {
     const { bookingStatus } = row.original;
 
     return (
       <div className="d-flex gap-1 justify-content-start">
+        {bookingStatus && String(bookingStatus)?.toLowerCase() == 'paid' && (
+          <DownloadAction
+            label="Download invoice"
+            onCLick={() => invoiceDownloadHandler(row.original.id)}
+          />
+        )}
         <EditAction onCLick={() => EditRoomRate(row.original)} />
         {bookingStatus === 'Cancel Requested' && (
           <CancelActionComponent data={row.original} />
@@ -277,6 +306,7 @@ const ReservationListAdmin = () => {
       toDate:
         toDate === null ? formatDateOnly(fromDate) : formatDateOnly(toDate)
     };
+
     setSearchCriteria(newSearchCriteria);
     setPagination({ pageNumber: 1, pageSize: size });
   };
