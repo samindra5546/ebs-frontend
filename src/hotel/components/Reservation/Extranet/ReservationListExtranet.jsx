@@ -63,10 +63,10 @@ const ReservationListAdmin = () => {
   });*/
 
   // Mutations
-  const { mutate: bookingInvoiceMutate } = usePostFileMutation(
-    `/bookings/invoice`,
-    {}
-  );
+  const {
+    mutate: bookingInvoiceMutate,
+    isLoading: bookingInvoiceMutateLoading
+  } = usePostFileMutation(`/bookings/invoice`, {});
 
   // Download invoice handler
   const handleDownloadInvoice = (bookingId) => {
@@ -86,6 +86,7 @@ const ReservationListAdmin = () => {
           <DownloadAction
             label="Download invoice"
             onCLick={() => handleDownloadInvoice(row.original.id)}
+            disabled={bookingInvoiceMutateLoading}
           />
         )}
         <EditAction onCLick={() => EditRoomRate(row.original)} />

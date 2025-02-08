@@ -30,8 +30,15 @@ export const ViewAction = ({ onCLick, label }) => {
   return <ActionButton type="view" label={label} onCLick={onCLick} />;
 };
 
-export const DownloadAction = ({ onCLick, label }) => {
-  return <ActionButton type="download" label={label} onCLick={onCLick} />;
+export const DownloadAction = ({ onCLick, label, disabled }) => {
+  return (
+    <ActionButton
+      type="download"
+      label={label}
+      onCLick={onCLick}
+      disabled={disabled}
+    />
+  );
 };
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {

@@ -59,7 +59,8 @@ const ActionButton = ({
   onCLick,
   label = '',
   iconClass = '',
-  btnClass = ''
+  btnClass = '',
+  disabled = false
 }) => {
   if (!type) return <button className="btn btn-primary">Select type</button>;
   const btnData = new Map(Object.entries(ACTION_BTN_INIT_DATA));
@@ -84,6 +85,7 @@ const ActionButton = ({
           </Tooltip>
         }>
         <button
+          disabled={disabled}
           className={`btn  shadow btn-xs sharp me-1 ${
             btnClass || data?.btnClass
           }`}>
