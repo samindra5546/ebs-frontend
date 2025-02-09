@@ -27,7 +27,7 @@ import { formatDateOnly } from '../../../../utilities/dateFormatter';
 import { formatAdultCount } from '../../../../utilities/formatAdultCount';
 import { formatChildCount } from '../../../../utilities/formatChildCount';
 import { ReservationModal } from './ReservationModal';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { OverlayTrigger, Table, Tooltip } from 'react-bootstrap';
 import { pluralizeText } from '../../../../utilities/pluralizeText';
 
 // Map each booking status to a specific color class
@@ -331,18 +331,26 @@ const ReservationListAdmin = () => {
           <>
             {/* TODO: Need to update hardcode data source  */}
             {rooms && Array.isArray(rooms) && (
-              <div className="d-grid gap-1">
+              <ol className="reservation-room-list">
                 {rooms.map((room, index) => (
-                  <div key={index}>
-                    <p className="m-0 lh-base">
-                      {room?.name} ({room.noOfRooms})
+                  <li className="reservation-room-list-item" key={index}>
+                    <p className="room-name">
+                      {room?.name} (
+                      <OverlayTrigger
+                        placement="top"
+                        overlay={
+                          <Tooltip placement="top">Number of room</Tooltip>
+                        }>
+                        <span>{room?.noOfRooms}</span>
+                      </OverlayTrigger>
+                      )
                     </p>
-                    <p className="m-0 lh-base text-muted">
+                    <p className="room-max-occupancy text-muted">
                       Maximum occupancy: {room.maximumOccupancy}
                     </p>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ol>
             )}
           </>
         );
@@ -374,18 +382,23 @@ const ReservationListAdmin = () => {
       key: 'priceInfo',
       header: () => <span>Price Info</span>,
       cell: (props) => {
-        const { totalPaid = null, bookingStatus = null } = props.row.original;
-        const badgeClass = BOOKING_STATUS_COLOR[bookingStatus];
+        const { totalPaid = null } = props.row.original;
+
+        const refundedAmount = 200;
 
         return (
-          <div>
-            <p className="m-0 lh-base d-flex gap-1 align-items-center">
-              <span>Paid amount: {totalPaid}</span>
-              {bookingStatus && (
-                <span className={badgeClass}>{bookingStatus}</span>
-              )}
-            </p>
-          </div>
+          <Table bordered>
+            <tbody>
+              <tr>
+                <td>Paid</td>
+                <td>{totalPaid}</td>
+              </tr>
+              <tr>
+                <td>Refunded</td>
+                <td>{refundedAmount}</td>
+              </tr>
+            </tbody>
+          </Table>
         );
       }
     },
