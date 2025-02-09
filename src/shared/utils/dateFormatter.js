@@ -19,5 +19,6 @@ export const dateFormatterWithoutTime = (date) => {
   return date && moment(date).format('DD MMMM YYYY');
 };
 export const dateFormatterWithShortMonth = (date) => {
-  return date && moment(date).format('DD MMM YYYY');
+  return date && moment(date).format('DD MMM YY');
 };
+
