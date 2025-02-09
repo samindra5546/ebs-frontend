@@ -20,7 +20,8 @@ const InvoiceCommonDetails = ({
   postingDate,
   disabledNarration,
   register,
-  genParticularValue = ''
+  genParticularValue = '',
+  voucherCategoryName = ''
 }) => {
   function totalDrCrAmountInWords() {
     if (totalDrCrAmount) {
@@ -72,7 +73,24 @@ const InvoiceCommonDetails = ({
 
             <td className="p-2  text-end">
               <span className="fw-bolder">Document Date: </span>
-              {transDate ? dateFormatterUTC(transDate) : ''} &emsp;
+              {transDate ? dateFormatterUTC(transDate) : ''}
+              {/* <span className="fw-bolder">Posting Status:</span>
+              {prePostingTransactionId > 0
+                ? ' Unposted'
+                : transactionMasterId > 0
+                  ? ' Posted'
+                  : ''} */}
+            </td>
+          </tr>
+          <tr>
+            <td className="p-2">
+              <span className="fw-bolder">Document Type: </span>
+              {voucherCategoryName}
+            </td>
+
+            <td className="p-2  text-end">
+              {/* <span className="fw-bolder">Document Date: </span>
+              {transDate ? dateFormatterUTC(transDate) : ''} &emsp; */}
               <span className="fw-bolder">Posting Status:</span>
               {prePostingTransactionId > 0
                 ? ' Unposted'
@@ -250,3 +268,4 @@ const InvoiceCommonDetails = ({
 };
 
 export default InvoiceCommonDetails;
+
