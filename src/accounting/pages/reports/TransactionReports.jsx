@@ -15,7 +15,8 @@ import {
   getCurrentDate,
   getLastWeekDate
 } from '../../../utilities/dateFormatter';
-import amountFormatter from '../../utils/other-text';
+import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
+import toWords from '../../utils/numberToWordsBD';
 import {
   Accordion,
   AccordionBody,
@@ -37,6 +38,14 @@ pdfMake.fonts = {
 };
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
+  function totalDrCrAmountInWords(totalDrCrAmount) {
+    if (totalDrCrAmount) {
+      const amountToNumber = parseAmountToNumber(totalDrCrAmount);
+      return toWords?.convert(amountToNumber);
+    }
+    return '';
+  }
+
   const documentDefinition = {
     pageSize: 'A4',
     info: {
@@ -47,7 +56,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
       creator: 'TechnoNext',
       producer: 'TechnoNext'
     },
-    // pageOrientation: 'landscape',
+    pageOrientation: 'landscape',
     defaultStyle: {
       font: 'poppins',
       fontSize: 8
@@ -80,7 +89,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
             body: [
               [
                 {
-                  text: 'Transaction Master Details Report',
+                  text: 'Transaction Details',
                   style: 'title',
                   colSpan: 7
                 },
@@ -95,12 +104,40 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 {
                   text: `Document No: ${master?.documentNumber || ''} `,
                   alignment: 'left',
-                  colSpan: 2
+                  colSpan: 3
                 },
+                {},
                 {},
                 {
                   text: `Document Date: ${dateFormatterUTC(master?.transDate) || ''} `,
-                  alignment: 'center',
+                  alignment: 'right',
+                  colSpan: 4
+                },
+                {},
+                {},
+                // {
+                //   text: `Posting Status: ${
+                //     master?.prePostingTrnsactionId > 0
+                //       ? ' Unposted'
+                //       : master?.transactionMasterId > 0
+                //         ? ' Posted'
+                //         : ''
+                //   }`,
+                //   alignment: 'right',
+                //   colSpan: 2
+                // },
+                {}
+              ],
+              [
+                // {
+                //   text: `Document No: ${master?.documentNumber || ''} `,
+                //   alignment: 'left',
+                //   colSpan: 3
+                // },
+
+                {
+                  text: `Document Type: ${master?.voucherCategoryName || ''} `,
+                  alignment: 'left',
                   colSpan: 3
                 },
                 {},
@@ -114,8 +151,10 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                         : ''
                   }`,
                   alignment: 'right',
-                  colSpan: 2
+                  colSpan: 4
                 },
+                {},
+                {},
                 {}
               ]
             ]
@@ -186,7 +225,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 
         const mainContent = {
           table: {
-            widths: ['*', 65, '*', 10, 65, 65, '*'],
+            widths: ['*', 65, '*', 20, 65, 65, '*'],
             headerRows: 1,
             body: [
               [
@@ -247,14 +286,16 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                   border: [false, false, false, false]
                 }
               ],
-              ...tableBody
-              // [
-              //   { text: 'Total Amount: ', style: 'number', colSpan: 2 },
-              //   {},
-              //   { text: amountFormatter(master?.total) ?? '', style: 'number' },
-              //   { text: amountFormatter(master?.total) ?? '', style: 'number' },
-              //   ''
-              // ]
+              ...tableBody,
+              [
+                { text: 'Total Amount: ', style: 'number', colSpan: 4 },
+                {},
+                {},
+                {},
+                { text: amountFormatter(master?.total) ?? '', style: 'number' },
+                { text: amountFormatter(master?.total) ?? '', style: 'number' },
+                {}
+              ]
             ],
             lineWidth: 0.2,
             lineHeight: 0.2
@@ -270,6 +311,19 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
           table: {
             widths: ['*', '*', '*', '*', '*', '*'],
             body: [
+              [
+                {
+                  text: `${totalDrCrAmountInWords(master?.total)}`,
+                  colSpan: 6,
+                  alignment: 'center',
+                  bold: true
+                },
+                {},
+                {},
+                {},
+                {},
+                {}
+              ],
               [
                 {
                   text: `Narration: ${master?.genParticular ?? ''}`,

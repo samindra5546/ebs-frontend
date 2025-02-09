@@ -138,6 +138,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
               postingUser={postingBy}
               postingDate={postedDate}
               genParticularValue={genParticular}
+              voucherCategoryName={voucherCategoryName}
             />
           </Modal.Body>
         </Fragment>
