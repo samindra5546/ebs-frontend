@@ -387,18 +387,24 @@ const ReservationListAdmin = () => {
         const refundedAmount = 200;
 
         return (
-          <Table bordered>
-            <tbody>
-              <tr>
-                <td>Paid</td>
-                <td>{totalPaid}</td>
-              </tr>
-              <tr>
-                <td>Refunded</td>
-                <td>{refundedAmount}</td>
-              </tr>
-            </tbody>
-          </Table>
+          <div className="price-info">
+            <Table bordered>
+              <tbody>
+                <tr>
+                  <td>Paid</td>
+                  <td>{totalPaid}</td>
+                </tr>
+                <tr>
+                  <td>Refunded</td>
+                  <td>{refundedAmount}</td>
+                </tr>
+                <tr>
+                  <td>Cancelled</td>
+                  <td>N/A</td>
+                </tr>
+              </tbody>
+            </Table>
+          </div>
         );
       }
     },
