@@ -1,0 +1,26 @@
+.dot-separated-list {
+  --gap: 12px;
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+
+  .dot-separated-list-item {
+    position: relative;
+
+    &:not(:first-child):after {
+      --size: 5px;
+      --bg: #000;
+
+      content: '';
+      position: absolute;
+      left: -9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: var(--size);
+      height: var(--size);
+      background: var(--bg);
+      border-radius: 100%;
+    }
+  }
+}
+
