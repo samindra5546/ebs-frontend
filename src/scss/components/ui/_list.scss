@@ -24,3 +24,27 @@
   }
 }
 
+.reservation-room-list {
+  margin: 0;
+  padding: 0;
+  padding-left: 10px;
+
+  .reservation-room-list-item {
+    list-style: decimal;
+
+    &:not(:last-child) {
+      margin-bottom: 4px;
+    }
+
+    .room-name,
+    .room-max-occupancy {
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .room-max-occupancy {
+      @extend .text-muted;
+    }
+  }
+}
+
