@@ -1,11 +1,9 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
-import { AUTH_ADMIN_BASE_URL } from '../../../constants/ServerEndpoints';
 import { useUserContext } from '../../../context/UserProvider';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
