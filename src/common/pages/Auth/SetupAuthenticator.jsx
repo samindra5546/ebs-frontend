@@ -46,7 +46,6 @@ const SetupAuthenticator = () => {
     encryptedSecurityAPI(`/api/Login/GetAuthenticatorQrCode`)
   );
 
-  //Default password change mutation
   const { mutate, isLoading } = useMutation(
     (payload) =>
       mutationToaster(

@@ -7,13 +7,14 @@ import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import { AUTH_ADMIN_BASE_URL } from '../../../constants/ServerEndpoints';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
+import mutationToaster from '../../../flight/helpers/mutationToaster';
 import { removeFirebaseServiceWorker } from '../../../utilities/firebaseFcm';
 import {
   clearLocalStorage,
   getAccessToken,
   getRefreshToken
 } from '../../../utilities/localStorage';
-import useSecurityCreate from '../../hooks/useSecurityCreate';
+import encryptedSecurityAPI from '../../helpers/encryptedSecurityAPI';
 
 const ChangePassword = () => {
   const [oldPasswordView, setOldPasswordView] = useState(false);
@@ -77,15 +78,19 @@ const ChangePassword = () => {
     navigate('/login', { state: null });
   };
 
-  // mutation
   const { mutate: changePasswordMutation, isLoading: isPasswordLoading } =
-    useSecurityCreate({
-      endpoint: '/api/User/ChangeUserOwnPassword',
-      onSuccess: () => {
-        reset();
-        logoutHandler();
+    useMutation(
+      (payload) =>
+        mutationToaster(
+          encryptedSecurityAPI.post('/api/Login/ChangeUserOwnPassword', payload)
+        ),
+      {
+        onSuccess: () => {
+          reset();
+          logoutHandler();
+        }
       }
-    });
+    );
 
   const handleFormSubmit = ({ oldPassword = '', newPassword = '' }) => {
     changePasswordMutation({

@@ -97,7 +97,7 @@ const ProfileMenu = () => {
   }, [userData?.id]);
 
   return (
-    <Dropdown as="li" className="nav-item dropdown" autoClose="outside">
+    <Dropdown as="li" className="nav-item dropdown">
       <Dropdown.Toggle
         className="nav-link i-false c-pointer header-nav-toggle"
         variant="">
@@ -119,8 +119,8 @@ const ProfileMenu = () => {
           as={Link}
           to={'/user-profile'}
           className="dropdown-item ai-icon ms-1 d-flex align-items-center">
-          <i className="material-icons">password</i>
-          <span className="ms-2">Change Password</span>
+          <i className="material-icons">account_box</i>
+          <span className="ms-2">User Profile</span>
         </Dropdown.Item>
 
         <button
