@@ -324,7 +324,7 @@ const Users = () => {
             </button>
           </PermissionWrapper>
           <PermissionWrapper
-            componentCode={AdminComponentCode.USerResetAuthenticator}>
+            componentCode={AdminComponentCode.UserResetAuthenticator}>
             <button
               onClick={() => authenticatorResetHandler(row?.id, row?.userName)}
               className="btn btn-secondary shadow btn-xs sharp me-1"
