@@ -22,7 +22,7 @@ const ProfileMenu = () => {
   const { mutate: logoutMutation } = useMutation(
     ({ refreshToken, accessToken }) =>
       encryptedSecurityAPI.post(
-        `/api/Login/user-logout`,
+        `/api/Login/UserLogout`,
         { refreshToken },
         {
           headers: {
@@ -97,7 +97,7 @@ const ProfileMenu = () => {
   }, [userData?.id]);
 
   return (
-    <Dropdown as="li" className="nav-item dropdown ">
+    <Dropdown as="li" className="nav-item dropdown" autoClose="outside">
       <Dropdown.Toggle
         className="nav-link i-false c-pointer header-nav-toggle"
         variant="">
@@ -106,7 +106,9 @@ const ProfileMenu = () => {
       <Dropdown.Menu
         align="right"
         className="mt-2 dropdown-menu dropdown-menu-end">
-        <Dropdown.Item className="dropdown-item ai-icon ms-1 d-flex align-items-center">
+        <Dropdown.Item
+          className="dropdown-item ai-icon ms-1 d-flex align-items-center"
+          onClick={(e) => e.preventDefault()}>
           <i className="material-icons">person</i>
           <span className="ms-2 text-uppercase fw-bold">
             {userData.userName}
@@ -115,7 +117,7 @@ const ProfileMenu = () => {
         </Dropdown.Item>
         <Dropdown.Item
           as={Link}
-          to={'/change-password'}
+          to={'/user-profile'}
           className="dropdown-item ai-icon ms-1 d-flex align-items-center">
           <i className="material-icons">password</i>
           <span className="ms-2">Change Password</span>
