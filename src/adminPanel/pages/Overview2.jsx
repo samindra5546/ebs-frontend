@@ -42,10 +42,7 @@ const Overview = () => {
           <CardTitle>Dashboard</CardTitle>
           <DateRangePicker
             onChange={(e) => handleDateChange(e)}
-            defaultValue={[
-              new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-              new Date()
-            ]}
+            defaultValue={[new Date(), new Date()]}
             cleanable={false}
             placement="leftStart"
             ranges={[
