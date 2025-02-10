@@ -49,8 +49,8 @@ const TwoFactorAuthentication = () => {
 
   const { mutate: logoutMutation } = useMutation(
     ({ refreshToken, accessToken }) =>
-      axios.post(
-        `${AUTH_ADMIN_BASE_URL}/api/Login/UserLogout`,
+      encryptedSecurityAPI.post(
+        `/api/Login/UserLogout`,
         { refreshToken },
         {
           headers: {

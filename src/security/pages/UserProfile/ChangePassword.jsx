@@ -1,11 +1,9 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
-import { AUTH_ADMIN_BASE_URL } from '../../../constants/ServerEndpoints';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
 import { removeFirebaseServiceWorker } from '../../../utilities/firebaseFcm';
@@ -55,8 +53,8 @@ const ChangePassword = () => {
 
   const { mutate: logoutMutation } = useMutation(
     ({ refreshToken, accessToken }) =>
-      axios.post(
-        `${AUTH_ADMIN_BASE_URL}/api/Login/UserLogout`,
+      encryptedSecurityAPI.post(
+        `/api/Login/UserLogout`,
         { refreshToken },
         {
           headers: {
