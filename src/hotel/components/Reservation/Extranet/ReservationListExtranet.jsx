@@ -29,6 +29,7 @@ import { formatChildCount } from '../../../../utilities/formatChildCount';
 import { ReservationModal } from './ReservationModal';
 import { OverlayTrigger, Table, Tooltip } from 'react-bootstrap';
 import { pluralizeText } from '../../../../utilities/pluralizeText';
+import { HotelBookingPreview } from '../booking-preview/HotelBookingPreview';
 
 // Map each booking status to a specific color class
 const BOOKING_STATUS_COLOR = {
@@ -281,7 +282,6 @@ const ReservationListAdmin = () => {
       key: 'noOfNights',
       header: () => <span>No. of night</span>,
       cell: (props) => {
-
         return <span>{props.getValue()}</span>;
       }
     },
@@ -290,7 +290,7 @@ const ReservationListAdmin = () => {
       key: 'propertyInfo',
       header: () => <span>Property Info</span>,
       cell: (props) => {
-        const { propertyName = null,  } = props.row.original;
+        const { propertyName = null } = props.row.original;
 
         return (
           <div>
@@ -366,14 +366,12 @@ const ReservationListAdmin = () => {
       }
     },
     {
-        key: 'totalPaid',
+      key: 'totalPaid',
       header: () => <span>Paid Amount</span>,
       cell: (props) => {
         const amount = props.getValue();
 
-        return (
-          <span>{amount}</span>
-        )
+        return <span>{amount}</span>;
       }
     },
     // TODO: Need to update data source
@@ -381,11 +379,9 @@ const ReservationListAdmin = () => {
       key: 'refundedAmount',
       header: () => <span>Refunded Amount</span>,
       cell: (props) => {
-        const amount = null
+        const amount = null;
 
-        return (
-          <span>{amount ?? 'N/A'}</span>
-        )
+        return <span>{amount ?? 'N/A'}</span>;
       }
     },
     {
@@ -533,6 +529,9 @@ const ReservationListAdmin = () => {
         motherMenu="Hotel Service"
         pageContent={'Reservation List : Reservation'}
       />
+
+      {/* TODO: Must need remove, before merge  */}
+      <HotelBookingPreview />
 
       <CustomTable
         serverPagination
