@@ -178,6 +178,8 @@ const ReservationListAdmin = () => {
     }
   );
 
+  console.log({ bookingData });
+
   const columnsData = [
     {
       key: 'reservation',
@@ -258,65 +260,41 @@ const ReservationListAdmin = () => {
       }
     },
     {
-      key: 'checkInOutDate',
-      header: () => <span>Check-In/Out</span>,
+      key: 'checkInDate',
+      header: () => <span>Check in date</span>,
       cell: (props) => {
-        const {
-          checkInDate = null,
-          checkOutDate = null,
-          noOfNights = null
-        } = props.row.original;
+        const date = dateFormatterWithShortMonth(props.getValue());
 
-        return (
-          <ul className="dot-separated-list">
-            {checkInDate && (
-              <OverlayTrigger
-                placement="top"
-                overlay={<Tooltip placement="top">Check in date</Tooltip>}>
-                <li className="dot-separated-list-item">
-                  <time dateTime={checkInDate}>
-                    {dateFormatterWithShortMonth(checkInDate)}
-                  </time>
-                </li>
-              </OverlayTrigger>
-            )}
-
-            {checkOutDate && (
-              <OverlayTrigger
-                placement="top"
-                overlay={<Tooltip placement="top">Check out date</Tooltip>}>
-                <li className="dot-separated-list-item">
-                  <time dateTime={checkOutDate}>
-                    {dateFormatterWithShortMonth(checkOutDate)}
-                  </time>
-                </li>
-              </OverlayTrigger>
-            )}
-
-            {noOfNights && (
-              <li className="dot-separated-list-item">
-                {noOfNights}{' '}
-                {pluralizeText({ baseText: 'Night', listSize: noOfNights })}
-              </li>
-            )}
-          </ul>
-        );
+        return <span>{date}</span>;
       }
     },
+    {
+      key: 'checkOutDate',
+      header: () => <span>Check out date</span>,
+      cell: (props) => {
+        const date = dateFormatterWithShortMonth(props.getValue());
+
+        return <span>{date}</span>;
+      }
+    },
+    {
+      key: 'noOfNights',
+      header: () => <span>No. of night</span>,
+      cell: (props) => {
+
+        return <span>{props.getValue()}</span>;
+      }
+    },
+
     {
       key: 'propertyInfo',
       header: () => <span>Property Info</span>,
       cell: (props) => {
-        const { propertyName = null, location = null } = props.row.original;
+        const { propertyName = null,  } = props.row.original;
 
         return (
           <div>
             {propertyName && <p className="m-0 lh-base">{propertyName}</p>}
-
-            {/* TODO: Need to check api response  */}
-            {location && (
-              <address className="text-muted fs-12">{location}</address>
-            )}
           </div>
         );
       },
@@ -377,35 +355,37 @@ const ReservationListAdmin = () => {
         );
       }
     },
-    // TODO:  Need to update price info
     {
-      key: 'priceInfo',
-      header: () => <span>Price Info</span>,
+      key: 'bookingStatus',
+      header: () => <span>Status</span>,
       cell: (props) => {
-        const { totalPaid = null } = props.row.original;
+        const bookingStatus = props.getValue();
+        const badgeClass = BOOKING_STATUS_COLOR[bookingStatus];
 
-        const refundedAmount = 200;
+        return <span className={badgeClass}>{bookingStatus}</span>;
+      }
+    },
+    {
+        key: 'totalPaid',
+      header: () => <span>Paid Amount</span>,
+      cell: (props) => {
+        const amount = props.getValue();
 
         return (
-          <div className="price-info">
-            <Table bordered>
-              <tbody>
-                <tr>
-                  <td>Paid</td>
-                  <td>{totalPaid}</td>
-                </tr>
-                <tr>
-                  <td>Refunded</td>
-                  <td>{refundedAmount}</td>
-                </tr>
-                <tr>
-                  <td>Cancelled</td>
-                  <td>N/A</td>
-                </tr>
-              </tbody>
-            </Table>
-          </div>
-        );
+          <span>{amount}</span>
+        )
+      }
+    },
+    // TODO: Need to update data source
+    {
+      key: 'refundedAmount',
+      header: () => <span>Refunded Amount</span>,
+      cell: (props) => {
+        const amount = null
+
+        return (
+          <span>{amount ?? 'N/A'}</span>
+        )
       }
     },
     {
