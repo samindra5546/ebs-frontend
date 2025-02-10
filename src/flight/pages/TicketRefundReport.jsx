@@ -1,8 +1,9 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import {
@@ -61,6 +62,21 @@ function TicketRefundReport() {
     }
   );
 
+  // getting flight type
+  const { data: { data: flightType = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForFlightTypes'
+  ]);
+
+  // getting platform type
+  const { data: { data: platformType = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForPlatformTypes'
+  ]);
+
+  // getting supplier
+  const { data: { data: suppliers = [] } = {} } = useQuery([
+    '/api/Supplier/DropdownForSuppliers'
+  ]);
+
   useEffect(() => {
     !!apiUrl && mutate();
   }, [page, size, mutate]);
@@ -91,19 +107,43 @@ function TicketRefundReport() {
       }
     },
     {
-      name: 'bookingId'
-    },
-    {
-      name: 'userId'
-    },
-    {
-      name: 'ticketNumber'
+      name: 'supplierPNR'
     },
     {
       name: 'airlinePNR'
     },
     {
-      name: 'supplierPNR'
+      name: 'bookingId'
+    },
+    {
+      name: 'ticketNumber'
+    },
+    {
+      name: 'userId'
+    },
+    {
+      name: 'supplier',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: suppliers
+      }
+    },
+    {
+      name: 'flightType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: flightType
+      }
+    },
+    {
+      name: 'platformType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: platformType
+      }
     }
   ];
 
@@ -172,6 +212,7 @@ function TicketRefundReport() {
                         <th colSpan={2}>Booking</th>
                         <th colSpan={2}>Ticket Issue</th>
                         <th rowSpan={2}>Trip Type</th>
+                        {/* <th rowSpan={2}>Platform Type</th> */}
                         <th colSpan={2}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
                         <th rowSpan={2}>Airline PNR</th>
@@ -302,6 +343,9 @@ function TicketRefundReport() {
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.tripType}
                                 </td>
+                                {/* <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.platformType}
+                                </td> */}
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.supplierName}
                                 </td>
@@ -452,7 +496,10 @@ function TicketRefundReport() {
                                     )}
                                     {index === 0 && (
                                       <td rowSpan={passengerLength?.[i] + 1}>
-                                        {prettyDateTime(data?.paymentDate, true)}
+                                        {prettyDateTime(
+                                          data?.paymentDate,
+                                          true
+                                        )}
                                       </td>
                                     )}
                                     {index === 0 && (
