@@ -9,6 +9,7 @@ import { Navigate } from 'react-router-dom';
 import { useUserContext } from '../../../context/UserProvider';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
+import { handleNumberInput } from '../../../flight/helpers/utilities';
 import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import { clearLocalStorage } from '../../../utilities/localStorage';
 
@@ -114,6 +115,7 @@ const SetupAuthenticator = () => {
                         <input
                           type="text"
                           className="form-control"
+                          onKeyDown={() => handleNumberInput()}
                           id="val-otp"
                           name="val-otp"
                           placeholder="Enter OTP"
