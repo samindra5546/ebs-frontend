@@ -39,7 +39,6 @@ import SecurityRoutes from './security/SecurityRoutes';
 import TourRoutes from './tour/Routes';
 import VisaRoutes from './visa/VisaRoutes';
 import HotelRoutes from './hotel/Routes';
-import { HotelBookingPreview } from './hotel/components/Reservation/booking-preview/HotelBookingPreview';
 
 //#region Lazy imports
 const HomePage = lazy(() => import('./common/pages/Home/HomePage'));
@@ -61,18 +60,6 @@ const MainApp = () => {
         {
           path: 'login',
           element: <Login />
-        },
-
-        // TODO: Must need remove, before merge
-        {
-          path: 'booking-preview',
-          element: <UnauthorizedOutlet />,
-          children: [
-            {
-              path: '',
-              element: <HotelBookingPreview />
-            }
-          ]
         },
 
         //change default password
