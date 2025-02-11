@@ -179,8 +179,6 @@ const ReservationListAdmin = () => {
     }
   );
 
-  console.log({ bookingData });
-
   const columnsData = [
     {
       key: 'reservation',
@@ -293,45 +291,15 @@ const ReservationListAdmin = () => {
         const { propertyName = null } = props.row.original;
 
         return (
-          <div>
-            {propertyName && <p className="m-0 lh-base">{propertyName}</p>}
-          </div>
+          <>{propertyName && <p className="m-0 lh-base">{propertyName}</p>}</>
         );
-      },
-      size: 200
+      }
     },
-    // TODO: Need to work for roomInfo
     {
-      key: 'roomInfo',
+      key: 'roomName',
       header: () => <span>Room Info</span>,
       cell: (props) => {
-        return (
-          <>
-            {/* TODO: Need to update hardcode data source  */}
-            {rooms && Array.isArray(rooms) && (
-              <ol className="reservation-room-list">
-                {rooms.map((room, index) => (
-                  <li className="reservation-room-list-item" key={index}>
-                    <p className="room-name">
-                      {room?.name} (
-                      <OverlayTrigger
-                        placement="top"
-                        overlay={
-                          <Tooltip placement="top">Number of room</Tooltip>
-                        }>
-                        <span>{room?.noOfRooms}</span>
-                      </OverlayTrigger>
-                      )
-                    </p>
-                    <p className="room-max-occupancy text-muted">
-                      Maximum occupancy: {room.maximumOccupancy}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </>
-        );
+        return <>{props.getValue()}</>;
       }
     },
     {
@@ -369,19 +337,21 @@ const ReservationListAdmin = () => {
       key: 'totalPaid',
       header: () => <span>Paid Amount</span>,
       cell: (props) => {
-        const amount = props.getValue();
-
-        return <span>{amount}</span>;
+        return <span>{props.getValue()}</span>;
       }
     },
-    // TODO: Need to update data source
     {
-      key: 'refundedAmount',
-      header: () => <span>Refunded Amount</span>,
+      key: 'paymentMethod',
+      header: () => <span>Payment Method</span>,
       cell: (props) => {
-        const amount = null;
-
-        return <span>{amount ?? 'N/A'}</span>;
+        return <span>{props.getValue()}</span>;
+      }
+    },
+    {
+      key: 'refundAmount',
+      header: () => <span>Refund Amount</span>,
+      cell: (props) => {
+        return <span>{props.getValue() ?? 'N/A'}</span>;
       }
     },
     {
