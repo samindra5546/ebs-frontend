@@ -18,8 +18,12 @@ const CRMAllCustomers = () => {
     useUrlPagination();
 
   const defaultValues = {
-    createDateFrom: moment.utc().startOf('month').format('YYYY-MM-DDT00:00:00'),
-    createDateTo: moment.utc().format('YYYY-MM-DDT23:59:59')
+    createDateFrom: moment
+      .utc()
+      .startOf('month')
+      .format('YYYY-MM-DDT00:00:00')
+      .concat('Z'),
+    createDateTo: moment.utc().format('YYYY-MM-DDT23:59:59').concat('Z')
   };
 
   useEffect(() => {
@@ -30,17 +34,11 @@ const CRMAllCustomers = () => {
   const searchFields = [
     {
       name: 'createDateFrom',
-      controller: DatePickerController,
-      inputProps: {
-        defaultValue: defaultValues?.createDateFrom
-      }
+      controller: DatePickerController
     },
     {
       name: 'createDateTo',
-      controller: DatePickerController,
-      inputProps: {
-        defaultValue: defaultValues?.createDateTo
-      }
+      controller: DatePickerController
     },
     {
       name: 'lastActiveDateFrom',
@@ -117,6 +115,7 @@ const CRMAllCustomers = () => {
               setQueryFilters={setQueryFilters}
               reportDonwloadhandler={reportDownloadHandler}
               disableButtons={isLoading}
+              defaultValues={defaultValues}
             />
           </div>
 
