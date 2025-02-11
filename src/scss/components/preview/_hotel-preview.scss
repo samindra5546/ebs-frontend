@@ -24,3 +24,17 @@
     }
   }
 }
+
+.policy-list {
+  margin: 0;
+  padding: 0;
+  padding-left: 20px;
+
+  .policy-item {
+    list-style: disc;
+
+    &:not(:last-child) {
+      margin-bottom: .5rem;
+    }
+  }
+}
