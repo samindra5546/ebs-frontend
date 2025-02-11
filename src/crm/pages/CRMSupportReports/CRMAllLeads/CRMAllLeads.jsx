@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilderWithExport from '../../../../common/components/FormComponents/FilterFormBuilderWithExport';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
@@ -19,6 +20,20 @@ const CRMAllLeads = () => {
   const navigate = useNavigate();
 
   const searchFields = [
+    {
+      name: 'createDateFrom',
+      controller: DatePickerController,
+      inputProps: {
+        max: new Date().setHours(23, 59, 59, 999)
+      }
+    },
+    {
+      name: 'createDateTo',
+      controller: DatePickerController,
+      inputProps: {
+        max: new Date().setHours(23, 59, 59, 999)
+      }
+    },
     {
       name: 'firstName'
     },
