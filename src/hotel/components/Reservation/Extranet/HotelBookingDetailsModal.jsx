@@ -46,29 +46,29 @@ function bookingDetailsDTO({ data }) {
     bookingNumber = null,
     bookingDate = null,
     bookingStatus = null,
+
+    // Customer
+    customerInfo: customer = {},
+
+    // Hotel
+    hotelDetails = {},
     checkInDate = null,
     checkOutDate = null,
 
-    // Content
-    cancellationPolicies = [],
+    // Price
+    priceSummary = {},
 
-    // Customer info
-    customerInfo: customer = {},
-
-    // Hotel info
-    hotelDetails = {},
-
-    // Price info
-    priceSummary,
-
-    // Room info
-    roomDetails,
+    // Room
+    roomDetails = [],
 
     // Others
     noOfAdults = null,
     noOfChildren = null,
     noOfNights = null,
-    noOfRooms = null
+    noOfRooms = null,
+
+    // Content
+    cancellationPolicies = []
   } = data;
 
   const bookingInfo = {
@@ -103,8 +103,7 @@ function bookingDetailsDTO({ data }) {
             type: room?.roomType,
             cancellationPolicy: room?.refundType,
             board: room?.boardType,
-            // TODO: Need to discuss
-            specialRequest: room?.specialRequest
+            noOfRooms: room?.noOfRooms
           };
         })
       : undefined;
@@ -128,7 +127,8 @@ function bookingDetailsDTO({ data }) {
     totalPaid: priceSummary?.totalPaid,
     paymentMethodName: priceSummary?.paymentMethod,
     refundAmount: priceSummary?.refundAmount,
-    transactionId: priceSummary?.transactionId
+    transactionId: priceSummary?.transactionId,
+    currencyCode: priceSummary?.currencyCode
   };
 
   return {

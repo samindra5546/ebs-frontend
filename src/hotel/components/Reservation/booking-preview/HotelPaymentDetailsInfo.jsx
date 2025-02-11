@@ -4,17 +4,23 @@ export function HotelPaymentDetailsInfo({ paymentDetails = {} }) {
       <table className="table table-borderless table-information">
         <tbody>
           <tr className="title">
-            <th>Total Paid</th>
             <th>Transaction ID</th>
             <th>Payment Method</th>
-            <th>Refund Amount</th>
+            <th className="text-end">
+              Total Paid ({paymentDetails?.currencyCode})
+            </th>
+            <th className="text-end">
+              Refund Amount ({paymentDetails?.currencyCode})
+            </th>
           </tr>
 
           <tr>
-            <td>{paymentDetails?.totalPaid || 'N/A'}</td>
             <td>{paymentDetails?.transactionId || 'N/A'}</td>
             <td>{paymentDetails?.paymentMethodName || 'N/A'}</td>
-            <td>{paymentDetails?.refundedAmount || 'N/A'}</td>
+            <td className="text-end">{paymentDetails?.totalPaid || 'N/A'}</td>
+            <td className="text-end">
+              {paymentDetails?.refundAmount || 'N/A'}
+            </td>
           </tr>
         </tbody>
       </table>

@@ -14,7 +14,7 @@ export function HotelOrderDetails({ orderDetails = {} }) {
       <table className="table table-borderless table-information">
         <tbody>
           <tr className="title">
-            <th>Product/Service</th>
+            <th className="service-col">Product/Service</th>
             <th>Order summary</th>
             <th className="number-field">
               Amount ({orderDetails?.currencyCode})
@@ -22,7 +22,7 @@ export function HotelOrderDetails({ orderDetails = {} }) {
           </tr>
 
           <tr>
-            <td rowSpan={7}>Hotel</td>
+            <td rowSpan={7}>{orderDetails?.product}</td>
             <td>Rack rate ({roomWithLabel})</td>
             <td className="number-field">
               {orderDetails?.totalRackRate || 'N/A'}

@@ -16,20 +16,10 @@ export function HotelBookingDetails({ hotelDetails = {} }) {
           <tr>
             <td>
               {hotelDetails?.name && (
-                <p className="m-0 mb-1 lh-base">{hotelDetails?.name}</p>
-              )}
-              {hotelDetails?.rating && (
-                <p className="m-0 mb-2 lh-base">{hotelDetails?.rating} Star</p>
-              )}
-              {hotelDetails?.email && (
-                <a
-                  href={`mailto:${hotelDetails?.email}`}
-                  className="m-0 mb-1 lh-base">
-                  {hotelDetails?.email}
-                </a>
+                <p className="m-0 mb-1 lh-base fw-bold">{hotelDetails?.name}</p>
               )}
               {hotelDetails?.location && (
-                <address className="m-0 lh-base">
+                <address className="m-0 fs-14 text-muted lh-base">
                   {hotelDetails?.location}
                 </address>
               )}
@@ -60,3 +50,4 @@ export function HotelBookingDetails({ hotelDetails = {} }) {
     </div>
   );
 }
+

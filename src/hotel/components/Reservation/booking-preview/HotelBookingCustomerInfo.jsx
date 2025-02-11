@@ -14,7 +14,7 @@ export function HotelBookingCustomerInfo({ customerInfo = {} }) {
           </tr>
 
           <tr>
-            <td>{customerInfo?.customerName || 'N/A'}</td>
+            <td className="fw-bold">{customerInfo?.customerName || 'N/A'}</td>
             <td>
               {customerInfo?.customerEmail ? (
                 <a

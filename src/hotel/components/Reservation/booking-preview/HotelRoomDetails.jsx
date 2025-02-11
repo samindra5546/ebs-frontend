@@ -4,11 +4,11 @@ export function HotelRoomDetails({ rooms = {} }) {
       <table className="table table-borderless table-information">
         <tbody>
           <tr className="title">
-            <th style={{ width: `220px` }}>Name</th>
-            <th style={{ width: `220px` }}>Type</th>
-            <th>Refund Policy</th>
-            <th>Board</th>
-            <th>Special request</th>
+            <th style={{ width: `220px` }}>Room Name</th>
+            <th style={{ width: `220px` }}>Room Type</th>
+            <th>Refund Type</th>
+            <th>Board Type</th>
+            <th>No. of room</th>
           </tr>
 
           {rooms && Array.isArray(rooms) && (
@@ -19,7 +19,7 @@ export function HotelRoomDetails({ rooms = {} }) {
                   <td>{room?.type || 'N/A'}</td>
                   <td>{room?.cancellationPolicy || 'N/A'}</td>
                   <td>{room?.board || 'N/A'}</td>
-                  <td>{room?.specialRequest || 'N/A'}</td>
+                  <td>{room?.noOfRooms || 'N/A'}</td>
                 </tr>
               ))}
             </>
@@ -29,3 +29,4 @@ export function HotelRoomDetails({ rooms = {} }) {
     </div>
   );
 }
+

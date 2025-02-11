@@ -10,12 +10,19 @@
     text-align: right;
   }
 
-
   .minus-row {
     background: var(--rs-red-200);
   }
-}
 
+  .service-col {
+    @media (min-width: 992px) {
+      width: 400px;
+    }
+    @media (min-width: 1200px) {
+      width: 600px;
+    }
+  }
+}
 
 .booking-info-list {
   .booking-info-item {
@@ -34,7 +41,8 @@
     list-style: disc;
 
     &:not(:last-child) {
-      margin-bottom: .5rem;
+      margin-bottom: 0.5rem;
     }
   }
 }
+
