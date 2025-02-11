@@ -14,9 +14,9 @@ const bookingInfo = {
 };
 
 const customerInfo = {
-  name: 'Golam Rabbani',
-  email: 'golam.rabbani.tn99443@gmail.com',
-  phone: '+8801515635397'
+  customerName: 'Golam Rabbani',
+  customerEmail: 'golam.rabbani.tn99443@gmail.com',
+  customerContact: '+8801515635397'
 };
 
 const hotelInfo = {
