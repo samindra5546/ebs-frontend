@@ -18,48 +18,59 @@ export function HotelBookingPreview({
 }) {
   return (
     <div className="booking-info-list">
-      <div className="booking-info-item">
-        <HotelBookingPreviewTitle>Booking Info</HotelBookingPreviewTitle>
+      {bookingInfo && (
+        <div className="booking-info-item">
+          <HotelBookingPreviewTitle>Booking Info</HotelBookingPreviewTitle>
 
-        <HotelBookingInfo bookingInfo={bookingInfo} />
-      </div>
+          <HotelBookingInfo bookingInfo={bookingInfo} />
+        </div>
+      )}
 
-      <div className="booking-info-item">
-        <HotelBookingPreviewTitle>Customer Info</HotelBookingPreviewTitle>
+      {customerInfo && (
+        <div className="booking-info-item">
+          <HotelBookingPreviewTitle>Customer Info</HotelBookingPreviewTitle>
 
-        <HotelBookingCustomerInfo customerInfo={customerInfo} />
-      </div>
+          <HotelBookingCustomerInfo customerInfo={customerInfo} />
+        </div>
+      )}
 
-      <div className="booking-info-item">
-        <HotelBookingPreviewTitle>Hotel Details</HotelBookingPreviewTitle>
+      {hotelInfo && (
+        <div className="booking-info-item">
+          <HotelBookingPreviewTitle>Hotel Details</HotelBookingPreviewTitle>
 
-        <HotelBookingDetails hotelDetails={hotelInfo} />
-      </div>
+          <HotelBookingDetails hotelDetails={hotelInfo} />
+        </div>
+      )}
 
-      <div className="booking-info-item">
-        <HotelBookingPreviewTitle>Room Details</HotelBookingPreviewTitle>
+      {roomInfo && (
+        <div className="booking-info-item">
+          <HotelBookingPreviewTitle>Room Details</HotelBookingPreviewTitle>
 
-        <HotelRoomDetails rooms={roomInfo} />
-      </div>
+          <HotelRoomDetails rooms={roomInfo} />
+        </div>
+      )}
 
-      <div className="booking-info-item">
-        <HotelBookingPreviewTitle>Order Details</HotelBookingPreviewTitle>
+      {priceSummaryInfo && (
+        <div className="booking-info-item">
+          <HotelBookingPreviewTitle>Order Details</HotelBookingPreviewTitle>
 
-        <HotelOrderDetails orderDetails={priceSummaryInfo} />
-      </div>
+          <HotelOrderDetails orderDetails={priceSummaryInfo} />
+        </div>
+      )}
 
-      <div className="booking-info-item">
-        <HotelBookingPreviewTitle>Payment Details</HotelBookingPreviewTitle>
+      {paymentDetailsInfo && (
+        <div className="booking-info-item">
+          <HotelBookingPreviewTitle>Payment Details</HotelBookingPreviewTitle>
 
-        <HotelPaymentDetailsInfo paymentDetails={paymentDetailsInfo} />
-      </div>
-      <div className="booking-info-item">
-        <HotelBookingPreviewTitle>
-          Cancellation Policies
-        </HotelBookingPreviewTitle>
+          <HotelPaymentDetailsInfo paymentDetails={paymentDetailsInfo} />
+        </div>
+      )}
 
-        <CancellationPolicy policies={cancellationPolicies} />
-      </div>
+      {cancellationPolicies && (
+        <div className="booking-info-item">
+          <CancellationPolicy policies={cancellationPolicies} />
+        </div>
+      )}
     </div>
   );
 }
