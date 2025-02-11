@@ -1,3 +1,6 @@
+import { formatAdultCount } from '../../../../utilities/formatAdultCount';
+import { formatChildCount } from '../../../../utilities/formatChildCount';
+
 export function HotelBookingCustomerInfo({ customerInfo = {} }) {
   return (
     <div className="table-responsive">
@@ -7,6 +10,7 @@ export function HotelBookingCustomerInfo({ customerInfo = {} }) {
             <th>Name</th>
             <th>Email</th>
             <th>Phone</th>
+            <th>No. of guest</th>
           </tr>
 
           <tr>
@@ -31,9 +35,20 @@ export function HotelBookingCustomerInfo({ customerInfo = {} }) {
                 'N/A'
               )}
             </td>
+            <td>
+              {customerInfo?.noOfAdult && (
+                <>{formatAdultCount(customerInfo?.noOfAdult)}</>
+              )}
+
+              <br />
+
+              {!!customerInfo?.noOfChild &&
+                formatChildCount(customerInfo?.noOfChild)}
+            </td>
           </tr>
         </tbody>
       </table>
     </div>
   );
 }
+
