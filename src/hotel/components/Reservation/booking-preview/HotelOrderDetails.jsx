@@ -6,29 +6,27 @@ export function HotelOrderDetails({ orderDetails = {} }) {
           <tr className="title">
             <th>Product/Service</th>
             <th>Order summary</th>
-            <th>Amount (BDT)</th>
+            <th className="number-field">Amount (BDT)</th>
           </tr>
 
           <tr>
-            <td>Hotel</td>
+            <td rowSpan={7}>Hotel</td>
             <td>Rack rate (1 room)</td>
             <td className="number-field">
               {orderDetails?.totalRackRate || 'N/A'}
             </td>
           </tr>
 
-          <tr>
-            <td></td>
+          <tr className="minus-row">
             <td>
               Hotel offer <span className="hotel-offer-percentage">(64%)</span>
             </td>
-            <td className="number-field hotel-offer-amount">
+            <td className="number-field">
               - {orderDetails?.totalHotelOfferAmount || 'N/A'}
             </td>
           </tr>
 
           <tr>
-            <td></td>
             <td>Taxes and fees (1 room)</td>
             <td className="number-field">
               {orderDetails?.totalTaxesAndFees || 'N/A'}
@@ -36,23 +34,20 @@ export function HotelOrderDetails({ orderDetails = {} }) {
           </tr>
 
           <tr>
-            <td></td>
             <td>Sub Total</td>
             <td className="number-field">{orderDetails?.subTotal || 'N/A'}</td>
           </tr>
 
-          <tr>
-            <td></td>
+          <tr className="minus-row">
             <td>
-              Hot deals <span className="coupon">Ray 100</span>
+              Hot deals <span className="coupon">(Ray 100)</span>
             </td>
             <td className="number-field coupon-discount-amount">
-              - {orderDetails?.subTotal || 'N/A'}
+              - {orderDetails?.couponDiscountAmount || 'N/A'}
             </td>
           </tr>
 
           <tr>
-            <td></td>
             <td>Convenience Fee</td>
             <td className="number-field">
               {orderDetails?.convenienceFee || 'N/A'}
@@ -60,9 +55,8 @@ export function HotelOrderDetails({ orderDetails = {} }) {
           </tr>
 
           <tr>
-            <td></td>
-            <td>Grand Total</td>
-            <td className="number-field">
+            <td className="fw-bold">Grand Total</td>
+            <td className="number-field fw-bold">
               {orderDetails?.grandTotal || 'N/A'}
             </td>
           </tr>

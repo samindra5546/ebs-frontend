@@ -4,13 +4,13 @@ export function HotelBookingDetails({ hotelDetails = {} }) {
       <table className="table table-borderless table-information">
         <tbody>
           <tr className="title">
-            <th>Hotel Info</th>
+            <th style={{ width: `350px` }}>Hotel Info</th>
             <th>Check in date</th>
             <th>Check out date</th>
             <th>Total stay</th>
           </tr>
 
-          <tr className="data">
+          <tr>
             <td>
               {hotelDetails?.name && (
                 <p className="mb-0 lh-base">{hotelDetails?.name}</p>

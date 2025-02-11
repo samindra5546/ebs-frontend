@@ -9,7 +9,7 @@ export function HotelBookingCustomerInfo({ customerInfo = {} }) {
             <th>Phone</th>
           </tr>
 
-          <tr className="data">
+          <tr>
             <td>{customerInfo?.name || 'N/A'}</td>
             <td>{customerInfo?.email || 'N/A'}</td>
             <td>{customerInfo?.phone || 'N/A'}</td>
