@@ -112,5 +112,7 @@ export const formatDateWithTime12H = (date) => {
 };
 
 export const formatDateOnly = (date) => {
+  if (!date) return null;
+
   return moment(date).format('YYYY-MM-DD');
 };
