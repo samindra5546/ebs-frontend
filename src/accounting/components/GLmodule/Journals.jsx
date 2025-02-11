@@ -2104,7 +2104,7 @@ const Journals = ({
                               // Show paymentMode, referenceNumber, and common fields for KZ
                               return (
                                 field?.name === 'paymentMode' ||
-                                field?.name === 'referenceNumber' ||
+                                // field?.name === 'referenceNumber' ||
                                 !['purchaseOrderNumber'].includes(field?.name)
                               );
                             } else if (
@@ -2114,7 +2114,8 @@ const Journals = ({
                               // Show purchaseOrderNumber and common fields for KA or KR
                               return (
                                 field?.name === 'purchaseOrderNumber' ||
-                                !['paymentMode', 'referenceNumber'].includes(
+                                !['paymentMode'].includes(
+                                  // !['paymentMode', 'referenceNumber'].includes(
                                   field?.name
                                 )
                               );
@@ -2122,7 +2123,7 @@ const Journals = ({
                               // Show only common fields for other document types
                               return ![
                                 'paymentMode',
-                                'referenceNumber',
+                                // 'referenceNumber',
                                 'purchaseOrderNumber'
                               ].includes(field?.name);
                             }

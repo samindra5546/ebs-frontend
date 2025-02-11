@@ -15,7 +15,8 @@ import {
   getCurrentDate,
   getLastWeekDate
 } from '../../../utilities/dateFormatter';
-import amountFormatter from '../../utils/other-text';
+import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
+import toWords from '../../utils/numberToWordsBD';
 import {
   Accordion,
   AccordionBody,
@@ -26,6 +27,8 @@ import {
 import pdfMake from 'pdfmake/build/pdfmake';
 import { vfs_fonts } from './vfs_fonts';
 import { postingKeyTypesMap } from '../../utils/constants';
+import useExcelDownload from '../../hooks/use-download-excel';
+import { SiMicrosoftexcel } from 'react-icons/si';
 
 pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
@@ -37,6 +40,14 @@ pdfMake.fonts = {
 };
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
+  function totalDrCrAmountInWords(totalDrCrAmount) {
+    if (totalDrCrAmount) {
+      const amountToNumber = parseAmountToNumber(totalDrCrAmount);
+      return toWords?.convert(amountToNumber);
+    }
+    return '';
+  }
+
   const documentDefinition = {
     pageSize: 'A4',
     info: {
@@ -47,7 +58,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
       creator: 'TechnoNext',
       producer: 'TechnoNext'
     },
-    // pageOrientation: 'landscape',
+    pageOrientation: 'landscape',
     defaultStyle: {
       font: 'poppins',
       fontSize: 8
@@ -80,7 +91,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
             body: [
               [
                 {
-                  text: 'Transaction Master Details Report',
+                  text: 'Transaction Details',
                   style: 'title',
                   colSpan: 7
                 },
@@ -95,12 +106,40 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 {
                   text: `Document No: ${master?.documentNumber || ''} `,
                   alignment: 'left',
-                  colSpan: 2
+                  colSpan: 3
                 },
+                {},
                 {},
                 {
                   text: `Document Date: ${dateFormatterUTC(master?.transDate) || ''} `,
-                  alignment: 'center',
+                  alignment: 'right',
+                  colSpan: 4
+                },
+                {},
+                {},
+                // {
+                //   text: `Posting Status: ${
+                //     master?.prePostingTrnsactionId > 0
+                //       ? ' Unposted'
+                //       : master?.transactionMasterId > 0
+                //         ? ' Posted'
+                //         : ''
+                //   }`,
+                //   alignment: 'right',
+                //   colSpan: 2
+                // },
+                {}
+              ],
+              [
+                // {
+                //   text: `Document No: ${master?.documentNumber || ''} `,
+                //   alignment: 'left',
+                //   colSpan: 3
+                // },
+
+                {
+                  text: `Document Type: ${master?.voucherCategoryName || ''} `,
+                  alignment: 'left',
                   colSpan: 3
                 },
                 {},
@@ -114,8 +153,10 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                         : ''
                   }`,
                   alignment: 'right',
-                  colSpan: 2
+                  colSpan: 4
                 },
+                {},
+                {},
                 {}
               ]
             ]
@@ -186,7 +227,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 
         const mainContent = {
           table: {
-            widths: ['*', 65, '*', 10, 65, 65, '*'],
+            widths: ['*', 65, '*', 20, 65, 65, '*'],
             headerRows: 1,
             body: [
               [
@@ -247,14 +288,16 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                   border: [false, false, false, false]
                 }
               ],
-              ...tableBody
-              // [
-              //   { text: 'Total Amount: ', style: 'number', colSpan: 2 },
-              //   {},
-              //   { text: amountFormatter(master?.total) ?? '', style: 'number' },
-              //   { text: amountFormatter(master?.total) ?? '', style: 'number' },
-              //   ''
-              // ]
+              ...tableBody,
+              [
+                { text: 'Total Amount: ', style: 'number', colSpan: 4 },
+                {},
+                {},
+                {},
+                { text: amountFormatter(master?.total) ?? '', style: 'number' },
+                { text: amountFormatter(master?.total) ?? '', style: 'number' },
+                {}
+              ]
             ],
             lineWidth: 0.2,
             lineHeight: 0.2
@@ -270,6 +313,19 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
           table: {
             widths: ['*', '*', '*', '*', '*', '*'],
             body: [
+              [
+                {
+                  text: `${totalDrCrAmountInWords(master?.total)}`,
+                  colSpan: 6,
+                  alignment: 'center',
+                  bold: true
+                },
+                {},
+                {},
+                {},
+                {},
+                {}
+              ],
               [
                 {
                   text: `Narration: ${master?.genParticular ?? ''}`,
@@ -359,6 +415,61 @@ const TransactionReports = () => {
     useState(true);
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+
+  function mapQueryStringToFormData(queryString) {
+    const params = new URLSearchParams(queryString);
+
+    let formData = {
+      isPosted: null,
+      voucherCategoryIds: [],
+      transactionNo: null,
+      moduleWiseTransactionId: null,
+      financialyearId: null,
+      userId: null,
+      fromDate: null,
+      toDate: null
+    };
+
+    params.forEach((value, key) => {
+      if (key === 'voucherCategoryIds') {
+        formData.voucherCategoryIds.push(Number(value));
+      } else if (
+        key === 'userId' ||
+        // key === 'transactionNo' ||
+        key === 'moduleWiseTransactionId' ||
+        key === 'financialyearId' ||
+        key === 'dataSource'
+      ) {
+        formData[key] = Number(value);
+      } else if (
+        key.toLowerCase() === 'isposted' ||
+        key.toLowerCase() === 'postingstatus'
+      ) {
+        formData.isPosted =
+          value === 'both' ? null : value.toLowerCase() === 'true';
+      } else if (key.toLowerCase() === 'fromdate') {
+        formData.fromDate = value;
+      } else if (key.toLowerCase() === 'todate') {
+        formData.toDate = value;
+      } else {
+        formData[key] = value;
+      }
+    });
+
+    return formData;
+  }
+
+  const handleExport = () => {
+    console.log(mapQueryStringToFormData(query));
+    const fileName = 'Transaction Report';
+    downloadExcel(
+      API.TransactionReport,
+      mapQueryStringToFormData(query),
+      fileName
+    );
+  };
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -459,17 +570,14 @@ const TransactionReports = () => {
                 </AccordionHeader>
                 <AccordionBody>
                   <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
-                    <select
-                      className="form-select"
-                      style={{ maxWidth: '230px' }}
-                      id="is-all-content-in-single-page"
-                      name="is-all-content-in-single-page"
-                      onChange={(e) => setShowInSinglePage(e?.target?.value)}
-                      value={showInSinglePage}
-                      disabled={!data?.data?.length > 0}>
-                      <option value={'yes'}>One report per page</option>
-                      <option value={'no'}>Multiple report per page</option>
-                    </select>
+                    <CommonTooltip text={'Excel'}>
+                      <button
+                        onClick={handleExport}
+                        className={`btn btn-info shadow sharp me-1`}
+                        disabled={excelLoading}>
+                        <SiMicrosoftexcel className="fs-3" />
+                      </button>
+                    </CommonTooltip>
 
                     <CommonTooltip text={'All'}>
                       <button
@@ -486,7 +594,20 @@ const TransactionReports = () => {
                         <BsFiletypePdf className="fs-3" />
                       </button>
                     </CommonTooltip>
+
+                    <select
+                      className="form-select"
+                      style={{ maxWidth: '230px' }}
+                      id="is-all-content-in-single-page"
+                      name="is-all-content-in-single-page"
+                      onChange={(e) => setShowInSinglePage(e?.target?.value)}
+                      value={showInSinglePage}
+                      disabled={!data?.data?.length > 0}>
+                      <option value={'yes'}>One report per page</option>
+                      <option value={'no'}>Multiple report per page</option>
+                    </select>
                   </div>
+
                   <div className="card">
                     <TransactionReportsTable
                       data={transactionReportsData?.data}

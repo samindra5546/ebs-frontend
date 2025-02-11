@@ -131,7 +131,6 @@ export const API = {
   GetTransactionNo: `${ApiPrefix}/Transaction/GetVoucherByTransactionNo`,
   // get_dropdown_for_voucher_category: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
   get_requisition_dropdown__url: `${ApiPrefix}/Requisition/DropdownForApprovedRequisition`,
-  // pre-posting
   // GET_YEAR_CLOSE_TRANSACTION_BY_ID: `${ApiPrefix}/Transaction/GetPrePostingTransaction/`,
   delete_transaction_by_id__url: `${ApiPrefix}/Transaction/DeleteUnPostedVoucher`,
 
@@ -152,23 +151,16 @@ export const API = {
   //-------------------------------- All Export API - POST --------------------------------
 
   BranchExport: `${ApiPrefix}/Branch/ExportExcel`,
-
   CurrencyExport: `${ApiPrefix}/CurrencyInformation/ExportExcel`,
-
   CurrencyRateExport: `${ApiPrefix}/CurrencyRateRateInformation/ExportExcel`,
-
   FinancialExport: `${ApiPrefix}/FinancialYear/ExportExcel`,
-
+  TransactionReport: `${ApiPrefix}/Transaction/ModuleWiseTransactionExportExcel`,
   AllTransactionExport: `${ApiPrefix}/Transaction/GetAllTransactionExportExcel`,
   AllReviewExport: `${ApiPrefix}/Transaction/GetAllReviewExportExcel`,
   PostedVoucherExport: `${ApiPrefix}/Transaction/PostedVoucherExportExcel`,
-
   WeekendExport: `${ApiPrefix}/WeekEnd/ExportExcel`,
-
   HolidayExport: `${ApiPrefix}/YearlyHoliday/ExportExcel`,
-
   PolicyExport: `${ApiPrefix}/PolicyRule/ExportExcel`,
-
   CashFlowExport: `${ApiPrefix}/CFSParentDetails/ExportExcel`,
 
   //-- report configuration -- //
@@ -403,6 +395,7 @@ export const API = {
   PERIODS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPeriods`,
   POSTING_KEYS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPostingKeys`,
   DOCUMENT_TYPES_DD: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
-  SERVICES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForServices`
+  SERVICES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForServices`,
+  DATA_SOURCES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForDataSources`,
 };
 
