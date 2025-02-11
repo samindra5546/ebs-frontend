@@ -70,6 +70,7 @@ const CRMAllLeads = () => {
       `/api/Lead/GetAllLeads?PageNumber=${page}&PageSize=${size}&${queryFilters}`
     ],
     {
+      enabled: !!queryFilters,
       onSuccess: ({ response = {} }) => {
         rollbackPageByRecords(response?.totalRecords);
       }

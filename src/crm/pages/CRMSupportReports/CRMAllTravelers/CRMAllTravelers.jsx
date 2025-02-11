@@ -72,6 +72,7 @@ const CRMAllTravelers = () => {
       `/api/Report/GetAllTraveler?PageNumber=${page}&PageSize=${size}&${queryFilters}`
     ],
     {
+      enabled: !!queryFilters,
       onSuccess: ({ response = {} }) => {
         rollbackPageByRecords(response?.totalRecords);
       }

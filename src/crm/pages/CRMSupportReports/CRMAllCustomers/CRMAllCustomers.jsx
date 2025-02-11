@@ -81,6 +81,7 @@ const CRMAllCustomers = () => {
       `/api/Report/GetAllCustomer?PageNumber=${page}&PageSize=${size}&${queryFilters}`
     ],
     {
+      enabled: !!queryFilters,
       onSuccess: ({ response = {} }) => {
         rollbackPageByRecords(response?.totalRecords);
       }
