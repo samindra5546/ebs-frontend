@@ -17,6 +17,7 @@ import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import crmAPI from '../../crm/utilities/crmAPI';
 import TableEmptyMessage from '../../shared/components/table/TableEmptyMessage';
 import { isBeforeCurrentDateTime } from '../../utilities/dateFormatter';
+import { greaterThanZeroRegExp } from '../../utilities/validationUtils';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import SpecialCouponTable from '../components/Flight/SpecialCouponTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
@@ -80,24 +81,32 @@ const SpecialCoupon = () => {
         .number()
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.')
-        .min(1, 'Must be greater than zero.')
-        .max(10, 'Must be lower than or equal 10 percent.')
-        .test({
-          name: 'is-decimal',
-          message: 'Should have at most two decimal places',
-          test: (val) => maxTwoDecimalPlaces(val)
-        }),
+        .test(
+          'greaterThanZero',
+          'Value must be greater than 0 and less than or equal to 10, with up to 2 decimal places',
+          (value) => {
+            return !!(
+              parseFloat(value) > 0 &&
+              parseFloat(value) <= 10 &&
+              greaterThanZeroRegExp?.exec(value)
+            );
+          }
+        ),
       maximumDiscountAmount: yup
         .number()
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.')
-        .min(1, 'Must be greater than zero.')
-        .max(10000, 'Must be lower than or equal 10000')
-        .test({
-          name: 'is-decimal',
-          message: 'Should have at most two decimal places',
-          test: (val) => maxTwoDecimalPlaces(val)
-        }),
+        .test(
+          'greaterThanZero',
+          'Value must be greater than 0, with up to 2 decimal places',
+          (value) => {
+            return !!(
+              parseFloat(value) > 0 &&
+              // parseFloat(value) <= 10000 &&
+              greaterThanZeroRegExp?.exec(value)
+            );
+          }
+        ),
       maximumUseLimit: yup
         .string()
         .trim()
@@ -673,3 +682,4 @@ const SpecialCoupon = () => {
 };
 
 export default SpecialCoupon;
+

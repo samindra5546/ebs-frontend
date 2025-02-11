@@ -6,7 +6,6 @@ import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
-import PasswordInputController from '../../../common/components/FormComponents/PasswordInputController';
 import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
@@ -59,6 +58,10 @@ const Users = () => {
       }
     }
   );
+
+  const filteredRoles =
+    userData.roleId !== 1 ? roles.filter((role) => role.id !== 1) : roles;
+
   const userSchema = yup
     .object()
     .shape({
@@ -70,20 +73,6 @@ const Users = () => {
       email: validateEmail()
         .required('Email is required')
         .max(200, 'Email should be less than 200 characters'),
-      password: yup
-        .string()
-        .trim()
-        .matches(
-          /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@#$!%^&*\-_=+(){}[\]|:;'"<>,.?\\/]).{8,}$/,
-          'Password must contain uppercase, lowercase, special charecter and must 8 charecter'
-        )
-        .when('$checkIfUpdating', (_, schema) =>
-          !userId
-            ? schema
-                .required('Password is required')
-                .max(200, 'Password should be less than 200 characters')
-            : schema.notRequired()
-        ),
       roleId: yup
         .number()
         .transform((p, o) => (o === '' ? null : p))
@@ -151,12 +140,6 @@ const Users = () => {
       }
     },
     {
-      name: 'password',
-      required: true,
-      hideField: !!userId,
-      controller: PasswordInputController
-    },
-    {
       label: 'Name',
       name: 'userName',
       required: true
@@ -167,7 +150,7 @@ const Users = () => {
       required: true,
       controller: SelectInputController,
       inputProps: {
-        options: roles
+        options: filteredRoles
       }
     },
     {
@@ -214,6 +197,19 @@ const Users = () => {
     }
   });
 
+  // authentication reset mutation
+  const { mutate: authenticatorResetMutate } = useSecurityCreate({
+    endpoint: '/api/User/ResetUserAuthenticatorByAdmin',
+    onSuccess: () => {
+      Swal.fire(
+        'Reset Authenticator!',
+        'Authenticator has been reset.',
+        'success'
+      );
+      refetch();
+    }
+  });
+
   const userDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
@@ -238,6 +234,24 @@ const Users = () => {
 
       if (isConfirmed) {
         passwordResetMutate({ id });
+      }
+    }
+  };
+
+  const authenticatorResetHandler = async (id, userName = '') => {
+    if (id) {
+      const { isConfirmed } = await Swal.fire({
+        title: `Reset Authenticator ${!!userName && 'for ' + userName}?`,
+        text: "You won't be able to revert this!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#9568FF',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, reset it!'
+      });
+
+      if (isConfirmed) {
+        authenticatorResetMutate({ id });
       }
     }
   };
@@ -286,6 +300,15 @@ const Users = () => {
               className="btn btn-warning shadow btn-xs sharp me-1"
               title="Password Reset">
               <i className="fas fa-key"></i>
+            </button>
+          </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.UserResetAuthenticator}>
+            <button
+              onClick={() => authenticatorResetHandler(row?.id, row?.userName)}
+              className="btn btn-secondary shadow btn-xs sharp me-1"
+              title="Authenticator Reset">
+              <i className="fa-solid fa-unlock"></i>
             </button>
           </PermissionWrapper>
           <PermissionWrapper componentCode={AdminComponentCode.Delete}>

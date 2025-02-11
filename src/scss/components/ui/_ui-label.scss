@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 .label {
   display: inline-block;
   text-align: center;
@@ -91,7 +93,7 @@ code {
   word-break: break-word;
   padding: 0.125rem 0.3125rem;
   border-radius: 0.1875rem;
-  background: lighten($danger, 33%);
+  background: color.adjust($danger, $lightness: 33%);
   color: $danger;
   @at-root [data-theme-version='dark'] & {
     background: rgba($danger, 0.1);
