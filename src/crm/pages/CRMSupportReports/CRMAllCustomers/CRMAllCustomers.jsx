@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilderWithExport from '../../../../common/components/FormComponents/FilterFormBuilderWithExport';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
@@ -16,6 +17,34 @@ const CRMAllCustomers = () => {
     useUrlPagination();
 
   const searchFields = [
+    {
+      name: 'createDateFrom',
+      controller: DatePickerController,
+      inputProps: {
+        max: new Date().setHours(23, 59, 59, 999)
+      }
+    },
+    {
+      name: 'createDateTo',
+      controller: DatePickerController,
+      inputProps: {
+        max: new Date().setHours(23, 59, 59, 999)
+      }
+    },
+    {
+      name: 'lastActiveDateFrom',
+      controller: DatePickerController,
+      inputProps: {
+        max: new Date().setHours(23, 59, 59, 999)
+      }
+    },
+    {
+      name: 'lastActiveDateTo',
+      controller: DatePickerController,
+      inputProps: {
+        max: new Date().setHours(23, 59, 59, 999)
+      }
+    },
     {
       name: 'customerId'
     },
@@ -35,7 +64,7 @@ const CRMAllCustomers = () => {
   const {
     data: { data: allCustomersData = {} } = {},
     isLoading: allCustomersLoading,
-    refetch: refetchallCustomers
+    refetch: refetchAllCustomers
   } = useQuery(
     [
       `/api/Report/GetAllCustomer?PageNumber=${page}&PageSize=${size}&${queryFilters}`
@@ -47,8 +76,8 @@ const CRMAllCustomers = () => {
     }
   );
 
-  // download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  // download excel/CSV file handler
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
     keyValuePairs.forEach((pair) => {
@@ -80,7 +109,7 @@ const CRMAllCustomers = () => {
               show
               searchFields={searchFields}
               setQueryFilters={setQueryFilters}
-              reportDonwloadhandler={reportDonwloadhandler}
+              reportDonwloadhandler={reportDownloadHandler}
               disableButtons={isLoading}
             />
           </div>
@@ -93,7 +122,7 @@ const CRMAllCustomers = () => {
               setPage={setPage}
               size={size}
               setSize={setSize}
-              refetch={refetchallCustomers}
+              refetch={refetchAllCustomers}
             />
           </div>
         </div>
