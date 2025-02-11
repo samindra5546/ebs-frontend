@@ -93,9 +93,11 @@ const MenuActionAddUpdateModal = ({
       }
     });
 
-  const handleFormReset = () => {
+  const onUpdateReset = () => {
     isUpdating ? reset(menuActionForUpdate) : reset();
   };
+
+  const handleFormReset = () => (isUpdating ? handleClose() : reset());
 
   const handleFormSubmit = (data) => {
     data['menuId'] = menuId;
@@ -176,7 +178,7 @@ const MenuActionAddUpdateModal = ({
 
               <SimpleFormActions
                 onFormReset={handleFormReset}
-                onUpdateReset={handleFormReset}
+                onUpdateReset={onUpdateReset}
                 isUpdating={isUpdating}
                 isLoading={menuActionAddLoading || menuActionUpdateLoading}
               />

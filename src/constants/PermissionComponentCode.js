@@ -15,6 +15,7 @@ export class AdminComponentCode extends CommonComponentCode {
   static B2CUserTreeViewHistory = '0011';
   static B2CUSerTreeHistoryDetail = '0012';
   static GetApiKey = '0013';
+  static UserResetAuthenticator = '0014';
 }
 export class FlightComponentCode extends CommonComponentCode {
   static SendEmail = '0005';
@@ -121,6 +122,9 @@ export class CrmComponentCode extends CommonComponentCode {
   static GroupFareBookingList = '0011';
   static MeetGreetBookingInfo = '0012';
   static MeetGreetBookingLilst = '0013';
+
+  static ViewSupportResponse = '0014';
+  static AddSupportResponse = '0015';
 }
 
 export class TourComponentCode extends CommonComponentCode {}

@@ -5,9 +5,11 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import logo from '../../../images/logo/logo-full.svg';
 
+import { Navigate } from 'react-router-dom';
+import { useUserContext } from '../../../context/UserProvider';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
-import securityAPI from '../../../security/helpers/securityAPI';
+import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import { clearLocalStorage } from '../../../utilities/localStorage';
 
 // change password form schema
@@ -30,6 +32,8 @@ const defaultPasswordChangeSchema = yup
 const ChangeDefaultPassword = () => {
   const [passwordView, setPasswordView] = useState(false);
   const [passwordView1, setPasswordView1] = useState(false);
+
+  const { userFound, requireUserPasswordUpdate } = useUserContext();
   //react query client
   const queryClient = useQueryClient();
 
@@ -55,7 +59,7 @@ const ChangeDefaultPassword = () => {
   const { mutate, isLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        securityAPI.put('/api/User/UpdateUserPassword', {
+        encryptedSecurityAPI.put('/api/Login/UpdateUserPassword', {
           password: payload.newPassword
         })
       ),
@@ -65,6 +69,14 @@ const ChangeDefaultPassword = () => {
       }
     }
   );
+
+  if (!userFound) {
+    return <Navigate to={'/login'} replace={true} />;
+  }
+
+  if (userFound && !requireUserPasswordUpdate) {
+    return <Navigate to={'/'} replace={true} />;
+  }
 
   return (
     <div className="page-wraper">

@@ -153,11 +153,11 @@ const ChargeManagement = () => {
 
   const setFormValues = (data) => {
     reset();
-    setValue('reissuePenalty', `${data.reissuePenalty}`);
-    setValue('reissueServiceCharge', `${data.reissueServiceCharge}`);
+    setValue('reissuePenalty', 0);
+    setValue('reissueServiceCharge', 0);
     setValue('reissueConvenienceRate', `${data.reissueConvenienceRate}`);
-    setValue('refundPenalty', `${data.refundPenalty}`);
-    setValue('refundServiceCharge', `${data.refundServiceCharge}`);
+    setValue('refundPenalty', 0);
+    setValue('refundServiceCharge', 0);
     setValue('refundConvenienceRate', `${data.refundConvenienceRate}`);
     setValue('aitFees', data.aitFees);
   };
@@ -171,41 +171,22 @@ const ChargeManagement = () => {
   // markup submit form
   const { control, handleSubmit, reset, setValue } = useForm({
     mode: 'onChange',
-    resolver: yupResolver(charge_management_schema)
+    resolver: yupResolver(charge_management_schema),
+    defaultValues: {
+      reissuePenalty: 0,
+      reissueServiceCharge: 0,
+      refundPenalty: 0,
+      refundServiceCharge: 0
+    },
+    values: {
+      reissuePenalty: 0,
+      reissueServiceCharge: 0,
+      refundPenalty: 0,
+      refundServiceCharge: 0
+    }
   });
 
   const formInputs = [
-    {
-      name: 'reissuePenalty',
-      label: 'Re-Issue Penalty',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    }, {
-      name: 'refundPenalty',
-      label: 'Refund Penalty',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
-      name: 'reissueServiceCharge',
-      label: 'Re-Issue Service Charge',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
-      name: 'refundServiceCharge',
-      label: 'Refund Service Charge',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
     {
       name: 'reissueConvenienceRate',
       label: 'Re-Issue Convenience Rate',
@@ -229,7 +210,7 @@ const ChargeManagement = () => {
       inputProps: {
         type: 'number'
       }
-    },
+    }
   ];
 
   return (
