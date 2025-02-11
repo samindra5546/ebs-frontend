@@ -5,12 +5,14 @@ export function HotelPaymentDetailsInfo({ paymentDetails = {} }) {
         <tbody>
           <tr className="title">
             <th>Total Paid</th>
+            <th>Transaction ID</th>
             <th>Payment Method</th>
-            <th>Refunded</th>
+            <th>Refund Amount</th>
           </tr>
 
           <tr>
             <td>{paymentDetails?.totalPaid || 'N/A'}</td>
+            <td>{paymentDetails?.transactionId || 'N/A'}</td>
             <td>{paymentDetails?.paymentMethodName || 'N/A'}</td>
             <td>{paymentDetails?.refundedAmount || 'N/A'}</td>
           </tr>
@@ -19,3 +21,4 @@ export function HotelPaymentDetailsInfo({ paymentDetails = {} }) {
     </div>
   );
 }
+
