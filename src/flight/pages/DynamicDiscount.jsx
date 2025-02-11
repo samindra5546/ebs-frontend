@@ -8,11 +8,13 @@ import PermissionWrapper from '../../common/components/AuthorizationComponents/P
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { scrollToForm } from '../../utilities/helperUtils';
+import { greaterThanZeroRegExp } from '../../utilities/validationUtils';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import TripDetailsInputs from '../components/Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../components/Common/TripDetailsRemarksStatus';
 import DynamicDiscountInputExtras from '../components/Flight/DynamicDiscount/DynamicDiscountInputExtras';
 import DynamicDiscountTable from '../components/Flight/DynamicDiscount/DynamicDiscountTable';
+import PromoCodeModal from '../components/Flight/DynamicDiscount/PromoCodeModal';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../components/SharedLayouts/Toaster';
 import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
@@ -126,25 +128,35 @@ const dynamicDiscountSchema = yup.object().shape({
     .number()
     .typeError('The field cannot be left blank.')
     .required('The field cannot be left blank.')
-    .min(1, 'Must be greater than zero.')
-    .max(50, 'Must be lower than or equal 50 percent.')
-    .test({
-      name: 'is-decimal',
-      message: 'Should have at most two decimal places',
-      test: (val) => maxTwoDecimalPlaces(val)
-    }),
+    .test(
+      'greaterThanZero',
+      'Value must be greater than 0 and less than or equal to 50, with up to 2 decimal places',
+      (value) => {
+        return !!(
+          parseFloat(value) > 0 &&
+          parseFloat(value) <= 50 &&
+          greaterThanZeroRegExp?.exec(value)
+        );
+      }
+    ),
   maximumDiscountAmount: yup
     .number()
     .typeError('The field cannot be left blank.')
     .required('The field cannot be left blank.')
-    .min(1, 'Must be greater than zero.')
-    .max(20000, 'Must be lower than or equal 20000')
-    .test({
-      name: 'is-decimal',
-      message: 'Should have at most two decimal places',
-      test: (val) => maxTwoDecimalPlaces(val)
-    }),
+    .test(
+      'greaterThanZero',
+      'Value must be greater than 0, with up to 2 decimal places',
+      (value) => {
+        return !!(
+          parseFloat(value) > 0 &&
+          //  &&
+          // parseFloat(value) <= 20000
+          greaterThanZeroRegExp?.exec(value)
+        );
+      }
+    ),
   isActive: yup.boolean().required('isActive is required'),
+  isPromoCode: yup.boolean().required('Has Promo-Code is required'),
   remarks: yup
     .string()
     .notRequired()
@@ -162,6 +174,8 @@ const dynamicDiscountSchema = yup.object().shape({
 
 const DynamicDiscount = () => {
   const [discountForUpdateId, setDiscountForUpdateId] = useState(null);
+  const [openPromoModal, setOpenPromoModal] = useState(false);
+  const [idForUpdate, setIdForUpdate] = useState(null);
 
   // page and size for pagination
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -172,6 +186,9 @@ const DynamicDiscount = () => {
   const isFieldActive = (fieldName) => {
     return !!activeFields[fieldName];
   };
+
+  const handleOpenPromoModal = () => setOpenPromoModal(true);
+  const handleClosePromoModal = () => setOpenPromoModal(false);
 
   const toggleActiveField = (fieldName, value = null) => {
     setActiveFields((prev) => ({
@@ -425,6 +442,7 @@ const DynamicDiscount = () => {
                 />
 
                 <hr />
+
                 <DynamicDiscountInputExtras control={control} />
 
                 <TripDetailsRemarksStatus
@@ -479,6 +497,7 @@ const DynamicDiscount = () => {
             </div>
             <div className="card-body">
               <DynamicDiscountTable
+                handleOpenPromoModal={handleOpenPromoModal}
                 data={allDynamicDiscounts}
                 dataLoading={isAllDynamicDiscountsLoading}
                 page={page}
@@ -489,9 +508,17 @@ const DynamicDiscount = () => {
                   setDiscountForUpdateId(id);
                   reset();
                 }}
+                setIdForUpdate={setIdForUpdate}
                 refetch={refetchAllDynamicDiscounts}
                 discountForUpdateId={discountForUpdateId}
                 handleDuplicate={handleDuplicate}
+              />
+
+              <PromoCodeModal
+                setIdForUpdate={setIdForUpdate}
+                updateId={idForUpdate}
+                openPromoModal={openPromoModal}
+                handleClosePromoModal={handleClosePromoModal}
               />
             </div>
           </div>

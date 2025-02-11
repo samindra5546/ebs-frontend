@@ -11,8 +11,10 @@ const DynamicDiscountTable = ({
   page,
   size,
   updateHandler,
+  setIdForUpdate,
   discountForUpdateId,
-  handleDuplicate
+  handleDuplicate,
+  handleOpenPromoModal
 }) => {
   const columns = [
     {
@@ -38,23 +40,37 @@ const DynamicDiscountTable = ({
     },
     {
       field: 'validFrom',
-      renderCell: ({ value }) => prettyDateTime(value)
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'validTo',
-      renderCell: ({ value }) => prettyDateTime(value)
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'activationStart',
-      renderCell: ({ value }) => prettyDateTime(value)
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'activationEnd',
-      renderCell: ({ value }) => prettyDateTime(value)
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'isActive',
       headerName: 'Status',
+      renderCell: ({ value }) =>
+        value ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> Active
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> Inactive
+          </div>
+        )
+    },
+    {
+      field: 'isPromoCode',
+      headerName: 'Promo Code',
       renderCell: ({ value }) =>
         value ? (
           <div className="d-flex align-items-center">
@@ -72,6 +88,20 @@ const DynamicDiscountTable = ({
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
+          <PermissionWrapper
+            componentCode={FlightComponentCode?.ViewBlackoutDate}>
+            <button
+              title="Set Blackout Date"
+              onClick={() => {
+                handleOpenPromoModal();
+                setIdForUpdate(row?.id);
+              }}
+              disabled={!row?.isPromoCode}
+              className={`btn btn-info shadow btn-xs sharp me-1 ${!row?.isPromoCode ? 'disabled' : ''}`}>
+              <i className="fa-solid fa-calendar"></i>
+            </button>
+          </PermissionWrapper>
+
           <PermissionWrapper componentCode={FlightComponentCode?.Update}>
             <button
               onClick={() => updateHandler(row?.id)}

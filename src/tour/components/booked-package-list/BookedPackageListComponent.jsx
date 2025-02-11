@@ -194,7 +194,7 @@ const BookedPackageListComponent = () => {
         'Cancelled!',
         hajjUmrahPackage
           ? 'Hajj Package Booking has been Cancelled '
-          : 'Tour Package Booking has been cancelled',
+          : 'Holiday Package Booking has been cancelled',
         'success'
       );
       refetchBookingList();
@@ -368,7 +368,7 @@ const BookedPackageListComponent = () => {
     }),
 
     columnHelper.accessor('packageCode', {
-      header: () => <span>Tour Code & Location</span>,
+      header: () => <span>Holiday Code & Location</span>,
       accessorFn: (row) => `${row?.packageCode} ${row?.location}`,
       cell: ({ row }) => {
         return (
@@ -392,7 +392,7 @@ const BookedPackageListComponent = () => {
     }),
 
     columnHelper.accessor('customerTypes', {
-      header: () => <span>Tour Duration</span>,
+      header: () => <span>Holiday Duration</span>,
       cell: ({ row }) => {
         return (
           <div>
@@ -614,7 +614,7 @@ const BookedPackageListComponent = () => {
         onSelect={(eventKey) => handleHajjUmrahMode(eventKey === 'hajj')}
         activeKey={hajjUmrahPackage ? 'hajj' : 'tour'}
         className="custom-tab border-0 ps-2">
-        <Tab title="Tour Package" eventKey="tour"></Tab>
+        <Tab title="Holiday Package" eventKey="tour"></Tab>
         <Tab title="Hajj Package" eventKey="hajj"></Tab>
       </Tabs>
 
@@ -669,3 +669,4 @@ const BookedPackageListComponent = () => {
 };
 
 export default BookedPackageListComponent;
+

@@ -17,6 +17,7 @@ import { validateDate } from '../../utilities/validationUtils';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
+import { notifyError } from '../components/SharedLayouts/Toaster';
 import { downloadExcelCsvFile } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 
@@ -43,8 +44,15 @@ export default function RBDWiseSalesReport() {
     isLoading: allRBDReportsDataLoading,
     data: { data: allRBDReportsData = {} } = {},
     reset: queryReset
-  } = useMutation((payload) =>
-    flightAPI.post('/api/Report/GetRBDWiseSalesReport', payload)
+  } = useMutation(
+    (payload) => flightAPI.post('/api/Report/GetRBDWiseSalesReport', payload),
+    {
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
   );
 
   useEffect(() => {
@@ -497,17 +505,11 @@ function CarrierCellWrapper({
       <td></td>
       <td>{data?.rbd}</td>
       <td></td>
-      <td className='text-end'>
-        {formatNum(data?.salesAmount)}
-      </td>
-      <td className='text-end'>{data?.salesContribution}%</td>
-      <td className='text-end'>
-        {formatNum(data?.numberOfTicket)}
-      </td>
-      <td className='text-end'>{data?.sumOfTicketCount}%</td>
-      <td className='text-end'>
-        {formatNum(data?.totalSegment)}
-      </td>
+      <td className="text-end">{formatNum(data?.salesAmount)}</td>
+      <td className="text-end">{data?.salesContribution}%</td>
+      <td className="text-end">{formatNum(data?.numberOfTicket)}</td>
+      <td className="text-end">{data?.sumOfTicketCount}%</td>
+      <td className="text-end">{formatNum(data?.totalSegment)}</td>
     </tr>
   );
 }
@@ -527,17 +529,11 @@ function DetailsListByRouteWrapper({
       <td></td>
       <td></td>
       <td>{route.route}</td>
-      <td className='text-end'>
-        {formatNum(route.salesAmount)}
-      </td>
-      <td className='text-end'>{route.salesContribution}%</td>
-      <td className='text-end'>
-        {formatNum(route.numberOfTicket)}
-      </td>
-      <td className='text-end'>{route.sumOfTicketCount}%</td>
-      <td className='text-end'>
-        {formatNum(route.totalSegment)}
-      </td>
+      <td className="text-end">{formatNum(route.salesAmount)}</td>
+      <td className="text-end">{route.salesContribution}%</td>
+      <td className="text-end">{formatNum(route.numberOfTicket)}</td>
+      <td className="text-end">{route.sumOfTicketCount}%</td>
+      <td className="text-end">{formatNum(route.totalSegment)}</td>
     </tr>
   ));
 }
@@ -554,4 +550,4 @@ DetailsListByRouteWrapper.propTypes = {
   clickedRowIndex: PropTypes.number,
   index: PropTypes.number,
   handleClick: PropTypes.func
-}
+};

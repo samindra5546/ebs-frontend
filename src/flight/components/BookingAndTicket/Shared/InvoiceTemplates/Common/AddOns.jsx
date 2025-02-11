@@ -1,42 +1,89 @@
-import { Table } from "react-bootstrap";
+import React, { Fragment } from 'react';
+import { Table } from 'react-bootstrap';
+import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 
-export default function AddOns({addOnsInfo = []}) {
-  let seenPassengerNames = {};
+export default function AddOns({ addOnsInfo = [] }) {
+  const addOnsInfoWithUniquePassengerNames = addOnsInfo?.reduce(
+    (addOns, item) => {
+      const {
+        bookingPassengerName,
+        addOnType,
+        addOnTypeName,
+        amount,
+        shortDescription,
+        code,
+        ...rest
+      } = item;
 
-  const addOnsInfoWithUniquePassengerNames = addOnsInfo.map((item) => {
-    if (seenPassengerNames[item?.bookingPassengerName]) {
-      return { ...item, bookingPassengerName: "" };
-    } else {
-      seenPassengerNames[item?.bookingPassengerName] = true;
-      return item;
-    }
-  });
+      if (!bookingPassengerName) return addOns;
 
-  return <div className="break-avoid invoice-table-container table-first-cell-dashed-border">
-  <Table>
-    <thead>
-      <tr>
-        <th>Passenger Name</th>
-        <th>Add on&#39;s Type</th>
-        <th>Short Description</th>
-        <th>Price</th>
-      </tr>
-    </thead>
+      let passenger = addOns?.find(
+        (p) => p?.bookingPassengerName === bookingPassengerName
+      );
 
-    <tbody>
-      {addOnsInfoWithUniquePassengerNames.map((addOn, index) => {
-        return (
-          <tr key={index + 1}>
-            <td>{(seenPassengerNames && addOn?.bookingPassengerName) || ''}</td>
-            <td>{addOn?.addOnTypeName || 'N/A'}</td>
-            <td>{addOn?.shortDescription || 'N/A'}</td>
-            <td>
-              {addOn?.amount || 'Free'}
-            </td>
+      if (!passenger) {
+        passenger = {
+          addOnTypes: [],
+          bookingPassengerName,
+          addOns: [],
+          amounts: [],
+          shortDescriptions: [],
+          ...rest
+        };
+        addOns?.push(passenger);
+      }
+      passenger?.addOnTypes?.push(addOnType);
+      passenger?.addOns?.push(convertToTitleCase(addOnTypeName) ?? 'N/A');
+      passenger?.amounts?.push(amount ?? '');
+      passenger?.shortDescriptions?.push(
+        addOnType === 5 ? (code ?? '') : (shortDescription ?? '')
+      );
+      return addOns;
+    },
+    []
+  );
+
+  return (
+    <div className="break-avoid invoice-table-container table-first-cell-dashed-border">
+      <Table>
+        <thead>
+          <tr>
+            <th>Passenger Name</th>
+            <th style={{ width: '200px' }}>Add on&#39;s Type</th>
+            <th>Short Description</th>
+            <th style={{ width: '100px' }}>Price</th>
           </tr>
-        );
-      })}
-    </tbody>
-  </Table>
-</div>;
+        </thead>
+
+        <tbody>
+          {addOnsInfoWithUniquePassengerNames?.map((addOnInfo, index) => {
+            return (
+              <Fragment key={index + 1}>
+                {addOnInfo?.addOns?.map((_, subIndex) => (
+                  <tr key={`${index}-${subIndex}`}>
+                    {subIndex === 0 ? (
+                      <td style={{ verticalAlign: 'top' }}>
+                        {addOnInfo?.bookingPassengerName || ''}
+                      </td>
+                    ) : (
+                      <td></td>
+                    )}
+                    <td className="align-top">
+                      {addOnInfo?.addOns?.[subIndex] || 'N/A'}
+                    </td>
+                    <td className="align-top">
+                      {addOnInfo?.shortDescriptions?.[subIndex] || 'N/A'}
+                    </td>
+                    <td className="align-top">
+                      {addOnInfo?.amounts?.[subIndex] || 'Free'}
+                    </td>
+                  </tr>
+                ))}
+              </Fragment>
+            );
+          })}
+        </tbody>
+      </Table>
+    </div>
+  );
 }

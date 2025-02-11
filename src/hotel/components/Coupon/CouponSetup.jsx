@@ -1,4 +1,11 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import useHookForm from '../../../shared/hooks/useHookForm';
@@ -40,7 +47,7 @@ const CouponSetup = () => {
     state ? state : defaultValue
   );
 
-  const [paymentMethods, setPaymentMethods] = useState([]);
+  // const [paymentMethods, setPaymentMethods] = useState([]);
 
   const couponSchema = yup.object({
     code: yup
@@ -85,30 +92,22 @@ const CouponSetup = () => {
       .typeError('Default payment method is required'),
     validFrom: yup
       .date()
-      .required('Check in from date is required')
-      .typeError('Check in from date is required')
-      .test(
-        'is-before-or-equal-validFrom',
-        'Check in from date can not be greater than check in to date',
-        function (validFrom) {
-          const { validTo } = this.parent;
-
-          if (!validFrom || !validTo) return true;
-          return moment(validTo).isAfter(validFrom, 'day');
-        }
-      ),
+      .required('Please select check in from date')
+      .typeError('Please select check in from date'),
     validTo: yup
       .date()
-      .required('Check in to date is required')
-      .typeError('Check in to date is required')
+      .required('Please select check in to date')
+      .typeError('Please select check in to date')
       .test(
-        'is-after-or-equal-validTo',
-        'Check in to date can not be less than check in from date',
+        'is-after-validFrom',
+        'Check in to date should be at least one day after check in from date',
         function (validTo) {
           const { validFrom } = this.parent;
-
-          if (!validFrom || !validTo) return true;
-          return moment(validTo).isAfter(validFrom, 'day');
+          if (!validFrom || !validTo || !moment(validFrom).isValid())
+            return true;
+          return moment(validTo)
+            .startOf('day')
+            .isAfter(moment(validFrom).startOf('day'));
         }
       ),
     activationStart: yup
@@ -116,7 +115,7 @@ const CouponSetup = () => {
       .nullable()
       .test(
         'is-before-or-equal-activationStart',
-        'Reservation From date can not be greater than Reservation To date',
+        'Reservation to date should be after reservation from date',
         function (activationStart) {
           const { activationEnd } = this.parent;
 
@@ -129,7 +128,7 @@ const CouponSetup = () => {
       .nullable()
       .test(
         'is-after-or-equal-activationEnd',
-        'Reservation To date can not be less than Reservation From date',
+        'Reservation from date should be before reservation to date',
         function (activationEnd) {
           const { activationStart } = this.parent;
           if (!activationStart || !activationEnd) return true;
@@ -143,21 +142,21 @@ const CouponSetup = () => {
           .transform((value) => (isNaN(value) ? undefined : value)),
         bins: yup
           .array()
-          .when('paymentMethodId', ([paymentMethodId], schema) => {
-            const debitCreditId = paymentMethods?.find(
-              (method) => method.label === 'Debit/Credit'
-            )?.value;
-            return paymentMethodId === debitCreditId
-              ? schema
-                  .required('Bank bin is required')
-                  .min(1, 'Bank bin is required')
-              : schema.notRequired();
-          })
           .of(
             yup.object().shape({
               id: yup.number().required()
             })
           )
+          .when('paymentMethodId', ([paymentMethodId], schema) => {
+            const selectedMethod = paymentMethodData.find(
+              (method) => method.value === paymentMethodId
+            );
+            return selectedMethod?.isBank
+              ? schema
+                  .required('Bank bin is required')
+                  .min(1, 'Bank bin is required')
+              : schema.notRequired();
+          })
       })
     )
   });
@@ -179,7 +178,8 @@ const CouponSetup = () => {
           ? res.map((paymentMethod) => ({
               label: paymentMethod?.name,
               value: paymentMethod?.id,
-              inputDisabled: false
+              inputDisabled: false,
+              isBank: paymentMethod?.isBank
             }))
           : []
     }
@@ -277,51 +277,69 @@ const CouponSetup = () => {
     control: control
   });
 
-  const previousPaymentOptionsRef = useRef(paymentOptionsValue);
+  // const previousPaymentOptionsRef = useRef(paymentOptionsValue);
 
-  useEffect(() => {
-    if (paymentMethodData) {
-      setPaymentMethods(paymentMethodData);
-    }
-  }, [paymentMethodData]);
+  const handleCheckOptionDisable = (option) => {
+    return (
+      paymentOptionsValue.findIndex(
+        (method) => parseInt(method.paymentMethodId) === option.value
+      ) !== -1
+    );
+  };
 
-  useEffect(() => {
-    paymentOptionsValue?.map((item, index) => {
-      if (
-        item?.paymentMethodId !==
-        paymentMethods?.filter(
-          (paymentMethod) => paymentMethod.name === 'Debit/Credit'
-        )[0]?.id
-      ) {
-        trigger(`paymentOptions.${index}.bins`);
-      }
-    });
-  }, [paymentOptionsValue]);
+  // useEffect(() => {
+  //   if (paymentMethodData) {
+  //     setPaymentMethods(paymentMethodData);
+  //   }
+  // }, [paymentMethodData]);
 
-  useEffect(() => {
-    if (Array.isArray(paymentOptionsValue)) {
-      setPaymentMethods((prev) => {
-        return prev.map((paymentMethod) => {
-          const paymentMethodExistsInTheInput =
-            paymentOptionsValue.findIndex(
-              (paymentMethodInput) =>
-                parseInt(paymentMethodInput.paymentMethodId) ===
-                paymentMethod.value
-            ) !== -1;
-          return paymentMethodExistsInTheInput
-            ? { ...paymentMethod, inputDisabled: true }
-            : { ...paymentMethod, inputDisabled: false };
-        });
-      });
-    }
-  }, [paymentOptionsValue]);
+  // useEffect(() => {
+  //   if (!paymentOptionsValue || !paymentMethodData)
+  //     paymentOptionsValue?.map((item, index) => {
+  //       if (
+  //         item?.paymentMethodId !==
+  //         paymentMethodData?.filter(
+  //           (paymentMethod) => paymentMethod.name === 'Debit/Credit'
+  //         )[0]?.id
+  //       ) {
+  //         trigger(`paymentOptions.${index}.bins`);
+  //       }
+  //     });
+  // }, [paymentOptionsValue, paymentMethodData]);
 
-  const debitCreditMethod = paymentMethods.find(
-    (paymentMethod) => paymentMethod.label === 'Debit/Credit'
-  )?.value;
+  // TODO: check if need
+  // useEffect(() => {
+  //   if (Array.isArray(paymentOptionsValue)) {
+  //     setPaymentMethods((prev) => {
+  //       return prev.map((paymentMethod) => {
+  //         const paymentMethodExistsInTheInput =
+  //           paymentOptionsValue.findIndex(
+  //             (paymentMethodInput) =>
+  //               parseInt(paymentMethodInput.paymentMethodId) ===
+  //               paymentMethod.value
+  //           ) !== -1;
+  //         return paymentMethodExistsInTheInput
+  //           ? { ...paymentMethod, inputDisabled: true }
+  //           : { ...paymentMethod, inputDisabled: false };
+  //       });
+  //     });
+  //   }
+  // }, [paymentOptionsValue]);
+
+  const checkIsBank = useCallback(
+    (value) => {
+      return paymentMethodData?.find((method) => method.value === value)
+        ?.isBank;
+    },
+    [paymentMethodData]
+  );
+
+  // const debitCreditMethod = paymentMethodData?.find(
+  //   (paymentMethod) => paymentMethod?.isBank
+  // )?.value;
 
   const defaultPaymentOptions = useMemo(() => {
-    if (!paymentOptionsValue || !paymentMethodData) return null;
+    if (!paymentOptionsValue || !paymentMethodData) return [];
 
     return paymentOptionsValue
       .map((option) => {
@@ -335,42 +353,69 @@ const CouponSetup = () => {
       .filter(Boolean);
   }, [paymentOptionsValue, paymentMethodData]);
 
+  // useEffect(() => {
+  //   const previousPaymentOptions = previousPaymentOptionsRef.current;
+  //   previousPaymentOptionsRef.current = paymentOptionsValue;
+  //
+  //   paymentOptionsValue?.forEach((item, index) => {
+  //     const isDebitCredit =
+  //       parseInt(item?.paymentMethodId) === debitCreditMethod;
+  //     const currentBinsValue = item?.bins;
+  //
+  //     const previousPaymentMethodId =
+  //       previousPaymentOptions?.[index]?.paymentMethodId;
+  //
+  //     if (
+  //       parseInt(previousPaymentMethodId) === debitCreditMethod &&
+  //       !isDebitCredit &&
+  //       currentBinsValue
+  //     ) {
+  //       setValue(`paymentOptions.${index}.bins`, null);
+  //     }
+  //   });
+  // }, [paymentOptionsValue, debitCreditMethod, setValue]);
+
+  // useEffect(() => {
+  //   if (validFromDate && validToDate) {
+  //     trigger(['validFrom', 'validTo']);
+  //   }
+  //   if (activationStartDate && activationEndDate) {
+  //     trigger(['activationStart', 'activationEnd']);
+  //   }
+  // }, [
+  //   activationStartDate,
+  //   activationEndDate,
+  //   validFromDate,
+  //   validToDate,
+  //   trigger
+  // ]);
+
+  // useEffect(() => {
+  //   paymentOptionsValue?.forEach((item, index) => {
+  //     const selectedMethod = paymentMethods.find(
+  //       (method) => method.value === parseInt(item?.paymentMethodId)
+  //     );
+  //
+  //     // clear bins if payment method is not a bank
+  //     if (!selectedMethod?.isBank && item?.bins?.length > 0) {
+  //       setValue(`paymentOptions.${index}.bins`, null);
+  //     }
+  //   });
+  // }, [paymentOptionsValue, paymentMethods, setValue]);
+
   useEffect(() => {
-    const previousPaymentOptions = previousPaymentOptionsRef.current;
-    previousPaymentOptionsRef.current = paymentOptionsValue;
+    if (!state) return;
 
-    paymentOptionsValue?.forEach((item, index) => {
-      const isDebitCredit =
-        parseInt(item?.paymentMethodId) === debitCreditMethod;
-      const currentBinsValue = item?.bins;
+    const paymentOptionsWithBins = state.paymentOptions.map((option) => ({
+      paymentMethodId: option.paymentMethodId,
+      bins: option.bins.map((bin) => ({
+        id: bin.id,
+        name: bin.name
+      }))
+    }));
 
-      const previousPaymentMethodId =
-        previousPaymentOptions?.[index]?.paymentMethodId;
-
-      if (
-        parseInt(previousPaymentMethodId) === debitCreditMethod &&
-        !isDebitCredit &&
-        currentBinsValue
-      ) {
-        setValue(`paymentOptions.${index}.bins`, null);
-      }
-    });
-  }, [paymentOptionsValue, debitCreditMethod, setValue]);
-
-  useEffect(() => {
-    if (validFromDate && validToDate) {
-      trigger(['validFrom', 'validTo']);
-    }
-    if (activationStartDate && activationEndDate) {
-      trigger(['activationStart', 'activationEnd']);
-    }
-  }, [
-    activationStartDate,
-    activationEndDate,
-    validFromDate,
-    validToDate,
-    trigger
-  ]);
+    setValue('paymentOptions', paymentOptionsWithBins);
+  }, [state]);
 
   return (
     <Fragment>
@@ -522,7 +567,11 @@ const CouponSetup = () => {
                   const paymentMethodId = parseInt(
                     paymentOptionsValue[index]?.paymentMethodId
                   );
-                  const isDebitCredit = paymentMethodId === debitCreditMethod;
+
+                  const selectedMethod = paymentMethodData?.find(
+                    (method) => method?.value === paymentMethodId
+                  );
+                  const isBank = selectedMethod?.isBank;
 
                   return (
                     <div key={item?.id}>
@@ -531,14 +580,17 @@ const CouponSetup = () => {
                           <CustomSelect
                             name={`paymentOptions.${index}.paymentMethodId`}
                             control={control}
-                            options={paymentMethods}
+                            options={paymentMethodData}
                             label="Payment Method"
                             isRequired={
-                              index === 0 || paymentOptionFields.length === 1
-                                ? true
-                                : false
+                              paymentOptionFields.length === 1 ? true : false
                             }
-                            isOptionDisabled={(item) => item?.inputDisabled}
+                            isOptionDisabled={handleCheckOptionDisable}
+                            handleChange={(value, handler) => {
+                              !checkIsBank(value) &&
+                                setValue(`paymentOptions.${index}.bins`, null);
+                              handler(value);
+                            }}
                           />
                         </div>
 
@@ -550,8 +602,14 @@ const CouponSetup = () => {
                               label="Bank Bin's"
                               options={bankbinData}
                               isMultiSelect
-                              isRequired={isDebitCredit}
-                              isDisabled={!isDebitCredit}
+                              isRequired={isBank}
+                              isDisabled={!isBank}
+                              errorMessage={
+                                isBank &&
+                                !paymentOptionsValue[index]?.bins?.length
+                                  ? 'Bank bin is required'
+                                  : undefined
+                              }
                             />
                           </div>
                           <div>

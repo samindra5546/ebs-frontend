@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
 import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
@@ -19,6 +19,7 @@ import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
+import { notifyError } from '../components/SharedLayouts/Toaster';
 import { downloadExcelCsvFile } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 
@@ -37,16 +38,23 @@ const EmiReport = () => {
     '/api/CommonDropdown/DropdownForBankInfo'
   ]);
 
-  const { data: { data: allData } = {}, isFetching: allDataLoading } = useQuery(
-    ['bankEMIReport', payload, page, size],
+  const {
+    mutate,
+    isLoading: allDataLoading,
+    data: { data: allData } = {}
+  } = useMutation(
     () =>
-      flightAPI.post('/api/Report/GetBankEMIReport', {
+      flightAPI.post(`/api/Report/GetBankEMIReport`, {
         pageNumber: page,
         pageSize: size,
         ...payload
       }),
     {
-      enabled: !!payload
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
     }
   );
 
@@ -111,6 +119,8 @@ const EmiReport = () => {
         return;
       }
       setPayload(payload);
+      setPage(1);
+      mutate();
     }
   };
 
@@ -298,12 +308,12 @@ const EmiReport = () => {
                                   {prettyDateTime(data?.transactionDate, true)}
                                 </td>
                                 <td>{data?.cardNumber}</td>
-                                <td>{data?.cardholderName}</td>
+                                <td>{data?.cardHolderName}</td>
                                 <td>{data?.tenure}</td>
                                 <td>{data?.transactionAmount}</td>
                                 <td>{data?.approvalCode}</td>
                                 <td>{data?.orderId}</td>
-                                <td>{data?.mobileNo}</td>
+                                <td>{data?.mobileNumber}</td>
                                 <td>{data?.emiChargeTo}</td>
                                 <td>{data?.issuingBank}</td>
                                 <td>{data?.merchantName}</td>

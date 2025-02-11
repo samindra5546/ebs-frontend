@@ -15,6 +15,9 @@ const HotDeals = lazy(() => import('./pages/HotDeals.jsx'));
 const SpecialOffer = lazy(() => import('./pages/SpecialOffer.jsx'));
 const HolidayPackages = lazy(() => import('./pages/HolidayPackages.jsx'));
 const EmailTemplate = lazy(() => import('./pages/EmailTemplate.jsx'));
+const PromotionalNotification = lazy(
+  () => import('./pages/PromotionalNotification.jsx')
+);
 const HeroBanner = lazy(() => import('./pages/HeroBanner.jsx'));
 const SMSTemplate = lazy(() => import('./pages/SMSTemplate.jsx'));
 const PaymentMethod = lazy(() => import('./pages/PaymentMethod.jsx'));
@@ -50,6 +53,7 @@ const Banner = lazy(() => import('./pages/Banner.jsx'));
 const BankInfo = lazy(() => import('./pages/BankInfo.jsx'));
 const BankBinInfo = lazy(() => import('./pages/BankBinInfo.jsx'));
 const SupplierType = lazy(() => import('./pages/SupplierTypes.jsx'));
+const PaymentGatewayRequestLog = lazy(() => import('./pages/PaymentGatewayRequestLog.jsx'));
 const JSONToXMLConversion = lazy(
   () => import('./pages/JSONToXMLConversion.jsx')
 );
@@ -123,6 +127,10 @@ const AdminPanelRoutes = [
   {
     path: 'email-template',
     element: <EmailTemplate />
+  },
+  {
+    path: 'promotional-notification',
+    element: <PromotionalNotification />
   },
   {
     path: 'sms-template',
@@ -207,6 +215,10 @@ const AdminPanelRoutes = [
   {
     path: 'json-to-xml-conversion',
     element: <JSONToXMLConversion />
+  },
+  {
+    path: 'payment-gateway-request-log',
+    element: <PaymentGatewayRequestLog />
   },
   {
     path: '/b2c-user-list',

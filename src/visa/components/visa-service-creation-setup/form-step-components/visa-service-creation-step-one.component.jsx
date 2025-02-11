@@ -9,6 +9,7 @@ import {
   CustomSelect
 } from '../../../../shared/hook-form-components/index';
 import { useDebounce } from '../../../../shared/hooks/useDebounce';
+import CustomLoading from '../../../../shared/components/CustomLoading';
 
 export const VisaServiceCreationStepOne = ({
   formData,
@@ -86,7 +87,7 @@ export const VisaServiceCreationStepOne = ({
   );
 
   //visa service on change of inherit From
-  useGetQuery(
+  const { isLoading: isVisaDataLoading } = useGetQuery(
     [`inherit-from + ${inheritedFromId}`],
     `countryWiseVisaService/${inheritedFromId}`,
     {
@@ -96,6 +97,7 @@ export const VisaServiceCreationStepOne = ({
       enabled: !!inheritedFromId
     }
   );
+
   //country name
   const { data: countryList } = useGetQuery(
     [`country-name + ${countryId}`],
@@ -170,6 +172,13 @@ export const VisaServiceCreationStepOne = ({
       );
     }
   }, [countryList, countryId, state, formData, inheritFromChanged]);
+
+  if (isVisaDataLoading && inheritedFromId)
+    return (
+      <div className="w-100 h-100 min-vh-100 d-flex justify-content-center align-items-center">
+        <CustomLoading />
+      </div>
+    );
 
   return (
     <div>

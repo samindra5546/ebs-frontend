@@ -1,5 +1,6 @@
 // central configuration
 export const posting_key_route__path = '/posting-key';
+export const periods_route__path = '/periods';
 export const spgl_route__path = '/gl-indicator';
 export const voucher_category_route__path = '/voucher-category';
 export const account_category_route__path = '/account-category';

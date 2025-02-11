@@ -17,6 +17,7 @@ import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
+import { notifyError } from '../components/SharedLayouts/Toaster';
 import { downloadExcelCsvFile } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 
@@ -53,8 +54,16 @@ const AirlineWiseSalesReport = () => {
     isLoading: allAirlinesReportsDataLoading,
     data: { data: allAirlinesReportsData = {} } = {},
     reset: queryReset
-  } = useMutation((payload) =>
-    flightAPI.post('/api/Report/GetAirlineWiseSalesReport', payload)
+  } = useMutation(
+    (payload) =>
+      flightAPI.post('/api/Report/GetAirlineWiseSalesReport', payload),
+    {
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
   );
 
   useEffect(() => {

@@ -13,7 +13,8 @@ export const UpdateOperationForm = ({
   control,
   disabledArr = [],
   btn = 'Update',
-  loadingState = false
+  loadingState = false,
+  errors = {}
 }) => {
   const serviceDropDown = [
     {
@@ -77,7 +78,7 @@ export const UpdateOperationForm = ({
               type={'text'}
               control={control}
               label={'Code:'}
-              // errors={errors}
+              errors={errors}
             />
           </div>
           <div className="col-12">

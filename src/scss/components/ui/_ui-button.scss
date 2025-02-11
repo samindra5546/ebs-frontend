@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 button {
   cursor: pointer;
 
@@ -749,9 +751,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: lighten($light, 25%);
+    background: color.adjust($light, $lightness: 25%);
     color: $dark;
-    border-color: lighten($light, 25%);
+    border-color: color.adjust($light, $lightness: 25%);
   }
 }
 
@@ -789,12 +791,12 @@ button {
 
   &:active,
   &:hover {
-    background: lighten($dark, 10%);
+    background: color.adjust($dark, $lightness: 10%);
     color: $white;
-    border-color: darken($dark, 10%);
+    border-color: color.adjust($dark, $lightness: -10%);
   }
   &:focus {
-    background: lighten($dark, 10%);
+    background: color.adjust($dark, $lightness: 10%);
   }
 }
 
@@ -824,9 +826,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($facebook, 10%);
+    background: color.adjust($facebook, $lightness: -10%);
     color: $white;
-    border-color: darken($facebook, 10%);
+    border-color: color.adjust($facebook, $lightness: -10%);
   }
 }
 
@@ -838,9 +840,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($twitter, 10%);
+    background: color.adjust($twitter, $lightness: -10%);
     color: $white;
-    border-color: darken($twitter, 10%);
+    border-color: color.adjust($twitter, $lightness: -10%);
   }
 }
 
@@ -852,9 +854,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($youtube, 10%);
+    background: color.adjust($youtube, $lightness: -10%);
     color: $white;
-    border-color: darken($youtube, 10%);
+    border-color: color.adjust($youtube, $lightness: -10%);
   }
 }
 
@@ -866,9 +868,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($instagram, 10%);
+    background: color.adjust($instagram, $lightness: -10%);
     color: $white;
-    border-color: darken($instagram, 10%);
+    border-color: color.adjust($instagram, $lightness: -10%);
   }
 }
 
@@ -880,9 +882,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($pinterest, 10%);
+    background: color.adjust($pinterest, $lightness: -10%);
     color: $white;
-    border-color: darken($pinterest, 10%);
+    border-color: color.adjust($pinterest, $lightness: -10%);
   }
 }
 
@@ -894,9 +896,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($linkedin, 10%);
+    background: color.adjust($linkedin, $lightness: -10%);
     color: $white;
-    border-color: darken($linkedin, 10%);
+    border-color: color.adjust($linkedin, $lightness: -10%);
   }
 }
 
@@ -908,9 +910,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($google-plus, 10%);
+    background: color.adjust($google-plus, $lightness: -10%);
     color: $white;
-    border-color: darken($google-plus, 10%);
+    border-color: color.adjust($google-plus, $lightness: -10%);
   }
 }
 
@@ -922,9 +924,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($google, 10%);
+    background: color.adjust($google, $lightness: -10%);
     color: $white;
-    border-color: darken($google, 10%);
+    border-color: color.adjust($google, $lightness: -10%);
   }
 }
 
@@ -936,9 +938,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($snapchat, 10%);
+    background: color.adjust($snapchat, $lightness: -10%);
     color: $black;
-    border-color: darken($snapchat, 10%);
+    border-color: color.adjust($snapchat, $lightness: -10%);
   }
 }
 
@@ -950,9 +952,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($whatsapp, 10%);
+    background: color.adjust($whatsapp, $lightness: -10%);
     color: $white;
-    border-color: darken($whatsapp, 10%);
+    border-color: color.adjust($whatsapp, $lightness: -10%);
   }
 }
 
@@ -964,9 +966,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($tumblr, 10%);
+    background: color.adjust($tumblr, $lightness: -10%);
     color: $white;
-    border-color: darken($tumblr, 10%);
+    border-color: color.adjust($tumblr, $lightness: -10%);
   }
 }
 
@@ -978,9 +980,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($reddit, 10%);
+    background: color.adjust($reddit, $lightness: -10%);
     color: $white;
-    border-color: darken($reddit, 10%);
+    border-color: color.adjust($reddit, $lightness: -10%);
   }
 }
 
@@ -992,9 +994,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($spotify, 10%);
+    background: color.adjust($spotify, $lightness: -10%);
     color: $white;
-    border-color: darken($spotify, 10%);
+    border-color: color.adjust($spotify, $lightness: -10%);
   }
 }
 
@@ -1006,9 +1008,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($yahoo, 10%);
+    background: color.adjust($yahoo, $lightness: -10%);
     color: $white;
-    border-color: darken($yahoo, 10%);
+    border-color: color.adjust($yahoo, $lightness: -10%);
   }
 }
 
@@ -1020,9 +1022,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($dribbble, 10%);
+    background: color.adjust($dribbble, $lightness: -10%);
     color: $white;
-    border-color: darken($dribbble, 10%);
+    border-color: color.adjust($dribbble, $lightness: -10%);
   }
 }
 
@@ -1034,9 +1036,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($skype, 10%);
+    background: color.adjust($skype, $lightness: -10%);
     color: $white;
-    border-color: darken($skype, 10%);
+    border-color: color.adjust($skype, $lightness: -10%);
   }
 }
 
@@ -1048,9 +1050,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($quora, 10%);
+    background: color.adjust($quora, $lightness: -10%);
     color: $white;
-    border-color: darken($quora, 10%);
+    border-color: color.adjust($quora, $lightness: -10%);
   }
 }
 
@@ -1062,9 +1064,9 @@ button {
   &:active,
   &:focus,
   &:hover {
-    background: darken($vimeo, 10%);
+    background: color.adjust($vimeo, $lightness: -10%);
     color: $white;
-    border-color: darken($vimeo, 10%);
+    border-color: color.adjust($vimeo, $lightness: -10%);
   }
 }
 

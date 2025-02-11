@@ -19,6 +19,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 export default function DataUpload() {
   const [fileError, setFileError] = useState(null);
+  const [isPreparing, setIsPreparing] = useState(false);
 
   const {
     handleSubmit,
@@ -54,10 +55,29 @@ export default function DataUpload() {
     !!selectedExcelTypeId
   );
 
-  const checkColumns = (header) => {
-    const isValid = selectedExcelColumnHeader?.every((col, index) => {
-      return col?.name?.toLowerCase() === header?.[index]?.toLowerCase();
+  const checkColumns = (headers) => {
+    const stringFormatter = (string = '') =>
+      string?.toLowerCase()?.replace(/[^a-z0-1]/g, '');
+
+    const minifiedLocalExcelColumnHeader = headers?.map((header, i) => ({
+      order: i + 1,
+      name: stringFormatter(header)
+    }));
+
+    const minifiedApiExcelColumnHeader = selectedExcelColumnHeader?.map(
+      (col) => ({
+        ...col,
+        name: stringFormatter(col?.name)
+      })
+    );
+
+    const isValid = minifiedApiExcelColumnHeader?.every((col, index) => {
+      return (
+        col?.name === minifiedLocalExcelColumnHeader?.[index]?.name &&
+        col?.order === minifiedLocalExcelColumnHeader?.[index]?.order
+      );
     });
+
     return isValid;
   };
 
@@ -86,6 +106,7 @@ export default function DataUpload() {
 
   function onSubmit(data) {
     const file = data?.files?.[0];
+    if (file) setIsPreparing(true);
 
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -96,6 +117,7 @@ export default function DataUpload() {
 
       const headerRow = sheetData[0];
       const isValid = checkColumns(headerRow);
+      setIsPreparing(false);
 
       if (isValid) {
         setFileError(null);
@@ -143,12 +165,24 @@ export default function DataUpload() {
                     <h4 className="mb-0">Your data is uploading...</h4>
                   </div>
                 )}
+                {isPreparing && (
+                  <div className="d-flex justify-content-center align-items-center gap-2 mb-3">
+                    <Spinner
+                      animation="border"
+                      className="text-primary"
+                      role="output">
+                      <span className="visually-hidden">Preparing...</span>
+                    </Spinner>
+
+                    <h4 className="mb-0">Preparing to upload...</h4>
+                  </div>
+                )}
                 <div className="form-validation">
                   <form
                     encType="multipart/form-data"
                     className="form-valide"
                     onSubmit={handleSubmit(onSubmit)}>
-                    <div className="row" style={{ height: '270px' }}>
+                    <div className="row" style={{ minHeight: '270px' }}>
                       <div className="col-6">
                         <div className="row flex-column align-items-end justify-content-between">
                           <div className="form-group mb-2 col-12">
@@ -213,9 +247,9 @@ export default function DataUpload() {
                         </div>
                       </div>
 
-                      <div className="col-6 h-100">
+                      <div className="col-6 h-75">
                         <CustomAttachment
-                          customStyle={{ maxHeight: '100%' }}
+                          customStyle={{ maxHeight: '250px'}}
                           multiple={false}
                           fileType={{
                             'application/vnd.ms-excel': [
@@ -272,3 +306,4 @@ export default function DataUpload() {
     </Fragment>
   );
 }
+

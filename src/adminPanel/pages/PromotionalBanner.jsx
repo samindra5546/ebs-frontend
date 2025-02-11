@@ -11,7 +11,6 @@ import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 
 const PromotionalBanner = () => {
@@ -33,25 +32,26 @@ const PromotionalBanner = () => {
         .string()
         .url('This must be a valid url')
         .required('This field is required'),
-      image: yup
-        .mixed()
-        .required('This field is required')
-        .test('fileSize', 'Maximum file size 2MB', (value) => {
-          if (typeof value !== 'string') {
-            return value?.size <= 2 * 1024 * 1024;
-          }
-          return true;
-        })
-        .test(
-          'fileDimension',
-          `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-          async (value) => {
-            if (typeof value !== 'string') {
-              return await imageDimensionChecker(value, 1024, 1024);
-            }
-            return true;
-          }
-        ),
+      image: yup.mixed().required('This field is required'),
+
+      // Do not remove this
+
+      // .test('fileSize', 'Maximum file size 2MB', (value) => {
+      //   if (typeof value !== 'string') {
+      //     return value?.size <= 2 * 1024 * 1024;
+      //   }
+      //   return true;
+      // }),
+      // .test(
+      //   'fileDimension',
+      //   `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+      //   async (value) => {
+      //     if (typeof value !== 'string') {
+      //       return await imageDimensionChecker(value, 1024, 1024);
+      //     }
+      //     return true;
+      //   }
+      // ),
       isActive: yup.boolean().required('This field is required')
     })
     .required();
