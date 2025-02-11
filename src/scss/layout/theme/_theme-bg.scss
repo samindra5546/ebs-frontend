@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 :root {
   --nav-headbg: #ffffff;
   --sidebar-bg: #ffffff;
@@ -89,7 +91,7 @@
       &[data-sidebar-style='full'][data-layout='horizontal'] {
         .deznav {
           .metismenu li ul {
-            background-color: lighten($color: $color, $amount: 10%);
+            background-color: color.adjust($color, $lightness: 10%);
           }
         }
 
@@ -111,7 +113,7 @@
 
               & > a {
                 & > i {
-                  background: lighten($color: $color, $amount: 3%);
+                  background-color: color.adjust($color, $lightness: 3%);
                   color: rgba($white, 0.7);
                 }
               }
@@ -205,7 +207,7 @@
       }
 
       .plus-box {
-        background-color: lighten($color: $color, $amount: 10%);
+        background-color: color.adjust($color, $lightness: 10%);
       }
 
       .copyright {
@@ -243,7 +245,7 @@
       .header-right {
         .search-area .form-control,
         .search-area .input-group-text {
-          background-color: lighten($color: $color, $amount: 10%);
+          background-color: color.adjust($color, $lightness: 10%);
 
           i {
             color: $white;
@@ -257,7 +259,7 @@
         }
 
         .notification_dropdown .nav-link {
-          background-color: lighten($color: $color, $amount: 10%);
+          background-color: color.adjust($color, $lightness: 10%);
 
           svg {
             path {

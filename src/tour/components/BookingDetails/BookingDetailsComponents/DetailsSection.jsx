@@ -18,7 +18,7 @@ export const DetailsSection = ({
 }) => {
   return (
     <div className="mx-4 break-avoid no-break-in-print-mode">
-      <CommonTitle title={title} hasExtraMargin />
+      <CommonTitle title={title}  />
       <div
         {...(contentIndent ? { className: 'ms-5' } : {})}
         {...(spaceBetween ? { style: { marginTop: '0.5rem' } } : {})}

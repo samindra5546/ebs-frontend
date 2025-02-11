@@ -13,7 +13,10 @@ import TextAreaInputController from '../../common/components/FormComponents/Text
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { isBeforeCurrentDateTime } from '../../utilities/dateFormatter';
-import { validateNumber } from '../../utilities/validationUtils';
+import {
+  greaterThanZeroRegExp,
+  validateNumber
+} from '../../utilities/validationUtils';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import CouponTable from '../components/Flight/Coupon/CouponTable';
 import PaymentFormTable from '../components/Flight/Coupon/PaymentFormTable';
@@ -106,24 +109,37 @@ const Coupon = () => {
       .number()
       .typeError('The field cannot be left blank.')
       .required('The field cannot be left blank.')
-      .min(1, 'Must be greater than zero.')
-      .max(50, 'Must be lower than or equal 50 percent.')
-      .test({
-        name: 'is-decimal',
-        message: 'Should have at most two decimal places',
-        test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
-      }),
+      .test(
+        'greaterThanZero',
+        'Value must be greater than 0 and less than or equal to 50, with up to 2 decimal places',
+        (value) => {
+          return !!(
+            parseFloat(value) > 0 &&
+            parseFloat(value) <= 50 &&
+            greaterThanZeroRegExp?.exec(value)
+          );
+        }
+      ),
     maximumDiscountAmount: yup
       .number()
       .typeError('The field cannot be left blank.')
       .required('The field cannot be left blank.')
-      .min(1, 'Must be greater than zero.')
-      .max(20000, 'Must be lower than or equal 20000')
-      .test({
-        name: 'is-decimal',
-        message: 'Should have at most two decimal places',
-        test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
-      }),
+      .test(
+        'greaterThanZero',
+        'Value must be greater than 0 and less than or equal to 20000, with up to 2 decimal places',
+        (value) => {
+          return !!(
+            parseFloat(value) > 0 &&
+            parseFloat(value) <= 20000 &&
+            greaterThanZeroRegExp?.exec(value)
+          );
+        }
+      ),
+    minimumSalesAmount: yup
+      .number()
+      .typeError('The field cannot be left blank.')
+      .required('The field cannot be left blank.')
+      .min(0, 'Minimum Base Price must be greater than or equal to Zero(0).'),
     couponPaymentMethods: yup
       .array()
       .of(
@@ -189,6 +205,7 @@ const Coupon = () => {
     activationEnd: null,
     couponPaymentMethods: [{}],
     maximumDiscountAmount: null,
+    minimumSalesAmount: null,
     discountRate: null,
     flightType: null,
     defaultPaymentMethodId: null,
@@ -204,6 +221,7 @@ const Coupon = () => {
     control,
     reset,
     watch,
+    setValue,
     formState: { errors }
   } = useForm({
     mode: 'onChange',
@@ -250,6 +268,31 @@ const Coupon = () => {
       required: true
     },
     {
+      name: 'discountRate',
+      label: 'Discount Rate (%)',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'maximumDiscountAmount',
+      label: 'Max Discount Amount',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'minimumSalesAmount',
+      label: 'Min Base Price',
+      required: true,
+      inputProps: {
+        type: 'number',
+        placeholder: 'Enter Minimum Base Price'
+      }
+    },
+    {
       name: 'validFrom',
       label: (
         <>
@@ -261,14 +304,6 @@ const Coupon = () => {
       inputProps: {
         readOnly: isBeforeCurrentDateTime(couponForUpdate?.validFrom),
         min: new Date()
-      }
-    },
-    {
-      name: 'discountRate',
-      label: 'Discount Rate (%)',
-      required: true,
-      inputProps: {
-        type: 'number'
       }
     },
     {
@@ -285,14 +320,7 @@ const Coupon = () => {
         min: watch('validFrom') || new Date()
       }
     },
-    {
-      name: 'maximumDiscountAmount',
-      label: 'Max Discount Amount',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
+
     {
       name: 'activationStart',
       label: (
@@ -307,15 +335,6 @@ const Coupon = () => {
         ),
         min: new Date(),
         max: watch('validFrom')
-      }
-    },
-    {
-      name: 'defaultPaymentMethodId',
-      label: 'Default Payment Method',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: paymentMethodOptions
       }
     },
     {
@@ -343,12 +362,12 @@ const Coupon = () => {
       }
     },
     {
-      name: 'isActive',
-      label: 'Status',
-      controller: SwitchInputController,
+      name: 'defaultPaymentMethodId',
+      label: 'Default Payment Method',
+      required: true,
+      controller: ReactSelectInputController,
       inputProps: {
-        activeText: 'Active',
-        inactiveText: 'Inactive'
+        options: paymentMethodOptions
       }
     },
     {
@@ -364,6 +383,15 @@ const Coupon = () => {
       controller: TextAreaInputController,
       inputProps: {
         rowNumber: 2
+      }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     }
   ];
@@ -397,6 +425,7 @@ const Coupon = () => {
       activationStart: data?.activationStart,
       activationEnd: data?.activationEnd,
       maximumDiscountAmount: data?.maximumDiscountAmount ?? '',
+      minimumSalesAmount: data?.minimumSalesAmount ?? '',
       discountRate: data?.discountRate || '',
       flightType: data?.flightType,
       defaultPaymentMethodId: data?.defaultPaymentMethodId,
@@ -455,6 +484,7 @@ const Coupon = () => {
                           watch={watch}
                           paymentMethodTypeData={paymentMethodOptions}
                           paymentMethodBankBinInfo={paymentMethodBankInfo}
+                          setValue={setValue}
                         />
                         {!!errors?.couponPaymentMethods?.root && (
                           <p className="text-danger mb-4 mx-2">

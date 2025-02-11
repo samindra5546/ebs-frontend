@@ -48,10 +48,5 @@ export const childAgesList = [
     id: 11,
     age: 11,
     ageText: '11 years'
-  },
-  {
-    id: 12,
-    age: 12,
-    ageText: '12 years'
   }
 ];

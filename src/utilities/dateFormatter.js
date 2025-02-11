@@ -1,7 +1,7 @@
 import moment from 'moment';
 
 export const dateFormatter = (date) => {
-  return !!date && moment(date).format('DD MMM, YYYY');
+  return !!date && moment.utc(date).format('DD MMM, YYYY');
 };
 
 export const dateFormatterUTC = (date) => {
@@ -95,7 +95,7 @@ export const formatDatewithMonth = (date) => {
 };
 
 export const reportDateFormatter = (date) => {
-  return !!date && moment(date).format('DD MMM YYYY');
+  return !!date && moment.utc(date).format('DD MMM YYYY');
 };
 
 export const formatDatewithTime = (date) => {
@@ -109,4 +109,8 @@ export const formatDateWithTime12H = (date) => {
   // Use the desired format string to format the date
   // return moment(date).format('LLL');
   return moment.utc(date).format('DD MMM, YYYY hh:mm A');
+};
+
+export const formatDateOnly = (date) => {
+  return moment(date).format('YYYY-MM-DD');
 };

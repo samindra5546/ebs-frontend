@@ -33,21 +33,26 @@ const firebaseConfig = {
 export const firebaseApp = initializeApp(firebaseConfig);
 
 // Initialize Firebase Cloud Messaging and get a reference to the service
-const serviceWorkerScope = '/firebase-push-notification-scope';
+const serviceWorkerScope = '/firebase/push-notification-scope';
 
 export const getOrRegisterServiceWorker = async () => {
   if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
     const serviceWorker =
       await window.navigator.serviceWorker.getRegistration(serviceWorkerScope);
-    if (serviceWorker) return serviceWorker;
+
+    if (serviceWorker) {
+      serviceWorker.update();
+      return serviceWorker;
+    }
 
     return window.navigator.serviceWorker.register(
-      '/firebase-messaging-sw.js',
+      '/firebase/firebase-messaging-sw.js',
       {
         scope: serviceWorkerScope
       }
     );
   }
+
   throw new Error('The browser doesn`t support service worker.');
 };
 

@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import * as yup from 'yup';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
@@ -10,8 +10,9 @@ import CustomTable from '../../flight/components/Common/TableComponents/SimpleTa
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { prettyDateTime } from '../../utilities/dateFormatter';
-import SendRefundDetailsEmail from '../components/AdminPanel/SendRefundDetailsEmail';
 import { formatNum } from '../../utilities/helperUtils';
+import SendRefundDetailsEmail from '../components/AdminPanel/SendRefundDetailsEmail';
+import adminPanelAPI from '../helpers/adminPanelAPI';
 
 const RefundDetails = () => {
   const [refundForMail, setRefundForMail] = useState(null);
@@ -19,16 +20,18 @@ const RefundDetails = () => {
   const { page, size } = useUrlPagination();
 
   const {
-    data: { data: refundDetailsList = {} } = {},
-    isLoading: refundDetailsListLoading
-  } = useQuery(
-    [
+    mutate,
+    isLoading: refundDetailsListLoading,
+    data: { data: { data: refundDetailsList = {} } = {} } = {}
+  } = useMutation(() =>
+    adminPanelAPI.get(
       `/api/ManualRefund/GetManualRefundDetails?PageNumber=${page}&PageSize=${size}&${searchQueryFilter}`
-    ],
-    {
-      enabled: !!searchQueryFilter
-    }
+    )
   );
+
+  useEffect(() => {
+    !!searchQueryFilter && mutate();
+  }, [page, size, mutate]);
 
   const { data: { data: serviceOptions = [] } = {} } = useQuery([
     '/api/ManualRefund/GetDropdownForService'
@@ -199,6 +202,7 @@ const RefundDetails = () => {
             setQueryFilters={setSearchQueryFilter}
             searchFields={searchFields}
             filterButtonText="Search"
+            mutate={mutate}
           />
         </div>
       </div>

@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
-import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
@@ -14,15 +13,8 @@ import { notifyError } from '../components/SharedLayouts/Toaster';
 import useFlightCreate from '../hooks/useFlightCreate';
 
 const ChargeManagement = () => {
-  //.........getting Type data.........//
-  const { data: { data: feesType = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForCalculationTypes'
-  ]);
-
-  const decimalNumberRegExp = /^\d+(?:\.\d{1,2})?$/;
-  const decimalNumberRequiredRegExp = /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/;
-
-  let feesTypeData = feesType?.map((item = {}) => `${item?.id}`);
+  const decimalNumberRegExp = /^\d+(?:\.\d{1,4})?$/;
+  const decimalNumberRequiredRegExp = /^(?=.*\d)\d{1,16}(\.\d{1,4})?$/;
 
   // schema
   const charge_management_schema = yup
@@ -33,7 +25,7 @@ const ChargeManagement = () => {
         .trim()
         .test(
           '2DigitAndMax16Num',
-          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
+          'Min 1 digit, Max 16 digits, after Decimal point 4 digits.',
           (value) => {
             if (value) {
               return !!decimalNumberRequiredRegExp?.exec(value);
@@ -48,7 +40,7 @@ const ChargeManagement = () => {
         .trim()
         .test(
           '2DigitAndMax16Num',
-          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
+          'Min 1 digit, Max 16 digits, after Decimal point 4 digits.',
           (value) => {
             if (value) {
               return !!decimalNumberRequiredRegExp?.exec(value);
@@ -58,12 +50,27 @@ const ChargeManagement = () => {
         )
         .required('Re Issue Service Charge is Required'),
 
+      reissueConvenienceRate: yup
+        .string()
+        .trim()
+        .test(
+          '2DigitAndMax16Num',
+          'Min 1 digit, Max 16 digits, after Decimal point 4 digits.',
+          (value) => {
+            if (value) {
+              return !!decimalNumberRequiredRegExp?.exec(value);
+            }
+            return true;
+          }
+        )
+        .required('Re Issue Convenience Rate is Required'),
+
       refundPenalty: yup
         .string()
         .trim()
         .test(
           '2DigitAndMax16Num',
-          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
+          'Min 1 digit, Max 16 digits, after Decimal point 4 digits.',
           (value) => {
             if (value) {
               return !!decimalNumberRequiredRegExp?.exec(value);
@@ -78,7 +85,7 @@ const ChargeManagement = () => {
         .trim()
         .test(
           '2DigitAndMax16Num',
-          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
+          'Min 1 digit, Max 16 digits, after Decimal point 4 digits.',
           (value) => {
             if (value) {
               return !!decimalNumberRequiredRegExp?.exec(value);
@@ -88,40 +95,32 @@ const ChargeManagement = () => {
         )
         .required('Refund Service Charge is Required'),
 
-      aitFeesType: yup
-        .mixed()
-        .oneOf(feesTypeData ?? [], 'Fee Type is required')
-        .required(),
-      aitFees: yup
+      refundConvenienceRate: yup
         .string()
         .trim()
-        .test('isValue', 'Value type is not selected', (value, context) => {
-          return !!context.parent.aitFeesType;
-        })
         .test(
-          'greaterThanZero',
-          'Min 1 digit, Max input value 99, after Decimal point 2 digits.',
-          (value, context) => {
-            // Check the condition based on type
-            if (context.parent.aitFeesType === 'P') {
-              return !!(
-                parseFloat(value) > 0 &&
-                parseFloat(value) <= 100 &&
-                decimalNumberRegExp?.exec(value)
-              );
+          '2DigitAndMax16Num',
+          'Min 1 digit, Max 16 digits, after Decimal point 4 digits.',
+          (value) => {
+            if (value) {
+              return !!decimalNumberRequiredRegExp?.exec(value);
             }
             return true;
           }
         )
+        .required('Refund Convenience Rate is Required'),
+      aitFees: yup
+        .string()
+        .trim()
         .test(
-          '2DigitAndMax16Num',
-          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
-          (value, context) => {
-            // Check the condition based on type
-            if (context.parent.aitFeesType === 'F') {
-              return !!decimalNumberRequiredRegExp?.exec(value);
-            }
-            return true;
+          'greaterThanZero',
+          'Min 1 digit, Max input value 99, after Decimal point 4 digits.',
+          (value) => {
+            return !!(
+              parseFloat(value) > 0 &&
+              parseFloat(value) < 100 &&
+              decimalNumberRegExp?.exec(value)
+            );
           }
         )
     })
@@ -143,7 +142,7 @@ const ChargeManagement = () => {
 
   // charge management create and update mutation
   const {
-    mutate: chargeManagamentAddUpdateMutatae,
+    mutate: chargeManagementAddUpdateMutate,
     isLoading: chargeManagementAddUpdateLoading
   } = useFlightCreate({
     endpoint: '/api/ChargeManagement/AddUpdate',
@@ -154,71 +153,59 @@ const ChargeManagement = () => {
 
   const setFormValues = (data) => {
     reset();
-    setValue('reissuePenalty', `${data.reissuePenalty}`);
-    setValue('reissueServiceCharge', `${data.reissueServiceCharge}`);
-    setValue('refundPenalty', `${data.refundPenalty}`);
-    setValue('refundServiceCharge', `${data.refundServiceCharge}`);
-    setValue('aitFeesType', `${data.aitFeesType}`);
+    setValue('reissuePenalty', 0);
+    setValue('reissueServiceCharge', 0);
+    setValue('reissueConvenienceRate', `${data.reissueConvenienceRate}`);
+    setValue('refundPenalty', 0);
+    setValue('refundServiceCharge', 0);
+    setValue('refundConvenienceRate', `${data.refundConvenienceRate}`);
     setValue('aitFees', data.aitFees);
   };
 
   // submit form
   const onSubmit = (data) => {
     data['id'] = chargeManagementData?.id;
-    chargeManagamentAddUpdateMutatae(data);
+    chargeManagementAddUpdateMutate(data);
   };
 
   // markup submit form
   const { control, handleSubmit, reset, setValue } = useForm({
     mode: 'onChange',
-    resolver: yupResolver(charge_management_schema)
+    resolver: yupResolver(charge_management_schema),
+    defaultValues: {
+      reissuePenalty: 0,
+      reissueServiceCharge: 0,
+      refundPenalty: 0,
+      refundServiceCharge: 0
+    },
+    values: {
+      reissuePenalty: 0,
+      reissueServiceCharge: 0,
+      refundPenalty: 0,
+      refundServiceCharge: 0
+    }
   });
 
   const formInputs = [
     {
-      name: 'aitFeesType',
-      label: 'AIT Fee Type',
+      name: 'reissueConvenienceRate',
+      label: 'Re-Issue Convenience Rate',
       required: true,
-      controller: ReactSelectInputController,
       inputProps: {
-        options: feesType
+        type: 'number'
+      }
+    },
+    {
+      name: 'refundConvenienceRate',
+      label: 'Refund Convenience Rate',
+      required: true,
+      inputProps: {
+        type: 'number'
       }
     },
     {
       name: 'aitFees',
-      label: 'AIT Fee',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
-      name: 'reissuePenalty',
-      label: 'Re-Issue Penalty',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
-      name: 'reissueServiceCharge',
-      label: 'Re-Issue Service Charge',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
-      name: 'refundPenalty',
-      label: 'Refund Penalty',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
-      name: 'refundServiceCharge',
-      label: 'Refund Service Charge',
+      label: 'AIT Rate',
       required: true,
       inputProps: {
         type: 'number'

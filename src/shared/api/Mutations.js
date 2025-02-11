@@ -168,9 +168,12 @@ export const usePostFileMutation = (apiEndPoint, options = {}, config) => {
     {
       ...options,
       onSuccess: async (res) => {
+
         const { data, headers } = res;
+        const contentDisposition = headers.get('Content-Disposition');
+        const filename = contentDisposition?.match(/filename="(.+?)"/)?.[1];
         try {
-          FileSaver.saveAs(data);
+          FileSaver.saveAs(data, filename);
         } catch (error) {
           console.error('Error saving file:', error);
         }
@@ -178,3 +181,4 @@ export const usePostFileMutation = (apiEndPoint, options = {}, config) => {
     }
   );
 };
+

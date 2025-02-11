@@ -1,7 +1,6 @@
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
-import { useTourDelete } from '../../tour-api/tourQueryClient';
 import Swal from 'sweetalert2';
+import { useTourDelete } from '../../tour-api/tourQueryClient';
 import { deleteConfirmation } from '../../tour-utils/swal';
 
 export const EditAction = ({ onCLick }) => {
@@ -62,7 +61,7 @@ export const BookingAction = ({ onCLick }) => {
         placement="top"
         overlay={
           <Tooltip placement="top" className="in" id="tooltip-top">
-            Tour Booking
+            Holiday Booking
           </Tooltip>
         }>
         <button className="btn btn-success shadow btn-xs sharp me-1">

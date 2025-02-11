@@ -21,6 +21,7 @@ import EmiConfigurationTable from '../components/AdminPanel/EmiConfiguration/Emi
 import EmiPaymentFormTable from '../components/AdminPanel/EmiConfiguration/EmiPaymentFormTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
+import { maxTwoDecimalPlaces } from '../../shared/utils/helperUtils';
 
 export default function EmiConfigurationPage() {
   // emi-config id setup
@@ -94,7 +95,7 @@ export default function EmiConfigurationPage() {
             message: 'Should have a value or at most two decimal places',
             test: (val) => {
               if (val === 0) return true;
-              return /^\d+(\.\d{1,2})?$/.test(val);
+              return maxTwoDecimalPlaces(val);
             }
           }),
           customerChargeRate: validateNumber().test({
@@ -102,7 +103,7 @@ export default function EmiConfigurationPage() {
             message: 'Should have a value or at most two decimal places',
             test: (val) => {
               if (val === 0) return true;
-              return /^\d+(\.\d{1,2})?$/.test(val);
+              return maxTwoDecimalPlaces(val);
             }
           })
         })
@@ -194,7 +195,7 @@ export default function EmiConfigurationPage() {
       controller: ReactSelectInputController,
       inputProps: {
         options: emiServiceCodes,
-        readOnly: !!configId,
+        readOnly: !!configId
       }
     },
     {
@@ -204,10 +205,10 @@ export default function EmiConfigurationPage() {
       controller: ReactSelectInputController,
       inputProps: {
         options: paymentMethodOptions,
-        readOnly: !!configId,
+        readOnly: !!configId
       }
     },
-    
+
     {
       name: 'validFrom',
       required: true,
@@ -223,7 +224,10 @@ export default function EmiConfigurationPage() {
       controller: DatePickerController,
       inputProps: {
         readOnly: isBeforeCurrentDateTime(emiForUpdate?.validTo),
-        min: watch('validFrom') || new Date()
+        min:
+          watch('validFrom') && isBeforeCurrentDateTime(watch('validFrom'))
+            ? new Date()
+            : (watch('validFrom') ?? new Date())
       }
     },
     {
@@ -233,7 +237,7 @@ export default function EmiConfigurationPage() {
         activeText: 'Active',
         inactiveText: 'Inactive'
       }
-    },
+    }
   ];
 
   const setFormValues = (data) => {
@@ -292,7 +296,11 @@ export default function EmiConfigurationPage() {
                         <hr />
                       </div>
                       <div>
-                        <EmiPaymentFormTable control={control} watch={watch} />
+                        <EmiPaymentFormTable
+                          control={control}
+                          watch={watch}
+                          disabled={!!configId}
+                        />
                         {!!errors?.emiConfigurationDetails?.root && (
                           <p className="text-danger mb-4 mx-2">
                             {errors?.emiConfigurationDetails?.root?.message}

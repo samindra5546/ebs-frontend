@@ -47,7 +47,8 @@ const PackageTourImageDropzone = ({
                       aspectRatio: aspectRatioInfo,
                       width: '100%',
                       maxWidth: widthInfo,
-                      maxHeight: 200
+                      maxHeight: 200,
+                      zIndex: 0
                     }
                   })}>
                   <input {...getInputProps()} />
@@ -117,3 +118,4 @@ const PackageTourImageDropzone = ({
 };
 
 export default PackageTourImageDropzone;
+

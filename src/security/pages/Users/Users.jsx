@@ -40,7 +40,7 @@ const Users = () => {
     data: { data: allUsers = {} } = {}
   } = useQuery(
     [
-      `/api/User/GetAll?UserName=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/User/GetAll?UserNameOrEmail=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -59,6 +59,10 @@ const Users = () => {
       }
     }
   );
+
+  const filteredRoles =
+    userData.roleId !== 1 ? roles.filter((role) => role.id !== 1) : roles;
+
   const userSchema = yup
     .object()
     .shape({
@@ -167,7 +171,7 @@ const Users = () => {
       required: true,
       controller: SelectInputController,
       inputProps: {
-        options: roles
+        options: filteredRoles
       }
     },
     {
@@ -214,6 +218,19 @@ const Users = () => {
     }
   });
 
+  // authentication reset mutation
+  const { mutate: authenticatorResetMutate } = useSecurityCreate({
+    endpoint: '/api/User/ResetUserAuthenticatorByAdmin',
+    onSuccess: () => {
+      Swal.fire(
+        'Reset Authenticator!',
+        'Authenticator has been reset.',
+        'success'
+      );
+      refetch();
+    }
+  });
+
   const userDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
@@ -238,6 +255,24 @@ const Users = () => {
 
       if (isConfirmed) {
         passwordResetMutate({ id });
+      }
+    }
+  };
+
+  const authenticatorResetHandler = async (id, userName = '') => {
+    if (id) {
+      const { isConfirmed } = await Swal.fire({
+        title: `Reset Authenticator ${!!userName && 'for ' + userName}?`,
+        text: "You won't be able to revert this!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#9568FF',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, reset it!'
+      });
+
+      if (isConfirmed) {
+        authenticatorResetMutate({ id });
       }
     }
   };
@@ -286,6 +321,15 @@ const Users = () => {
               className="btn btn-warning shadow btn-xs sharp me-1"
               title="Password Reset">
               <i className="fas fa-key"></i>
+            </button>
+          </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.UserResetAuthenticator}>
+            <button
+              onClick={() => authenticatorResetHandler(row?.id, row?.userName)}
+              className="btn btn-secondary shadow btn-xs sharp me-1"
+              title="Authenticator Reset">
+              <i className="fa-solid fa-unlock"></i>
             </button>
           </PermissionWrapper>
           <PermissionWrapper componentCode={AdminComponentCode.Delete}>
@@ -347,7 +391,7 @@ const Users = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
                 <h4 className="card-title">Users List</h4>
-                <TableSearchBar />
+                <TableSearchBar placeholderText="Search with User Name or Email" />
               </div>
               <div className="card-body">
                 <SimpleTableBuilder

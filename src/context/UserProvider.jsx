@@ -43,7 +43,7 @@ const UserProvider = ({ children }) => {
 
   const isActionValidForUser = useCallback(
     (pathname) => {
-      if (!pathname || pathname === '/' || pathname === '/change-password') {
+      if (!pathname || pathname === '/' || pathname === '/user-profile') {
         return true;
       }
 
@@ -55,7 +55,7 @@ const UserProvider = ({ children }) => {
 
   const getAuthorizedMenuByPath = useCallback(
     (pathname) => {
-      if (!pathname || pathname === '/' || pathname === '/change-password') {
+      if (!pathname || pathname === '/' || pathname === '/user-profile') {
         return null;
       }
 
@@ -71,8 +71,10 @@ const UserProvider = ({ children }) => {
       userLoading:
         userLoading || (Boolean(userData?.roleId) && authorizedMenusLoading),
       userFound: !userLoading && Boolean(userData?.id),
-      isPasswordUpdatedByUser:
-        !userLoading && Boolean(userData?.isPasswordUpdatedByUser),
+      requireUserPasswordUpdate:
+        !userLoading && Boolean(userData?.requireUserPasswordUpdate),
+      requireAuthenticatorSetup:
+        !userLoading && Boolean(userData?.requireAuthenticatorSetup),
       userRefetch,
       isActionValidForUser,
       getAuthorizedMenuByPath

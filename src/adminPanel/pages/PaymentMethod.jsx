@@ -7,6 +7,7 @@ import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
@@ -57,6 +58,14 @@ const PaymentMethod = () => {
       }
     }
   );
+
+  const { data: { data: paymentGatewayChannels = [] } = {} } = useQuery([
+    'api/CommonDropdown/DropdownForPaymentGatewayChannels'
+  ]);
+
+  const { data: { data: paymentGatewayCardTypes = [] } = {} } = useQuery([
+    'api/CommonDropdown/DropdownForPaymentGatewayCardTypes'
+  ]);
 
   //payment method create schema
 
@@ -247,14 +256,15 @@ const PaymentMethod = () => {
     reset();
     setValue('name', data.name);
     setValue('logo', data.logoUrl);
-    setValue('paymentGatewayChannel', `${data.paymentGatewayChannel}`);
-    setValue('paymentGatewayCardType', `${data.paymentGatewayCardType}`);
+    setValue('paymentGatewayChannel', data.paymentGatewayChannel);
+    setValue('paymentGatewayCardType', data.paymentGatewayCardType);
     setValue('gatewayChargeRate', `${data.gatewayChargeRate}`);
     setValue('convenienceChargeRate', `${data.convenienceChargeRate}`);
     setValue('isApplicableForB2CUser', data.isApplicableForB2CUser);
     setValue('isCash', data.isCash);
     setValue('isActive', data.isActive);
     setValue('isBank', data.isBank);
+    setValue('isDefaultPaymentGateway', data.isDefaultPaymentGateway);
 
     setFocus('name');
     window.scrollTo({
@@ -279,9 +289,13 @@ const PaymentMethod = () => {
       }
     },
     {
+      label: 'Gateway Channel',
       name: 'paymentGatewayChannel',
-      label: 'Gatway Channel',
-      required: true
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: paymentGatewayChannels
+      }
     },
     {
       name: 'isApplicableForB2CUser',
@@ -293,9 +307,13 @@ const PaymentMethod = () => {
       }
     },
     {
+      label: 'Gateway Card Type',
       name: 'paymentGatewayCardType',
-      label: 'Gatway Card Type',
-      required: true
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: paymentGatewayCardTypes
+      }
     },
     {
       name: 'isBank',
@@ -307,11 +325,10 @@ const PaymentMethod = () => {
       }
     },
     {
+      label: 'Gateway Charge(%)',
       name: 'gatewayChargeRate',
-      label: 'Gateway Charge Rate(%)',
       required: true
     },
-
     {
       name: 'isActive',
       label: 'Status',
@@ -323,8 +340,17 @@ const PaymentMethod = () => {
     },
     {
       name: 'convenienceChargeRate',
-      label: 'Convenience Charge Rate(%)',
+      label: 'Convenience Charge(%)',
       required: true
+    },
+    {
+      name: 'isDefaultPaymentGateway',
+      label: 'Is Default Gateway',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No'
+      }
     },
     {
       name: 'logo',

@@ -6,7 +6,8 @@ export default function EmiPaymentFormTableRows({
   index,
   disableDelete = true,
   control,
-  remove
+  remove,
+  disabled
 }) {
   return (
     <tr>
@@ -15,6 +16,7 @@ export default function EmiPaymentFormTableRows({
           control={control}
           name={`emiConfigurationDetails.${index}.month`}
           type="number"
+          readOnly={disabled}
         />
       </td>
 
@@ -23,6 +25,7 @@ export default function EmiPaymentFormTableRows({
           control={control}
           name={`emiConfigurationDetails.${index}.bankChargeRate`}
           type="number"
+          readOnly={disabled}
         />
       </td>
 
@@ -31,6 +34,7 @@ export default function EmiPaymentFormTableRows({
           control={control}
           name={`emiConfigurationDetails.${index}.customerChargeRate`}
           type="number"
+          readOnly={disabled}
         />
       </td>
 
@@ -40,6 +44,7 @@ export default function EmiPaymentFormTableRows({
           activeText="Is eligible for discount?"
           name={`emiConfigurationDetails.${index}.isEligibleForDiscount`}
           defaultValue={false}
+          readOnly={disabled}
         />
       </td>
 
@@ -47,7 +52,7 @@ export default function EmiPaymentFormTableRows({
         <button
           type="button"
           className="btn btn-danger"
-          disabled={disableDelete}
+          disabled={disabled || disableDelete}
           onClick={() => remove(index)}>
           <i className="fa fa-trash"></i>
         </button>

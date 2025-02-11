@@ -23,6 +23,7 @@ const noErrorValueForSelect = '_';
 const mobileNumberPattern = /^[0-9\-\+\(\)\s]{9,15}$/gm;
 const emailAddressPattern =
   /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
+const englishNamePattern = /^[a-zA-Z\s.'-]+$/;
 
 // * Schema
 const viSchema = yup
@@ -31,6 +32,7 @@ const viSchema = yup
       .string()
       .trim()
       .required('Name is required')
+      .matches(englishNamePattern, 'Name must contain only English characters')
       .min(3, 'Customer name cannot be less than 3 characters')
       .max(100, 'Customer name cannot exceed 100 characters'),
     customerEmail: yup
@@ -43,27 +45,28 @@ const viSchema = yup
       .string()
       .trim()
       .required('Mobile number is required')
-      .matches(mobileNumberPattern, 'Enter a valid Mobile Number'),
-    requestDate: yup.string().required('Request Date is required'),
+      .matches(mobileNumberPattern, 'Enter a valid mobile number'),
+    requestDate: yup.string().required('Request date is required'),
     journeyDate: yup
       .string()
-      .required('Journey Date is required')
+      .required('Journey date is required')
       .test(
-        'is-greater',
-        'Journey Date cannot be earlier than Request Date',
+        'is-valid',
+        'Journey date cannot be earlier than request date',
         function (value) {
           const { requestDate } = this.parent;
-          return (
-            !requestDate || !value || new Date(value) >= new Date(requestDate)
-          );
+          if (!requestDate || !value) return true;
+          const journey = new Date(value).setHours(0, 0, 0, 0);
+          const request = new Date(requestDate).setHours(0, 0, 0, 0);
+          return journey >= request;
         }
       ),
     noOfTravellers: yup
       .number()
-      .required('No of Travellers is required')
+      .required('Number of travellers is required')
       .typeError('Must be a number')
-      .min(1, 'No of Travellers must be greater than 0')
-      .max(999, 'Number of Travellers cannot exceed 999'),
+      .min(1, 'Number of travellers must be greater than 0')
+      .max(999, 'Number of travellers cannot exceed 999'),
     inquiryMessage: yup
       .string()
       .trim()
@@ -77,7 +80,7 @@ const viSchema = yup
       .when('isReRequest', {
         is: true,
         then: () =>
-          yup.string().trim().required('Previous Request ID is required')
+          yup.string().trim().required('Previous request ID is required')
       })
   })
   .required();
@@ -262,7 +265,8 @@ export const VisaInquirySetup = () => {
   const onSubmit = (data) => {
     data.isReRequest = isReRequest;
     data.previousInquiryNumber = selectedInquiryNumber?.value?.inquiryNumber;
-    data.journeyDate = moment.utc(data.journeyDate).local();
+    data.journeyDate = moment(data.journeyDate).format('YYYY-MM-DDTHH:mm:ss');
+    data.requestDate = moment(data.requestDate).format('YYYY-MM-DDTHH:mm:ss');
 
     const {
       selectedCountry,
@@ -324,10 +328,12 @@ export const VisaInquirySetup = () => {
   };
 
   const handleCountryChange = (selectedItem) => {
+    setValue('visaServiceId', null);
     setError('visaServiceId', {
       type: 'required',
       message: 'Visa service is required'
     });
+
     if (selectedItem) {
       clearErrors('visaCountry');
       setValue('visaCountry', noErrorValueForSelect);
@@ -454,6 +460,7 @@ export const VisaInquirySetup = () => {
                             onClick={() => {
                               setIsCreate(true);
                               changeToReRequestType(1);
+                              inquiryNumberRef.current.value = null;
                             }}
                           />
                           <span
@@ -516,7 +523,12 @@ export const VisaInquirySetup = () => {
 
                     <div className="form-group mb-1 row">
                       <div className="col-lg-4 col-form-label">
-                        <FormLabel id="requestDate" xl title="Request Date" />
+                        <FormLabel
+                          id="requestDate"
+                          xl
+                          title="Request Date"
+                          required
+                        />
                       </div>
                       <div className="col-lg-8">
                         <CustomDatePicker
@@ -532,7 +544,12 @@ export const VisaInquirySetup = () => {
 
                     <div className="form-group mb-1 row">
                       <div className="col-lg-4 col-form-label">
-                        <FormLabel id="customerName" xl title="Customer Name" />
+                        <FormLabel
+                          id="customerName"
+                          xl
+                          title="Customer Name"
+                          required
+                        />
                       </div>
                       <div className="col-lg-8">
                         <CustomInput
@@ -552,6 +569,7 @@ export const VisaInquirySetup = () => {
                           id="customerMobile"
                           xl
                           title="Mobile Number"
+                          required
                         />
                       </div>
                       <div className="col-lg-8">
@@ -634,7 +652,7 @@ export const VisaInquirySetup = () => {
                           value={selectedVisaService}
                           inputId="selectInputElement"
                           onChange={handleVisaServiceChange}
-                          options={visaServices ? visaServices : []}
+                          options={visaServices?.length ? visaServices : []}
                           placeholder="Search a Visa Service"
                           styles={customReactSelectStyles}
                         />
@@ -771,3 +789,4 @@ export const VisaInquirySetup = () => {
     </>
   );
 };
+

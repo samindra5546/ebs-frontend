@@ -116,6 +116,22 @@ const VoidTickets = () => {
       field: 'tripType'
     },
     {
+      field: 'mealAddOns',
+      headerName: 'Meal'
+    },
+    {
+      field: 'wheelChairAddOns',
+      headerName: 'Wheelchair'
+    },
+    {
+      field: 'travelInsuranceAddOns',
+      headerName: 'Travel Insurance'
+    },
+    {
+      field: 'emiAddOns',
+      headerName: 'EMI'
+    },
+    {
       field: 'customerStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
@@ -134,6 +150,32 @@ const VoidTickets = () => {
     {
       field: 'refundStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'paymentMethodName',
+      headerName: 'Payment Method'
+    },
+    {
+      field: 'transactionReferenceNumber',
+      headerName: 'Trasanction Ref. No.'
+    },
+    {
+      field: 'attachmentPath',
+      headerName: 'Attachment',
+      renderCell: ({ value }) => {
+        return value ? (
+          <a
+            href={value}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            View Attachment{' '}
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        ) : (
+          <span>N/A</span>
+        );
+      }
     },
     {
       field: 'reissueStatus',

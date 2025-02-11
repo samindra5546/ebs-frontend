@@ -12,11 +12,11 @@ import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomDatePicker } from '../../../shared/hook-form-components';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
 import { childAgesList } from '../package-booking/staticData/staticData';
 import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
-import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const PackageInquirySetup = () => {
   // * Hooks
@@ -71,6 +71,7 @@ export const PackageInquirySetup = () => {
   });
 
   const [updatedData, setUpdatedData] = useState(null);
+  const [inquiryNumber, setInquiryNumber] = useState(null);
   // TODO: set initially updated data for edit mode
 
   const customReactSelectStyles = {
@@ -97,8 +98,12 @@ export const PackageInquirySetup = () => {
       customerName: yup
         .string()
         .trim()
+        .max(100, 'Maximum customer name length can be 100 characters')
         .required('Name is required')
-        .max(100, 'Maximum customer name length can be 100 characters'),
+        .matches(
+          /^[a-zA-Z\s.'-]+$/,
+          'Name must contain only english characters'
+        ),
       customerEmail: yup
         .string()
         .trim()
@@ -108,7 +113,7 @@ export const PackageInquirySetup = () => {
         .string()
         .trim()
         .required('Mobile number is required')
-        .matches(mobileNumberPattern, 'Enter a valid Mobile Number'),
+        .matches(mobileNumberPattern, 'Enter a valid mobile number'),
       customerNeed: yup.string().trim().nullable(),
       isHajjUmrah: yup.boolean(),
       journeyDate: yup.date().required('Date is required'),
@@ -202,6 +207,7 @@ export const PackageInquirySetup = () => {
       onSuccess: ({ data }) => {
         setShowZeroTravelerError(false);
         setInitialFormValues(data);
+        setInquiryNumber(data?.inquiryNumber);
         // setFormValues(data);
         setIsCreate(false);
         setSavedInquiryId(data?.id);
@@ -287,7 +293,7 @@ export const PackageInquirySetup = () => {
     setValue('journeySource', data.journeySource);
     setValue('journeyDestination', data.journeyDestination);
     if (data.journeyDate) {
-      setValue('journeyDate', moment(data.journeyDate).format('DD-MMM-YYYY'));
+      setValue('journeyDate', moment(data.journeyDate).format('dd-MMM-yyyy'));
     }
     setValue('locationId', data.locationName);
     setValue('packageId', data.packageName);
@@ -653,7 +659,7 @@ export const PackageInquirySetup = () => {
               <AppCardHeader
                 title={
                   isTourSpecificInquiry
-                    ? `Package ${isHajjUmrahWatch ? '(Hajj)' : '(Tour)'} Inquiry`
+                    ? `Package ${isHajjUmrahWatch ? '(Hajj)' : '(Holiday)'} Inquiry`
                     : 'Custom Package Inquiry'
                 }
               />
@@ -711,7 +717,7 @@ export const PackageInquirySetup = () => {
                           name="inquiryNumber"
                           type="text"
                           className="form-control"
-                          placeholder="---------------"
+                          placeholder={inquiryNumber ?? '---------------'}
                         />
                       </div>
                     </div>
@@ -728,9 +734,10 @@ export const PackageInquirySetup = () => {
 
                         <div className="col-lg-8">
                           <input
+                            disabled
                             type="text"
                             className="form-control"
-                            placeholder="Write tour location"
+                            placeholder="Write holiday location"
                             {...register('locationId')}
                           />
                           {errors && (
@@ -744,9 +751,10 @@ export const PackageInquirySetup = () => {
 
                     <div className="mb-3">
                       <CustomDatePicker
+                        min={new Date()}
                         control={control}
                         name="journeyDate"
-                        format="DD-MMM-yyyy"
+                        format="dd-MMM-yyyy"
                         isRequired
                         label="When you want to go"
                         otherProps={{ style: { width: '100%' } }}
@@ -794,7 +802,7 @@ export const PackageInquirySetup = () => {
                           <input
                             type="text"
                             className="form-control"
-                            placeholder="Write tour location"
+                            placeholder="Write holiday location"
                             {...register('journeyDestination')}
                           />
                           {errors && (
@@ -844,6 +852,7 @@ export const PackageInquirySetup = () => {
             <div className="form-group mb-3">
               <div className="col-lg-12 p-0 text-end">
                 <CustomSubmit
+                  isUpdateMood={!isCreate}
                   isLoading={inquiryUpdateLoading || inquiryCreateLoading}
                   onReset={handleResetForm}
                   isCancelButton={false}
@@ -856,3 +865,4 @@ export const PackageInquirySetup = () => {
     </Fragment>
   );
 };
+

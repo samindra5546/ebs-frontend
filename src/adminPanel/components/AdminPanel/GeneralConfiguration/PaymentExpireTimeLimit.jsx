@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
 import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
 import { validateAmount } from '../../../../utilities/validationUtils';
 import useAdminPanelCreate from '../../../hooks/useAdminPanelCreate';
@@ -57,7 +58,8 @@ const PaymentExpireTimeLimit = () => {
 
   const {
     data: { data: generalConfigurationData = {} } = {},
-    refetch: dataRefetch
+    refetch: dataRefetch,
+    isLoading
   } = useQuery([`/api/GeneralConfiguration/GetCurrentGeneralConfiguration`], {
     cacheTime: 0,
     onSuccess: (res) => {
@@ -103,7 +105,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'flightPaymentExpireTimeLimit',
       label: (
         <>
-          Flight <small className="fs-12"> (Hours)</small>
+          Flight <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -115,7 +117,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'flightInvoicePaymentExpireTimeLimit',
       label: (
         <>
-          Flight Invoice <small className="fs-12"> (Hours)</small>
+          Flight Invoice <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -127,7 +129,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'groupFarePaymentExpireTimeLimit',
       label: (
         <>
-          Group Fare <small className="fs-12"> (Hours)</small>
+          Group Fare <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -139,7 +141,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'greetingExpireTimeLimit',
       label: (
         <>
-          Greeting <small className="fs-12"> (Hours)</small>
+          Greeting <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -151,7 +153,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'tourPaymentExpireTimeLimit',
       label: (
         <>
-          Tour <small className="fs-12"> (Hours)</small>
+          Tour <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -163,7 +165,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'visaPaymentExpireTimeLimit',
       label: (
         <>
-          Visa <small className="fs-12"> (Hours)</small>
+          Visa <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -175,7 +177,7 @@ const PaymentExpireTimeLimit = () => {
       name: 'insurancePaymentExpireTimeLimit',
       label: (
         <>
-          Insurance <small className="fs-12"> (Hours)</small>
+          Insurance <small className="fs-12"> (Minutes)</small>
         </>
       ),
       inputProps: {
@@ -202,21 +204,28 @@ const PaymentExpireTimeLimit = () => {
             </div>
             <div className="card-body">
               <div className="form-validation">
-                <form
-                  className="form-valide"
-                  onSubmit={handleSubmit(onSubmit)}
-                  noValidate>
-                  <SimpleFormBuilder
-                    formInputs={inputFields}
-                    control={control}
-                  />
+                {isLoading ? (
+                  <CustomLoading fullscreen={false} />
+                ) : (
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}
+                    noValidate>
+                    <SimpleFormBuilder
+                      formInputs={inputFields}
+                      control={control}
+                      isLoading={isLoading}
+                    />
 
-                  <SimpleFormActions
-                    saveText={'Save Changes'}
-                    isLoading={generalConfigurationLoading}
-                    onFormReset={() => setFormValues(generalConfigurationData)}
-                  />
-                </form>
+                    <SimpleFormActions
+                      saveText={'Save Changes'}
+                      isLoading={generalConfigurationLoading}
+                      onFormReset={() =>
+                        setFormValues(generalConfigurationData)
+                      }
+                    />
+                  </form>
+                )}
               </div>
             </div>
           </div>

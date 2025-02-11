@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import {
+  CustomAdvanceSelect,
   CustomCheck,
   CustomDatePicker
 } from '../../../shared/hook-form-components';
@@ -30,6 +31,7 @@ import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
+import { SearchableSelect } from '../common/searchable-select.component';
 import { handleTotalPackageCostPriceChange } from '../package-booking/bookingPaymentCalculationFunctions';
 import { childAgesList } from '../package-booking/staticData/staticData';
 import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
@@ -57,6 +59,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
     schema: getPackageBookingFormSchema(),
     defaultValues: packageBookingFormDefaultValues
   });
+
   const nonInputVariablesInitial = {
     isPackageActivityBased: false,
     noOfTravelers: 1,
@@ -195,7 +198,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
       tourDirection: data?.tourDirection,
       packageMode: data?.packageMode,
       travelMode: data?.travelMode,
-      audienceId: data?.packageFor,
+      tourAudiences: data?.tourAudiences,
       journeyDate: data?.journeyDate,
       isHajjUmrahPackage: data?.isHajjUmrah,
       tourDescription: data?.tourDescription,
@@ -279,7 +282,8 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
       onSuccess: (data) => {
         const modifiedData = {
           ...data,
-          tourPackageId: data?.id
+          tourPackageId: data?.id,
+          tourAudiences: data?.tourAudiences
         };
         if (modifiedData.id) {
           delete modifiedData.id;
@@ -297,6 +301,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
             'packageSalesPriceWeb',
             maxTwoDigitsAfterDecimal({ number: data?.packageSalesPriceWeb })
           );
+        data?.tourAudiences && setValue('tourAudiences', data?.tourAudiences);
 
         setNonInputVariables((prev) => ({
           ...prev,
@@ -307,7 +312,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
   );
 
   // this uses client-side react-select component search
-  const [customPackage, setCustomPackage] = useState(null);
+  // const [customPackage, setCustomPackage] = useState(null);
   const { data: packageDropdown } = useGetQuery(
     ['tour-packages', isHajjUmrah],
     '/tourPackages/package-code/active-all',
@@ -320,9 +325,9 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
           packageId: tourPackage?.id
         }));
 
-        if (customPackage?.value) {
-          dropdownData?.push(customPackage);
-        }
+        // if (customPackage?.value) {
+        //   dropdownData?.push(customPackage);
+        // }
 
         return dropdownData;
       },
@@ -541,7 +546,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                   <AppInput
                     isRequired
                     name="bookingName"
-                    label="Booking Name"
+                    label="Customer Name"
                     placeholder="Name here"
                     register={register}
                     errors={errors}
@@ -549,7 +554,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                   <AppInput
                     isRequired
                     name="bookingEmail"
-                    label="Booking Email"
+                    label="Customer Email"
                     placeholder="Email here"
                     register={register}
                     errors={errors}
@@ -624,50 +629,30 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
             <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
-                  <SearchableCreatableSelect
+                  <SearchableSelect
                     onChange={(e) => {
                       setSelectedPackage && setSelectedPackage(e);
                       if (!e) {
-                        setValue('tourPackageId', null); // manually clear it
+                        setValue('tourPackageId', null);
+                        setValue('tourAudiences', null);
                         resetTourPackageFormFields(resetField);
                       } else {
-                        if (e?.__isNew__) {
-                          // on custom select/create
-                          Object.assign(e, {
-                            packageId: null,
-                            packageName: e?.value,
-                            label: e?.value
-                          });
+                        setValue('tourPackageId', e?.packageId);
+                        setPackageFetchId(e?.packageId);
 
-                          // set the custom package in the dropdown
-                          setValue('tourPackageId', e?.packageId);
-                          setValue('tourCode', e?.value);
-
-                          // clear the rest of the tour package related fields
-
-                          resetTourPackageFormFields(resetField);
-
-                          // this adds custom package to the package dropdown
-                          setCustomPackage(e);
-                        } else {
-                          // on regular select (non-custom)
-                          setValue('tourPackageId', e?.packageId);
-                          setPackageFetchId(e?.packageId);
-
-                          // setting selected package in the parent (setup) component
-                          // for payment component use
-                          setSelectedPackage({
-                            id: e?.packageId,
-                            code: e?.value,
-                            name: e?.packageName
-                          });
-                        }
+                        // setting selected package in the parent (setup) component
+                        // for payment component use
+                        setSelectedPackage({
+                          id: e?.packageId,
+                          code: e?.value,
+                          name: e?.packageName
+                        });
                       }
                     }}
                     fieldName="tourCode"
-                    label="Tour Code"
+                    label="Holiday Code"
                     items={packageDropdown}
-                    isRequired
+                    // isRequired
                     control={control}
                   />
 
@@ -679,10 +664,15 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                       setValue('inquiryLocation', e?.label);
                     }}
                     fieldName="tourLocation"
-                    label="Tour Location"
+                    label="Holiday Location"
                     items={locations}
                     isRequired
                     control={control}
+                    customErrorMessage={
+                      getValues('inquiryLocation')?.length > 100
+                        ? 'Maximum 100 characters'
+                        : ''
+                    }
                   />
 
                   <AppSelectControlled
@@ -695,13 +685,85 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                   />
 
                   <AppSelectControlled
-                    items={audiences}
-                    name="packageFor"
-                    label="Package For"
-                    placeholder="Select audience"
+                    items={packageModes}
+                    onChange={(e) => {
+                      const packageMode = e.target.value;
+                      setNonInputVariables((prev) => ({
+                        ...prev,
+                        isPackageActivityBased:
+                          packageMode === 'ACTIVITY_BASED' ? true : false
+                      }));
+                    }}
+                    name="packageMode"
+                    label="Package Mode"
+                    placeholder="Select package mode"
                     isRequired
                     control={control}
                   />
+
+                  <div className="mb-3 row">
+                    <div className="col-lg-4">
+                      <FormLabel xl title="Package For" />
+                    </div>
+                    <div className="col-lg-6">
+                      <CustomAdvanceSelect
+                        control={control}
+                        // defaultValue={stepOneData?.suitableFor}
+                        name="tourAudiences"
+                        hideLabel
+                        options={audiences}
+                        isRequired
+                        isMultiSelect
+                        position="3/8"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="col-lg-6">
+                  <AppInput
+                    name="tourName"
+                    label="Holiday Name"
+                    placeholder="Enter holiday name"
+                    isRequired
+                    register={register}
+                    errors={errors}
+                  />
+
+                  <AppSelectControlled
+                    items={tourDirections}
+                    name="tourDirection"
+                    label="Holiday Direction"
+                    placeholder="Select holiday direction"
+                    isRequired
+                    control={control}
+                  />
+
+                  <div className="form-group mb-3 row">
+                    <label className="col-lg-4 col-form-label">
+                      Journey Date<span className="text-danger">&nbsp;*</span>
+                    </label>
+                    <div className="col-lg-6">
+                      <CustomDatePicker
+                        isRequired
+                        name="journeyDate"
+                        label="Journey Date"
+                        hideLabel
+                        control={control}
+                      />
+                    </div>
+                  </div>
+
+                  {nonInputVariables?.isPackageActivityBased ? (
+                    <AppInput
+                      name="activityDuration"
+                      label="Activity Duration (In Hours)"
+                      placeholder="Enter the activity duration"
+                      isRequired
+                      register={register}
+                      errors={errors}
+                    />
+                  ) : null}
+
                   {!nonInputVariables?.isPackageActivityBased ? (
                     <AppInput
                       type="number"
@@ -722,68 +784,6 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                     />
                   ) : null}
 
-                  {nonInputVariables?.isPackageActivityBased ? (
-                    <AppInput
-                      name="activityDuration"
-                      label="Activity Duration (In Hours)"
-                      placeholder="Enter the activity duration"
-                      isRequired
-                      register={register}
-                      errors={errors}
-                    />
-                  ) : null}
-                </div>
-                <div className="col-lg-6">
-                  <AppInput
-                    name="tourName"
-                    label="Tour Name"
-                    placeholder="Enter tour name"
-                    isRequired
-                    register={register}
-                    errors={errors}
-                  />
-
-                  <AppSelectControlled
-                    items={tourDirections}
-                    name="tourDirection"
-                    label="Tour Direction"
-                    placeholder="Select tour direction"
-                    isRequired
-                    control={control}
-                  />
-
-                  <div className="form-group mb-3 row">
-                    <label className="col-lg-4 col-form-label">
-                      Journey Date<span className="text-danger">&nbsp;*</span>
-                    </label>
-                    <div className="col-lg-6">
-                      <CustomDatePicker
-                        isRequired
-                        name="journeyDate"
-                        label="Journey Date"
-                        hideLabel
-                        control={control}
-                      />
-                    </div>
-                  </div>
-
-                  <AppSelectControlled
-                    items={packageModes}
-                    onChange={(e) => {
-                      const packageMode = e.target.value;
-                      setNonInputVariables((prev) => ({
-                        ...prev,
-                        isPackageActivityBased:
-                          packageMode === 'ACTIVITY_BASED' ? true : false
-                      }));
-                    }}
-                    name="packageMode"
-                    label="Package Mode"
-                    placeholder="Select package mode"
-                    isRequired
-                    control={control}
-                  />
-
                   {!nonInputVariables?.isPackageActivityBased ? (
                     <AppInput
                       disabled
@@ -799,8 +799,8 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                 <div className="col-xl-12">
                   <AppTextarea
                     name="tourDescription"
-                    label="Tour Highlights"
-                    placeholder="Enter tour description"
+                    label="Holiday Highlights"
+                    placeholder="Enter holiday highlights"
                     rows={5}
                     isRequired
                     twoColumns
@@ -881,7 +881,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                         <div className="form-validation mt-4">
                           <div className="row fs-5">
                             <div className="col-xl-12 d-flex justify-content-between">
-                              <label>Adult (Age above 12 years)</label>
+                              <label>Adult (12 years and above)</label>
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -897,7 +897,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
 
                             <div className="col-xl-12">
                               <div className="d-flex justify-content-between mt-2">
-                                <label>Child (Age 2 to 12 years)</label>
+                                <label>Child (2 years - under 12 years)</label>
                                 <TourSmallCounter
                                   setNonInputVariables={setNonInputVariables}
                                   nonInputVariables={nonInputVariables}
@@ -971,7 +971,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
 
                             <div className="col-xl-12">
                               <div className="d-flex justify-content-between mt-2">
-                                <label>Infant (Age below 2 years)</label>
+                                <label>Infant (Below 2 years)</label>
                                 <TourSmallCounter
                                   setNonInputVariables={setNonInputVariables}
                                   nonInputVariables={nonInputVariables}

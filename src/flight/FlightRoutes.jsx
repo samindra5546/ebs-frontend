@@ -38,6 +38,9 @@ const RefundReport = lazy(() => import('./pages/RefundReport.jsx'));
 const PendingManualRefund = lazy(
   () => import('./pages/PendingManualRefund.jsx')
 );
+const RefundApprovalQueue = lazy(() => import('./pages/RefundApprovalQueue.jsx'));
+const IssueReissueReport = lazy(() => import('./pages/IssueReissueReport.jsx'));
+const TicketRefundReport = lazy(() => import('./pages/TicketRefundReport.jsx'));
 const ReissueReport = lazy(() => import('./pages/ReissueReport.jsx'));
 const TicketModeration = lazy(() => import('./pages/TicketModeration.jsx'));
 const PendingManualTicket = lazy(
@@ -76,6 +79,7 @@ const CheapestFlight = lazy(() => import('./pages/CheapestFlight.jsx'));
 const VoidReport = lazy(() => import('./pages/VoidReport.jsx'));
 const AirTicketingReport = lazy(() => import('./pages/AirTicketingReport.jsx'));
 const TicketImportByPNR = lazy(() => import('./pages/TicketImportByPNR.jsx'));
+const GenerateNewInvoice = lazy(() => import('./pages/GenerateNewInvoice.jsx'));
 
 const RBDWiseSalesReport = lazy(() => import('./pages/RBDWiseSalesReport.jsx'));
 
@@ -85,6 +89,7 @@ const DynamicDiscount = lazy(() => import('./pages/DynamicDiscount.jsx'));
 const InsuranceRequest = lazy(() => import('./pages/InsuranceRequest.jsx'));
 const SupplierAddOn = lazy(() => import('./pages/SupplierAddOn.jsx'));
 const EmiReport = lazy(() => import('./pages/EmiReport.jsx'));
+const CouponReport = lazy(() => import('./pages/CouponReport.jsx'));
 //#endregion
 
 const FlightRoutes = [
@@ -173,6 +178,14 @@ const FlightRoutes = [
     element: <TicketImportByPNR />
   },
   {
+    path: ':parentMenu/invoice-registry/:bookingId/generate-new-invoice',
+    element: <GenerateNewInvoice />
+  },
+  {
+    path: ':parentMenu/invoice-registry/:bookingId/update-invoice/:invoiceId',
+    element: <GenerateNewInvoice />
+  },
+  {
     path: 'auto-issued-tickets',
     element: <AutoIssuedTickets />
   },
@@ -233,6 +246,14 @@ const FlightRoutes = [
     element: <VoidReport />
   },
   {
+    path: 'ticket-refund-report',
+    element: <TicketRefundReport />
+  },
+  {
+    path: 'issue-reissue-report',
+    element: <IssueReissueReport />
+  },
+  {
     path: 'flown-ticket-report',
     element: <FlownTicketReport />
   },
@@ -265,6 +286,10 @@ const FlightRoutes = [
     element: <PendingManualRefund />
   },
   {
+    path: 'refund-approval-queue',
+    element: <RefundApprovalQueue />
+  },
+  {
     path: 'airline-wise-sales',
     element: <AirlineWiseSalesReport />
   },
@@ -295,6 +320,10 @@ const FlightRoutes = [
   {
     path: 'emi-report',
     element: <EmiReport />
+  },
+  {
+    path: 'coupon-report',
+    element: <CouponReport />
   }
 ];
 

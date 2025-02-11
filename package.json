@@ -61,6 +61,7 @@
     "react-color": "^2.19.3",
     "react-confirm-alert": "^3.0.6",
     "react-datepicker": "^4.20.0",
+    "react-diff-viewer": "^3.1.1",
     "react-dom": "^18.2.0",
     "react-dropzone": "^14.2.3",
     "react-dropzone-uploader": "^2.11.0",
@@ -93,6 +94,7 @@
     "redux": "^4.2.0",
     "redux-thunk": "^2.4.2",
     "rsuite": "5.65.0",
+    "sanitize-html": "^2.14.0",
     "sass": "^1.62.1",
     "sweetalert2": "^11.6.15",
     "swiper": "^8.4.5",
@@ -110,6 +112,12 @@
     "eslint-plugin-react": "^7.33.2",
     "prettier": "^3.0.3",
     "prop-types": "^15.8.1"
+  },
+  "overrides": {
+    "react-diff-viewer": {
+      "react": "^18.2.0",
+      "react-dom": "^18.2.0"
+    }
   },
   "eslintConfig": {
     "extends": [

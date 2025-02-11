@@ -1,4 +1,5 @@
 import React from 'react';
+import FirstTripLogoRed from '../../../../images/logo/logo-new.svg';
 
 const BookingDetailsHeader = ({ data = {} }) => {
   return (
@@ -9,12 +10,7 @@ const BookingDetailsHeader = ({ data = {} }) => {
             www.firsttrip.com
           </a>
         </div>
-        <img
-          src={data?.companyLogoUrl}
-          alt="brand-logo"
-          // width={150}
-          height={55}
-        />
+        <img src={FirstTripLogoRed} alt="brand-logo" height={55} />
       </div>
       {/* <div className="col">
         <h3 className="header-tag">Booking Details</h3>
@@ -27,4 +23,3 @@ const BookingDetailsHeader = ({ data = {} }) => {
 };
 
 export default BookingDetailsHeader;
-

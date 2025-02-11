@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -12,12 +12,14 @@ import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
+import { notifyError } from '../components/SharedLayouts/Toaster';
 import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
+import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
 import ReportFilter from './ReportFilter';
 
 const AirTicketingReport = () => {
-  const { page, size, rollbackPageByRecords } = useUrlPagination();
+  const { page, size } = useUrlPagination();
 
   const title = 'Air Ticketing Report';
   const [apiUrl, setApiUrl] = useState('');
@@ -37,17 +39,27 @@ const AirTicketingReport = () => {
   };
 
   //getting report data
-  const { isLoading: allDataLoading, data: allData } = useQuery(
-    [
-      `/api/Report/GetAirTicketingReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
-    ],
+  const {
+    mutate,
+    isLoading: allDataLoading,
+    data: { data: allData } = {}
+  } = useMutation(
+    () =>
+      flightAPI.get(
+        `/api/Report/GetAirTicketingReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
+      ),
     {
-      enabled: !!apiUrl,
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
       }
     }
   );
+
+  useEffect(() => {
+    !!apiUrl && mutate();
+  }, [page, size, mutate]);
 
   useEffect(() => {
     setClickedRowIndex(null);
@@ -103,8 +115,9 @@ const AirTicketingReport = () => {
                 <ReportFilter
                   searchFields={searchFields}
                   reportDonwloadhandler={reportDonwloadhandler}
-                  apiUrl={apiUrl}
                   setApiUrl={setApiUrl}
+                  mutate={mutate}
+                  isLoading={allDataLoading}
                 />
               </div>
               {/* new filter end  */}

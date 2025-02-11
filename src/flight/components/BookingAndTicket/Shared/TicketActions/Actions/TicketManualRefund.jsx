@@ -77,7 +77,7 @@ const TicketManualRefund = ({ bookingId = '' }) => {
       }
     });
 
-  const handleRefundSubmit = (data) => {
+  const handleRefundSubmit = async (data) => {
     const payload = {
       bookingInvoiceId: invoiceInfo?.bookingInvoiceId,
       evidence: data?.evidence,

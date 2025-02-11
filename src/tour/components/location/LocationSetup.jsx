@@ -1,40 +1,43 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form';
+import React, { useEffect, useRef, useState } from 'react';
+import { FormProvider, useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
-import CustomLoader from '../../../flight/components/SharedLayouts/Loader';
 import {
   useGetQuery,
   usePostMutation,
   usePutFormData
 } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
-import PageTitle from '../../../shared/components/Pagetitle';
-import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
-import locationSetupSchema from './LocationSchema';
-import LocationTagSorts from './LocationTagSorts';
-import {
-  CustomAdvanceSelect,
-  CustomSelect,
-  CustomInput,
-  CustomConfirmationCheck
-} from '../../../shared/hook-form-components';
 import FormLabel from '../../../shared/components/FormLabel';
 import ImageDropzone from '../../../shared/components/ImageDropzone';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import {
+  CustomAdvanceSelect,
+  CustomConfirmationCheck,
+  CustomInput,
+  CustomSelect
+} from '../../../shared/hook-form-components';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
+import PointsOfInterest from '../point-of-interest';
+import locationSetupSchema from './LocationSchema';
+import LocationTagSorts from './LocationTagSorts';
+import CustomLoading from '../../../shared/components/CustomLoading';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
 
   const { data: singleLocationData, refetch: singleLocationRefetch } =
-    useGetQuery(['individual_location'], `/locations/${state}`);
+    useGetQuery(['individual_location'], `/locations/${state}`, {
+      onSuccess: (res) => {
+        setInitialFormData(res);
+        setCountryId(res?.country?.id);
+      }
+    });
+
   const navigate = useNavigate();
-  const [togglePointOfInterest, setTogglePointOfInterest] = useState(false);
   const [locationSetupId, setLocationSetupId] = useState(null);
-  const [countryId, setCountryId] = useState(
-    singleLocationData?.country?.id ?? ''
-  );
+  const [countryId, setCountryId] = useState('');
   const [loadingState, setLoadingState] = useState({
     // locationContents: false,
     pointsOfInterestContents: false
@@ -42,35 +45,32 @@ export const LocationSetup = () => {
   const inputFormRef = useRef(null);
   const initialData = {
     locationName: '',
+    locationCode: '',
     isActive: true,
-    pointsOfInterests: [],
     locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }],
     cityId: null,
-    countryId: null,
-    locationImage: null
+    countryId: {},
+    locationImage: null,
+    pointsOfInterests: []
   };
-  const [initialFormData, setInitialFormData] = useState(
-    singleLocationData ? singleLocationData : initialData
-  );
+  const [initialFormData, setInitialFormData] = useState(initialData);
   const [locationTagSorts, setLocationTagSorts] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   // Location submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    getValues,
-    reset,
-    control,
-    watch,
-    setError,
-    clearErrors,
-    formState: { errors }
-  } = useForm({
+  const methods = useForm({
     mode: 'all',
     resolver: yupResolver(locationSetupSchema),
     defaultValues: initialFormData
   });
+
+  const {
+    setValue,
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors }
+  } = methods;
 
   // location create mutation
   const { mutate: locationCreateMutate, isLoading: locationCreateLoading } =
@@ -78,6 +78,7 @@ export const LocationSetup = () => {
       onSuccess: (res) => {
         setLocationSetupId(res?.data?.data?.id);
         setInitialFormData(res?.data?.data);
+        setValue('locationCode', res?.data?.data?.code);
       }
     });
 
@@ -87,7 +88,8 @@ export const LocationSetup = () => {
       apiEndPoint: `/locations/${locationSetupId}`,
       options: {
         onSuccess: (res) => {
-          setInitialFormData(res?.data?.data);
+          singleLocationRefetch();
+          setValue('locationCode', res?.data?.data?.code);
         }
       }
     });
@@ -144,16 +146,16 @@ export const LocationSetup = () => {
   };
 
   const onSubmit = (data) => {
+    // ensure pointsOfInterests is an array even if null
     const { pointsOfInterests = [] } = data;
 
-    // const filteredLocationContents = locationContents.filter(
-    //   (content) => content.position && content.path
-    // );
-
-    const poiImages = pointsOfInterests.reduce((acc, item) => {
-      const content = item?.pointsOfInterestContents || [];
-      return acc.concat(content.map((contentItem) => contentItem?.file));
-    }, []);
+    // safely handle the reduce operation with null check
+    const poiImages = Array.isArray(pointsOfInterests)
+      ? pointsOfInterests.reduce((acc, item) => {
+          const content = item?.pointsOfInterestContents || [];
+          return acc.concat(content.map((contentItem) => contentItem?.file));
+        }, [])
+      : [];
 
     const locationImage = data.locationImage?.file;
 
@@ -162,7 +164,6 @@ export const LocationSetup = () => {
 
     const filteredObject = {
       ...data,
-      // locationContents: filteredLocationContents,
       cityId: data?.cityId?.value
     };
 
@@ -198,9 +199,9 @@ export const LocationSetup = () => {
     };
 
     const cleanedData = {
-      pointsOfInterests: jsonData.pointsOfInterests?.map(
-        removeFilePropertiesFromNestedJson
-      ),
+      pointsOfInterests:
+        jsonData.pointsOfInterests?.map(removeFilePropertiesFromNestedJson) ||
+        [], // fallback to empty array
       // locationImage: jsonData.locationImage
       //   ? removeFileProperties(jsonData.locationImage)
       //   : null,
@@ -215,15 +216,29 @@ export const LocationSetup = () => {
       localCurrency: jsonData.localCurrency,
       description: jsonData.description,
       locationName: jsonData.locationName,
-      locationTagSorts: jsonData.locationTagSorts
+      locationTagSorts: jsonData.locationTagSorts,
+      code: jsonData.locationCode
     };
 
     return cleanedData;
   };
 
-  const updateHandler = async (data) => {
-    setLocationSetupId(data.id);
+  const pathToImageGenerate = async (path) => {
+    try {
+      const response = await fetch(path);
+      const blob = await response?.blob();
+      const urlObj = new URL(path);
+      const fileName = urlObj.pathname.split('/').pop();
+      const existingFile = new File([blob], fileName);
+      return existingFile;
+    } catch (error) {
+      throw new Error('Image Loading Failed', error);
+    }
+  };
+
+  const setBasicFormValues = (data) => {
     setValue('locationName', data.locationName);
+    setValue('locationCode', data.code);
     setValue('description', data.description);
     setValue('latitude', data.latitude);
     setValue('longitude', data.longitude);
@@ -233,96 +248,77 @@ export const LocationSetup = () => {
     setValue('weather', data.weather);
     setValue('isActive', data.isActive);
     setValue('countryId', data?.country?.id);
-    setCountryId(data?.country?.id);
-    const transformedCity = {
-      label: `${data.city.cityName}(${data.city.cityCode})`,
-      value: data.city.id
-    };
+  };
 
-    setValue('cityId', transformedCity);
+  const handlePointsOfInterest = async (pointsOfInterests) => {
+    if (!Array.isArray(pointsOfInterests) || pointsOfInterests.length === 0)
+      return []; // return empty array instead of null
 
-    if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
-      setLocationTagSorts(data.locationTagSorts);
-    }
-    if (data?.path) {
-      try {
-        const response = await fetch(data.path);
-        const blob = await response?.blob();
-        const urlObj = new URL(data.path);
-        const fileName = urlObj.pathname.split('/').pop();
-        const existingFile = new File([blob], fileName);
-        setValue('locationImage.file', existingFile);
-      } catch (error) {
-        console.error('Image Loading Failed', error);
-      }
-    }
+    const poiPromises = pointsOfInterests.map(async (item) => {
+      const _data = {
+        poiName: item.poiName,
+        description: item.description,
+        isActive: item.isActive,
+        id: item.id
+      };
 
-    if (
-      Array.isArray(data?.pointsOfInterests) &&
-      data?.pointsOfInterests.length > 0
-    ) {
-      setLoadingState((prev) => ({ ...prev, pointsOfInterestContents: true }));
-      setTogglePointOfInterest(true);
+      if (
+        item.pointsOfInterestContents &&
+        Array.isArray(item.pointsOfInterestContents)
+      ) {
+        const contents = item.pointsOfInterestContents.map(async (content) => {
+          const _file = await pathToImageGenerate(content?.path);
+          return {
+            ...content,
+            file: _file,
+            path: _file?.name
+          };
+        });
+        const _contents = await Promise.all(contents);
 
-      const poiPromise = data.pointsOfInterests.map(
-        async (item, parentIndex) => {
-          setValue(`pointsOfInterests[${parentIndex}].poiName`, item.poiName);
-          setValue(
-            `pointsOfInterests[${parentIndex}].description`,
-            item.description
-          );
-          setValue(`pointsOfInterests[${parentIndex}].isActive`, item.isActive);
-          setValue(`pointsOfInterests[${parentIndex}].id`, item.id);
-
-          if (
-            item.pointsOfInterestContents &&
-            Array.isArray(item.pointsOfInterestContents)
-          ) {
-            const contentPromises = item.pointsOfInterestContents.map(
-              async (content, index) => {
-                try {
-                  const response = await fetch(content?.path);
-                  const blob = await response.blob();
-                  const urlObj = new URL(content?.path);
-                  const fileName = urlObj.pathname.split('/').pop();
-                  const existingFile = new File([blob], fileName);
-
-                  setValue(
-                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`,
-                    existingFile?.name
-                  );
-                  setValue(
-                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.file`,
-                    existingFile
-                  );
-                  setValue(
-                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.id`,
-                    content?.id
-                  );
-                  setValue(
-                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
-                    content?.position
-                  );
-                  // setValue(
-                  //   `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`,
-                  //   content?.videoLink
-                  // );
-                } catch (error) {
-                  // toast.error('Image Loading Failed');
-                }
-              }
-            );
-
-            // Wait for all contentPromises to resolve before continuing
-            await Promise.all(contentPromises);
-          }
+        if (_contents.length > 0) {
+          _data.pointsOfInterestContents = _contents;
         }
+      }
+      return _data;
+    });
+
+    return await Promise.all(poiPromises);
+  };
+
+  const updateHandler = async (data) => {
+    try {
+      setIsLoading(true);
+      // update states
+      setLocationSetupId(data.id);
+      setCountryId(data?.country?.id);
+
+      setBasicFormValues(data);
+
+      if (data?.path) {
+        const existingFile = await pathToImageGenerate(data?.path);
+        setValue('locationImage.file', existingFile);
+      }
+
+      const transformedCity = {
+        label: `${data?.city?.cityName}(${data?.city?.cityCode})`,
+        value: data.city.id
+      };
+      setValue('cityId', transformedCity);
+
+      if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
+        setLocationTagSorts(data.locationTagSorts);
+      }
+
+      const pointsOfInterest = await handlePointsOfInterest(
+        data.pointsOfInterests
       );
-      await Promise.all(poiPromise);
-      setLoadingState((prev) => ({
-        ...prev,
-        pointsOfInterestContents: false
-      }));
+
+      setValue('pointsOfInterests', pointsOfInterest);
+    } catch (error) {
+      console.error('Error updating location:', error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -343,30 +339,12 @@ export const LocationSetup = () => {
     name: 'pointsOfInterests'
   });
 
-  const poiToggleHandler = () => {
-    setTogglePointOfInterest((addPoi) => !addPoi);
-
-    if (
-      singleLocationData
-        ? singleLocationData.pointsOfInterests.length === 0
-        : fields.length === 0
-    ) {
-      append({
-        poiName: '',
-        description: '',
-        isActive: true,
-        pointsOfInterestContents: [
-          {
-            file: null,
-            position: ''
-            // videoLink: ''
-          }
-        ]
-      });
-    }
-  };
-
-  const firstEmptyRow = [];
+  if (isLoading)
+    return (
+      <div className="w-100 h-100 min-vh-100 d-flex justify-content-center align-items-center">
+        <CustomLoading />
+      </div>
+    );
 
   return (
     <>
@@ -379,8 +357,8 @@ export const LocationSetup = () => {
         <CreateOrBackToList path="/location-list" type={'list'} />
       </div>
 
-      <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-        <Fragment>
+      <FormProvider {...methods}>
+        <form onSubmit={handleSubmit(onSubmit)}>
           <div ref={inputFormRef} />
 
           <div className="row">
@@ -392,16 +370,46 @@ export const LocationSetup = () => {
 
                 <div className="card-body">
                   <div className="form-validation">
-                    <div className="form-group mb-3 row col-lg-8">
-                      <CustomInput
-                        isRequired
-                        position="3/9"
-                        name="locationName"
-                        control={control}
-                        label="Location Name"
-                        placeholder="Enter location name"
-                        handleChange={handleCountryChange}
-                      />
+                    {/* <div className="form-group mb-3 row col-lg-8">
+                    <CustomInput
+                      isRequired
+                      position="3/9"
+                      name="locationName"
+                      control={control}
+                      label="Location Name"
+                      placeholder="Enter location name"
+                      handleChange={handleCountryChange}
+                    />
+                  </div> */}
+
+                    <div className="row col-lg-12">
+                      <div className="col-lg-6">
+                        <div className="form-group mb-3 row">
+                          <CustomInput
+                            isRequired
+                            position="4/8"
+                            name="locationName"
+                            control={control}
+                            label="Location Name"
+                            placeholder="Enter location name"
+                            handleChange={handleCountryChange}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="col-lg-6">
+                        <div className="form-group mb-3 row">
+                          <CustomInput
+                            isRequired
+                            position="4/8"
+                            name="locationCode"
+                            control={control}
+                            label="Location Code"
+                            placeholder="Enter location code"
+                            // handleChange={handleCountryChange}
+                          />
+                        </div>
+                      </div>
                     </div>
 
                     <div>
@@ -426,10 +434,14 @@ export const LocationSetup = () => {
                               control={control}
                               label="Location Country"
                               placeholder="Select Country"
-                              options={countryResponse?.map((item) => ({
-                                label: item?.name,
-                                value: item?.id
-                              }))}
+                              options={
+                                countryResponse?.length > 0
+                                  ? countryResponse?.map((item) => ({
+                                      label: item?.name,
+                                      value: item?.id
+                                    }))
+                                  : []
+                              }
                               handleChange={handleCountryChange}
                             />
                           </div>
@@ -578,67 +590,45 @@ export const LocationSetup = () => {
               </div>
             </div>
           </div>
-        </Fragment>
 
-        <Fragment>
           <div ref={inputFormRef} />
 
           <div className="card">
             <AppCardHeader
               className="border"
-              title={`${locationSetupId ? 'Update' : 'Create'} Point of Interest`}>
-              <div className="form-check form-switch">
-                <input
-                  onChange={poiToggleHandler}
-                  id="isActive"
-                  className="form-check-input"
-                  role="switch"
-                  type="checkbox"
-                  checked={togglePointOfInterest}
-                />
-              </div>
-            </AppCardHeader>
-
-            {/* fragment for points of interest */}
-
-            {togglePointOfInterest && (
-              <div className="form-group mb-3 row mt-2">
-                {loadingState.pointsOfInterestContents ? (
-                  <CustomLoader />
-                ) : (
-                  <PointsOfInterest
-                    setAddPoi={setTogglePointOfInterest}
-                    getValues={getValues}
-                    errors={errors}
-                    clearErrors={clearErrors}
-                    setError={setError}
-                    register={register}
-                    setValue={setValue}
-                    watch={watch}
-                    control={control}
-                    pointsOfInterests={firstEmptyRow}
-                  />
-                )}
-              </div>
-            )}
-          </div>
-        </Fragment>
-        <div className="form-group mb-3 row gap-2">
-          <div className="col-lg-8 ms-auto d-flex justify-content-end gap-1">
-            <CustomSubmit
-              isUpdateMood={locationSetupId}
-              isLoading={locationCreateLoading || locationUpdateLoading}
-              onReset={() => {
-                updateHandler(initialFormData);
-                !locationSetupId && setTogglePointOfInterest(false);
-              }}
-              onUpdate={() => {
-                navigate('/location-list');
-              }}
+              title={`${locationSetupId ? 'Update' : 'Create'} Point of Interest`}
             />
+
+            <div className="form-group mb-3 row mt-2">
+              <PointsOfInterest
+                control={control}
+                fields={fields}
+                append={append}
+                remove={remove}
+              />
+            </div>
           </div>
-        </div>
-      </form>
+
+          <div className="form-group mb-3 row gap-2">
+            <div className="col-lg-8 ms-auto d-flex justify-content-end gap-1">
+              <CustomSubmit
+                isUpdateMood={locationSetupId}
+                isLoading={locationCreateLoading || locationUpdateLoading}
+                onReset={() => {
+                  updateHandler(initialFormData);
+                  if (!locationSetupId) {
+                    reset(initialData);
+                  }
+                }}
+                disableButton={Object.keys(errors).length > 0}
+                onUpdate={() => {
+                  navigate('/location-list');
+                }}
+              />
+            </div>
+          </div>
+        </form>
+      </FormProvider>
     </>
   );
 };
