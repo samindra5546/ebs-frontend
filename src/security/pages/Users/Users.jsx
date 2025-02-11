@@ -6,7 +6,6 @@ import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
-import PasswordInputController from '../../../common/components/FormComponents/PasswordInputController';
 import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
@@ -74,20 +73,6 @@ const Users = () => {
       email: validateEmail()
         .required('Email is required')
         .max(200, 'Email should be less than 200 characters'),
-      password: yup
-        .string()
-        .trim()
-        .matches(
-          /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@#$!%^&*\-_=+(){}[\]|:;'"<>,.?\\/]).{8,}$/,
-          'Password must contain uppercase, lowercase, special charecter and must 8 charecter'
-        )
-        .when('$checkIfUpdating', (_, schema) =>
-          !userId
-            ? schema
-                .required('Password is required')
-                .max(200, 'Password should be less than 200 characters')
-            : schema.notRequired()
-        ),
       roleId: yup
         .number()
         .transform((p, o) => (o === '' ? null : p))
@@ -153,12 +138,6 @@ const Users = () => {
       inputProps: {
         type: 'email'
       }
-    },
-    {
-      name: 'password',
-      required: true,
-      hideField: !!userId,
-      controller: PasswordInputController
     },
     {
       label: 'Name',
