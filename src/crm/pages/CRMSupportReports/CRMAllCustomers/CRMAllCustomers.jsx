@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import moment from 'moment';
+import React, { useEffect, useState } from 'react';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilderWithExport from '../../../../common/components/FormComponents/FilterFormBuilderWithExport';
@@ -16,33 +17,43 @@ const CRMAllCustomers = () => {
   const { page, size, setSize, setPage, rollbackPageByRecords } =
     useUrlPagination();
 
+  const defaultValues = {
+    from: moment.utc().startOf('month').format('YYYY-MM-DDT00:00:00'),
+    to: moment().format('YYYY-MM-DDT23:59:59')
+  };
+
+  useEffect(() => {
+    const defaultParams = new URLSearchParams(defaultValues).toString();
+    setQueryFilters(defaultParams);
+  }, []);
+
   const searchFields = [
     {
       name: 'createDateFrom',
       controller: DatePickerController,
       inputProps: {
-        max: new Date().setHours(23, 59, 59, 999)
+        defaultValue: defaultValues?.from
       }
     },
     {
       name: 'createDateTo',
       controller: DatePickerController,
       inputProps: {
-        max: new Date().setHours(23, 59, 59, 999)
+        defaultValue: defaultValues?.to
       }
     },
     {
       name: 'lastActiveDateFrom',
       controller: DatePickerController,
       inputProps: {
-        max: new Date().setHours(23, 59, 59, 999)
+        defaultValue: defaultValues?.from
       }
     },
     {
       name: 'lastActiveDateTo',
       controller: DatePickerController,
       inputProps: {
-        max: new Date().setHours(23, 59, 59, 999)
+        defaultValue: defaultValues?.to
       }
     },
     {
