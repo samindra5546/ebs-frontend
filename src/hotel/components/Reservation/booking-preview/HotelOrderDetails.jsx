@@ -1,4 +1,14 @@
+import { pluralizeText } from '../../../../utilities/pluralizeText';
+
 export function HotelOrderDetails({ orderDetails = {} }) {
+  const roomWithLabel =
+    orderDetails?.noOfRooms +
+    ' ' +
+    pluralizeText({
+      baseText: 'Room',
+      listSize: orderDetails.noOfRooms
+    });
+
   return (
     <div className="table-responsive preview-table">
       <table className="table table-borderless table-information">
@@ -6,12 +16,14 @@ export function HotelOrderDetails({ orderDetails = {} }) {
           <tr className="title">
             <th>Product/Service</th>
             <th>Order summary</th>
-            <th className="number-field">Amount (BDT)</th>
+            <th className="number-field">
+              Amount ({orderDetails?.currencyCode})
+            </th>
           </tr>
 
           <tr>
             <td rowSpan={7}>Hotel</td>
-            <td>Rack rate (1 room)</td>
+            <td>Rack rate ({roomWithLabel})</td>
             <td className="number-field">
               {orderDetails?.totalRackRate || 'N/A'}
             </td>
@@ -19,7 +31,10 @@ export function HotelOrderDetails({ orderDetails = {} }) {
 
           <tr className="minus-row">
             <td>
-              Hotel offer <span className="hotel-offer-percentage">(64%)</span>
+              Hotel offer{' '}
+              <span>
+                ({Math.ceil(orderDetails?.totalHotelOfferPercentage)}%)
+              </span>
             </td>
             <td className="number-field">
               - {orderDetails?.totalHotelOfferAmount || 'N/A'}
@@ -27,7 +42,7 @@ export function HotelOrderDetails({ orderDetails = {} }) {
           </tr>
 
           <tr>
-            <td>Taxes and fees (1 room)</td>
+            <td>Taxes and fees ({roomWithLabel})</td>
             <td className="number-field">
               {orderDetails?.totalTaxesAndFees || 'N/A'}
             </td>
@@ -40,9 +55,12 @@ export function HotelOrderDetails({ orderDetails = {} }) {
 
           <tr className="minus-row">
             <td>
-              Hot deals <span className="coupon">(Ray 100)</span>
+              Hot deals{' '}
+              {orderDetails?.couponCode && (
+                <span className="coupon">({orderDetails?.couponCode})</span>
+              )}
             </td>
-            <td className="number-field coupon-discount-amount">
+            <td className="number-field">
               - {orderDetails?.couponDiscountAmount || 'N/A'}
             </td>
           </tr>

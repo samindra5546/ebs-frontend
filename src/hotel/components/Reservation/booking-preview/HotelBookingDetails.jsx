@@ -1,3 +1,6 @@
+import { formatDateWithDay } from '../../../../shared/utils/dateFormatter';
+import { pluralizeText } from '../../../../utilities/pluralizeText';
+
 export function HotelBookingDetails({ hotelDetails = {} }) {
   return (
     <div className="table-responsive">
@@ -13,21 +16,44 @@ export function HotelBookingDetails({ hotelDetails = {} }) {
           <tr>
             <td>
               {hotelDetails?.name && (
-                <p className="mb-0 lh-base">{hotelDetails?.name}</p>
+                <p className="m-0 mb-1 lh-base">{hotelDetails?.name}</p>
               )}
               {hotelDetails?.rating && (
-                <p className="mb-0 lh-base">{hotelDetails?.rating}</p>
+                <p className="m-0 mb-2 lh-base">{hotelDetails?.rating} Star</p>
               )}
               {hotelDetails?.email && (
-                <p className="mb-0 lh-base">{hotelDetails?.email}</p>
+                <a
+                  href={`mailto:${hotelDetails?.email}`}
+                  className="m-0 mb-1 lh-base">
+                  {hotelDetails?.email}
+                </a>
               )}
               {hotelDetails?.location && (
-                <p className="mb-0 lh-base">{hotelDetails?.location}</p>
+                <address className="m-0 lh-base">
+                  {hotelDetails?.location}
+                </address>
               )}
             </td>
-            <td>{hotelDetails?.checkInDate || 'N/A'}</td>
-            <td>{hotelDetails?.checkOutDate || 'N/A'}</td>
-            <td>{hotelDetails?.totalStay || 'N/A'}</td>
+            <td>
+              {hotelDetails?.checkInDate
+                ? formatDateWithDay(hotelDetails?.checkInDate)
+                : 'N/A'}
+            </td>
+            <td>
+              {hotelDetails?.checkOutDate
+                ? formatDateWithDay(hotelDetails?.checkOutDate)
+                : 'N/A'}
+            </td>
+            <td>
+              {hotelDetails?.noOfNights
+                ? hotelDetails?.noOfNights +
+                  ' ' +
+                  pluralizeText({
+                    baseText: 'Night',
+                    listSize: hotelDetails?.noOfNights
+                  })
+                : 'N/A'}
+            </td>
           </tr>
         </tbody>
       </table>

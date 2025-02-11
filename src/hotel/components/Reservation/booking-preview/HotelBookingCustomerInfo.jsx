@@ -11,8 +11,26 @@ export function HotelBookingCustomerInfo({ customerInfo = {} }) {
 
           <tr>
             <td>{customerInfo?.customerName || 'N/A'}</td>
-            <td>{customerInfo?.customerEmail || 'N/A'}</td>
-            <td>{customerInfo?.customerContact || 'N/A'}</td>
+            <td>
+              {customerInfo?.customerEmail ? (
+                <a
+                  href={`mailto:${customerInfo?.customerEmail}`}
+                  className="m-0 mb-1 lh-base">
+                  {customerInfo?.customerEmail}
+                </a>
+              ) : (
+                'N/A'
+              )}
+            </td>
+            <td>
+              {customerInfo?.customerContact ? (
+                <a href={`tel:${customerInfo?.customerContact}`}>
+                  {customerInfo?.customerContact}
+                </a>
+              ) : (
+                'N/A'
+              )}
+            </td>
           </tr>
         </tbody>
       </table>

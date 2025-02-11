@@ -22,37 +22,34 @@ const customerInfo = {
 const hotelInfo = {
   name: 'Royal Pearl Suites',
   location: 'Chittagong',
-  rating: '3 star',
+  rating: 3,
   email: 'royal@gmail.com',
-  checkInDate: 'Mon, 10 February, 2025',
-  checkOutDate: 'Tue, 11 February, 2025',
-  totalStay: '1 day'
+  checkInDate: '2025-02-20 00:00:00.0',
+  checkOutDate: '2025-02-22 00:00:00.0',
+  noOfNights: 1
 };
 
 const rooms = [
   {
+    name: 'Delux',
     type: 'Elite Suite',
     cancellationPolicy: 'Refundable',
     board: 'Breakfast Included',
-    specialRequest: null,
-    noOfAdults: 2,
-    noOfChild: 1
+    specialRequest: null
   },
   {
+    name: 'Delux',
     type: 'Sea view',
     cancellationPolicy: 'Non Refundable',
     board: 'Breakfast Included',
-    specialRequest: null,
-    noOfAdults: 1,
-    noOfChild: 2
+    specialRequest: null
   }
 ];
 
 const orderInfo = {
   product: 'Hotel',
-  formOfPayment: 'Online',
   noOfRooms: 1,
-  totalRackRate: '23716',
+  totalRackRate: 23716,
   // TODO: Need to see with ceil
   totalHotelOfferPercentage: 63.33,
   totalHotelOfferAmount: 15020,
@@ -64,18 +61,10 @@ const orderInfo = {
   grandTotal: 11259
 };
 
-// Maybe rich text
-const notesForTravellers = {
-  cancellationPolicy: 'Cancellation Policy',
-  childPolicy: 'Child Policy',
-  petPolicy: 'Pet Policy',
-  houseRules: 'House Rules '
-};
-
 const paymentDetails = {
   totalPaid: 11259,
   paymentMethodName: 'Bkash',
-  refundedAmount: 0
+  refundedAmount: null
 };
 
 export function HotelBookingPreview() {
@@ -83,38 +72,38 @@ export function HotelBookingPreview() {
     <div className="py-5">
       <div className="container">
         <div className="card">
-          <div className="card-body d-grid gap-3">
-            <div>
+          <div className="card-body booking-info-list">
+            <div className="booking-info-item">
               <HotelBookingPreviewTitle>Booking Info</HotelBookingPreviewTitle>
 
               <HotelBookingInfo bookingInfo={bookingInfo} />
             </div>
 
-            <div>
+            <div className="booking-info-item">
               <HotelBookingPreviewTitle>Customer Info</HotelBookingPreviewTitle>
 
               <HotelBookingCustomerInfo customerInfo={customerInfo} />
             </div>
 
-            <div>
+            <div className="booking-info-item">
               <HotelBookingPreviewTitle>Hotel Details</HotelBookingPreviewTitle>
 
               <HotelBookingDetails hotelDetails={hotelInfo} />
             </div>
 
-            <div>
+            <div className="booking-info-item">
               <HotelBookingPreviewTitle>Room Details</HotelBookingPreviewTitle>
 
               <HotelRoomDetails rooms={rooms} />
             </div>
 
-            <div>
+            <div className="booking-info-item">
               <HotelBookingPreviewTitle>Order Details</HotelBookingPreviewTitle>
 
               <HotelOrderDetails orderDetails={orderInfo} />
             </div>
 
-            <div>
+            <div className="booking-info-item">
               <HotelBookingPreviewTitle>
                 Payment Details
               </HotelBookingPreviewTitle>
