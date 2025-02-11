@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 $invoice-header-background-color: #efefef;
 $invoice-font-size-normal: 0.8rem;
 $invoice-font-size-sm: 0.7rem;
@@ -153,7 +155,7 @@ $invoice-font-weight-medium: 600;
     position: relative;
     background-image: linear-gradient(
       to right,
-      lighten($accent, 30%) 33%,
+      color.adjust($accent, $lightness: 30%) 33%,
       rgba(255, 255, 255, 0) 0%
     );
     background-position: bottom;
@@ -226,7 +228,7 @@ $invoice-font-weight-medium: 600;
                 border-top-right-radius: 10px;
               }
             }
-            
+
             & {
               margin-bottom: 10px;
             }

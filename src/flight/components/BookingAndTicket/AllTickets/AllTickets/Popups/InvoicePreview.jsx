@@ -25,7 +25,7 @@ const InvoicePreview = ({
     data: { data: reIssueInvoiceData = {} } = {}
   } = useQuery(
     [
-      `/api/AllTicket/GetInvoiceInfoForReissueByPassengerForUpdate/${parseInt(bookingInvoiceId)}`,
+      `/api/AllTicket/GetInvoiceInfoForReissueByPassengerForView/${parseInt(bookingInvoiceId)}`,
       bookingInvoiceId
     ],
     {
@@ -51,7 +51,7 @@ const InvoicePreview = ({
     data: { data: refundInvoiceData = {} } = {}
   } = useQuery(
     [
-      `/api/AllTicket/GetInvoiceInfoForRefundByPassengerForUpdate/${parseInt(bookingInvoiceId)}`,
+      `/api/AllTicket/GetInvoiceInfoForRefundByPassengerForView/${parseInt(bookingInvoiceId)}`,
       bookingInvoiceId
     ],
     {

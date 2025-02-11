@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 //customize bootstrap
 @import './bs-custom';
 
@@ -26,13 +28,13 @@ $dark_bg_lighter: #1e2a4a;
 /////////////////////////
 // Primary Light
 /////////////////////////
-$primary-light: lighten($primary, 25%);
-$secondary-light: lighten($secondary, 43%);
-$success-light: lighten($success, 30%);
-$warning-light: lighten($warning, 35%);
-$danger-light: lighten($danger, 20%);
-$info-light: lighten($info, 30%);
-$dark-light: lighten($dark, 50%);
+$primary-light: color.adjust($primary, $lightness: 25%);
+$secondary-light: color.adjust($secondary, $lightness: 43%);
+$success-light: color.adjust($success, $lightness: 30%);
+$warning-light: color.adjust($warning, $lightness: 35%);
+$danger-light: color.adjust($danger, $lightness: 20%);
+$info-light: color.adjust($info, $lightness: 30%);
+$dark-light: color.adjust($dark, $lightness: 50%);
 
 /////////////////////////
 // Opacity

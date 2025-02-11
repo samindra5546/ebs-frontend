@@ -14,7 +14,7 @@ const Roles = lazy(() => import('./pages/Role/Roles'));
 const Users = lazy(() => import('./pages/Users/Users'));
 const Modules = lazy(() => import('./pages/Module/Modules'));
 const Submodule = lazy(() => import('./pages/Submodule/Submodule'));
-const ChangePassword = lazy(() => import('./pages/Password/ChangePassword'));
+const UserProfile = lazy(() => import('./pages/UserProfile/UserProfile'));
 
 //#endregion
 
@@ -36,8 +36,8 @@ const SecurityRoutes = [
     element: <Users />
   },
   {
-    path: 'change-password',
-    element: <ChangePassword />
+    path: 'user-profile',
+    element: <UserProfile />
   },
   {
     path: 'role-wise-menu',

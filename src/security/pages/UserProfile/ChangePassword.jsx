@@ -1,47 +1,45 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
-import React, { Fragment, useState } from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
-import { AUTH_ADMIN_BASE_URL } from '../../../constants/ServerEndpoints';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import mutationToaster from '../../../flight/helpers/mutationToaster';
 import { removeFirebaseServiceWorker } from '../../../utilities/firebaseFcm';
 import {
   clearLocalStorage,
   getAccessToken,
   getRefreshToken
 } from '../../../utilities/localStorage';
-import useSecurityCreate from '../../hooks/useSecurityCreate';
+import encryptedSecurityAPI from '../../helpers/encryptedSecurityAPI';
 
-// change password form schema
-const passwordChangeSchema = yup
-  .object()
-  .shape({
-    oldPassword: yup.string().trim().required('Old password is required'),
-    newPassword: yup
-      .string()
-      .required('Please enter your password.')
-      .matches(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*[\]{}()?"\\,><':;|_~`=+-])[a-zA-Z\d!@#$%^&*[\]{}()?"\\,><':;|_~`=+-]{8,99}$/,
-        'Must contain at least 8 Characters, 1 Uppercase, 1 Lowercase, 1 Special Character, and 1 Number'
-      ),
-    confirmPassword: yup
-      .string()
-      .required('Please retype your password.')
-      .oneOf([yup.ref('newPassword')], 'Your passwords do not match.')
-  })
-  .required();
-
-// change password submit form
 const ChangePassword = () => {
   const [oldPasswordView, setOldPasswordView] = useState(false);
   const [newPasswordView, setNewPasswordView] = useState(false);
   const [confirmPasswordView, setConfirmPasswordView] = useState(false);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+
+  // change password form schema
+  const passwordChangeSchema = yup
+    .object()
+    .shape({
+      oldPassword: yup.string().trim().required('Old password is required'),
+      newPassword: yup
+        .string()
+        .required('Please enter your password.')
+        .matches(
+          /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*[\]{}()?"\\,><':;|_~`=+-])[a-zA-Z\d!@#$%^&*[\]{}()?"\\,><':;|_~`=+-]{8,99}$/,
+          'Must contain at least 8 Characters, 1 Uppercase, 1 Lowercase, 1 Special Character, and 1 Number'
+        ),
+      confirmPassword: yup
+        .string()
+        .required('Please retype your password.')
+        .oneOf([yup.ref('newPassword')], 'Your passwords do not match.')
+    })
+    .required();
+
   const {
     register,
     handleSubmit,
@@ -55,8 +53,8 @@ const ChangePassword = () => {
 
   const { mutate: logoutMutation } = useMutation(
     ({ refreshToken, accessToken }) =>
-      axios.post(
-        `${AUTH_ADMIN_BASE_URL}/api/Login/user-logout`,
+      encryptedSecurityAPI.post(
+        `/api/Login/UserLogout`,
         { refreshToken },
         {
           headers: {
@@ -78,15 +76,19 @@ const ChangePassword = () => {
     navigate('/login', { state: null });
   };
 
-  // mutation
   const { mutate: changePasswordMutation, isLoading: isPasswordLoading } =
-    useSecurityCreate({
-      endpoint: '/api/User/ChangeUserOwnPassword',
-      onSuccess: () => {
-        reset();
-        logoutHandler();
+    useMutation(
+      (payload) =>
+        mutationToaster(
+          encryptedSecurityAPI.post('/api/Login/ChangeUserOwnPassword', payload)
+        ),
+      {
+        onSuccess: () => {
+          reset();
+          logoutHandler();
+        }
       }
-    });
+    );
 
   const handleFormSubmit = ({ oldPassword = '', newPassword = '' }) => {
     changePasswordMutation({
@@ -98,11 +100,8 @@ const ChangePassword = () => {
   const oldPasswordValue = watch('oldPassword');
   const newPasswordValue = watch('newPassword');
   const confirmPasswordValue = watch('confirmPassword');
-
   return (
-    <Fragment>
-      <PageTitle activeMenu="Change Password" motherMenu="Profile" />
-
+    <div>
       <div className="card">
         <div className="card-header">
           <h4 className="card-title">Change your password</h4>
@@ -237,8 +236,9 @@ const ChangePassword = () => {
           </div>
         </div>
       </div>
-    </Fragment>
+    </div>
   );
 };
 
 export default ChangePassword;
+

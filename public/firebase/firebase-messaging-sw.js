@@ -25,21 +25,41 @@ self?.addEventListener('notificationclick', (event) => {
 });
 
 // Push event handling
+function getEventTypeByNotificationType(notificationType = '') {
+  switch (notificationType) {
+    case '144451':
+      return 'remove-active-session';
+
+    default:
+      return 'push-notification';
+  }
+}
+
 self.addEventListener('push', async (event) => {
   try {
-    const payload = event.data?.json();
-    if (!payload) return;
+    const fcmEventData = event.data?.json();
+    const notificationData = fcmEventData?.data;
+
+    if (!notificationData) return;
+    const notificationType = notificationData?.pushNotificationType?.toString();
+    const notificationEventType =
+      getEventTypeByNotificationType(notificationType);
 
     const clients = await self.clients.matchAll({
       type: 'window',
       includeUncontrolled: true
     });
+
     const sentClientIds = new Set();
     for (const client of clients) {
       try {
         if (client?.id && !sentClientIds.has(client.id)) {
-          client.postMessage({ type: 'push-notification', payload });
           sentClientIds.add(client.id);
+
+          client.postMessage({
+            type: notificationEventType,
+            payload: notificationData
+          });
         }
       } catch (clientError) {
         console.error(
@@ -47,6 +67,11 @@ self.addEventListener('push', async (event) => {
           clientError
         );
       }
+    }
+
+    if (notificationType == '144451' && !clients?.length) {
+      const cache = await caches.open('auth-event-cache');
+      await cache.put('remove-active-session', new Response('true'));
     }
   } catch (error) {
     console.error('Error handling push event:', error);

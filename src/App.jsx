@@ -17,10 +17,8 @@ import FlightAdminOutlet from './outlets/FlightAdminOutlet';
 import GreetingsAdminOutlet from './outlets/GreetingsAdminOutlet';
 import GroupFareAdminOutlet from './outlets/GroupFareAdminOutlet';
 import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
-import RequiredPassOutlet from './outlets/RequiredPassOutlet';
 import SecurityAdminOutlet from './outlets/SecurityAdminOutlet';
 import TourAdminOutlet from './outlets/TourAdminOutlet';
-import UnauthorizedOutlet from './outlets/UnauthorizedOutlet';
 import VisaAdminOutlet from './outlets/VisaAdminOutlet';
 import HotelAdminOutlet from './outlets/HotelAdminOutlet';
 
@@ -30,6 +28,7 @@ import AccountingRoutes from './accounting/AccountingRoutes';
 import AdminPanelRoutes from './adminPanel/AdminPanelRoutes';
 import AssetManagementRoutes from './assetManagement/AssetManagementRoutes';
 import CodRoutes from './cashOnDelivery/CodRoutes';
+import SetupAuthenticator from './common/pages/Auth/SetupAuthenticator';
 import CRMRoutes from './crm/CRMRoutes';
 import FlightRoutes from './flight/FlightRoutes';
 import GreetingsRoutes from './greetings/GreetingsRoutes';
@@ -61,26 +60,19 @@ const MainApp = () => {
         //auth
         {
           path: 'login',
-          element: <UnauthorizedOutlet />,
-          children: [
-            {
-              path: '',
-              element: <Login />
-            }
-          ]
+          element: <Login />
         },
 
         //change default password
         {
-          path: 'change-default-password',
-          element: <RequiredPassOutlet />,
-          children: [
-            //change default password
-            {
-              path: '',
-              element: <ChangeDefaultPassword />
-            }
-          ]
+          path: 'force-update-password',
+          element: <ChangeDefaultPassword />
+        },
+
+        //set default authenticator
+        {
+          path: 'force-update-authenticator',
+          element: <SetupAuthenticator />
         },
 
         // main layout

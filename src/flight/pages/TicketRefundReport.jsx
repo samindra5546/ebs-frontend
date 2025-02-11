@@ -1,16 +1,18 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import {
+  prettyDateTime,
   reportDateFormatter,
   timeFormatter
 } from '../../utilities/dateFormatter';
+import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
-import TicketRefundNestedView from '../components/Flight/TicketRefundNestedView';
 import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
@@ -18,6 +20,7 @@ import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
+import { commaDate, commaTime } from '../helpers/utilities';
 import ReportFilter from './ReportFilter';
 
 function TicketRefundReport() {
@@ -59,6 +62,21 @@ function TicketRefundReport() {
     }
   );
 
+  // getting flight type
+  const { data: { data: flightType = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForFlightTypes'
+  ]);
+
+  // getting platform type
+  const { data: { data: platformType = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForPlatformTypes'
+  ]);
+
+  // getting supplier
+  const { data: { data: suppliers = [] } = {} } = useQuery([
+    '/api/Supplier/DropdownForSuppliers'
+  ]);
+
   useEffect(() => {
     !!apiUrl && mutate();
   }, [page, size, mutate]);
@@ -68,7 +86,7 @@ function TicketRefundReport() {
   }, [allData?.data?.data]);
 
   const passengerLength = allData?.data?.data?.map(
-    (data) => data.passengerInfoList?.length
+    (data) => data?.passengerDetails?.length
   );
 
   const searchFields = [
@@ -89,19 +107,43 @@ function TicketRefundReport() {
       }
     },
     {
-      name: 'bookingId'
-    },
-    {
-      name: 'userId'
-    },
-    {
-      name: 'ticketNumber'
+      name: 'supplierPNR'
     },
     {
       name: 'airlinePNR'
     },
     {
-      name: 'supplierPNR'
+      name: 'bookingId'
+    },
+    {
+      name: 'ticketNumber'
+    },
+    {
+      name: 'userId'
+    },
+    {
+      name: 'supplier',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: suppliers
+      }
+    },
+    {
+      name: 'flightType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: flightType
+      }
+    },
+    {
+      name: 'platformType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: platformType
+      }
     }
   ];
 
@@ -143,10 +185,10 @@ function TicketRefundReport() {
                         <td></td>
                         <td colSpan={2}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={13}>Booking Info</td>
+                        <td colSpan={14}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
-                        <td colSpan={18}>Refund Info</td>
+                        <td colSpan={19}>Refund Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
                         <th rowSpan={3}>Transaction Date</th>
@@ -170,6 +212,7 @@ function TicketRefundReport() {
                         <th colSpan={2}>Booking</th>
                         <th colSpan={2}>Ticket Issue</th>
                         <th rowSpan={2}>Trip Type</th>
+                        <th rowSpan={2}>Platform Type</th>
                         <th colSpan={2}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
                         <th rowSpan={2}>Airline PNR</th>
@@ -178,8 +221,8 @@ function TicketRefundReport() {
                         <th rowSpan={2}>Flight Type</th>
                         <th rowSpan={2}>Total Stops</th>
                         <th rowSpan={2}>Total Segments</th>
-                        <th colSpan={2}>All Departures Without Segment</th>
-                        <th colSpan={2}>All Arrivals Without Segment</th>
+                        <th colSpan={2}>All Departures</th>
+                        <th colSpan={2}>All Arrivals</th>
                         <th rowSpan={2}>Carrier</th>
                         <th rowSpan={2}>Cabin Class</th>
                         <th rowSpan={2}>Booking Class</th>
@@ -204,8 +247,9 @@ function TicketRefundReport() {
                         <th rowSpan={2}>Special Coupon Code</th>
                         <th rowSpan={2}>Special Coupon Amount</th>
                         <th rowSpan={2}>Total Discount</th>
+                        <th rowSpan={2}>Service Charges</th>
+                        <th rowSpan={2}>Convenience Fees</th>
                         <th rowSpan={2}>Refund Penalty</th>
-                        <th rowSpan={2}>Refund Service Charges</th>
                         <th rowSpan={2}>Refund Amount</th>
                         <th rowSpan={2}>Refund Type</th>
                         <th rowSpan={2}>Reservation User</th>
@@ -227,10 +271,10 @@ function TicketRefundReport() {
                         {/* supplier info */}
                         <th>Supplier Name</th>
                         <th>Supplier Type</th>
-                        {/* All Departures Without segment */}
+                        {/* All Departures */}
                         <th>Date</th>
                         <th>Time</th>
-                        {/* All Arrivals Without segment */}
+                        {/* All Arrivals */}
                         <th>Date</th>
                         <th>Time</th>
                       </tr>
@@ -300,6 +344,9 @@ function TicketRefundReport() {
                                   {data?.tripType}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.platformType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
                                   {data?.supplierName}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
@@ -328,17 +375,17 @@ function TicketRefundReport() {
                                 </td>
 
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {reportDateFormatter(data?.departureDate)}
+                                  {commaDate(data?.departureDate)}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {timeFormatter(data?.departureDate)}
+                                  {commaTime(data?.departureDate)}
                                 </td>
 
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {reportDateFormatter(data?.arrivalDate)}
+                                  {commaDate(data?.arrivalDate)}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {timeFormatter(data?.arrivalDate)}
+                                  {commaTime(data?.arrivalDate)}
                                 </td>
 
                                 <td rowSpan={passengerLength[i] + 1}>
@@ -355,14 +402,121 @@ function TicketRefundReport() {
                                   className="text-end">
                                   {data?.ticketCount}
                                 </td>
-
-                                <TicketRefundNestedView
-                                  passengerDetails={
-                                    data?.passengerDetails || []
-                                  }
-                                  parentData={data}
-                                />
                               </tr>
+                              {data?.passengerDetails?.map(
+                                (passenger, index) => (
+                                  <tr
+                                    key={index + 1}
+                                    onClick={() => handleClick(i)}
+                                    className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
+                                    <td>{passenger?.ticketStatus}</td>
+                                    <td>{passenger?.eTicketNumber}</td>
+                                    <td>{passenger?.passengerName}</td>
+                                    <td>{passenger?.passengerType}</td>
+                                    <td>{passenger?.passengerMobile}</td>
+                                    <td>{passenger?.passengerEmail}</td>
+                                    <td>{passenger?.passengerPassport}</td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.basePurchasePrice)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.taxPurchasePrice)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.markupAmount)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.airFare)}
+                                    </td>
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.discountCode}
+                                      </td>
+                                    )}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.discountAmount)}
+                                    </td>
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.couponCode}
+                                      </td>
+                                    )}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.couponAmount)}
+                                    </td>
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.specialCouponCode}
+                                      </td>
+                                    )}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.specialCouponAmount
+                                      )}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.totalDiscount)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.serviceCharge)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.convenienceFees)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.refundPenalty)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.refundAmount)}
+                                    </td>
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.isVoid ? 'Void' : 'Refund'}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.reservationUserName}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.reconcileUserName}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.revenueUserName}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.transactionId}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {prettyDateTime(
+                                          data?.paymentDate,
+                                          true
+                                        )}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.paymentGateway}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td
+                                        rowSpan={passengerLength?.[i] + 1}
+                                        className="text-end">
+                                        {formatNum(data?.transactionAmount)}
+                                      </td>
+                                    )}
+                                  </tr>
+                                )
+                              )}
                             </Fragment>
                           ))}
                         </tbody>

@@ -1,10 +1,12 @@
+@use 'sass:color';
+
 //background for nav header
 @each $name, $color in $theme_backgrounds {
   [data-primary='#{$name}'] {
     @if $name != 'color_1' {
       --primary: #{$color};
-      --primary-hover: #{darken($color, 10)};
-      --primary-dark: #{darken($color, 30)};
+      --primary-hover: #{color.adjust($color, $lightness: -10%)};
+      --primary-hover: #{color.adjust($color, $lightness: -30%)};
       --rgba-primary-1: #{rgba($color, 0.1)};
       --rgba-primary-2: #{rgba($color, 0.2)};
       --rgba-primary-3: #{rgba($color, 0.3)};
@@ -22,7 +24,7 @@
   [data-secondary='#{$name}'] {
     @if $name != 'color_1' {
       --secondary: #{$color};
-      --secondary-dark: #{darken($color, 10)};
+      --secondary-dark: #{color.adjust($color, $lightness: -10%)};
     }
   }
 }

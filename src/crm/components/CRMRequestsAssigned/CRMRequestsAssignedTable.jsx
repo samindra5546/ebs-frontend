@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { CrmComponentCode } from '../../../constants/PermissionComponentCode';
@@ -70,7 +71,8 @@ const CRMRequestsAssignedTable = ({
     },
     {
       field: 'serviceName',
-      headerName: <>service</>
+      headerName: <>service</>,
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'supportTypeName',
@@ -94,7 +96,8 @@ const CRMRequestsAssignedTable = ({
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            View attachment<i className="fa-solid fa-arrow-up-right-from-square"></i>
+            View attachment{' '}
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
           <span>N/A</span>
@@ -124,6 +127,17 @@ const CRMRequestsAssignedTable = ({
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
+          <PermissionWrapper
+            componentCode={CrmComponentCode?.ViewSupportResponse}>
+            <Link to={`/crm-requests-assigned-me/response/${row?.supportId}`}>
+              <button
+                className="btn btn-secondary shadow btn-xs sharp me-1"
+                title="Support Response">
+                <i className="fa-solid fa-envelope"></i>
+              </button>
+            </Link>
+          </PermissionWrapper>
+
           <PermissionWrapper componentCode={CrmComponentCode?.HoldOn}>
             <button
               className="btn btn-primary shadow btn-xs sharp me-1"

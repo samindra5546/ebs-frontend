@@ -13,7 +13,10 @@ import TextAreaInputController from '../../common/components/FormComponents/Text
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { isBeforeCurrentDateTime } from '../../utilities/dateFormatter';
-import { validateNumber } from '../../utilities/validationUtils';
+import {
+  greaterThanZeroRegExp,
+  validateNumber
+} from '../../utilities/validationUtils';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import CouponTable from '../components/Flight/Coupon/CouponTable';
 import PaymentFormTable from '../components/Flight/Coupon/PaymentFormTable';
@@ -107,24 +110,32 @@ const Coupon = () => {
       .number()
       .typeError('The field cannot be left blank.')
       .required('The field cannot be left blank.')
-      .min(1, 'Must be greater than zero.')
-      .max(50, 'Must be lower than or equal 50 percent.')
-      .test({
-        name: 'is-decimal',
-        message: 'Should have at most two decimal places',
-        test: (val) => maxTwoDecimalPlaces(val)
-      }),
+      .test(
+        'greaterThanZero',
+        'Value must be greater than 0 and less than or equal to 50, with up to 2 decimal places',
+        (value) => {
+          return !!(
+            parseFloat(value) > 0 &&
+            parseFloat(value) <= 50 &&
+            greaterThanZeroRegExp?.exec(value)
+          );
+        }
+      ),
     maximumDiscountAmount: yup
       .number()
       .typeError('The field cannot be left blank.')
       .required('The field cannot be left blank.')
-      .min(1, 'Must be greater than zero.')
-      .max(20000, 'Must be lower than or equal 20000')
-      .test({
-        name: 'is-decimal',
-        message: 'Should have at most two decimal places',
-        test: (val) => maxTwoDecimalPlaces(val)
-      }),
+      .test(
+        'greaterThanZero',
+        'Value must be greater than 0 and less than or equal to 20000, with up to 2 decimal places',
+        (value) => {
+          return !!(
+            parseFloat(value) > 0 &&
+            parseFloat(value) <= 20000 &&
+            greaterThanZeroRegExp?.exec(value)
+          );
+        }
+      ),
     minimumSalesAmount: yup
       .number()
       .typeError('The field cannot be left blank.')
@@ -211,6 +222,7 @@ const Coupon = () => {
     control,
     reset,
     watch,
+    setValue,
     formState: { errors }
   } = useForm({
     mode: 'onChange',
@@ -473,6 +485,7 @@ const Coupon = () => {
                           watch={watch}
                           paymentMethodTypeData={paymentMethodOptions}
                           paymentMethodBankBinInfo={paymentMethodBankInfo}
+                          setValue={setValue}
                         />
                         {!!errors?.couponPaymentMethods?.root && (
                           <p className="text-danger mb-4 mx-2">
@@ -557,3 +570,4 @@ const Coupon = () => {
 };
 
 export default Coupon;
+
