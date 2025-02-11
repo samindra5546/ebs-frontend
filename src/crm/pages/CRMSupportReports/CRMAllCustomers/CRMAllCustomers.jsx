@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import moment from 'moment';
+import React, { useEffect, useState } from 'react';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilderWithExport from '../../../../common/components/FormComponents/FilterFormBuilderWithExport';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
@@ -15,7 +17,45 @@ const CRMAllCustomers = () => {
   const { page, size, setSize, setPage, rollbackPageByRecords } =
     useUrlPagination();
 
+  const defaultValues = {
+    from: moment.utc().startOf('month').format('YYYY-MM-DDT00:00:00'),
+    to: moment().format('YYYY-MM-DDT23:59:59')
+  };
+
+  useEffect(() => {
+    const defaultParams = new URLSearchParams(defaultValues).toString();
+    setQueryFilters(defaultParams);
+  }, []);
+
   const searchFields = [
+    {
+      name: 'createDateFrom',
+      controller: DatePickerController,
+      inputProps: {
+        defaultValue: defaultValues?.from
+      }
+    },
+    {
+      name: 'createDateTo',
+      controller: DatePickerController,
+      inputProps: {
+        defaultValue: defaultValues?.to
+      }
+    },
+    {
+      name: 'lastActiveDateFrom',
+      controller: DatePickerController,
+      inputProps: {
+        defaultValue: defaultValues?.from
+      }
+    },
+    {
+      name: 'lastActiveDateTo',
+      controller: DatePickerController,
+      inputProps: {
+        defaultValue: defaultValues?.to
+      }
+    },
     {
       name: 'customerId'
     },
@@ -35,20 +75,21 @@ const CRMAllCustomers = () => {
   const {
     data: { data: allCustomersData = {} } = {},
     isLoading: allCustomersLoading,
-    refetch: refetchallCustomers
+    refetch: refetchAllCustomers
   } = useQuery(
     [
       `/api/Report/GetAllCustomer?PageNumber=${page}&PageSize=${size}&${queryFilters}`
     ],
     {
+      enabled: !!queryFilters,
       onSuccess: ({ response = {} }) => {
         rollbackPageByRecords(response?.totalRecords);
       }
     }
   );
 
-  // download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  // download excel/CSV file handler
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
     keyValuePairs.forEach((pair) => {
@@ -80,7 +121,7 @@ const CRMAllCustomers = () => {
               show
               searchFields={searchFields}
               setQueryFilters={setQueryFilters}
-              reportDonwloadhandler={reportDonwloadhandler}
+              reportDonwloadhandler={reportDownloadHandler}
               disableButtons={isLoading}
             />
           </div>
@@ -93,7 +134,7 @@ const CRMAllCustomers = () => {
               setPage={setPage}
               size={size}
               setSize={setSize}
-              refetch={refetchallCustomers}
+              refetch={refetchAllCustomers}
             />
           </div>
         </div>

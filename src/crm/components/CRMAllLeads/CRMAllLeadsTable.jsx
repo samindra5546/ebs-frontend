@@ -4,7 +4,7 @@ import PermissionWrapper from '../../../common/components/AuthorizationComponent
 import { CrmComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 
 const CRMAllLeadsTable = ({ data, dataLoading, page, size }) => {
   const navigate = useNavigate();
@@ -41,6 +41,16 @@ const CRMAllLeadsTable = ({ data, dataLoading, page, size }) => {
     {
       field: 'phone',
       headerName: <>Phone Number</>
+    },
+    {
+      field: 'createdDate',
+      headerName: <>Created Date</>,
+      renderCell: ({ value }) => (
+        <>
+          {dateFormatter(value)} <span> - </span>
+          {timeFormatter(value)}
+        </>
+      )
     },
     {
       field: 'serviceInterest',
