@@ -38,6 +38,11 @@ const CRMAllTravelersTable = ({ data, dataLoading, page, size }) => {
       headerName: <>Phone Number</>
     },
     {
+      field: 'createdDate',
+      headerName: <>Created Date</>,
+      renderCell: ({ value }) => <>{dateFormatter(value)}</>
+    },
+    {
       field: 'nationality',
       headerName: <>Nationality</>
     },
