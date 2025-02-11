@@ -8,6 +8,7 @@ import { useUserContext } from '../../../context/UserProvider';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
+import { handleNumberInput } from '../../../flight/helpers/utilities';
 import logo from '../../../images/logo/logo-new.svg';
 import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import {
@@ -195,6 +196,7 @@ const Login = () => {
                           name="val-otp"
                           placeholder="Enter OTP"
                           {...otpRegister('otp')}
+                          onKeyDown={() => handleNumberInput()}
                         />
                         <button
                           type="submit"
