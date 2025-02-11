@@ -18,12 +18,8 @@ const CRMAllTravelers = () => {
     useUrlPagination();
 
   const defaultValues = {
-    createDateFrom: moment
-      .utc()
-      .startOf('month')
-      .format('YYYY-MM-DDT00:00:00')
-      .concat('Z'),
-    createDateTo: moment.utc().format('YYYY-MM-DDT23:59:59').concat('Z')
+    createDateFrom: moment.utc().startOf('month').format('YYYY-MM-DDT00:00:00'),
+    createDateTo: moment.utc().format('YYYY-MM-DDT23:59:59')
   };
 
   useEffect(() => {
