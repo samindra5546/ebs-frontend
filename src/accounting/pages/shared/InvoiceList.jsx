@@ -47,7 +47,7 @@ import {
 import { postingKeyTypes } from '../../utils/constants';
 // import formatDate from '../../utils/formatDate';
 import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
-import amountFormatter from '../../utils/other-text';
+import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -597,13 +597,36 @@ export default function InvoiceList() {
     errorMessageHandler
   );
 
+  // bulk delete
+  const { mutate: handleBulkDelete, isLoading: bulkDeleteLoading } = usePost(
+    API.BulkDelete,
+    (msg) => {
+      notifySuccess(msg);
+      // setPostDate([]);
+      uncheckCheckbox();
+      refetch();
+    },
+    errorMessageHandler
+  );
+
   const handleBulkDeleteTransaction = async () => {
     if (!postData?.length) {
       notifyError('At least one transaction must be selected!');
       return;
     }
-    console.log(postData);
-    // invoicePostMutate(postData);
+
+    const formData = data.data.data
+      .filter((item) =>
+        postData.some((post) => post.transNo === item.documentNumber)
+      )
+      .map((item) => item.id);
+    // console.log(formData);
+
+    const confirmation = await checkForConfirmation();
+    if (confirmation) handleBulkDelete(formData);
+    else return;
+
+    // handleBulkDelete(formData);
   };
 
   function isUserAllowedToDelete() {
