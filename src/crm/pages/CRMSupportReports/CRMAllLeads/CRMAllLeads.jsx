@@ -21,8 +21,8 @@ const CRMAllLeads = () => {
   const navigate = useNavigate();
 
   const defaultValues = {
-    from: moment.utc().startOf('month').format('YYYY-MM-DDT00:00:00'),
-    to: moment().format('YYYY-MM-DDT23:59:59')
+    createDateFrom: moment.utc().startOf('month').format('YYYY-MM-DDT00:00:00'),
+    createDateTo: moment.utc().format('YYYY-MM-DDT23:59:59')
   };
 
   useEffect(() => {
@@ -35,14 +35,14 @@ const CRMAllLeads = () => {
       name: 'createDateFrom',
       controller: DatePickerController,
       inputProps: {
-        defaultValue: defaultValues?.from
+        defaultValue: defaultValues?.createDateFrom
       }
     },
     {
       name: 'createDateTo',
       controller: DatePickerController,
       inputProps: {
-        defaultValue: defaultValues?.to
+        defaultValue: defaultValues?.createDateTo
       }
     },
     {
