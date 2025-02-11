@@ -58,7 +58,8 @@ const orderInfo = {
   couponCode: 'Ray150',
   couponDiscountAmount: 500,
   convenienceFee: 758,
-  grandTotal: 11259
+  grandTotal: 11259,
+  currencyCode: 'BDT'
 };
 
 const paymentDetails = {
@@ -116,3 +117,4 @@ export function HotelBookingPreview() {
     </div>
   );
 }
+
