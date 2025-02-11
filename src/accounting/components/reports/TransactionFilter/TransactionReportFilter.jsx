@@ -43,6 +43,10 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   const { data: { data: dataSourceOptions = [] } = {} } = useGET(
     API.DATA_SOURCES_DD
   );
+  const dataSourceDropdown = dataSourceOptions?.map((item) => ({
+    name: item?.name,
+    id: item?.id
+  }));
 
   const userDropDown = usersData?.map((item) => ({
     name: item?.name,
@@ -258,7 +262,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
       label: 'Data Source',
       dataLabel: 'name',
       dataValue: 'id',
-      options: dataSourceOptions?.data
+      options: dataSourceDropdown
     }
   ];
 

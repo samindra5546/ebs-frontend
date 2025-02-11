@@ -418,9 +418,57 @@ const TransactionReports = () => {
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
+  function mapQueryStringToFormData(queryString) {
+    const params = new URLSearchParams(queryString);
+
+    let formData = {
+      isPosted: null,
+      voucherCategoryIds: [],
+      transactionNo: null,
+      moduleWiseTransactionId: null,
+      financialyearId: null,
+      userId: null,
+      fromDate: null,
+      toDate: null
+    };
+
+    params.forEach((value, key) => {
+      if (key === 'voucherCategoryIds') {
+        formData.voucherCategoryIds.push(Number(value));
+      } else if (
+        key === 'userId' ||
+        // key === 'transactionNo' ||
+        key === 'moduleWiseTransactionId' ||
+        key === 'financialyearId' ||
+        key === 'dataSource'
+      ) {
+        formData[key] = Number(value);
+      } else if (
+        key.toLowerCase() === 'isposted' ||
+        key.toLowerCase() === 'postingstatus'
+      ) {
+        formData.isPosted =
+          value === 'both' ? null : value.toLowerCase() === 'true';
+      } else if (key.toLowerCase() === 'fromdate') {
+        formData.fromDate = value;
+      } else if (key.toLowerCase() === 'todate') {
+        formData.toDate = value;
+      } else {
+        formData[key] = value;
+      }
+    });
+
+    return formData;
+  }
+
   const handleExport = () => {
+    console.log(mapQueryStringToFormData(query));
     const fileName = 'Transaction Report';
-    downloadExcel(API.TransactionReport, {}, fileName);
+    downloadExcel(
+      API.TransactionReport,
+      mapQueryStringToFormData(query),
+      fileName
+    );
   };
 
   const handleAccordion0Toggle = () => {
@@ -526,7 +574,7 @@ const TransactionReports = () => {
                       <button
                         onClick={handleExport}
                         className={`btn btn-info shadow sharp me-1`}
-                        disabled={true}>
+                        disabled={excelLoading}>
                         <SiMicrosoftexcel className="fs-3" />
                       </button>
                     </CommonTooltip>

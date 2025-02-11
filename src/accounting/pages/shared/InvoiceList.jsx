@@ -749,14 +749,14 @@ export default function InvoiceList() {
               {hasViewPermission ? (
                 <div>
                   {hasPostingPermission && (
-                    <div className="position-relative">
+                    <div className="position-relative d-flex justify-content-end gap-3">
                       {key === unPostedTab && (
                         <Button
                           disabled={!isUserAllowedToDelete()}
                           // disabled={invoicePostLoading}
                           variant="danger"
-                          className={'position-absolute'}
-                          style={{ right: '5rem', top: -3 }}
+                          // className={'position-absolute'}
+                          // style={{ right: '5rem', top: -3 }}
                           onClick={handleBulkDeleteTransaction}>
                           Delete
                         </Button>
@@ -766,8 +766,8 @@ export default function InvoiceList() {
                         <Button
                           disabled={invoicePostLoading}
                           variant="success"
-                          className={'position-absolute'}
-                          style={{ right: 2, top: -3 }}
+                          // className={'position-absolute'}
+                          // style={{ right: 2, top: -3 }}
                           onClick={_handlePostTransaction}>
                           Post
                         </Button>

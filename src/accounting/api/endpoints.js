@@ -154,7 +154,7 @@ export const API = {
   CurrencyExport: `${ApiPrefix}/CurrencyInformation/ExportExcel`,
   CurrencyRateExport: `${ApiPrefix}/CurrencyRateRateInformation/ExportExcel`,
   FinancialExport: `${ApiPrefix}/FinancialYear/ExportExcel`,
-  TransactionReport: `${ApiPrefix}/Transaction/GetAllTransactionExportExcel`,
+  TransactionReport: `${ApiPrefix}/Transaction/ModuleWiseTransactionExportExcel`,
   AllTransactionExport: `${ApiPrefix}/Transaction/GetAllTransactionExportExcel`,
   AllReviewExport: `${ApiPrefix}/Transaction/GetAllReviewExportExcel`,
   PostedVoucherExport: `${ApiPrefix}/Transaction/PostedVoucherExportExcel`,
