@@ -7,10 +7,10 @@ import { HotelOrderDetails } from './HotelOrderDetails';
 import { HotelPaymentDetailsInfo } from './HotelPaymentDetailsInfo';
 
 const bookingInfo = {
-  id: 'HB202502092H2CQB',
+  bookingNumber: 'HB202502092H2CQB',
   // TODO: Need to format
-  date: '09-02-2025, Sun',
-  status: 'Paid'
+  bookingDate: '2025-02-11 04:09:34.733868',
+  bookingStatus: 'Paid'
 };
 
 const customerInfo = {

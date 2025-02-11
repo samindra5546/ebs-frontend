@@ -10,9 +10,9 @@ export function HotelBookingInfo({ bookingInfo = {} }) {
           </tr>
 
           <tr>
-            <td className="fw-bold">{bookingInfo?.id || 'N/A'}</td>
-            <td>{bookingInfo?.date || 'N/A'}</td>
-            <td>{bookingInfo?.status || 'N/A'}</td>
+            <td className="fw-bold">{bookingInfo?.bookingNumber || 'N/A'}</td>
+            <td>{bookingInfo?.bookingDate || 'N/A'}</td>
+            <td>{bookingInfo?.bookingStatus || 'N/A'}</td>
           </tr>
         </tbody>
       </table>
