@@ -1,3 +1,5 @@
+import { formatDateWithDay } from '../../../../shared/utils/dateFormatter';
+
 export function HotelBookingInfo({ bookingInfo = {} }) {
   return (
     <div className="table-responsive">
@@ -11,7 +13,11 @@ export function HotelBookingInfo({ bookingInfo = {} }) {
 
           <tr>
             <td className="fw-bold">{bookingInfo?.bookingNumber || 'N/A'}</td>
-            <td>{bookingInfo?.bookingDate || 'N/A'}</td>
+            <td>
+              {bookingInfo?.bookingDate
+                ? formatDateWithDay(bookingInfo?.bookingDate)
+                : 'N/A'}
+            </td>
             <td>{bookingInfo?.bookingStatus || 'N/A'}</td>
           </tr>
         </tbody>
@@ -19,3 +25,4 @@ export function HotelBookingInfo({ bookingInfo = {} }) {
     </div>
   );
 }
+
