@@ -128,7 +128,8 @@ function bookingDetailsDTO({ data }) {
     paymentMethodName: priceSummary?.paymentMethod,
     refundAmount: priceSummary?.refundAmount,
     transactionId: priceSummary?.transactionId,
-    currencyCode: priceSummary?.currencyCode
+    currencyCode: priceSummary?.currencyCode,
+    cancellationChargeAmount: priceSummary?.cancellationChargeAmount
   };
 
   return {

@@ -12,6 +12,9 @@ export function HotelPaymentDetailsInfo({ paymentDetails = {} }) {
             <th className="text-end">
               Refund Amount ({paymentDetails?.currencyCode})
             </th>
+            <th className="text-end">
+              Cancellation Charge ({paymentDetails?.currencyCode})
+            </th>
           </tr>
 
           <tr>
@@ -20,6 +23,9 @@ export function HotelPaymentDetailsInfo({ paymentDetails = {} }) {
             <td className="text-end">{paymentDetails?.totalPaid || 'N/A'}</td>
             <td className="text-end">
               {paymentDetails?.refundAmount || 'N/A'}
+            </td>
+            <td className="text-end">
+              {paymentDetails?.cancellationChargeAmount || 'N/A'}
             </td>
           </tr>
         </tbody>
