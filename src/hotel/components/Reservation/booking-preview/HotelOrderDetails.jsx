@@ -37,7 +37,7 @@ export function HotelOrderDetails({ orderDetails = {} }) {
               </span>
             </td>
             <td className="number-field">
-              - {orderDetails?.totalHotelOfferAmount || 'N/A'}
+              {orderDetails?.totalHotelOfferAmount || 'N/A'}
             </td>
           </tr>
 
@@ -61,7 +61,7 @@ export function HotelOrderDetails({ orderDetails = {} }) {
               )}
             </td>
             <td className="number-field">
-              - {orderDetails?.couponDiscountAmount || 'N/A'}
+              {orderDetails?.couponDiscountAmount || 'N/A'}
             </td>
           </tr>
 
@@ -83,3 +83,4 @@ export function HotelOrderDetails({ orderDetails = {} }) {
     </div>
   );
 }
+
