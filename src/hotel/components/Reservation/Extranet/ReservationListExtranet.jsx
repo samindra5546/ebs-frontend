@@ -6,7 +6,8 @@ import { CustomTable } from '../../../../shared/components/table/CustomTable';
 import {
   DownloadAction,
   EditAction,
-  TableCellLargeText
+  TableCellLargeText,
+  ViewAction
 } from '../../../../shared/components/table/CustomTableActions';
 
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
@@ -27,9 +28,8 @@ import { formatDateOnly } from '../../../../utilities/dateFormatter';
 import { formatAdultCount } from '../../../../utilities/formatAdultCount';
 import { formatChildCount } from '../../../../utilities/formatChildCount';
 import { ReservationModal } from './ReservationModal';
-import { OverlayTrigger, Table, Tooltip } from 'react-bootstrap';
-import { pluralizeText } from '../../../../utilities/pluralizeText';
-import { HotelBookingPreview } from '../booking-preview/HotelBookingPreview';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { HotelBookingDetailsModal } from './HotelBookingDetailsModal';
 
 // Map each booking status to a specific color class
 const BOOKING_STATUS_COLOR = {
@@ -40,29 +40,6 @@ const BOOKING_STATUS_COLOR = {
   'Cancel Requested': 'badge rounded-pill bg-info',
   Refunded: 'badge rounded-pill bg-primary'
 };
-
-const rooms = [
-  {
-    name: 'Master Suite',
-    noOfRooms: 2,
-    maximumOccupancy: 4
-  },
-  {
-    name: 'Sea view',
-    noOfRooms: 1,
-    maximumOccupancy: 2
-  },
-  {
-    name: 'Hill view',
-    noOfRooms: 1,
-    maximumOccupancy: 1
-  },
-  {
-    name: 'Master Suite Master Suite',
-    noOfRooms: 2,
-    maximumOccupancy: 4
-  }
-];
 
 const ReservationListAdmin = () => {
   const [bookingData, setBookingData] = useState(null);
@@ -77,6 +54,7 @@ const ReservationListAdmin = () => {
   const [bookingDateSelected, setBookingDateSelected] = useState(null);
   const [inquiryDateSelected, setInquiryDateSelected] = useState(null);
   const [SearchValues, setSearchValues] = useState(null);
+  const [selectedBookingId, setSelectedBookingId] = useState(null);
 
   /*const {
     handleSubmit: handleSearchSubmit,
@@ -103,11 +81,20 @@ const ReservationListAdmin = () => {
     });
   };
 
+  const { data: bookingDetailsData } = useGetQuery(
+    ['bookingDetailsData'],
+    `/bookings/${selectedBookingId}`,
+    {
+      enabled: !!selectedBookingId
+    }
+  );
+
   const bookingListAction = (row) => {
     const { bookingStatus } = row.original;
 
     return (
       <div className="d-flex gap-1 justify-content-start">
+        <ViewAction onCLick={() => setSelectedBookingId(row.original.id)} />
         {bookingStatus && String(bookingStatus)?.toLowerCase() == 'paid' && (
           <DownloadAction
             label="Download invoice"
@@ -490,7 +477,9 @@ const ReservationListAdmin = () => {
     }
   ];
 
-  console.log({ bookingData });
+  function handleCloseBookingDetailsModal() {
+    setSelectedBookingId(null);
+  }
 
   return (
     <Fragment>
@@ -499,9 +488,6 @@ const ReservationListAdmin = () => {
         motherMenu="Hotel Service"
         pageContent={'Reservation List : Reservation'}
       />
-
-      {/* TODO: Must need remove, before merge  */}
-      <HotelBookingPreview />
 
       <CustomTable
         serverPagination
@@ -522,6 +508,14 @@ const ReservationListAdmin = () => {
           editDataId={editDataId}
           setEditDataId={setEditDataId}
           fetchSearchResults={fetchSearchResults}
+        />
+      )}
+
+      {!!selectedBookingId && bookingDetailsData && (
+        <HotelBookingDetailsModal
+          showBookingDetailsModal={!!selectedBookingId}
+          onCloseBookingDetailsModal={handleCloseBookingDetailsModal}
+          bookingDetailsData={bookingDetailsData}
         />
       )}
     </Fragment>
