@@ -44,6 +44,11 @@ const TransactionReportsTable = ({
         accessorKey: 'voucherCategoryName'
       },
       {
+        header: 'Reference No',
+        accessorKey: 'referenceNumber',
+        enableSorting: false
+      },
+      {
         header: 'Document Date',
         accessorKey: 'transDate',
         cell: ({ getValue }) => <>{dateFormatterUTC(getValue())}</>,
@@ -67,7 +72,12 @@ const TransactionReportsTable = ({
         accessorKey: 'total',
         cell: ({ getValue }) => amountFormatter(getValue() || ''),
         enableSorting: false
-      }
+      },
+      {
+        header: 'Data Source',
+        accessorKey: 'dataSourceName',
+        enableSorting: false
+      },
     ],
     [size, page]
   );

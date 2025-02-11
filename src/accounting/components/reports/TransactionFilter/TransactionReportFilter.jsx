@@ -39,6 +39,11 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
     '/api/User/DropdownForUsers'
   );
 
+  //.........getting users data.........//
+  const { data: { data: dataSourceOptions = [] } = {} } = useGET(
+    API.DATA_SOURCES_DD
+  );
+
   const userDropDown = usersData?.map((item) => ({
     name: item?.name,
     id: item?.id
@@ -77,8 +82,10 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
     isPosted: '',
     postingStatus: '',
     voucherCategoryIds: [],
-    userId: '',
-    transactionNo: ''
+    userId: null,
+    transactionNo: '',
+    referenceNumber: '',
+    dataSource: null
   };
 
   const handleSelection = (data) => {
@@ -238,6 +245,20 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
       label: 'To Date',
       name: 'toDate',
       type: 'datePicker'
+    },
+    {
+      type: 'text',
+      name: 'referenceNumber',
+      label: 'Reference No.',
+      placeholder: 'Enter Reference No.'
+    },
+    {
+      type: 'searchableDropdown',
+      name: 'dataSource',
+      label: 'Data Source',
+      dataLabel: 'name',
+      dataValue: 'id',
+      options: dataSourceOptions?.data
     }
   ];
 

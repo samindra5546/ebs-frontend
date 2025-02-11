@@ -171,13 +171,13 @@ export default function InvoiceList() {
 
   //table heading
   const headings = [
-    { label: 'Document Number', className: 'w-25', key: 'documentNumber' },
+    { label: 'Document Number', key: 'documentNumber' },
     {
       label: 'Document Date',
-      className: 'w-25',
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
     },
+    { label: 'Reference No', key: 'referenceNumber' },
     // {
     //   label: 'TXN Date',
     //   className: 'w-25',
@@ -186,11 +186,11 @@ export default function InvoiceList() {
     // },
     {
       label: 'Amount',
-      className: 'w-25',
       key: 'total',
       render: (value) => amountFormatter(value)
     },
-    { label: 'Entry User', className: 'w-25', key: 'entryBy' },
+    { label: 'Entry User', key: 'entryBy' },
+    { label: 'Data Source', key: 'dataSourceName' },
     {
       label: (
         <Form.Check
@@ -210,7 +210,6 @@ export default function InvoiceList() {
           // }}
         />
       ),
-      className: 'w-25',
       key: 'id',
       render: (value, item) => {
         return (
@@ -598,6 +597,21 @@ export default function InvoiceList() {
     errorMessageHandler
   );
 
+  const handleBulkDeleteTransaction = async () => {
+    if (!postData?.length) {
+      notifyError('At least one transaction must be selected!');
+      return;
+    }
+    console.log(postData);
+    // invoicePostMutate(postData);
+  };
+
+  function isUserAllowedToDelete() {
+    const params = new URLSearchParams(searchValues);
+    const userId = params.get('userId');
+    return userData?.id === Number(userId);
+  }
+
   const _handlePostTransaction = async () => {
     if (!postData?.length) {
       notifyError('At least one transaction must be selected!');
@@ -671,6 +685,7 @@ export default function InvoiceList() {
 
   const getSearchValues = (queryString) => {
     // console.log(`${baseURL}?${queryString}`);
+    setSearchValues(queryString);
     setSearchURL(`${baseURL}?${queryString}`);
     // if (hasOnlyInitialFromDateAndToDate(data)) setSearchValues({});
     // else setSearchValues(parseQueryString(data) ?? {});
@@ -735,6 +750,18 @@ export default function InvoiceList() {
                 <div>
                   {hasPostingPermission && (
                     <div className="position-relative">
+                      {key === unPostedTab && (
+                        <Button
+                          disabled={!isUserAllowedToDelete()}
+                          // disabled={invoicePostLoading}
+                          variant="danger"
+                          className={'position-absolute'}
+                          style={{ right: '5rem', top: -3 }}
+                          onClick={handleBulkDeleteTransaction}>
+                          Delete
+                        </Button>
+                      )}
+
                       {key === unPostedTab && (
                         <Button
                           disabled={invoicePostLoading}
