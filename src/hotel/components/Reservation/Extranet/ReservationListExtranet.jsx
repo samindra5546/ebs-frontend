@@ -41,6 +41,15 @@ const BOOKING_STATUS_COLOR = {
   Refunded: 'badge rounded-pill bg-primary'
 };
 
+const BookingStatus = Object.freeze({
+  UNPAID: 'Unpaid',
+  PAID: 'Paid',
+  FAILED: 'Failed',
+  CANCELLED: 'Cancelled',
+  CANCEL_REQUESTED: 'Cancel Requested',
+  REFUNDED: 'Refunded'
+});
+
 const ReservationListAdmin = () => {
   const [bookingData, setBookingData] = useState(null);
   const [editDataId, setEditDataId] = useState(null);
@@ -95,7 +104,7 @@ const ReservationListAdmin = () => {
     return (
       <div className="d-flex gap-1 justify-content-start">
         <ViewAction onCLick={() => setSelectedBookingId(row.original.id)} />
-        {bookingStatus && String(bookingStatus)?.toLowerCase() == 'paid' && (
+        {bookingStatus && bookingStatus === BookingStatus.PAID && (
           <DownloadAction
             label="Download invoice"
             onCLick={() => handleDownloadInvoice(row.original.id)}
@@ -103,11 +112,10 @@ const ReservationListAdmin = () => {
           />
         )}
         <EditAction onCLick={() => EditRoomRate(row.original)} />
-        {bookingStatus === 'Cancel Requested' && (
+        {bookingStatus === BookingStatus.CANCEL_REQUESTED && (
           <CancelActionComponent data={row.original} />
         )}
-        {(row.original.isCustomerEmailFailed === true ||
-          row.original.isSupplierEmailFailed === true) && (
+        {bookingStatus && bookingStatus === BookingStatus.PAID && (
           <EmailActionComponent data={row.original} />
         )}
       </div>
