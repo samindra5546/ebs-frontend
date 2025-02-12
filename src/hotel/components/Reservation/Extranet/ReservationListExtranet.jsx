@@ -90,20 +90,21 @@ const ReservationListAdmin = () => {
     });
   };
 
-  const { data: bookingDetailsData } = useGetQuery(
-    ['bookingDetailsData'],
-    `/bookings/${selectedBookingId}`,
-    {
+  const { data: bookingDetailsData, isFetching: isBookingDetailsDataFetching } =
+    useGetQuery(['bookingDetailsData'], `/bookings/${selectedBookingId}`, {
       enabled: !!selectedBookingId
-    }
-  );
+    });
 
   const bookingListAction = (row) => {
     const { bookingStatus } = row.original;
 
     return (
       <div className="d-flex gap-1 justify-content-start">
-        <ViewAction onCLick={() => setSelectedBookingId(row.original.id)} />
+        <ViewAction
+          onCLick={() => setSelectedBookingId(row.original.id)}
+          disabled={isBookingDetailsDataFetching}
+        />
+
         {bookingStatus && bookingStatus === BookingStatus.PAID && (
           <DownloadAction
             label="Download invoice"
@@ -111,10 +112,13 @@ const ReservationListAdmin = () => {
             disabled={bookingInvoiceMutateLoading}
           />
         )}
+
         <EditAction onCLick={() => EditRoomRate(row.original)} />
+
         {bookingStatus === BookingStatus.CANCEL_REQUESTED && (
           <CancelActionComponent data={row.original} />
         )}
+
         {/* TODO: Need to discuss  */}
         {bookingStatus && bookingStatus === BookingStatus.PAID && (
           <EmailActionComponent data={row.original} />
