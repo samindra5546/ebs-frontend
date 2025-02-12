@@ -156,7 +156,6 @@ const Journals = ({
     transDate:
       !!transDate?.data?.lastOpenDate && new Date(transDate?.data?.lastOpenDate)
   };
-  
 
   const {
     handleSubmit,
@@ -940,7 +939,9 @@ const Journals = ({
             }),
             // reconGlId: null,
             glIndicatorId:
-              details?.glIndicatorId && !isNaN(parseInt(details?.glIndicatorId))
+              details?.glIndicatorId &&
+              !isNaN(parseInt(details?.glIndicatorId)) &&
+              parseInt(details?.glIndicatorId) >= 1
                 ? parseInt(details?.glIndicatorId)
                 : null,
             cpc: details?.cpc,
@@ -1003,7 +1004,7 @@ const Journals = ({
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
         cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes,proceed'
+        confirmButtonText: 'Yes, proceed'
       }).then((result) => {
         if (result.isConfirmed) {
           return submitHandler(data);
@@ -1643,10 +1644,10 @@ const Journals = ({
     setValue(`transactionDetailsGlobals.${index}.cpc`, '', {
       shouldDirty: true
     });
-    setValue(`transactionDetailsGlobals.${index}.drAmount`, 0, {
+    setValue(`transactionDetailsGlobals.${index}.drAmount`, null, {
       shouldDirty: true
     });
-    setValue(`transactionDetailsGlobals.${index}.crAmount`, 0, {
+    setValue(`transactionDetailsGlobals.${index}.crAmount`, null, {
       shouldDirty: true
     });
     setValue(`transactionDetailsGlobals.${index}.accParticular`, '', {
@@ -2103,7 +2104,7 @@ const Journals = ({
                               // Show paymentMode, referenceNumber, and common fields for KZ
                               return (
                                 field?.name === 'paymentMode' ||
-                                field?.name === 'referenceNumber' ||
+                                // field?.name === 'referenceNumber' ||
                                 !['purchaseOrderNumber'].includes(field?.name)
                               );
                             } else if (
@@ -2113,7 +2114,8 @@ const Journals = ({
                               // Show purchaseOrderNumber and common fields for KA or KR
                               return (
                                 field?.name === 'purchaseOrderNumber' ||
-                                !['paymentMode', 'referenceNumber'].includes(
+                                !['paymentMode'].includes(
+                                  // !['paymentMode', 'referenceNumber'].includes(
                                   field?.name
                                 )
                               );
@@ -2121,7 +2123,7 @@ const Journals = ({
                               // Show only common fields for other document types
                               return ![
                                 'paymentMode',
-                                'referenceNumber',
+                                // 'referenceNumber',
                                 'purchaseOrderNumber'
                               ].includes(field?.name);
                             }
