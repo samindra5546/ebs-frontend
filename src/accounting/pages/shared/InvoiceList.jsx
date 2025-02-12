@@ -182,12 +182,7 @@ export default function InvoiceList() {
       render: (value) => formatDatewithMonth(value)
     },
     { label: 'Reference No', key: 'referenceNumber' },
-    // {
-    //   label: 'TXN Date',
-    //   className: 'w-25',
-    //   key: 'clearingDate',
-    //   render: (value) => formatDatewithMonth(value)
-    // },
+
     {
       label: 'Amount',
       key: 'total',
@@ -258,19 +253,16 @@ export default function InvoiceList() {
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
     },
-    // {
-    //   label: 'Document Date',
-    //   className: 'w-25',
-    //   key: 'clearingDate',
-    //   render: (value) => formatDatewithMonth(value)
-    // },
+    { label: 'Reference No', key: 'referenceNumber' },
+
     {
       label: 'Amount',
       className: 'w-25',
       key: 'total',
       render: (value) => amountFormatter(value)
     },
-    { label: 'Entry User', className: 'w-25', key: 'entryBy' }
+    { label: 'Entry User', className: 'w-25', key: 'entryBy' },
+    { label: 'Data Source', key: 'dataSourceName' }
   ];
   const isInitialized = useRef(false);
 
@@ -424,32 +416,57 @@ export default function InvoiceList() {
     return finalName;
   };
 
-  function ensureArrayForKey(body, key) {
-    if (body[key]) {
-      body[key] = Array.isArray(body[key]) ? body[key] : [body[key]];
-    }
-    return body;
-  }
-
   const handleExport = () => {
+    // console.log(searchURL);
+    const queryString = searchURL.split('?')[1] || '';
+    const urlParams = new URLSearchParams(queryString);
+
+    let formData = {
+      pageNumber: page,
+      pageSize: size,
+      isPosted: isPosted,
+      isProcessCompletedYear: null,
+      voucherCategoryIds: [],
+      transactionNo: null,
+      moduleWiseTransactionId: null,
+      userId: null,
+      fromDate: null,
+      toDate: null,
+      dataSource: null,
+      referenceNumber: null
+    };
+
+    urlParams.forEach((value, key) => {
+      if (key === 'voucherCategoryIds') {
+        formData.voucherCategoryIds.push(Number(value));
+      } else if (
+        key === 'userId' ||
+        // key === 'transactionNo' ||
+        key === 'moduleWiseTransactionId' ||
+        key === 'financialyearId' ||
+        key === 'dataSource'
+      ) {
+        formData[key] = Number(value);
+      }
+      // else if (
+      //   key.toLowerCase() === 'isposted' ||
+      //   key.toLowerCase() === 'postingstatus'
+      // ) {
+      //   formData.isPosted =
+      //     value === 'both' ? null : value.toLowerCase() === 'true';
+      // }
+      else if (key.toLowerCase() === 'fromdate') {
+        formData.fromDate = value;
+      } else if (key.toLowerCase() === 'todate') {
+        formData.toDate = value;
+      } else {
+        formData[key] = value;
+      }
+    });
+
+    // console.log(formData);
+    downloadExcel(allTransaction, formData, fileName());
     return;
-    // const netValues =
-    //   Object.values(searchValues)?.length > 0
-    //     ? searchValues
-    //     : { voucherCategoryIds: voucherIdList };
-
-    // const searchValue = {
-    //   ...netValues,
-    //   isBranchWise: true,
-    //   isUserWise: false,
-    //   isPosted
-    // };
-
-    // downloadExcel(
-    //   allTransaction,
-    //   ensureArrayForKey(searchValue, 'voucherCategoryIds'),
-    //   fileName()
-    // );
   };
 
   function handleAddBtn() {

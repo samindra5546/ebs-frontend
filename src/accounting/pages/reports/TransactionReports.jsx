@@ -462,7 +462,7 @@ const TransactionReports = () => {
   }
 
   const handleExport = () => {
-    console.log(mapQueryStringToFormData(query));
+    // console.log(mapQueryStringToFormData(query));
     const fileName = 'Transaction Report';
     downloadExcel(
       API.TransactionReport,

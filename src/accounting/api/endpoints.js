@@ -155,8 +155,8 @@ export const API = {
   CurrencyExport: `${ApiPrefix}/CurrencyInformation/ExportExcel`,
   CurrencyRateExport: `${ApiPrefix}/CurrencyRateRateInformation/ExportExcel`,
   FinancialExport: `${ApiPrefix}/FinancialYear/ExportExcel`,
-  TransactionReport: `${ApiPrefix}/Transaction/ModuleWiseTransactionExportExcel`,
-  AllTransactionExport: `${ApiPrefix}/Transaction/GetAllTransactionExportExcel`,
+  TransactionReport: `${ApiPrefix}/Transaction/ModuleWiseTransactionWithDetailsExportExcel`,
+  AllTransactionExport: `${ApiPrefix}/Transaction/ModuleWiseTransactionExportExcel`,
   AllReviewExport: `${ApiPrefix}/Transaction/GetAllReviewExportExcel`,
   PostedVoucherExport: `${ApiPrefix}/Transaction/PostedVoucherExportExcel`,
   WeekendExport: `${ApiPrefix}/WeekEnd/ExportExcel`,
@@ -397,6 +397,6 @@ export const API = {
   POSTING_KEYS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPostingKeys`,
   DOCUMENT_TYPES_DD: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
   SERVICES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForServices`,
-  DATA_SOURCES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForDataSources`,
+  DATA_SOURCES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForDataSources`
 };
 

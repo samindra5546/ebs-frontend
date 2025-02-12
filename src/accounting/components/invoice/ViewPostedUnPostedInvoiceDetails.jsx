@@ -150,6 +150,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
           postingDate={postingDate}
           register={register}
           disabledNarration={disabledNarration}
+          voucherCategoryName = {voucherCategory}
         />
 
         <PreviewInvoiceAttachments
