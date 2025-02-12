@@ -7,7 +7,8 @@ const PaymentFormTable = ({
   control,
   watch,
   paymentMethodTypeData = [],
-  paymentMethodBankBinInfo = []
+  paymentMethodBankBinInfo = [],
+  setValue
 }) => {
   const { fields, append, remove } = useFieldArray({
     control,
@@ -43,13 +44,15 @@ const PaymentFormTable = ({
       <tbody>
         {formFields?.map((item, index, arr) => (
           <PaymentFormTableRows
-            key={item.paymentMethodId + index}
+            key={index + 1}
+            item={item}
             index={index}
             control={control}
             remove={remove}
             disableDelete={arr?.length <= 1}
             paymentMethodTypeData={paymentMethodTypeData}
             paymentMethodBankBinInfo={paymentMethodBankBinInfo}
+            setValue={setValue}
           />
         ))}
       </tbody>

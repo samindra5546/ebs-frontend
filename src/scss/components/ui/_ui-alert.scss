@@ -1,10 +1,5 @@
-.alert {
-  border-radius: $radius;
-  padding: 1rem 1.5rem;
-  p {
-    line-height: 1.5;
-  }
-}
+@use 'sass:color';
+
 .alert-square {
   border-radius: 0;
 }
@@ -67,8 +62,8 @@
 }
 
 .alert-info {
-  background: lighten($info, 35%);
-  border-color: lighten($info, 35%);
+  background: color.adjust($info, $lightness: 35%);
+  border-color: color.adjust($info, $lightness: 35%);
   color: $info;
   @at-root [data-theme-version='dark'] & {
     background: $info-opacity;
@@ -77,8 +72,8 @@
 }
 
 .alert-dark {
-  background: lighten($dark, 50%);
-  border-color: lighten($dark, 50%);
+  background: color.adjust($dark, $lightness: 50%);
+  border-color: color.adjust($dark, $lightness: 50%);
   color: $dark;
   @at-root [data-theme-version='dark'] & {
     background: $dark-opacity;
@@ -91,6 +86,7 @@
   border-color: $light;
   color: $dark;
 }
+
 .alert {
   .btn-close {
     background: none;
@@ -133,7 +129,7 @@
   border-left: 0.25rem solid $dark;
 }
 .alert-alt.alert-light {
-  border-left: 0.25rem solid darken($light, 15%);
+  border-left: 0.25rem solid color.adjust($light, $lightness: -15%);
 }
 
 // Alert alt with solid color
@@ -143,30 +139,30 @@
 }
 
 .alert-alt.alert-secondary.solid {
-  border-left: 0.25rem solid darken($secondary, 25%) !important;
+  border-left: 0.25rem solid color.adjust($secondary, $lightness: -25%) !important;
 }
 
 .alert-alt.alert-success.solid {
-  border-left: 0.25rem solid darken($success, 25%) !important;
+  border-left: 0.25rem solid color.adjust($success, $lightness: -25%) !important;
 }
 
 .alert-alt.alert-warning.solid {
-  border-left: 0.25rem solid darken($warning, 25%) !important;
+  border-left: 0.25rem solid color.adjust($warning, $lightness: -25%) !important;
 }
 
 .alert-alt.alert-danger.solid {
-  border-left: 0.25rem solid darken($danger, 25%) !important;
+  border-left: 0.25rem solid color.adjust($danger, $lightness: -25%) !important;
 }
 
 .alert-alt.alert-info.solid {
-  border-left: 0.25rem solid darken($info, 25%) !important;
+  border-left: 0.25rem solid color.adjust($info, $lightness: -25%) !important;
 }
 
 .alert-alt.alert-dark.solid {
-  border-left: 0.25rem solid darken($dark, 25%) !important;
+  border-left: 0.25rem solid color.adjust($dark, $lightness: -25%) !important;
 }
 .alert-alt.alert-light.solid {
-  border-left: 0.25rem solid darken($light, 25%) !important;
+  border-left: 0.25rem solid color.adjust($light, $lightness: -25%) !important;
 }
 
 //Alert dismissable with solid color

@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 //style for all basic tables
 .table {
   color: strong {
@@ -367,11 +369,11 @@
     }
 
     &::-webkit-scrollbar-thumb:hover {
-      background-color: darken($primary, 5%);
+      background-color: color.adjust($primary, $lightness: -5%);
     }
 
     &::-webkit-scrollbar-thumb:active {
-      background-color: darken($primary, 10%);
+      background-color: color.adjust($primary, $lightness: -10%);
     }
   }
 
@@ -610,7 +612,7 @@ table.dataTable.display tbody td {
 .custom-tour-table-container {
   overflow-x: auto;
   max-width: 100%;
-  max-height: 450px;
+  max-height: 400px;
 
   .table {
     color: strong {
@@ -632,6 +634,7 @@ table.dataTable.display tbody td {
       & {
         position: sticky;
         top: 0;
+        z-index: 1;
       }
 
       &:first-child {
@@ -745,3 +748,4 @@ table.dataTable.display tbody td {
     background-color: var(--primary);
   }
 }
+

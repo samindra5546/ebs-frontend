@@ -1,17 +1,18 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import {
+  prettyDateTime,
   reportDateFormatter,
   timeFormatter
 } from '../../utilities/dateFormatter';
 import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
-import IssueReissueNestedInfoViewer from '../components/Flight/IssueReissueNestedInfoViewer';
 import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
@@ -19,6 +20,7 @@ import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
+import { commaDate, commaTime } from '../helpers/utilities';
 import ReportFilter from './ReportFilter';
 
 function IssueReissueReport() {
@@ -60,6 +62,26 @@ function IssueReissueReport() {
     }
   );
 
+  // getting invoice type
+  const { data: { data: invoiceType = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForInvoiceTypesFilter'
+  ]);
+
+  // getting flight type
+  const { data: { data: flightType = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForFlightTypes'
+  ]);
+
+  // getting platform type
+  const { data: { data: platformType = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForPlatformTypes'
+  ]);
+
+  // getting supplier
+  const { data: { data: suppliers = [] } = {} } = useQuery([
+    '/api/Supplier/DropdownForSuppliers'
+  ]);
+
   useEffect(() => {
     !!apiUrl && mutate();
   }, [page, size, mutate]);
@@ -69,7 +91,7 @@ function IssueReissueReport() {
   }, [allData?.data?.data]);
 
   const passengerLength = allData?.data?.data?.map(
-    (data) => data.passengerInfoList?.length
+    (data) => data?.passengerDetails?.length
   );
 
   const searchFields = [
@@ -90,20 +112,56 @@ function IssueReissueReport() {
       }
     },
     {
-      name: 'bookingId'
-    },
-    {
-      name: 'userId'
-    },
-    {
-      name: 'ticketNumber'
+      name: 'supplierPNR'
     },
     {
       name: 'airlinePNR'
     },
     {
-      name: 'supplierPNR'
-    }
+      name: 'bookingId'
+    },
+    {
+      name: 'ticketNumber'
+    },
+    {
+      name: 'userId'
+    },
+    {
+      name: 'supplier',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: suppliers
+      }
+    },
+    {
+      name: 'flightType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: flightType
+      }
+    },
+    {
+      name: 'platformType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: platformType
+      }
+    },
+    {
+      name: 'invoiceType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options:
+          invoiceType?.map((type) => ({
+            id: `${type?.id}`,
+            name: type?.name
+          })) || []
+      }
+    },
   ];
 
   const humanReadableBoolean = (value) => (value ? 'Yes' : 'No');
@@ -146,10 +204,10 @@ function IssueReissueReport() {
                         <td></td>
                         <td colSpan={2}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={27}>Booking Info</td>
+                        <td colSpan={28}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
-                        <td colSpan={16}>Purchase Info</td>
+                        <td colSpan={17}>Purchase Info</td>
                         <td colSpan={18}>Selling Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
@@ -175,6 +233,7 @@ function IssueReissueReport() {
                         <th colSpan={2}>Booking</th>
                         <th colSpan={2}>Ticket Issue</th>
                         <th rowSpan={2}>Trip Type</th>
+                        <th rowSpan={2}>Platform Type</th>
                         <th colSpan={2}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
                         <th rowSpan={2}>Airline PNR</th>
@@ -202,9 +261,11 @@ function IssueReissueReport() {
                         {/* Purchase Info */}
                         <th rowSpan={2}>Base Fare</th>
                         <th rowSpan={2}>Tax</th>
+                        <th rowSpan={2}>Exempt AIT Tax</th>
+                        <th rowSpan={2}>AIT</th>
                         <th rowSpan={3}>Penalty (Re-issue)</th>
-                        <th colSpan={2}>AIT Info</th>
-                        <th rowSpan={2}>Airline Commission</th>
+                        <th rowSpan={2}>Supplier Commission</th>
+                        <th rowSpan={2}>Supplier Price</th>
                         <th colSpan={7}>Ancillary Services</th>
                         <th rowSpan={2}>Gateway charge</th>
                         <th rowSpan={2}>EMI Charge</th>
@@ -260,9 +321,6 @@ function IssueReissueReport() {
                         {/* All Arrivals Without segment */}
                         <th>Date</th>
                         <th>Time</th>
-                        {/* AIT Info */}
-                        <th>Exempt Tax</th>
-                        <th>AIT</th>
                         {/* Ancillary Services Purchase */}
                         <th>Baggage</th>
                         <th>Meals/Food</th>
@@ -344,6 +402,9 @@ function IssueReissueReport() {
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.tripType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.platformType}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.supplierName}
@@ -445,17 +506,17 @@ function IssueReissueReport() {
                                 </td>
 
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {reportDateFormatter(data?.departureDate)}
+                                  {commaDate(data?.departureDate)}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {timeFormatter(data?.departureDate)}
+                                  {commaTime(data?.departureDate)}
                                 </td>
 
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {reportDateFormatter(data?.arrivalDate)}
+                                  {commaDate(data?.arrivalDate)}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {timeFormatter(data?.arrivalDate)}
+                                  {commaTime(data?.arrivalDate)}
                                 </td>
 
                                 <td rowSpan={passengerLength[i] + 1}>
@@ -472,14 +533,232 @@ function IssueReissueReport() {
                                   className="text-end">
                                   {data?.ticketCount}
                                 </td>
-
-                                <IssueReissueNestedInfoViewer
-                                  passengerDetails={
-                                    data?.passengerDetails || []
-                                  }
-                                  parentData={data}
-                                />
                               </tr>
+
+                              {data?.passengerDetails?.map(
+                                (passenger, index) => (
+                                  <tr
+                                    key={index + 1}
+                                    onClick={() => handleClick(i)}
+                                    className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
+                                    <td>{passenger?.ticketStatus}</td>
+                                    <td>{passenger?.eTicketNumber}</td>
+                                    <td>{passenger?.passengerName}</td>
+                                    <td>{passenger?.passengerType}</td>
+                                    {/* mobile */}
+                                    <td>{passenger?.passengerMobile}</td>
+                                    {/* email */}
+                                    <td>{passenger?.passengerEmail}</td>
+                                    {/* passport number */}
+                                    <td>{passenger?.passengerPassport}</td>
+                                    {/* base fare */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.basePurchasePrice)}
+                                    </td>
+                                    {/* tax */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.taxPurchasePrice)}
+                                    </td>
+                                    {/* exempt tax */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.aitPurchaseExemptTax
+                                      )}
+                                    </td>
+                                    {/* ait */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.aitPurchasePrice)}
+                                    </td>
+                                    {/* penalty (re-issue) */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.reissuePurchasePenalty
+                                      )}
+                                    </td>
+                                    {/* supplier commission */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.supplierPurchaseCommission
+                                      )}
+                                    </td>
+                                    {/* supplier price */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.supplierPurchasePrice
+                                      )}
+                                    </td>
+                                    {/* baggage */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.baggagePurchasePrice
+                                      )}
+                                    </td>
+                                    {/* meals/food */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.mealsPurchasePrice)}
+                                    </td>
+                                    {/* seat */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.seatPurchasePrice)}
+                                    </td>
+                                    {/* wheelchair */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.wheelchairPurchasePrice
+                                      )}
+                                    </td>
+                                    {/* insurance info */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.insurancePurchasePrice
+                                      )}
+                                    </td>
+                                    {/* baggage protection */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.baggageProtectionPurchasePrice
+                                      )}
+                                    </td>
+                                    {/* esim services */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.esimPurchasePrice)}
+                                    </td>
+                                    {/* gateway charge */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.gatewayCharge)}
+                                    </td>
+                                    {/* emi charge */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.emiCharge)}
+                                    </td>
+                                    {/* purchase price */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.totalPurchasePrice)}
+                                    </td>
+                                    {/* penalty (re-issue) */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.reissueSellingPenalty
+                                      )}
+                                    </td>
+                                    {/* ait */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.aitSellingPrice)}
+                                    </td>
+                                    {/* markup amount */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.markupAmount)}
+                                    </td>
+                                    {/* baggage */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.baggageSellingPrice
+                                      )}
+                                    </td>
+                                    {/* meals/food */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.mealsSellingPrice)}
+                                    </td>
+                                    {/* seat */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.seatSellingPrice)}
+                                    </td>
+                                    {/* wheelchair */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.wheelchairSellingPrice
+                                      )}
+                                    </td>
+                                    {/* insurance fee */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.insuranceSellingPrice
+                                      )}
+                                    </td>
+                                    {/* baggage protection */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.baggageProtectionSellingPrice
+                                      )}
+                                    </td>
+                                    {/* esim services */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.esimSellingPrice)}
+                                    </td>
+                                    {/* dynamic discount amount */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.discountAmount)}
+                                    </td>
+                                    {/* coupon discount amount */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.couponAmount)}
+                                    </td>
+                                    {/* special coupon amount */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.specialCouponAmount
+                                      )}
+                                    </td>
+                                    {/* service charge */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.serviceCharge)}
+                                    </td>
+                                    {/* other charge */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.otherCharge)}
+                                    </td>
+                                    {/* convenience fee */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.convenienceFeesAmount
+                                      )}
+                                    </td>
+                                    {/* emi charge */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.emiCharge)}
+                                    </td>
+                                    {/* sales amount */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.totalSellingPrice)}
+                                    </td>
+                                    {/* transaction id */}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.transactionId}
+                                      </td>
+                                    )}
+                                    {/* transaction date */}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {prettyDateTime(
+                                          data?.paymentDate,
+                                          true
+                                        )}
+                                      </td>
+                                    )}
+                                    {/* gateway */}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.paymentGateway}
+                                      </td>
+                                    )}
+                                    {/* card no / mobile no */}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.paymentCardNumber}
+                                      </td>
+                                    )}
+                                    {/* transaction amount */}
+                                    {index === 0 && (
+                                      <td
+                                        className="text-end"
+                                        rowSpan={passengerLength?.[i] + 1}>
+                                        {formatNum(data?.transactionAmount)}
+                                      </td>
+                                    )}
+                                  </tr>
+                                )
+                              )}
                             </Fragment>
                           ))}
                         </tbody>
@@ -501,3 +780,4 @@ function IssueReissueReport() {
   );
 }
 export default IssueReissueReport;
+

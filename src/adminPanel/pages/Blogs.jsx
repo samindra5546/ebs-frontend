@@ -237,6 +237,7 @@ const Blogs = () => {
                           </div>
                           <div className="col-xl-9 ps-1">
                             <RichTextEditorController
+                              minHeight='500'
                               control={control}
                               name="contentBody"
                             />

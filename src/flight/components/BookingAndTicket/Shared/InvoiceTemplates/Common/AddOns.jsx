@@ -1,3 +1,4 @@
+import React, { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 
@@ -6,10 +7,11 @@ export default function AddOns({ addOnsInfo = [] }) {
     (addOns, item) => {
       const {
         bookingPassengerName,
+        addOnType,
         addOnTypeName,
         amount,
         shortDescription,
-        fullDescription,
+        code,
         ...rest
       } = item;
 
@@ -21,20 +23,21 @@ export default function AddOns({ addOnsInfo = [] }) {
 
       if (!passenger) {
         passenger = {
+          addOnTypes: [],
           bookingPassengerName,
           addOns: [],
           amounts: [],
           shortDescriptions: [],
-          fullDescriptions: [],
           ...rest
         };
         addOns?.push(passenger);
       }
-
+      passenger?.addOnTypes?.push(addOnType);
       passenger?.addOns?.push(convertToTitleCase(addOnTypeName) ?? 'N/A');
       passenger?.amounts?.push(amount ?? '');
-      passenger?.shortDescriptions?.push(shortDescription ?? '');
-      passenger?.fullDescriptions?.push(fullDescription ?? '');
+      passenger?.shortDescriptions?.push(
+        addOnType === 5 ? (code ?? '') : (shortDescription ?? '')
+      );
       return addOns;
     },
     []
@@ -46,43 +49,41 @@ export default function AddOns({ addOnsInfo = [] }) {
         <thead>
           <tr>
             <th>Passenger Name</th>
-            <th>Add on&#39;s Type</th>
+            <th style={{ width: '200px' }}>Add on&#39;s Type</th>
             <th>Short Description</th>
-            <th>Price</th>
+            <th style={{ width: '100px' }}>Price</th>
           </tr>
         </thead>
 
         <tbody>
           {addOnsInfoWithUniquePassengerNames?.map((addOnInfo, index) => {
             return (
-              <tr key={index + 1}>
-                <td style={{ verticalAlign: 'top' }}>
-                  {addOnInfo?.bookingPassengerName || ''}
-                </td>
-                <td>
-                  <GroupByAdsRender data={addOnInfo?.addOns} />
-                </td>
-                <td>
-                  <GroupByAdsRender data={addOnInfo?.shortDescriptions} />
-                </td>
-                <td>
-                  <GroupByAdsRender data={addOnInfo?.amounts} isAmount={true} />
-                </td>
-              </tr>
+              <Fragment key={index + 1}>
+                {addOnInfo?.addOns?.map((_, subIndex) => (
+                  <tr key={`${index}-${subIndex}`}>
+                    {subIndex === 0 ? (
+                      <td style={{ verticalAlign: 'top' }}>
+                        {addOnInfo?.bookingPassengerName || ''}
+                      </td>
+                    ) : (
+                      <td></td>
+                    )}
+                    <td className="align-top">
+                      {addOnInfo?.addOns?.[subIndex] || 'N/A'}
+                    </td>
+                    <td className="align-top">
+                      {addOnInfo?.shortDescriptions?.[subIndex] || 'N/A'}
+                    </td>
+                    <td className="align-top">
+                      {addOnInfo?.amounts?.[subIndex] || 'Free'}
+                    </td>
+                  </tr>
+                ))}
+              </Fragment>
             );
           })}
         </tbody>
       </Table>
     </div>
   );
-}
-
-function GroupByAdsRender({ data, isAmount = false }) {
-  return data?.map((ad, index) => (
-    <div key={index + 1} className="d-flex flex-column">
-      <span className="d-inline-block py-1">
-        {ad || (isAmount ? 'Free' : 'N/A')}
-      </span>
-    </div>
-  ));
 }
