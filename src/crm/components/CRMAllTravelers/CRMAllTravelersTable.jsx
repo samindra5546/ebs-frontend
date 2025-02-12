@@ -1,7 +1,7 @@
 import React from 'react';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 
 const CRMAllTravelersTable = ({ data, dataLoading, page, size }) => {
   const columns = [
@@ -36,6 +36,16 @@ const CRMAllTravelersTable = ({ data, dataLoading, page, size }) => {
     {
       field: 'phone',
       headerName: <>Phone Number</>
+    },
+    {
+      field: 'createdDate',
+      headerName: <>Created Date</>,
+      renderCell: ({ value }) => (
+        <>
+          {dateFormatter(value)} <span> - </span>
+          {timeFormatter(value)}
+        </>
+      )
     },
     {
       field: 'nationality',
