@@ -134,11 +134,15 @@ export default function InvoiceList() {
       ?.trim();
   };
 
-  const {
-    hasViewPermission,
-    hasPermission: hasPostingPermission,
-    hasAddPermission
-  } = useAccessPermission(AccountingComponentCode.VoucherPosting);
+  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+
+  const { hasPermission: hasBulkDeletePermission } = useAccessPermission(
+    AccountingComponentCode.TransactionsBulkDelete
+  );
+
+  const { hasPermission: hasBulkPostingPermission } = useAccessPermission(
+    AccountingComponentCode.TransactionsBulkPost
+  );
 
   const { hasPermission: hasAllExportPermission } = useAccessPermission(
     AccountingComponentCode.ExportAllTransactions
@@ -771,32 +775,32 @@ export default function InvoiceList() {
             <div className="card-body">
               {hasViewPermission ? (
                 <div>
-                  {hasPostingPermission && (
-                    <div className="position-relative d-flex justify-content-end gap-3">
-                      {key === unPostedTab && (
-                        <Button
-                          disabled={!isUserAllowedToDelete()}
-                          // disabled={invoicePostLoading}
-                          variant="danger"
-                          // className={'position-absolute'}
-                          // style={{ right: '5rem', top: -3 }}
-                          onClick={handleBulkDeleteTransaction}>
-                          Delete
-                        </Button>
-                      )}
+                  {/* {hasPostingPermission && ( */}
+                  <div className="position-relative d-flex justify-content-end gap-3">
+                    {key === unPostedTab && hasBulkDeletePermission && (
+                      <Button
+                        disabled={!isUserAllowedToDelete()}
+                        // disabled={invoicePostLoading}
+                        variant="danger"
+                        // className={'position-absolute'}
+                        // style={{ right: '5rem', top: -3 }}
+                        onClick={handleBulkDeleteTransaction}>
+                        Delete
+                      </Button>
+                    )}
 
-                      {key === unPostedTab && (
-                        <Button
-                          disabled={invoicePostLoading}
-                          variant="success"
-                          // className={'position-absolute'}
-                          // style={{ right: 2, top: -3 }}
-                          onClick={_handlePostTransaction}>
-                          Post
-                        </Button>
-                      )}
-                    </div>
-                  )}
+                    {key === unPostedTab && hasBulkPostingPermission && (
+                      <Button
+                        disabled={invoicePostLoading}
+                        variant="success"
+                        // className={'position-absolute'}
+                        // style={{ right: 2, top: -3 }}
+                        onClick={_handlePostTransaction}>
+                        Post
+                      </Button>
+                    )}
+                  </div>
+                  {/*  )} */}
 
                   <Tabs
                     defaultActiveKey={unPostedTab}
