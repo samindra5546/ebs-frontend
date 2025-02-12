@@ -89,7 +89,7 @@ export const EmailActionComponent = ({ data }) => {
                   onClick={() => onSubmitModal('1')}
                   variant="secondary"
                   type="button">
-                  Resent Customer Email
+                  Resend Customer Email
                 </Button>
                 {/* )} */}
 
@@ -99,7 +99,7 @@ export const EmailActionComponent = ({ data }) => {
                   onClick={() => onSubmitModal('2')}
                   variant="secondary"
                   type="button">
-                  Resent Supplier Email
+                  Resend Supplier Email
                 </Button>
                 {/* )} */}
               </div>
