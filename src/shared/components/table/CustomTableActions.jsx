@@ -26,8 +26,26 @@ export const BookingAction = ({ onCLick }) => {
 export const DeclineAction = ({ onCLick }) => {
   return <ActionButton type="decline" label="Decline" onCLick={onCLick} />;
 };
-export const ViewAction = ({ onCLick, label }) => {
-  return <ActionButton type="view" label={label} onCLick={onCLick} />;
+export const ViewAction = ({ onCLick, label, disabled }) => {
+  return (
+    <ActionButton
+      type="view"
+      label={label}
+      onCLick={onCLick}
+      disabled={disabled}
+    />
+  );
+};
+
+export const DownloadAction = ({ onCLick, label, disabled }) => {
+  return (
+    <ActionButton
+      type="download"
+      label={label}
+      onCLick={onCLick}
+      disabled={disabled}
+    />
+  );
 };
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
@@ -58,7 +76,6 @@ export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
     <div
       className="d-flex gap-1 justify-content-center "
       onClick={() => deleteHandler(id)}>
-        
       {/* <OverlayTrigger
         placement="top"
         overlay={
