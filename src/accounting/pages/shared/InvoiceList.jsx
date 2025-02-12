@@ -416,15 +416,8 @@ export default function InvoiceList() {
     return finalName;
   };
 
-  function ensureArrayForKey(body, key) {
-    if (body[key]) {
-      body[key] = Array.isArray(body[key]) ? body[key] : [body[key]];
-    }
-    return body;
-  }
-
   const handleExport = () => {
-    console.log(searchURL);
+    // console.log(searchURL);
     const queryString = searchURL.split('?')[1] || '';
     const urlParams = new URLSearchParams(queryString);
 
