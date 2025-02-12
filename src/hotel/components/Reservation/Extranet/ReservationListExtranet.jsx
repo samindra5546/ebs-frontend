@@ -115,9 +115,10 @@ const ReservationListAdmin = () => {
         {bookingStatus === BookingStatus.CANCEL_REQUESTED && (
           <CancelActionComponent data={row.original} />
         )}
-        {bookingStatus && bookingStatus === BookingStatus.PAID && (
+        {/* TODO: Need to discuss  */}
+        {/* {bookingStatus && bookingStatus === BookingStatus.PAID && (
           <EmailActionComponent data={row.original} />
-        )}
+        )} */}
       </div>
     );
   };
