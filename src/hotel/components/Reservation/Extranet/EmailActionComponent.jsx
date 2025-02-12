@@ -8,16 +8,21 @@ import CustomModal from '../../../../shared/components/CustomModal';
 import { usePostMutation } from '../../../../shared/api/Mutations';
 
 export const EmailActionComponent = ({ data }) => {
-  const { id, isCustomerEmailFailed,isSupplierEmailFailed  } = data;
+  const {
+    id
+    // isCustomerEmailFailed,
+    // isSupplierEmailFailed
+  } = data;
   const [showModal, setShowModal] = useState(false);
 
-  const {
-    mutate: PostCancelMutation,
-  } = usePostMutation(`/bookings/${id}/emails`, {
-    onSuccess: () => {
-      setShowModal(false); 
+  const { mutate: PostCancelMutation } = usePostMutation(
+    `/bookings/${id}/emails`,
+    {
+      onSuccess: () => {
+        setShowModal(false);
+      }
     }
-  });
+  );
 
   /*const { handleSubmit, control } = useHookForm({
     defaultValues: {
@@ -54,49 +59,49 @@ export const EmailActionComponent = ({ data }) => {
         <form
           className="form-validation"
           //onSubmit={handleSubmit((formData) => onSubmitModal(formData, 1))}
-          >
+        >
           <Container fluid>
-
-            <Row className="mb-3 px-2">
+            {/* <Row className="mb-3 px-2">
               <div className="mb-3 d-flex justify-content-between">
                 <h5>Customer Email</h5>
-                {isCustomerEmailFailed == false ?
-                  <h5 className='text-success'>Success</h5> : <h5 className='text-danger'>Failed</h5>}
+                {isCustomerEmailFailed == false ? (
+                  <h5 className="text-success">Success</h5>
+                ) : (
+                  <h5 className="text-danger">Failed</h5>
+                )}
               </div>
 
               <div className="mb-3 d-flex justify-content-between">
                 <h5>Supplier Email</h5>
-                {isSupplierEmailFailed == false ?
-                  <h5 className='text-success'>Success</h5> : <h5 className='text-danger'>Failed</h5>}
+                {isSupplierEmailFailed == false ? (
+                  <h5 className="text-success">Success</h5>
+                ) : (
+                  <h5 className="text-danger">Failed</h5>
+                )}
               </div>
-            </Row>
-     
-
-
+            </Row> */}
 
             <div className="d-flex justify-content-end align-items-end">
               <div className="d-flex justify-content-end align-items-end gap-2 ">
-
-              {isCustomerEmailFailed == true &&
+                {/* {isCustomerEmailFailed == true && ( */}
                 <Button
-                  style={{   }}
-                  onClick={() => onSubmitModal("1") }
+                  style={{}}
+                  onClick={() => onSubmitModal('1')}
                   variant="secondary"
                   type="button">
                   Resent Customer Email
                 </Button>
-                }
+                {/* )} */}
 
-                {isSupplierEmailFailed == true &&
+                {/* {isSupplierEmailFailed == true && ( */}
                 <Button
-                  style={{   }}
-                  onClick={() => onSubmitModal("2") }
+                  style={{}}
+                  onClick={() => onSubmitModal('2')}
                   variant="secondary"
                   type="button">
                   Resent Supplier Email
                 </Button>
-                }
-
+                {/* )} */}
               </div>
             </div>
           </Container>
@@ -105,3 +110,4 @@ export const EmailActionComponent = ({ data }) => {
     </>
   );
 };
+
