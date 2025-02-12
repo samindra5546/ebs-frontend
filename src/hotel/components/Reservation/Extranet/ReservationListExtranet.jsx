@@ -91,9 +91,13 @@ const ReservationListAdmin = () => {
   };
 
   const { data: bookingDetailsData, isFetching: isBookingDetailsDataFetching } =
-    useGetQuery(['bookingDetailsData'], `/bookings/${selectedBookingId}`, {
-      enabled: !!selectedBookingId
-    });
+    useGetQuery(
+      ['bookingDetailsData', selectedBookingId],
+      `/bookings/${selectedBookingId}`,
+      {
+        enabled: !!selectedBookingId
+      }
+    );
 
   const bookingListAction = (row) => {
     const { bookingStatus } = row.original;
