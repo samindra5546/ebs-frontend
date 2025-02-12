@@ -634,6 +634,7 @@ table.dataTable.display tbody td {
       & {
         position: sticky;
         top: 0;
+        z-index: 1;
       }
 
       &:first-child {
