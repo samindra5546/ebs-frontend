@@ -153,8 +153,10 @@ export class AccountingComponentCode extends CommonComponentCode {
   //Cheque Management-> cheque queue
   static Action = '3100';
 
-  //voucher-> voucher entry list
-  static VoucherPosting = '2200';
+  //GL Module -> journal invoice list
+  static TransactionsBulkDelete = '4100';
+  static TransactionsBulkPost = '2200';
+
   static ExportAllTransactions = '5100';
   static ExportPostedTransactions = '5200';
 }
@@ -168,3 +170,4 @@ export class RequisitionComponentCode extends CommonComponentCode {
   static UpdateStatus = '3300';
   static SendForApproval = '3400';
 }
+
