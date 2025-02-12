@@ -293,16 +293,14 @@ const ReservationListAdmin = () => {
       cell: (props) => {
         const { propertyName = null } = props.row.original;
 
-        return (
-          <>{propertyName && <p className="m-0 lh-base">{propertyName}</p>}</>
-        );
+        return <TableCellLargeText cellValue={propertyName} />;
       }
     },
     {
       key: 'roomName',
       header: () => <span>Room Info</span>,
       cell: (props) => {
-        return <>{props.getValue()}</>;
+        return <TableCellLargeText cellValue={props.getValue()} />;
       }
     },
     {
