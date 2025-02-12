@@ -141,7 +141,8 @@ const InvoiceRegistryActions = ({
     {
       title: 'LOGS OF',
       action: () => setETicketLogModal(true),
-      enabled: ['all-tickets'].includes(parentMenu)
+      // enabled: ['all-tickets'].includes(parentMenu)
+      enabled: true
     },
     {
       title: 'EDIT',

@@ -210,12 +210,49 @@ const InvoiceRegistryTable = ({
       headerName: <>Trx ID</>
     },
     {
+      field: 'paymentMethod',
+      headerName: (
+        <>
+          Payment <br /> Method
+        </>
+      )
+    },
+    {
       field: 'paymentGatewayName',
-      headerName: <>PGW</>
+      headerName: (
+        <>
+          Gateway <br /> Channel
+        </>
+      )
+    },
+    {
+      field: 'issuingBankName',
+      headerName: (
+        <>
+          Issuing <br /> Bank
+        </>
+      )
+    },
+    {
+      field: 'bankBinNumber',
+      headerName: (
+        <>
+          BIN <br /> Number
+        </>
+      )
+    },
+    {
+      field: 'cardNumber',
+      headerName: (
+        <>
+          CARD /<br /> MFS Number
+        </>
+      )
     },
     {
       field: 'actions',
-      headerClasses: 'w-5 text-center',
+      headerClasses: 'w-5 text-center sticky-col-right',
+      bodyClasses: 'sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper componentCode={FlightComponentCode.ViewInvoice}>

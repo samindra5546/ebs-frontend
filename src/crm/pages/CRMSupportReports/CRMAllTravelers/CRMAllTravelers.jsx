@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import moment from 'moment';
+import React, { useEffect, useState } from 'react';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilderWithExport from '../../../../common/components/FormComponents/FilterFormBuilderWithExport';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
@@ -15,7 +17,29 @@ const CRMAllTravelers = () => {
   const { page, size, setSize, setPage, rollbackPageByRecords } =
     useUrlPagination();
 
+  const defaultValues = {
+    createDateFrom: moment
+      .utc()
+      .startOf('month')
+      .format('YYYY-MM-DDT00:00:00')
+      .concat('Z'),
+    createDateTo: moment.utc().format('YYYY-MM-DDT23:59:59').concat('Z')
+  };
+
+  useEffect(() => {
+    const defaultParams = new URLSearchParams(defaultValues).toString();
+    setQueryFilters(defaultParams);
+  }, []);
+
   const searchFields = [
+    {
+      name: 'createDateFrom',
+      controller: DatePickerController
+    },
+    {
+      name: 'createDateTo',
+      controller: DatePickerController
+    },
     {
       name: 'firstName'
     },
@@ -46,6 +70,7 @@ const CRMAllTravelers = () => {
       `/api/Report/GetAllTraveler?PageNumber=${page}&PageSize=${size}&${queryFilters}`
     ],
     {
+      enabled: !!queryFilters,
       onSuccess: ({ response = {} }) => {
         rollbackPageByRecords(response?.totalRecords);
       }
@@ -87,6 +112,7 @@ const CRMAllTravelers = () => {
               setQueryFilters={setQueryFilters}
               reportDonwloadhandler={reportDonwloadhandler}
               disableButtons={isLoading}
+              defaultValues={defaultValues}
             />
           </div>
 

@@ -23,7 +23,7 @@ const FilterFormBuilder = ({
   ],
   mutate
 }) => {
-  const { setPage } = useUrlPagination();
+  const { setPage, setSize } = useUrlPagination();
   const { control, handleSubmit, reset, setValue } = useForm({
     resolver: validationSchema ? yupResolver(validationSchema) : null
   });
@@ -54,6 +54,8 @@ const FilterFormBuilder = ({
   const onFormReset = () => {
     reset(defaultValues);
     setQueryFilters('');
+    setPage(1);
+    setSize(10);
   };
 
   useEffect(() => {
