@@ -338,7 +338,7 @@ const ReservationListAdmin = () => {
       key: 'totalPaid',
       header: () => <span>Paid Amount</span>,
       cell: (props) => {
-        return <span>{props.getValue()}</span>;
+        return <p className="text-end m-0 lh-base">{props.getValue()}</p>;
       }
     },
     {
@@ -352,7 +352,9 @@ const ReservationListAdmin = () => {
       key: 'refundAmount',
       header: () => <span>Refund Amount</span>,
       cell: (props) => {
-        return <span>{props.getValue() ?? 'N/A'}</span>;
+        return (
+          <p className="m-0 lh-base text-end">{props.getValue() ?? 'N/A'}</p>
+        );
       }
     },
     {
