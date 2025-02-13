@@ -58,6 +58,10 @@ const EmiReport = () => {
     }
   );
 
+  useEffect(() => {
+    payload && mutate();
+  }, [page, size, payload]);
+
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType, donwloadPayload) => {
     downloadExcelCsvFile({
@@ -267,7 +271,7 @@ const EmiReport = () => {
               </div>
               {/* new filter end  */}
               {allDataLoading && <CustomLoading fullscreen={false} />}
-              {allData?.data?.data && (
+              {payload && allData?.data?.data && (
                 <div className="card-body">
                   <Table
                     responsive
