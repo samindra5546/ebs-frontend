@@ -93,7 +93,7 @@ export const PurchaseModal = ({
       onClose={handleCloseModal}>
       <form className="form-validation" onSubmit={handleSubmit(onSubmitModal)}>
         <Container fluid>
-          <Row className="pt-4">
+          <Row>
             <h4 className="border-bottom">purchase Info</h4>
             <Col md={6}>
               <CustomInput
