@@ -98,7 +98,7 @@ const ReservationListAdmin = () => {
         enabled: !!selectedBookingId
       }
     );
-
+  
   const bookingListAction = (row) => {
     const { bookingStatus } = row.original;
 
@@ -345,7 +345,31 @@ const ReservationListAdmin = () => {
       key: 'paymentMethod',
       header: () => <span>Payment Method</span>,
       cell: (props) => {
-        return <span>{props.getValue()}</span>;
+        return <span>{props.getValue() || 'N/A'}</span>;
+      }
+    },
+    {
+      key: 'gatewayChannelName',
+      header: () => (
+        <span>
+          Gateway <br />
+          Channel
+        </span>
+      ),
+      cell: (props) => {
+        return <span>{props.getValue() || 'N/A'}</span>;
+      }
+    },
+    {
+      key: 'paymentGatewayTrackingId',
+      header: () => (
+        <span>
+          Gateway <br />
+          Tracking ID
+        </span>
+      ),
+      cell: (props) => {
+        return <span>{props.getValue() ?? 'N/A'}</span>;
       }
     },
     {

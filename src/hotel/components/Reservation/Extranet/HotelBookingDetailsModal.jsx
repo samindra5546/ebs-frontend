@@ -129,7 +129,9 @@ function bookingDetailsDTO({ data }) {
     refundAmount: priceSummary?.refundAmount,
     transactionId: priceSummary?.transactionId,
     currencyCode: priceSummary?.currencyCode,
-    cancellationChargeAmount: priceSummary?.cancellationChargeAmount
+    cancellationChargeAmount: priceSummary?.cancellationChargeAmount,
+    gatewayChannelName: priceSummary?.gatewayChannelName,
+    paymentGatewayTrackingId: priceSummary?.paymentGatewayTrackingId
   };
 
   return {
@@ -142,4 +144,3 @@ function bookingDetailsDTO({ data }) {
     cancellationPolicies
   };
 }
-
