@@ -18,8 +18,17 @@ export function HotelPaymentDetailsInfo({ paymentDetails = {} }) {
           </tr>
 
           <tr>
-            <td>{paymentDetails?.transactionId || 'N/A'}</td>
-            <td>{paymentDetails?.paymentMethodName || 'N/A'}</td>
+            <td>
+              <span>{paymentDetails?.transactionId || 'N/A'}</span>
+              <br />
+              <span>
+                G.T. ID: {paymentDetails?.paymentGatewayTrackingId || 'N/A'}
+              </span>
+            </td>
+            <td>
+              {paymentDetails?.paymentMethodName || 'N/A'} (
+              {paymentDetails?.gatewayChannelName || 'N/A'})
+            </td>
             <td className="text-end">{paymentDetails?.totalPaid || 'N/A'}</td>
             <td className="text-end">
               {paymentDetails?.refundAmount || 'N/A'}
@@ -33,4 +42,3 @@ export function HotelPaymentDetailsInfo({ paymentDetails = {} }) {
     </div>
   );
 }
-
