@@ -4,8 +4,8 @@ import useHookForm from '../../../../shared/hooks/useHookForm';
 import CustomModal from '../../../../shared/components/CustomModal';
 import { CustomInput } from '../../../../shared/hook-form-components';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { hotelReferenceSchema } from './ReservationValidation';
 import { SingleFileUploader } from '../../../../shared/components/custom-uploader/custom-file-uploader/SingleFileUploader';
+import { PurchaseValidation } from './PurchaseValidation';
 
 export const PurchaseModal = ({
   showModal,
@@ -24,7 +24,7 @@ export const PurchaseModal = ({
     });
 
   const { handleSubmit, control } = useHookForm({
-    resolver: yupResolver(hotelReferenceSchema)
+    resolver: yupResolver(PurchaseValidation)
   });
 
   const fileToBase64 = (file) => {
