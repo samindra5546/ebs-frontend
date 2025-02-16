@@ -6,6 +6,7 @@ import { CustomTable } from '../../../../shared/components/table/CustomTable';
 import {
   DownloadAction,
   EditAction,
+  PurchaseAction,
   TableCellLargeText,
   ViewAction
 } from '../../../../shared/components/table/CustomTableActions';
@@ -118,6 +119,8 @@ const ReservationListAdmin = () => {
         )}
 
         <EditAction onCLick={() => EditRoomRate(row.original)} />
+
+        <PurchaseAction onCLick={() => EditPurchaseAmount(row.original)} />
 
         {bookingStatus === BookingStatus.CANCEL_REQUESTED && (
           <CancelActionComponent data={row.original} />
@@ -395,6 +398,14 @@ const ReservationListAdmin = () => {
   };
 
   const EditRoomRate = (data) => {
+    if (data) {
+      setEditData(data);
+      setEditDataId(data?.id);
+    }
+    setShowModal(true);
+  };
+
+  const EditPurchaseAmount = (data) => {
     if (data) {
       setEditData(data);
       setEditDataId(data?.id);

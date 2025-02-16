@@ -17,6 +17,11 @@ const ACTION_BTN_INIT_DATA = {
     iconClass: 'fas fa-sliders',
     btnClass: 'btn-info'
   },
+  purchase: {
+    label: 'Purchase Amount Update',
+    iconClass: 'fa-solid fa-dollar-sign',
+    btnClass: 'btn-warning'
+  },
   response: {
     label: 'Response',
     iconClass: 'fa-solid fa-reply',
@@ -97,4 +102,3 @@ const ActionButton = ({
 };
 
 export default ActionButton;
-
