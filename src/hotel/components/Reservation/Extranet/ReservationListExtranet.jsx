@@ -31,6 +31,7 @@ import { formatChildCount } from '../../../../utilities/formatChildCount';
 import { ReservationModal } from './ReservationModal';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { HotelBookingDetailsModal } from './HotelBookingDetailsModal';
+import { PurchaseModal } from './PurchaseModal';
 
 // Map each booking status to a specific color class
 const BOOKING_STATUS_COLOR = {
@@ -56,6 +57,7 @@ const ReservationListAdmin = () => {
   const [editDataId, setEditDataId] = useState(null);
   const [editData, setEditData] = useState(null);
   const [showModal, setShowModal] = useState(false);
+  const [showPurchaseModal, setShowPurchaseModal] = useState(false);
   const { page, size, setPagination } = useUrlPagination();
   const { state } = useLocation();
   const [searchCriteria, setSearchCriteria] = useState(null);
@@ -410,11 +412,15 @@ const ReservationListAdmin = () => {
       setEditData(data);
       setEditDataId(data?.id);
     }
-    setShowModal(true);
+    setShowPurchaseModal(true);
   };
 
   const handleCloseModal = () => {
     setShowModal(false);
+  };
+
+  const handlePurchaseCloseModal = () => {
+    setShowPurchaseModal(false);
   };
 
   const { columnData } = useTableColumn({ columnsData });
@@ -515,7 +521,6 @@ const ReservationListAdmin = () => {
         motherMenu="Hotel Service"
         pageContent={'Reservation List : Reservation'}
       />
-
       <CustomTable
         serverPagination
         fieldArray={advanceSearchFields}
@@ -525,7 +530,6 @@ const ReservationListAdmin = () => {
         data={bookingData || []}
         title="Reservation List"
       />
-
       {showModal && (
         <ReservationModal
           showModal={showModal}
@@ -537,7 +541,17 @@ const ReservationListAdmin = () => {
           fetchSearchResults={fetchSearchResults}
         />
       )}
-
+      {showPurchaseModal && (
+        <PurchaseModal
+          showModal={showPurchaseModal}
+          handleCloseModal={handlePurchaseCloseModal}
+          editData={editData}
+          setShowModal={setShowPurchaseModal}
+          editDataId={editDataId}
+          setEditDataId={setEditDataId}
+          fetchSearchResults={fetchSearchResults}
+        />
+      )}
       {!!selectedBookingId && bookingDetailsData && (
         <HotelBookingDetailsModal
           showBookingDetailsModal={!!selectedBookingId}

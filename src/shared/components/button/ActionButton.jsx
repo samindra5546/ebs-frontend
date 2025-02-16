@@ -18,7 +18,7 @@ const ACTION_BTN_INIT_DATA = {
     btnClass: 'btn-info'
   },
   purchase: {
-    label: 'Purchase Amount Update',
+    label: 'Update Purchase Amount',
     iconClass: 'fa-solid fa-dollar-sign',
     btnClass: 'btn-warning'
   },
