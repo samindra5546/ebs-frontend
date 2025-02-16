@@ -38,6 +38,22 @@ export const PurchaseModal = ({
     });
   };
 
+  // const onSubmitModal = async (formData) => {
+  //   try {
+  //     const base64File = await fileToBase64(formData?.file);
+
+  //     const payload = {
+  //       hotelReference: formData?.hotelReference,
+  //       purchaseAmount: parseInt(formData?.purchaseAmount),
+  //       file: base64File || undefined // Ensures no unnecessary null values
+  //     };
+
+  //     await PutBookingMutation(payload);
+  //   } catch (error) {
+  //     console.error('Error converting file to Base64:', error);
+  //   }
+  // };
+
   const onSubmitModal = async (formData) => {
     try {
       const base64File = await fileToBase64(formData?.file);
@@ -48,7 +64,13 @@ export const PurchaseModal = ({
         file: base64File || undefined // Ensures no unnecessary null values
       };
 
-      await PutBookingMutation(payload);
+      // Check if PutBookingMutation is a promise or synchronous function
+      const mutationResult = PutBookingMutation(payload);
+
+      // If PutBookingMutation is a promise, you can await it here:
+      if (mutationResult instanceof Promise) {
+        await mutationResult;
+      }
     } catch (error) {
       console.error('Error converting file to Base64:', error);
     }
