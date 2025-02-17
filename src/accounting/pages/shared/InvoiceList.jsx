@@ -545,7 +545,7 @@ export default function InvoiceList() {
   };
 
   const { mutate: deleteInvoiceMutation, isLoading: deleteInvoiceLoading } =
-    useDelete(API.delete_transaction_by_id__url, onSuccess);
+    useDelete(API.DeleteUnPostedVoucherById, onSuccess);
 
   const handleDelete = (item) => {
     let id = item?.id;
