@@ -22,7 +22,6 @@ import TourAdminOutlet from './outlets/TourAdminOutlet';
 import VisaAdminOutlet from './outlets/VisaAdminOutlet';
 import HotelAdminOutlet from './outlets/HotelAdminOutlet';
 
-
 // project routes
 import AccountingRoutes from './accounting/AccountingRoutes';
 import AdminPanelRoutes from './adminPanel/AdminPanelRoutes';
