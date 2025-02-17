@@ -35,11 +35,12 @@ const UserBranch = () => {
   const {
     hasViewPermission,
     hasAddPermission,
-    hasDownloadPermission,
+    // hasDownloadPermission,
     hasUpdatePermission
   } = useAccessPermission();
 
-  const { USER_BRANCH_LIST, MOTHER_MENU } = BREADCRUMB_TEXT.config;
+  const { USER_BRANCH_LIST, USER_BRANCH, CONFIG_TITLE_TXT } =
+    BREADCRUMB_TEXT.config;
   const { userData } = useUserContext();
 
   const [isAdd, setIsAdd] = useState(false);
@@ -192,7 +193,8 @@ const UserBranch = () => {
     defaultValues: {
       userId: [],
       branchId: null
-    }, values: {
+    },
+    values: {
       userId: editableItem?.userId,
       branchId: editableItem?.branchId
     }
@@ -259,7 +261,7 @@ const UserBranch = () => {
 
   return (
     <>
-      <PageTitle motherMenu={MOTHER_MENU} activeMenu={USER_BRANCH_LIST} />
+      <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={USER_BRANCH} />
 
       <div className="row">
         <div className="col-lg-12">
@@ -565,3 +567,4 @@ const UserBranch = () => {
 };
 
 export default UserBranch;
+

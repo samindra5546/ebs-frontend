@@ -76,6 +76,9 @@ const CashFlowStatement = lazy(
 const UserBranch = lazy(
   () => import('./pages/centralconfiguration/UserBranch')
 );
+const ConsumerUserMap = lazy(
+  () => import('./pages/centralconfiguration/ConsumerUserMap')
+);
 const DataUpload = lazy(
   () => import('./pages/centralconfiguration/DataUpload_backUp')
 );
@@ -352,6 +355,10 @@ const AccountingRoutes = [
   {
     path: periods_route__path,
     element: <CreateOrUpdatePeriod />
+  },
+  {
+    path: 'consumer-user-map',
+    element: <ConsumerUserMap />
   },
   //#endregion
 

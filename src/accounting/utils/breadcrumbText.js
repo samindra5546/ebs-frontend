@@ -50,8 +50,11 @@ export const BREADCRUMB_TEXT = {
     WEEKEND_LIST_TXT: 'Weekend List',
     WEEKEND_CREATE_TXT: 'Weekend / Create',
 
-    MOTHER_MENU: 'User Branch',
-    USER_BRANCH_LIST: 'User Branch List'
+    USER_BRANCH: 'User Branch',
+    USER_BRANCH_LIST: 'User Branch List',
+
+    CONSUMER_USER_MENU: 'Consumer With User Map',
+    CONSUMER_USER_LIST: 'Consumer With User List'
   },
 
   // ota integration
@@ -165,7 +168,7 @@ export const BREADCRUMB_TEXT = {
     DAY_OC_CREATE_TXT: 'Day Open Close / Create',
 
     FISCAL_TXT: 'Fiscal Year Close',
-    FISCAL_TXT_REOPEN: 'Fiscal Year Reopen',
+    FISCAL_TXT_REOPEN: 'Fiscal Year Reopen'
   },
 
   //cheque management

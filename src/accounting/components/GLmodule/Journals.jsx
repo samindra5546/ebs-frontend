@@ -44,7 +44,8 @@ const Journals = ({
   invoiceEditDataLoading = false,
   hasInvoiceId = false,
   documentTypeFilter = '',
-  getMenuName = () => {}
+  getMenuName = () => {},
+  resetInvoiceEditData = async () => {}
 }) => {
   const [deletedIds, setDeletedIds] = useState(['']);
   const [reqID, setReqID] = useState('');
@@ -526,7 +527,9 @@ const Journals = ({
     }
   };
 
-  const cleanForm = () => {
+  const cleanForm = async () => {
+    await resetInvoiceEditData();
+
     // setTemplateId(null);
     setReqAttachments([]);
     setTempName('');
@@ -805,7 +808,6 @@ const Journals = ({
               attachmentMutation(formData);
             }
             cleanForm();
-            // resetForm();
           }
         });
       },
@@ -853,11 +855,9 @@ const Journals = ({
             if (isBankPath) {
               invoiceDataRefetch();
               cleanForm();
-              // resetForm();
             }
           }
           cleanForm();
-          // resetForm();
         });
       },
       errorMessageHandler
@@ -1789,11 +1789,6 @@ const Journals = ({
         transformAccountingTemplateDetails || [],
         { shouldDirty: true }
       );
-
-      // setValue('code', savedTemplateData?.code);
-      // setValue('transDate', savedTemplateData?.transDate);
-      // setValue('valueDate', savedTemplateData?.valueDate);
-      // cleanForm();
 
       await fetchAccountDetails(invoiceData);
     } catch (error) {

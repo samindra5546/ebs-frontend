@@ -21,8 +21,9 @@ const sizeOfFile = (bytes) => {
 const CustomAttachment = ({
   fileType = {
     'image/*': ['.png', '.gif', '.jpeg', '.jpg', '.svg', '.pdf'],
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
-      ['.xlsx'],
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': [
+      '.xlsx'
+    ],
     'application/vnd.ms-excel': [
       '.xls',
       '.xlt',
@@ -33,7 +34,7 @@ const CustomAttachment = ({
     ],
     'text/csv': ['.csv', '.tsv']
   },
-  componentTextLabel = 'Image or PDF or Excel', 
+  componentTextLabel = 'Image or PDF or Excel',
   control,
   lengthInfo,
   widthInfo,
@@ -121,7 +122,7 @@ const CustomAttachment = ({
                     opacity: disableClearAddBtn ? 0.6 : 1
                   }}>
                   <p className="text-primary">
-                  Drag and drop your {componentTextLabel} here...
+                    Drag and drop your {componentTextLabel} here
                   </p>
                   <p
                     className="text-primary "
@@ -173,9 +174,9 @@ const CustomAttachment = ({
                   </div>
                 )} */}
 
-                {/* clear all  */}
-                {(multiple && !disableClearAddBtn)
-                  ? value && (
+                {/*------------ clear all ------------*/}
+                {multiple && !disableClearAddBtn
+                  ? value?.length > 0 && (
                       <button
                         type="button"
                         className={`${styles['clear-all-btn']} dropzone__preview__remove border border-danger px-2 py-1`}
@@ -188,9 +189,10 @@ const CustomAttachment = ({
                       </button>
                     )
                   : null}
-                {/* add more */}
-                {(multiple && !disableClearAddBtn)
-                  ? value && (
+
+                {/*------------ add more ------------ */}
+                {multiple && !disableClearAddBtn
+                  ? value?.length > 0 && (
                       <button
                         type="button"
                         className={`${styles['add-more-btn']} dropzone__preview__remove px-2 py-1 border border-primary`}
@@ -254,3 +256,4 @@ const CustomAttachment = ({
 };
 
 export default React.memo(CustomAttachment);
+
