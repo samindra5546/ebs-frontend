@@ -1,11 +1,11 @@
 .file-preview-style {
-  height: 150px;
+  height: 80px;
   width: 150px;
   object-fit: contain;
   border: 1px dashed gray;
   border-radius: 7px;
   cursor: pointer;
-  transition: all .3s ease-in-out;
+  transition: all 0.3s ease-in-out;
   margin-bottom: 15px;
 }
 
@@ -17,14 +17,19 @@
   height: 25px;
   width: 25px;
   top: 2px;
-  right: 3px;
+  right: 0;
   border-radius: 99px;
   cursor: auto;
-  transition: all .3s ease-in-out;
+  transition: all 0.3s ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(0, 0, 0, 0.1);
 }
 
 .delete-btn:hover {
   box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+  color: #b2192c;
 }
 
 .modal-view {
