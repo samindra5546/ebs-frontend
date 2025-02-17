@@ -26,7 +26,6 @@ import { validAndActivationValidationSchemaInject } from '../helpers/commonValid
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
-import { maxTwoDecimalPlaces } from '../../shared/utils/helperUtils';
 
 const SpecialCoupon = () => {
   const [show, setShow] = useState(false);
