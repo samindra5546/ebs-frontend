@@ -539,20 +539,12 @@ export default function InvoiceList() {
     }
   }
 
-  const onSuccess = (message) => {
-    notifySuccess(message);
-    refetch();
-  };
-
-  const { mutate: deleteInvoiceMutation, isLoading: deleteInvoiceLoading } =
-    useDelete(API.delete_transaction_by_id__url, onSuccess);
-
   const handleDelete = (item) => {
     let id = item?.id;
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          deleteInvoiceMutation(id);
+          handleBulkDelete([id]);
         }
       });
     }
