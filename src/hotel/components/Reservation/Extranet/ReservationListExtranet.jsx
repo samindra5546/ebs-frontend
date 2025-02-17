@@ -98,7 +98,7 @@ const ReservationListAdmin = () => {
         enabled: !!selectedBookingId
       }
     );
-  
+
   const bookingListAction = (row) => {
     const { bookingStatus } = row.original;
 
@@ -217,7 +217,9 @@ const ReservationListAdmin = () => {
               <OverlayTrigger
                 placement="top"
                 overlay={<Tooltip placement="top">Hotel Reference</Tooltip>}>
-                <p className="m-0 lh-base text-muted">{hotelReference}</p>
+                <p className="m-0 lh-base text-muted hotel-reference">
+                  {hotelReference}
+                </p>
               </OverlayTrigger>
             )}
           </div>
