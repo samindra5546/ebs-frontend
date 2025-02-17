@@ -33,75 +33,77 @@ export default function PreviewInvoiceAttachments({
 
   return (
     <>
-      <div className='mt-3'>Uploaded Files</div>
       {files?.length > 0 && (
-        <div
-          className="d-flex gap-3 overflow-auto"
-          style={{ flexWrap: 'wrap' }}>
-          {_files?.length > 0
-            ? _files?.map((file) => (
-                <div
-                  key={file?.id}
-                  id="preview-img-container"
-                  className="pdf-loading position-relative">
-                  {
-                    <FilePreview
-                      isValidFileType={validImageFileType?.some((ext) =>
-                        file?.filePath?.endsWith(ext)
-                      )}
-                      openModalHandler={openModalHandler}
-                      filePath={file?.filePath}
-                      baseUrl={file?.baseUrl}
-                      createdDate={file?.createdDate}
-                      name={file?.fileName}
-                    />
-                  }
+        <>
+          <div className="mt-3">Uploaded Files</div>
+          <div
+            className="d-flex gap-3 overflow-auto"
+            style={{ flexWrap: 'wrap' }}>
+            {_files?.length > 0
+              ? _files?.map((file) => (
+                  <div
+                    key={file?.id}
+                    id="preview-img-container"
+                    className="pdf-loading position-relative">
+                    {
+                      <FilePreview
+                        isValidFileType={validImageFileType?.some((ext) =>
+                          file?.filePath?.endsWith(ext)
+                        )}
+                        openModalHandler={openModalHandler}
+                        filePath={file?.filePath}
+                        baseUrl={file?.baseUrl}
+                        createdDate={file?.createdDate}
+                        name={file?.fileName}
+                      />
+                    }
 
+                    <button
+                      type="button"
+                      className={`${styles['delete-btn']} position-absolute bg-white ${hideDeleteBtn ? 'd-none' : ''}`}
+                      onClick={() => setDeletedIds(file?.id)}>
+                      <i
+                        type={'button'}
+                        className="material-icons material-icons--ad"
+                        style={{ fontSize: '18px' }}>
+                        close
+                      </i>
+                    </button>
+                  </div>
+                ))
+              : null}
+
+            {openModal && (
+              <CommonModal
+                onClose={closeModalHandler}
+                show={openModal}
+                size={'xl'}>
+                <div className={styles['modal-view']}>
                   <button
                     type="button"
-                    className={`${styles['delete-btn']} position-absolute bg-white ${hideDeleteBtn ? 'd-none' : ''}`}
-                    onClick={() => setDeletedIds(file?.id)}>
-                    <i
-                      type={'button'}
-                      className="material-icons material-icons--ad"
-                      style={{ fontSize: '18px' }}>
-                      close
-                    </i>
+                    className={styles['close-btn']}
+                    onClick={closeModalHandler}>
+                    X
                   </button>
+
+                  {modalFileSrc?.endsWith('.pdf') ? (
+                    <embed
+                      className={styles[`modal-pdf`]}
+                      src={modalFileSrc}
+                      type="application/pdf"
+                    />
+                  ) : (
+                    <img
+                      className={styles[`modal-img`]}
+                      src={modalFileSrc}
+                      alt={'img'}
+                    />
+                  )}
                 </div>
-              ))
-            : null}
-
-          {openModal && (
-            <CommonModal
-              onClose={closeModalHandler}
-              show={openModal}
-              size={'xl'}>
-              <div className={styles['modal-view']}>
-                <button
-                  type="button"
-                  className={styles['close-btn']}
-                  onClick={closeModalHandler}>
-                  X
-                </button>
-
-                {modalFileSrc?.endsWith('.pdf') ? (
-                  <embed
-                    className={styles[`modal-pdf`]}
-                    src={modalFileSrc}
-                    type="application/pdf"
-                  />
-                ) : (
-                  <img
-                    className={styles[`modal-img`]}
-                    src={modalFileSrc}
-                    alt={'img'}
-                  />
-                )}
-              </div>
-            </CommonModal>
-          )}
-        </div>
+              </CommonModal>
+            )}
+          </div>
+        </>
       )}
     </>
   );
