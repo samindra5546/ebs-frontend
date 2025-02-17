@@ -1,3 +1,5 @@
+import { formatAmount } from '../../../../shared/utils/numberFormat';
+
 export function HotelPaymentDetailsInfo({ paymentDetails = {} }) {
   return (
     <div className="table-responsive">
@@ -29,12 +31,14 @@ export function HotelPaymentDetailsInfo({ paymentDetails = {} }) {
               {paymentDetails?.paymentMethodName || 'N/A'} (
               {paymentDetails?.gatewayChannelName || 'N/A'})
             </td>
-            <td className="text-end">{paymentDetails?.totalPaid || 'N/A'}</td>
             <td className="text-end">
-              {paymentDetails?.refundAmount || 'N/A'}
+              {formatAmount(paymentDetails?.totalPaid) || 'N/A'}
             </td>
             <td className="text-end">
-              {paymentDetails?.cancellationChargeAmount || 'N/A'}
+              {formatAmount(paymentDetails?.refundAmount) || 'N/A'}
+            </td>
+            <td className="text-end">
+              {formatAmount(paymentDetails?.cancellationChargeAmount) || 'N/A'}
             </td>
           </tr>
         </tbody>
