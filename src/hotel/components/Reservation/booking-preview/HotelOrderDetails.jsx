@@ -1,3 +1,4 @@
+import { formatAmount } from '../../../../shared/utils/numberFormat';
 import { pluralizeText } from '../../../../utilities/pluralizeText';
 
 export function HotelOrderDetails({ orderDetails = {} }) {
@@ -25,7 +26,7 @@ export function HotelOrderDetails({ orderDetails = {} }) {
             <td rowSpan={7}>{orderDetails?.product}</td>
             <td>Rack rate ({roomWithLabel})</td>
             <td className="number-field">
-              {orderDetails?.totalRackRate || 'N/A'}
+              {formatAmount(orderDetails?.totalRackRate) || 'N/A'}
             </td>
           </tr>
 
@@ -37,20 +38,22 @@ export function HotelOrderDetails({ orderDetails = {} }) {
               </span>
             </td>
             <td className="number-field">
-              {orderDetails?.totalHotelOfferAmount || 'N/A'}
+              {formatAmount(orderDetails?.totalHotelOfferAmount) || 'N/A'}
             </td>
           </tr>
 
           <tr>
             <td>Taxes and fees ({roomWithLabel})</td>
             <td className="number-field">
-              {orderDetails?.totalTaxesAndFees || 'N/A'}
+              {formatAmount(orderDetails?.totalTaxesAndFees) || 'N/A'}
             </td>
           </tr>
 
           <tr>
             <td>Sub Total</td>
-            <td className="number-field">{orderDetails?.subTotal || 'N/A'}</td>
+            <td className="number-field">
+              {formatAmount(orderDetails?.subTotal) || 'N/A'}
+            </td>
           </tr>
 
           <tr className="minus-row">
@@ -61,21 +64,21 @@ export function HotelOrderDetails({ orderDetails = {} }) {
               )}
             </td>
             <td className="number-field">
-              {orderDetails?.couponDiscountAmount || 'N/A'}
+              {formatAmount(orderDetails?.couponDiscountAmount) || 'N/A'}
             </td>
           </tr>
 
           <tr>
             <td>Convenience Fee</td>
             <td className="number-field">
-              {orderDetails?.convenienceFee || 'N/A'}
+              {formatAmount(orderDetails?.convenienceFee) || 'N/A'}
             </td>
           </tr>
 
           <tr>
             <td className="fw-bold">Grand Total</td>
             <td className="number-field fw-bold">
-              {orderDetails?.grandTotal || 'N/A'}
+              {formatAmount(orderDetails?.grandTotal) || 'N/A'}
             </td>
           </tr>
         </tbody>

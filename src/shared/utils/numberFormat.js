@@ -17,3 +17,21 @@ export const numberFormat = (value, options = {}) => {
   });
 };
 
+/**
+ * Formats a given amount using the `numberFormat` function with custom options.
+ * The `numberFormat` function is used to format the value with a specific method,
+ * minimum and maximum fraction digits, and locale-based formatting.
+ *
+ * @param {number} amount - The amount to format.
+ * @returns {string | null} The formatted amount as a string, or `null` if the input is falsy.
+ */
+export function formatAmount(amount) {
+  if (!amount) return null;
+
+  return numberFormat(amount, {
+    method: 'NA',
+    fractionDigits: 0,
+    maxFractionDigits: 2
+  });
+}
+
