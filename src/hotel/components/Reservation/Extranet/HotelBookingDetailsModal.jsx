@@ -1,42 +1,45 @@
+import Loader from '../../../../flight/components/SharedLayouts/Loader';
 import CustomModal from '../../../../shared/components/CustomModal';
 import { HotelBookingPreview } from '../booking-preview/HotelBookingPreview';
 
 export const HotelBookingDetailsModal = ({
   showBookingDetailsModal,
   onCloseBookingDetailsModal,
-  bookingDetailsData
+  bookingDetailsData,
+  isLoading
 }) => {
-  if (!bookingDetailsData) {
-    return null;
-  }
-
-  const {
-    bookingInfo,
-    customerInfo,
-    hotelInfo,
-    roomInfo,
-    priceSummaryInfo,
-    paymentDetailsInfo,
-    cancellationPolicies
-  } = bookingDetailsDTO({ data: bookingDetailsData });
-
   return (
     <CustomModal
       title="Booking details"
       showModal={showBookingDetailsModal}
       onClose={onCloseBookingDetailsModal}>
-      <HotelBookingPreview
-        bookingInfo={bookingInfo}
-        customerInfo={customerInfo}
-        hotelInfo={hotelInfo}
-        roomInfo={roomInfo}
-        priceSummaryInfo={priceSummaryInfo}
-        paymentDetailsInfo={paymentDetailsInfo}
-        cancellationPolicies={cancellationPolicies}
-      />
+      <BookingDetailsContent isLoading={isLoading} data={bookingDetailsData} />
     </CustomModal>
   );
 };
+
+function BookingDetailsContent({ isLoading, data }) {
+  if (isLoading) return <LoadingUI />;
+  if (!data) return <NoDataUI />;
+
+  return <HotelBookingPreview {...bookingDetailsDTO({ data })} />;
+}
+
+function LoadingUI() {
+  return (
+    <div className="booking-preview-loading-wrapper">
+      <Loader size={80} />
+    </div>
+  );
+}
+
+function NoDataUI() {
+  return (
+    <div className="booking-preview-no-data-wrapper">
+      <p className="no-data-title">No data found</p>
+    </div>
+  );
+}
 
 function bookingDetailsDTO({ data }) {
   if (!data) return null;
