@@ -1,3 +1,5 @@
+import { formatAmount } from '../../../../shared/utils/numberFormat';
+
 export function HotelPaymentDetailsInfo({ paymentDetails = {} }) {
   return (
     <div className="table-responsive">
@@ -18,14 +20,25 @@ export function HotelPaymentDetailsInfo({ paymentDetails = {} }) {
           </tr>
 
           <tr>
-            <td>{paymentDetails?.transactionId || 'N/A'}</td>
-            <td>{paymentDetails?.paymentMethodName || 'N/A'}</td>
-            <td className="text-end">{paymentDetails?.totalPaid || 'N/A'}</td>
-            <td className="text-end">
-              {paymentDetails?.refundAmount || 'N/A'}
+            <td>
+              <span>{paymentDetails?.transactionId || 'N/A'}</span>
+              <br />
+              <span>
+                G.T. ID: {paymentDetails?.paymentGatewayTrackingId || 'N/A'}
+              </span>
+            </td>
+            <td>
+              {paymentDetails?.paymentMethodName || 'N/A'} (
+              {paymentDetails?.gatewayChannelName || 'N/A'})
             </td>
             <td className="text-end">
-              {paymentDetails?.cancellationChargeAmount || 'N/A'}
+              {formatAmount(paymentDetails?.totalPaid) || 'N/A'}
+            </td>
+            <td className="text-end">
+              {formatAmount(paymentDetails?.refundAmount) || 'N/A'}
+            </td>
+            <td className="text-end">
+              {formatAmount(paymentDetails?.cancellationChargeAmount) || 'N/A'}
             </td>
           </tr>
         </tbody>
@@ -33,4 +46,3 @@ export function HotelPaymentDetailsInfo({ paymentDetails = {} }) {
     </div>
   );
 }
-

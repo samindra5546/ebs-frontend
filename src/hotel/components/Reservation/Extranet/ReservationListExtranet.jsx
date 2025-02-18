@@ -31,8 +31,8 @@ import { formatChildCount } from '../../../../utilities/formatChildCount';
 import { ReservationModal } from './ReservationModal';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { HotelBookingDetailsModal } from './HotelBookingDetailsModal';
+import { formatAmount } from '../../../../shared/utils/numberFormat';
 import { PurchaseModal } from './PurchaseModal';
-
 // Map each booking status to a specific color class
 const BOOKING_STATUS_COLOR = {
   Paid: 'badge rounded-pill bg-success',
@@ -221,8 +221,14 @@ const ReservationListAdmin = () => {
             {hotelReference && (
               <OverlayTrigger
                 placement="top"
-                overlay={<Tooltip placement="top">Hotel Reference</Tooltip>}>
-                <p className="m-0 lh-base text-muted">{hotelReference}</p>
+                overlay={
+                  <Tooltip placement="top">
+                    Hotel Reference: {hotelReference}
+                  </Tooltip>
+                }>
+                <p className="m-0 lh-base text-muted hotel-reference">
+                  {hotelReference}
+                </p>
               </OverlayTrigger>
             )}
           </div>
@@ -343,14 +349,48 @@ const ReservationListAdmin = () => {
       key: 'totalPaid',
       header: () => <span>Paid Amount</span>,
       cell: (props) => {
-        return <p className="text-end m-0 lh-base">{props.getValue()}</p>;
+        const amount = props.getValue();
+
+        return (
+          <p className="text-end m-0 lh-base">
+            {amount ? formatAmount(props.getValue()) : 'N/A'}
+          </p>
+        );
       }
     },
     {
       key: 'paymentMethod',
       header: () => <span>Payment Method</span>,
       cell: (props) => {
-        return <span>{props.getValue()}</span>;
+        return (
+          <p className="text-center m-0 lh-base">{props.getValue() || 'N/A'}</p>
+        );
+      }
+    },
+    {
+      key: 'gatewayChannelName',
+      header: () => (
+        <p className="text-center m-0 lh-base">
+          Gateway <br />
+          Channel
+        </p>
+      ),
+      cell: (props) => {
+        return (
+          <p className="text-center m-0 lh-base">{props.getValue() || 'N/A'}</p>
+        );
+      }
+    },
+    {
+      key: 'paymentGatewayTrackingId',
+      header: () => (
+        <span>
+          Gateway <br />
+          Tracking ID
+        </span>
+      ),
+      cell: (props) => {
+        return <span>{props.getValue() ?? 'N/A'}</span>;
       }
     },
     {
@@ -358,7 +398,9 @@ const ReservationListAdmin = () => {
       header: () => <span>Refund Amount</span>,
       cell: (props) => {
         return (
-          <p className="m-0 lh-base text-end">{props.getValue() ?? 'N/A'}</p>
+          <p className="m-0 lh-base text-end">
+            {formatAmount(props.getValue()) ?? 'N/A'}
+          </p>
         );
       }
     },
