@@ -10,7 +10,6 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import SimpleTableBuilder from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import GatewayChannelModal from '../components/AdminPanel/GatewayChannelModal';
@@ -228,9 +227,8 @@ const GatewayChannel = () => {
         <div className="row">
           <div className="col-lg-12">
             <div className="card">
-              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+              <div className="card-header">
                 <h4 className="card-title">Gateway Channel List</h4>
-                <TableSearchBar />
               </div>
 
               <div className="card-body">
