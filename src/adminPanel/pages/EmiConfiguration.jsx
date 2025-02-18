@@ -16,7 +16,10 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { validAndActivationValidationSchemaInject } from '../../flight/helpers/commonValidationSchemas';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { isBeforeCurrentDateTime } from '../../utilities/dateFormatter';
-import { validateNumber } from '../../utilities/validationUtils';
+import {
+  validateAmount,
+  validateNumber
+} from '../../utilities/validationUtils';
 import EmiConfigurationTable from '../components/AdminPanel/EmiConfiguration/EmiConfigurationTable';
 import EmiPaymentFormTable from '../components/AdminPanel/EmiConfiguration/EmiPaymentFormTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
@@ -115,7 +118,10 @@ export default function EmiConfigurationPage() {
           const uniqueMonths = new Set(months);
           return months?.length === uniqueMonths?.size;
         }
-      )
+      ),
+    minimumEMIAmount: validateAmount({ maximumDigit: 16 })
+      .min(1, "Minimum EMI Amount can't be zero")
+      .required('Minimum EMI Amount is required.')
   });
 
   const emiConfigSchemaWithDate = validAndActivationValidationSchemaInject(
@@ -230,6 +236,15 @@ export default function EmiConfigurationPage() {
       }
     },
     {
+      name: 'minimumEMIAmount',
+      label: 'Minimum EMI Amount',
+      required: true,
+      inputProps: {
+        type: 'number',
+        readOnly: !!configId
+      }
+    },
+    {
       name: 'isActive',
       controller: SwitchInputController,
       inputProps: {
@@ -249,6 +264,7 @@ export default function EmiConfigurationPage() {
       validTo: data?.validTo,
       month: data?.month,
       isActive: data?.isActive,
+      minimumEMIAmount: data?.minimumEMIAmount,
       emiConfigurationDetails:
         data?.emiConfigurationDetails?.length > 0
           ? data?.emiConfigurationDetails?.map((item) => item)
