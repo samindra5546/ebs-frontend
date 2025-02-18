@@ -1,10 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import React, { Fragment, useEffect, useState } from 'react';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import AdvanceFilter from '../components/Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import TicketModerationTable from '../components/Flight/TicketModerationTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { notifyError } from '../components/SharedLayouts/Toaster';
+import flightAPI from '../helpers/flightAPI';
 
 const TicketModeration = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
@@ -18,18 +20,33 @@ const TicketModeration = () => {
 
   //getting all  data
   const {
+    mutate,
     isLoading: allTicketModerationLoading,
-    data: { data: allTicketModerationData = {} } = {}
-  } = useQuery(
-    [
-      `/api/TicketModeration/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
-    ],
+    data: { data: { data: allTicketModerationData = {} } = {} } = {}
+  } = useMutation(
+    () =>
+      flightAPI.get(
+        `/api/TicketModeration/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      ),
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
       }
     }
   );
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      mutate();
+    }, 100);
+
+    return () => clearTimeout(timeout);
+  }, [page, size, advanceSearchQuery]);
 
   return (
     <Fragment>
@@ -52,6 +69,7 @@ const TicketModeration = () => {
               <AdvanceFilter
                 show={show}
                 setAdvanceSearchQuery={setAdvanceSearchQuery}
+                mutate={mutate}
               />
               <TicketModerationTable
                 allTicketModerationData={allTicketModerationData}
