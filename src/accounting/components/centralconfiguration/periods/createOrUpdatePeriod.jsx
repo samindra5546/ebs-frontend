@@ -40,7 +40,7 @@ const PeriodValidationSchema = yup
       .required('Name is required')
       .matches(/^\d+$/, 'Name must be an integer number'),
     fromDate: yup.string().trim().required('Start Date is required'),
-    toDate: yup.string().trim().required('Start Date is required')
+    toDate: yup.string().trim().required('End Date is required')
   })
   .required();
 

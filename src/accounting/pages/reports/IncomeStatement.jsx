@@ -1,0 +1,509 @@
+import React, { useState, useCallback, useEffect } from 'react';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem,
+  Col,
+  Row
+} from 'react-bootstrap';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import CommonInputFields, {
+  Label
+} from '../../components/common/CommonInputFields';
+import { useForm } from 'react-hook-form';
+import formatDate from '../../utils/formatDate';
+import { API } from '../../api/endpoints';
+import useGET from '../../hooks/use-get.hook';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+import CommonTooltip from '../../components/common/CommonTooltip';
+import { SiMicrosoftexcel } from 'react-icons/si';
+import { BsFiletypePdf } from 'react-icons/bs';
+import { Fragment } from 'react';
+import amountFormatter from '../../utils/other-text';
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+
+const IncomeStatement = () => {
+  const { REPORT_TITLE_TXT, INCOME_STMT_TXT } = BREADCRUMB_TEXT.report;
+
+  const [isAccordion0Open, setIsAccordion0Open] = useState(true);
+  const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+  const [searchParam, setSearchParam] = useState({});
+
+  const { data: { data: reportTypeData = [] } = {} } = useGET(
+    API.fcr_dropdown_for_report_type__api
+  );
+
+  const { data } = useGET(
+    API.CustomizedIncomeStatement,
+    searchParam,
+    Object.keys(searchParam)?.length > 0
+  );
+
+  const fields = [
+    {
+      type: 'searchableDropdown',
+      name: 'reportType',
+      label: 'Report Type',
+      dataLabel: 'name',
+      dataValue: 'id',
+      options: reportTypeData,
+      isRequired: true
+    },
+    {
+      label: 'From Date',
+      name: 'fromDate',
+      type: 'datePicker',
+      isRequired: true
+    },
+    {
+      label: 'To Date',
+      name: 'toDate',
+      type: 'datePicker',
+      isRequired: true
+    },
+    {
+      label: 'Previous From Date',
+      name: 'previousFromDate',
+      type: 'datePicker'
+    },
+    {
+      label: 'Previous To Date',
+      name: 'previousToDate',
+      type: 'datePicker'
+    }
+  ];
+
+  const handleAccordion0Toggle = () => {
+    setIsAccordion0Open(!isAccordion0Open);
+  };
+
+  const handleAccordion1Toggle = () => {
+    setIsAccordion1Open(!isAccordion1Open);
+  };
+
+  const {
+    handleSubmit,
+    setValue,
+    getValues,
+    reset,
+    control,
+    watch,
+    formState: { errors, isDirty }
+  } = useForm({
+    resolver: yupResolver(
+      yup
+        .object({
+          reportType: yup.string().trim().required('Report Type is required'),
+          fromDate: yup.string().trim().required('From Date is required'),
+          toDate: yup.string().trim().required('To Date is required')
+        })
+        .required()
+    ),
+    defaultValues: {
+      reportType: null,
+      fromDate: '',
+      toDate: '',
+      previousFromDate: '',
+      previousToDate: ''
+    }
+  });
+
+  const fromDate = watch('fromDate');
+  const toDate = watch('toDate');
+
+  const handleDatePickerChange = (date, name) => {
+    setValue(name, date, { shouldDirty: true });
+    // setValue(name, formatDate(date), { shouldDirty: true });
+  };
+
+  const handleDateChange = useCallback(() => {
+    if (new Date(fromDate) > new Date(toDate)) {
+      setValue('toDate', fromDate, { shouldDirty: true });
+    }
+  }, [fromDate, toDate, setValue]);
+
+  useEffect(() => {
+    handleDateChange();
+  }, [fromDate, handleDateChange]);
+
+  useEffect(() => {
+    if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
+      setValue('toDate', watch('fromDate'), { shouldDirty: true });
+    }
+  }, [watch('fromDate')]);
+
+  useEffect(() => {
+    if (Object.keys(searchParam)?.length > 0) {
+      setIsAccordion0Open(false);
+      setIsAccordion1Open(true);
+    }
+  }, [searchParam]);
+
+  //   useEffect(() => {
+  //     console.log(searchParam);
+  //     console.log(Object.keys(searchParam)?.length > 0);
+  //   }, [searchParam]);
+
+  const handleReset = () => {
+    // isEnabled(true);
+    reset();
+  };
+
+  const getDateRange = () => {
+    const currentYearDateRange =
+      searchParam?.fromDate && searchParam?.toDate
+        ? `${formatDatewithMonth(searchParam?.fromDate)} to ${formatDatewithMonth(searchParam?.toDate)}`
+        : '';
+    const previousYearDateRange =
+      searchParam?.previousFromDate && searchParam?.previousToDate
+        ? `${formatDatewithMonth(searchParam?.previousFromDate)} to ${formatDatewithMonth(searchParam?.previousToDate)}`
+        : '';
+    return {
+      currentYearDateRange,
+      previousYearDateRange
+    };
+  };
+
+  const onSubmit = (data) => {
+    const searchData = {
+      ...data,
+      fromDate: formatDate(data.fromDate),
+      toDate: formatDate(data.toDate),
+      previousFromDate: formatDate(data.previousFromDate),
+      previousToDate: formatDate(data.previousToDate)
+    };
+    setSearchParam(searchData);
+    // console.log(searchData);
+  };
+
+  return (
+    <>
+      <PageTitle
+        activeMenu={INCOME_STMT_TXT}
+        motherMenu={REPORT_TITLE_TXT}
+        pageContent={INCOME_STMT_TXT}
+      />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card p-2 mb-3">
+            <Accordion activeKey={isAccordion0Open ? '0' : null}>
+              <AccordionItem eventKey="0">
+                <AccordionHeader onClick={handleAccordion0Toggle}>
+                  <span className="fs-5 fw-bold">Income Statement Filters</span>
+                </AccordionHeader>
+                <AccordionBody>
+                  <div className="form-validation">
+                    <form
+                      className="form-valide"
+                      onSubmit={handleSubmit(onSubmit)}>
+                      <Row>
+                        {fields?.map((field) => (
+                          <Col
+                            key={field?.name}
+                            xs={12}
+                            sm={12}
+                            lg={6}
+                            xl={6}
+                            xxl={4}>
+                            <CommonInputFields
+                              control={control}
+                              type={field?.type}
+                              name={field?.name}
+                              label={field?.label}
+                              placeholder={field?.placeholder}
+                              // disabled={field?.disabled}
+                              required={field?.isRequired}
+                              // floatingLabel={field?.floatingLabel}
+                              // noBottomMargin={field?.noBottomMargin}
+                              errors={errors}
+                              {...(field?.type === 'searchableDropdown' && {
+                                labelKey: field?.dataLabel,
+                                valueKey: field?.dataValue,
+                                options: field?.options,
+                                isClearable: true
+                                // onChangeHandler: (data) =>
+                                //   handleSearchableDropdown(data, field)
+                              })}
+                              {...(field?.type === 'datePicker' && {
+                                canEdit: true,
+                                min:
+                                  field?.name === 'toDate'
+                                    ? new Date(fromDate)
+                                    : '',
+                                onDateSelect: (e) =>
+                                  handleDatePickerChange(e, field?.name)
+                              })}
+                            />
+                          </Col>
+                        ))}
+                      </Row>
+
+                      {/* action button  */}
+                      <div className="col-xl-12 form-group mb-3">
+                        <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center mt-3">
+                          <button
+                            type="reset"
+                            className="btn btn-danger px-3"
+                            onClick={handleReset}
+                            // disabled={!isDirty}
+                          >
+                            Reset
+                          </button>
+
+                          <button
+                            type="submit"
+                            className="btn btn-primary px-3"
+                            // disabled={!isDirty}
+                          >
+                            Filter
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                </AccordionBody>
+              </AccordionItem>
+            </Accordion>
+          </div>
+        </div>
+        <div className="col-lg-12">
+          <div className="card p-2 mb-3">
+            <Accordion activeKey={isAccordion1Open ? '0' : null}>
+              <AccordionItem eventKey="0">
+                <AccordionHeader onClick={handleAccordion1Toggle}>
+                  <span className="fs-5 fw-bold">Transaction Report</span>
+                </AccordionHeader>
+                <AccordionBody>
+                  <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
+                    {/* <CommonTooltip text={'Excel'}>
+                      <button
+                        onClick={handleExport}
+                        className={`btn btn-info shadow sharp me-1`}
+                        disabled={excelLoading}
+                        >
+                        <SiMicrosoftexcel className="fs-3" />
+                      </button>
+                    </CommonTooltip> */}
+
+                    <CommonTooltip text={'PDF'}>
+                      <button
+                        onClick={
+                          () => console.log('Pending')
+                          // generateTransactionMasterDetailsReport(
+                          //   data?.data,
+                          //   showInSinglePage
+                          // )
+                          // printPDF(docDef, LEDGER_TXT)
+                        }
+                        className={`btn btn-success shadow sharp me-1`}
+                        disabled={!data?.data?.length > 0}>
+                        <BsFiletypePdf className="fs-3" />
+                      </button>
+                    </CommonTooltip>
+
+                    {/* <select
+                      className="form-select"
+                      style={{ maxWidth: '230px' }}
+                      id="is-all-content-in-single-page"
+                      name="is-all-content-in-single-page"
+                      onChange={(e) => setShowInSinglePage(e?.target?.value)}
+                      value={showInSinglePage}
+                      disabled={!data?.data?.length > 0}>
+                      <option value={'yes'}>One report per page</option>
+                      <option value={'no'}>Multiple report per page</option>
+                    </select> */}
+                  </div>
+
+                  <div className="card">
+                    <p
+                      className="text-center fs-5"
+                      //   style={{ border: '1px solid red' }}
+                    >
+                      Statement of Profit or Loss and Other Comprehensive Income
+                      for the period ended{' '}
+                      {getDateRange()?.currentYearDateRange}
+                    </p>
+                    <table
+                      className="table table-responsive mt-2"
+                      // style={tableStyle}
+                      //   style={{
+                      //     borderCollapse: 'collapse'
+                      //   }}
+                    >
+                      <thead
+                        className="text-center "
+                        style={{
+                          backgroundColor: '#d9d9d9',
+                          border: '1px solid #000'
+                        }}>
+                        <tr>
+                          <th
+                            className="p-2 text-wrap"
+                            colSpan={3}
+                            style={{ border: 'none' }}>
+                            Particular
+                          </th>
+
+                          <th
+                            className="p-2 w-25"
+                            style={{
+                              border: 'none'
+                            }}>
+                            Amount (BDT)
+                          </th>
+                        </tr>
+                      </thead>
+
+                      <tbody
+                        // style={tBodyStyle}
+                        valign="middle">
+                        <CashFlowTable
+                          financialReportCaptions={data?.data}
+                          //   control={control}
+                        />
+                      </tbody>
+                    </table>
+                  </div>
+                </AccordionBody>
+              </AccordionItem>
+            </Accordion>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+const CashFlowTable = ({ financialReportCaptions }) => {
+  const displayAmount = (amount) => {
+    if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
+      return '-';
+    }
+    const formattedAmount = amountFormatter(Math.abs(amount));
+
+    return amount > 0 ? formattedAmount : `(${formattedAmount})`;
+  };
+
+  const renderTableRows = (items) => {
+    return items?.map((item, index) => (
+      <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
+        {item?.level === 1 && (
+          <>
+            {item?.order % 2 === 1 ? (
+              <>
+                <tr>
+                  <td style={{ border: 'none' }} className="text-wrap py-3">
+                    <strong>{item?.caption}</strong>
+                  </td>
+                  <td style={{ border: 'none' }}></td>
+                  <td style={{ border: 'none' }}></td>
+                  <td
+                    style={{
+                      borderTop: 'none',
+                      borderRight: '1px solid #000',
+                      borderBottom: 'none',
+                      borderLeft: '1px solid #000'
+                    }}
+                    className="px-3 text-end">
+                    <strong>{displayAmount(item?.amount)}</strong>
+                  </td>
+                </tr>
+              </>
+            ) : (
+              <>
+                <tr>
+                  <td
+                    className="text-wrap"
+                    style={{
+                      backgroundColor: '#d9d9d9',
+                      borderTop: '1px solid #000',
+                      borderBottom: '1px solid #000'
+                    }}>
+                    <strong>{item?.caption}</strong>
+                  </td>
+                  <td
+                    style={{
+                      backgroundColor: '#d9d9d9',
+                      borderTop: '1px solid #000',
+                      borderBottom: '1px solid #000'
+                    }}></td>
+                  <td
+                    style={{
+                      backgroundColor: '#d9d9d9',
+                      borderTop: '1px solid #000',
+                      borderBottom: '1px solid #000'
+                    }}></td>
+                  <td
+                    style={{
+                      backgroundColor: '#d9d9d9',
+                      border: '1px solid #000'
+                    }}
+                    className="px-3 text-end">
+                    <strong>{displayAmount(item?.amount)}</strong>
+                  </td>
+                </tr>
+              </>
+            )}
+          </>
+        )}
+
+        {item?.level === 2 && (
+          <tr>
+            <td style={{ border: 'none' }}></td>
+            <td style={{ border: 'none' }} className="py-3 text-wrap">
+              {item?.order === 1 ? (
+                <strong>{item?.caption}</strong>
+              ) : (
+                item?.caption
+              )}
+            </td>
+            <td style={{ border: 'none' }}></td>
+            <td
+              style={{
+                borderTop: 'none',
+                borderRight: '1px solid #000',
+                borderBottom: 'none',
+                borderLeft: '1px solid #000'
+              }}
+              className="px-3 text-end">
+              <strong>{displayAmount(item?.amount)}</strong>
+            </td>
+          </tr>
+        )}
+
+        {item?.level === 3 && (
+          <tr>
+            <td style={{ border: 'none' }}></td>
+            <td style={{ border: 'none' }}></td>
+            <td style={{ border: 'none' }} className="">
+              <span>{item?.caption}</span>
+            </td>
+
+            <td
+              style={{
+                borderTop: 'none',
+                borderRight: '1px solid #000',
+                borderBottom: 'none',
+                borderLeft: '1px solid #000'
+              }}
+              className="text-end px-3">
+              {displayAmount(item?.amount)}
+            </td>
+          </tr>
+        )}
+
+        {item?.financialReportCaptions?.length > 0 &&
+          renderTableRows(item?.financialReportCaptions)}
+      </Fragment>
+    ));
+  };
+
+  return <>{renderTableRows(financialReportCaptions)}</>;
+};
+
+export default IncomeStatement;
+
