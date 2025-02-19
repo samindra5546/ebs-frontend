@@ -18,6 +18,7 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
+import copyToClipboard from '../helpers/copyToClipboard';
 import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaTime } from '../helpers/utilities';
@@ -147,6 +148,29 @@ function TicketRefundReport() {
     }
   ];
 
+  const customRemarksCol = (value, maxLength = 25) => {
+    if (!value) return;
+
+    const isMaxLength = value?.length > maxLength;
+    const displayText = isMaxLength
+      ? `${value?.slice(0, maxLength)}...`
+      : value;
+
+    return (
+      <div
+        className="d-flex align-items-center justify-content-between gap-2"
+        title={value}>
+        <span>{displayText}</span>
+        <button
+          title="Click to copy"
+          onClick={() => copyToClipboard(value)}
+          className="btn btn-primary shadow btn-xs sharp me-1">
+          <i className="fa-solid fa-copy"></i>
+        </button>
+      </div>
+    );
+  };
+
   return (
     <Fragment>
       <PageTitle motherMenu="Reports" activeMenu={title} />
@@ -183,7 +207,7 @@ function TicketRefundReport() {
                           fontWeight: 'bold'
                         }}>
                         <td></td>
-                        <td colSpan={2}>Invoice Info</td>
+                        <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
                         <td colSpan={14}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
@@ -194,6 +218,7 @@ function TicketRefundReport() {
                         <th rowSpan={3}>Transaction Date</th>
                         <th rowSpan={3}>Refund Channel</th>
                         <th rowSpan={3}>Transaction Amount</th>
+                        <th rowSpan={3}>Attachment</th>
                       </tr>
 
                       <tr>
@@ -201,6 +226,7 @@ function TicketRefundReport() {
                         {/* sales details */}
                         <th rowSpan={2}>Invoice ID</th>
                         <th rowSpan={2}>Invoice Type</th>
+                        <th rowSpan={2}>Remarks</th>
                         {/* user info */}
                         <th rowSpan={2}>User ID</th>
                         <th rowSpan={2}>User Name</th>
@@ -301,6 +327,9 @@ function TicketRefundReport() {
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.invoiceType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {customRemarksCol(data?.remarks)}
                                 </td>
                                 {/* user-info */}
                                 <td rowSpan={passengerLength[i] + 1}>
@@ -512,6 +541,23 @@ function TicketRefundReport() {
                                         rowSpan={passengerLength?.[i] + 1}
                                         className="text-end">
                                         {formatNum(data?.transactionAmount)}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td
+                                        rowSpan={passengerLength?.[i] + 1}>
+                                        {(data?.attachments && data?.attachmentPath) ? (
+                                          <a
+                                            href={data?.attachments + data?.attachmentPath}
+                                            target="_blank"
+                                            className="d-flex gap-2 align-items-center"
+                                            rel="noreferrer">
+                                            View Attachment{' '}
+                                            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                                          </a>
+                                        ) : (
+                                          <span>N/A</span>
+                                        )}
                                       </td>
                                     )}
                                   </tr>
