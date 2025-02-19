@@ -177,6 +177,9 @@ const CashFlowReport = lazy(() => import('./pages/reports/CashFlowReport'));
 const TransactionReports = lazy(
   () => import('./pages/reports/TransactionReports')
 );
+const IncomeStatement = lazy(
+  () => import('./pages/reports/IncomeStatement')
+);
 const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
 const LedgerReportSummary = lazy(
   () => import('./pages/reports/LedgerReportSummary')
@@ -510,6 +513,10 @@ const AccountingRoutes = [
   {
     path: 'ledger-report/preview',
     element: <LedgerReportPreview />
+  },
+  {
+    path: 'income-statement',
+    element: <IncomeStatement />
   },
   //#endregion
 

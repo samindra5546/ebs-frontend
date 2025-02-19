@@ -181,10 +181,10 @@ export const API = {
   GetDropdownForMapWith: `${ApiPrefix}/FinancialReportMap/GetDropdownForMapWith`,
   DropdownForCaptions: `${ApiPrefix}/FinancialReportCaption/DropdownForCaptions`,
 
-  //cash flow report
+  //cash flow
   GetCashFlowReport: `${ApiPrefix}/Report/CashFlow`,
 
-  // trail balance report
+  // trail balance
   GetTrailBalance: `${ApiPrefix}/Report/TrialBalance`,
   GetTrailBalanceDetails: `${ApiPrefix}/Report/TrialBalanceDetails`,
   GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
@@ -192,18 +192,21 @@ export const API = {
   // GetTransactionReport: `${ApiPrefix}/Report/Transaction`,
   GetTransactionReport: `${ApiPrefix}/Transaction/GetModuleWiseTransactionDetails`,
 
-  // ledger report
+  // ledger
   GetLedgerReports: `${ApiPrefix}/Report/Ledger`,
   GetLedgerReportSummary: `${ApiPrefix}/Report/LedgerSummary`,
 
-  //Customer Ledger Report
+  //Customer Ledger
   GetCustomerLedgerReport: `${ApiPrefix}/Report/CustomerPostedInvoiceLedger`,
 
-  //Supplier Ledger Report
+  //Supplier Ledger
   GetSupplierLedgerReport: `${ApiPrefix}/Report/SupplierPostedInvoiceLedger`,
 
-  //Bank Ledger Report
+  //Bank Ledger
   GetBankLedgerReport: `${ApiPrefix}/Report/BankPostedInvoiceLedger`,
+
+  //Income Statement
+  CustomizedIncomeStatement: `${ApiPrefix}/Report/CustomizedIncomeStatement`,
 
   //-------------------------------- Periodical Process --------------------------------
   GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get
