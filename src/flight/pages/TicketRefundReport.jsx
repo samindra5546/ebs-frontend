@@ -546,9 +546,9 @@ function TicketRefundReport() {
                                     {index === 0 && (
                                       <td
                                         rowSpan={passengerLength?.[i] + 1}>
-                                        {(data?.attachments && data?.attachmentPath) ? (
+                                        {(data?.attachmentUrl && data?.attachmentPath) ? (
                                           <a
-                                            href={data?.attachments + data?.attachmentPath}
+                                            href={data?.attachmentUrl + data?.attachmentPath}
                                             target="_blank"
                                             className="d-flex gap-2 align-items-center"
                                             rel="noreferrer">
