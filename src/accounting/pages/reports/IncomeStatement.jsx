@@ -5,6 +5,7 @@ import {
   AccordionBody,
   AccordionHeader,
   AccordionItem,
+  Button,
   Col,
   Row
 } from 'react-bootstrap';
@@ -198,6 +199,55 @@ const IncomeStatement = () => {
     // console.log(searchData);
   };
 
+  const getMaxLevel = (tree = []) => {
+    let maxLevel = 0;
+
+    const traverse = (nodes, currentLevel) => {
+      for (const node of nodes) {
+        maxLevel = Math.max(maxLevel, node.level);
+        if (
+          node.financialReportCaptions &&
+          node.financialReportCaptions.length > 0
+        ) {
+          traverse(node.financialReportCaptions, currentLevel + 1);
+        }
+      }
+    };
+
+    traverse(tree, 1);
+    return maxLevel;
+  };
+
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  function filterDataByLevel(data, level) {
+    return data
+      .filter((item) => item.level <= level)
+      .map((item) => {
+        // Recursively filter the children as well
+        if (
+          item.financialReportCaptions &&
+          item.financialReportCaptions.length > 0
+        ) {
+          return {
+            ...item,
+            financialReportCaptions: filterDataByLevel(
+              item.financialReportCaptions,
+              level
+            )
+          };
+        }
+        return item;
+      });
+  }
+
+  const handleClick = (level) => {
+    setActiveIndex(level);
+    const filteredData = filterDataByLevel(data?.data, level);
+    // console.log(filteredData);
+    setReportData(filteredData);
+  };
+
   return (
     <>
       <PageTitle
@@ -350,7 +400,9 @@ const IncomeStatement = () => {
                     </select> */}
                   </div>
 
-                  <div className="card">
+                  <div
+                    className="card"
+                    style={{ overflowX: 'auto', minWidth: '300px' }}>
                     <p
                       className="text-center fs-5"
                       //   style={{ border: '1px solid red' }}
@@ -359,6 +411,25 @@ const IncomeStatement = () => {
                       for the period ended{' '}
                       {getDateRange()?.currentYearDateRange}
                     </p>
+
+                    <div className="d-flex gap-3">
+                      {Array.from({ length: getMaxLevel(data?.data) }).map(
+                        (_, index) => (
+                          <Button
+                            key={index}
+                            variant={
+                              index + 1 <= activeIndex
+                                ? 'primary'
+                                : 'outline-primary'
+                            }
+                            onClick={() => handleClick(index + 1)}
+                            className="m-1">
+                            {index + 1}
+                          </Button>
+                        )
+                      )}
+                    </div>
+
                     <table
                       className="table table-responsive mt-2"
                       // style={tableStyle}
@@ -381,7 +452,7 @@ const IncomeStatement = () => {
                           </th>
 
                           <th
-                            className="p-2 w-25"
+                            className="p-2 w-[15%]"
                             style={{
                               border: 'none'
                             }}>
@@ -394,7 +465,7 @@ const IncomeStatement = () => {
                         // style={tBodyStyle}
                         valign="middle">
                         <CashFlowTable
-                          financialReportCaptions={data?.data}
+                          financialReportCaptions={reportData}
                           //   control={control}
                         />
                       </tbody>
