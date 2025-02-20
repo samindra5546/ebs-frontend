@@ -570,11 +570,12 @@ const ReservationListAdmin = () => {
         />
       )}
 
-      {!!selectedBookingId && bookingDetailsData && (
+      {!!selectedBookingId && (
         <HotelBookingDetailsModal
           showBookingDetailsModal={!!selectedBookingId}
           onCloseBookingDetailsModal={handleCloseBookingDetailsModal}
           bookingDetailsData={bookingDetailsData}
+          isLoading={isBookingDetailsDataFetching}
         />
       )}
     </Fragment>
