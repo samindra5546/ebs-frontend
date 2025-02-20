@@ -1,4 +1,5 @@
 import { lazy } from '@loadable/component';
+import { ServiceWisePropertySupplier } from './components/PropertyWiseSupplier/PropertyWiseSupplier';
 
 const CouponReport = lazy(() => import('./pages/CouponReport'));
 const EMIReport = lazy(() => import('./pages/EMIReport'));
@@ -49,6 +50,10 @@ const HotelRoutes = [
   {
     path: '/hotel-booking-report',
     element: <BookingReport />
+  },
+  {
+    path: 'property-wise-supplier',
+    element: <ServiceWisePropertySupplier />
   }
 ];
 

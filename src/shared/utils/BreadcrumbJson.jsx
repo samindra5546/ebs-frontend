@@ -199,6 +199,11 @@ export const BREADCRUMB_TEXT = {
     TOUR_WISE_SUPPLIER: {
       path: '/tour-wise-supplier',
       name: 'Tour Configuration / Tour Wise Supplier List & Setup'
+    },
+    PROPERTY_WISE_SUPPLIER: {
+      path: '/property-wise-supplier',
+      name: 'Hotel Configurations / Property Wise Supplier List & Setup'
     }
   }
 };
+
