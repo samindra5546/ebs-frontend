@@ -27,6 +27,18 @@ import amountFormatter from '../../utils/other-text';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { ReportType } from '../../utils/constants';
 
+//pdfMake
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from './vfs_fonts';
+
+pdfMake.vfs = vfs_fonts;
+pdfMake.fonts = {
+  poppins: {
+    normal: 'poppinsRegular',
+    bold: 'poppinsBold'
+  }
+};
+
 const IncomeStatement = () => {
   const { REPORT_TITLE_TXT, INCOME_STMT_TXT } = BREADCRUMB_TEXT.report;
 
@@ -103,7 +115,7 @@ const IncomeStatement = () => {
   const {
     handleSubmit,
     setValue,
-    getValues,
+    // getValues,
     reset,
     control,
     watch,
@@ -248,6 +260,157 @@ const IncomeStatement = () => {
     setReportData(filteredData);
   };
 
+  const pdfTableDataRows = (items = [], level) => {
+    if (!Array.isArray(items)) {
+      console.error('Expected an array for items');
+      return [];
+    }
+
+    const dataRow = items?.map(
+      ({ caption, level, order, amount, financialReportCaptions }) => {
+        const currentRow = [
+          {
+            text: level === 1 ? caption : '',
+            bold: level === 1 ? true : false,
+            alignment: '',
+            fillColor: level === 1 && order % 2 !== 1 ? '#d9d9d9' : '',
+            border: [
+              true,
+              level === 1 && order % 2 !== 1 ? true : false,
+              false,
+              level === 1 && order % 2 !== 1 ? true : false
+            ]
+          },
+          {
+            text: level === 2 ? caption : '',
+            // bold: order === 1 ? true : false,
+            alignment: '',
+            fillColor: level === 1 && order % 2 !== 1 ? '#d9d9d9' : '',
+            border: [
+              false,
+              level === 1 && order % 2 !== 1 ? true : false,
+              false,
+              level === 1 && order % 2 !== 1 ? true : false
+            ]
+          },
+          {
+            text: level === 3 ? caption : '',
+            bold: false,
+            alignment: '',
+            fillColor: level === 1 && order % 2 !== 1 ? '#d9d9d9' : '',
+            border: [
+              false,
+              level === 1 && order % 2 !== 1 ? true : false,
+              false,
+              level === 1 && order % 2 !== 1 ? true : false
+            ]
+          },
+          {
+            text: displayAmount(amount),
+            bold: level === 1 ? true : false,
+            alignment: 'right',
+            fillColor: level === 1 && order % 2 !== 1 ? '#d9d9d9' : '',
+            border: [
+              true,
+              level === 1 && order % 2 !== 1 ? true : false,
+              true,
+              level === 1 && order % 2 !== 1 ? true : false
+            ]
+          }
+        ];
+
+        const subRows =
+          financialReportCaptions?.length > 0
+            ? pdfTableDataRows(financialReportCaptions, level + 1)
+            : [];
+
+        return [currentRow, ...subRows];
+      }
+    );
+
+    // Flatten the array of arrays
+    return dataRow.flat();
+  };
+
+  const tableBody = [
+    tableColumns,
+    ...pdfTableDataRows(reportData, activeIndex)
+  ];
+
+  const printPDF = (fileName) => {
+    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
+    // console.log(pdfTableDataRows(reportData, activeIndex));
+
+    pdfMake
+      .createPdf(docDef, undefined, undefined, vfs_fonts)
+      .download(`${fileName + Date.now()}.pdf`);
+  };
+
+  var docDef = {
+    pageSize: 'A4',
+    info: {
+      title: 'Income Statement',
+      author: 'Samindra Saha',
+      subject: '',
+      keywords: '',
+      creator: 'TechnoNext',
+      producer: 'TechnoNext'
+    },
+    // pageOrientation: 'landscape',
+    styles: {
+      header: {
+        fontSize: 14,
+        bold: true,
+        margin: [5, 10, 5, 10]
+      }
+    },
+    content: [
+      {
+        fontSize: 10,
+        table: {
+          widths: ['*', 70, 70],
+          body: [
+            [
+              {
+                text: `Statement of Profit or Loss and Other Comprehensive Income for the period ended ${getDateRange()?.currentYearDateRange}`,
+                colSpan: 3,
+                alignment: 'center',
+                style: 'header',
+                border: [false, false, false, false]
+              },
+              {},
+              {}
+            ]
+          ]
+        }
+        // layout: {
+        //   hLineColor: function (i, node) {
+        //     return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+        //   },
+        //   vLineColor: function (i, node) {
+        //     return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+        //   }
+        // }
+      },
+      { text: '.', color: '#fff' },
+      {
+        fontSize: 10,
+        table: {
+          headerRows: 1,
+          widths: ['*', '*', '*', 80],
+          body: tableBody
+        }
+        // layout: {
+        //   hLineColor: 'gray',
+        //   vLineColor: 'gray'
+        // }
+      }
+    ],
+    defaultStyle: {
+      font: 'poppins'
+    }
+  };
+
   return (
     <>
       <PageTitle
@@ -373,14 +536,7 @@ const IncomeStatement = () => {
 
                     <CommonTooltip text={'PDF'}>
                       <button
-                        onClick={
-                          () => console.log('Pending')
-                          // generateTransactionMasterDetailsReport(
-                          //   data?.data,
-                          //   showInSinglePage
-                          // )
-                          // printPDF(docDef, LEDGER_TXT)
-                        }
+                        onClick={() => printPDF(`Income Statement`)}
                         className={`btn btn-success shadow sharp me-1`}
                         disabled={!data?.data?.length > 0}>
                         <BsFiletypePdf className="fs-3" />
@@ -481,16 +637,16 @@ const IncomeStatement = () => {
   );
 };
 
+const displayAmount = (amount) => {
+  if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
+    return '-';
+  }
+  const formattedAmount = amountFormatter(Math.abs(amount));
+
+  return amount > 0 ? formattedAmount : `(${formattedAmount})`;
+};
+
 const CashFlowTable = ({ financialReportCaptions }) => {
-  const displayAmount = (amount) => {
-    if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
-      return '-';
-    }
-    const formattedAmount = amountFormatter(Math.abs(amount));
-
-    return amount > 0 ? formattedAmount : `(${formattedAmount})`;
-  };
-
   const renderTableRows = (items) => {
     return items?.map((item, index) => (
       <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
@@ -609,4 +765,26 @@ const CashFlowTable = ({ financialReportCaptions }) => {
 };
 
 export default IncomeStatement;
+
+const tableColumns = [
+  {
+    text: 'Particular',
+    bold: true,
+    alignment: 'center',
+    color: '#000',
+    fillColor: '#d9d9d9',
+    border: [true, true, true, true],
+    colSpan: 3
+  },
+  {},
+  {},
+  {
+    text: `Amount (BDT)`,
+    bold: true,
+    alignment: 'center',
+    color: '#000',
+    fillColor: '#d9d9d9',
+    border: [true, true, true, true]
+  }
+];
 
