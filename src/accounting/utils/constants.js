@@ -5,6 +5,17 @@ export const postingKeyTypes = {
   GL: 4
 };
 
+export const ParticularType = {
+  Common: 1,
+  Supplier: 2,
+  NonSupplier: 3
+};
+
+export const ReportType = {
+  Balance: 1,
+  Income: 2
+};
+
 export const postingKeyTypesMap = new Map([
   [1, 'Vendor'],
   [2, 'Customer'],

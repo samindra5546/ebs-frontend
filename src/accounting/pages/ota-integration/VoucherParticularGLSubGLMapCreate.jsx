@@ -14,6 +14,7 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { useNavigate } from 'react-router-dom';
+import { ParticularType } from '../../utils/constants';
 import {
   notifyWarning,
   notifySuccess
@@ -287,11 +288,11 @@ const FLIGHT_TAB_NAME = 'tab-flight';
 const OTHER_TAB_NAME = 'tab-other';
 const B2B_APP = 'tab-b2b';
 
-const ParticularType = {
-  Common: 1,
-  Supplier: 2,
-  NonSupplier: 3
-};
+// const ParticularType = {
+//   Common: 1,
+//   Supplier: 2,
+//   NonSupplier: 3
+// };
 
 const isDefaultOptions = [
   { name: 'Yes', value: true },

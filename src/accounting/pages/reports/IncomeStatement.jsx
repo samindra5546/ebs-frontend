@@ -5,6 +5,7 @@ import {
   AccordionBody,
   AccordionHeader,
   AccordionItem,
+  Button,
   Col,
   Row
 } from 'react-bootstrap';
@@ -24,6 +25,19 @@ import { BsFiletypePdf } from 'react-icons/bs';
 import { Fragment } from 'react';
 import amountFormatter from '../../utils/other-text';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { ReportType } from '../../utils/constants';
+
+//pdfMake
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from './vfs_fonts';
+
+pdfMake.vfs = vfs_fonts;
+pdfMake.fonts = {
+  poppins: {
+    normal: 'poppinsRegular',
+    bold: 'poppinsBold'
+  }
+};
 
 const IncomeStatement = () => {
   const { REPORT_TITLE_TXT, INCOME_STMT_TXT } = BREADCRUMB_TEXT.report;
@@ -31,10 +45,11 @@ const IncomeStatement = () => {
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
   const [searchParam, setSearchParam] = useState({});
+  const [reportData, setReportData] = useState([]);
 
-  const { data: { data: reportTypeData = [] } = {} } = useGET(
-    API.fcr_dropdown_for_report_type__api
-  );
+  // const { data: { data: reportTypeData = [] } = {} } = useGET(
+  //   API.fcr_dropdown_for_report_type__api
+  // );
 
   const { data } = useGET(
     API.CustomizedIncomeStatement,
@@ -43,36 +58,48 @@ const IncomeStatement = () => {
   );
 
   const fields = [
+    // {
+    //   type: 'searchableDropdown',
+    //   name: 'reportType',
+    //   label: 'Report Type',
+    //   dataLabel: 'name',
+    //   dataValue: 'id',
+    //   options: reportTypeData,
+    //   isRequired: true
+    // },
     {
-      type: 'searchableDropdown',
-      name: 'reportType',
-      label: 'Report Type',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: reportTypeData,
-      isRequired: true
+      id: 1,
+      title: 'Current Year',
+      fields: [
+        {
+          label: 'From Date',
+          name: 'fromDate',
+          type: 'datePicker',
+          isRequired: true
+        },
+        {
+          label: 'To Date',
+          name: 'toDate',
+          type: 'datePicker',
+          isRequired: true
+        }
+      ]
     },
     {
-      label: 'From Date',
-      name: 'fromDate',
-      type: 'datePicker',
-      isRequired: true
-    },
-    {
-      label: 'To Date',
-      name: 'toDate',
-      type: 'datePicker',
-      isRequired: true
-    },
-    {
-      label: 'Previous From Date',
-      name: 'previousFromDate',
-      type: 'datePicker'
-    },
-    {
-      label: 'Previous To Date',
-      name: 'previousToDate',
-      type: 'datePicker'
+      id: 2,
+      title: 'Comparative Year',
+      fields: [
+        {
+          label: 'From Date',
+          name: 'previousFromDate',
+          type: 'datePicker'
+        },
+        {
+          label: 'To Date',
+          name: 'previousToDate',
+          type: 'datePicker'
+        }
+      ]
     }
   ];
 
@@ -81,13 +108,14 @@ const IncomeStatement = () => {
   };
 
   const handleAccordion1Toggle = () => {
-    setIsAccordion1Open(!isAccordion1Open);
+    if (reportData?.length > 0) setIsAccordion1Open(!isAccordion1Open);
+    else return;
   };
 
   const {
     handleSubmit,
     setValue,
-    getValues,
+    // getValues,
     reset,
     control,
     watch,
@@ -103,7 +131,7 @@ const IncomeStatement = () => {
         .required()
     ),
     defaultValues: {
-      reportType: null,
+      reportType: ReportType.Income,
       fromDate: '',
       toDate: '',
       previousFromDate: '',
@@ -128,6 +156,10 @@ const IncomeStatement = () => {
   useEffect(() => {
     handleDateChange();
   }, [fromDate, handleDateChange]);
+
+  useEffect(() => {
+    setReportData(data?.data);
+  }, [data]);
 
   useEffect(() => {
     if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
@@ -179,6 +211,206 @@ const IncomeStatement = () => {
     // console.log(searchData);
   };
 
+  const getMaxLevel = (tree = []) => {
+    let maxLevel = 0;
+
+    const traverse = (nodes, currentLevel) => {
+      for (const node of nodes) {
+        maxLevel = Math.max(maxLevel, node.level);
+        if (
+          node.financialReportCaptions &&
+          node.financialReportCaptions.length > 0
+        ) {
+          traverse(node.financialReportCaptions, currentLevel + 1);
+        }
+      }
+    };
+
+    traverse(tree, 1);
+    return maxLevel;
+  };
+
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  function filterDataByLevel(data, level) {
+    return data
+      .filter((item) => item.level <= level)
+      .map((item) => {
+        // Recursively filter the children as well
+        if (
+          item.financialReportCaptions &&
+          item.financialReportCaptions.length > 0
+        ) {
+          return {
+            ...item,
+            financialReportCaptions: filterDataByLevel(
+              item.financialReportCaptions,
+              level
+            )
+          };
+        }
+        return item;
+      });
+  }
+
+  const handleClick = (level) => {
+    setActiveIndex(level);
+    const filteredData = filterDataByLevel(data?.data, level);
+    // console.log(filteredData);
+    setReportData(filteredData);
+  };
+
+  const pdfTableDataRows = (items = [], level) => {
+    if (!Array.isArray(items)) {
+      console.error('Expected an array for items');
+      return [];
+    }
+
+    const dataRow = items?.map(
+      ({ caption, level, order, amount, financialReportCaptions }) => {
+        const currentRow = [
+          {
+            text: level === 1 ? caption : '',
+            bold: level === 1 ? true : false,
+            alignment: '',
+            fillColor: level === 1 && order % 2 !== 1 ? '#d9d9d9' : '',
+            border: [
+              true,
+              level === 1 && order % 2 !== 1 ? true : false,
+              false,
+              level === 1 && order % 2 !== 1 ? true : false
+            ]
+          },
+          {
+            text: level === 2 ? caption : '',
+            // bold: order === 1 ? true : false,
+            alignment: '',
+            fillColor: level === 1 && order % 2 !== 1 ? '#d9d9d9' : '',
+            border: [
+              false,
+              level === 1 && order % 2 !== 1 ? true : false,
+              false,
+              level === 1 && order % 2 !== 1 ? true : false
+            ]
+          },
+          {
+            text: level === 3 ? caption : '',
+            bold: false,
+            alignment: '',
+            fillColor: level === 1 && order % 2 !== 1 ? '#d9d9d9' : '',
+            border: [
+              false,
+              level === 1 && order % 2 !== 1 ? true : false,
+              false,
+              level === 1 && order % 2 !== 1 ? true : false
+            ]
+          },
+          {
+            text: displayAmount(amount),
+            bold: level === 1 ? true : false,
+            alignment: 'right',
+            fillColor: level === 1 && order % 2 !== 1 ? '#d9d9d9' : '',
+            border: [
+              true,
+              level === 1 && order % 2 !== 1 ? true : false,
+              true,
+              level === 1 && order % 2 !== 1 ? true : false
+            ]
+          }
+        ];
+
+        const subRows =
+          financialReportCaptions?.length > 0
+            ? pdfTableDataRows(financialReportCaptions, level + 1)
+            : [];
+
+        return [currentRow, ...subRows];
+      }
+    );
+
+    // Flatten the array of arrays
+    return dataRow.flat();
+  };
+
+  const tableBody = [
+    tableColumns,
+    ...pdfTableDataRows(reportData, activeIndex)
+  ];
+
+  const printPDF = (fileName) => {
+    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
+    // console.log(pdfTableDataRows(reportData, activeIndex));
+
+    pdfMake
+      .createPdf(docDef, undefined, undefined, vfs_fonts)
+      .download(`${fileName + Date.now()}.pdf`);
+  };
+
+  var docDef = {
+    pageSize: 'A4',
+    info: {
+      title: 'Income Statement',
+      author: 'Samindra Saha',
+      subject: '',
+      keywords: '',
+      creator: 'TechnoNext',
+      producer: 'TechnoNext'
+    },
+    // pageOrientation: 'landscape',
+    styles: {
+      header: {
+        fontSize: 14,
+        bold: true,
+        margin: [5, 10, 5, 10]
+      }
+    },
+    content: [
+      {
+        fontSize: 10,
+        table: {
+          widths: ['*', 70, 70],
+          body: [
+            [
+              {
+                text: `Statement of Profit or Loss and Other Comprehensive Income for the period ended ${getDateRange()?.currentYearDateRange}`,
+                colSpan: 3,
+                alignment: 'center',
+                style: 'header',
+                border: [false, false, false, false]
+              },
+              {},
+              {}
+            ]
+          ]
+        }
+        // layout: {
+        //   hLineColor: function (i, node) {
+        //     return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+        //   },
+        //   vLineColor: function (i, node) {
+        //     return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+        //   }
+        // }
+      },
+      { text: '.', color: '#fff' },
+      {
+        fontSize: 10,
+        table: {
+          headerRows: 1,
+          widths: ['*', '*', '*', 80],
+          body: tableBody
+        }
+        // layout: {
+        //   hLineColor: 'gray',
+        //   vLineColor: 'gray'
+        // }
+      }
+    ],
+    defaultStyle: {
+      font: 'poppins'
+    }
+  };
+
   return (
     <>
       <PageTitle
@@ -201,43 +433,56 @@ const IncomeStatement = () => {
                       className="form-valide"
                       onSubmit={handleSubmit(onSubmit)}>
                       <Row>
-                        {fields?.map((field) => (
+                        {fields?.map((item) => (
                           <Col
-                            key={field?.name}
+                            key={item?.id}
                             xs={12}
                             sm={12}
                             lg={6}
                             xl={6}
-                            xxl={4}>
-                            <CommonInputFields
-                              control={control}
-                              type={field?.type}
-                              name={field?.name}
-                              label={field?.label}
-                              placeholder={field?.placeholder}
-                              // disabled={field?.disabled}
-                              required={field?.isRequired}
-                              // floatingLabel={field?.floatingLabel}
-                              // noBottomMargin={field?.noBottomMargin}
-                              errors={errors}
-                              {...(field?.type === 'searchableDropdown' && {
-                                labelKey: field?.dataLabel,
-                                valueKey: field?.dataValue,
-                                options: field?.options,
-                                isClearable: true
-                                // onChangeHandler: (data) =>
-                                //   handleSearchableDropdown(data, field)
-                              })}
-                              {...(field?.type === 'datePicker' && {
-                                canEdit: true,
-                                min:
-                                  field?.name === 'toDate'
-                                    ? new Date(fromDate)
-                                    : '',
-                                onDateSelect: (e) =>
-                                  handleDatePickerChange(e, field?.name)
-                              })}
-                            />
+                            xxl={6}>
+                            <fieldset
+                              className="border border-2 rounded"
+                              style={{
+                                marginBottom: '2%',
+                                paddingLeft: '2%',
+                                paddingRight: '2%'
+                              }}>
+                              <legend className="float-none w-auto fs-4 fw-bold">
+                                {item?.title}
+                              </legend>
+
+                              {/* Ensure `item.fields` is an array */}
+                              {Array.isArray(item?.fields) &&
+                                item.fields.map((field) => (
+                                  <CommonInputFields
+                                    key={field?.name}
+                                    control={control}
+                                    type={field?.type}
+                                    name={field?.name}
+                                    label={field?.label}
+                                    placeholder={field?.placeholder}
+                                    required={field?.isRequired}
+                                    errors={errors}
+                                    {...(field?.type ===
+                                      'searchableDropdown' && {
+                                      labelKey: field?.dataLabel,
+                                      valueKey: field?.dataValue,
+                                      options: field?.options,
+                                      isClearable: true
+                                    })}
+                                    {...(field?.type === 'datePicker' && {
+                                      canEdit: true,
+                                      min:
+                                        field?.name === 'toDate'
+                                          ? new Date(fromDate)
+                                          : '',
+                                      onDateSelect: (e) =>
+                                        handleDatePickerChange(e, field?.name)
+                                    })}
+                                  />
+                                ))}
+                            </fieldset>
                           </Col>
                         ))}
                       </Row>
@@ -275,7 +520,7 @@ const IncomeStatement = () => {
             <Accordion activeKey={isAccordion1Open ? '0' : null}>
               <AccordionItem eventKey="0">
                 <AccordionHeader onClick={handleAccordion1Toggle}>
-                  <span className="fs-5 fw-bold">Transaction Report</span>
+                  <span className="fs-5 fw-bold">Report Details</span>
                 </AccordionHeader>
                 <AccordionBody>
                   <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
@@ -291,14 +536,7 @@ const IncomeStatement = () => {
 
                     <CommonTooltip text={'PDF'}>
                       <button
-                        onClick={
-                          () => console.log('Pending')
-                          // generateTransactionMasterDetailsReport(
-                          //   data?.data,
-                          //   showInSinglePage
-                          // )
-                          // printPDF(docDef, LEDGER_TXT)
-                        }
+                        onClick={() => printPDF(`Income Statement`)}
                         className={`btn btn-success shadow sharp me-1`}
                         disabled={!data?.data?.length > 0}>
                         <BsFiletypePdf className="fs-3" />
@@ -318,7 +556,9 @@ const IncomeStatement = () => {
                     </select> */}
                   </div>
 
-                  <div className="card">
+                  <div
+                    className="card"
+                    style={{ overflowX: 'auto', minWidth: '300px' }}>
                     <p
                       className="text-center fs-5"
                       //   style={{ border: '1px solid red' }}
@@ -327,6 +567,25 @@ const IncomeStatement = () => {
                       for the period ended{' '}
                       {getDateRange()?.currentYearDateRange}
                     </p>
+
+                    <div className="d-flex gap-3">
+                      {Array.from({ length: getMaxLevel(data?.data) }).map(
+                        (_, index) => (
+                          <Button
+                            key={index}
+                            variant={
+                              index + 1 <= activeIndex
+                                ? 'primary'
+                                : 'outline-primary'
+                            }
+                            onClick={() => handleClick(index + 1)}
+                            className="m-1">
+                            {index + 1}
+                          </Button>
+                        )
+                      )}
+                    </div>
+
                     <table
                       className="table table-responsive mt-2"
                       // style={tableStyle}
@@ -349,7 +608,7 @@ const IncomeStatement = () => {
                           </th>
 
                           <th
-                            className="p-2 w-25"
+                            className="p-2 w-[15%]"
                             style={{
                               border: 'none'
                             }}>
@@ -362,7 +621,7 @@ const IncomeStatement = () => {
                         // style={tBodyStyle}
                         valign="middle">
                         <CashFlowTable
-                          financialReportCaptions={data?.data}
+                          financialReportCaptions={reportData}
                           //   control={control}
                         />
                       </tbody>
@@ -378,16 +637,16 @@ const IncomeStatement = () => {
   );
 };
 
+const displayAmount = (amount) => {
+  if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
+    return '-';
+  }
+  const formattedAmount = amountFormatter(Math.abs(amount));
+
+  return amount > 0 ? formattedAmount : `(${formattedAmount})`;
+};
+
 const CashFlowTable = ({ financialReportCaptions }) => {
-  const displayAmount = (amount) => {
-    if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
-      return '-';
-    }
-    const formattedAmount = amountFormatter(Math.abs(amount));
-
-    return amount > 0 ? formattedAmount : `(${formattedAmount})`;
-  };
-
   const renderTableRows = (items) => {
     return items?.map((item, index) => (
       <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
@@ -506,4 +765,26 @@ const CashFlowTable = ({ financialReportCaptions }) => {
 };
 
 export default IncomeStatement;
+
+const tableColumns = [
+  {
+    text: 'Particular',
+    bold: true,
+    alignment: 'center',
+    color: '#000',
+    fillColor: '#d9d9d9',
+    border: [true, true, true, true],
+    colSpan: 3
+  },
+  {},
+  {},
+  {
+    text: `Amount (BDT)`,
+    bold: true,
+    alignment: 'center',
+    color: '#000',
+    fillColor: '#d9d9d9',
+    border: [true, true, true, true]
+  }
+];
 

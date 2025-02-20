@@ -19,6 +19,7 @@ import {
   notifySuccess,
   notifyWarning
 } from '../../../flight/components/SharedLayouts/Toaster';
+import { ParticularType } from '../../utils/constants';
 
 const TableBody = ({
   dataList,
@@ -760,11 +761,11 @@ const tabList = [
   //   { id: 7, code: B2B_APP, name: 'Sub Ledger For B2B Applications' }
 ];
 
-const ParticularType = {
-  Common: 1,
-  Supplier: 2,
-  NonSupplier: 3
-};
+// const ParticularType = {
+//   Common: 1,
+//   Supplier: 2,
+//   NonSupplier: 3
+// };
 
 const isDefaultOptions = [
   { name: 'Yes', value: 'Yes' },
