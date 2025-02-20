@@ -11,6 +11,7 @@ import CommonInputFields from '../common/CommonInputFields';
 import { BiSearch } from 'react-icons/bi';
 import usePost from '../../hooks/use-post.hook';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { ReportType } from '../../utils/constants';
 
 const CashFlowTable = ({
   financialReportCaptions,
@@ -36,7 +37,7 @@ const CashFlowTable = ({
       ...item
     })) || [];
   const { data: availableCaptions } = useGET(
-    `${API.DropdownForCaptions}?reportType=2`
+    `${API.DropdownForCaptions}?reportType=${ReportType.Income}`
   );
 
   const [rows, setRows] = useState({});
@@ -500,7 +501,7 @@ const CashFlowTable = ({
 
 const ReportBuilder = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
-    `${API.GetFinancialReportMappedData}?reportType=2`
+    `${API.GetFinancialReportMappedData}?reportType=${ReportType.Income}`
   );
 
   const [showModal, setShowModal] = useState(false);

@@ -24,6 +24,7 @@ import { BsFiletypePdf } from 'react-icons/bs';
 import { Fragment } from 'react';
 import amountFormatter from '../../utils/other-text';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { ReportType } from '../../utils/constants';
 
 const IncomeStatement = () => {
   const { REPORT_TITLE_TXT, INCOME_STMT_TXT } = BREADCRUMB_TEXT.report;
@@ -31,10 +32,11 @@ const IncomeStatement = () => {
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
   const [searchParam, setSearchParam] = useState({});
+  const [reportData, setReportData] = useState([]);
 
-  const { data: { data: reportTypeData = [] } = {} } = useGET(
-    API.fcr_dropdown_for_report_type__api
-  );
+  // const { data: { data: reportTypeData = [] } = {} } = useGET(
+  //   API.fcr_dropdown_for_report_type__api
+  // );
 
   const { data } = useGET(
     API.CustomizedIncomeStatement,
@@ -43,36 +45,48 @@ const IncomeStatement = () => {
   );
 
   const fields = [
+    // {
+    //   type: 'searchableDropdown',
+    //   name: 'reportType',
+    //   label: 'Report Type',
+    //   dataLabel: 'name',
+    //   dataValue: 'id',
+    //   options: reportTypeData,
+    //   isRequired: true
+    // },
     {
-      type: 'searchableDropdown',
-      name: 'reportType',
-      label: 'Report Type',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: reportTypeData,
-      isRequired: true
+      id: 1,
+      title: 'Current Year',
+      fields: [
+        {
+          label: 'From Date',
+          name: 'fromDate',
+          type: 'datePicker',
+          isRequired: true
+        },
+        {
+          label: 'To Date',
+          name: 'toDate',
+          type: 'datePicker',
+          isRequired: true
+        }
+      ]
     },
     {
-      label: 'From Date',
-      name: 'fromDate',
-      type: 'datePicker',
-      isRequired: true
-    },
-    {
-      label: 'To Date',
-      name: 'toDate',
-      type: 'datePicker',
-      isRequired: true
-    },
-    {
-      label: 'Previous From Date',
-      name: 'previousFromDate',
-      type: 'datePicker'
-    },
-    {
-      label: 'Previous To Date',
-      name: 'previousToDate',
-      type: 'datePicker'
+      id: 2,
+      title: 'Comparative Year',
+      fields: [
+        {
+          label: 'From Date',
+          name: 'previousFromDate',
+          type: 'datePicker'
+        },
+        {
+          label: 'To Date',
+          name: 'previousToDate',
+          type: 'datePicker'
+        }
+      ]
     }
   ];
 
@@ -81,7 +95,8 @@ const IncomeStatement = () => {
   };
 
   const handleAccordion1Toggle = () => {
-    setIsAccordion1Open(!isAccordion1Open);
+    if (reportData?.length > 0) setIsAccordion1Open(!isAccordion1Open);
+    else return;
   };
 
   const {
@@ -103,7 +118,7 @@ const IncomeStatement = () => {
         .required()
     ),
     defaultValues: {
-      reportType: null,
+      reportType: ReportType.Income,
       fromDate: '',
       toDate: '',
       previousFromDate: '',
@@ -128,6 +143,10 @@ const IncomeStatement = () => {
   useEffect(() => {
     handleDateChange();
   }, [fromDate, handleDateChange]);
+
+  useEffect(() => {
+    setReportData(data?.data);
+  }, [data]);
 
   useEffect(() => {
     if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
@@ -201,43 +220,56 @@ const IncomeStatement = () => {
                       className="form-valide"
                       onSubmit={handleSubmit(onSubmit)}>
                       <Row>
-                        {fields?.map((field) => (
+                        {fields?.map((item) => (
                           <Col
-                            key={field?.name}
+                            key={item?.id}
                             xs={12}
                             sm={12}
                             lg={6}
                             xl={6}
-                            xxl={4}>
-                            <CommonInputFields
-                              control={control}
-                              type={field?.type}
-                              name={field?.name}
-                              label={field?.label}
-                              placeholder={field?.placeholder}
-                              // disabled={field?.disabled}
-                              required={field?.isRequired}
-                              // floatingLabel={field?.floatingLabel}
-                              // noBottomMargin={field?.noBottomMargin}
-                              errors={errors}
-                              {...(field?.type === 'searchableDropdown' && {
-                                labelKey: field?.dataLabel,
-                                valueKey: field?.dataValue,
-                                options: field?.options,
-                                isClearable: true
-                                // onChangeHandler: (data) =>
-                                //   handleSearchableDropdown(data, field)
-                              })}
-                              {...(field?.type === 'datePicker' && {
-                                canEdit: true,
-                                min:
-                                  field?.name === 'toDate'
-                                    ? new Date(fromDate)
-                                    : '',
-                                onDateSelect: (e) =>
-                                  handleDatePickerChange(e, field?.name)
-                              })}
-                            />
+                            xxl={6}>
+                            <fieldset
+                              className="border border-2 rounded"
+                              style={{
+                                marginBottom: '2%',
+                                paddingLeft: '2%',
+                                paddingRight: '2%'
+                              }}>
+                              <legend className="float-none w-auto fs-4 fw-bold">
+                                {item?.title}
+                              </legend>
+
+                              {/* Ensure `item.fields` is an array */}
+                              {Array.isArray(item?.fields) &&
+                                item.fields.map((field) => (
+                                  <CommonInputFields
+                                    key={field?.name}
+                                    control={control}
+                                    type={field?.type}
+                                    name={field?.name}
+                                    label={field?.label}
+                                    placeholder={field?.placeholder}
+                                    required={field?.isRequired}
+                                    errors={errors}
+                                    {...(field?.type ===
+                                      'searchableDropdown' && {
+                                      labelKey: field?.dataLabel,
+                                      valueKey: field?.dataValue,
+                                      options: field?.options,
+                                      isClearable: true
+                                    })}
+                                    {...(field?.type === 'datePicker' && {
+                                      canEdit: true,
+                                      min:
+                                        field?.name === 'toDate'
+                                          ? new Date(fromDate)
+                                          : '',
+                                      onDateSelect: (e) =>
+                                        handleDatePickerChange(e, field?.name)
+                                    })}
+                                  />
+                                ))}
+                            </fieldset>
                           </Col>
                         ))}
                       </Row>
@@ -275,7 +307,7 @@ const IncomeStatement = () => {
             <Accordion activeKey={isAccordion1Open ? '0' : null}>
               <AccordionItem eventKey="0">
                 <AccordionHeader onClick={handleAccordion1Toggle}>
-                  <span className="fs-5 fw-bold">Transaction Report</span>
+                  <span className="fs-5 fw-bold">Report Details</span>
                 </AccordionHeader>
                 <AccordionBody>
                   <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
