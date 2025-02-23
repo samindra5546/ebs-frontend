@@ -6,7 +6,6 @@ import { CustomTable } from '../../../../shared/components/table/CustomTable';
 import {
   DownloadAction,
   EditAction,
-  PurchaseAction,
   TableCellLargeText,
   ViewAction
 } from '../../../../shared/components/table/CustomTableActions';
@@ -32,7 +31,6 @@ import { ReservationModal } from './ReservationModal';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { HotelBookingDetailsModal } from './HotelBookingDetailsModal';
 import { formatAmount } from '../../../../shared/utils/numberFormat';
-import { PurchaseModal } from './PurchaseModal';
 // Map each booking status to a specific color class
 const BOOKING_STATUS_COLOR = {
   Paid: 'badge rounded-pill bg-success',
@@ -57,7 +55,6 @@ const ReservationListAdmin = () => {
   const [editDataId, setEditDataId] = useState(null);
   const [editData, setEditData] = useState(null);
   const [showModal, setShowModal] = useState(false);
-  const [showPurchaseModal, setShowPurchaseModal] = useState(false);
   const { page, size, setPagination } = useUrlPagination();
   const { state } = useLocation();
   const [searchCriteria, setSearchCriteria] = useState(null);
@@ -67,6 +64,7 @@ const ReservationListAdmin = () => {
   const [inquiryDateSelected, setInquiryDateSelected] = useState(null);
   const [SearchValues, setSearchValues] = useState(null);
   const [selectedBookingId, setSelectedBookingId] = useState(null);
+  const [selectedReservationId, setSelectedReservationId] = useState(null);
 
   /*const {
     handleSubmit: handleSearchSubmit,
@@ -102,6 +100,18 @@ const ReservationListAdmin = () => {
       }
     );
 
+  // get reservation by id
+  const {
+    data: reservationDetailsData,
+    isFetching: isReservationDetailsDataFetching
+  } = useGetQuery(
+    ['reservationDetailsData', selectedReservationId],
+    `/reservationSettlement/getByBookingId?bookingId=${selectedReservationId}`,
+    {
+      enabled: !!selectedReservationId
+    }
+  );
+
   const bookingListAction = (row) => {
     const { bookingStatus } = row.original;
 
@@ -120,9 +130,10 @@ const ReservationListAdmin = () => {
           />
         )}
 
-        <EditAction onCLick={() => EditRoomRate(row.original)} />
-
-        <PurchaseAction onCLick={() => EditPurchaseAmount(row.original)} />
+        <EditAction
+          onCLick={() => EditRoomRate(row.original)}
+          disabled={isReservationDetailsDataFetching}
+        />
 
         {bookingStatus === BookingStatus.CANCEL_REQUESTED && (
           <CancelActionComponent data={row.original} />
@@ -411,6 +422,8 @@ const ReservationListAdmin = () => {
     }
   ];
 
+  const { columnData } = useTableColumn({ columnsData });
+
   const onSubmitSearch = (formDataSearch) => {
     const {
       bookingNumber,
@@ -445,6 +458,7 @@ const ReservationListAdmin = () => {
     if (data) {
       setEditData(data);
       setEditDataId(data?.id);
+      setSelectedReservationId(data?.id);
     }
     setShowModal(true);
   };
@@ -454,18 +468,12 @@ const ReservationListAdmin = () => {
       setEditData(data);
       setEditDataId(data?.id);
     }
-    setShowPurchaseModal(true);
+    setShowModal(true);
   };
 
   const handleCloseModal = () => {
     setShowModal(false);
   };
-
-  const handlePurchaseCloseModal = () => {
-    setShowPurchaseModal(false);
-  };
-
-  const { columnData } = useTableColumn({ columnsData });
 
   function onSubmit(values) {
     onSubmitSearch(values);
@@ -579,19 +587,9 @@ const ReservationListAdmin = () => {
           editData={editData}
           setShowModal={setShowModal}
           editDataId={editDataId}
-          setEditDataId={setEditDataId}
           fetchSearchResults={fetchSearchResults}
-        />
-      )}
-      {showPurchaseModal && (
-        <PurchaseModal
-          showModal={showPurchaseModal}
-          handleCloseModal={handlePurchaseCloseModal}
-          editData={editData}
-          setShowModal={setShowPurchaseModal}
-          editDataId={editDataId}
-          setEditDataId={setEditDataId}
-          fetchSearchResults={fetchSearchResults}
+          reservationDetailsData={reservationDetailsData}
+          setSelectedReservationId={setSelectedReservationId}
         />
       )}
       {!!selectedBookingId && bookingDetailsData && (
