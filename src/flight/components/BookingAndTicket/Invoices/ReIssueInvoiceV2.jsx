@@ -43,19 +43,42 @@ const ReIssueInvoiceV2 = ({
     )
   });
 
-  const defaultValues = {
-    remarks: invoiceData?.remarks || '',
-    passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
-      bookingPassengerId: passenger.bookingPassengerId,
-      isChecked: passenger?.isChecked || false,
-      increasedBasePurchasePrice: passenger?.increasedBasePurchasePrice || '',
-      increasedTaxPurchasePrice: passenger?.increasedTaxPurchasePrice || '',
-      exemptAITTax: passenger?.exemptAITTax || '',
-      increasedMarkupAmount: passenger?.increasedMarkupAmount || '',
-      reissuePenalty: passenger?.reissuePenalty || '',
-      serviceCharge: passenger?.serviceCharge || ''
-    }))
-  };
+  const defaultValues = React.useMemo(() => {
+    if (!invoiceData) return { remarks: '', passengersInfo: [] };
+
+    return {
+      remarks: invoiceData?.remarks ?? '',
+      passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
+        bookingPassengerId: passenger.bookingPassengerId,
+        isChecked: passenger?.isChecked ?? false,
+        increasedBasePurchasePrice: passenger?.increasedBasePurchasePrice ?? '',
+        increasedTaxPurchasePrice: passenger?.increasedTaxPurchasePrice ?? '',
+        exemptAITTax: passenger?.exemptAITTax ?? '',
+        increasedMarkupAmount: passenger?.increasedMarkupAmount ?? '',
+        reissuePenalty: passenger?.reissuePenalty ?? '',
+        serviceCharge: passenger?.serviceCharge ?? ''
+      }))
+    };
+  }, [invoiceData]);
+
+  React.useEffect(() => {
+    if (invoiceData) {
+      setFormValues({
+        remarks: invoiceData?.remarks ?? '',
+        passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
+          bookingPassengerId: passenger.bookingPassengerId,
+          isChecked: passenger?.isChecked ?? false,
+          increasedBasePurchasePrice:
+            passenger?.increasedBasePurchasePrice ?? '',
+          increasedTaxPurchasePrice: passenger?.increasedTaxPurchasePrice ?? '',
+          exemptAITTax: passenger?.exemptAITTax ?? '',
+          increasedMarkupAmount: passenger?.increasedMarkupAmount ?? '',
+          reissuePenalty: passenger?.reissuePenalty ?? '',
+          serviceCharge: passenger?.serviceCharge ?? ''
+        }))
+      });
+    }
+  }, [invoiceData]);
 
   const {
     register,
