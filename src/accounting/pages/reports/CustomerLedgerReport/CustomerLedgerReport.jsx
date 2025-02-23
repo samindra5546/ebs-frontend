@@ -56,8 +56,8 @@ const CustomerLedgerReport = () => {
     {
       id: 1,
       name: 'generalInfo',
-      title: 'General Information',
-      showLegend: false,
+      title: 'General Selection',
+      showLegend: true,
       fields: [
         {
           label: 'Document Type',

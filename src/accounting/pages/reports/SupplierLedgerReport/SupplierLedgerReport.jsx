@@ -47,7 +47,7 @@ const SupplierLedgerReport = () => {
   const { data: allSuppliers } = useGET(
     `${API.SUPPLIER_DD}?hasReconGL=false&active=false`
   );
-  
+
   const allSuppliersList = allSuppliers?.data?.map((item) => ({
     code: `(${item?.code}) ${item?.name}`,
     name: `${item?.name}`,
@@ -59,8 +59,8 @@ const SupplierLedgerReport = () => {
     {
       id: 1,
       name: 'generalInfo',
-      title: 'General Information',
-      showLegend: false,
+      title: 'General Selection',
+      showLegend: true,
       fields: [
         {
           label: 'Document Type',
