@@ -15,16 +15,9 @@ import { exportToExcel } from '../../../utils/exportToExcel';
 import amountFormatter from '../../../utils/other-text';
 import General from '../Details/General';
 import formatTransaction from '../transactionHelper';
-import { vfs_fonts } from '../vfs_fonts';
 
-pdfMake.vfs = vfs_fonts;
-// eslint-disable-next-line no-import-assign
-pdfMake.fonts = {
-  poppins: {
-    normal: 'poppinsRegular',
-    bold: 'poppinsBold'
-  }
-};
+import { vfs_fonts } from '../../../utilities/vfs_fonts';
+import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 
 const { SUP_LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
@@ -358,120 +351,106 @@ const SupplierLedgerReportPreview = ({ params }) => {
     ]
   ];
 
-  var docDef = {
-    pageSize: 'A4',
-    info: {
-      title: 'Supplier Ledger Report',
-      author: 'Samindra Saha',
-      subject: '',
-      keywords: '',
-      creator: 'TechnoNext',
-      producer: 'TechnoNext'
-    },
-    pageOrientation: 'landscape',
-    styles: {
-      header: {
-        fontSize: 14,
-        bold: true,
-        margin: [5, 10, 5, 10]
-      }
-    },
-    content: [
-      {
-        fontSize: 8,
-        table: {
-          widths: [70, 70, '*', '*', '*', 60, 60, 60],
-          body: [
-            [
-              {
-                text: 'Supplier Ledger Report Details',
-                colSpan: 8,
-                alignment: 'center',
-                style: 'header'
-              },
-              {},
-              {},
-              {},
-              {},
-              {},
-              {},
-              {}
-            ],
-            // [
-            //   {
-            //     text: `Branch Code: ${dataArr[1]?.branchCode || ''}`,
-            //     alignment: 'left',
-            //     colSpan: 2
-            //   },
-            //   {},
-            //   {
-            //     text: `Branch Name: ${dataArr[1]?.branchName || ''}`,
-            //     alignment: 'center',
-            //     colSpan: 3
-            //   },
-            //   {},
-            //   {},
-            //   {
-            //     text: `Previous Amount: ${dataArr[0]?.previousAmount || ''}`,
-            //     alignment: 'right',
-            //     colSpan: 3,
-            //     color: '#fff'
-            //   },
-            //   {},
-            //   {}
-            // ],
-            [
-              {
-                text: `Supplier No: ${queryParams?.['accountNumber'] || ''}`,
-                alignment: 'left',
-                colSpan: 2
-              },
-              {},
-              {
-                text: `Supplier Name: ${queryParams?.['supplierName'] || ''}`,
-                alignment: 'center',
-                colSpan: 3
-              },
-              {},
-              {},
-              {
-                text: `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`,
-                alignment: 'right',
-                colSpan: 3
-              },
-              {},
-              {}
+  const docDef = createDocDef(
+    {
+      pageOrientation: 'landscape',
+      content: [
+        {
+          fontSize: 8,
+          table: {
+            widths: [70, 70, '*', '*', '*', 60, 60, 60],
+            body: [
+              [
+                {
+                  text: 'Supplier Ledger Report Details',
+                  colSpan: 8,
+                  alignment: 'center',
+                  style: 'header'
+                },
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {}
+              ],
+              // [
+              //   {
+              //     text: `Branch Code: ${dataArr[1]?.branchCode || ''}`,
+              //     alignment: 'left',
+              //     colSpan: 2
+              //   },
+              //   {},
+              //   {
+              //     text: `Branch Name: ${dataArr[1]?.branchName || ''}`,
+              //     alignment: 'center',
+              //     colSpan: 3
+              //   },
+              //   {},
+              //   {},
+              //   {
+              //     text: `Previous Amount: ${dataArr[0]?.previousAmount || ''}`,
+              //     alignment: 'right',
+              //     colSpan: 3,
+              //     color: '#fff'
+              //   },
+              //   {},
+              //   {}
+              // ],
+              [
+                {
+                  text: `Supplier No: ${queryParams?.['accountNumber'] || ''}`,
+                  alignment: 'left',
+                  colSpan: 2
+                },
+                {},
+                {
+                  text: `Supplier Name: ${queryParams?.['supplierName'] || ''}`,
+                  alignment: 'center',
+                  colSpan: 3
+                },
+                {},
+                {},
+                {
+                  text: `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`,
+                  alignment: 'right',
+                  colSpan: 3
+                },
+                {},
+                {}
+              ]
             ]
-          ]
-        },
-        layout: {
-          hLineColor: function (i, node) {
-            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
           },
-          vLineColor: function (i, node) {
-            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          layout: {
+            hLineColor: function (i, node) {
+              return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+            },
+            vLineColor: function (i, node) {
+              return i === 0 || i === node.table.widths.length
+                ? 'black'
+                : 'gray';
+            }
+          }
+        },
+        { text: '.', color: '#fff' },
+        {
+          // layout: 'lightHorizontalLines', // optional
+          fontSize: 8,
+          table: {
+            headerRows: 1,
+            widths: [50, 70, 20, 100, 70, 70, 70, 40, '*'],
+            body: tableBody
+          },
+          layout: {
+            hLineColor: 'gray',
+            vLineColor: 'gray'
           }
         }
-      },
-      { text: '.', color: '#fff' },
-      {
-        // layout: 'lightHorizontalLines', // optional
-        fontSize: 8,
-        table: {
-          headerRows: 1,
-          widths: [50, 70, 20, 100, 70, 70, 70, 40, '*'],
-          body: tableBody
-        },
-        layout: {
-          hLineColor: 'gray',
-          vLineColor: 'gray'
-        }
-      }
-    ],
-    defaultStyle: {
-      font: 'poppins'
-    }
-  };
+      ]
+    },
+    SUP_LEDGER_TXT
+  );
 
   const printPDFprint = (content) => {
     pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();

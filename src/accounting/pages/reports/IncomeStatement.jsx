@@ -32,14 +32,6 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 
-// pdfMake.vfs = vfs_fonts;
-// pdfMake.fonts = {
-//   poppins: {
-//     normal: 'poppinsRegular',
-//     bold: 'poppinsBold'
-//   }
-// };
-
 const IncomeStatement = () => {
   const { REPORT_TITLE_TXT, INCOME_STMT_TXT } = BREADCRUMB_TEXT.report;
 

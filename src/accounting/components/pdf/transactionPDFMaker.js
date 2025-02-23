@@ -1,19 +1,13 @@
-import pdfMake from 'pdfmake/build/pdfmake.js';
 import {
   dateFormatterUTC,
   formatDatewithMonth
 } from '../../../utilities/dateFormatter';
-import { vfs_fonts } from '../../pages/reports/vfs_fonts';
 import toWords from '../../utils/numberToWordsBD';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
+import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
-pdfMake.vfs = vfs_fonts;
-pdfMake.fonts = {
-  poppins: {
-    normal: 'poppinsRegular',
-    bold: 'poppinsBold'
-  }
-};
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '../../utilities/vfs_fonts';
 
 const transactionPDFMaker = ({
   transNo = '',
@@ -184,142 +178,127 @@ const transactionPDFMaker = ({
     ]
   ];
 
-  var docDef = {
-    pageSize: 'A4',
-    info: {
-      title: 'Transaction Details',
-      author: 'TechnoNext Software Limited',
-      subject: '',
-      keywords: '',
-      creator: 'TechnoNext',
-      producer: 'TechnoNext'
-    },
-    pageOrientation: 'landscape',
-    styles: {
-      header: {
-        fontSize: 14,
-        bold: true,
-        margin: [5, 10, 5, 10]
-      }
-    },
+  const docDef = createDocDef(
+    {
+      pageOrientation: 'landscape',
+      content: [
+        {
+          fontSize: 8,
+          table: {
+            widths: ['*', '*'],
+            body: [
+              [
+                {
+                  text: 'Transaction Details',
+                  colSpan: 2,
+                  alignment: 'center',
+                  style: 'header'
+                },
+                {}
+              ],
+              [
+                {
+                  text: `Document Number: ${transNo}`,
+                  alignment: 'left'
+                },
 
-    content: [
-      {
-        fontSize: 8,
-        table: {
-          widths: ['*', '*'],
-          body: [
-            [
-              {
-                text: 'Transaction Details',
-                colSpan: 2,
-                alignment: 'center',
-                style: 'header'
-              },
-              {}
-            ],
-            [
-              {
-                text: `Document Number: ${transNo}`,
-                alignment: 'left'
-              },
-
-              {
-                text: `Document Date: ${formatDatewithMonth(transDate) || ''}`,
-                alignment: 'right'
-                // color: '#fff'
-              }
-            ],
-            [
-              {
-                text: `Document Type: ${voucherCategory}`,
-                alignment: 'left'
-              },
-              {
-                text: `Posting Status: ${
-                  prePostingTransactionId > 0
-                    ? ' Unposted'
-                    : transactionMasterId > 0
-                      ? ' Posted'
-                      : ''
-                }`,
-                alignment: 'right'
-              }
+                {
+                  text: `Document Date: ${formatDatewithMonth(transDate) || ''}`,
+                  alignment: 'right'
+                  // color: '#fff'
+                }
+              ],
+              [
+                {
+                  text: `Document Type: ${voucherCategory}`,
+                  alignment: 'left'
+                },
+                {
+                  text: `Posting Status: ${
+                    prePostingTransactionId > 0
+                      ? ' Unposted'
+                      : transactionMasterId > 0
+                        ? ' Posted'
+                        : ''
+                  }`,
+                  alignment: 'right'
+                }
+              ]
             ]
-          ]
-        },
-        layout: {
-          hLineColor: function (i, node) {
-            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
           },
-          vLineColor: function (i, node) {
-            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          layout: {
+            hLineColor: function (i, node) {
+              return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+            },
+            vLineColor: function (i, node) {
+              return i === 0 || i === node.table.widths.length
+                ? 'black'
+                : 'gray';
+            }
+          }
+        },
+
+        { text: '.', color: '#fff' },
+        { text: '.', color: '#fff' },
+        {
+          fontSize: 8,
+          table: {
+            headerRows: 1,
+            widths: [20, '*', 60, '*', 20, 65, 65, '*'],
+            body: tableBody
+          },
+          layout: {
+            hLineColor: 'gray',
+            vLineColor: 'gray'
+          }
+        },
+
+        { text: '.', color: '#fff' },
+        {
+          fontSize: 8,
+          table: {
+            headerRows: 1,
+            widths: ['*', '*'],
+            body: [
+              [
+                {
+                  text: totalDrCrAmountInWords(),
+                  alignment: 'center',
+                  bold: true,
+                  colSpan: 2
+                },
+                {}
+              ],
+              [
+                {
+                  text: `Narration: ${genParticular}`,
+                  colSpan: 2
+                },
+                {}
+              ],
+              [
+                { text: `Entry User: ${entryUser ?? ''}` },
+                { text: `Posting User: ${postingBy ?? ''}` }
+              ],
+              [
+                {
+                  text: `Entry Date: ${entryDate ? dateFormatterUTC(entryDate) : ''}`
+                },
+                {
+                  text: `Posting Date: ${postingDate ? dateFormatterUTC(postingDate) : ''}`
+                }
+              ]
+            ]
+          },
+          layout: {
+            hLineColor: 'gray',
+            vLineColor: 'gray'
           }
         }
-      },
-
-      { text: '.', color: '#fff' },
-      { text: '.', color: '#fff' },
-      {
-        fontSize: 8,
-        table: {
-          headerRows: 1,
-          widths: [10, '*', 70, '*', 20, 65, 65, 'auto'],
-          body: tableBody
-        },
-        layout: {
-          hLineColor: 'gray',
-          vLineColor: 'gray'
-        }
-      },
-
-      { text: '.', color: '#fff' },
-      {
-        fontSize: 8,
-        table: {
-          headerRows: 1,
-          widths: ['*', '*'],
-          body: [
-            [
-              {
-                text: totalDrCrAmountInWords(),
-                alignment: 'center',
-                bold: true,
-                colSpan: 2
-              },
-              {}
-            ],
-            [
-              {
-                text: `Narration: ${genParticular}`,
-                colSpan: 2
-              },
-              {}
-            ],
-            [
-              { text: `Entry User: ${entryUser ?? ''}` },
-              { text: `Posting User: ${postingBy ?? ''}` }
-            ],
-            [
-              {
-                text: `Entry Date: ${entryDate ? dateFormatterUTC(entryDate) : ''}`
-              },
-              {
-                text: `Posting Date: ${postingDate ? dateFormatterUTC(postingDate) : ''}`
-              }
-            ]
-          ]
-        },
-        layout: {
-          hLineColor: 'gray',
-          vLineColor: 'gray'
-        }
-      }
-    ],
-    defaultStyle: {
-      font: 'poppins'
-    }
-  };
+      ]
+    },
+    'Transaction Details'
+  );
 
   const printPDFprint = (content) => {
     pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();

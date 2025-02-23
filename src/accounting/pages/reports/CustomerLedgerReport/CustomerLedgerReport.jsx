@@ -68,8 +68,9 @@ const CustomerLedgerReport = () => {
           dataLabel: 'name',
           dataValue: 'id',
           floatingLabel: false,
-          noBottomMargin: true,
-          isClearable: true
+          // noBottomMargin: true,
+          isClearable: true,
+          floatingLabel: true
         },
         {
           label: 'GL Type',
@@ -78,7 +79,8 @@ const CustomerLedgerReport = () => {
           placeholder: 'All',
           options: GlTypeOptions,
           dataLabel: 'name',
-          dataValue: 'id'
+          dataValue: 'id',
+          floatingLabel: true
         }
         // {
         //   type: 'checkbox',
@@ -102,8 +104,8 @@ const CustomerLedgerReport = () => {
           required: true,
           dataLabel: 'code',
           dataValue: 'id',
-          floatingLabel: false,
-          noBottomMargin: true,
+          floatingLabel: true,
+          // noBottomMargin: true,
           isClearable: true
         },
         {
@@ -113,8 +115,8 @@ const CustomerLedgerReport = () => {
           placeholder: 'Select code to autofill',
           required: true,
           disabled: true,
-          floatingLabel: false,
-          noBottomMargin: true
+          floatingLabel: true
+          // noBottomMargin: true
         }
       ]
     },
@@ -129,16 +131,16 @@ const CustomerLedgerReport = () => {
           name: 'fromDate',
           type: 'datePicker',
           required: true,
-          floatingLabel: false,
-          noBottomMargin: true
+          floatingLabel: true
+          // noBottomMargin: true
         },
         {
           label: 'To Date',
           name: 'toDate',
           type: 'datePicker',
           required: true,
-          floatingLabel: false,
-          noBottomMargin: true
+          floatingLabel: true
+          // noBottomMargin: true
         }
       ]
     }
@@ -193,3 +195,4 @@ const CustomerLedgerReport = () => {
 };
 
 export default CustomerLedgerReport;
+

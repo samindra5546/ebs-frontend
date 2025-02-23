@@ -30,6 +30,14 @@ export const defaultDocDef = {
   defaultStyle: {
     font: 'poppins',
     fontSize: 8
+  },
+  footer: function (currentPage, pageCount) {
+    return {
+      text: 'Page ' + currentPage.toString() + ' of ' + pageCount,
+      alignment: 'right',
+      margin: [0, 0, 40, 0],
+      fontSize: 6
+    };
   }
 };
 
