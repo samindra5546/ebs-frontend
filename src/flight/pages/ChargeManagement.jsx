@@ -20,6 +20,14 @@ const ChargeManagement = () => {
   const decimalNumberRequiredRegExp = /^(?=.*\d)\d{1,16}(\.\d{1,4})?$/;
 
   // schema
+  function commonNumberCheckingSchema() {
+    return yup
+      .number()
+      .min(0, "Value can't be negative")
+      .transform((value) => (isNaN(value) ? undefined : value))
+      .required('This field is required');
+  }
+
   const charge_management_schema = yup
     .object()
     .shape({
@@ -125,7 +133,19 @@ const ChargeManagement = () => {
               decimalNumberRegExp?.exec(value)
             );
           }
-        )
+        ),
+      reissueChargeDomesticAdult: commonNumberCheckingSchema(),
+      reissueChargeDomesticChild: commonNumberCheckingSchema(),
+      reissueChargeDomesticInfant: commonNumberCheckingSchema(),
+      reissueChargeInternationalAdult: commonNumberCheckingSchema(),
+      reissueChargeInternationalChild: commonNumberCheckingSchema(),
+      reissueChargeInternationalInfant: commonNumberCheckingSchema(),
+      refundChargeDomesticAdult: commonNumberCheckingSchema(),
+      refundChargeDomesticChild: commonNumberCheckingSchema(),
+      refundChargeDomesticInfant: commonNumberCheckingSchema(),
+      refundChargeInternationalAdult: commonNumberCheckingSchema(),
+      refundChargeInternationalChild: commonNumberCheckingSchema(),
+      refundChargeInternationalInfant: commonNumberCheckingSchema()
     })
     .required();
 
@@ -388,7 +408,7 @@ const ChargeManagement = () => {
 
                       <div className="row">
                         <div className="col-12 col-lg-6">
-                          <h4>Re-Issue Charge</h4>
+                          <h4 className="ps-4">Re-Issue Charge</h4>
                         </div>
 
                         <div className="col-12 col-lg-6">
@@ -427,7 +447,6 @@ const ChargeManagement = () => {
 
                             <div className="col-12 col-lg-6">
                               <h5 className="">International</h5>
-
                               <ChargeManagementCustomFormBuilder
                                 control={control}
                                 formInputs={InternationalRefundChargeFormInputs}
@@ -436,8 +455,6 @@ const ChargeManagement = () => {
                           </div>
                         </div>
                       </div>
-
-                      {/* <hr /> */}
                       <SimpleFormActions
                         onFormReset={() => setFormValues(chargeManagementData)}
                         onUpdateReset={() =>
@@ -494,4 +511,3 @@ function ChargeManagementCustomFormBuilder({ control = {}, formInputs = [] }) {
 }
 
 export default ChargeManagement;
-
