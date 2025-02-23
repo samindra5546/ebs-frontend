@@ -7,14 +7,17 @@ import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 const AdvanceFilter = ({
   show,
   setAdvanceSearchQuery,
-  isBookingStatus = false
+  isBookingStatus = false,
+  mutate
 }) => {
   const location = useLocation();
+  const { setPage, setSize } = useUrlPagination();
 
   //.........getting Flight Type data.........//
   const { data: { data: flightTypesData = [] } = {} } = useQuery([
@@ -64,6 +67,8 @@ const AdvanceFilter = ({
       .join('&');
 
     setAdvanceSearchQuery(searchQuery);
+    setPage(1);
+    mutate();
   };
 
   const searchFields = [
@@ -205,6 +210,8 @@ const AdvanceFilter = ({
                   onClick={() => {
                     reset();
                     setAdvanceSearchQuery('');
+                    setPage(1);
+                    setSize(10);
                   }}>
                   Reset
                 </button>

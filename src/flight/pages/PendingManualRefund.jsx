@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import React, { Fragment, useEffect, useState } from 'react';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
@@ -7,6 +7,8 @@ import AdvanceFilter from '../components/Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import PendingManualRefundTable from '../components/Flight/PendingManualRefundTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { notifyError } from '../components/SharedLayouts/Toaster';
+import flightAPI from '../helpers/flightAPI';
 
 const PendingManualRefund = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
@@ -20,18 +22,33 @@ const PendingManualRefund = () => {
 
   //getting all  data
   const {
+    mutate,
     isLoading: allPendingManualRefundLoading,
-    data: { data: allPendingManualRefundData = {} } = {}
-  } = useQuery(
-    [
-      `/api/PendingManualRefund/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
-    ],
+    data: { data: { data: allPendingManualRefundData = {} } = {} } = {}
+  } = useMutation(
+    () =>
+      flightAPI.get(
+        `/api/PendingManualRefund/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      ),
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
       }
     }
   );
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      mutate();
+    }, 100);
+
+    return () => clearTimeout(timeout);
+  }, [page, size, advanceSearchQuery]);
 
   return (
     <Fragment>
@@ -58,6 +75,7 @@ const PendingManualRefund = () => {
                 <AdvanceFilter
                   show={show}
                   setAdvanceSearchQuery={setAdvanceSearchQuery}
+                  mutate={mutate}
                 />
                 <PendingManualRefundTable
                   allPendingManualRefundData={allPendingManualRefundData}

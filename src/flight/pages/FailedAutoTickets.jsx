@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import React, { Fragment, useEffect, useState } from 'react';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
@@ -7,6 +7,8 @@ import AdvanceFilter from '../components/Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import FailedAutoTicketsTable from '../components/Flight/FailedAutoTicketsTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { notifyError } from '../components/SharedLayouts/Toaster';
+import flightAPI from '../helpers/flightAPI';
 
 const FailedAutoTickets = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
@@ -19,18 +21,33 @@ const FailedAutoTickets = () => {
 
   //getting all  data
   const {
+    mutate,
     isLoading: allFailedAutoTicketLoading,
-    data: { data: allFailedAutoTicketData = {} } = {}
-  } = useQuery(
-    [
-      `/api/FailedAutoTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
-    ],
+    data: { data: { data: allFailedAutoTicketData = {} } = {} } = {}
+  } = useMutation(
+    () =>
+      flightAPI.get(
+        `/api/FailedAutoTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      ),
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
       }
     }
   );
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      mutate();
+    }, 100);
+
+    return () => clearTimeout(timeout);
+  }, [page, size, advanceSearchQuery]);
 
   return (
     <Fragment>
@@ -55,6 +72,7 @@ const FailedAutoTickets = () => {
                 <AdvanceFilter
                   show={show}
                   setAdvanceSearchQuery={setAdvanceSearchQuery}
+                  mutate={mutate}
                 />
                 <FailedAutoTicketsTable
                   allFailedAutoTicketData={allFailedAutoTicketData}
