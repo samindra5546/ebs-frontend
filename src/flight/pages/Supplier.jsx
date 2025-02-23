@@ -390,6 +390,7 @@ const Supplier = () => {
     },
     {
       name: 'isAutoTicketForInternational',
+      label: 'Auto Ticket For International',
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Yes',
@@ -464,6 +465,7 @@ const Supplier = () => {
     },
     {
       field: 'isAutoTicketForInternational',
+      headerName: 'Auto Ticket For International',
       renderCell: ({ value }) => (value ? 'Yes' : 'No')
     },
     {
