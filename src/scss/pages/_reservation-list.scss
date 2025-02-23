@@ -4,3 +4,18 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.booking-preview-loading-wrapper,
+.booking-preview-no-data-wrapper {
+  height: 75dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.booking-preview-no-data-wrapper {
+  .no-data-title {
+    font-size: 30px;
+    text-align: center;
+  }
+}
