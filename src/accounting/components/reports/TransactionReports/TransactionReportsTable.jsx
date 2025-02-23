@@ -1,15 +1,10 @@
 import React, { useMemo, useState } from 'react';
-// import TransactionReportModal from './TransactionReportModal';
 import General from '../../../pages/reports/Details/General';
-import {
-  dateFormatterUTC
-  // formatDateWithTime12H
-} from '../../../../utilities/dateFormatter';
+import { dateFormatterUTC } from '../../../../utilities/dateFormatter';
 import { FaEye } from 'react-icons/fa';
-// import CommonTable from '../../common/CommonTable';
+
 import amountFormatter from '../../../utils/other-text';
 import SortingCommonTable from '../../common/SortingCommonTable';
-// import formatDate from '../../../utils/formatDate';
 
 const TransactionReportsTable = ({
   data,
@@ -77,7 +72,7 @@ const TransactionReportsTable = ({
         header: 'Data Source',
         accessorKey: 'dataSourceName',
         enableSorting: false
-      },
+      }
     ],
     [size, page]
   );
@@ -221,12 +216,6 @@ const TransactionReportsTable = ({
         />
       </div>
       {!!transactionId && (
-        // <TransactionReportModal
-        //   show={show}
-        //   handleClose={handleClose}
-        //   id={transactionId}
-        //   status={status}
-        // />
         <General
           show={show}
           handleClose={handleClose}

@@ -59,9 +59,9 @@ const BankLedgerReport = () => {
           required: false,
           dataLabel: 'name',
           dataValue: 'id',
-          floatingLabel: false,
-          noBottomMargin: true,
-          isClearable: true
+          // noBottomMargin: true,
+          isClearable: true,
+          floatingLabel: true
         },
         {
           label: 'GL Type',
@@ -70,7 +70,9 @@ const BankLedgerReport = () => {
           placeholder: 'All',
           options: GlTypeOptions,
           dataLabel: 'name',
-          dataValue: 'id'
+          dataValue: 'id',
+          // noBottomMargin: true,
+          floatingLabel: true
         },
         {
           label: 'Account',
@@ -80,9 +82,9 @@ const BankLedgerReport = () => {
           required: true,
           dataLabel: 'name',
           dataValue: 'id',
-          floatingLabel: false,
-          noBottomMargin: true,
-          isClearable: true
+          // noBottomMargin: true,
+          isClearable: true,
+          floatingLabel: true
         }
       ]
     },
@@ -97,16 +99,16 @@ const BankLedgerReport = () => {
           name: 'fromDate',
           type: 'datePicker',
           required: true,
-          floatingLabel: false,
-          noBottomMargin: true
+          // noBottomMargin: true,
+          floatingLabel: true
         },
         {
           label: 'To Date',
           name: 'toDate',
           type: 'datePicker',
           required: true,
-          floatingLabel: false,
-          noBottomMargin: true
+          // noBottomMargin: true,
+          floatingLabel: true
         }
       ]
     }
@@ -161,3 +163,4 @@ const BankLedgerReport = () => {
 };
 
 export default BankLedgerReport;
+

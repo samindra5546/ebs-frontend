@@ -44,7 +44,10 @@ const SupplierLedgerReport = () => {
     id: item?.id
   }));
 
-  const { data: allSuppliers } = useGET(`${API.SUPPLIER_DD}?hasReconGL=false&active=false`);
+  const { data: allSuppliers } = useGET(
+    `${API.SUPPLIER_DD}?hasReconGL=false&active=false`
+  );
+  
   const allSuppliersList = allSuppliers?.data?.map((item) => ({
     code: `(${item?.code}) ${item?.name}`,
     name: `${item?.name}`,
@@ -67,8 +70,8 @@ const SupplierLedgerReport = () => {
           required: false,
           dataLabel: 'name',
           dataValue: 'id',
-          floatingLabel: false,
-          noBottomMargin: true,
+          floatingLabel: true,
+          // noBottomMargin: true,
           isClearable: true
         },
         {
@@ -78,7 +81,8 @@ const SupplierLedgerReport = () => {
           placeholder: 'All',
           options: GlTypeOptions,
           dataLabel: 'name',
-          dataValue: 'id'
+          dataValue: 'id',
+          floatingLabel: true
         }
       ]
     },
@@ -96,8 +100,8 @@ const SupplierLedgerReport = () => {
           required: true,
           dataLabel: 'code',
           dataValue: 'id',
-          floatingLabel: false,
-          noBottomMargin: true,
+          floatingLabel: true,
+          // noBottomMargin: true,
           isClearable: true
         },
         {
@@ -107,8 +111,8 @@ const SupplierLedgerReport = () => {
           placeholder: 'Select code to autofill',
           required: true,
           disabled: true,
-          floatingLabel: false,
-          noBottomMargin: true
+          floatingLabel: true
+          // noBottomMargin: true
         }
       ]
     },
@@ -123,16 +127,16 @@ const SupplierLedgerReport = () => {
           name: 'fromDate',
           type: 'datePicker',
           required: true,
-          floatingLabel: false,
-          noBottomMargin: true
+          floatingLabel: true
+          // noBottomMargin: true
         },
         {
           label: 'To Date',
           name: 'toDate',
           type: 'datePicker',
           required: true,
-          floatingLabel: false,
-          noBottomMargin: true
+          floatingLabel: true
+          // noBottomMargin: true
         }
       ]
     }

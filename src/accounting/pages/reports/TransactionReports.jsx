@@ -24,20 +24,13 @@ import {
   AccordionItem
 } from 'react-bootstrap';
 
-import pdfMake from 'pdfmake/build/pdfmake';
-import { vfs_fonts } from './vfs_fonts';
 import { postingKeyTypesMap } from '../../utils/constants';
 import useExcelDownload from '../../hooks/use-download-excel';
 import { SiMicrosoftexcel } from 'react-icons/si';
 
-pdfMake.vfs = vfs_fonts;
-// eslint-disable-next-line no-import-assign
-pdfMake.fonts = {
-  poppins: {
-    normal: 'poppinsRegular',
-    bold: 'poppinsBold'
-  }
-};
+import pdfMake from 'pdfmake/build/pdfmake';
+import { vfs_fonts } from '../../utilities/vfs_fonts';
+import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   function totalDrCrAmountInWords(totalDrCrAmount) {
@@ -48,353 +41,343 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
     return '';
   }
 
-  const documentDefinition = {
-    pageSize: 'A4',
-    info: {
-      title: 'Transaction Report',
-      author: 'Samindra Saha',
-      subject: '',
-      keywords: '',
-      creator: 'TechnoNext',
-      producer: 'TechnoNext'
-    },
-    pageOrientation: 'landscape',
-    defaultStyle: {
-      font: 'poppins',
-      fontSize: 8
-    },
-    styles: {
-      title: {
-        fontSize: 14,
-        bold: true,
-        alignment: 'center',
-        margin: [2, 8]
+  const documentDefinition = createDocDef(
+    {
+      pageOrientation: 'landscape',
+      styles: {
+        title: {
+          fontSize: 14,
+          bold: true,
+          alignment: 'center',
+          margin: [2, 8]
+        },
+        tableData: {
+          bold: false
+        },
+        // header: {
+        //   fontSize: 9,
+        //   bold: true,
+        //   alignment: 'center'
+        // },
+        number: {
+          alignment: 'right'
+        }
       },
-      tableData: {
-        bold: false
-      },
-      // header: {
-      //   fontSize: 9,
-      //   bold: true,
-      //   alignment: 'center'
-      // },
-      number: {
-        alignment: 'right'
+      content: [
+        data?.map((master, index) => {
+          const titleContent = {
+            margin: [0, 20],
+            table: {
+              widths: ['*', '*', '*', '*', '*', '*', '*'],
+              body: [
+                [
+                  {
+                    text: 'Transaction Details',
+                    style: 'title',
+                    colSpan: 7
+                  },
+                  {},
+                  {},
+                  {},
+                  {},
+                  {},
+                  {}
+                ],
+                [
+                  {
+                    text: `Document No: ${master?.documentNumber || ''} `,
+                    alignment: 'left',
+                    colSpan: 3
+                  },
+                  {},
+                  {},
+                  {
+                    text: `Document Date: ${dateFormatterUTC(master?.transDate) || ''} `,
+                    alignment: 'right',
+                    colSpan: 4
+                  },
+                  {},
+                  {},
+                  {}
+                ],
+                [
+                  {
+                    text: `Document Type: ${master?.voucherCategoryName || ''} `,
+                    alignment: 'left',
+                    colSpan: 3
+                  },
+                  {},
+                  {},
+                  {
+                    text: `Posting Status: ${
+                      master?.prePostingTrnsactionId > 0
+                        ? ' Unposted'
+                        : master?.transactionMasterId > 0
+                          ? ' Posted'
+                          : ''
+                    }`,
+                    alignment: 'right',
+                    colSpan: 4
+                  },
+                  {},
+                  {},
+                  {}
+                ]
+              ]
+            },
+            layout: {
+              hLineColor: function (i, node) {
+                return i === 0 || i === node.table.body.length
+                  ? 'black'
+                  : 'gray';
+              },
+              vLineColor: function (i, node) {
+                return i === 0 || i === node.table.widths.length
+                  ? 'black'
+                  : 'gray';
+              }
+            }
+          };
+
+          // calculate table content body
+          const transformedData =
+            master?.moduleWiseTransactionResponseDetailsDto?.map((item) => ({
+              postingKey: {
+                text: item?.postingKeyName ?? '',
+                style: 'tableData'
+              },
+              accNo: {
+                text:
+                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank'
+                    ? item?.bankAccountNo
+                    : postingKeyTypesMap?.get(item?.postingKeyType) ===
+                        'Customer'
+                      ? item?.customerCode
+                      : postingKeyTypesMap?.get(item?.postingKeyType) ===
+                          'Vendor'
+                        ? item?.supplierCode
+                        : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
+                          ? item?.chartOfAccountNo
+                          : '',
+                style: 'tableData'
+              },
+              accName: {
+                text:
+                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank'
+                    ? item?.bankAccountName
+                    : postingKeyTypesMap?.get(item?.postingKeyType) ===
+                        'Customer'
+                      ? item?.customerName
+                      : postingKeyTypesMap?.get(item?.postingKeyType) ===
+                          'Vendor'
+                        ? item?.supplierName
+                        : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
+                          ? item?.chartofAccountName
+                          : '',
+                style: 'tableData'
+              },
+              spgl: {
+                text: item?.indicator ? `${item?.indicator}` : '',
+                style: 'tableData'
+              },
+              drAmount: {
+                text:
+                  item?.drCrAmount > 0 ? amountFormatter(item?.drCrAmount) : 0,
+                style: 'number'
+              },
+              crAmount: {
+                text:
+                  item?.drCrAmount < 0 ? amountFormatter(-item?.drCrAmount) : 0,
+                style: 'number'
+              },
+              accountParticular: item?.accountParticular
+            }));
+
+          const tableBody = transformedData?.map((obj) => Object.values(obj));
+
+          const mainContent = {
+            table: {
+              widths: ['*', 65, '*', 20, 65, 65, '*'],
+              headerRows: 1,
+              body: [
+                [
+                  {
+                    text: 'Posting Key',
+                    bold: true,
+                    alignment: 'center',
+                    color: '#fff',
+                    fillColor: '#9568ff',
+                    border: [false, false, false, false]
+                  },
+                  {
+                    text: 'Account Number',
+                    bold: true,
+                    alignment: 'center',
+                    color: '#fff',
+                    fillColor: '#9568ff',
+                    border: [false, false, false, false]
+                  },
+                  {
+                    text: 'Account Name',
+                    bold: true,
+                    alignment: 'center',
+                    color: '#fff',
+                    fillColor: '#9568ff',
+                    border: [false, false, false, false]
+                  },
+                  {
+                    text: 'SPGL',
+                    bold: true,
+                    alignment: 'center',
+                    color: '#fff',
+                    fillColor: '#9568ff',
+                    border: [false, false, false, false]
+                  },
+                  {
+                    text: 'Dr. Amount (Tk)',
+                    bold: true,
+                    alignment: 'center',
+                    color: '#fff',
+                    fillColor: '#9568ff',
+                    border: [false, false, false, false]
+                  },
+                  {
+                    text: 'Cr. Amount (Tk)',
+                    bold: true,
+                    alignment: 'center',
+                    color: '#fff',
+                    fillColor: '#9568ff',
+                    border: [false, false, false, false]
+                  },
+                  {
+                    text: 'Remarks/Note',
+                    bold: true,
+                    alignment: 'center',
+                    color: '#fff',
+                    fillColor: '#9568ff',
+                    border: [false, false, false, false]
+                  }
+                ],
+                ...tableBody,
+                [
+                  { text: 'Total Amount: ', style: 'number', colSpan: 4 },
+                  {},
+                  {},
+                  {},
+                  {
+                    text: amountFormatter(master?.total) ?? '',
+                    style: 'number'
+                  },
+                  {
+                    text: amountFormatter(master?.total) ?? '',
+                    style: 'number'
+                  },
+                  {}
+                ]
+              ],
+              lineWidth: 0.2,
+              lineHeight: 0.2
+            },
+            layout: {
+              hLineColor: 'gray',
+              vLineColor: 'gray'
+            }
+          };
+
+          const footerContent = {
+            margin: [0, 20, 0, 0],
+            table: {
+              widths: ['*', '*', '*', '*', '*', '*'],
+              body: [
+                [
+                  {
+                    text: `${totalDrCrAmountInWords(master?.total)}`,
+                    colSpan: 6,
+                    alignment: 'center',
+                    bold: true
+                  },
+                  {},
+                  {},
+                  {},
+                  {},
+                  {}
+                ],
+                [
+                  {
+                    text: `Narration: ${master?.genParticular ?? ''}`,
+                    colSpan: 6
+                  },
+                  {},
+                  {},
+                  {},
+                  {},
+                  {}
+                ],
+                [
+                  {
+                    text: `Entry User: ${master?.entryBy ?? ''}`,
+                    colSpan: 3
+                  },
+                  {},
+                  {},
+                  {
+                    text: `Posting User: ${master?.postingBy ?? ''}`,
+                    colSpan: 3
+                  },
+                  {},
+                  {}
+                ],
+                [
+                  {
+                    text: `Entry Date: ${master?.entryDate ? dateFormatterUTC(master?.entryDate) : ''}`,
+                    colSpan: 3
+                  },
+                  {},
+                  {},
+                  {
+                    text: `Posting Date: ${master?.postedDate ? dateFormatterUTC(master?.postedDate) : ''}`,
+                    colSpan: 3
+                  },
+                  {},
+                  {}
+                ]
+                // [
+                //   `Posting Status: ${postingStatus ? 'Posted' : 'Unposted'}`,
+                //   `Entry User: ${entryBy}`,
+                //   `Posting User: ${postingBy ?? ''}`
+                // ],
+                // [
+                //   `Print Date: ${dateFormatterUTC(new Date())}`,
+                //   `Entry Date : ${dateFormatterUTC(entryDate)}`,
+                //   `Posting Date : ${dateFormatterUTC(postedDate)}`
+                // ]
+              ]
+            },
+            layout: {
+              hLineColor: 'gray',
+              vLineColor: 'gray'
+            },
+            pageBreak:
+              showInSinglePage === 'yes'
+                ? data?.length === index + 1
+                  ? 'avoid'
+                  : 'after'
+                : 'avoid'
+          };
+
+          return [titleContent, mainContent, footerContent];
+        })
+      ],
+      footer: function (currentPage, pageCount) {
+        return {
+          text: 'Page ' + currentPage.toString() + ' of ' + pageCount,
+          alignment: 'right',
+          margin: [0, 0, 40, 0]
+        };
       }
     },
-    content: [
-      data?.map((master) => {
-        const titleContent = {
-          margin: [0, 20],
-          table: {
-            widths: ['*', '*', '*', '*', '*', '*', '*'],
-            body: [
-              [
-                {
-                  text: 'Transaction Details',
-                  style: 'title',
-                  colSpan: 7
-                },
-                {},
-                {},
-                {},
-                {},
-                {},
-                {}
-              ],
-              [
-                {
-                  text: `Document No: ${master?.documentNumber || ''} `,
-                  alignment: 'left',
-                  colSpan: 3
-                },
-                {},
-                {},
-                {
-                  text: `Document Date: ${dateFormatterUTC(master?.transDate) || ''} `,
-                  alignment: 'right',
-                  colSpan: 4
-                },
-                {},
-                {},
-                // {
-                //   text: `Posting Status: ${
-                //     master?.prePostingTrnsactionId > 0
-                //       ? ' Unposted'
-                //       : master?.transactionMasterId > 0
-                //         ? ' Posted'
-                //         : ''
-                //   }`,
-                //   alignment: 'right',
-                //   colSpan: 2
-                // },
-                {}
-              ],
-              [
-                // {
-                //   text: `Document No: ${master?.documentNumber || ''} `,
-                //   alignment: 'left',
-                //   colSpan: 3
-                // },
-
-                {
-                  text: `Document Type: ${master?.voucherCategoryName || ''} `,
-                  alignment: 'left',
-                  colSpan: 3
-                },
-                {},
-                {},
-                {
-                  text: `Posting Status: ${
-                    master?.prePostingTrnsactionId > 0
-                      ? ' Unposted'
-                      : master?.transactionMasterId > 0
-                        ? ' Posted'
-                        : ''
-                  }`,
-                  alignment: 'right',
-                  colSpan: 4
-                },
-                {},
-                {},
-                {}
-              ]
-            ]
-          },
-          layout: {
-            hLineColor: function (i, node) {
-              return i === 0 || i === node.table.body.length ? 'black' : 'gray';
-            },
-            vLineColor: function (i, node) {
-              return i === 0 || i === node.table.widths.length
-                ? 'black'
-                : 'gray';
-            }
-          }
-        };
-
-        // calculate table content body
-        const transformedData =
-          master?.moduleWiseTransactionResponseDetailsDto?.map((item) => ({
-            postingKey: {
-              text: item?.postingKeyName ?? '',
-              style: 'tableData'
-            },
-            accNo: {
-              text:
-                postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank'
-                  ? item?.bankAccountNo
-                  : postingKeyTypesMap?.get(item?.postingKeyType) === 'Customer'
-                    ? item?.customerCode
-                    : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
-                      ? item?.supplierCode
-                      : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
-                        ? item?.chartOfAccountNo
-                        : '',
-              style: 'tableData'
-            },
-            accName: {
-              text:
-                postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank'
-                  ? item?.bankAccountName
-                  : postingKeyTypesMap?.get(item?.postingKeyType) === 'Customer'
-                    ? item?.customerName
-                    : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
-                      ? item?.supplierName
-                      : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
-                        ? item?.chartofAccountName
-                        : '',
-              style: 'tableData'
-            },
-            spgl: {
-              text: item?.indicator ? `${item?.indicator}` : '',
-              style: 'tableData'
-            },
-            drAmount: {
-              text:
-                item?.drCrAmount > 0 ? amountFormatter(item?.drCrAmount) : 0,
-              style: 'number'
-            },
-            crAmount: {
-              text:
-                item?.drCrAmount < 0 ? amountFormatter(-item?.drCrAmount) : 0,
-              style: 'number'
-            },
-            accountParticular: item?.accountParticular
-          }));
-
-        const tableBody = transformedData?.map((obj) => Object.values(obj));
-
-        const mainContent = {
-          table: {
-            widths: ['*', 65, '*', 20, 65, 65, '*'],
-            headerRows: 1,
-            body: [
-              [
-                {
-                  text: 'Posting Key',
-                  bold: true,
-                  alignment: 'center',
-                  color: '#fff',
-                  fillColor: '#9568ff',
-                  border: [false, false, false, false]
-                },
-                {
-                  text: 'Account Number',
-                  bold: true,
-                  alignment: 'center',
-                  color: '#fff',
-                  fillColor: '#9568ff',
-                  border: [false, false, false, false]
-                },
-                {
-                  text: 'Account Name',
-                  bold: true,
-                  alignment: 'center',
-                  color: '#fff',
-                  fillColor: '#9568ff',
-                  border: [false, false, false, false]
-                },
-                {
-                  text: 'SPGL',
-                  bold: true,
-                  alignment: 'center',
-                  color: '#fff',
-                  fillColor: '#9568ff',
-                  border: [false, false, false, false]
-                },
-                {
-                  text: 'Dr. Amount (Tk)',
-                  bold: true,
-                  alignment: 'center',
-                  color: '#fff',
-                  fillColor: '#9568ff',
-                  border: [false, false, false, false]
-                },
-                {
-                  text: 'Cr. Amount (Tk)',
-                  bold: true,
-                  alignment: 'center',
-                  color: '#fff',
-                  fillColor: '#9568ff',
-                  border: [false, false, false, false]
-                },
-                {
-                  text: 'Remarks/Note',
-                  bold: true,
-                  alignment: 'center',
-                  color: '#fff',
-                  fillColor: '#9568ff',
-                  border: [false, false, false, false]
-                }
-              ],
-              ...tableBody,
-              [
-                { text: 'Total Amount: ', style: 'number', colSpan: 4 },
-                {},
-                {},
-                {},
-                { text: amountFormatter(master?.total) ?? '', style: 'number' },
-                { text: amountFormatter(master?.total) ?? '', style: 'number' },
-                {}
-              ]
-            ],
-            lineWidth: 0.2,
-            lineHeight: 0.2
-          },
-          layout: {
-            hLineColor: 'gray',
-            vLineColor: 'gray'
-          }
-        };
-
-        const footerContent = {
-          margin: [0, 20, 0, 0],
-          table: {
-            widths: ['*', '*', '*', '*', '*', '*'],
-            body: [
-              [
-                {
-                  text: `${totalDrCrAmountInWords(master?.total)}`,
-                  colSpan: 6,
-                  alignment: 'center',
-                  bold: true
-                },
-                {},
-                {},
-                {},
-                {},
-                {}
-              ],
-              [
-                {
-                  text: `Narration: ${master?.genParticular ?? ''}`,
-                  colSpan: 6
-                },
-                {},
-                {},
-                {},
-                {},
-                {}
-              ],
-              [
-                {
-                  text: `Entry User: ${master?.entryBy ?? ''}`,
-                  colSpan: 3
-                },
-                {},
-                {},
-                {
-                  text: `Posting User: ${master?.postingBy ?? ''}`,
-                  colSpan: 3
-                },
-                {},
-                {}
-              ],
-              [
-                {
-                  text: `Entry Date: ${master?.entryDate ? dateFormatterUTC(master?.entryDate) : ''}`,
-                  colSpan: 3
-                },
-                {},
-                {},
-                {
-                  text: `Posting Date: ${master?.postedDate ? dateFormatterUTC(master?.postedDate) : ''}`,
-                  colSpan: 3
-                },
-                {},
-                {}
-              ]
-              // [
-              //   `Posting Status: ${postingStatus ? 'Posted' : 'Unposted'}`,
-              //   `Entry User: ${entryBy}`,
-              //   `Posting User: ${postingBy ?? ''}`
-              // ],
-              // [
-              //   `Print Date: ${dateFormatterUTC(new Date())}`,
-              //   `Entry Date : ${dateFormatterUTC(entryDate)}`,
-              //   `Posting Date : ${dateFormatterUTC(postedDate)}`
-              // ]
-            ]
-          },
-          layout: {
-            hLineColor: 'gray',
-            vLineColor: 'gray'
-          },
-          pageBreak: showInSinglePage === 'yes' ? 'after' : 'avoid'
-        };
-
-        return [titleContent, mainContent, footerContent];
-      })
-    ],
-    footer: function (currentPage, pageCount) {
-      return {
-        text: 'Page ' + currentPage.toString() + ' of ' + pageCount,
-        alignment: 'right',
-        margin: [0, 0, 40, 0]
-      };
-    }
-  };
+    `Transaction Report`
+  );
 
   pdfMake
     .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
