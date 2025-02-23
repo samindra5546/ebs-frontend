@@ -26,6 +26,7 @@ import AccReactSelectInputController from '../../components/common/FormControlle
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { postingKeyTypes } from '../../utils/constants';
 
 const ParticularWiseGLmap = () => {
   const {
@@ -129,24 +130,12 @@ const ParticularWiseGLmap = () => {
 
   const { data: voucherDropDown } = useGET(API.DROPDOWN_VOUCHER_PARTICULAR);
 
-  const ParticularTypeOptions = [
-    {
-      name: 'Vendor',
-      id: 1
-    },
-    {
-      name: 'Customer',
-      id: 2
-    },
-    {
-      name: 'Bank',
-      id: 3
-    },
-    {
-      name: 'GL',
-      id: 4
-    }
-  ];
+  const ParticularTypeOptions = Object.entries(postingKeyTypes).map(
+    ([name, id]) => ({
+      name,
+      id
+    })
+  );
 
   const VoucherTypeOptions =
     voucherDropDown?.data?.map((item) => ({

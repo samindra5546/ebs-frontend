@@ -9,11 +9,23 @@ import React, { memo, useEffect, useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
+import { AiOutlineClose } from 'react-icons/ai';
 
 // column filter component
 function Filter({ column, setExpandedAllRow }) {
   const [rawInput, setRawInput] = useState('');
   const columnFilterValue = column.getFilterValue();
+
+  // Sync local state with table filter value
+  useEffect(() => {
+    setRawInput(columnFilterValue || '');
+  }, [columnFilterValue]);
+
+  const handleClear = () => {
+    setRawInput('');
+    column.setFilterValue('');
+    setExpandedAllRow(true);
+  };
 
   // status dropdown style
   const dropdownStyle = { height: '35px', color: 'black', borderRadius: '7px' };
@@ -44,18 +56,32 @@ function Filter({ column, setExpandedAllRow }) {
   }
 
   return (
-    <input
-      style={{ color: 'black' }}
-      type="text"
-      value={rawInput || ''}
-      onChange={(e) => {
-        setExpandedAllRow(true);
-        setRawInput(e.target.value);
-        column.setFilterValue(e.target.value.trim() || '');
-      }}
-      placeholder={`Search...`}
-      className="form-control"
-    />
+    <div
+      style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <input
+        style={{ color: 'black', paddingRight: '25px' }}
+        type="text"
+        value={rawInput}
+        onChange={(e) => {
+          setExpandedAllRow(true);
+          setRawInput(e.target.value);
+          column.setFilterValue(e.target.value.trim() || '');
+        }}
+        placeholder="Search..."
+        className="form-control"
+      />
+      {rawInput && (
+        <AiOutlineClose
+          onClick={handleClear}
+          style={{
+            position: 'absolute',
+            right: '8px',
+            cursor: 'pointer',
+            color: 'red'
+          }}
+        />
+      )}
+    </div>
   );
 }
 
@@ -349,7 +375,7 @@ function CustomTreeTable({
                             <Filter
                               setExpandedAllRow={setExpanded}
                               column={header.column}
-                              table={table}
+                              // table={table}
                             />
                           </div>
                         ) : null}
@@ -409,6 +435,7 @@ function CustomTreeTable({
           </tbody>
         )}
       </Table>
+
       {/* <div className="h-2" />
       <div className="flex items-center gap-2">
         <button

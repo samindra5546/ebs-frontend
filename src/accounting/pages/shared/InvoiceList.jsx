@@ -514,7 +514,8 @@ export default function InvoiceList() {
         prePostingTransactionId: response?.data?.data?.prePostingTrnsactionId,
         transactionMasterId: response?.data?.data?.transactionMasterId,
         genParticular: response?.data?.data?.genParticular,
-        totalDrCrAmount: response?.data?.data?.total
+        totalDrCrAmount: response?.data?.data?.total,
+        postedVoucherId: response?.data?.data?.id,
       });
 
       setCreatedById(response?.data?.data?.createdBy);

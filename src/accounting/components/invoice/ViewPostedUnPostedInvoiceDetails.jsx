@@ -51,8 +51,8 @@ export default function ViewPostedUnPostedInvoiceDetails({
   };
   const { mutate } = usePost(API.PostTransaction, onSuccess);
   const { mutate: reviewMutate } = usePost(API.AddVoucherReview, onSuccess);
-  const { mutate: updateVoucherPosting } = usePost(
-    API.UpdateTransaction,
+  const { mutate: updatePostedVoucher } = usePost(
+    API.UpdatePostedTransaction,
     onSuccess
   );
 
@@ -94,9 +94,11 @@ export default function ViewPostedUnPostedInvoiceDetails({
   const onSubmit = (data) => {
     const payload = {
       ...data,
-      id: prePostingTrnsactionId
+      id: voucherInfo?.postedVoucherId
     };
-    updateVoucherPosting(payload);
+
+    // console.log(payload);
+    updatePostedVoucher(payload);
   };
 
   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
@@ -150,7 +152,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
           postingDate={postingDate}
           register={register}
           disabledNarration={disabledNarration}
-          voucherCategoryName = {voucherCategory}
+          voucherCategoryName={voucherCategory}
         />
 
         <PreviewInvoiceAttachments
