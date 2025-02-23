@@ -1,10 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import React, { Fragment, useEffect, useState } from 'react';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import AdvanceFilter from '../components/Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import RefundRequestsTable from '../components/Flight/RefundRequestsTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { notifyError } from '../components/SharedLayouts/Toaster';
+import flightAPI from '../helpers/flightAPI';
 
 const RefundRequests = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
@@ -17,18 +19,34 @@ const RefundRequests = () => {
 
   //getting all data
   const {
+    mutate,
     isLoading: allRefundRequestLoading,
-    data: { data: allRefundRequestData = {} } = {}
-  } = useQuery(
-    [
-      `/api/RefundRequest/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
-    ],
+    data: { data: { data: allRefundRequestData = {} } = {} } = {}
+  } = useMutation(
+    () =>
+      flightAPI.get(
+        `/api/RefundRequest/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      ),
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
       }
     }
   );
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      mutate();
+    }, 100);
+
+    return () => clearTimeout(timeout);
+  }, [page, size, advanceSearchQuery]);
+
   return (
     <Fragment>
       <PageTitle activeMenu="Refund Requests" motherMenu="Action Center" />
@@ -49,6 +67,7 @@ const RefundRequests = () => {
               <AdvanceFilter
                 show={show}
                 setAdvanceSearchQuery={setAdvanceSearchQuery}
+                mutate={mutate}
               />
               <RefundRequestsTable
                 allRefundRequestData={allRefundRequestData}

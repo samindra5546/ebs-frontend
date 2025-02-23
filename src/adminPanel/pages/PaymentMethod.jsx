@@ -60,7 +60,7 @@ const PaymentMethod = () => {
   );
 
   const { data: { data: paymentGatewayChannels = [] } = {} } = useQuery([
-    'api/CommonDropdown/DropdownForPaymentGatewayChannels'
+    'api/CommonDropdown/DropdownForGatewayChannels'
   ]);
 
   const { data: { data: paymentGatewayCardTypes = [] } = {} } = useQuery([
@@ -77,7 +77,7 @@ const PaymentMethod = () => {
         .trim()
         .required('Payment method name is required')
         .max(200, 'Payment method name can not be more than 200 characters'),
-      paymentGatewayChannel: yup
+      gatewayChannelId: yup
         .string()
         .test('channel', 'Channel number must be greater then 0 ', (value) => {
           return value ? parseInt(value) > 0 : true;
@@ -136,7 +136,7 @@ const PaymentMethod = () => {
         .trim()
         .required('Payment method name is required')
         .max(200, 'Payment method name can not be more than 200 characters'),
-      paymentGatewayChannel: yup
+      gatewayChannelId: yup
         .string()
         .test('channel', 'Channel number must be greater then 0 ', (value) => {
           return parseInt(value) > 0;
@@ -228,7 +228,15 @@ const PaymentMethod = () => {
   });
 
   // payment method submit form
-  const { handleSubmit, setValue, reset, setFocus, control } = useForm({
+  const {
+    handleSubmit,
+    setValue,
+    reset,
+    setFocus,
+    control,
+    watch,
+    clearErrors
+  } = useForm({
     mode: 'onChange',
     resolver: yupResolver(
       paymentMethodId ? paymentMethodUpdateSchema : paymentMethodCreateSchema
@@ -237,6 +245,27 @@ const PaymentMethod = () => {
       logo: undefined
     }
   });
+
+  const channelId = watch('gatewayChannelId');
+
+  //getting Single Data
+  useQuery(
+    [`/api/GatewayChannel/Get/${channelId}`],
+
+    {
+      enabled: !!channelId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        setValue('gatewayChargeRate', data.gatewayChargeRate);
+        setValue('convenienceChargeRate', data.convenienceChargeRate);
+        clearErrors('gatewayChargeRate');
+        clearErrors('convenienceChargeRate');
+      },
+      onError: (response) => {
+        handleOnErrorValidationMessage(response);
+      }
+    }
+  );
 
   const onSubmit = (data) => {
     const payload = {
@@ -256,10 +285,8 @@ const PaymentMethod = () => {
     reset();
     setValue('name', data.name);
     setValue('logo', data.logoUrl);
-    setValue('paymentGatewayChannel', data.paymentGatewayChannel);
+    setValue('gatewayChannelId', data.gatewayChannelId);
     setValue('paymentGatewayCardType', data.paymentGatewayCardType);
-    setValue('gatewayChargeRate', `${data.gatewayChargeRate}`);
-    setValue('convenienceChargeRate', `${data.convenienceChargeRate}`);
     setValue('isApplicableForB2CUser', data.isApplicableForB2CUser);
     setValue('isCash', data.isCash);
     setValue('isActive', data.isActive);
@@ -289,12 +316,12 @@ const PaymentMethod = () => {
       }
     },
     {
-      label: 'Gateway Channel',
-      name: 'paymentGatewayChannel',
+      label: 'Gateway Card Type',
+      name: 'paymentGatewayCardType',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: paymentGatewayChannels
+        options: paymentGatewayCardTypes
       }
     },
     {
@@ -307,14 +334,15 @@ const PaymentMethod = () => {
       }
     },
     {
-      label: 'Gateway Card Type',
-      name: 'paymentGatewayCardType',
+      label: 'Gateway Channel',
+      name: 'gatewayChannelId',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: paymentGatewayCardTypes
+        options: paymentGatewayChannels
       }
     },
+
     {
       name: 'isBank',
       label: 'Is Bank',
@@ -327,7 +355,10 @@ const PaymentMethod = () => {
     {
       label: 'Gateway Charge(%)',
       name: 'gatewayChargeRate',
-      required: true
+      required: true,
+      inputProps: {
+        readOnly: channelId
+      }
     },
     {
       name: 'isActive',
@@ -341,7 +372,10 @@ const PaymentMethod = () => {
     {
       name: 'convenienceChargeRate',
       label: 'Convenience Charge(%)',
-      required: true
+      required: true,
+      inputProps: {
+        readOnly: channelId
+      }
     },
     {
       name: 'isDefaultPaymentGateway',

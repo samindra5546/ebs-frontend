@@ -18,6 +18,7 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
+import copyToClipboard from '../helpers/copyToClipboard';
 import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaTime } from '../helpers/utilities';
@@ -161,10 +162,33 @@ function IssueReissueReport() {
             name: type?.name
           })) || []
       }
-    },
+    }
   ];
 
   const humanReadableBoolean = (value) => (value ? 'Yes' : 'No');
+
+  const customRemarksCol = (value, maxLength = 25) => {
+    if (!value) return;
+
+    const isMaxLength = value?.length > maxLength;
+    const displayText = isMaxLength
+      ? `${value?.slice(0, maxLength)}...`
+      : value;
+
+    return (
+      <div
+        className="d-flex align-items-center justify-content-between gap-2"
+        title={value}>
+        <span>{displayText}</span>
+        <button
+          title="Click to copy"
+          onClick={() => copyToClipboard(value)}
+          className="btn btn-primary shadow btn-xs sharp me-1">
+          <i className="fa-solid fa-copy"></i>
+        </button>
+      </div>
+    );
+  };
 
   return (
     <Fragment>
@@ -202,7 +226,7 @@ function IssueReissueReport() {
                           fontWeight: 'bold'
                         }}>
                         <td></td>
-                        <td colSpan={2}>Invoice Info</td>
+                        <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
                         <td colSpan={28}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
@@ -222,6 +246,7 @@ function IssueReissueReport() {
                         {/* sales details */}
                         <th rowSpan={2}>Invoice ID</th>
                         <th rowSpan={2}>Invoice Type</th>
+                        <th rowSpan={2}>Remarks</th>
                         {/* user info */}
                         <th rowSpan={2}>User ID</th>
                         <th rowSpan={2}>User Name</th>
@@ -361,6 +386,9 @@ function IssueReissueReport() {
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.invoiceType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {customRemarksCol(data?.remarks || '')}
                                 </td>
                                 {/* user-info */}
                                 <td rowSpan={passengerLength[i] + 1}>
@@ -780,4 +808,3 @@ function IssueReissueReport() {
   );
 }
 export default IssueReissueReport;
-
