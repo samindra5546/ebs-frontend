@@ -25,8 +25,8 @@ const TransactionWiseSummary = ({ data, isLoading }) => {
           return (
             <tr key={i + 1}>
               <td>{field.paymentMethodName}</td>
-              <td className="text-end">{formatNum(field.gmv)}</td>
               <td className="text-end">{formatNum(field.received)}</td>
+              <td className="text-end">{formatNum(field.actualReceived)}</td>
               <td className="text-end">{formatNum(field.tickets)}</td>
             </tr>
           );
@@ -45,8 +45,8 @@ const TransactionWiseSummary = ({ data, isLoading }) => {
           <thead>
             <tr>
               <th>Bank Name</th>
-              <th className="text-end">GMV</th>
               <th className="text-end">Received</th>
+              <th className="text-end">Actual Received</th>
               <th className={data?.length > 0 ? 'text-end' : 'text-center'}>
                 Tickets
               </th>
