@@ -1,4 +1,5 @@
 import { lazy } from '@loadable/component';
+import { TourWiseSupplier } from './components/tour-wise-supplier/TourWiseSupplier';
 const ChildPolicyList = lazy(() => import('./pages/ChildPolicyList'));
 const NewBookingPage = lazy(() => import('./pages/NewBookingPage'));
 const LocationList = lazy(() => import('./pages/LocationList'));
@@ -127,6 +128,10 @@ const TourRoutes = [
   {
     path: 'new-booking',
     element: <NewBookingPage />
+  },
+  {
+    path: 'tour-wise-supplier',
+    element: <TourWiseSupplier />
   }
 ];
 
