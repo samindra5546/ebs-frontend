@@ -26,18 +26,19 @@ import { Fragment } from 'react';
 import amountFormatter from '../../utils/other-text';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { ReportType } from '../../utils/constants';
+import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
+import { vfs_fonts } from '../../utilities/vfs_fonts';
 
-pdfMake.vfs = vfs_fonts;
-pdfMake.fonts = {
-  poppins: {
-    normal: 'poppinsRegular',
-    bold: 'poppinsBold'
-  }
-};
+// pdfMake.vfs = vfs_fonts;
+// pdfMake.fonts = {
+//   poppins: {
+//     normal: 'poppinsRegular',
+//     bold: 'poppinsBold'
+//   }
+// };
 
 const IncomeStatement = () => {
   const { REPORT_TITLE_TXT, INCOME_STMT_TXT } = BREADCRUMB_TEXT.report;
@@ -280,7 +281,7 @@ const IncomeStatement = () => {
               false,
               level === 1 && order % 2 !== 1 ? true : false
             ],
-            margin: [0, -2, 0, -2]
+            margin: [0, -3]
           },
           {
             text: level === 2 ? caption : '',
@@ -293,7 +294,7 @@ const IncomeStatement = () => {
               false,
               level === 1 && order % 2 !== 1 ? true : false
             ],
-            margin: [0, -2, 0, -2]
+            margin: [0, -3]
           },
           {
             text: level === 3 ? caption : '',
@@ -306,7 +307,7 @@ const IncomeStatement = () => {
               false,
               level === 1 && order % 2 !== 1 ? true : false
             ],
-            margin: [0, -2, 0, -2]
+            margin: [0, -3]
           },
           {
             text: displayAmount(amount),
@@ -319,7 +320,7 @@ const IncomeStatement = () => {
               true,
               level === 1 && order % 2 !== 1 ? true : false
             ],
-            margin: [0, -2, 0, -2]
+            margin: [0, -3]
           }
         ];
 
@@ -350,70 +351,55 @@ const IncomeStatement = () => {
       .download(`${fileName + Date.now()}.pdf`);
   };
 
-  var docDef = {
-    pageSize: 'A4',
-    info: {
-      title: 'Income Statement',
-      author: 'Samindra Saha',
-      subject: '',
-      keywords: '',
-      creator: 'TechnoNext',
-      producer: 'TechnoNext'
-    },
-    // pageOrientation: 'landscape',
-    styles: {
-      header: {
-        fontSize: 14,
-        bold: true,
-        margin: [5, 10, 5, 10]
-      }
-    },
-    content: [
-      {
-        fontSize: 10,
-        table: {
-          widths: ['*', 70, 70],
-          body: [
-            [
-              {
-                text: `Statement of Profit or Loss and Other Comprehensive Income for the period ended ${getDateRange()?.currentYearDateRange}`,
-                colSpan: 3,
-                alignment: 'center',
-                style: 'header',
-                border: [false, false, false, false]
-              },
-              {},
-              {}
+  const reportHeader = `Statement of Profit or Loss and Other Comprehensive Income for the period ended ${getDateRange()?.currentYearDateRange}`;
+
+  const docDef = createDocDef(
+    {
+      content: [
+        {
+          fontSize: 10,
+          table: {
+            widths: ['*', 70, 70],
+            body: [
+              [
+                {
+                  text: reportHeader,
+                  colSpan: 3,
+                  alignment: 'center',
+                  style: 'header',
+                  border: [false, false, false, false]
+                },
+                {},
+                {}
+              ]
             ]
-          ]
+          }
+          // layout: {
+          //   hLineColor: function (i, node) {
+          //     return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+          //   },
+          //   vLineColor: function (i, node) {
+          //     return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          //   }
+          // }
+        },
+        { text: '.', color: '#fff' },
+        {
+          // fontSize: 8.5,
+          table: {
+            headerRows: 1,
+            widths: ['*', '*', '*', 80],
+            body: tableBody
+          }
+          // layout: {
+          //   hLineColor: 'gray',
+          //   vLineColor: 'gray'
+          // }
         }
-        // layout: {
-        //   hLineColor: function (i, node) {
-        //     return i === 0 || i === node.table.body.length ? 'black' : 'gray';
-        //   },
-        //   vLineColor: function (i, node) {
-        //     return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
-        //   }
-        // }
-      },
-      { text: '.', color: '#fff' },
-      {
-        fontSize: 8.5,
-        table: {
-          headerRows: 1,
-          widths: ['*', '*', '*', 80],
-          body: tableBody
-        }
-        // layout: {
-        //   hLineColor: 'gray',
-        //   vLineColor: 'gray'
-        // }
-      }
-    ],
-    defaultStyle: {
-      font: 'poppins'
-    }
-  };
+      ]
+    },
+    'Income Statement'
+  );
 
   return (
     <>
@@ -567,9 +553,7 @@ const IncomeStatement = () => {
                       className="text-center fs-5"
                       //   style={{ border: '1px solid red' }}
                     >
-                      Statement of Profit or Loss and Other Comprehensive Income
-                      for the period ended{' '}
-                      {getDateRange()?.currentYearDateRange}
+                      {reportHeader}
                     </p>
 
                     <div className="d-flex gap-3">
