@@ -166,15 +166,33 @@ const ChargeManagement = () => {
     setValue('reissueChargeDomesticAdult', data.reissueChargeDomesticAdult);
     setValue('reissueChargeDomesticChild', data.reissueChargeDomesticChild);
     setValue('reissueChargeDomesticInfant', data.reissueChargeDomesticInfant);
-    setValue('reissueChargeInternationalAdult', data.reissueChargeInternationalAdult);
-    setValue('reissueChargeInternationalChild', data.reissueChargeInternationalChild);
-    setValue('reissueChargeInternationalInfant', data.reissueChargeInternationalInfant);
+    setValue(
+      'reissueChargeInternationalAdult',
+      data.reissueChargeInternationalAdult
+    );
+    setValue(
+      'reissueChargeInternationalChild',
+      data.reissueChargeInternationalChild
+    );
+    setValue(
+      'reissueChargeInternationalInfant',
+      data.reissueChargeInternationalInfant
+    );
     setValue('refundChargeDomesticAdult', data.refundChargeDomesticAdult);
     setValue('refundChargeDomesticChild', data.refundChargeDomesticChild);
     setValue('refundChargeDomesticInfant', data.refundChargeDomesticInfant);
-    setValue('refundChargeInternationalAdult', data.refundChargeInternationalAdult);
-    setValue('refundChargeInternationalChild', data.refundChargeInternationalChild);
-    setValue('refundChargeInternationalInfant', data.refundChargeInternationalInfant);
+    setValue(
+      'refundChargeInternationalAdult',
+      data.refundChargeInternationalAdult
+    );
+    setValue(
+      'refundChargeInternationalChild',
+      data.refundChargeInternationalChild
+    );
+    setValue(
+      'refundChargeInternationalInfant',
+      data.refundChargeInternationalInfant
+    );
   };
 
   // submit form
@@ -418,7 +436,7 @@ const ChargeManagement = () => {
                           </div>
                         </div>
                       </div>
-                      
+
                       {/* <hr /> */}
                       <SimpleFormActions
                         onFormReset={() => setFormValues(chargeManagementData)}
