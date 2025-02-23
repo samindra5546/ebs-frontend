@@ -20,9 +20,7 @@ const ChargeManagement = () => {
   const decimalNumberRequiredRegExp = /^(?=.*\d)\d{1,16}(\.\d{1,4})?$/;
 
   // schema
-  function commonNumberCheckingSchema(value) {
-    console.log('val: ', value);
-
+  function commonNumberCheckingSchema() {
     return yup
       .number()
       .min(0, "Value can't be negative")
