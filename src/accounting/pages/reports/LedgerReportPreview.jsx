@@ -770,13 +770,6 @@ const LedgerReportPreview = ({ params }) => {
         </div>
       )}
       {!!transactionId && (
-        // <TransactionReportModal
-        //   show={show}
-        //   handleClose={handleClose}
-        //   id={transactionId}
-        //   status={'both'}
-        // />
-
         <General
           show={show}
           handleClose={handleClose}
