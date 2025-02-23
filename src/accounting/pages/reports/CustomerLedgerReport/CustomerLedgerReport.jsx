@@ -67,7 +67,6 @@ const CustomerLedgerReport = () => {
           required: false,
           dataLabel: 'name',
           dataValue: 'id',
-          floatingLabel: false,
           // noBottomMargin: true,
           isClearable: true,
           floatingLabel: true

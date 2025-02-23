@@ -59,7 +59,6 @@ const BankLedgerReport = () => {
           required: false,
           dataLabel: 'name',
           dataValue: 'id',
-          floatingLabel: false,
           // noBottomMargin: true,
           isClearable: true,
           floatingLabel: true
@@ -83,7 +82,6 @@ const BankLedgerReport = () => {
           required: true,
           dataLabel: 'name',
           dataValue: 'id',
-          floatingLabel: false,
           // noBottomMargin: true,
           isClearable: true,
           floatingLabel: true
@@ -101,7 +99,6 @@ const BankLedgerReport = () => {
           name: 'fromDate',
           type: 'datePicker',
           required: true,
-          floatingLabel: false,
           // noBottomMargin: true,
           floatingLabel: true
         },
@@ -110,7 +107,6 @@ const BankLedgerReport = () => {
           name: 'toDate',
           type: 'datePicker',
           required: true,
-          floatingLabel: false,
           // noBottomMargin: true,
           floatingLabel: true
         }
