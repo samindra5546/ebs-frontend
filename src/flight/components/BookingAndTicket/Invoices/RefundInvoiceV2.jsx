@@ -39,14 +39,31 @@ const RefundInvoiceV2 = ({
     )
   });
 
-  const defaultValues = {
-    remarks: invoiceData?.remarks || '',
-    passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
-      bookingPassengerId: passenger.bookingPassengerId,
-      refundPenalty: passenger?.refundPenalty || '',
-      serviceCharge: passenger?.serviceCharge || ''
-    }))
-  };
+  const defaultValues = React.useMemo(() => {
+    if (!invoiceData) return { remarks: '', passengersInfo: [] };
+
+    return {
+      remarks: invoiceData?.remarks || '',
+      passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
+        bookingPassengerId: passenger.bookingPassengerId,
+        refundPenalty: passenger?.refundPenalty ?? '',
+        serviceCharge: passenger?.serviceCharge ?? ''
+      }))
+    };
+  }, [invoiceData]);
+
+  React.useEffect(() => {
+    if (invoiceData) {
+      setFormValues({
+        remarks: invoiceData?.remarks ?? '',
+        passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
+          bookingPassengerId: passenger.bookingPassengerId,
+          refundPenalty: passenger?.refundPenalty ?? '',
+          serviceCharge: passenger?.serviceCharge ?? ''
+        }))
+      });
+    }
+  }, [invoiceData]);
 
   const {
     register,
