@@ -1,8 +1,8 @@
-import PermissionWrapper from "../../../common/components/AuthorizationComponents/PermissionWrapper";
-import ActiveStatusTableCell from "../../../common/components/TableComponents/ActiveStatusTableCell";
-import { AdminComponentCode } from "../../../constants/PermissionComponentCode";
-import SimpleTableBuilder from "../../../flight/components/Common/TableComponents/SimpleTableBuilder";
-import TablePagination from "../../../flight/components/Common/TableComponents/TablePagination";
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
+import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
+import { FlightComponentCode } from '../../../constants/PermissionComponentCode';
+import SimpleTableBuilder from '../Common/TableComponents/SimpleTableBuilder';
+import TablePagination from '../Common/TableComponents/TablePagination';
 
 function CodeShareBlockTable({
   data,
@@ -21,10 +21,16 @@ function CodeShareBlockTable({
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'airlineCode1'
+      field: 'airlineOneCode'
     },
     {
-      field: 'airlineCode2'
+      field: 'airlineOneName'
+    },
+    {
+      field: 'airlineTwoCode'
+    },
+    {
+      field: 'airlineTwoName'
     },
     {
       field: 'isActive',
@@ -37,7 +43,7 @@ function CodeShareBlockTable({
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <PermissionWrapper componentCode={AdminComponentCode?.Update}>
+            <PermissionWrapper componentCode={FlightComponentCode?.Update}>
               <button
                 onClick={() => setCodeShareBlockIdFromParent(row?.id)}
                 className="btn btn-primary shadow btn-xs sharp me-1"

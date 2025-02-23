@@ -42,7 +42,6 @@ const GeneralConfiguration = lazy(
   () => import('./pages/GeneralConfiguration.jsx')
 );
 const EmiConfigurationPage = lazy(() => import('./pages/EmiConfiguration.jsx'));
-const CodeShareBlockPage = lazy(() => import('./pages/CodeShareBlock.jsx'));
 const PaymentSummaryReport = lazy(
   () => import('./pages/PaymentSummaryReport.jsx')
 );
@@ -199,10 +198,6 @@ const AdminPanelRoutes = [
   {
     path: 'emi-configuration',
     element: <EmiConfigurationPage />
-  },
-  {
-    path: 'code-share-block',
-    element: <CodeShareBlockPage />
   },
   {
     path: 'to-be-refund-list',

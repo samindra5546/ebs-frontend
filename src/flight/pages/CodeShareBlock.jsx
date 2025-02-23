@@ -1,19 +1,21 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
-import { AdminComponentCode } from '../../constants/PermissionComponentCode';
-import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
-import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-import CodeShareBlockTable from '../components/AdminPanel/CodeShareBlockTable';
-import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
-import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
+import CodeShareBlockTable from '../components/Flight/CodeShareTable';
+import PageTitle from '../components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
+import useFlightCreate from '../hooks/useFlightCreate';
+import useFlightUpdate from '../hooks/useFlightUpdate';
 
 function CodeShareBlock() {
   const [codeShareBlockId, setCodeShareBlockId] = useState(null);
@@ -22,20 +24,33 @@ function CodeShareBlock() {
 
   const inputFormRef = useRef(null);
 
-  // validation schema
-
   // form default values
-  const formDefaultValues = {};
+  const formDefaultValues = {
+    airlineOneId: '',
+    airlineTwoId: '',
+    isActive: true
+  };
 
-  const {
-    handleSubmit,
-    setFocus,
-    control,
-    reset,
-    watch,
-    refetch,
-    formState: { errors }
-  } = useForm({
+  const { handleSubmit, setFocus, control, reset, refetch } = useForm({
+    resolver: yupResolver(
+      yup.object().shape({
+        airlineOneId: yup
+          .number()
+          .transform((value) => (isNaN(value) ? undefined : value))
+          .required('Airline One Is Required'),
+        airlineTwoId: yup
+          .number()
+          .transform((value) => (isNaN(value) ? undefined : value))
+          .required('Airline Two Is Required')
+          .test(
+            'not-same-airline',
+            'Airline Two must be different from Airline One',
+            function (value) {
+              return value !== this.parent.airlineOneId;
+            }
+          )
+      })
+    ),
     defaultValues: formDefaultValues
   });
 
@@ -43,11 +58,11 @@ function CodeShareBlock() {
   const onSubmit = (data) => {
     const payload = { ...data };
 
-    if (codeShareBlockId) {
-      // (payload);
+    if (!codeShareBlockId) {
+      codeShareBlockCreateMutate(payload);
     } else {
       payload['id'] = codeShareBlockId;
-      // updateEmiConfigMutation(payload);
+      codeShareBlockUpdateMutation(payload);
     }
   };
 
@@ -55,28 +70,30 @@ function CodeShareBlock() {
   const {
     mutate: codeShareBlockCreateMutate,
     isLoading: codeShareBlockCreateIsLoading
-  } = useAdminPanelCreate({
-    endpoint: '/api/.../Add',
+  } = useFlightCreate({
+    endpoint: '/api/CodeShareBlock/Add',
     onSuccess: () => {
-      refetch();
+      allCodeShareBlockDataRefetch();
       reset(formDefaultValues);
     }
   });
 
   // Update Mutation
-  const { mutate: codeShareBlockUpdateMutation, isLoading: codeShareBlockUpdateIsLoading } =
-    useAdminPanelUpdate({
-      endpoint: '/api/.../Update',
-      onSuccess: () => {
-        refetch();
-        reset(formDefaultValues);
-        setCodeShareBlockId(null);
-      }
-    });
+  const {
+    mutate: codeShareBlockUpdateMutation,
+    isLoading: codeShareBlockUpdateIsLoading
+  } = useFlightUpdate({
+    endpoint: '/api/CodeShareBlock/Update',
+    onSuccess: () => {
+      allCodeShareBlockDataRefetch();
+      reset(formDefaultValues);
+      setCodeShareBlockId(null);
+    }
+  });
 
   // airline dropdown
   const { data: { data: airportList = [] } = {} } = useQuery([
-    '/api/CommonDropdown/GetDropdownForAirportsWithCode'
+    '/api/CommonDropdown/DropdownForAirlines'
   ]);
 
   // getting all code-share-block data
@@ -86,7 +103,7 @@ function CodeShareBlock() {
     data: { data: allCodeShareBlockData = {} } = {}
   } = useQuery(
     [
-      `/api/EMIConfiguration/GetAll?BankInfoName=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/CodeShareBlock/GetAll?AirlineCode=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -95,26 +112,26 @@ function CodeShareBlock() {
     }
   );
 
-    //.........getting single code-share-block data.........//
-    const { data: { data: singleCodeShareBlokData = {} } = {} } = useQuery(
-      [`/api/.../Get/${codeShareBlockId}`],
-      {
-        enabled: !!codeShareBlockId,
-        cacheTime: 0,
-        onSuccess: ({ data }) => {
-          setFormValues(data);
-        },
-        onError: (response) => {
-          setCodeShareBlockId(null);
-          handleOnErrorValidationMessage(response);
-        }
+  //.........getting single code-share-block data.........//
+  const { data: { data: singleCodeShareBlokData = {} } = {} } = useQuery(
+    [`/api/CodeShareBlock/Get/${codeShareBlockId}`],
+    {
+      enabled: !!codeShareBlockId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      },
+      onError: (response) => {
+        setCodeShareBlockId(null);
+        handleOnErrorValidationMessage(response);
       }
-    );
+    }
+  );
 
   // form input components
   const formInputs = [
     {
-      name: 'airlineCode1',
+      name: 'airlineOneId',
       label: 'Airline Code 1',
       required: true,
       controller: ReactSelectInputController,
@@ -123,7 +140,7 @@ function CodeShareBlock() {
       }
     },
     {
-      name: 'airportCode2',
+      name: 'airlineTwoId',
       label: 'Airline Code 2',
       required: true,
       controller: ReactSelectInputController,
@@ -147,6 +164,8 @@ function CodeShareBlock() {
     reset(formDefaultValues);
 
     const payload = {
+      airlineOneId: data?.airlineOneId,
+      airlineTwoId: data?.airlineTwoId,
       isActive: data?.isActive
     };
 
@@ -165,15 +184,15 @@ function CodeShareBlock() {
 
       <div className="row">
         <FormPermissionWrapper
-          addComponentCode={AdminComponentCode?.Add}
-          updateComponentCode={AdminComponentCode?.Update}
+          addComponentCode={FlightComponentCode?.Add}
+          updateComponentCode={FlightComponentCode?.Update}
           isUpdating={!!codeShareBlockId}>
- <div className="col-lg-12">
+          <div className="col-lg-12">
             <div ref={inputFormRef} />
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {codeShareBlockId ? 'Update' : 'Create'} EMI Configuration
+                  {codeShareBlockId ? 'Update' : 'Create'} Code Share Block
                 </h4>
               </div>
               <div className="card-body">
@@ -199,7 +218,9 @@ function CodeShareBlock() {
                                 type="submit"
                                 className="btn btn-primary"
                                 disabled={codeShareBlockCreateIsLoading}>
-                                {codeShareBlockCreateIsLoading ? `Saving...` : 'Save'}
+                                {codeShareBlockCreateIsLoading
+                                  ? `Saving...`
+                                  : 'Save'}
                               </button>
                             ) : (
                               <button
@@ -240,10 +261,9 @@ function CodeShareBlock() {
               </div>
             </div>
           </div>
+        </FormPermissionWrapper>
 
-          </FormPermissionWrapper>
-
-        <PermissionWrapper componentCode={AdminComponentCode?.View}>
+        <PermissionWrapper componentCode={FlightComponentCode?.View}>
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
@@ -257,8 +277,8 @@ function CodeShareBlock() {
                   page={page}
                   size={size}
                   refetch={refetch}
-                  configId={codeShareBlockId}
-                  setConfigId={setCodeShareBlockId}
+                  codeShareBlockId={codeShareBlockId}
+                  setCodeShareBlockId={setCodeShareBlockId}
                 />
               </div>
             </div>
