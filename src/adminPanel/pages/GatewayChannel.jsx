@@ -46,7 +46,7 @@ const GatewayChannel = () => {
   );
 
   //getting Single Data
-  const { refetch: gatewayCHannelRefetch, isLoading: singleChannelLoading } =
+  const { refetch: gatewayChannelRefetch, isLoading: singleChannelLoading } =
     useQuery(
       [`/api/GatewayChannel/Get/${gatewayChannelId}`],
 
@@ -72,7 +72,7 @@ const GatewayChannel = () => {
     useAdminPanelUpdate({
       endpoint: '/api/GatewayChannel/Update',
       onSuccess: () => {
-        gatewayCHannelRefetch();
+        gatewayChannelRefetch();
         allGatewayChannelRefetch();
         setShow(false);
       }
@@ -256,7 +256,7 @@ const GatewayChannel = () => {
           setFormValues={setFormValues}
           dataLoading={singleChannelLoading}
           updateLoading={channelUpdateLoading}
-          refetch={gatewayCHannelRefetch}
+          refetch={gatewayChannelRefetch}
           handleFormReset={handleFormReset}
           handleSubmit={handleSubmit}
           onSubmit={onSubmit}
