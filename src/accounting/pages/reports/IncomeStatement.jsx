@@ -279,7 +279,8 @@ const IncomeStatement = () => {
               level === 1 && order % 2 !== 1 ? true : false,
               false,
               level === 1 && order % 2 !== 1 ? true : false
-            ]
+            ],
+            margin: [0, -2, 0, -2]
           },
           {
             text: level === 2 ? caption : '',
@@ -291,7 +292,8 @@ const IncomeStatement = () => {
               level === 1 && order % 2 !== 1 ? true : false,
               false,
               level === 1 && order % 2 !== 1 ? true : false
-            ]
+            ],
+            margin: [0, -2, 0, -2]
           },
           {
             text: level === 3 ? caption : '',
@@ -303,7 +305,8 @@ const IncomeStatement = () => {
               level === 1 && order % 2 !== 1 ? true : false,
               false,
               level === 1 && order % 2 !== 1 ? true : false
-            ]
+            ],
+            margin: [0, -2, 0, -2]
           },
           {
             text: displayAmount(amount),
@@ -315,7 +318,8 @@ const IncomeStatement = () => {
               level === 1 && order % 2 !== 1 ? true : false,
               true,
               level === 1 && order % 2 !== 1 ? true : false
-            ]
+            ],
+            margin: [0, -2, 0, -2]
           }
         ];
 
@@ -394,7 +398,7 @@ const IncomeStatement = () => {
       },
       { text: '.', color: '#fff' },
       {
-        fontSize: 10,
+        fontSize: 8.5,
         table: {
           headerRows: 1,
           widths: ['*', '*', '*', 80],

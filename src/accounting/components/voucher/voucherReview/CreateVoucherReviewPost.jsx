@@ -63,7 +63,7 @@ function CreateVoucherReviewPost({
   const { mutate } = usePost(API.PostTransaction, onSuccess);
   const { mutate: reviewMutate } = usePost(API.AddVoucherReview, onSuccess);
   const { mutate: updateVoucherPosting } = usePost(
-    API.UpdateTransaction,
+    API.UpdatePostedTransaction,
     onSuccess
   );
 
