@@ -393,7 +393,8 @@ const Supplier = () => {
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Yes',
-        inactiveText: 'No'
+        inactiveText: 'No',
+        defaultValue: false
       }
     },
     {
