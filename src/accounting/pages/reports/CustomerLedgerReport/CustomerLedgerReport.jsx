@@ -9,7 +9,7 @@ import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { GlTypeOptions } from '../../../utils/constants';
+import { customerTransactionTypeOptions } from '../../../utils/constants';
 import GeneralFilters from '../FilterComponents/GeneralFilters';
 import CustomerLedgerReportPreview from './CustomerLedgerReportPreview';
 
@@ -72,11 +72,11 @@ const CustomerLedgerReport = () => {
           floatingLabel: true
         },
         {
-          label: 'GL Type',
+          label: 'Transaction Type',
           name: 'isSPGL',
           type: 'dropdown',
           placeholder: 'All',
-          options: GlTypeOptions,
+          options: customerTransactionTypeOptions,
           dataLabel: 'name',
           dataValue: 'id',
           floatingLabel: true

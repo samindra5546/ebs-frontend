@@ -9,7 +9,6 @@ import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { GlTypeOptions } from '../../../utils/constants';
 import GeneralFilters from '../FilterComponents/GeneralFilters';
 import BankLedgerReportPreview from './BankLedgerReportPreview';
 
@@ -61,17 +60,6 @@ const BankLedgerReport = () => {
           dataValue: 'id',
           // noBottomMargin: true,
           isClearable: true,
-          floatingLabel: true
-        },
-        {
-          label: 'GL Type',
-          name: 'isSPGL',
-          type: 'dropdown',
-          placeholder: 'All',
-          options: GlTypeOptions,
-          dataLabel: 'name',
-          dataValue: 'id',
-          // noBottomMargin: true,
           floatingLabel: true
         },
         {

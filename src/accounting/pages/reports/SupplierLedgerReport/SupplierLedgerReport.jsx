@@ -9,7 +9,7 @@ import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { GlTypeOptions } from '../../../utils/constants';
+import { supplierTransactionTypeOptions } from '../../../utils/constants';
 import GeneralFilters from '../FilterComponents/GeneralFilters';
 import SupplierLedgerReportPreview from './SupplierLedgerReportPreview';
 
@@ -75,11 +75,11 @@ const SupplierLedgerReport = () => {
           isClearable: true
         },
         {
-          label: 'GL Type',
+          label: 'Transaction Type',
           name: 'isSPGL',
           type: 'dropdown',
           placeholder: 'All',
-          options: GlTypeOptions,
+          options: supplierTransactionTypeOptions,
           dataLabel: 'name',
           dataValue: 'id',
           floatingLabel: true
