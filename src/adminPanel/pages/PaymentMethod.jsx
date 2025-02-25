@@ -357,7 +357,7 @@ const PaymentMethod = () => {
       name: 'gatewayChargeRate',
       required: true,
       inputProps: {
-        readOnly: channelId
+        readOnly: true
       }
     },
     {
@@ -374,7 +374,7 @@ const PaymentMethod = () => {
       label: 'Convenience Charge(%)',
       required: true,
       inputProps: {
-        readOnly: channelId
+        readOnly: true
       }
     },
     {
