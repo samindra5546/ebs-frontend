@@ -13,9 +13,9 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
-import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 import { commaText } from '../helpers/utilities';
+import useDownloadExcelCSVFile from '../hooks/useDownloadExcelCSVFile';
 import ReportFilter from './ReportFilter';
 
 const RefundReport = () => {
@@ -28,12 +28,14 @@ const RefundReport = () => {
     setClickedRowIndex(idx);
   };
 
-  //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, apiUrl) => {
-    downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetRefundReportExport?Type=${downloadType}&${apiUrl}`,
+  //download excel/CSV file handler
+  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFile();
+  const reportDownloadHandler = (downloadType, apiUrl) => {
+    downloadExcelCSVFile({
+      apiEndpoint: `/api/Report/GetRefundReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'RefundReport',
-      type: downloadType
+      fileType: downloadType,
+      requestType: 'GET'
     });
   };
 
@@ -113,10 +115,11 @@ const RefundReport = () => {
               <div className="card-body">
                 <ReportFilter
                   searchFields={searchFields}
-                  reportDonwloadhandler={reportDonwloadhandler}
+                  reportDownloadHandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
+                  isFileDownloading={isFileDownloading}
                 />
               </div>
               {/* new filter end  */}

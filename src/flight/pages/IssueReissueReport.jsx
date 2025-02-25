@@ -19,9 +19,9 @@ import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import copyToClipboard from '../helpers/copyToClipboard';
-import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaTime } from '../helpers/utilities';
+import useDownloadExcelCSVFile from '../hooks/useDownloadExcelCSVFile';
 import ReportFilter from './ReportFilter';
 
 function IssueReissueReport() {
@@ -35,12 +35,14 @@ function IssueReissueReport() {
     setClickedRowIndex(idx);
   };
 
-  //download exel/CSV file handler
+  const { downloadExcelCSVFile, isFileDownloading } = useDownloadExcelCSVFile();
+
   const reportDownloadHandler = (downloadType, searchQuery) => {
-    downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetTicketIssueReissueReportExport?Type=${downloadType}&${searchQuery}`,
-      fileName: 'IssueReissueReport',
-      type: downloadType
+    downloadExcelCSVFile({
+      apiEndpoint: `/api/Report/GetTicketIssueReissueReportExport?Type=${downloadType}&${searchQuery}`,
+      requestType: 'GET',
+      fileType: downloadType,
+      fileName: 'IssueReissueReport'
     });
   };
 
@@ -205,10 +207,11 @@ function IssueReissueReport() {
               <div className="card-body">
                 <ReportFilter
                   searchFields={searchFields}
-                  reportDonwloadhandler={reportDownloadHandler}
+                  reportDownloadHandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
+                  isFileDownloading={isFileDownloading}
                 />
               </div>
               {/* new filter end  */}
@@ -808,3 +811,4 @@ function IssueReissueReport() {
   );
 }
 export default IssueReissueReport;
+
