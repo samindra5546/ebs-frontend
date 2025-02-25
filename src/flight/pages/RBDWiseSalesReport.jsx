@@ -18,8 +18,8 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
-import { downloadExcelCsvFile } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
+import useDownloadExcelCSVFile from '../hooks/useDownloadExcelCSVFile';
 
 export default function RBDWiseSalesReport() {
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
@@ -59,13 +59,15 @@ export default function RBDWiseSalesReport() {
     setClickedRowIndex(null);
   }, [allRBDReportsData?.data?.data]);
 
-  //download exel/CSV file handler
+  //download excel/CSV file handler
+  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFile();
+
   const reportDownloadHandler = (downloadType, downloadPayload) => {
-    downloadExcelCsvFile({
+    downloadExcelCSVFile({
       payload: { ...downloadPayload, type: downloadType },
-      apiEndoint: '/api/Report/GetRBDWiseSalesReportExport',
+      apiEndpoint: '/api/Report/GetRBDWiseSalesReportExport',
       fileName: 'RBD_WiseSalesReports',
-      type: downloadType
+      fileType: downloadType
     });
   };
 
@@ -300,7 +302,9 @@ export default function RBDWiseSalesReport() {
                             type="submit"
                             name="view"
                             className="btn btn-primary px-3"
-                            disabled={allRBDReportsDataLoading}>
+                            disabled={
+                              allRBDReportsDataLoading || isFileDownloading
+                            }>
                             <FaEye
                               style={{ fontSize: '17px', marginTop: -3 }}
                             />
@@ -312,6 +316,7 @@ export default function RBDWiseSalesReport() {
                             <button
                               type="submit"
                               name="excel"
+                              disabled={isFileDownloading}
                               className="btn btn-success px-3">
                               <MdFileDownload
                                 style={{ fontSize: '18px', marginTop: -3 }}
@@ -322,6 +327,7 @@ export default function RBDWiseSalesReport() {
                             <button
                               type="submit"
                               name="csv"
+                              disabled={isFileDownloading}
                               className="btn btn-success px-3">
                               <MdFileDownload
                                 style={{ fontSize: '18px', marginTop: -3 }}
@@ -333,6 +339,7 @@ export default function RBDWiseSalesReport() {
                           <button
                             type="button"
                             className="btn btn-danger px-3"
+                            disabled={isFileDownloading}
                             onClick={() => {
                               queryReset();
                               reset({ ...defaultValues });
