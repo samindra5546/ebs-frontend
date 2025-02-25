@@ -7,9 +7,9 @@ import ReactSelectInputController from '../../common/components/FormComponents/R
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import {
-    prettyDateTime,
-    reportDateFormatter,
-    timeFormatter
+  prettyDateTime,
+  reportDateFormatter,
+  timeFormatter
 } from '../../utilities/dateFormatter';
 import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
@@ -19,9 +19,9 @@ import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import copyToClipboard from '../helpers/copyToClipboard';
-import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaTime } from '../helpers/utilities';
+import useDownloadExcelCSVFile from '../hooks/useDownloadExcelCSVFile';
 import ReportFilter from './ReportFilter';
 
 function TicketRefundReport() {
@@ -35,12 +35,14 @@ function TicketRefundReport() {
     setClickedRowIndex(idx);
   };
 
-  //download exel/CSV file handler
+  //download excel/CSV file handler
+  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFile();
   const reportDownloadHandler = (downloadType, searchQuery) => {
-    downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetTicketRefundReportExport?Type=${downloadType}&${searchQuery}`,
+    downloadExcelCSVFile({
+      apiEndpoint: `/api/Report/GetTicketRefundReportExport?Type=${downloadType}&${searchQuery}`,
       fileName: 'TicketRefundReport',
-      type: downloadType
+      fileType: downloadType,
+      requestType: 'GET'
     });
   };
 
@@ -190,6 +192,7 @@ function TicketRefundReport() {
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
+                  isFileDownloading={isFileDownloading}
                 />
               </div>
               {/* new filter end  */}
