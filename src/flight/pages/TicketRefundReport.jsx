@@ -7,9 +7,9 @@ import ReactSelectInputController from '../../common/components/FormComponents/R
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import {
-  prettyDateTime,
-  reportDateFormatter,
-  timeFormatter
+    prettyDateTime,
+    reportDateFormatter,
+    timeFormatter
 } from '../../utilities/dateFormatter';
 import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
@@ -186,7 +186,7 @@ function TicketRefundReport() {
               <div className="card-body">
                 <ReportFilter
                   searchFields={searchFields}
-                  reportDonwloadhandler={reportDownloadHandler}
+                  reportDownloadHandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}

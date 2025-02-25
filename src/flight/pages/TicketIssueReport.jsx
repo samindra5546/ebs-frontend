@@ -6,8 +6,8 @@ import DatePickerController from '../../common/components/FormComponents/DatePic
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import {
-  reportDateFormatter,
-  timeFormatter
+    reportDateFormatter,
+    timeFormatter
 } from '../../utilities/dateFormatter';
 import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
@@ -33,7 +33,7 @@ const TicketIssueReport = () => {
   };
 
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     downloadExcelCsvFileGet({
       apiEndoint: `/api/Report/GetTicketIssueReportExport?Type=${downloadType}&${searchQuery}`,
       fileName: 'TicketIssueReport',
@@ -119,7 +119,7 @@ const TicketIssueReport = () => {
               <div className="card-body">
                 <ReportFilter
                   searchFields={searchFields}
-                  reportDonwloadhandler={reportDonwloadhandler}
+                  reportDownloadHandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}

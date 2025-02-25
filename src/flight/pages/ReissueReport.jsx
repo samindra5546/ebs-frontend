@@ -28,7 +28,7 @@ const ReissueReport = () => {
   };
 
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, apiUrl) => {
+  const reportDownloadHandler = (downloadType, apiUrl) => {
     downloadExcelCsvFileGet({
       apiEndoint: `/api/Report/GetReissueReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'ReIssueReport',
@@ -117,7 +117,7 @@ const ReissueReport = () => {
               <div className="card-body">
                 <ReportFilter
                   searchFields={searchFields}
-                  reportDonwloadhandler={reportDonwloadhandler}
+                  reportDownloadHandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}

@@ -30,7 +30,7 @@ const AirTicketingReport = () => {
   };
 
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     downloadExcelCsvFileGet({
       apiEndoint: `/api/Report/GetAirTicketingReportExport?Type=${downloadType}&${searchQuery}`,
       fileName: 'AirTicketingReport',
@@ -114,7 +114,7 @@ const AirTicketingReport = () => {
               <div className="card-body">
                 <ReportFilter
                   searchFields={searchFields}
-                  reportDonwloadhandler={reportDonwloadhandler}
+                  reportDownloadHandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}

@@ -29,7 +29,7 @@ const VoidReport = () => {
   };
 
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, apiUrl) => {
+  const reportDownloadHandler = (downloadType, apiUrl) => {
     downloadExcelCsvFileGet({
       apiEndoint: `/api/Report/GetVoidReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'VoidReport',
@@ -112,7 +112,7 @@ const VoidReport = () => {
               <div className="card-body">
                 <ReportFilter
                   searchFields={searchFields}
-                  reportDonwloadhandler={reportDonwloadhandler}
+                  reportDownloadHandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}

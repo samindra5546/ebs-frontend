@@ -29,7 +29,7 @@ const FlownTicketReport = () => {
   };
 
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     downloadExcelCsvFileGet({
       apiEndoint: `/api/Report/GetFlownTicketReportExport?Type=${downloadType}&${searchQuery}`,
       fileName: 'FlownTicketReport',
@@ -115,7 +115,7 @@ const FlownTicketReport = () => {
               <div className="card-body">
                 <ReportFilter
                   searchFields={searchFields}
-                  reportDonwloadhandler={reportDonwloadhandler}
+                  reportDownloadHandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}

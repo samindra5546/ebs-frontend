@@ -71,7 +71,7 @@ const SupplierWiseSalesReport = () => {
   }, [allSuppliersReportsData?.data?.data]);
 
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, donwloadPayload) => {
+  const reportDownloadHandler = (downloadType, donwloadPayload) => {
     downloadExcelCsvFile({
       payload: { ...donwloadPayload, type: downloadType },
       apiEndoint: '/api/Report/GetSupplierWiseSalesReportNExport',
@@ -126,12 +126,12 @@ const SupplierWiseSalesReport = () => {
       const submitter = e?.nativeEvent?.submitter;
 
       if (submitter?.name === 'excel') {
-        reportDonwloadhandler('excel', payload);
+        reportDownloadHandler('excel', payload);
         return;
       }
 
       if (submitter?.name === 'csv') {
-        reportDonwloadhandler('csv', payload);
+        reportDownloadHandler('csv', payload);
         return;
       }
 

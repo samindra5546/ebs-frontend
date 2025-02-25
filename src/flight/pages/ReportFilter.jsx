@@ -14,7 +14,7 @@ import { convertToTitleCase } from '../../utilities/helperUtils';
 
 const ReportFilter = ({
   searchFields = [],
-  reportDonwloadhandler,
+  reportDownloadHandler,
   setApiUrl,
   mutate,
   isLoading,
@@ -61,12 +61,12 @@ const ReportFilter = ({
       .join('&');
 
     if (submitter?.name === 'excel') {
-      reportDonwloadhandler('excel', searchQuery);
+      reportDownloadHandler('excel', searchQuery);
       return;
     }
 
     if (submitter?.name === 'csv') {
-      reportDonwloadhandler('csv', searchQuery);
+      reportDownloadHandler('csv', searchQuery);
       return;
     }
 
@@ -159,7 +159,7 @@ const ReportFilter = ({
 
 ReportFilter.propTypes = {
   searchFields: PropTypes.array,
-  reportDonwloadhandler: PropTypes.func,
+  reportDownloadHandler: PropTypes.func,
   setApiUrl: PropTypes.func
 };
 

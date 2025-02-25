@@ -29,7 +29,7 @@ const RefundReport = () => {
   };
 
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, apiUrl) => {
+  const reportDownloadHandler = (downloadType, apiUrl) => {
     downloadExcelCsvFileGet({
       apiEndoint: `/api/Report/GetRefundReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'RefundReport',
@@ -113,7 +113,7 @@ const RefundReport = () => {
               <div className="card-body">
                 <ReportFilter
                   searchFields={searchFields}
-                  reportDonwloadhandler={reportDonwloadhandler}
+                  reportDownloadHandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
