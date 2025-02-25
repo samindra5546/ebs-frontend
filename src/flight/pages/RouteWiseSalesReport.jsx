@@ -65,9 +65,9 @@ const RouteWiseSalesReport = () => {
   }, [allRoutesReportsData?.data?.data]);
 
   //download exel/CSV file handler
-  const reportDownloadHandler = (downloadType, donwloadPayload) => {
+  const reportDownloadHandler = (downloadType, downloadPayload) => {
     downloadExcelCsvFile({
-      payload: { ...donwloadPayload, type: downloadType },
+      payload: { ...downloadPayload, type: downloadType },
       apiEndoint: '/api/Report/GetRouteWiseSalesReportExport',
       fileName: 'Routes_WiseSalesReports',
       type: downloadType

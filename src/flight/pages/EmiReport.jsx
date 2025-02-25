@@ -63,9 +63,9 @@ const EmiReport = () => {
   }, [page, size, payload]);
 
   //download exel/CSV file handler
-  const reportDownloadHandler = (downloadType, donwloadPayload) => {
+  const reportDownloadHandler = (downloadType, downloadPayload) => {
     downloadExcelCsvFile({
-      payload: { ...donwloadPayload, type: downloadType },
+      payload: { ...downloadPayload, type: downloadType },
       apiEndoint: '/api/Report/GetBankEMIReportExport',
       fileName: 'BankEMIReport',
       type: downloadType

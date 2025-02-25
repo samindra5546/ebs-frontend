@@ -60,9 +60,9 @@ export default function RBDWiseSalesReport() {
   }, [allRBDReportsData?.data?.data]);
 
   //download exel/CSV file handler
-  const reportDownloadHandler = (downloadType, donwloadPayload) => {
+  const reportDownloadHandler = (downloadType, downloadPayload) => {
     downloadExcelCsvFile({
-      payload: { ...donwloadPayload, type: downloadType },
+      payload: { ...downloadPayload, type: downloadType },
       apiEndoint: '/api/Report/GetRBDWiseSalesReportExport',
       fileName: 'RBD_WiseSalesReports',
       type: downloadType
