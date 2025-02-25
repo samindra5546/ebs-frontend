@@ -13,9 +13,9 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
-import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
+import useDownloadExcelCSVFile from '../hooks/useDownloadExcelCSVFile';
 import ReportFilter from './ReportFilter';
 
 const VoidReport = () => {
@@ -28,12 +28,14 @@ const VoidReport = () => {
     setClickedRowIndex(idx);
   };
 
-  //download exel/CSV file handler
+  //download excel/CSV file handler
+  const { downloadExcelCSVFile, isFileDownloading } = useDownloadExcelCSVFile();
   const reportDownloadHandler = (downloadType, apiUrl) => {
-    downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetVoidReportExport?Type=${downloadType}&${apiUrl}`,
+    downloadExcelCSVFile({
+      apiEndpoint: `/api/Report/GetVoidReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'VoidReport',
-      type: downloadType
+      fileType: downloadType,
+      requestType: 'GET'
     });
   };
 
@@ -116,6 +118,7 @@ const VoidReport = () => {
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
+                  isFileDownloading={isFileDownloading}
                 />
               </div>
               {/* new filter end  */}
