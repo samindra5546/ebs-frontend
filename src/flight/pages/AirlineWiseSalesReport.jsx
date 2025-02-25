@@ -18,8 +18,8 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
-import { downloadExcelCsvFile } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
+import useDownloadExcelCSVFile from '../hooks/useDownloadExcelCSVFile';
 
 const AirlineWiseSalesReport = () => {
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
@@ -70,13 +70,14 @@ const AirlineWiseSalesReport = () => {
     setClickedRowIndex(null);
   }, [allAirlinesReportsData?.data?.data]);
 
-  //download exel/CSV file handler
+  //download excel/CSV file handler
+  const { downloadExcelCSVFile, isFileDownloading } = useDownloadExcelCSVFile();
   const reportDownloadHandler = (downloadType, downloadPayload) => {
-    downloadExcelCsvFile({
+    downloadExcelCSVFile({
       payload: { ...downloadPayload, type: downloadType },
-      apiEndoint: '/api/Report/GetAirlineWiseSalesReportExport',
+      apiEndpoint: '/api/Report/GetAirlineWiseSalesReportExport',
       fileName: 'Airlines_WiseSalesReports',
-      type: downloadType
+      fileType: downloadType
     });
   };
 
@@ -371,7 +372,9 @@ const AirlineWiseSalesReport = () => {
                             type="submit"
                             name="view"
                             className="btn btn-primary px-3"
-                            disabled={allAirlinesReportsDataLoading}>
+                            disabled={
+                              allAirlinesReportsDataLoading || isFileDownloading
+                            }>
                             <FaEye
                               style={{ fontSize: '17px', marginTop: -3 }}
                             />
@@ -385,6 +388,7 @@ const AirlineWiseSalesReport = () => {
                             <button
                               type="submit"
                               name="excel"
+                              disabled={isFileDownloading}
                               className="btn btn-success px-3">
                               <MdFileDownload
                                 style={{ fontSize: '18px', marginTop: -3 }}
@@ -395,6 +399,7 @@ const AirlineWiseSalesReport = () => {
                             <button
                               type="submit"
                               name="csv"
+                              disabled={isFileDownloading}
                               className="btn btn-success px-3">
                               <MdFileDownload
                                 style={{ fontSize: '18px', marginTop: -3 }}
@@ -405,6 +410,7 @@ const AirlineWiseSalesReport = () => {
 
                           <button
                             type="button"
+                            disabled={isFileDownloading}
                             className="btn btn-danger px-3"
                             onClick={() => {
                               queryReset();
