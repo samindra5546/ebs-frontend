@@ -241,7 +241,7 @@ const ChargeManagement = () => {
       refundChargeDomesticInfant: 0,
       refundChargeInternationalAdult: 0,
       refundChargeInternationalChild: 0,
-      refundChargeInternationalInfant: 0,
+      refundChargeInternationalInfant: 0
     },
     values: {
       reissuePenalty: 0,
@@ -259,7 +259,7 @@ const ChargeManagement = () => {
       refundChargeDomesticInfant: 0,
       refundChargeInternationalAdult: 0,
       refundChargeInternationalChild: 0,
-      refundChargeInternationalInfant: 0,
+      refundChargeInternationalInfant: 0
     }
   });
 
@@ -421,64 +421,63 @@ const ChargeManagement = () => {
                     <form
                       className="form-valide"
                       onSubmit={handleSubmit(onSubmit)}>
-                      <div className="card">
-                        <div className="card-body border rounded">
-                          <SimpleFormBuilder
+                      <SimpleFormBuilder
+                        control={control}
+                        formInputs={formInputs}
+                      />
+
+                      <div className="mt-4">
+                        <h4 className="">Re-Issue Service Charge</h4>
+                      </div>
+                      <hr />
+
+                      {/* <div className="card"> */}
+                      <div className="row">
+                        <div className="col-12 col-lg-6">
+                          <h5>
+                            <u>Domestic</u>
+                          </h5>
+                          <ChargeManagementCustomFormBuilder
                             control={control}
-                            formInputs={formInputs}
+                            formInputs={domesticReIssueChargeFormInputs}
+                          />
+                        </div>
+
+                        <div className="col-12 col-lg-6">
+                          <h5>
+                            <u>International</u>
+                          </h5>
+                          <ChargeManagementCustomFormBuilder
+                            control={control}
+                            formInputs={InternationalReIssueChargeFormInputs}
+                          />
+                        </div>
+                        <div className="mt-4">
+                          <h4>Refund Service Charge</h4>
+                          <hr />
+                        </div>
+
+                        <div className="col-12 col-lg-6">
+                          <h5>
+                            <u>Domestic</u>
+                          </h5>
+                          <ChargeManagementCustomFormBuilder
+                            control={control}
+                            formInputs={domesticRefundChargeFormInputs}
+                          />
+                        </div>
+
+                        <div className="col-12 col-lg-6">
+                          <h5 className="">
+                            <u>International</u>
+                          </h5>
+                          <ChargeManagementCustomFormBuilder
+                            control={control}
+                            formInputs={InternationalRefundChargeFormInputs}
                           />
                         </div>
                       </div>
-
-                      <div className="row">
-                        <div className="col-12 col-lg-6">
-                          <h4 className="ps-4">Re-Issue Charge</h4>
-                        </div>
-
-                        <div className="col-12 col-lg-6">
-                          <h4>Refund Charge</h4>
-                        </div>
-                      </div>
-
-                      <div className="card">
-                        <div className="card-body border rounded">
-                          <div className="row">
-                            <div className="col-12 col-lg-6">
-                              <h5>Domestic</h5>
-                              <ChargeManagementCustomFormBuilder
-                                control={control}
-                                formInputs={domesticReIssueChargeFormInputs}
-                              />
-                            </div>
-
-                            <div className="col-12 col-lg-6">
-                              <h5>Domestic</h5>
-                              <ChargeManagementCustomFormBuilder
-                                control={control}
-                                formInputs={domesticRefundChargeFormInputs}
-                              />
-                            </div>
-
-                            <div className="col-12 col-lg-6">
-                              <h5>International</h5>
-                              <ChargeManagementCustomFormBuilder
-                                control={control}
-                                formInputs={
-                                  InternationalReIssueChargeFormInputs
-                                }
-                              />
-                            </div>
-
-                            <div className="col-12 col-lg-6">
-                              <h5 className="">International</h5>
-                              <ChargeManagementCustomFormBuilder
-                                control={control}
-                                formInputs={InternationalRefundChargeFormInputs}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                      {/* </div> */}
                       <SimpleFormActions
                         onFormReset={() => setFormValues(chargeManagementData)}
                         onUpdateReset={() =>
@@ -511,15 +510,15 @@ function ChargeManagementCustomFormBuilder({ control = {}, formInputs = [] }) {
           inputProps = {}
         }) => {
           return (
-            <div className={`col-xl-8 form-group mb-3 row`} key={name}>
-              <div className="col-12 col-lg-4">
+            <div className={`col-xl-12 form-group mb-3 row`} key={name}>
+              <div className="col-lg-4">
                 <FormInputLabel
                   label={label || convertToTitleCase(name)}
                   inputName={name}
                   required={required}
                 />
               </div>
-              <div className="col-12 col-lg-8">
+              <div className="col-lg-6">
                 <InputController
                   control={control}
                   name={name}

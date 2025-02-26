@@ -6,6 +6,7 @@ import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -45,8 +46,8 @@ function CodeShareBlock() {
           .test(
             'not-same-airline',
             'Airline Two must be different from Airline One',
-            function (value) {
-              return value !== this.parent.airlineOneId;
+            function (value, context) {
+              return value !== context.parent.airlineOneId;
             }
           )
       })
@@ -161,8 +162,6 @@ function CodeShareBlock() {
 
   // setting value for update
   const setFormValues = (data) => {
-    reset(formDefaultValues);
-
     const payload = {
       airlineOneId: data?.airlineOneId,
       airlineTwoId: data?.airlineTwoId,
@@ -171,11 +170,16 @@ function CodeShareBlock() {
 
     reset(payload);
 
-    setFocus('code');
+    setFocus('airlineOneId');
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop || 0
     });
+  };
+
+  const handleFormReset = () => {
+    reset({ ...formDefaultValues });
+    setCodeShareBlockId(null);
   };
 
   return (
@@ -205,57 +209,17 @@ function CodeShareBlock() {
                       formInputs={formInputs}
                     />
 
-                    <div className="row">
-                      <div>
-                        <hr />
-                      </div>
-
-                      <div className="col-xl-12">
-                        <div className="form-group ps-2  gap-2">
-                          <div className="ms-auto d-flex gap-1">
-                            {!codeShareBlockId ? (
-                              <button
-                                type="submit"
-                                className="btn btn-primary"
-                                disabled={codeShareBlockCreateIsLoading}>
-                                {codeShareBlockCreateIsLoading
-                                  ? `Saving...`
-                                  : 'Save'}
-                              </button>
-                            ) : (
-                              <button
-                                type="submit"
-                                className="btn btn-primary"
-                                disabled={codeShareBlockUpdateIsLoading}>
-                                {codeShareBlockUpdateIsLoading
-                                  ? 'Updating...'
-                                  : 'Update'}
-                              </button>
-                            )}
-
-                            {codeShareBlockId && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setFormValues(singleCodeShareBlokData);
-                                }}
-                                className="btn btn-info">
-                                Reset
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                reset(formDefaultValues);
-                                setCodeShareBlockId(null);
-                              }}
-                              className="btn btn-danger">
-                              {codeShareBlockId ? 'Cancel' : 'Reset'}
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <SimpleFormActions
+                      onFormReset={handleFormReset}
+                      onUpdateReset={() =>
+                        setFormValues(singleCodeShareBlokData)
+                      }
+                      isUpdating={!!codeShareBlockId}
+                      isLoading={
+                        codeShareBlockCreateIsLoading ||
+                        codeShareBlockUpdateIsLoading
+                      }
+                    />
                   </form>
                 </div>
               </div>
