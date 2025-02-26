@@ -9,8 +9,8 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import ReportFilter from '../../flight/pages/ReportFilter';
 import { dateFormatter } from '../../utilities/dateFormatter';
 import { convertToTitleCase, formatNum } from '../../utilities/helperUtils';
-import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
 import adminPanelAPI from '../helpers/adminPanelAPI';
+import useDownloadExcelCSVFileForAdmin from '../hooks/useDownloadExcelCSVFileForAdmin';
 
 const PaymentSummaryReport = () => {
   const [queryFilters, setQueryFilters] = useState('');
@@ -23,7 +23,10 @@ const PaymentSummaryReport = () => {
     '/api/PaymentReceive/GetDropdownForPaymentStatus'
   ]);
 
-  //download exel/CSV file handler
+  //download excel/CSV file handler
+  const { isFileDownloading, downloadExcelCSVFile } =
+    useDownloadExcelCSVFileForAdmin();
+
   const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
@@ -32,11 +35,11 @@ const PaymentSummaryReport = () => {
       resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
     });
 
-    adminDownloadExelCsvFilePost({
+    downloadExcelCSVFile({
       payload: { ...resultObject, type: downloadType },
-      apiEndoint: '/api/Report/GetPaymentSummaryReportNExport',
+      apiEndpoint: '/api/Report/GetPaymentSummaryReportNExport',
       fileName: 'PaymentSummaryReport',
-      type: downloadType
+      fileType: downloadType
     });
   };
 
@@ -188,6 +191,7 @@ const PaymentSummaryReport = () => {
             reportDownloadHandler={reportDownloadHandler}
             setApiUrl={setQueryFilters}
             mutate={mutate}
+            isFileDownloading={isFileDownloading}
           />
         </div>
         {queryFilters && (
