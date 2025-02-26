@@ -100,6 +100,7 @@ function IssueReissueReport() {
   const searchFields = [
     {
       name: 'fromDate',
+      label: 'From Date (Ticket Issue)',
       controller: DatePickerController,
       required: true,
       inputProps: {
@@ -108,6 +109,7 @@ function IssueReissueReport() {
     },
     {
       name: 'toDate',
+      label: "To Date (Ticket Issue)",
       controller: DatePickerController,
       required: true,
       inputProps: {
