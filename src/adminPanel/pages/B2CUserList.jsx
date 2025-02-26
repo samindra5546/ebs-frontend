@@ -16,9 +16,9 @@ import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
 import { dateFormatter } from '../../utilities/dateFormatter';
 import { validateEmail } from '../../utilities/validationUtils';
 import B2CUserUpdateModal from '../components/AdminPanel/B2CUser/B2CUserUpdateModal';
-import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
 import adminPanelAPI from '../helpers/adminPanelAPI';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useDownloadExcelCSVFileForAdmin from '../hooks/useDownloadExcelCSVFileForAdmin';
 
 const schema = yup
   .object()
@@ -241,7 +241,10 @@ export default function B2CUserList() {
   useEffect(() => mutate(), [page, size, queryFilters]);
   // #endregion
 
-  //download exel/CSV file handler
+  //download excel/CSV file handler
+  const { isFileDownloading, downloadExcelCSVFile } =
+    useDownloadExcelCSVFileForAdmin();
+
   const reportDonwloadhandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
@@ -250,11 +253,11 @@ export default function B2CUserList() {
       resultObject[key] = value;
     });
 
-    adminDownloadExelCsvFilePost({
+    downloadExcelCSVFile({
       payload: { ...resultObject, type: downloadType },
-      apiEndoint: '/api/Report/GetB2CUserListReportNExport',
+      apiEndpoint: '/api/Report/GetB2CUserListReportNExport',
       fileName: 'B2CUserReport',
-      type: downloadType
+      fileType: downloadType
     });
   };
 
@@ -354,6 +357,7 @@ export default function B2CUserList() {
             reportDonwloadhandler={reportDonwloadhandler}
             validationSchema={schema}
             mutate={mutate}
+            disableButtons={isFileDownloading}
           />
         </div>
         <PermissionWrapper componentCode={AdminComponentCode.View}>
