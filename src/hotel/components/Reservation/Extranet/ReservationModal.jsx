@@ -15,6 +15,7 @@ import { FilePreviewItem } from '../../../../shared/components/custom-uploader/c
 import { useState } from 'react';
 import { CustomTable } from '../../../../shared/components/table/CustomTable';
 import { createColumnHelper } from '@tanstack/react-table';
+import FormLabel from '../../../../shared/components/FormLabel';
 
 export const ReservationModal = ({
   showModal,
@@ -188,7 +189,7 @@ export const ReservationModal = ({
             <h4 className="border-bottom">Reference Information</h4>
             <div className="form-group mb-3 row">
               <div className="col-lg-4">
-                <label>Hotel Reference</label>
+                <FormLabel title="Hotel Reference" required={true} />
               </div>
               <div className="col-lg-6">
                 <CustomInput
@@ -224,7 +225,7 @@ export const ReservationModal = ({
             <h4 className="border-bottom">Purchase Information</h4>
             <div className="form-group mb-3 row">
               <div className="col-lg-4">
-                <label>Purchase Amount</label>
+                <FormLabel title="Purchase Amount" required={true} />
               </div>
               <div className="col-lg-6">
                 {!reservationDetailsData ||
@@ -248,7 +249,7 @@ export const ReservationModal = ({
             </div>
             <div className="form-group mb-3 row">
               <div className="col-lg-4">
-                <label>Invoice</label>
+                <FormLabel title="Purchase Document" required={true} />
               </div>
               <div className="col-lg-6">
                 {!reservationDetailsData ||
