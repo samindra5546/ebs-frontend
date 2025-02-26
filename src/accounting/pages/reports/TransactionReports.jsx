@@ -367,14 +367,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 
           return [titleContent, mainContent, footerContent];
         })
-      ],
-      footer: function (currentPage, pageCount) {
-        return {
-          text: 'Page ' + currentPage.toString() + ' of ' + pageCount,
-          alignment: 'right',
-          margin: [0, 0, 40, 0]
-        };
-      }
+      ]
     },
     `Transaction Report`
   );

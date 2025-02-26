@@ -125,7 +125,9 @@ export const BREADCRUMB_TEXT = {
     BANK_LEDGER_FILTER_TXT: 'Bank Ledger Report Filters',
     BANK_LEDGER_PREVIEW_TXT: 'Bank Ledger Report Preview',
 
-    INCOME_STMT_TXT: 'Income Statement'
+    INCOME_STMT_TXT: 'Income Statement',
+    SUPPLIER_BAL_TXT: 'Supplier Balance',
+    CUSTOMER_BAL_TXT: 'Customer Balance'
   },
 
   //GL Module

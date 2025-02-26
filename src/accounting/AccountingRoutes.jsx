@@ -177,9 +177,7 @@ const CashFlowReport = lazy(() => import('./pages/reports/CashFlowReport'));
 const TransactionReports = lazy(
   () => import('./pages/reports/TransactionReports')
 );
-const IncomeStatement = lazy(
-  () => import('./pages/reports/IncomeStatement')
-);
+const IncomeStatement = lazy(() => import('./pages/reports/IncomeStatement'));
 const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
 const LedgerReportSummary = lazy(
   () => import('./pages/reports/LedgerReportSummary')
@@ -205,6 +203,12 @@ const LedgerReportPreview = lazy(
   () => import('./pages/reports/LedgerReportPreview')
 );
 const ReportBuilder = lazy(() => import('./components/reports/ReportBuilder'));
+const CustomerWiseBalance = lazy(
+  () => import('./pages/reports/CustomerWiseBalance')
+);
+const SupplierWiseBalance = lazy(
+  () => import('./pages/reports/SupplierWiseBalance')
+);
 
 //#endregion
 
@@ -517,6 +521,14 @@ const AccountingRoutes = [
   {
     path: 'income-statement',
     element: <IncomeStatement />
+  },
+  {
+    path: 'supplier-wise-balance',
+    element: <SupplierWiseBalance />
+  },
+  {
+    path: 'customer-wise-balance',
+    element: <CustomerWiseBalance />
   },
   //#endregion
 

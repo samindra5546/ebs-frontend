@@ -203,7 +203,7 @@ const CreateCashFlowReport = () => {
             body: [
               [
                 {
-                  text: 'Cash Flow Report',
+                  text: titleText,
                   colSpan: 3,
                   alignment: 'center',
                   style: 'header',

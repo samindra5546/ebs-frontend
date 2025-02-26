@@ -258,6 +258,7 @@ const GeneralFilters = ({ sections, setFields }) => {
                           isClearable: field?.isClearable,
                           labelKey: field?.dataLabel,
                           valueKey: field?.dataValue,
+                          optionMaxWidth: '400px',
                           options:
                             field?.options?.length > 0
                               ? field?.options

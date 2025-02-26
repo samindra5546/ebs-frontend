@@ -34,13 +34,24 @@ export const booleanOptions = (isStatus = false) => [
   }
 ];
 
-export const GlTypeOptions = [
+export const supplierTransactionTypeOptions = [
   {
-    name: 'Only SPGL',
+    name: 'Advance To Supplier (Only SPGL)',
     id: 'yes'
   },
   {
-    name: 'Only Regular GL',
+    name: 'Accounts Payable (Regular)',
+    id: 'no'
+  }
+];
+
+export const customerTransactionTypeOptions = [
+  {
+    name: 'Advance From Customer (Only SPGL)',
+    id: 'yes'
+  },
+  {
+    name: 'Accounts Receivable (Regular)',
     id: 'no'
   }
 ];

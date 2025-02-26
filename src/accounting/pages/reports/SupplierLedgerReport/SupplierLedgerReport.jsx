@@ -9,7 +9,7 @@ import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { GlTypeOptions } from '../../../utils/constants';
+import { supplierTransactionTypeOptions } from '../../../utils/constants';
 import GeneralFilters from '../FilterComponents/GeneralFilters';
 import SupplierLedgerReportPreview from './SupplierLedgerReportPreview';
 
@@ -47,7 +47,7 @@ const SupplierLedgerReport = () => {
   const { data: allSuppliers } = useGET(
     `${API.SUPPLIER_DD}?hasReconGL=false&active=false`
   );
-  
+
   const allSuppliersList = allSuppliers?.data?.map((item) => ({
     code: `(${item?.code}) ${item?.name}`,
     name: `${item?.name}`,
@@ -59,8 +59,8 @@ const SupplierLedgerReport = () => {
     {
       id: 1,
       name: 'generalInfo',
-      title: 'General Information',
-      showLegend: false,
+      title: 'General Selection',
+      showLegend: true,
       fields: [
         {
           label: 'Document Type',
@@ -75,11 +75,11 @@ const SupplierLedgerReport = () => {
           isClearable: true
         },
         {
-          label: 'GL Type',
+          label: 'Transaction Type',
           name: 'isSPGL',
           type: 'dropdown',
           placeholder: 'All',
-          options: GlTypeOptions,
+          options: supplierTransactionTypeOptions,
           dataLabel: 'name',
           dataValue: 'id',
           floatingLabel: true
