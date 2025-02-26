@@ -21,16 +21,16 @@ function CodeShareBlockTable({
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'airlineOneCode'
+      field: 'marketingAirlineCode'
     },
     {
-      field: 'airlineOneName'
+      field: 'marketingAirlineName'
     },
     {
-      field: 'airlineTwoCode'
+      field: 'operatingAirlineCode'
     },
     {
-      field: 'airlineTwoName'
+      field: 'operatingAirlineName'
     },
     {
       field: 'isActive',
