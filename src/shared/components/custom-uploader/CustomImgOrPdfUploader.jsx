@@ -60,14 +60,18 @@ export function CustomImgOrPdfUploader({
               {...getRootProps()}
               className={`upload-area ${isDisabled ? 'disabled' : ''}`}>
               <input {...getInputProps()} />
-              <p className="upload-text">
+              <p
+                className="upload-text"
+                title={
+                  value instanceof File ? value.name : value?.split('/').pop()
+                }>
                 {value
                   ? value instanceof File
                     ? value.name
                     : value.split('/').pop()
                   : 'Drop your file here or click to browse'}
-                <span className="browse-text">Browse</span>
               </p>
+              <span className="browse-text">Browse</span>
               <p className="file-hint">
                 Supports: PDF, PNG, JPG (max {maxSizeInMb}MB)
               </p>

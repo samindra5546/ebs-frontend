@@ -27,6 +27,11 @@
     font-size: 0.875rem;
     color: #6c757d;
     user-select: none;
+    max-width: calc(100% - 70px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-right: 5px;
   }
 
   .browse-text {
@@ -44,6 +49,8 @@
     align-items: center;
     font-weight: normal;
     text-decoration: none;
+    min-width: 65px;
+    justify-content: center;
   }
 
   .file-hint {
@@ -107,3 +114,4 @@
     font-size: 0.875em;
   }
 }
+

@@ -106,7 +106,7 @@ const ReservationListAdmin = () => {
     isFetching: isReservationDetailsDataFetching
   } = useGetQuery(
     ['reservationDetailsData', selectedReservationId],
-    `/reservationSettlement/getByBookingId?bookingId=${selectedReservationId}`,
+    `/supplierSettlement/getByBookingId?bookingId=${selectedReservationId}`,
     {
       enabled: !!selectedReservationId
     }
@@ -580,7 +580,7 @@ const ReservationListAdmin = () => {
         data={bookingData || []}
         title="Reservation List"
       />
-      {showModal && (
+      {showModal && !isReservationDetailsDataFetching && (
         <ReservationModal
           showModal={showModal}
           handleCloseModal={handleCloseModal}

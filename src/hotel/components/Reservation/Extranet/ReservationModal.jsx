@@ -8,10 +8,13 @@ import { hotelReferenceSchema } from './ReservationValidation';
 import { PurchaseValidation } from './PurchaseValidation';
 import { HotelBookingPreviewTitle } from '../booking-preview/HotelBookingPreviewTitle';
 import { HotelBookingInfo } from '../booking-preview/HotelBookingInfo';
-import { usePostMutation } from '../../../../shared/api/Mutations';
+import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
 import Swal from 'sweetalert2';
 import { CustomImgOrPdfUploader } from '../../../../shared/components/custom-uploader/CustomImgOrPdfUploader';
 import { FilePreviewItem } from '../../../../shared/components/custom-uploader/custom-file-uploader/FilePreviewItem';
+import { useState } from 'react';
+import { CustomTable } from '../../../../shared/components/table/CustomTable';
+import { createColumnHelper } from '@tanstack/react-table';
 
 export const ReservationModal = ({
   showModal,
@@ -23,6 +26,21 @@ export const ReservationModal = ({
   reservationDetailsData = null,
   setSelectedReservationId
 }) => {
+  const [purchaseAmount, setPurchaseAmount] = useState(null);
+  const [showPreview, setShowPreview] = useState(false);
+
+  // fetch reservation details
+  const {
+    data: reservationSettlementPreviewData,
+    isFetching: isReservationSettlementPreviewDataFetching
+  } = useGetQuery(
+    ['reservationSettlementPreviewData'],
+    `/supplierSettlement/previewBeforeSubmission?bookingId=${editDataId}&amount=${purchaseAmount}`,
+    {
+      enabled: !!purchaseAmount
+    }
+  );
+
   const { mutate: PutBookingMutation, isLoading: isUpdatingBooking } =
     useHotelPatch(`/bookings/${editDataId}`, {
       onSuccess: () => {
@@ -34,7 +52,7 @@ export const ReservationModal = ({
   const {
     mutate: reservationSettlementMutation,
     isLoading: isUpdatingReservation
-  } = usePostMutation('/reservationSettlement/create', {
+  } = usePostMutation('/supplierSettlement/create', {
     Content: 'multipart/form-data',
     onSuccess: (data) => {
       setSelectedReservationId(data?.data?.bookingId);
@@ -71,6 +89,15 @@ export const ReservationModal = ({
 
   const onSubmitReservation = async (data) => {
     setSelectedReservationId(null);
+
+    if (!showPreview) {
+      // first submission - show preview
+      setPurchaseAmount(parseInt(data.purchaseAmount));
+      setShowPreview(true);
+      return;
+    }
+
+    // second submission - proceed with actual submission
     try {
       const base64File = await fileToBase64(data?.file);
       const formData = new FormData();
@@ -90,6 +117,7 @@ export const ReservationModal = ({
       }).then((result) => {
         if (result.isConfirmed) {
           reservationSettlementMutation(formData);
+          setShowPreview(false);
         }
       });
     } catch (error) {
@@ -105,6 +133,36 @@ export const ReservationModal = ({
   };
 
   const isPaidBooking = editData?.bookingStatus === 'Paid';
+
+  const columnHelper = createColumnHelper();
+
+  // columns for settlement preview table
+  const previewColumns = [
+    columnHelper.accessor('particularName', {
+      header: () => <span>Name</span>,
+      cell: (props) => <span>{props.getValue()}</span>
+    }),
+    columnHelper.accessor('amount', {
+      header: () => <span>Debit</span>,
+      cell: (props) => (
+        <div className="text-right">
+          {props.row.original.transactionType === 'DEBIT'
+            ? props.getValue()?.toFixed(2)
+            : '-'}
+        </div>
+      )
+    }),
+    columnHelper.accessor('amount', {
+      header: () => <span>Credit</span>,
+      cell: (props) => (
+        <div className="text-right">
+          {props.row.original.transactionType === 'CREDIT'
+            ? props.getValue()?.toFixed(2)
+            : '-'}
+        </div>
+      )
+    })
+  ];
 
   return (
     <CustomModal
@@ -212,6 +270,21 @@ export const ReservationModal = ({
               </div>
             </div>
 
+            {showPreview &&
+              reservationSettlementPreviewData &&
+              !isUpdatingReservation && (
+                <div className="mt-4">
+                  <CustomTable
+                    title="Settlement Preview"
+                    columns={previewColumns}
+                    data={reservationSettlementPreviewData || []}
+                    isLoading={isReservationSettlementPreviewDataFetching}
+                    showPagination={false}
+                    showSearch={false}
+                  />
+                </div>
+              )}
+
             <Row className="mt-4">
               <Col className="d-flex justify-content-end gap-4">
                 {(!reservationDetailsData ||
@@ -220,7 +293,7 @@ export const ReservationModal = ({
                     disabled={isUpdatingReservation}
                     variant="secondary"
                     type="submit">
-                    Save Purchase
+                    {showPreview ? 'Confirm' : 'Save Purchase'}
                   </Button>
                 )}
               </Col>
