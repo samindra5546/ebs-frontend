@@ -18,6 +18,7 @@ import AccDatePickerController from './AccDatePickerController';
 import styles from './CommonInputFields.module.css';
 import AccReactSelectInputController from './FormController/AccReactSelectInputController';
 import Loading from './Loading';
+import { MultiSelect } from 'react-multi-select-component';
 
 function CommonInputFields({
   label,
@@ -144,6 +145,9 @@ function CommonInputFields({
         hideErrorMessage={true}
         {...rest}
       />
+    ),
+    searchableMultiselectDropdown: (
+      <CustomMultiSelect control={control} name={name} {...rest} />
     ),
 
     radioGroup: <CustomRadioGroup name={name} control={control} {...rest} />,
@@ -931,6 +935,55 @@ export const AutoComplete = ({
               </div>
             </Suspense>
           </div>
+        );
+      }}
+    />
+  );
+};
+
+export const CustomMultiSelect = ({
+  name,
+  control,
+  // rules,
+  options = [],
+  disabled,
+  onChangeCustom,
+  ...props
+}) => {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      // rules={rules}
+      render={({ field: { value, onChange } }) => {
+        return (
+          <MultiSelect
+            options={options}
+            value={Array.isArray(value) ? value : []}
+            onChange={(selected) => {
+              onChangeCustom && onChangeCustom(selected);
+              onChange(selected);
+              control.setError(name, null);
+            }}
+            className={styles.rmsc}
+            disabled={disabled}
+            overrideStrings={{
+              selectSomeItems: 'Select one or more',
+              allItemsAreSelected: 'All are selected'
+            }}
+            ClearSelectedIcon={null}
+            valueRenderer={() => {
+              if (
+                value?.length &&
+                options.length &&
+                value.length !== options.length
+              ) {
+                return `${value.length} Selected out of ${options.length}`;
+              }
+              return null;
+            }}
+            {...props}
+          />
         );
       }}
     />

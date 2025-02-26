@@ -108,7 +108,7 @@ const SupplierWiseBalance = () => {
     //------------------------------ page total calculation ------------------------------
     const dynamicPageTotal =
       apiData?.pageWiseBalance?.map((item) => {
-        if (item?.indicator === 'F')
+        if (item?.indicator === 'E')
           return {
             label: 'Balance',
             key: 'balance',

@@ -9,9 +9,10 @@ import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { supplierTransactionTypeOptions } from '../../../utils/constants';
+import { postingKeyTypes } from '../../../utils/constants';
 import GeneralFilters from '../FilterComponents/GeneralFilters';
 import SupplierLedgerReportPreview from './SupplierLedgerReportPreview';
+import { isEmptyObject } from '../../../utils/commonFunc';
 
 const {
   report: { SUP_LEDGER_TXT, SUP_LEDGER_FILTER_TXT, SUP_LEDGER_PREVIEW_TXT },
@@ -24,7 +25,7 @@ const SupplierLedgerReport = () => {
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
   useEffect(() => {
-    if (Object.keys(params).length > 0) {
+    if (!isEmptyObject(params)) {
       setIsAccordion0Open(false);
       setIsAccordion1Open(true);
     }
@@ -40,14 +41,21 @@ const SupplierLedgerReport = () => {
 
   const { data: documentTypes } = useGET(API.DOCUMENT_TYPES_DD);
   const documentTypesList = documentTypes?.data?.map((item) => ({
-    name: `${item?.name}`,
-    id: item?.id
+    label: `${item?.name}`,
+    value: item?.id
+  }));
+
+  const { data: spglDropDown } = useGET(
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Vendor}`
+  );
+  const TransactionTypeDropDown = spglDropDown?.data?.map((item) => ({
+    label: `${item?.name} (${item?.indicator})`,
+    value: item?.id
   }));
 
   const { data: allSuppliers } = useGET(
     `${API.SUPPLIER_DD}?hasReconGL=false&active=false`
   );
-
   const allSuppliersList = allSuppliers?.data?.map((item) => ({
     code: `(${item?.code}) ${item?.name}`,
     name: `${item?.name}`,
@@ -64,25 +72,26 @@ const SupplierLedgerReport = () => {
       fields: [
         {
           label: 'Document Type',
-          name: 'documentTypeId',
-          type: 'searchableDropdown',
+          name: 'documentTypeIds',
+          type: 'searchableMultiselectDropdown',
           options: documentTypesList,
-          required: false,
-          dataLabel: 'name',
-          dataValue: 'id',
-          floatingLabel: true,
+          required: true,
+          floatingLabel: true
+          // dataLabel: 'name',
+          // dataValue: 'id',
           // noBottomMargin: true,
-          isClearable: true
+          // isClearable: true
         },
         {
           label: 'Transaction Type',
-          name: 'isSPGL',
-          type: 'dropdown',
-          placeholder: 'All',
-          options: supplierTransactionTypeOptions,
-          dataLabel: 'name',
-          dataValue: 'id',
+          name: 'indicatorIds',
+          type: 'searchableMultiselectDropdown',
+          options: TransactionTypeDropDown,
+          required: true,
           floatingLabel: true
+          // placeholder: 'All',
+          // dataLabel: 'name',
+          // dataValue: 'id',
         }
       ]
     },

@@ -8,7 +8,7 @@ import { FaList } from 'react-icons/fa';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 import { API } from '../../../api/endpoints';
 import CommonTooltip from '../../../components/common/CommonTooltip';
-import useGET from '../../../hooks/use-get.hook';
+// import useGET from '../../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { exportToExcel } from '../../../utils/exportToExcel';
 import amountFormatter from '../../../utils/other-text';
@@ -18,6 +18,8 @@ import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
+import usePost from '../../../hooks/use-post.hook';
+import { isEmptyObject } from '../../../utils/commonFunc';
 
 const { CUST_LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
@@ -27,6 +29,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
 
   const [totalCr, setTotalCr] = useState(0);
   const [totalDr, setTotalDr] = useState(0);
+  const [dataArr, setDataArr] = useState([]);
 
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
@@ -35,13 +38,35 @@ const CustomerLedgerReportPreview = ({ params }) => {
 
   const queryParams = params;
 
-  const { data, isLoading: ledgerDataLoading } = useGET(
+  // const { data, isLoading: ledgerDataLoading } = useGET(
+  //   API.GetCustomerLedgerReport,
+  //   queryParams,
+  //   Boolean(Object.values(queryParams).length)
+  // );
+
+  const onSuccess = (message, data) => {
+    const apiData = data?.length > 0 ? data : [];
+
+    const { totalDr, totalCr } = calculateTotals(apiData);
+    setDataArr(apiData);
+    setTotalCr(totalCr);
+    setTotalDr(totalDr);
+  };
+
+  const { mutate: filterPageWith, isLoading: ledgerDataLoading } = usePost(
     API.GetCustomerLedgerReport,
-    queryParams,
-    Boolean(Object.values(queryParams).length)
+    onSuccess
   );
 
-  const dataArr = data?.data?.length > 0 ? data?.data : [];
+  useEffect(() => {
+    const formData = {
+      ...queryParams,
+      documentTypeIds: queryParams?.documentTypeIds?.map((item) => item?.value),
+      indicatorIds: queryParams?.indicatorIds?.map((item) => item?.value)
+    };
+
+    if (!isEmptyObject(queryParams)) filterPageWith(formData);
+  }, [queryParams]);
 
   const calculateTotals = (data) => {
     let totalDr = 0;
@@ -61,12 +86,6 @@ const CustomerLedgerReportPreview = ({ params }) => {
       totalCr: -totalCr // Adding '-' to totalCr
     };
   };
-
-  useEffect(() => {
-    const { totalDr, totalCr } = calculateTotals(dataArr);
-    setTotalCr(totalCr);
-    setTotalDr(totalDr);
-  }, [dataArr]);
 
   const headingsLedgerReports = [
     {
@@ -484,7 +503,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
 
   return (
     <div>
-      {Object.values(queryParams).length > 0 ? (
+      {!isEmptyObject(queryParams) ? (
         <div className="bg-white rounded">
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
             <CommonTooltip text={'Print'}>
