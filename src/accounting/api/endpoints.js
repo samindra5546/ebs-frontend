@@ -208,6 +208,9 @@ export const API = {
   //Income Statement
   CustomizedIncomeStatement: `${ApiPrefix}/Report/CustomizedIncomeStatement`,
 
+  //Customer balance
+  GetCustomerWiseBalance: `${ApiPrefix}/Report/CustomerWiseBalance`,
+
   //-------------------------------- Periodical Process --------------------------------
   GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get
   PostDayOpenClose: `${ApiPrefix}/ValidTransactionDate/DayOpenClose`,

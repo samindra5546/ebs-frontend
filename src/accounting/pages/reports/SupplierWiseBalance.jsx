@@ -56,19 +56,18 @@ const SupplierWiseBalance = () => {
       options: supplierTransactionTypeOptions
     },
     {
+      label: 'To Date',
+      name: 'toDate',
+      type: 'datePicker',
+      isRequired: true
+    },
+    {
       type: 'multiselectDropdown',
       name: 'accountId',
       label: 'Suppliers',
       dataLabel: 'name',
       dataValue: 'id',
       options: SuppliersDropDown,
-      isRequired: true
-    },
-
-    {
-      label: 'To Date',
-      name: 'toDate',
-      type: 'datePicker',
       isRequired: true
     }
   ];

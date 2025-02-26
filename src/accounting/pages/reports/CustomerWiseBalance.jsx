@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
@@ -8,10 +8,16 @@ import {
   AccordionItem
 } from 'react-bootstrap';
 import { getCurrentDate } from '../../../utilities/dateFormatter';
-import { customerTransactionTypeOptions } from '../../utils/constants';
+import { postingKeyTypes } from '../../utils/constants';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import CustomerOrSupplierBalance from './FilterComponents/CustomerOrSupplierBalance';
+import formatDate from '../../utils/formatDate';
+import CommonTable from '../../components/common/CommonTable';
+import amountFormatter from '../../utils/other-text';
+import usePost from '../../hooks/use-post.hook';
+import { useCallback } from 'react';
+import { toast } from 'react-toastify';
 
 const CustomerWiseBalance = () => {
   const { REPORT_TITLE_TXT, CUSTOMER_BAL_TXT } = BREADCRUMB_TEXT.report;
@@ -22,55 +28,236 @@ const CustomerWiseBalance = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
+  const [tableColumn, setTableColumn] = useState([]);
+  const [pageTotal, setPageTotal] = useState([]);
+  const [tableRows, setTableRows] = useState({
+    data: [],
+    totalPages: 1
+  });
+
   const titleText = 'Customer Wise Balance';
 
   const handleAccordion0Toggle = () => {
+    if (dataLoading) return;
     setIsAccordion0Open(!isAccordion0Open);
   };
 
   const handleAccordion1Toggle = () => {
+    if (dataLoading) return;
     setIsAccordion1Open(!isAccordion1Open);
   };
 
   const { data: CustomersList } = useGET(API.CUSTOMER_DD);
-  const CustomersDropDown = CustomersList?.data?.map((item) => ({
-    label: `${item?.name} (${item?.code})`,
-    value: item?.id
-  }));
+  const CustomersDropDown = useMemo(() => {
+    return (
+      CustomersList?.data?.map((item) => ({
+        label: `${item?.name} (${item?.code})`,
+        value: item?.id
+      })) ?? []
+    );
+  }, [CustomersList]);
 
-  const initialValues = {
-    toDate: getCurrentDate(),
-    accountId: [],
-    glType: null
+  const { data: spglDropDown } = useGET(
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}`
+  );
+  const TransactionTypeDropDown = useMemo(() => {
+    return (
+      spglDropDown?.data?.map((item) => ({
+        label: `${item?.name} (${item?.indicator})`,
+        value: item?.id
+      })) ?? []
+    );
+  }, [spglDropDown]);
+
+  const fields = useMemo(
+    () => [
+      {
+        type: 'multiselectDropdown',
+        name: 'indicatorIds',
+        label: 'Transaction Type',
+        dataLabel: 'name',
+        dataValue: 'id',
+        options: TransactionTypeDropDown
+      },
+      {
+        label: 'To Date',
+        name: 'toDate',
+        type: 'datePicker',
+        isRequired: true
+      },
+      {
+        type: 'multiselectDropdown',
+        name: 'accountIds',
+        label: 'Customers',
+        dataLabel: 'name',
+        dataValue: 'id',
+        options: CustomersDropDown,
+        isRequired: true
+      }
+    ],
+    [TransactionTypeDropDown, CustomersDropDown]
+  );
+
+  const onSuccess = (message, data) => {
+    const apiData = data?.data;
+
+    //------------------------------ page total calculation ------------------------------
+    const dynamicPageTotal =
+      apiData?.pageWiseBalance?.map((item) => {
+        if (item?.indicator === 'F')
+          return {
+            label: 'Balance',
+            key: 'balance',
+            value: item?.balance,
+            className: 'text-end'
+          };
+        else
+          return {
+            label: `SPGL ${item?.indicator} Balance`,
+            key: `${item?.indicator}Balance`,
+            value: item?.balance,
+            className: 'text-end'
+          };
+      }) || [];
+    const sortedPageTotal = [...dynamicPageTotal].sort((a, b) => {
+      return a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0;
+    });
+
+    setPageTotal([...sortedPageTotal]);
+
+    //------------------------------ Creating columns ------------------------------
+    const fixedColumns = [
+      { label: 'Customer Number', key: 'customerNumber', value: '' },
+      { label: 'Customer Name', key: 'customerName', value: '' },
+      { label: 'Agency Code', key: 'agencyCode', value: '' }
+    ];
+    const dynamicColumns =
+      apiData?.grandTotalBalance?.map((item) => {
+        if (item?.indicator === 'F')
+          return {
+            label: 'Balance',
+            key: 'balance',
+            value: item?.balance,
+            className: 'text-end'
+          };
+        else
+          return {
+            label: `SPGL ${item?.indicator} Balance`,
+            key: `${item?.indicator}Balance`,
+            value: item?.balance,
+            className: 'text-end'
+          };
+      }) || [];
+
+    const sortedDynamicColumns = [...dynamicColumns].sort((a, b) => {
+      return a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0;
+    });
+
+    setTableColumn([...fixedColumns, ...sortedDynamicColumns]);
+
+    //------------------------------ Creating rows ------------------------------
+    const dynamicRows = apiData?.accountWiseBalanceDetails?.map((item) => {
+      const temp = {
+        customerNumber: item?.accountNumber,
+        customerName: item?.accountName,
+        agencyCode: item?.code
+      };
+
+      if (item?.indicatorWiseBalances?.length > 0) {
+        item.indicatorWiseBalances.forEach((itemBalance) => {
+          if (itemBalance?.indicator === 'F') {
+            temp.balance = displayAmount(itemBalance?.balance);
+          } else {
+            temp[`${itemBalance?.indicator}Balance`] = displayAmount(
+              itemBalance?.balance
+            );
+          }
+        });
+      }
+      return temp;
+    });
+
+    setTableRows({
+      data: dynamicRows || [],
+      totalPages: data?.totalPages || 1
+    });
+
+    setIsAccordion0Open(false);
+    setIsAccordion1Open(true);
   };
 
-  const fields = [
-    {
-      type: 'dropdown',
-      placeholder: 'All',
-      name: 'glType',
-      label: 'GL Type',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: customerTransactionTypeOptions
-    },
-    {
-      type: 'multiselectDropdown',
-      name: 'accountId',
-      label: 'Customers',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: CustomersDropDown,
-      isRequired: true
-    },
+  const { mutate: filterPageWith, isLoading: dataLoading } = usePost(
+    API.GetCustomerWiseBalance,
+    onSuccess
+  );
 
-    {
-      label: 'To Date',
-      name: 'toDate',
-      type: 'datePicker',
-      isRequired: true
+  const displayAmount = (amount) => {
+    if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
+      return '-';
     }
-  ];
+    const formattedAmount = amountFormatter(Math.abs(amount));
+    return amount > 0 ? formattedAmount : `(${formattedAmount})`;
+  };
+
+  const initialRender = useRef(true);
+
+  const initialReqParam = useMemo(
+    () => ({
+      indicatorIds: TransactionTypeDropDown.map((item) => item.value),
+      accountIds: CustomersDropDown.map((item) => item.value),
+      toDate: formatDate(getCurrentDate()),
+      pageSize: size,
+      pageNumber: page
+    }),
+    [TransactionTypeDropDown, CustomersDropDown, size, page]
+  );
+
+  const initialValuesRef = useRef(initialReqParam);
+  const [initialValues, setInitialValues] = useState(initialValuesRef.current);
+
+  useEffect(() => {
+    if (initialRender.current) {
+      toast.info('Loading data may take a while please wait !');
+      initialRender.current = false;
+    }
+
+    // return () => {
+    //   document.body.style.pointerEvents = 'auto';
+    // };
+  }, []);
+
+  useEffect(() => {
+    if (initialRender.current) {
+      initialRender.current = false;
+      return; // Skip the first effect call
+    }
+
+    // setIsAccordion0Open(false);
+    // setIsAccordion1Open(true);
+
+    const newValues = {
+      indicatorIds: TransactionTypeDropDown.map((item) => item.value),
+      accountIds: CustomersDropDown.map((item) => item.value),
+      toDate: formatDate(getCurrentDate()),
+      pageSize: size,
+      pageNumber: page
+    };
+
+    if (
+      JSON.stringify(initialValuesRef.current) !== JSON.stringify(newValues)
+    ) {
+      initialValuesRef.current = newValues;
+      filterPageWith(newValues);
+      setInitialValues(newValues);
+    }
+  }, [CustomersDropDown, size, page]);
+
+  const setQuery = useCallback(
+    (searchParam) => {
+      filterPageWith({ ...searchParam, pageSize: size, pageNumber: page });
+    },
+    [size, page]
+  );
 
   return (
     <>
@@ -91,6 +278,7 @@ const CustomerWiseBalance = () => {
                   <CustomerOrSupplierBalance
                     fields={fields}
                     initialValues={initialValues}
+                    setQuery={setQuery}
                   />
                 </AccordionBody>
               </AccordionItem>
@@ -144,15 +332,46 @@ const CustomerWiseBalance = () => {
                         </div> */}
 
                   <div className="card">
-                    Table
-                    {/* <TransactionReportsTable
-                            data={transactionReportsData?.data}
-                            dataLoading={transactionReportsLoading}
-                            page={page}
-                            setPage={setPage}
-                            size={size}
-                            setSize={setSize}
-                          /> */}
+                    <CommonTable
+                      headings={tableColumn}
+                      data={tableRows}
+                      isLoading={dataLoading}
+                      page={page}
+                      setPage={setPage}
+                      size={size}
+                      setSize={setSize}>
+                      {tableRows?.data?.length > 0 && (
+                        <>
+                          <tr>
+                            <td className="text-end" colSpan="4">
+                              Page Total :
+                            </td>
+                            {pageTotal?.map((heading, colIndex) =>
+                              heading?.className === 'text-end' ? (
+                                <td key={colIndex} className="text-end">
+                                  {displayAmount(heading?.value)}
+                                </td>
+                              ) : null
+                            )}
+                          </tr>
+
+                          <tr>
+                            <td className="text-end" colSpan="4">
+                              <strong>Grand Total :</strong>
+                            </td>
+                            {tableColumn?.map((heading, colIndex) =>
+                              heading?.className === 'text-end' ? (
+                                <td key={colIndex} className="text-end">
+                                  <strong>
+                                    {displayAmount(heading?.value)}
+                                  </strong>
+                                </td>
+                              ) : null
+                            )}
+                          </tr>
+                        </>
+                      )}
+                    </CommonTable>
                   </div>
                 </AccordionBody>
               </AccordionItem>
