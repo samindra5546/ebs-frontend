@@ -40,8 +40,7 @@ const CRMContactInquiryTable = ({ data, dataLoading, page, size }) => {
       )
     },
     {
-      field: 'subject',
-      headerName: 'Institution'
+      field: 'subject'
     },
     {
       field: 'message'

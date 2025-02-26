@@ -16,9 +16,9 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
-import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
+import useDownloadExcelCSVFile from '../hooks/useDownloadExcelCSVFile';
 import ReportFilter from './ReportFilter';
 
 const TicketIssueReport = () => {
@@ -32,12 +32,14 @@ const TicketIssueReport = () => {
     setClickedRowIndex(idx);
   };
 
-  //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
-    downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetTicketIssueReportExport?Type=${downloadType}&${searchQuery}`,
+  //download excel/CSV file handler
+  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFile();
+  const reportDownloadHandler = (downloadType, searchQuery) => {
+    downloadExcelCSVFile({
+      apiEndpoint: `/api/Report/GetTicketIssueReportExport?Type=${downloadType}&${searchQuery}`,
       fileName: 'TicketIssueReport',
-      type: downloadType
+      fileType: downloadType,
+      requestType: 'GET'
     });
   };
 
@@ -119,10 +121,11 @@ const TicketIssueReport = () => {
               <div className="card-body">
                 <ReportFilter
                   searchFields={searchFields}
-                  reportDonwloadhandler={reportDonwloadhandler}
+                  reportDownloadHandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
+                  isFileDownloading={isFileDownloading}
                 />
               </div>
               {/* new filter end  */}

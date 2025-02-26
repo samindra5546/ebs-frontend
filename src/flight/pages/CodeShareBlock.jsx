@@ -6,6 +6,7 @@ import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -26,27 +27,27 @@ function CodeShareBlock() {
 
   // form default values
   const formDefaultValues = {
-    airlineOneId: '',
-    airlineTwoId: '',
+    marketingAirlineId: '',
+    operatingAirlineId: '',
     isActive: true
   };
 
   const { handleSubmit, setFocus, control, reset, refetch } = useForm({
     resolver: yupResolver(
       yup.object().shape({
-        airlineOneId: yup
+        marketingAirlineId: yup
           .number()
           .transform((value) => (isNaN(value) ? undefined : value))
-          .required('Airline One Is Required'),
-        airlineTwoId: yup
+          .required('Marketing Airline Is Required'),
+        operatingAirlineId: yup
           .number()
           .transform((value) => (isNaN(value) ? undefined : value))
-          .required('Airline Two Is Required')
+          .required('Operating Airline Is Required')
           .test(
             'not-same-airline',
-            'Airline Two must be different from Airline One',
-            function (value) {
-              return value !== this.parent.airlineOneId;
+            'Operating Airline must be different from Marketing Airline',
+            function (value, context) {
+              return value !== context.parent.marketingAirlineId;
             }
           )
       })
@@ -131,8 +132,8 @@ function CodeShareBlock() {
   // form input components
   const formInputs = [
     {
-      name: 'airlineOneId',
-      label: 'Airline Code 1',
+      name: 'marketingAirlineId',
+      label: 'Marketing Airline Code',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -140,8 +141,8 @@ function CodeShareBlock() {
       }
     },
     {
-      name: 'airlineTwoId',
-      label: 'Airline Code 2',
+      name: 'operatingAirlineId',
+      label: 'Operating Airline Code',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -161,21 +162,24 @@ function CodeShareBlock() {
 
   // setting value for update
   const setFormValues = (data) => {
-    reset(formDefaultValues);
-
     const payload = {
-      airlineOneId: data?.airlineOneId,
-      airlineTwoId: data?.airlineTwoId,
+      marketingAirlineId: data?.marketingAirlineId,
+      operatingAirlineId: data?.operatingAirlineId,
       isActive: data?.isActive
     };
 
     reset(payload);
 
-    setFocus('code');
+    setFocus('marketingAirlineId');
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop || 0
     });
+  };
+
+  const handleFormReset = () => {
+    reset({ ...formDefaultValues });
+    setCodeShareBlockId(null);
   };
 
   return (
@@ -205,57 +209,17 @@ function CodeShareBlock() {
                       formInputs={formInputs}
                     />
 
-                    <div className="row">
-                      <div>
-                        <hr />
-                      </div>
-
-                      <div className="col-xl-12">
-                        <div className="form-group ps-2  gap-2">
-                          <div className="ms-auto d-flex gap-1">
-                            {!codeShareBlockId ? (
-                              <button
-                                type="submit"
-                                className="btn btn-primary"
-                                disabled={codeShareBlockCreateIsLoading}>
-                                {codeShareBlockCreateIsLoading
-                                  ? `Saving...`
-                                  : 'Save'}
-                              </button>
-                            ) : (
-                              <button
-                                type="submit"
-                                className="btn btn-primary"
-                                disabled={codeShareBlockUpdateIsLoading}>
-                                {codeShareBlockUpdateIsLoading
-                                  ? 'Updating...'
-                                  : 'Update'}
-                              </button>
-                            )}
-
-                            {codeShareBlockId && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setFormValues(singleCodeShareBlokData);
-                                }}
-                                className="btn btn-info">
-                                Reset
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                reset(formDefaultValues);
-                                setCodeShareBlockId(null);
-                              }}
-                              className="btn btn-danger">
-                              {codeShareBlockId ? 'Cancel' : 'Reset'}
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <SimpleFormActions
+                      onFormReset={handleFormReset}
+                      onUpdateReset={() =>
+                        setFormValues(singleCodeShareBlokData)
+                      }
+                      isUpdating={!!codeShareBlockId}
+                      isLoading={
+                        codeShareBlockCreateIsLoading ||
+                        codeShareBlockUpdateIsLoading
+                      }
+                    />
                   </form>
                 </div>
               </div>
@@ -268,7 +232,7 @@ function CodeShareBlock() {
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
                 <h4 className="card-title">Code Share Block List</h4>
-                <TableSearchBar placeholderText="Enter Airline" />
+                <TableSearchBar placeholderText="Enter Marketing Airline Code" />
               </div>
               <div className="card-body">
                 <CodeShareBlockTable
