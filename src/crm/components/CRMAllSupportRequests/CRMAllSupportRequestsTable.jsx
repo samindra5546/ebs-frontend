@@ -424,7 +424,10 @@ const CRMAllSupportRequestsTable = ({
       <CRMSupportHistoryTimeline
         open={open}
         supportId={supportId}
-        handleClose={() => setOpen(false)}
+        handleClose={() => {
+          setOpen(false);
+          setSupportId('');
+        }}
       />
     </div>
   );
