@@ -5,6 +5,17 @@ export const postingKeyTypes = {
   GL: 4
 };
 
+export const ParticularType = {
+  Common: 1,
+  Supplier: 2,
+  NonSupplier: 3
+};
+
+export const ReportType = {
+  Balance: 1,
+  Income: 2
+};
+
 export const postingKeyTypesMap = new Map([
   [1, 'Vendor'],
   [2, 'Customer'],
@@ -23,13 +34,24 @@ export const booleanOptions = (isStatus = false) => [
   }
 ];
 
-export const GlTypeOptions = [
+export const supplierTransactionTypeOptions = [
   {
-    name: 'Only SPGL',
+    name: 'Advance To Supplier (Only SPGL)',
     id: 'yes'
   },
   {
-    name: 'Only Regular GL',
+    name: 'Accounts Payable (Regular)',
+    id: 'no'
+  }
+];
+
+export const customerTransactionTypeOptions = [
+  {
+    name: 'Advance From Customer (Only SPGL)',
+    id: 'yes'
+  },
+  {
+    name: 'Accounts Receivable (Regular)',
     id: 'no'
   }
 ];

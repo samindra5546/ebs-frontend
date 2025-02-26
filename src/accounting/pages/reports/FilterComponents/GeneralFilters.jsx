@@ -10,7 +10,7 @@ import { isEmptyObject } from '../../../utils/commonFunc';
 import formatDate from '../../../utils/formatDate';
 
 const GeneralFilters = ({ sections, setFields }) => {
-  const [showModal, setShowModal] = useState(false);
+  // const [showModal, setShowModal] = useState(false);
 
   const generateValidationSchema = (sections) => {
     const schemaFields = {};
@@ -34,7 +34,14 @@ const GeneralFilters = ({ sections, setFields }) => {
                 .date()
                 .required(`${field.label} is required`);
               break;
-
+            case 'searchableMultiselectDropdown':
+              schemaFields[field.name] = yup
+                .array()
+                .nullable()
+                .min(1, 'Select at least one option')
+                .default([]);
+              // .required('This field is required');
+              break;
             default:
               schemaFields[field.name] = yup.mixed();
           }
@@ -51,20 +58,23 @@ const GeneralFilters = ({ sections, setFields }) => {
 
   const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
 
-  const initialValues = useMemo(() => ({
-    accName: '',
-    accNumber: '',
-    accountNumber: '',
-    bankAccountId: '',
-    customerName: '',
-    customerId: '',
-    documentTypeId: '',
-    fromDate: initialDate,
-    isSPGL: '',
-    supplierId: '',
-    supplierName: '',
-    toDate: initialDate,
-  }), []);
+  const initialValues = useMemo(
+    () => ({
+      accName: '',
+      accNumber: '',
+      accountNumber: '',
+      bankAccountId: '',
+      customerName: '',
+      customerId: '',
+      documentTypeId: '',
+      fromDate: initialDate,
+      isSPGL: '',
+      supplierId: '',
+      supplierName: '',
+      toDate: initialDate
+    }),
+    []
+  );
 
   const {
     handleSubmit,
@@ -95,9 +105,9 @@ const GeneralFilters = ({ sections, setFields }) => {
     handleDateChange();
   }, [fromDate, handleDateChange]);
 
-  const handleCloseModal = () => {
-    setShowModal(false);
-  };
+  // const handleCloseModal = () => {
+  //   setShowModal(false);
+  // };
 
   const handleFormReset = () => {
     reset();
@@ -139,7 +149,7 @@ const GeneralFilters = ({ sections, setFields }) => {
         setValue('supplierId', '', { shouldDirty: true });
         setValue('accountNumber', '', { shouldDirty: true });
       }
-      
+
       if (field?.name === 'bankAccountId') {
         setValue('accName', '', { shouldDirty: true });
         setValue('accNumber', '', { shouldDirty: true });
@@ -170,9 +180,12 @@ const GeneralFilters = ({ sections, setFields }) => {
     }
   };
 
-  const { data: AccountDropDown } = useGET(API.DROPDOWN_ACCOUNT,
-    {},
-  );
+  // const handleSearchableMultiselectDropdown = (data, field) => {
+  //   console.log(data);
+  //   // console.log(field);
+  // };
+
+  const { data: AccountDropDown } = useGET(API.DROPDOWN_ACCOUNT, {});
   const BranchWiseAccountList =
     AccountDropDown?.data?.length > 0
       ? AccountDropDown?.data?.map((acc) => ({
@@ -196,30 +209,30 @@ const GeneralFilters = ({ sections, setFields }) => {
   return (
     <div className="p-3">
       <form onSubmit={handleSubmit(submitForm)}>
-        {sections
-          ?.map((section) => (
-            <fieldset
-              key={section?.name}
-              className="border rounded"
-              style={{
-                padding: '0.825rem',
-                marginBottom: '0.825rem'
-              }}>
-              {section?.showLegend && (
-                <legend className="float-none w-auto fs-4 fw-bold">
-                  {section?.title}
-                </legend>
-              )}
-              <Row>
-                {section?.fields
-                  ?.map((field) => (
+        <Row>
+          {sections?.map((section) => (
+            <Col key={section?.name} xs={12} sm={12} lg={6} xl={6} xxl={4}>
+              <fieldset
+                key={section?.name}
+                className="border rounded"
+                style={{
+                  padding: '0.825rem',
+                  marginBottom: '0.825rem'
+                }}>
+                {section?.showLegend && (
+                  <legend className="float-none w-auto fs-4 fw-bold">
+                    {section?.title}
+                  </legend>
+                )}
+                <Row>
+                  {section?.fields?.map((field) => (
                     <Col
                       key={field?.name}
                       xs={12}
                       sm={12}
-                      lg={6}
-                      xl={6}
-                      xxl={4}>
+                      lg={12}
+                      xl={12}
+                      xxl={12}>
                       {/* <div className="position-relative"> */}
                       <CommonInputFields
                         errors={errors}
@@ -246,13 +259,18 @@ const GeneralFilters = ({ sections, setFields }) => {
                           dataValue: field?.dataValue,
                           options: field?.options,
                           getSelectedValue: (data) => {
-                            setValue('isSPGL', data?.id?.toString()?.toLowerCase() || '', { shouldDirty: true })}
-                          
+                            setValue(
+                              'isSPGL',
+                              data?.id?.toString()?.toLowerCase() || '',
+                              { shouldDirty: true }
+                            );
+                          }
                         })}
                         {...(field?.type === 'searchableDropdown' && {
                           isClearable: field?.isClearable,
                           labelKey: field?.dataLabel,
                           valueKey: field?.dataValue,
+                          optionMaxWidth: '400px',
                           options:
                             field?.options?.length > 0
                               ? field?.options
@@ -260,20 +278,29 @@ const GeneralFilters = ({ sections, setFields }) => {
                           onChangeHandler: (data) =>
                             handleSearchableDropdown(data, field)
                         })}
+                        {...(field?.type ===
+                          'searchableMultiselectDropdown' && {
+                          options:
+                            field?.options?.length > 0 ? field?.options : []
+                          // : optionsDecider(field?.name),
+                          // onChangeCustom: (data) =>
+                          //   handleSearchableMultiselectDropdown(data, field)
+                        })}
                       />
                     </Col>
                   ))}
-              </Row>
-            </fieldset>
+                </Row>
+              </fieldset>
+            </Col>
           ))}
+        </Row>
 
         <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
           <button
             type="reset"
             className="btn btn-danger mt-2"
             onClick={handleFormReset}
-            disabled={!isDirty}
-          >
+            disabled={!isDirty}>
             Clear
           </button>
 
@@ -281,8 +308,7 @@ const GeneralFilters = ({ sections, setFields }) => {
             type="submit"
             variant="primary"
             className="mt-2"
-            disabled={!isDirty}
-          >
+            disabled={!isDirty}>
             Preview
           </Button>
         </div>
@@ -292,3 +318,4 @@ const GeneralFilters = ({ sections, setFields }) => {
 };
 
 export default GeneralFilters;
+

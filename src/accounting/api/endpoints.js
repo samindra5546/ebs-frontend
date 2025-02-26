@@ -126,14 +126,11 @@ export const API = {
   GetAllReviewTransaction: `${ApiPrefix}/Transaction/GetAllReviewList?`,
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
   BulkDelete: `${ApiPrefix}/Transaction/BulkDeleteUnpostedTransactions`,
-  UpdateTransaction: `${ApiPrefix}/Transaction/UpdatePostedVoucher`,
+  UpdatePostedTransaction: `${ApiPrefix}/Transaction/UpdatePostedVoucher`,
   FinancialDateTransaction: `${ApiPrefix}/FinancialYear/GetFinancialYearInfo`,
   GetPostedList: `${ApiPrefix}/Transaction/GetAllPostedVoucher?`,
   GetTransactionNo: `${ApiPrefix}/Transaction/GetVoucherByTransactionNo`,
-  // get_dropdown_for_voucher_category: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
   get_requisition_dropdown__url: `${ApiPrefix}/Requisition/DropdownForApprovedRequisition`,
-  // GET_YEAR_CLOSE_TRANSACTION_BY_ID: `${ApiPrefix}/Transaction/GetPrePostingTransaction/`,
-  delete_transaction_by_id__url: `${ApiPrefix}/Transaction/DeleteUnPostedVoucher`,
 
   //template of transaction
   DropDownListAccountingTemplate: `${ApiPrefix}/AccountingTemplate/DropdownForAccTemplate`,
@@ -184,10 +181,10 @@ export const API = {
   GetDropdownForMapWith: `${ApiPrefix}/FinancialReportMap/GetDropdownForMapWith`,
   DropdownForCaptions: `${ApiPrefix}/FinancialReportCaption/DropdownForCaptions`,
 
-  //cash flow report
+  //cash flow
   GetCashFlowReport: `${ApiPrefix}/Report/CashFlow`,
 
-  // trail balance report
+  // trail balance
   GetTrailBalance: `${ApiPrefix}/Report/TrialBalance`,
   GetTrailBalanceDetails: `${ApiPrefix}/Report/TrialBalanceDetails`,
   GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
@@ -195,18 +192,27 @@ export const API = {
   // GetTransactionReport: `${ApiPrefix}/Report/Transaction`,
   GetTransactionReport: `${ApiPrefix}/Transaction/GetModuleWiseTransactionDetails`,
 
-  // ledger report
+  // ledger
   GetLedgerReports: `${ApiPrefix}/Report/Ledger`,
   GetLedgerReportSummary: `${ApiPrefix}/Report/LedgerSummary`,
 
-  //Customer Ledger Report
+  //Customer Ledger
   GetCustomerLedgerReport: `${ApiPrefix}/Report/CustomerPostedInvoiceLedger`,
 
-  //Supplier Ledger Report
+  //Supplier Ledger
   GetSupplierLedgerReport: `${ApiPrefix}/Report/SupplierPostedInvoiceLedger`,
 
-  //Bank Ledger Report
+  //Bank Ledger
   GetBankLedgerReport: `${ApiPrefix}/Report/BankPostedInvoiceLedger`,
+
+  //Income Statement
+  CustomizedIncomeStatement: `${ApiPrefix}/Report/CustomizedIncomeStatement`,
+
+  //Customer balance
+  GetCustomerWiseBalance: `${ApiPrefix}/Report/CustomerWiseBalance`,
+
+  //Supplier balance
+  GetSupplierWiseBalance: `${ApiPrefix}/Report/SupplierWiseBalance`,
 
   //-------------------------------- Periodical Process --------------------------------
   GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get
@@ -318,6 +324,8 @@ export const API = {
   USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/GetAll`,
   DEL_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Delete`,
   UPDATE_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Update`,
+  USER_BRANCH_EXPORT: `${ApiPrefix}/UserBranch/ExportExcel`,
+
   //-posting-key
   get_all_posting_key__api: `${ApiPrefix}/PostingKey/GetAll`,
   create_posting_key__api: `${ApiPrefix}/PostingKey/Add`,
@@ -354,6 +362,11 @@ export const API = {
   create_group_wise_supplier_code_range__api: `${ApiPrefix}/GroupWiseSupplierCodeRange/Add`,
   update_group_wise_supplier_code_range__api: `${ApiPrefix}/GroupWiseSupplierCodeRange/Update`,
   delete_group_wise_supplier_code_range__api: `${ApiPrefix}/GroupWiseSupplierCodeRange/Delete`,
+  //Consumer User Map
+  ADD_CONSUMER_USER: `${ApiPrefix}/ApiConsumerWithUserMap/Add`,
+  CONSUMER_USER_LIST: `${ApiPrefix}/ApiConsumerWithUserMap/GetAll`,
+  DEL_CONSUMER_USER: `${ApiPrefix}/ApiConsumerWithUserMap/Delete`,
+  UPDATE_CONSUMER_USER: `${ApiPrefix}/ApiConsumerWithUserMap/Update`,
 
   //Get Subsidiary Digit Sum
   SUBSIDIARY_DIGIT_SUM: `${ApiPrefix}/ChartofAccount/GetSubsidiryDigitSuggation`,
@@ -397,6 +410,7 @@ export const API = {
   POSTING_KEYS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPostingKeys`,
   DOCUMENT_TYPES_DD: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
   SERVICES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForServices`,
-  DATA_SOURCES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForDataSources`
+  DATA_SOURCES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForDataSources`,
+  API_CONSUMER_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForApiConsumers`
 };
 

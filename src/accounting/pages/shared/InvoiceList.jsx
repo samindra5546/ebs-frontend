@@ -514,7 +514,8 @@ export default function InvoiceList() {
         prePostingTransactionId: response?.data?.data?.prePostingTrnsactionId,
         transactionMasterId: response?.data?.data?.transactionMasterId,
         genParticular: response?.data?.data?.genParticular,
-        totalDrCrAmount: response?.data?.data?.total
+        totalDrCrAmount: response?.data?.data?.total,
+        postedVoucherId: response?.data?.data?.id,
       });
 
       setCreatedById(response?.data?.data?.createdBy);
@@ -539,20 +540,12 @@ export default function InvoiceList() {
     }
   }
 
-  const onSuccess = (message) => {
-    notifySuccess(message);
-    refetch();
-  };
-
-  const { mutate: deleteInvoiceMutation, isLoading: deleteInvoiceLoading } =
-    useDelete(API.delete_transaction_by_id__url, onSuccess);
-
   const handleDelete = (item) => {
     let id = item?.id;
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          deleteInvoiceMutation(id);
+          handleBulkDelete([id]);
         }
       });
     }

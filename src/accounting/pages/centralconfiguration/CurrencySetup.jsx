@@ -83,6 +83,8 @@ const CurrencySetup = () => {
 
   // All Functionality
   const handleExport = () => {
+    searchValues.baseCurrency = searchValues.baseCurrency === 'true';
+
     const fileName = 'Currency';
     downloadExcel(currencyExport, searchValues, fileName);
   };
@@ -214,7 +216,7 @@ const CurrencySetup = () => {
       label: 'Status',
       name: 'Status',
       type: 'status',
-      placeholder: 'Select Status',
+      placeholder: 'Select Status'
     }
   ];
 

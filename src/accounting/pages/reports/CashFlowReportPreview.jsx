@@ -18,18 +18,11 @@ import { FORM_TEXTS } from '../../utils/formText';
 import TableDataLoader from '../../components/common/TableDataLoader';
 import TableNoDataFound from '../../components/common/TableNoDataFound';
 import amountFormatter from '../../utils/other-text';
+import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
-
-pdfMake.vfs = vfs_fonts;
-pdfMake.fonts = {
-  poppins: {
-    normal: 'poppinsRegular',
-    bold: 'poppinsBold'
-  }
-};
+import { vfs_fonts } from '../../utilities/vfs_fonts';
 
 const { REPORT_TITLE_TXT, CASHFLOW_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
@@ -265,78 +258,63 @@ const CashFlowReportPreview = () => {
   const tableBody = [tableColumns, ...tableRows];
   // console.log(tableBody);
 
-  var docDef = {
-    pageSize: 'A4',
-    info: {
-      title: 'Cashflow Report',
-      author: 'Samindra Saha',
-      subject: '',
-      keywords: '',
-      creator: 'TechnoNext',
-      producer: 'TechnoNext'
-    },
-    // pageOrientation: 'landscape',
-    styles: {
-      header: {
-        fontSize: 14,
-        bold: true,
-        margin: [5, 10, 5, 10]
-      }
-    },
-    content: [
-      {
-        fontSize: 10,
-        table: {
-          widths: ['*', 70, 70],
-          body: [
-            [
-              {
-                text: 'Statement of Cash Flow',
-                colSpan: 3,
-                alignment: 'center',
-                style: 'header'
-              },
-              {},
-              {}
-            ],
-            [
-              {
-                text: `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`,
-                colSpan: 3,
-                alignment: 'center'
-              },
-              {},
-              {}
+  const docDef = createDocDef(
+    {
+      content: [
+        {
+          fontSize: 10,
+          table: {
+            widths: ['*', 70, 70],
+            body: [
+              [
+                {
+                  text: 'Statement of Cash Flow',
+                  colSpan: 3,
+                  alignment: 'center',
+                  style: 'header'
+                },
+                {},
+                {}
+              ],
+              [
+                {
+                  text: `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`,
+                  colSpan: 3,
+                  alignment: 'center'
+                },
+                {},
+                {}
+              ]
             ]
-          ]
-        },
-        layout: {
-          hLineColor: function (i, node) {
-            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
           },
-          vLineColor: function (i, node) {
-            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          layout: {
+            hLineColor: function (i, node) {
+              return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+            },
+            vLineColor: function (i, node) {
+              return i === 0 || i === node.table.widths.length
+                ? 'black'
+                : 'gray';
+            }
+          }
+        },
+        { text: '.', color: '#fff' },
+        {
+          fontSize: 10,
+          table: {
+            headerRows: 1,
+            widths: ['*', 80, 80],
+            body: tableBody
+          },
+          layout: {
+            hLineColor: 'gray',
+            vLineColor: 'gray'
           }
         }
-      },
-      { text: '.', color: '#fff' },
-      {
-        fontSize: 10,
-        table: {
-          headerRows: 1,
-          widths: ['*', 80, 80],
-          body: tableBody
-        },
-        layout: {
-          hLineColor: 'gray',
-          vLineColor: 'gray'
-        }
-      }
-    ],
-    defaultStyle: {
-      font: 'poppins'
-    }
-  };
+      ]
+    },
+    'Cashflow Report'
+  );
 
   const printPDF = (content, fileName) => {
     // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);

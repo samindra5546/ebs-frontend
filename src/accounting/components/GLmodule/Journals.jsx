@@ -36,6 +36,7 @@ import CommonModal from '../common/CommonModal';
 import SearchModal from '../common/SearchModal';
 import PreviewInvoiceAttachments from '../invoice/PreviewInvoiceAttachments';
 import styles from './Journals.module.css';
+import { postingKeyTypes as postingKeyCategoryTypes } from '../../utils/constants';
 
 //add more props to reuse this component in other places like in customer, vendor etc
 const Journals = ({
@@ -44,7 +45,8 @@ const Journals = ({
   invoiceEditDataLoading = false,
   hasInvoiceId = false,
   documentTypeFilter = '',
-  getMenuName = () => {}
+  getMenuName = () => {},
+  resetInvoiceEditData = async () => {}
 }) => {
   const [deletedIds, setDeletedIds] = useState(['']);
   const [reqID, setReqID] = useState('');
@@ -526,7 +528,9 @@ const Journals = ({
     }
   };
 
-  const cleanForm = () => {
+  const cleanForm = async () => {
+    await resetInvoiceEditData();
+
     // setTemplateId(null);
     setReqAttachments([]);
     setTempName('');
@@ -805,7 +809,6 @@ const Journals = ({
               attachmentMutation(formData);
             }
             cleanForm();
-            // resetForm();
           }
         });
       },
@@ -853,11 +856,9 @@ const Journals = ({
             if (isBankPath) {
               invoiceDataRefetch();
               cleanForm();
-              // resetForm();
             }
           }
           cleanForm();
-          // resetForm();
         });
       },
       errorMessageHandler
@@ -1789,11 +1790,6 @@ const Journals = ({
         transformAccountingTemplateDetails || [],
         { shouldDirty: true }
       );
-
-      // setValue('code', savedTemplateData?.code);
-      // setValue('transDate', savedTemplateData?.transDate);
-      // setValue('valueDate', savedTemplateData?.valueDate);
-      // cleanForm();
 
       await fetchAccountDetails(invoiceData);
     } catch (error) {
@@ -3095,10 +3091,10 @@ const Journals = ({
 
 export default Journals;
 
-const postingKeyCategoryTypes = {
-  Vendor: 1,
-  Customer: 2,
-  Bank: 3,
-  GL: 4
-};
+// const postingKeyCategoryTypes = {
+//   Vendor: 1,
+//   Customer: 2,
+//   Bank: 3,
+//   GL: 4
+// };
 

@@ -18,7 +18,8 @@ import { exportToExcel } from '../../utils/exportToExcel';
 
 import formatTransaction from './transactionHelper';
 import formatDate from '../../utils/formatDate';
-// import { render } from 'nprogress';
+
+import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 //pdfMake
 //importing pdfmake to generate our PDF file
@@ -32,17 +33,18 @@ import formatDate from '../../utils/formatDate';
 
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
-import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
 
-pdfMake.vfs = vfs_fonts;
-// eslint-disable-next-line no-import-assign
-pdfMake.fonts = {
-  poppins: {
-    normal: 'poppinsRegular',
-    bold: 'poppinsBold'
-  }
-};
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '../../utilities/vfs_fonts';
+
+// pdfMake.vfs = vfs_fonts;
+// // eslint-disable-next-line no-import-assign
+// pdfMake.fonts = {
+//   poppins: {
+//     normal: 'poppinsRegular',
+//     bold: 'poppinsBold'
+//   }
+// };
 
 const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_SUM_TXT } =
   BREADCRUMB_TEXT.report;
@@ -157,6 +159,8 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
     // }
   ];
 
+  const titleText = 'General Ledger Summary Report';
+
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
       const { transactionType, amount } = formatTransaction(
@@ -185,7 +189,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
 
     exportToExcel(
       dataArr,
-      'General Ledger Summary Report',
+      titleText,
       setIsLoading,
       transformProperties,
       true,
@@ -339,24 +343,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
 
   // console.log(tableBody);
 
-  var docDef = {
-    pageSize: 'A4',
-    info: {
-      title: 'General Ledger Summary Report',
-      author: 'Samindra Saha',
-      subject: '',
-      keywords: '',
-      creator: 'TechnoNext',
-      producer: 'TechnoNext'
-    },
-    pageOrientation: 'portrait',
-    styles: {
-      header: {
-        fontSize: 14,
-        bold: true,
-        margin: [5, 10, 5, 10]
-      }
-    },
+  const docDef = createDocDef({
     content: [
       {
         fontSize: 8,
@@ -365,7 +352,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
           body: [
             [
               {
-                text: 'General Ledger Summary Report',
+                text: titleText,
                 colSpan: 8,
                 alignment: 'center',
                 style: 'header'
@@ -444,11 +431,8 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
           // fillColor: function (rowIndex, node, columnIndex) { return null; }
         }
       }
-    ],
-    defaultStyle: {
-      font: 'poppins'
-    }
-  };
+    ]
+  });
 
   const printPDFprint = (content) => {
     pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
@@ -596,7 +580,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
               <thead>
                 <tr className="fs-4 fw-bold text-center">
                   <td colSpan={6} className="text-center">
-                    General Ledger Summary Report
+                    {titleText}
                   </td>
                 </tr>
 

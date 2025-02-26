@@ -76,6 +76,9 @@ const CashFlowStatement = lazy(
 const UserBranch = lazy(
   () => import('./pages/centralconfiguration/UserBranch')
 );
+const ConsumerUserMap = lazy(
+  () => import('./pages/centralconfiguration/ConsumerUserMap')
+);
 const DataUpload = lazy(
   () => import('./pages/centralconfiguration/DataUpload_backUp')
 );
@@ -174,6 +177,7 @@ const CashFlowReport = lazy(() => import('./pages/reports/CashFlowReport'));
 const TransactionReports = lazy(
   () => import('./pages/reports/TransactionReports')
 );
+const IncomeStatement = lazy(() => import('./pages/reports/IncomeStatement'));
 const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
 const LedgerReportSummary = lazy(
   () => import('./pages/reports/LedgerReportSummary')
@@ -199,6 +203,12 @@ const LedgerReportPreview = lazy(
   () => import('./pages/reports/LedgerReportPreview')
 );
 const ReportBuilder = lazy(() => import('./components/reports/ReportBuilder'));
+const CustomerWiseBalance = lazy(
+  () => import('./pages/reports/CustomerWiseBalance')
+);
+const SupplierWiseBalance = lazy(
+  () => import('./pages/reports/SupplierWiseBalance')
+);
 
 //#endregion
 
@@ -353,6 +363,10 @@ const AccountingRoutes = [
     path: periods_route__path,
     element: <CreateOrUpdatePeriod />
   },
+  {
+    path: 'consumer-user-map',
+    element: <ConsumerUserMap />
+  },
   //#endregion
 
   /**
@@ -503,6 +517,18 @@ const AccountingRoutes = [
   {
     path: 'ledger-report/preview',
     element: <LedgerReportPreview />
+  },
+  {
+    path: 'income-statement',
+    element: <IncomeStatement />
+  },
+  {
+    path: 'supplier-wise-balance',
+    element: <SupplierWiseBalance />
+  },
+  {
+    path: 'customer-wise-balance',
+    element: <CustomerWiseBalance />
   },
   //#endregion
 
