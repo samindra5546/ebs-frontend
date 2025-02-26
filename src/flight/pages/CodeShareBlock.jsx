@@ -27,27 +27,27 @@ function CodeShareBlock() {
 
   // form default values
   const formDefaultValues = {
-    airlineOneId: '',
-    airlineTwoId: '',
+    marketingAirlineId: '',
+    operatingAirlineId: '',
     isActive: true
   };
 
   const { handleSubmit, setFocus, control, reset, refetch } = useForm({
     resolver: yupResolver(
       yup.object().shape({
-        airlineOneId: yup
+        marketingAirlineId: yup
           .number()
           .transform((value) => (isNaN(value) ? undefined : value))
-          .required('Airline One Is Required'),
-        airlineTwoId: yup
+          .required('Marketing Airline Is Required'),
+        operatingAirlineId: yup
           .number()
           .transform((value) => (isNaN(value) ? undefined : value))
-          .required('Airline Two Is Required')
+          .required('Operating Airline Is Required')
           .test(
             'not-same-airline',
-            'Airline Two must be different from Airline One',
+            'Operating Airline must be different from Marketing Airline',
             function (value, context) {
-              return value !== context.parent.airlineOneId;
+              return value !== context.parent.marketingAirlineId;
             }
           )
       })
@@ -132,8 +132,8 @@ function CodeShareBlock() {
   // form input components
   const formInputs = [
     {
-      name: 'airlineOneId',
-      label: 'Airline Code 1',
+      name: 'marketingAirlineId',
+      label: 'Marketing Airline Code',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -141,8 +141,8 @@ function CodeShareBlock() {
       }
     },
     {
-      name: 'airlineTwoId',
-      label: 'Airline Code 2',
+      name: 'operatingAirlineId',
+      label: 'Operating Airline Code',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -163,14 +163,14 @@ function CodeShareBlock() {
   // setting value for update
   const setFormValues = (data) => {
     const payload = {
-      airlineOneId: data?.airlineOneId,
-      airlineTwoId: data?.airlineTwoId,
+      marketingAirlineId: data?.marketingAirlineId,
+      operatingAirlineId: data?.operatingAirlineId,
       isActive: data?.isActive
     };
 
     reset(payload);
 
-    setFocus('airlineOneId');
+    setFocus('marketingAirlineId');
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop || 0
@@ -232,7 +232,7 @@ function CodeShareBlock() {
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
                 <h4 className="card-title">Code Share Block List</h4>
-                <TableSearchBar placeholderText="Enter Airline" />
+                <TableSearchBar placeholderText="Enter Marketing Airline Code" />
               </div>
               <div className="card-body">
                 <CodeShareBlockTable
