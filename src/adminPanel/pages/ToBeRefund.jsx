@@ -15,8 +15,8 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { prettyDateTime } from '../../utilities/dateFormatter';
 import { convertToTitleCase, formatNum } from '../../utilities/helperUtils';
-import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
 import adminPanelAPI from '../helpers/adminPanelAPI';
+import useDownloadExcelCSVFileForAdmin from '../hooks/useDownloadExcelCSVFileForAdmin';
 
 const ToBeRefund = () => {
   const [searchQueryFilter, setSearchQueryFilter] = useState('');
@@ -45,7 +45,10 @@ const ToBeRefund = () => {
     '/api/ManualRefund/DropdownForPaymentDateSelection'
   ]);
 
-  //download exel/CSV file handler
+  //download excel/CSV file handler
+  const { downloadExcelCSVFile, isFileDownloading } =
+    useDownloadExcelCSVFileForAdmin();
+
   const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
@@ -54,11 +57,11 @@ const ToBeRefund = () => {
       resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
     });
 
-    adminDownloadExelCsvFilePost({
+    downloadExcelCSVFile({
       payload: { ...resultObject, type: downloadType },
-      apiEndoint: '/api/Report/GetPaymentToBeRefundReportNExport',
+      apiEndpoint: '/api/Report/GetPaymentToBeRefundReportNExport',
       fileName: 'ToBeRefundReport',
-      type: downloadType
+      fileType: downloadType
     });
   };
 
@@ -261,6 +264,7 @@ const ToBeRefund = () => {
             submitActionButtons={submitActionButtons}
             reportDownloadHandler={reportDownloadHandler}
             mutate={mutate}
+            disableButtons={isFileDownloading}
           />
         </div>
       </div>
