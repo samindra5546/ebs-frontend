@@ -18,9 +18,11 @@ import amountFormatter from '../../utils/other-text';
 import usePost from '../../hooks/use-post.hook';
 import { useCallback } from 'react';
 import { toast } from 'react-toastify';
+import useLoadingToast from '../../utils/useLoadingToast';
 
 const CustomerWiseBalance = () => {
   const { REPORT_TITLE_TXT, CUSTOMER_BAL_TXT } = BREADCRUMB_TEXT.report;
+  const { isLoading, startLoading, stopLoading } = useLoadingToast();
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -28,7 +30,11 @@ const CustomerWiseBalance = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
-  const [tableColumn, setTableColumn] = useState([]);
+  const [tableColumn, setTableColumn] = useState([
+    { label: 'Customer Number', key: 'customerNumber', value: '' },
+    { label: 'Customer Name', key: 'customerName', value: '' },
+    { label: 'Agency Code', key: 'agencyCode', value: '' }
+  ]);
   const [pageTotal, setPageTotal] = useState([]);
   const [tableRows, setTableRows] = useState({
     data: [],
@@ -182,6 +188,7 @@ const CustomerWiseBalance = () => {
       totalPages: data?.totalPages || 1
     });
 
+    stopLoading();
     setIsAccordion0Open(false);
     setIsAccordion1Open(true);
   };
@@ -217,17 +224,6 @@ const CustomerWiseBalance = () => {
 
   useEffect(() => {
     if (initialRender.current) {
-      toast.info('Loading data may take a while please wait !');
-      initialRender.current = false;
-    }
-
-    // return () => {
-    //   document.body.style.pointerEvents = 'auto';
-    // };
-  }, []);
-
-  useEffect(() => {
-    if (initialRender.current) {
       initialRender.current = false;
       return; // Skip the first effect call
     }
@@ -248,6 +244,7 @@ const CustomerWiseBalance = () => {
     ) {
       initialValuesRef.current = newValues;
       filterPageWith(newValues);
+      startLoading('Loading large data, this may take a while!');
       setInitialValues(newValues);
     }
   }, [CustomersDropDown, size, page]);
@@ -255,6 +252,8 @@ const CustomerWiseBalance = () => {
   const setQuery = useCallback(
     (searchParam) => {
       filterPageWith({ ...searchParam, pageSize: size, pageNumber: page });
+      setIsAccordion0Open(false);
+      setIsAccordion1Open(true);
     },
     [size, page]
   );
@@ -344,7 +343,7 @@ const CustomerWiseBalance = () => {
                         <>
                           <tr>
                             <td className="text-end" colSpan="4">
-                              Page Total :
+                              Total :
                             </td>
                             {pageTotal?.map((heading, colIndex) =>
                               heading?.className === 'text-end' ? (
