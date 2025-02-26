@@ -14,7 +14,8 @@ const PaymentAdvanceFilter = ({
   searchFields = [],
   setQueryFilters = () => {},
   reportDownloadHandler,
-  mutate
+  mutate,
+  isButtonDisabled = false
 }) => {
   // hook form initialized
 
@@ -121,16 +122,28 @@ const PaymentAdvanceFilter = ({
 
         <div className="form-group d-flex gap-2">
           <PermissionWrapper componentCode={AdminComponentCode.View}>
-            <button type="submit" className="btn btn-primary px-3" name="view">
+            <button
+              type="submit"
+              className="btn btn-primary px-3"
+              name="view"
+              disabled={isButtonDisabled}>
               <FaEye style={{ fontSize: '16px', marginTop: -3 }} /> View
             </button>
           </PermissionWrapper>
           <PermissionWrapper componentCode={AdminComponentCode.DownloadReport}>
-            <button type="submit" name="excel" className="btn btn-success px-3">
+            <button
+              type="submit"
+              name="excel"
+              className="btn btn-success px-3"
+              disabled={isButtonDisabled}>
               <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />{' '}
               Excel
             </button>
-            <button type="submit" name="csv" className="btn btn-success px-3">
+            <button
+              type="submit"
+              name="csv"
+              className="btn btn-success px-3"
+              disabled={isButtonDisabled}>
               <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
               CSV
             </button>
@@ -138,7 +151,8 @@ const PaymentAdvanceFilter = ({
           <button
             type="button"
             onClick={onFormReset}
-            className="btn btn-danger px-3">
+            className="btn btn-danger px-3"
+            disabled={isButtonDisabled}>
             Reset
           </button>
         </div>
