@@ -46,7 +46,7 @@ const ToBeRefund = () => {
   ]);
 
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
     keyValuePairs.forEach((pair) => {
@@ -259,7 +259,7 @@ const ToBeRefund = () => {
             searchFields={searchFields}
             filterButtonText="Search"
             submitActionButtons={submitActionButtons}
-            reportDonwloadhandler={reportDonwloadhandler}
+            reportDownloadHandler={reportDownloadHandler}
             mutate={mutate}
           />
         </div>

@@ -24,7 +24,7 @@ const PaymentSummaryReport = () => {
   ]);
 
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
     keyValuePairs.forEach((pair) => {
@@ -185,7 +185,7 @@ const PaymentSummaryReport = () => {
         <div className="card-body">
           <ReportFilter
             searchFields={searchFields}
-            reportDonwloadhandler={reportDonwloadhandler}
+            reportDownloadHandler={reportDownloadHandler}
             setApiUrl={setQueryFilters}
             mutate={mutate}
           />

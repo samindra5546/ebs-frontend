@@ -113,7 +113,7 @@ const CRMAllCustomers = () => {
               show
               searchFields={searchFields}
               setQueryFilters={setQueryFilters}
-              reportDonwloadhandler={reportDownloadHandler}
+              reportDownloadHandler={reportDownloadHandler}
               disableButtons={isLoading}
               defaultValues={defaultValues}
             />

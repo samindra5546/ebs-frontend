@@ -115,7 +115,7 @@ const PaymentReceivedAll = () => {
   }, [page, size, mutate]);
 
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
     keyValuePairs.forEach((pair) => {
@@ -158,7 +158,7 @@ const PaymentReceivedAll = () => {
               <PaymentAdvanceFilter
                 searchFields={searchFields}
                 setQueryFilters={setQueryFilters}
-                reportDonwloadhandler={reportDonwloadhandler}
+                reportDownloadHandler={reportDownloadHandler}
                 mutate={mutate}
               />
             </div>

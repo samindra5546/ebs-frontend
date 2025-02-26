@@ -245,7 +245,7 @@ export default function B2CUserList() {
   const { isFileDownloading, downloadExcelCSVFile } =
     useDownloadExcelCSVFileForAdmin();
 
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
     keyValuePairs.forEach((pair) => {
@@ -354,7 +354,7 @@ export default function B2CUserList() {
             searchFields={searchFields}
             setQueryFilters={setQueryFilters}
             submitActionButtons={submitActionButtons}
-            reportDonwloadhandler={reportDonwloadhandler}
+            reportDownloadHandler={reportDownloadHandler}
             validationSchema={schema}
             mutate={mutate}
             disableButtons={isFileDownloading}

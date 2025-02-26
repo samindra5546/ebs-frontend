@@ -76,7 +76,7 @@ const CRMAllLeads = () => {
   );
 
   // download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
     keyValuePairs.forEach((pair) => {
@@ -125,7 +125,7 @@ const CRMAllLeads = () => {
               show
               searchFields={searchFields}
               setQueryFilters={setQueryFilters}
-              reportDonwloadhandler={reportDonwloadhandler}
+              reportDownloadHandler={reportDownloadHandler}
               disableButtons={isLoading}
               defaultValues={defaultValues}
             />
