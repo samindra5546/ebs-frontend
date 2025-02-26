@@ -324,6 +324,8 @@ export const API = {
   USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/GetAll`,
   DEL_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Delete`,
   UPDATE_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Update`,
+  USER_BRANCH_EXPORT: `${ApiPrefix}/UserBranch/ExportExcel`,
+
   //-posting-key
   get_all_posting_key__api: `${ApiPrefix}/PostingKey/GetAll`,
   create_posting_key__api: `${ApiPrefix}/PostingKey/Add`,

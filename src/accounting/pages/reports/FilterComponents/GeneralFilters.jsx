@@ -10,7 +10,7 @@ import { isEmptyObject } from '../../../utils/commonFunc';
 import formatDate from '../../../utils/formatDate';
 
 const GeneralFilters = ({ sections, setFields }) => {
-  const [showModal, setShowModal] = useState(false);
+  // const [showModal, setShowModal] = useState(false);
 
   const generateValidationSchema = (sections) => {
     const schemaFields = {};
@@ -34,7 +34,14 @@ const GeneralFilters = ({ sections, setFields }) => {
                 .date()
                 .required(`${field.label} is required`);
               break;
-
+            case 'searchableMultiselectDropdown':
+              schemaFields[field.name] = yup
+                .array()
+                .nullable()
+                .min(1, 'Select at least one option')
+                .default([]);
+              // .required('This field is required');
+              break;
             default:
               schemaFields[field.name] = yup.mixed();
           }
@@ -98,9 +105,9 @@ const GeneralFilters = ({ sections, setFields }) => {
     handleDateChange();
   }, [fromDate, handleDateChange]);
 
-  const handleCloseModal = () => {
-    setShowModal(false);
-  };
+  // const handleCloseModal = () => {
+  //   setShowModal(false);
+  // };
 
   const handleFormReset = () => {
     reset();
@@ -172,6 +179,11 @@ const GeneralFilters = ({ sections, setFields }) => {
       setValue('accNumber', data?.number || '', { shouldDirty: true });
     }
   };
+
+  // const handleSearchableMultiselectDropdown = (data, field) => {
+  //   console.log(data);
+  //   // console.log(field);
+  // };
 
   const { data: AccountDropDown } = useGET(API.DROPDOWN_ACCOUNT, {});
   const BranchWiseAccountList =
@@ -265,6 +277,14 @@ const GeneralFilters = ({ sections, setFields }) => {
                               : optionsDecider(field?.name),
                           onChangeHandler: (data) =>
                             handleSearchableDropdown(data, field)
+                        })}
+                        {...(field?.type ===
+                          'searchableMultiselectDropdown' && {
+                          options:
+                            field?.options?.length > 0 ? field?.options : []
+                          // : optionsDecider(field?.name),
+                          // onChangeCustom: (data) =>
+                          //   handleSearchableMultiselectDropdown(data, field)
                         })}
                       />
                     </Col>
