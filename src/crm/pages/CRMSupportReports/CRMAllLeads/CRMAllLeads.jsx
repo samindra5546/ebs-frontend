@@ -9,11 +9,10 @@ import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import CRMAllLeadsTable from '../../../components/CRMAllLeads/CRMAllLeadsTable';
-import { crmDownloadExcelCsvFileGet } from '../../../utilities/helper/crmDownloadExelCsvFile';
+import useDownloadExcelCSVFileForCRM from '../../../hooks/useDownloadExcelCSVFileForCRM';
 
 const CRMAllLeads = () => {
   const [queryFilters, setQueryFilters] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
 
   const { page, size, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
@@ -75,7 +74,10 @@ const CRMAllLeads = () => {
     }
   );
 
-  // download exel/CSV file handler
+  // download excel/CSV file handler
+  const { isFileDownloading, downloadExcelCSVFile } =
+    useDownloadExcelCSVFileForCRM();
+
   const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
@@ -84,12 +86,11 @@ const CRMAllLeads = () => {
       resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
     });
 
-    crmDownloadExcelCsvFileGet({
-      payload: { ...resultObject, type: downloadType },
-      apiEndoint: `/api/Lead/GetAllLeadsExport?Type=${downloadType}&${searchQuery}`,
+    downloadExcelCSVFile({
+      apiEndpoint: `/api/Lead/GetAllLeadsExport?Type=${downloadType}&${searchQuery}`,
       fileName: 'Leads Report',
-      type: downloadType,
-      setIsLoading
+      fileType: downloadType,
+      requestType: 'GET'
     });
   };
 
@@ -126,7 +127,7 @@ const CRMAllLeads = () => {
               searchFields={searchFields}
               setQueryFilters={setQueryFilters}
               reportDownloadHandler={reportDownloadHandler}
-              disableButtons={isLoading}
+              disableButtons={isFileDownloading}
               defaultValues={defaultValues}
             />
           </div>
