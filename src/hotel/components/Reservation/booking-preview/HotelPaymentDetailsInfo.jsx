@@ -21,10 +21,14 @@ export function HotelPaymentDetailsInfo({ paymentDetails = {} }) {
 
           <tr>
             <td>
-              <span>{paymentDetails?.transactionId || 'N/A'}</span>
+              <span>T.ID: {paymentDetails?.transactionId || 'N/A'}</span>
               <br />
               <span>
                 G.T. ID: {paymentDetails?.paymentGatewayTrackingId || 'N/A'}
+              </span>
+              <br />
+              <span>
+                M.Ref. ID: {paymentDetails?.merchantReferenceId || 'N/A'}
               </span>
             </td>
             <td>
