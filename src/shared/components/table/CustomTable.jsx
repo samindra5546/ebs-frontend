@@ -38,6 +38,7 @@ import CustomTablePagination from './CustomTablePaginations';
  * @param {SearchCallback} [props.onSearch] - Callback function to trigger filter search
  * @param {Boolean} [props.isLoading] - Table loading indicator flag
  * @param {Boolean} [props.isHideSearch] - Table default search hide or not - default false
+ * @param {Boolean} [props.isHidePagination] - Table pagination hide or not - default false
  * @param {Boolean} [props.isMinimalTable] - Table design minimal or not - default false
  * @param {Boolean} [props.isNoSticky] - Table design sticky or not - default false
  *
@@ -54,6 +55,7 @@ export const CustomTable = ({
   fieldArray,
   isPrimarySearch,
   isHideSearch = false,
+  isHidePagination = false,
   isMinimalTable = false,
   isNoSticky = false,
   setIsDateSelected = () => {}
@@ -136,12 +138,16 @@ export const CustomTable = ({
               )}
             </div>
 
-            <CustomTablePagination
-              tableInstance={tableInstance}
-              dataLength={serverPagination ? serverTotal : data?.length ?? 0}
-              serverPagination={serverPagination}
-              isMinimalTable={isMinimalTable}
-            />
+            {!isHidePagination && (
+              <CustomTablePagination
+                tableInstance={tableInstance}
+                dataLength={
+                  serverPagination ? serverTotal : (data?.length ?? 0)
+                }
+                serverPagination={serverPagination}
+                isMinimalTable={isMinimalTable}
+              />
+            )}
           </section>
         </div>
       </div>
@@ -275,3 +281,4 @@ function TitleWithFilter({
     </section>
   );
 }
+

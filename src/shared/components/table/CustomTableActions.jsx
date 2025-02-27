@@ -14,6 +14,9 @@ export const CancelAction = ({ onCLick }) => {
 export const UpdateAction = ({ onCLick }) => {
   return <ActionButton type="update" onCLick={onCLick} />;
 };
+export const PurchaseAction = ({ onCLick }) => {
+  return <ActionButton type="purchase" onCLick={onCLick} />;
+};
 export const ResponseAction = ({ onCLick }) => {
   return <ActionButton type="response" onCLick={onCLick} />;
 };
@@ -243,4 +246,3 @@ export const WithToolTip = ({ text, children }) => {
     </OverlayTrigger>
   );
 };
-

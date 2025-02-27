@@ -52,6 +52,7 @@ const ReservationListAdmin = () => {
   const [inquiryDateSelected, setInquiryDateSelected] = useState(null);
   const [SearchValues, setSearchValues] = useState(null);
   const [selectedBookingId, setSelectedBookingId] = useState(null);
+  const [selectedReservationId, setSelectedReservationId] = useState(null);
   const navigate = useNavigate();
 
   // Mutations
@@ -78,6 +79,18 @@ const ReservationListAdmin = () => {
       }
     );
 
+  // get reservation by id
+  const {
+    data: reservationDetailsData,
+    isFetching: isReservationDetailsDataFetching
+  } = useGetQuery(
+    ['reservationDetailsData', selectedReservationId],
+    `/supplierSettlement/getByBookingId?bookingId=${selectedReservationId}`,
+    {
+      enabled: !!selectedReservationId
+    }
+  );
+
   const bookingListAction = (row) => {
     const { bookingStatus, id, paymentStatus, currentRefundStatus } =
       row.original;
@@ -103,14 +116,17 @@ const ReservationListAdmin = () => {
           />
         )}
 
+        <EditAction
+          onCLick={() => EditRoomRate(row.original)}
+          disabled={isReservationDetailsDataFetching}
+        />
+
         {showRefundAction && (
           <RefundAction
             onCLick={() => navigate(HOTEL_REFUND_ROUTES.reservationToInit(id))}
             label={REFUND_ACTION_BUTTONS_TOOLTIP_LABEL.reservationToInit}
           />
         )}
-
-        <EditAction onCLick={() => EditRoomRate(row.original)} />
 
         {bookingStatus === HOTEL_BOOKING_STATUS.CANCEL_REQUESTED && (
           <CancelActionComponent data={row.original} />
@@ -439,6 +455,8 @@ const ReservationListAdmin = () => {
     }
   ];
 
+  const { columnData } = useTableColumn({ columnsData });
+
   const onSubmitSearch = (formDataSearch) => {
     const {
       bookingNumber,
@@ -473,6 +491,15 @@ const ReservationListAdmin = () => {
     if (data) {
       setEditData(data);
       setEditDataId(data?.id);
+      setSelectedReservationId(data?.id);
+    }
+    setShowModal(true);
+  };
+
+  const EditPurchaseAmount = (data) => {
+    if (data) {
+      setEditData(data);
+      setEditDataId(data?.id);
     }
     setShowModal(true);
   };
@@ -480,8 +507,6 @@ const ReservationListAdmin = () => {
   const handleCloseModal = () => {
     setShowModal(false);
   };
-
-  const { columnData } = useTableColumn({ columnsData });
 
   function onSubmit(values) {
     onSubmitSearch(values);
@@ -578,7 +603,6 @@ const ReservationListAdmin = () => {
         motherMenu="Hotel Service"
         pageContent={'Reservation List : Reservation'}
       />
-
       <CustomTable
         serverPagination
         fieldArray={advanceSearchFields}
@@ -588,16 +612,16 @@ const ReservationListAdmin = () => {
         data={bookingData || []}
         title="Reservation List"
       />
-
-      {showModal && (
+      {showModal && !isReservationDetailsDataFetching && (
         <ReservationModal
           showModal={showModal}
           handleCloseModal={handleCloseModal}
           editData={editData}
           setShowModal={setShowModal}
           editDataId={editDataId}
-          setEditDataId={setEditDataId}
           fetchSearchResults={fetchSearchResults}
+          reservationDetailsData={reservationDetailsData}
+          setSelectedReservationId={setSelectedReservationId}
         />
       )}
 
