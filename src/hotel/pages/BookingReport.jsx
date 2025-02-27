@@ -264,9 +264,6 @@ const BookingReport = () => {
           columnHelper.accessor('totalHotelDiscount', {
             header: 'Hotel Discount'
           }),
-          columnHelper.accessor('totalBarAmount', {
-            header: 'BAR Amount'
-          }),
           columnHelper.accessor('totalMarkupAmount', {
             header: 'Markup Amount'
           }),
@@ -319,23 +316,10 @@ const BookingReport = () => {
         key: 'totalSalesPrice',
         header: () => <span>Total Sales Price</span>
       },
-      columnHelper.group({
-        header: 'Hotel Purchase Price Information',
-        columns: [
-          columnHelper.accessor('purchaseBeforeCommission', {
-            header: 'Purchase Before Commission'
-          }),
-          columnHelper.accessor('supplierCommissionPercentage', {
-            header: 'Supplier Commission %'
-          }),
-          columnHelper.accessor('supplierCommissionAmount', {
-            header: 'Supplier Commission Amount'
-          }),
-          columnHelper.accessor('purchaseAfterCommission', {
-            header: 'Purchase After Commission'
-          })
-        ]
-      }),
+      {
+        key: 'purchaseAmount',
+        header: () => <span>Purchase Amount</span>
+      },
       columnHelper.group({
         header: 'Additional Purchase Price Information',
         columns: [
@@ -345,14 +329,8 @@ const BookingReport = () => {
           columnHelper.accessor('emiBankChargeAmount', {
             header: 'Bank EMI Charge'
           }),
-          columnHelper.accessor(
-            'totalPurchasePriceWithChargeBeforeCommission',
-            {
-              header: 'Total Purchase Price (Before Commission)'
-            }
-          ),
-          columnHelper.accessor('totalPurchasePriceWithChargeAfterCommission', {
-            header: 'Total Purchase Price (After Commission)'
+          columnHelper.accessor('totalPurchasePrice', {
+            header: 'Total Purchase Price'
           })
         ]
       }),
