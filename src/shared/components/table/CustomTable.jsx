@@ -37,6 +37,8 @@ import CustomTablePagination from './CustomTablePaginations';
  * @param {FilterProps} [props.filterProps] - Filter configuration for the table
  * @param {SearchCallback} [props.onSearch] - Callback function to trigger filter search
  * @param {Boolean} [props.isLoading] - Table loading indicator flag
+ * @param {Boolean} [props.showSearch=true] - Boolean flag to control search box visibility
+ * @param {Boolean} [props.showPagination=true] - Boolean flag to control pagination visibility
  *
  * @returns {JSX.Element}
  */
@@ -50,7 +52,9 @@ export const CustomTable = ({
   isLoading = false,
   fieldArray,
   isPrimarySearch,
-  setIsDateSelected = () => {}
+  setIsDateSelected = () => {},
+  showSearch = true,
+  showPagination = true
 }) => {
   const [globalFilter, setGlobalFilter] = useState('');
   const {
@@ -102,6 +106,7 @@ export const CustomTable = ({
             fieldArray={fieldArray}
             isPrimarySearch={isPrimarySearch}
             setIsDateSelected={setIsDateSelected}
+            showSearch={showSearch}
           />
 
           <section className="card-body py-2 ">
@@ -119,15 +124,20 @@ export const CustomTable = ({
                   />
                 )}
               </Table>
-              { (tableInstance?.getRowModel()?.rows?.length === 0) && <EmptyTable/> }
-              
+              {tableInstance?.getRowModel()?.rows?.length === 0 && (
+                <EmptyTable />
+              )}
             </div>
 
-            <CustomTablePagination
-              tableInstance={tableInstance}
-              dataLength={serverPagination ? serverTotal : (data?.length ?? 0)}
-              serverPagination={serverPagination}
-            />
+            {showPagination && (
+              <CustomTablePagination
+                tableInstance={tableInstance}
+                dataLength={
+                  serverPagination ? serverTotal : (data?.length ?? 0)
+                }
+                serverPagination={serverPagination}
+              />
+            )}
           </section>
         </div>
       </div>
@@ -156,9 +166,7 @@ function TableLoader() {
 
 function EmptyTable() {
   return (
-    <div
-      className="d-flex justify-content-center align-items-center "
-      >
+    <div className="d-flex justify-content-center align-items-center">
       <p className=" text-primary text-center fs-4">No data available.</p>
     </div>
   );
@@ -217,7 +225,8 @@ function TitleWithFilter({
   setFilter,
   fieldArray,
   isPrimarySearch,
-  setIsDateSelected = () => {}
+  setIsDateSelected = () => {},
+  showSearch = true
 }) {
   return (
     <section>
@@ -233,7 +242,7 @@ function TitleWithFilter({
         <section>
           <div className="card-header d-flex justify-content-between gap-2">
             <h4 className="card-title">{title}</h4>
-            {!isServerSide && (
+            {!isServerSide && showSearch && (
               <div className="search-input">
                 <input
                   className="form-control pe-5"
@@ -256,3 +265,4 @@ function TitleWithFilter({
     </section>
   );
 }
+

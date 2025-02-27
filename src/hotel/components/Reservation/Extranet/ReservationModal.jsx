@@ -10,12 +10,12 @@ import { HotelBookingPreviewTitle } from '../booking-preview/HotelBookingPreview
 import { HotelBookingInfo } from '../booking-preview/HotelBookingInfo';
 import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
 import Swal from 'sweetalert2';
-import { CustomImgOrPdfUploader } from '../../../../shared/components/custom-uploader/CustomImgOrPdfUploader';
 import { FilePreviewItem } from '../../../../shared/components/custom-uploader/custom-file-uploader/FilePreviewItem';
 import { useState } from 'react';
 import { CustomTable } from '../../../../shared/components/table/CustomTable';
 import { createColumnHelper } from '@tanstack/react-table';
 import FormLabel from '../../../../shared/components/FormLabel';
+import { SingleFileUploader } from '../../../../shared/components/custom-uploader/custom-file-uploader/SingleFileUploader';
 
 export const ReservationModal = ({
   showModal,
@@ -27,7 +27,9 @@ export const ReservationModal = ({
   reservationDetailsData = null,
   setSelectedReservationId
 }) => {
-  const [purchaseAmount, setPurchaseAmount] = useState(null);
+  const [purchaseAmount, setPurchaseAmount] = useState(
+    reservationDetailsData?.amount || null
+  );
   const [showPreview, setShowPreview] = useState(false);
 
   // fetch reservation details
@@ -38,7 +40,10 @@ export const ReservationModal = ({
     ['reservationSettlementPreviewData'],
     `/supplierSettlement/previewBeforeSubmission?bookingId=${editDataId}&amount=${purchaseAmount}`,
     {
-      enabled: !!purchaseAmount
+      enabled: !!purchaseAmount,
+      onSuccess: () => {
+        setShowPreview(true);
+      }
     }
   );
 
@@ -118,7 +123,6 @@ export const ReservationModal = ({
       }).then((result) => {
         if (result.isConfirmed) {
           reservationSettlementMutation(formData);
-          setShowPreview(false);
         }
       });
     } catch (error) {
@@ -254,10 +258,17 @@ export const ReservationModal = ({
               <div className="col-lg-6">
                 {!reservationDetailsData ||
                 reservationDetailsData.code === 'RESERVATION_NOT_FOUND' ? (
-                  <CustomImgOrPdfUploader
+                  <SingleFileUploader
                     control={controlPurchase}
                     name="file"
+                    btnText="Browse"
                     maxSizeInMb={0.5}
+                    placeholder="Drop your file here or click to browse"
+                    acceptedFileTypes={{
+                      'image/jpeg': ['.jpg', '.jpeg'],
+                      'image/png': ['.png'],
+                      'application/pdf': ['.pdf']
+                    }}
                   />
                 ) : (
                   <div className="form-control-plaintext">
@@ -271,20 +282,18 @@ export const ReservationModal = ({
               </div>
             </div>
 
-            {showPreview &&
-              reservationSettlementPreviewData &&
-              !isUpdatingReservation && (
-                <div className="mt-4">
-                  <CustomTable
-                    title="Settlement Preview"
-                    columns={previewColumns}
-                    data={reservationSettlementPreviewData || []}
-                    isLoading={isReservationSettlementPreviewDataFetching}
-                    showPagination={false}
-                    showSearch={false}
-                  />
-                </div>
-              )}
+            {showPreview && (
+              <div className="mt-4">
+                <CustomTable
+                  title="Settlement Preview"
+                  columns={previewColumns}
+                  data={reservationSettlementPreviewData || []}
+                  isLoading={isReservationSettlementPreviewDataFetching}
+                  showPagination={false}
+                  showSearch={false}
+                />
+              </div>
+            )}
 
             <Row className="mt-4">
               <Col className="d-flex justify-content-end gap-4">
