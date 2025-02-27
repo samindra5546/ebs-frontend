@@ -214,11 +214,16 @@ const GeneralFilters = ({ sections, setFields }) => {
             <Col key={section?.name} xs={12} sm={12} lg={6} xl={6} xxl={4}>
               <fieldset
                 key={section?.name}
-                className="border rounded"
-                style={{
-                  padding: '0.825rem',
-                  marginBottom: '0.825rem'
-                }}>
+                className={`${section?.showLegend ? 'border rounded' : null}`}
+                // option 1
+                style={
+                  section?.showLegend
+                    ? {
+                        padding: '0.825rem',
+                        marginBottom: '0.825rem'
+                      }
+                    : undefined
+                }>
                 {section?.showLegend && (
                   <legend className="float-none w-auto fs-4 fw-bold">
                     {section?.title}

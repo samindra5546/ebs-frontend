@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
@@ -7,18 +7,16 @@ import {
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import { getCurrentDate } from '../../../utilities/dateFormatter';
 import { postingKeyTypes } from '../../utils/constants';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
-import CustomerOrSupplierBalance from './FilterComponents/CustomerOrSupplierBalance';
 import formatDate from '../../utils/formatDate';
 import CommonTable from '../../components/common/CommonTable';
 import amountFormatter from '../../utils/other-text';
 import usePost from '../../hooks/use-post.hook';
-import { useCallback } from 'react';
-import { toast } from 'react-toastify';
 import useLoadingToast from '../../utils/useLoadingToast';
+import GeneralFilters from './FilterComponents/GeneralFilters';
+import { isEmptyObject } from '../../utils/commonFunc';
 
 const CustomerWiseBalance = () => {
   const { REPORT_TITLE_TXT, CUSTOMER_BAL_TXT } = BREADCRUMB_TEXT.report;
@@ -29,12 +27,14 @@ const CustomerWiseBalance = () => {
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+  const [params, setParams] = useState({});
 
   const [tableColumn, setTableColumn] = useState([
     { label: 'Customer Number', key: 'customerNumber', value: '' },
     { label: 'Customer Name', key: 'customerName', value: '' },
     { label: 'Agency Code', key: 'agencyCode', value: '' }
   ]);
+
   const [pageTotal, setPageTotal] = useState([]);
   const [tableRows, setTableRows] = useState({
     data: [],
@@ -75,34 +75,55 @@ const CustomerWiseBalance = () => {
     );
   }, [spglDropDown]);
 
-  const fields = useMemo(
-    () => [
-      {
-        type: 'multiselectDropdown',
-        name: 'indicatorIds',
-        label: 'Transaction Type',
-        dataLabel: 'name',
-        dataValue: 'id',
-        options: TransactionTypeDropDown
-      },
-      {
-        label: 'To Date',
-        name: 'toDate',
-        type: 'datePicker',
-        isRequired: true
-      },
-      {
-        type: 'multiselectDropdown',
-        name: 'accountIds',
-        label: 'Customers',
-        dataLabel: 'name',
-        dataValue: 'id',
-        options: CustomersDropDown,
-        isRequired: true
-      }
-    ],
-    [TransactionTypeDropDown, CustomersDropDown]
-  );
+  const filterSection = [
+    {
+      id: 1,
+      name: 'generalInfo',
+      title: 'General Selection',
+      showLegend: false,
+      fields: [
+        {
+          type: 'searchableMultiselectDropdown',
+          name: 'indicatorIds',
+          label: 'Transaction Type',
+          required: true,
+          options: TransactionTypeDropDown,
+          floatingLabel: true
+        }
+      ]
+    },
+    {
+      id: 2,
+      name: 'generalInfo2',
+      title: 'General Selection',
+      showLegend: false,
+      fields: [
+        {
+          label: 'To Date',
+          name: 'tillDate',
+          type: 'datePicker',
+          required: true,
+          floatingLabel: true
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: 'generalInfo3',
+      title: 'General Selection',
+      showLegend: false,
+      fields: [
+        {
+          type: 'searchableMultiselectDropdown',
+          name: 'accountIds',
+          label: 'Customers',
+          options: CustomersDropDown,
+          required: true,
+          floatingLabel: true
+        }
+      ]
+    }
+  ];
 
   const onSuccess = (message, data) => {
     const apiData = data?.data;
@@ -206,57 +227,36 @@ const CustomerWiseBalance = () => {
     return amount > 0 ? formattedAmount : `(${formattedAmount})`;
   };
 
-  const initialRender = useRef(true);
-
-  const initialReqParam = useMemo(
-    () => ({
-      indicatorIds: TransactionTypeDropDown.map((item) => item.value),
-      accountIds: CustomersDropDown.map((item) => item.value),
-      toDate: formatDate(getCurrentDate()),
-      pageSize: size,
-      pageNumber: page
-    }),
-    [TransactionTypeDropDown, CustomersDropDown, size, page]
-  );
-
-  const initialValuesRef = useRef(initialReqParam);
-  const [initialValues, setInitialValues] = useState(initialValuesRef.current);
-
   useEffect(() => {
-    if (initialRender.current) {
-      initialRender.current = false;
-      return; // Skip the first effect call
-    }
+    // console.log(params);
+    if (!isEmptyObject(params)) filterPageWith(params);
+  }, [params]);
 
-    // setIsAccordion0Open(false);
-    // setIsAccordion1Open(true);
+  const setQuery = (searchParam) => {
+    const { tillDate = '', accountIds = [], indicatorIds = [] } = searchParam;
 
-    const newValues = {
-      indicatorIds: TransactionTypeDropDown.map((item) => item.value),
-      accountIds: CustomersDropDown.map((item) => item.value),
-      toDate: formatDate(getCurrentDate()),
+    const formData = {
+      toDate: formatDate(tillDate),
+      accountIds: accountIds?.map((item) => item.value),
+      indicatorIds: indicatorIds?.map((item) => item.value),
       pageSize: size,
       pageNumber: page
     };
 
-    if (
-      JSON.stringify(initialValuesRef.current) !== JSON.stringify(newValues)
-    ) {
-      initialValuesRef.current = newValues;
-      filterPageWith(newValues);
-      startLoading('Loading large data, this may take a while!');
-      setInitialValues(newValues);
-    }
-  }, [CustomersDropDown, size, page]);
+    setIsAccordion0Open(false);
+    setIsAccordion1Open(true);
+    setParams(formData);
+  };
 
-  const setQuery = useCallback(
-    (searchParam) => {
-      filterPageWith({ ...searchParam, pageSize: size, pageNumber: page });
-      setIsAccordion0Open(false);
-      setIsAccordion1Open(true);
-    },
-    [size, page]
-  );
+  const handlePageChange = (pageNumber) => {
+    setParams((prev) => ({ ...prev, pageNumber: pageNumber }));
+    setPage(pageNumber);
+  };
+
+  const handlePageSizeChange = (pageSize) => {
+    setParams((prev) => ({ ...prev, pageSize: pageSize }));
+    setSize(pageSize);
+  };
 
   return (
     <>
@@ -274,10 +274,9 @@ const CustomerWiseBalance = () => {
                   <span className="fs-5 fw-bold">{titleText} Filters</span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <CustomerOrSupplierBalance
-                    fields={fields}
-                    initialValues={initialValues}
-                    setQuery={setQuery}
+                  <GeneralFilters
+                    sections={filterSection}
+                    setFields={setQuery}
                   />
                 </AccordionBody>
               </AccordionItem>
@@ -336,14 +335,14 @@ const CustomerWiseBalance = () => {
                       data={tableRows}
                       isLoading={dataLoading}
                       page={page}
-                      setPage={setPage}
+                      setPage={handlePageChange}
                       size={size}
-                      setSize={setSize}>
+                      setSize={handlePageSizeChange}>
                       {tableRows?.data?.length > 0 && (
                         <>
                           <tr>
                             <td className="text-end" colSpan="4">
-                              Total :
+                              Sub Total :
                             </td>
                             {pageTotal?.map((heading, colIndex) =>
                               heading?.className === 'text-end' ? (
