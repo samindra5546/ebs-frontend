@@ -86,7 +86,8 @@ const VisaInquiryList = () => {
     params.requestId = data?.requestId ?? null;
     params.customerName = data?.customerName ?? null;
     params.countryName = data?.countryName ?? null;
-    params.visaModeId = data?.visaModeId ?? null;
+    params.visaMode =
+      modes?.find((item) => item?.id == data?.visaModeId)?.name ?? null;
 
     params.inquiryStatus =
       data?.inquiryStatus?.length > 0

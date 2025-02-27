@@ -17,6 +17,36 @@ const ReservationListPage = lazy(
   () => import('./pages/ReservationListPageExtranet')
 );
 const BookingReport = lazy(() => import('./pages/BookingReport'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+
+const HotelRefundInitiatePage = lazy(
+  () => import('./pages/HotelRefundInitiatePage')
+);
+const HotelRefundInitiateListPage = lazy(
+  () => import('./pages/HotelRefundInitiateListPage')
+);
+
+const HotelRefundApprovalPage = lazy(
+  () => import('./pages/HotelRefundApprovalPage')
+);
+const HotelRefundApprovalListPage = lazy(
+  () => import('./pages/HotelRefundApprovedListPage')
+);
+
+const HotelPendingManualRefundList = lazy(
+  () => import('./pages/HotelPendingManualRefundListPage')
+);
+const HotelPendingManualRefundPage = lazy(
+  () => import('./pages/HotelPendingManualRefundPage')
+);
+
+const HotelRefundApprovedPage = lazy(
+  () => import('./pages/HotelRefundApprovedPage')
+);
+
+const HotelRefundedListPage = lazy(
+  () => import('./pages/HotelRefundedListPage')
+);
 
 const HotelRoutes = [
   {
@@ -47,9 +77,48 @@ const HotelRoutes = [
     path: '/hotel-reservation-list',
     element: <ReservationListPage />
   },
+
+  // Refund
+  {
+    path: '/hotel-reservation-list/refund/:id',
+    element: <HotelRefundInitiatePage />
+  },
+  {
+    path: '/hotel-refund-initiate-list',
+    element: <HotelRefundInitiateListPage />
+  },
+  {
+    path: '/hotel-refund-initiate-list/approval/:id',
+    element: <HotelRefundApprovalPage />
+  },
+  {
+    path: '/hotel-refund-queue-list',
+    element: <HotelRefundApprovalListPage />
+  },
+  {
+    path: '/hotel-refund-queue-list/approve/:id',
+    element: <HotelPendingManualRefundPage />
+  },
+  {
+    path: '/hotel-pending-manual-refund-list',
+    element: <HotelPendingManualRefundList />
+  },
+  {
+    path: '/hotel-pending-manual-refund-list/refunded/:id',
+    element: <HotelRefundApprovedPage />
+  },
+  {
+    path: '/hotel-refunded-list',
+    element: <HotelRefundedListPage />
+  },
+
   {
     path: '/hotel-booking-report',
     element: <BookingReport />
+  },
+  {
+    path: '/dashboard',
+    element: <DashboardPage />
   },
   {
     path: 'property-wise-supplier',
@@ -58,3 +127,4 @@ const HotelRoutes = [
 ];
 
 export default HotelRoutes;
+

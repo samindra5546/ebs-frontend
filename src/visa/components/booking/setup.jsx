@@ -26,6 +26,7 @@ import { useDebounce } from '../../../shared/hooks/useDebounce';
 import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
+import CustomReadonlyValue from '../../../shared/components/CustomReadonlyValue';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -61,9 +62,9 @@ const VisaBookingSetup = () => {
 
   const [activeTab, setActiveTab] = useState('booking');
   const [selectedBookingDropdowns, setSelectedBookingDropdowns] = useState({
-    visaMode: [],
-    visaType: [],
-    visaEntryType: []
+    visaMode: '',
+    visaType: '',
+    visaEntryType: ''
   });
 
   const [inquirySearch, setInquirySearch] = useState('');
@@ -253,14 +254,12 @@ const VisaBookingSetup = () => {
       setValue('visaEntryType', '');
       setValue('visaServiceName', '');
       setValue('visaEntryTypeName', '');
-      setValue('visaModeId', '');
-      setValue('visaTypeId', '');
       setValue('totalChargePerPersonInWeb', '');
       setValue('totalVisaFeeBooking', '');
       setValue('totalServiceChargeBooking', '');
     }
     if (!data) return;
-    reset();
+
     handleSetDataByInquiryNumber(data, (data) =>
       setValue('inquiryNumber', data)
     );
@@ -315,11 +314,9 @@ const VisaBookingSetup = () => {
 
   const handleSetDataByInquiryNumber = (data, handler) => {
     setSelectedBookingDropdowns({
-      visaEntryType: [
-        { value: data?.visaEntryTypeId, label: data?.visaEntryTypeName }
-      ],
-      visaMode: [{ value: data?.visaModeId, label: data?.visaModeName }],
-      visaType: [{ value: data?.visaTypeId, label: data?.visaTypeName }]
+      visaEntryType: data?.visaEntryTypeName,
+      visaMode: data?.visaModeName,
+      visaType: data?.visaTypeName
     });
 
     setBookingId(data?.visaBookingId);
@@ -340,8 +337,6 @@ const VisaBookingSetup = () => {
     setValue('email', data?.email);
     setValue('noOfTravellers', data?.noOfTravellers);
     setValue('visaEntryType', data?.visaEntryTypeId);
-    setValue('visaModeId', data?.visaModeId);
-    setValue('visaTypeId', data?.visaTypeId);
     setValue('totalChargePerPersonInWeb', data?.totalChargePerPersonInWeb);
     setValue(
       'totalVisaFeeBooking',
@@ -464,8 +459,6 @@ const VisaBookingSetup = () => {
       cancellationDate: data?.cancellationDate,
       visaServiceName: data?.visaServiceName,
       // countryWiseVisaServiceId: data?.countryWiseVisaServiceId,
-      visaModeId: data?.visaModeId,
-      visaTypeId: data?.visaTypeId,
       visaEntryTypeId: inquiryNumberWatch?.visaEntryTypeId,
       supplierId: data?.supplierId,
       visaBookingTravellerInfo: data?.visaBookingTravellerInfo?.map((item) => ({
@@ -617,16 +610,24 @@ const VisaBookingSetup = () => {
                             />
                           </div>
                           <div className="col-lg-6">
-                            <CustomInput
+                            <CustomReadonlyValue
+                              label="Entry Type"
+                              value={selectedBookingDropdowns?.visaEntryType}
+                            />
+                            {/* <CustomInput
                               control={control}
                               name="visaEntryTypeName"
                               label="Entry Type"
                               conditions={{ disabled: true, readOnly: true }}
                               isRequired
-                            />
+                            /> */}
                           </div>
                           <div className="col-lg-6">
-                            <CustomSelect
+                            <CustomReadonlyValue
+                              label="Visa Mode"
+                              value={selectedBookingDropdowns?.visaMode}
+                            />
+                            {/* <CustomSelect
                               control={control}
                               name="visaModeId"
                               label="Visa Mode"
@@ -634,10 +635,14 @@ const VisaBookingSetup = () => {
                               options={selectedBookingDropdowns.visaMode}
                               isRequired
                               conditions={{ disabled: true, readOnly: true }}
-                            />
+                            /> */}
                           </div>
                           <div className="col-lg-6">
-                            <CustomSelect
+                            <CustomReadonlyValue
+                              label="Visa Type"
+                              value={selectedBookingDropdowns?.visaType}
+                            />
+                            {/* <CustomSelect
                               control={control}
                               name="visaTypeId"
                               label="Visa Type"
@@ -645,7 +650,7 @@ const VisaBookingSetup = () => {
                               options={selectedBookingDropdowns.visaType}
                               isRequired
                               conditions={{ disabled: true, readOnly: true }}
-                            />
+                            /> */}
                           </div>
                           <div className="col-lg-6">
                             <CustomSelect
@@ -989,3 +994,4 @@ const VisaBookingSetup = () => {
 };
 
 export default VisaBookingSetup;
+
