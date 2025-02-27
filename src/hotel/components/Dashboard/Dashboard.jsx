@@ -8,6 +8,8 @@ import { HotelTransactionWiseSummary } from './HotelTransactionWiseSummary';
 import { HotelBookingSummary } from './HotelBookingSummary';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import { useCallback } from 'react';
+import { debounce } from 'lodash';
 
 export const Dashboard = () => {
   const { page, size, setPagination } = useUrlPagination();
@@ -16,14 +18,15 @@ export const Dashboard = () => {
     toDate: moment().format('YYYY-MM-DD') // Today's date
   });
 
-  const handleDateChange = (date) => {
-    const fromDate = moment(date[0])?.format('YYYY-MM-DD');
-    const toDate = moment(date[1])?.format('YYYY-MM-DD');
-    setQueryData({
-      fromDate: fromDate ?? '',
-      toDate: toDate ?? ''
-    });
-  };
+  const handleDateChange = useCallback(
+    debounce((date) => {
+      setQueryData({
+        fromDate: moment(date[0]).format('YYYY-MM-DD'),
+        toDate: moment(date[1]).format('YYYY-MM-DD')
+      });
+    }, 500), // Delay execution by 500ms
+    []
+  );
 
   const { data: hotelData, isLoading: isLoadingHotelData } = useGetQuery(
     ['hotelData', page, size, queryData?.fromDate, queryData?.toDate],
