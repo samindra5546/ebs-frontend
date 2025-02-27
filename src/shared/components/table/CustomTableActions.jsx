@@ -14,6 +14,9 @@ export const CancelAction = ({ onCLick }) => {
 export const UpdateAction = ({ onCLick }) => {
   return <ActionButton type="update" onCLick={onCLick} />;
 };
+export const PurchaseAction = ({ onCLick }) => {
+  return <ActionButton type="purchase" onCLick={onCLick} />;
+};
 export const ResponseAction = ({ onCLick }) => {
   return <ActionButton type="response" onCLick={onCLick} />;
 };
@@ -30,6 +33,17 @@ export const ViewAction = ({ onCLick, label, disabled }) => {
   return (
     <ActionButton
       type="view"
+      label={label}
+      onCLick={onCLick}
+      disabled={disabled}
+    />
+  );
+};
+
+export const RefundAction = ({ onCLick, label, disabled }) => {
+  return (
+    <ActionButton
+      type="refund"
       label={label}
       onCLick={onCLick}
       disabled={disabled}
@@ -232,4 +246,3 @@ export const WithToolTip = ({ text, children }) => {
     </OverlayTrigger>
   );
 };
-

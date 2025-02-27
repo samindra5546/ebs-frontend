@@ -18,11 +18,16 @@ export const HotelBookingDetailsModal = ({
   );
 };
 
-function BookingDetailsContent({ isLoading, data }) {
+export function BookingDetailsContent({ isLoading, data, refundAction }) {
   if (isLoading) return <LoadingUI />;
   if (!data) return <NoDataUI />;
 
-  return <HotelBookingPreview {...bookingDetailsDTO({ data })} />;
+  return (
+    <HotelBookingPreview
+      {...bookingDetailsDTO({ data })}
+      refundAction={refundAction}
+    />
+  );
 }
 
 function LoadingUI() {
@@ -134,7 +139,8 @@ function bookingDetailsDTO({ data }) {
     currencyCode: priceSummary?.currencyCode,
     cancellationChargeAmount: priceSummary?.cancellationChargeAmount,
     gatewayChannelName: priceSummary?.gatewayChannelName,
-    paymentGatewayTrackingId: priceSummary?.paymentGatewayTrackingId
+    paymentGatewayTrackingId: priceSummary?.paymentGatewayTrackingId,
+    merchantReferenceId: priceSummary?.merchantReferenceId
   };
 
   return {
