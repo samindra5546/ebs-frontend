@@ -19,6 +19,8 @@ export const MAX_IMAGE_FILE_SIZE_IN_MB = 10;
 export const MAX_IMAGE_FILE_SIZE_IN_BYTE = mbToBytes(MAX_IMAGE_FILE_SIZE_IN_MB);
 export const MAX_PDF_FILE_SIZE_IN_MB = 40;
 export const MAX_PDF_FILE_SIZE_IN_BYTE = mbToBytes(MAX_PDF_FILE_SIZE_IN_MB);
+export const MAX_RESERVATION_FILE_SIZE_IN_KB = 512;
+export const MAX_RESERVATION_FILE_SIZE_IN_BYTE = MAX_RESERVATION_FILE_SIZE_IN_KB * 1024;
 
 /**
  * Convert bytes to megabytes (MB) with precision handling.
