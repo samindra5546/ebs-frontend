@@ -17,6 +17,7 @@ const ReservationListPage = lazy(
   () => import('./pages/ReservationListPageExtranet')
 );
 const BookingReport = lazy(() => import('./pages/BookingReport'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 
 const HotelRefundInitiatePage = lazy(
   () => import('./pages/HotelRefundInitiatePage')
@@ -114,6 +115,10 @@ const HotelRoutes = [
   {
     path: '/hotel-booking-report',
     element: <BookingReport />
+  },
+  {
+    path: '/dashboard',
+    element: <DashboardPage />
   },
   {
     path: 'property-wise-supplier',
