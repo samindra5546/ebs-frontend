@@ -673,7 +673,7 @@ table.dataTable.display tbody td {
       &:first-child {
         position: sticky;
         left: -1px;
-        z-index: 1;
+        z-index: 2;
       }
 
       &:last-child {
@@ -781,4 +781,12 @@ table.dataTable.display tbody td {
     background-color: var(--primary);
   }
 }
-
+.custom-tour-table-container.no-sticky {
+  .table {
+    thead tr th:last-child,
+    tbody tr td:last-child {
+      position: unset;
+      left: auto;
+    }
+  }
+}
