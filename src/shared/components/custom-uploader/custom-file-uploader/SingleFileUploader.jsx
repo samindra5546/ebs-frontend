@@ -28,23 +28,6 @@ export function SingleFileUploader({
   acceptedFileTypes,
   placeholder = ''
 }) {
-  const validateFileType = (file) => {
-    if (!acceptedFileTypes) return null;
-
-    // if acceptedFileTypes is provided, validate against them
-    const validTypes = Array.isArray(acceptedFileTypes)
-      ? acceptedFileTypes
-      : Object.keys(acceptedFileTypes);
-
-    if (validTypes.length > 0 && !validTypes.includes(file.type)) {
-      return {
-        code: 'invalid-file-type',
-        message: `Invalid file type. Accepted types: ${validTypes.join(', ')}`
-      };
-    }
-    return null;
-  };
-
   // determine if we should use the alternative UI style
   const useAltStyle = !!placeholder;
 
@@ -58,7 +41,6 @@ export function SingleFileUploader({
           disabled: isDisabled,
           noClick: isDisabled,
           accept: acceptedFileTypes || undefined,
-          validator: acceptedFileTypes ? validateFileType : undefined,
           onDrop: useCallback(
             (acceptedFiles) => {
               // Pass the selected file to the form handler
@@ -66,7 +48,7 @@ export function SingleFileUploader({
             },
             [onChange]
           ),
-          maxSize: maxSizeInMb ? mbToBytes(maxSizeInMb) : undefined,
+          maxSize: maxSizeInMb ? mbToBytes(maxSizeInMb) : Infinity,
           maxFiles: 1
         });
 
