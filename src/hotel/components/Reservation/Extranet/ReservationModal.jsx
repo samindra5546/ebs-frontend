@@ -284,13 +284,13 @@ export const ReservationModal = ({
 
             {showPreview && (
               <div className="mt-4">
+                <h4 className="border-bottom">Settlement Preview</h4>
                 <CustomTable
-                  title="Settlement Preview"
                   columns={previewColumns}
                   data={reservationSettlementPreviewData || []}
                   isLoading={isReservationSettlementPreviewDataFetching}
-                  showPagination={false}
-                  showSearch={false}
+                  isHideSearch={true}
+                  isHidePagination={true}
                 />
               </div>
             )}
