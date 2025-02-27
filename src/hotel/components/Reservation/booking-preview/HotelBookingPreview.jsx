@@ -14,7 +14,8 @@ export function HotelBookingPreview({
   roomInfo,
   priceSummaryInfo,
   paymentDetailsInfo,
-  cancellationPolicies
+  cancellationPolicies,
+  refundAction
 }) {
   return (
     <div className="booking-info-list">
@@ -57,6 +58,8 @@ export function HotelBookingPreview({
           <HotelOrderDetails orderDetails={priceSummaryInfo} />
         </div>
       )}
+
+      {refundAction && <>{refundAction}</>}
 
       {paymentDetailsInfo && (
         <div className="booking-info-item">

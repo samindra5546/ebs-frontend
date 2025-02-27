@@ -73,7 +73,10 @@ const stepOneSchema = yup
       .number()
       .typeError('Location is required')
       .required('Location is required'),
-    tourDirection: yup.string().trim().required('Holiday direction is required'),
+    tourDirection: yup
+      .string()
+      .trim()
+      .required('Holiday direction is required'),
     // countryId: yup
     //   .number()
     //   .transform((val, orig) => (orig == '' ? 0 : val))
@@ -493,7 +496,12 @@ const stepFourSchema = ({ defaultMarkup, isDefaultMarkupInPercentage }) =>
         .transform((val, orig) => (orig === '' ? undefined : val))
         .min(0, 'Discount must be greater than or equal to 0')
         .when(
-          ['isDiscountInPercentage', 'netPrice', 'currentMarkUp'],
+          [
+            'isDiscountInPercentage',
+            'netPrice',
+            'currentMarkUp',
+            'isCurrentMarkupInPercentage'
+          ],
           (v, schema) => {
             return schema.test({
               test: (discount) => {
@@ -538,4 +546,3 @@ export {
   stepThreeSchema,
   stepTwoSchema
 };
-

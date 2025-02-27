@@ -56,6 +56,11 @@ const ACTION_BTN_INIT_DATA = {
     label: 'Download',
     iconClass: 'fas fa-download',
     btnClass: 'btn-primary'
+  },
+  refund: {
+    label: 'Refund',
+    iconClass: 'fas fa-retweet',
+    btnClass: 'btn-primary'
   }
 };
 
