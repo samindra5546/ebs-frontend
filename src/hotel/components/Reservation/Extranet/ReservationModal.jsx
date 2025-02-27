@@ -15,7 +15,7 @@ import { useState } from 'react';
 import { CustomTable } from '../../../../shared/components/table/CustomTable';
 import { createColumnHelper } from '@tanstack/react-table';
 import FormLabel from '../../../../shared/components/FormLabel';
-import { SingleFileUploader } from '../../../../shared/components/custom-uploader/custom-file-uploader/SingleFileUploader';
+import CustomFileUploader from '../../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
 
 export const ReservationModal = ({
   showModal,
@@ -258,17 +258,15 @@ export const ReservationModal = ({
               <div className="col-lg-6">
                 {!reservationDetailsData ||
                 reservationDetailsData.code === 'RESERVATION_NOT_FOUND' ? (
-                  <SingleFileUploader
+                  <CustomFileUploader.Single
                     control={controlPurchase}
                     name="file"
                     btnText="Browse"
-                    maxSizeInMb={0.5}
-                    placeholder="Drop your file here or click to browse"
                     acceptedFileTypes={{
-                      'image/jpeg': ['.jpg', '.jpeg'],
-                      'image/png': ['.png'],
-                      'application/pdf': ['.pdf']
+                      'image/*': [],
+                      'application/pdf': []
                     }}
+                    placeholder="Drop your file here or click to browse"
                   />
                 ) : (
                   <div className="form-control-plaintext">
