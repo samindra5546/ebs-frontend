@@ -37,8 +37,9 @@ import CustomTablePagination from './CustomTablePaginations';
  * @param {FilterProps} [props.filterProps] - Filter configuration for the table
  * @param {SearchCallback} [props.onSearch] - Callback function to trigger filter search
  * @param {Boolean} [props.isLoading] - Table loading indicator flag
- * @param {Boolean} [props.showSearch=true] - Boolean flag to control search box visibility
- * @param {Boolean} [props.showPagination=true] - Boolean flag to control pagination visibility
+ * @param {Boolean} [props.isHideSearch] - Table default search hide or not - default false
+ * @param {Boolean} [props.isMinimalTable] - Table design minimal or not - default false
+ * @param {Boolean} [props.isNoSticky] - Table design sticky or not - default false
  *
  * @returns {JSX.Element}
  */
@@ -52,9 +53,10 @@ export const CustomTable = ({
   isLoading = false,
   fieldArray,
   isPrimarySearch,
-  setIsDateSelected = () => {},
-  showSearch = true,
-  showPagination = true
+  isHideSearch = false,
+  isMinimalTable = false,
+  isNoSticky = false,
+  setIsDateSelected = () => {}
 }) => {
   const [globalFilter, setGlobalFilter] = useState('');
   const {
@@ -104,17 +106,19 @@ export const CustomTable = ({
             setFilter={setGlobalFilter}
             title={title}
             fieldArray={fieldArray}
+            isHideSearch={isHideSearch}
             isPrimarySearch={isPrimarySearch}
             setIsDateSelected={setIsDateSelected}
-            showSearch={showSearch}
           />
 
           <section className="card-body py-2 ">
-            <div className="custom-tour-table-container mb-2">
-              <Table
-                responsive
-                className="primary-table-bordered table-bordered">
-                <TableHeader tableInstance={tableInstance} />
+            <div
+              className={`custom-tour-table-container mb-2 ${isNoSticky ? 'no-sticky' : ''}`}>
+              <Table className="primary-table-bordered table-bordered">
+                <TableHeader
+                  tableInstance={tableInstance}
+                  isMinimalTable={isMinimalTable}
+                />
 
                 {isLoading ? (
                   <TableLoader />
@@ -123,6 +127,7 @@ export const CustomTable = ({
                     tableInstance={tableInstance}
                     page={page}
                     size={size}
+                    isMinimalTable={isMinimalTable}
                   />
                 )}
               </Table>
@@ -131,15 +136,12 @@ export const CustomTable = ({
               )}
             </div>
 
-            {showPagination && (
-              <CustomTablePagination
-                tableInstance={tableInstance}
-                dataLength={
-                  serverPagination ? serverTotal : (data?.length ?? 0)
-                }
-                serverPagination={serverPagination}
-              />
-            )}
+            <CustomTablePagination
+              tableInstance={tableInstance}
+              dataLength={serverPagination ? serverTotal : data?.length ?? 0}
+              serverPagination={serverPagination}
+              isMinimalTable={isMinimalTable}
+            />
           </section>
         </div>
       </div>
@@ -168,57 +170,52 @@ function TableLoader() {
 
 function EmptyTable() {
   return (
-    <div className="d-flex justify-content-center align-items-center">
+    <div className="d-flex justify-content-center align-items-center ">
       <p className=" text-primary text-center fs-4">No data available.</p>
     </div>
   );
 }
 
-const TableHeader = ({ tableInstance }) => {
+const TableHeader = ({ tableInstance, isMinimalTable }) => {
   return (
     <thead className="thead-primary">
-      {tableInstance?.getHeaderGroups()?.map((headerGroup) => {
-        // check if this header group contains any group headers
-        const isGroupHeader = headerGroup.headers.some(
-          (header) => header.column.columnDef.columns
-        );
-
-        return (
-          <tr key={headerGroup.id} className="text-white bg-primary">
-            {/* show sl if this is not a group header row */}
-            <th scope="col" className="">
-              {!isGroupHeader && 'SL'}
+      {tableInstance?.getHeaderGroups()?.map((headerGroup) => (
+        <tr key={headerGroup.id}>
+          <th scope="col" className={isMinimalTable ? 'py-0' : ''}>
+            SL
+          </th>
+          {headerGroup?.headers?.map((header) => (
+            <th
+              colSpan={header.colSpan}
+              className={isMinimalTable ? 'py-0' : ''}
+              key={header.id}>
+              {header.isPlaceholder
+                ? null
+                : flexRender(
+                    header.column.columnDef.header,
+                    header.getContext()
+                  )}
             </th>
-
-            {headerGroup?.headers?.map((header) => (
-              <th colSpan={header.colSpan} className="" key={header.id}>
-                {header.isPlaceholder
-                  ? null
-                  : flexRender(
-                      header.column.columnDef.header,
-                      header.getContext()
-                    )}
-              </th>
-            ))}
-          </tr>
-        );
-      })}
+          ))}
+        </tr>
+      ))}
     </thead>
   );
 };
 
-const TableBody = ({ tableInstance, page, size }) => {
+const TableBody = ({ tableInstance, page, size, isMinimalTable }) => {
   if (tableInstance?.getRowModel()?.rows?.length === 0) return null;
 
   return (
     <tbody>
       {tableInstance?.getRowModel()?.rows?.map((row, idx) => (
         <tr key={idx}>
-          <td className="text-center fw-bolder">
+          <td
+            className={`text-center fw-bolder ${isMinimalTable ? 'py-1' : ''}`}>
             {(page - 1) * size + (idx + 1)}
           </td>
           {row?.getVisibleCells()?.map((cell, idx) => (
-            <td key={idx}>
+            <td key={idx} className={isMinimalTable ? 'py-1' : ''}>
               {flexRender(cell.column.columnDef.cell, cell.getContext())}
             </td>
           ))}
@@ -236,8 +233,8 @@ function TitleWithFilter({
   setFilter,
   fieldArray,
   isPrimarySearch,
-  setIsDateSelected = () => {},
-  showSearch = true
+  isHideSearch,
+  setIsDateSelected = () => {}
 }) {
   return (
     <section>
@@ -250,30 +247,31 @@ function TitleWithFilter({
           setIsDateSelected={setIsDateSelected}
         />
       ) : (
-        <section>
-          <div className="card-header d-flex justify-content-between gap-2">
-            <h4 className="card-title">{title}</h4>
-            {!isServerSide && showSearch && (
-              <div className="search-input">
-                <input
-                  className="form-control pe-5"
-                  type="text"
-                  placeholder="Search"
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                />
-                {filter && (
-                  <AiOutlineCloseCircle
-                    className="search-close"
-                    onClick={() => setFilter(() => '')}
+        !isHideSearch && (
+          <section>
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">{title}</h4>
+              {!isServerSide && (
+                <div className="search-input">
+                  <input
+                    className="form-control pe-5"
+                    type="text"
+                    placeholder="Search"
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
                   />
-                )}
-              </div>
-            )}
-          </div>
-        </section>
+                  {filter && (
+                    <AiOutlineCloseCircle
+                      className="search-close"
+                      onClick={() => setFilter(() => '')}
+                    />
+                  )}
+                </div>
+              )}
+            </div>
+          </section>
+        )
       )}
     </section>
   );
 }
-
