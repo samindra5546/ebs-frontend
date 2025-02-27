@@ -123,6 +123,20 @@ const SupplierWiseBalance = () => {
     }
   ];
 
+  const handleAmountButtonClick = (item) => {
+    const formData = {
+      pageNumber: 1,
+      pageSize: 1,
+      supplierId: 0,
+      documentTypeIds: [0],
+      indicatorIds: [0],
+      fromDate: '2025-02-27T11:48:47.284Z',
+      toDate: '2025-02-27T11:48:47.284Z'
+    };
+    console.log(formData);
+    console.log(item);
+  };
+
   const onSuccess = (message, data) => {
     const apiData = data?.data;
 
@@ -163,14 +177,32 @@ const SupplierWiseBalance = () => {
             label: 'Balance',
             key: 'balance',
             value: item?.balance,
-            className: 'text-end'
+            className: 'text-end',
+            render: (value, row) =>
+              value ? (
+                <button
+                  className="btn btn-outline-primary"
+                  onClick={() => handleAmountButtonClick(row)}>
+                  {value}
+                </button>
+              ) : (
+                <span>{value}</span>
+              )
           };
         else
           return {
             label: `SPGL ${item?.indicator} Balance`,
             key: `${item?.indicator}Balance`,
             value: item?.balance,
-            className: 'text-end'
+            className: 'text-end',
+            render: (value, row) =>
+              value ? (
+                <button
+                  className="btn btn-outline-primary"
+                  onClick={() => handleAmountButtonClick(row)}>
+                  {value}
+                </button>
+              ) : null
           };
       }) || [];
 
@@ -183,6 +215,7 @@ const SupplierWiseBalance = () => {
     //------------------------------ Creating rows ------------------------------
     const dynamicRows = apiData?.accountWiseBalanceDetails?.map((item) => {
       const temp = {
+        ...item,
         supplierNumber: item?.accountNumber,
         supplierName: item?.accountName,
         agencyCode: item?.code
