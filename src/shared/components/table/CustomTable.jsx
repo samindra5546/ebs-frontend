@@ -106,7 +106,9 @@ export const CustomTable = ({
 
           <section className="card-body py-2 ">
             <div className="custom-tour-table-container mb-2">
-              <Table className="primary-table-bordered table-bordered">
+              <Table
+                responsive
+                className="primary-table-bordered table-bordered">
                 <TableHeader tableInstance={tableInstance} />
 
                 {isLoading ? (
@@ -119,8 +121,9 @@ export const CustomTable = ({
                   />
                 )}
               </Table>
-              { (tableInstance?.getRowModel()?.rows?.length === 0) && <EmptyTable/> }
-              
+              {tableInstance?.getRowModel()?.rows?.length === 0 && (
+                <EmptyTable />
+              )}
             </div>
 
             <CustomTablePagination
@@ -156,9 +159,7 @@ function TableLoader() {
 
 function EmptyTable() {
   return (
-    <div
-      className="d-flex justify-content-center align-items-center "
-      >
+    <div className="d-flex justify-content-center align-items-center ">
       <p className=" text-primary text-center fs-4">No data available.</p>
     </div>
   );
@@ -167,23 +168,32 @@ function EmptyTable() {
 const TableHeader = ({ tableInstance }) => {
   return (
     <thead className="thead-primary">
-      {tableInstance?.getHeaderGroups()?.map((headerGroup) => (
-        <tr key={headerGroup.id}>
-          <th scope="col" className="">
-            SL
-          </th>
-          {headerGroup?.headers?.map((header) => (
-            <th colSpan={header.colSpan} className="" key={header.id}>
-              {header.isPlaceholder
-                ? null
-                : flexRender(
-                    header.column.columnDef.header,
-                    header.getContext()
-                  )}
+      {tableInstance?.getHeaderGroups()?.map((headerGroup) => {
+        // check if this header group contains any group headers
+        const isGroupHeader = headerGroup.headers.some(
+          (header) => header.column.columnDef.columns
+        );
+
+        return (
+          <tr key={headerGroup.id} className="text-white bg-primary">
+            {/* show sl if this is not a group header row */}
+            <th scope="col" className="">
+              {!isGroupHeader && 'SL'}
             </th>
-          ))}
-        </tr>
-      ))}
+
+            {headerGroup?.headers?.map((header) => (
+              <th colSpan={header.colSpan} className="" key={header.id}>
+                {header.isPlaceholder
+                  ? null
+                  : flexRender(
+                      header.column.columnDef.header,
+                      header.getContext()
+                    )}
+              </th>
+            ))}
+          </tr>
+        );
+      })}
     </thead>
   );
 };
@@ -256,3 +266,4 @@ function TitleWithFilter({
     </section>
   );
 }
+
