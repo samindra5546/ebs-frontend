@@ -1,11 +1,12 @@
 import React, { Fragment, useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import PageTitle from '../../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../../shared/components/table/CustomTable';
 
 import {
   DownloadAction,
   EditAction,
+  RefundAction,
   TableCellLargeText,
   ViewAction
 } from '../../../../shared/components/table/CustomTableActions';
@@ -21,9 +22,6 @@ import {
   usePostFileMutation,
   usePostMutation
 } from '../../../../shared/api/Mutations';
-
-//import { yupResolver } from '@hookform/resolvers/yup';
-//import { validationSchema } from './ReservationValidation';
 import { formatDateOnly } from '../../../../utilities/dateFormatter';
 import { formatAdultCount } from '../../../../utilities/formatAdultCount';
 import { formatChildCount } from '../../../../utilities/formatChildCount';
@@ -31,25 +29,15 @@ import { ReservationModal } from './ReservationModal';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { HotelBookingDetailsModal } from './HotelBookingDetailsModal';
 import { formatAmount } from '../../../../shared/utils/numberFormat';
-
-// Map each booking status to a specific color class
-const BOOKING_STATUS_COLOR = {
-  Paid: 'badge rounded-pill bg-success',
-  Unpaid: 'badge rounded-pill bg-warning',
-  Failed: 'badge rounded-pill bg-secondary',
-  Cancelled: 'badge rounded-pill bg-danger',
-  'Cancel Requested': 'badge rounded-pill bg-info',
-  Refunded: 'badge rounded-pill bg-primary'
-};
-
-const BookingStatus = Object.freeze({
-  UNPAID: 'Unpaid',
-  PAID: 'Paid',
-  FAILED: 'Failed',
-  CANCELLED: 'Cancelled',
-  CANCEL_REQUESTED: 'Cancel Requested',
-  REFUNDED: 'Refunded'
-});
+import {
+  HOTEL_BOOKING_STATUS,
+  HOTEL_BOOKING_STATUS_CLASSES,
+  HOTEL_PAYMENT_STATUS_CLASSES,
+  HOTEL_REFUND_ROUTES,
+  HOTEL_REFUND_STATUS_CLASSES,
+  REFUND_ACTION_BUTTONS_TOOLTIP_LABEL
+} from '../../../constants/constants';
+import { showInitiateRefundAction } from '../../../utils';
 
 const ReservationListAdmin = () => {
   const [bookingData, setBookingData] = useState(null);
@@ -57,7 +45,6 @@ const ReservationListAdmin = () => {
   const [editData, setEditData] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const { page, size, setPagination } = useUrlPagination();
-  const { state } = useLocation();
   const [searchCriteria, setSearchCriteria] = useState(null);
 
   const [isDateSelected, setIsDateSelected] = useState(false);
@@ -65,16 +52,7 @@ const ReservationListAdmin = () => {
   const [inquiryDateSelected, setInquiryDateSelected] = useState(null);
   const [SearchValues, setSearchValues] = useState(null);
   const [selectedBookingId, setSelectedBookingId] = useState(null);
-
-  /*const {
-    handleSubmit: handleSearchSubmit,
-    control: searchControl,
-    reset,
-    setValue
-  } = useHookForm({
-    defaultValues: SearchValues,
-    resolver: yupResolver(validationSchema)
-  });*/
+  const navigate = useNavigate();
 
   // Mutations
   const {
@@ -101,7 +79,14 @@ const ReservationListAdmin = () => {
     );
 
   const bookingListAction = (row) => {
-    const { bookingStatus } = row.original;
+    const { bookingStatus, id, paymentStatus, currentRefundStatus } =
+      row.original;
+
+    const showRefundAction = showInitiateRefundAction({
+      bookingStatus,
+      paymentStatus,
+      refundStatus: currentRefundStatus
+    });
 
     return (
       <div className="d-flex gap-1 justify-content-start">
@@ -110,7 +95,7 @@ const ReservationListAdmin = () => {
           disabled={isBookingDetailsDataFetching}
         />
 
-        {bookingStatus && bookingStatus === BookingStatus.PAID && (
+        {bookingStatus && bookingStatus === HOTEL_BOOKING_STATUS.PAID && (
           <DownloadAction
             label="Download invoice"
             onCLick={() => handleDownloadInvoice(row.original.id)}
@@ -118,13 +103,20 @@ const ReservationListAdmin = () => {
           />
         )}
 
+        {showRefundAction && (
+          <RefundAction
+            onCLick={() => navigate(HOTEL_REFUND_ROUTES.reservationToInit(id))}
+            label={REFUND_ACTION_BUTTONS_TOOLTIP_LABEL.reservationToInit}
+          />
+        )}
+
         <EditAction onCLick={() => EditRoomRate(row.original)} />
 
-        {bookingStatus === BookingStatus.CANCEL_REQUESTED && (
+        {bookingStatus === HOTEL_BOOKING_STATUS.CANCEL_REQUESTED && (
           <CancelActionComponent data={row.original} />
         )}
 
-        {bookingStatus && bookingStatus === BookingStatus.PAID && (
+        {bookingStatus && bookingStatus === HOTEL_BOOKING_STATUS.PAID && (
           <EmailActionComponent data={row.original} />
         )}
       </div>
@@ -333,12 +325,40 @@ const ReservationListAdmin = () => {
     },
     {
       key: 'bookingStatus',
-      header: () => <span>Status</span>,
+      header: () => <span>Booking Status</span>,
       cell: (props) => {
         const bookingStatus = props.getValue();
-        const badgeClass = BOOKING_STATUS_COLOR[bookingStatus];
+        const badgeClass = HOTEL_BOOKING_STATUS_CLASSES[bookingStatus];
 
         return <span className={badgeClass}>{bookingStatus}</span>;
+      }
+    },
+    {
+      key: 'paymentStatus',
+      header: () => <span>Payment Status</span>,
+      cell: (props) => {
+        const paymentStatus = props.getValue();
+        const badgeClass = HOTEL_PAYMENT_STATUS_CLASSES[paymentStatus];
+
+        return (
+          <span className={badgeClass}>
+            {paymentStatus ? paymentStatus : 'N/A'}
+          </span>
+        );
+      }
+    },
+    {
+      key: 'currentRefundStatus',
+      header: () => <span>Refund Status</span>,
+      cell: (props) => {
+        const refundStatus = props.getValue();
+        const badgeClass = HOTEL_REFUND_STATUS_CLASSES[refundStatus];
+
+        return (
+          <span className={badgeClass}>
+            {refundStatus ? refundStatus : 'N/A'}
+          </span>
+        );
       }
     },
     {
@@ -383,6 +403,18 @@ const ReservationListAdmin = () => {
         <span>
           Gateway <br />
           Tracking ID
+        </span>
+      ),
+      cell: (props) => {
+        return <span>{props.getValue() ?? 'N/A'}</span>;
+      }
+    },
+    {
+      key: 'merchantReferenceId',
+      header: () => (
+        <span>
+          Merchant <br />
+          Reference ID
         </span>
       ),
       cell: (props) => {
@@ -453,7 +485,6 @@ const ReservationListAdmin = () => {
 
   function onSubmit(values) {
     onSubmitSearch(values);
-    //  handleSearchSubmit(onSubmitSearch)
   }
 
   const advanceSearchFields = [
