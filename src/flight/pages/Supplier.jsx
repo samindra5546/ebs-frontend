@@ -265,6 +265,10 @@ const Supplier = () => {
     setValue('airlinePreferenceType', data?.airlinePreferenceType ?? 0);
     setValue('airlines', data?.airlines);
     setValue('supplierColorCode', `${data?.supplierColorCode}`);
+    setValue(
+      'isAutoTicketForInternational',
+      data?.isAutoTicketForInternational
+    );
     setFocus('name');
     window.scrollTo({
       behavior: 'smooth',
@@ -376,21 +380,31 @@ const Supplier = () => {
       }
     },
     {
-      name: 'description',
-      label: 'Description',
-      required: true,
-      controller: TextAreaInputController,
-      inputProps: {
-        rowNumber: 2
-      }
-    },
-    {
       name: 'isActive',
       label: 'Status',
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Active',
         inactiveText: 'Inactive'
+      }
+    },
+    {
+      name: 'isAutoTicketForInternational',
+      label: 'Auto Ticket For International',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No',
+        defaultValue: false
+      }
+    },
+    {
+      name: 'description',
+      label: 'Description',
+      required: true,
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 2
       }
     }
   ];
@@ -448,6 +462,16 @@ const Supplier = () => {
       renderCell: ({ value }) => (
         <input type="color" className="" disabled value={value ?? 'N/A'} />
       )
+    },
+    {
+      field: 'isAutoTicketForInternational',
+      headerName: 'Auto Ticket For International',
+      renderCell: ({ value }) =>
+        value ? (
+          <span className="text-success">Yes</span>
+        ) : (
+          <span className="text-danger">No</span>
+        )
     },
     {
       field: 'isActive',

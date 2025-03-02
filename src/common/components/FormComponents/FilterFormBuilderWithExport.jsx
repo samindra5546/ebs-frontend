@@ -19,7 +19,7 @@ const FilterFormBuilderWithExport = ({
   validationSchema = null,
   disableExcelExport = false,
   disableCSVExport = false,
-  reportDonwloadhandler
+  reportDownloadHandler
 }) => {
   const { control, handleSubmit, reset, setValue } = useForm({
     resolver: validationSchema ? yupResolver(validationSchema) : null
@@ -36,12 +36,12 @@ const FilterFormBuilderWithExport = ({
       .join('&');
 
     if (submitter?.name === 'excel') {
-      reportDonwloadhandler('excel', searchQuery);
+      reportDownloadHandler('excel', searchQuery);
       return;
     }
 
     if (submitter?.name === 'csv') {
-      reportDonwloadhandler('csv', searchQuery);
+      reportDownloadHandler('csv', searchQuery);
       return;
     }
 

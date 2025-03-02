@@ -19,7 +19,7 @@ const ReIssueInvoiceV2 = ({
   const [convenienceFee, setConvenienceFee] = useState(0);
   const [subTotal, setSubTotal] = useState(0);
   const [grandTotal, setGrandTotal] = useState(0);
-  const [isAllChecked, setIsAllChecked] = useState(false);
+  const [isAllChecked, setIsAllChecked] = useState(true);
   const navigate = useNavigate();
   const positiveNumberSchema = yup
     .number()
@@ -43,19 +43,43 @@ const ReIssueInvoiceV2 = ({
     )
   });
 
-  const defaultValues = {
-    remarks: invoiceData?.remarks || '',
-    passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
-      bookingPassengerId: passenger.bookingPassengerId,
-      isChecked: passenger?.isChecked || false,
-      increasedBasePurchasePrice: passenger?.increasedBasePurchasePrice || '',
-      increasedTaxPurchasePrice: passenger?.increasedTaxPurchasePrice || '',
-      exemptAITTax: passenger?.exemptAITTax || '',
-      increasedMarkupAmount: passenger?.increasedMarkupAmount || '',
-      reissuePenalty: passenger?.reissuePenalty || '',
-      serviceCharge: passenger?.serviceCharge || ''
-    }))
-  };
+  const defaultValues = React.useMemo(() => {
+    if (!invoiceData) return { remarks: '', passengersInfo: [] };
+
+    setIsAllChecked(true);
+    return {
+      remarks: invoiceData?.remarks ?? '',
+      passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
+        bookingPassengerId: passenger.bookingPassengerId,
+        isChecked: passenger?.isChecked ?? false,
+        increasedBasePurchasePrice: passenger?.increasedBasePurchasePrice ?? '',
+        increasedTaxPurchasePrice: passenger?.increasedTaxPurchasePrice ?? '',
+        exemptAITTax: passenger?.exemptAITTax ?? '',
+        increasedMarkupAmount: passenger?.increasedMarkupAmount ?? '',
+        reissuePenalty: passenger?.reissuePenalty ?? '',
+        serviceCharge: passenger?.serviceCharge ?? ''
+      }))
+    };
+  }, [invoiceData]);
+
+  useEffect(() => {
+    if (invoiceData) {
+      setFormValues({
+        remarks: invoiceData?.remarks ?? '',
+        passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
+          bookingPassengerId: passenger.bookingPassengerId,
+          isChecked: passenger?.isChecked ?? false,
+          increasedBasePurchasePrice:
+            passenger?.increasedBasePurchasePrice ?? '',
+          increasedTaxPurchasePrice: passenger?.increasedTaxPurchasePrice ?? '',
+          exemptAITTax: passenger?.exemptAITTax ?? '',
+          increasedMarkupAmount: passenger?.increasedMarkupAmount ?? '',
+          reissuePenalty: passenger?.reissuePenalty ?? '',
+          serviceCharge: passenger?.serviceCharge ?? ''
+        }))
+      });
+    }
+  }, [invoiceData]);
 
   const {
     register,
@@ -259,7 +283,7 @@ const ReIssueInvoiceV2 = ({
       setFormValues(invoiceData);
     } else {
       reset({ ...defaultValues });
-      setIsAllChecked(false);
+      setIsAllChecked(true);
     }
   };
 

@@ -14,7 +14,7 @@ const FilterFormBuilder = ({
   filterButtonText = 'Filter',
   disableButtons = false,
   validationSchema = null,
-  reportDonwloadhandler,
+  reportDownloadHandler,
   submitActionButtons = [
     {
       title: filterButtonText,
@@ -37,12 +37,12 @@ const FilterFormBuilder = ({
       .join('&');
 
     if (submitter?.name === 'excel') {
-      reportDonwloadhandler('excel', searchQuery);
+      reportDownloadHandler('excel', searchQuery);
       return;
     }
 
     if (submitter?.name === 'csv') {
-      reportDonwloadhandler('csv', searchQuery);
+      reportDownloadHandler('csv', searchQuery);
       return;
     }
 

@@ -125,6 +125,8 @@ export class CrmComponentCode extends CommonComponentCode {
 
   static ViewSupportResponse = '0014';
   static AddSupportResponse = '0015';
+
+  static SupportHistory = '0016';
 }
 
 export class TourComponentCode extends CommonComponentCode {}

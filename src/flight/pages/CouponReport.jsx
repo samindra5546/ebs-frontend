@@ -12,8 +12,8 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
-import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
+import useDownloadExcelCSVFile from '../hooks/useDownloadExcelCSVFile';
 import ReportFilter from './ReportFilter';
 
 const CouponReport = () => {
@@ -27,12 +27,14 @@ const CouponReport = () => {
     setClickedRowIndex(idx);
   };
 
-  //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
-    downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetCouponReportExport?Type=${downloadType}&${searchQuery}`,
+  //download excel/CSV file handler
+  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFile();
+  const reportDownloadHandler = (downloadType, searchQuery) => {
+    downloadExcelCSVFile({
+      apiEndpoint: `/api/Report/GetCouponReportExport?Type=${downloadType}&${searchQuery}`,
       fileName: 'CouponReport',
-      type: downloadType
+      fileType: downloadType,
+      requestType: 'GET'
     });
   };
 
@@ -54,6 +56,10 @@ const CouponReport = () => {
       }
     }
   );
+
+  useEffect(() => {
+    apiUrl && mutate();
+  }, [page, size, apiUrl]);
 
   useEffect(() => {
     setClickedRowIndex(null);
@@ -96,10 +102,11 @@ const CouponReport = () => {
               <div className="card-body">
                 <ReportFilter
                   searchFields={searchFields}
-                  reportDonwloadhandler={reportDonwloadhandler}
+                  reportDownloadHandler={reportDownloadHandler}
                   apiUrl={apiUrl}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
+                  isFileDownloading={isFileDownloading}
                 />
               </div>
               {/* new filter end  */}
@@ -147,45 +154,46 @@ const CouponReport = () => {
                           <TableEmptyMessage />
                         )}
                         <tbody>
-                          {allData?.data?.data?.map((data, i) => (
-                            <Fragment key={i + 1}>
-                              <tr
-                                onClick={() => handleClick(i)}
-                                className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
-                                <td>{(page - 1) * size + (i + 1)}</td>
-                                <td>{data?.discountCode}</td>
-                                <td>{data?.couponCode}</td>
-                                <td>{data?.specialCouponCode}</td>
-                                <td className="text-end">
-                                  {data?.totalBookingDomestic}
-                                </td>
-                                <td className="text-end">
-                                  {data?.totalBookingInternational}
-                                </td>
-                                <td className="text-end">
-                                  {data?.totalBooking}
-                                </td>
-                                <td className="text-end">
-                                  {data?.totalTicketDomestic}
-                                </td>
-                                <td className="text-end">
-                                  {data?.totalTicketInternational}
-                                </td>
-                                <td className="text-end">
-                                  {data?.totalTicket}
-                                </td>
-                                <td className="text-end">
-                                  {formatNum(data?.totalDiscount)}
-                                </td>
-                                <td className="text-end">
-                                  {formatNum(data?.gmv)}
-                                </td>
-                                <td className="text-end">
-                                  {formatNum(data?.totalReceived)}
-                                </td>
-                              </tr>
-                            </Fragment>
-                          ))}
+                          {apiUrl &&
+                            allData?.data?.data?.map((data, i) => (
+                              <Fragment key={i + 1}>
+                                <tr
+                                  onClick={() => handleClick(i)}
+                                  className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
+                                  <td>{(page - 1) * size + (i + 1)}</td>
+                                  <td>{data?.discountCode}</td>
+                                  <td>{data?.couponCode}</td>
+                                  <td>{data?.specialCouponCode}</td>
+                                  <td className="text-end">
+                                    {data?.totalBookingDomestic}
+                                  </td>
+                                  <td className="text-end">
+                                    {data?.totalBookingInternational}
+                                  </td>
+                                  <td className="text-end">
+                                    {data?.totalBooking}
+                                  </td>
+                                  <td className="text-end">
+                                    {data?.totalTicketDomestic}
+                                  </td>
+                                  <td className="text-end">
+                                    {data?.totalTicketInternational}
+                                  </td>
+                                  <td className="text-end">
+                                    {data?.totalTicket}
+                                  </td>
+                                  <td className="text-end">
+                                    {formatNum(data?.totalDiscount)}
+                                  </td>
+                                  <td className="text-end">
+                                    {formatNum(data?.gmv)}
+                                  </td>
+                                  <td className="text-end">
+                                    {formatNum(data?.totalReceived)}
+                                  </td>
+                                </tr>
+                              </Fragment>
+                            ))}
                         </tbody>
                       </>
                     )}
