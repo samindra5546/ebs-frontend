@@ -100,12 +100,6 @@ const BookingReport = () => {
       name: 'bookingNumber'
     },
     {
-      name: 'userId'
-    },
-    {
-      name: 'userName'
-    },
-    {
       name: 'hotelName'
     },
     {
@@ -174,7 +168,8 @@ const BookingReport = () => {
       checkOutDate: data?.checkOutDate
         ? moment(data?.checkOutDate).format('YYYY-MM-DD')
         : '',
-      email: data?.email ? data.email.trim() : null
+      email: data?.email ? data.email.trim() : null,
+      contactNo: data?.contactNo ? data.contactNo.trim() : null
     };
 
     if (submitter?.name === 'excel') {
