@@ -100,12 +100,6 @@ const BookingReport = () => {
       name: 'bookingNumber'
     },
     {
-      name: 'userId'
-    },
-    {
-      name: 'userName'
-    },
-    {
       name: 'hotelName'
     },
     {
