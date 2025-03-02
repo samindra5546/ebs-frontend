@@ -8,9 +8,12 @@ import CommonInputFields from '../../../components/common/CommonInputFields';
 import useGET from '../../../hooks/use-get.hook';
 import { isEmptyObject } from '../../../utils/commonFunc';
 import formatDate from '../../../utils/formatDate';
+import { useLocation } from 'react-router-dom';
 
-const GeneralFilters = ({ sections, setFields }) => {
+const GeneralFilters = ({ sections, setFields, filteringParams }) => {
   // const [showModal, setShowModal] = useState(false);
+  const location = useLocation();
+  const { pathname } = location || {};
 
   const generateValidationSchema = (sections) => {
     const schemaFields = {};
@@ -90,6 +93,82 @@ const GeneralFilters = ({ sections, setFields }) => {
     defaultValues: initialValues,
     values: initialValues
   });
+
+  const filterSelectedOptions = (array) => {
+    return array.map((field) => {
+      const selectedOptions = field?.options?.filter(
+        (option) => option?.isSelected === true
+      );
+
+      // If there are no selected options
+      const optionsToReturn =
+        selectedOptions?.length === 0 ? field.options : selectedOptions;
+
+      return {
+        ...field,
+        options: optionsToReturn
+      };
+    });
+  };
+
+  const mapObjectToOptions = (array, obj) => {
+    return array?.map((field) => {
+      const selectedValues = obj[field.name] || [];
+
+      const updatedOptions = field?.options?.map((option) => ({
+        ...option,
+        isSelected: selectedValues.includes(option?.value)
+      }));
+
+      return {
+        ...field,
+        options: updatedOptions
+      };
+    });
+  };
+
+  const mapOptionsToObject = (inputObj, array) => {
+    return array?.reduce((result, field) => {
+      const fieldName = field?.name;
+      const selectedValues = inputObj[fieldName] || [];
+
+      const updatedOptions = field?.options?.map((option) => ({
+        ...option,
+        isSelected: selectedValues?.includes(option.value)
+      }));
+
+      result[fieldName] = updatedOptions;
+
+      return result;
+    }, {});
+  };
+
+  useEffect(() => {
+    if (!filteringParams) return;
+
+    const multiSelectDropdownFields = sections
+      ?.flatMap((section) => section?.fields)
+      ?.filter((field) => field?.type === 'searchableMultiselectDropdown');
+
+    // console.log(multiSelectDropdownFields);
+    // console.log('Filtering Params:', filteringParams);
+
+    const preSelectedOptions = filterSelectedOptions(
+      mapObjectToOptions(multiSelectDropdownFields, filteringParams)
+    );
+
+    const transformedFilteringParams = {
+      ...filteringParams,
+      ...mapOptionsToObject(filteringParams, preSelectedOptions)
+    };
+
+    if (filteringParams) {
+      reset({
+        ...initialValues,
+        ...transformedFilteringParams
+      });
+    }
+  }, [filteringParams]);
 
   const fromDate = watch('fromDate');
   const toDate = watch('toDate');
@@ -185,7 +264,11 @@ const GeneralFilters = ({ sections, setFields }) => {
   //   // console.log(field);
   // };
 
-  const { data: AccountDropDown } = useGET(API.DROPDOWN_ACCOUNT, {});
+  const { data: AccountDropDown } = useGET(
+    API.DROPDOWN_ACCOUNT,
+    {},
+    pathname === '/bank-ledger'
+  );
   const BranchWiseAccountList =
     AccountDropDown?.data?.length > 0
       ? AccountDropDown?.data?.map((acc) => ({
@@ -305,7 +388,8 @@ const GeneralFilters = ({ sections, setFields }) => {
             type="reset"
             className="btn btn-danger mt-2"
             onClick={handleFormReset}
-            disabled={!isDirty}>
+            // disabled={!isDirty}
+          >
             Clear
           </button>
 
@@ -313,7 +397,8 @@ const GeneralFilters = ({ sections, setFields }) => {
             type="submit"
             variant="primary"
             className="mt-2"
-            disabled={!isDirty}>
+            // disabled={!isDirty}
+          >
             Preview
           </Button>
         </div>

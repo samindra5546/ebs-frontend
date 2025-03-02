@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -16,8 +16,13 @@ import amountFormatter from '../../utils/other-text';
 import GeneralFilters from './FilterComponents/GeneralFilters';
 import { isEmptyObject } from '../../utils/commonFunc';
 import formatDate from '../../utils/formatDate';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const SupplierWiseBalance = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const hostFilterParams = location.state?.hostFilterParams;
+
   const { REPORT_TITLE_TXT, SUPPLIER_BAL_TXT } = BREADCRUMB_TEXT.report;
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
@@ -123,22 +128,35 @@ const SupplierWiseBalance = () => {
     }
   ];
 
-  const handleAmountButtonClick = (item) => {
+  const handleAmountButtonClick = (item, indicator) => {
+    const indicatorID = item?.indicatorWiseBalances?.find(
+      (item) => item?.indicator === indicator
+    )?.glIndicatorId;
+
     const formData = {
-      pageNumber: 1,
-      pageSize: 1,
-      supplierId: 0,
-      documentTypeIds: [0],
-      indicatorIds: [0],
-      fromDate: '2025-02-27T11:48:47.284Z',
-      toDate: '2025-02-27T11:48:47.284Z'
+      supplierId: item?.accountId,
+      supplierName: item?.accountName,
+      accountNumber: item?.accountNumber,
+      documentTypeIds: [],
+      indicatorIds: [indicatorID],
+      fromDate: formatDate(fromDate.current),
+      toDate: params?.toDate
     };
-    console.log(formData);
-    console.log(item);
+
+    navigate('/supplier-ledger', {
+      state: {
+        filteringParams: formData,
+        hostFilterParams: params
+      }
+    });
+
+    // console.log(formData);
   };
 
+  const fromDate = useRef(null);
   const onSuccess = (message, data) => {
     const apiData = data?.data;
+    fromDate.current = data?.data?.fromDate;
 
     //------------------------------ page total calculation ------------------------------
     const dynamicPageTotal =
@@ -172,17 +190,19 @@ const SupplierWiseBalance = () => {
     ];
     const dynamicColumns =
       apiData?.grandTotalBalance?.map((item) => {
-        if (item?.indicator === 'F')
+        if (!item?.isSpGl)
           return {
             label: 'Balance',
             key: 'balance',
             value: item?.balance,
             className: 'text-end',
             render: (value, row) =>
-              value ? (
+              value !== '-' ? (
                 <button
                   className="btn btn-outline-primary"
-                  onClick={() => handleAmountButtonClick(row)}>
+                  onClick={() =>
+                    handleAmountButtonClick(row, `${item?.indicator}`)
+                  }>
                   {value}
                 </button>
               ) : (
@@ -196,13 +216,17 @@ const SupplierWiseBalance = () => {
             value: item?.balance,
             className: 'text-end',
             render: (value, row) =>
-              value ? (
+              value !== '-' ? (
                 <button
                   className="btn btn-outline-primary"
-                  onClick={() => handleAmountButtonClick(row)}>
+                  onClick={() =>
+                    handleAmountButtonClick(row, `${item?.indicator}`)
+                  }>
                   {value}
                 </button>
-              ) : null
+              ) : (
+                <span>{value}</span>
+              )
           };
       }) || [];
 
@@ -223,7 +247,7 @@ const SupplierWiseBalance = () => {
 
       if (item?.indicatorWiseBalances?.length > 0) {
         item.indicatorWiseBalances.forEach((itemBalance) => {
-          if (itemBalance?.indicator === 'F') {
+          if (!itemBalance?.isSpGl) {
             temp.balance = displayAmount(itemBalance?.balance);
           } else {
             temp[`${itemBalance?.indicator}Balance`] = displayAmount(
@@ -258,9 +282,12 @@ const SupplierWiseBalance = () => {
   };
 
   useEffect(() => {
-    // console.log(params);
     if (!isEmptyObject(params)) filterPageWith(params);
   }, [params]);
+
+  useEffect(() => {
+    if (!isEmptyObject(hostFilterParams)) setParams(hostFilterParams);
+  }, [hostFilterParams]);
 
   const setQuery = (searchParam) => {
     const { tillDate = '', accountIds = [], indicatorIds = [] } = searchParam;

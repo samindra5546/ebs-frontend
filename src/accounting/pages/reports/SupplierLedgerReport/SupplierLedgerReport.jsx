@@ -13,6 +13,7 @@ import { postingKeyTypes } from '../../../utils/constants';
 import GeneralFilters from '../FilterComponents/GeneralFilters';
 import SupplierLedgerReportPreview from './SupplierLedgerReportPreview';
 import { isEmptyObject } from '../../../utils/commonFunc';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const {
   report: { SUP_LEDGER_TXT, SUP_LEDGER_FILTER_TXT, SUP_LEDGER_PREVIEW_TXT },
@@ -24,12 +25,10 @@ const SupplierLedgerReport = () => {
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
-  useEffect(() => {
-    if (!isEmptyObject(params)) {
-      setIsAccordion0Open(false);
-      setIsAccordion1Open(true);
-    }
-  }, [params]);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const filteringParams = location.state?.filteringParams;
+  const hostFilterParams = location.state?.hostFilterParams;
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -151,12 +150,41 @@ const SupplierLedgerReport = () => {
     }
   ];
 
+  useEffect(() => {
+    if (!isEmptyObject(params)) {
+      setIsAccordion0Open(false);
+      setIsAccordion1Open(true);
+    }
+  }, [params]);
+
+  useEffect(() => {
+    if (!isEmptyObject(filteringParams)) {
+      const transformedFilteringParams = {
+        ...filteringParams,
+        documentTypeIds: documentTypesList,
+        indicatorIds: TransactionTypeDropDown?.filter(
+          (item) => item?.value === filteringParams?.indicatorIds[0]
+        )
+      };
+      setParams(transformedFilteringParams);
+    }
+  }, [filteringParams]);
+
   return (
     <div>
       <PageTitle
         activeMenu={SUP_LEDGER_TXT}
         motherMenu={TITLE_TEXT}
         pageContent={SUP_LEDGER_TXT}
+        {...(!isEmptyObject(hostFilterParams) && {
+          isBack: true,
+          isBackCallback: () =>
+            navigate('/supplier-wise-balance', {
+              state: {
+                hostFilterParams
+              }
+            })
+        })}
       />
 
       <div className="row">
@@ -171,6 +199,7 @@ const SupplierLedgerReport = () => {
                   <GeneralFilters
                     sections={filterSection}
                     setFields={setParams}
+                    filteringParams={filteringParams}
                   />
                 </AccordionBody>
               </AccordionItem>
