@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState
-} from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -13,17 +7,22 @@ import {
 } from 'react-bootstrap';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import CustomerOrSupplierBalance from './FilterComponents/CustomerOrSupplierBalance';
 import { postingKeyTypes } from '../../utils/constants';
-import { getCurrentDate } from '../../../utilities/dateFormatter';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import CommonTable from '../../components/common/CommonTable';
-import formatDate from '../../utils/formatDate';
 import amountFormatter from '../../utils/other-text';
+import GeneralFilters from './FilterComponents/GeneralFilters';
+import { isEmptyObject } from '../../utils/commonFunc';
+import formatDate from '../../utils/formatDate';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const SupplierWiseBalance = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const hostFilterParams = location.state?.hostFilterParams;
+
   const { REPORT_TITLE_TXT, SUPPLIER_BAL_TXT } = BREADCRUMB_TEXT.report;
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
@@ -31,8 +30,14 @@ const SupplierWiseBalance = () => {
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+  const [params, setParams] = useState({});
 
-  const [tableColumn, setTableColumn] = useState([]);
+  const [tableColumn, setTableColumn] = useState([
+    { label: 'Supplier Number', key: 'supplierNumber', value: '' },
+    { label: 'Supplier Name', key: 'supplierName', value: '' },
+    { label: 'Agency Code', key: 'agencyCode', value: '' }
+  ]);
+
   const [pageTotal, setPageTotal] = useState([]);
   const [tableRows, setTableRows] = useState({
     data: [],
@@ -73,37 +78,85 @@ const SupplierWiseBalance = () => {
     );
   }, [spglDropDown]);
 
-  const fields = useMemo(
-    () => [
-      {
-        type: 'multiselectDropdown',
-        name: 'indicatorIds',
-        label: 'Transaction Type',
-        dataLabel: 'name',
-        dataValue: 'id',
-        options: TransactionTypeDropDown
-      },
-      {
-        label: 'To Date',
-        name: 'toDate',
-        type: 'datePicker',
-        isRequired: true
-      },
-      {
-        type: 'multiselectDropdown',
-        name: 'accountIds',
-        label: 'Suppliers',
-        dataLabel: 'name',
-        dataValue: 'id',
-        options: SuppliersDropDown,
-        isRequired: true
-      }
-    ],
-    [TransactionTypeDropDown, SuppliersDropDown]
-  );
+  const filterSection = [
+    {
+      id: 1,
+      name: 'generalInfo',
+      title: 'General Selection',
+      showLegend: false,
+      fields: [
+        {
+          type: 'searchableMultiselectDropdown',
+          name: 'indicatorIds',
+          label: 'Transaction Type',
+          required: true,
+          options: TransactionTypeDropDown,
+          floatingLabel: true
+        }
+      ]
+    },
+    {
+      id: 2,
+      name: 'generalInfo2',
+      title: 'General Selection',
+      showLegend: false,
+      fields: [
+        {
+          label: 'To Date',
+          name: 'tillDate',
+          type: 'datePicker',
+          required: true,
+          floatingLabel: true
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: 'generalInfo3',
+      title: 'General Selection',
+      showLegend: false,
+      fields: [
+        {
+          type: 'searchableMultiselectDropdown',
+          name: 'accountIds',
+          label: 'Suppliers',
+          options: SuppliersDropDown,
+          required: true,
+          floatingLabel: true
+        }
+      ]
+    }
+  ];
 
+  const handleAmountButtonClick = (item, indicator) => {
+    const indicatorID = item?.indicatorWiseBalances?.find(
+      (item) => item?.indicator === indicator
+    )?.glIndicatorId;
+
+    const formData = {
+      supplierId: item?.accountId,
+      supplierName: item?.accountName,
+      accountNumber: item?.accountNumber,
+      documentTypeIds: [],
+      indicatorIds: [indicatorID],
+      fromDate: formatDate(fromDate.current),
+      toDate: params?.toDate
+    };
+
+    navigate('/supplier-ledger', {
+      state: {
+        filteringParams: formData,
+        hostFilterParams: params
+      }
+    });
+
+    // console.log(formData);
+  };
+
+  const fromDate = useRef(null);
   const onSuccess = (message, data) => {
     const apiData = data?.data;
+    fromDate.current = data?.data?.fromDate;
 
     //------------------------------ page total calculation ------------------------------
     const dynamicPageTotal =
@@ -137,19 +190,43 @@ const SupplierWiseBalance = () => {
     ];
     const dynamicColumns =
       apiData?.grandTotalBalance?.map((item) => {
-        if (item?.indicator === 'F')
+        if (!item?.isSpGl)
           return {
             label: 'Balance',
             key: 'balance',
             value: item?.balance,
-            className: 'text-end'
+            className: 'text-end',
+            render: (value, row) =>
+              value !== '-' ? (
+                <button
+                  className="btn btn-outline-primary"
+                  onClick={() =>
+                    handleAmountButtonClick(row, `${item?.indicator}`)
+                  }>
+                  {value}
+                </button>
+              ) : (
+                <span>{value}</span>
+              )
           };
         else
           return {
             label: `SPGL ${item?.indicator} Balance`,
             key: `${item?.indicator}Balance`,
             value: item?.balance,
-            className: 'text-end'
+            className: 'text-end',
+            render: (value, row) =>
+              value !== '-' ? (
+                <button
+                  className="btn btn-outline-primary"
+                  onClick={() =>
+                    handleAmountButtonClick(row, `${item?.indicator}`)
+                  }>
+                  {value}
+                </button>
+              ) : (
+                <span>{value}</span>
+              )
           };
       }) || [];
 
@@ -162,6 +239,7 @@ const SupplierWiseBalance = () => {
     //------------------------------ Creating rows ------------------------------
     const dynamicRows = apiData?.accountWiseBalanceDetails?.map((item) => {
       const temp = {
+        ...item,
         supplierNumber: item?.accountNumber,
         supplierName: item?.accountName,
         agencyCode: item?.code
@@ -169,7 +247,7 @@ const SupplierWiseBalance = () => {
 
       if (item?.indicatorWiseBalances?.length > 0) {
         item.indicatorWiseBalances.forEach((itemBalance) => {
-          if (itemBalance?.indicator === 'F') {
+          if (!itemBalance?.isSpGl) {
             temp.balance = displayAmount(itemBalance?.balance);
           } else {
             temp[`${itemBalance?.indicator}Balance`] = displayAmount(
@@ -203,57 +281,37 @@ const SupplierWiseBalance = () => {
     return amount > 0 ? formattedAmount : `(${formattedAmount})`;
   };
 
-  const initialRender = useRef(true);
-
-  const initialReqParam = useMemo(
-    () => ({
-      indicatorIds: TransactionTypeDropDown.map((item) => item.value),
-      accountIds: SuppliersDropDown.map((item) => item.value),
-      toDate: formatDate(getCurrentDate()),
-      pageSize: size,
-      pageNumber: page
-    }),
-    [TransactionTypeDropDown, SuppliersDropDown, size, page]
-  );
-
-  const initialValuesRef = useRef(initialReqParam);
-  const [initialValues, setInitialValues] = useState(initialValuesRef.current);
+  useEffect(() => {
+    if (!isEmptyObject(params)) filterPageWith(params);
+  }, [params]);
 
   useEffect(() => {
-    if (initialRender.current) {
-      initialRender.current = false;
-      return; // Skip the first effect call
-    }
+    if (!isEmptyObject(hostFilterParams)) setParams(hostFilterParams);
+  }, [hostFilterParams]);
 
-    // setIsAccordion0Open(false);
-    // setIsAccordion1Open(true);
+  const setQuery = (searchParam) => {
+    const { tillDate = '', accountIds = [], indicatorIds = [] } = searchParam;
 
-    const newValues = {
-      indicatorIds: TransactionTypeDropDown.map((item) => item.value),
-      accountIds: SuppliersDropDown.map((item) => item.value),
-      toDate: formatDate(getCurrentDate()),
+    const formData = {
+      toDate: formatDate(tillDate),
+      accountIds: accountIds?.map((item) => item.value),
+      indicatorIds: indicatorIds?.map((item) => item.value),
       pageSize: size,
       pageNumber: page
     };
 
-    // if (
-    //   JSON.stringify(initialValuesRef.current) !== JSON.stringify(newValues)
-    // ) {
+    setParams(formData);
+  };
 
-    initialValuesRef.current = newValues;
-    filterPageWith(newValues);
-    setInitialValues(newValues);
-    // }
-  }, [SuppliersDropDown, size, page]);
+  const handlePageChange = (pageNumber) => {
+    setParams((prev) => ({ ...prev, pageNumber: pageNumber }));
+    setPage(pageNumber);
+  };
 
-  const setQuery = useCallback(
-    (searchParam) => {
-      filterPageWith({ ...searchParam, pageSize: size, pageNumber: page });
-      setIsAccordion0Open(false);
-      setIsAccordion1Open(true);
-    },
-    [size, page]
-  );
+  const handlePageSizeChange = (pageSize) => {
+    setParams((prev) => ({ ...prev, pageSize: pageSize }));
+    setSize(pageSize);
+  };
 
   return (
     <>
@@ -271,10 +329,9 @@ const SupplierWiseBalance = () => {
                   <span className="fs-5 fw-bold">{titleText} Filters</span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <CustomerOrSupplierBalance
-                    fields={fields}
-                    initialValues={initialValues}
-                    setQuery={setQuery}
+                  <GeneralFilters
+                    sections={filterSection}
+                    setFields={setQuery}
                   />
                 </AccordionBody>
               </AccordionItem>
@@ -333,14 +390,14 @@ const SupplierWiseBalance = () => {
                       data={tableRows}
                       isLoading={dataLoading}
                       page={page}
-                      setPage={setPage}
+                      setPage={handlePageChange}
                       size={size}
-                      setSize={setSize}>
+                      setSize={handlePageSizeChange}>
                       {tableRows?.data?.length > 0 && (
                         <>
                           <tr>
                             <td className="text-end" colSpan="4">
-                              Total :
+                              Sub Total :
                             </td>
                             {pageTotal?.map((heading, colIndex) =>
                               heading?.className === 'text-end' ? (
