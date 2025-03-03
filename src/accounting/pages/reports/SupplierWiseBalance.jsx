@@ -156,12 +156,12 @@ const SupplierWiseBalance = () => {
   const fromDate = useRef(null);
   const onSuccess = (message, data) => {
     const apiData = data?.data;
-    fromDate.current = data?.data?.fromDate;
+    fromDate.current = data?.data?.fromDate || '';
 
     //------------------------------ page total calculation ------------------------------
     const dynamicPageTotal =
       apiData?.pageWiseBalance?.map((item) => {
-        if (item?.indicator === 'E')
+        if (!item?.isSpGl)
           return {
             label: 'Balance',
             key: 'balance',
@@ -332,6 +332,12 @@ const SupplierWiseBalance = () => {
                   <GeneralFilters
                     sections={filterSection}
                     setFields={setQuery}
+                    {...(!isEmptyObject(hostFilterParams) && {
+                      filteringParams: {
+                        ...hostFilterParams,
+                        tillDate: hostFilterParams?.toDate || ''
+                      }
+                    })}
                   />
                 </AccordionBody>
               </AccordionItem>

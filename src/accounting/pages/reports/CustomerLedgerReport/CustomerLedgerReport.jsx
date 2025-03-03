@@ -21,21 +21,14 @@ const {
 } = BREADCRUMB_TEXT;
 
 const CustomerLedgerReport = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const filteringParams = location.state?.filteringParams;
-  const hostFilterParams = location.state?.hostFilterParams;
-
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
-  useEffect(() => {
-    if (!isEmptyObject(params)) {
-      setIsAccordion0Open(false);
-      setIsAccordion1Open(true);
-    }
-  }, [params]);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const filteringParams = location.state?.filteringParams;
+  const hostFilterParams = location.state?.hostFilterParams;
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -161,6 +154,26 @@ const CustomerLedgerReport = () => {
     }
   ];
 
+  useEffect(() => {
+    if (!isEmptyObject(params)) {
+      setIsAccordion0Open(false);
+      setIsAccordion1Open(true);
+    }
+  }, [params]);
+
+  useEffect(() => {
+    if (!isEmptyObject(filteringParams)) {
+      const transformedFilteringParams = {
+        ...filteringParams,
+        documentTypeIds: documentTypesList,
+        indicatorIds: TransactionTypeDropDown?.filter(
+          (item) => item?.value === filteringParams?.indicatorIds[0]
+        )
+      };
+      setParams(transformedFilteringParams);
+    }
+  }, [filteringParams]);
+
   return (
     <div>
       <PageTitle
@@ -170,7 +183,7 @@ const CustomerLedgerReport = () => {
         {...(!isEmptyObject(hostFilterParams) && {
           isBack: true,
           isBackCallback: () =>
-            navigate('/supplier-wise-balance', {
+            navigate('/customer-wise-balance', {
               state: {
                 hostFilterParams
               }
@@ -190,6 +203,7 @@ const CustomerLedgerReport = () => {
                   <GeneralFilters
                     sections={filterSection}
                     setFields={setParams}
+                    filteringParams={filteringParams}
                   />
                 </AccordionBody>
               </AccordionItem>
