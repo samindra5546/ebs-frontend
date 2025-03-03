@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
@@ -17,8 +17,13 @@ import usePost from '../../hooks/use-post.hook';
 import useLoadingToast from '../../utils/useLoadingToast';
 import GeneralFilters from './FilterComponents/GeneralFilters';
 import { isEmptyObject } from '../../utils/commonFunc';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const CustomerWiseBalance = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const hostFilterParams = location.state?.hostFilterParams;
+
   const { REPORT_TITLE_TXT, CUSTOMER_BAL_TXT } = BREADCRUMB_TEXT.report;
   const { isLoading, startLoading, stopLoading } = useLoadingToast();
 
@@ -56,7 +61,7 @@ const CustomerWiseBalance = () => {
   const { data: CustomersList } = useGET(API.CUSTOMER_DD);
   const CustomersDropDown = useMemo(() => {
     return (
-      CustomersList?.data?.map((item) => ({
+      CustomersList?.data?.slice(0, 10)?.map((item) => ({
         label: `${item?.name} (${item?.code})`,
         value: item?.id
       })) ?? []
@@ -125,13 +130,38 @@ const CustomerWiseBalance = () => {
     }
   ];
 
+  const handleAmountButtonClick = (item, indicator) => {
+    const indicatorID = item?.indicatorWiseBalances?.find(
+      (item) => item?.indicator === indicator
+    )?.glIndicatorId;
+
+    const formData = {
+      customerId: item?.accountId,
+      customerName: item?.accountName,
+      customerNumber: item?.accountNumber,
+      documentTypeIds: [],
+      indicatorIds: [indicatorID],
+      fromDate: formatDate(fromDate.current),
+      toDate: params?.toDate
+    };
+
+    navigate('/customer-ledger', {
+      state: {
+        filteringParams: formData,
+        hostFilterParams: params
+      }
+    });
+  };
+
+  const fromDate = useRef(null);
   const onSuccess = (message, data) => {
     const apiData = data?.data;
+    fromDate.current = data?.data?.fromDate || '';
 
     //------------------------------ page total calculation ------------------------------
     const dynamicPageTotal =
       apiData?.pageWiseBalance?.map((item) => {
-        if (item?.indicator === 'F')
+        if (!item?.isSpGl)
           return {
             label: 'Balance',
             key: 'balance',
@@ -160,19 +190,43 @@ const CustomerWiseBalance = () => {
     ];
     const dynamicColumns =
       apiData?.grandTotalBalance?.map((item) => {
-        if (item?.indicator === 'F')
+        if (!item?.isSpGl)
           return {
             label: 'Balance',
             key: 'balance',
             value: item?.balance,
-            className: 'text-end'
+            className: 'text-end',
+            render: (value, row) =>
+              value !== '-' ? (
+                <button
+                  className="btn btn-outline-primary"
+                  onClick={() =>
+                    handleAmountButtonClick(row, `${item?.indicator}`)
+                  }>
+                  {value}
+                </button>
+              ) : (
+                <span>{value}</span>
+              )
           };
         else
           return {
             label: `SPGL ${item?.indicator} Balance`,
             key: `${item?.indicator}Balance`,
             value: item?.balance,
-            className: 'text-end'
+            className: 'text-end',
+            render: (value, row) =>
+              value !== '-' ? (
+                <button
+                  className="btn btn-outline-primary"
+                  onClick={() =>
+                    handleAmountButtonClick(row, `${item?.indicator}`)
+                  }>
+                  {value}
+                </button>
+              ) : (
+                <span>{value}</span>
+              )
           };
       }) || [];
 
@@ -185,6 +239,7 @@ const CustomerWiseBalance = () => {
     //------------------------------ Creating rows ------------------------------
     const dynamicRows = apiData?.accountWiseBalanceDetails?.map((item) => {
       const temp = {
+        ...item,
         customerNumber: item?.accountNumber,
         customerName: item?.accountName,
         agencyCode: item?.code
@@ -209,7 +264,7 @@ const CustomerWiseBalance = () => {
       totalPages: data?.totalPages || 1
     });
 
-    stopLoading();
+    // stopLoading();
     setIsAccordion0Open(false);
     setIsAccordion1Open(true);
   };
@@ -228,9 +283,12 @@ const CustomerWiseBalance = () => {
   };
 
   useEffect(() => {
-    // console.log(params);
     if (!isEmptyObject(params)) filterPageWith(params);
   }, [params]);
+
+  useEffect(() => {
+    if (!isEmptyObject(hostFilterParams)) setParams(hostFilterParams);
+  }, [hostFilterParams]);
 
   const setQuery = (searchParam) => {
     const { tillDate = '', accountIds = [], indicatorIds = [] } = searchParam;
@@ -243,8 +301,6 @@ const CustomerWiseBalance = () => {
       pageNumber: page
     };
 
-    setIsAccordion0Open(false);
-    setIsAccordion1Open(true);
     setParams(formData);
   };
 
@@ -277,6 +333,12 @@ const CustomerWiseBalance = () => {
                   <GeneralFilters
                     sections={filterSection}
                     setFields={setQuery}
+                    {...(!isEmptyObject(hostFilterParams) && {
+                      filteringParams: {
+                        ...hostFilterParams,
+                        tillDate: hostFilterParams?.toDate || ''
+                      }
+                    })}
                   />
                 </AccordionBody>
               </AccordionItem>
