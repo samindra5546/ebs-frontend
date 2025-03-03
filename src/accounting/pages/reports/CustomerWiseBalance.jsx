@@ -61,7 +61,8 @@ const CustomerWiseBalance = () => {
   const { data: CustomersList } = useGET(API.CUSTOMER_DD);
   const CustomersDropDown = useMemo(() => {
     return (
-      CustomersList?.data?.slice(0, 10)?.map((item) => ({
+      CustomersList?.data?.map((item) => ({
+        // CustomersList?.data?.slice(0, 10)?.map((item) => ({
         label: `${item?.name} (${item?.code})`,
         value: item?.id
       })) ?? []
