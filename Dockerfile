@@ -1,16 +1,22 @@
-# Build stage
-FROM node:20-alpine AS builder
+FROM node:20.10.0-alpine
+# Set the working directory to /app
 WORKDIR /app
-COPY package.json ./
-RUN yarn --no-lockfile
+
+# Copy package.json and package-lock.json to /app
 COPY . .
-RUN yarn build
+# Install dependencies
 
-# Run stage
-FROM nginx:alpine
-COPY --from=builder /app/build /usr/share/nginx/html
+RUN npm install -f
 
-RUN echo 'server { listen 3000; server_name _; root /usr/share/nginx/html; index index.html; location / { try_files $uri $uri/ /index.html; } }' > /etc/nginx/conf.d/default.conf
+# Copy the remaining app files to /app
+#COPY . .
+# Build the app
+RUN npm run build
 
+RUN npm i -g serve
+
+# Expose port 3000 for the container
 EXPOSE 3000
-CMD ["nginx", "-g", "daemon off;"]
+
+# Start the app
+CMD ["serve","-s","build"]
