@@ -11,7 +11,7 @@ build:
     stage: build_stage
     script:
         # - cp $Dockerfile_Path $CI_PROJECT_DIR 
-        - cd /opt/first-trip-ota-b2c-admin-frontend 
+        # - cd /opt/first-trip-ota-b2c-admin-frontend 
         - docker build -t $Image_Name:"$TAG" .
     tags:
         - b2c-deployment-dev
