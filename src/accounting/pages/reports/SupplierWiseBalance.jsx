@@ -324,8 +324,6 @@ const SupplierWiseBalance = () => {
     setSize(pageSize);
   };
 
-  const exportTitle = 'Supplier Wise Balance Report';
-
   const getTotalRows = (columnsArr, totalsArr) => {
     const keys1 = columnsArr?.map((item) => item.key);
     const keys2 = totalsArr?.map((item) => item.key);
@@ -484,7 +482,7 @@ const SupplierWiseBalance = () => {
         }
       ]
     },
-    exportTitle
+    titleText
   );
 
   const printPDF = (content, fileName) => {
@@ -545,7 +543,7 @@ const SupplierWiseBalance = () => {
                     {!isEmptyObject(params) && (
                       <CommonTooltip text={'PDF'}>
                         <button
-                          onClick={() => printPDF(docDef, exportTitle)}
+                          onClick={() => printPDF(docDef, titleText)}
                           className={`btn btn-success shadow sharp me-1`}
                           disabled={dataLoading}>
                           <BsFiletypePdf className="fs-3" />
