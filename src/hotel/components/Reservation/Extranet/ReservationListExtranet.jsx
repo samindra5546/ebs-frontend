@@ -7,13 +7,17 @@ import {
   DownloadAction,
   EditAction,
   RefundAction,
+  ReTrySalesTransactionAction,
   TableCellLargeText,
   ViewAction
 } from '../../../../shared/components/table/CustomTableActions';
 
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../../shared/hooks/useUrlPagination';
-import { dateFormatterWithShortMonth } from '../../../../shared/utils/dateFormatter';
+import {
+  dateFormatterWithShortMonth,
+  formatDateTimeWithShortMonthYear
+} from '../../../../shared/utils/dateFormatter';
 import { CancelActionComponent } from './CancelActionComponent';
 import { EmailActionComponent } from './EmailActionComponent';
 
@@ -37,7 +41,10 @@ import {
   HOTEL_REFUND_STATUS_CLASSES,
   REFUND_ACTION_BUTTONS_TOOLTIP_LABEL
 } from '../../../constants/constants';
-import { showInitiateRefundAction } from '../../../utils';
+import {
+  showHotelSalesTransactionAction,
+  showInitiateRefundAction
+} from '../../../utils';
 
 const ReservationListAdmin = () => {
   const [bookingData, setBookingData] = useState(null);
@@ -48,8 +55,6 @@ const ReservationListAdmin = () => {
   const [searchCriteria, setSearchCriteria] = useState(null);
 
   const [isDateSelected, setIsDateSelected] = useState(false);
-  const [bookingDateSelected, setBookingDateSelected] = useState(null);
-  const [inquiryDateSelected, setInquiryDateSelected] = useState(null);
   const [SearchValues, setSearchValues] = useState(null);
   const [selectedBookingId, setSelectedBookingId] = useState(null);
   const [selectedReservationId, setSelectedReservationId] = useState(null);
@@ -92,13 +97,23 @@ const ReservationListAdmin = () => {
   );
 
   const bookingListAction = (row) => {
-    const { bookingStatus, id, paymentStatus, currentRefundStatus } =
-      row.original;
+    const {
+      bookingStatus,
+      id,
+      paymentStatus,
+      currentRefundStatus,
+      isAccountingPosted
+    } = row.original;
 
     const showRefundAction = showInitiateRefundAction({
       bookingStatus,
       paymentStatus,
       refundStatus: currentRefundStatus
+    });
+
+    const showSalesTransactionAction = showHotelSalesTransactionAction({
+      paymentStatus,
+      isAccountingPosted
     });
 
     return (
@@ -134,6 +149,13 @@ const ReservationListAdmin = () => {
 
         {bookingStatus && bookingStatus === HOTEL_BOOKING_STATUS.PAID && (
           <EmailActionComponent data={row.original} />
+        )}
+
+        {showSalesTransactionAction && (
+          <ReTrySalesTransactionAction
+            apiEndpoint={`bookings/${id}/accounting/sales`}
+            onRefetch={fetchSearchResults}
+          />
         )}
       </div>
     );
@@ -449,6 +471,49 @@ const ReservationListAdmin = () => {
       }
     },
     {
+      key: 'cancellation',
+      header: () => <span>Cancellation Period</span>,
+      cell: (props) => {
+        const { cancellationDate = null, cancellationToCheckInDateGap = null } =
+          props.row.original;
+
+        return (
+          <div>
+            {cancellationDate ? (
+              <>
+                <OverlayTrigger
+                  placement="top"
+                  overlay={
+                    <Tooltip placement="top">Cancellation Date</Tooltip>
+                  }>
+                  <time className="lh-base" dateTime={cancellationDate}>
+                    {formatDateTimeWithShortMonthYear(cancellationDate)}
+                  </time>
+                </OverlayTrigger>
+
+                {cancellationToCheckInDateGap && (
+                  <OverlayTrigger
+                    placement="top"
+                    overlay={
+                      <Tooltip placement="top">
+                        Time gap between cancellation and check-in. (Negative
+                        values mean cancellation is after check-in.)
+                      </Tooltip>
+                    }>
+                    <p className="m-0 lh-base text-muted">
+                      {cancellationToCheckInDateGap}
+                    </p>
+                  </OverlayTrigger>
+                )}
+              </>
+            ) : (
+              <p className="m-0 lh-base">N/A</p>
+            )}
+          </div>
+        );
+      }
+    },
+    {
       key: 'id',
       header: () => <span>Action</span>,
       cell: ({ row }) => bookingListAction(row)
@@ -564,13 +629,6 @@ const ReservationListAdmin = () => {
           }
           handler(event);
           setIsDateSelected(!!event?.target?.value);
-          if (event?.target?.value == 'false') {
-            setInquiryDateSelected(true);
-            setBookingDateSelected(false);
-          } else {
-            setInquiryDateSelected(false);
-            setBookingDateSelected(true);
-          }
         }
       }
     },

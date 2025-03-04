@@ -33,3 +33,19 @@ export function formatDateWithDay(dateString) {
   return moment(dateString).format('ddd, DD MMMM, YYYY');
 }
 
+/**
+ * Formats a given date string into a short month-year format with time in 12-hour format.
+ *
+ * @param {string} dateString - The date string to format (ISO 8601 format recommended).
+ * @returns {string | null} - The formatted date string in "DD MMM YY hh:mm:ss A" format or null if input is invalid.
+ *
+ * @example
+ * formatDateTimeWithShortMonthYear('2025-03-02T08:23:04.204');
+ * Returns: "02 Mar 25 08:23:04 AM"
+ */
+export function formatDateTimeWithShortMonthYear(dateString) {
+  if (!dateString) return null;
+
+  return moment(dateString).format('DD MMM YY hh:mm:ss A');
+}
+
