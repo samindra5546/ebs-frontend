@@ -28,6 +28,15 @@ import CustomTablePagination from './CustomTablePaginations';
  */
 
 /**
+ * @typedef {Object} PaginationProps
+ * @property {Number} page - page number
+ * @property {Number} size - size number
+ * @property {Number} total - total number
+ * @property {Function} setPage - page change setter function
+ * @property {Function} setSize - size change setter function
+ */
+
+/**
  * @component
  * @param {Object} props - Component props
  * @param {Array.<Object>} props.columns - Table columns
@@ -39,6 +48,7 @@ import CustomTablePagination from './CustomTablePaginations';
  * @param {Boolean} [props.isLoading] - Table loading indicator flag
  * @param {Boolean} [props.isHideSearch] - Table default search hide or not - default false
  * @param {Boolean} [props.isHidePagination] - Table pagination hide or not - default false
+ * @param {PaginationProps} [props.pagination] - Server pagination local instance values
  * @param {Boolean} [props.isMinimalTable] - Table design minimal or not - default false
  * @param {Boolean} [props.isNoSticky] - Table design sticky or not - default false
  *
@@ -49,6 +59,7 @@ export const CustomTable = ({
   title,
   data = [],
   serverPagination = false,
+  pagination,
   filterProps,
   onSearch,
   isLoading = false,
@@ -61,11 +72,17 @@ export const CustomTable = ({
   setIsDateSelected = () => {}
 }) => {
   const [globalFilter, setGlobalFilter] = useState('');
+  /**
+   * The custom table component use url pagination when it is server pagination.
+   * In the case of multiple tables in same page with server pagination it's extends to use local pagination.
+   */
   const {
     page: serverPage,
     size: serverSize,
-    total: serverTotal
-  } = useUrlPagination();
+    total: serverTotal,
+    setPage,
+    setSize
+  } = pagination || useUrlPagination();
 
   const tableInstance = useReactTable({
     data,
@@ -141,11 +158,16 @@ export const CustomTable = ({
             {!isHidePagination && (
               <CustomTablePagination
                 tableInstance={tableInstance}
-                dataLength={
-                  serverPagination ? serverTotal : (data?.length ?? 0)
-                }
+                dataLength={serverPagination ? serverTotal : data?.length ?? 0}
                 serverPagination={serverPagination}
                 isMinimalTable={isMinimalTable}
+                pagination={{
+                  serverPage,
+                  serverSize,
+                  serverTotal,
+                  setPage,
+                  setSize
+                }}
               />
             )}
           </section>

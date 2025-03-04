@@ -61,6 +61,11 @@ const ACTION_BTN_INIT_DATA = {
     label: 'Refund',
     iconClass: 'fas fa-retweet',
     btnClass: 'btn-primary'
+  },
+  'retry-sales-transaction': {
+    label: 'Re Try Transaction',
+    iconClass: 'fas fa-sync',
+    btnClass: 'btn-primary'
   }
 };
 
@@ -107,3 +112,4 @@ const ActionButton = ({
 };
 
 export default ActionButton;
+

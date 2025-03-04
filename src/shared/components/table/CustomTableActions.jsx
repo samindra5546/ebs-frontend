@@ -1,9 +1,11 @@
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { useDeleteMutation } from '../../api/Mutations';
+import { useDeleteMutation, usePostMutation } from '../../api/Mutations';
 import deleteConfirmation from '../../utils/swal/delete-confirmation';
 import ActionButton from '../button/ActionButton';
+import { defaultConfirmation } from '../../utils/swal';
+import { HttpStatusCode } from 'axios';
 
 export const EditAction = ({ onCLick }) => {
   return <ActionButton type="edit" onCLick={onCLick} />;
@@ -59,6 +61,53 @@ export const DownloadAction = ({ onCLick, label, disabled }) => {
       onCLick={onCLick}
       disabled={disabled}
     />
+  );
+};
+
+export const ReTrySalesTransactionAction = ({ apiEndpoint, onRefetch }) => {
+  if (!apiEndpoint) return null;
+
+  const { mutate: reTryMutate, isLoading } = usePostMutation(apiEndpoint, {
+    onSuccess: (response) => {
+      Swal.fire(
+        'Success!',
+        response?.data?.message || `Sales transaction successfully posted.`,
+        'success'
+      );
+
+      if (onRefetch) {
+        onRefetch();
+      }
+    },
+    onError: (response) => {
+      Swal.fire('Error!', response?.response?.data?.message, 'error');
+
+      // Trigger refetch if response status is 409 (Conflict) and onRefetch is provided
+      if (onRefetch && response?.response?.status === HttpStatusCode.Conflict) {
+        onRefetch();
+      }
+    },
+    isDisableToaster: true
+  });
+
+  const reTryHandler = () => {
+    defaultConfirmation({
+      text: 'This action will submit the sales transaction to the accounting service for processing.'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        reTryMutate();
+      }
+    });
+  };
+
+  return (
+    <div className="d-flex gap-1 justify-content-center ">
+      <ActionButton
+        disabled={isLoading}
+        type="retry-sales-transaction"
+        onCLick={reTryHandler}
+      />
+    </div>
   );
 };
 
@@ -246,3 +295,4 @@ export const WithToolTip = ({ text, children }) => {
     </OverlayTrigger>
   );
 };
+
