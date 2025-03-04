@@ -51,3 +51,24 @@ export function isValidUrl(url) {
   }
 }
 
+/**
+ * Determines whether to show the sales transaction action based on payment status and accounting posting status.
+ *
+ * @param {Object} params - The parameters for determining transaction visibility.
+ * @param {HOTEL_PAYMENT_STATUS} params.paymentStatus - The payment status of the transaction.
+ * @param {boolean} params.isAccountingPosted - Indicates whether the accounting entry has been posted.
+ * @returns {boolean} - Returns `true` if the sales transaction action should be shown, otherwise `false`.
+ */
+export function showHotelSalesTransactionAction({
+  paymentStatus,
+  isAccountingPosted
+}) {
+  // If the accounting entry is already posted, do not show the action.
+  if (isAccountingPosted) {
+    return false;
+  }
+
+  // Show the action only if the payment status is successful and accounting is not posted.
+  return paymentStatus === HOTEL_PAYMENT_STATUS.SUCCESS && !isAccountingPosted;
+}
+
