@@ -1,18 +1,17 @@
 import { startOfToday } from 'date-fns';
 import moment from 'moment';
 import React, { useState } from 'react';
-import { CardTitle } from 'react-bootstrap';
+import { CardTitle, Container, Row, Col, Card } from 'react-bootstrap';
 import { DateRangePicker } from 'rsuite';
 import { PropertySummary } from './PropertySummary';
+import { DestinationWiseSummary } from './DestinationWiseSummary';
 import { HotelTransactionWiseSummary } from './HotelTransactionWiseSummary';
-import { HotelBookingSummary } from './HotelBookingSummary';
 import { useGetQuery } from '../../../shared/api/Mutations';
-import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { useCallback } from 'react';
 import { debounce } from 'lodash';
+import { LuCalendarCheck, LuCalendarX } from 'react-icons/lu';
 
 export const Dashboard = () => {
-  const { page, size, setPagination } = useUrlPagination();
   const [queryData, setQueryData] = useState({
     fromDate: moment().format('YYYY-MM-DD'), // Today's date
     toDate: moment().format('YYYY-MM-DD') // Today's date
@@ -26,28 +25,6 @@ export const Dashboard = () => {
       });
     }, 500), // Delay execution by 500ms
     []
-  );
-
-  const { data: hotelData, isLoading: isLoadingHotelData } = useGetQuery(
-    ['hotelData', page, size, queryData?.fromDate, queryData?.toDate],
-    `/dashboard/hotelWiseData`,
-    {
-      onSuccess: (res) => {
-        if (res) {
-          const { content, ...rest } = res;
-          setPagination(rest);
-        }
-      },
-      onError: () => {
-        setPagination({ pageNumber: 1, pageSize: 10, totalElements: 0 });
-      }
-    },
-    {
-      fromDate: queryData?.fromDate ?? '',
-      toDate: queryData?.toDate ?? '',
-      pageNumber: page,
-      pageSize: size
-    }
   );
 
   const { data: transactionData, isLoading: isLoadingTransaction } =
@@ -74,65 +51,150 @@ export const Dashboard = () => {
     );
 
   return (
-    <div id="overview-page">
-      <div className="overview-section-card">
-        <div className="mb-3 d-flex align-items-center justify-content-between">
-          <CardTitle>Dashboard</CardTitle>
-          <DateRangePicker
-            onChange={(e) => handleDateChange(e)}
-            defaultValue={[new Date(), new Date()]}
-            cleanable={false}
-            placement="leftStart"
-            ranges={[
-              {
-                label: 'Today',
-                value: [startOfToday(), new Date()]
-              },
-              {
-                label: 'Last 7 days',
-                value: [
-                  new Date(new Date().setDate(new Date().getDate() - 6)),
-                  new Date()
-                ]
-              },
-              {
-                label: 'Last 30 days',
-                value: [
-                  new Date(new Date().setDate(new Date().getDate() - 29)),
-                  new Date()
-                ]
-              }
-            ]}
-          />
-        </div>
-        <hr />
-        <div className="row list no-padding">
-          <div className="col-md-6 list-item">
-            <div className="list-content">
-              <PropertySummary
-                data={hotelData?.content}
-                isLoading={isLoadingHotelData}
-              />
-            </div>
-          </div>
-          <div className="col-md-6 list-item">
-            <div className="list-content">
+    <Container fluid id="overview-page">
+      <div className="mb-3 d-flex align-items-center justify-content-between flex-wrap">
+        <CardTitle>Dashboard</CardTitle>
+        <DateRangePicker
+          onChange={(e) => handleDateChange(e)}
+          defaultValue={[new Date(), new Date()]}
+          cleanable={false}
+          placement="leftStart"
+          ranges={[
+            {
+              label: 'Today',
+              value: [startOfToday(), new Date()]
+            },
+            {
+              label: 'Last 7 days',
+              value: [
+                new Date(new Date().setDate(new Date().getDate() - 6)),
+                new Date()
+              ]
+            },
+            {
+              label: 'Last 30 days',
+              value: [
+                new Date(new Date().setDate(new Date().getDate() - 29)),
+                new Date()
+              ]
+            }
+          ]}
+        />
+      </div>
+      <hr />
+
+      <Row className="gy-4 mb-4">
+        <Col xs={12} sm={6} lg={3}>
+          <Card className="h-100 shadow-sm">
+            <Card.Body>
+              <div className="d-flex align-items-center gap-3">
+                <div className="d-flex justify-content-center align-items-center">
+                  <span
+                    className="shadow-sm p-3 rounded"
+                    style={{ backgroundColor: '#E6FAEE' }}>
+                    <LuCalendarCheck color="#1F9854" size={25} />
+                  </span>
+                </div>
+                <div>
+                  <p className="mb-1">Total Booking</p>
+                  <p className="mb-0 fs-2">{bookingSummaryData?.totalCount}</p>
+                </div>
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+
+        <Col xs={12} sm={6} lg={3}>
+          <Card className="h-100 shadow-sm">
+            <Card.Body>
+              <div className="d-flex align-items-center gap-3">
+                <div className="d-flex justify-content-center align-items-center">
+                  <span className="shadow-sm p-3 bg-white rounded">
+                    <LuCalendarX color="#FF6229" size={25} />
+                  </span>
+                </div>
+                <div>
+                  <p className="mb-1">Cancelled Booking</p>
+                  <p className="mb-0 fs-2">
+                    {bookingSummaryData?.cancelledBookingCount}
+                  </p>
+                </div>
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+
+        <Col xs={12} sm={6} lg={3}>
+          <Card className="h-100 shadow-sm">
+            <Card.Body>
+              <div className="d-flex align-items-center gap-3">
+                <div className="d-flex justify-content-center align-items-center">
+                  <span className="shadow-sm p-3 bg-white rounded">
+                    <LuCalendarX color="#E5102E" size={25} />
+                  </span>
+                </div>
+                <div>
+                  <p className="mb-1">Unpaid Booking</p>
+                  <p className="mb-0 fs-2">
+                    {bookingSummaryData?.unpaidBookingCount}
+                  </p>
+                </div>
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+
+        <Col xs={12} sm={6} lg={3}>
+          <Card className="h-100 shadow-sm">
+            <Card.Body>
+              <div className="d-flex align-items-center gap-3">
+                <div className="d-flex justify-content-center align-items-center">
+                  <span className="shadow-sm p-3 bg-white rounded">
+                    <LuCalendarCheck color="#0d6efd" size={25} />
+                  </span>
+                </div>
+                <div>
+                  <p className="mb-1">Paid Booking</p>
+                  <p className="mb-0 fs-2">
+                    {bookingSummaryData?.paidBookingCount}
+                  </p>
+                </div>
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+
+      <Row className="gy-4 gx-4 mb-4">
+        <Col lg={6}>
+          <Card className="h-100 shadow-">
+            <Card.Body>
+              <PropertySummary queryData={queryData} />
+            </Card.Body>
+          </Card>
+        </Col>
+        <Col lg={6}>
+          <Card className="h-100 shadow-sm">
+            <Card.Body>
+              <DestinationWiseSummary queryData={queryData} />
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+
+      <Row className="gy-4 mb-4">
+        <Col xs={12}>
+          <Card className="shadow-sm">
+            <Card.Body>
               <HotelTransactionWiseSummary
                 data={transactionData}
                 isLoading={isLoadingTransaction}
               />
-            </div>
-          </div>
-          <div className="col-md-6 list-item">
-            <div className="list-content">
-              <HotelBookingSummary
-                data={bookingSummaryData}
-                isLoading={isLoadingBookingSummary}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+    </Container>
   );
 };
+
