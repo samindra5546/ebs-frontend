@@ -1,21 +1,23 @@
 import { Fragment } from 'react';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
-import useTourUrlPagination from '../../hooks/useUrlPagination';
 
 const CustomTablePagination = ({
   tableInstance,
   dataLength,
   serverPagination,
-  isMinimalTable
+  isMinimalTable,
+  pagination
 }) => {
-  const {
-    page: serverPage,
-    size: serverSize,
-    total: serverTotal,
-    setPage,
-    setSize
-  } = useTourUrlPagination();
+  // const {
+  //   page: serverPage,
+  //   size: serverSize,
+  //   total: serverTotal,
+  //   setPage,
+  //   setSize
+  // } = useTourUrlPagination();
+  const { serverPage, serverSize, serverTotal, setPage, setSize } =
+    pagination || {};
 
   const size = serverPagination
     ? serverSize
