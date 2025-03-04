@@ -42,6 +42,10 @@ export default function EmiConfigurationTable({
       field: 'minimumEMIAmount'
     },
     {
+      headerName: 'Payment Method',
+      field: 'paymentMethodName'
+    },
+    {
       field: 'inActiveDate',
       headerName: 'Inactive Date',
       renderCell: ({ value }) => (value ? prettyDateTime(value, true) : 'N/A')
