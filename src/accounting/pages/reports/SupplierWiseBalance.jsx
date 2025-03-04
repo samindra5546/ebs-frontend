@@ -164,6 +164,22 @@ const SupplierWiseBalance = () => {
     // console.log(formData);
   };
 
+  const HoverButton = ({ value, row, item }) => {
+    const [isHovered, setIsHovered] = useState(false);
+
+    return value !== '-' ? (
+      <button
+        className="btn btn-outline-primary"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onClick={() => handleAmountButtonClick(row, `${item?.indicator}`)}>
+        <span style={{ color: isHovered ? '#fff' : '#000' }}>{value}</span>
+      </button>
+    ) : (
+      <span>{value}</span>
+    );
+  };
+
   const fromDate = useRef(null);
   const onSuccess = (message, data) => {
     const apiData = data?.data;
@@ -207,18 +223,9 @@ const SupplierWiseBalance = () => {
             key: 'balance',
             value: item?.balance,
             className: 'text-end',
-            render: (value, row) =>
-              value !== '-' ? (
-                <button
-                  className="btn btn-outline-primary"
-                  onClick={() =>
-                    handleAmountButtonClick(row, `${item?.indicator}`)
-                  }>
-                  {value}
-                </button>
-              ) : (
-                <span>{value}</span>
-              )
+            render: (value, row) => (
+              <HoverButton value={value} row={row} item={item} />
+            )
           };
         else
           return {
@@ -226,18 +233,9 @@ const SupplierWiseBalance = () => {
             key: `${item?.indicator}Balance`,
             value: item?.balance,
             className: 'text-end',
-            render: (value, row) =>
-              value !== '-' ? (
-                <button
-                  className="btn btn-outline-primary"
-                  onClick={() =>
-                    handleAmountButtonClick(row, `${item?.indicator}`)
-                  }>
-                  {value}
-                </button>
-              ) : (
-                <span>{value}</span>
-              )
+            render: (value, row) => (
+              <HoverButton value={value} row={row} item={item} />
+            )
           };
       }) || [];
 
