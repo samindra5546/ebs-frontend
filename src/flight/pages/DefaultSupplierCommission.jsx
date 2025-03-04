@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
@@ -146,10 +146,22 @@ const DefaultSupplierCommission = () => {
     });
 
   // supplier commission submit form
-  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    setFocus,
+    reset,
+    watch,
+    clearErrors
+  } = useForm({
     mode: 'onChange',
     resolver: yupResolver(supplierSchema)
   });
+
+  useEffect(() => {
+    clearErrors('commissionValue');
+  }, [watch('commissionType')]);
 
   const onSubmit = (data) => {
     const payload = { ...data };
