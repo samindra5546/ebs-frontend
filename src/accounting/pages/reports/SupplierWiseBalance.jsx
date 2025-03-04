@@ -17,6 +17,13 @@ import GeneralFilters from './FilterComponents/GeneralFilters';
 import { isEmptyObject } from '../../utils/commonFunc';
 import formatDate from '../../utils/formatDate';
 import { useLocation, useNavigate } from 'react-router-dom';
+import CommonTooltip from '../../components/common/CommonTooltip';
+import { BsFiletypePdf } from 'react-icons/bs';
+import { createDocDef } from '../../utilities/pdfBaseConfiguration';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '../../utilities/vfs_fonts';
 
 const SupplierWiseBalance = () => {
   const navigate = useNavigate();
@@ -37,6 +44,10 @@ const SupplierWiseBalance = () => {
     { label: 'Supplier Name', key: 'supplierName', value: '' },
     { label: 'Agency Code', key: 'agencyCode', value: '' }
   ]);
+
+  const [pdfColumn, setPdfColumn] = useState([]);
+  const [pdfRow, setPdfRow] = useState([]);
+  const [pdfTotal, setPdfTotal] = useState([]);
 
   const [pageTotal, setPageTotal] = useState([]);
   const [tableRows, setTableRows] = useState({
@@ -313,6 +324,173 @@ const SupplierWiseBalance = () => {
     setSize(pageSize);
   };
 
+  const getTotalRows = (columnsArr, totalsArr) => {
+    const keys1 = columnsArr?.map((item) => item.key);
+    const keys2 = totalsArr?.map((item) => item.key);
+
+    const matchingKeys = keys1?.filter((key) => keys2?.includes(key));
+    const nonMatchingKeys = [...new Set([...keys1, ...keys2])]?.filter(
+      (key) => !matchingKeys?.includes(key)
+    );
+
+    const pageTotals = matchingKeys.map((key) => {
+      const foundItem = totalsArr.find((item) => item.key === key);
+      return {
+        text: foundItem ? displayAmount(foundItem.value) : '',
+        alignment: 'right'
+      };
+    });
+
+    const grandTotals = matchingKeys.map((key) => {
+      const foundItem = columnsArr.find((item) => item.key === key);
+      return {
+        text: foundItem ? displayAmount(foundItem.value) : '',
+        alignment: 'right',
+        bold: true
+      };
+    });
+
+    return [
+      [
+        ...Array.from({ length: nonMatchingKeys?.length }, (_, index) =>
+          index === 0
+            ? {
+                text: 'Sub Total:',
+                alignment: 'right',
+                colSpan: nonMatchingKeys?.length
+              }
+            : {}
+        ),
+        ...pageTotals
+      ],
+      [
+        ...Array.from({ length: nonMatchingKeys?.length }, (_, index) =>
+          index === 0
+            ? {
+                text: 'Grand Total:',
+                alignment: 'right',
+                bold: true,
+                colSpan: nonMatchingKeys?.length
+              }
+            : {}
+        ),
+        ...grandTotals
+      ]
+    ];
+  };
+
+  useEffect(() => {
+    const tempPDFcol = tableColumn?.map((item) => ({
+      text: item?.label,
+      key: item?.key,
+      bold: true,
+      alignment: 'center',
+      // alignment: /^.*balance.*$/i.test(item?.label) ? 'right' : 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    }));
+
+    const tempPDFrow = tableRows?.data?.map((row) => {
+      const eachRow = tempPDFcol?.map((col) => ({
+        text: row[col?.key],
+        alignment: /^.*balance.*$/i.test(col?.key) ? 'right' : 'left'
+      }));
+      return eachRow;
+    });
+
+    // console.log(getTotalRows(tableColumn, pageTotal));
+
+    setPdfColumn(tempPDFcol);
+    setPdfRow(tempPDFrow);
+    setPdfTotal(getTotalRows(tableColumn, pageTotal));
+  }, [tableColumn]);
+
+  const docDef = createDocDef(
+    {
+      pageOrientation: 'landscape',
+      content: [
+        {
+          fontSize: 8,
+          table: {
+            widths: ['*', 85, 85],
+            body: [
+              [
+                {
+                  text: 'Supplier Wise Balance Report',
+                  colSpan: 3,
+                  alignment: 'center',
+                  style: 'header'
+                },
+                {},
+                {}
+              ],
+              [
+                {
+                  text: `As on date: ${dateFormatter(params?.toDate) || ''}`,
+                  colSpan: 3,
+                  alignment: 'right'
+                },
+                {},
+                {}
+              ]
+            ]
+          },
+          layout: {
+            hLineColor: function (i, node) {
+              return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+            },
+            vLineColor: function (i, node) {
+              return i === 0 || i === node.table.widths.length
+                ? 'black'
+                : 'gray';
+            }
+          }
+        },
+        { text: '.', color: '#fff' },
+        {
+          fontSize: 8,
+          table: {
+            headerRows: 1,
+            widths: Array.from({ length: pdfColumn?.length }, (_, index) =>
+              // index === 0 ? '*' : 60
+              index > 2 ? 80 : '*'
+            ),
+            body: [
+              pdfColumn,
+              ...pdfRow,
+              ...pdfTotal
+              // [
+              //   { text: `Sub Total`, alignment: 'right', bold: true },
+              //   {
+              //     text: `${amountFormatter(Math.abs(totalDr)) || ''}`,
+              //     alignment: 'right',
+              //     bold: true
+              //   },
+              //   {
+              //     text: `${amountFormatter(Math.abs(totalCr)) || ''}`,
+              //     alignment: 'right',
+              //     bold: true
+              //   }
+              // ]
+            ]
+          },
+          layout: {
+            hLineColor: 'gray',
+            vLineColor: 'gray'
+          }
+        }
+      ]
+    },
+    titleText
+  );
+
+  const printPDF = (content, fileName) => {
+    pdfMake
+      .createPdf(content, undefined, undefined, vfs_fonts)
+      .download(`${fileName + Date.now()}.pdf`);
+  };
+
   return (
     <>
       <PageTitle
@@ -352,43 +530,40 @@ const SupplierWiseBalance = () => {
                   <span className="fs-5 fw-bold">{titleText} Report</span>
                 </AccordionHeader>
                 <AccordionBody>
-                  {/* <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
-                        <CommonTooltip text={'Excel'}>
-                          <button
-                            onClick={handleExport}
-                            className={`btn btn-info shadow sharp me-1`}
-                            disabled={excelLoading}>
-                            <SiMicrosoftexcel className="fs-3" />
-                          </button>
-                        </CommonTooltip>
-    
-                        <CommonTooltip text={'All'}>
-                          <button
-                            onClick={
-                              () =>
-                                generateTransactionMasterDetailsReport(
-                                  data?.data,
-                                  showInSinglePage
-                                )
-                            }
-                            className={`btn btn-success shadow sharp me-1`}
-                            disabled={!data?.data?.length > 0}>
-                            <BsFiletypePdf className="fs-3" />
-                          </button>
-                        </CommonTooltip>
-    
-                        <select
-                          className="form-select"
-                          style={{ maxWidth: '230px' }}
-                          id="is-all-content-in-single-page"
-                          name="is-all-content-in-single-page"
-                          onChange={(e) => setShowInSinglePage(e?.target?.value)}
-                          value={showInSinglePage}
-                          disabled={!data?.data?.length > 0}>
-                          <option value={'yes'}>One report per page</option>
-                          <option value={'no'}>Multiple report per page</option>
-                        </select>
-                      </div> */}
+                  <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
+                    {/* <CommonTooltip text={'Excel'}>
+                      <button
+                        onClick={handleExport}
+                        className={`btn btn-info shadow sharp me-1`}
+                        disabled={excelLoading}>
+                        <SiMicrosoftexcel className="fs-3" />
+                      </button>
+                    </CommonTooltip> */}
+
+                    {!isEmptyObject(params) && (
+                      <CommonTooltip text={'PDF'}>
+                        <button
+                          onClick={() => printPDF(docDef, titleText)}
+                          className={`btn btn-success shadow sharp me-1`}
+                          disabled={dataLoading}>
+                          <BsFiletypePdf className="fs-3" />
+                        </button>
+                      </CommonTooltip>
+                    )}
+
+                    {/* 
+                    <select
+                      className="form-select"
+                      style={{ maxWidth: '230px' }}
+                      id="is-all-content-in-single-page"
+                      name="is-all-content-in-single-page"
+                      onChange={(e) => setShowInSinglePage(e?.target?.value)}
+                      value={showInSinglePage}
+                      disabled={!data?.data?.length > 0}>
+                      <option value={'yes'}>One report per page</option>
+                      <option value={'no'}>Multiple report per page</option>
+                    </select> */}
+                  </div>
 
                   <div className="card">
                     <CommonTable
