@@ -455,24 +455,7 @@ const CustomerWiseBalance = () => {
               // index === 0 ? '*' : 60
               index > 2 ? 80 : '*'
             ),
-            body: [
-              pdfColumn,
-              ...pdfRow,
-              ...pdfTotal
-              // [
-              //   { text: `Sub Total`, alignment: 'right', bold: true },
-              //   {
-              //     text: `${amountFormatter(Math.abs(totalDr)) || ''}`,
-              //     alignment: 'right',
-              //     bold: true
-              //   },
-              //   {
-              //     text: `${amountFormatter(Math.abs(totalCr)) || ''}`,
-              //     alignment: 'right',
-              //     bold: true
-              //   }
-              // ]
-            ]
+            body: [pdfColumn, ...pdfRow, ...pdfTotal]
           },
           layout: {
             hLineColor: 'gray',
