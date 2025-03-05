@@ -224,7 +224,7 @@ const VoucherTypeParticularMap = () => {
 
   //-------------- Get voucher type dropdown list --------------
   const { data: voucherTypeDropdownList } = useGET(
-    `${API.DROPDOWN_VOUCHER_TYPE}?operationId=${watch('operationId') ?? dependentOperationKeyId}`,
+    `${API.DROPDOWN_VOUCHER_TYPE}?operationId=${watch('operationId') || dependentOperationKeyId}`,
     null,
     !!watch('operationId') || !!dependentOperationKeyId
   );
@@ -261,21 +261,6 @@ const VoucherTypeParticularMap = () => {
     })) ?? [];
   //-------------- Get posting key dropdown list --------------
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
-
-  // const TransactionTypeOption = [
-  //   {
-  //     name: 'Adjustment',
-  //     id: 0
-  //   },
-  //   {
-  //     name: 'Debit',
-  //     id: 1
-  //   },
-  //   {
-  //     name: 'Credit',
-  //     id: 2
-  //   }
-  // ];
 
   const searchFields = [
     {
@@ -490,8 +475,10 @@ const VoucherTypeParticularMap = () => {
                 searchValues={searchValues}
                 refetch={refetch}
                 handleSelectedData={(info, dt) => {
-                  if (info === 'OperationId')
+                  if (info === 'OperationId') {
+                    console.log(info);
                     setDependentOperationKeyId(dt?.id);
+                  }
                 }}
               />
             )}
