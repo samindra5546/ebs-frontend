@@ -211,7 +211,8 @@ const Coupon = () => {
     defaultPaymentMethodId: null,
     description: '',
     code: '',
-    isActive: true
+    isActive: true,
+    isDynamicConfigurationEnabled: false
   };
 
   // coupon submit form
@@ -358,7 +359,8 @@ const Coupon = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: flighTypes
+        options: flighTypes,
+        readOnly: !!couponId
       }
     },
     {
@@ -378,11 +380,12 @@ const Coupon = () => {
       name: 'externalLink'
     },
     {
-      name: 'description',
-      required: true,
-      controller: TextAreaInputController,
+      name: 'isDynamicConfigurationEnabled',
+      label: 'Dynamic Configuration',
+      controller: SwitchInputController,
       inputProps: {
-        rowNumber: 2
+        activeText: 'Enable',
+        inactiveText: 'Disable'
       }
     },
     {
@@ -392,6 +395,14 @@ const Coupon = () => {
       inputProps: {
         activeText: 'Active',
         inactiveText: 'Inactive'
+      }
+    },
+    {
+      name: 'description',
+      required: true,
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 2
       }
     }
   ];
@@ -434,6 +445,7 @@ const Coupon = () => {
       resourcePath: data?.resourcePath,
       externalLink: data?.externalLink,
       isActive: data?.isActive,
+      isDynamicConfigurationEnabled: data?.isDynamicConfigurationEnabled,
       couponPaymentMethods: data?.couponPaymentMethods?.map((method) =>
         mapCouponPaymentMethods(method, paymentMethodBankInfo)
       )

@@ -70,6 +70,11 @@ export class FlightComponentCode extends CommonComponentCode {
 
   static ViewInvoice = '1029';
   static DeleteInvoice = '1030';
+
+  static CouponDynamicConfiguration = '1031';
+  static CouponDynamicConfigurationView = '1032';
+  static CouponDynamicConfigurationAdd = '1033';
+  static CouponDynamicConfigurationUpdate = '1034';
 }
 
 export class GroupFareComponentCode extends CommonComponentCode {
