@@ -113,7 +113,7 @@ const SupplierWiseBalance = () => {
       showLegend: false,
       fields: [
         {
-          label: 'To Date',
+          label: 'As On Date',
           name: 'tillDate',
           type: 'datePicker',
           required: true,
@@ -554,29 +554,22 @@ const SupplierWiseBalance = () => {
                       page={page}
                       setPage={handlePageChange}
                       size={size}
-                      setSize={handlePageSizeChange}>
-                      {tableRows?.data?.length > 0 && (
-                        <>
+                      setSize={handlePageSizeChange}
+                      showTopRow={
+                        tableRows?.data?.length > 0 && (
                           <tr>
-                            <td className="text-end" colSpan="4">
-                              Sub Total :
-                            </td>
-                            {pageTotal?.map((heading, colIndex) =>
-                              heading?.className === 'text-end' ? (
-                                <td key={colIndex} className="text-end">
-                                  {displayAmount(heading?.value)}
-                                </td>
-                              ) : null
-                            )}
-                          </tr>
-
-                          <tr>
-                            <td className="text-end" colSpan="4">
+                            <td
+                              className="text-end"
+                              colSpan="4"
+                              style={{ background: '#d9d9d9' }}>
                               <strong>Grand Total :</strong>
                             </td>
                             {tableColumn?.map((heading, colIndex) =>
                               heading?.className === 'text-end' ? (
-                                <td key={colIndex} className="text-end">
+                                <td
+                                  key={colIndex}
+                                  className="text-end"
+                                  style={{ background: '#d9d9d9' }}>
                                   <strong>
                                     {displayAmount(heading?.value)}
                                   </strong>
@@ -584,7 +577,27 @@ const SupplierWiseBalance = () => {
                               ) : null
                             )}
                           </tr>
-                        </>
+                        )
+                      }>
+                      {tableRows?.data?.length > 0 && (
+                        <tr>
+                          <td
+                            className="text-end"
+                            colSpan="4"
+                            style={{ background: '#d9d9d9' }}>
+                            Sub Total :
+                          </td>
+                          {pageTotal?.map((heading, colIndex) =>
+                            heading?.className === 'text-end' ? (
+                              <td
+                                key={colIndex}
+                                className="text-end"
+                                style={{ background: '#d9d9d9' }}>
+                                {displayAmount(heading?.value)}
+                              </td>
+                            ) : null
+                          )}
+                        </tr>
                       )}
                     </CommonTable>
                   </div>

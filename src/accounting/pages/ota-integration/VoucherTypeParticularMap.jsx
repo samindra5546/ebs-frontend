@@ -476,7 +476,6 @@ const VoucherTypeParticularMap = () => {
                 refetch={refetch}
                 handleSelectedData={(info, dt) => {
                   if (info === 'OperationId') {
-                    console.log(info);
                     setDependentOperationKeyId(dt?.id);
                   }
                 }}
