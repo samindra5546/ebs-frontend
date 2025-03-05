@@ -8,6 +8,19 @@ import { handleOnErrorValidationMessage } from '../helpers/validationMessageHand
 function useDownloadExcelCSVFile() {
   const [isFileDownloading, setIsFileDownloading] = useState(false);
 
+  function getFileExtension(fileExtension) {
+    const lowerCaseFileExtension = fileExtension?.toLowerCase();
+
+    switch (lowerCaseFileExtension) {
+      case 'excel':
+        return '.excel';
+      case 'csv':
+        return '.csv';
+      default:
+        return `.${lowerCaseFileExtension}`;
+    }
+  }
+
   const downloadExcelCSVFile = useCallback(
     async ({
       requestType = 'POST',
@@ -38,30 +51,36 @@ function useDownloadExcelCSVFile() {
         }
 
         // Handle file download
-        const extension = fileType === 'excel' ? 'xlsx' : 'csv';
+        const extension = getFileExtension(fileType);
         const server_file_name = response.headers['content-disposition'];
-        const file_name = server_file_name || `${fileName}.${extension}`;
+        const file_name = server_file_name || fileName + extension;
+        console.log('fileName', fileName);
+        console.log('extension', extension);
 
         const file = new File([response?.data], file_name, {
           type: response.headers.get('Content-Type')
         });
 
         FileSaver.saveAs(file);
-        return { success: true };
+        return { success: true, error: false };
       } catch (error) {
+        let errorMessage = error.message;
+
         if (error.response?.data) {
           try {
             const textData = await error.response.data.text();
             const parsedError = JSON.parse(textData);
             handleOnErrorValidationMessage({ response: { data: parsedError } });
             notifyError(parsedError);
+            errorMessage = parsedError;
           } catch (parseError) {
             console.error('Error parsing error response:', parseError);
             notifyError(parseError);
+            errorMessage = parseError.message;
           }
         }
 
-        return { error: true, message: error.message };
+        return { success: false, error: true, message: errorMessage };
       } finally {
         setIsFileDownloading(false);
       }
@@ -75,9 +94,7 @@ function useDownloadExcelCSVFile() {
 const fileMutationToaster = (promise) =>
   toast.promise(promise, {
     pending: 'File is Downloading...',
-    success: 'File Downloaded Successfully',
-    error:
-      'We have encountered an unexpected error. Please contact the help desk.'
+    success: 'File Downloaded Successfully'
   });
 
 export default useDownloadExcelCSVFile;
