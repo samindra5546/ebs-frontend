@@ -38,9 +38,10 @@ const CouponDynamicConfiguration = () => {
     data: { data: allCouponsData = {} } = {}
   } = useQuery(
     [
-      `/api/Coupon/CouponDynamicConfigurationGetAll?SupplierCode=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/Coupon/CouponDynamicConfigurationGetAll?SupplierCode=${searchParam}&PageNumber=${page}&PageSize=${size}&CouponId=${id}`
     ],
     {
+      enabled: !!id,
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       }
@@ -114,7 +115,14 @@ const CouponDynamicConfiguration = () => {
     arrivalAirportCode: yup
       .string()
       .trim()
-      .required('Arrival Airport is required'),
+      .required('Arrival Airport is required')
+      .test({
+        name: 'diff-airport',
+        message: 'Must be different form Origin Airport',
+        test: (value, context) => {
+          return `${value}` !== `${context.parent.departureAirportCode}`;
+        }
+      }),
     discountRate: yup
       .number()
       .typeError('Discount Rate is required')
@@ -239,11 +247,11 @@ const CouponDynamicConfiguration = () => {
       }
     },
     {
-      name: 'rbd',
+      name: 'rbds',
       label: 'RBD',
       controller: MultiRbdController,
       inputProps: {
-        listFieldName: 'rbd'
+        listFieldName: 'rbds'
       }
     },
     {
@@ -264,7 +272,7 @@ const CouponDynamicConfiguration = () => {
       cabinClassId: data?.cabinClassId,
       departureAirportCode: data?.departureAirportCode,
       arrivalAirportCode: data?.arrivalAirportCode,
-      rbd: data?.rbd,
+      rbds: data?.rbds,
       discountRate: data?.discountRate
     };
 

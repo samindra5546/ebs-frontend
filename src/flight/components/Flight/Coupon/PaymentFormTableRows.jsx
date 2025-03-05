@@ -68,6 +68,7 @@ const PaymentFormTableRows = ({
           id={`couponPaymentMethods.${index}.couponBankBinInfos`}
           readOnly={!paymentMethodTypeDetails?.isBank}
           options={paymentMethodBankBinInfo}
+          isClearable
         />
       </td>
 

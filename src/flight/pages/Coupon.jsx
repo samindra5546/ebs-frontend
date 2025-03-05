@@ -273,7 +273,8 @@ const Coupon = () => {
       label: 'Discount Rate (%)',
       required: true,
       inputProps: {
-        type: 'number'
+        type: 'number',
+        readOnly: !!watch('isDynamicConfigurationEnabled')
       }
     },
     {
