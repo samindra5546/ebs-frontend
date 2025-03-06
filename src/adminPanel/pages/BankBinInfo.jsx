@@ -261,7 +261,7 @@ const BankBinInfo = () => {
     <div>
       <div ref={inputFormRef} />
       <PageTitle
-        activeMenu="Bank Info"
+        activeMenu="Bank Bin Info"
         motherMenu="Configuration"
         pageContent="Bank Info"
       />
