@@ -71,6 +71,11 @@ export default function EmiConfigurationPage() {
     '/api/CommonDropdown/DropdownForEMIServiceCode'
   ]);
 
+  // getting payment method list
+  const { data: { data: paymentMethodList = [] } = {} } = useQuery([
+    'api/PaymentMethod/DropdownForPaymentMethods'
+  ]);
+
   //.........getting payment Method data.........//
   const { data: { data: paymentMethodOptions = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForBankInfo'
@@ -122,7 +127,14 @@ export default function EmiConfigurationPage() {
       ),
     minimumEMIAmount: validateAmount({ maximumDigit: 16 })
       .min(1, "Minimum EMI Amount can't be zero")
-      .required('Minimum EMI Amount is required.')
+      .required('Minimum EMI Amount is required.'),
+    priority: validateAmount({ maximumDigit: 8, allowDecimal: false })
+      .min(0, "Priority can't be zero")
+      .notRequired(),
+    paymentMethodId: yup
+      .number()
+      .typeError('Select a payment method.')
+      .required('Payment Method cannot be blank.')
   });
 
   const emiConfigSchemaWithDate = validAndActivationValidationSchemaInject(
@@ -143,7 +155,9 @@ export default function EmiConfigurationPage() {
       }
     ],
     bankInfoId: null,
-    isActive: true
+    paymentMethodId: null,
+    isActive: true,
+    priority: 0
   };
 
   // emi-config submit form
@@ -162,7 +176,7 @@ export default function EmiConfigurationPage() {
 
   // form submit handler
   const onSubmit = (data) => {
-    const payload = { ...data };
+    const payload = { ...data, priority: data?.priority ?? 0 };
 
     if (!configId) {
       emiConfigCreateMutate(payload);
@@ -214,7 +228,6 @@ export default function EmiConfigurationPage() {
         readOnly: !!configId
       }
     },
-
     {
       name: 'validFrom',
       required: true,
@@ -246,6 +259,21 @@ export default function EmiConfigurationPage() {
       }
     },
     {
+      name: 'paymentMethodId',
+      label: 'Payment Method',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: paymentMethodList
+      }
+    },
+    {
+      name: 'priority',
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
       name: 'isActive',
       controller: SwitchInputController,
       inputProps: {
@@ -269,7 +297,9 @@ export default function EmiConfigurationPage() {
       emiConfigurationDetails:
         data?.emiConfigurationDetails?.length > 0
           ? data?.emiConfigurationDetails?.map((item) => item)
-          : defaultValues?.emiConfigurationDetails
+          : defaultValues?.emiConfigurationDetails,
+      paymentMethodId: data?.paymentMethodId,
+      priority: data?.priority
     };
 
     reset(payload);

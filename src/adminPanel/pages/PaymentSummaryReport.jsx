@@ -9,8 +9,8 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import ReportFilter from '../../flight/pages/ReportFilter';
 import { dateFormatter } from '../../utilities/dateFormatter';
 import { convertToTitleCase, formatNum } from '../../utilities/helperUtils';
-import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
 import adminPanelAPI from '../helpers/adminPanelAPI';
+import useDownloadExcelCSVFileForAdmin from '../hooks/useDownloadExcelCSVFileForAdmin';
 
 const PaymentSummaryReport = () => {
   const [queryFilters, setQueryFilters] = useState('');
@@ -23,8 +23,11 @@ const PaymentSummaryReport = () => {
     '/api/PaymentReceive/GetDropdownForPaymentStatus'
   ]);
 
-  //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  //download excel/CSV file handler
+  const { isFileDownloading, downloadExcelCSVFile } =
+    useDownloadExcelCSVFileForAdmin();
+
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
     keyValuePairs.forEach((pair) => {
@@ -32,11 +35,11 @@ const PaymentSummaryReport = () => {
       resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
     });
 
-    adminDownloadExelCsvFilePost({
+    downloadExcelCSVFile({
       payload: { ...resultObject, type: downloadType },
-      apiEndoint: '/api/Report/GetPaymentSummaryReportNExport',
+      apiEndpoint: '/api/Report/GetPaymentSummaryReportNExport',
       fileName: 'PaymentSummaryReport',
-      type: downloadType
+      fileType: downloadType
     });
   };
 
@@ -185,9 +188,10 @@ const PaymentSummaryReport = () => {
         <div className="card-body">
           <ReportFilter
             searchFields={searchFields}
-            reportDonwloadhandler={reportDonwloadhandler}
+            reportDownloadHandler={reportDownloadHandler}
             setApiUrl={setQueryFilters}
             mutate={mutate}
+            isFileDownloading={isFileDownloading}
           />
         </div>
         {queryFilters && (

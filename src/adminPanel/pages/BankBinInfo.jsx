@@ -17,12 +17,14 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
+import BankBinInfoUploadModal from '../components/AdminPanel/BankBinInfoUploadModal';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const BankBinInfo = () => {
   const inputFormRef = useRef(null);
   const [bankBinInfoId, setBankBinInfoId] = useState('');
+  const [show, setShow] = useState(false);
   const { page, size, searchParam } = useUrlPagination();
 
   const { data: { data: bankInfos = [] } = {} } = useQuery([
@@ -259,7 +261,7 @@ const BankBinInfo = () => {
     <div>
       <div ref={inputFormRef} />
       <PageTitle
-        activeMenu="Bank Info"
+        activeMenu="Bank Bin Info"
         motherMenu="Configuration"
         pageContent="Bank Info"
       />
@@ -270,10 +272,16 @@ const BankBinInfo = () => {
             updateComponentCode={AdminComponentCode.Update}
             isUpdating={!!bankBinInfoId}>
             <div className="card">
-              <div className="card-header">
+              <div className="card-header flex justify-between">
                 <h4 className="card-title">
                   {bankBinInfoId ? 'Update' : 'Create'} Bank Bin Info
                 </h4>
+                <button
+                  className="btn btn-secondary"
+                  type="button"
+                  onClick={() => setShow(true)}>
+                  + Upload
+                </button>
               </div>
               <div className="card-body">
                 <div className="form-validation">
@@ -327,6 +335,7 @@ const BankBinInfo = () => {
           </PermissionWrapper>
         </div>
       </div>
+      <BankBinInfoUploadModal show={show} handleClose={() => setShow(false)} />
     </div>
   );
 };

@@ -1,0 +1,122 @@
+import React from 'react';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { FlightComponentCode } from '../../../../constants/PermissionComponentCode';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import useFlightDelete from '../../../hooks/useFlightDelete';
+import CustomTable from '../../Common/TableComponents/SimpleTableBuilder';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+
+const CouponDynamicConfigurationTable = ({
+  data,
+  dataLoading,
+  page,
+  size,
+  refetch,
+  dynamicConfigId: dynamicConfigIdFromParent,
+  setDynamicConfigId: setDynamicConfigIdFromParent
+}) => {
+  // coupon Delete mutation
+  const { mutate: deleteMutate } = useFlightDelete({
+    endpoint: '/api/Coupon/CouponDynamicConfiguration',
+    onSuccess: () => {
+      refetch();
+    }
+  });
+
+  const deleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          deleteMutate(id);
+        }
+      });
+    }
+  };
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center sticky-col-left',
+      bodyClasses: 'text-center fw-bold sticky-col-left',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'supplierCode',
+      headerName: 'Supplier'
+    },
+    {
+      field: 'airlineCode'
+    },
+    {
+      field: 'tripTypeName',
+      headerName: 'Trip Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'cabinClassName',
+      headerName: 'Cabin Class',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'departureAirportCode'
+    },
+    {
+      field: 'arrivalAirportCode'
+    },
+    {
+      field: 'rbd',
+      headerName: 'RBD'
+    },
+    {
+      field: 'discountRate'
+    },
+    {
+      field: 'actions',
+      headerClasses: 'text-center sticky-col-right w-5',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            <PermissionWrapper componentCode={FlightComponentCode?.CouponDynamicConfigurationUpdate}>
+              <button
+                onClick={() => setDynamicConfigIdFromParent(row?.id)}
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                disabled={dynamicConfigIdFromParent === row?.id}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+
+            <PermissionWrapper componentCode={FlightComponentCode?.CouponDynamicConfigurationDelete}>
+              <button
+                className="btn btn-danger shadow btn-xs sharp"
+                onClick={() => {
+                  deleteHandler(row?.id);
+                }}>
+                <i className="fa fa-trash"></i>
+              </button>
+            </PermissionWrapper>
+          </div>
+        );
+      }
+    }
+  ];
+
+  return (
+    <>
+      <CustomTable
+        columns={tableColumns}
+        data={data?.data}
+        tableLoading={dataLoading}
+      />
+
+      <TablePagination
+        totalPages={data?.totalPages}
+        totalRecords={data?.totalRecords}
+      />
+    </>
+  );
+};
+
+export default CouponDynamicConfigurationTable;
