@@ -56,7 +56,17 @@ const BankBinInfoUploadModal = ({ show, handleClose }) => {
         { pending: 'Submitting...' }
       );
 
+      const contentDisposition = response.headers.get('content-disposition');
+      const fileName = contentDisposition
+        ? decodeURIComponent(
+            contentDisposition.split("filename*=UTF-8''")[1] ||
+              contentDisposition.split('filename="')[1]?.split('"')[0]
+          )
+        : '';
+
       const contentType = response.headers.get('Content-Type');
+      const responseMessage = response.headers.get('Response-Message');
+
       if (
         contentType === 'application/octet-stream' ||
         contentType ===
@@ -64,9 +74,9 @@ const BankBinInfoUploadModal = ({ show, handleClose }) => {
       ) {
         FileSaver.saveAs(
           new Blob([response.data], { type: contentType }),
-          'BankBinInfo.xlsx'
+          fileName ?? 'BankBinInfo'
         );
-        notifySuccess('File downloaded successfully!');
+        notifySuccess(responseMessage ?? 'File downloaded successfully!');
         handleClose();
       } else {
         notifyError('Download failed!');
