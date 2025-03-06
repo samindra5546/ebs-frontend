@@ -14,7 +14,7 @@ import { handleOnErrorValidationMessage } from '../../../flight/helpers/validati
 import adminPanelAPI from '../../helpers/adminPanelAPI';
 import useDownloadExcelCSVFileForAdmin from '../../hooks/useDownloadExcelCSVFileForAdmin';
 
-const BankBinInfoUploadModal = ({ show, handleClose }) => {
+const BankBinInfoUploadModal = ({ show, handleClose, refetch }) => {
   const { downloadExcelCSVFile } = useDownloadExcelCSVFileForAdmin();
 
   const schema = yup.object().shape({
@@ -76,6 +76,7 @@ const BankBinInfoUploadModal = ({ show, handleClose }) => {
           new Blob([response.data], { type: contentType }),
           fileName ?? 'BankBinInfo'
         );
+        refetch();
         notifySuccess(responseMessage ?? 'File downloaded successfully!');
         handleClose();
       } else {

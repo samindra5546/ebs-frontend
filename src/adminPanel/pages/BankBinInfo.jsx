@@ -335,7 +335,7 @@ const BankBinInfo = () => {
           </PermissionWrapper>
         </div>
       </div>
-      <BankBinInfoUploadModal show={show} handleClose={() => setShow(false)} />
+      <BankBinInfoUploadModal show={show} handleClose={() => setShow(false)} refetch={refetch} />
     </div>
   );
 };
