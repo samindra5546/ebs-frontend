@@ -56,8 +56,10 @@ const TransactionReportPreview = () => {
         'Branch Name': obj?.branchName,
         'Branch Code': obj?.branchCode,
         'Document No.': obj?.transactionNo,
-        'Document Date': dateFormatter(obj?.transDate),
-        'Clearing Date': dateFormatter(obj?.clearingDate)
+        'Document Date': obj?.transDate ? dateFormatter(obj?.transDate) : '',
+        'Clearing Date': obj?.clearingDate
+          ? dateFormatter(obj?.clearingDate)
+          : ''
       };
     };
     exportToExcel(

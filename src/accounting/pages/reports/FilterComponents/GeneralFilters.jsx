@@ -1,5 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -85,7 +91,7 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
     reset,
     watch,
     setValue,
-    // getValues,
+    getValues,
     clearErrors,
     formState: { errors, isDirty }
   } = useForm({
@@ -143,15 +149,14 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
     }, {});
   };
 
+  const formRef = useRef(null);
+
   useEffect(() => {
     if (!filteringParams) return;
 
     const multiSelectDropdownFields = sections
       ?.flatMap((section) => section?.fields)
       ?.filter((field) => field?.type === 'searchableMultiselectDropdown');
-
-    // console.log(multiSelectDropdownFields);
-    // console.log('Filtering Params:', filteringParams);
 
     const preSelectedOptions = filterSelectedOptions(
       mapObjectToOptions(multiSelectDropdownFields, filteringParams)
@@ -162,7 +167,7 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
       ...mapOptionsToObject(filteringParams, preSelectedOptions)
     };
 
-    if (filteringParams) {
+    if (filteringParams && !formRef.current) {
       reset({
         ...initialValues,
         ...transformedFilteringParams
@@ -189,7 +194,8 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
   // };
 
   const handleFormReset = () => {
-    reset();
+    reset({ ...initialValues });
+    formRef.current = getValues();
   };
 
   const convertStringToBoolean = (val) => {
@@ -211,7 +217,7 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
       toDate: formatDate(data?.toDate),
       isSPGL: convertStringToBoolean(data?.isSPGL)
     };
-    // console.log(filterFields);
+    formRef.current = getValues();
     setFields(filterFields);
   };
 

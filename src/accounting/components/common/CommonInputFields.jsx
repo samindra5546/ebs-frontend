@@ -965,7 +965,7 @@ export const CustomMultiSelect = ({
               onChange(selected);
               control.setError(name, null);
             }}
-            className={styles.rmsc}
+            className={disabled ? styles.rmscDisabled : styles.rmsc}
             disabled={disabled}
             overrideStrings={{
               selectSomeItems: 'Select one or more',

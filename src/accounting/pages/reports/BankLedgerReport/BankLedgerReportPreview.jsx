@@ -155,7 +155,7 @@ const BankLedgerReportPreview = ({ params }) => {
       );
 
       return {
-        'Doc. Date': dateFormatter(obj?.valueDate) ?? '',
+        'Doc. Date': obj?.valueDate ? dateFormatter(obj?.valueDate) : '',
         'Document No': obj?.documentNumber ?? '',
         SPGL: obj?.spgl ?? '',
         'Document Type': obj?.docTypeName ?? '',

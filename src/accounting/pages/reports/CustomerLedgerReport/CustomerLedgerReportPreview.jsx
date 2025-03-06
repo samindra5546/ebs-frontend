@@ -155,7 +155,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
       );
 
       return {
-        'Document Date': dateFormatter(obj?.valueDate) ?? '',
+        'Document Date': obj?.valueDate ? dateFormatter(obj?.valueDate) : '',
         'Document No': obj?.documentNumber ?? '',
         SPGL: obj?.spgl ?? '',
         'Document Type': obj?.docTypeName ?? '',

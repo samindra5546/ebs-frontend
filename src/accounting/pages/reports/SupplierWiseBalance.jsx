@@ -113,7 +113,7 @@ const SupplierWiseBalance = () => {
       showLegend: false,
       fields: [
         {
-          label: 'To Date',
+          label: 'As On Date',
           name: 'tillDate',
           type: 'datePicker',
           required: true,
@@ -164,6 +164,22 @@ const SupplierWiseBalance = () => {
     // console.log(formData);
   };
 
+  const HoverButton = ({ value, row, item }) => {
+    const [isHovered, setIsHovered] = useState(false);
+
+    return value !== '-' ? (
+      <button
+        className="btn btn-outline-primary"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onClick={() => handleAmountButtonClick(row, `${item?.indicator}`)}>
+        <span style={{ color: isHovered ? '#fff' : '#000' }}>{value}</span>
+      </button>
+    ) : (
+      <span>{value}</span>
+    );
+  };
+
   const fromDate = useRef(null);
   const onSuccess = (message, data) => {
     const apiData = data?.data;
@@ -207,18 +223,9 @@ const SupplierWiseBalance = () => {
             key: 'balance',
             value: item?.balance,
             className: 'text-end',
-            render: (value, row) =>
-              value !== '-' ? (
-                <button
-                  className="btn btn-outline-primary"
-                  onClick={() =>
-                    handleAmountButtonClick(row, `${item?.indicator}`)
-                  }>
-                  {value}
-                </button>
-              ) : (
-                <span>{value}</span>
-              )
+            render: (value, row) => (
+              <HoverButton value={value} row={row} item={item} />
+            )
           };
         else
           return {
@@ -226,18 +233,9 @@ const SupplierWiseBalance = () => {
             key: `${item?.indicator}Balance`,
             value: item?.balance,
             className: 'text-end',
-            render: (value, row) =>
-              value !== '-' ? (
-                <button
-                  className="btn btn-outline-primary"
-                  onClick={() =>
-                    handleAmountButtonClick(row, `${item?.indicator}`)
-                  }>
-                  {value}
-                </button>
-              ) : (
-                <span>{value}</span>
-              )
+            render: (value, row) => (
+              <HoverButton value={value} row={row} item={item} />
+            )
           };
       }) || [];
 
@@ -456,24 +454,7 @@ const SupplierWiseBalance = () => {
               // index === 0 ? '*' : 60
               index > 2 ? 80 : '*'
             ),
-            body: [
-              pdfColumn,
-              ...pdfRow,
-              ...pdfTotal
-              // [
-              //   { text: `Sub Total`, alignment: 'right', bold: true },
-              //   {
-              //     text: `${amountFormatter(Math.abs(totalDr)) || ''}`,
-              //     alignment: 'right',
-              //     bold: true
-              //   },
-              //   {
-              //     text: `${amountFormatter(Math.abs(totalCr)) || ''}`,
-              //     alignment: 'right',
-              //     bold: true
-              //   }
-              // ]
-            ]
+            body: [pdfColumn, ...pdfRow, ...pdfTotal]
           },
           layout: {
             hLineColor: 'gray',
@@ -573,29 +554,22 @@ const SupplierWiseBalance = () => {
                       page={page}
                       setPage={handlePageChange}
                       size={size}
-                      setSize={handlePageSizeChange}>
-                      {tableRows?.data?.length > 0 && (
-                        <>
+                      setSize={handlePageSizeChange}
+                      showTopRow={
+                        tableRows?.data?.length > 0 && (
                           <tr>
-                            <td className="text-end" colSpan="4">
-                              Sub Total :
-                            </td>
-                            {pageTotal?.map((heading, colIndex) =>
-                              heading?.className === 'text-end' ? (
-                                <td key={colIndex} className="text-end">
-                                  {displayAmount(heading?.value)}
-                                </td>
-                              ) : null
-                            )}
-                          </tr>
-
-                          <tr>
-                            <td className="text-end" colSpan="4">
+                            <td
+                              className="text-end"
+                              colSpan="4"
+                              style={{ background: '#d9d9d9' }}>
                               <strong>Grand Total :</strong>
                             </td>
                             {tableColumn?.map((heading, colIndex) =>
                               heading?.className === 'text-end' ? (
-                                <td key={colIndex} className="text-end">
+                                <td
+                                  key={colIndex}
+                                  className="text-end"
+                                  style={{ background: '#d9d9d9' }}>
                                   <strong>
                                     {displayAmount(heading?.value)}
                                   </strong>
@@ -603,7 +577,27 @@ const SupplierWiseBalance = () => {
                               ) : null
                             )}
                           </tr>
-                        </>
+                        )
+                      }>
+                      {tableRows?.data?.length > 0 && (
+                        <tr>
+                          <td
+                            className="text-end"
+                            colSpan="4"
+                            style={{ background: '#d9d9d9' }}>
+                            Sub Total :
+                          </td>
+                          {pageTotal?.map((heading, colIndex) =>
+                            heading?.className === 'text-end' ? (
+                              <td
+                                key={colIndex}
+                                className="text-end"
+                                style={{ background: '#d9d9d9' }}>
+                                {displayAmount(heading?.value)}
+                              </td>
+                            ) : null
+                          )}
+                        </tr>
                       )}
                     </CommonTable>
                   </div>
