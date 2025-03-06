@@ -52,10 +52,10 @@ function useDownloadExcelCSVFile() {
 
         // Handle file download
         const extension = getFileExtension(fileType);
-        const server_file_name = response.headers['content-disposition'];
+        const server_file_name =
+          response.headers['content-disposition'] ||
+          response.headers['Content-Disposition'];
         const file_name = server_file_name || fileName + extension;
-        console.log('fileName', fileName);
-        console.log('extension', extension);
 
         const file = new File([response?.data], file_name, {
           type: response.headers.get('Content-Type')
