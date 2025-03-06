@@ -127,6 +127,9 @@ export default function EmiConfigurationPage() {
     minimumEMIAmount: validateAmount({ maximumDigit: 16 })
       .min(1, "Minimum EMI Amount can't be zero")
       .required('Minimum EMI Amount is required.'),
+    priority: validateAmount({ maximumDigit: 8, allowDecimal: false })
+      .min(0, "Priority can't be zero")
+      .notRequired(),
     paymentMethodId: yup
       .number()
       .typeError('Select a payment method.')
@@ -152,7 +155,8 @@ export default function EmiConfigurationPage() {
     ],
     bankInfoId: null,
     paymentMethodId: null,
-    isActive: true
+    isActive: true,
+    priority: 0
   };
 
   // emi-config submit form
@@ -171,7 +175,7 @@ export default function EmiConfigurationPage() {
 
   // form submit handler
   const onSubmit = (data) => {
-    const payload = { ...data };
+    const payload = { ...data, priority: data?.priority ?? 0 };
 
     if (!configId) {
       emiConfigCreateMutate(payload);
@@ -263,6 +267,12 @@ export default function EmiConfigurationPage() {
       }
     },
     {
+      name: 'priority',
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
       name: 'isActive',
       controller: SwitchInputController,
       inputProps: {
@@ -288,6 +298,7 @@ export default function EmiConfigurationPage() {
           ? data?.emiConfigurationDetails?.map((item) => item)
           : defaultValues?.emiConfigurationDetails,
       paymentMethodId: data?.paymentMethodId,
+      priority: data?.priority
     };
 
     reset(payload);

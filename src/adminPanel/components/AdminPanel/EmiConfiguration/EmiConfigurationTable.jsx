@@ -51,6 +51,9 @@ export default function EmiConfigurationTable({
       renderCell: ({ value }) => (value ? prettyDateTime(value, true) : 'N/A')
     },
     {
+      field: 'priority'
+    },
+    {
       field: 'isActive',
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
