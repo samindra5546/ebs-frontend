@@ -5,7 +5,7 @@ import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 
-function useDownloadExcelCSVFile() {
+function useDownloadExcelCSVFileForFlight() {
   const [isFileDownloading, setIsFileDownloading] = useState(false);
 
   function getFileExtension(fileExtension) {
@@ -97,4 +97,4 @@ const fileMutationToaster = (promise) =>
     success: 'File Downloaded Successfully'
   });
 
-export default useDownloadExcelCSVFile;
+export default useDownloadExcelCSVFileForFlight;
