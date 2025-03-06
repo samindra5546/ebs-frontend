@@ -194,7 +194,8 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
   // };
 
   const handleFormReset = () => {
-    reset();
+    reset({ ...initialValues });
+    formRef.current = getValues();
   };
 
   const convertStringToBoolean = (val) => {
