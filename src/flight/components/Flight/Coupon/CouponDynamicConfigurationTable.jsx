@@ -68,7 +68,7 @@ const CouponDynamicConfigurationTable = ({
     {
       field: 'rbd',
       headerName: 'RBD',
-      renderCell: ({ value }) => (value ? convertToTitleCase(value) : 'All')
+      renderCell: ({ value }) => value ?? 'All'
     },
     {
       field: 'discountRate'
