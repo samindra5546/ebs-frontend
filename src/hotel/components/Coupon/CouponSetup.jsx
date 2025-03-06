@@ -1,11 +1,4 @@
-import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState
-} from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import useHookForm from '../../../shared/hooks/useHookForm';
@@ -40,6 +33,7 @@ const CouponSetup = () => {
     isActive: true,
     discountRate: '',
     maximumDiscountAmount: '',
+    minimumBasePrice: null,
     defaultPaymentMethod: '',
     paymentOptions: [{}]
   };
@@ -81,6 +75,20 @@ const CouponSetup = () => {
             stringValue
           );
         }
+      ),
+    minimumBasePrice: yup
+      .number()
+      .required('Minimum Base Price is required')
+      .typeError('Minimum Base Price is required')
+      .min(1, 'Minimum Base Price must be at least 1')
+      .max(999999.99, 'Minimum Base Price must not exceed 999,999.99') // Limits large values
+      .test(
+        'max-decimals',
+        'Minimum Base Price can have at most 2 decimal places',
+        (value) => value === undefined || Number.isInteger(value * 100)
+      )
+      .transform((val, orig) =>
+        orig === '' || orig === null ? undefined : val
       ),
     description: yup
       .string()
@@ -238,6 +246,9 @@ const CouponSetup = () => {
 
     const newData = {
       ...rest,
+      minimumBasePrice: data?.minimumBasePrice
+        ? Number(data.minimumBasePrice)
+        : null,
       validTo: data?.validTo
         ? moment(data?.validTo).format('YYYY-MM-DD')
         : null,
@@ -532,7 +543,33 @@ const CouponSetup = () => {
                 </div>
               </div>
 
-              <div className="row mt-3">
+              <div className="row">
+                <div className="col-lg-6 mb-3">
+                  <CustomInput
+                    name="minimumBasePrice"
+                    label="Minimum Base Price"
+                    placeholder="Enter minimum base price"
+                    isRequired
+                    control={control}
+                    type="number"
+                    isNumberLeftAlign
+                  />
+                  <div className="col-lg-12 mt-3">
+                    <CustomCheck
+                      type="switch"
+                      label="Status"
+                      name="isActive"
+                      control={control}
+                      options={[
+                        { label: 'Active', value: true },
+                        { label: 'Inactive', value: false }
+                      ]}
+                      isSwitchSingleItem
+                      inlineLabel
+                      isRequired
+                    />
+                  </div>
+                </div>
                 <div className="col-lg-6 mb-3">
                   <CustomInput
                     name="description"
@@ -541,21 +578,6 @@ const CouponSetup = () => {
                     control={control}
                     isRequired
                     isMultiline
-                  />
-                </div>
-                <div className="col-lg-6 mb-3">
-                  <CustomCheck
-                    type="switch"
-                    label="Status"
-                    name="isActive"
-                    control={control}
-                    options={[
-                      { label: 'Active', value: true },
-                      { label: 'Inactive', value: false }
-                    ]}
-                    isSwitchSingleItem
-                    inlineLabel
-                    isRequired
                   />
                 </div>
               </div>
