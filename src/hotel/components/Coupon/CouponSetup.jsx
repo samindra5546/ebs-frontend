@@ -554,6 +554,23 @@ const CouponSetup = () => {
                     type="number"
                     isNumberLeftAlign
                   />
+                  <div className="row mt-3">
+                    <div className="col-lg-12 mt-3">
+                      <CustomCheck
+                        type="switch"
+                        label="Status"
+                        name="isActive"
+                        control={control}
+                        options={[
+                          { label: 'Active', value: true },
+                          { label: 'Inactive', value: false }
+                        ]}
+                        isSwitchSingleItem
+                        inlineLabel
+                        isRequired
+                      />
+                    </div>
+                  </div>
                 </div>
                 <div className="col-lg-6 mb-3">
                   <CustomInput
@@ -563,24 +580,6 @@ const CouponSetup = () => {
                     control={control}
                     isRequired
                     isMultiline
-                  />
-                </div>
-              </div>
-
-              <div className="row mt-3">
-                <div className="col-lg-6 mb-3">
-                  <CustomCheck
-                    type="switch"
-                    label="Status"
-                    name="isActive"
-                    control={control}
-                    options={[
-                      { label: 'Active', value: true },
-                      { label: 'Inactive', value: false }
-                    ]}
-                    isSwitchSingleItem
-                    inlineLabel
-                    isRequired
                   />
                 </div>
               </div>
