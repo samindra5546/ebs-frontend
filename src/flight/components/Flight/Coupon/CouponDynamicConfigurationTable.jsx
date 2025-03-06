@@ -18,7 +18,7 @@ const CouponDynamicConfigurationTable = ({
 }) => {
   // coupon Delete mutation
   const { mutate: deleteMutate } = useFlightDelete({
-    endpoint: '/api/Coupon/Delete',
+    endpoint: '/api/Coupon/CouponDynamicConfiguration',
     onSuccess: () => {
       refetch();
     }
@@ -79,7 +79,7 @@ const CouponDynamicConfigurationTable = ({
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+            <PermissionWrapper componentCode={FlightComponentCode?.CouponDynamicConfigurationUpdate}>
               <button
                 onClick={() => setDynamicConfigIdFromParent(row?.id)}
                 className="btn btn-primary shadow btn-xs sharp me-1"
@@ -88,7 +88,7 @@ const CouponDynamicConfigurationTable = ({
               </button>
             </PermissionWrapper>
 
-            <PermissionWrapper componentCode={FlightComponentCode?.Delete}>
+            <PermissionWrapper componentCode={FlightComponentCode?.CouponDynamicConfigurationDelete}>
               <button
                 className="btn btn-danger shadow btn-xs sharp"
                 onClick={() => {

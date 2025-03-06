@@ -235,7 +235,8 @@ const CouponDynamicConfiguration = () => {
       label: 'Trip Type',
       controller: ReactSelectInputController,
       inputProps: {
-        options: tripTypes?.filter((t) => t.id !== 3)
+        options: tripTypes?.filter((t) => t.id !== 3),
+        isClearable: true
       }
     },
     {
@@ -243,7 +244,8 @@ const CouponDynamicConfiguration = () => {
       label: 'Cabin Class',
       controller: ReactSelectInputController,
       inputProps: {
-        options: cabinClasses
+        options: cabinClasses,
+        isClearable: true
       }
     },
     {
@@ -251,7 +253,8 @@ const CouponDynamicConfiguration = () => {
       label: 'RBD',
       controller: MultiRbdController,
       inputProps: {
-        listFieldName: 'rbds'
+        listFieldName: 'rbds',
+        isClearable: true
       }
     },
     {
