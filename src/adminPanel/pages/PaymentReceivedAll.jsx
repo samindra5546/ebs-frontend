@@ -8,8 +8,8 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import PaymentAdvanceFilter from '../components/AdminPanel/PaymentReceivedAll/PaymentAdvanceFilter';
 import PaymentEmailModal from '../components/AdminPanel/PaymentReceivedAll/PaymentEmailModal';
 import PaymentReceivedAllTable from '../components/AdminPanel/PaymentReceivedAll/PaymentReceivedAllTable';
-import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
 import adminPanelAPI from '../helpers/adminPanelAPI';
+import useDownloadExcelCSVFileForAdmin from '../hooks/useDownloadExcelCSVFileForAdmin';
 
 const PaymentReceivedAll = () => {
   const { page, size, setPage, setSize } = useUrlPagination();
@@ -114,8 +114,11 @@ const PaymentReceivedAll = () => {
     !!queryFilters && mutate();
   }, [page, size, mutate]);
 
-  //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  //download excel/CSV file handler
+  const { downloadExcelCSVFile, isFileDownloading } =
+    useDownloadExcelCSVFileForAdmin();
+
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
     keyValuePairs.forEach((pair) => {
@@ -133,14 +136,14 @@ const PaymentReceivedAll = () => {
       )
     };
 
-    adminDownloadExelCsvFilePost({
+    downloadExcelCSVFile({
       payload: {
         ...finalObject,
         type: downloadType
       },
-      apiEndoint: '/api/Report/GetPaymentReceiveDetailsReportNExport',
+      apiEndpoint: '/api/Report/GetPaymentReceiveDetailsReportNExport',
       fileName: 'PaymentReceivedAllReport',
-      type: downloadType
+      fileType: downloadType
     });
   };
 
@@ -158,8 +161,9 @@ const PaymentReceivedAll = () => {
               <PaymentAdvanceFilter
                 searchFields={searchFields}
                 setQueryFilters={setQueryFilters}
-                reportDonwloadhandler={reportDonwloadhandler}
+                reportDownloadHandler={reportDownloadHandler}
                 mutate={mutate}
+                isButtonDisabled={isFileDownloading}
               />
             </div>
 

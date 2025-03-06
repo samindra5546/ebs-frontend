@@ -75,7 +75,6 @@ export const useDownloadFilterData = async (
       headers: {
         Authorization: `Bearer ${getAccessToken()}`
       },
-      timeout: 3000,
       responseType: 'blob'
     });
 

@@ -10,7 +10,6 @@ const CRMSupportHistoryTimeline = ({
   open = false,
   handleClose
 }) => {
-
   const {
     data: { data: supportHistory = [] } = {},
     isLoading: suppportHistoryLoading
@@ -22,6 +21,33 @@ const CRMSupportHistoryTimeline = ({
       }
     }
   });
+
+  const renderTimeline = () => {
+    if (suppportHistoryLoading) {
+      return <CustomLoading fullscreen={false} />;
+    }
+
+    if (supportHistory?.length <= 0) {
+      return (
+        <div className="alert alert-warning mt-5 text-center" role="alert">
+          No Data Found!
+        </div>
+      );
+    }
+
+    return (
+      <ul className="timeline">
+        {supportHistory?.map((h) => (
+          <li key={h.id + h.bookingId}>
+            <p className="log-date">
+              <strong>{prettyDateTime(h.createdDate, true)}</strong>
+            </p>
+            <p className="log-message">{h?.message}</p>
+          </li>
+        ))}
+      </ul>
+    );
+  };
 
   return (
     <Modal
@@ -38,20 +64,7 @@ const CRMSupportHistoryTimeline = ({
       </Modal.Header>
 
       <Modal.Body className="flight-log-timeline">
-        {suppportHistoryLoading ? (
-          <CustomLoading fullscreen={false} />
-        ) : (
-          <ul className="timeline">
-            {supportHistory?.map((h) => (
-              <li key={h.id + h.bookingId}>
-                <p className="log-date">
-                  <strong>{prettyDateTime(h.createdDate, true)}</strong>
-                </p>
-                <p className="log-message">{h?.message}</p>
-              </li>
-            ))}
-          </ul>
-        )}
+        {renderTimeline()}
       </Modal.Body>
     </Modal>
   );

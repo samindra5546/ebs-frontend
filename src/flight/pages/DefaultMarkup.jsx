@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
@@ -182,10 +182,22 @@ const DefaultMarkup = () => {
   };
 
   // markup submit form
-  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    setFocus,
+    reset,
+    watch,
+    clearErrors
+  } = useForm({
     mode: 'onChange',
     resolver: yupResolver(markup_create_schema)
   });
+
+  useEffect(() => {
+    clearErrors('markupValue');
+  }, [watch('markupType')]);
 
   // user Delete mutation
   const { mutate: markupDeleteMutate } = useFlightDelete({
