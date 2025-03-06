@@ -5,6 +5,22 @@ import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import adminPanelAPI from '../helpers/adminPanelAPI';
 
+const extractFileName = (contentDisposition) => {
+  if (!contentDisposition) return '';
+
+  const utf8Match = contentDisposition.match(/filename\*=UTF-8''([^;]+)/);
+  if (utf8Match) {
+    return decodeURIComponent(utf8Match[1]);
+  }
+
+  const standardMatch = contentDisposition.match(/filename="(.+?)"/);
+  if (standardMatch) {
+    return standardMatch[1];
+  }
+
+  return '';
+};
+
 function useDownloadExcelCSVFileForAdmin() {
   const [isFileDownloading, setIsFileDownloading] = useState(false);
 
@@ -38,7 +54,10 @@ function useDownloadExcelCSVFileForAdmin() {
         }
 
         const extension = fileType === 'excel' ? 'xlsx' : 'csv';
-        const server_file_name = response.headers['content-disposition'];
+        const server_file_name = extractFileName(
+          response.headers['content-disposition']
+        );
+
         const file_name = server_file_name || `${fileName}.${extension}`;
 
         const file = new File([response?.data], file_name, {
