@@ -8,6 +8,7 @@ import { handleOnErrorValidationMessage } from '../helpers/validationMessageHand
 function useDownloadExcelCSVFileForFlight() {
   const [isFileDownloading, setIsFileDownloading] = useState(false);
 
+  // set file extension
   function getFileExtension(fileExtension) {
     const lowerCaseFileExtension = fileExtension?.toLowerCase();
 
@@ -20,6 +21,23 @@ function useDownloadExcelCSVFileForFlight() {
         return `.${lowerCaseFileExtension}`;
     }
   }
+
+  // get file name from api response
+  const getFileNameFromApiResponse = (contentDisposition) => {
+    if (!contentDisposition) return '';
+
+    const utf8Match = contentDisposition.match(/filename\*=UTF-8''([^;]+)/);
+    if (utf8Match) {
+      return decodeURIComponent(utf8Match[1]);
+    }
+
+    const standardMatch = contentDisposition.match(/filename="(.+?)"/);
+    if (standardMatch) {
+      return standardMatch[1];
+    }
+
+    return '';
+  };
 
   const downloadExcelCSVFile = useCallback(
     async ({
@@ -50,14 +68,13 @@ function useDownloadExcelCSVFileForFlight() {
           );
         }
 
-        // Handle file download
-        const extension = getFileExtension(fileType);
-        const server_file_name =
-          response.headers['content-disposition'] ||
-          response.headers['Content-Disposition'];
-        const file_name = server_file_name || fileName + extension;
+        const fileExtension = getFileExtension(fileType);
+        const fileNameFromAPI = getFileNameFromApiResponse(
+          response.headers['content-disposition']
+        );
+        const _fileName = (fileNameFromAPI || fileName) + fileExtension;
 
-        const file = new File([response?.data], file_name, {
+        const file = new File([response?.data], _fileName, {
           type: response.headers.get('Content-Type')
         });
 
