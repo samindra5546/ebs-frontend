@@ -71,9 +71,9 @@ export const TourWiseSupplier = () => {
   return (
     <>
       <PageTitle
-        activeMenu={'Tour Wise Supplier List'}
+        activeMenu={'Holidays Wise Supplier List'}
         motherMenu="Hotel Configurations"
-        pageContent="Tour Wise Supplier List"
+        pageContent="Holidays Wise Supplier List"
       />
 
       <Fragment>
@@ -81,7 +81,7 @@ export const TourWiseSupplier = () => {
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="col-lg-12 row">
             <div className="card">
-              <AppCardHeader title="Add Tour Wise Supplier" />
+              <AppCardHeader title="Add Holidays Wise Supplier" />
 
               <div className="card-body form-validation">
                 <div className="col-lg-8 form-group row mb-3">
