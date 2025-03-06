@@ -63,10 +63,11 @@ const BankBinInfoUploadModal = ({ show, handleClose }) => {
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       ) {
         FileSaver.saveAs(
-          new Blob([response.data], { type: contentType })
-          // 'BankBinInfo.xlsx'
+          new Blob([response.data], { type: contentType }),
+          'BankBinInfo.xlsx'
         );
         notifySuccess('File downloaded successfully!');
+        handleClose();
       } else {
         notifyError('Download failed!');
       }
@@ -133,4 +134,3 @@ const BankBinInfoUploadModal = ({ show, handleClose }) => {
 };
 
 export default BankBinInfoUploadModal;
-

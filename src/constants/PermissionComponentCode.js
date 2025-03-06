@@ -75,6 +75,7 @@ export class FlightComponentCode extends CommonComponentCode {
   static CouponDynamicConfigurationView = '1032';
   static CouponDynamicConfigurationAdd = '1033';
   static CouponDynamicConfigurationUpdate = '1034';
+  static CouponDynamicConfigurationDelete = '1035';
 }
 
 export class GroupFareComponentCode extends CommonComponentCode {
