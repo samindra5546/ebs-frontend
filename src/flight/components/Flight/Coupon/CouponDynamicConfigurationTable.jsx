@@ -50,24 +50,25 @@ const CouponDynamicConfigurationTable = ({
       field: 'airlineCode'
     },
     {
-      field: 'tripTypeName',
-      headerName: 'Trip Type',
-      renderCell: ({ value }) => convertToTitleCase(value)
-    },
-    {
-      field: 'cabinClassName',
-      headerName: 'Cabin Class',
-      renderCell: ({ value }) => convertToTitleCase(value)
-    },
-    {
       field: 'departureAirportCode'
     },
     {
       field: 'arrivalAirportCode'
     },
     {
+      field: 'tripTypeName',
+      headerName: 'Trip Type',
+      renderCell: ({ value }) => (value ? convertToTitleCase(value) : 'All')
+    },
+    {
+      field: 'cabinClassName',
+      headerName: 'Cabin Class',
+      renderCell: ({ value }) => (value ? convertToTitleCase(value) : 'All')
+    },
+    {
       field: 'rbd',
-      headerName: 'RBD'
+      headerName: 'RBD',
+      renderCell: ({ value }) => (value ? convertToTitleCase(value) : 'All')
     },
     {
       field: 'discountRate'
@@ -79,7 +80,10 @@ const CouponDynamicConfigurationTable = ({
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <PermissionWrapper componentCode={FlightComponentCode?.CouponDynamicConfigurationUpdate}>
+            <PermissionWrapper
+              componentCode={
+                FlightComponentCode?.CouponDynamicConfigurationUpdate
+              }>
               <button
                 onClick={() => setDynamicConfigIdFromParent(row?.id)}
                 className="btn btn-primary shadow btn-xs sharp me-1"
@@ -88,7 +92,10 @@ const CouponDynamicConfigurationTable = ({
               </button>
             </PermissionWrapper>
 
-            <PermissionWrapper componentCode={FlightComponentCode?.CouponDynamicConfigurationDelete}>
+            <PermissionWrapper
+              componentCode={
+                FlightComponentCode?.CouponDynamicConfigurationDelete
+              }>
               <button
                 className="btn btn-danger shadow btn-xs sharp"
                 onClick={() => {

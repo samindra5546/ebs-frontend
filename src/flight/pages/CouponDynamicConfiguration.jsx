@@ -38,7 +38,7 @@ const CouponDynamicConfiguration = () => {
     data: { data: allCouponsData = {} } = {}
   } = useQuery(
     [
-      `/api/Coupon/CouponDynamicConfigurationGetAll?SupplierCode=${searchParam}&PageNumber=${page}&PageSize=${size}&CouponId=${id}`
+      `/api/Coupon/CouponDynamicConfigurationGetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}&CouponId=${id}`
     ],
     {
       enabled: !!id,
@@ -350,7 +350,7 @@ const CouponDynamicConfiguration = () => {
                 <h4 className="card-title">
                   Coupons Dynamic Configuration List
                 </h4>
-                <TableSearchBar placeholderText="Enter Supplier Code" />
+                <TableSearchBar placeholderText="Enter Supplier or Airline Code" />
               </div>
               <div className="card-body">
                 <CouponDynamicConfigurationTable
