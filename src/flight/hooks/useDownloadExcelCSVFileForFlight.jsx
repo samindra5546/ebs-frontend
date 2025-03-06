@@ -13,7 +13,7 @@ function useDownloadExcelCSVFileForFlight() {
 
     switch (lowerCaseFileExtension) {
       case 'excel':
-        return '.excel';
+        return '.xlsx';
       case 'csv':
         return '.csv';
       default:
