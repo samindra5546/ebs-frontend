@@ -39,7 +39,9 @@ const RefundReport = lazy(() => import('./pages/RefundReport.jsx'));
 const PendingManualRefund = lazy(
   () => import('./pages/PendingManualRefund.jsx')
 );
-const RefundApprovalQueue = lazy(() => import('./pages/RefundApprovalQueue.jsx'));
+const RefundApprovalQueue = lazy(
+  () => import('./pages/RefundApprovalQueue.jsx')
+);
 const IssueReissueReport = lazy(() => import('./pages/IssueReissueReport.jsx'));
 const TicketRefundReport = lazy(() => import('./pages/TicketRefundReport.jsx'));
 const ReissueReport = lazy(() => import('./pages/ReissueReport.jsx'));
@@ -59,6 +61,9 @@ const PaymentMethodCardInformation = lazy(
 );
 const SpecialCoupon = lazy(() => import('./pages/SpecialCoupon.jsx'));
 const Coupon = lazy(() => import('./pages/Coupon.jsx'));
+const CouponDynamicConfiguration = lazy(
+  () => import('./pages/CouponDynamicConfiguration.jsx')
+);
 const CurrencyConversion = lazy(() => import('./pages/CurrencyConversion.jsx'));
 const BookingRestrictions = lazy(
   () => import('./pages/BookingRestrictions.jsx')
@@ -129,6 +134,10 @@ const FlightRoutes = [
   {
     path: 'coupon',
     element: <Coupon />
+  },
+  {
+    path: 'coupon/:id/dynamic-configuration',
+    element: <CouponDynamicConfiguration />
   },
   {
     path: 'top-airlines',
