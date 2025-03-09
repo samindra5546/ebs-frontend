@@ -27,6 +27,19 @@
   --rmsc-h: 2.5rem !important; /* Height */
 }
 
+.rmscDisabled {
+  --rmsc-main: var(--primary) !important;
+  --rmsc-hover: #f1f3f5;
+  --rmsc-selected: #f1f3f5 !important;
+  /* --rmsc-selected: #e2e6ea; */
+  --rmsc-border: var(--primary) !important;
+  --rmsc-gray: #aaa;
+  --rmsc-bg: #e9ecef !important;
+  --rmsc-p: 10px; /* Spacing */
+  --rmsc-radius: 0.6rem !important; /* Radius */
+  --rmsc-h: 2.5rem !important; /* Height */
+}
+
 .rmsc input[type='checkbox'] {
   accent-color: var(--primary) !important;
   /* height: 16px;
