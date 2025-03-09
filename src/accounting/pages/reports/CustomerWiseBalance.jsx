@@ -186,38 +186,24 @@ const CustomerWiseBalance = () => {
     const apiData = data?.data;
     fromDate.current = data?.data?.fromDate || '';
 
-    //------------------------------ page total calculation ------------------------------
-    const dynamicPageTotal =
-      apiData?.pageWiseBalance?.map((item) => {
-        if (!item?.isSpGl)
-          return {
-            label: 'Balance',
-            key: 'balance',
-            value: item?.balance,
-            className: 'text-end'
-          };
-        else
-          return {
-            label: `SPGL ${item?.indicator} Balance`,
-            key: `${item?.indicator}Balance`,
-            value: item?.balance,
-            className: 'text-end'
-          };
-      }) || [];
-    const sortedPageTotal = [...dynamicPageTotal].sort((a, b) => {
-      return a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0;
-    });
-
-    setPageTotal([...sortedPageTotal]);
-
     //------------------------------ Creating columns ------------------------------
     const fixedColumns = [
       { label: 'Customer Number', key: 'customerNumber', value: '' },
       { label: 'Customer Name', key: 'customerName', value: '' },
       { label: 'Agency Code', key: 'agencyCode', value: '' }
     ];
+
+    const filteredGrandTotal =
+      apiData?.grandTotalBalance?.filter(
+        (item) => Math.abs(parseFloat(item?.balance)) > 0
+      ) || [];
+
+    const grandTotalKeys = filteredGrandTotal.map((item) =>
+      item?.isSpGl ? `${item?.indicator}Balance` : 'balance'
+    );
+
     const dynamicColumns =
-      apiData?.grandTotalBalance?.map((item) => {
+      filteredGrandTotal?.map((item) => {
         if (!item?.isSpGl)
           return {
             label: 'Balance',
@@ -245,6 +231,30 @@ const CustomerWiseBalance = () => {
     });
 
     setTableColumn([...fixedColumns, ...sortedDynamicColumns]);
+
+    //------------------------------ page total calculation ------------------------------
+    const pageWiseMap = new Map(
+      apiData?.pageWiseBalance?.map((item) => [
+        item?.isSpGl ? `${item?.indicator}Balance` : 'balance',
+        item?.balance
+      ]) || []
+    );
+
+    const dynamicPageTotal = grandTotalKeys.map((key) => ({
+      label:
+        key === 'balance'
+          ? 'Balance'
+          : `SPGL ${key.replace('Balance', '')} Balance`,
+      key,
+      value: pageWiseMap.get(key) || '',
+      className: 'text-end'
+    }));
+
+    const sortedPageTotal = [...dynamicPageTotal].sort((a, b) => {
+      return a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0;
+    });
+
+    setPageTotal([...sortedPageTotal]);
 
     //------------------------------ Creating rows ------------------------------
     const dynamicRows = apiData?.accountWiseBalanceDetails?.map((item) => {
