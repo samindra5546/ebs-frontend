@@ -2,39 +2,28 @@ import React from 'react';
 import { formatNum } from '../../../utilities/helperUtils';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { createColumnHelper } from '@tanstack/react-table';
-import { TableEmptyMessage } from '../../../shared/components/table';
 
 export const HotelTransactionWiseSummary = ({ data, isLoading }) => {
   const columnHelper = createColumnHelper();
 
   const columns = [
     columnHelper.accessor('bankName', {
-      header: () => <span>Bank Name</span>,
+      header: () => <span>Bank Name/MFS</span>,
       cell: (props) => <span className="d-block">{props?.getValue()}</span>
     }),
-    columnHelper.accessor('totalReceived', {
-      header: () => <span>Received</span>,
-      cell: (props) => (
-        <span className="d-block">{formatNum(props?.getValue())}</span>
-      )
+    columnHelper.accessor('noOfTransactions', {
+      header: () => <span>No of transaction</span>,
+      cell: (props) => <span className="d-block">{props?.getValue()}</span>
     }),
-    columnHelper.accessor('totalReceivedWithoutGatewayCharge', {
+    columnHelper.accessor('totalTransaction', {
+      header: () => <span>Total transaction</span>,
+      cell: (props) => <span className="d-block">{props?.getValue()}</span>
+    }),
+    columnHelper.accessor('totalTransactionWithoutCharge', {
       header: () => <span>Received Without Gateway Charge</span>,
       cell: (props) => (
         <span className="d-block">{formatNum(props?.getValue())}</span>
       )
-    }),
-    columnHelper.accessor('bookings', {
-      header: () => <span>Bookings</span>,
-      cell: (props) => <span className="d-block">{props?.getValue()}</span>
-    }),
-    columnHelper.accessor('nights', {
-      header: () => <span>Nights</span>,
-      cell: (props) => <span className="d-block">{props?.getValue()}</span>
-    }),
-    columnHelper.accessor('rooms', {
-      header: () => <span>Rooms</span>,
-      cell: (props) => <span className=" -block">{props?.getValue()}</span>
     })
   ];
 

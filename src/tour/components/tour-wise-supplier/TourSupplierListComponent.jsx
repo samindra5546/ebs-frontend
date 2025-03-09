@@ -79,7 +79,7 @@ export const TourSupplierListComponent = ({
         isLoading={isLoading}
         columns={columnData}
         data={data}
-        title="Tour Wise Supplier List"
+        title="Holidays Wise Supplier List"
       />
     </Fragment>
   );
