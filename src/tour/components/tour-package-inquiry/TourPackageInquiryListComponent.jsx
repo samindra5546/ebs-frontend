@@ -21,7 +21,10 @@ import {
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { declineConfirmation } from '../../../shared/utils/swal';
-import { dateFormatter, formatDateOnly } from '../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  formatDateOnly
+} from '../../../utilities/dateFormatter';
 import { InquiryStatuses, PACKAGE_BOOKING } from '../../constants/constants';
 import {
   actionableStatusMapping,
@@ -92,12 +95,8 @@ const TourPackageInquiryListComponent = () => {
     params.holidayName = data?.packageName ?? null;
     params.status =
       data?.status?.length > 0 ? data.status.map((item) => item?.value) : null;
-    params.startDate = data?.startDate
-      ? formatDateOnly(data.startDate)
-      : null;
-    params.endDate = data?.endDate
-      ? formatDateOnly(data.endDate)
-      : null;
+    params.startDate = data?.startDate ? formatDateOnly(data.startDate) : null;
+    params.endDate = data?.endDate ? formatDateOnly(data.endDate) : null;
     setIsSearchOn(true);
     setSearchParam(params);
     setPage(1);
@@ -252,7 +251,13 @@ const TourPackageInquiryListComponent = () => {
         );
       }
     },
-
+    {
+      key: 'platformType',
+      header: () => <span>Platform type</span>,
+      cell: ({ row }) => {
+        return <div className="">{row.original.platformType}</div>;
+      }
+    },
     {
       id: 'tourCode',
       header: () => <span>Holiday Code</span>,
