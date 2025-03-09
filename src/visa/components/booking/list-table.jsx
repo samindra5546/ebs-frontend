@@ -216,7 +216,9 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
       );
     }
   }),
-
+  columnHelper.accessor('platformType', {
+    header: () => <span>Platform Type</span>
+  }),
   columnHelper.accessor('visaServiceName', {
     header: () => <span>Visa Service Name</span>
   }),
@@ -316,12 +318,9 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
     header: () => <span>Action</span>,
     cell: ({ row }) => (
       <div className="d-flex justify-content-center">
-        {VisaBookingActionColumn(
-          row,
-          handleReset,
-          handleModalOpen
-        )}
+        {VisaBookingActionColumn(row, handleReset, handleModalOpen)}
       </div>
     )
   })
 ];
+
