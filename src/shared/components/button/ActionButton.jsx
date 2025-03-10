@@ -63,7 +63,7 @@ const ACTION_BTN_INIT_DATA = {
     btnClass: 'btn-primary'
   },
   'retry-sales-transaction': {
-    label: 'Re Try Transaction',
+    label: 'Retry Transaction',
     iconClass: 'fas fa-sync',
     btnClass: 'btn-primary'
   }
