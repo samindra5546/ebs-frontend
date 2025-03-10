@@ -522,10 +522,9 @@ const VoucherTypeParticularMap = () => {
                             name={field?.name}
                             // options={field?.options}
                             options={
-                              // field?.name === 'glIndicatorId'
-                              //   ? watch(`spglOptions`)
-                              //   :
-                              field?.options
+                              field?.name === 'glIndicatorId'
+                                ? watch(`spglOptions`)
+                                : field?.options
                             }
                             onChangeHandler={(data) =>
                               handleChange(data, field)
