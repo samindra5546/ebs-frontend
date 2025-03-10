@@ -8,6 +8,10 @@ export const VisaInquiryStatuses = [
     value: 2
   },
   {
+    label: 'Booked',
+    value: 3
+  },
+  {
     label: 'Declined',
     value: 4
   },
