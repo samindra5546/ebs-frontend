@@ -18,7 +18,7 @@ const CouponDynamicConfigurationTable = ({
 }) => {
   // coupon Delete mutation
   const { mutate: deleteMutate } = useFlightDelete({
-    endpoint: '/api/Coupon/CouponDynamicConfiguration',
+    endpoint: '/api/Coupon/CouponDynamicConfigurationDelete',
     onSuccess: () => {
       refetch();
     }

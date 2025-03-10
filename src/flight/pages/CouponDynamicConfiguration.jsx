@@ -101,7 +101,7 @@ const CouponDynamicConfiguration = () => {
       `/api/CommonDropdown/DropdownForAirportsWithCode?IsDomestic=${isDomestic}`
     ],
     {
-      enabled: !!isDomestic
+      enabled: isDomestic !== null
     }
   );
 
