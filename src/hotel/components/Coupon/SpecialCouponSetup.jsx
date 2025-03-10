@@ -13,6 +13,7 @@ import {
   CustomSubmit
 } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import { configs } from '../../configs/config';
 
 const SpecialCouponSetup = () => {
   const { state } = useLocation();
@@ -77,7 +78,10 @@ const SpecialCouponSetup = () => {
         .required('Minimum Base Price is required')
         .typeError('Minimum Base Price is required')
         .min(1, 'Minimum Base Price must be at least 1')
-        .max(999999.99, 'Minimum Base Price must not exceed 999,999.99') // Limits large values
+        .max(
+          configs.MAX_INPUT_DIGIT,
+          `Minimum Base Price must not exceed ${configs.MAX_INPUT_DIGIT}`
+        )
         .test(
           'max-decimals',
           'Minimum Base Price can have at most 2 decimal places',
