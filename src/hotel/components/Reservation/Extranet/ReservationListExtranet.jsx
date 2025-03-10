@@ -42,6 +42,8 @@ import {
   REFUND_ACTION_BUTTONS_TOOLTIP_LABEL
 } from '../../../constants/constants';
 import {
+  showHotelEmailAction,
+  showHotelInvoiceDownloadAction,
   showHotelSalesTransactionAction,
   showInitiateRefundAction
 } from '../../../utils';
@@ -106,12 +108,18 @@ const ReservationListAdmin = () => {
       refundAmount
     } = row.original;
 
+    const showDownloadAction = showHotelInvoiceDownloadAction({
+      bookingStatus
+    });
+
     const showRefundAction = showInitiateRefundAction({
       bookingStatus,
       paymentStatus,
       refundStatus: currentRefundStatus,
       refundAmount
     });
+
+    const showEmailAction = showHotelEmailAction({ bookingStatus });
 
     const showSalesTransactionAction = showHotelSalesTransactionAction({
       paymentStatus,
@@ -125,7 +133,7 @@ const ReservationListAdmin = () => {
           disabled={isBookingDetailsDataFetching}
         />
 
-        {bookingStatus && bookingStatus === HOTEL_BOOKING_STATUS.PAID && (
+        {showDownloadAction && (
           <DownloadAction
             label="Download invoice"
             onCLick={() => handleDownloadInvoice(row.original.id)}
@@ -149,9 +157,7 @@ const ReservationListAdmin = () => {
           <CancelActionComponent data={row.original} />
         )}
 
-        {bookingStatus && bookingStatus === HOTEL_BOOKING_STATUS.PAID && (
-          <EmailActionComponent data={row.original} />
-        )}
+        {showEmailAction && <EmailActionComponent data={row.original} />}
 
         {showSalesTransactionAction && (
           <ReTrySalesTransactionAction
