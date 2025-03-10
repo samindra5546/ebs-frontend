@@ -24,7 +24,7 @@ const CouponDynamicConfiguration = () => {
   // coupon id setup
   const [dynamicConfigId, setDynamicConfigId] = useState(null);
   const [isDomestic, setIsDomestic] = useState(null);
-
+  console.log(isDomestic);
   // page and size for pagination
   const { id } = useParams();
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
@@ -101,7 +101,7 @@ const CouponDynamicConfiguration = () => {
       `/api/CommonDropdown/DropdownForAirportsWithCode?IsDomestic=${isDomestic}`
     ],
     {
-      enabled: !!isDomestic
+      enabled: isDomestic !== null
     }
   );
 
