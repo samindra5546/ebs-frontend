@@ -46,8 +46,12 @@ const PaymentTransactionTable = ({
 
     { field: 'voucherTypeCode', headerName: <>Voucher Code</> },
     { field: 'voucherTypeName', headerName: <>Voucher Name</> },
-    { field: 'createdByUserName', headerName: <>Created By</> },
-    { field: 'createdDate', renderCell: ({ value }) => prettyDateTime(value) },
+    { field: 'createdByUserName', headerName: <>Posted By</> },
+    {
+      field: 'createdDate',
+      headerName: <>Posted Date</>,
+      renderCell: ({ value }) => prettyDateTime(value)
+    },
     {
       field: 'requestBody',
       renderCell: ({ value }) => {
