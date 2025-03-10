@@ -30,7 +30,11 @@ function CreateOrUpdateFinancialReportCaption({
     level: '',
     order: '',
     reportType: '',
-    parentId: ''
+    parentId: '',
+    textAlignment: 'left',
+    backgroundColor: '#ffffff',
+    clickSequence: '',
+    isBold: false
   };
 
   const {
@@ -43,11 +47,12 @@ function CreateOrUpdateFinancialReportCaption({
   } = useForm({
     resolver: yupResolver(
       yup.object().shape({
-        reportType: yup.string().required('Report Type is required'),
+        reportType: yup.string().trim().required('Report Type is required'),
         code: yup.string().required('Code is required'),
         caption: yup.string().required('Caption is required'),
         level: yup.string().required('Level is required'),
-        order: yup.string().required('Order is required')
+        order: yup.string().required('Order is required'),
+        clickSequence: yup.string().required('Sequence is required')
       })
     ),
     defaultValues: initialValues,
@@ -61,6 +66,10 @@ function CreateOrUpdateFinancialReportCaption({
           order: editItem?.order || '',
           reportType: editItem?.reportTypeId || '',
           isActive: editItem?.isActive || '',
+          textAlignment: editItem?.textAlignment || '',
+          backgroundColor: editItem?.backgroundColor || '',
+          clickSequence: editItem?.clickSequence || '',
+          isBold: editItem?.isBold || '',
           id: editItem?.id
         }
   });
@@ -151,7 +160,11 @@ function CreateOrUpdateFinancialReportCaption({
       parentId: Number(data?.parentId),
       order: Number(data?.order),
       reportType: Number(data?.reportType),
-      isActive: Boolean(data?.isActive)
+      isActive: Boolean(data?.isActive),
+      textAlignment: data?.textAlignment,
+      backgroundColor: data?.backgroundColor,
+      clickSequence: data?.clickSequence,
+      isBold: Boolean(data?.isBold)
     };
 
     if (title !== CRUD_ACTION_TYPE.UPDATE) {
@@ -202,13 +215,13 @@ function CreateOrUpdateFinancialReportCaption({
     {
       label: 'Parent',
       name: 'parentId',
-      type: 'dropdown',
+      type: 'searchableDropdown',
       placeholder: 'Select one',
       isRequired: false,
-      dataLabel: 'name',
-      dataValue: 'id',
+      labelKey: 'name',
+      valueKey: 'id',
       options: parentData?.data ?? [],
-      getSelectedValue: getSelectedValue
+      onChangeHandler: getSelectedValue
     },
     {
       label: 'Order',
@@ -218,10 +231,45 @@ function CreateOrUpdateFinancialReportCaption({
       isRequired: true
     },
     {
+      label: 'Sequence',
+      name: 'clickSequence',
+      type: 'number',
+      placeholder: 'Eg: 1 or 2 or 3',
+      isRequired: true
+    },
+    {
+      label: 'Text Alignment',
+      name: 'textAlignment',
+      type: 'searchableDropdown',
+      placeholder: 'Select one',
+      isRequired: false,
+      labelKey: 'name',
+      valueKey: 'id',
+      options: [
+        { name: 'Left', id: 'left' },
+        { name: 'Center', id: 'center' },
+        { name: 'Right', id: 'right' }
+      ]
+    },
+    {
+      label: 'Background Color',
+      name: 'backgroundColor',
+      type: 'color',
+      placeholder: 'Enter Code',
+      isRequired: false
+    },
+    {
       label: 'Status',
       name: 'isActive',
       placeholder: 'Status',
       type: 'status',
+      isRequired: false
+    },
+    {
+      label: 'Bold',
+      text: 'Yes',
+      name: 'isBold',
+      type: 'checkbox',
       isRequired: true
     }
   ];
@@ -245,9 +293,20 @@ function CreateOrUpdateFinancialReportCaption({
                       placeholder={field?.placeholder}
                       required={field?.isRequired}
                       type={field?.type}
-                      control={control}
                       errors={errors}
-                      {...field}
+                      control={control}
+                      {...(field?.type === 'checkbox' && {
+                        text: field?.text
+                      })}
+                      {...(field?.name === 'level' && {
+                        onChangeCustom: field?.onChangeCustom
+                      })}
+                      {...(field?.type === 'searchableDropdown' && {
+                        labelKey: field?.labelKey,
+                        valueKey: field?.valueKey,
+                        options: field?.options,
+                        onChangeHandler: field?.onChangeHandler
+                      })}
                     />
                   </div>
                 </div>
@@ -277,3 +336,4 @@ function CreateOrUpdateFinancialReportCaption({
 }
 
 export default CreateOrUpdateFinancialReportCaption;
+
