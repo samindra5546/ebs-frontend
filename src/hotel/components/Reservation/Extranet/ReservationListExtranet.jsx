@@ -525,7 +525,9 @@ const ReservationListAdmin = () => {
       key: 'platformType',
       header: () => <span>Platform Type</span>,
       cell: (props) => {
-        return <p className="m-0 lh-base">{props.getValue() ?? 'N/A'}</p>;
+        const value = props.getValue();
+
+        return <p className="m-0 lh-base">{value ? value : 'N/A'}</p>;
       }
     },
     {
