@@ -83,7 +83,7 @@ export function showHotelSalesTransactionAction({
  * @param {string} params.bookingStatus - The current booking status.
  * @returns {boolean} - Returns `true` if the booking status is "PAID", otherwise `false`.
  */
-export function showHotelBookingInvoiceDownloadAction({ bookingStatus }) {
+export function showHotelInvoiceDownloadAction({ bookingStatus }) {
   // Return false if bookingStatus is not provided
   if (!bookingStatus) return false;
 
