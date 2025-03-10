@@ -102,13 +102,15 @@ const ReservationListAdmin = () => {
       id,
       paymentStatus,
       currentRefundStatus,
-      isAccountingPosted
+      isAccountingPosted,
+      refundAmount
     } = row.original;
 
     const showRefundAction = showInitiateRefundAction({
       bookingStatus,
       paymentStatus,
-      refundStatus: currentRefundStatus
+      refundStatus: currentRefundStatus,
+      refundAmount
     });
 
     const showSalesTransactionAction = showHotelSalesTransactionAction({

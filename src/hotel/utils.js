@@ -10,12 +10,14 @@ import {
  * @param {string} params.bookingStatus - The current status of the hotel booking.
  * @param {string} params.paymentStatus - The current status of the payment.
  * @param {boolean} params.refundStatus - Indicates whether a refund has already been initiated.
+ * @param {string} params.refundAmount - The refund amount.
  * @returns {boolean|null} - Returns `true` if the refund action should be shown, `false` otherwise. Returns `null` if neither booking nor payment status is provided.
  */
 export function showInitiateRefundAction({
   bookingStatus,
   paymentStatus,
-  refundStatus
+  refundStatus,
+  refundAmount
 }) {
   // If both bookingStatus and paymentStatus are missing, return null
   if (!bookingStatus && !paymentStatus) return null;
@@ -24,10 +26,12 @@ export function showInitiateRefundAction({
   // - Booking is cancelled
   // - Payment was successful
   // - Refund has not been initiated
+  // - Refund amount greater than 0
   return (
     bookingStatus === HOTEL_BOOKING_STATUS.CANCELLED &&
     paymentStatus === HOTEL_PAYMENT_STATUS.SUCCESS &&
-    !refundStatus
+    !refundStatus &&
+    refundAmount > 0
   );
 }
 
