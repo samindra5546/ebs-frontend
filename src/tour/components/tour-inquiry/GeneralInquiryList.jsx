@@ -322,7 +322,7 @@ const GeneralInquiryList = () => {
     },
     {
       name: 'status',
-      label: 'InquiryStatus',
+      label: 'Inquiry Status',
       options: InquiryStatuses,
       type: 'select',
       fieldProps: {
