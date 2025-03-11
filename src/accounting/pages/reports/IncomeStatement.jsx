@@ -260,13 +260,23 @@ const IncomeStatement = () => {
     }
 
     const dataRow = items?.map(
-      ({ caption, level, order, amount, financialReportCaptions }) => {
+      ({
+        caption = '',
+        level = 1,
+        order = '',
+        amount = '',
+        comparableAmount = '',
+        financialReportCaptions = [],
+        backgroundColor = '',
+        isBold = false,
+        textAlignment = 'left'
+      }) => {
         const currentRow = [
           {
             text: level === 1 ? caption : '',
-            bold: level === 1 ? true : false,
-            alignment: '',
-            fillColor: level === 1 && order % 2 !== 1 ? '#d9d9d9' : '',
+            bold: isBold ? true : false,
+            alignment: textAlignment || 'left',
+            fillColor: backgroundColor || '',
             border: [
               true,
               level === 1 && order % 2 !== 1 ? true : false,
@@ -277,9 +287,9 @@ const IncomeStatement = () => {
           },
           {
             text: level === 2 ? caption : '',
-            // bold: order === 1 ? true : false,
-            alignment: '',
-            fillColor: level === 1 && order % 2 !== 1 ? '#d9d9d9' : '',
+            bold: isBold ? true : false,
+            alignment: textAlignment || 'left',
+            fillColor: backgroundColor || '',
             border: [
               false,
               level === 1 && order % 2 !== 1 ? true : false,
@@ -290,9 +300,9 @@ const IncomeStatement = () => {
           },
           {
             text: level === 3 ? caption : '',
-            bold: false,
-            alignment: '',
-            fillColor: level === 1 && order % 2 !== 1 ? '#d9d9d9' : '',
+            bold: isBold ? true : false,
+            alignment: textAlignment || 'left',
+            fillColor: backgroundColor || '',
             border: [
               false,
               level === 1 && order % 2 !== 1 ? true : false,
@@ -303,9 +313,22 @@ const IncomeStatement = () => {
           },
           {
             text: displayAmount(amount),
-            bold: level === 1 ? true : false,
+            bold: isBold ? true : false,
             alignment: 'right',
-            fillColor: level === 1 && order % 2 !== 1 ? '#d9d9d9' : '',
+            fillColor: backgroundColor || '',
+            border: [
+              true,
+              level === 1 && order % 2 !== 1 ? true : false,
+              true,
+              level === 1 && order % 2 !== 1 ? true : false
+            ],
+            margin: [0, -3]
+          },
+          {
+            text: displayAmount(comparableAmount),
+            bold: isBold ? true : false,
+            alignment: 'right',
+            fillColor: backgroundColor || '',
             border: [
               true,
               level === 1 && order % 2 !== 1 ? true : false,
@@ -329,6 +352,42 @@ const IncomeStatement = () => {
     return dataRow.flat();
   };
 
+  const tableColumns = [
+    {
+      text: 'Particular',
+      bold: true,
+      alignment: 'center',
+      color: '#000',
+      fillColor: '#d9d9d9',
+      border: [true, true, true, true],
+      colSpan: 3
+    },
+    {},
+    {},
+    {
+      text: [
+        `Amount (BDT)\n`,
+        { text: `${getDateRange()?.currentYearDateRange}`, fontSize: 7 }
+      ],
+      bold: true,
+      alignment: 'center',
+      color: '#000',
+      fillColor: '#d9d9d9',
+      border: [true, true, true, true]
+    },
+    {
+      text: [
+        `Comparable Amount (BDT) \n`,
+        { text: `${getDateRange()?.previousYearDateRange}`, fontSize: 7 }
+      ],
+      bold: true,
+      alignment: 'center',
+      color: '#000',
+      fillColor: '#d9d9d9',
+      border: [true, true, true, true]
+    }
+  ];
+
   const tableBody = [
     tableColumns,
     ...pdfTableDataRows(reportData, activeIndex)
@@ -347,6 +406,7 @@ const IncomeStatement = () => {
 
   const docDef = createDocDef(
     {
+      pageOrientation: 'landscape',
       content: [
         {
           fontSize: 10,
@@ -377,10 +437,10 @@ const IncomeStatement = () => {
         },
         { text: '.', color: '#fff' },
         {
-          // fontSize: 8.5,
+          fontSize: 9,
           table: {
             headerRows: 1,
-            widths: ['*', '*', '*', 80],
+            widths: ['*', '*', '*', 90, 90],
             body: tableBody
           }
           // layout: {
@@ -725,26 +785,4 @@ const CashFlowTable = ({ financialReportCaptions }) => {
 };
 
 export default IncomeStatement;
-
-const tableColumns = [
-  {
-    text: 'Particular',
-    bold: true,
-    alignment: 'center',
-    color: '#000',
-    fillColor: '#d9d9d9',
-    border: [true, true, true, true],
-    colSpan: 3
-  },
-  {},
-  {},
-  {
-    text: `Amount (BDT)`,
-    bold: true,
-    alignment: 'center',
-    color: '#000',
-    fillColor: '#d9d9d9',
-    border: [true, true, true, true]
-  }
-];
 
