@@ -15,7 +15,7 @@ import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
-import useDownloadExcelCSVFile from '../hooks/useDownloadExcelCSVFile';
+import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
 import ReportFilter from './ReportFilter';
 
 const AirTicketingReport = () => {
@@ -30,7 +30,7 @@ const AirTicketingReport = () => {
   };
 
   //download excel/CSV file handler
-  const { downloadExcelCSVFile, isFileDownloading } = useDownloadExcelCSVFile();
+  const { downloadExcelCSVFile, isFileDownloading } = useDownloadExcelCSVFileForFlight();
   const reportDownloadHandler = (downloadType, searchQuery) => {
     downloadExcelCSVFile({
       apiEndpoint: `/api/Report/GetAirTicketingReportExport?Type=${downloadType}&${searchQuery}`,

@@ -15,7 +15,7 @@ import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
-import useDownloadExcelCSVFile from '../hooks/useDownloadExcelCSVFile';
+import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
 import ReportFilter from './ReportFilter';
 
 const VoidReport = () => {
@@ -29,7 +29,7 @@ const VoidReport = () => {
   };
 
   //download excel/CSV file handler
-  const { downloadExcelCSVFile, isFileDownloading } = useDownloadExcelCSVFile();
+  const { downloadExcelCSVFile, isFileDownloading } = useDownloadExcelCSVFileForFlight();
   const reportDownloadHandler = (downloadType, apiUrl) => {
     downloadExcelCSVFile({
       apiEndpoint: `/api/Report/GetVoidReportExport?Type=${downloadType}&${apiUrl}`,

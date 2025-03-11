@@ -13,7 +13,7 @@ import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
-import useDownloadExcelCSVFile from '../hooks/useDownloadExcelCSVFile';
+import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
 import ReportFilter from './ReportFilter';
 
 const CouponReport = () => {
@@ -28,7 +28,7 @@ const CouponReport = () => {
   };
 
   //download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFile();
+  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFileForFlight();
   const reportDownloadHandler = (downloadType, searchQuery) => {
     downloadExcelCSVFile({
       apiEndpoint: `/api/Report/GetCouponReportExport?Type=${downloadType}&${searchQuery}`,

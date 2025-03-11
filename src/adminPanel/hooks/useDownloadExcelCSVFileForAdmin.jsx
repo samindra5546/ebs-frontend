@@ -24,6 +24,19 @@ const extractFileName = (contentDisposition) => {
 function useDownloadExcelCSVFileForAdmin() {
   const [isFileDownloading, setIsFileDownloading] = useState(false);
 
+  function getFileExtension(fileExtension) {
+    const lowerCaseFileExtension = fileExtension?.toLowerCase();
+
+    switch (lowerCaseFileExtension) {
+      case 'excel':
+        return '.xlsx';
+      case 'csv':
+        return '.csv';
+      default:
+        return `.${lowerCaseFileExtension}`;
+    }
+  }
+
   const downloadExcelCSVFile = useCallback(
     async ({
       requestType = 'POST',
@@ -53,12 +66,12 @@ function useDownloadExcelCSVFileForAdmin() {
           );
         }
 
-        const extension = fileType === 'excel' ? 'xlsx' : 'csv';
+        const extension = getFileExtension(fileType);
         const server_file_name = extractFileName(
           response.headers['content-disposition']
         );
 
-        const file_name = server_file_name || `${fileName}.${extension}`;
+        const file_name = server_file_name || fileName + extension;
 
         const file = new File([response?.data], file_name, {
           type: response.headers.get('Content-Type')
@@ -93,9 +106,7 @@ function useDownloadExcelCSVFileForAdmin() {
 const fileMutationToaster = (promise) =>
   toast.promise(promise, {
     pending: 'File is Downloading...',
-    success: 'File Downloaded Successfully',
-    error:
-      'We have encountered an unexpected error. Please contact the help desk.'
+    success: 'File Downloaded Successfully'
   });
 
 export default useDownloadExcelCSVFileForAdmin;
