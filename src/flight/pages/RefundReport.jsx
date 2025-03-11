@@ -15,7 +15,7 @@ import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
 import { commaText } from '../helpers/utilities';
-import useDownloadExcelCSVFile from '../hooks/useDownloadExcelCSVFile';
+import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
 import ReportFilter from './ReportFilter';
 
 const RefundReport = () => {
@@ -29,7 +29,7 @@ const RefundReport = () => {
   };
 
   //download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFile();
+  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFileForFlight();
   const reportDownloadHandler = (downloadType, apiUrl) => {
     downloadExcelCSVFile({
       apiEndpoint: `/api/Report/GetRefundReportExport?Type=${downloadType}&${apiUrl}`,

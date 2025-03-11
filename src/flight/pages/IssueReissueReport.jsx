@@ -21,7 +21,7 @@ import { notifyError } from '../components/SharedLayouts/Toaster';
 import copyToClipboard from '../helpers/copyToClipboard';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaTime } from '../helpers/utilities';
-import useDownloadExcelCSVFile from '../hooks/useDownloadExcelCSVFile';
+import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
 import ReportFilter from './ReportFilter';
 
 function IssueReissueReport() {
@@ -35,7 +35,7 @@ function IssueReissueReport() {
     setClickedRowIndex(idx);
   };
 
-  const { downloadExcelCSVFile, isFileDownloading } = useDownloadExcelCSVFile();
+  const { downloadExcelCSVFile, isFileDownloading } = useDownloadExcelCSVFileForFlight();
 
   const reportDownloadHandler = (downloadType, searchQuery) => {
     downloadExcelCSVFile({
@@ -748,7 +748,7 @@ function IssueReissueReport() {
                                     </td>
                                     {/* emi charge */}
                                     <td className="text-end">
-                                      {formatNum(passenger?.emiCharge)}
+                                      {formatNum(passenger?.emiCustomerChargeAmount)}
                                     </td>
                                     {/* sales amount */}
                                     <td className="text-end">
@@ -813,4 +813,3 @@ function IssueReissueReport() {
   );
 }
 export default IssueReissueReport;
-
