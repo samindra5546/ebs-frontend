@@ -63,6 +63,10 @@ const SpecialCouponList = () => {
       header: () => <span>Max discount</span>
     },
     {
+      key: 'minimumBasePrice ',
+      header: () => <span>Minimum Base Price</span>
+    },
+    {
       key: 'activation',
       header: () => <span>Reservation From/ Reservation To</span>,
       cell: ({ row }) => {
@@ -174,4 +178,3 @@ const SpecialCouponList = () => {
 };
 
 export default SpecialCouponList;
-

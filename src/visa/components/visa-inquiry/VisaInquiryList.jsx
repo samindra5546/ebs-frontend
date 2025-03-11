@@ -242,6 +242,9 @@ const VisaInquiryList = () => {
     columnHelper.accessor('noOfTravellers', {
       header: () => <span>No Of Travellers</span>
     }),
+    columnHelper.accessor('platformType', {
+      header: () => <span>Platform Type</span>
+    }),
     columnHelper.accessor('remarks', {
       header: () => <span>Remarks</span>,
       // cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
@@ -404,3 +407,4 @@ const VisaInquiryList = () => {
 };
 
 export default VisaInquiryList;
+
