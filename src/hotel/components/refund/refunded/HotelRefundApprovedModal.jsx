@@ -17,7 +17,12 @@ import {
 import Loader from '../../../../flight/components/SharedLayouts/Loader';
 import { useNavigate } from 'react-router-dom';
 
-export const HotelRefundApprovedModal = ({ showModal, onClose, id }) => {
+export const HotelRefundApprovedModal = ({
+  showModal,
+  onClose,
+  id,
+  refetch
+}) => {
   const { data: refundDetails, isFetching: isLoading } = useGetQuery(
     ['refundDetails', id],
     `refund/details/${id}`,
@@ -33,12 +38,19 @@ export const HotelRefundApprovedModal = ({ showModal, onClose, id }) => {
         isLoading={isLoading}
         onClose={onClose}
         refundDetails={refundDetails}
+        refetch={refetch}
       />
     </CustomModal>
   );
 };
 
-function RefundDetailsContent({ isLoading, refundDetails, id, onClose }) {
+function RefundDetailsContent({
+  isLoading,
+  refundDetails,
+  id,
+  onClose,
+  refetch
+}) {
   const navigate = useNavigate();
 
   const { mutateAsync } = usePostMutation(HOTEL_REFUND_API_ENDPOINTS.refunded);
@@ -62,6 +74,11 @@ function RefundDetailsContent({ isLoading, refundDetails, id, onClose }) {
     formData.append('attachment', data?.attachment || null);
 
     await mutateAsync(formData);
+
+    if (refetch) {
+      refetch();
+    }
+
     reset();
     onClose();
 

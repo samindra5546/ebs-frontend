@@ -16,7 +16,12 @@ import {
 } from '../../../constants/constants';
 import { useNavigate } from 'react-router-dom';
 
-export const HotelPendingManualRefundModal = ({ showModal, onClose, id }) => {
+export const HotelPendingManualRefundModal = ({
+  showModal,
+  onClose,
+  id,
+  refetch
+}) => {
   const navigate = useNavigate();
 
   const { mutateAsync } = usePostMutation(
@@ -37,6 +42,11 @@ export const HotelPendingManualRefundModal = ({ showModal, onClose, id }) => {
     formData.append('attachment', data?.attachment || null);
 
     await mutateAsync(formData);
+
+    if (refetch) {
+      refetch();
+    }
+
     reset();
     onClose();
 
