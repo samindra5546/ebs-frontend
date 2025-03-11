@@ -209,7 +209,7 @@ const IncomeStatement = () => {
 
     const traverse = (nodes, currentLevel) => {
       for (const node of nodes) {
-        maxLevel = Math.max(maxLevel, node.level);
+        maxLevel = Math.max(maxLevel, node.clickSequence);
         if (
           node.financialReportCaptions &&
           node.financialReportCaptions.length > 0
@@ -227,7 +227,7 @@ const IncomeStatement = () => {
 
   function filterDataByLevel(data, level) {
     return data
-      .filter((item) => item.level <= level)
+      .filter((item) => item?.clickSequence <= level)
       .map((item) => {
         // Recursively filter the children as well
         if (
@@ -246,9 +246,9 @@ const IncomeStatement = () => {
       });
   }
 
-  const handleClick = (level) => {
-    setActiveIndex(level);
-    const filteredData = filterDataByLevel(data?.data, level);
+  const handleClick = (sequence) => {
+    setActiveIndex(sequence);
+    const filteredData = filterDataByLevel(data?.data, sequence);
     // console.log(filteredData);
     setReportData(filteredData);
   };
@@ -592,14 +592,20 @@ const IncomeStatement = () => {
                             style={{
                               border: 'none'
                             }}>
-                            Amount (BDT)
+                            Amount (BDT) <br />{' '}
+                            <small>
+                              {getDateRange()?.currentYearDateRange}
+                            </small>
                           </th>
                           <th
                             className="p-2 w-[15%]"
                             style={{
                               border: 'none'
                             }}>
-                            Comparable Amount (BDT)
+                            Comparable Amount (BDT) <br />{' '}
+                            <small>
+                              {getDateRange()?.previousYearDateRange}
+                            </small>
                           </th>
                         </tr>
                       </thead>
@@ -633,248 +639,78 @@ const displayAmount = (amount) => {
   return amount > 0 ? formattedAmount : `(${formattedAmount})`;
 };
 
-const getCommonTableDataStyle = (color, col) => {
+const getCommonTableDataStyle = (item, col) => {
   const commonCSS = {
-    backgroundColor: color || null,
-    paddingLeft: '2rem'
-
-    // borderTop: '1px solid #000',
-    // borderBottom: '1px solid #000'
+    backgroundColor: item?.backgroundColor || 'transparent',
+    paddingLeft: '2rem',
+    fontWeight: item?.isBold ? '600' : 'normal',
+    textAlign: parseInt(col) > 3 ? 'right' : item?.textAlignment || 'left',
+    borderTop: 'none',
+    borderBottom: 'none'
   };
 
   return parseInt(col) === 1
     ? { ...commonCSS, borderLeft: '1px solid #000' }
-    : commonCSS;
+    : parseInt(col) > 3
+      ? {
+          ...commonCSS,
+          borderLeft: '1px solid #000',
+          borderRight: '1px solid #000'
+        }
+      : commonCSS;
 };
 
 const CashFlowTable = ({ financialReportCaptions }) => {
   const renderTableRows = (items) => {
-    return items?.map((item, index) => (
+    return items?.map((item) => (
       <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
         {item?.level === 1 && (
-          // <>
-          //   {item?.order % 2 === 1 ? (
-          //     <>
-          //       <tr>
-          //         <td style={{ border: 'none' }} className="text-wrap py-3">
-          //           <strong>{item?.caption}</strong>
-          //         </td>
-          //         <td style={{ border: 'none' }}></td>
-          //         <td style={{ border: 'none' }}></td>
-          //         <td
-          //           style={{
-          //             borderTop: 'none',
-          //             borderRight: '1px solid #000',
-          //             borderBottom: 'none',
-          //             borderLeft: '1px solid #000'
-          //           }}
-          //           className="px-3 text-end">
-          //           <strong>{displayAmount(item?.amount)}</strong>
-          //         </td>
-          //       </tr>
-          //     </>
-          //   ) : (
-          //     <>
-          //       <tr>
-          //         <td
-          //           className="text-wrap"
-          //           style={{
-          //             backgroundColor: '#d9d9d9',
-          //             borderTop: '1px solid #000',
-          //             borderBottom: '1px solid #000'
-          //           }}>
-          //           <strong>{item?.caption}</strong>
-          //         </td>
-          //         <td
-          //           style={{
-          //             backgroundColor: '#d9d9d9',
-          //             borderTop: '1px solid #000',
-          //             borderBottom: '1px solid #000'
-          //           }}></td>
-          //         <td
-          //           style={{
-          //             backgroundColor: '#d9d9d9',
-          //             borderTop: '1px solid #000',
-          //             borderBottom: '1px solid #000'
-          //           }}></td>
-          //         <td
-          //           style={{
-          //             backgroundColor: '#d9d9d9',
-          //             border: '1px solid #000'
-          //           }}
-          //           className="px-3 text-end">
-          //           <strong>{displayAmount(item?.amount)}</strong>
-          //         </td>
-          //       </tr>
-          //     </>
-          //   )}
-          // </>
-
           <tr>
             <td
               colSpan={3}
-              style={
-                item?.backgroundColor
-                  ? getCommonTableDataStyle(item?.backgroundColor, 1)
-                  : { border: 'none' }
-              }
-              className={`text-wrap py-3 ${item?.textAlignment ? `text-${item?.textAlignment}` : ''}`}>
-              {item?.isBold ? <strong>{item?.caption}</strong> : item?.caption}
+              style={getCommonTableDataStyle(item, 1)}
+              className={`text-wrap py-3 `}>
+              {item?.caption}
             </td>
-            {/* <td
-              style={
-                item?.backgroundColor
-                  ? getCommonTableDataStyle(item?.backgroundColor)
-                  : { border: 'none' }
-              }></td>
-            <td
-              style={
-                item?.backgroundColor
-                  ? getCommonTableDataStyle(item?.backgroundColor)
-                  : { border: 'none' }
-              }></td> */}
-            <td
-              style={{
-                borderTop: 'none',
-                borderRight: '1px solid #000',
-                borderBottom: 'none',
-                borderLeft: '1px solid #000',
-                backgroundColor: item?.backgroundColor || null
-              }}
-              className="px-3 text-end">
-              {item?.isBold ? (
-                <strong>{displayAmount(item?.amount)}</strong>
-              ) : (
-                displayAmount(item?.amount)
-              )}
+            <td style={getCommonTableDataStyle(item, 4)} className="px-3">
+              {displayAmount(item?.amount)}
             </td>
-            <td
-              style={{
-                borderTop: 'none',
-                borderRight: '1px solid #000',
-                borderBottom: 'none',
-                borderLeft: '1px solid #000',
-                backgroundColor: item?.backgroundColor || null
-              }}
-              className="px-3 text-end">
-              {item?.isBold ? (
-                <strong>{displayAmount(item?.comparableAmount)}</strong>
-              ) : (
-                displayAmount(item?.comparableAmount)
-              )}
+            <td style={getCommonTableDataStyle(item, 5)} className="px-3">
+              {displayAmount(item?.comparableAmount)}
             </td>
           </tr>
         )}
 
         {item?.level === 2 && (
           <tr>
-            <td
-              style={
-                item?.backgroundColor
-                  ? getCommonTableDataStyle(item?.backgroundColor, 1)
-                  : { border: 'none' }
-              }></td>
+            <td style={getCommonTableDataStyle(item, 1)}></td>
             <td
               colSpan={2}
-              style={
-                item?.backgroundColor
-                  ? getCommonTableDataStyle(item?.backgroundColor, 2)
-                  : { border: 'none' }
-              }
-              className="py-3 text-wrap">
-              {item?.isBold ? <strong>{item?.caption}</strong> : item?.caption}
+              style={getCommonTableDataStyle(item, 2)}
+              className="text-wrap">
+              {item?.caption}
             </td>
-            {/* <td
-              style={
-                item?.backgroundColor
-                  ? getCommonTableDataStyle(item?.backgroundColor)
-                  : { border: 'none' }
-              }></td> */}
-            <td
-              style={{
-                borderTop: 'none',
-                borderRight: '1px solid #000',
-                borderBottom: 'none',
-                borderLeft: '1px solid #000',
-                backgroundColor: item?.backgroundColor || null
-              }}
-              className="px-3 text-end">
-              {item?.isBold ? (
-                <strong>{displayAmount(item?.amount)}</strong>
-              ) : (
-                displayAmount(item?.amount)
-              )}
+            <td style={getCommonTableDataStyle(item, 4)} className="px-3 ">
+              {displayAmount(item?.amount)}
             </td>
-            <td
-              style={{
-                borderTop: 'none',
-                borderRight: '1px solid #000',
-                borderBottom: 'none',
-                borderLeft: '1px solid #000',
-                backgroundColor: item?.backgroundColor || null
-              }}
-              className="px-3 text-end">
-              {item?.isBold ? (
-                <strong>{displayAmount(item?.comparableAmount)}</strong>
-              ) : (
-                displayAmount(item?.comparableAmount)
-              )}
+            <td style={getCommonTableDataStyle(item, 5)} className="px-3 ">
+              {displayAmount(item?.comparableAmount)}
             </td>
           </tr>
         )}
 
         {item?.level === 3 && (
           <tr>
-            <td
-              style={
-                item?.backgroundColor
-                  ? getCommonTableDataStyle(item?.backgroundColor, 1)
-                  : { border: 'none' }
-              }></td>
-            <td
-              style={
-                item?.backgroundColor
-                  ? getCommonTableDataStyle(item?.backgroundColor, 2)
-                  : { border: 'none' }
-              }></td>
-            <td
-              style={
-                item?.backgroundColor
-                  ? getCommonTableDataStyle(item?.backgroundColor, 3)
-                  : { border: 'none' }
-              }
-              className="">
-              {item?.isBold ? <strong>{item?.caption}</strong> : item?.caption}
+            <td style={getCommonTableDataStyle(item, 1)}></td>
+            <td style={getCommonTableDataStyle(item, 2)}></td>
+            <td style={getCommonTableDataStyle(item, 3)} className="text-wrap">
+              {item?.caption}
             </td>
-            <td
-              style={{
-                borderTop: 'none',
-                borderRight: '1px solid #000',
-                borderBottom: 'none',
-                borderLeft: '1px solid #000',
-                backgroundColor: item?.backgroundColor || null
-              }}
-              className="text-end px-3">
-              {item?.isBold ? (
-                <strong>{displayAmount(item?.amount)}</strong>
-              ) : (
-                displayAmount(item?.amount)
-              )}
+            <td style={getCommonTableDataStyle(item, 4)} className="px-3 ">
+              {displayAmount(item?.amount)}
             </td>
-            <td
-              style={{
-                borderTop: 'none',
-                borderRight: '1px solid #000',
-                borderBottom: 'none',
-                borderLeft: '1px solid #000',
-                backgroundColor: item?.backgroundColor || null
-              }}
-              className="text-end px-3">
-              {item?.isBold ? (
-                <strong>{displayAmount(item?.comparableAmount)}</strong>
-              ) : (
-                displayAmount(item?.comparableAmount)
-              )}
+            <td style={getCommonTableDataStyle(item, 5)} className="px-3 ">
+              {displayAmount(item?.comparableAmount)}
             </td>
           </tr>
         )}
