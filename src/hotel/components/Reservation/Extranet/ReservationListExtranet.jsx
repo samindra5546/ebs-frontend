@@ -44,8 +44,7 @@ import {
 import {
   showHotelEmailAction,
   showHotelInvoiceDownloadAction,
-  showHotelSalesTransactionAction,
-  showInitiateRefundAction
+  showHotelSalesTransactionAction
 } from '../../../utils';
 
 const ReservationListAdmin = () => {
@@ -103,20 +102,12 @@ const ReservationListAdmin = () => {
       bookingStatus,
       id,
       paymentStatus,
-      currentRefundStatus,
       isAccountingPosted,
-      refundAmount
+      showRefundAction
     } = row.original;
 
     const showDownloadAction = showHotelInvoiceDownloadAction({
       bookingStatus
-    });
-
-    const showRefundAction = showInitiateRefundAction({
-      bookingStatus,
-      paymentStatus,
-      refundStatus: currentRefundStatus,
-      refundAmount
     });
 
     const showEmailAction = showHotelEmailAction({ bookingStatus });
