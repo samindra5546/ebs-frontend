@@ -7,9 +7,9 @@ import ReactSelectInputController from '../../common/components/FormComponents/R
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import {
-    prettyDateTime,
-    reportDateFormatter,
-    timeFormatter
+  prettyDateTime,
+  reportDateFormatter,
+  timeFormatter
 } from '../../utilities/dateFormatter';
 import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
@@ -748,7 +748,7 @@ function IssueReissueReport() {
                                     </td>
                                     {/* emi charge */}
                                     <td className="text-end">
-                                      {formatNum(passenger?.emiCharge)}
+                                      {formatNum(passenger?.emiCustomerChargeAmount)}
                                     </td>
                                     {/* sales amount */}
                                     <td className="text-end">
@@ -813,4 +813,3 @@ function IssueReissueReport() {
   );
 }
 export default IssueReissueReport;
-
