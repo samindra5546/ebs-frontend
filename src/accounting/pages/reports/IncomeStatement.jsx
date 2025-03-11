@@ -594,6 +594,13 @@ const IncomeStatement = () => {
                             }}>
                             Amount (BDT)
                           </th>
+                          <th
+                            className="p-2 w-[15%]"
+                            style={{
+                              border: 'none'
+                            }}>
+                            Comparable Amount (BDT)
+                          </th>
                         </tr>
                       </thead>
 
@@ -626,111 +633,248 @@ const displayAmount = (amount) => {
   return amount > 0 ? formattedAmount : `(${formattedAmount})`;
 };
 
+const getCommonTableDataStyle = (color, col) => {
+  const commonCSS = {
+    backgroundColor: color || null,
+    paddingLeft: '2rem'
+
+    // borderTop: '1px solid #000',
+    // borderBottom: '1px solid #000'
+  };
+
+  return parseInt(col) === 1
+    ? { ...commonCSS, borderLeft: '1px solid #000' }
+    : commonCSS;
+};
+
 const CashFlowTable = ({ financialReportCaptions }) => {
   const renderTableRows = (items) => {
     return items?.map((item, index) => (
       <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
         {item?.level === 1 && (
-          <>
-            {item?.order % 2 === 1 ? (
-              <>
-                <tr>
-                  <td style={{ border: 'none' }} className="text-wrap py-3">
-                    <strong>{item?.caption}</strong>
-                  </td>
-                  <td style={{ border: 'none' }}></td>
-                  <td style={{ border: 'none' }}></td>
-                  <td
-                    style={{
-                      borderTop: 'none',
-                      borderRight: '1px solid #000',
-                      borderBottom: 'none',
-                      borderLeft: '1px solid #000'
-                    }}
-                    className="px-3 text-end">
-                    <strong>{displayAmount(item?.amount)}</strong>
-                  </td>
-                </tr>
-              </>
-            ) : (
-              <>
-                <tr>
-                  <td
-                    className="text-wrap"
-                    style={{
-                      backgroundColor: '#d9d9d9',
-                      borderTop: '1px solid #000',
-                      borderBottom: '1px solid #000'
-                    }}>
-                    <strong>{item?.caption}</strong>
-                  </td>
-                  <td
-                    style={{
-                      backgroundColor: '#d9d9d9',
-                      borderTop: '1px solid #000',
-                      borderBottom: '1px solid #000'
-                    }}></td>
-                  <td
-                    style={{
-                      backgroundColor: '#d9d9d9',
-                      borderTop: '1px solid #000',
-                      borderBottom: '1px solid #000'
-                    }}></td>
-                  <td
-                    style={{
-                      backgroundColor: '#d9d9d9',
-                      border: '1px solid #000'
-                    }}
-                    className="px-3 text-end">
-                    <strong>{displayAmount(item?.amount)}</strong>
-                  </td>
-                </tr>
-              </>
-            )}
-          </>
-        )}
+          // <>
+          //   {item?.order % 2 === 1 ? (
+          //     <>
+          //       <tr>
+          //         <td style={{ border: 'none' }} className="text-wrap py-3">
+          //           <strong>{item?.caption}</strong>
+          //         </td>
+          //         <td style={{ border: 'none' }}></td>
+          //         <td style={{ border: 'none' }}></td>
+          //         <td
+          //           style={{
+          //             borderTop: 'none',
+          //             borderRight: '1px solid #000',
+          //             borderBottom: 'none',
+          //             borderLeft: '1px solid #000'
+          //           }}
+          //           className="px-3 text-end">
+          //           <strong>{displayAmount(item?.amount)}</strong>
+          //         </td>
+          //       </tr>
+          //     </>
+          //   ) : (
+          //     <>
+          //       <tr>
+          //         <td
+          //           className="text-wrap"
+          //           style={{
+          //             backgroundColor: '#d9d9d9',
+          //             borderTop: '1px solid #000',
+          //             borderBottom: '1px solid #000'
+          //           }}>
+          //           <strong>{item?.caption}</strong>
+          //         </td>
+          //         <td
+          //           style={{
+          //             backgroundColor: '#d9d9d9',
+          //             borderTop: '1px solid #000',
+          //             borderBottom: '1px solid #000'
+          //           }}></td>
+          //         <td
+          //           style={{
+          //             backgroundColor: '#d9d9d9',
+          //             borderTop: '1px solid #000',
+          //             borderBottom: '1px solid #000'
+          //           }}></td>
+          //         <td
+          //           style={{
+          //             backgroundColor: '#d9d9d9',
+          //             border: '1px solid #000'
+          //           }}
+          //           className="px-3 text-end">
+          //           <strong>{displayAmount(item?.amount)}</strong>
+          //         </td>
+          //       </tr>
+          //     </>
+          //   )}
+          // </>
 
-        {item?.level === 2 && (
           <tr>
-            <td style={{ border: 'none' }}></td>
-            <td style={{ border: 'none' }} className="py-3 text-wrap">
-              {item?.order === 1 ? (
-                <strong>{item?.caption}</strong>
-              ) : (
-                item?.caption
-              )}
+            <td
+              colSpan={3}
+              style={
+                item?.backgroundColor
+                  ? getCommonTableDataStyle(item?.backgroundColor, 1)
+                  : { border: 'none' }
+              }
+              className={`text-wrap py-3 ${item?.textAlignment ? `text-${item?.textAlignment}` : ''}`}>
+              {item?.isBold ? <strong>{item?.caption}</strong> : item?.caption}
             </td>
-            <td style={{ border: 'none' }}></td>
+            {/* <td
+              style={
+                item?.backgroundColor
+                  ? getCommonTableDataStyle(item?.backgroundColor)
+                  : { border: 'none' }
+              }></td>
+            <td
+              style={
+                item?.backgroundColor
+                  ? getCommonTableDataStyle(item?.backgroundColor)
+                  : { border: 'none' }
+              }></td> */}
             <td
               style={{
                 borderTop: 'none',
                 borderRight: '1px solid #000',
                 borderBottom: 'none',
-                borderLeft: '1px solid #000'
+                borderLeft: '1px solid #000',
+                backgroundColor: item?.backgroundColor || null
               }}
               className="px-3 text-end">
-              <strong>{displayAmount(item?.amount)}</strong>
+              {item?.isBold ? (
+                <strong>{displayAmount(item?.amount)}</strong>
+              ) : (
+                displayAmount(item?.amount)
+              )}
+            </td>
+            <td
+              style={{
+                borderTop: 'none',
+                borderRight: '1px solid #000',
+                borderBottom: 'none',
+                borderLeft: '1px solid #000',
+                backgroundColor: item?.backgroundColor || null
+              }}
+              className="px-3 text-end">
+              {item?.isBold ? (
+                <strong>{displayAmount(item?.comparableAmount)}</strong>
+              ) : (
+                displayAmount(item?.comparableAmount)
+              )}
+            </td>
+          </tr>
+        )}
+
+        {item?.level === 2 && (
+          <tr>
+            <td
+              style={
+                item?.backgroundColor
+                  ? getCommonTableDataStyle(item?.backgroundColor, 1)
+                  : { border: 'none' }
+              }></td>
+            <td
+              colSpan={2}
+              style={
+                item?.backgroundColor
+                  ? getCommonTableDataStyle(item?.backgroundColor, 2)
+                  : { border: 'none' }
+              }
+              className="py-3 text-wrap">
+              {item?.isBold ? <strong>{item?.caption}</strong> : item?.caption}
+            </td>
+            {/* <td
+              style={
+                item?.backgroundColor
+                  ? getCommonTableDataStyle(item?.backgroundColor)
+                  : { border: 'none' }
+              }></td> */}
+            <td
+              style={{
+                borderTop: 'none',
+                borderRight: '1px solid #000',
+                borderBottom: 'none',
+                borderLeft: '1px solid #000',
+                backgroundColor: item?.backgroundColor || null
+              }}
+              className="px-3 text-end">
+              {item?.isBold ? (
+                <strong>{displayAmount(item?.amount)}</strong>
+              ) : (
+                displayAmount(item?.amount)
+              )}
+            </td>
+            <td
+              style={{
+                borderTop: 'none',
+                borderRight: '1px solid #000',
+                borderBottom: 'none',
+                borderLeft: '1px solid #000',
+                backgroundColor: item?.backgroundColor || null
+              }}
+              className="px-3 text-end">
+              {item?.isBold ? (
+                <strong>{displayAmount(item?.comparableAmount)}</strong>
+              ) : (
+                displayAmount(item?.comparableAmount)
+              )}
             </td>
           </tr>
         )}
 
         {item?.level === 3 && (
           <tr>
-            <td style={{ border: 'none' }}></td>
-            <td style={{ border: 'none' }}></td>
-            <td style={{ border: 'none' }} className="">
-              <span>{item?.caption}</span>
+            <td
+              style={
+                item?.backgroundColor
+                  ? getCommonTableDataStyle(item?.backgroundColor, 1)
+                  : { border: 'none' }
+              }></td>
+            <td
+              style={
+                item?.backgroundColor
+                  ? getCommonTableDataStyle(item?.backgroundColor, 2)
+                  : { border: 'none' }
+              }></td>
+            <td
+              style={
+                item?.backgroundColor
+                  ? getCommonTableDataStyle(item?.backgroundColor, 3)
+                  : { border: 'none' }
+              }
+              className="">
+              {item?.isBold ? <strong>{item?.caption}</strong> : item?.caption}
             </td>
-
             <td
               style={{
                 borderTop: 'none',
                 borderRight: '1px solid #000',
                 borderBottom: 'none',
-                borderLeft: '1px solid #000'
+                borderLeft: '1px solid #000',
+                backgroundColor: item?.backgroundColor || null
               }}
               className="text-end px-3">
-              {displayAmount(item?.amount)}
+              {item?.isBold ? (
+                <strong>{displayAmount(item?.amount)}</strong>
+              ) : (
+                displayAmount(item?.amount)
+              )}
+            </td>
+            <td
+              style={{
+                borderTop: 'none',
+                borderRight: '1px solid #000',
+                borderBottom: 'none',
+                borderLeft: '1px solid #000',
+                backgroundColor: item?.backgroundColor || null
+              }}
+              className="text-end px-3">
+              {item?.isBold ? (
+                <strong>{displayAmount(item?.comparableAmount)}</strong>
+              ) : (
+                displayAmount(item?.comparableAmount)
+              )}
             </td>
           </tr>
         )}
