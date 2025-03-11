@@ -39,6 +39,7 @@ const IncomeStatement = () => {
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
   const [searchParam, setSearchParam] = useState({});
   const [reportData, setReportData] = useState([]);
+  const [lastItemId, setLastItemId] = useState(null);
 
   // const { data: { data: reportTypeData = [] } = {} } = useGET(
   //   API.fcr_dropdown_for_report_type__api
@@ -269,7 +270,8 @@ const IncomeStatement = () => {
         financialReportCaptions = [],
         backgroundColor = '',
         isBold = false,
-        textAlignment = 'left'
+        textAlignment = 'left',
+        id = ''
       }) => {
         const currentRow = [
           {
@@ -277,12 +279,7 @@ const IncomeStatement = () => {
             bold: isBold ? true : false,
             alignment: textAlignment || 'left',
             fillColor: backgroundColor || '',
-            border: [
-              true,
-              level === 1 && order % 2 !== 1 ? true : false,
-              false,
-              level === 1 && order % 2 !== 1 ? true : false
-            ],
+            border: [true, false, false, id === lastItemId],
             margin: [0, -3]
           },
           {
@@ -290,12 +287,7 @@ const IncomeStatement = () => {
             bold: isBold ? true : false,
             alignment: textAlignment || 'left',
             fillColor: backgroundColor || '',
-            border: [
-              false,
-              level === 1 && order % 2 !== 1 ? true : false,
-              false,
-              level === 1 && order % 2 !== 1 ? true : false
-            ],
+            border: [false, false, false, id === lastItemId],
             margin: [0, -3]
           },
           {
@@ -303,12 +295,7 @@ const IncomeStatement = () => {
             bold: isBold ? true : false,
             alignment: textAlignment || 'left',
             fillColor: backgroundColor || '',
-            border: [
-              false,
-              level === 1 && order % 2 !== 1 ? true : false,
-              false,
-              level === 1 && order % 2 !== 1 ? true : false
-            ],
+            border: [false, false, false, id === lastItemId],
             margin: [0, -3]
           },
           {
@@ -316,12 +303,7 @@ const IncomeStatement = () => {
             bold: isBold ? true : false,
             alignment: 'right',
             fillColor: backgroundColor || '',
-            border: [
-              true,
-              level === 1 && order % 2 !== 1 ? true : false,
-              true,
-              level === 1 && order % 2 !== 1 ? true : false
-            ],
+            border: [true, false, true, id === lastItemId],
             margin: [0, -3]
           },
           {
@@ -329,12 +311,7 @@ const IncomeStatement = () => {
             bold: isBold ? true : false,
             alignment: 'right',
             fillColor: backgroundColor || '',
-            border: [
-              true,
-              level === 1 && order % 2 !== 1 ? true : false,
-              true,
-              level === 1 && order % 2 !== 1 ? true : false
-            ],
+            border: [true, false, true, id === lastItemId],
             margin: [0, -3]
           }
         ];
@@ -676,6 +653,7 @@ const IncomeStatement = () => {
                         <CashFlowTable
                           financialReportCaptions={reportData}
                           //   control={control}
+                          setLastItemId={setLastItemId}
                         />
                       </tbody>
                     </table>
@@ -699,14 +677,14 @@ const displayAmount = (amount) => {
   return amount > 0 ? formattedAmount : `(${formattedAmount})`;
 };
 
-const getCommonTableDataStyle = (item, col) => {
+const getCommonTableDataStyle = (item, col, isLastRow) => {
   const commonCSS = {
     backgroundColor: item?.backgroundColor || 'transparent',
     paddingLeft: '2rem',
     fontWeight: item?.isBold ? '600' : 'normal',
     textAlign: parseInt(col) > 3 ? 'right' : item?.textAlignment || 'left',
     borderTop: 'none',
-    borderBottom: 'none'
+    borderBottom: isLastRow ? '1px solid #000' : 'none'
   };
 
   return parseInt(col) === 1
@@ -720,65 +698,99 @@ const getCommonTableDataStyle = (item, col) => {
       : commonCSS;
 };
 
-const CashFlowTable = ({ financialReportCaptions }) => {
+const CashFlowTable = ({ financialReportCaptions, setLastItemId }) => {
+  const flattenData = (items) => {
+    let result = [];
+    items?.forEach((item) => {
+      result?.push(item?.id);
+      if (item?.financialReportCaptions?.length > 0) {
+        result = result?.concat(flattenData(item.financialReportCaptions));
+      }
+    });
+    return result;
+  };
+
+  const flatList = flattenData(financialReportCaptions);
+  const lastItemId =
+    flatList?.length > 0 ? flatList[flatList?.length - 1] : null;
+
   const renderTableRows = (items) => {
-    return items?.map((item) => (
-      <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
-        {item?.level === 1 && (
-          <tr>
-            <td
-              colSpan={3}
-              style={getCommonTableDataStyle(item, 1)}
-              className={`text-wrap py-3 `}>
-              {item?.caption}
-            </td>
-            <td style={getCommonTableDataStyle(item, 4)} className="px-3">
-              {displayAmount(item?.amount)}
-            </td>
-            <td style={getCommonTableDataStyle(item, 5)} className="px-3">
-              {displayAmount(item?.comparableAmount)}
-            </td>
-          </tr>
-        )}
+    return items?.map((item) => {
+      const isLastRow = item?.id === lastItemId;
+      setLastItemId(lastItemId);
 
-        {item?.level === 2 && (
-          <tr>
-            <td style={getCommonTableDataStyle(item, 1)}></td>
-            <td
-              colSpan={2}
-              style={getCommonTableDataStyle(item, 2)}
-              className="text-wrap">
-              {item?.caption}
-            </td>
-            <td style={getCommonTableDataStyle(item, 4)} className="px-3 ">
-              {displayAmount(item?.amount)}
-            </td>
-            <td style={getCommonTableDataStyle(item, 5)} className="px-3 ">
-              {displayAmount(item?.comparableAmount)}
-            </td>
-          </tr>
-        )}
+      return (
+        <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
+          {item?.level === 1 && (
+            <tr>
+              <td
+                colSpan={3}
+                style={getCommonTableDataStyle(item, 1, isLastRow)}
+                className={`text-wrap py-3 `}>
+                {item?.caption}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 4, isLastRow)}
+                className="px-3">
+                {displayAmount(item?.amount)}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 5, isLastRow)}
+                className="px-3">
+                {displayAmount(item?.comparableAmount)}
+              </td>
+            </tr>
+          )}
 
-        {item?.level === 3 && (
-          <tr>
-            <td style={getCommonTableDataStyle(item, 1)}></td>
-            <td style={getCommonTableDataStyle(item, 2)}></td>
-            <td style={getCommonTableDataStyle(item, 3)} className="text-wrap">
-              {item?.caption}
-            </td>
-            <td style={getCommonTableDataStyle(item, 4)} className="px-3 ">
-              {displayAmount(item?.amount)}
-            </td>
-            <td style={getCommonTableDataStyle(item, 5)} className="px-3 ">
-              {displayAmount(item?.comparableAmount)}
-            </td>
-          </tr>
-        )}
+          {item?.level === 2 && (
+            <tr>
+              <td style={getCommonTableDataStyle(item, 1, isLastRow)}></td>
+              <td
+                colSpan={2}
+                style={getCommonTableDataStyle(item, 2, isLastRow)}
+                className="text-wrap">
+                {item?.caption}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 4, isLastRow)}
+                className="px-3 ">
+                {displayAmount(item?.amount)}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 5, isLastRow)}
+                className="px-3 ">
+                {displayAmount(item?.comparableAmount)}
+              </td>
+            </tr>
+          )}
 
-        {item?.financialReportCaptions?.length > 0 &&
-          renderTableRows(item?.financialReportCaptions)}
-      </Fragment>
-    ));
+          {item?.level === 3 && (
+            <tr>
+              <td style={getCommonTableDataStyle(item, 1, isLastRow)}></td>
+              <td style={getCommonTableDataStyle(item, 2, isLastRow)}></td>
+              <td
+                style={getCommonTableDataStyle(item, 3, isLastRow)}
+                className="text-wrap">
+                {item?.caption}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 4, isLastRow)}
+                className="px-3 ">
+                {displayAmount(item?.amount)}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 5, isLastRow)}
+                className="px-3 ">
+                {displayAmount(item?.comparableAmount)}
+              </td>
+            </tr>
+          )}
+
+          {item?.financialReportCaptions?.length > 0 &&
+            renderTableRows(item?.financialReportCaptions)}
+        </Fragment>
+      );
+    });
   };
 
   return <>{renderTableRows(financialReportCaptions)}</>;
