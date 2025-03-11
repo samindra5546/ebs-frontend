@@ -19,7 +19,7 @@ import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
-import useDownloadExcelCSVFile from '../hooks/useDownloadExcelCSVFile';
+import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
 
 export default function RBDWiseSalesReport() {
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
@@ -60,7 +60,7 @@ export default function RBDWiseSalesReport() {
   }, [allRBDReportsData?.data?.data]);
 
   //download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFile();
+  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFileForFlight();
 
   const reportDownloadHandler = (downloadType, downloadPayload) => {
     downloadExcelCSVFile({
