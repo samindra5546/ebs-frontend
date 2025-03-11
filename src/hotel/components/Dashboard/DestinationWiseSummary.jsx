@@ -34,7 +34,7 @@ export const DestinationWiseSummary = ({ queryData }) => {
 
   const columns = [
     columnHelper.accessor('name', {
-      header: () => <span>Destination Name</span>
+      header: () => <span>City Name</span>
     }),
     columnHelper.accessor('count', {
       header: () => <span>Booking</span>,
@@ -61,7 +61,7 @@ export const DestinationWiseSummary = ({ queryData }) => {
   return (
     <div className="route-wise-summary-container d-flex flex-column justify-content-between h-100">
       <div className="content flex-grow-1">
-        <h2 className="fs-4">Destination Wise Summary</h2>
+        <h2 className="fs-4">City Wise Summary</h2>
         <CustomTable
           columns={columns}
           data={destinationData?.content}

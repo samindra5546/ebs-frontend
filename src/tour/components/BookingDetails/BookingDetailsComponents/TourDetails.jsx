@@ -38,15 +38,6 @@ function FirstColumn({ data }) {
 function SecondColumn({ data }) {
   return (
     <div>
-      <div className="d-flex justify-content-end">
-        <a
-          target="_blank"
-          href={`https://www.firsttrip.com/tour/package/${data?.packageId}`}
-          rel="noreferrer"
-          style={{ color: '#0086FF', textDecoration: 'underline' }}>
-          View Package Details
-        </a>
-      </div>
       <p className="my-0 mt-1 invoice-font-sm">
         {data?.tourCity}, {data?.tourCountry}
       </p>
