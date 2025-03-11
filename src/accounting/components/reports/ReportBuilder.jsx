@@ -37,7 +37,7 @@ const CashFlowTable = ({
       ...item
     })) || [];
   const { data: availableCaptions } = useGET(
-    `${API.DropdownForCaptions}?reportType=${ReportType.Income}`
+    `${API.DropdownForCaptions}?reportType=${ReportType.Balance}`
   );
 
   const [rows, setRows] = useState({});
@@ -501,7 +501,7 @@ const CashFlowTable = ({
 
 const ReportBuilder = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
-    `${API.GetFinancialReportMappedData}?reportType=${ReportType.Income}`
+    `${API.GetFinancialReportMappedData}?reportType=${ReportType.Balance}`
   );
 
   const [showModal, setShowModal] = useState(false);
