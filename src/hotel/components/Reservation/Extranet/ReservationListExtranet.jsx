@@ -505,6 +505,15 @@ const ReservationListAdmin = () => {
       }
     },
     {
+      key: 'platformType',
+      header: () => <span>Platform Type</span>,
+      cell: (props) => {
+        const value = props.getValue();
+
+        return <p className="m-0 lh-base">{value ? value : 'N/A'}</p>;
+      }
+    },
+    {
       key: 'id',
       header: () => <span>Action</span>,
       cell: ({ row }) => bookingListAction(row)
