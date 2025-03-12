@@ -10,15 +10,9 @@ import {
   validateFile,
   validateImage
 } from '../../../../shared/components/custom-uploader/common/utils';
-import {
-  HOTEL_REFUND_API_ENDPOINTS,
-  HOTEL_REFUND_ROUTES
-} from '../../../constants/constants';
-import { useNavigate } from 'react-router-dom';
+import { HOTEL_REFUND_API_ENDPOINTS } from '../../../constants/constants';
 
 export const HotelRefundCancelModal = ({ showModal, onClose, id, refetch }) => {
-  const navigate = useNavigate();
-
   const { mutateAsync } = usePostMutation(
     HOTEL_REFUND_API_ENDPOINTS.refundCancelled
   );
@@ -44,8 +38,6 @@ export const HotelRefundCancelModal = ({ showModal, onClose, id, refetch }) => {
 
     reset();
     onClose();
-
-    // navigate(HOTEL_REFUND_ROUTES.reservationList);
   };
 
   return (

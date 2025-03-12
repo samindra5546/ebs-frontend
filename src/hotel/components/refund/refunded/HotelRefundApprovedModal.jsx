@@ -10,12 +10,8 @@ import {
   validateFile,
   validateImage
 } from '../../../../shared/components/custom-uploader/common/utils';
-import {
-  HOTEL_REFUND_API_ENDPOINTS,
-  HOTEL_REFUND_ROUTES
-} from '../../../constants/constants';
+import { HOTEL_REFUND_API_ENDPOINTS } from '../../../constants/constants';
 import Loader from '../../../../flight/components/SharedLayouts/Loader';
-import { useNavigate } from 'react-router-dom';
 
 export const HotelRefundApprovedModal = ({
   showModal,
@@ -51,8 +47,6 @@ function RefundDetailsContent({
   onClose,
   refetch
 }) {
-  const navigate = useNavigate();
-
   const { mutateAsync } = usePostMutation(HOTEL_REFUND_API_ENDPOINTS.refunded);
 
   const { control, handleSubmit, reset } = useHookForm({
@@ -81,8 +75,6 @@ function RefundDetailsContent({
 
     reset();
     onClose();
-
-    // navigate(HOTEL_REFUND_ROUTES.reservationList);
   };
 
   return (
