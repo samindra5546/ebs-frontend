@@ -10,6 +10,7 @@ import RefundInvoiceV2 from '../components/BookingAndTicket/Invoices/RefundInvoi
 import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
+import PaymentReverseInvoice from '../components/BookingAndTicket/Invoices/PaymentReverseInvoice';
 
 const GenerateNewInvoice = () => {
   const { parentMenu = '', invoiceId, bookingId } = useParams();
@@ -169,6 +170,12 @@ const GenerateNewInvoice = () => {
                           }>
                           <option value={2}>Refund Invoice</option>
                         </PermissionWrapper>
+                        <PermissionWrapper
+                          componentCode={
+                            FlightComponentCode.GenerateRefundInvoice
+                          }>
+                          <option value={3}>Payment Reverse Invoice</option>
+                        </PermissionWrapper>
                       </select>
                     </div>
                     <div className="col-lg-4">
@@ -201,6 +208,17 @@ const GenerateNewInvoice = () => {
               invoiceTypeFromParent === 3 && <CustomLoading />}
             {invoiceType === 2 && (
               <RefundInvoiceV2
+                invoiceData={refundInvoiceData}
+                invoiceId={invoiceId}
+                isLoading={refundInvoiceDataLoading}
+                isLoadingUpdate={refundInvoiceDataLoadingForUpdate}
+              />
+            )}
+            {invoiceId &&
+              refundInvoiceDataLoadingForUpdate &&
+              invoiceTypeFromParent === 3 && <CustomLoading />}
+            {invoiceType === 3 && (
+              <PaymentReverseInvoice
                 invoiceData={refundInvoiceData}
                 invoiceId={invoiceId}
                 isLoading={refundInvoiceDataLoading}
