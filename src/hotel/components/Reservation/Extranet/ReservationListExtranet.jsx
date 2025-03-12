@@ -580,14 +580,14 @@ const ReservationListAdmin = () => {
   const advanceSearchFields = [
     {
       name: 'bookingNumber',
-      placeholder: 'Enter Reservation Number',
+      placeholder: 'Enter Booking Number',
       type: 'input',
-      label: 'Reservation Number'
+      label: 'Booking Number'
     },
     {
       name: 'bookingStatus',
-      label: 'Reservation Status',
-      placeholder: 'Select Reservation Status',
+      label: 'Booking Status',
+      placeholder: 'Select Booking Status',
       options: bookingStatusDropdown,
       type: 'select',
       fieldProps: {
