@@ -45,6 +45,7 @@ import {
   showHotelSalesTransactionAction,
   showInitiateRefundAction
 } from '../../../utils';
+import copyToClipboard from '../../../../flight/helpers/copyToClipboard';
 
 const ReservationListAdmin = () => {
   const [bookingData, setBookingData] = useState(null);
@@ -233,11 +234,19 @@ const ReservationListAdmin = () => {
             )}
 
             {bookingNumber && (
-              <OverlayTrigger
-                placement="top"
-                overlay={<Tooltip placement="top">Booking Number</Tooltip>}>
-                <p className="m-0 lh-base">{bookingNumber}</p>
-              </OverlayTrigger>
+              <div className="d-flex gap-1 align-items-center">
+                <OverlayTrigger
+                  placement="top"
+                  overlay={<Tooltip placement="top">Booking Number</Tooltip>}>
+                  <p className="m-0 lh-base">{bookingNumber}</p>
+                </OverlayTrigger>
+                <button
+                  title="Click to copy"
+                  onClick={() => copyToClipboard(bookingNumber)}
+                  className="btn btn-primary shadow btn-xs sharp me-1">
+                  <i className="fa-solid fa-copy"></i>
+                </button>
+              </div>
             )}
           </div>
         );
