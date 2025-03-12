@@ -46,6 +46,12 @@ const PaymentTransactionTable = ({
 
     { field: 'voucherTypeCode', headerName: <>Voucher Code</> },
     { field: 'voucherTypeName', headerName: <>Voucher Name</> },
+    { field: 'createdByUserName', headerName: <>Posted By</> },
+    {
+      field: 'createdDate',
+      headerName: <>Posted Date</>,
+      renderCell: ({ value }) => prettyDateTime(value)
+    },
     {
       field: 'requestBody',
       renderCell: ({ value }) => {
@@ -130,7 +136,6 @@ const PaymentTransactionTable = ({
     endpoint: `/api/Accounting/AccountingTransactionPostingRetry`,
     idempotencyKey: transactionIdForRetry,
     onSuccess: () => {
-      refetch();
       Swal.fire({
         title: 'Successful!',
         text: 'This transaction has been posted.',
@@ -139,6 +144,7 @@ const PaymentTransactionTable = ({
     },
     onSettled: () => {
       setTransactionIdForRetry(null);
+      refetch();
     }
   });
 

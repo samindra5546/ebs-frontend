@@ -208,10 +208,22 @@ const DynamicSupplierCommision = () => {
       dynamicSupplierCommissionForUpdate
     );
 
-  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    setFocus,
+    watch,
+    clearErrors
+  } = useForm({
     mode: 'onChange',
     resolver: yupResolver(dynamicDiscountSchemaWithDates)
   });
+
+  useEffect(() => {
+    clearErrors('commissionValue');
+  }, [watch('commissionType')]);
 
   const setFormValues = (data) => {
     reset();

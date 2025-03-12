@@ -21,7 +21,7 @@ import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
-import useDownloadExcelCSVFile from '../hooks/useDownloadExcelCSVFile';
+import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
 
 const EmiReport = () => {
   const { page, size, setPage } = useUrlPagination();
@@ -63,7 +63,7 @@ const EmiReport = () => {
   }, [page, size, payload]);
 
   //download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFile();
+  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFileForFlight();
   const reportDownloadHandler = (downloadType, downloadPayload) => {
     downloadExcelCSVFile({
       payload: { ...downloadPayload, type: downloadType },

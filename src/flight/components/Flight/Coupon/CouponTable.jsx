@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
 import { FlightComponentCode } from '../../../../constants/PermissionComponentCode';
@@ -122,6 +123,17 @@ const CouponTable = ({
         )
     },
     {
+      field: 'isDynamicConfigurationEnabled',
+      headerName: 'Dynamic Configuration',
+      renderCell: ({ value }) => (
+        <ActiveStatusTableCell
+          isActive={value}
+          activeText="Enable"
+          inactiveText="Disable"
+        />
+      )
+    },
+    {
       field: 'isActive',
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
@@ -132,6 +144,16 @@ const CouponTable = ({
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
+            <PermissionWrapper
+              componentCode={FlightComponentCode?.CouponDynamicConfiguration}>
+              <Link to={`/coupon/${row?.id}/dynamic-configuration`}>
+                <button
+                  className="btn btn-secondary shadow btn-xs sharp me-1"
+                  title="Add Dynamic Configuration">
+                  <i className="fa-solid fa-circle-plus text-white"></i>
+                </button>
+              </Link>
+            </PermissionWrapper>
             <PermissionWrapper componentCode={FlightComponentCode?.Update}>
               <button
                 onClick={() => setCouponIdFromParent(row?.id)}

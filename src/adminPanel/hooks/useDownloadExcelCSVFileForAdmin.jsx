@@ -1,12 +1,41 @@
-import { useCallback, useState } from "react";
-import { notifyError } from "../../flight/components/SharedLayouts/Toaster";
-import adminPanelAPI from "../helpers/adminPanelAPI";
-import FileSaver from "file-saver";
-import { handleOnErrorValidationMessage } from "../../flight/helpers/validationMessageHandler";
-import { toast } from "react-toastify";
+import FileSaver from 'file-saver';
+import { useCallback, useState } from 'react';
+import { toast } from 'react-toastify';
+import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
+import adminPanelAPI from '../helpers/adminPanelAPI';
+
+const extractFileName = (contentDisposition) => {
+  if (!contentDisposition) return '';
+
+  const utf8Match = contentDisposition.match(/filename\*=UTF-8''([^;]+)/);
+  if (utf8Match) {
+    return decodeURIComponent(utf8Match[1]);
+  }
+
+  const standardMatch = contentDisposition.match(/filename="(.+?)"/);
+  if (standardMatch) {
+    return standardMatch[1];
+  }
+
+  return '';
+};
 
 function useDownloadExcelCSVFileForAdmin() {
   const [isFileDownloading, setIsFileDownloading] = useState(false);
+
+  function getFileExtension(fileExtension) {
+    const lowerCaseFileExtension = fileExtension?.toLowerCase();
+
+    switch (lowerCaseFileExtension) {
+      case 'excel':
+        return '.xlsx';
+      case 'csv':
+        return '.csv';
+      default:
+        return `.${lowerCaseFileExtension}`;
+    }
+  }
 
   const downloadExcelCSVFile = useCallback(
     async ({
@@ -37,9 +66,12 @@ function useDownloadExcelCSVFileForAdmin() {
           );
         }
 
-        const extension = fileType === 'excel' ? 'xlsx' : 'csv';
-        const server_file_name = response.headers['content-disposition'];
-        const file_name = server_file_name || `${fileName}.${extension}`;
+        const extension = getFileExtension(fileType);
+        const server_file_name = extractFileName(
+          response.headers['content-disposition']
+        );
+
+        const file_name = server_file_name || fileName + extension;
 
         const file = new File([response?.data], file_name, {
           type: response.headers.get('Content-Type')
@@ -74,9 +106,7 @@ function useDownloadExcelCSVFileForAdmin() {
 const fileMutationToaster = (promise) =>
   toast.promise(promise, {
     pending: 'File is Downloading...',
-    success: 'File Downloaded Successfully',
-    error:
-      'We have encountered an unexpected error. Please contact the help desk.'
+    success: 'File Downloaded Successfully'
   });
 
 export default useDownloadExcelCSVFileForAdmin;
