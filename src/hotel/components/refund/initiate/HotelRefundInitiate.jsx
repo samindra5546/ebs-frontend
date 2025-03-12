@@ -31,7 +31,7 @@ const HotelRefundInitiate = () => {
     setShowRefundModal(false);
   }
 
-  // const disabledAction = !bookingDetailsData?.showRefundAction;
+  const disabledAction = !bookingDetailsData?.showRefundAction;
 
   return (
     <>
@@ -50,7 +50,7 @@ const HotelRefundInitiate = () => {
               <div className="my-3 d-flex justify-content-center gap-3 custom-button flex-wrap">
                 <button
                   className="btn"
-                  // disabled={disabledAction}
+                  disabled={disabledAction}
                   onClick={handleOpenRefundModal}>
                   {REFUND_ACTION_BUTTONS_LABEL.refundInitiate}
                 </button>
