@@ -45,7 +45,7 @@ export const HotelRefundCancelModal = ({ showModal, onClose, id, refetch }) => {
     reset();
     onClose();
 
-    navigate(HOTEL_REFUND_ROUTES.reservationList);
+    // navigate(HOTEL_REFUND_ROUTES.reservationList);
   };
 
   return (

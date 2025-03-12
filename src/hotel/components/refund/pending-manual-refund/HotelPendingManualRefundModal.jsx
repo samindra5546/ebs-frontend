@@ -50,7 +50,7 @@ export const HotelPendingManualRefundModal = ({
     reset();
     onClose();
 
-    navigate(HOTEL_REFUND_ROUTES.reservationList);
+    // navigate(HOTEL_REFUND_ROUTES.reservationList);
   };
 
   return (
