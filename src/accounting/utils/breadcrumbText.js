@@ -192,7 +192,10 @@ export const BREADCRUMB_TEXT = {
     CHEQUE_LIST: 'Cheque Queue List',
 
     BANK_MODIFY_CREATE: 'Create',
-    BANK_MODIFY_UPDATE: 'Update'
+    BANK_MODIFY_UPDATE: 'Update',
+
+    GATEWAY_ACCOUNT: 'Gateway Account Map',
+    GATEWAY_ACCOUNT_LIST: 'Gateway Bank Account Map List',
   }
 };
 
