@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 
-import { yupResolver } from '@hookform/resolvers/yup';
-import { Controller, useForm } from 'react-hook-form';
-import Select from 'react-select';
 import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useForm } from 'react-hook-form';
 
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
@@ -13,12 +12,7 @@ import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonTable from '../../components/common/CommonTable';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-
-import { useUserContext } from '../../../context/UserProvider';
 import CommonModal from '../../components/common/CommonModal';
-
-//Requisition
-import RequisitionUseGet from '../../../requisition/hooks/useGet';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
@@ -38,15 +32,19 @@ import CommonInputFields from '../../components/common/CommonInputFields';
 const GatewayBankAccountMap = () => {
   const {
     hasViewPermission,
-    hasAddPermission,
+    hasAddPermission
     // hasDownloadPermission,
-    hasUpdatePermission
+    // hasUpdatePermission
   } = useAccessPermission();
 
   const { GATEWAY_ACCOUNT_LIST, GATEWAY_ACCOUNT, MOTHER_MENU } =
     BREADCRUMB_TEXT.chequeManagement;
 
   //   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  //   const handleExport = () => {
+  //     const fileName = 'Gateway ';
+  //     downloadExcel(API.USER_BRANCH_EXPORT, searchValues, fileName);
+  //   };
 
   const [isAdd, setIsAdd] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -57,45 +55,6 @@ const GatewayBankAccountMap = () => {
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
-
-  //   const handleExport = () => {
-  //     const fileName = 'Gateway ';
-  //     downloadExcel(API.USER_BRANCH_EXPORT, searchValues, fileName);
-  //   };
-
-  const onSuccess = (message) => {
-    notifySuccess(message);
-    refetch();
-    modalClose();
-  };
-
-  const handleAddBtn = () => {
-    setIsAdd(true);
-  };
-
-  //Delete Map
-  const { mutate: DeleteMapping } = useDelete(
-    API.DELETE_GATEWAY_ACC_MAP,
-    onSuccess
-  );
-
-  const modalClose = () => {
-    setIsAdd(false);
-    setIsUpdating(false);
-    setEditableItem({});
-    handleReset();
-  };
-
-  const handleDelete = (item) => {
-    let id = item?.id;
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          DeleteMapping(id);
-        }
-      });
-    }
-  };
 
   // check is in searching mode or not
   const isSearching = useIsSearching(searchValues);
@@ -123,6 +82,16 @@ const GatewayBankAccountMap = () => {
     code: `${item?.code}`,
     id: item?.id
   }));
+
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    refetch();
+    modalClose();
+  };
+
+  const handleAddBtn = () => {
+    setIsAdd(true);
+  };
 
   const mapSchema = yup
     .object({
@@ -158,15 +127,16 @@ const GatewayBankAccountMap = () => {
     reset();
   };
 
+  const modalClose = () => {
+    setIsAdd(false);
+    setIsUpdating(false);
+    setEditableItem({});
+    handleReset();
+  };
+
   //Create Map
   const { mutate: CreateMap, isLoading: mapCreationInProgress } = usePost(
     API.ADD_GATEWAY_ACC_MAP,
-    onSuccess
-  );
-
-  //Update Map
-  const { mutate: UpdateMap, isLoading: updateMapInProgress } = usePut(
-    API.UPDATE_GATEWAY_ACC_MAP,
     onSuccess
   );
 
@@ -183,8 +153,13 @@ const GatewayBankAccountMap = () => {
     } else CreateMap(formData);
   };
 
+  //Update Map
+  const { mutate: UpdateMap, isLoading: updateMapInProgress } = usePut(
+    API.UPDATE_GATEWAY_ACC_MAP,
+    onSuccess
+  );
+
   const handleEdit = (data) => {
-    console.log(data);
     setEditableItem({
       gatewayChannelId: data?.gatewayChannelId,
       bankAccountId: data?.bankAccountId,
@@ -193,6 +168,23 @@ const GatewayBankAccountMap = () => {
     });
 
     setIsUpdating(true);
+  };
+
+  //Delete Map
+  const { mutate: DeleteMapping } = useDelete(
+    API.DELETE_GATEWAY_ACC_MAP,
+    onSuccess
+  );
+
+  const handleDelete = (item) => {
+    let id = item?.id;
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          DeleteMapping(id);
+        }
+      });
+    }
   };
 
   const headings = [
