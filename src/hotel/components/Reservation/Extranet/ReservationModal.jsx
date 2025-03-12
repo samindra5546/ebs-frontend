@@ -137,7 +137,7 @@ export const ReservationModal = ({
     totalAmount: editData?.totalPaid
   };
 
-  const isPaidBooking = editData?.bookingStatus === 'Paid';
+  const isPaidBooking = editData?.paymentStatus === 'Payment success';
 
   const columnHelper = createColumnHelper();
 
