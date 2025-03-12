@@ -20,7 +20,8 @@ export const postingKeyTypesMap = new Map([
   [1, 'Vendor'],
   [2, 'Customer'],
   [3, 'Bank'],
-  [4, 'GL']
+  [4, 'GL'],
+  [5, 'Gateway']
 ]);
 
 export const booleanOptions = (isStatus = false) => [
