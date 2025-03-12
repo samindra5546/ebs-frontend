@@ -258,7 +258,21 @@ const ReservationListAdmin = () => {
       cell: (props) => {
         const { hotelReference = null } = props.row.original;
 
-        return <TableCellLargeText cellValue={hotelReference} />;
+        return (
+          <>
+            {hotelReference && (
+              <div className="d-flex gap-1 align-items-center">
+                <TableCellLargeText cellValue={hotelReference} />
+                <button
+                  title="Click to copy"
+                  onClick={() => copyToClipboard(hotelReference)}
+                  className="btn btn-primary shadow btn-xs sharp me-1">
+                  <i className="fa-solid fa-copy"></i>
+                </button>
+              </div>
+            )}
+          </>
+        );
       }
     },
     {
