@@ -516,6 +516,24 @@ const stepFourSchema = ({ defaultMarkup, isDefaultMarkupInPercentage }) =>
           test: (value) =>
             isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
         })
+        .test({
+          name: 'whole-number-test',
+          message: 'When using percentage, only whole numbers are allowed',
+          test: function (value) {
+            const { isDiscountInPercentage } = this.parent;
+
+            // if discount type is percentage, ensure it's a whole number
+            if (
+              isDiscountInPercentage &&
+              value !== undefined &&
+              value !== null
+            ) {
+              return Number.isInteger(Number(value));
+            }
+
+            return true;
+          }
+        })
         .when(
           [
             'isDiscountInPercentage',
