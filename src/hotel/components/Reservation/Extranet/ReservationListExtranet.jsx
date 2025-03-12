@@ -215,21 +215,17 @@ const ReservationListAdmin = () => {
 
   const columnsData = [
     {
-      key: 'reservation',
-      header: () => <span>Reservation</span>,
+      key: 'bookingInfo',
+      header: () => <span>Booking Date/No</span>,
       cell: (props) => {
-        const {
-          bookingDate = null,
-          bookingNumber = null,
-          hotelReference = null
-        } = props.row.original;
+        const { bookingDate = null, bookingNumber = null } = props.row.original;
 
         return (
           <div>
             {bookingDate && (
               <OverlayTrigger
                 placement="top"
-                overlay={<Tooltip placement="top">Reservation Date</Tooltip>}>
+                overlay={<Tooltip placement="top">Booking Date</Tooltip>}>
                 <time className="lh-base" dateTime={bookingDate}>
                   {dateFormatterWithShortMonth(bookingDate)}
                 </time>
@@ -239,26 +235,21 @@ const ReservationListAdmin = () => {
             {bookingNumber && (
               <OverlayTrigger
                 placement="top"
-                overlay={<Tooltip placement="top">Reservation Number</Tooltip>}>
+                overlay={<Tooltip placement="top">Booking Number</Tooltip>}>
                 <p className="m-0 lh-base">{bookingNumber}</p>
-              </OverlayTrigger>
-            )}
-
-            {hotelReference && (
-              <OverlayTrigger
-                placement="top"
-                overlay={
-                  <Tooltip placement="top">
-                    Hotel Reference: {hotelReference}
-                  </Tooltip>
-                }>
-                <p className="m-0 lh-base text-muted hotel-reference">
-                  {hotelReference}
-                </p>
               </OverlayTrigger>
             )}
           </div>
         );
+      }
+    },
+    {
+      key: 'hotelReference',
+      header: () => <span>Hotel Reference</span>,
+      cell: (props) => {
+        const { hotelReference = null } = props.row.original;
+
+        return <TableCellLargeText cellValue={hotelReference} />;
       }
     },
     {
