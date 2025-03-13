@@ -5,7 +5,7 @@ import { useLocation, useParams } from 'react-router-dom';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { convertHyphenatedToTitleCase } from '../../utilities/helperUtils';
-import PaymentReverseInvoice from '../components/BookingAndTicket/Invoices/PaymentReverseInvoice';
+import PaymentReverselInvoice from '../components/BookingAndTicket/Invoices/PaymentReverselInvoice';
 import ReIssueInvoiceV2 from '../components/BookingAndTicket/Invoices/ReIssueInvoiceV2';
 import RefundInvoiceV2 from '../components/BookingAndTicket/Invoices/RefundInvoiceV2';
 import CustomLoading from '../components/SharedLayouts/CustomLoading';
@@ -126,7 +126,7 @@ const GenerateNewInvoice = () => {
     }
   );
 
-  // Payment Reverse Invoice
+  // Payment Reversal Invoice
   const { isLoading: paymentReverseInvoiceDataLoading } = useQuery(
     [
       `/api/AllTicket/GetInvoiceInfoForPaymentReversalByBookingId/${parseInt(bookingId)}`
@@ -145,7 +145,7 @@ const GenerateNewInvoice = () => {
     }
   );
 
-  // Payment Reverse
+  // Payment Reversal
   const { isLoading: paymentReverseInvoiceDataLoadingForUpdate } = useQuery(
     [
       `/api/AllTicket/GetInvoiceInfoForPaymentReversalByInvoiceId/${parseInt(invoiceId)}`,
@@ -220,7 +220,7 @@ const GenerateNewInvoice = () => {
                           componentCode={
                             FlightComponentCode.GenerateReIssueInvoice
                           }>
-                          <option value={1}>Re-issue</option>
+                          <option value={1}>Re-issue Invoice</option>
                         </PermissionWrapper>
                         <PermissionWrapper
                           componentCode={
@@ -232,7 +232,7 @@ const GenerateNewInvoice = () => {
                           componentCode={
                             FlightComponentCode.GeneratePaymentReverseInvoice
                           }>
-                          <option value={3}>Payment Reverse Invoice</option>
+                          <option value={3}>Payment Reversal Invoice</option>
                         </PermissionWrapper>
                       </select>
                     </div>
@@ -276,7 +276,7 @@ const GenerateNewInvoice = () => {
               paymentReverseInvoiceDataLoadingForUpdate &&
               invoiceTypeFromParent === 5 && <CustomLoading />}
             {invoiceType === 3 && (
-              <PaymentReverseInvoice
+              <PaymentReverselInvoice
                 invoiceData={paymentReverseInvoiceData}
                 invoiceId={invoiceId}
                 isLoading={paymentReverseInvoiceDataLoading}

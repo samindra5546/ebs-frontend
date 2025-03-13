@@ -48,6 +48,8 @@ const getInvoicePrintComponentCode = (typeId) => {
       return FlightComponentCode.RefundInvoicePrint;
     case InvoiceType.Custom:
       return FlightComponentCode.CustomInvoicePrint;
+    case InvoiceType.PaymentReverse:
+      return FlightComponentCode.PaymentReverseInvoicePrint;
     default:
       return '';
   }
@@ -63,6 +65,8 @@ const getInvoiceMailComponentCode = (typeId) => {
       return FlightComponentCode.RefundInvoiceMail;
     case InvoiceType.Custom:
       return FlightComponentCode.CustomInvoiceMail;
+    case InvoiceType.PaymentReverse:
+      return FlightComponentCode.PaymentReverseInvoiceMail;
     default:
       return '';
   }
@@ -76,6 +80,8 @@ const getInvoiceEditComponentCode = (typeId) => {
       return FlightComponentCode.RefundInvoiceEdit;
     case InvoiceType.Custom:
       return FlightComponentCode.CustomInvoiceEdit;
+    case InvoiceType.PaymentReverse:
+      return FlightComponentCode.PaymentReverseInvoiceEdit;
     default:
       return '';
   }

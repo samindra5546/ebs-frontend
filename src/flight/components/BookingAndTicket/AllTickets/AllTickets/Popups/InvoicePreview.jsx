@@ -17,7 +17,7 @@ const InvoicePreview = ({
   } else if (invoiceTypeId === 3) {
     invoiceTypeLabel = 'Refund';
   } else if (invoiceTypeId === 5) {
-    invoiceTypeLabel = 'Payment Reverse';
+    invoiceTypeLabel = 'Payment Reversal';
   } else {
     invoiceTypeLabel = null;
   }
@@ -66,7 +66,7 @@ const InvoicePreview = ({
     }
   );
 
-  // payment Reverse
+  // payment Reversel
   const {
     isLoading: paymentReverseInvoiceDataLoading,
     data: { data: paymentReverseInvoiceData = {} } = {}

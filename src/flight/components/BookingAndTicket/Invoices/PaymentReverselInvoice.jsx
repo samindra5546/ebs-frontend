@@ -10,7 +10,7 @@ import useFlightCreate from '../../../hooks/useFlightCreate';
 import CustomLoading from '../../SharedLayouts/CustomLoading';
 import { notifyError } from '../../SharedLayouts/Toaster';
 
-const PaymentReverseInvoice = ({
+const PaymentReverselInvoice = ({
   invoiceData,
   invoiceId,
   isLoading,
@@ -366,4 +366,4 @@ const PaymentReverseInvoice = ({
   return <Fragment>{renderRefundInvoice()}</Fragment>;
 };
 
-export default PaymentReverseInvoice;
+export default PaymentReverselInvoice;
