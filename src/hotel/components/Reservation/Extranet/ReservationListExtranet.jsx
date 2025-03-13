@@ -46,6 +46,7 @@ import {
   showHotelInvoiceDownloadAction,
   showHotelSalesTransactionAction
 } from '../../../utils';
+import copyToClipboard from '../../../../flight/helpers/copyToClipboard';
 
 const ReservationListAdmin = () => {
   const [bookingData, setBookingData] = useState(null);
@@ -214,21 +215,17 @@ const ReservationListAdmin = () => {
 
   const columnsData = [
     {
-      key: 'reservation',
-      header: () => <span>Reservation</span>,
+      key: 'bookingInfo',
+      header: () => <span>Booking Date/No</span>,
       cell: (props) => {
-        const {
-          bookingDate = null,
-          bookingNumber = null,
-          hotelReference = null
-        } = props.row.original;
+        const { bookingDate = null, bookingNumber = null } = props.row.original;
 
         return (
           <div>
             {bookingDate && (
               <OverlayTrigger
                 placement="top"
-                overlay={<Tooltip placement="top">Reservation Date</Tooltip>}>
+                overlay={<Tooltip placement="top">Booking Date</Tooltip>}>
                 <time className="lh-base" dateTime={bookingDate}>
                   {dateFormatterWithShortMonth(bookingDate)}
                 </time>
@@ -236,27 +233,44 @@ const ReservationListAdmin = () => {
             )}
 
             {bookingNumber && (
-              <OverlayTrigger
-                placement="top"
-                overlay={<Tooltip placement="top">Reservation Number</Tooltip>}>
-                <p className="m-0 lh-base">{bookingNumber}</p>
-              </OverlayTrigger>
-            )}
-
-            {hotelReference && (
-              <OverlayTrigger
-                placement="top"
-                overlay={
-                  <Tooltip placement="top">
-                    Hotel Reference: {hotelReference}
-                  </Tooltip>
-                }>
-                <p className="m-0 lh-base text-muted hotel-reference">
-                  {hotelReference}
-                </p>
-              </OverlayTrigger>
+              <div className="d-flex gap-1 align-items-center">
+                <OverlayTrigger
+                  placement="top"
+                  overlay={<Tooltip placement="top">Booking Number</Tooltip>}>
+                  <p className="m-0 lh-base">{bookingNumber}</p>
+                </OverlayTrigger>
+                <button
+                  title="Click to copy"
+                  onClick={() => copyToClipboard(bookingNumber)}
+                  className="btn btn-primary shadow btn-xs sharp me-1">
+                  <i className="fa-solid fa-copy"></i>
+                </button>
+              </div>
             )}
           </div>
+        );
+      }
+    },
+    {
+      key: 'hotelReference',
+      header: () => <span>Hotel Reference</span>,
+      cell: (props) => {
+        const { hotelReference = null } = props.row.original;
+
+        return (
+          <>
+            {hotelReference && (
+              <div className="d-flex gap-1 align-items-center">
+                <TableCellLargeText cellValue={hotelReference} />
+                <button
+                  title="Click to copy"
+                  onClick={() => copyToClipboard(hotelReference)}
+                  className="btn btn-primary shadow btn-xs sharp me-1">
+                  <i className="fa-solid fa-copy"></i>
+                </button>
+              </div>
+            )}
+          </>
         );
       }
     },
@@ -513,6 +527,15 @@ const ReservationListAdmin = () => {
       }
     },
     {
+      key: 'platformType',
+      header: () => <span>Platform Type</span>,
+      cell: (props) => {
+        const value = props.getValue();
+
+        return <p className="m-0 lh-base">{value ? value : 'N/A'}</p>;
+      }
+    },
+    {
       key: 'id',
       header: () => <span>Action</span>,
       cell: ({ row }) => bookingListAction(row)
@@ -579,14 +602,14 @@ const ReservationListAdmin = () => {
   const advanceSearchFields = [
     {
       name: 'bookingNumber',
-      placeholder: 'Enter Reservation Number',
+      placeholder: 'Enter Booking Number',
       type: 'input',
-      label: 'Reservation Number'
+      label: 'Booking Number'
     },
     {
       name: 'bookingStatus',
-      label: 'Reservation Status',
-      placeholder: 'Select Reservation Status',
+      label: 'Booking Status',
+      placeholder: 'Select Booking Status',
       options: bookingStatusDropdown,
       type: 'select',
       fieldProps: {
