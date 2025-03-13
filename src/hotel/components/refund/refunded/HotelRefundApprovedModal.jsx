@@ -175,7 +175,10 @@ function RefundDetailsContent({ isLoading, refundDetails, id, onClose }) {
 }
 
 const HotelInitiateRefundFormSchema = yup.object({
-  remarks: yup.string().required('Remarks is required'),
+  remarks: yup
+    .string()
+    .max(100, 'Remarks must not exceed 100 characters')
+    .required('Remarks is required'),
   attachment: yup
     .mixed()
     .test(
