@@ -13,6 +13,7 @@ import CommonInputFields from '../common/CommonInputFields';
 import { BREADCRUMB_TEXT } from './../../utils/breadcrumbText';
 import { FORM_TEXTS } from './../../utils/formText';
 import DayOpenCloseSchema from './validation/DayOpenSchema';
+import { parseToIntOrNull } from '../../utils/other-text';
 
 const CreateDayOpenClose = ({ refetch }) => {
   const [id, setId] = useState();
@@ -57,8 +58,10 @@ const CreateDayOpenClose = ({ refetch }) => {
     resolver: yupResolver(DayOpenCloseSchema),
     defaultValues: {
       branchId: '',
-      closeDate: fnSetDefaultCloseDate(getOpenData?.data?.dateToBeClosed ?? '') || '',
-      openDate: fnSetDefaultOpenDate(getOpenData?.data?.dateToBeOpen ?? '') || ''
+      closeDate:
+        fnSetDefaultCloseDate(getOpenData?.data?.dateToBeClosed ?? '') || '',
+      openDate:
+        fnSetDefaultOpenDate(getOpenData?.data?.dateToBeOpen ?? '') || ''
     }
   });
 
@@ -74,8 +77,16 @@ const CreateDayOpenClose = ({ refetch }) => {
 
   useEffect(() => {
     if (id) {
-      setValue('closeDate', fnSetDefaultCloseDate(getOpenData?.data?.dateToClose ?? '') || '', { shouldDirty: true });
-      setValue('openDate', fnSetDefaultCloseDate(getOpenData?.data?.dateToBeOpen ?? '') || '', { shouldDirty: true });
+      setValue(
+        'closeDate',
+        fnSetDefaultCloseDate(getOpenData?.data?.dateToClose ?? '') || '',
+        { shouldDirty: true }
+      );
+      setValue(
+        'openDate',
+        fnSetDefaultCloseDate(getOpenData?.data?.dateToBeOpen ?? '') || '',
+        { shouldDirty: true }
+      );
     } else {
       setValue('closeDate', '', { shouldDirty: true });
       setValue('openDate', '', { shouldDirty: true });
@@ -91,15 +102,12 @@ const CreateDayOpenClose = ({ refetch }) => {
   };
 
   const apiEndpoint = API.PostDayOpenClose;
-  const { mutate: submitDayOpenClose } = usePost(
-    apiEndpoint,
-    onSuccess
-  );
+  const { mutate: submitDayOpenClose } = usePost(apiEndpoint, onSuccess);
 
   const _handleSubmit = (data) => {
     const payload = {
-      dateToBeClosed: formatDate(data?.closeDate),
-      branchId: data?.branchId
+      dateToBeClosed: formatDate(data?.closeDate) || null,
+      branchId: parseToIntOrNull(data?.branchId)
     };
 
     submitDayOpenClose(payload);
@@ -132,12 +140,12 @@ const CreateDayOpenClose = ({ refetch }) => {
                         errors={errors}
                         type="dropdown"
                         placeholder="Select Branch Name"
-                        required="true"
+                        required={true}
                         name="branchId"
                         fnCustomLabel={fnCustomLabel}
                         control={control}
                         asyncOptionsUrl={
-                          API.Branchdropdownyear + '?isActive=true '
+                          API.Branchdropdownyear + '?isActive=true'
                         }
                         dataLabel="name"
                         dataValue="id"
@@ -154,7 +162,7 @@ const CreateDayOpenClose = ({ refetch }) => {
                         placeholder="Close Date"
                         name="closeDate"
                         control={control}
-                        disabled="true"
+                        disabled={true}
                         // {...field}
                       />
                     </div>
@@ -167,7 +175,7 @@ const CreateDayOpenClose = ({ refetch }) => {
                         placeholder="Open Date"
                         name={'openDate'}
                         control={control}
-                        disabled="true"
+                        disabled={true}
                         // {...field}
                       />
                     </div>
@@ -203,3 +211,4 @@ const CreateDayOpenClose = ({ refetch }) => {
 };
 
 export default CreateDayOpenClose;
+
