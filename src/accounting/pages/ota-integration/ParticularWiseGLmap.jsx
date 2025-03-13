@@ -264,9 +264,9 @@ const ParticularWiseGLmap = () => {
       key: 'parentAccType'
     },
     { label: 'Sub Ledger Number', className: '', key: 'accountNo' },
-    { label: 'Sub Ledger Name', className: '', key: 'accName' },
+    { label: 'Sub Ledger Name', className: '', key: 'accName' }
     // { label: 'Sub GL Type', className: '', key: 'accType' },
-    { label: 'Supplier', className: '', key: 'supplierName' }
+    // { label: 'Supplier', className: '', key: 'supplierName' }
   ];
 
   //actions
