@@ -114,7 +114,7 @@ const FiscalYearSetup = () => {
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
   const handleExport = () => {
-    const fileName = 'FinancialData';
+    const fileName = 'FiscalYearList';
     downloadExcel(fiscalExport, searchValues, fileName);
   };
 
