@@ -519,8 +519,9 @@ const stepFourSchema = ({ defaultMarkup, isDefaultMarkupInPercentage }) =>
         .test({
           name: 'whole-number-test',
           message: 'When using percentage, only whole numbers are allowed',
-          test: function (value) {
+          test: function (value, context) {
             const { isDiscountInPercentage } = this.parent;
+            const rawValue = context.originalValue;
 
             // if discount type is percentage, ensure it's a whole number
             if (
@@ -528,7 +529,7 @@ const stepFourSchema = ({ defaultMarkup, isDefaultMarkupInPercentage }) =>
               value !== undefined &&
               value !== null
             ) {
-              return Number.isInteger(Number(value));
+              return typeof rawValue !== 'string' || !rawValue.includes('.');
             }
 
             return true;

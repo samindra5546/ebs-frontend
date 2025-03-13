@@ -201,24 +201,6 @@ const StepFour = ({
     checkChildPolicy();
   }, [childPolicyData, formData?.childPolicyIds]);
 
-  // prevent decimal points in percentage inputs
-  const handlePercentageInput = (e) => {
-    // if percentage is selected and user tries to input a decimal point, prevent it
-    if (isDiscountInPercentage && (e.key === '.' || e.key === ',')) {
-      e.preventDefault();
-    }
-  };
-
-  // remove decimal points from value when switching to percentage
-  const handleDiscountTypeChange = (value) => {
-    if (value === true) {
-      const currentDiscount = getValues('discount');
-      if (currentDiscount && currentDiscount.toString().includes('.')) {
-        setValue('discount', Math.floor(currentDiscount));
-      }
-    }
-  };
-
   return (
     <>
       {render
@@ -420,24 +402,7 @@ const StepFour = ({
                     ) : (
                       'BDT'
                     )
-                  }
-                  conditions={{
-                    onKeyDown: isDiscountInPercentage
-                      ? handlePercentageInput
-                      : undefined,
-
-                    onBlur: isDiscountInPercentage
-                      ? (e) => {
-                          if (e.target.value.includes('.')) {
-                            const cleanValue = Math.floor(
-                              parseFloat(e.target.value)
-                            );
-                            setValue('discount', cleanValue);
-                            e.target.value = cleanValue;
-                          }
-                        }
-                      : undefined
-                  }}>
+                  }>
                   <Controller
                     name="isDiscountInPercentage"
                     control={control}
@@ -469,7 +434,6 @@ const StepFour = ({
                             checked={value === true}
                             onChange={() => {
                               onChange(true);
-                              handleDiscountTypeChange(true);
                               trigger();
                             }}
                             id="isDiscountInPercentagePercentage"
