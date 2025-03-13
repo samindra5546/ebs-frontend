@@ -77,11 +77,13 @@ const PaymentReverseInvoice = ({
 
   const recalculateTotals = () => {
     const grandTotal = passengersInfo?.reduce((sum, passenger, index) => {
-      const basePurchasePrice =
-        parseFloat(invoiceData.passengersInfo[index]?.basePurchasePrice) || 0;
+      const customerReceivableAmount =
+        parseFloat(
+          invoiceData.passengersInfo[index]?.customerReceivableAmount
+        ) || 0;
       const serviceCharge = parseFloat(passenger.serviceCharge) || 0;
 
-      return sum + (basePurchasePrice - serviceCharge);
+      return sum + (customerReceivableAmount - serviceCharge);
     }, 0);
 
     setGrandTotal(grandTotal);
@@ -93,16 +95,17 @@ const PaymentReverseInvoice = ({
 
   const calculatePassengerTotal = (index) => {
     const watchedPassenger = passengersInfo[index] || {};
-    const basePurchasePrice =
-      parseFloat(invoiceData.passengersInfo[index]?.basePurchasePrice) || 0;
+    const customerReceivableAmount =
+      parseFloat(invoiceData.passengersInfo[index]?.customerReceivableAmount) ||
+      0;
     const serviceCharge = parseFloat(watchedPassenger.serviceCharge) || 0;
 
-    return basePurchasePrice - serviceCharge;
+    return customerReceivableAmount - serviceCharge;
   };
 
   const { mutate: invoiceAddMutate, isLoading: invoiceAddUpdateLoading } =
     useFlightCreate({
-      endpoint: '/api/AllTicket/AddUpdateRefundInvoiceByPassenger',
+      endpoint: '/api/AllTicket/AddUpdateInvoiceInfoForPaymentReversal',
       onSuccess: () => {
         navigate(-1);
       }
@@ -110,7 +113,9 @@ const PaymentReverseInvoice = ({
 
   const onSubmit = (formData) => {
     if (grandTotal < 0) {
-      return notifyError('Refund Amount must be greater than or equal to 0');
+      return notifyError(
+        'Payment Reverse Amount must be greater than or equal to 0'
+      );
     }
 
     const sanitizedPassengers = formData?.passengersInfo?.map((passenger) => {
@@ -125,7 +130,7 @@ const PaymentReverseInvoice = ({
         bookingInvoicePassengerDetailId: parseFloat(
           passenger.bookingInvoicePassengerDetailId
         ),
-        basePurchasePrice: apiPassenger?.basePurchasePrice || 0, // Use value from API
+        customerReceivableAmount: apiPassenger?.customerReceivableAmount || 0, // Use value from API
         serviceCharge: passenger.serviceCharge || 0
       };
     });
@@ -288,7 +293,7 @@ const PaymentReverseInvoice = ({
                     <td className="text-end">
                       {invoiceData.passengersInfo[
                         index
-                      ].basePurchasePrice?.toLocaleString('en-IN') ?? 0}
+                      ].customerReceivableAmount?.toLocaleString('en-IN') ?? 0}
                     </td>
                     <td className="text-end"></td>
 

@@ -5,18 +5,21 @@ import { useLocation, useParams } from 'react-router-dom';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { convertHyphenatedToTitleCase } from '../../utilities/helperUtils';
+import PaymentReverseInvoice from '../components/BookingAndTicket/Invoices/PaymentReverseInvoice';
 import ReIssueInvoiceV2 from '../components/BookingAndTicket/Invoices/ReIssueInvoiceV2';
 import RefundInvoiceV2 from '../components/BookingAndTicket/Invoices/RefundInvoiceV2';
 import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
-import PaymentReverseInvoice from '../components/BookingAndTicket/Invoices/PaymentReverseInvoice';
 
 const GenerateNewInvoice = () => {
   const { parentMenu = '', invoiceId, bookingId } = useParams();
   const dynamicActiveMenu = convertHyphenatedToTitleCase(parentMenu);
   const [reissueInvoiceData, setReissueInvoiceData] = useState({});
   const [refundInvoiceData, setRefundInvoiceData] = useState({});
+  const [paymentReverseInvoiceData, setPaymentReverseInvoiceData] = useState(
+    {}
+  );
   const [invoiceType, setInvoiceType] = useState(null);
   const { register, handleSubmit, setValue } = useForm();
   const { search } = useLocation();
@@ -57,6 +60,8 @@ const GenerateNewInvoice = () => {
           invoiceType = 1;
         } else if (data.invoiceTypeId === 3) {
           invoiceType = 2;
+        } else if (data.invoiceTypeId === 5) {
+          invoiceType = 3;
         }
 
         setInvoiceType(invoiceType);
@@ -106,6 +111,59 @@ const GenerateNewInvoice = () => {
           invoiceType = 1;
         } else if (data.invoiceTypeId === 3) {
           invoiceType = 2;
+        } else if (data.invoiceTypeId === 5) {
+          invoiceType = 3;
+        }
+
+        setInvoiceType(invoiceType);
+        setValue('invoiceType', invoiceType);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  // Payment Reverse Invoice
+  const { isLoading: paymentReverseInvoiceDataLoading } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForPaymentReversalByBookingId/${parseInt(bookingId)}`
+    ],
+    {
+      enabled:
+        Boolean(bookingId) && Boolean(!invoiceId) && Boolean(invoiceType === 3),
+      onSuccess: ({ data }) => {
+        setPaymentReverseInvoiceData(data);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  // Payment Reverse
+  const { isLoading: paymentReverseInvoiceDataLoadingForUpdate } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForPaymentReversalByInvoiceId/${parseInt(invoiceId)}`,
+      invoiceId
+    ],
+    {
+      enabled: Boolean(invoiceId) && Boolean(invoiceTypeFromParent === 5),
+      onSuccess: ({ data }) => {
+        setPaymentReverseInvoiceData(data);
+
+        let invoiceType = null;
+
+        if (data.invoiceTypeId === 2) {
+          invoiceType = 1;
+        } else if (data.invoiceTypeId === 3) {
+          invoiceType = 2;
+        } else if (data.invoiceTypeId === 5) {
+          invoiceType = 3;
         }
 
         setInvoiceType(invoiceType);
@@ -172,7 +230,7 @@ const GenerateNewInvoice = () => {
                         </PermissionWrapper>
                         <PermissionWrapper
                           componentCode={
-                            FlightComponentCode.GenerateRefundInvoice
+                            FlightComponentCode.GeneratePaymentReverseInvoice
                           }>
                           <option value={3}>Payment Reverse Invoice</option>
                         </PermissionWrapper>
@@ -215,14 +273,14 @@ const GenerateNewInvoice = () => {
               />
             )}
             {invoiceId &&
-              refundInvoiceDataLoadingForUpdate &&
-              invoiceTypeFromParent === 3 && <CustomLoading />}
+              paymentReverseInvoiceDataLoadingForUpdate &&
+              invoiceTypeFromParent === 5 && <CustomLoading />}
             {invoiceType === 3 && (
               <PaymentReverseInvoice
-                invoiceData={refundInvoiceData}
+                invoiceData={paymentReverseInvoiceData}
                 invoiceId={invoiceId}
-                isLoading={refundInvoiceDataLoading}
-                isLoadingUpdate={refundInvoiceDataLoadingForUpdate}
+                isLoading={paymentReverseInvoiceDataLoading}
+                isLoadingUpdate={paymentReverseInvoiceDataLoadingForUpdate}
               />
             )}
           </div>

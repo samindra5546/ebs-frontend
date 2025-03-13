@@ -34,7 +34,8 @@ const InvoiceType = {
   TicketIssue: 1,
   Reissue: 2,
   Refund: 3,
-  Custom: 4
+  Custom: 4,
+  PaymentReverse: 5
 };
 
 const getInvoicePrintComponentCode = (typeId) => {
@@ -259,7 +260,13 @@ const InvoiceRegistryTable = ({
             <button
               className="btn p-0"
               title="View Invoice"
-              disabled={!(row?.invoiceTypeId === 2 || row?.invoiceTypeId === 3)}
+              disabled={
+                !(
+                  row?.invoiceTypeId === 2 ||
+                  row?.invoiceTypeId === 3 ||
+                  row?.invoiceTypeId === 5
+                )
+              }
               onClick={() => {
                 setInvoiceForPreviewId(row?.id);
                 setInvoiceTypeId(row?.invoiceTypeId);
@@ -276,12 +283,7 @@ const InvoiceRegistryTable = ({
                   <button
                     className="btn p-0"
                     title="Edit Invoice"
-                    disabled={!row?.hasInvoiceEditable}
-                    // onClick={() => {
-                    //   setInvoiceId(row.id);
-                    //   setInvoiceTypeId(row?.invoiceTypeId);
-                    // }}
-                  >
+                    disabled={!row?.hasInvoiceEditable}>
                     <AiFillEdit className="cusotom-icon" />
                   </button>
                 </Link>
