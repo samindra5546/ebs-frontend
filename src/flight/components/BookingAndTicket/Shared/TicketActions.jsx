@@ -198,8 +198,13 @@ const TicketActions = ({ ticketData = {} }) => {
       title: 'APPROVED',
       componentCode: FlightComponentCode.MarkAsApproved,
       action: handleApproved,
-      enabled:
-        ['refund-approval-queue'].includes(parentMenu)
+      enabled: ['refund-approval-queue'].includes(parentMenu)
+    },
+    {
+      title: 'PAYMENT REVERSAL',
+      componentCode: FlightComponentCode.MarkAsPaymentReversal,
+      action: handleMarkRefunded,
+      enabled: ['failed-auto-tickets'].includes(parentMenu)
     }
   ];
 

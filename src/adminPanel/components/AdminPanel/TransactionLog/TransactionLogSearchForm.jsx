@@ -53,14 +53,20 @@ const TransactionLogSearchForm = ({
         isClearable: true,
         options: [
           'Search',
+          'BrandedFares',
           'RePrice',
           'Book',
           'Ticket',
-          'FareRules',
           'ImportPnr',
           'Cancel',
+          'FareRules',
+          'RefundEligibility',
+          'Refund',
+          'ReissueEligibility',
+          'Reissue',
           'Auth',
-          'Ancillary'
+          'Ancillary',
+          'AddAncillary'
         ].map((type) => ({
           id: type,
           name: convertToTitleCase(type)
