@@ -16,6 +16,7 @@ import { CustomTable } from '../../../../shared/components/table/CustomTable';
 import { createColumnHelper } from '@tanstack/react-table';
 import FormLabel from '../../../../shared/components/FormLabel';
 import CustomFileUploader from '../../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
+import { HOTEL_PAYMENT_STATUS } from '../../../constants/constants';
 
 export const ReservationModal = ({
   showModal,
@@ -137,7 +138,8 @@ export const ReservationModal = ({
     totalAmount: editData?.totalPaid
   };
 
-  const isPaidBooking = editData?.paymentStatus === 'Payment success';
+  const isPaidBooking =
+    editData?.paymentStatus === HOTEL_PAYMENT_STATUS.SUCCESS;
 
   const columnHelper = createColumnHelper();
 
