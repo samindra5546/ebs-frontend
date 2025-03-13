@@ -53,7 +53,7 @@ export const BREADCRUMB_TEXT = {
     USER_BRANCH: 'User Branch',
     USER_BRANCH_LIST: 'User Branch List',
 
-    CONSUMER_USER_MENU: 'Consumer With User Map',
+    CONSUMER_USER_MENU: 'API Consumer - User',
     CONSUMER_USER_LIST: 'Consumer With User List'
   },
 
@@ -195,7 +195,7 @@ export const BREADCRUMB_TEXT = {
     BANK_MODIFY_UPDATE: 'Update',
 
     GATEWAY_ACCOUNT: 'Gateway Account Map',
-    GATEWAY_ACCOUNT_LIST: 'Gateway Bank Account Map List',
+    GATEWAY_ACCOUNT_LIST: 'Gateway Bank Account Map List'
   }
 };
 

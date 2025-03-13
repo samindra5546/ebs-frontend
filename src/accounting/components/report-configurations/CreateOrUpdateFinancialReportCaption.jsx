@@ -270,7 +270,7 @@ function CreateOrUpdateFinancialReportCaption({
       text: 'Yes',
       name: 'isBold',
       type: 'checkbox',
-      isRequired: true
+      isRequired: false
     }
   ];
 

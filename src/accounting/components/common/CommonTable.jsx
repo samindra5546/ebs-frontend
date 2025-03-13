@@ -60,7 +60,12 @@ const CommonTable = ({
         {showTopRow && <tbody>{showTopRow}</tbody>}
         <thead className="thead-primary">
           <tr>
-            <th>SL</th>
+            <th
+              style={{
+                width: `${(data?.data?.length ?? 1).toString().length * 10}px`
+              }}>
+              SL
+            </th>
             {headings?.map((heading, index) => (
               <th
                 key={index}
@@ -75,7 +80,7 @@ const CommonTable = ({
                 scope="col"
                 className="text-center sticky-col-right"
                 style={{
-                  width: '5%',
+                  width: `${actionIcons.length * 50}px`,
                   ...(isActionSticky ? { ...stickyCSS } : {})
                 }}>
                 Action
