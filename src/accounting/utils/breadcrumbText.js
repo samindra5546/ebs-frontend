@@ -195,7 +195,10 @@ export const BREADCRUMB_TEXT = {
     BANK_MODIFY_UPDATE: 'Update',
 
     GATEWAY_ACCOUNT: 'Gateway Account Map',
-    GATEWAY_ACCOUNT_LIST: 'Gateway Bank Account Map List'
+    GATEWAY_ACCOUNT_LIST: 'Gateway Bank Account Map List',
+
+    PAYMENT_GATEWAY: 'Payment Gateway',
+    PAYMENT_GATEWAY_LIST: 'Payment Gateway List'
   }
 };
 

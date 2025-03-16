@@ -264,6 +264,9 @@ const BankBranchModify = lazy(
 const GatewayBankAccountMap = lazy(
   () => import('./pages/chequeManagement/GatewayBankAccountMap')
 );
+const PaymentGateway = lazy(
+  () => import('./pages/chequeManagement/PaymentGateway')
+);
 const BankAccountList = lazy(
   () => import('./pages/chequeManagement/BankAccountList')
 );
@@ -685,6 +688,10 @@ const AccountingRoutes = [
   {
     path: 'gateway-bank-account-map',
     element: <GatewayBankAccountMap />
+  },
+  {
+    path: 'payment-gateway',
+    element: <PaymentGateway />
   }
   //#endregion
 ];
