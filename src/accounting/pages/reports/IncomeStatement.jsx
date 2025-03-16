@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   Accordion,
@@ -45,7 +45,7 @@ const IncomeStatement = () => {
   //   API.fcr_dropdown_for_report_type__api
   // );
 
-  const { data } = useGET(
+  const { data, isSuccess } = useGET(
     API.CustomizedIncomeStatement,
     searchParam,
     Object.keys(searchParam)?.length > 0
@@ -205,26 +205,29 @@ const IncomeStatement = () => {
     // console.log(searchData);
   };
 
-  const getMaxLevel = (tree = []) => {
+  const getMaxLevel = useMemo(() => {
+    if (!data?.data) return 0;
+
     let maxLevel = 0;
 
-    const traverse = (nodes, currentLevel) => {
+    const traverse = (nodes) => {
       for (const node of nodes) {
         maxLevel = Math.max(maxLevel, node.clickSequence);
-        if (
-          node.financialReportCaptions &&
-          node.financialReportCaptions.length > 0
-        ) {
-          traverse(node.financialReportCaptions, currentLevel + 1);
+        if (node.financialReportCaptions?.length > 0) {
+          traverse(node.financialReportCaptions);
         }
       }
     };
 
-    traverse(tree, 1);
+    traverse(data.data);
     return maxLevel;
-  };
+  }, [data]);
 
   const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    if (isSuccess) setActiveIndex(getMaxLevel);
+  }, [isSuccess === true]);
 
   function filterDataByLevel(data, level) {
     return data
@@ -432,11 +435,7 @@ const IncomeStatement = () => {
 
   return (
     <>
-      <PageTitle
-        activeMenu={INCOME_STMT_TXT}
-        motherMenu={REPORT_TITLE_TXT}
-        pageContent={INCOME_STMT_TXT}
-      />
+      <PageTitle activeMenu={INCOME_STMT_TXT} motherMenu={REPORT_TITLE_TXT} />
 
       <div className="row">
         <div className="col-lg-12">
@@ -586,21 +585,19 @@ const IncomeStatement = () => {
                     </p>
 
                     <div className="d-flex gap-3">
-                      {Array.from({ length: getMaxLevel(data?.data) }).map(
-                        (_, index) => (
-                          <Button
-                            key={index}
-                            variant={
-                              index + 1 <= activeIndex
-                                ? 'primary'
-                                : 'outline-primary'
-                            }
-                            onClick={() => handleClick(index + 1)}
-                            className="m-1">
-                            {index + 1}
-                          </Button>
-                        )
-                      )}
+                      {Array.from({ length: getMaxLevel }).map((_, index) => (
+                        <Button
+                          key={index}
+                          variant={
+                            index + 1 <= activeIndex
+                              ? 'primary'
+                              : 'outline-primary'
+                          }
+                          onClick={() => handleClick(index + 1)}
+                          className="m-1">
+                          {index + 1}
+                        </Button>
+                      ))}
                     </div>
 
                     <table
@@ -714,10 +711,14 @@ const CashFlowTable = ({ financialReportCaptions, setLastItemId }) => {
   const lastItemId =
     flatList?.length > 0 ? flatList[flatList?.length - 1] : null;
 
+  useEffect(() => {
+    setLastItemId(lastItemId);
+  }, [lastItemId, setLastItemId]);
+
   const renderTableRows = (items) => {
     return items?.map((item) => {
       const isLastRow = item?.id === lastItemId;
-      setLastItemId(lastItemId);
+      // setLastItemId(lastItemId);
 
       return (
         <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>

@@ -208,6 +208,9 @@ export const API = {
   //Income Statement
   CustomizedIncomeStatement: `${ApiPrefix}/Report/CustomizedIncomeStatement`,
 
+  //Balance Sheet
+  CustomizedBalanceSheet: `${ApiPrefix}/Report/CustomizedBalanceSheet`,
+
   //Customer balance
   GetCustomerWiseBalance: `${ApiPrefix}/Report/CustomerWiseBalance`,
 
