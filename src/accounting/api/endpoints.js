@@ -257,11 +257,6 @@ export const API = {
   DEL_BANK: `${ApiPrefix}/Bank/Delete`,
   DROPDOWN_BANK: `${ApiPrefix}/Bank/DropdownForBank`,
   EXCEL_BANK: `${ApiPrefix}/Bank/ExportExcel`,
-  GATEWAY_DD: `${ApiPrefix}/GatewayChannel/GetDropdownForGatewayChannels`,
-  GATEWAY_ACC_MAP_LIST: `${ApiPrefix}/MapGatewayChannelWithBankAccounts/GetAll`,
-  ADD_GATEWAY_ACC_MAP: `${ApiPrefix}/MapGatewayChannelWithBankAccounts/MapGatewayChannelWithBankAccount`,
-  DELETE_GATEWAY_ACC_MAP: `${ApiPrefix}/MapGatewayChannelWithBankAccounts/Delete`,
-  UPDATE_GATEWAY_ACC_MAP: `${ApiPrefix}/MapGatewayChannelWithBankAccounts/Update`,
 
   //-------------------------------- Bank Account --------------------------------
   ADD_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Add`,
@@ -281,6 +276,21 @@ export const API = {
   DEL_BANK_BRANCH: `${ApiPrefix}/BankBranch/Delete`,
   DROPDOWN_BANK_BRANCH: `${ApiPrefix}/BankBranch/DropdownForBankBranch`,
   EXCEL_BRANCH: `${ApiPrefix}/BankBranch/ExportExcel`,
+
+  //-------------------------------- Gateway Account Map --------------------------------
+
+  GATEWAY_DD: `${ApiPrefix}/GatewayChannel/GetDropdownForGatewayChannels`,
+  GATEWAY_ACC_MAP_LIST: `${ApiPrefix}/MapGatewayChannelWithBankAccounts/GetAll`,
+  ADD_GATEWAY_ACC_MAP: `${ApiPrefix}/MapGatewayChannelWithBankAccounts/MapGatewayChannelWithBankAccount`,
+  DELETE_GATEWAY_ACC_MAP: `${ApiPrefix}/MapGatewayChannelWithBankAccounts/Delete`,
+  UPDATE_GATEWAY_ACC_MAP: `${ApiPrefix}/MapGatewayChannelWithBankAccounts/Update`,
+
+  //-------------------------------- Gateway --------------------------------
+
+  ADD_GATEWAY: `${ApiPrefix}/GatewayChannel/Add`,
+  UPDATE_GATEWAY: `${ApiPrefix}/GatewayChannel/Update`,
+  DELETE_GATEWAY: `${ApiPrefix}/GatewayChannel/Delete`,
+  GET_GATEWAY: `${ApiPrefix}/GatewayChannel/GetAll`,
 
   //-------------------------------- Subsidiary GL --------------------------------
   ADD_CHEQUE: `${ApiPrefix}/ChequeManagement/Add`,
