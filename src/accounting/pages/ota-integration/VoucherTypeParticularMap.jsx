@@ -26,6 +26,7 @@ import CommonInputFields from '../../components/common/CommonInputFields';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { isEmptyObject } from '../../utils/commonFunc';
+import { parseToIntOrNull } from '../../utils/other-text';
 import styles from '../chequeManagement/common.module.css';
 
 const VoucherTypeParticularMap = () => {
@@ -182,10 +183,6 @@ const VoucherTypeParticularMap = () => {
         }
       });
     }
-  };
-
-  const parseToIntOrNull = (value) => {
-    return value && !isNaN(parseInt(value)) ? parseInt(value, 10) : null;
   };
 
   const onSubmit = (data) => {
