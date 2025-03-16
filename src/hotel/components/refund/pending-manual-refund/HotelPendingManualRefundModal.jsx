@@ -12,7 +12,12 @@ import {
 } from '../../../../shared/components/custom-uploader/common/utils';
 import { HOTEL_REFUND_API_ENDPOINTS } from '../../../constants/constants';
 
-export const HotelPendingManualRefundModal = ({ showModal, onClose, id }) => {
+export const HotelPendingManualRefundModal = ({
+  showModal,
+  onClose,
+  id,
+  refetch
+}) => {
   const { mutateAsync } = usePostMutation(
     HOTEL_REFUND_API_ENDPOINTS.refundApproved
   );
@@ -31,6 +36,11 @@ export const HotelPendingManualRefundModal = ({ showModal, onClose, id }) => {
     formData.append('attachment', data?.attachment || null);
 
     await mutateAsync(formData);
+
+    if (refetch) {
+      refetch();
+    }
+
     reset();
     onClose();
   };
