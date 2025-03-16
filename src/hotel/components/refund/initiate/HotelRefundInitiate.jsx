@@ -15,10 +15,13 @@ const HotelRefundInitiate = () => {
 
   const [showRefundModal, setShowRefundModal] = useState(false);
 
-  const { data: bookingDetailsData, isFetching: isBookingDetailsDataFetching } =
-    useGetQuery(['bookingDetailsData', id], `/bookings/${id}`, {
-      enabled: !!id
-    });
+  const {
+    data: bookingDetailsData,
+    isFetching: isBookingDetailsDataFetching,
+    refetch
+  } = useGetQuery(['bookingDetailsData', id], `/bookings/${id}`, {
+    enabled: !!id
+  });
 
   function handleOpenRefundModal() {
     setShowRefundModal(true);
@@ -27,6 +30,8 @@ const HotelRefundInitiate = () => {
   function handleCloseRefundModal() {
     setShowRefundModal(false);
   }
+
+  const disabledAction = !bookingDetailsData?.showRefundAction;
 
   return (
     <>
@@ -43,7 +48,10 @@ const HotelRefundInitiate = () => {
             isLoading={isBookingDetailsDataFetching}
             refundAction={
               <div className="my-3 d-flex justify-content-center gap-3 custom-button flex-wrap">
-                <button className="btn" onClick={handleOpenRefundModal}>
+                <button
+                  className="btn"
+                  disabled={disabledAction}
+                  onClick={handleOpenRefundModal}>
                   {REFUND_ACTION_BUTTONS_LABEL.refundInitiate}
                 </button>
               </div>
@@ -57,6 +65,7 @@ const HotelRefundInitiate = () => {
           id={id}
           onClose={handleCloseRefundModal}
           showModal={showRefundModal}
+          refetch={refetch}
         />
       )}
     </>

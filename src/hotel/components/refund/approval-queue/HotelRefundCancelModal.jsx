@@ -12,7 +12,7 @@ import {
 } from '../../../../shared/components/custom-uploader/common/utils';
 import { HOTEL_REFUND_API_ENDPOINTS } from '../../../constants/constants';
 
-export const HotelRefundCancelModal = ({ showModal, onClose, id }) => {
+export const HotelRefundCancelModal = ({ showModal, onClose, id, refetch }) => {
   const { mutateAsync } = usePostMutation(
     HOTEL_REFUND_API_ENDPOINTS.refundCancelled
   );
@@ -31,6 +31,11 @@ export const HotelRefundCancelModal = ({ showModal, onClose, id }) => {
     formData.append('attachment', data?.attachment || null);
 
     await mutateAsync(formData);
+
+    if (refetch) {
+      refetch();
+    }
+
     reset();
     onClose();
   };
@@ -88,7 +93,10 @@ export const HotelRefundCancelModal = ({ showModal, onClose, id }) => {
 };
 
 const HotelInitiateRefundFormSchema = yup.object({
-  remarks: yup.string().required('Remarks is required'),
+  remarks: yup
+    .string()
+    .max(100, 'Remarks must not exceed 100 characters')
+    .required('Remarks is required'),
   attachment: yup
     .mixed()
     .test(

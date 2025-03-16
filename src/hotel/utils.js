@@ -4,34 +4,6 @@ import {
 } from './constants/constants';
 
 /**
- * Determines whether the "Initiate Refund" action should be shown based on booking, payment, and refund statuses.
- *
- * @param {Object} params - The status parameters.
- * @param {string} params.bookingStatus - The current status of the hotel booking.
- * @param {string} params.paymentStatus - The current status of the payment.
- * @param {boolean} params.refundStatus - Indicates whether a refund has already been initiated.
- * @returns {boolean|null} - Returns `true` if the refund action should be shown, `false` otherwise. Returns `null` if neither booking nor payment status is provided.
- */
-export function showInitiateRefundAction({
-  bookingStatus,
-  paymentStatus,
-  refundStatus
-}) {
-  // If both bookingStatus and paymentStatus are missing, return null
-  if (!bookingStatus && !paymentStatus) return null;
-
-  // Show refund action if:
-  // - Booking is cancelled
-  // - Payment was successful
-  // - Refund has not been initiated
-  return (
-    bookingStatus === HOTEL_BOOKING_STATUS.CANCELLED &&
-    paymentStatus === HOTEL_PAYMENT_STATUS.SUCCESS &&
-    !refundStatus
-  );
-}
-
-/**
  * Checks if a given string is a valid URL.
  *
  * @param {string} url - The URL string to validate.
@@ -70,5 +42,35 @@ export function showHotelSalesTransactionAction({
 
   // Show the action only if the payment status is successful and accounting is not posted.
   return paymentStatus === HOTEL_PAYMENT_STATUS.SUCCESS && !isAccountingPosted;
+}
+
+/**
+ * Determines whether the hotel booking invoice download action should be shown.
+ *
+ * @param {Object} params - The parameters object.
+ * @param {string} params.bookingStatus - The current booking status.
+ * @returns {boolean} - Returns `true` if the booking status is "PAID", otherwise `false`.
+ */
+export function showHotelInvoiceDownloadAction({ bookingStatus }) {
+  // Return false if bookingStatus is not provided
+  if (!bookingStatus) return false;
+
+  // Check if the booking status is "PAID" to allow invoice download
+  return bookingStatus === HOTEL_BOOKING_STATUS.PAID;
+}
+
+/**
+ * Determines whether the hotel email action should be shown.
+ *
+ * @param {Object} params - The parameters object.
+ * @param {string} params.bookingStatus - The current booking status.
+ * @returns {boolean} - Returns `true` if the booking status is "PAID", otherwise `false`.
+ */
+export function showHotelEmailAction({ bookingStatus }) {
+  // Return false if bookingStatus is not provided
+  if (!bookingStatus) return false;
+
+  // Check if the booking status is "PAID" to allow invoice download
+  return bookingStatus === HOTEL_BOOKING_STATUS.PAID;
 }
 
