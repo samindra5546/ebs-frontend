@@ -126,6 +126,7 @@ export const BREADCRUMB_TEXT = {
     BANK_LEDGER_PREVIEW_TXT: 'Bank Ledger Report Preview',
 
     INCOME_STMT_TXT: 'Income Statement',
+    BAL_SHEET_TXT: 'Balance Sheet',
     SUPPLIER_BAL_TXT: 'Supplier Balance',
     CUSTOMER_BAL_TXT: 'Customer Balance'
   },
