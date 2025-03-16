@@ -195,6 +195,8 @@ const ReservationListAdmin = () => {
       customerPhone: null,
       propertyName: null,
       bookingStatus: [],
+      paymentStatus: [],
+      refundStatus: [],
       fromDate: null,
       toDate: null,
       dateType: null
@@ -204,6 +206,32 @@ const ReservationListAdmin = () => {
   const { data: bookingStatusDropdown } = useGetQuery(
     ['bookingStatusDropdown'],
     '/bookings/statuses',
+    {
+      enabled: SearchValues == null,
+      select: (data) =>
+        data?.map((item) => ({
+          label: item?.name,
+          value: item?.id
+        }))
+    }
+  );
+
+  const { data: paymentStatuses } = useGetQuery(
+    ['paymentStatuses'],
+    '/payment/status-list',
+    {
+      enabled: SearchValues == null,
+      select: (data) =>
+        data?.map((item) => ({
+          label: item?.name,
+          value: item?.id
+        }))
+    }
+  );
+
+  const { data: refundStatuses } = useGetQuery(
+    ['refundStatuses'],
+    '/refund/status-list',
     {
       enabled: SearchValues == null,
       select: (data) =>
@@ -552,6 +580,8 @@ const ReservationListAdmin = () => {
       customerPhone,
       propertyName,
       bookingStatus,
+      paymentStatus,
+      refundStatus,
       fromDate,
       toDate,
       dateType
@@ -563,7 +593,13 @@ const ReservationListAdmin = () => {
       customerPhone: customerPhone,
       propertyName: propertyName,
       bookingStatus: bookingStatus
-        ? bookingStatus.map((item) => item?.value)
+        ? bookingStatus?.map((item) => item?.value)
+        : [],
+      paymentStatus: paymentStatus
+        ? paymentStatus?.map((item) => item?.value)
+        : [],
+      refundStatus: refundStatus
+        ? refundStatus?.map((item) => item?.value)
         : [],
       dateType: dateType ? parseInt(dateType) : null,
       fromDate: formatDateOnly(fromDate),
@@ -612,6 +648,26 @@ const ReservationListAdmin = () => {
       label: 'Booking Status',
       placeholder: 'Select Booking Status',
       options: bookingStatusDropdown,
+      type: 'select',
+      fieldProps: {
+        isMultiSelect: true
+      }
+    },
+    {
+      name: 'paymentStatus',
+      label: 'Payment Status',
+      placeholder: 'Select Payment Status',
+      options: paymentStatuses,
+      type: 'select',
+      fieldProps: {
+        isMultiSelect: true
+      }
+    },
+    {
+      name: 'refundStatus',
+      label: 'Refund Status',
+      placeholder: 'Select Refund Status',
+      options: refundStatuses,
       type: 'select',
       fieldProps: {
         isMultiSelect: true
