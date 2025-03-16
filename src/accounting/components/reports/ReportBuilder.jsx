@@ -26,7 +26,8 @@ const CashFlowTable = ({
   deletedRows,
   setDeletedRows,
   triggerClear,
-  watch
+  watch,
+  currentReportType = null
 }) => {
   const { data: availableOperations } = useGET(
     API.GetDropdownForArithmeticOperation
@@ -37,7 +38,9 @@ const CashFlowTable = ({
       ...item
     })) || [];
   const { data: availableCaptions } = useGET(
-    `${API.DropdownForCaptions}?reportType=${ReportType.Income}`
+    `${API.DropdownForCaptions}?reportType=${currentReportType}`,
+    {},
+    !!currentReportType
   );
 
   const [rows, setRows] = useState({});
@@ -489,6 +492,18 @@ const CashFlowTable = ({
             </tr>
           )}
 
+          {item?.level === 4 && (
+            <tr>
+              <td style={{ backgroundColor: '#918383', color: '#fff' }}>
+                <strong className="fs-4" style={{ paddingLeft: '4rem' }}>
+                  {' '}
+                  Level 4
+                </strong>
+              </td>
+              <td className="py-3 text-wrap">{tableData}</td>
+            </tr>
+          )}
+
           {item?.financialReportCaptions?.length > 0 &&
             renderTableRows(item?.financialReportCaptions)}
         </Fragment>
@@ -500,8 +515,14 @@ const CashFlowTable = ({
 };
 
 const ReportBuilder = () => {
+  const { control: testControl, watch: testWatch } = useForm({
+    defaultValues: { reportType: 1 }
+  });
+
   const { data, isLoading, isError, error, refetch } = useGET(
-    `${API.GetFinancialReportMappedData}?reportType=${ReportType.Income}`
+    `${API.GetFinancialReportMappedData}?reportType=${testWatch('reportType')}`,
+    {},
+    !!testWatch('reportType')
   );
 
   const [showModal, setShowModal] = useState(false);
@@ -708,6 +729,13 @@ const ReportBuilder = () => {
     } else mutate(formData);
   };
 
+  const handleReportChange = (data) => {
+    // console.log(data);
+
+    setDeletedRows([]);
+    reset();
+  };
+
   return (
     <>
       <PageTitle
@@ -726,6 +754,30 @@ const ReportBuilder = () => {
               disabledAdd
               enableExport={false}
             />
+            <div className="card-body">
+              <div className="row">
+                <div className="col-6">
+                  <CommonInputFields
+                    label={'Report Type'}
+                    type={'searchableDropdown'}
+                    options={[
+                      {
+                        id: ReportType.Balance,
+                        name: 'Balance Sheet Report'
+                      },
+                      {
+                        id: ReportType.Income,
+                        name: 'Income Statement Report'
+                      }
+                    ]}
+                    name={`reportType`}
+                    control={testControl}
+                    onChangeHandler={handleReportChange}
+                  />
+                </div>
+              </div>
+            </div>
+
             <div className="row">
               <div className="card-body">
                 <div className="form-validation">
@@ -766,6 +818,7 @@ const ReportBuilder = () => {
                             setDeletedRows={setDeletedRows}
                             triggerClear={clearBtnToggle}
                             watch={watch}
+                            currentReportType={testWatch('reportType')}
                           />
                         </tbody>
                       </table>

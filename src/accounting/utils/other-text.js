@@ -46,5 +46,9 @@ export const checkForConfirmation = async ({
   return result.isConfirmed;
 };
 
+export const parseToIntOrNull = (value) => {
+  return value && !isNaN(parseInt(value)) ? parseInt(value, 10) : null;
+};
+
 export default amountFormatter;
 

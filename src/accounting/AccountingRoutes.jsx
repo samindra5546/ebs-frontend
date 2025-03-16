@@ -178,6 +178,7 @@ const TransactionReports = lazy(
   () => import('./pages/reports/TransactionReports')
 );
 const IncomeStatement = lazy(() => import('./pages/reports/IncomeStatement'));
+const BalanceSheet = lazy(() => import('./pages/reports/BalanceSheet'));
 const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
 const LedgerReportSummary = lazy(
   () => import('./pages/reports/LedgerReportSummary')
@@ -260,6 +261,12 @@ const BankBranchList = lazy(
 );
 const BankBranchModify = lazy(
   () => import('./pages/chequeManagement/BankBranchModify')
+);
+const GatewayBankAccountMap = lazy(
+  () => import('./pages/chequeManagement/GatewayBankAccountMap')
+);
+const PaymentGateway = lazy(
+  () => import('./pages/chequeManagement/PaymentGateway')
 );
 const BankAccountList = lazy(
   () => import('./pages/chequeManagement/BankAccountList')
@@ -523,6 +530,10 @@ const AccountingRoutes = [
     element: <IncomeStatement />
   },
   {
+    path: 'balance-sheet',
+    element: <BalanceSheet />
+  },
+  {
     path: 'supplier-wise-balance',
     element: <SupplierWiseBalance />
   },
@@ -678,6 +689,14 @@ const AccountingRoutes = [
   {
     path: 'bank-ledger',
     element: <BankLedgerReport />
+  },
+  {
+    path: 'gateway-bank-account-map',
+    element: <GatewayBankAccountMap />
+  },
+  {
+    path: 'payment-gateway',
+    element: <PaymentGateway />
   }
   //#endregion
 ];

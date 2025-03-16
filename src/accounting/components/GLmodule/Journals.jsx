@@ -315,7 +315,7 @@ const Journals = ({
               accParticular: item?.accountParticular
             })),
           // valueDate: invoiceEditData?.clearingDate,
-          requisitionId: invoiceEditData?.requisitionNo || '',
+          requisitionId: invoiceEditData?.requisitionNo || null,
           bankId: invoiceEditData?.bankCheque?.bankId || '',
           bankBranchId: invoiceEditData?.bankCheque?.bankBranchId || '',
           bankAccountNo: invoiceEditData?.bankCheque?.bankAccountNo || '',
@@ -911,7 +911,7 @@ const Journals = ({
         voucherCategoryId: parseInt(data?.voucherCategoryId),
         currencyInformationId: 1,
         periodId: parseInt(data?.periodId),
-        requisitionNo: data?.requisitionId,
+        requisitionNo: data?.requisitionId ? data?.requisitionId : null,
         paymentMode: data?.paymentMode,
         referenceNumber: data?.referenceNumber,
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(

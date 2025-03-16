@@ -50,11 +50,11 @@ function CashFlowStatement() {
 
   //heading table
   const headings = [
-    { label: 'Code', className: 'w-25', key: 'code' },
-    { label: 'Caption', className: 'w-25', key: 'caption' },
-    { label: 'Level', className: 'w-25', key: 'level' },
-    { label: 'Parent', className: 'w-25', key: 'parentCaption' },
-    { label: 'Order', className: 'w-25', key: 'order' },
+    { label: 'Code', className: '', key: 'code' },
+    { label: 'Caption', className: '', key: 'caption' },
+    { label: 'Level', className: '', key: 'level' },
+    { label: 'Parent', className: '', key: 'parentCaption' },
+    { label: 'Order', className: '', key: 'order' },
     {
       label: 'Status',
       className: 'text-center',

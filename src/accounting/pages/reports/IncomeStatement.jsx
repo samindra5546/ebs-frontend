@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   Accordion,
@@ -39,12 +39,13 @@ const IncomeStatement = () => {
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
   const [searchParam, setSearchParam] = useState({});
   const [reportData, setReportData] = useState([]);
+  const [lastItemId, setLastItemId] = useState(null);
 
   // const { data: { data: reportTypeData = [] } = {} } = useGET(
   //   API.fcr_dropdown_for_report_type__api
   // );
 
-  const { data } = useGET(
+  const { data, isSuccess } = useGET(
     API.CustomizedIncomeStatement,
     searchParam,
     Object.keys(searchParam)?.length > 0
@@ -204,30 +205,33 @@ const IncomeStatement = () => {
     // console.log(searchData);
   };
 
-  const getMaxLevel = (tree = []) => {
+  const getMaxLevel = useMemo(() => {
+    if (!data?.data) return 0;
+
     let maxLevel = 0;
 
-    const traverse = (nodes, currentLevel) => {
+    const traverse = (nodes) => {
       for (const node of nodes) {
-        maxLevel = Math.max(maxLevel, node.level);
-        if (
-          node.financialReportCaptions &&
-          node.financialReportCaptions.length > 0
-        ) {
-          traverse(node.financialReportCaptions, currentLevel + 1);
+        maxLevel = Math.max(maxLevel, node.clickSequence);
+        if (node.financialReportCaptions?.length > 0) {
+          traverse(node.financialReportCaptions);
         }
       }
     };
 
-    traverse(tree, 1);
+    traverse(data.data);
     return maxLevel;
-  };
+  }, [data]);
 
   const [activeIndex, setActiveIndex] = useState(0);
 
+  useEffect(() => {
+    if (isSuccess) setActiveIndex(getMaxLevel);
+  }, [isSuccess === true]);
+
   function filterDataByLevel(data, level) {
     return data
-      .filter((item) => item.level <= level)
+      .filter((item) => item?.clickSequence <= level)
       .map((item) => {
         // Recursively filter the children as well
         if (
@@ -246,9 +250,9 @@ const IncomeStatement = () => {
       });
   }
 
-  const handleClick = (level) => {
-    setActiveIndex(level);
-    const filteredData = filterDataByLevel(data?.data, level);
+  const handleClick = (sequence) => {
+    setActiveIndex(sequence);
+    const filteredData = filterDataByLevel(data?.data, sequence);
     // console.log(filteredData);
     setReportData(filteredData);
   };
@@ -260,58 +264,57 @@ const IncomeStatement = () => {
     }
 
     const dataRow = items?.map(
-      ({ caption, level, order, amount, financialReportCaptions }) => {
+      ({
+        caption = '',
+        level = 1,
+        order = '',
+        amount = '',
+        comparableAmount = '',
+        financialReportCaptions = [],
+        backgroundColor = '',
+        isBold = false,
+        textAlignment = 'left',
+        id = ''
+      }) => {
         const currentRow = [
           {
             text: level === 1 ? caption : '',
-            bold: level === 1 ? true : false,
-            alignment: '',
-            fillColor: level === 1 && order % 2 !== 1 ? '#d9d9d9' : '',
-            border: [
-              true,
-              level === 1 && order % 2 !== 1 ? true : false,
-              false,
-              level === 1 && order % 2 !== 1 ? true : false
-            ],
+            bold: isBold ? true : false,
+            alignment: textAlignment || 'left',
+            fillColor: backgroundColor || '',
+            border: [true, false, false, id === lastItemId],
             margin: [0, -3]
           },
           {
             text: level === 2 ? caption : '',
-            // bold: order === 1 ? true : false,
-            alignment: '',
-            fillColor: level === 1 && order % 2 !== 1 ? '#d9d9d9' : '',
-            border: [
-              false,
-              level === 1 && order % 2 !== 1 ? true : false,
-              false,
-              level === 1 && order % 2 !== 1 ? true : false
-            ],
+            bold: isBold ? true : false,
+            alignment: textAlignment || 'left',
+            fillColor: backgroundColor || '',
+            border: [false, false, false, id === lastItemId],
             margin: [0, -3]
           },
           {
             text: level === 3 ? caption : '',
-            bold: false,
-            alignment: '',
-            fillColor: level === 1 && order % 2 !== 1 ? '#d9d9d9' : '',
-            border: [
-              false,
-              level === 1 && order % 2 !== 1 ? true : false,
-              false,
-              level === 1 && order % 2 !== 1 ? true : false
-            ],
+            bold: isBold ? true : false,
+            alignment: textAlignment || 'left',
+            fillColor: backgroundColor || '',
+            border: [false, false, false, id === lastItemId],
             margin: [0, -3]
           },
           {
             text: displayAmount(amount),
-            bold: level === 1 ? true : false,
+            bold: isBold ? true : false,
             alignment: 'right',
-            fillColor: level === 1 && order % 2 !== 1 ? '#d9d9d9' : '',
-            border: [
-              true,
-              level === 1 && order % 2 !== 1 ? true : false,
-              true,
-              level === 1 && order % 2 !== 1 ? true : false
-            ],
+            fillColor: backgroundColor || '',
+            border: [true, false, true, id === lastItemId],
+            margin: [0, -3]
+          },
+          {
+            text: displayAmount(comparableAmount),
+            bold: isBold ? true : false,
+            alignment: 'right',
+            fillColor: backgroundColor || '',
+            border: [true, false, true, id === lastItemId],
             margin: [0, -3]
           }
         ];
@@ -328,6 +331,42 @@ const IncomeStatement = () => {
     // Flatten the array of arrays
     return dataRow.flat();
   };
+
+  const tableColumns = [
+    {
+      text: 'Particular',
+      bold: true,
+      alignment: 'center',
+      color: '#000',
+      fillColor: '#d9d9d9',
+      border: [true, true, true, true],
+      colSpan: 3
+    },
+    {},
+    {},
+    {
+      text: [
+        `Amount (BDT)\n`,
+        { text: `${getDateRange()?.currentYearDateRange}`, fontSize: 7 }
+      ],
+      bold: true,
+      alignment: 'center',
+      color: '#000',
+      fillColor: '#d9d9d9',
+      border: [true, true, true, true]
+    },
+    {
+      text: [
+        `Comparable Amount (BDT) \n`,
+        { text: `${getDateRange()?.previousYearDateRange}`, fontSize: 7 }
+      ],
+      bold: true,
+      alignment: 'center',
+      color: '#000',
+      fillColor: '#d9d9d9',
+      border: [true, true, true, true]
+    }
+  ];
 
   const tableBody = [
     tableColumns,
@@ -347,6 +386,7 @@ const IncomeStatement = () => {
 
   const docDef = createDocDef(
     {
+      pageOrientation: 'landscape',
       content: [
         {
           fontSize: 10,
@@ -377,10 +417,10 @@ const IncomeStatement = () => {
         },
         { text: '.', color: '#fff' },
         {
-          // fontSize: 8.5,
+          fontSize: 9,
           table: {
             headerRows: 1,
-            widths: ['*', '*', '*', 80],
+            widths: ['*', '*', '*', 90, 90],
             body: tableBody
           }
           // layout: {
@@ -395,11 +435,7 @@ const IncomeStatement = () => {
 
   return (
     <>
-      <PageTitle
-        activeMenu={INCOME_STMT_TXT}
-        motherMenu={REPORT_TITLE_TXT}
-        pageContent={INCOME_STMT_TXT}
-      />
+      <PageTitle activeMenu={INCOME_STMT_TXT} motherMenu={REPORT_TITLE_TXT} />
 
       <div className="row">
         <div className="col-lg-12">
@@ -549,21 +585,19 @@ const IncomeStatement = () => {
                     </p>
 
                     <div className="d-flex gap-3">
-                      {Array.from({ length: getMaxLevel(data?.data) }).map(
-                        (_, index) => (
-                          <Button
-                            key={index}
-                            variant={
-                              index + 1 <= activeIndex
-                                ? 'primary'
-                                : 'outline-primary'
-                            }
-                            onClick={() => handleClick(index + 1)}
-                            className="m-1">
-                            {index + 1}
-                          </Button>
-                        )
-                      )}
+                      {Array.from({ length: getMaxLevel }).map((_, index) => (
+                        <Button
+                          key={index}
+                          variant={
+                            index + 1 <= activeIndex
+                              ? 'primary'
+                              : 'outline-primary'
+                          }
+                          onClick={() => handleClick(index + 1)}
+                          className="m-1">
+                          {index + 1}
+                        </Button>
+                      ))}
                     </div>
 
                     <table
@@ -592,7 +626,20 @@ const IncomeStatement = () => {
                             style={{
                               border: 'none'
                             }}>
-                            Amount (BDT)
+                            Amount (BDT) <br />{' '}
+                            <small>
+                              {getDateRange()?.currentYearDateRange}
+                            </small>
+                          </th>
+                          <th
+                            className="p-2 w-[15%]"
+                            style={{
+                              border: 'none'
+                            }}>
+                            Comparable Amount (BDT) <br />{' '}
+                            <small>
+                              {getDateRange()?.previousYearDateRange}
+                            </small>
                           </th>
                         </tr>
                       </thead>
@@ -603,6 +650,7 @@ const IncomeStatement = () => {
                         <CashFlowTable
                           financialReportCaptions={reportData}
                           //   control={control}
+                          setLastItemId={setLastItemId}
                         />
                       </tbody>
                     </table>
@@ -626,145 +674,128 @@ const displayAmount = (amount) => {
   return amount > 0 ? formattedAmount : `(${formattedAmount})`;
 };
 
-const CashFlowTable = ({ financialReportCaptions }) => {
+const getCommonTableDataStyle = (item, col, isLastRow) => {
+  const commonCSS = {
+    backgroundColor: item?.backgroundColor || 'transparent',
+    paddingLeft: '2rem',
+    fontWeight: item?.isBold ? '600' : 'normal',
+    textAlign: parseInt(col) > 3 ? 'right' : item?.textAlignment || 'left',
+    borderTop: 'none',
+    borderBottom: isLastRow ? '1px solid #000' : 'none'
+  };
+
+  return parseInt(col) === 1
+    ? { ...commonCSS, borderLeft: '1px solid #000' }
+    : parseInt(col) > 3
+      ? {
+          ...commonCSS,
+          borderLeft: '1px solid #000',
+          borderRight: '1px solid #000'
+        }
+      : commonCSS;
+};
+
+const CashFlowTable = ({ financialReportCaptions, setLastItemId }) => {
+  const flattenData = (items) => {
+    let result = [];
+    items?.forEach((item) => {
+      result?.push(item?.id);
+      if (item?.financialReportCaptions?.length > 0) {
+        result = result?.concat(flattenData(item.financialReportCaptions));
+      }
+    });
+    return result;
+  };
+
+  const flatList = flattenData(financialReportCaptions);
+  const lastItemId =
+    flatList?.length > 0 ? flatList[flatList?.length - 1] : null;
+
+  useEffect(() => {
+    setLastItemId(lastItemId);
+  }, [lastItemId, setLastItemId]);
+
   const renderTableRows = (items) => {
-    return items?.map((item, index) => (
-      <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
-        {item?.level === 1 && (
-          <>
-            {item?.order % 2 === 1 ? (
-              <>
-                <tr>
-                  <td style={{ border: 'none' }} className="text-wrap py-3">
-                    <strong>{item?.caption}</strong>
-                  </td>
-                  <td style={{ border: 'none' }}></td>
-                  <td style={{ border: 'none' }}></td>
-                  <td
-                    style={{
-                      borderTop: 'none',
-                      borderRight: '1px solid #000',
-                      borderBottom: 'none',
-                      borderLeft: '1px solid #000'
-                    }}
-                    className="px-3 text-end">
-                    <strong>{displayAmount(item?.amount)}</strong>
-                  </td>
-                </tr>
-              </>
-            ) : (
-              <>
-                <tr>
-                  <td
-                    className="text-wrap"
-                    style={{
-                      backgroundColor: '#d9d9d9',
-                      borderTop: '1px solid #000',
-                      borderBottom: '1px solid #000'
-                    }}>
-                    <strong>{item?.caption}</strong>
-                  </td>
-                  <td
-                    style={{
-                      backgroundColor: '#d9d9d9',
-                      borderTop: '1px solid #000',
-                      borderBottom: '1px solid #000'
-                    }}></td>
-                  <td
-                    style={{
-                      backgroundColor: '#d9d9d9',
-                      borderTop: '1px solid #000',
-                      borderBottom: '1px solid #000'
-                    }}></td>
-                  <td
-                    style={{
-                      backgroundColor: '#d9d9d9',
-                      border: '1px solid #000'
-                    }}
-                    className="px-3 text-end">
-                    <strong>{displayAmount(item?.amount)}</strong>
-                  </td>
-                </tr>
-              </>
-            )}
-          </>
-        )}
+    return items?.map((item) => {
+      const isLastRow = item?.id === lastItemId;
+      // setLastItemId(lastItemId);
 
-        {item?.level === 2 && (
-          <tr>
-            <td style={{ border: 'none' }}></td>
-            <td style={{ border: 'none' }} className="py-3 text-wrap">
-              {item?.order === 1 ? (
-                <strong>{item?.caption}</strong>
-              ) : (
-                item?.caption
-              )}
-            </td>
-            <td style={{ border: 'none' }}></td>
-            <td
-              style={{
-                borderTop: 'none',
-                borderRight: '1px solid #000',
-                borderBottom: 'none',
-                borderLeft: '1px solid #000'
-              }}
-              className="px-3 text-end">
-              <strong>{displayAmount(item?.amount)}</strong>
-            </td>
-          </tr>
-        )}
+      return (
+        <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
+          {item?.level === 1 && (
+            <tr>
+              <td
+                colSpan={3}
+                style={getCommonTableDataStyle(item, 1, isLastRow)}
+                className={`text-wrap py-3 `}>
+                {item?.caption}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 4, isLastRow)}
+                className="px-3">
+                {displayAmount(item?.amount)}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 5, isLastRow)}
+                className="px-3">
+                {displayAmount(item?.comparableAmount)}
+              </td>
+            </tr>
+          )}
 
-        {item?.level === 3 && (
-          <tr>
-            <td style={{ border: 'none' }}></td>
-            <td style={{ border: 'none' }}></td>
-            <td style={{ border: 'none' }} className="">
-              <span>{item?.caption}</span>
-            </td>
+          {item?.level === 2 && (
+            <tr>
+              <td style={getCommonTableDataStyle(item, 1, isLastRow)}></td>
+              <td
+                colSpan={2}
+                style={getCommonTableDataStyle(item, 2, isLastRow)}
+                className="text-wrap">
+                {item?.caption}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 4, isLastRow)}
+                className="px-3 ">
+                {displayAmount(item?.amount)}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 5, isLastRow)}
+                className="px-3 ">
+                {displayAmount(item?.comparableAmount)}
+              </td>
+            </tr>
+          )}
 
-            <td
-              style={{
-                borderTop: 'none',
-                borderRight: '1px solid #000',
-                borderBottom: 'none',
-                borderLeft: '1px solid #000'
-              }}
-              className="text-end px-3">
-              {displayAmount(item?.amount)}
-            </td>
-          </tr>
-        )}
+          {item?.level === 3 && (
+            <tr>
+              <td style={getCommonTableDataStyle(item, 1, isLastRow)}></td>
+              <td style={getCommonTableDataStyle(item, 2, isLastRow)}></td>
+              <td
+                style={getCommonTableDataStyle(item, 3, isLastRow)}
+                className="text-wrap">
+                {item?.caption}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 4, isLastRow)}
+                className="px-3 ">
+                {displayAmount(item?.amount)}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 5, isLastRow)}
+                className="px-3 ">
+                {displayAmount(item?.comparableAmount)}
+              </td>
+            </tr>
+          )}
 
-        {item?.financialReportCaptions?.length > 0 &&
-          renderTableRows(item?.financialReportCaptions)}
-      </Fragment>
-    ));
+          {item?.financialReportCaptions?.length > 0 &&
+            renderTableRows(item?.financialReportCaptions)}
+        </Fragment>
+      );
+    });
   };
 
   return <>{renderTableRows(financialReportCaptions)}</>;
 };
 
 export default IncomeStatement;
-
-const tableColumns = [
-  {
-    text: 'Particular',
-    bold: true,
-    alignment: 'center',
-    color: '#000',
-    fillColor: '#d9d9d9',
-    border: [true, true, true, true],
-    colSpan: 3
-  },
-  {},
-  {},
-  {
-    text: `Amount (BDT)`,
-    bold: true,
-    alignment: 'center',
-    color: '#000',
-    fillColor: '#d9d9d9',
-    border: [true, true, true, true]
-  }
-];
 

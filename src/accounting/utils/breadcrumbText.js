@@ -53,7 +53,7 @@ export const BREADCRUMB_TEXT = {
     USER_BRANCH: 'User Branch',
     USER_BRANCH_LIST: 'User Branch List',
 
-    CONSUMER_USER_MENU: 'Consumer With User Map',
+    CONSUMER_USER_MENU: 'API Consumer - User',
     CONSUMER_USER_LIST: 'Consumer With User List'
   },
 
@@ -126,6 +126,7 @@ export const BREADCRUMB_TEXT = {
     BANK_LEDGER_PREVIEW_TXT: 'Bank Ledger Report Preview',
 
     INCOME_STMT_TXT: 'Income Statement',
+    BAL_SHEET_TXT: 'Balance Sheet',
     SUPPLIER_BAL_TXT: 'Supplier Balance',
     CUSTOMER_BAL_TXT: 'Customer Balance'
   },
@@ -192,7 +193,13 @@ export const BREADCRUMB_TEXT = {
     CHEQUE_LIST: 'Cheque Queue List',
 
     BANK_MODIFY_CREATE: 'Create',
-    BANK_MODIFY_UPDATE: 'Update'
+    BANK_MODIFY_UPDATE: 'Update',
+
+    GATEWAY_ACCOUNT: 'Gateway Account Map',
+    GATEWAY_ACCOUNT_LIST: 'Gateway Bank Account Map List',
+
+    PAYMENT_GATEWAY: 'Payment Gateway',
+    PAYMENT_GATEWAY_LIST: 'Payment Gateway List'
   }
 };
 

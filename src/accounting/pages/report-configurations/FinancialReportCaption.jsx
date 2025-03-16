@@ -40,17 +40,48 @@ function FinancialReportCaption() {
 
   //heading table
   const headings = [
-    { label: 'Code', className: 'w-25', key: 'code' },
-    { label: 'Caption', className: 'w-25', key: 'caption' },
-    { label: 'Level', className: 'w-25', key: 'level' },
-    { label: 'Parent', className: 'w-25', key: 'parentCaption' },
-    { label: 'Order', className: 'w-25', key: 'order' },
-    { label: 'Report Type', className: 'w-25', key: 'reportType', render: (value) => convertToTitleCase(value) || '' },
+    { label: 'Code', className: '', key: 'code' },
+    { label: 'Caption', className: '', key: 'caption' },
+    { label: 'Level', className: '', key: 'level' },
+    { label: 'Parent', className: '', key: 'parentCaption' },
+    { label: 'Order', className: '', key: 'order' },
+    {
+      label: 'Background',
+      className: '',
+      key: 'backgroundColor',
+      render: (value) => (
+        <input
+          type={value ? 'color' : 'text'}
+          className="form-control form-control-color text-center"
+          disabled
+          value={value ?? 'N/A'}
+        />
+      )
+    },
+    {
+      label: 'Report Type',
+      className: '',
+      key: 'reportType',
+      render: (value) => convertToTitleCase(value) || ''
+    },
+    { label: 'Sequence', className: '', key: 'clickSequence' },
+    {
+      label: 'Alignment',
+      className: 'text-center',
+      key: 'textAlignment',
+      render: (value) => <span>{value?.toUpperCase()}</span>
+    },
+    {
+      label: 'Bold',
+      className: 'text-center',
+      key: 'isBold',
+      render: (value) => <span>{value ? 'YES' : 'NO'}</span>
+    },
     {
       label: 'Status',
       className: 'text-center',
       key: 'isActive',
-    render: (value) => <BooleanStatusFieldRender value={value}/>
+      render: (value) => <BooleanStatusFieldRender value={value} />
     }
   ];
 
@@ -62,7 +93,7 @@ function FinancialReportCaption() {
 
   // All Functionality
   const handleAddBtn = () => {
-      setAddBtn(true);
+    setAddBtn(true);
   };
 
   // check is searching or not
@@ -76,14 +107,18 @@ function FinancialReportCaption() {
     hasViewPermission
   );
 
-  const {data: {data: financialReportItem} = {} } = useGET(`${API.get_by_id_financial_report_caption__api}/${editId}`, {}, !!editId);
+  const { data: { data: financialReportItem } = {} } = useGET(
+    `${API.get_by_id_financial_report_caption__api}/${editId}`,
+    {},
+    !!editId
+  );
 
   // Get Valid Caption Parent
   const captionParent = API.frc_dropdown_for_captions__api;
   const { data: parentData } = useGET(captionParent);
 
   const handleEdit = (item) => {
-    setEditId(item?.id)
+    setEditId(item?.id);
     setAddBtn(true);
     setTitle(CRUD_ACTION_TYPE.UPDATE);
     setSearchLayout(false);
@@ -102,11 +137,10 @@ function FinancialReportCaption() {
     onSuccess
   );
 
-
-    // report types
-    const { data: { data: reportTypeData = [] } = {} } = useGET(
-      API.fcr_dropdown_for_report_type__api
-    );
+  // report types
+  const { data: { data: reportTypeData = [] } = {} } = useGET(
+    API.fcr_dropdown_for_report_type__api
+  );
 
   // delete Parent Detail
   const handleDelete = (item) => {
@@ -192,18 +226,18 @@ function FinancialReportCaption() {
       name: 'isActive',
       type: 'status',
       placeholder: 'Status',
-      isRequired: true,
+      isRequired: true
     }
   ];
 
-  const pageTitle = "Financial Report Caption";
-  const createUpdateText = (id) => id ? "Update" : "Create";
+  const pageTitle = 'Financial Report Caption';
+  const createUpdateText = (id) => (id ? 'Update' : 'Create');
 
   return (
     <Fragment>
       <PageTitle
         activeMenu={pageTitle}
-        motherMenu={"Report Configuration"}
+        motherMenu={'Report Configuration'}
         pageContent={pageTitle}
       />
 
@@ -211,7 +245,7 @@ function FinancialReportCaption() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={`${pageTitle} / ${addBtn ? createUpdateText(financialReportItem?.id) : "List"}`}
+              title={`${pageTitle} / ${addBtn ? createUpdateText(financialReportItem?.id) : 'List'}`}
               handleAdd={handleAddBtn}
               handleClose={handleCloseForm}
               setSearchLayout={setSearchLayout}
@@ -267,3 +301,4 @@ function FinancialReportCaption() {
 }
 
 export default FinancialReportCaption;
+
