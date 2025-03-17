@@ -126,7 +126,7 @@ const GatewayChannel = () => {
     reset();
     setGatewayChannelId(data?.id);
     setValue('paymentGatewayChannel', data?.paymentGatewayChannel);
-    setValue('accountNumber', data?.accountNumber);
+    setValue('code', data?.code);
     setValue('gatewayChargeRate', data?.gatewayChargeRate);
     setValue('convenienceChargeRate', data?.convenienceChargeRate);
   };
@@ -134,7 +134,7 @@ const GatewayChannel = () => {
   const formInputs = [
     {
       name: 'paymentGatewayChannel',
-      label: 'Gatewaty Channel',
+      label: 'Gateway Channel',
       controller: ReactSelectInputController,
       required: true,
       inputProps: {
@@ -148,7 +148,7 @@ const GatewayChannel = () => {
       }
     },
     {
-      name: 'accountNumber',
+      name: 'code',
       required: true,
       inputProps: {
         readOnly: !!gatewayChannelId
@@ -188,7 +188,7 @@ const GatewayChannel = () => {
       renderCell: ({ value }) => value || 'N/A'
     },
     {
-      field: 'accountNumber'
+      field: 'code'
     },
     {
       field: 'gatewayChargeRate'
