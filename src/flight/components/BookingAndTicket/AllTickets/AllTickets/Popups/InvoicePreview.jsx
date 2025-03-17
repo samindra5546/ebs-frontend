@@ -174,10 +174,8 @@ const InvoicePreview = ({
                   <tr key={index + 1}>
                     <td>{index + 1}</td>
                     <td>
-                      {
-                        filteredReissueInvoiceData?.passengersInfo[index]
-                          ?.ticketNumber
-                      }
+                      {filteredReissueInvoiceData?.passengersInfo[index]
+                        ?.ticketNumber ?? 'N/A'}
                     </td>
                     <td>
                       {
@@ -331,7 +329,8 @@ const InvoicePreview = ({
                   <tr key={index + 1}>
                     <td>{index + 1}</td>
                     <td>
-                      {refundInvoiceData?.passengersInfo[index]?.ticketNumber}
+                      {refundInvoiceData?.passengersInfo[index]?.ticketNumber ??
+                        'N/A'}
                     </td>
                     <td>
                       {refundInvoiceData?.passengersInfo[index]?.passengerName}
@@ -473,10 +472,8 @@ const InvoicePreview = ({
                   <tr key={index + 1}>
                     <td>{index + 1}</td>
                     <td>
-                      {
-                        paymentReverseInvoiceData?.passengersInfo[index]
-                          ?.ticketNumber
-                      }
+                      {paymentReverseInvoiceData?.passengersInfo[index]
+                        ?.ticketNumber ?? 'N/A'}
                     </td>
                     <td>
                       {
