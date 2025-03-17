@@ -41,6 +41,10 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
       { accNo: 'bankAccountNo', accName: 'bankAccountName' }
     ],
     [
+      postingKeyTypes?.Gateway,
+      { accNo: 'bankAccountNo', accName: 'bankAccountName' }
+    ],
+    [
       postingKeyTypes?.Customer,
       { accNo: 'customerCode', accName: 'customerName' }
     ],
