@@ -60,13 +60,20 @@ const TicketActions = ({ ticketData = {} }) => {
     }
   });
 
+  const invoiceTypeId =
+    ticketData?.eTicketHistoryInvoiceRegistries[0]?.invoiceTypeId;
+
   const handleMarkRefunded = async () => {
     const { value, isConfirmed } = await Swal.fire({
       title: 'Are you sure?',
       text: 'You will not be able to revive this ticket!',
-      input: 'checkbox',
-      inputValue: false,
-      inputPlaceholder: 'Mark this refund as VOID',
+      ...(invoiceTypeId === 5 || ['failed-auto-tickets'].includes(parentMenu)
+        ? {}
+        : {
+            input: 'checkbox',
+            inputValue: false,
+            inputPlaceholder: 'Mark this refund as VOID'
+          }),
       showCancelButton: true,
       confirmButtonText: 'Confirm'
     });
@@ -198,8 +205,13 @@ const TicketActions = ({ ticketData = {} }) => {
       title: 'APPROVED',
       componentCode: FlightComponentCode.MarkAsApproved,
       action: handleApproved,
-      enabled:
-        ['refund-approval-queue'].includes(parentMenu)
+      enabled: ['refund-approval-queue'].includes(parentMenu)
+    },
+    {
+      title: 'REVERSAL',
+      componentCode: FlightComponentCode.MarkAsPaymentReversal,
+      action: handleMarkRefunded,
+      enabled: ['failed-auto-tickets'].includes(parentMenu)
     }
   ];
 

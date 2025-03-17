@@ -52,14 +52,20 @@ const TransactionLogSearchForm = ({
         isClearable: true,
         options: [
           'Search',
+          'BrandedFares',
           'RePrice',
           'Book',
           'Ticket',
-          'FareRules',
           'ImportPnr',
           'Cancel',
+          'FareRules',
+          'RefundEligibility',
+          'Refund',
+          'ReissueEligibility',
+          'Reissue',
           'Auth',
-          'Ancillary'
+          'Ancillary',
+          'AddAncillary'
         ].map((type) => ({
           id: type,
           name: convertToTitleCase(type)
@@ -70,7 +76,7 @@ const TransactionLogSearchForm = ({
       name: 'dataType',
       controller: ReactSelectInputController,
       inputProps: {
-        options: ['Test', 'Live', 'Historical'].map((type) => ({
+        options: ['Test', 'Live'].map((type) => ({
           id: `${type}`,
           name: type
         }))
