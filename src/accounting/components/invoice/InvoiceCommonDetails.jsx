@@ -49,7 +49,7 @@ const InvoiceCommonDetails = ({
       chartofAccountName
     } = transaction || {};
 
-    if (currentPostingKeyType === 'Bank')
+    if (currentPostingKeyType === 'Bank' || currentPostingKeyType === 'Gateway')
       return isNumberType ? bankAccountNo : bankAccountName;
     else if (currentPostingKeyType === 'Customer')
       return isNumberType ? customerCode : customerName;
