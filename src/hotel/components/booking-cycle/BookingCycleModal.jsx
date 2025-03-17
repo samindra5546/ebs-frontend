@@ -11,7 +11,7 @@ export const HotelBookingCycleModal = ({
 }) => {
   return (
     <CustomModal
-      title="Hotel logs"
+      title="Hotel booking logs"
       showModal={showBookingCycleModal}
       onClose={onCloseBookingCycleModal}>
       <HotelBookingCycleContent isLoading={isLoading} data={bookingCycleData} />
