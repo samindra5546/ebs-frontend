@@ -5,6 +5,7 @@ import { BookingDetailsContent } from '../../Reservation/Extranet/HotelBookingDe
 import { useState } from 'react';
 import { HotelRefundInitiateModal } from './HotelRefundInitiateModal';
 import { REFUND_ACTION_BUTTONS_LABEL } from '../../../constants/constants';
+import { HotelBookingCycle } from '../../booking-cycle/BookingCycle';
 
 const HotelRefundInitiate = () => {
   const { id } = useParams();
@@ -40,6 +41,8 @@ const HotelRefundInitiate = () => {
         motherMenu="Hotel Reservation List"
         isBack
       />
+
+      {id && <HotelBookingCycle bookingId={id} />}
 
       <div className="card">
         <div className="card-body">
