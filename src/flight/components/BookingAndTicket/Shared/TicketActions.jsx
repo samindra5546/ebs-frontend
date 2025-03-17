@@ -67,11 +67,13 @@ const TicketActions = ({ ticketData = {} }) => {
     const { value, isConfirmed } = await Swal.fire({
       title: 'Are you sure?',
       text: 'You will not be able to revive this ticket!',
-      ...(invoiceTypeId !== 5 && {
-        input: 'checkbox',
-        inputValue: false,
-        inputPlaceholder: 'Mark this refund as VOID'
-      }),
+      ...(invoiceTypeId === 5 || ['failed-auto-tickets'].includes(parentMenu)
+        ? {}
+        : {
+            input: 'checkbox',
+            inputValue: false,
+            inputPlaceholder: 'Mark this refund as VOID'
+          }),
       showCancelButton: true,
       confirmButtonText: 'Confirm'
     });

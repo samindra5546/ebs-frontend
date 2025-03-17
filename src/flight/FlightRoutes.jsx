@@ -50,8 +50,8 @@ const PendingManualTicket = lazy(
   () => import('./pages/PendingManualTicket.jsx')
 );
 const VoidTickets = lazy(() => import('./pages/VoidTickets.jsx'));
-const PaymentReversedTicket = lazy(
-  () => import('./pages/PaymentReversedTicket.jsx')
+const PaymentReversedTickets = lazy(
+  () => import('./pages/PaymentReversedTickets.jsx')
 );
 const RefundedTickets = lazy(() => import('./pages/RefundedTickets.jsx'));
 const CancelledTickets = lazy(() => import('./pages/CancelledTickets.jsx'));
@@ -227,8 +227,8 @@ const FlightRoutes = [
     element: <VoidTickets />
   },
   {
-    path: 'payment-reversed-ticket',
-    element: <PaymentReversedTicket />
+    path: 'payment-reversed-tickets',
+    element: <PaymentReversedTickets />
   },
   {
     path: 'cancelled-bookings',
