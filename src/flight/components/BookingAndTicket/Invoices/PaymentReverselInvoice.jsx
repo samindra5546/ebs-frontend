@@ -223,11 +223,11 @@ const PaymentReverselInvoice = ({
                 </td>
                 <td>
                   <span className="fw-bold">PNR: </span>
-                  {invoiceData.pnr}
+                  {invoiceData.pnr ?? 'N/A'}
                 </td>
                 <td className="text-end">
                   <span className="fw-bold">Airline PNR: </span>
-                  {invoiceData.airlinePNR}
+                  {invoiceData.airlinePNR ?? 'N/A'}
                 </td>
               </tr>
             </tbody>
