@@ -32,8 +32,6 @@ const HotelRefundApprovalQueueList = () => {
   const [searchCriteria, setSearchCriteria] = useState(null);
 
   const [isDateSelected, setIsDateSelected] = useState(false);
-  const [bookingDateSelected, setBookingDateSelected] = useState(null);
-  const [inquiryDateSelected, setInquiryDateSelected] = useState(null);
   const [SearchValues, setSearchValues] = useState(null);
   const [selectedBookingId, setSelectedBookingId] = useState(null);
   const navigate = useNavigate();
@@ -445,13 +443,6 @@ const HotelRefundApprovalQueueList = () => {
           }
           handler(event);
           setIsDateSelected(!!event?.target?.value);
-          if (event?.target?.value == 'false') {
-            setInquiryDateSelected(true);
-            setBookingDateSelected(false);
-          } else {
-            setInquiryDateSelected(false);
-            setBookingDateSelected(true);
-          }
         }
       }
     },
