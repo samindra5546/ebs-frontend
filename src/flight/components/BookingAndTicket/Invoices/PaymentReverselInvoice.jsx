@@ -28,7 +28,7 @@ const PaymentReverselInvoice = ({
     });
 
   const schema = yup.object({
-    remarks: yup.string().optional(),
+    remarks: yup.string().required('Remarks is required'),
     passengersInfo: yup.array().of(
       yup.object({
         serviceCharge: positiveNumberSchema
@@ -335,12 +335,17 @@ const PaymentReverselInvoice = ({
         </div>
         <div className="d-flex gap-3 pt-3">
           <h4>Remarks: </h4>
-          <textarea
-            rows={2}
-            type="text"
-            className="form-control table-input"
-            {...register('remarks')}
-          />
+          <div className="w-100">
+            <textarea
+              rows={2}
+              type="text"
+              className="form-control table-input w-full"
+              {...register('remarks')}
+            />
+            {errors?.remarks?.message && (
+              <div className="text-danger mt-2">{errors?.remarks?.message}</div>
+            )}
+          </div>
         </div>
         <div className="my-4 d-flex justify-content-end">
           <button
@@ -356,7 +361,7 @@ const PaymentReverselInvoice = ({
             Reset
           </button>
         </div>
-        <p className="text-red mt-4">
+        <p className="text-danger mt-4">
           * Refund Amount = Customer Receivable Amount - Service Charge
         </p>
       </form>
