@@ -24,7 +24,7 @@ export function HotelBookingCycle({ bookingId }) {
   const { data: bookingCycleData, isFetching: isBookingCycleDataFetching } =
     useGetQuery(
       ['bookingCycleData', bookingId],
-      `/refund/booking-cycle/${bookingId}`,
+      `/bookings/booking-cycle/${bookingId}`,
       {
         enabled: showBookingCycleModal
       }
