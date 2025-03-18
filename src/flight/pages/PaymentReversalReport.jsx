@@ -216,7 +216,7 @@ function PaymentReversalReport() {
                         <td colSpan={14}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
-                        <td colSpan={19}>Refund Info</td>
+                        <td colSpan={6}>Refund Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
                         <th rowSpan={3}>Transaction Date</th>
@@ -266,8 +266,8 @@ function PaymentReversalReport() {
                         <th rowSpan={2}>Email</th>
                         <th rowSpan={2}>Passport Number</th>
                         {/* Refund Info */}
-                        <th rowSpan={2}>Base Fare</th>
-                        <th rowSpan={2}>Tax</th>
+                        <th rowSpan={2}>Received Amount</th>
+                        {/* <th rowSpan={2}>Tax</th>
                         <th rowSpan={2}>Markup</th>
                         <th rowSpan={2}>Air Fare</th>
                         <th rowSpan={2}>Dynamic Discount Code</th>
@@ -276,12 +276,12 @@ function PaymentReversalReport() {
                         <th rowSpan={2}>Coupon Discount Amount</th>
                         <th rowSpan={2}>Special Coupon Code</th>
                         <th rowSpan={2}>Special Coupon Amount</th>
-                        <th rowSpan={2}>Total Discount</th>
+                        <th rowSpan={2}>Total Discount</th> */}
                         <th rowSpan={2}>Service Charges</th>
-                        <th rowSpan={2}>Convenience Fees</th>
-                        <th rowSpan={2}>Refund Penalty</th>
+                        {/* <th rowSpan={2}>Convenience Fees</th>
+                        <th rowSpan={2}>Refund Penalty</th> */}
                         <th rowSpan={2}>Refund Amount</th>
-                        <th rowSpan={2}>Refund Type</th>
+                        {/* <th rowSpan={2}>Refund Type</th> */}
                         <th rowSpan={2}>Reservation User</th>
                         <th rowSpan={2}>Reconcile User</th>
                         <th rowSpan={2}>Revenue User</th>
@@ -450,9 +450,9 @@ function PaymentReversalReport() {
                                     <td>{passenger?.passengerEmail}</td>
                                     <td>{passenger?.passengerPassport}</td>
                                     <td className="text-end">
-                                      {formatNum(passenger?.basePurchasePrice)}
+                                      {formatNum(passenger?.receivedAmount)}
                                     </td>
-                                    <td className="text-end">
+                                    {/* <td className="text-end">
                                       {formatNum(passenger?.taxPurchasePrice)}
                                     </td>
                                     <td className="text-end">
@@ -489,24 +489,24 @@ function PaymentReversalReport() {
                                     </td>
                                     <td className="text-end">
                                       {formatNum(passenger?.totalDiscount)}
-                                    </td>
+                                    </td> */}
                                     <td className="text-end">
                                       {formatNum(passenger?.serviceCharge)}
                                     </td>
-                                    <td className="text-end">
+                                    {/* <td className="text-end">
                                       {formatNum(passenger?.convenienceFees)}
                                     </td>
                                     <td className="text-end">
                                       {formatNum(passenger?.refundPenalty)}
-                                    </td>
+                                    </td> */}
                                     <td className="text-end">
                                       {formatNum(passenger?.refundAmount)}
                                     </td>
-                                    {index === 0 && (
+                                    {/* {index === 0 && (
                                       <td rowSpan={passengerLength?.[i] + 1}>
                                         {data?.isVoid ? 'Void' : 'Refund'}
                                       </td>
-                                    )}
+                                    )} */}
                                     {index === 0 && (
                                       <td rowSpan={passengerLength?.[i] + 1}>
                                         {data?.reservationUserName}
