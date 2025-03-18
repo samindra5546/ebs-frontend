@@ -19,11 +19,6 @@ export const HotelBookingCycleModal = ({
   );
 };
 
-// stageName: 'Booking',
-//     date: '2025-03-12T05:48:02.173684',
-//     description: "Ramada by Wyndham Cox's Bazar1 Booking Id:HB20250312YM53HX"
-// attachment: "https://cdn.firsttrip.com/otaHotelUpload/refundAttachment/202503/1742187521865_1_aws_HB202502110OW6MG.pdf"
-
 function HotelBookingCycleContent({ isLoading, data }) {
   if (isLoading) return <LoadingUI />;
   if (!data) return <NoDataUI />;
