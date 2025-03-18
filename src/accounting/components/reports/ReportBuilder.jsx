@@ -43,6 +43,11 @@ const CashFlowTable = ({
     !!currentReportType
   );
 
+  const availableCaptionsOptions = availableCaptions?.data?.map((item) => ({
+    ...item,
+    name: `${item?.name} (${item?.code})`
+  }));
+
   const [rows, setRows] = useState({});
 
   const appendField = (rowIndex, item) => {
@@ -176,7 +181,7 @@ const CashFlowTable = ({
                 padding: '0.375rem 0.75rem',
                 fontWeight: 'bold'
               }}>
-              {item?.caption}
+              {`${item?.caption} (${item?.code})`}
             </span>
 
             <Button
@@ -214,6 +219,7 @@ const CashFlowTable = ({
                       <input
                         type="text"
                         className="form-control"
+                        style={{ maxWidth: '220px' }}
                         id="val-mapWithName"
                         name="val-mapWithName"
                         autoComplete={'val-mapWithName'}
@@ -226,6 +232,7 @@ const CashFlowTable = ({
                       <input
                         type="text"
                         className="form-control"
+                        style={{ maxWidth: '100px' }}
                         id="val-arithmeticOperationName"
                         name="val-arithmeticOperationName"
                         autoComplete={'val-arithmeticOperationName'}
@@ -239,10 +246,11 @@ const CashFlowTable = ({
                         <input
                           type="text"
                           className="form-control"
+                          style={{ minWidth: '400px' }}
                           id="val-captionName"
                           name="val-captionName"
                           disabled
-                          value={map?.captionInfo?.captionName}
+                          value={`${map?.captionInfo?.captionName} (${map?.captionInfo?.code})`}
                         />
                       </div>
                     )}
@@ -253,6 +261,7 @@ const CashFlowTable = ({
                           <input
                             type="text"
                             className="form-control"
+                            style={{ maxWidth: '100px' }}
                             id="val-accountNo"
                             name="val-accountNo"
                             autoComplete={'val-accountNo'}
@@ -265,6 +274,7 @@ const CashFlowTable = ({
                           <input
                             type="text"
                             className="form-control"
+                            style={{ minWidth: '400px' }}
                             id="val-accName"
                             name="val-accName"
                             autoComplete={'val-accName'}
@@ -429,15 +439,16 @@ const CashFlowTable = ({
                     </div>
                   </>
                 ) : (
-                  <div>
+                  <div style={{ minWidth: '400px' }}>
                     <CommonInputFields
                       label={'Caption'}
                       floatingLabel={true}
                       type={'searchableDropdown'}
-                      options={availableCaptions?.data}
+                      options={availableCaptionsOptions}
                       name={`${index}.${item.id}.${fieldIndex}.mappedFinancialReportCaptionId`}
                       control={control}
                       noBottomMargin
+                      optionMaxWidth="400px"
                     />
                   </div>
                 )}

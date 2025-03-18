@@ -104,6 +104,9 @@ const GroupWiseSupplierCodeRange = lazy(
 const CreateOrUpdatePeriod = lazy(
   () => import('./components/centralconfiguration/periods/createOrUpdatePeriod')
 );
+const GenericEntry = lazy(
+  () => import('./pages/centralconfiguration/GenericEntry')
+);
 //#endregion
 
 //--------------------  ota integration --------------------
@@ -373,6 +376,10 @@ const AccountingRoutes = [
   {
     path: 'consumer-user-map',
     element: <ConsumerUserMap />
+  },
+  {
+    path: 'generic-entry',
+    element: <GenericEntry />
   },
   //#endregion
 
