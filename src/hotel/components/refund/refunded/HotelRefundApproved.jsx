@@ -4,7 +4,10 @@ import { useGetQuery } from '../../../../shared/api/Mutations';
 import { BookingDetailsContent } from '../../Reservation/Extranet/HotelBookingDetailsModal';
 import { useState } from 'react';
 import { HotelRefundApprovedModal } from './HotelRefundApprovedModal';
-import { REFUND_ACTION_BUTTONS_LABEL } from '../../../constants/constants';
+import {
+  HOTEL_REFUND_STATUS,
+  REFUND_ACTION_BUTTONS_LABEL
+} from '../../../constants/constants';
 
 const HotelRefundApproved = () => {
   const { id } = useParams();
@@ -15,10 +18,13 @@ const HotelRefundApproved = () => {
 
   const [showRefundModal, setShowRefundModal] = useState(false);
 
-  const { data: bookingDetailsData, isFetching: isBookingDetailsDataFetching } =
-    useGetQuery(['bookingDetailsData', id], `/bookings/${id}`, {
-      enabled: !!id
-    });
+  const {
+    data: bookingDetailsData,
+    isFetching: isBookingDetailsDataFetching,
+    refetch
+  } = useGetQuery(['bookingDetailsData', id], `/bookings/${id}`, {
+    enabled: !!id
+  });
 
   function handleOpenRefundModal() {
     setShowRefundModal(true);
@@ -27,6 +33,9 @@ const HotelRefundApproved = () => {
   function handleCloseRefundModal() {
     setShowRefundModal(false);
   }
+
+  const disabledAction =
+    bookingDetailsData?.refundStatus === HOTEL_REFUND_STATUS.REFUNDED;
 
   return (
     <>
@@ -43,7 +52,10 @@ const HotelRefundApproved = () => {
             isLoading={isBookingDetailsDataFetching}
             refundAction={
               <div className="my-3 d-flex justify-content-center gap-3 custom-button flex-wrap">
-                <button className="btn" onClick={handleOpenRefundModal}>
+                <button
+                  className="btn"
+                  disabled={disabledAction}
+                  onClick={handleOpenRefundModal}>
                   {REFUND_ACTION_BUTTONS_LABEL?.refunded}
                 </button>
               </div>
@@ -57,6 +69,7 @@ const HotelRefundApproved = () => {
           id={id}
           onClose={handleCloseRefundModal}
           showModal={showRefundModal}
+          refetch={refetch}
         />
       )}
     </>
