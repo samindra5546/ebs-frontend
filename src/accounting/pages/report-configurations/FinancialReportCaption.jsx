@@ -288,6 +288,7 @@ function FinancialReportCaption() {
                   size={size}
                   setSize={setSize}
                   refetch={refetch}
+                  isActionSticky={true}
                 />
               ) : (
                 <UnauthorizedError />
