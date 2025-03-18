@@ -19,7 +19,7 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
 
-const PaymentReversedTickets = () => {
+const PaymentReversal = () => {
   const { page, size } = useUrlPagination();
   const { pathname } = useLocation();
 
@@ -272,4 +272,4 @@ const PaymentReversedTickets = () => {
   );
 };
 
-export default PaymentReversedTickets;
+export default PaymentReversal;
