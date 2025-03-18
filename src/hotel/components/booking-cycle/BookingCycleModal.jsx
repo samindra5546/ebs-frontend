@@ -3,6 +3,21 @@ import CustomModal from '../../../shared/components/CustomModal';
 import { formatDateTimeWithShortMonthYear } from '../../../shared/utils/dateFormatter';
 import { isValidUrl } from '../../utils';
 
+/**
+ * HotelBookingCycleModal Component
+ *
+ * This component displays a modal containing hotel booking logs.
+ * It uses `CustomModal` and conditionally renders `HotelBookingCycleContent`
+ * based on loading state and available data.
+ *
+ * @component
+ * @param {Object} props - Component props
+ * @param {boolean} props.showBookingCycleModal - Controls modal visibility
+ * @param {Function} props.onCloseBookingCycleModal - Callback to close modal
+ * @param {Array<Object>} [props.bookingCycleData] - Booking cycle logs data
+ * @param {boolean} props.isLoading - Indicates data fetching state
+ * @returns {JSX.Element} The rendered modal component
+ */
 export const HotelBookingCycleModal = ({
   showBookingCycleModal,
   onCloseBookingCycleModal,
@@ -19,31 +34,47 @@ export const HotelBookingCycleModal = ({
   );
 };
 
+/**
+ * HotelBookingCycleContent Component
+ *
+ * Displays booking cycle logs in a timeline format.
+ * Shows loading UI when data is being fetched or a no-data UI when logs are unavailable.
+ *
+ * @component
+ * @param {Object} props - Component props
+ * @param {boolean} props.isLoading - Indicates whether data is being loaded
+ * @param {Array<Object>} [props.data] - Booking cycle logs data
+ * @returns {JSX.Element} The rendered booking logs content
+ */
 function HotelBookingCycleContent({ isLoading, data }) {
   if (isLoading) return <LoadingUI />;
   if (!data) return <NoDataUI />;
 
   return (
     <div className="hotel-booking-log-timeline">
-      {data && Array.isArray(data) && !!data.length && (
+      {data && Array.isArray(data) && data.length > 0 && (
         <ul className="timeline">
           {data.map((log, index) => (
             <li key={index} className="timeline-item">
-              {log?.stageName && <p className="stage">{log?.stageName}</p>}
+              {/* Display stage name if available */}
+              {log?.stageName && <p className="stage">{log.stageName}</p>}
 
+              {/* Format and display log date if available */}
               {log?.date && (
                 <p className="date">
-                  {formatDateTimeWithShortMonthYear(log?.date)}
+                  {formatDateTimeWithShortMonthYear(log.date)}
                 </p>
               )}
 
+              {/* Display log description if available */}
               {log?.description && (
-                <p className="description">{log?.description}</p>
+                <p className="description">{log.description}</p>
               )}
 
-              {log?.attachment && isValidUrl(log?.attachment) && (
+              {/* Display attachment link if valid */}
+              {log?.attachment && isValidUrl(log.attachment) && (
                 <a
-                  href={log?.attachment}
+                  href={log.attachment}
                   target="_blank"
                   rel="noreferrer"
                   className="view-attachment btn btn-xs btn-secondary d-inline-flex align-items-center justify-content-center">
@@ -58,6 +89,14 @@ function HotelBookingCycleContent({ isLoading, data }) {
   );
 }
 
+/**
+ * LoadingUI Component
+ *
+ * Displays a loader when booking cycle data is being fetched.
+ *
+ * @component
+ * @returns {JSX.Element} The loading UI
+ */
 function LoadingUI() {
   return (
     <div className="booking-preview-loading-wrapper">
@@ -66,6 +105,14 @@ function LoadingUI() {
   );
 }
 
+/**
+ * NoDataUI Component
+ *
+ * Displays a "No data found" message when there are no booking cycle logs.
+ *
+ * @component
+ * @returns {JSX.Element} The no-data UI
+ */
 function NoDataUI() {
   return (
     <div className="booking-preview-no-data-wrapper">
