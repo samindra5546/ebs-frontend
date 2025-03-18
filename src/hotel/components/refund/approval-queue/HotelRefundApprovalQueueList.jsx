@@ -25,7 +25,6 @@ import {
   HOTEL_REFUND_STATUS_CLASSES,
   REFUND_ACTION_BUTTONS_TOOLTIP_LABEL
 } from '../../../constants/constants';
-import { isValidUrl } from '../../../utils';
 
 const HotelRefundApprovalQueueList = () => {
   const [bookingData, setBookingData] = useState(null);
@@ -49,7 +48,7 @@ const HotelRefundApprovalQueueList = () => {
     );
 
   const bookingListAction = (row) => {
-    const { id, initiatedAttachment } = row.original;
+    const { id } = row.original;
 
     return (
       <div className="d-flex gap-1 justify-content-start">
@@ -62,24 +61,6 @@ const HotelRefundApprovalQueueList = () => {
           onCLick={() => navigate(HOTEL_REFUND_ROUTES.queueToManualRefund(id))}
           label={REFUND_ACTION_BUTTONS_TOOLTIP_LABEL.queueToManualRefund}
         />
-
-        {initiatedAttachment && isValidUrl(initiatedAttachment) && (
-          <OverlayTrigger
-            placement="top"
-            overlay={
-              <Tooltip placement="top" className="in" id="tooltip-top">
-                View Attachment
-              </Tooltip>
-            }>
-            <a
-              href={initiatedAttachment}
-              target="_blank"
-              rel="noreferrer"
-              className="btn d-inline-flex align-items-center justify-content-center btn-primary shadow btn-xs sharp me-1">
-              <i className="fas fa-file-alt"></i>
-            </a>
-          </OverlayTrigger>
-        )}
       </div>
     );
   };
@@ -527,3 +508,4 @@ const HotelRefundApprovalQueueList = () => {
 };
 
 export default HotelRefundApprovalQueueList;
+
