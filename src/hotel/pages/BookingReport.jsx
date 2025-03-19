@@ -263,7 +263,7 @@ const BookingReport = () => {
             header: 'Markup Amount'
           }),
           columnHelper.accessor('totalBookingAmount', {
-            header: 'Booking Amount'
+            header: 'Room Rent'
           }),
           columnHelper.accessor('totalTaxAndFees', {
             header: 'Tax & Fees'

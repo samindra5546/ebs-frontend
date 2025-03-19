@@ -8,6 +8,7 @@ import {
   HOTEL_REFUND_STATUS,
   REFUND_ACTION_BUTTONS_LABEL
 } from '../../../constants/constants';
+import { HotelBookingCycle } from '../../booking-cycle/BookingCycle';
 
 const HotelRefundApproved = () => {
   const { id } = useParams();
@@ -44,6 +45,8 @@ const HotelRefundApproved = () => {
         motherMenu="Hotel Reservation List"
         isBack
       />
+
+      {id && <HotelBookingCycle bookingId={id} />}
 
       <div className="card">
         <div className="card-body">
