@@ -429,6 +429,10 @@ export const API = {
   DOCUMENT_TYPES_DD: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
   SERVICES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForServices`,
   DATA_SOURCES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForDataSources`,
-  API_CONSUMER_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForApiConsumers`
+  API_CONSUMER_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForApiConsumers`,
+
+  //-------------------------------- Generic Entry --------------------------------
+  TAB_DD: `${ApiPrefix}/GenericEntity/GetDropdownForEntities`,
+  GET_TAB: `${ApiPrefix}/GenericEntity/GetAll`
 };
 

@@ -2,7 +2,8 @@ export const postingKeyTypes = {
   Vendor: 1,
   Customer: 2,
   Bank: 3,
-  GL: 4
+  GL: 4,
+  Gateway: 5
 };
 
 export const ParticularType = {

@@ -84,7 +84,8 @@ const SupplierWiseBalance = () => {
     return (
       spglDropDown?.data?.map((item) => ({
         label: `${item?.name} (${item?.indicator})`,
-        value: item?.id
+        value: item?.id,
+        code: item?.indicator
       })) ?? []
     );
   }, [spglDropDown]);
@@ -180,6 +181,11 @@ const SupplierWiseBalance = () => {
     );
   };
 
+  const getLabelByCode = (code) => {
+    const item = TransactionTypeDropDown?.find((item) => item?.code === code);
+    return item ? item?.label : null;
+  };
+
   const fromDate = useRef(null);
   const onSuccess = (message, data) => {
     const apiData = data?.data;
@@ -215,7 +221,7 @@ const SupplierWiseBalance = () => {
           };
         } else {
           return {
-            label: `SPGL ${item?.indicator} Balance`,
+            label: `${getLabelByCode(item?.indicator)}`,
             key: `${item?.indicator}Balance`,
             value: item?.balance,
             className: 'text-end',
