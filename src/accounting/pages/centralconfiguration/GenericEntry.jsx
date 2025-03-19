@@ -12,12 +12,10 @@ import useGET from '../../hooks/use-get.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { API } from '../../api/endpoints';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import useLoadingToast from '../../utils/useLoadingToast';
 import SortingCommonTable from '../../components/common/SortingCommonTable';
 
 const GenericEntry = () => {
   const { hasViewPermission } = useAccessPermission();
-  const { startLoading, stopLoading } = useLoadingToast();
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
@@ -100,13 +98,6 @@ const GenericEntry = () => {
     console.log(data);
   };
 
-  // useEffect(() => {
-  //   if (isLoading) startLoading();
-  //   if (!isLoading) stopLoading();
-
-  //   console.log(isLoading);
-  // }, [isLoading]);
-
   return (
     <>
       <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={GEN_MENU} />
@@ -159,6 +150,7 @@ const GenericEntry = () => {
                                   optionMaxWidth: '500px',
                                   onChangeHandler: (data) => {
                                     setTableName(data?.name);
+                                    setPage(1);
                                     return;
                                   }
                                 })}
@@ -194,7 +186,7 @@ const GenericEntry = () => {
                   size={size}
                   setSize={setSize}
                   totalPages={data?.data?.totalPages}
-                  // isLoading={isLoading}
+                  isLoading={isLoading && tableName}
                 />
               ) : (
                 <UnauthorizedError />
