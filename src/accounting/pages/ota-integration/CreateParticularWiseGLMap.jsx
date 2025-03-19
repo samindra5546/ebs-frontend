@@ -19,6 +19,7 @@ import {
   notifySuccess,
   notifyWarning
 } from '../../../flight/components/SharedLayouts/Toaster';
+import { postingKeyTypes as ParticularType } from '../../utils/constants';
 
 const TableBody = ({
   dataList,
@@ -806,12 +807,12 @@ const tHeadStyle = {
 //   }
 // ];
 
-const ParticularType = {
-  Vendor: 1,
-  Customer: 2,
-  Bank: 3,
-  GL: 4
-};
+// const ParticularType = {
+//   Vendor: 1,
+//   Customer: 2,
+//   Bank: 3,
+//   GL: 4
+// };
 
 const isDefaultOptions = [
   { name: 'Yes', value: 'Yes' },

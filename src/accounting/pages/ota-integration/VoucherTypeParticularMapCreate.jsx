@@ -16,6 +16,7 @@ import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { isEmptyObject } from '../../utils/commonFunc';
+import { parseToIntOrNull } from '../../utils/other-text';
 // import get from 'lodash/get';
 
 const VoucherTypeParticularMapCreate = () => {
@@ -126,10 +127,6 @@ const VoucherTypeParticularMapCreate = () => {
     notifySuccess(message);
     fnClear();
     navigate(-1);
-  };
-
-  const parseToIntOrNull = (value) => {
-    return value && !isNaN(parseInt(value)) ? parseInt(value, 10) : null;
   };
 
   // console.log(errors);

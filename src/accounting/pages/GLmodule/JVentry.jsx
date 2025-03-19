@@ -1,10 +1,11 @@
 import React from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { API } from '../../api/endpoints';
 import Journals from '../../components/GLmodule/Journals';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { useEffect, useState } from 'react';
 
 const JVentry = () => {
   const {
@@ -36,14 +37,26 @@ const JVentry = () => {
 
   const location = useLocation();
   const { id: invoiceId } = useParams();
+  const navigate = useNavigate();
 
   const { pathname } = location || {};
+
+  const [initialData, setInitialData] = useState({});
 
   const {
     data: invoiceEditData,
     refetch: invoiceDataRefetch,
     loading: invoiceEditDataLoading
   } = useGET(`${API?.GetModuleWiseTransaction}/${invoiceId}`, {}, !!invoiceId);
+
+  useEffect(() => {
+    setInitialData(invoiceEditData?.data ?? {});
+  }, [invoiceEditData]);
+
+  const resetInvoiceData = () => {
+    setInitialData({});
+    navigate('/jv-entry');
+  };
 
   return (
     <>
@@ -59,7 +72,8 @@ const JVentry = () => {
               getMenuName={getMenuName}
               hasInvoiceId={!!invoiceId}
               invoiceEditDataLoading={invoiceEditDataLoading}
-              invoiceEditData={invoiceEditData?.data}
+              invoiceEditData={initialData}
+              resetInvoiceEditData={resetInvoiceData}
             />
           </div>
         </div>
