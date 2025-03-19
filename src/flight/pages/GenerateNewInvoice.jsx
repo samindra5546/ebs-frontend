@@ -5,7 +5,7 @@ import { useLocation, useParams } from 'react-router-dom';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { convertHyphenatedToTitleCase } from '../../utilities/helperUtils';
-import PaymentReverselInvoice from '../components/BookingAndTicket/Invoices/PaymentReverselInvoice';
+import PaymentReversalInvoice from '../components/BookingAndTicket/Invoices/PaymentReversalInvoice';
 import ReIssueInvoiceV2 from '../components/BookingAndTicket/Invoices/ReIssueInvoiceV2';
 import RefundInvoiceV2 from '../components/BookingAndTicket/Invoices/RefundInvoiceV2';
 import CustomLoading from '../components/SharedLayouts/CustomLoading';
@@ -276,7 +276,7 @@ const GenerateNewInvoice = () => {
               paymentReverseInvoiceDataLoadingForUpdate &&
               invoiceTypeFromParent === 5 && <CustomLoading />}
             {invoiceType === 3 && (
-              <PaymentReverselInvoice
+              <PaymentReversalInvoice
                 invoiceData={paymentReverseInvoiceData}
                 invoiceId={invoiceId}
                 isLoading={paymentReverseInvoiceDataLoading}
