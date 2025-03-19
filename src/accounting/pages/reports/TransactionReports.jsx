@@ -405,7 +405,12 @@ const TransactionReports = () => {
       financialyearId: null,
       userId: null,
       fromDate: null,
-      toDate: null
+      toDate: null,
+      postingStatus: null,
+      bookingCode: null,
+      referenceCode: null,
+      paymentGatewayTrackingId: null,
+      dataSource: null
     };
 
     params.forEach((value, key) => {
