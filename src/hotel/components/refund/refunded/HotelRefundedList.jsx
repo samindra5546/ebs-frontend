@@ -3,7 +3,8 @@ import useUrlPagination from '../../../../shared/hooks/useUrlPagination';
 import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
 import {
   TableCellLargeText,
-  ViewAction
+  ViewAction,
+  ViewBookingCycleAction
 } from '../../../../shared/components/table/CustomTableActions';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { dateFormatterWithShortMonth } from '../../../../shared/utils/dateFormatter';
@@ -21,6 +22,7 @@ import {
   HOTEL_REFUND_API_ENDPOINTS,
   HOTEL_REFUND_STATUS_CLASSES
 } from '../../../constants/constants';
+import { HotelBookingCycleModal } from '../../booking-cycle/BookingCycleModal';
 
 const HotelRefundedList = () => {
   const [bookingData, setBookingData] = useState(null);
@@ -28,10 +30,10 @@ const HotelRefundedList = () => {
   const [searchCriteria, setSearchCriteria] = useState(null);
 
   const [isDateSelected, setIsDateSelected] = useState(false);
-  const [bookingDateSelected, setBookingDateSelected] = useState(null);
-  const [inquiryDateSelected, setInquiryDateSelected] = useState(null);
+
   const [SearchValues, setSearchValues] = useState(null);
   const [selectedBookingId, setSelectedBookingId] = useState(null);
+  const [selectedBookingIdForLog, setSelectedBookingIdForLog] = useState(null);
 
   const { data: bookingDetailsData, isFetching: isBookingDetailsDataFetching } =
     useGetQuery(
@@ -42,12 +44,26 @@ const HotelRefundedList = () => {
       }
     );
 
+  const { data: bookingCycleData, isFetching: isBookingCycleDataFetching } =
+    useGetQuery(
+      ['bookingCycleData', selectedBookingIdForLog],
+      `/bookings/booking-cycle/${selectedBookingIdForLog}`,
+      {
+        enabled: !!selectedBookingIdForLog
+      }
+    );
+
   const bookingListAction = (row) => {
     return (
       <div className="d-flex gap-1 justify-content-start">
         <ViewAction
           onCLick={() => setSelectedBookingId(row.original.id)}
           disabled={isBookingDetailsDataFetching}
+        />
+
+        <ViewBookingCycleAction
+          onCLick={() => setSelectedBookingIdForLog(row.original.id)}
+          disabled={isBookingCycleDataFetching}
         />
       </div>
     );
@@ -434,13 +450,6 @@ const HotelRefundedList = () => {
           }
           handler(event);
           setIsDateSelected(!!event?.target?.value);
-          if (event?.target?.value == 'false') {
-            setInquiryDateSelected(true);
-            setBookingDateSelected(false);
-          } else {
-            setInquiryDateSelected(false);
-            setBookingDateSelected(true);
-          }
         }
       }
     },
@@ -464,6 +473,13 @@ const HotelRefundedList = () => {
 
   function handleCloseBookingDetailsModal() {
     setSelectedBookingId(null);
+  }
+
+  /**
+   * Closes the booking cycle modal.
+   */
+  function handleCloseBookingCycleModal() {
+    setSelectedBookingIdForLog(null);
   }
 
   return (
@@ -492,8 +508,19 @@ const HotelRefundedList = () => {
           isLoading={isBookingDetailsDataFetching}
         />
       )}
+
+      {/* Booking Cycle Modal */}
+      {!!selectedBookingIdForLog && (
+        <HotelBookingCycleModal
+          showBookingCycleModal={!!selectedBookingIdForLog}
+          onCloseBookingCycleModal={handleCloseBookingCycleModal}
+          bookingCycleData={bookingCycleData}
+          isLoading={isBookingCycleDataFetching}
+        />
+      )}
     </Fragment>
   );
 };
 
 export default HotelRefundedList;
+
