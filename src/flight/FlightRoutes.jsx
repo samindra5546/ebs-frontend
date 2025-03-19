@@ -24,6 +24,7 @@ const InvoiceRegistry = lazy(() => import('./pages/InvoiceRegistry.jsx'));
 const SplitTicket = lazy(() => import('./pages/SplitTicket.jsx'));
 const CancelledBookings = lazy(() => import('./pages/CancelledBookings.jsx'));
 const ChargeManagement = lazy(() => import('./pages/ChargeManagement.jsx'));
+const CodeShareBlock = lazy(() => import('./pages/CodeShareBlock.jsx'));
 const EscalatedTickets = lazy(() => import('./pages/EscalatedTickets.jsx'));
 const FailedPayments = lazy(() => import('./pages/FailedPayments.jsx'));
 const ManuallyIssuedTickets = lazy(
@@ -38,15 +39,21 @@ const RefundReport = lazy(() => import('./pages/RefundReport.jsx'));
 const PendingManualRefund = lazy(
   () => import('./pages/PendingManualRefund.jsx')
 );
-const RefundApprovalQueue = lazy(() => import('./pages/RefundApprovalQueue.jsx'));
+const RefundApprovalQueue = lazy(
+  () => import('./pages/RefundApprovalQueue.jsx')
+);
 const IssueReissueReport = lazy(() => import('./pages/IssueReissueReport.jsx'));
 const TicketRefundReport = lazy(() => import('./pages/TicketRefundReport.jsx'));
+const PaymentReversalReport = lazy(
+  () => import('./pages/PaymentReversalReport.jsx')
+);
 const ReissueReport = lazy(() => import('./pages/ReissueReport.jsx'));
 const TicketModeration = lazy(() => import('./pages/TicketModeration.jsx'));
 const PendingManualTicket = lazy(
   () => import('./pages/PendingManualTicket.jsx')
 );
 const VoidTickets = lazy(() => import('./pages/VoidTickets.jsx'));
+const PaymentReversal = lazy(() => import('./pages/PaymentReversal.jsx'));
 const RefundedTickets = lazy(() => import('./pages/RefundedTickets.jsx'));
 const CancelledTickets = lazy(() => import('./pages/CancelledTickets.jsx'));
 const InvalidTickets = lazy(() => import('./pages/InvalidTickets.jsx'));
@@ -58,6 +65,9 @@ const PaymentMethodCardInformation = lazy(
 );
 const SpecialCoupon = lazy(() => import('./pages/SpecialCoupon.jsx'));
 const Coupon = lazy(() => import('./pages/Coupon.jsx'));
+const CouponDynamicConfiguration = lazy(
+  () => import('./pages/CouponDynamicConfiguration.jsx')
+);
 const CurrencyConversion = lazy(() => import('./pages/CurrencyConversion.jsx'));
 const BookingRestrictions = lazy(
   () => import('./pages/BookingRestrictions.jsx')
@@ -130,6 +140,10 @@ const FlightRoutes = [
     element: <Coupon />
   },
   {
+    path: 'coupon/:id/dynamic-configuration',
+    element: <CouponDynamicConfiguration />
+  },
+  {
     path: 'top-airlines',
     element: <TopAirlines />
   },
@@ -156,6 +170,10 @@ const FlightRoutes = [
   {
     path: 'charge-management',
     element: <ChargeManagement />
+  },
+  {
+    path: 'code-share-block',
+    element: <CodeShareBlock />
   },
   {
     path: 'all-tickets',
@@ -210,6 +228,10 @@ const FlightRoutes = [
     element: <VoidTickets />
   },
   {
+    path: 'payment-reversal',
+    element: <PaymentReversal />
+  },
+  {
     path: 'cancelled-bookings',
     element: <CancelledBookings />
   },
@@ -248,6 +270,10 @@ const FlightRoutes = [
   {
     path: 'ticket-refund-report',
     element: <TicketRefundReport />
+  },
+  {
+    path: 'payment-reversal-report',
+    element: <PaymentReversalReport />
   },
   {
     path: 'issue-reissue-report',

@@ -14,8 +14,8 @@ import TransactionWiseSummary from '../components/Overview/TransactionWiseSummar
 const Overview = () => {
   const [data, setData] = useState({});
   const [payload, setPayload] = useState({
-    fromDate: moment().startOf('month').format('YYYY-MM-DD') + 'T00:00:00.000Z',
-    toDate: moment().format('YYYY-MM-DD') + 'T23:59:59.000Z'
+    fromDate: moment.utc().format('YYYY-MM-DDT00:00:00').concat('.000Z'),
+    toDate: moment.utc().format('YYYY-MM-DDT23:59:59').concat('.000Z')
   });
 
   const handleDateChange = (date) => {
@@ -42,10 +42,7 @@ const Overview = () => {
           <CardTitle>Dashboard</CardTitle>
           <DateRangePicker
             onChange={(e) => handleDateChange(e)}
-            defaultValue={[
-              new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-              new Date()
-            ]}
+            defaultValue={[new Date(), new Date()]}
             cleanable={false}
             placement="leftStart"
             ranges={[

@@ -91,10 +91,7 @@ const CRMSupportResponse = () => {
     }
   );
 
-  const {
-    mutate: addMutate
-    // isLoading: isLoadingCreate
-  } = useCrmCreate({
+  const { mutate: addMutate, isLoading: isLoadingCreate } = useCrmCreate({
     endpoint: '/api/SupportResponse/Add',
     isMultiPart: true,
     onSuccess: () => {
@@ -104,8 +101,12 @@ const CRMSupportResponse = () => {
   });
 
   const onSubmit = (data) => {
-    data['supportId'] = id;
-    addMutate(data);
+    const payload = {
+      supportId: id,
+      attachmentFile: data?.attachmentFile[0],
+      content: data?.content
+    };
+    addMutate(payload);
   };
 
   const renderResponseData = () => {
@@ -229,7 +230,10 @@ const CRMSupportResponse = () => {
               <div className="row">
                 <div className="col-lg-4"></div>
                 <div className={'col-lg-2 px-0 ms-3'}>
-                  <button type="submit" className="btn btn-primary w-100">
+                  <button
+                    type="submit"
+                    className="btn btn-primary w-100"
+                    disabled={isLoadingCreate}>
                     Send
                   </button>
                 </div>

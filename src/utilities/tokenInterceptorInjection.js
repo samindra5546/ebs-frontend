@@ -4,7 +4,8 @@ import {
   clearLocalStorage,
   getAccessToken,
   getRefreshToken,
-  setAccessToken
+  setAccessToken,
+  setRefreshToken
 } from './localStorage';
 
 //#region Refreshing process and unauthorized request queue
@@ -56,11 +57,12 @@ const tokenInterceptorInjection = (axiosInstance) => {
       if (!isRefreshingToken) {
         isRefreshingToken = true;
         encryptedSecurityAPI
-          .post(`/api/Login/refresh-token`, {
+          .post(`/api/Login/RefreshToken`, {
             refreshToken
           })
-          .then(({ data = {} }) => {
+          .then(({ data = {} } = {}) => {
             setAccessToken(data?.data?.jwtToken);
+            setRefreshToken(data?.data?.refreshToken);
             processRequestQueue(data?.data?.jwtToken);
           })
           .catch(() => {

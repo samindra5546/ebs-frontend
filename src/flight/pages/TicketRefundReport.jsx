@@ -1,14 +1,15 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import {
-  prettyDateTime,
-  reportDateFormatter,
-  timeFormatter
+    prettyDateTime,
+    reportDateFormatter,
+    timeFormatter
 } from '../../utilities/dateFormatter';
 import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
@@ -17,9 +18,10 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
-import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
+import copyToClipboard from '../helpers/copyToClipboard';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaTime } from '../helpers/utilities';
+import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
 import ReportFilter from './ReportFilter';
 
 function TicketRefundReport() {
@@ -33,12 +35,14 @@ function TicketRefundReport() {
     setClickedRowIndex(idx);
   };
 
-  //download exel/CSV file handler
+  //download excel/CSV file handler
+  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFileForFlight();
   const reportDownloadHandler = (downloadType, searchQuery) => {
-    downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetTicketRefundReportExport?Type=${downloadType}&${searchQuery}`,
+    downloadExcelCSVFile({
+      apiEndpoint: `/api/Report/GetTicketRefundReportExport?Type=${downloadType}&${searchQuery}`,
       fileName: 'TicketRefundReport',
-      type: downloadType
+      fileType: downloadType,
+      requestType: 'GET'
     });
   };
 
@@ -60,6 +64,21 @@ function TicketRefundReport() {
       }
     }
   );
+
+  // getting flight type
+  const { data: { data: flightType = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForFlightTypes'
+  ]);
+
+  // getting platform type
+  const { data: { data: platformType = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForPlatformTypes'
+  ]);
+
+  // getting supplier
+  const { data: { data: suppliers = [] } = {} } = useQuery([
+    '/api/Supplier/DropdownForSuppliers'
+  ]);
 
   useEffect(() => {
     !!apiUrl && mutate();
@@ -91,21 +110,68 @@ function TicketRefundReport() {
       }
     },
     {
-      name: 'bookingId'
-    },
-    {
-      name: 'userId'
-    },
-    {
-      name: 'ticketNumber'
+      name: 'supplierPNR'
     },
     {
       name: 'airlinePNR'
     },
     {
-      name: 'supplierPNR'
+      name: 'bookingId'
+    },
+    {
+      name: 'ticketNumber'
+    },
+    {
+      name: 'userId'
+    },
+    {
+      name: 'supplier',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: suppliers
+      }
+    },
+    {
+      name: 'flightType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: flightType
+      }
+    },
+    {
+      name: 'platformType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: platformType
+      }
     }
   ];
+
+  const customRemarksCol = (value, maxLength = 25) => {
+    if (!value) return;
+
+    const isMaxLength = value?.length > maxLength;
+    const displayText = isMaxLength
+      ? `${value?.slice(0, maxLength)}...`
+      : value;
+
+    return (
+      <div
+        className="d-flex align-items-center justify-content-between gap-2"
+        title={value}>
+        <span>{displayText}</span>
+        <button
+          title="Click to copy"
+          onClick={() => copyToClipboard(value)}
+          className="btn btn-primary shadow btn-xs sharp me-1">
+          <i className="fa-solid fa-copy"></i>
+        </button>
+      </div>
+    );
+  };
 
   return (
     <Fragment>
@@ -122,10 +188,11 @@ function TicketRefundReport() {
               <div className="card-body">
                 <ReportFilter
                   searchFields={searchFields}
-                  reportDonwloadhandler={reportDownloadHandler}
+                  reportDownloadHandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
+                  isFileDownloading={isFileDownloading}
                 />
               </div>
               {/* new filter end  */}
@@ -143,9 +210,9 @@ function TicketRefundReport() {
                           fontWeight: 'bold'
                         }}>
                         <td></td>
-                        <td colSpan={2}>Invoice Info</td>
+                        <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={13}>Booking Info</td>
+                        <td colSpan={14}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
                         <td colSpan={19}>Refund Info</td>
@@ -154,6 +221,7 @@ function TicketRefundReport() {
                         <th rowSpan={3}>Transaction Date</th>
                         <th rowSpan={3}>Refund Channel</th>
                         <th rowSpan={3}>Transaction Amount</th>
+                        <th rowSpan={3}>Attachment</th>
                       </tr>
 
                       <tr>
@@ -161,6 +229,7 @@ function TicketRefundReport() {
                         {/* sales details */}
                         <th rowSpan={2}>Invoice ID</th>
                         <th rowSpan={2}>Invoice Type</th>
+                        <th rowSpan={2}>Remarks</th>
                         {/* user info */}
                         <th rowSpan={2}>User ID</th>
                         <th rowSpan={2}>User Name</th>
@@ -172,6 +241,7 @@ function TicketRefundReport() {
                         <th colSpan={2}>Booking</th>
                         <th colSpan={2}>Ticket Issue</th>
                         <th rowSpan={2}>Trip Type</th>
+                        <th rowSpan={2}>Platform Type</th>
                         <th colSpan={2}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
                         <th rowSpan={2}>Airline PNR</th>
@@ -261,6 +331,9 @@ function TicketRefundReport() {
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.invoiceType}
                                 </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {customRemarksCol(data?.remarks)}
+                                </td>
                                 {/* user-info */}
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.userId}
@@ -301,6 +374,9 @@ function TicketRefundReport() {
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.tripType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.platformType}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.supplierName}
@@ -452,7 +528,10 @@ function TicketRefundReport() {
                                     )}
                                     {index === 0 && (
                                       <td rowSpan={passengerLength?.[i] + 1}>
-                                        {prettyDateTime(data?.paymentDate, true)}
+                                        {prettyDateTime(
+                                          data?.paymentDate,
+                                          true
+                                        )}
                                       </td>
                                     )}
                                     {index === 0 && (
@@ -465,6 +544,23 @@ function TicketRefundReport() {
                                         rowSpan={passengerLength?.[i] + 1}
                                         className="text-end">
                                         {formatNum(data?.transactionAmount)}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td rowSpan={passengerLength?.[i] + 1}>
+                                        {data?.attachmentUrl &&
+                                        data?.attachmentPath ? (
+                                          <a
+                                            href={`${data?.attachmentUrl}/${data?.attachmentPath}`}
+                                            target="_blank"
+                                            className="d-flex gap-2 align-items-center"
+                                            rel="noreferrer">
+                                            View Attachment{' '}
+                                            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                                          </a>
+                                        ) : (
+                                          <span>N/A</span>
+                                        )}
                                       </td>
                                     )}
                                   </tr>

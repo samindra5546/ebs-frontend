@@ -32,7 +32,7 @@ const MenuActionPage = () => {
 
   return (
     <div className="menu-action-container">
-      <PageTitle activeMenu="Menu" motherMenu="Role Management" />
+      <PageTitle activeMenu="Menu Action" motherMenu="Role Management" />
 
       <div className="card">
         <div className="card-header">

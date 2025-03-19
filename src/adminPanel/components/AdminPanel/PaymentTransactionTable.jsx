@@ -4,7 +4,6 @@ import PermissionWrapper from '../../../common/components/AuthorizationComponent
 import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
-import copyToClipboard from '../../../flight/helpers/copyToClipboard';
 import { tansactionConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
@@ -15,7 +14,9 @@ const PaymentTransactionTable = ({
   dataLoading,
   page,
   size,
-  refetch
+  refetch,
+  handleOpenModal = () => {},
+  setTransactionLogData = () => {}
 }) => {
   const [transactionIdForRetry, setTransactionIdForRetry] = useState(null);
 
@@ -46,18 +47,23 @@ const PaymentTransactionTable = ({
 
     { field: 'voucherTypeCode', headerName: <>Voucher Code</> },
     { field: 'voucherTypeName', headerName: <>Voucher Name</> },
+    { field: 'postedByUserName', headerName: <>Posted By</> },
+    {
+      field: 'postingDate',
+      renderCell: ({ value }) => prettyDateTime(value)
+    },
     {
       field: 'requestBody',
       renderCell: ({ value }) => {
         return value ? (
           <div className="d-flex gap-2 align-items-center">
             <span>{value ? value?.slice(0, 12) + '...' : 'N/A'}</span>
-            <button
-              title="Click to copy"
-              onClick={() => copyToClipboard(value)}
-              className="btn btn-primary shadow btn-xs sharp me-1">
-              <i className="fa-solid fa-copy"></i>
-            </button>
+            <JsonViewerForRequestAndResponseBody
+              onClick={() => {
+                handleOpenModal();
+                setTransactionLogData(value);
+              }}
+            />
           </div>
         ) : (
           <span>N/A</span>
@@ -70,12 +76,12 @@ const PaymentTransactionTable = ({
         return value ? (
           <div className="d-flex gap-2 align-items-center">
             <span>{value ? value?.slice(0, 12) + '...' : 'N/A'}</span>
-            <button
-              title="Click to copy"
-              onClick={() => copyToClipboard(value)}
-              className="btn btn-primary shadow btn-xs sharp me-1">
-              <i className="fa-solid fa-copy"></i>
-            </button>
+            <JsonViewerForRequestAndResponseBody
+              onClick={() => {
+                handleOpenModal();
+                setTransactionLogData(value);
+              }}
+            />
           </div>
         ) : (
           <span>N/A</span>
@@ -130,7 +136,6 @@ const PaymentTransactionTable = ({
     endpoint: `/api/Accounting/AccountingTransactionPostingRetry`,
     idempotencyKey: transactionIdForRetry,
     onSuccess: () => {
-      refetch();
       Swal.fire({
         title: 'Successful!',
         text: 'This transaction has been posted.',
@@ -139,6 +144,7 @@ const PaymentTransactionTable = ({
     },
     onSettled: () => {
       setTransactionIdForRetry(null);
+      refetch();
     }
   });
 
@@ -170,5 +176,19 @@ const PaymentTransactionTable = ({
     </div>
   );
 };
+
+function JsonViewerForRequestAndResponseBody({
+  title = 'Click to View Log',
+  onClick = () => {}
+}) {
+  return (
+    <button
+      title={title}
+      onClick={onClick}
+      className="btn btn-primary shadow btn-xs sharp me-1">
+      <i className="fa-solid fa-eye"></i>
+    </button>
+  );
+}
 
 export default PaymentTransactionTable;

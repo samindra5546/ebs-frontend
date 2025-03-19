@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -107,18 +107,23 @@ const Coupon = () => {
       .oneOf(flighTypesId ?? [], 'Must choose one option'),
     discountRate: yup
       .number()
-      .typeError('The field cannot be left blank.')
-      .required('The field cannot be left blank.')
-      .test(
-        'greaterThanZero',
-        'Value must be greater than 0 and less than or equal to 50, with up to 2 decimal places',
-        (value) => {
-          return !!(
-            parseFloat(value) > 0 &&
-            parseFloat(value) <= 50 &&
-            greaterThanZeroRegExp?.exec(value)
-          );
-        }
+      .transform((p, o) => (o === '' ? 0 : p))
+      .when('isDynamicConfigurationEnabled', (value, schema) =>
+        !value[0]
+          ? schema
+              .required('The field cannot be left blank.')
+              .test(
+                'greaterThanZero',
+                'Value must be greater than 0 and less than or equal to 50, with up to 2 decimal places',
+                (value) => {
+                  return !!(
+                    parseFloat(value) > 0 &&
+                    parseFloat(value) <= 50 &&
+                    greaterThanZeroRegExp?.exec(value)
+                  );
+                }
+              )
+          : schema.notRequired()
       ),
     maximumDiscountAmount: yup
       .number()
@@ -211,7 +216,8 @@ const Coupon = () => {
     defaultPaymentMethodId: null,
     description: '',
     code: '',
-    isActive: true
+    isActive: true,
+    isDynamicConfigurationEnabled: false
   };
 
   // coupon submit form
@@ -222,6 +228,7 @@ const Coupon = () => {
     reset,
     watch,
     setValue,
+    clearErrors,
     formState: { errors }
   } = useForm({
     mode: 'onChange',
@@ -229,9 +236,18 @@ const Coupon = () => {
     defaultValues
   });
 
+  useEffect(() => {
+    watch('isDynamicConfigurationEnabled') && clearErrors('discountRate');
+  }, [watch('isDynamicConfigurationEnabled')]);
+
   // form submit handler
   const onSubmit = (data) => {
-    const payload = { ...data };
+    const payload = {
+      ...data,
+      discountRate: watch('isDynamicConfigurationEnabled')
+        ? 0
+        : data?.discountRate
+    };
 
     if (!couponId) {
       couponCreateMutate(payload);
@@ -272,7 +288,8 @@ const Coupon = () => {
       label: 'Discount Rate (%)',
       required: true,
       inputProps: {
-        type: 'number'
+        type: 'number',
+        readOnly: !!watch('isDynamicConfigurationEnabled')
       }
     },
     {
@@ -358,7 +375,8 @@ const Coupon = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: flighTypes
+        options: flighTypes,
+        readOnly: !!couponId
       }
     },
     {
@@ -378,11 +396,12 @@ const Coupon = () => {
       name: 'externalLink'
     },
     {
-      name: 'description',
-      required: true,
-      controller: TextAreaInputController,
+      name: 'isDynamicConfigurationEnabled',
+      label: 'Dynamic Configuration',
+      controller: SwitchInputController,
       inputProps: {
-        rowNumber: 2
+        activeText: 'Enable',
+        inactiveText: 'Disable'
       }
     },
     {
@@ -392,6 +411,14 @@ const Coupon = () => {
       inputProps: {
         activeText: 'Active',
         inactiveText: 'Inactive'
+      }
+    },
+    {
+      name: 'description',
+      required: true,
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 2
       }
     }
   ];
@@ -434,6 +461,7 @@ const Coupon = () => {
       resourcePath: data?.resourcePath,
       externalLink: data?.externalLink,
       isActive: data?.isActive,
+      isDynamicConfigurationEnabled: data?.isDynamicConfigurationEnabled,
       couponPaymentMethods: data?.couponPaymentMethods?.map((method) =>
         mapCouponPaymentMethods(method, paymentMethodBankInfo)
       )

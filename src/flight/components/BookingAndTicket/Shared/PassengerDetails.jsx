@@ -1,9 +1,24 @@
+import { useState } from 'react';
+import { Modal } from 'react-bootstrap';
 import {
   dateFormatter,
   prettyDateTime
 } from '../../../../utilities/dateFormatter';
+import CustomLoading from '../../SharedLayouts/CustomLoading';
 
 const PassengerDetails = ({ passengers = [] }) => {
+  const [modalShow, setModalShow] = useState(false);
+  const [fileUrl, setFileUrl] = useState('');
+  const [title, setTitle] = useState('');
+
+  const onHide = () => setModalShow(false);
+
+  const showData = (url, title) => {
+    setModalShow(true);
+    setFileUrl(url);
+    setTitle(title);
+  };
+
   return (
     <div className="table-responsive">
       <table className="table table-borderless table-information">
@@ -16,6 +31,7 @@ const PassengerDetails = ({ passengers = [] }) => {
             <th>E-mail</th>
             <th>Passenger Key</th>
             <th>E-ticket Number</th>
+            <th>Attachment</th>
             <th>Ticket Issue Date</th>
           </tr>
           {passengers?.map((passenger) => {
@@ -28,6 +44,51 @@ const PassengerDetails = ({ passengers = [] }) => {
                 <td>{passenger?.email || 'N/A'}</td>
                 <td>{passenger?.uniquePassengerCode || 'N/A'}</td>
                 <td>{passenger?.eTicketNumber || 'N/A'}</td>
+                <td>
+                  {!(passenger?.passportFileUrl || passenger?.visaFileUrl) &&
+                    'N/A'}
+                  {passenger?.passportFileUrl && (
+                    <button
+                      className="me-3 bg-transparent"
+                      title="Click to see Passport"
+                      onClick={() =>
+                        showData(passenger?.passportFileUrl, 'Passport')
+                      }>
+                      <u>Passport</u>
+                    </button>
+                  )}
+                  {passenger?.visaFileUrl && (
+                    <button
+                      className="bg-transparent"
+                      title="Click to see Visa"
+                      onClick={() => showData(passenger?.visaFileUrl, 'Visa')}>
+                      <u>Visa</u>
+                    </button>
+                  )}
+                </td>
+                {/* Passport and Visa modal */}
+                <Modal
+                  show={modalShow}
+                  onHide={onHide}
+                  size="lg"
+                  aria-labelledby="contained-modal-title-vcenter"
+                  centered>
+                  <Modal.Header closeButton>
+                    <Modal.Title id="contained-modal-title-vcenter">
+                      {title}
+                    </Modal.Title>
+                  </Modal.Header>
+                  <Modal.Body
+                    className="text-center"
+                    style={{ minHeight: '600px' }}>
+                    {fileUrl ? (
+                      <img src={fileUrl} alt="" width={700} />
+                    ) : (
+                      <CustomLoading />
+                    )}
+                  </Modal.Body>
+                </Modal>
+                {/* Modal end */}
                 <td>
                   {passenger?.ticketIssueDate
                     ? prettyDateTime(passenger?.ticketIssueDate)

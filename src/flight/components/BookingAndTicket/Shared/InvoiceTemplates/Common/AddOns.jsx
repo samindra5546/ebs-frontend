@@ -3,8 +3,8 @@ import { Table } from 'react-bootstrap';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 
 export default function AddOns({ addOnsInfo = [] }) {
-  const addOnsInfoWithUniquePassengerNames = addOnsInfo?.reduce(
-    (addOns, item) => {
+  const addOnsInfoWithUniquePassengerNames = addOnsInfo
+    ?.reduce((addOns, item) => {
       const {
         bookingPassengerName,
         addOnType,
@@ -39,9 +39,17 @@ export default function AddOns({ addOnsInfo = [] }) {
         addOnType === 5 ? (code ?? '') : (shortDescription ?? '')
       );
       return addOns;
-    },
-    []
-  );
+    }, [])
+    ?.sort((a, b) =>
+      (a.passengerType || '').localeCompare(b.passengerType || '')
+    )
+    ?.sort((a, b) =>
+      (a.bookingPassengerId?.toString() || '').localeCompare(
+        b.bookingPassengerId || ''
+      )
+    );
+
+  // Pop Up
 
   return (
     <div className="break-avoid invoice-table-container table-first-cell-dashed-border">

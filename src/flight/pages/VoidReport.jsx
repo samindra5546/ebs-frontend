@@ -13,9 +13,9 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
-import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
+import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
 import ReportFilter from './ReportFilter';
 
 const VoidReport = () => {
@@ -28,12 +28,14 @@ const VoidReport = () => {
     setClickedRowIndex(idx);
   };
 
-  //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, apiUrl) => {
-    downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetVoidReportExport?Type=${downloadType}&${apiUrl}`,
+  //download excel/CSV file handler
+  const { downloadExcelCSVFile, isFileDownloading } = useDownloadExcelCSVFileForFlight();
+  const reportDownloadHandler = (downloadType, apiUrl) => {
+    downloadExcelCSVFile({
+      apiEndpoint: `/api/Report/GetVoidReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'VoidReport',
-      type: downloadType
+      fileType: downloadType,
+      requestType: 'GET'
     });
   };
 
@@ -112,10 +114,11 @@ const VoidReport = () => {
               <div className="card-body">
                 <ReportFilter
                   searchFields={searchFields}
-                  reportDonwloadhandler={reportDonwloadhandler}
+                  reportDownloadHandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
+                  isFileDownloading={isFileDownloading}
                 />
               </div>
               {/* new filter end  */}

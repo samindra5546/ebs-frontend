@@ -203,10 +203,22 @@ const DynamicMarkup = () => {
       dynamicMarkupForUpdate
     );
 
-  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    setFocus,
+    watch,
+    clearErrors
+  } = useForm({
     mode: 'onChange',
     resolver: yupResolver(dynamicDiscountSchemaWithDates)
   });
+
+  useEffect(() => {
+    clearErrors('markupValue');
+  }, [watch('markupType')]);
 
   const setFormValues = (data) => {
     reset();

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useEffect } from 'react';
-import { Controller, useWatch } from 'react-hook-form';
-import ReactSelectInput from '../../../../common/components/CustomInputComponents/ReactSelectInput';
+import { useWatch } from 'react-hook-form';
+import ReactSelectAllInputController from '../../../../common/components/FormComponents/ReactSelectAllInputController';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 
 const PaymentFormTableRows = ({
@@ -62,29 +62,13 @@ const PaymentFormTableRows = ({
 
       {/* Payment Bank Info */}
       <td className="align-top">
-        <Controller
+        <ReactSelectAllInputController
           control={control}
           name={`couponPaymentMethods.${index}.couponBankBinInfos`}
-          render={({
-            field: { name, value = [], onChange },
-            fieldState: { error }
-          }) => (
-            <>
-              <ReactSelectInput
-                isMulti
-                id={name}
-                options={paymentMethodBankBinInfo}
-                readOnly={!paymentMethodTypeDetails?.isBank}
-                value={value}
-                onChange={onChange}
-              />
-              {error && (
-                <p className="text-danger m-0">
-                  {error?.message ?? 'This field is required'}
-                </p>
-              )}
-            </>
-          )}
+          id={`couponPaymentMethods.${index}.couponBankBinInfos`}
+          readOnly={!paymentMethodTypeDetails?.isBank}
+          options={paymentMethodBankBinInfo}
+          isClearable
         />
       </td>
 
