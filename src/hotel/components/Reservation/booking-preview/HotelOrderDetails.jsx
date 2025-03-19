@@ -23,7 +23,7 @@ export function HotelOrderDetails({ orderDetails = {} }) {
           </tr>
 
           <tr>
-            <td rowSpan={7}>{orderDetails?.product}</td>
+            <td rowSpan={8}>{orderDetails?.product}</td>
             <td>Rack rate ({roomWithLabel})</td>
             <td className="number-field">
               {formatAmount(orderDetails?.totalRackRate) || 'N/A'}
@@ -72,6 +72,13 @@ export function HotelOrderDetails({ orderDetails = {} }) {
             <td>Convenience Fee</td>
             <td className="number-field">
               {formatAmount(orderDetails?.convenienceFee) || 'N/A'}
+            </td>
+          </tr>
+
+          <tr>
+            <td>EMI Fee</td>
+            <td className="number-field">
+              {formatAmount(orderDetails?.emiFee) || 'N/A'}
             </td>
           </tr>
 
