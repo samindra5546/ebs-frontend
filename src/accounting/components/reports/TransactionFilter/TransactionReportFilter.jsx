@@ -83,12 +83,14 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   const initialValues = {
     fromDate: getLastWeekDate(),
     toDate: getCurrentDate(),
-    isPosted: '',
-    postingStatus: '',
+    isPosted: null,
+    postingStatus: null,
     voucherCategoryIds: [],
     userId: null,
-    transactionNo: '',
-    referenceNumber: '',
+    transactionNo: null,
+    bookingCode: null,
+    referenceCode: null,
+    paymentGatewayTrackingId: null,
     dataSource: null
   };
 
@@ -252,9 +254,21 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
     },
     {
       type: 'text',
-      name: 'referenceNumber',
-      label: 'Reference No.',
-      placeholder: 'Enter Reference No.'
+      name: 'bookingCode',
+      label: 'Booking Code',
+      placeholder: 'Enter Booking Code'
+    },
+    {
+      type: 'text',
+      name: 'referenceCode',
+      label: 'Reference Code',
+      placeholder: 'Enter Reference Code'
+    },
+    {
+      type: 'text',
+      name: 'paymentGatewayTrackingId',
+      label: 'Gateway Tracking ID',
+      placeholder: 'Enter Tracking ID'
     },
     {
       type: 'searchableDropdown',

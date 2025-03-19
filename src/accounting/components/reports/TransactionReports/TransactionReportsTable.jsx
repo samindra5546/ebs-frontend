@@ -39,9 +39,19 @@ const TransactionReportsTable = ({
         accessorKey: 'voucherCategoryName'
       },
       {
-        header: 'Reference No',
-        accessorKey: 'referenceNumber',
-        enableSorting: false
+        header: 'Booking Code',
+        accessorKey: 'bookingCode',
+        enableSorting: true
+      },
+      {
+        header: 'Reference Code',
+        accessorKey: 'referenceCode',
+        enableSorting: true
+      },
+      {
+        header: 'Gateway Tracking ID',
+        accessorKey: 'paymentGatewayTrackingId',
+        enableSorting: true
       },
       {
         header: 'Document Date',
@@ -178,7 +188,7 @@ const TransactionReportsTable = ({
 
   const tableactionIcons = [
     {
-      icon: <FaEye color="white" size={16} />, // Edit icon
+      icon: <FaEye color="white" size={16} />,
       handler: (item) => {
         setTransactionId(item?.id);
         setStatus(item?.postingStatus ? 'pv' : 'uv');
