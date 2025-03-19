@@ -1,10 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import { Modal } from 'react-bootstrap';
+import { JsonView } from 'react-json-view-lite';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import copyToClipboard from '../../flight/helpers/copyToClipboard';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 import PaymentTransactionTable from '../components/AdminPanel/PaymentTransactionTable';
 
@@ -14,6 +17,19 @@ const PaymentTransaction = () => {
 
   const [serviceId, setServiceId] = useState('');
   const [status, setStatus] = useState(2);
+  const [isOpenModal, setIsOpenModal] = useState(false);
+  const [transactionLogData, setTransactionLogData] = useState();
+
+  const handleOpenModal = () => setIsOpenModal(true);
+  const handleCloseModal = () => setIsOpenModal(false);
+
+  function getJsonToXMLValue(value) {
+    try {
+      return JSON.parse(decodeURI(value));
+    } catch (_) {
+      return {};
+    }
+  }
 
   //.........getting Transaction Posting Status Data.........//
   const { data: { data: transactionPostingStatusData = [] } = {} } = useQuery([
@@ -103,8 +119,37 @@ const PaymentTransaction = () => {
               size={size}
               setSize={setSize}
               refetch={refetchPaymentTransaction}
+              isOpenModal={isOpenModal}
+              setIsOpenModal={setIsOpenModal}
+              handleOpenModal={handleOpenModal}
+              setTransactionLogData={setTransactionLogData}
             />
           </div>
+
+          <Modal
+            onHide={handleCloseModal}
+            backdrop="static"
+            keyboard={false}
+            centered
+            show={isOpenModal}
+            size="xl">
+            <Modal.Header closeButton>
+              <div className="d-flex w-100 align-items-center justify-content-between me-2">
+                <Modal.Title>Transaction Log Viewer</Modal.Title>
+                <button
+                  title="Click to copy"
+                  onClick={() => copyToClipboard(transactionLogData)}
+                  className="btn btn-primary shadow btn-xs d-flex align-items-center justify-content-center fs-14 gap-2 me-2">
+                  <i className="fa-solid fa-copy mr-1"></i>
+                  <span>Copy Log</span>
+                </button>
+              </div>
+            </Modal.Header>
+
+            <Modal.Body>
+              <JsonView data={getJsonToXMLValue(transactionLogData)} />
+            </Modal.Body>
+          </Modal>
         </div>
       </PermissionWrapper>
     </>
