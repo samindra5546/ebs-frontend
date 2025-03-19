@@ -40,7 +40,7 @@ function PaymentReversalReport() {
     useDownloadExcelCSVFileForFlight();
   const reportDownloadHandler = (downloadType, searchQuery) => {
     downloadExcelCSVFile({
-      apiEndpoint: `/api/Report/GetTicketRefundReportExport?Type=${downloadType}&${searchQuery}`,
+      apiEndpoint: `/api/Report/GetPaymentReversalReportExport?Type=${downloadType}&${searchQuery}`,
       fileName: 'PaymentReversalReport',
       fileType: downloadType,
       requestType: 'GET'
@@ -55,7 +55,7 @@ function PaymentReversalReport() {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/Report/GetTicketRefundReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
+        `/api/Report/GetPaymentReversalReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
       ),
     {
       onError: ({ response }) => {
@@ -213,7 +213,7 @@ function PaymentReversalReport() {
                         <td></td>
                         <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={14}>Booking Info</td>
+                        <td colSpan={9}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
                         <td colSpan={6}>Refund Info</td>
@@ -238,9 +238,7 @@ function PaymentReversalReport() {
                         <th rowSpan={2}>User Email</th>
                         {/* booking info */}
                         <th rowSpan={2}>Booking ID</th>
-                        <th colSpan={3}>Manual Issue</th>
                         <th colSpan={2}>Booking</th>
-                        <th colSpan={2}>Ticket Issue</th>
                         <th rowSpan={2}>Trip Type</th>
                         <th rowSpan={2}>Platform Type</th>
                         <th colSpan={2}>Supplier Info</th>
@@ -267,38 +265,16 @@ function PaymentReversalReport() {
                         <th rowSpan={2}>Passport Number</th>
                         {/* Refund Info */}
                         <th rowSpan={2}>Received Amount</th>
-                        {/* <th rowSpan={2}>Tax</th>
-                        <th rowSpan={2}>Markup</th>
-                        <th rowSpan={2}>Air Fare</th>
-                        <th rowSpan={2}>Dynamic Discount Code</th>
-                        <th rowSpan={2}>Dynamic Discount Amount</th>
-                        <th rowSpan={2}>Coupon Discount Code</th>
-                        <th rowSpan={2}>Coupon Discount Amount</th>
-                        <th rowSpan={2}>Special Coupon Code</th>
-                        <th rowSpan={2}>Special Coupon Amount</th>
-                        <th rowSpan={2}>Total Discount</th> */}
                         <th rowSpan={2}>Service Charges</th>
-                        {/* <th rowSpan={2}>Convenience Fees</th>
-                        <th rowSpan={2}>Refund Penalty</th> */}
                         <th rowSpan={2}>Refund Amount</th>
-                        {/* <th rowSpan={2}>Refund Type</th> */}
                         <th rowSpan={2}>Reservation User</th>
                         <th rowSpan={2}>Reconcile User</th>
                         <th rowSpan={2}>Revenue User</th>
                       </tr>
 
                       <tr>
-                        {/* manual issue */}
                         <th>Date</th>
                         <th>Time</th>
-                        <th>User</th>
-                        {/* booking date & time */}
-                        <th>Date</th>
-                        <th>Time</th>
-                        {/* issue date & time */}
-                        <th>Date</th>
-                        <th>Time</th>
-                        {/* supplier info */}
                         <th>Supplier Name</th>
                         <th>Supplier Type</th>
                         {/* All Departures */}
@@ -353,25 +329,10 @@ function PaymentReversalReport() {
                                   {data?.bookingId}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {reportDateFormatter(data?.postingDate)}
-                                </td>
-                                <td rowSpan={passengerLength[i] + 1}>
-                                  {timeFormatter(data?.postingDate)}
-                                </td>
-                                <td rowSpan={passengerLength[i] + 1}>
-                                  {data?.postingUserName}
-                                </td>
-                                <td rowSpan={passengerLength[i] + 1}>
                                   {reportDateFormatter(data?.bookingDate)}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {timeFormatter(data?.bookingDate)}
-                                </td>
-                                <td rowSpan={passengerLength[i] + 1}>
-                                  {reportDateFormatter(data?.issueDate)}
-                                </td>
-                                <td rowSpan={passengerLength[i] + 1}>
-                                  {timeFormatter(data?.issueDate)}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.tripType}
@@ -452,61 +413,12 @@ function PaymentReversalReport() {
                                     <td className="text-end">
                                       {formatNum(passenger?.receivedAmount)}
                                     </td>
-                                    {/* <td className="text-end">
-                                      {formatNum(passenger?.taxPurchasePrice)}
-                                    </td>
-                                    <td className="text-end">
-                                      {formatNum(passenger?.markupAmount)}
-                                    </td>
-                                    <td className="text-end">
-                                      {formatNum(passenger?.airFare)}
-                                    </td>
-                                    {index === 0 && (
-                                      <td rowSpan={passengerLength?.[i] + 1}>
-                                        {data?.discountCode}
-                                      </td>
-                                    )}
-                                    <td className="text-end">
-                                      {formatNum(passenger?.discountAmount)}
-                                    </td>
-                                    {index === 0 && (
-                                      <td rowSpan={passengerLength?.[i] + 1}>
-                                        {data?.couponCode}
-                                      </td>
-                                    )}
-                                    <td className="text-end">
-                                      {formatNum(passenger?.couponAmount)}
-                                    </td>
-                                    {index === 0 && (
-                                      <td rowSpan={passengerLength?.[i] + 1}>
-                                        {data?.specialCouponCode}
-                                      </td>
-                                    )}
-                                    <td className="text-end">
-                                      {formatNum(
-                                        passenger?.specialCouponAmount
-                                      )}
-                                    </td>
-                                    <td className="text-end">
-                                      {formatNum(passenger?.totalDiscount)}
-                                    </td> */}
                                     <td className="text-end">
                                       {formatNum(passenger?.serviceCharge)}
                                     </td>
-                                    {/* <td className="text-end">
-                                      {formatNum(passenger?.convenienceFees)}
-                                    </td>
-                                    <td className="text-end">
-                                      {formatNum(passenger?.refundPenalty)}
-                                    </td> */}
                                     <td className="text-end">
                                       {formatNum(passenger?.refundAmount)}
                                     </td>
-                                    {/* {index === 0 && (
-                                      <td rowSpan={passengerLength?.[i] + 1}>
-                                        {data?.isVoid ? 'Void' : 'Refund'}
-                                      </td>
-                                    )} */}
                                     {index === 0 && (
                                       <td rowSpan={passengerLength?.[i] + 1}>
                                         {data?.reservationUserName}
@@ -549,10 +461,9 @@ function PaymentReversalReport() {
                                     )}
                                     {index === 0 && (
                                       <td rowSpan={passengerLength?.[i] + 1}>
-                                        {data?.attachmentUrl &&
-                                        data?.attachmentPath ? (
+                                        {data?.paymentAttachment ? (
                                           <a
-                                            href={`${data?.attachmentUrl}/${data?.attachmentPath}`}
+                                            href={`${data?.paymentAttachment}`}
                                             target="_blank"
                                             className="d-flex gap-2 align-items-center"
                                             rel="noreferrer">
