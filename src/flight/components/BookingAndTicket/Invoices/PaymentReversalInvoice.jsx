@@ -10,7 +10,7 @@ import useFlightCreate from '../../../hooks/useFlightCreate';
 import CustomLoading from '../../SharedLayouts/CustomLoading';
 import { notifyError } from '../../SharedLayouts/Toaster';
 
-const PaymentReverselInvoice = ({
+const PaymentReversalInvoice = ({
   invoiceData,
   invoiceId,
   isLoading,
@@ -28,7 +28,7 @@ const PaymentReverselInvoice = ({
     });
 
   const schema = yup.object({
-    remarks: yup.string().required('Remarks is required'),
+    remarks: yup.string().trim().required('Remarks is required'),
     passengersInfo: yup.array().of(
       yup.object({
         serviceCharge: positiveNumberSchema
@@ -333,7 +333,7 @@ const PaymentReverselInvoice = ({
             </table>
           </div>
         </div>
-        <div className="d-flex gap-3 pt-3">
+        <div className="d-flex gap-3">
           <h4>Remarks: </h4>
           <div className="w-100">
             <textarea
@@ -347,7 +347,7 @@ const PaymentReverselInvoice = ({
             )}
           </div>
         </div>
-        <div className="my-4 d-flex justify-content-end">
+        <div className="my-3 d-flex justify-content-end">
           <button
             className="btn btn-primary me-2"
             type="submit"
@@ -361,7 +361,7 @@ const PaymentReverselInvoice = ({
             Reset
           </button>
         </div>
-        <p className="text-danger mt-4">
+        <p className="text-danger">
           * Refund Amount = Customer Receivable Amount - Service Charge
         </p>
       </form>
@@ -371,4 +371,4 @@ const PaymentReverselInvoice = ({
   return <Fragment>{renderRefundInvoice()}</Fragment>;
 };
 
-export default PaymentReverselInvoice;
+export default PaymentReversalInvoice;
