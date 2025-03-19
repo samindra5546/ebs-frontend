@@ -64,6 +64,17 @@ export const DownloadAction = ({ onCLick, label, disabled }) => {
   );
 };
 
+export const ViewBookingCycleAction = ({ onCLick, label, disabled }) => {
+  return (
+    <ActionButton
+      type="view-booking-cycle"
+      label={label}
+      onCLick={onCLick}
+      disabled={disabled}
+    />
+  );
+};
+
 export const ReTrySalesTransactionAction = ({ apiEndpoint, onRefetch }) => {
   if (!apiEndpoint) return null;
 
