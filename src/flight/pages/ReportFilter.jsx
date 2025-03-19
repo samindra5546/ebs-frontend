@@ -14,10 +14,11 @@ import { convertToTitleCase } from '../../utilities/helperUtils';
 
 const ReportFilter = ({
   searchFields = [],
-  reportDonwloadhandler,
+  reportDownloadHandler,
   setApiUrl,
   mutate,
-  isLoading
+  isLoading,
+  isFileDownloading = false
 }) => {
   const { setPage } = useUrlPagination();
 
@@ -60,12 +61,12 @@ const ReportFilter = ({
       .join('&');
 
     if (submitter?.name === 'excel') {
-      reportDonwloadhandler('excel', searchQuery);
+      reportDownloadHandler('excel', searchQuery);
       return;
     }
 
     if (submitter?.name === 'csv') {
-      reportDonwloadhandler('csv', searchQuery);
+      reportDownloadHandler('csv', searchQuery);
       return;
     }
 
@@ -118,19 +119,27 @@ const ReportFilter = ({
               type="submit"
               name="view"
               className="btn btn-primary px-3"
-              disabled={isLoading}>
+              disabled={isLoading || isFileDownloading}>
               <FaEye style={{ fontSize: '17px', marginTop: -3 }} />
               {isLoading ? ' Viewing...' : ' View'}
             </button>
           </PermissionWrapper>
 
           <PermissionWrapper componentCode={FlightComponentCode?.DownloadFile}>
-            <button type="submit" name="excel" className="btn btn-success px-3">
+            <button
+              type="submit"
+              name="excel"
+              className="btn btn-success px-3"
+              disabled={isFileDownloading}>
               <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />{' '}
               Excel
             </button>
 
-            <button type="submit" name="csv" className="btn btn-success px-3">
+            <button
+              type="submit"
+              name="csv"
+              className="btn btn-success px-3"
+              disabled={isFileDownloading}>
               <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
               CSV
             </button>
@@ -138,7 +147,8 @@ const ReportFilter = ({
           <button
             type="button"
             onClick={onFormReset}
-            className="btn btn-danger px-3">
+            className="btn btn-danger px-3"
+            disabled={isFileDownloading}>
             Reset
           </button>
         </div>
@@ -149,7 +159,7 @@ const ReportFilter = ({
 
 ReportFilter.propTypes = {
   searchFields: PropTypes.array,
-  reportDonwloadhandler: PropTypes.func,
+  reportDownloadHandler: PropTypes.func,
   setApiUrl: PropTypes.func
 };
 

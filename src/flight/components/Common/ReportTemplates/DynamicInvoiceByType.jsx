@@ -11,6 +11,12 @@ const TicketRefundInvoiceTemplate = lazy(
       '../../BookingAndTicket/Shared/InvoiceTemplates/TicketRefundInvoiceTemplate'
     )
 );
+const TicketPaymentReverseInvoiceTemplate = lazy(
+  () =>
+    import(
+      '../../BookingAndTicket/Shared/InvoiceTemplates/TicketPaymentReversalInvoiceTemplate'
+    )
+);
 const TicketReIssueInvoiceTemplate = lazy(
   () =>
     import(
@@ -29,6 +35,7 @@ const TicketIssueInvoiceTemplate = lazy(
 // 2	Reissue
 // 3	CreditNote
 // 4	Custom
+// 5	Payment Reversal
 
 const getApiEndpointByType = (type, bookingInvoiceId, bookingId) => {
   switch (type) {
@@ -43,6 +50,9 @@ const getApiEndpointByType = (type, bookingInvoiceId, bookingId) => {
 
     case 4:
       return `/api/AllTicket/GetCustomInvoiceInfoForReport/${bookingInvoiceId}`;
+
+    case 5:
+      return `/api/CustomerReport/GetBookingPaymentReversalInfo?InvoiceId=${bookingInvoiceId}`;
 
     default:
       return '';
@@ -62,6 +72,9 @@ const getInvoiceByType = (type) => {
 
     case 4:
       return CustomInvoice;
+
+    case 5:
+      return TicketPaymentReverseInvoiceTemplate;
 
     default:
       return <div>No Invoice</div>;

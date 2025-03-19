@@ -11,18 +11,27 @@ import CustomLoading from '../flight/components/SharedLayouts/CustomLoading';
 
 const AuthorizedOutlet = () => {
   const { menuToggle } = useContext(ThemeContext);
-  const { userFound, isPasswordUpdatedByUser, isActionValidForUser } =
-    useUserContext();
+  const {
+    userFound,
+    requireUserPasswordUpdate,
+    requireAuthenticatorSetup,
+    isActionValidForUser
+  } = useUserContext();
   const { pathname } = useLocation();
-  const isPathAuthorizedForUser = isActionValidForUser(pathname);
-
-  if (userFound && !isPasswordUpdatedByUser) {
-    return <Navigate to={'/change-default-password'} replace={true} />;
-  }
 
   if (!userFound) {
     return <Navigate to={'/login'} state={{ authSuccessRedirect: pathname }} />;
   }
+
+  if (userFound && requireUserPasswordUpdate) {
+    return <Navigate to={'/force-update-password'} replace={true} />;
+  }
+
+  if (userFound && requireAuthenticatorSetup) {
+    return <Navigate to={'/force-update-authenticator'} replace={true} />;
+  }
+
+  const isPathAuthorizedForUser = isActionValidForUser(pathname);
 
   return (
     <div id="main-wrapper" className={` ${menuToggle ? 'menu-toggle' : ''} `}>

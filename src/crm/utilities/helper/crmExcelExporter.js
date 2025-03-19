@@ -8,7 +8,6 @@ export const crmExcelExporter = async ({ apiEndoint, fileName }) => {
     // API calling
     const response = await mutationToaster(
       crmAPI.get(apiEndoint, {
-        timeout: 3000,
         responseType: 'blob'
       })
     );

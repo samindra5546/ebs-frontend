@@ -1,6 +1,6 @@
 import FileSaver from 'file-saver';
-import crmAPI from '../crmAPI';
 import { toast } from 'react-toastify';
+import crmAPI from '../crmAPI';
 
 export const crmExcelResponseExporter = async ({
   apiEndoint,
@@ -15,7 +15,6 @@ export const crmExcelResponseExporter = async ({
         headers: {
           'Content-Type': 'multipart/form-data'
         },
-        timeout: 3000,
         responseType: 'blob'
       }),
       {

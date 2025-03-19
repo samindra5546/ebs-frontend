@@ -93,57 +93,109 @@ const TicketManualRefund = ({ bookingId = '' }) => {
     createPaymentRefund(payload);
   };
 
-  return (
-    <div className="ticket-manual-refund-container">
-      {invoiceInfoLoading ? (
-        <CustomLoading />
-      ) : (
-        <>
-          <div>
-            <div className="row">
-              <p className="col-md-5 fw-bold">Invoice Code:</p>
-              <p className="col-md-7">{invoiceInfo?.invoiceCode}</p>
+  const renderContent = () => {
+    if (!invoiceInfo?.bookingInvoiceId) {
+      return (
+        <div className="alert alert-warning text-center" role="alert">
+          No Data Found!
+        </div>
+      );
+    }
+
+    if (invoiceInfoLoading) {
+      return <CustomLoading />;
+    }
+
+    return (
+      <>
+        <div>
+          <div className="row">
+            <p className="col-md-5 fw-bold">Invoice Code:</p>
+            <p className="col-md-7">{invoiceInfo?.invoiceCode}</p>
+          </div>
+          <div className="row">
+            <p className="col-md-5 fw-bold">Booking Invoice ID:</p>
+            <p className="col-md-7">{invoiceInfo?.bookingInvoiceId}</p>
+          </div>
+          <div className="row">
+            <p className="col-md-5 fw-bold">Amount:</p>
+            <p className="col-md-7">
+              {invoiceInfo?.amount?.toLocaleString('en-IN') ?? 0}
+            </p>
+          </div>
+        </div>
+
+        <form className="mt-4" onSubmit={handleSubmit(handleRefundSubmit)}>
+          <div className="row mb-2">
+            <div className="col-md-5 fw-bold">
+              <label className="col-form-label" htmlFor="val-paymentMethodId">
+                Payment Mode:<span className="text-danger">&nbsp;*</span>
+              </label>
             </div>
-            <div className="row">
-              <p className="col-md-5 fw-bold">Booking Invoice ID:</p>
-              <p className="col-md-7">{invoiceInfo?.bookingInvoiceId}</p>
-            </div>
-            <div className="row">
-              <p className="col-md-5 fw-bold">Amount:</p>
-              <p className="col-md-7">
-                {invoiceInfo?.amount?.toLocaleString('en-IN') ?? 0}
-              </p>
+            <div className="col-md-7">
+              <Controller
+                control={control}
+                name={'paymentMethodId'}
+                defaultValue={''}
+                render={({ field, fieldState: { error } }) => (
+                  <>
+                    <select
+                      className={`form-select ${
+                        error?.message ? 'border-danger' : ''
+                      }`}
+                      id="val-paymentMethodId"
+                      {...field}>
+                      <option value={''} hidden>
+                        Select one
+                      </option>
+                      {paymentMethodOptions?.map(({ name = '', id = '' }) => (
+                        <option value={id} key={id}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+
+                    {!!error && (
+                      <p className="text-danger m-0">{error?.message}</p>
+                    )}
+                  </>
+                )}
+              />
             </div>
           </div>
 
-          <form className="mt-4" onSubmit={handleSubmit(handleRefundSubmit)}>
+          {paymentMethodTypeDetails?.isCard && (
             <div className="row mb-2">
               <div className="col-md-5 fw-bold">
-                <label className="col-form-label" htmlFor="val-paymentMethodId">
-                  Payment Mode:<span className="text-danger">&nbsp;*</span>
+                <label
+                  className="col-form-label"
+                  htmlFor="val-paymentMethodCardInformationId">
+                  Payment Card:<span className="text-danger">&nbsp;*</span>
                 </label>
               </div>
               <div className="col-md-7">
                 <Controller
                   control={control}
-                  name={'paymentMethodId'}
-                  defaultValue={''}
+                  name={`paymentMethodCardInformationId`}
                   render={({ field, fieldState: { error } }) => (
                     <>
                       <select
                         className={`form-select ${
                           error?.message ? 'border-danger' : ''
                         }`}
-                        id="val-paymentMethodId"
+                        id="val-paymentMethodCardInformationId"
+                        disabled={!paymentMethodTypeDetails?.isCard}
                         {...field}>
                         <option value={''} hidden>
                           Select one
                         </option>
-                        {paymentMethodOptions?.map(({ name = '', id = '' }) => (
-                          <option value={id} key={id}>
-                            {name}
-                          </option>
-                        ))}
+                        {paymentMethodCardOptions?.map(
+                          ({ name = '', id = '' }) => (
+                            <option value={id} key={id}>
+                              {name}
+                            </option>
+                          )
+                        )}
                       </select>
 
                       {!!error && (
@@ -154,131 +206,91 @@ const TicketManualRefund = ({ bookingId = '' }) => {
                 />
               </div>
             </div>
+          )}
 
-            {paymentMethodTypeDetails?.isCard && (
-              <div className="row mb-2">
-                <div className="col-md-5 fw-bold">
-                  <label
-                    className="col-form-label"
-                    htmlFor="val-paymentMethodCardInformationId">
-                    Payment Card:<span className="text-danger">&nbsp;*</span>
-                  </label>
-                </div>
-                <div className="col-md-7">
-                  <Controller
-                    control={control}
-                    name={`paymentMethodCardInformationId`}
-                    render={({ field, fieldState: { error } }) => (
-                      <>
-                        <select
-                          className={`form-select ${
-                            error?.message ? 'border-danger' : ''
-                          }`}
-                          id="val-paymentMethodCardInformationId"
-                          disabled={!paymentMethodTypeDetails?.isCard}
-                          {...field}>
-                          <option value={''} hidden>
-                            Select one
-                          </option>
-                          {paymentMethodCardOptions?.map(
-                            ({ name = '', id = '' }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            )
-                          )}
-                        </select>
+          <div className="row mb-2">
+            <div className="col-md-5 fw-bold">
+              <label className="col-form-label" htmlFor="val-transactionId">
+                Transaction ID:<span className="text-danger">&nbsp;*</span>
+              </label>
+            </div>
+            <div className="col-md-7">
+              <Controller
+                control={control}
+                name={'transactionId'}
+                defaultValue={''}
+                render={({ field, fieldState: { error } }) => (
+                  <>
+                    <input
+                      className={`form-control ${
+                        error?.message ? 'border-danger' : ''
+                      }`}
+                      type="text"
+                      id="val-transactionId"
+                      placeholder="Enter Transaction ID"
+                      {...field}
+                    />
 
-                        {!!error && (
-                          <p className="text-danger m-0">{error?.message}</p>
-                        )}
-                      </>
+                    {!!error && (
+                      <p className="text-danger m-0">{error?.message}</p>
                     )}
-                  />
-                </div>
-              </div>
-            )}
-
-            <div className="row mb-2">
-              <div className="col-md-5 fw-bold">
-                <label className="col-form-label" htmlFor="val-transactionId">
-                  Transaction ID:<span className="text-danger">&nbsp;*</span>
-                </label>
-              </div>
-              <div className="col-md-7">
-                <Controller
-                  control={control}
-                  name={'transactionId'}
-                  defaultValue={''}
-                  render={({ field, fieldState: { error } }) => (
-                    <>
-                      <input
-                        className={`form-control ${
-                          error?.message ? 'border-danger' : ''
-                        }`}
-                        type="text"
-                        id="val-transactionId"
-                        placeholder="Enter Transaction ID"
-                        {...field}
-                      />
-
-                      {!!error && (
-                        <p className="text-danger m-0">{error?.message}</p>
-                      )}
-                    </>
-                  )}
-                />
-              </div>
+                  </>
+                )}
+              />
             </div>
+          </div>
 
-            <div className="row mb-4">
-              <div className="col-md-5 fw-bold">
-                <label className="col-form-label" htmlFor="val-evidence">
-                  Evidence:<span className="text-danger">&nbsp;*</span>
-                </label>
-              </div>
-              <div className="col-md-7">
-                <Controller
-                  control={control}
-                  name={'evidence'}
-                  render={({ field, fieldState: { error } }) => (
-                    <>
-                      <input
-                        className={`form-control ${
-                          error?.message ? 'border-danger' : ''
-                        }`}
-                        type="file"
-                        id="val-evidence"
-                        onChange={(e) => field.onChange(e.target.files[0])}
-                      />
-
-                      {!!error && (
-                        <p className="text-danger m-0">{error?.message}</p>
-                      )}
-                    </>
-                  )}
-                />
-              </div>
+          <div className="row mb-4">
+            <div className="col-md-5 fw-bold">
+              <label className="col-form-label" htmlFor="val-evidence">
+                Evidence:<span className="text-danger">&nbsp;*</span>
+              </label>
             </div>
+            <div className="col-md-7">
+              <Controller
+                control={control}
+                name={'evidence'}
+                render={({ field, fieldState: { error } }) => (
+                  <>
+                    <input
+                      className={`form-control ${
+                        error?.message ? 'border-danger' : ''
+                      }`}
+                      type="file"
+                      id="val-evidence"
+                      onChange={(e) => field.onChange(e.target.files[0])}
+                    />
 
-            <div className="d-flex gap-2 justify-content-center">
-              <button
-                type="submit"
-                className="btn btn-primary"
-                disabled={paymentRefundLoading}>
-                Submit
-              </button>
-              <button
-                type="button"
-                className="btn btn-warning"
-                onClick={() => reset()}>
-                Clear
-              </button>
+                    {!!error && (
+                      <p className="text-danger m-0">{error?.message}</p>
+                    )}
+                  </>
+                )}
+              />
             </div>
-          </form>
-        </>
-      )}
-    </div>
+          </div>
+
+          <div className="d-flex gap-2 justify-content-center">
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={paymentRefundLoading}>
+              Submit
+            </button>
+            <button
+              type="button"
+              className="btn btn-warning"
+              onClick={() => reset()}>
+              Clear
+            </button>
+          </div>
+        </form>
+      </>
+    );
+  };
+
+  return (
+    <div className="ticket-manual-refund-container">{renderContent()}</div>
   );
 };
 

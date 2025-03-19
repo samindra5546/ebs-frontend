@@ -1,8 +1,9 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import {
@@ -17,9 +18,10 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
-import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
+import copyToClipboard from '../helpers/copyToClipboard';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaTime } from '../helpers/utilities';
+import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
 import ReportFilter from './ReportFilter';
 
 function IssueReissueReport() {
@@ -33,12 +35,14 @@ function IssueReissueReport() {
     setClickedRowIndex(idx);
   };
 
-  //download exel/CSV file handler
+  const { downloadExcelCSVFile, isFileDownloading } = useDownloadExcelCSVFileForFlight();
+
   const reportDownloadHandler = (downloadType, searchQuery) => {
-    downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetTicketIssueReissueReportExport?Type=${downloadType}&${searchQuery}`,
-      fileName: 'IssueReissueReport',
-      type: downloadType
+    downloadExcelCSVFile({
+      apiEndpoint: `/api/Report/GetTicketIssueReissueReportExport?Type=${downloadType}&${searchQuery}`,
+      requestType: 'GET',
+      fileType: downloadType,
+      fileName: 'IssueReissueReport'
     });
   };
 
@@ -61,6 +65,26 @@ function IssueReissueReport() {
     }
   );
 
+  // getting invoice type
+  const { data: { data: invoiceType = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForInvoiceTypesFilter'
+  ]);
+
+  // getting flight type
+  const { data: { data: flightType = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForFlightTypes'
+  ]);
+
+  // getting platform type
+  const { data: { data: platformType = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForPlatformTypes'
+  ]);
+
+  // getting supplier
+  const { data: { data: suppliers = [] } = {} } = useQuery([
+    '/api/Supplier/DropdownForSuppliers'
+  ]);
+
   useEffect(() => {
     !!apiUrl && mutate();
   }, [page, size, mutate]);
@@ -76,6 +100,7 @@ function IssueReissueReport() {
   const searchFields = [
     {
       name: 'fromDate',
+      label: 'From Date (Ticket Issue)',
       controller: DatePickerController,
       required: true,
       inputProps: {
@@ -84,6 +109,7 @@ function IssueReissueReport() {
     },
     {
       name: 'toDate',
+      label: "To Date (Ticket Issue)",
       controller: DatePickerController,
       required: true,
       inputProps: {
@@ -91,23 +117,82 @@ function IssueReissueReport() {
       }
     },
     {
-      name: 'bookingId'
-    },
-    {
-      name: 'userId'
-    },
-    {
-      name: 'ticketNumber'
+      name: 'supplierPNR'
     },
     {
       name: 'airlinePNR'
     },
     {
-      name: 'supplierPNR'
+      name: 'bookingId'
+    },
+    {
+      name: 'ticketNumber'
+    },
+    {
+      name: 'userId'
+    },
+    {
+      name: 'supplier',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: suppliers
+      }
+    },
+    {
+      name: 'flightType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: flightType
+      }
+    },
+    {
+      name: 'platformType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: platformType
+      }
+    },
+    {
+      name: 'invoiceType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options:
+          invoiceType?.map((type) => ({
+            id: `${type?.id}`,
+            name: type?.name
+          })) || []
+      }
     }
   ];
 
   const humanReadableBoolean = (value) => (value ? 'Yes' : 'No');
+
+  const customRemarksCol = (value, maxLength = 25) => {
+    if (!value) return;
+
+    const isMaxLength = value?.length > maxLength;
+    const displayText = isMaxLength
+      ? `${value?.slice(0, maxLength)}...`
+      : value;
+
+    return (
+      <div
+        className="d-flex align-items-center justify-content-between gap-2"
+        title={value}>
+        <span>{displayText}</span>
+        <button
+          title="Click to copy"
+          onClick={() => copyToClipboard(value)}
+          className="btn btn-primary shadow btn-xs sharp me-1">
+          <i className="fa-solid fa-copy"></i>
+        </button>
+      </div>
+    );
+  };
 
   return (
     <Fragment>
@@ -124,10 +209,11 @@ function IssueReissueReport() {
               <div className="card-body">
                 <ReportFilter
                   searchFields={searchFields}
-                  reportDonwloadhandler={reportDownloadHandler}
+                  reportDownloadHandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
+                  isFileDownloading={isFileDownloading}
                 />
               </div>
               {/* new filter end  */}
@@ -145,9 +231,9 @@ function IssueReissueReport() {
                           fontWeight: 'bold'
                         }}>
                         <td></td>
-                        <td colSpan={2}>Invoice Info</td>
+                        <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={27}>Booking Info</td>
+                        <td colSpan={28}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
                         <td colSpan={17}>Purchase Info</td>
@@ -165,6 +251,7 @@ function IssueReissueReport() {
                         {/* sales details */}
                         <th rowSpan={2}>Invoice ID</th>
                         <th rowSpan={2}>Invoice Type</th>
+                        <th rowSpan={2}>Remarks</th>
                         {/* user info */}
                         <th rowSpan={2}>User ID</th>
                         <th rowSpan={2}>User Name</th>
@@ -176,6 +263,7 @@ function IssueReissueReport() {
                         <th colSpan={2}>Booking</th>
                         <th colSpan={2}>Ticket Issue</th>
                         <th rowSpan={2}>Trip Type</th>
+                        <th rowSpan={2}>Platform Type</th>
                         <th colSpan={2}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
                         <th rowSpan={2}>Airline PNR</th>
@@ -304,6 +392,9 @@ function IssueReissueReport() {
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.invoiceType}
                                 </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {customRemarksCol(data?.remarks || '')}
+                                </td>
                                 {/* user-info */}
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.userId}
@@ -344,6 +435,9 @@ function IssueReissueReport() {
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.tripType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.platformType}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.supplierName}
@@ -654,7 +748,7 @@ function IssueReissueReport() {
                                     </td>
                                     {/* emi charge */}
                                     <td className="text-end">
-                                      {formatNum(passenger?.emiCharge)}
+                                      {formatNum(passenger?.emiCustomerChargeAmount)}
                                     </td>
                                     {/* sales amount */}
                                     <td className="text-end">
@@ -669,7 +763,10 @@ function IssueReissueReport() {
                                     {/* transaction date */}
                                     {index === 0 && (
                                       <td rowSpan={passengerLength?.[i] + 1}>
-                                        {prettyDateTime(data?.paymentDate, true)}
+                                        {prettyDateTime(
+                                          data?.paymentDate,
+                                          true
+                                        )}
                                       </td>
                                     )}
                                     {/* gateway */}

@@ -1,9 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import React, { useEffect, useState } from 'react';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import * as yup from 'yup';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -11,10 +12,20 @@ import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
 import { dateFormatter } from '../../utilities/dateFormatter';
+import { validateEmail } from '../../utilities/validationUtils';
 import B2CUserUpdateModal from '../components/AdminPanel/B2CUser/B2CUserUpdateModal';
-import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
+import adminPanelAPI from '../helpers/adminPanelAPI';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useDownloadExcelCSVFileForAdmin from '../hooks/useDownloadExcelCSVFileForAdmin';
+
+const schema = yup
+  .object()
+  .shape({
+    email: validateEmail().notRequired()
+  })
+  .required();
 
 export default function B2CUserList() {
   // #region defination
@@ -209,28 +220,44 @@ export default function B2CUserList() {
   ]);
 
   const {
-    data: { data: b2cUsersList = {} } = {},
+    data: { data: { data: b2cUsersList = {} } = {} } = {},
+    mutate,
     isLoading: b2cUsersListLoading,
     refetch: b2cUsersListRefetch
-  } = useQuery([
-    `/api/B2CUser/B2CUserGetAll?PageNumber=${page}&PageSize=${size}&${queryFilters}`
-  ]);
+  } = useMutation(
+    () =>
+      adminPanelAPI.get(
+        `/api/B2CUser/B2CUserGetAll?PageNumber=${page}&PageSize=${size}&${queryFilters}`
+      ),
+    {
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  useEffect(() => mutate(), [page, size, queryFilters]);
   // #endregion
 
-  //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  //download excel/CSV file handler
+  const { isFileDownloading, downloadExcelCSVFile } =
+    useDownloadExcelCSVFileForAdmin();
+
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
     keyValuePairs.forEach((pair) => {
       const [key, value] = pair.split('=');
-      resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
+      resultObject[key] = value;
     });
 
-    adminDownloadExelCsvFilePost({
+    downloadExcelCSVFile({
       payload: { ...resultObject, type: downloadType },
-      apiEndoint: '/api/Report/GetB2CUserListReportNExport',
+      apiEndpoint: '/api/Report/GetB2CUserListReportNExport',
       fileName: 'B2CUserReport',
-      type: downloadType
+      fileType: downloadType
     });
   };
 
@@ -327,7 +354,10 @@ export default function B2CUserList() {
             searchFields={searchFields}
             setQueryFilters={setQueryFilters}
             submitActionButtons={submitActionButtons}
-            reportDonwloadhandler={reportDonwloadhandler}
+            reportDownloadHandler={reportDownloadHandler}
+            validationSchema={schema}
+            mutate={mutate}
+            disableButtons={isFileDownloading}
           />
         </div>
         <PermissionWrapper componentCode={AdminComponentCode.View}>

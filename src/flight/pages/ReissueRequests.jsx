@@ -1,10 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import React, { Fragment, useEffect, useState } from 'react';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import AdvanceFilter from '../components/Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import ReissueRequestsTable from '../components/Flight/ReissueRequestsTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { notifyError } from '../components/SharedLayouts/Toaster';
+import flightAPI from '../helpers/flightAPI';
 
 const ReissueRequests = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
@@ -18,18 +20,34 @@ const ReissueRequests = () => {
 
   //getting all  data
   const {
+    mutate,
     isLoading: allReissueRequestsLoading,
-    data: { data: allReissueRequestsData = {} } = {}
-  } = useQuery(
-    [
-      `/api/ReIssueRequest/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
-    ],
+    data: { data: { data: allReissueRequestsData = {} } = {} } = {}
+  } = useMutation(
+    () =>
+      flightAPI.get(
+        `/api/ReIssueRequest/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      ),
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
       }
     }
   );
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      mutate();
+    }, 100);
+
+    return () => clearTimeout(timeout);
+  }, [page, size, advanceSearchQuery]);
+
   return (
     <Fragment>
       <PageTitle activeMenu="Re-Issue Requests" motherMenu="Action Center" />
@@ -50,6 +68,7 @@ const ReissueRequests = () => {
               <AdvanceFilter
                 show={show}
                 setAdvanceSearchQuery={setAdvanceSearchQuery}
+                mutate={mutate}
               />
               <ReissueRequestsTable
                 allReissueRequestsData={allReissueRequestsData}

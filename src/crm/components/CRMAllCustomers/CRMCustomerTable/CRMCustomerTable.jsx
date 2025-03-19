@@ -24,17 +24,6 @@ const CRMCustomerTable = ({ data, dataLoading, page, size }) => {
       headerName: <>Customer ID</>
     },
     {
-      field: 'signUpDate',
-      headerClasses: 'w-10',
-      headerName: <>Sign Up Date</>,
-      renderCell: ({ value }) => (
-        <>
-          {dateFormatter(value)} <span> - </span>
-          {timeFormatter(value)}
-        </>
-      )
-    },
-    {
       field: 'customerName',
       headerName: <>Customer Name</>
     },
@@ -45,6 +34,17 @@ const CRMCustomerTable = ({ data, dataLoading, page, size }) => {
     {
       field: 'phone',
       headerName: <>Phone Number</>
+    },
+    {
+      field: 'signUpDate',
+      headerClasses: 'w-10',
+      headerName: <>Sign Up Date</>,
+      renderCell: ({ value }) => (
+        <>
+          {dateFormatter(value)} <span> - </span>
+          {timeFormatter(value)}
+        </>
+      )
     },
     {
       field: 'lastActiveDate',

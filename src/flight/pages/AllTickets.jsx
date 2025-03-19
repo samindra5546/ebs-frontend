@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -16,6 +16,8 @@ import AdvanceFilterIcon from '../components/Common/AdvanceFilter/AdvanceFilterI
 import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { notifyError } from '../components/SharedLayouts/Toaster';
+import flightAPI from '../helpers/flightAPI';
 
 const AllTickets = () => {
   const { page, size } = useUrlPagination();
@@ -27,9 +29,31 @@ const AllTickets = () => {
   const [advanceSearchQuery, setAdvanceSearchQuery] = useState('');
 
   // get all tickets data
-  const { data: allTickets, isLoading: allTicketsLoading } = useQuery([
-    `/api/AllTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
-  ]);
+  const {
+    mutate,
+    data: { data: allTickets = {} } = {},
+    isLoading: allTicketsLoading
+  } = useMutation(
+    () =>
+      flightAPI.get(
+        `/api/AllTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      ),
+    {
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      mutate();
+    }, 100);
+
+    return () => clearTimeout(timeout);
+  }, [page, size, advanceSearchQuery]);
 
   const columns = [
     {
@@ -206,6 +230,7 @@ const AllTickets = () => {
             <AdvanceFilter
               show={show}
               setAdvanceSearchQuery={setAdvanceSearchQuery}
+              mutate={mutate}
             />
             <CustomTable
               columns={columns}
