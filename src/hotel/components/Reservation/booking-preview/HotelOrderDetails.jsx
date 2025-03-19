@@ -10,6 +10,18 @@ export function HotelOrderDetails({ orderDetails = {} }) {
       listSize: orderDetails.noOfRooms
     });
 
+  const showEmiFee =
+    (orderDetails?.emiFee != null || orderDetails?.emiFee != undefined) &&
+    orderDetails?.emiMonth;
+
+  const emiMonthString =
+    orderDetails?.emiMonth +
+    ' ' +
+    pluralizeText({
+      baseText: 'month',
+      listSize: orderDetails?.emiMonth
+    });
+
   return (
     <div className="table-responsive preview-table">
       <table className="table table-borderless table-information">
@@ -23,7 +35,7 @@ export function HotelOrderDetails({ orderDetails = {} }) {
           </tr>
 
           <tr>
-            <td rowSpan={8}>{orderDetails?.product}</td>
+            <td rowSpan={showEmiFee ? 8 : 7}>{orderDetails?.product}</td>
             <td>Rack rate ({roomWithLabel})</td>
             <td className="number-field">
               {formatAmount(orderDetails?.totalRackRate) || 'N/A'}
@@ -69,18 +81,22 @@ export function HotelOrderDetails({ orderDetails = {} }) {
           </tr>
 
           <tr>
-            <td>Convenience Fee</td>
+            <td>Convenience Fees</td>
             <td className="number-field">
               {formatAmount(orderDetails?.convenienceFee) || 'N/A'}
             </td>
           </tr>
 
-          <tr>
-            <td>EMI Fee</td>
-            <td className="number-field">
-              {formatAmount(orderDetails?.emiFee) || 'N/A'}
-            </td>
-          </tr>
+          {showEmiFee && (
+            <tr>
+              <td>EMI Fees ({emiMonthString})</td>
+              <td className="number-field">
+                {orderDetails?.emiFee == 0
+                  ? 0
+                  : formatAmount(orderDetails?.emiFee)}
+              </td>
+            </tr>
+          )}
 
           <tr>
             <td className="fw-bold">Grand Total</td>

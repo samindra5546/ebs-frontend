@@ -127,7 +127,8 @@ function bookingDetailsDTO({ data }) {
     couponCode: priceSummary?.hotDealsCode,
     couponDiscountAmount: priceSummary?.hotDealsAmount,
     convenienceFee: priceSummary?.convenienceFee,
-    emiFee: priceSummary?.emiFee,
+    emiFee: priceSummary?.customerEmiChargedAmount,
+    emiMonth: priceSummary?.emiTenureInMonths,
     grandTotal: priceSummary?.grandTotal,
     currencyCode: priceSummary?.currencyCode
   };
