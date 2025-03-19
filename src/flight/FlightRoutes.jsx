@@ -44,12 +44,16 @@ const RefundApprovalQueue = lazy(
 );
 const IssueReissueReport = lazy(() => import('./pages/IssueReissueReport.jsx'));
 const TicketRefundReport = lazy(() => import('./pages/TicketRefundReport.jsx'));
+const PaymentReversalReport = lazy(
+  () => import('./pages/PaymentReversalReport.jsx')
+);
 const ReissueReport = lazy(() => import('./pages/ReissueReport.jsx'));
 const TicketModeration = lazy(() => import('./pages/TicketModeration.jsx'));
 const PendingManualTicket = lazy(
   () => import('./pages/PendingManualTicket.jsx')
 );
 const VoidTickets = lazy(() => import('./pages/VoidTickets.jsx'));
+const PaymentReversal = lazy(() => import('./pages/PaymentReversal.jsx'));
 const RefundedTickets = lazy(() => import('./pages/RefundedTickets.jsx'));
 const CancelledTickets = lazy(() => import('./pages/CancelledTickets.jsx'));
 const InvalidTickets = lazy(() => import('./pages/InvalidTickets.jsx'));
@@ -224,6 +228,10 @@ const FlightRoutes = [
     element: <VoidTickets />
   },
   {
+    path: 'payment-reversal',
+    element: <PaymentReversal />
+  },
+  {
     path: 'cancelled-bookings',
     element: <CancelledBookings />
   },
@@ -262,6 +270,10 @@ const FlightRoutes = [
   {
     path: 'ticket-refund-report',
     element: <TicketRefundReport />
+  },
+  {
+    path: 'payment-reversal-report',
+    element: <PaymentReversalReport />
   },
   {
     path: 'issue-reissue-report',
