@@ -5,7 +5,11 @@ import { BookingDetailsContent } from '../../Reservation/Extranet/HotelBookingDe
 import { useState } from 'react';
 import { HotelRefundApprovedModal } from './HotelRefundApprovalModal';
 import { HotelRefundCancelModal } from './HotelRefundCancelModal';
-import { REFUND_ACTION_BUTTONS_LABEL } from '../../../constants/constants';
+import {
+  HOTEL_REFUND_STATUS,
+  REFUND_ACTION_BUTTONS_LABEL
+} from '../../../constants/constants';
+import { HotelBookingCycle } from '../../booking-cycle/BookingCycle';
 
 const HotelRefundApprovalQueue = () => {
   const { id } = useParams();
@@ -17,10 +21,13 @@ const HotelRefundApprovalQueue = () => {
   const [showApprovedModal, setShowApprovedModal] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
 
-  const { data: bookingDetailsData, isFetching: isBookingDetailsDataFetching } =
-    useGetQuery(['bookingDetailsData', id], `/bookings/${id}`, {
-      enabled: !!id
-    });
+  const {
+    data: bookingDetailsData,
+    isFetching: isBookingDetailsDataFetching,
+    refetch
+  } = useGetQuery(['bookingDetailsData', id], `/bookings/${id}`, {
+    enabled: !!id
+  });
 
   function handleOpenApprovedModal() {
     setShowApprovedModal(true);
@@ -38,6 +45,12 @@ const HotelRefundApprovalQueue = () => {
     setShowCancelModal(false);
   }
 
+  const refundStatus = bookingDetailsData?.refundStatus;
+
+  const disabledAction =
+    refundStatus === HOTEL_REFUND_STATUS.IN_PROGRESS ||
+    refundStatus === HOTEL_REFUND_STATUS.CANCELLED;
+
   return (
     <>
       <PageTitle
@@ -46,6 +59,8 @@ const HotelRefundApprovalQueue = () => {
         isBack
       />
 
+      {id && <HotelBookingCycle bookingId={id} />}
+
       <div className="card">
         <div className="card-body">
           <BookingDetailsContent
@@ -53,10 +68,16 @@ const HotelRefundApprovalQueue = () => {
             isLoading={isBookingDetailsDataFetching}
             refundAction={
               <div className="my-3 d-flex justify-content-center gap-3 custom-button flex-wrap">
-                <button className="btn" onClick={handleOpenApprovedModal}>
+                <button
+                  className="btn"
+                  disabled={disabledAction}
+                  onClick={handleOpenApprovedModal}>
                   {REFUND_ACTION_BUTTONS_LABEL?.markAsRefundable}
                 </button>
-                <button className="btn" onClick={handleOpenCancelModal}>
+                <button
+                  className="btn"
+                  disabled={disabledAction}
+                  onClick={handleOpenCancelModal}>
                   {REFUND_ACTION_BUTTONS_LABEL?.cancel}
                 </button>
               </div>
@@ -70,6 +91,7 @@ const HotelRefundApprovalQueue = () => {
           id={id}
           onClose={handleCloseApprovedModal}
           showModal={showApprovedModal}
+          refetch={refetch}
         />
       )}
 
@@ -78,6 +100,7 @@ const HotelRefundApprovalQueue = () => {
           id={id}
           showModal={showCancelModal}
           onClose={handleCloseCancelModal}
+          refetch={refetch}
         />
       )}
     </>

@@ -13,7 +13,12 @@ import {
 import { HOTEL_REFUND_API_ENDPOINTS } from '../../../constants/constants';
 import Loader from '../../../../flight/components/SharedLayouts/Loader';
 
-export const HotelRefundApprovedModal = ({ showModal, onClose, id }) => {
+export const HotelRefundApprovedModal = ({
+  showModal,
+  onClose,
+  id,
+  refetch
+}) => {
   const { data: refundDetails, isFetching: isLoading } = useGetQuery(
     ['refundDetails', id],
     `refund/details/${id}`,
@@ -29,12 +34,19 @@ export const HotelRefundApprovedModal = ({ showModal, onClose, id }) => {
         isLoading={isLoading}
         onClose={onClose}
         refundDetails={refundDetails}
+        refetch={refetch}
       />
     </CustomModal>
   );
 };
 
-function RefundDetailsContent({ isLoading, refundDetails, id, onClose }) {
+function RefundDetailsContent({
+  isLoading,
+  refundDetails,
+  id,
+  onClose,
+  refetch
+}) {
   const { mutateAsync } = usePostMutation(HOTEL_REFUND_API_ENDPOINTS.refunded);
 
   const { control, handleSubmit, reset } = useHookForm({
@@ -56,6 +68,11 @@ function RefundDetailsContent({ isLoading, refundDetails, id, onClose }) {
     formData.append('attachment', data?.attachment || null);
 
     await mutateAsync(formData);
+
+    if (refetch) {
+      refetch();
+    }
+
     reset();
     onClose();
   };
@@ -175,7 +192,10 @@ function RefundDetailsContent({ isLoading, refundDetails, id, onClose }) {
 }
 
 const HotelInitiateRefundFormSchema = yup.object({
-  remarks: yup.string().required('Remarks is required'),
+  remarks: yup
+    .string()
+    .max(100, 'Remarks must not exceed 100 characters')
+    .required('Remarks is required'),
   attachment: yup
     .mixed()
     .test(

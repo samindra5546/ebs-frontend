@@ -4,7 +4,11 @@ import { useGetQuery } from '../../../../shared/api/Mutations';
 import { BookingDetailsContent } from '../../Reservation/Extranet/HotelBookingDetailsModal';
 import { useState } from 'react';
 import { HotelPendingManualRefundModal } from './HotelPendingManualRefundModal';
-import { REFUND_ACTION_BUTTONS_LABEL } from '../../../constants/constants';
+import {
+  HOTEL_REFUND_STATUS,
+  REFUND_ACTION_BUTTONS_LABEL
+} from '../../../constants/constants';
+import { HotelBookingCycle } from '../../booking-cycle/BookingCycle';
 
 const HotelPendingManualRefund = () => {
   const { id } = useParams();
@@ -15,10 +19,13 @@ const HotelPendingManualRefund = () => {
 
   const [showApprovedModal, setShowApprovedModal] = useState(false);
 
-  const { data: bookingDetailsData, isFetching: isBookingDetailsDataFetching } =
-    useGetQuery(['bookingDetailsData', id], `/bookings/${id}`, {
-      enabled: !!id
-    });
+  const {
+    data: bookingDetailsData,
+    isFetching: isBookingDetailsDataFetching,
+    refetch
+  } = useGetQuery(['bookingDetailsData', id], `/bookings/${id}`, {
+    enabled: !!id
+  });
 
   function handleOpenApprovedModal() {
     setShowApprovedModal(true);
@@ -28,6 +35,9 @@ const HotelPendingManualRefund = () => {
     setShowApprovedModal(false);
   }
 
+  const disabledAction =
+    bookingDetailsData?.refundStatus === HOTEL_REFUND_STATUS.APPROVED;
+
   return (
     <>
       <PageTitle
@@ -36,6 +46,8 @@ const HotelPendingManualRefund = () => {
         isBack
       />
 
+      {id && <HotelBookingCycle bookingId={id} />}
+
       <div className="card">
         <div className="card-body">
           <BookingDetailsContent
@@ -43,7 +55,10 @@ const HotelPendingManualRefund = () => {
             isLoading={isBookingDetailsDataFetching}
             refundAction={
               <div className="my-3 d-flex justify-content-center gap-3 custom-button flex-wrap">
-                <button className="btn" onClick={handleOpenApprovedModal}>
+                <button
+                  className="btn"
+                  disabled={disabledAction}
+                  onClick={handleOpenApprovedModal}>
                   {REFUND_ACTION_BUTTONS_LABEL?.approve}
                 </button>
               </div>
@@ -57,6 +72,7 @@ const HotelPendingManualRefund = () => {
           id={id}
           onClose={handleCloseApprovedModal}
           showModal={showApprovedModal}
+          refetch={refetch}
         />
       )}
     </>

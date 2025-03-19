@@ -60,12 +60,17 @@ const ACTION_BTN_INIT_DATA = {
   refund: {
     label: 'Refund',
     iconClass: 'fas fa-retweet',
-    btnClass: 'btn-primary'
+    btnClass: 'btn-info'
   },
   'retry-sales-transaction': {
-    label: 'Re Try Transaction',
-    iconClass: 'fas fa-sync',
-    btnClass: 'btn-primary'
+    label: 'Retry Transaction',
+    iconClass: 'fas fa-undo',
+    btnClass: 'btn-danger'
+  },
+  'view-booking-cycle': {
+    label: 'View Booking Cycle',
+    iconClass: 'fas fa-list-alt',
+    btnClass: 'btn-info'
   }
 };
 
