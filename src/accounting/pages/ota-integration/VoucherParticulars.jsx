@@ -323,7 +323,7 @@ const VoucherParticulars = () => {
                                 labelKey: field?.dataLabel,
                                 valueKey: field?.dataValue,
                                 options: field?.options,
-                                onChangeHandler: (data) => console.log(data),
+                                // onChangeHandler: (data) => console.log(data),
                                 isClearable: true
                               })}
                             />

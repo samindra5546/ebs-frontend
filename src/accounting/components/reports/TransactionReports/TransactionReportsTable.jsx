@@ -5,6 +5,7 @@ import { FaEye } from 'react-icons/fa';
 
 import amountFormatter from '../../../utils/other-text';
 import SortingCommonTable from '../../common/SortingCommonTable';
+import st from './TransactionReportsTable.module.css';
 
 const TransactionReportsTable = ({
   data,
@@ -33,6 +34,25 @@ const TransactionReportsTable = ({
         header: 'Document Number',
         accessorKey: 'documentNumber',
         enableSorting: true
+      },
+      {
+        header: 'Narration',
+        accessorKey: 'genParticular',
+        enableSorting: true,
+        cell: ({ getValue }) => (
+          <>
+            {getValue()?.length > 30 ? (
+              <div className={`${st['change-opacity']}`}>
+                {getValue()?.substring(0, 30) + '. . .'}
+                <div className={`${st['subject-tooltip']}`}>
+                  <span>{getValue()}</span>
+                </div>
+              </div>
+            ) : (
+              getValue()
+            )}
+          </>
+        )
       },
       {
         header: 'Document Type',
