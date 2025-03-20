@@ -187,6 +187,7 @@ const GenericEntry = () => {
                   setSize={setSize}
                   totalPages={data?.data?.totalPages}
                   isLoading={isLoading && tableName}
+                  headerWrap={false}
                 />
               ) : (
                 <UnauthorizedError />

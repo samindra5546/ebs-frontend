@@ -22,7 +22,8 @@ const SortingCommonTable = ({
   size,
   setSize,
   totalPages,
-  isLoading
+  isLoading,
+  headerWrap = true
 }) => {
   function CActionButton({ action, index, item }) {
     return (
@@ -84,7 +85,11 @@ const SortingCommonTable = ({
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   return (
-                    <th scope="col" key={header.id} colSpan={header.colSpan}>
+                    <th
+                      scope="col"
+                      key={header.id}
+                      colSpan={header.colSpan}
+                      className={headerWrap ? 'text-wrap' : ''}>
                       {header.isPlaceholder ? null : (
                         <div
                           onClick={header.column.getToggleSortingHandler()}
