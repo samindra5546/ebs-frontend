@@ -43,11 +43,7 @@ export const Dashboard = () => {
   const { data: bookingSummaryData, isLoading: isLoadingBookingSummary } =
     useGetQuery(
       ['bookingSummaryData', queryData?.fromDate, queryData?.toDate],
-      `/dashboard/bookingSummary`,
-      {
-        fromDate: queryData?.fromDate ?? '',
-        toDate: queryData?.toDate ?? ''
-      }
+      `/dashboard/bookingSummary?fromDate=${queryData?.fromDate}&toDate=${queryData?.toDate}`
     );
 
   return (
@@ -91,7 +87,7 @@ export const Dashboard = () => {
                 <div className="d-flex justify-content-center align-items-center">
                   <span
                     className="shadow-sm p-3 rounded"
-                    style={{ backgroundColor: '#E6FAEE' }}>
+                    style={{ backgroundColor: 'rgba(31, 152, 84, 0.1)' }}>
                     <LuCalendarCheck color="#1F9854" size={25} />
                   </span>
                 </div>
@@ -109,7 +105,9 @@ export const Dashboard = () => {
             <Card.Body>
               <div className="d-flex align-items-center gap-3">
                 <div className="d-flex justify-content-center align-items-center">
-                  <span className="shadow-sm p-3 bg-white rounded">
+                  <span
+                    className="shadow-sm p-3 rounded"
+                    style={{ backgroundColor: 'rgba(255, 98, 41, 0.1)' }}>
                     <LuCalendarX color="#FF6229" size={25} />
                   </span>
                 </div>
@@ -129,7 +127,9 @@ export const Dashboard = () => {
             <Card.Body>
               <div className="d-flex align-items-center gap-3">
                 <div className="d-flex justify-content-center align-items-center">
-                  <span className="shadow-sm p-3 bg-white rounded">
+                  <span
+                    className="shadow-sm p-3 rounded"
+                    style={{ backgroundColor: 'rgba(229, 16, 46, 0.1)' }}>
                     <LuCalendarX color="#E5102E" size={25} />
                   </span>
                 </div>
@@ -149,7 +149,9 @@ export const Dashboard = () => {
             <Card.Body>
               <div className="d-flex align-items-center gap-3">
                 <div className="d-flex justify-content-center align-items-center">
-                  <span className="shadow-sm p-3 bg-white rounded">
+                  <span
+                    className="shadow-sm p-3 rounded"
+                    style={{ backgroundColor: 'rgba(13, 110, 253, 0.1)' }}>
                     <LuCalendarCheck color="#0d6efd" size={25} />
                   </span>
                 </div>
