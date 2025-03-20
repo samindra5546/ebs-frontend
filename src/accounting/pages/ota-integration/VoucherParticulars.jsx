@@ -188,11 +188,18 @@ const VoucherParticulars = () => {
     }
   };
 
+  const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
+  const postingKeyCategoryTypes =
+    ReconGLForDD?.data?.map((pk) => ({
+      name: pk?.name,
+      id: pk?.id
+    })) || [];
+
   const searchFields = [
     {
       label: 'Particular Type',
       name: 'particularType',
-      type: 'dropdown',
+      type: 'searchableDropdown',
       placeholder: 'Select An Option',
       dataLabel: 'name',
       dataValue: 'id',
@@ -289,7 +296,7 @@ const VoucherParticulars = () => {
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
-                    <h3>Add Voucher Particular</h3>
+                    <h3>{isUpdating ? 'Update' : 'Add'} Voucher Particular</h3>
                     <div
                       onClick={modalClose}
                       className={styles.hoverEffectPointer}>
@@ -387,25 +394,6 @@ const VoucherParticulars = () => {
     </>
   );
 };
-
-const postingKeyCategoryTypes = [
-  {
-    name: 'Vendor',
-    id: 1
-  },
-  {
-    name: 'Customer',
-    id: 2
-  },
-  {
-    name: 'Bank',
-    id: 3
-  },
-  {
-    name: 'GL',
-    id: 4
-  }
-];
 
 export default VoucherParticulars;
 

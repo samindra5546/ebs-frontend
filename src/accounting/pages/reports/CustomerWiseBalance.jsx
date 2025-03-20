@@ -199,9 +199,14 @@ const CustomerWiseBalance = () => {
       { label: 'Agency Code', key: 'agencyCode', value: '' }
     ];
 
+    // const filteredGrandTotal =
+    //   apiData?.grandTotalBalance?.filter(
+    //     (item) => Math.abs(parseFloat(item?.balance)) > 0
+    //   ) || [];
+
     const filteredGrandTotal =
-      apiData?.grandTotalBalance?.filter(
-        (item) => Math.abs(parseFloat(item?.balance)) > 0
+      apiData?.grandTotalBalance?.filter((item) =>
+        params?.indicatorIds?.find((id) => id === item?.glIndicatorId)
       ) || [];
 
     const grandTotalKeys = filteredGrandTotal.map((item) =>
