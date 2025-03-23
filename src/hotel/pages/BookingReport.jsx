@@ -204,12 +204,6 @@ const BookingReport = () => {
         columns: [
           columnHelper.accessor('hotelName', {
             header: 'Hotel Name'
-          }),
-          columnHelper.accessor('hotelLocation', {
-            header: 'Hotel Location'
-          }),
-          columnHelper.accessor('hotelCountry', {
-            header: 'Hotel Country'
           })
         ]
       }),
@@ -268,19 +262,19 @@ const BookingReport = () => {
           columnHelper.accessor('baseRackRate', {
             header: 'Base Rack Rate'
           }),
-          columnHelper.accessor('totalHotelDiscount', {
+          columnHelper.accessor('hotelDiscount', {
             header: 'Hotel Discount'
           }),
           columnHelper.accessor('baseBarRate', {
             header: 'Base Bar Rate'
           }),
-          columnHelper.accessor('totalBaseRate', {
+          columnHelper.accessor('totalBaseBar', {
             header: 'Total Base Rate'
           }),
-          columnHelper.accessor('totalTaxAndFees', {
+          columnHelper.accessor('taxAndFees', {
             header: 'Tax & Fees'
           }),
-          columnHelper.accessor('totalBarRate', {
+          columnHelper.accessor('totalBar', {
             header: 'Total Bar Rate'
           }),
           columnHelper.accessor('markupPercentage', {
@@ -310,7 +304,7 @@ const BookingReport = () => {
           columnHelper.accessor('appliedCouponAmount', {
             header: 'Applied Coupon Amount'
           }),
-          columnHelper.accessor('subtotal', {
+          columnHelper.accessor('subTotal', {
             header: 'Sub Total'
           }),
           columnHelper.accessor('convenienceFeePercentage', {
@@ -330,7 +324,7 @@ const BookingReport = () => {
       columnHelper.group({
         header: 'Hotel Purchase Price Information',
         columns: [
-          columnHelper.accessor('totalBarRate', {
+          columnHelper.accessor('totalBar', {
             header: 'Total Bar'
           }),
           columnHelper.accessor('supplierCommissionPercentage', {
@@ -339,7 +333,7 @@ const BookingReport = () => {
           columnHelper.accessor('supplierCommissionAmount', {
             header: 'Supplier Commission Amount'
           }),
-          columnHelper.accessor('hotelPurchasePrice', {
+          columnHelper.accessor('purchaseAmount', {
             header: 'Hotel Purchase Price'
           })
         ]
@@ -351,7 +345,7 @@ const BookingReport = () => {
       columnHelper.group({
         header: 'Profit/Loss',
         columns: [
-          columnHelper.accessor('netProfitOrLoss', {
+          columnHelper.accessor('grossProfitOrLoss', {
             header: 'Net Profit/Loss'
           })
         ]
