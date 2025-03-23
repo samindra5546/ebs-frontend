@@ -1,42 +1,50 @@
+import Loader from '../../../../flight/components/SharedLayouts/Loader';
 import CustomModal from '../../../../shared/components/CustomModal';
 import { HotelBookingPreview } from '../booking-preview/HotelBookingPreview';
 
 export const HotelBookingDetailsModal = ({
   showBookingDetailsModal,
   onCloseBookingDetailsModal,
-  bookingDetailsData
+  bookingDetailsData,
+  isLoading
 }) => {
-  if (!bookingDetailsData) {
-    return null;
-  }
-
-  const {
-    bookingInfo,
-    customerInfo,
-    hotelInfo,
-    roomInfo,
-    priceSummaryInfo,
-    paymentDetailsInfo,
-    cancellationPolicies
-  } = bookingDetailsDTO({ data: bookingDetailsData });
-
   return (
     <CustomModal
       title="Booking details"
       showModal={showBookingDetailsModal}
       onClose={onCloseBookingDetailsModal}>
-      <HotelBookingPreview
-        bookingInfo={bookingInfo}
-        customerInfo={customerInfo}
-        hotelInfo={hotelInfo}
-        roomInfo={roomInfo}
-        priceSummaryInfo={priceSummaryInfo}
-        paymentDetailsInfo={paymentDetailsInfo}
-        cancellationPolicies={cancellationPolicies}
-      />
+      <BookingDetailsContent isLoading={isLoading} data={bookingDetailsData} />
     </CustomModal>
   );
 };
+
+export function BookingDetailsContent({ isLoading, data, refundAction }) {
+  if (isLoading) return <LoadingUI />;
+  if (!data) return <NoDataUI />;
+
+  return (
+    <HotelBookingPreview
+      {...bookingDetailsDTO({ data })}
+      refundAction={refundAction}
+    />
+  );
+}
+
+function LoadingUI() {
+  return (
+    <div className="booking-preview-loading-wrapper">
+      <Loader size={80} />
+    </div>
+  );
+}
+
+function NoDataUI() {
+  return (
+    <div className="booking-preview-no-data-wrapper">
+      <p className="no-data-title">No data found</p>
+    </div>
+  );
+}
 
 function bookingDetailsDTO({ data }) {
   if (!data) return null;
@@ -119,6 +127,8 @@ function bookingDetailsDTO({ data }) {
     couponCode: priceSummary?.hotDealsCode,
     couponDiscountAmount: priceSummary?.hotDealsAmount,
     convenienceFee: priceSummary?.convenienceFee,
+    emiFee: priceSummary?.customerEmiChargedAmount,
+    emiMonth: priceSummary?.emiTenureInMonths,
     grandTotal: priceSummary?.grandTotal,
     currencyCode: priceSummary?.currencyCode
   };
@@ -131,7 +141,8 @@ function bookingDetailsDTO({ data }) {
     currencyCode: priceSummary?.currencyCode,
     cancellationChargeAmount: priceSummary?.cancellationChargeAmount,
     gatewayChannelName: priceSummary?.gatewayChannelName,
-    paymentGatewayTrackingId: priceSummary?.paymentGatewayTrackingId
+    paymentGatewayTrackingId: priceSummary?.paymentGatewayTrackingId,
+    merchantReferenceId: priceSummary?.merchantReferenceId
   };
 
   return {

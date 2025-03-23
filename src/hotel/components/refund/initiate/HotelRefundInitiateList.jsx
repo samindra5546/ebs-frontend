@@ -1,0 +1,510 @@
+import React, { Fragment, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import useUrlPagination from '../../../../shared/hooks/useUrlPagination';
+import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
+import {
+  RefundAction,
+  TableCellLargeText,
+  ViewAction
+} from '../../../../shared/components/table/CustomTableActions';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { dateFormatterWithShortMonth } from '../../../../shared/utils/dateFormatter';
+import { formatAdultCount } from '../../../../utilities/formatAdultCount';
+import { formatChildCount } from '../../../../utilities/formatChildCount';
+import { formatAmount } from '../../../../shared/utils/numberFormat';
+import { formatDateOnly } from '../../../../utilities/dateFormatter';
+import useTableColumn from '../../../../shared/hooks/useTableColumn';
+import { CustomTable } from '../../../../shared/components/table/CustomTable';
+import { HotelBookingDetailsModal } from '../../Reservation/Extranet/HotelBookingDetailsModal';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import {
+  HOTEL_BOOKING_STATUS_CLASSES,
+  HOTEL_PAYMENT_STATUS_CLASSES,
+  HOTEL_REFUND_API_ENDPOINTS,
+  HOTEL_REFUND_ROUTES,
+  HOTEL_REFUND_STATUS_CLASSES,
+  REFUND_ACTION_BUTTONS_TOOLTIP_LABEL
+} from '../../../constants/constants';
+
+const HotelRefundInitiateList = () => {
+  const [bookingData, setBookingData] = useState(null);
+  const { page, size, setPagination } = useUrlPagination();
+  const [searchCriteria, setSearchCriteria] = useState(null);
+
+  const [isDateSelected, setIsDateSelected] = useState(false);
+  const [bookingDateSelected, setBookingDateSelected] = useState(null);
+  const [inquiryDateSelected, setInquiryDateSelected] = useState(null);
+  const [SearchValues, setSearchValues] = useState(null);
+  const [selectedBookingId, setSelectedBookingId] = useState(null);
+  const navigate = useNavigate();
+
+  const { data: bookingDetailsData, isFetching: isBookingDetailsDataFetching } =
+    useGetQuery(
+      ['bookingDetailsData', selectedBookingId],
+      `/bookings/${selectedBookingId}`,
+      {
+        enabled: !!selectedBookingId
+      }
+    );
+
+  const bookingListAction = (row) => {
+    const { id } = row.original;
+
+    return (
+      <div className="d-flex gap-1 justify-content-start">
+        <ViewAction
+          onCLick={() => setSelectedBookingId(row.original.id)}
+          disabled={isBookingDetailsDataFetching}
+        />
+
+        <RefundAction
+          onCLick={() => navigate(HOTEL_REFUND_ROUTES.initToApprovalQueue(id))}
+          label={REFUND_ACTION_BUTTONS_TOOLTIP_LABEL?.initToApprovalQueue}
+        />
+      </div>
+    );
+  };
+
+  const { mutate: SearchMutation, isLoading: searchLoading } = usePostMutation(
+    HOTEL_REFUND_API_ENDPOINTS.refundInitiateList({ size, page }),
+    {
+      onSuccess: (res) => {
+        const { content, ...rest } = res.data;
+        setBookingData(content);
+        setPagination(rest);
+      },
+      isDisableToaster: true
+    }
+  );
+
+  const fetchSearchResults = () => {
+    if (searchCriteria) {
+      SearchMutation(searchCriteria);
+    } else {
+      SearchMutation(SearchValues);
+    }
+  };
+
+  useEffect(() => {
+    if (page && size && SearchValues != null) {
+      fetchSearchResults();
+    }
+  }, [page, size, searchCriteria, SearchValues]);
+
+  useEffect(() => {
+    setSearchValues({
+      bookingNumber: null,
+      customerName: null,
+      customerPhone: null,
+      propertyName: null,
+      fromDate: null,
+      toDate: null,
+      dateType: null
+    });
+  }, []);
+
+  const columnsData = [
+    {
+      key: 'reservation',
+      header: () => <span>Reservation</span>,
+      cell: (props) => {
+        const {
+          bookingDate = null,
+          bookingNumber = null,
+          hotelReference = null
+        } = props.row.original;
+
+        return (
+          <div>
+            {bookingDate && (
+              <OverlayTrigger
+                placement="top"
+                overlay={<Tooltip placement="top">Reservation Date</Tooltip>}>
+                <time className="lh-base" dateTime={bookingDate}>
+                  {dateFormatterWithShortMonth(bookingDate)}
+                </time>
+              </OverlayTrigger>
+            )}
+
+            {bookingNumber && (
+              <OverlayTrigger
+                placement="top"
+                overlay={<Tooltip placement="top">Reservation Number</Tooltip>}>
+                <p className="m-0 lh-base">{bookingNumber}</p>
+              </OverlayTrigger>
+            )}
+
+            {hotelReference && (
+              <OverlayTrigger
+                placement="top"
+                overlay={
+                  <Tooltip placement="top">
+                    Hotel Reference: {hotelReference}
+                  </Tooltip>
+                }>
+                <p className="m-0 lh-base text-muted hotel-reference">
+                  {hotelReference}
+                </p>
+              </OverlayTrigger>
+            )}
+          </div>
+        );
+      }
+    },
+    {
+      key: 'customerInfo',
+      header: () => <span>Customer Info</span>,
+      cell: (props) => {
+        const {
+          customerName = null,
+          customerContact = null,
+          customerEmail = null
+        } = props.row.original;
+
+        return (
+          <div>
+            {customerName && <p className="m-0 lh-base">{customerName}</p>}
+
+            {customerContact && (
+              <p className="m-0 lh-base">
+                <a
+                  href={`tel:${customerContact}`}
+                  className="m-0 lh-base text-muted fs-12 d-inline-flex">
+                  {customerContact}
+                </a>
+              </p>
+            )}
+
+            {customerEmail && (
+              <p className="m-0 lh-base">
+                <a
+                  href={`mailto:${customerEmail}`}
+                  className="m-0 lh-base text-muted fs-12 d-inline-flex">
+                  {customerEmail}
+                </a>
+              </p>
+            )}
+          </div>
+        );
+      }
+    },
+    {
+      key: 'checkInDate',
+      header: () => <span>Check in date</span>,
+      cell: (props) => {
+        const date = dateFormatterWithShortMonth(props.getValue());
+
+        return <span>{date}</span>;
+      }
+    },
+    {
+      key: 'checkOutDate',
+      header: () => <span>Check out date</span>,
+      cell: (props) => {
+        const date = dateFormatterWithShortMonth(props.getValue());
+
+        return <span>{date}</span>;
+      }
+    },
+    {
+      key: 'noOfNights',
+      header: () => <span>No. of night</span>,
+      cell: (props) => {
+        return <span>{props.getValue()}</span>;
+      }
+    },
+
+    {
+      key: 'propertyInfo',
+      header: () => <span>Property Info</span>,
+      cell: (props) => {
+        const { propertyName = null } = props.row.original;
+
+        return <TableCellLargeText cellValue={propertyName} />;
+      }
+    },
+    {
+      key: 'roomName',
+      header: () => <span>Room Info</span>,
+      cell: (props) => {
+        return <TableCellLargeText cellValue={props.getValue()} />;
+      }
+    },
+    {
+      key: 'noOfGuest',
+      header: () => <span>No. of Guest</span>,
+      cell: (props) => {
+        const { noOfAdult = null, noOfChild = null } = props.row.original;
+
+        return (
+          <TableCellLargeText
+            cellValue={
+              <>
+                {noOfAdult && <>{formatAdultCount(noOfAdult)}</>}
+
+                <br />
+
+                {noOfChild !== 0 && formatChildCount(noOfChild)}
+              </>
+            }
+          />
+        );
+      }
+    },
+    {
+      key: 'bookingStatus',
+      header: () => <span>Booking Status</span>,
+      cell: (props) => {
+        const bookingStatus = props.getValue();
+        const badgeClass = HOTEL_BOOKING_STATUS_CLASSES[bookingStatus];
+
+        return <span className={badgeClass}>{bookingStatus}</span>;
+      }
+    },
+    {
+      key: 'paymentStatus',
+      header: () => <span>Payment Status</span>,
+      cell: (props) => {
+        const paymentStatus = props.getValue();
+        const badgeClass = HOTEL_PAYMENT_STATUS_CLASSES[paymentStatus];
+
+        return (
+          <span className={badgeClass}>
+            {paymentStatus ? paymentStatus : 'N/A'}
+          </span>
+        );
+      }
+    },
+    {
+      key: 'currentRefundStatus',
+      header: () => <span>Refund Status</span>,
+      cell: (props) => {
+        const refundStatus = props.getValue();
+        const badgeClass = HOTEL_REFUND_STATUS_CLASSES[refundStatus];
+
+        return (
+          <span className={badgeClass}>
+            {refundStatus ? refundStatus : 'N/A'}
+          </span>
+        );
+      }
+    },
+    {
+      key: 'totalPaid',
+      header: () => <span>Paid Amount</span>,
+      cell: (props) => {
+        const amount = props.getValue();
+
+        return (
+          <p className="text-end m-0 lh-base">
+            {amount ? formatAmount(props.getValue()) : 'N/A'}
+          </p>
+        );
+      }
+    },
+    {
+      key: 'paymentMethod',
+      header: () => <span>Payment Method</span>,
+      cell: (props) => {
+        return (
+          <p className="text-center m-0 lh-base">{props.getValue() || 'N/A'}</p>
+        );
+      }
+    },
+    {
+      key: 'gatewayChannelName',
+      header: () => (
+        <p className="text-center m-0 lh-base">
+          Gateway <br />
+          Channel
+        </p>
+      ),
+      cell: (props) => {
+        return (
+          <p className="text-center m-0 lh-base">{props.getValue() || 'N/A'}</p>
+        );
+      }
+    },
+    {
+      key: 'paymentGatewayTrackingId',
+      header: () => (
+        <span>
+          Gateway <br />
+          Tracking ID
+        </span>
+      ),
+      cell: (props) => {
+        return <span>{props.getValue() ?? 'N/A'}</span>;
+      }
+    },
+    {
+      key: 'merchantReferenceId',
+      header: () => (
+        <span>
+          Merchant <br />
+          Reference ID
+        </span>
+      ),
+      cell: (props) => {
+        return <span>{props.getValue() ?? 'N/A'}</span>;
+      }
+    },
+    {
+      key: 'refundAmount',
+      header: () => <span>Refund Amount</span>,
+      cell: (props) => {
+        return (
+          <p className="m-0 lh-base text-end">
+            {formatAmount(props.getValue()) ?? 'N/A'}
+          </p>
+        );
+      }
+    },
+    {
+      key: 'id',
+      header: () => <span>Action</span>,
+      cell: ({ row }) => bookingListAction(row)
+    }
+  ];
+
+  const onSubmitSearch = (formDataSearch) => {
+    const {
+      bookingNumber,
+      customerName,
+      customerPhone,
+      propertyName,
+      bookingStatus,
+      fromDate,
+      toDate,
+      dateType
+    } = formDataSearch || {};
+
+    const newSearchCriteria = {
+      bookingNumber: bookingNumber,
+      customerName: customerName,
+      customerPhone: customerPhone,
+      propertyName: propertyName,
+      bookingStatus: bookingStatus
+        ? bookingStatus.map((item) => item?.value)
+        : [],
+      dateType: dateType ? parseInt(dateType) : null,
+      fromDate: formatDateOnly(fromDate),
+      toDate:
+        toDate === null ? formatDateOnly(fromDate) : formatDateOnly(toDate)
+    };
+
+    setSearchCriteria(newSearchCriteria);
+    setPagination({ pageNumber: 1, pageSize: size });
+  };
+
+  const { columnData } = useTableColumn({ columnsData });
+
+  function onSubmit(values) {
+    onSubmitSearch(values);
+  }
+
+  const advanceSearchFields = [
+    {
+      name: 'bookingNumber',
+      placeholder: 'Enter Reservation Number',
+      type: 'input',
+      label: 'Reservation Number'
+    },
+    {
+      name: 'customerName',
+      placeholder: 'Enter Customer Name',
+      type: 'input',
+      label: 'Customer Name'
+    },
+    {
+      name: 'customerPhone',
+      placeholder: 'Enter Customer Contact No',
+      type: 'input',
+      label: 'Customer Contact No'
+    },
+    {
+      name: 'propertyName',
+      placeholder: 'Enter Property Name',
+      type: 'input',
+      label: 'Property Name'
+    },
+    {
+      name: 'dateType',
+      label: 'Date Type',
+      options: [
+        { label: 'Reservation date', value: 1 },
+        { label: 'Check In', value: 2 },
+        { label: 'Check Out', value: 3 }
+      ],
+      type: 'select',
+      fieldProps: {
+        handleChange: (event, handler, action) => {
+          if (action?.action == 'clear') {
+            handler('');
+            setIsDateSelected(false);
+          }
+          handler(event);
+          setIsDateSelected(!!event?.target?.value);
+          if (event?.target?.value == 'false') {
+            setInquiryDateSelected(true);
+            setBookingDateSelected(false);
+          } else {
+            setInquiryDateSelected(false);
+            setBookingDateSelected(true);
+          }
+        }
+      }
+    },
+    {
+      name: 'fromDate',
+      label: 'From Date',
+      type: 'date',
+      fieldProps: {
+        disabled: !isDateSelected
+      }
+    },
+    {
+      name: 'toDate',
+      label: 'To Date',
+      type: 'date',
+      fieldProps: {
+        disabled: !isDateSelected
+      }
+    }
+  ];
+
+  function handleCloseBookingDetailsModal() {
+    setSelectedBookingId(null);
+  }
+
+  return (
+    <Fragment>
+      <PageTitle
+        activeMenu={'Refund Initiate List'}
+        motherMenu="Hotel Service"
+        pageContent={'Refund Initiate List : Reservation'}
+      />
+
+      <CustomTable
+        serverPagination
+        fieldArray={advanceSearchFields}
+        isLoading={searchLoading}
+        onSearch={onSubmit}
+        columns={columnData}
+        data={bookingData || []}
+        title="Refund Initiate List"
+      />
+
+      {!!selectedBookingId && (
+        <HotelBookingDetailsModal
+          showBookingDetailsModal={!!selectedBookingId}
+          onCloseBookingDetailsModal={handleCloseBookingDetailsModal}
+          bookingDetailsData={bookingDetailsData}
+          isLoading={isBookingDetailsDataFetching}
+        />
+      )}
+    </Fragment>
+  );
+};
+
+export default HotelRefundInitiateList;

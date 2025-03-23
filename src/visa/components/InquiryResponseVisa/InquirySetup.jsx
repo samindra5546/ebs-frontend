@@ -190,9 +190,9 @@ const InquirySetup = () => {
     if (data.inquiryStatus == 5) {
       data.nextReminderDate = null;
     } else {
-      const formattedNextReminderDate = moment(data?.nextReminderDate).format(
-        'YYYY-MM-DDTHH:mm'
-      );
+      const formattedNextReminderDate = moment(data?.nextReminderDate)
+        .utc(true)
+        .format('YYYY-MM-DDTHH:mm');
       data.nextReminderDate = formattedNextReminderDate;
     }
 
@@ -526,6 +526,10 @@ const InquirySetup = () => {
                             name={'nextReminderDate'}
                             control={control}
                             min={moment(new Date()).toDate()}
+                            showTimeInput
+                            format="yyyy-MM-dd HH:mm"
+                            isOKEnabled
+                            isClearable
                           />
                         </div>
                       </div>

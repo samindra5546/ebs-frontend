@@ -170,7 +170,7 @@ const StepOne = ({
 
     const payload = {
       ...(isUpdateMode ? { id: packageId } : {}),
-      packageName,
+      packageName: packageName?.trim(),
       locationId: Number(locationId),
       tourDirection,
       packageTagIds: packageTag?.map((eachTag) => eachTag?.value),
