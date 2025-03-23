@@ -227,6 +227,13 @@ const GeneralInquiryList = () => {
       }
     },
     {
+      key: 'platformType',
+      header: () => <span>Platform type</span>,
+      cell: ({ row }) => {
+        return <div className="">{row.original.platformType}</div>;
+      }
+    },
+    {
       key: 'customerLocation',
       header: () => <span>Leaving From</span>,
       cell: ({ row }) => {
@@ -315,7 +322,7 @@ const GeneralInquiryList = () => {
     },
     {
       name: 'status',
-      label: 'InquiryStatus',
+      label: 'Inquiry Status',
       options: InquiryStatuses,
       type: 'select',
       fieldProps: {
@@ -380,3 +387,4 @@ const GeneralInquiryList = () => {
 };
 
 export default GeneralInquiryList;
+

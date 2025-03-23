@@ -13,6 +13,7 @@ import {
   CustomSubmit
 } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import { configs } from '../../configs/config';
 
 const SpecialCouponSetup = () => {
   const { state } = useLocation();
@@ -24,6 +25,7 @@ const SpecialCouponSetup = () => {
     validFrom: '',
     validTo: '',
     maximumUseLimit: '',
+    minimumBasePrice: null,
     isAllowWithCoupon: true,
     discountRate: '',
     maximumDiscountAmount: ''
@@ -70,6 +72,23 @@ const SpecialCouponSetup = () => {
           'Total digits must not exceed 6',
           (value) =>
             value !== undefined && value.toString().replace('.', '').length <= 6
+        ),
+      minimumBasePrice: yup
+        .number()
+        .required('Minimum Base Price is required')
+        .typeError('Minimum Base Price is required')
+        .min(1, 'Minimum Base Price must be at least 1')
+        .max(
+          configs.MAX_INPUT_DIGIT,
+          `Minimum Base Price must not exceed ${configs.MAX_INPUT_DIGIT}`
+        )
+        .test(
+          'max-decimals',
+          'Minimum Base Price can have at most 2 decimal places',
+          (value) => value === undefined || Number.isInteger(value * 100)
+        )
+        .transform((val, orig) =>
+          orig === '' || orig === null ? undefined : val
         ),
       validFrom: yup
         .date()
@@ -148,6 +167,9 @@ const SpecialCouponSetup = () => {
     const { ...rest } = data;
     const newData = {
       ...rest,
+      minimumBasePrice: data?.minimumBasePrice
+        ? Number(data.minimumBasePrice)
+        : null,
       validTo: data?.validTo
         ? moment(data?.validTo).format('YYYY-MM-DD')
         : null,
@@ -326,6 +348,17 @@ const SpecialCouponSetup = () => {
                     isRequired
                   />
                 </div>
+                <div className="col-lg-6 mb-3">
+                  <CustomInput
+                    name="minimumBasePrice"
+                    label="Minimum Base Price"
+                    placeholder="Enter minimum base price"
+                    isRequired
+                    control={control}
+                    type="number"
+                    isNumberLeftAlign
+                  />
+                </div>
               </div>
 
               <div className="">
@@ -348,4 +381,3 @@ const SpecialCouponSetup = () => {
 };
 
 export default SpecialCouponSetup;
-

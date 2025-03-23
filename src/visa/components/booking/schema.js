@@ -40,8 +40,8 @@ export const visaBookingSchema = yup.object({
     .trim()
     .required('Visa service name is required'),
   visaEntryTypeName: yup.string().trim().required('Entry type is required'),
-  visaModeId: requiredNumberField('Visa mode'),
-  visaTypeId: requiredNumberField('Visa type'),
+  // visaModeId: requiredNumberField('Visa mode'),
+  // visaTypeId: requiredNumberField('Visa type'),
   supplierId: requiredNumberField('Supplier name'),
   countryName: yup.string().trim().required('Country is required'),
   contactName: yup.string().required('Customer name is required'),
@@ -180,3 +180,4 @@ export const visaBookingSchema = yup.object({
     .min(0, 'Gross margin should be minimum 0')
     .optional()
 });
+

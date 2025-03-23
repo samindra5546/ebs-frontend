@@ -366,7 +366,14 @@ const BookedPackageListComponent = () => {
         </div>
       )
     }),
-
+    columnHelper.accessor('platformType', {
+      header: () => <span>Platform Type</span>,
+      cell: (p) => (
+        <div className="d-flex gap-2 align-items-center">
+          <span>{p.getValue()}</span>
+        </div>
+      )
+    }),
     columnHelper.accessor('packageCode', {
       header: () => <span>Holiday Code & Location</span>,
       accessorFn: (row) => `${row?.packageCode} ${row?.location}`,

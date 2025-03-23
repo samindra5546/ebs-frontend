@@ -91,6 +91,13 @@ const CouponList = () => {
       )
     },
     {
+      key: 'minimumBasePrice',
+      header: () => <span>Min Base Price</span>,
+      cell: (p) => (
+        <div className="d-flex justify-content-center"> {p.getValue()} </div>
+      )
+    },
+    {
       key: 'activation',
       header: () => <span>Reservation From/ Reservation To</span>,
       cell: ({ row }) => {
@@ -204,4 +211,3 @@ const CouponList = () => {
 };
 
 export default CouponList;
-
