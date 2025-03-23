@@ -195,6 +195,15 @@ export const BREADCRUMB_TEXT = {
     HOTEL_BOOKING_REPORT: {
       path: '/hotel-booking-report',
       name: 'Booking / Booking Report'
+    },
+    TOUR_WISE_SUPPLIER: {
+      path: '/tour-wise-supplier',
+      name: 'Holidays Configuration / Holidays Wise Supplier List & Setup'
+    },
+    PROPERTY_WISE_SUPPLIER: {
+      path: '/property-wise-supplier',
+      name: 'Hotel Configurations / Property Wise Supplier List & Setup'
     }
   }
 };
+

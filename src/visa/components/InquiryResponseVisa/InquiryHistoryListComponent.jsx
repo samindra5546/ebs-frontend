@@ -9,6 +9,7 @@ import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import { createColumnHelper } from '@tanstack/react-table';
+import { dateFormatterWithTime } from '../../../shared/utils/dateFormatter';
 
 const InquiryHistoryListComponent = ({
   data,
@@ -99,14 +100,14 @@ const InquiryHistoryListComponent = ({
     }),
     columnHelper.accessor('nextReminderDate', {
       header: () => <span>Next Reminder Date</span>,
-      accessorFn: (row) => `${dateFormatter(row?.nextReminderDate)}`,
+      accessorFn: (row) => `${dateFormatterWithTime(row?.nextReminderDate)}`,
       cell: ({ row }) => (
         <div className="d-flex gap-2 align-items-center">
           {row.original.nextReminderDate && (
             <i className="text-secondary fa-solid fa-calendar"></i>
           )}
 
-          <span>{dateFormatter(row.original.nextReminderDate)}</span>
+          <span>{dateFormatterWithTime(row.original.nextReminderDate)}</span>
         </div>
       )
     }),

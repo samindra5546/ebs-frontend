@@ -13,6 +13,7 @@ import { CustomDatePicker } from '../../shared/hook-form-components';
 import useTableColumn from '../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../shared/hooks/useUrlPagination';
 import ReportFilter from './ReportFilter';
+import { createColumnHelper } from '@tanstack/react-table';
 
 const BookingReport = () => {
   // Hooks
@@ -99,12 +100,6 @@ const BookingReport = () => {
       name: 'bookingNumber'
     },
     {
-      name: 'userId'
-    },
-    {
-      name: 'userName'
-    },
-    {
       name: 'hotelName'
     },
     {
@@ -173,7 +168,8 @@ const BookingReport = () => {
       checkOutDate: data?.checkOutDate
         ? moment(data?.checkOutDate).format('YYYY-MM-DD')
         : '',
-      email: data?.email ? data.email.trim() : null
+      email: data?.email ? data.email.trim() : null,
+      contactNo: data?.contactNo ? data.contactNo.trim() : null
     };
 
     if (submitter?.name === 'excel') {
@@ -196,90 +192,173 @@ const BookingReport = () => {
     handlePostReport(newData);
   };
 
+  // column helper instance for react table grouping
+  const columnHelper = createColumnHelper();
+
+  // grouped columns
   const columnsData = useMemo(
     () => [
       { key: 'bookingNumber', header: () => <span>Booking Number</span> },
-      { key: 'userId', header: () => <span>User Id</span> },
-      { key: 'userName', header: () => <span>User Name</span> },
-      { key: 'email', header: () => <span>Email</span> },
-      { key: 'contactNo', header: () => <span>Contact No</span> },
-      { key: 'noOfGuest', header: () => <span>No Of Guest</span> },
-      { key: 'hotelName', header: () => <span>Hotel Name</span> },
-      { key: 'formattedBookingDate', header: () => <span>Booking Date</span> },
-      { key: 'formattedCheckInDate', header: () => <span>Check In Date</span> },
+      columnHelper.group({
+        header: 'Hotel Info',
+        columns: [
+          columnHelper.accessor('hotelName', {
+            header: 'Hotel Name'
+          })
+        ]
+      }),
+      columnHelper.group({
+        header: 'Customer Information',
+        columns: [
+          columnHelper.accessor('userName', {
+            header: 'User Name'
+          }),
+          columnHelper.accessor('email', {
+            header: 'Email'
+          }),
+          columnHelper.accessor('contactNumber', {
+            header: 'Contact Number'
+          })
+        ]
+      }),
+      columnHelper.group({
+        header: 'Booking Information',
+        columns: [
+          columnHelper.accessor('formattedBookingDate', {
+            header: 'Booking Date'
+          }),
+          columnHelper.accessor('formattedCheckInDate', {
+            header: 'Check In Date'
+          }),
+          columnHelper.accessor('formattedCheckOutDate', {
+            header: 'Check Out Date'
+          }),
+          columnHelper.accessor('nights', {
+            header: 'Nights'
+          }),
+          columnHelper.accessor('noOfRoom', {
+            header: 'No of Rooms'
+          }),
+          columnHelper.accessor('noOfGuest', {
+            header: 'No of Guests'
+          }),
+          columnHelper.accessor('paxAdults', {
+            header: 'Adults'
+          }),
+          columnHelper.accessor('paxChild', {
+            header: 'Children'
+          })
+        ]
+      }),
+      columnHelper.group({
+        header: 'Selling Price Information',
+        columns: [
+          columnHelper.accessor('totalRackRate', {
+            header: 'Rack Rate'
+          }),
+          columnHelper.accessor('totalHotelDiscount', {
+            header: 'Hotel Discount'
+          }),
+          columnHelper.accessor('totalMarkupAmount', {
+            header: 'Markup Amount'
+          }),
+          columnHelper.accessor('totalBookingAmount', {
+            header: 'Room Rent'
+          }),
+          columnHelper.accessor('totalTaxAndFees', {
+            header: 'Tax & Fees'
+          })
+        ]
+      }),
+      columnHelper.group({
+        header: 'Coupon & Fees',
+        columns: [
+          columnHelper.accessor('couponCode', {
+            header: 'Coupon Code'
+          }),
+          columnHelper.accessor('couponPercentage', {
+            header: 'Coupon %'
+          }),
+          columnHelper.accessor('couponAmount', {
+            header: 'Coupon Amount'
+          }),
+          columnHelper.accessor('maxCouponAmount', {
+            header: 'Max Coupon Amount'
+          }),
+          columnHelper.accessor('appliedCouponAmount', {
+            header: 'Applied Coupon Amount'
+          }),
+          columnHelper.accessor('convenienceFeePercentage', {
+            header: 'Convenience Fee %'
+          }),
+          columnHelper.accessor('convenienceFeeAmount', {
+            header: 'Convenience Fee Amount'
+          })
+        ]
+      }),
+      columnHelper.group({
+        header: 'EMI Details',
+        columns: [
+          columnHelper.accessor('emiCustomerChargeRate', {
+            header: 'EMI Customer Charge %'
+          }),
+          columnHelper.accessor('emiCustomerChargeAmount', {
+            header: 'EMI Customer Charge Amount'
+          })
+        ]
+      }),
       {
-        key: 'formattedCheckOutDate',
-        header: () => <span>Check Out Date</span>
+        key: 'totalSalesPrice',
+        header: () => <span>Total Sales Price</span>
       },
-      { key: 'nights', header: () => <span>Nights</span> },
-      { key: 'paxAdults', header: () => <span>Pax-Adults</span> },
-      { key: 'paxChild', header: () => <span>Pax-Child</span> },
-      { key: 'noOfRoom', header: () => <span>No of Room</span> },
-      { key: 'roomNameList', header: () => <span>Room Name</span> },
-      { key: 'roomNames', header: () => <span>Room Names</span> },
-      { key: 'rackRate', header: () => <span>Rack Rate</span> },
-      { key: 'hotelDiscount', header: () => <span>Hotel Discount</span> },
-      { key: 'barRate', header: () => <span>Bar Rate</span> },
-      { key: 'totalBar', header: () => <span>Total Bar</span> },
       {
-        key: 'commissionPercentage',
-        header: () => <span>Commission Percentage</span>
+        key: 'purchaseAmount',
+        header: () => <span>Purchase Amount</span>
       },
-      { key: 'commissionAmount', header: () => <span>Commission Amount</span> },
-      { key: 'markupPercentage', header: () => <span>Markup Percentage</span> },
-      { key: 'markupAmount', header: () => <span>Markup Amount</span> },
-      {
-        key: 'totalAfterMarkup',
-        header: () => <span>Total After Markup</span>
-      },
-      {
-        key: 'ftDiscountPercentage',
-        header: () => <span>Ft Discount Percentage</span>
-      },
-      {
-        key: 'ftDiscountAmount',
-        header: () => <span>Ft Discount Amount</span>
-      },
-      {
-        key: 'totalAfterFtDiscount',
-        header: () => <span>Total After Ft Discount</span>
-      },
-      {
-        key: 'convenienceFeePercentage',
-        header: () => <span>Convenience Fee Percentage</span>
-      },
-      {
-        key: 'convenienceFeeAmount',
-        header: () => <span>Convenience Fee Amount</span>
-      },
-      { key: 'totalReceivable', header: () => <span>Total Receivable</span> },
-      { key: 'totalPaidAmount', header: () => <span>Total Paid Amount</span> },
-      { key: 'totalDueAmount', header: () => <span>Total Due Amount</span> },
-      { key: 'supplierPenalty', header: () => <span>Supplier Penalty</span> },
-      { key: 'firstTripPenalty', header: () => <span>FirstTrip Penalty</span> },
-      { key: 'refundAmount', header: () => <span>Refund Amount</span> },
-      {
-        key: 'totalRefundedAmount',
-        header: () => <span>Total Refunded Amount</span>
-      },
-      {
-        key: 'totalReceivedAmount',
-        header: () => <span>Total Received Amount</span>
-      },
-      { key: 'supplierPayable', header: () => <span>Supplier Payable</span> },
-      { key: 'pgwName', header: () => <span>Pgw Name</span> },
-      {
-        key: 'pgwChargePercentage',
-        header: () => <span>Pgw Charge Percentage</span>
-      },
-      { key: 'pgwChargeAmount', header: () => <span>Pgw Charge Amount</span> },
-      { key: 'profit', header: () => <span>Profit</span> },
-      {
-        key: 'supplierReference',
-        header: () => <span>Supplier Reference</span>
-      }
+      columnHelper.group({
+        header: 'Additional Purchase Price Information',
+        columns: [
+          columnHelper.accessor('gatewayCharge', {
+            header: 'Gateway Charge'
+          }),
+          columnHelper.accessor('emiBankChargeAmount', {
+            header: 'Bank EMI Charge'
+          }),
+          columnHelper.accessor('totalPurchasePrice', {
+            header: 'Total Purchase Price'
+          })
+        ]
+      }),
+      columnHelper.group({
+        header: 'Profit/Loss',
+        columns: [
+          columnHelper.accessor('grossProfitOrLoss', {
+            header: 'Gross Profit/Loss'
+          })
+        ]
+      }),
+      columnHelper.group({
+        header: 'Received Details',
+        columns: [
+          columnHelper.accessor('transactionId', {
+            header: 'Transaction ID'
+          }),
+          columnHelper.accessor('formattedTransactionDate', {
+            header: 'Transaction Date'
+          }),
+          columnHelper.accessor('gateway', {
+            header: 'Gateway'
+          }),
+          columnHelper.accessor('cardOrMobileNo', {
+            header: 'Card/Mobile No'
+          }),
+          columnHelper.accessor('transactionAmount', {
+            header: 'Transaction Amount'
+          })
+        ]
+      })
     ],
-    []
+    [columnHelper]
   );
 
   const handlePostReport = (data) => {
@@ -299,7 +378,7 @@ const BookingReport = () => {
 
   const { columnData } = useTableColumn({ columnsData });
 
-  const downloadOption = ['pdf', 'excel'];
+  const downloadOption = ['excel'];
 
   return (
     <Fragment>
