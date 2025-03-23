@@ -165,16 +165,41 @@ const SupplierWiseBalance = () => {
     // console.log(formData);
   };
 
-  const HoverButton = ({ value, row, item }) => {
-    const [isHovered, setIsHovered] = useState(false);
+  // const HoverButton = ({ value, row, item }) => {
+  //   const [isHovered, setIsHovered] = useState(false);
 
+  //   return value !== '-' ? (
+  //     <button
+  //       className="btn btn-outline-primary"
+  //       onMouseEnter={() => setIsHovered(true)}
+  //       onMouseLeave={() => setIsHovered(false)}
+  //       onClick={() => handleAmountButtonClick(row, `${item?.indicator}`)}>
+  //       <span style={{ color: isHovered ? '#fff' : '#000' }}>{value}</span>
+  //     </button>
+  //   ) : (
+  //     <span>{value}</span>
+  //   );
+  // };
+
+  const HoverButton = ({ value, row, item }) => {
     return value !== '-' ? (
       <button
-        className="btn btn-outline-primary"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
+        className="border-0 bg-transparent p-0"
+        style={{
+          textDecoration: 'underline',
+          cursor: 'pointer',
+          color: '#0056b3'
+        }}
+        // onMouseEnter={(e) => {
+        //   e.target.style.color = '#0056b3';
+        //   e.target.style.textDecoration = 'underline';
+        // }}
+        // onMouseLeave={(e) => {
+        //   e.target.style.textDecoration = 'none';
+        //   e.target.style.color = '#000';
+        // }}
         onClick={() => handleAmountButtonClick(row, `${item?.indicator}`)}>
-        <span style={{ color: isHovered ? '#fff' : '#000' }}>{value}</span>
+        {value}
       </button>
     ) : (
       <span>{value}</span>
