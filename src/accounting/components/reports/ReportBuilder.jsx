@@ -11,6 +11,7 @@ import CommonInputFields from '../common/CommonInputFields';
 import { BiSearch } from 'react-icons/bi';
 import usePost from '../../hooks/use-post.hook';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { ReportType } from '../../utils/constants';
 
 const CashFlowTable = ({
   financialReportCaptions,
@@ -25,7 +26,8 @@ const CashFlowTable = ({
   deletedRows,
   setDeletedRows,
   triggerClear,
-  watch
+  watch,
+  currentReportType = null
 }) => {
   const { data: availableOperations } = useGET(
     API.GetDropdownForArithmeticOperation
@@ -36,8 +38,15 @@ const CashFlowTable = ({
       ...item
     })) || [];
   const { data: availableCaptions } = useGET(
-    `${API.DropdownForCaptions}?reportType=2`
+    `${API.DropdownForCaptions}?reportType=${currentReportType}`,
+    {},
+    !!currentReportType
   );
+
+  const availableCaptionsOptions = availableCaptions?.data?.map((item) => ({
+    ...item,
+    name: `${item?.name} (${item?.code})`
+  }));
 
   const [rows, setRows] = useState({});
 
@@ -172,7 +181,7 @@ const CashFlowTable = ({
                 padding: '0.375rem 0.75rem',
                 fontWeight: 'bold'
               }}>
-              {item?.caption}
+              {`${item?.caption} (${item?.code})`}
             </span>
 
             <Button
@@ -210,6 +219,7 @@ const CashFlowTable = ({
                       <input
                         type="text"
                         className="form-control"
+                        style={{ maxWidth: '220px' }}
                         id="val-mapWithName"
                         name="val-mapWithName"
                         autoComplete={'val-mapWithName'}
@@ -222,6 +232,7 @@ const CashFlowTable = ({
                       <input
                         type="text"
                         className="form-control"
+                        style={{ maxWidth: '100px' }}
                         id="val-arithmeticOperationName"
                         name="val-arithmeticOperationName"
                         autoComplete={'val-arithmeticOperationName'}
@@ -235,10 +246,11 @@ const CashFlowTable = ({
                         <input
                           type="text"
                           className="form-control"
+                          style={{ minWidth: '400px' }}
                           id="val-captionName"
                           name="val-captionName"
                           disabled
-                          value={map?.captionInfo?.captionName}
+                          value={`${map?.captionInfo?.captionName} (${map?.captionInfo?.code})`}
                         />
                       </div>
                     )}
@@ -249,6 +261,7 @@ const CashFlowTable = ({
                           <input
                             type="text"
                             className="form-control"
+                            style={{ maxWidth: '100px' }}
                             id="val-accountNo"
                             name="val-accountNo"
                             autoComplete={'val-accountNo'}
@@ -261,6 +274,7 @@ const CashFlowTable = ({
                           <input
                             type="text"
                             className="form-control"
+                            style={{ minWidth: '400px' }}
                             id="val-accName"
                             name="val-accName"
                             autoComplete={'val-accName'}
@@ -425,15 +439,16 @@ const CashFlowTable = ({
                     </div>
                   </>
                 ) : (
-                  <div>
+                  <div style={{ minWidth: '400px' }}>
                     <CommonInputFields
                       label={'Caption'}
                       floatingLabel={true}
                       type={'searchableDropdown'}
-                      options={availableCaptions?.data}
+                      options={availableCaptionsOptions}
                       name={`${index}.${item.id}.${fieldIndex}.mappedFinancialReportCaptionId`}
                       control={control}
                       noBottomMargin
+                      optionMaxWidth="400px"
                     />
                   </div>
                 )}
@@ -488,6 +503,18 @@ const CashFlowTable = ({
             </tr>
           )}
 
+          {item?.level === 4 && (
+            <tr>
+              <td style={{ backgroundColor: '#918383', color: '#fff' }}>
+                <strong className="fs-4" style={{ paddingLeft: '4rem' }}>
+                  {' '}
+                  Level 4
+                </strong>
+              </td>
+              <td className="py-3 text-wrap">{tableData}</td>
+            </tr>
+          )}
+
           {item?.financialReportCaptions?.length > 0 &&
             renderTableRows(item?.financialReportCaptions)}
         </Fragment>
@@ -499,8 +526,14 @@ const CashFlowTable = ({
 };
 
 const ReportBuilder = () => {
+  const { control: testControl, watch: testWatch } = useForm({
+    defaultValues: { reportType: 1 }
+  });
+
   const { data, isLoading, isError, error, refetch } = useGET(
-    `${API.GetFinancialReportMappedData}?reportType=2`
+    `${API.GetFinancialReportMappedData}?reportType=${testWatch('reportType')}`,
+    {},
+    !!testWatch('reportType')
   );
 
   const [showModal, setShowModal] = useState(false);
@@ -707,6 +740,13 @@ const ReportBuilder = () => {
     } else mutate(formData);
   };
 
+  const handleReportChange = (data) => {
+    // console.log(data);
+
+    setDeletedRows([]);
+    reset();
+  };
+
   return (
     <>
       <PageTitle
@@ -725,6 +765,30 @@ const ReportBuilder = () => {
               disabledAdd
               enableExport={false}
             />
+            <div className="card-body">
+              <div className="row">
+                <div className="col-6">
+                  <CommonInputFields
+                    label={'Report Type'}
+                    type={'searchableDropdown'}
+                    options={[
+                      {
+                        id: ReportType.Balance,
+                        name: 'Balance Sheet Report'
+                      },
+                      {
+                        id: ReportType.Income,
+                        name: 'Income Statement Report'
+                      }
+                    ]}
+                    name={`reportType`}
+                    control={testControl}
+                    onChangeHandler={handleReportChange}
+                  />
+                </div>
+              </div>
+            </div>
+
             <div className="row">
               <div className="card-body">
                 <div className="form-validation">
@@ -765,6 +829,7 @@ const ReportBuilder = () => {
                             setDeletedRows={setDeletedRows}
                             triggerClear={clearBtnToggle}
                             watch={watch}
+                            currentReportType={testWatch('reportType')}
                           />
                         </tbody>
                       </table>

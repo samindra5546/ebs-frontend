@@ -1,6 +1,6 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { useNavigate } from 'react-router-dom';
+// import { useNavigate } from 'react-router-dom';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import SearchModal from '../../components/common/SearchModal';
@@ -19,6 +19,7 @@ import {
   notifySuccess,
   notifyWarning
 } from '../../../flight/components/SharedLayouts/Toaster';
+import { postingKeyTypes as ParticularType } from '../../utils/constants';
 
 const TableBody = ({
   dataList,
@@ -134,13 +135,13 @@ const TableBody = ({
   const renderTableRows = (items) => {
     return items?.map((item, index) => (
       <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
-        {item?.name && (
+        {/* {item?.name && (
           <tr>
-            <td className="p-3 text-wrap " colSpan={4}>
+            <td className="p-3 text-wrap" colSpan={4}>
               <strong>{item?.level === 1 && item?.name}</strong>
             </td>
           </tr>
-        )}
+        )} */}
 
         {item?.particularType && (
           <tr>
@@ -182,8 +183,10 @@ const TableBody = ({
                     <div
                       key={mapIndex + Math.random().toString(36).substr(2, 9)}
                       className="d-flex gap-3 mt-2 justify-content-evenly"
-                      // style={{ border: '1px solid red' }}
-                    >
+                      style={{
+                        // border: '1px solid red',
+                        paddingRight: '5px'
+                      }}>
                       <div>
                         <input
                           type="text"
@@ -239,8 +242,10 @@ const TableBody = ({
                 <div
                   className="d-flex gap-3 mt-2 justify-content-evenly"
                   key={fieldIndex + Math.random().toString(36).substr(2, 9)}
-                  // style={{ border: '1px solid red' }}
-                >
+                  style={{
+                    // border: '1px solid red',
+                    paddingRight: '5px'
+                  }}>
                   <div className="position-relative">
                     <CommonInputFields
                       type={'autocomplete'}
@@ -372,18 +377,17 @@ function CreateParticularWiseGLMap() {
   const [curParentGLCodeName, setCurParentGLCodeName] = useState('');
   const [curVoucherParticular, setCurVoucherParticular] = useState({});
   // const [clearBtnToggle, setClearBtnToggle] = useState(false);
-  const [currentTab, setCurrentTab] = useState(COMMON_TAB_NAME);
+  const [currentTab, setCurrentTab] = useState(1);
   const [currentParticularID, setCurrentParticularID] = useState(
     ParticularType.GL
     // ParticularType.Common
   );
   const [deletedRows, setDeletedRows] = useState([]);
   const [rows, setRows] = useState([]);
+  const [tabList, setTabList] = useState([]);
 
-  const [currentServiceId, setCurrentServiceId] = useState(
-    `${FLIGHT_SERVICE_ID}`
-    // `${FLIGHT_SERVICE_ID}&${OTHER_SERVICE_ID}`
-  );
+  const [currentServiceId, setCurrentServiceId] = useState(1);
+  // `${FLIGHT_SERVICE_ID}&${OTHER_SERVICE_ID}`
 
   const { PARTICULAR_W_GL_MAP, INTEGRATION_TITLE_TXT } =
     BREADCRUMB_TEXT.otaIntegration;
@@ -392,33 +396,35 @@ function CreateParticularWiseGLMap() {
     reset();
     // setSelectedSupplierID(0);
     setCurrentTab(tabId);
+    setCurrentServiceId(tabId);
+    setCurrentParticularID(ParticularType.GL);
 
-    switch (tabId) {
-      case COMMON_TAB_NAME:
-        setCurrentServiceId(`${FLIGHT_SERVICE_ID}`);
-        setCurrentParticularID(ParticularType.GL);
-        // setCurrentServiceId(`${FLIGHT_SERVICE_ID}&${OTHER_SERVICE_ID}`);
-        // setCurrentParticularID(ParticularType.Common);
-        break;
-      case SUPPLIER_TAB_NAME:
-        setCurrentServiceId(`${FLIGHT_SERVICE_ID}&${OTHER_SERVICE_ID}`);
-        setCurrentParticularID(ParticularType.Supplier);
-        break;
-      case FLIGHT_TAB_NAME:
-        setCurrentServiceId(FLIGHT_SERVICE_ID);
-        setCurrentParticularID(ParticularType.Supplier);
-        break;
-      case OTHER_TAB_NAME:
-        setCurrentServiceId(OTHER_SERVICE_ID);
-        setCurrentParticularID(ParticularType.NonSupplier);
-        break;
-      case B2B_APP:
-        setCurrentServiceId(FLIGHT_SERVICE_ID);
-        setCurrentParticularID(ParticularType.NonSupplier);
-        break;
-      default:
-        return;
-    }
+    // switch (tabId) {
+    //   case COMMON_TAB_NAME:
+    //     setCurrentServiceId(`${FLIGHT_SERVICE_ID}`);
+    //     setCurrentParticularID(ParticularType.GL);
+    //     // setCurrentServiceId(`${FLIGHT_SERVICE_ID}&${OTHER_SERVICE_ID}`);
+    //     // setCurrentParticularID(ParticularType.Common);
+    //     break;
+    //   case SUPPLIER_TAB_NAME:
+    //     setCurrentServiceId(`${FLIGHT_SERVICE_ID}&${OTHER_SERVICE_ID}`);
+    //     setCurrentParticularID(ParticularType.Supplier);
+    //     break;
+    //   case FLIGHT_TAB_NAME:
+    //     setCurrentServiceId(FLIGHT_SERVICE_ID);
+    //     setCurrentParticularID(ParticularType.Supplier);
+    //     break;
+    //   case OTHER_TAB_NAME:
+    //     setCurrentServiceId(OTHER_SERVICE_ID);
+    //     setCurrentParticularID(ParticularType.NonSupplier);
+    //     break;
+    //   case B2B_APP:
+    //     setCurrentServiceId(FLIGHT_SERVICE_ID);
+    //     setCurrentParticularID(ParticularType.NonSupplier);
+    //     break;
+    //   default:
+    //     return;
+    // }
   };
 
   const tabStyle = (tabId) => {
@@ -467,9 +473,20 @@ function CreateParticularWiseGLMap() {
   } = useGET(
     API.PARTICULAR_WISE_GL +
       `?particularTypeId=${currentParticularID}
-      &${currentServiceId}`
+      &serviceIds=${currentServiceId}`,
+    null,
+    tabList?.length > 0
     // ${currentTab === COMMON_TAB_NAME ? '&isCommon=true' : ''}`
   );
+
+  // get service list
+  const { data: allServices, isLoading: servicesLoading } = useGET(
+    API.SERVICES_DD
+  );
+
+  useEffect(() => {
+    setTabList(allServices?.data);
+  }, [allServices]);
 
   const hasDefault = (item) => {
     return (
@@ -541,10 +558,10 @@ function CreateParticularWiseGLMap() {
       });
     });
 
-    const defaultCount = addedItems?.filter((item) => item?.isDefault)?.length;
-    if (defaultCount > 1) {
-      throw new Error('Only one item can have Is Default set to YES');
-    }
+    // const defaultCount = addedItems?.filter((item) => item?.isDefault)?.length;
+    // if (defaultCount > 1) {
+    //   throw new Error('Only one item can have Is Default set to YES');
+    // }
 
     return {
       addedItems,
@@ -610,22 +627,22 @@ function CreateParticularWiseGLMap() {
                     onSubmit={handleSubmit(onSubmit)}>
                     <div
                       //   style={tableContainerStyle}
-                      className="position-relative">
+                      className="position-relative p-2">
                       <div style={tabContainerStyle}>
                         {tabList?.map((tab) => (
                           <div
                             key={tab.id}
-                            onClick={() => toggleServiceIdTab(tab.code)}
-                            style={tabStyle(tab.code)}>
+                            onClick={() => toggleServiceIdTab(tab.id)}
+                            style={tabStyle(tab.id)}>
                             {tab.name}
                           </div>
                         ))}
                       </div>
 
                       <table
-                        className="table-hover table-responsive table-striped border-2 w-100"
+                        className="w-100"
                         // style={tableStyle}
-                      >
+                        style={{ border: 'none' }}>
                         <thead style={tHeadStyle}>
                           <tr>
                             <th className="table-primary p-2 text-white">
@@ -747,9 +764,12 @@ const tabContainerStyle = {
   top: 0,
   zIndex: 10,
   isolation: 'isolate',
-  overflow: 'hidden',
+  overflowX: 'scroll',
   background: 'white',
-  transform: 'translate(2px, 3px)'
+  transform: 'translate(2px, 3px)',
+  // border: '1px solid red',
+  // paddingBottom: '10px',
+  whiteSpace: 'nowrap' // Ensures elements don't wrap, forcing horizontal scroll.
 };
 
 const tHeadStyle = {
@@ -762,40 +782,45 @@ const tHeadStyle = {
   borderRadius: '12px'
 };
 
-const tBodyStyle = {
-  height: '100%',
-  maxHeight: '450px',
-  overflow: 'auto'
-};
+// const tBodyStyle = {
+//   height: '100%',
+//   maxHeight: '450px',
+//   overflow: 'auto'
+// };
 
-const tabList = [
-  { id: 1, code: COMMON_TAB_NAME, name: 'GL Map For Flight Services' }
-  // { id: 3, code: COMMON_TAB_NAME, name: 'Companies Common GL' },
-  // // { id: 4, code: SUPPLIER_TAB_NAME, name: 'Supplier Wise Parent GL' },
-  // { id: 5, code: FLIGHT_TAB_NAME, name: 'Sub Ledger For Flight Services' },
-  // { id: 6, code: OTHER_TAB_NAME, name: 'Sub Ledger For Other Services' },
-  // { id: 7, code: B2B_APP, name: 'Sub Ledger For B2B Applications' }
-];
+// const tabList = [
+//   {
+//     id: 1,
+//     name: 'Flight'
+//   },
+//   {
+//     id: 2,
+//     name: 'Tour'
+//   },
+//   {
+//     id: 3,
+//     name: 'Visa'
+//   },
+//   {
+//     id: 4,
+//     name: 'Travel Insurance'
+//   }
+// ];
 
-const ParticularType = {
-  Vendor: 1,
-  Customer: 2,
-  Bank: 3,
-  GL: 4
-};
+// const ParticularType = {
+//   Vendor: 1,
+//   Customer: 2,
+//   Bank: 3,
+//   GL: 4
+// };
 
 const isDefaultOptions = [
   { name: 'Yes', value: 'Yes' },
   { name: 'No', value: 'No' }
 ];
 
-const MockSupplier = [
-  { name: 'Samindra', id: 1 },
-  { name: 'Nabil', id: 2 }
-];
-
 // service id
-const FLIGHT_SERVICE_ID = 'serviceIds=1';
-const OTHER_SERVICE_ID =
-  'serviceIds=2&serviceIds=3&serviceIds=4&serviceIds=5&serviceIds=6&serviceIds=7&serviceIds=8';
+// const FLIGHT_SERVICE_ID = 'serviceIds=1';
+// const OTHER_SERVICE_ID =
+//   'serviceIds=2&serviceIds=3&serviceIds=4&serviceIds=5&serviceIds=6&serviceIds=7&serviceIds=8';
 

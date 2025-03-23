@@ -3,14 +3,13 @@ import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useNavigate, useLocation } from 'react-router-dom';
-// import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
 // import TableDataLoader from '../../components/common/TableDataLoader';
 // import TableNoDataFound from '../../components/common/TableNoDataFound';
 import useGET from '../../hooks/use-get.hook';
-// import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 import amountFormatter from '../../utils/other-text';
 
@@ -18,6 +17,7 @@ import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTa
 import formatTransaction from './transactionHelper';
 import { FaList } from 'react-icons/fa';
 import formatDate from '../../utils/formatDate';
+import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -29,15 +29,7 @@ import formatDate from '../../utils/formatDate';
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
-
-pdfMake.vfs = vfs_fonts;
-pdfMake.fonts = {
-  poppins: {
-    normal: 'poppinsRegular',
-    bold: 'poppinsBold'
-  }
-};
+import { vfs_fonts } from '../../utilities/vfs_fonts';
 
 // const { REPORT_TITLE_TXT, FINANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
@@ -177,6 +169,8 @@ const FinancialReportPreview = ({ params }) => {
     );
   }, []);
 
+  const titleText = 'Financial Report';
+
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
       return {
@@ -230,7 +224,7 @@ const FinancialReportPreview = ({ params }) => {
 
     exportToExcel(
       data?.data?.chartofAccountTree,
-      'Financial Report',
+      titleText,
       setIsLoading,
       transformProperties,
       false,
@@ -399,73 +393,59 @@ const FinancialReportPreview = ({ params }) => {
 
   // console.log(tableBody);
 
-  var docDef = {
-    pageSize: 'A4',
-    info: {
-      title: 'Financial Report',
-      author: 'Samindra Saha',
-      subject: '',
-      keywords: '',
-      creator: 'TechnoNext',
-      producer: 'TechnoNext'
-    },
-    styles: {
-      header: {
-        fontSize: 12,
-        bold: true,
-        margin: [5, 10, 5, 10]
-      }
-    },
-    content: [
-      {
-        fontSize: 8,
-        table: {
-          widths: ['*', 85, 85],
-          body: [
-            [
-              {
-                text: `${
-                  (queryParams?.reportType === 'BS'
-                    ? 'Statement of Financial Position As on '
-                    : 'Statement of Profit or Loss and Other Comprehensive Income for the period ended ') +
-                  currentYearDateRange
-                }`,
-                colSpan: 3,
-                alignment: 'center',
-                style: 'header'
-              },
-              {},
-              {}
+  const docDef = createDocDef(
+    {
+      content: [
+        {
+          fontSize: 8,
+          table: {
+            widths: ['*', 85, 85],
+            body: [
+              [
+                {
+                  text: `${
+                    (queryParams?.reportType === 'BS'
+                      ? 'Statement of Financial Position As on '
+                      : 'Statement of Profit or Loss and Other Comprehensive Income for the period ended ') +
+                    currentYearDateRange
+                  }`,
+                  colSpan: 3,
+                  alignment: 'center',
+                  style: 'header'
+                },
+                {},
+                {}
+              ]
             ]
-          ]
-        },
-        layout: {
-          hLineColor: function (i, node) {
-            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
           },
-          vLineColor: function (i, node) {
-            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          layout: {
+            hLineColor: function (i, node) {
+              return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+            },
+            vLineColor: function (i, node) {
+              return i === 0 || i === node.table.widths.length
+                ? 'black'
+                : 'gray';
+            }
+          }
+        },
+        { text: '.', color: '#fff' },
+        {
+          fontSize: 8,
+          table: {
+            headerRows: 1,
+            widths: ['*', 85, 85],
+            body: tableBody
+          },
+          layout: {
+            hLineColor: 'gray',
+            vLineColor: 'gray'
           }
         }
-      },
-      { text: '.', color: '#fff' },
-      {
-        fontSize: 8,
-        table: {
-          headerRows: 1,
-          widths: ['*', 85, 85],
-          body: tableBody
-        },
-        layout: {
-          hLineColor: 'gray',
-          vLineColor: 'gray'
-        }
-      }
-    ],
-    defaultStyle: {
-      font: 'poppins'
-    }
-  };
+      ]
+    },
+    titleText
+  );
 
   const printPDF = (content, fileName) => {
     // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
@@ -569,7 +549,7 @@ const FinancialReportPreview = ({ params }) => {
               <button
                 onClick={() =>
                   // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
-                  printPDFprint(docDef, 'Financial Report')
+                  printPDFprint(docDef, titleText)
                 }
                 className={`btn btn-primary shadow sharp me-1`}
                 disabled={isLoading || financialDataLoading}>
@@ -580,8 +560,8 @@ const FinancialReportPreview = ({ params }) => {
             <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, 'Financial Report')
-                  printPDF(docDef, 'Financial Report')
+                  // exportPdfAndSaveAsync(reportRef, titleText)
+                  printPDF(docDef, titleText)
                 }
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || financialDataLoading}>

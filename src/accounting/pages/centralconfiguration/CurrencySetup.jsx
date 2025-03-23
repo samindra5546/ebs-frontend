@@ -47,11 +47,11 @@ const CurrencySetup = () => {
 
   //table heading
   const headings = [
-    { label: 'Currency Code', className: 'w-25', key: 'currencyCode' },
-    { label: 'Currency Name', className: 'w-25', key: 'currencyName' },
-    { label: 'Symbol', className: 'w-25', key: 'currencySymbol' },
-    { label: 'Unit', className: 'w-25', key: 'currencyUnitName' },
-    { label: 'SubUnit', className: 'w-25', key: 'currencySubUnitName' },
+    { label: 'Currency Code', className: '', key: 'currencyCode' },
+    { label: 'Currency Name', className: '', key: 'currencyName' },
+    { label: 'Symbol', className: '', key: 'currencySymbol' },
+    { label: 'Unit', className: '', key: 'currencyUnitName' },
+    { label: 'SubUnit', className: '', key: 'currencySubUnitName' },
     {
       label: 'Base Currency',
       className: 'text-center ',
@@ -83,6 +83,8 @@ const CurrencySetup = () => {
 
   // All Functionality
   const handleExport = () => {
+    searchValues.baseCurrency = searchValues.baseCurrency === 'true';
+
     const fileName = 'Currency';
     downloadExcel(currencyExport, searchValues, fileName);
   };
@@ -214,7 +216,7 @@ const CurrencySetup = () => {
       label: 'Status',
       name: 'Status',
       type: 'status',
-      placeholder: 'Select Status',
+      placeholder: 'Select Status'
     }
   ];
 

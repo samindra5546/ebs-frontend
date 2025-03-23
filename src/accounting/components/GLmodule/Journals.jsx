@@ -36,6 +36,7 @@ import CommonModal from '../common/CommonModal';
 import SearchModal from '../common/SearchModal';
 import PreviewInvoiceAttachments from '../invoice/PreviewInvoiceAttachments';
 import styles from './Journals.module.css';
+import { postingKeyTypes as postingKeyCategoryTypes } from '../../utils/constants';
 
 //add more props to reuse this component in other places like in customer, vendor etc
 const Journals = ({
@@ -44,7 +45,8 @@ const Journals = ({
   invoiceEditDataLoading = false,
   hasInvoiceId = false,
   documentTypeFilter = '',
-  getMenuName = () => {}
+  getMenuName = () => {},
+  resetInvoiceEditData = async () => {}
 }) => {
   const [deletedIds, setDeletedIds] = useState(['']);
   const [reqID, setReqID] = useState('');
@@ -156,7 +158,6 @@ const Journals = ({
     transDate:
       !!transDate?.data?.lastOpenDate && new Date(transDate?.data?.lastOpenDate)
   };
-  
 
   const {
     handleSubmit,
@@ -314,7 +315,7 @@ const Journals = ({
               accParticular: item?.accountParticular
             })),
           // valueDate: invoiceEditData?.clearingDate,
-          requisitionId: invoiceEditData?.requisitionNo || '',
+          requisitionId: invoiceEditData?.requisitionNo || null,
           bankId: invoiceEditData?.bankCheque?.bankId || '',
           bankBranchId: invoiceEditData?.bankCheque?.bankBranchId || '',
           bankAccountNo: invoiceEditData?.bankCheque?.bankAccountNo || '',
@@ -527,7 +528,9 @@ const Journals = ({
     }
   };
 
-  const cleanForm = () => {
+  const cleanForm = async () => {
+    await resetInvoiceEditData();
+
     // setTemplateId(null);
     setReqAttachments([]);
     setTempName('');
@@ -806,7 +809,6 @@ const Journals = ({
               attachmentMutation(formData);
             }
             cleanForm();
-            // resetForm();
           }
         });
       },
@@ -854,11 +856,9 @@ const Journals = ({
             if (isBankPath) {
               invoiceDataRefetch();
               cleanForm();
-              // resetForm();
             }
           }
           cleanForm();
-          // resetForm();
         });
       },
       errorMessageHandler
@@ -911,7 +911,7 @@ const Journals = ({
         voucherCategoryId: parseInt(data?.voucherCategoryId),
         currencyInformationId: 1,
         periodId: parseInt(data?.periodId),
-        requisitionNo: data?.requisitionId,
+        requisitionNo: data?.requisitionId ? data?.requisitionId : null,
         paymentMode: data?.paymentMode,
         referenceNumber: data?.referenceNumber,
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
@@ -940,7 +940,9 @@ const Journals = ({
             }),
             // reconGlId: null,
             glIndicatorId:
-              details?.glIndicatorId && !isNaN(parseInt(details?.glIndicatorId))
+              details?.glIndicatorId &&
+              !isNaN(parseInt(details?.glIndicatorId)) &&
+              parseInt(details?.glIndicatorId) >= 1
                 ? parseInt(details?.glIndicatorId)
                 : null,
             cpc: details?.cpc,
@@ -1003,7 +1005,7 @@ const Journals = ({
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
         cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes,proceed'
+        confirmButtonText: 'Yes, proceed'
       }).then((result) => {
         if (result.isConfirmed) {
           return submitHandler(data);
@@ -1643,10 +1645,10 @@ const Journals = ({
     setValue(`transactionDetailsGlobals.${index}.cpc`, '', {
       shouldDirty: true
     });
-    setValue(`transactionDetailsGlobals.${index}.drAmount`, 0, {
+    setValue(`transactionDetailsGlobals.${index}.drAmount`, null, {
       shouldDirty: true
     });
-    setValue(`transactionDetailsGlobals.${index}.crAmount`, 0, {
+    setValue(`transactionDetailsGlobals.${index}.crAmount`, null, {
       shouldDirty: true
     });
     setValue(`transactionDetailsGlobals.${index}.accParticular`, '', {
@@ -1788,11 +1790,6 @@ const Journals = ({
         transformAccountingTemplateDetails || [],
         { shouldDirty: true }
       );
-
-      // setValue('code', savedTemplateData?.code);
-      // setValue('transDate', savedTemplateData?.transDate);
-      // setValue('valueDate', savedTemplateData?.valueDate);
-      // cleanForm();
 
       await fetchAccountDetails(invoiceData);
     } catch (error) {
@@ -2103,7 +2100,7 @@ const Journals = ({
                               // Show paymentMode, referenceNumber, and common fields for KZ
                               return (
                                 field?.name === 'paymentMode' ||
-                                field?.name === 'referenceNumber' ||
+                                // field?.name === 'referenceNumber' ||
                                 !['purchaseOrderNumber'].includes(field?.name)
                               );
                             } else if (
@@ -2113,7 +2110,8 @@ const Journals = ({
                               // Show purchaseOrderNumber and common fields for KA or KR
                               return (
                                 field?.name === 'purchaseOrderNumber' ||
-                                !['paymentMode', 'referenceNumber'].includes(
+                                !['paymentMode'].includes(
+                                  // !['paymentMode', 'referenceNumber'].includes(
                                   field?.name
                                 )
                               );
@@ -2121,7 +2119,7 @@ const Journals = ({
                               // Show only common fields for other document types
                               return ![
                                 'paymentMode',
-                                'referenceNumber',
+                                // 'referenceNumber',
                                 'purchaseOrderNumber'
                               ].includes(field?.name);
                             }
@@ -3093,10 +3091,10 @@ const Journals = ({
 
 export default Journals;
 
-const postingKeyCategoryTypes = {
-  Vendor: 1,
-  Customer: 2,
-  Bank: 3,
-  GL: 4
-};
+// const postingKeyCategoryTypes = {
+//   Vendor: 1,
+//   Customer: 2,
+//   Bank: 3,
+//   GL: 4
+// };
 

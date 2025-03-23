@@ -30,17 +30,20 @@ import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import styles from '../chequeManagement/common.module.css';
+import useExcelDownload from '../../hooks/use-download-excel';
 
 const UserBranch = () => {
   const {
     hasViewPermission,
     hasAddPermission,
-    hasDownloadPermission,
+    // hasDownloadPermission,
     hasUpdatePermission
   } = useAccessPermission();
 
-  const { USER_BRANCH_LIST, MOTHER_MENU } = BREADCRUMB_TEXT.config;
+  const { USER_BRANCH_LIST, USER_BRANCH, CONFIG_TITLE_TXT } =
+    BREADCRUMB_TEXT.config;
   const { userData } = useUserContext();
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
   const [isAdd, setIsAdd] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -49,6 +52,11 @@ const UserBranch = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+
+  const handleExport = () => {
+    const fileName = 'User Branches';
+    downloadExcel(API.USER_BRANCH_EXPORT, searchValues, fileName);
+  };
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -192,7 +200,8 @@ const UserBranch = () => {
     defaultValues: {
       userId: [],
       branchId: null
-    }, values: {
+    },
+    values: {
       userId: editableItem?.userId,
       branchId: editableItem?.branchId
     }
@@ -259,7 +268,7 @@ const UserBranch = () => {
 
   return (
     <>
-      <PageTitle motherMenu={MOTHER_MENU} activeMenu={USER_BRANCH_LIST} />
+      <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={USER_BRANCH} />
 
       <div className="row">
         <div className="col-lg-12">
@@ -275,6 +284,8 @@ const UserBranch = () => {
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
               // enableExport={hasDownloadPermission}
+              enableExport={true}
+              handleExport={handleExport}
             />
 
             {/*...................... Modal for Create Form ......................*/}
@@ -565,3 +576,4 @@ const UserBranch = () => {
 };
 
 export default UserBranch;
+

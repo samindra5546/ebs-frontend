@@ -2,20 +2,22 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
-// import { useLocation } from 'react-router-dom';
-// import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+
 import { dateFormatter } from '../../../utilities/dateFormatter';
 // import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
-// import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
-// import TableNoDataFound from '../../components/common/TableNoDataFound';
-// import TableDataLoader from '../../components/common/TableDataLoader';
+
 import amountFormatter from '../../utils/other-text';
 import formatTransaction from './transactionHelper';
 import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
+import ReportCustomTreeTableV2 from '../../../requisition/pages/ReportCustomTreeTableV2';
+
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '../../utilities/vfs_fonts';
+import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -25,20 +27,6 @@ import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTa
 // pdfMake.vfs = pdfFonts.pdfMake.vfs;
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
-
-import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
-import ReportCustomTreeTableV2 from '../../../requisition/pages/ReportCustomTreeTableV2';
-
-pdfMake.vfs = vfs_fonts;
-pdfMake.fonts = {
-  poppins: {
-    normal: 'poppinsRegular',
-    bold: 'poppinsBold'
-  }
-};
-
-// const { REPORT_TITLE_TXT, TRAILBALANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
 const TrailBalanceReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -57,61 +45,11 @@ const TrailBalanceReportPreview = ({ params }) => {
   const { reportType } = params;
   const { accType } = params;
 
-  const {
-    data,
-    isLoading: trialBalanceDataLoading
-    // isError,
-    // error,
-    // refetch
-  } = useGET(
+  const { data, isLoading: trialBalanceDataLoading } = useGET(
     reportType === 'details' ? API.GetTrailBalanceDetails : API.GetTrailBalance,
     queryParams,
     Boolean(Object.values(queryParams).length)
   );
-
-  // const renderRows = (items, level = 0) => {
-  //   return (
-  //     items?.length > 0 &&
-  //     items?.map((item) => {
-  //       return (
-  //         <React.Fragment key={item.accountNo + Math.random()}>
-  //           <tr
-  //             style={{
-  //               background: `${level === 0 ? '#e1e1e3' : 'none'} `
-  //             }}>
-  //             <td
-  //               style={{
-  //                 paddingLeft: `${level * 10}px`,
-  //                 margin: '8px'
-  //               }}>
-  //               <span
-  //                 className={`p-2 ${item?.subTrees?.length ? 'fw-bold' : ''}`}>
-  //                 {item.accountName} ({item.accountNo})
-  //               </span>
-  //             </td>
-  //             <td
-  //               className={`p-2 text-end ${
-  //                 item?.subTrees?.length ? 'fw-bold' : ''
-  //               }`}>
-  //               {item?.parentAccountBalance > 0
-  //                 ? amountFormatter(item.parentAccountBalance)
-  //                 : 0}
-  //             </td>
-  //             <td
-  //               className={`p-2 text-end ${
-  //                 item?.subTrees?.length ? 'fw-bold' : ''
-  //               }`}>
-  //               {item.parentAccountBalance < 0
-  //                 ? amountFormatter(Math.abs(item.parentAccountBalance))
-  //                 : 0}
-  //             </td>
-  //           </tr>
-  //           {item.subTrees && renderRows(item.subTrees, level + 1)}
-  //         </React.Fragment>
-  //       );
-  //     })
-  //   );
-  // };
 
   const dataArr = data?.data?.chartofAccountTree || [];
   const totalCr = data?.data?.crAmmount || null;
@@ -465,8 +403,6 @@ const TrailBalanceReportPreview = ({ params }) => {
     return amount;
   };
 
-  // console.log(pdfTableDataRows(dataArr, 0));
-
   const tableBody = [
     tableColumns,
     ...pdfTableDataRows(dataArr, 0),
@@ -515,84 +451,68 @@ const TrailBalanceReportPreview = ({ params }) => {
     ]
   ];
 
-  // console.log(tableBody);
-
-  var docDef = {
-    pageSize: 'A4',
-    info: {
-      title: 'Trial Balance Report',
-      author: 'Samindra Saha',
-      subject: '',
-      keywords: '',
-      creator: 'TechnoNext',
-      producer: 'TechnoNext'
-    },
-    pageOrientation: reportType === 'details' ? 'landscape' : 'portrait',
-    styles: {
-      header: {
-        fontSize: 12,
-        bold: true,
-        margin: [5, 10, 5, 10]
-      }
-    },
-    content: [
-      {
-        fontSize: 8,
-        table: {
-          widths: ['*', 85, 85],
-          body: [
-            [
-              {
-                text:
-                  reportType === 'details'
-                    ? 'Trial Balance Details Report'
-                    : 'Trial Balance Report',
-                colSpan: 3,
-                alignment: 'center',
-                style: 'header'
-              },
-              {},
-              {}
-            ],
-            [
-              {
-                text: `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`,
-                colSpan: 3,
-                alignment: 'center'
-              },
-              {},
-              {}
+  const docDef = createDocDef(
+    {
+      pageOrientation: reportType === 'details' ? 'landscape' : 'portrait',
+      content: [
+        {
+          fontSize: 8,
+          table: {
+            widths: ['*', 85, 85],
+            body: [
+              [
+                {
+                  text:
+                    reportType === 'details'
+                      ? 'Trial Balance Details Report'
+                      : 'Trial Balance Report',
+                  colSpan: 3,
+                  alignment: 'center',
+                  style: 'header'
+                },
+                {},
+                {}
+              ],
+              [
+                {
+                  text: `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`,
+                  colSpan: 3,
+                  alignment: 'center'
+                },
+                {},
+                {}
+              ]
             ]
-          ]
-        },
-        layout: {
-          hLineColor: function (i, node) {
-            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
           },
-          vLineColor: function (i, node) {
-            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          layout: {
+            hLineColor: function (i, node) {
+              return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+            },
+            vLineColor: function (i, node) {
+              return i === 0 || i === node.table.widths.length
+                ? 'black'
+                : 'gray';
+            }
+          }
+        },
+        { text: '.', color: '#fff' },
+        {
+          fontSize: 8,
+          table: {
+            headerRows: 1,
+            widths:
+              reportType === 'details' ? ['*', 85, 85, 85, 85] : ['*', 85, 85],
+            body: reportType === 'details' ? detailTableBody : tableBody
+          },
+          layout: {
+            hLineColor: 'gray',
+            vLineColor: 'gray'
           }
         }
-      },
-      { text: '.', color: '#fff' },
-      {
-        fontSize: 8,
-        table: {
-          headerRows: 1,
-          widths:
-            reportType === 'details' ? ['*', 85, 85, 85, 85] : ['*', 85, 85],
-          body: reportType === 'details' ? detailTableBody : tableBody
-        },
-        layout: {
-          hLineColor: 'gray',
-          vLineColor: 'gray'
-        }
-      }
-    ],
-    defaultStyle: {
-      font: 'poppins'
-    }
-  };
+      ]
+    },
+    'Trail Balance Report'
+  );
 
   const printPDFprint = (content) => {
     // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
@@ -799,11 +719,6 @@ const TrailBalanceReportPreview = ({ params }) => {
 
   return (
     <div>
-      {/* <PageTitle
-        activeMenu={TRAILBALANCE_PREVIEW_TXT}
-        motherMenu={REPORT_TITLE_TXT}
-        pageContent={TRAILBALANCE_PREVIEW_TXT}
-      /> */}
       {Object.values(queryParams).length > 0 ? (
         <div className="bg-white rounded ">
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
@@ -818,6 +733,7 @@ const TrailBalanceReportPreview = ({ params }) => {
                 <BsPrinter className="fs-3" />
               </button>
             </CommonTooltip>
+
             <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>
@@ -839,56 +755,6 @@ const TrailBalanceReportPreview = ({ params }) => {
               </button>
             </CommonTooltip>
           </div>
-
-          {/* <div ref={reportRef} className="bg-white rounded px-3 py-4">
-          <Table className=" table-hover table-responsive">
-            <thead className="thead-white "></thead>
-            <thead className="thead-primary">
-              <tr className="fs-4 fw-bold text-center">
-                <td colSpan={3} className="text-center">
-                  Trial Balance Report
-                </td>
-              </tr>
-              <tr className="fs-4 fw-bold text-center">
-                <td colSpan={3} className="text-center">
-                  {dateFormatter(queryParams?.fromDate)}
-                  &emsp; To &emsp;
-                  {dateFormatter(queryParams?.toDate)}
-                </td>
-              </tr>
-              <tr>
-                <th className="p-2">Account Information</th>
-                <th className="p-2 text-end">Dr. Amount</th>
-                <th className="p-2 text-end">Cr. Amount</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {trialBalanceDataLoading && <TableDataLoader />}
-              {renderRows(
-                queryParams?.accType === 'c'
-                  ? filteredBySubGlList
-                  : data?.data?.chartofAccountTree,
-                queryParams?.accType === 'c' ? 1 : 0
-              )}
-              {data?.data?.chartofAccountTree &&
-                !data?.data?.chartofAccountTree.length && <TableNoDataFound />}
-              {!trialBalanceDataLoading && data?.data?.chartofAccountTree && (
-                <tr>
-                  <td className="text-end fw-bold" colSpan={1}>
-                    Grand Total
-                  </td>
-                  <td className="p-2 text-end fw-bold">
-                    {amountFormatter(data?.data?.drAmmount ?? 0)}
-                  </td>
-                  <td className="p-2 text-end fw-bold">
-                    {amountFormatter(data?.data?.crAmmount ?? 0)}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </Table>
-        </div> */}
 
           <div className="bg-white rounded px-3 py-4">
             <Table className="table-hover table-responsive">

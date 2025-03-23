@@ -9,9 +9,11 @@ import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { GlTypeOptions } from '../../../utils/constants';
+import { postingKeyTypes } from '../../../utils/constants';
 import GeneralFilters from '../FilterComponents/GeneralFilters';
 import CustomerLedgerReportPreview from './CustomerLedgerReportPreview';
+import { isEmptyObject } from '../../../utils/commonFunc';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const {
   report: { CUST_LEDGER_TXT, CUST_LEDGER_FILTER_TXT, CUST_LEDGER_PREVIEW_TXT },
@@ -23,12 +25,10 @@ const CustomerLedgerReport = () => {
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
-  useEffect(() => {
-    if (Object.keys(params).length > 0) {
-      setIsAccordion0Open(false);
-      setIsAccordion1Open(true);
-    }
-  }, [params]);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const filteringParams = location.state?.filteringParams;
+  const hostFilterParams = location.state?.hostFilterParams;
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -40,8 +40,16 @@ const CustomerLedgerReport = () => {
 
   const { data: documentTypes } = useGET(API.DOCUMENT_TYPES_DD);
   const documentTypesList = documentTypes?.data?.map((item) => ({
-    name: `${item?.name}`,
-    id: item?.id
+    label: `${item?.name}`,
+    value: item?.id
+  }));
+
+  const { data: spglDropDown } = useGET(
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}`
+  );
+  const TransactionTypeDropDown = spglDropDown?.data?.map((item) => ({
+    label: `${item?.name} (${item?.indicator})`,
+    value: item?.id
   }));
 
   const { data: allCustomers } = useGET(API.CUSTOMER_DD);
@@ -56,29 +64,31 @@ const CustomerLedgerReport = () => {
     {
       id: 1,
       name: 'generalInfo',
-      title: 'General Information',
-      showLegend: false,
+      title: 'General Selection',
+      showLegend: true,
       fields: [
         {
           label: 'Document Type',
-          name: 'documentTypeId',
-          type: 'searchableDropdown',
+          name: 'documentTypeIds',
+          type: 'searchableMultiselectDropdown',
           options: documentTypesList,
-          required: false,
-          dataLabel: 'name',
-          dataValue: 'id',
-          floatingLabel: false,
-          noBottomMargin: true,
-          isClearable: true
+          required: true,
+          floatingLabel: true
+          // dataLabel: 'name',
+          // dataValue: 'id',
+          // noBottomMargin: true,
+          // isClearable: true,
         },
         {
-          label: 'GL Type',
-          name: 'isSPGL',
-          type: 'dropdown',
-          placeholder: 'All',
-          options: GlTypeOptions,
-          dataLabel: 'name',
-          dataValue: 'id'
+          label: 'Transaction Type',
+          name: 'indicatorIds',
+          type: 'searchableMultiselectDropdown',
+          options: TransactionTypeDropDown,
+          required: true,
+          floatingLabel: true
+          // placeholder: 'All',
+          // dataLabel: 'name',
+          // dataValue: 'id',
         }
         // {
         //   type: 'checkbox',
@@ -102,8 +112,8 @@ const CustomerLedgerReport = () => {
           required: true,
           dataLabel: 'code',
           dataValue: 'id',
-          floatingLabel: false,
-          noBottomMargin: true,
+          floatingLabel: true,
+          // noBottomMargin: true,
           isClearable: true
         },
         {
@@ -113,8 +123,8 @@ const CustomerLedgerReport = () => {
           placeholder: 'Select code to autofill',
           required: true,
           disabled: true,
-          floatingLabel: false,
-          noBottomMargin: true
+          floatingLabel: true
+          // noBottomMargin: true
         }
       ]
     },
@@ -129,20 +139,40 @@ const CustomerLedgerReport = () => {
           name: 'fromDate',
           type: 'datePicker',
           required: true,
-          floatingLabel: false,
-          noBottomMargin: true
+          floatingLabel: true
+          // noBottomMargin: true
         },
         {
           label: 'To Date',
           name: 'toDate',
           type: 'datePicker',
           required: true,
-          floatingLabel: false,
-          noBottomMargin: true
+          floatingLabel: true
+          // noBottomMargin: true
         }
       ]
     }
   ];
+
+  useEffect(() => {
+    if (!isEmptyObject(params)) {
+      setIsAccordion0Open(false);
+      setIsAccordion1Open(true);
+    }
+  }, [params]);
+
+  useEffect(() => {
+    if (!isEmptyObject(filteringParams)) {
+      const transformedFilteringParams = {
+        ...filteringParams,
+        documentTypeIds: documentTypesList,
+        indicatorIds: TransactionTypeDropDown?.filter(
+          (item) => item?.value === filteringParams?.indicatorIds[0]
+        )
+      };
+      setParams(transformedFilteringParams);
+    }
+  }, [filteringParams]);
 
   return (
     <div>
@@ -150,6 +180,15 @@ const CustomerLedgerReport = () => {
         activeMenu={CUST_LEDGER_TXT}
         motherMenu={TITLE_TEXT}
         pageContent={CUST_LEDGER_TXT}
+        {...(!isEmptyObject(hostFilterParams) && {
+          isBack: true,
+          isBackCallback: () =>
+            navigate('/customer-wise-balance', {
+              state: {
+                hostFilterParams
+              }
+            })
+        })}
       />
 
       <div className="row">
@@ -164,6 +203,7 @@ const CustomerLedgerReport = () => {
                   <GeneralFilters
                     sections={filterSection}
                     setFields={setParams}
+                    filteringParams={filteringParams}
                   />
                 </AccordionBody>
               </AccordionItem>
@@ -193,3 +233,4 @@ const CustomerLedgerReport = () => {
 };
 
 export default CustomerLedgerReport;
+
