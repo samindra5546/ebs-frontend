@@ -29,11 +29,12 @@ export const PROD_GREETINGS_ADMIN_BASE_URL = 'http://192.168.61.26:5004';
 
 export const PROD_CRM_ADMIN_BASE_URL = 'http://192.168.61.26:5005';
 
-export const PROD_TOUR_BASE_URL = 'http://192.168.61.26:2005/api/v1';
+export const PROD_TOUR_BASE_URL = 'http://192.168.61.26:2005/tour/api/v1';
 
-export const PROD_VISA_BASE_URL = 'http://192.168.61.26:2006/api/v1';
+export const PROD_VISA_BASE_URL = 'http://192.168.61.26:2006/visa/api/v1';
 //
-export const PROD_HOTEL_BASE_URL = 'http://192.168.61.26:2001/api/v1';
+export const PROD_HOTEL_BASE_URL =
+  'http://192.168.61.26:2001/hotel-admin/api/v1';
 
 export const PROD_AUTH_ADMIN_BASE_URL = 'http://192.168.61.26:5006';
 
