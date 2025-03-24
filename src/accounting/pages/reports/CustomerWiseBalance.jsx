@@ -330,10 +330,12 @@ const CustomerWiseBalance = () => {
       toDate: formatDate(tillDate),
       accountIds: accountIds?.map((item) => item.value),
       indicatorIds: indicatorIds?.map((item) => item.value),
-      pageSize: size,
-      pageNumber: page
+      pageSize: 20,
+      pageNumber: 1
     };
 
+    setPage(1);
+    setSize(20);
     setParams(formData);
   };
 
