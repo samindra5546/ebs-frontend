@@ -25,6 +25,7 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
+import formatTransaction from './transactionHelper';
 
 const CustomerWiseBalance = () => {
   const navigate = useNavigate();
@@ -311,8 +312,8 @@ const CustomerWiseBalance = () => {
     if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
       return '-';
     }
-    const formattedAmount = amountFormatter(Math.abs(amount));
-    return amount > 0 ? formattedAmount : `(${formattedAmount})`;
+    const formattedAmount = formatTransaction(1, amount);
+    return formattedAmount?.amount;
   };
 
   useEffect(() => {
@@ -330,10 +331,12 @@ const CustomerWiseBalance = () => {
       toDate: formatDate(tillDate),
       accountIds: accountIds?.map((item) => item.value),
       indicatorIds: indicatorIds?.map((item) => item.value),
-      pageSize: size,
-      pageNumber: page
+      pageSize: 20,
+      pageNumber: 1
     };
 
+    setPage(1);
+    setSize(20);
     setParams(formData);
   };
 
