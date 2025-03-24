@@ -1,34 +1,36 @@
 import React, { Fragment, useEffect, useState } from 'react';
-import { Button, Tab, Tabs } from 'react-bootstrap';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { dateFormatter, formatDateOnly } from '../../../utilities/dateFormatter';
+import { Tab, Tabs } from 'react-bootstrap';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import {
   usePatchMutation,
   usePostMutation
 } from '../../../shared/api/Mutations';
+import CustomModal from '../../../shared/components/CustomModal';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   BookingAction,
   DeclineAction,
   ResponseAction,
-  WithToolTip,
+  TableCellLargeText,
   ViewAction,
-  TableCellLargeText
+  WithToolTip
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { declineConfirmation } from '../../../shared/utils/swal';
+import {
+  dateFormatter,
+  formatDateOnly
+} from '../../../utilities/dateFormatter';
 import { InquiryStatuses, PACKAGE_BOOKING } from '../../constants/constants';
 import {
   actionableStatusMapping,
   customerTypeMapping,
   statusMapping
 } from '../common/CommonTypes';
-import CustomModal from '../../../shared/components/CustomModal';
-import moment from 'moment';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
@@ -93,12 +95,8 @@ const TourPackageInquiryListComponent = () => {
     params.holidayName = data?.packageName ?? null;
     params.status =
       data?.status?.length > 0 ? data.status.map((item) => item?.value) : null;
-    params.startDate = data?.startDate
-      ? formatDateOnly(data.startDate)
-      : null;
-    params.endDate = data?.endDate
-      ? formatDateOnly(data.endDate)
-      : null;
+    params.startDate = data?.startDate ? formatDateOnly(data.startDate) : null;
+    params.endDate = data?.endDate ? formatDateOnly(data.endDate) : null;
     setIsSearchOn(true);
     setSearchParam(params);
     setPage(1);
@@ -123,7 +121,7 @@ const TourPackageInquiryListComponent = () => {
         'Declined!',
         hajjUmrahPackage
           ? 'Hajj Package Inquiry has been declined '
-          : 'Tour Package Inquiry has been declined',
+          : 'Holiday Package Inquiry has been declined',
         'success'
       );
       refetchTourPackageInquiryList();
@@ -253,10 +251,16 @@ const TourPackageInquiryListComponent = () => {
         );
       }
     },
-
+    {
+      key: 'platformType',
+      header: () => <span>Platform type</span>,
+      cell: ({ row }) => {
+        return <div className="">{row.original.platformType}</div>;
+      }
+    },
     {
       id: 'tourCode',
-      header: () => <span>Tour Code</span>,
+      header: () => <span>Holiday Code</span>,
       accessorFn: (row) => `${row?.tourCode} `,
       cell: ({ row }) => {
         return <div>{row.original.tourCode}</div>;
@@ -414,11 +418,11 @@ const TourPackageInquiryListComponent = () => {
       </CustomModal>
       <PageTitle
         activeMenu={
-          !hajjUmrahPackage ? `Tour Package Inquiry` : `Hajj Package Inquiry`
+          !hajjUmrahPackage ? `Holiday Package Inquiry` : `Hajj Package Inquiry`
         }
         motherMenu="Dashboard"
         pageContent={
-          !hajjUmrahPackage ? `Tour Package Inquiry` : `Hajj Package Inquiry`
+          !hajjUmrahPackage ? `Holiday Package Inquiry` : `Hajj Package Inquiry`
         }
       />
 
@@ -426,7 +430,7 @@ const TourPackageInquiryListComponent = () => {
         onSelect={(eventKey) => handleHajjUmrahMode(eventKey === 'hajj')}
         activeKey={hajjUmrahPackage ? 'hajj' : 'tour'}
         className="custom-tab border-0 ps-2">
-        <Tab title="Tour Package" eventKey="tour"></Tab>
+        <Tab title="Holiday Package" eventKey="tour"></Tab>
         <Tab title="Hajj Package" eventKey="hajj"></Tab>
       </Tabs>
 
@@ -440,7 +444,7 @@ const TourPackageInquiryListComponent = () => {
           title={
             hajjUmrahPackage
               ? 'Hajj Package Inquiry List'
-              : 'Tour Package Inquiry List'
+              : 'Holiday Package Inquiry List'
           }
           serverPagination
         />

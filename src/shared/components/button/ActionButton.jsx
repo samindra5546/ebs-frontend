@@ -17,6 +17,11 @@ const ACTION_BTN_INIT_DATA = {
     iconClass: 'fas fa-sliders',
     btnClass: 'btn-info'
   },
+  purchase: {
+    label: 'Update Purchase Amount',
+    iconClass: 'fa-solid fa-dollar-sign',
+    btnClass: 'btn-warning'
+  },
   response: {
     label: 'Response',
     iconClass: 'fa-solid fa-reply',
@@ -46,6 +51,26 @@ const ACTION_BTN_INIT_DATA = {
     label: 'View',
     iconClass: 'fa-solid fa-eye',
     btnClass: 'btn-primary'
+  },
+  download: {
+    label: 'Download',
+    iconClass: 'fas fa-download',
+    btnClass: 'btn-primary'
+  },
+  refund: {
+    label: 'Refund',
+    iconClass: 'fas fa-retweet',
+    btnClass: 'btn-info'
+  },
+  'retry-sales-transaction': {
+    label: 'Retry Transaction',
+    iconClass: 'fas fa-undo',
+    btnClass: 'btn-danger'
+  },
+  'view-booking-cycle': {
+    label: 'View Booking Cycle',
+    iconClass: 'fas fa-list-alt',
+    btnClass: 'btn-info'
   }
 };
 
@@ -54,7 +79,8 @@ const ActionButton = ({
   onCLick,
   label = '',
   iconClass = '',
-  btnClass = ''
+  btnClass = '',
+  disabled = false
 }) => {
   if (!type) return <button className="btn btn-primary">Select type</button>;
   const btnData = new Map(Object.entries(ACTION_BTN_INIT_DATA));
@@ -79,6 +105,7 @@ const ActionButton = ({
           </Tooltip>
         }>
         <button
+          disabled={disabled}
           className={`btn  shadow btn-xs sharp me-1 ${
             btnClass || data?.btnClass
           }`}>
@@ -90,3 +117,4 @@ const ActionButton = ({
 };
 
 export default ActionButton;
+

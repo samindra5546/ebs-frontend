@@ -13,6 +13,7 @@ import {
   CustomSubmit
 } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import { configs } from '../../configs/config';
 
 const SpecialCouponSetup = () => {
   const { state } = useLocation();
@@ -24,6 +25,7 @@ const SpecialCouponSetup = () => {
     validFrom: '',
     validTo: '',
     maximumUseLimit: '',
+    minimumBasePrice: null,
     isAllowWithCoupon: true,
     discountRate: '',
     maximumDiscountAmount: ''
@@ -71,32 +73,41 @@ const SpecialCouponSetup = () => {
           (value) =>
             value !== undefined && value.toString().replace('.', '').length <= 6
         ),
+      minimumBasePrice: yup
+        .number()
+        .required('Minimum Base Price is required')
+        .typeError('Minimum Base Price is required')
+        .min(1, 'Minimum Base Price must be at least 1')
+        .max(
+          configs.MAX_INPUT_DIGIT,
+          `Minimum Base Price must not exceed ${configs.MAX_INPUT_DIGIT}`
+        )
+        .test(
+          'max-decimals',
+          'Minimum Base Price can have at most 2 decimal places',
+          (value) => value === undefined || Number.isInteger(value * 100)
+        )
+        .transform((val, orig) =>
+          orig === '' || orig === null ? undefined : val
+        ),
       validFrom: yup
         .date()
-        .required('Check in from date is required')
-        .typeError('Check in from date is required')
-        .test(
-          'is-before-or-equal-validFrom',
-          'Check in from date can not be greater than check in to date',
-          function (validFrom) {
-            const { validTo } = this.parent;
-
-            if (!validFrom || !validTo) return true;
-            return moment(validTo).isAfter(validFrom, 'day');
-          }
-        ),
+        .required('Please select check in from date')
+        .typeError('Please select check in from date'),
       validTo: yup
         .date()
-        .required('Check in to date is required')
-        .typeError('Check in to date is required')
+        .required('Please select check in to date')
+        .typeError('Please select check in to date')
         .test(
-          'is-after-or-equal-validTo',
-          'Check in to date can not be less than check in from date',
+          'is-after-validFrom',
+          'Check in to date should be at least one day after check in from date',
           function (validTo) {
             const { validFrom } = this.parent;
-
-            if (!validFrom || !validTo) return true;
-            return moment(validTo).isAfter(validFrom, 'day');
+            if (!validFrom || !validTo || !moment(validFrom).isValid())
+              return true;
+            return moment(validTo)
+              .startOf('day')
+              .isAfter(moment(validFrom).startOf('day'));
           }
         ),
       activationStart: yup
@@ -104,7 +115,7 @@ const SpecialCouponSetup = () => {
         .nullable()
         .test(
           'is-before-or-equal-activationStart',
-          'Reservation From date can not be greater than Reservation To date',
+          'Reservation to date should be after reservation from date',
           function (activationStart) {
             const { activationEnd } = this.parent;
 
@@ -117,7 +128,7 @@ const SpecialCouponSetup = () => {
         .nullable()
         .test(
           'is-after-or-equal-activationEnd',
-          'Reservation To date can not be less than Reservation From date',
+          'Reservation from date should be before reservation to date',
           function (activationEnd) {
             const { activationStart } = this.parent;
             if (!activationStart || !activationEnd) return true;
@@ -156,6 +167,9 @@ const SpecialCouponSetup = () => {
     const { ...rest } = data;
     const newData = {
       ...rest,
+      minimumBasePrice: data?.minimumBasePrice
+        ? Number(data.minimumBasePrice)
+        : null,
       validTo: data?.validTo
         ? moment(data?.validTo).format('YYYY-MM-DD')
         : null,
@@ -334,6 +348,17 @@ const SpecialCouponSetup = () => {
                     isRequired
                   />
                 </div>
+                <div className="col-lg-6 mb-3">
+                  <CustomInput
+                    name="minimumBasePrice"
+                    label="Minimum Base Price"
+                    placeholder="Enter minimum base price"
+                    isRequired
+                    control={control}
+                    type="number"
+                    isNumberLeftAlign
+                  />
+                </div>
               </div>
 
               <div className="">
@@ -356,4 +381,3 @@ const SpecialCouponSetup = () => {
 };
 
 export default SpecialCouponSetup;
-

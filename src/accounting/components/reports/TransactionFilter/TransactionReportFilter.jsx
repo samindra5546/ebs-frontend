@@ -39,6 +39,15 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
     '/api/User/DropdownForUsers'
   );
 
+  //.........getting users data.........//
+  const { data: { data: dataSourceOptions = [] } = {} } = useGET(
+    API.DATA_SOURCES_DD
+  );
+  const dataSourceDropdown = dataSourceOptions?.map((item) => ({
+    name: item?.name,
+    id: item?.id
+  }));
+
   const userDropDown = usersData?.map((item) => ({
     name: item?.name,
     id: item?.id
@@ -74,11 +83,15 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   const initialValues = {
     fromDate: getLastWeekDate(),
     toDate: getCurrentDate(),
-    isPosted: '',
-    postingStatus: '',
+    isPosted: null,
+    postingStatus: null,
     voucherCategoryIds: [],
-    userId: '',
-    transactionNo: ''
+    userId: null,
+    transactionNo: null,
+    bookingCode: null,
+    referenceCode: null,
+    paymentGatewayTrackingId: null,
+    dataSource: null
   };
 
   const handleSelection = (data) => {
@@ -238,6 +251,32 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
       label: 'To Date',
       name: 'toDate',
       type: 'datePicker'
+    },
+    {
+      type: 'text',
+      name: 'bookingCode',
+      label: 'Booking Code',
+      placeholder: 'Enter Booking Code'
+    },
+    {
+      type: 'text',
+      name: 'referenceCode',
+      label: 'Reference Code',
+      placeholder: 'Enter Reference Code'
+    },
+    {
+      type: 'text',
+      name: 'paymentGatewayTrackingId',
+      label: 'Gateway Tracking ID',
+      placeholder: 'Enter Tracking ID'
+    },
+    {
+      type: 'searchableDropdown',
+      name: 'dataSource',
+      label: 'Data Source',
+      dataLabel: 'name',
+      dataValue: 'id',
+      options: dataSourceDropdown
     }
   ];
 

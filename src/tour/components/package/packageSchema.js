@@ -1,6 +1,9 @@
 import * as yup from 'yup';
 
 import { configs } from '../../tour-configs/config';
+import { isNumber } from '../../tour-utils/helperUtils';
+
+const maxTwoDecimalPointsRegex = new RegExp('^(\\d*)?(\\.\\d{1,2})?$');
 
 export const calculateTourPackage = ({
   netVal,
@@ -73,7 +76,10 @@ const stepOneSchema = yup
       .number()
       .typeError('Location is required')
       .required('Location is required'),
-    tourDirection: yup.string().trim().required('Tour direction is required'),
+    tourDirection: yup
+      .string()
+      .trim()
+      .required('Holiday direction is required'),
     // countryId: yup
     //   .number()
     //   .transform((val, orig) => (orig == '' ? 0 : val))
@@ -181,7 +187,7 @@ const stepOneSchema = yup
       )
       .transform((val, orig) => (orig == '' ? undefined : val))
       .min(1, 'Select at least one day')
-      .required('Tour operation days is required'),
+      .required('Holiday operation days is required'),
     salesChannel: yup
       .number()
       .required('Sales channel is required')
@@ -351,8 +357,8 @@ const stepTwoSchema = yup
       .max(100, 'Disclaimer should be under 100 character'),
     tourShortDescription: yup
       .string()
-      .required('Tour Description required')
-      .max(200, 'Tour Description should be under 200 character')
+      .required('Holiday Description required')
+      .max(200, 'Holiday Description should be under 200 character')
   })
   .required();
 
@@ -465,6 +471,12 @@ const stepFourSchema = ({ defaultMarkup, isDefaultMarkupInPercentage }) =>
       netPrice: yup
         .number()
         .transform((val, orig) => (orig === '' ? 0 : val))
+        .test({
+          name: 'Max global digits test',
+          message: 'Must not exceed two fraction digits',
+          test: (value) =>
+            isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+        })
         .min(1, 'Package cost price must positive number')
         .max(
           configs.MAX_INPUT_DIGIT,
@@ -484,6 +496,12 @@ const stepFourSchema = ({ defaultMarkup, isDefaultMarkupInPercentage }) =>
           `Current markup cannot be more than ${configs.MAX_INPUT_DIGIT}`
         )
         .typeError('Current Markup must be a number')
+        .test({
+          name: 'Max global digits test',
+          message: 'Must not exceed two fraction digits',
+          test: (value) =>
+            isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+        })
         .nullable(),
       isDiscountInPercentage: yup
         .boolean()
@@ -492,8 +510,38 @@ const stepFourSchema = ({ defaultMarkup, isDefaultMarkupInPercentage }) =>
         .number()
         .transform((val, orig) => (orig === '' ? undefined : val))
         .min(0, 'Discount must be greater than or equal to 0')
+        .test({
+          name: 'Max global digits test',
+          message: 'Must not exceed two fraction digits',
+          test: (value) =>
+            isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+        })
+        .test({
+          name: 'whole-number-test',
+          message: 'When using percentage, only whole numbers are allowed',
+          test: function (value, context) {
+            const { isDiscountInPercentage } = this.parent;
+            const rawValue = context.originalValue;
+
+            // if discount type is percentage, ensure it's a whole number
+            if (
+              isDiscountInPercentage &&
+              value !== undefined &&
+              value !== null
+            ) {
+              return typeof rawValue !== 'string' || !rawValue.includes('.');
+            }
+
+            return true;
+          }
+        })
         .when(
-          ['isDiscountInPercentage', 'netPrice', 'currentMarkUp'],
+          [
+            'isDiscountInPercentage',
+            'netPrice',
+            'currentMarkUp',
+            'isCurrentMarkupInPercentage'
+          ],
           (v, schema) => {
             return schema.test({
               test: (discount) => {

@@ -53,7 +53,7 @@ const GeneralInquiryList = () => {
     `tourInquiries/decline`,
     {
       onSuccess: () => {
-        Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success');
+        Swal.fire('Declined!', `Holiday Inquiry has been declined.`, 'success');
         refetchGeneralInquiryList();
       }
     }
@@ -227,6 +227,13 @@ const GeneralInquiryList = () => {
       }
     },
     {
+      key: 'platformType',
+      header: () => <span>Platform type</span>,
+      cell: ({ row }) => {
+        return <div className="">{row.original.platformType}</div>;
+      }
+    },
+    {
       key: 'customerLocation',
       header: () => <span>Leaving From</span>,
       cell: ({ row }) => {
@@ -315,7 +322,7 @@ const GeneralInquiryList = () => {
     },
     {
       name: 'status',
-      label: 'InquiryStatus',
+      label: 'Inquiry Status',
       options: InquiryStatuses,
       type: 'select',
       fieldProps: {
@@ -358,7 +365,7 @@ const GeneralInquiryList = () => {
 
       <PageTitle
         activeMenu="General Inquiries"
-        motherMenu="Tour Inquiry"
+        motherMenu="Holiday Inquiry"
         pageContent="General Inquiries"
       />
 
@@ -380,3 +387,4 @@ const GeneralInquiryList = () => {
 };
 
 export default GeneralInquiryList;
+

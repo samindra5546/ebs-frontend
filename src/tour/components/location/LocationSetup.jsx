@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect, useRef, useState } from 'react';
 import { FormProvider, useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
-import CustomLoader from '../../../flight/components/SharedLayouts/Loader';
 import {
   useGetQuery,
   usePostMutation,
@@ -23,6 +22,7 @@ import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitCompo
 import PointsOfInterest from '../point-of-interest';
 import locationSetupSchema from './LocationSchema';
 import LocationTagSorts from './LocationTagSorts';
+import CustomLoading from '../../../shared/components/CustomLoading';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
@@ -36,7 +36,6 @@ export const LocationSetup = () => {
     });
 
   const navigate = useNavigate();
-  const [togglePointOfInterest, setTogglePointOfInterest] = useState(false);
   const [locationSetupId, setLocationSetupId] = useState(null);
   const [countryId, setCountryId] = useState('');
   const [loadingState, setLoadingState] = useState({
@@ -147,16 +146,16 @@ export const LocationSetup = () => {
   };
 
   const onSubmit = (data) => {
+    // ensure pointsOfInterests is an array even if null
     const { pointsOfInterests = [] } = data;
 
-    // const filteredLocationContents = locationContents.filter(
-    //   (content) => content.position && content.path
-    // );
-
-    const poiImages = pointsOfInterests.reduce((acc, item) => {
-      const content = item?.pointsOfInterestContents || [];
-      return acc.concat(content.map((contentItem) => contentItem?.file));
-    }, []);
+    // safely handle the reduce operation with null check
+    const poiImages = Array.isArray(pointsOfInterests)
+      ? pointsOfInterests.reduce((acc, item) => {
+          const content = item?.pointsOfInterestContents || [];
+          return acc.concat(content.map((contentItem) => contentItem?.file));
+        }, [])
+      : [];
 
     const locationImage = data.locationImage?.file;
 
@@ -165,7 +164,6 @@ export const LocationSetup = () => {
 
     const filteredObject = {
       ...data,
-      // locationContents: filteredLocationContents,
       cityId: data?.cityId?.value
     };
 
@@ -201,9 +199,9 @@ export const LocationSetup = () => {
     };
 
     const cleanedData = {
-      pointsOfInterests: jsonData.pointsOfInterests?.map(
-        removeFilePropertiesFromNestedJson
-      ),
+      pointsOfInterests:
+        jsonData.pointsOfInterests?.map(removeFilePropertiesFromNestedJson) ||
+        [], // fallback to empty array
       // locationImage: jsonData.locationImage
       //   ? removeFileProperties(jsonData.locationImage)
       //   : null,
@@ -254,9 +252,7 @@ export const LocationSetup = () => {
 
   const handlePointsOfInterest = async (pointsOfInterests) => {
     if (!Array.isArray(pointsOfInterests) || pointsOfInterests.length === 0)
-      return null;
-
-    setTogglePointOfInterest(true);
+      return []; // return empty array instead of null
 
     const poiPromises = pointsOfInterests.map(async (item) => {
       const _data = {
@@ -343,36 +339,10 @@ export const LocationSetup = () => {
     name: 'pointsOfInterests'
   });
 
-  const poiToggleHandler = () => {
-    setTogglePointOfInterest((addPoi) => !addPoi);
-
-    if (
-      singleLocationData
-        ? singleLocationData.pointsOfInterests.length === 0
-        : fields.length === 0
-    ) {
-      append({
-        poiName: '',
-        description: '',
-        isActive: true,
-        pointsOfInterestContents: [
-          {
-            file: null,
-            position: ''
-            // videoLink: ''
-          }
-        ]
-      });
-    }
-  };
-
   if (isLoading)
     return (
       <div className="w-100 h-100 min-vh-100 d-flex justify-content-center align-items-center">
-        <div className="d-flex flex-column p-5 bg-white rounded-lg">
-          <CustomLoader />
-          <p className="my-3 fs-4">Loading Setup...</p>
-        </div>
+        <CustomLoading />
       </div>
     );
 
@@ -388,7 +358,13 @@ export const LocationSetup = () => {
       </div>
 
       <FormProvider {...methods}>
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          onKeyDown={(e) =>
+            e.key === 'Enter' &&
+            e.target.tagName !== 'TEXTAREA' &&
+            e.preventDefault()
+          }>
           <div ref={inputFormRef} />
 
           <div className="row">
@@ -626,32 +602,17 @@ export const LocationSetup = () => {
           <div className="card">
             <AppCardHeader
               className="border"
-              title={`${locationSetupId ? 'Update' : 'Create'} Point of Interest`}>
-              <div className="form-check form-switch">
-                <input
-                  onChange={poiToggleHandler}
-                  id="isActive"
-                  className="form-check-input"
-                  role="switch"
-                  type="checkbox"
-                  checked={togglePointOfInterest}
-                />
-              </div>
-            </AppCardHeader>
+              title={`${locationSetupId ? 'Update' : 'Create'} Point of Interest`}
+            />
 
-            {/* fragment for points of interest */}
-
-            {togglePointOfInterest && (
-              <div className="form-group mb-3 row mt-2">
-                <PointsOfInterest
-                  setAddPoi={setTogglePointOfInterest}
-                  control={control}
-                  fields={fields}
-                  append={append}
-                  remove={remove}
-                />
-              </div>
-            )}
+            <div className="form-group mb-3 row mt-2">
+              <PointsOfInterest
+                control={control}
+                fields={fields}
+                append={append}
+                remove={remove}
+              />
+            </div>
           </div>
 
           <div className="form-group mb-3 row gap-2">
@@ -662,7 +623,6 @@ export const LocationSetup = () => {
                 onReset={() => {
                   updateHandler(initialFormData);
                   if (!locationSetupId) {
-                    setTogglePointOfInterest(false);
                     reset(initialData);
                   }
                 }}

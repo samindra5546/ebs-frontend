@@ -86,7 +86,8 @@ const VisaInquiryList = () => {
     params.requestId = data?.requestId ?? null;
     params.customerName = data?.customerName ?? null;
     params.countryName = data?.countryName ?? null;
-    params.visaModeId = data?.visaModeId ?? null;
+    params.visaMode =
+      modes?.find((item) => item?.id == data?.visaModeId)?.name ?? null;
 
     params.inquiryStatus =
       data?.inquiryStatus?.length > 0
@@ -240,6 +241,9 @@ const VisaInquiryList = () => {
     }),
     columnHelper.accessor('noOfTravellers', {
       header: () => <span>No Of Travellers</span>
+    }),
+    columnHelper.accessor('platformType', {
+      header: () => <span>Platform Type</span>
     }),
     columnHelper.accessor('remarks', {
       header: () => <span>Remarks</span>,
@@ -403,3 +407,4 @@ const VisaInquiryList = () => {
 };
 
 export default VisaInquiryList;
+

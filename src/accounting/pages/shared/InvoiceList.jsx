@@ -47,7 +47,7 @@ import {
 import { postingKeyTypes } from '../../utils/constants';
 // import formatDate from '../../utils/formatDate';
 import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
-import amountFormatter from '../../utils/other-text';
+import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -134,11 +134,15 @@ export default function InvoiceList() {
       ?.trim();
   };
 
-  const {
-    hasViewPermission,
-    hasPermission: hasPostingPermission,
-    hasAddPermission
-  } = useAccessPermission(AccountingComponentCode.VoucherPosting);
+  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+
+  const { hasPermission: hasBulkDeletePermission } = useAccessPermission(
+    AccountingComponentCode.TransactionsBulkDelete
+  );
+
+  const { hasPermission: hasBulkPostingPermission } = useAccessPermission(
+    AccountingComponentCode.TransactionsBulkPost
+  );
 
   const { hasPermission: hasAllExportPermission } = useAccessPermission(
     AccountingComponentCode.ExportAllTransactions
@@ -171,26 +175,21 @@ export default function InvoiceList() {
 
   //table heading
   const headings = [
-    { label: 'Document Number', className: 'w-25', key: 'documentNumber' },
+    { label: 'Document Number', key: 'documentNumber' },
     {
       label: 'Document Date',
-      className: 'w-25',
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
     },
-    // {
-    //   label: 'TXN Date',
-    //   className: 'w-25',
-    //   key: 'clearingDate',
-    //   render: (value) => formatDatewithMonth(value)
-    // },
+    { label: 'Reference No', key: 'referenceNumber' },
+
     {
       label: 'Amount',
-      className: 'w-25',
       key: 'total',
       render: (value) => amountFormatter(value)
     },
-    { label: 'Entry User', className: 'w-25', key: 'entryBy' },
+    { label: 'Entry User', key: 'entryBy' },
+    { label: 'Data Source', key: 'dataSourceName' },
     {
       label: (
         <Form.Check
@@ -210,7 +209,6 @@ export default function InvoiceList() {
           // }}
         />
       ),
-      className: 'w-25',
       key: 'id',
       render: (value, item) => {
         return (
@@ -255,19 +253,16 @@ export default function InvoiceList() {
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
     },
-    // {
-    //   label: 'Document Date',
-    //   className: 'w-25',
-    //   key: 'clearingDate',
-    //   render: (value) => formatDatewithMonth(value)
-    // },
+    { label: 'Reference No', key: 'referenceNumber' },
+
     {
       label: 'Amount',
       className: 'w-25',
       key: 'total',
       render: (value) => amountFormatter(value)
     },
-    { label: 'Entry User', className: 'w-25', key: 'entryBy' }
+    { label: 'Entry User', className: 'w-25', key: 'entryBy' },
+    { label: 'Data Source', key: 'dataSourceName' }
   ];
   const isInitialized = useRef(false);
 
@@ -421,32 +416,57 @@ export default function InvoiceList() {
     return finalName;
   };
 
-  function ensureArrayForKey(body, key) {
-    if (body[key]) {
-      body[key] = Array.isArray(body[key]) ? body[key] : [body[key]];
-    }
-    return body;
-  }
-
   const handleExport = () => {
+    // console.log(searchURL);
+    const queryString = searchURL.split('?')[1] || '';
+    const urlParams = new URLSearchParams(queryString);
+
+    let formData = {
+      pageNumber: page,
+      pageSize: size,
+      isPosted: isPosted,
+      isProcessCompletedYear: null,
+      voucherCategoryIds: [],
+      transactionNo: null,
+      moduleWiseTransactionId: null,
+      userId: null,
+      fromDate: null,
+      toDate: null,
+      dataSource: null,
+      referenceNumber: null
+    };
+
+    urlParams.forEach((value, key) => {
+      if (key === 'voucherCategoryIds') {
+        formData.voucherCategoryIds.push(Number(value));
+      } else if (
+        key === 'userId' ||
+        // key === 'transactionNo' ||
+        key === 'moduleWiseTransactionId' ||
+        key === 'financialyearId' ||
+        key === 'dataSource'
+      ) {
+        formData[key] = Number(value);
+      }
+      // else if (
+      //   key.toLowerCase() === 'isposted' ||
+      //   key.toLowerCase() === 'postingstatus'
+      // ) {
+      //   formData.isPosted =
+      //     value === 'both' ? null : value.toLowerCase() === 'true';
+      // }
+      else if (key.toLowerCase() === 'fromdate') {
+        formData.fromDate = value;
+      } else if (key.toLowerCase() === 'todate') {
+        formData.toDate = value;
+      } else {
+        formData[key] = value;
+      }
+    });
+
+    // console.log(formData);
+    downloadExcel(allTransaction, formData, fileName());
     return;
-    // const netValues =
-    //   Object.values(searchValues)?.length > 0
-    //     ? searchValues
-    //     : { voucherCategoryIds: voucherIdList };
-
-    // const searchValue = {
-    //   ...netValues,
-    //   isBranchWise: true,
-    //   isUserWise: false,
-    //   isPosted
-    // };
-
-    // downloadExcel(
-    //   allTransaction,
-    //   ensureArrayForKey(searchValue, 'voucherCategoryIds'),
-    //   fileName()
-    // );
   };
 
   function handleAddBtn() {
@@ -494,7 +514,8 @@ export default function InvoiceList() {
         prePostingTransactionId: response?.data?.data?.prePostingTrnsactionId,
         transactionMasterId: response?.data?.data?.transactionMasterId,
         genParticular: response?.data?.data?.genParticular,
-        totalDrCrAmount: response?.data?.data?.total
+        totalDrCrAmount: response?.data?.data?.total,
+        postedVoucherId: response?.data?.data?.id,
       });
 
       setCreatedById(response?.data?.data?.createdBy);
@@ -519,20 +540,12 @@ export default function InvoiceList() {
     }
   }
 
-  const onSuccess = (message) => {
-    notifySuccess(message);
-    refetch();
-  };
-
-  const { mutate: deleteInvoiceMutation, isLoading: deleteInvoiceLoading } =
-    useDelete(API.delete_transaction_by_id__url, onSuccess);
-
   const handleDelete = (item) => {
     let id = item?.id;
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          deleteInvoiceMutation(id);
+          handleBulkDelete([id]);
         }
       });
     }
@@ -597,6 +610,44 @@ export default function InvoiceList() {
     },
     errorMessageHandler
   );
+
+  // bulk delete
+  const { mutate: handleBulkDelete, isLoading: bulkDeleteLoading } = usePost(
+    API.BulkDelete,
+    (msg) => {
+      notifySuccess(msg);
+      // setPostDate([]);
+      uncheckCheckbox();
+      refetch();
+    },
+    errorMessageHandler
+  );
+
+  const handleBulkDeleteTransaction = async () => {
+    if (!postData?.length) {
+      notifyError('At least one transaction must be selected!');
+      return;
+    }
+
+    const formData = data.data.data
+      .filter((item) =>
+        postData.some((post) => post.transNo === item.documentNumber)
+      )
+      .map((item) => item.id);
+    // console.log(formData);
+
+    const confirmation = await checkForConfirmation();
+    if (confirmation) handleBulkDelete(formData);
+    else return;
+
+    // handleBulkDelete(formData);
+  };
+
+  function isUserAllowedToDelete() {
+    const params = new URLSearchParams(searchValues);
+    const userId = params.get('userId');
+    return userData?.id === Number(userId);
+  }
 
   const _handlePostTransaction = async () => {
     if (!postData?.length) {
@@ -671,6 +722,7 @@ export default function InvoiceList() {
 
   const getSearchValues = (queryString) => {
     // console.log(`${baseURL}?${queryString}`);
+    setSearchValues(queryString);
     setSearchURL(`${baseURL}?${queryString}`);
     // if (hasOnlyInitialFromDateAndToDate(data)) setSearchValues({});
     // else setSearchValues(parseQueryString(data) ?? {});
@@ -733,20 +785,32 @@ export default function InvoiceList() {
             <div className="card-body">
               {hasViewPermission ? (
                 <div>
-                  {hasPostingPermission && (
-                    <div className="position-relative">
-                      {key === unPostedTab && (
-                        <Button
-                          disabled={invoicePostLoading}
-                          variant="success"
-                          className={'position-absolute'}
-                          style={{ right: 2, top: -3 }}
-                          onClick={_handlePostTransaction}>
-                          Post
-                        </Button>
-                      )}
-                    </div>
-                  )}
+                  {/* {hasPostingPermission && ( */}
+                  <div className="position-relative d-flex justify-content-end gap-3">
+                    {key === unPostedTab && hasBulkDeletePermission && (
+                      <Button
+                        disabled={!isUserAllowedToDelete()}
+                        // disabled={invoicePostLoading}
+                        variant="danger"
+                        // className={'position-absolute'}
+                        // style={{ right: '5rem', top: -3 }}
+                        onClick={handleBulkDeleteTransaction}>
+                        Delete
+                      </Button>
+                    )}
+
+                    {key === unPostedTab && hasBulkPostingPermission && (
+                      <Button
+                        disabled={invoicePostLoading}
+                        variant="success"
+                        // className={'position-absolute'}
+                        // style={{ right: 2, top: -3 }}
+                        onClick={_handlePostTransaction}>
+                        Post
+                      </Button>
+                    )}
+                  </div>
+                  {/*  )} */}
 
                   <Tabs
                     defaultActiveKey={unPostedTab}

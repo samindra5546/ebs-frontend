@@ -144,7 +144,6 @@ export const VisaCountrySetupComponent = () => {
 
   const handleFormDataSet = async () => {
     const _data = visaCountryDetails;
-
     const imageResponse = await fetch(_data?.imagePath);
     const imageBlob = await imageResponse?.blob();
     const imageUrlObj = new URL(_data?.imagePath);
@@ -179,11 +178,13 @@ export const VisaCountrySetupComponent = () => {
       stepTwo: {
         ...prevState.stepTwo,
         faq: _data?.countryWiseFAQResponse?.length
-          ? _data?.countryWiseFAQResponse?.map((item) => ({
-              serialNumber: item?.serialNumber,
-              question: item?.question,
-              answer: item?.answer
-            }))
+          ? _data?.countryWiseFAQResponse
+              ?.map((item) => ({
+                serialNumber: item?.serialNumber,
+                question: item?.question,
+                answer: item?.answer
+              }))
+              .sort((a, b) => a.serialNumber - b.serialNumber)
           : [{ serialNumber: '1', question: '', answer: '' }]
       }
     }));
@@ -218,3 +219,4 @@ export const VisaCountrySetupComponent = () => {
     </div>
   );
 };
+

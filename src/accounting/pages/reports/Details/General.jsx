@@ -41,6 +41,10 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
       { accNo: 'bankAccountNo', accName: 'bankAccountName' }
     ],
     [
+      postingKeyTypes?.Gateway,
+      { accNo: 'bankAccountNo', accName: 'bankAccountName' }
+    ],
+    [
       postingKeyTypes?.Customer,
       { accNo: 'customerCode', accName: 'customerName' }
     ],
@@ -138,6 +142,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
               postingUser={postingBy}
               postingDate={postedDate}
               genParticularValue={genParticular}
+              voucherCategoryName={voucherCategoryName}
             />
           </Modal.Body>
         </Fragment>

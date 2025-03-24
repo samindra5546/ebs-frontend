@@ -86,7 +86,7 @@ export const PackageListColumns = [
     header: () => <span>Package Name</span>
   }),
   columnHelper.accessor('tourDirection', {
-    header: () => <span>Tour Direction</span>
+    header: () => <span>Holiday Direction</span>
   }),
   columnHelper.accessor('category', {
     header: () => <span>Category</span>
@@ -95,7 +95,7 @@ export const PackageListColumns = [
     header: () => <span>Package Mode</span>
   }),
   columnHelper.accessor('travelMode', {
-    header: () => <span>Tour Mode</span>
+    header: () => <span>Holiday Mode</span>
   }),
 
   columnHelper.accessor('activityDuration', {
@@ -119,3 +119,4 @@ export const PackageListColumns = [
     cell: actionCell
   })
 ];
+

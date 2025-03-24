@@ -277,7 +277,6 @@ const StepFour = ({
                     <FormLabel title="Other Policy" />
                   </div>
                   <CustomEditor control={control} name="otherPolicy" />
-                  
                 </div>
               </div>
             </div>

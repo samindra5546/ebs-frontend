@@ -23,6 +23,7 @@ const noErrorValueForSelect = '_';
 const mobileNumberPattern = /^[0-9\-\+\(\)\s]{9,15}$/gm;
 const emailAddressPattern =
   /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
+const englishNamePattern = /^[a-zA-Z\s.'-]+$/;
 
 // * Schema
 const viSchema = yup
@@ -31,6 +32,7 @@ const viSchema = yup
       .string()
       .trim()
       .required('Name is required')
+      .matches(englishNamePattern, 'Name must contain only English characters')
       .min(3, 'Customer name cannot be less than 3 characters')
       .max(100, 'Customer name cannot exceed 100 characters'),
     customerEmail: yup
@@ -43,14 +45,14 @@ const viSchema = yup
       .string()
       .trim()
       .required('Mobile number is required')
-      .matches(mobileNumberPattern, 'Enter a valid Mobile Number'),
-    requestDate: yup.string().required('Request Date is required'),
+      .matches(mobileNumberPattern, 'Enter a valid mobile number'),
+    requestDate: yup.string().required('Request date is required'),
     journeyDate: yup
       .string()
-      .required('Journey Date is required')
+      .required('Journey date is required')
       .test(
         'is-valid',
-        'Journey Date cannot be earlier than Request Date',
+        'Journey date cannot be earlier than request date',
         function (value) {
           const { requestDate } = this.parent;
           if (!requestDate || !value) return true;
@@ -61,10 +63,10 @@ const viSchema = yup
       ),
     noOfTravellers: yup
       .number()
-      .required('No of Travellers is required')
+      .required('Number of travellers is required')
       .typeError('Must be a number')
-      .min(1, 'No of Travellers must be greater than 0')
-      .max(999, 'Number of Travellers cannot exceed 999'),
+      .min(1, 'Number of travellers must be greater than 0')
+      .max(999, 'Number of travellers cannot exceed 999'),
     inquiryMessage: yup
       .string()
       .trim()
@@ -78,7 +80,7 @@ const viSchema = yup
       .when('isReRequest', {
         is: true,
         then: () =>
-          yup.string().trim().required('Previous Request ID is required')
+          yup.string().trim().required('Previous request ID is required')
       })
   })
   .required();
