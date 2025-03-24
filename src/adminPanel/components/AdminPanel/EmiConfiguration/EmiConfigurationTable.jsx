@@ -24,7 +24,7 @@ export default function EmiConfigurationTable({
     },
     {
       field: 'serviceCodeName',
-      headerName: 'Service',
+      headerName: 'Service'
     },
     {
       field: 'bankInfoName'
@@ -38,9 +38,20 @@ export default function EmiConfigurationTable({
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
+      headerName: 'Minimum EMI Amount',
+      field: 'minimumEMIAmount'
+    },
+    {
+      headerName: 'Payment Method',
+      field: 'paymentMethodName'
+    },
+    {
       field: 'inActiveDate',
       headerName: 'Inactive Date',
       renderCell: ({ value }) => (value ? prettyDateTime(value, true) : 'N/A')
+    },
+    {
+      field: 'priority'
     },
     {
       field: 'isActive',
@@ -52,7 +63,9 @@ export default function EmiConfigurationTable({
       renderCell: ({ value }) => (
         <div className="d-flex flex-nowrap flex-xl-wrap fs-16 gap-1">
           {value?.map((item) => (
-            <span key={item?.id} className="d-flex gap-1 items-center badge badge-pill badge-primary">
+            <span
+              key={item?.id}
+              className="d-flex gap-1 items-center badge badge-pill badge-primary">
               <span>{item?.customerChargeRate}%</span>
               <span>-</span>
               <span className="font-w600">{item?.month} M</span>

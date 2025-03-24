@@ -76,8 +76,11 @@ const CashFlowStatement = lazy(
 const UserBranch = lazy(
   () => import('./pages/centralconfiguration/UserBranch')
 );
+const ConsumerUserMap = lazy(
+  () => import('./pages/centralconfiguration/ConsumerUserMap')
+);
 const DataUpload = lazy(
-  () => import('./pages/centralconfiguration/DataUpload')
+  () => import('./pages/centralconfiguration/DataUpload_backUp')
 );
 const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
 const PostingKey = lazy(
@@ -100,6 +103,9 @@ const GroupWiseSupplierCodeRange = lazy(
 );
 const CreateOrUpdatePeriod = lazy(
   () => import('./components/centralconfiguration/periods/createOrUpdatePeriod')
+);
+const GenericEntry = lazy(
+  () => import('./pages/centralconfiguration/GenericEntry')
 );
 //#endregion
 
@@ -155,6 +161,9 @@ const DayOpenClose = lazy(
 const FiscalYearClosing = lazy(
   () => import('./pages/centralconfiguration/FiscalYearClosing')
 );
+const FiscalYearReopen = lazy(
+  () => import('./pages/periodicalprocess/FiscalYearReopen')
+);
 //#endregion
 
 // -- report configuration -- //
@@ -171,6 +180,8 @@ const CashFlowReport = lazy(() => import('./pages/reports/CashFlowReport'));
 const TransactionReports = lazy(
   () => import('./pages/reports/TransactionReports')
 );
+const IncomeStatement = lazy(() => import('./pages/reports/IncomeStatement'));
+const BalanceSheet = lazy(() => import('./pages/reports/BalanceSheet'));
 const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
 const LedgerReportSummary = lazy(
   () => import('./pages/reports/LedgerReportSummary')
@@ -196,6 +207,12 @@ const LedgerReportPreview = lazy(
   () => import('./pages/reports/LedgerReportPreview')
 );
 const ReportBuilder = lazy(() => import('./components/reports/ReportBuilder'));
+const CustomerWiseBalance = lazy(
+  () => import('./pages/reports/CustomerWiseBalance')
+);
+const SupplierWiseBalance = lazy(
+  () => import('./pages/reports/SupplierWiseBalance')
+);
 
 //#endregion
 
@@ -247,6 +264,12 @@ const BankBranchList = lazy(
 );
 const BankBranchModify = lazy(
   () => import('./pages/chequeManagement/BankBranchModify')
+);
+const GatewayBankAccountMap = lazy(
+  () => import('./pages/chequeManagement/GatewayBankAccountMap')
+);
+const PaymentGateway = lazy(
+  () => import('./pages/chequeManagement/PaymentGateway')
 );
 const BankAccountList = lazy(
   () => import('./pages/chequeManagement/BankAccountList')
@@ -350,6 +373,14 @@ const AccountingRoutes = [
     path: periods_route__path,
     element: <CreateOrUpdatePeriod />
   },
+  {
+    path: 'consumer-user-map',
+    element: <ConsumerUserMap />
+  },
+  {
+    path: 'generic-entry',
+    element: <GenericEntry />
+  },
   //#endregion
 
   /**
@@ -437,6 +468,10 @@ const AccountingRoutes = [
     path: 'fiscal-year-closing',
     element: <FiscalYearClosing />
   },
+  {
+    path: 'fiscal-year-reopen',
+    element: <FiscalYearReopen />
+  },
   //#endregion
 
   //-- report configurations
@@ -496,6 +531,22 @@ const AccountingRoutes = [
   {
     path: 'ledger-report/preview',
     element: <LedgerReportPreview />
+  },
+  {
+    path: 'income-statement',
+    element: <IncomeStatement />
+  },
+  {
+    path: 'balance-sheet',
+    element: <BalanceSheet />
+  },
+  {
+    path: 'supplier-wise-balance',
+    element: <SupplierWiseBalance />
+  },
+  {
+    path: 'customer-wise-balance',
+    element: <CustomerWiseBalance />
   },
   //#endregion
 
@@ -645,6 +696,14 @@ const AccountingRoutes = [
   {
     path: 'bank-ledger',
     element: <BankLedgerReport />
+  },
+  {
+    path: 'gateway-bank-account-map',
+    element: <GatewayBankAccountMap />
+  },
+  {
+    path: 'payment-gateway',
+    element: <PaymentGateway />
   }
   //#endregion
 ];

@@ -9,9 +9,9 @@ import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { GlTypeOptions } from '../../../utils/constants';
 import GeneralFilters from '../FilterComponents/GeneralFilters';
 import BankLedgerReportPreview from './BankLedgerReportPreview';
+import { isEmptyObject } from '../../../utils/commonFunc';
 
 const {
   report: { BANK_LEDGER_TXT, BANK_LEDGER_FILTER_TXT, BANK_LEDGER_PREVIEW_TXT },
@@ -24,7 +24,7 @@ const BankLedgerReport = () => {
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
   useEffect(() => {
-    if (Object.keys(params).length > 0) {
+    if (!isEmptyObject(params)) {
       setIsAccordion0Open(false);
       setIsAccordion1Open(true);
     }
@@ -40,37 +40,28 @@ const BankLedgerReport = () => {
 
   const { data: documentTypes } = useGET(API.DOCUMENT_TYPES_DD);
   const documentTypesList = documentTypes?.data?.map((item) => ({
-    name: `${item?.name}`,
-    id: item?.id
+    label: `${item?.name}`,
+    value: item?.id
   }));
 
   const filterSection = [
     {
       id: 1,
       name: 'generalInfo',
-      title: 'General Information',
-      showLegend: false,
+      title: 'General Selection',
+      showLegend: true,
       fields: [
         {
           label: 'Document Type',
-          name: 'documentTypeId',
-          type: 'searchableDropdown',
+          name: 'documentTypeIds',
+          type: 'searchableMultiselectDropdown',
           options: documentTypesList,
-          required: false,
-          dataLabel: 'name',
-          dataValue: 'id',
-          floatingLabel: false,
-          noBottomMargin: true,
-          isClearable: true
-        },
-        {
-          label: 'GL Type',
-          name: 'isSPGL',
-          type: 'dropdown',
-          placeholder: 'All',
-          options: GlTypeOptions,
-          dataLabel: 'name',
-          dataValue: 'id'
+          required: true,
+          floatingLabel: true
+          // dataLabel: 'name',
+          // dataValue: 'id',
+          // noBottomMargin: true,
+          // isClearable: true,
         },
         {
           label: 'Account',
@@ -80,9 +71,9 @@ const BankLedgerReport = () => {
           required: true,
           dataLabel: 'name',
           dataValue: 'id',
-          floatingLabel: false,
-          noBottomMargin: true,
-          isClearable: true
+          // noBottomMargin: true,
+          isClearable: true,
+          floatingLabel: true
         }
       ]
     },
@@ -97,16 +88,16 @@ const BankLedgerReport = () => {
           name: 'fromDate',
           type: 'datePicker',
           required: true,
-          floatingLabel: false,
-          noBottomMargin: true
+          // noBottomMargin: true,
+          floatingLabel: true
         },
         {
           label: 'To Date',
           name: 'toDate',
           type: 'datePicker',
           required: true,
-          floatingLabel: false,
-          noBottomMargin: true
+          // noBottomMargin: true,
+          floatingLabel: true
         }
       ]
     }
@@ -161,3 +152,4 @@ const BankLedgerReport = () => {
 };
 
 export default BankLedgerReport;
+

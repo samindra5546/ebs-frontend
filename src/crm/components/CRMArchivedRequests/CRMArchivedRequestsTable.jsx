@@ -91,7 +91,8 @@ const CRMArchivedRequestsTable = ({ data, dataLoading, page, size }) => {
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            View attachment<i className="fa-solid fa-arrow-up-right-from-square"></i>
+            View attachment{' '}
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
           <div>N/A</div>
@@ -99,10 +100,6 @@ const CRMArchivedRequestsTable = ({ data, dataLoading, page, size }) => {
       }
     },
     { field: 'assignedTo', headerName: <>Assigned To</> },
-    {
-      field: 'remarks',
-      headerName: <>Remarks</>
-    },
     {
       field: 'status',
       headerName: <>status</>,
@@ -120,7 +117,7 @@ const CRMArchivedRequestsTable = ({ data, dataLoading, page, size }) => {
       }
     }
   ];
- 
+
   return (
     <div className="table-container">
       <CustomTable

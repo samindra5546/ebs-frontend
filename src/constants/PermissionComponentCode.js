@@ -70,6 +70,18 @@ export class FlightComponentCode extends CommonComponentCode {
 
   static ViewInvoice = '1029';
   static DeleteInvoice = '1030';
+
+  static CouponDynamicConfiguration = '1031';
+  static CouponDynamicConfigurationView = '1032';
+  static CouponDynamicConfigurationAdd = '1033';
+  static CouponDynamicConfigurationUpdate = '1034';
+  static CouponDynamicConfigurationDelete = '1035';
+
+  static GeneratePaymentReverseInvoice = '1036';
+  static PaymentReverseInvoiceEdit = '1037';
+  static PaymentReverseInvoicePrint = '1038';
+  static PaymentReverseInvoiceMail = '1039';
+  static MarkAsPaymentReversal = '1040';
 }
 
 export class GroupFareComponentCode extends CommonComponentCode {
@@ -125,6 +137,8 @@ export class CrmComponentCode extends CommonComponentCode {
 
   static ViewSupportResponse = '0014';
   static AddSupportResponse = '0015';
+
+  static SupportHistory = '0016';
 }
 
 export class TourComponentCode extends CommonComponentCode {}
@@ -153,8 +167,10 @@ export class AccountingComponentCode extends CommonComponentCode {
   //Cheque Management-> cheque queue
   static Action = '3100';
 
-  //voucher-> voucher entry list
-  static VoucherPosting = '2200';
+  //GL Module -> journal invoice list
+  static TransactionsBulkDelete = '4100';
+  static TransactionsBulkPost = '2200';
+
   static ExportAllTransactions = '5100';
   static ExportPostedTransactions = '5200';
 }
@@ -168,3 +184,4 @@ export class RequisitionComponentCode extends CommonComponentCode {
   static UpdateStatus = '3300';
   static SendForApproval = '3400';
 }
+

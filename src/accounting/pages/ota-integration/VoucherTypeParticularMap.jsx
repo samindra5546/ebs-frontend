@@ -26,6 +26,7 @@ import CommonInputFields from '../../components/common/CommonInputFields';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { isEmptyObject } from '../../utils/commonFunc';
+import { parseToIntOrNull } from '../../utils/other-text';
 import styles from '../chequeManagement/common.module.css';
 
 const VoucherTypeParticularMap = () => {
@@ -73,19 +74,26 @@ const VoucherTypeParticularMap = () => {
     .required();
 
   const headings = [
-    { label: 'Voucher Type', className: '', key: 'voucherType' },
+    { label: 'Service Name', className: '', key: 'serviceName' },
+    { label: 'Operation', className: '', key: 'operationName' },
     { label: 'Type Code', className: '', key: 'voucherTypeCode' },
-
+    { label: 'Voucher Type', className: '', key: 'voucherType' },
+    { label: 'Particular Code', className: '', key: 'voucherParticularCode' },
     {
       label: 'Voucher Particular',
       className: '',
       key: 'voucherParticularName'
     },
-    { label: 'Particular Code', className: '', key: 'voucherParticularCode' },
-    // { label: 'Document Type', className: '', key: 'transactionTypeName' },
+    { label: 'Posting Key', className: '', key: 'postingKeyName' },
+    {
+      label: 'SPGL',
+      className: '',
+      key: 'glIndicatorName',
+      render: (value, item) => {
+        return value ? `${value} (${item?.indicator})` : '';
+      }
+    }
 
-    { label: 'Operation', className: '', key: 'operationName' },
-    { label: 'Service Name', className: '', key: 'serviceName' }
     // {
     //   label: 'Supplier Wise Map',
     //   className: 'w-10 text-center',
@@ -177,10 +185,6 @@ const VoucherTypeParticularMap = () => {
     }
   };
 
-  const parseToIntOrNull = (value) => {
-    return value && !isNaN(parseInt(value)) ? parseInt(value, 10) : null;
-  };
-
   const onSubmit = (data) => {
     const formData = {
       voucherTypeId: parseToIntOrNull(data.voucherTypeId),
@@ -217,7 +221,7 @@ const VoucherTypeParticularMap = () => {
 
   //-------------- Get voucher type dropdown list --------------
   const { data: voucherTypeDropdownList } = useGET(
-    `${API.DROPDOWN_VOUCHER_TYPE}?operationId=${watch('operationId') ?? dependentOperationKeyId}`,
+    `${API.DROPDOWN_VOUCHER_TYPE}?operationId=${watch('operationId') || dependentOperationKeyId}`,
     null,
     !!watch('operationId') || !!dependentOperationKeyId
   );
@@ -254,21 +258,6 @@ const VoucherTypeParticularMap = () => {
     })) ?? [];
   //-------------- Get posting key dropdown list --------------
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
-
-  // const TransactionTypeOption = [
-  //   {
-  //     name: 'Adjustment',
-  //     id: 0
-  //   },
-  //   {
-  //     name: 'Debit',
-  //     id: 1
-  //   },
-  //   {
-  //     name: 'Credit',
-  //     id: 2
-  //   }
-  // ];
 
   const searchFields = [
     {
@@ -483,8 +472,9 @@ const VoucherTypeParticularMap = () => {
                 searchValues={searchValues}
                 refetch={refetch}
                 handleSelectedData={(info, dt) => {
-                  if (info === 'OperationId')
+                  if (info === 'OperationId') {
                     setDependentOperationKeyId(dt?.id);
+                  }
                 }}
               />
             )}
@@ -529,10 +519,9 @@ const VoucherTypeParticularMap = () => {
                             name={field?.name}
                             // options={field?.options}
                             options={
-                              // field?.name === 'glIndicatorId'
-                              //   ? watch(`spglOptions`)
-                              //   :
-                              field?.options
+                              field?.name === 'glIndicatorId'
+                                ? watch(`spglOptions`)
+                                : field?.options
                             }
                             onChangeHandler={(data) =>
                               handleChange(data, field)

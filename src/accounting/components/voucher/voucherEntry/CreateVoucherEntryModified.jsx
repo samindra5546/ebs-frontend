@@ -36,6 +36,7 @@ import CommonInputFields, { Label } from '../../common/CommonInputFields';
 import CommonModal from '../../common/CommonModal';
 import SearchModal from '../../common/SearchModal';
 import PreviewInvoiceAttachments from '../../invoice/PreviewInvoiceAttachments';
+import { postingKeyTypes as postingKeyCategoryTypes } from '../../../utils/constants';
 
 //add more props to reuse this component in other places like in customer, vendor etc
 const CreateVoucherEntryModified = ({
@@ -788,7 +789,8 @@ const CreateVoucherEntryModified = ({
           : {})
       };
 
-      if (!isEmptyObject(invoiceEditData)) return journalUpdateMutation(payload);
+      if (!isEmptyObject(invoiceEditData))
+        return journalUpdateMutation(payload);
       else return journalSubmitMutation(payload);
     }
 
@@ -1050,18 +1052,17 @@ const CreateVoucherEntryModified = ({
     handleDateChange();
   }, [passDate, handleDateChange]);
 
+  useEffect(() => {
+    if (isEmptyObject(invoiceEditData)) return;
 
-    useEffect(() => {
-      if (isEmptyObject(invoiceEditData)) return;
-  
-      if (invoiceEditData?.bankCheque?.id) {
-        setValue('checkDetailsForm', 'yes');
-        setIncludeChequeInfo(true);
-      } else {
-        setValue('checkDetailsForm', '');
-        setIncludeChequeInfo(false);
-      }
-    }, [hasInvoiceId, invoiceEditData]);
+    if (invoiceEditData?.bankCheque?.id) {
+      setValue('checkDetailsForm', 'yes');
+      setIncludeChequeInfo(true);
+    } else {
+      setValue('checkDetailsForm', '');
+      setIncludeChequeInfo(false);
+    }
+  }, [hasInvoiceId, invoiceEditData]);
 
   const fnMinValueDate = (transactionData) => {
     const { backdateTransAllowed, activeYearFromDate } = transactionData ?? {};
@@ -2475,9 +2476,10 @@ const CreateVoucherEntryModified = ({
 
 export default CreateVoucherEntryModified;
 
-const postingKeyCategoryTypes = {
-  Vendor: 1,
-  Customer: 2,
-  Bank: 3,
-  GL: 4
-};
+// const postingKeyCategoryTypes = {
+//   Vendor: 1,
+//   Customer: 2,
+//   Bank: 3,
+//   GL: 4
+// };
+

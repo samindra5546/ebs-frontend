@@ -1,21 +1,52 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import moment from 'moment';
+import React, { useEffect, useState } from 'react';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilderWithExport from '../../../../common/components/FormComponents/FilterFormBuilderWithExport';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import CRMCustomerTable from '../../../components/CRMAllCustomers/CRMCustomerTable/CRMCustomerTable';
-import { crmDownloadExcelCsvFileGet } from './../../../utilities/helper/crmDownloadExelCsvFile';
+import useDownloadExcelCSVFileForCRM from '../../../hooks/useDownloadExcelCSVFileForCRM';
 
 const CRMAllCustomers = () => {
   const [queryFilters, setQueryFilters] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
 
   const { page, size, setSize, setPage, rollbackPageByRecords } =
     useUrlPagination();
 
+  const defaultValues = {
+    createDateFrom: moment
+      .utc()
+      .startOf('month')
+      .format('YYYY-MM-DDT00:00:00')
+      .concat('Z'),
+    createDateTo: moment.utc().format('YYYY-MM-DDT23:59:59').concat('Z')
+  };
+
+  useEffect(() => {
+    const defaultParams = new URLSearchParams(defaultValues).toString();
+    setQueryFilters(defaultParams);
+  }, []);
+
   const searchFields = [
+    {
+      name: 'createDateFrom',
+      controller: DatePickerController
+    },
+    {
+      name: 'createDateTo',
+      controller: DatePickerController
+    },
+    {
+      name: 'lastActiveDateFrom',
+      controller: DatePickerController
+    },
+    {
+      name: 'lastActiveDateTo',
+      controller: DatePickerController
+    },
     {
       name: 'customerId'
     },
@@ -35,20 +66,24 @@ const CRMAllCustomers = () => {
   const {
     data: { data: allCustomersData = {} } = {},
     isLoading: allCustomersLoading,
-    refetch: refetchallCustomers
+    refetch: refetchAllCustomers
   } = useQuery(
     [
       `/api/Report/GetAllCustomer?PageNumber=${page}&PageSize=${size}&${queryFilters}`
     ],
     {
+      enabled: !!queryFilters,
       onSuccess: ({ response = {} }) => {
         rollbackPageByRecords(response?.totalRecords);
       }
     }
   );
 
-  // download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  // download excel/CSV file handler
+  const { isFileDownloading, downloadExcelCSVFile } =
+    useDownloadExcelCSVFileForCRM();
+
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
     keyValuePairs.forEach((pair) => {
@@ -56,12 +91,11 @@ const CRMAllCustomers = () => {
       resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
     });
 
-    crmDownloadExcelCsvFileGet({
-      payload: { ...resultObject, type: downloadType },
-      apiEndoint: `/api/Report/GetAllCustomerExport?Type=${downloadType}&${searchQuery}`,
+    downloadExcelCSVFile({
+      apiEndpoint: `/api/Report/GetAllCustomerExport?Type=${downloadType}&${searchQuery}`,
       fileName: 'Customer Report',
-      type: downloadType,
-      setIsLoading
+      fileType: downloadType,
+      requestType: 'GET'
     });
   };
 
@@ -80,8 +114,9 @@ const CRMAllCustomers = () => {
               show
               searchFields={searchFields}
               setQueryFilters={setQueryFilters}
-              reportDonwloadhandler={reportDonwloadhandler}
-              disableButtons={isLoading}
+              reportDownloadHandler={reportDownloadHandler}
+              disableButtons={isFileDownloading}
+              defaultValues={defaultValues}
             />
           </div>
 
@@ -93,7 +128,7 @@ const CRMAllCustomers = () => {
               setPage={setPage}
               size={size}
               setSize={setSize}
-              refetch={refetchallCustomers}
+              refetch={refetchAllCustomers}
             />
           </div>
         </div>

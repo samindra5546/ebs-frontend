@@ -42,10 +42,11 @@ const PostingKey = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
+  const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
   const postingKeyTypeOptions =
-    Object.entries(postingKeyTypes || {})?.map((pk) => ({
-      name: pk?.[0],
-      code: pk?.[1]
+    ReconGLForDD?.data?.map((pk) => ({
+      name: pk?.name,
+      code: pk?.id
     })) || [];
 
   const {
@@ -74,7 +75,8 @@ const PostingKey = () => {
       label: 'Posting Key Type',
       className: '',
       key: 'type',
-      render: (value) => `${postingKeyTypesMap?.get(value)} - (${value})`
+      render: (value) =>
+        `${postingKeyTypesMap?.get(value) ? `${postingKeyTypesMap?.get(value)} - (${value})` : ''}`
     }
   ];
 
@@ -532,3 +534,4 @@ const PostingKey = () => {
 };
 
 export default PostingKey;
+

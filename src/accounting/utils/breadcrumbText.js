@@ -50,8 +50,14 @@ export const BREADCRUMB_TEXT = {
     WEEKEND_LIST_TXT: 'Weekend List',
     WEEKEND_CREATE_TXT: 'Weekend / Create',
 
-    MOTHER_MENU: 'User Branch',
-    USER_BRANCH_LIST: 'User Branch List'
+    USER_BRANCH: 'User Branch',
+    USER_BRANCH_LIST: 'User Branch List',
+
+    CONSUMER_USER_MENU: 'API Consumer - User',
+    CONSUMER_USER_LIST: 'Consumer With User List',
+
+    GEN_MENU: 'Generic Entry',
+    GEN_MENU_LIST: 'Table List'
   },
 
   // ota integration
@@ -120,7 +126,12 @@ export const BREADCRUMB_TEXT = {
 
     BANK_LEDGER_TXT: 'Bank Ledger Report',
     BANK_LEDGER_FILTER_TXT: 'Bank Ledger Report Filters',
-    BANK_LEDGER_PREVIEW_TXT: 'Bank Ledger Report Preview'
+    BANK_LEDGER_PREVIEW_TXT: 'Bank Ledger Report Preview',
+
+    INCOME_STMT_TXT: 'Income Statement',
+    BAL_SHEET_TXT: 'Balance Sheet',
+    SUPPLIER_BAL_TXT: 'Supplier Balance',
+    CUSTOMER_BAL_TXT: 'Customer Balance'
   },
 
   //GL Module
@@ -164,7 +175,8 @@ export const BREADCRUMB_TEXT = {
     DAY_OC_LIST_TXT: 'Day Open Close List',
     DAY_OC_CREATE_TXT: 'Day Open Close / Create',
 
-    FISCAL_TXT: 'Fiscal Year Close'
+    FISCAL_TXT: 'Fiscal Year Close',
+    FISCAL_TXT_REOPEN: 'Fiscal Year Reopen'
   },
 
   //cheque management
@@ -184,7 +196,13 @@ export const BREADCRUMB_TEXT = {
     CHEQUE_LIST: 'Cheque Queue List',
 
     BANK_MODIFY_CREATE: 'Create',
-    BANK_MODIFY_UPDATE: 'Update'
+    BANK_MODIFY_UPDATE: 'Update',
+
+    GATEWAY_ACCOUNT: 'Gateway Account Map',
+    GATEWAY_ACCOUNT_LIST: 'Gateway Bank Account Map List',
+
+    PAYMENT_GATEWAY: 'Payment Gateway',
+    PAYMENT_GATEWAY_LIST: 'Payment Gateway List'
   }
 };
 

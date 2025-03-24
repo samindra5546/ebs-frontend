@@ -4,6 +4,7 @@ import { Modal } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
+import { notifyError } from '../../../../SharedLayouts/Toaster';
 
 const FlightLogHistoryTimeline = ({
   open = false,
@@ -14,7 +15,14 @@ const FlightLogHistoryTimeline = ({
   const {
     data: { data: flightLogs = [] } = {},
     isLoading: isFlightLogsLoading
-  } = useQuery([`/api/Booking/GetBookingFlightLogs/${bookingId}`]);
+  } = useQuery([`/api/Booking/GetBookingFlightLogs/${bookingId}`], {
+    onError: ({ response }) => {
+      if (response.data.message) {
+        notifyError(response.data.message);
+      }
+    }
+  });
+  
   return (
     <Modal
       show={open}

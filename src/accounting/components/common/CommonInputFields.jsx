@@ -18,6 +18,7 @@ import AccDatePickerController from './AccDatePickerController';
 import styles from './CommonInputFields.module.css';
 import AccReactSelectInputController from './FormController/AccReactSelectInputController';
 import Loading from './Loading';
+import { MultiSelect } from 'react-multi-select-component';
 
 function CommonInputFields({
   label,
@@ -25,7 +26,7 @@ function CommonInputFields({
   name,
   helpingText,
   errors,
-  placeholder,
+  placeholder = '',
   required,
   control,
   noBottomMargin,
@@ -142,12 +143,17 @@ function CommonInputFields({
         control={control}
         name={name}
         hideErrorMessage={true}
+        placeholder={placeholder}
         {...rest}
       />
     ),
+    searchableMultiselectDropdown: (
+      <CustomMultiSelect control={control} name={name} {...rest} />
+    ),
 
     radioGroup: <CustomRadioGroup name={name} control={control} {...rest} />,
-    checkboxGroup: <CheckBoxGroup name={name} control={control} {...rest} />
+    checkboxGroup: <CheckBoxGroup name={name} control={control} {...rest} />,
+    color: <ColorPickerController name={name} control={control} {...rest} />
   };
   // return _components[type] || null
   return _components[type] ? (
@@ -193,6 +199,33 @@ export const CustomInput = ({
         />
       )}
       rules={{ ...rules }}
+    />
+  );
+};
+
+export const ColorPickerController = ({
+  control,
+  name,
+  defaultValue = '#d9d9d9'
+}) => {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      defaultValue={defaultValue}
+      render={({ field: { value, ...rest }, fieldState: { error } }) => (
+        <>
+          <input
+            type="color"
+            className="form-control"
+            id={`color-picker-${name}`}
+            {...rest}
+            value={value ?? defaultValue}
+          />
+
+          {/* {error && <p className="text-danger m-0">{error.message}</p>} */}
+        </>
+      )}
     />
   );
 };
@@ -931,6 +964,55 @@ export const AutoComplete = ({
               </div>
             </Suspense>
           </div>
+        );
+      }}
+    />
+  );
+};
+
+export const CustomMultiSelect = ({
+  name,
+  control,
+  // rules,
+  options = [],
+  disabled,
+  onChangeCustom,
+  ...props
+}) => {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      // rules={rules}
+      render={({ field: { value, onChange } }) => {
+        return (
+          <MultiSelect
+            options={options}
+            value={Array.isArray(value) ? value : []}
+            onChange={(selected) => {
+              onChangeCustom && onChangeCustom(selected);
+              onChange(selected);
+              control.setError(name, null);
+            }}
+            className={disabled ? styles.rmscDisabled : styles.rmsc}
+            disabled={disabled}
+            overrideStrings={{
+              selectSomeItems: 'Select one or more',
+              allItemsAreSelected: 'All are selected'
+            }}
+            ClearSelectedIcon={null}
+            valueRenderer={() => {
+              if (
+                value?.length &&
+                options.length &&
+                value.length !== options.length
+              ) {
+                return `${value.length} Selected out of ${options.length}`;
+              }
+              return null;
+            }}
+            {...props}
+          />
         );
       }}
     />

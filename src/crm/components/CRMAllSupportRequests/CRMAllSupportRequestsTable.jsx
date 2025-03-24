@@ -17,6 +17,7 @@ import {
   resolveConfirmation,
   unarchiveConfirmation
 } from '../../utilities/helper/crmSwalConfirmations';
+import CRMSupportHistoryTimeline from './CRMSupportHistoryTimeline';
 
 const CRMAllSupportRequestsTable = ({
   data,
@@ -27,6 +28,7 @@ const CRMAllSupportRequestsTable = ({
 }) => {
   const [supportId, setSupportId] = useState('');
   const [userId, setUserId] = useState('');
+  const [open, setOpen] = useState(false);
 
   function conditionalIconClassNameRendering(status) {
     switch (status) {
@@ -220,6 +222,18 @@ const CRMAllSupportRequestsTable = ({
               <i className="fa-solid fa-inbox"></i>
             </button>
           </PermissionWrapper>
+
+          <PermissionWrapper componentCode={CrmComponentCode?.SupportHistory}>
+            <button
+              className="btn btn-secondary shadow btn-xs sharp me-1"
+              title="Support History"
+              onClick={() => {
+                setOpen(true);
+                setSupportId(row?.supportId);
+              }}>
+              <i className="fa-solid fa-clock-rotate-left"></i>
+            </button>
+          </PermissionWrapper>
         </div>
       )
     }
@@ -406,6 +420,14 @@ const CRMAllSupportRequestsTable = ({
       <TablePagination
         totalPages={data?.totalPages}
         totalRecords={data?.totalRecords}
+      />
+      <CRMSupportHistoryTimeline
+        open={open}
+        supportId={supportId}
+        handleClose={() => {
+          setOpen(false);
+          setSupportId('');
+        }}
       />
     </div>
   );
