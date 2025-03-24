@@ -43,7 +43,12 @@ export const Dashboard = () => {
   const { data: bookingSummaryData, isLoading: isLoadingBookingSummary } =
     useGetQuery(
       ['bookingSummaryData', queryData?.fromDate, queryData?.toDate],
-      `/dashboard/bookingSummary?fromDate=${queryData?.fromDate}&toDate=${queryData?.toDate}`
+      `/dashboard/bookingSummary`,
+      {},
+      {
+        fromDate: queryData?.fromDate ?? '',
+        toDate: queryData?.toDate ?? ''
+      }
     );
 
   return (
