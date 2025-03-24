@@ -24,6 +24,7 @@ import { dateFormatter } from '../../../utilities/dateFormatter';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
+import formatTransaction from './transactionHelper';
 
 const SupplierWiseBalance = () => {
   const navigate = useNavigate();
@@ -328,8 +329,8 @@ const SupplierWiseBalance = () => {
     if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
       return '-';
     }
-    const formattedAmount = amountFormatter(Math.abs(amount));
-    return amount > 0 ? formattedAmount : `(${formattedAmount})`;
+    const formattedAmount = formatTransaction(2, amount);
+    return formattedAmount?.amount;
   };
 
   useEffect(() => {
