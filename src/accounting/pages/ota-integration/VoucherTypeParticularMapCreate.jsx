@@ -591,9 +591,13 @@ const VoucherTypeParticularMapCreate = () => {
                                         : {}),
                                       ...(field?.name === 'defaultValue'
                                         ? {
-                                            readOnly: !watch(
-                                              `voucherParticularListDtos[${index}].isUsingDefault`
-                                            )
+                                            readOnly:
+                                              !watch(
+                                                `voucherParticularListDtos[${index}].isUsingDefault`
+                                              ) ||
+                                              watch(
+                                                `voucherParticularListDtos[${index}].spglTypeId`
+                                              ) === 4
                                           }
                                         : {})
                                     }
