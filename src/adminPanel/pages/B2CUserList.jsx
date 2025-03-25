@@ -226,8 +226,7 @@ export default function B2CUserList() {
   const {
     data: { data: { data: b2cUsersList = {} } = {} } = {},
     mutate,
-    isLoading: b2cUsersListLoading,
-    refetch: b2cUsersListRefetch
+    isLoading: b2cUsersListLoading
   } = useMutation(
     () =>
       adminPanelAPI.get(
@@ -304,7 +303,7 @@ export default function B2CUserList() {
     endpoint: `/api/B2CUser/UpdateB2CUserStatus`,
     useBodyAsParams: true,
     onSuccess: () => {
-      b2cUsersListRefetch();
+      mutate();
     }
   });
 
@@ -391,7 +390,7 @@ export default function B2CUserList() {
           nationalityOptions={nationalityOptions}
           userId={userId}
           setUserId={setUserId}
-          b2cUsersListRefetch={b2cUsersListRefetch}
+          b2cUsersListRefetch={mutate}
         />
       )}
     </div>
