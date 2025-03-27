@@ -97,7 +97,7 @@ const CouponDynamicConfiguration = () => {
   ]);
 
   const { data: { data: airports = [] } = {} } = useQuery([
-    `/api/CommonDropdown/DropdownForAirportsWithCode?${isDomestic ? "IsDomestic=true" : ""}`
+    `/api/CommonDropdown/DropdownForAirportsWithCode?${isDomestic ? "IsDomestic=true" : "" }`
   ]);
 
   const couponSchema = yup.object().shape({
