@@ -345,7 +345,7 @@ const BookingReport = () => {
       columnHelper.group({
         header: 'Profit/Loss',
         columns: [
-          columnHelper.accessor('grossProfitOrLoss', {
+          columnHelper.accessor('netProfitOrLoss', {
             header: 'Net Profit/Loss'
           })
         ]
