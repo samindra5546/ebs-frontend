@@ -198,9 +198,9 @@ const BookingReport = () => {
   // grouped columns
   const columnsData = useMemo(
     () => [
-      { key: 'bookingNumber', header: () => <span>Booking Number</span> },
+      { key: 'bookingNumber', header: () => <span>Booking</span> },
       columnHelper.group({
-        header: 'Hotel Info',
+        header: 'Hotel Information',
         columns: [
           columnHelper.accessor('hotelName', {
             header: 'Hotel Name'
@@ -211,13 +211,13 @@ const BookingReport = () => {
         header: 'Customer Information',
         columns: [
           columnHelper.accessor('userName', {
-            header: 'User Name'
+            header: 'User Name (Customer Name)'
           }),
           columnHelper.accessor('email', {
             header: 'Email'
           }),
           columnHelper.accessor('contactNumber', {
-            header: 'Contact Number'
+            header: 'Contact No.'
           })
         ]
       }),
@@ -233,17 +233,23 @@ const BookingReport = () => {
           columnHelper.accessor('formattedCheckOutDate', {
             header: 'Check Out Date'
           }),
-          columnHelper.accessor('nights', {
-            header: 'Nights'
+          columnHelper.accessor('roomName', {
+            header: 'Room Name (Room Type)'
+          }),
+          columnHelper.accessor('ratePlanName', {
+            header: 'Rate Plan Name'
           }),
           columnHelper.accessor('noOfRoom', {
             header: 'No of Rooms'
+          }),
+          columnHelper.accessor('nights', {
+            header: 'Nights'
           }),
           columnHelper.accessor('noOfGuest', {
             header: 'No of Guests'
           }),
           columnHelper.accessor('paxAdults', {
-            header: 'Adults'
+            header: 'Adult'
           }),
           columnHelper.accessor('paxChild', {
             header: 'Children'
@@ -253,57 +259,82 @@ const BookingReport = () => {
       columnHelper.group({
         header: 'Selling Price Information',
         columns: [
-          columnHelper.accessor('totalRackRate', {
-            header: 'Rack Rate'
+          columnHelper.accessor('baseRackRate', {
+            header: 'Base Rack Rate'
           }),
-          columnHelper.accessor('totalHotelDiscount', {
+          columnHelper.accessor('hotelDiscount', {
             header: 'Hotel Discount'
           }),
-          columnHelper.accessor('totalMarkupAmount', {
+          columnHelper.accessor('baseBarRate', {
+            header: 'Base Bar Rate'
+          }),
+          columnHelper.accessor('totalBaseBar', {
+            header: 'Total Base Rate'
+          }),
+          columnHelper.accessor('taxAndFees', {
+            header: 'Tax & Fees'
+          }),
+          columnHelper.accessor('totalBar', {
+            header: 'Total Bar Rate'
+          }),
+          columnHelper.accessor('markupPercentage', {
+            header: 'Markup %'
+          }),
+          columnHelper.accessor('markupAmount', {
             header: 'Markup Amount'
           }),
-          columnHelper.accessor('totalBookingAmount', {
-            header: 'Room Rent'
+          columnHelper.accessor('totalMarkupAmount', {
+            header: 'Total Markup Amount'
           }),
-          columnHelper.accessor('totalTaxAndFees', {
-            header: 'Tax & Fees'
-          })
-        ]
-      }),
-      columnHelper.group({
-        header: 'Coupon & Fees',
-        columns: [
+          columnHelper.accessor('totalBaseBarAfterMarkup', {
+            header: 'Total Base Bar After Markup'
+          }),
           columnHelper.accessor('couponCode', {
             header: 'Coupon Code'
           }),
           columnHelper.accessor('couponPercentage', {
             header: 'Coupon %'
           }),
-          columnHelper.accessor('couponAmount', {
-            header: 'Coupon Amount'
-          }),
           columnHelper.accessor('maxCouponAmount', {
             header: 'Max Coupon Amount'
           }),
+          columnHelper.accessor('couponAmount', {
+            header: 'Coupon Amount'
+          }),
           columnHelper.accessor('appliedCouponAmount', {
             header: 'Applied Coupon Amount'
+          }),
+          columnHelper.accessor('subTotal', {
+            header: 'Sub Total'
           }),
           columnHelper.accessor('convenienceFeePercentage', {
             header: 'Convenience Fee %'
           }),
           columnHelper.accessor('convenienceFeeAmount', {
             header: 'Convenience Fee Amount'
+          }),
+          columnHelper.accessor('emiCustomerChargeRate', {
+            header: 'EMI Charge'
+          }),
+          columnHelper.accessor('totalSalesPrice', {
+            header: 'Total Sales Price'
           })
         ]
       }),
       columnHelper.group({
-        header: 'EMI Details',
+        header: 'Hotel Purchase Price Information',
         columns: [
-          columnHelper.accessor('emiCustomerChargeRate', {
-            header: 'EMI Customer Charge %'
+          columnHelper.accessor('totalBar', {
+            header: 'Total Bar'
           }),
-          columnHelper.accessor('emiCustomerChargeAmount', {
-            header: 'EMI Customer Charge Amount'
+          columnHelper.accessor('supplierCommissionPercentage', {
+            header: 'Supplier Commission %'
+          }),
+          columnHelper.accessor('supplierCommissionAmount', {
+            header: 'Supplier Commission Amount'
+          }),
+          columnHelper.accessor('purchaseAmount', {
+            header: 'Hotel Purchase Price'
           })
         ]
       }),
@@ -311,29 +342,11 @@ const BookingReport = () => {
         key: 'totalSalesPrice',
         header: () => <span>Total Sales Price</span>
       },
-      {
-        key: 'purchaseAmount',
-        header: () => <span>Purchase Amount</span>
-      },
-      columnHelper.group({
-        header: 'Additional Purchase Price Information',
-        columns: [
-          columnHelper.accessor('gatewayCharge', {
-            header: 'Gateway Charge'
-          }),
-          columnHelper.accessor('emiBankChargeAmount', {
-            header: 'Bank EMI Charge'
-          }),
-          columnHelper.accessor('totalPurchasePrice', {
-            header: 'Total Purchase Price'
-          })
-        ]
-      }),
       columnHelper.group({
         header: 'Profit/Loss',
         columns: [
-          columnHelper.accessor('grossProfitOrLoss', {
-            header: 'Gross Profit/Loss'
+          columnHelper.accessor('netProfitOrLoss', {
+            header: 'Net Profit/Loss'
           })
         ]
       }),
