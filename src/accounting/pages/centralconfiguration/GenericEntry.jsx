@@ -13,6 +13,10 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import { API } from '../../api/endpoints';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import SortingCommonTable from '../../components/common/SortingCommonTable';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import useDelete from '../../hooks/use-delete';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 const GenericEntry = () => {
   const { hasViewPermission } = useAccessPermission();
@@ -98,6 +102,46 @@ const GenericEntry = () => {
     console.log(data);
   };
 
+  const onSuccess = (message) => {
+    refetch();
+    notifySuccess(message);
+  };
+
+  const { mutate: deleteMutate } = useDelete(API.DELETE_TAB, onSuccess);
+
+  const handleDelete = (item) => {
+    let itemId = item?.id;
+    if (itemId) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          deleteMutate({
+            id: itemId,
+            params: {
+              entityName: tableName
+            }
+          });
+        }
+      });
+    }
+  };
+
+  const tableActionIcons = [
+    {
+      icon: <MdModeEditOutline color="white" size={16} />,
+      handler: (item) => {
+        console.log(item);
+      },
+      bgColor: 'btn-primary',
+      tooltip: 'Edit'
+    },
+    {
+      icon: <MdDelete color="white" size={16} />,
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete'
+    }
+  ];
+
   return (
     <>
       <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={GEN_MENU} />
@@ -180,6 +224,8 @@ const GenericEntry = () => {
               {hasViewPermission ? (
                 <SortingCommonTable
                   columns={columns}
+                  actionIcons={tableActionIcons}
+                  isActionSticky={true}
                   data={tableData}
                   page={page}
                   setPage={setPage}
