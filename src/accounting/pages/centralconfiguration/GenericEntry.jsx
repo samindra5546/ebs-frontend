@@ -17,6 +17,7 @@ import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import useDelete from '../../hooks/use-delete';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import Swal from 'sweetalert2';
 
 const GenericEntry = () => {
   const { hasViewPermission } = useAccessPermission();
@@ -107,7 +108,19 @@ const GenericEntry = () => {
     notifySuccess(message);
   };
 
-  const { mutate: deleteMutate } = useDelete(API.DELETE_TAB, onSuccess);
+  const onError = (message) => {
+    Swal.fire({
+      text: message || 'An error occurred. Please try again.',
+      icon: 'error'
+    });
+  };
+
+  const { mutate: deleteMutate } = useDelete(
+    API.DELETE_TAB,
+    onSuccess,
+    onError,
+    true
+  );
 
   const handleDelete = (item) => {
     let itemId = item?.id;
