@@ -166,6 +166,7 @@ const VoucherTypeParticularMap = () => {
     setIsUpdating(false);
     setEditableItem({});
     setPostingTypeId(null);
+    clearMap();
   };
 
   const initialValues = {
@@ -531,6 +532,10 @@ const VoucherTypeParticularMap = () => {
   };
 
   const [apiCache, setApiCache] = useState(new Map());
+
+  const clearMap = () => {
+    setApiCache(new Map());
+  };
 
   const setDynamicAccountList = (respData, __TYPE) => {
     const dynamicAccountList =
