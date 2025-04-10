@@ -246,7 +246,8 @@ const TravelInsurance = () => {
 
   const formInputs = [
     {
-      name: 'name'
+      name: 'name',
+      required: true,
     },
     {
       name: 'commonSupplierId',
@@ -277,7 +278,8 @@ const TravelInsurance = () => {
       }
     },
     {
-      name: 'productModel'
+      name: 'productModel',
+      required: true,
     },
     {
       name: 'isActive',
