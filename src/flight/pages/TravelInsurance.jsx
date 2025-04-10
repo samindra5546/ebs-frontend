@@ -100,6 +100,7 @@ const TravelInsurance = () => {
     .object()
     .shape({
       name: yup.string().trim().required('Travel Insurance name is required'),
+      productModel: yup.string().trim().max(200, "Product Model length can't be greater than 200 Characters").notRequired(),
       commonSupplierId: yup
         .number()
         .typeError('Common Supplier is required')
@@ -141,6 +142,7 @@ const TravelInsurance = () => {
     .object()
     .shape({
       name: yup.string().trim().required('Travel Insurance name is required'),
+      productModel: yup.string().trim().max(200, "Product Model length can't be greater than 200 Characters").notRequired(),
       commonSupplierId: yup
         .number()
         .typeError('Common Supplier is required')
@@ -267,6 +269,18 @@ const TravelInsurance = () => {
       }
     },
     {
+      name: 'productModel',
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
+    },
+    {
       name: 'imageUrl',
       label: 'Image',
       required: true,
@@ -292,15 +306,6 @@ const TravelInsurance = () => {
         recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
       }
     },
-    {
-      name: 'isActive',
-      label: 'Status',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Active',
-        inactiveText: 'Inactive'
-      }
-    }
   ];
 
   const tableColumns = [
@@ -349,6 +354,14 @@ const TravelInsurance = () => {
     },
     {
       field: 'amount'
+    },
+    {
+      field: 'productModel',
+      renderCell: ({ value }) => (
+        <p
+          title={value?.toString() || ''
+          }>{`${value?.toString()?.length > 50 ? `${value?.slice(0, 50)}...` : (value || '')}`}</p>
+      )
     },
     {
       field: 'isActive',
