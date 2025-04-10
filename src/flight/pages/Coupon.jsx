@@ -114,11 +114,11 @@ const Coupon = () => {
               .required('The field cannot be left blank.')
               .test(
                 'greaterThanZero',
-                'Value must be greater than 0 and less than or equal to 50, with up to 2 decimal places',
+                'Value must be greater than 0 and less than or equal to 100, with up to 2 decimal places',
                 (value) => {
                   return !!(
                     parseFloat(value) > 0 &&
-                    parseFloat(value) <= 50 &&
+                    parseFloat(value) <= 100 &&
                     greaterThanZeroRegExp?.exec(value)
                   );
                 }
