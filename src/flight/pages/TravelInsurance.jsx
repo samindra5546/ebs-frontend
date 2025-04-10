@@ -100,7 +100,11 @@ const TravelInsurance = () => {
     .object()
     .shape({
       name: yup.string().trim().required('Travel Insurance name is required'),
-      productModel: yup.string().trim().max(200, "Product Model length can't be greater than 200 Characters").notRequired(),
+      productModel: yup
+        .string()
+        .trim()
+        .max(200, "Product Model length can't be greater than 200 Characters")
+        .required('Product Model is required'),
       commonSupplierId: yup
         .number()
         .typeError('Common Supplier is required')
@@ -142,7 +146,11 @@ const TravelInsurance = () => {
     .object()
     .shape({
       name: yup.string().trim().required('Travel Insurance name is required'),
-      productModel: yup.string().trim().max(200, "Product Model length can't be greater than 200 Characters").notRequired(),
+      productModel: yup
+        .string()
+        .trim()
+        .max(200, "Product Model length can't be greater than 200 Characters")
+        .required('Product Model is required'),
       commonSupplierId: yup
         .number()
         .typeError('Common Supplier is required')
@@ -269,7 +277,7 @@ const TravelInsurance = () => {
       }
     },
     {
-      name: 'productModel',
+      name: 'productModel'
     },
     {
       name: 'isActive',
@@ -305,7 +313,7 @@ const TravelInsurance = () => {
           TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
         recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
       }
-    },
+    }
   ];
 
   const tableColumns = [
@@ -358,9 +366,9 @@ const TravelInsurance = () => {
     {
       field: 'productModel',
       renderCell: ({ value }) => (
-        <p
-          title={value?.toString() || ''
-          }>{`${value?.toString()?.length > 50 ? `${value?.slice(0, 50)}...` : (value || '')}`}</p>
+        <p title={value?.toString() || ''}>
+          {`${value?.toString()?.length > 50 ? `${value?.slice(0, 50)}...` : value || ''}`}
+        </p>
       )
     },
     {
