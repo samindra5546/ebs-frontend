@@ -5,12 +5,7 @@ import { useState } from 'react';
 import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
 import accountingAxiosInstance from '../utils/accountingAxiosInstance';
 
-const useDelete = (
-  apiEndpoint,
-  onSuccessCallback,
-  onErrorCallback,
-  toastDisabled = false
-) => {
+const useDelete = (apiEndpoint, onSuccessCallback, onErrorCallback) => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const { mutate, isLoading } = useMutation(
@@ -33,8 +28,9 @@ const useDelete = (
         onSuccessCallback(response.data.message);
       },
       onError: (errors) => {
-        if (!toastDisabled) notifyError(errors.response?.data?.message);
-        onErrorCallback(errors.response.data.message);
+        onErrorCallback
+          ? onErrorCallback(errors)
+          : notifyError(errors.response?.data?.message || 'Error occurred');
       }
     }
   );
