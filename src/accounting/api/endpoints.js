@@ -433,6 +433,9 @@ export const API = {
 
   //-------------------------------- Generic Entry --------------------------------
   TAB_DD: `${ApiPrefix}/GenericEntity/GetDropdownForEntities`,
-  GET_TAB: `${ApiPrefix}/GenericEntity/GetAll`
+  GET_TAB: `${ApiPrefix}/GenericEntity/GetAll`,
+  DELETE_TAB: `${ApiPrefix}/GenericEntity/Delete`,
+  INSERT_INTO_TAB: `${ApiPrefix}/GenericEntity/Add`,
+  UPDATE_TAB: `${ApiPrefix}/GenericEntity/Update`
 };
 
