@@ -13,7 +13,12 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import { API } from '../../api/endpoints';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import SortingCommonTable from '../../components/common/SortingCommonTable';
-import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import {
+  MdClose,
+  MdDelete,
+  MdModeEditOutline,
+  MdContentCopy
+} from 'react-icons/md';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import useDelete from '../../hooks/use-delete';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
@@ -22,6 +27,8 @@ import CommonModal from '../../components/common/CommonModal';
 import styles from '../../pages/chequeManagement/common.module.css';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
+import CommonTable from '../../components/common/CommonTable';
+import { FaEye } from 'react-icons/fa';
 
 const GenericEntry = () => {
   const { hasViewPermission } = useAccessPermission();
@@ -205,6 +212,46 @@ const GenericEntry = () => {
     enableUpdateForm ? resetDataMutation(editableItem) : resetDataMutation();
   };
 
+  //function definition
+
+  const {
+    data: functionList,
+    refetch: refetchFunctionList,
+    isLoading: isFunctionLoading
+  } = useGET(`${API.GET_FUNC}`);
+
+  const headings = [
+    { label: 'Schema', className: '', key: 'schemaName' },
+    { label: 'Function', className: '', key: 'functionName' }
+    // { label: 'Definition', className: '', key: 'functionDefinition' }
+    // {
+    //   label: 'Status',
+    //   key: 'status',
+    //   render: (val) => <BooleanStatusFieldRender value={val} />
+    // }
+  ];
+
+  const handleView = (data) => console.log(data);
+
+  const handleCopy = (data) => console.log(data);
+
+  const actionIcons2 = [
+    {
+      icon: <FaEye color="white" size={16} />,
+      handler: handleView,
+      bgColor: 'btn-primary',
+      tooltip: 'View'
+      // componentCode: AccountingComponentCode.View
+    },
+    {
+      icon: <MdContentCopy color="white" size={16} />,
+      handler: handleCopy,
+      bgColor: 'btn-primary',
+      tooltip: 'Copy'
+      // componentCode: AccountingComponentCode.View
+    }
+  ];
+
   return (
     <>
       <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={GEN_MENU} />
@@ -302,6 +349,20 @@ const GenericEntry = () => {
               ) : (
                 <UnauthorizedError />
               )}
+            </div>
+
+            <div className="card-body">
+              <CommonTable
+                headings={headings}
+                data={functionList}
+                isLoading={isFunctionLoading}
+                actionIcons={actionIcons2}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
+                refetch={refetch}
+              />
             </div>
 
             <CommonModal
