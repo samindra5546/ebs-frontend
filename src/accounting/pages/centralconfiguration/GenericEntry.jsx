@@ -27,11 +27,6 @@ import CommonModal from '../../components/common/CommonModal';
 import styles from '../../pages/chequeManagement/common.module.css';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
-import CommonTable from '../../components/common/CommonTable';
-import { FaEye } from 'react-icons/fa';
-
-import { Highlight, themes } from 'prism-react-renderer';
-import copyToClipboard from '../../../flight/helpers/copyToClipboard';
 
 const GenericEntry = () => {
   const { hasViewPermission } = useAccessPermission();
@@ -216,50 +211,6 @@ const GenericEntry = () => {
     enableUpdateForm ? resetDataMutation(editableItem) : resetDataMutation();
   };
 
-  //function definition
-
-  const {
-    data: functionList,
-    refetch: refetchFunctionList,
-    isLoading: isFunctionLoading
-  } = useGET(`${API.GET_FUNC}`);
-
-  const headings = [
-    { label: 'Schema', className: '', key: 'schemaName' },
-    { label: 'Function', className: '', key: 'functionName' }
-    // { label: 'Definition', className: '', key: 'functionDefinition' }
-    // {
-    //   label: 'Status',
-    //   key: 'status',
-    //   render: (val) => <BooleanStatusFieldRender value={val} />
-    // }
-  ];
-
-  const handleView = (data) => {
-    setSelectedFunction(data);
-  };
-
-  const handleCopy = (data) => {
-    copyToClipboard(data?.functionDefinition);
-  };
-
-  const actionIcons2 = [
-    {
-      icon: <FaEye color="white" size={16} />,
-      handler: handleView,
-      bgColor: 'btn-primary',
-      tooltip: 'View'
-      // componentCode: AccountingComponentCode.View
-    },
-    {
-      icon: <MdContentCopy color="white" size={16} />,
-      handler: handleCopy,
-      bgColor: 'btn-primary',
-      tooltip: 'Copy'
-      // componentCode: AccountingComponentCode.View
-    }
-  ];
-
   return (
     <>
       <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={GEN_MENU} />
@@ -359,20 +310,6 @@ const GenericEntry = () => {
               )}
             </div>
 
-            <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={functionList}
-                isLoading={isFunctionLoading}
-                actionIcons={actionIcons2}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
-            </div>
-
             <CommonModal
               show={enableCreateForm || enableUpdateForm}
               size={'xl'}>
@@ -435,81 +372,6 @@ const GenericEntry = () => {
                     </Button>
                   </div>
                 </form>
-              </div>
-            </CommonModal>
-
-            <CommonModal
-              show={Object?.keys(selectedFunction)?.length > 0}
-              size={'xl'}>
-              <div className="form-validation">
-                <div className="d-flex justify-content-between">
-                  <h3 className="mb-3">{`${selectedFunction?.schemaName}.${selectedFunction?.functionName}`}</h3>
-                  <div className="d-flex justify-content-end gap-3">
-                    <div
-                      className={styles.hoverEffectPointer}
-                      onClick={() => handleCopy(selectedFunction)}>
-                      <MdContentCopy size={20} />
-                    </div>
-
-                    <div
-                      onClick={() => setSelectedFunction({})}
-                      className={styles.hoverEffectPointer}>
-                      <MdClose size={20} />
-                    </div>
-                  </div>
-                </div>
-
-                <Highlight
-                  theme={themes.nightOwl}
-                  code={selectedFunction?.functionDefinition || ''}
-                  language="sql">
-                  {({
-                    className,
-                    style,
-                    tokens,
-                    getLineProps,
-                    getTokenProps
-                  }) => (
-                    <pre
-                      className="text-white rounded px-3"
-                      style={{
-                        ...style,
-                        fontSize: '0.875rem',
-                        whiteSpace: 'pre-wrap',
-                        wordBreak: 'break-word',
-                        overflowX: 'auto',
-                        paddingTop: '1rem',
-                        paddingBottom: '1rem'
-                      }}>
-                      {tokens.map((line, i) => (
-                        <div
-                          key={i}
-                          className="d-flex"
-                          {...getLineProps({ line })}
-                          style={{ alignItems: 'flex-start' }}>
-                          {/* Line number with fixed width and alignment */}
-                          <span
-                            className="pe-3 text-secondary"
-                            style={{
-                              minWidth: '2rem',
-                              textAlign: 'right',
-                              display: 'inline-block',
-                              userSelect: 'none'
-                            }}>
-                            {i + 1}
-                          </span>
-
-                          {/* Code line wrapped inside a block for proper indentation */}
-                          <span style={{ flex: 1 }}>
-                            {line.map((token, key) => (
-                              <span key={key} {...getTokenProps({ token })} />
-                            ))}
-                          </span>
-                        </div>
-                      ))}
-                    </pre>
-                  )}
-                </Highlight>
               </div>
             </CommonModal>
           </div>
