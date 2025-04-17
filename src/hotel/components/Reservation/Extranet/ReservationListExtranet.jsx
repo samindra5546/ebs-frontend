@@ -9,7 +9,8 @@ import {
   RefundAction,
   ReTrySalesTransactionAction,
   TableCellLargeText,
-  ViewAction
+  ViewAction,
+  VoidAction
 } from '../../../../shared/components/table/CustomTableActions';
 
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
@@ -39,7 +40,9 @@ import {
   HOTEL_PAYMENT_STATUS_CLASSES,
   HOTEL_REFUND_ROUTES,
   HOTEL_REFUND_STATUS_CLASSES,
-  REFUND_ACTION_BUTTONS_TOOLTIP_LABEL
+  HOTEL_VOID_ROUTES,
+  REFUND_ACTION_BUTTONS_TOOLTIP_LABEL,
+  VOID_ACTION_BUTTONS_TOOLTIP_LABEL
 } from '../../../constants/constants';
 import {
   showHotelEmailAction,
@@ -104,7 +107,8 @@ const ReservationListAdmin = () => {
       id,
       paymentStatus,
       isAccountingPosted,
-      showRefundAction
+      showRefundAction,
+      showVoidAction
     } = row.original;
 
     const showDownloadAction = showHotelInvoiceDownloadAction({
@@ -142,6 +146,13 @@ const ReservationListAdmin = () => {
           <RefundAction
             onCLick={() => navigate(HOTEL_REFUND_ROUTES.reservationToInit(id))}
             label={REFUND_ACTION_BUTTONS_TOOLTIP_LABEL.reservationToInit}
+          />
+        )}
+
+        {showVoidAction && (
+          <VoidAction
+            onCLick={() => navigate(HOTEL_VOID_ROUTES.reservationToInit(id))}
+            label={VOID_ACTION_BUTTONS_TOOLTIP_LABEL.reservationToInit}
           />
         )}
 

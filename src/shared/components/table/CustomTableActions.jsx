@@ -53,6 +53,17 @@ export const RefundAction = ({ onCLick, label, disabled }) => {
   );
 };
 
+export const VoidAction = ({ onCLick, label, disabled }) => {
+  return (
+    <ActionButton
+      type="void"
+      label={label}
+      onCLick={onCLick}
+      disabled={disabled}
+    />
+  );
+};
+
 export const DownloadAction = ({ onCLick, label, disabled }) => {
   return (
     <ActionButton
