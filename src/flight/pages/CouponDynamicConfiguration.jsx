@@ -96,14 +96,9 @@ const CouponDynamicConfiguration = () => {
     '/api/CommonDropdown/DropdownForCabinClasses'
   ]);
 
-  const { data: { data: airports = [] } = {} } = useQuery(
-    [
-      `/api/CommonDropdown/DropdownForAirportsWithCode?IsDomestic=${isDomestic}`
-    ],
-    {
-      enabled: isDomestic !== null
-    }
-  );
+  const { data: { data: airports = [] } = {} } = useQuery([
+    `/api/CommonDropdown/DropdownForAirportsWithCode?${isDomestic ? 'IsDomestic=true' : ''}`
+  ]);
 
   const couponSchema = yup.object().shape({
     supplierCode: yup.string().trim().required('Supplier is required'),
@@ -129,11 +124,11 @@ const CouponDynamicConfiguration = () => {
       .required('Discount Rate is required')
       .test(
         'greaterThanZero',
-        'Value must be greater than 0 and less than or equal to 50, with up to 2 decimal places',
+        'Value must be greater than 0 and less than or equal to 100, with up to 2 decimal places',
         (value) => {
           return !!(
             parseFloat(value) > 0 &&
-            parseFloat(value) <= 50 &&
+            parseFloat(value) <= 100 &&
             greaterThanZeroRegExp?.exec(value)
           );
         }

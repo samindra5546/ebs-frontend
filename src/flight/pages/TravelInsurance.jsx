@@ -100,6 +100,11 @@ const TravelInsurance = () => {
     .object()
     .shape({
       name: yup.string().trim().required('Travel Insurance name is required'),
+      productModel: yup
+        .string()
+        .trim()
+        .max(200, "Product Model length can't be greater than 200 Characters")
+        .required('Product Model is required'),
       commonSupplierId: yup
         .number()
         .typeError('Common Supplier is required')
@@ -141,6 +146,11 @@ const TravelInsurance = () => {
     .object()
     .shape({
       name: yup.string().trim().required('Travel Insurance name is required'),
+      productModel: yup
+        .string()
+        .trim()
+        .max(200, "Product Model length can't be greater than 200 Characters")
+        .required('Product Model is required'),
       commonSupplierId: yup
         .number()
         .typeError('Common Supplier is required')
@@ -236,7 +246,8 @@ const TravelInsurance = () => {
 
   const formInputs = [
     {
-      name: 'name'
+      name: 'name',
+      required: true,
     },
     {
       name: 'commonSupplierId',
@@ -267,6 +278,19 @@ const TravelInsurance = () => {
       }
     },
     {
+      name: 'productModel',
+      required: true,
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
+    },
+    {
       name: 'imageUrl',
       label: 'Image',
       required: true,
@@ -290,15 +314,6 @@ const TravelInsurance = () => {
         aspectRatio:
           TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
         recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
-      }
-    },
-    {
-      name: 'isActive',
-      label: 'Status',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Active',
-        inactiveText: 'Inactive'
       }
     }
   ];
@@ -349,6 +364,14 @@ const TravelInsurance = () => {
     },
     {
       field: 'amount'
+    },
+    {
+      field: 'productModel',
+      renderCell: ({ value }) => (
+        <p title={value?.toString() || ''}>
+          {`${value?.toString()?.length > 50 ? `${value?.slice(0, 50)}...` : value || ''}`}
+        </p>
+      )
     },
     {
       field: 'isActive',
