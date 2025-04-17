@@ -48,6 +48,10 @@ const HotelRefundedListPage = lazy(
   () => import('./pages/HotelRefundedListPage')
 );
 
+const HotelVoidInitiatePage = lazy(
+  () => import('./pages/HotelVoidInitiatePage')
+);
+
 const HotelRoutes = [
   {
     path: 'hotel-coupon',
@@ -110,6 +114,12 @@ const HotelRoutes = [
   {
     path: '/hotel-refunded-list',
     element: <HotelRefundedListPage />
+  },
+
+  // Void
+  {
+    path: '/hotel-reservation-list/void/:id',
+    element: <HotelVoidInitiatePage />
   },
 
   {
