@@ -14,35 +14,13 @@ import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
-
 import formatTransaction from './transactionHelper';
-import TransactionReportModal from '../../components/reports/TransactionReports/TransactionReportModal';
-// import { render } from 'nprogress';
 
-//pdfMake
-//importing pdfmake to generate our PDF file
-// import pdfMake from 'pdfmake/build/pdfmake';
-//importing the fonts whichever present inside vfs_fonts file
-// import pdfFonts from 'pdfmake/build/vfs_fonts';
-//importing custom fonts
-// import { poppinsRegular, poppinsBold } from './customFont';
-
-// pdfMake.vfs = pdfFonts.pdfMake.vfs;
-
-// window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
-// window.pdfMake.vfs['poppinsBold'] = poppinsBold;
+import General from './Details/General';
+import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
-
-pdfMake.vfs = vfs_fonts;
-// eslint-disable-next-line no-import-assign
-pdfMake.fonts = {
-  poppins: {
-    normal: 'poppinsRegular',
-    bold: 'poppinsBold'
-  }
-};
+import { vfs_fonts } from '../../utilities/vfs_fonts';
 
 const { LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
@@ -84,22 +62,22 @@ const LedgerReportPreview = ({ params }) => {
   const dataArr =
     data?.data?.length > 0
       ? [
-          ...[
-            {
-              transNo: '',
-              transactionDate: '',
-              valueDate: '',
-              accountNo: '',
-              accName: 'Forwarded Balance',
-              branchCode: '',
-              branchName: '',
-              previousAmount: '',
-              transactionAmount: '',
-              runningBalance: data?.data[0]?.previousAmount
-              // ? Math.abs(data?.data[0]?.previousAmount)
-              // : 0
-            }
-          ],
+          // ...[
+          //   {
+          //     transNo: '',
+          //     transactionDate: '',
+          //     valueDate: '',
+          //     accountNo: '',
+          //     accName: 'Forwarded Balance',
+          //     branchCode: '',
+          //     branchName: '',
+          //     previousAmount: '',
+          //     transactionAmount: '',
+          //     runningBalance: data?.data[0]?.previousAmount
+          //     // ? Math.abs(data?.data[0]?.previousAmount)
+          //     // : 0
+          //   }
+          // ],
           ...data?.data
         ]
       : [];
@@ -133,28 +111,33 @@ const LedgerReportPreview = ({ params }) => {
 
   const headingsLedgerReports = [
     {
-      label: 'TXN Date',
+      label: 'Document Date',
       className: 'w-auto',
       key: 'transactionDate',
       render: (value) => dateFormatter(value)
     },
+    // {
+    //   label: 'Clearing Date',
+    //   className: 'w-auto',
+    //   key: 'valueDate',
+    //   render: (value) => dateFormatter(value)
+    // },
     {
-      label: 'Clearing Date',
-      className: 'w-auto',
-      key: 'valueDate',
-      render: (value) => dateFormatter(value)
-    },
-    {
-      label: 'TXN No',
+      label: 'Document No',
       className: 'w-auto',
       key: 'transNo'
     },
+    // {
+    //   label: 'Account No',
+    //   className: 'w-auto',
+    //   key: 'accountNo'
+    // },
+    // { label: 'Account Name', className: 'w-auto', key: 'accName' },
     {
-      label: 'Account No',
+      label: 'Document Type',
       className: 'w-auto',
-      key: 'accountNo'
+      key: 'docTypeName'
     },
-    { label: 'Account Name', className: 'w-auto', key: 'accName' },
     {
       label: 'Dr Amount',
       className: 'w-auto text-end',
@@ -179,6 +162,16 @@ const LedgerReportPreview = ({ params }) => {
         return `${amount} ${transactionType}`;
       }
       // render: (value) => amountFormatter(value)
+    },
+    {
+      label: 'Currency',
+      className: 'w-auto',
+      key: 'currency'
+    },
+    {
+      label: 'Narration',
+      className: 'w-auto',
+      key: 'narration'
     }
     // {
     //   label: 'TNX Type',
@@ -194,6 +187,8 @@ const LedgerReportPreview = ({ params }) => {
     // }
   ];
 
+  const titleText = 'General Ledger Details Report';
+
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
       const { transactionType, amount } = formatTransaction(
@@ -201,15 +196,16 @@ const LedgerReportPreview = ({ params }) => {
         obj?.runningBalance
       );
       return {
-        'TXN Date': dateFormatter(obj?.transactionDate)
+        'Document Date': dateFormatter(obj?.transactionDate)
           ? dateFormatter(obj?.transactionDate)
           : '',
-        'Clearing Date': dateFormatter(obj?.valueDate)
-          ? dateFormatter(obj?.valueDate)
-          : '',
-        'TXN No.': obj?.transNo,
-        'Account No.': obj?.accountNo,
-        'Account Name': obj?.accName,
+        // 'Clearing Date': dateFormatter(obj?.valueDate)
+        //   ? dateFormatter(obj?.valueDate)
+        //   : '',
+        'Document No.': obj?.transNo,
+        'Document Type': obj?.docTypeName,
+        // 'Account No.': obj?.accountNo,
+        // 'Account Name': obj?.accName,
         'Dr. Amount':
           obj?.transactionAmount > 0
             ? amountFormatter(obj?.transactionAmount)
@@ -222,23 +218,28 @@ const LedgerReportPreview = ({ params }) => {
               0,
         Balance: amountFormatter(obj?.runningBalance),
         // Balance: amount,
-        '': transactionType
+        '': transactionType,
+        Currency: obj?.currency,
+        Narration: obj?.narration
       };
     };
 
     const grandTotal = {
-      'TXN Date': '',
-      'Clearing Date': '',
-      'TXN No.': '',
-      'Account No.': '',
-      'Account Name': 'Total',
+      'Document Date': '',
+      // 'Clearing Date': '',
+      'Document No.': '',
+      'Document Type': 'Total',
+      // 'Account No.': '',
+      // 'Account Name': 'Total',
       'Dr. Amount': amountFormatter(Math.abs(totalDr)),
-      'Cr. Amount': amountFormatter(Math.abs(totalCr))
+      'Cr. Amount': amountFormatter(Math.abs(totalCr)),
+      Currency: '',
+      Narration: ''
     };
 
     exportToExcel(
       dataArr,
-      'Ledger Report',
+      titleText,
       setIsLoading,
       transformProperties,
       true,
@@ -248,7 +249,23 @@ const LedgerReportPreview = ({ params }) => {
 
   const tableColumns = [
     {
-      text: 'TNX Date',
+      text: 'Document Date',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    // {
+    //   text: 'Clearing Date',
+    //   bold: true,
+    //   alignment: 'center',
+    //   color: '#fff',
+    //   fillColor: '#9568ff',
+    //   border: [false, false, false, false]
+    // },
+    {
+      text: 'Document No',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -256,37 +273,29 @@ const LedgerReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Clearing Date',
+      text: 'Document Type',
       bold: true,
       alignment: 'center',
       color: '#fff',
       fillColor: '#9568ff',
       border: [false, false, false, false]
     },
-    {
-      text: 'TNX No',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Account No',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Account Name',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
+    // {
+    //   text: 'Account No',
+    //   bold: true,
+    //   alignment: 'center',
+    //   color: '#fff',
+    //   fillColor: '#9568ff',
+    //   border: [false, false, false, false]
+    // },
+    // {
+    //   text: 'Account Name',
+    //   bold: true,
+    //   alignment: 'center',
+    //   color: '#fff',
+    //   fillColor: '#9568ff',
+    //   border: [false, false, false, false]
+    // },
     {
       text: 'Dr Amount',
       bold: true,
@@ -310,6 +319,22 @@ const LedgerReportPreview = ({ params }) => {
       color: '#fff',
       fillColor: '#9568ff',
       border: [false, false, false, false]
+    },
+    {
+      text: 'Currency',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Narration',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
     }
     // {
     //   text: 'TNX Type',
@@ -325,11 +350,14 @@ const LedgerReportPreview = ({ params }) => {
     ({
       transNo,
       transactionDate,
-      valueDate,
-      accountNo,
-      accName,
+      // valueDate,
+      // accountNo,
+      // accName,
       transactionAmount,
-      runningBalance
+      runningBalance,
+      docTypeName = '',
+      narration = '',
+      currency = ''
       // accTypeId
     }) => {
       const { transactionType, amount } = formatTransaction(
@@ -338,10 +366,13 @@ const LedgerReportPreview = ({ params }) => {
       );
       return {
         transactionDate: dateFormatter(transactionDate) || '',
-        valueDate: dateFormatter(valueDate) || '',
+        // valueDate: dateFormatter(valueDate) || '',
         transNo: transNo || '',
-        accountNo: accountNo || '',
-        accName: accName || '',
+        // accountNo: accountNo || '',
+        docTypeName: docTypeName || '',
+        narration: narration || '',
+        currency: currency || '',
+        // accName: accName || '',
         drAmount:
           transactionAmount > 0 ? amountFormatter(transactionAmount) : 0,
         crAmount:
@@ -364,22 +395,27 @@ const LedgerReportPreview = ({ params }) => {
         text: item['transactionDate'],
         alignment: ''
       },
-      {
-        text: item['valueDate'],
-        alignment: ''
-      },
+      // {
+      //   text: item['valueDate'],
+      //   alignment: ''
+      // },
       {
         text: item['transNo'],
         alignment: ''
       },
+
       {
-        text: item['accountNo'],
+        text: item['docTypeName'],
         alignment: ''
       },
-      {
-        text: item['accName'],
-        alignment: ''
-      },
+      // {
+      //   text: item['accountNo'],
+      //   alignment: ''
+      // },
+      // {
+      //   text: item['accName'],
+      //   alignment: ''
+      // },
       {
         text: item['drAmount'],
         alignment: 'right'
@@ -391,6 +427,14 @@ const LedgerReportPreview = ({ params }) => {
       {
         text: `${item['runningBalance']} ${item['transactionType']}`,
         alignment: 'right'
+      },
+      {
+        text: item['currency'],
+        alignment: ''
+      },
+      {
+        text: item['narration'],
+        alignment: ''
       }
       // {
       //   text: item['transactionType'],
@@ -400,11 +444,9 @@ const LedgerReportPreview = ({ params }) => {
     [
       {},
       {},
-      {},
-      {},
       {
         text: 'Total',
-        alignment: '',
+        alignment: 'right',
         bold: true
       },
       {
@@ -417,147 +459,135 @@ const LedgerReportPreview = ({ params }) => {
         alignment: 'right',
         bold: true
       },
+      {},
+      {},
       {}
     ]
   ];
 
   // console.log(tableBody);
 
-  var docDef = {
-    pageSize: 'A4',
-    info: {
-      title: 'Ledger Report',
-      author: 'Samindra Saha',
-      subject: '',
-      keywords: '',
-      creator: 'TechnoNext',
-      producer: 'TechnoNext'
-    },
-    pageOrientation: 'landscape',
-    styles: {
-      header: {
-        fontSize: 14,
-        bold: true,
-        margin: [5, 10, 5, 10]
-      }
-    },
-    content: [
-      {
-        fontSize: 8,
-        table: {
-          widths: [70, 70, '*', '*', '*', 60, 60, 60],
-          body: [
-            [
-              {
-                text: 'Subsidiary Ledger Wise Details Ledger Report',
-                colSpan: 8,
-                alignment: 'center',
-                style: 'header'
-              },
-              {},
-              {},
-              {},
-              {},
-              {},
-              {},
-              {}
-            ],
-            // [
-            //   {
-            //     text: `Branch Code: ${dataArr[1]?.branchCode || ''}`,
-            //     alignment: 'left',
-            //     colSpan: 2
-            //   },
-            //   {},
-            //   {
-            //     text: `Branch Name: ${dataArr[1]?.branchName || ''}`,
-            //     alignment: 'center',
-            //     colSpan: 3
-            //   },
-            //   {},
-            //   {},
-            //   {
-            //     text: `Previous Amount: ${dataArr[0]?.previousAmount || ''}`,
-            //     alignment: 'right',
-            //     colSpan: 3,
-            //     color: '#fff'
-            //   },
-            //   {},
-            //   {}
-            // ],
-            [
-              {
-                text: `Account No: ${queryParams?.['accountNumber'] || ''}`,
-                alignment: 'left',
-                colSpan: 2
-              },
-              {},
-              {
-                text: `Account Name: ${queryParams?.['accountName'] || ''}`,
-                alignment: 'center',
-                colSpan: 3
-              },
-              {},
-              {},
-              {
-                text: `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`,
-                alignment: 'right',
-                colSpan: 3
-              },
-              {},
-              {}
+  const docDef = createDocDef(
+    {
+      pageOrientation: 'landscape',
+      content: [
+        {
+          fontSize: 8,
+          table: {
+            widths: [70, 70, '*', '*', '*', 60, 60, 60],
+            body: [
+              [
+                {
+                  text: titleText,
+                  colSpan: 8,
+                  alignment: 'center',
+                  style: 'header'
+                },
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {}
+              ],
+              // [
+              //   {
+              //     text: `Branch Code: ${dataArr[1]?.branchCode || ''}`,
+              //     alignment: 'left',
+              //     colSpan: 2
+              //   },
+              //   {},
+              //   {
+              //     text: `Branch Name: ${dataArr[1]?.branchName || ''}`,
+              //     alignment: 'center',
+              //     colSpan: 3
+              //   },
+              //   {},
+              //   {},
+              //   {
+              //     text: `Previous Amount: ${dataArr[0]?.previousAmount || ''}`,
+              //     alignment: 'right',
+              //     colSpan: 3,
+              //     color: '#fff'
+              //   },
+              //   {},
+              //   {}
+              // ],
+              [
+                {
+                  text: `Account No: ${queryParams?.['accountNumber'] || ''}`,
+                  alignment: 'left',
+                  colSpan: 2
+                },
+                {},
+                {
+                  text: `Account Name: ${queryParams?.['accountName'] || ''}`,
+                  alignment: 'center',
+                  colSpan: 3
+                },
+                {},
+                {},
+                {
+                  text: `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`,
+                  alignment: 'right',
+                  colSpan: 3
+                },
+                {},
+                {}
+              ]
             ]
-          ]
-        },
-        layout: {
-          hLineColor: function (i, node) {
-            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
           },
-          vLineColor: function (i, node) {
-            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          layout: {
+            hLineColor: function (i, node) {
+              return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+            },
+            vLineColor: function (i, node) {
+              return i === 0 || i === node.table.widths.length
+                ? 'black'
+                : 'gray';
+            }
+          }
+        },
+        { text: '.', color: '#fff' },
+        {
+          // layout: 'lightHorizontalLines', // optional
+          fontSize: 8,
+          table: {
+            headerRows: 1,
+            widths: [55, 55, '*', 70, 70, 70, 55, '*'],
+            // heights: [20, 50, 70],
+
+            body: tableBody
+          },
+          layout: {
+            // hLineWidth: function (i, node) {
+            //   return i === 0 || i === node.table.body.length ? 2 : 1;
+            // },
+            // vLineWidth: function (i, node) {
+            //   return i === 0 || i === node.table.widths.length ? 2 : 1;
+            // },
+            // hLineColor: function (i, node) {
+            //   return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+            // },
+            // vLineColor: function (i, node) {
+            //   return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+            // },
+            hLineColor: 'gray',
+            vLineColor: 'gray'
+            // hLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
+            // vLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
+            // paddingLeft: function(i, node) { return 4; },
+            // paddingRight: function(i, node) { return 4; },
+            // paddingTop: function(i, node) { return 2; },
+            // paddingBottom: function(i, node) { return 2; },
+            // fillColor: function (rowIndex, node, columnIndex) { return null; }
           }
         }
-      },
-      { text: '.', color: '#fff' },
-      {
-        // layout: 'lightHorizontalLines', // optional
-        fontSize: 8,
-        table: {
-          headerRows: 1,
-          widths: [55, 55, 100, 70, '*', 70, 70, 75],
-          // heights: [20, 50, 70],
-
-          body: tableBody
-        },
-        layout: {
-          // hLineWidth: function (i, node) {
-          //   return i === 0 || i === node.table.body.length ? 2 : 1;
-          // },
-          // vLineWidth: function (i, node) {
-          //   return i === 0 || i === node.table.widths.length ? 2 : 1;
-          // },
-          // hLineColor: function (i, node) {
-          //   return i === 0 || i === node.table.body.length ? 'black' : 'gray';
-          // },
-          // vLineColor: function (i, node) {
-          //   return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
-          // },
-          hLineColor: 'gray',
-          vLineColor: 'gray'
-          // hLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
-          // vLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
-          // paddingLeft: function(i, node) { return 4; },
-          // paddingRight: function(i, node) { return 4; },
-          // paddingTop: function(i, node) { return 2; },
-          // paddingBottom: function(i, node) { return 2; },
-          // fillColor: function (rowIndex, node, columnIndex) { return null; }
-        }
-      }
-    ],
-    defaultStyle: {
-      font: 'poppins'
-    }
-  };
+      ]
+    },
+    titleText
+  );
 
   const printPDFprint = (content) => {
     pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
@@ -575,7 +605,7 @@ const LedgerReportPreview = ({ params }) => {
       icon: <FaList color="white" size={14} />, // Edit icon
       handler: (item) => {
         // console.log({ ...item, ...queryParams });
-        setTransactionId(item?.transactionId);
+        setTransactionId(item?.moduleWiseTransactionId);
         setShow(true);
       },
       bgColor: 'btn-primary',
@@ -640,7 +670,7 @@ const LedgerReportPreview = ({ params }) => {
               <thead>
                 <tr className="fs-4 fw-bold text-center">
                   <td colSpan={6} className="text-center">
-                    Subsidiary Ledger Wise Details Ledger Report
+                    {titleText}
                   </td>
                 </tr>
 
@@ -686,7 +716,7 @@ const LedgerReportPreview = ({ params }) => {
               isActionSticky>
               {dataArr?.length > 0 && (
                 <tr>
-                  <td colSpan={6} className="text-end">
+                  <td colSpan={4} className="text-end">
                     <strong>Total</strong>
                   </td>
                   <td className="text-end">
@@ -703,12 +733,12 @@ const LedgerReportPreview = ({ params }) => {
       ) : (
         <div className="alert alert-info" role="alert">
           <p className="m-0 text-success text-center fs-5">
-            Please filter to view <strong>ledger</strong> data
+            Please filter to view <strong>GL</strong> data
           </p>
         </div>
       )}
       {!!transactionId && (
-        <TransactionReportModal
+        <General
           show={show}
           handleClose={handleClose}
           id={transactionId}

@@ -1,14 +1,11 @@
-// External Import
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useCallback, useEffect, useState } from 'react';
-// import DatePicker from 'react-datepicker';
 import { Controller, useForm } from 'react-hook-form';
 
-// Internal Import
 import { API } from '../../../api/endpoints';
 import FiscalValidationSchema from '../validation/fiscal-validation-schema';
 
-import { Button } from 'react-bootstrap';
+import { Button, Col, Row } from 'react-bootstrap';
 import { BiSearch } from 'react-icons/bi';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
@@ -16,19 +13,20 @@ import useGET from '../../../hooks/use-get.hook';
 import usePost from '../../../hooks/use-post.hook';
 import usePut from '../../../hooks/use-put.hook';
 import CommonDataLoader from '../../common/CommonDataLoader';
-import { AutoComplete } from '../../common/CommonInputFields';
+import CommonInputFields, {
+  AutoComplete
+} from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import formatDate from '../../../utils/formatDate';
-import AccDatePickerController from '../../common/AccDatePickerController';
+// import AccDatePickerController from '../../common/AccDatePickerController';
 import useAccessPermission from '../../../hooks/useAccessPermission';
 
 export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
-  // All Use State ...
-  const [showModal, setShowModal] = useState(false);
+  const { hasUpdatePermission, hasAddPermission } = useAccessPermission();
 
+  const [showModal, setShowModal] = useState(false);
   const [isEffective, setIsEffective] = useState(true);
-  const [chartofid, setChartOfId] = useState(data?.chartofAccountId);
-  // const [datename, setName] = useState(`${data?.fromDate} to ${data?.toDate}`);
+  const [chartOfId, setChartOfId] = useState(data?.chartofAccountId);
 
   // useEffect(() => {
   //   const fDate = watch("fromDate");
@@ -45,7 +43,6 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     }
   }, [data?.isEffective, setIsEffective]);
 
-  // For Date Changes ..
   const handleFromDateChange = useCallback((date) => {
     if (date) {
       const toDateWithOneYear = new Date(date);
@@ -70,17 +67,14 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
 
   // Initial form values
   const formInitialValues = {
-    retainedEarningGlcode: data?.retainedEarningGlcode || '',
+    retainedEarningGlCode: data?.retainedEarningGlCode || '',
     isEffective: data?.isEffective ? true : true,
     fromDate: data ? new Date(data?.fromDate) : '',
     toDate: data ? new Date(data?.toDate) : '',
-    retainedEarningGlcodeName: data ? data?.retainedEarningGlcodeName : '',
+    retainedEarningGlName: data ? data?.retainedEarningGlName : '',
     chartofAccountId: data?.setChartOfIdchartofAccountId || ''
   };
 
-  const { hasUpdatePermission, hasAddPermission } = useAccessPermission();
-
-  // here use React.Hook.UseForm  *************
   const {
     handleSubmit,
     reset,
@@ -93,7 +87,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     resolver: id ? null : yupResolver(FiscalValidationSchema),
     values: formInitialValues
   });
-  // API.GetLastYear
+
   const {
     data: lastYearData,
     // isLoading: lastYearLoading,
@@ -145,16 +139,17 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
 
       setValue('name', `${formattedFromDate} to ${formattedToDate}`);
       setValue(
-        'retainedEarningGlcode',
-        lastYearData?.data?.retainedEarningGlcode
+        'retainedEarningGlCode',
+        lastYearData?.data?.retainedEarningGlCode
       );
       setValue(
-        'retainedEarningGlcodeName',
-        lastYearData?.data?.retainedEarningGlcodeName
+        'retainedEarningGlName',
+        lastYearData?.data?.retainedEarningGlName
       );
       setIsEffective(lastYearData?.data?.isEffective);
       setChartOfId(lastYearData?.data?.chartofAccountId);
     }
+
     if (data) {
       setValue('fromDate', data?.fromDate);
       setValue('toDate', data?.toDate);
@@ -164,8 +159,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
           data?.toDate
         )}`
       );
-      setValue('retainedEarningGlcode', data?.retainedEarningGlcode);
-      setValue('retainedEarningGlcodeName', data?.retainedEarningGlcodeName);
+      setValue('retainedEarningGlCode', data?.retainedEarningGlCode);
+      setValue('retainedEarningGlName', data?.retainedEarningGlName);
       setIsEffective(data?.isEffective);
       setChartOfId(data?.chartofAccountId);
     }
@@ -177,11 +172,10 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
 
   const handleAutoCompleteChange = (selectedOption) => {
     const selectedGLName = selectedOption ? selectedOption['accName'] : '';
-    setValue('retainedEarningGlcodeName', selectedGLName); // Set the value of the input field
+    setValue('retainedEarningGlName', selectedGLName);
     setChartOfId(selectedOption?.id);
   };
 
-  // Set Form Values Effect
   useEffect(() => {
     if (id === true) {
       Object.keys(formInitialValues).forEach((key) => {
@@ -196,15 +190,15 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   }, [id]);
 
   const getItemFromParentGlTable = (item) => {
-    setValue('retainedEarningGlcode', item?.accountNo);
-    setValue('retainedEarningGlcodeName', item?.accName);
+    setValue('retainedEarningGlCode', item?.accountNo);
+    setValue('retainedEarningGlName', item?.accName);
+    setChartOfId(item?.id);
   };
 
   const handleClear = () => {
     fnSetDefaultValues(data, lastYearData);
   };
 
-  // financial create and update mutation ***************
   const onSuccess = (message) => {
     notifySuccess(message);
     GetLastYearRefetch();
@@ -214,7 +208,6 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     handleClear();
   };
 
-  // API Endpoints
   const apiEndpoint = id ? API.UpdateFiscalYear : API.AddFiscalYear;
   const { mutate: submitOrEditFiscalYear, isLoading: financialLoading } = id
     ? usePut(apiEndpoint, onSuccess)
@@ -226,16 +219,16 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
         <CommonDataLoader />
       </div>
     );
-  // Handle Form Submit
+
   const _handleSubmit = (formData) => {
     const payload = {
       fromDate: formatDate(formData.fromDate),
       toDate: formatDate(formData.toDate),
       name: formData.name,
       isEffective: isEffective,
-      retainedEarningGlcode: formData.retainedEarningGlcode,
-      retainedEarningGlcodeName: formData.retainedEarningGlcodeName,
-      chartofAccountId: chartofid
+      retainedEarningGlCode: formData.retainedEarningGlCode,
+      retainedEarningGlName: formData.retainedEarningGlName,
+      chartofAccountId: chartOfId
     };
 
     if (id === true) {
@@ -249,148 +242,35 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     <div className="card-body">
       <div className="form-validation">
         <form onSubmit={handleSubmit(_handleSubmit)}>
-          <div className="row px-5 pt-3">
-            {/* For Date Range ..... */}
-            <div className="col-xl-6">
-              <div className="form-group mb-3 row">
-                <label className="col-lg-4 col-form-label" htmlFor="fromDate">
-                  From Date
-                  <span className="text-danger">&nbsp;*</span>
-                </label>
-
-                <div className="col-lg-6">
-                  {/* <Controller
-                    control={control}
-                    name="fromDate"
-                    render={({ field: { value, onChange } }) => {
-                      return (
-                        <DatePicker
-                          selected={value && new Date(value)}
-                          onChange={(date) => {
-                            onChange(date);
-                            handleFromDateChange(date);
-                          }}
-                          dateFormat="dd MMM, yyyy"
-                          className="form-control"
-                          placeholderText="dd MMM, yyyy"
-                          disabled={data?.hasDependency}
-                          yearDropdownItemNumber={100}
-                          scrollableYearDropdown={true}
-                          showYearDropdown
-                          showMonthDropdown
-                        />
-                      );
-                    }}
-                  /> */}
-                  <AccDatePickerController
-                    control={control}
-                    name="fromDate"
-                    onDateSelect={(date) => handleFromDateChange(date)}
-                    dateOnly
-                    canEdit
-                  />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.fromDate?.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="col-xl-6">
-              <div className="form-group mb-3 row">
-                <label className="col-lg-4 col-form-label" htmlFor="toDate">
-                  To Date
-                  <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="col-lg-6">
-                  {/* <Controller
-                    control={control}
-                    name="toDate"
-                    render={({ field: { value, ...rest } }) => (
-                      <DatePicker
-                        selected={value && new Date(value)}
-                        onChange={(date) => {
-                          rest.onChange(date);
-                          handleEndDateChange(date); // Call handleFromDateChange to update the name field
-                        }}
-                        dateFormat="dd MMM, yyyy"
-                        className="form-control"
-                        placeholderText="dd MMM, yyyy"
-                        disabled={data?.hasDependency ? true : false}
-                        yearDropdownItemNumber={100}
-                        scrollableYearDropdown={true}
-                        showYearDropdown
-                        showMonthDropdown
-                      />
-                    )}
-                  /> */}
-                  <AccDatePickerController
-                    control={control}
-                    name="toDate"
-                    onDateSelect={(date) => handleEndDateChange(date)}
-                    dateOnly
-                    canEdit={data?.hasDependency ? true : false}
-                  />
-                  {errors && (
-                    <p className="text-danger m-0">{errors.toDate?.message}</p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="col-xl-6">
-              <div className="form-group mb-3 row">
-                <label className="col-lg-4 col-form-label" htmlFor="name">
-                  Fiscal Year Name
-                  <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="col-lg-6">
-                  <Controller
-                    name="name"
-                    control={control}
-                    render={({ field }) => (
-                      <input
-                        type="text"
-                        className="form-control"
-                        id="name"
-                        placeholder="Fiscal year name"
-                        disabled={true}
-                        {...field}
-                      />
-                    )}
-                  />
-                  {errors && (
-                    <p className="text-danger m-0">{errors.name?.message}</p>
-                  )}
-                </div>
-              </div>
-            </div>
-            {/* <div className="col-xl-6">
-              <div className="form-group mb-3 row">
-                <label className="col-lg-4 col-form-label" htmlFor="fiscalyear">
-                  Status
-                </label>
-                <div className="col-lg-6 d-flex ">
-                  <input
-                    className="form-check-input "
-                    type="checkbox"
-                    id="isEffective"
-                    name="isEffective"
-                    checked={isEffective}
-                    onChange={handleCheckboxChange}
-                  />
-                  <span className="px-2">{'Active'}</span>
-                </div>
-                {errors && (
-                  <p className="text-danger m-0">
-                    {errors.isEffective?.message}
-                  </p>
-                )}
-              </div>
-            </div> */}
-          </div>
+          <Row>
+            {fields?.map((field) => (
+              <Col key={field?.name} xs={12} sm={6} lg={4} xl={4} xxl={3}>
+                <CommonInputFields
+                  errors={errors}
+                  control={control}
+                  type={field?.type}
+                  name={field?.name}
+                  label={field?.label}
+                  placeholder={field?.placeholder}
+                  disabled={field?.disabled}
+                  required={field?.required}
+                  floatingLabel={field?.floatingLabel}
+                  noBottomMargin={field?.noBottomMargin}
+                  {...(field?.type === 'datePicker' && {
+                    readOnly: field?.disabled,
+                    canEdit: true
+                    // onDateSelect: (data) => handleEndDateChange(data)
+                  })}
+                  {...(field?.name === 'fromDate' && {
+                    onDateSelect: (data) => handleFromDateChange(data)
+                  })}
+                  {...(field?.name === 'toDate' && {
+                    onDateSelect: (data) => handleEndDateChange(data)
+                  })}
+                />
+              </Col>
+            ))}
+          </Row>
 
           <div className="border p-3 mt-4">
             <h6 className="mb-0">GL Code Mapping For Retail Earning</h6>
@@ -407,7 +287,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                     {/* Pass updated queryParams based on user input */}
                     <div className="position-relative">
                       <AutoComplete
-                        name="retainedEarningGlcode"
+                        name="retainedEarningGlCode"
                         type="autocomplete"
                         label="GL Code"
                         placeholder="Enter GL Code"
@@ -428,20 +308,9 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         style={{
                           right: 0,
                           visibility: 'visible'
-                          // data?.totalRows > 1 ||
-                          // lastYearData?.data?.totalRows > 1
-                          //   ? "hidden"
-                          //   : "visible",
                         }}
                         onClick={() => {
-                          // if (
-                          //   data?.hasDependency === false &&
-                          //   data?.totalRows <= 1
-                          // ) {
                           setShowModal(true);
-                          // } else {
-                          //   setShowModal(false);
-                          // }
                         }}>
                         <BiSearch
                           size={25}
@@ -454,7 +323,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
 
                     {errors && (
                       <p className="text-danger m-0">
-                        {errors.retainedEarningGlcode?.message}
+                        {errors.retainedEarningGlCode?.message}
                       </p>
                     )}
                   </div>
@@ -464,19 +333,19 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                 <div className="form-group mb-3 row">
                   <label
                     className="col-lg-4 col-form-label"
-                    htmlFor="retainedEarningGlcodeName">
+                    htmlFor="retainedEarningGlName">
                     GL Name
                   </label>
                   <div className="col-lg-6">
                     <Controller
-                      name="retainedEarningGlcodeName" // Make sure this matches the name attribute
+                      name="retainedEarningGlName"
                       control={control}
                       disabled
                       render={({ field }) => (
                         <input
                           type="text"
                           className="form-control"
-                          id="retainedEarningGlcodeName"
+                          id="retainedEarningGlName"
                           placeholder="text"
                           {...field}
                           readOnly={true}
@@ -488,15 +357,16 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
               </div>
             </div>
           </div>
+
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <button type="submit" className="btn btn-primary mt-2">
-              {id ? 'Update' : 'Submit'}
-            </button>
             <div
               className="btn btn-danger mt-2 align-items-center d-flex"
               onClick={() => handleClear()}>
               Clear
             </div>
+            <button type="submit" className="btn btn-primary mt-2">
+              {id ? 'Update' : 'Submit'}
+            </button>
           </div>
         </form>
 
@@ -513,4 +383,33 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     </div>
   );
 };
+
+const fields = [
+  {
+    label: 'From Date',
+    name: 'fromDate',
+    type: 'datePicker',
+    disabled: false,
+    required: true,
+    floatingLabel: true
+  },
+  {
+    label: 'To Date',
+    name: 'toDate',
+    type: 'datePicker',
+    // disabled: true,
+    required: true,
+    floatingLabel: true
+    // noBottomMargin: true
+  },
+  {
+    label: 'Fiscal Year Name',
+    name: 'name',
+    type: 'text',
+    required: true,
+    placeholder: 'Auto Fill',
+    disabled: true,
+    floatingLabel: true
+  }
+];
 

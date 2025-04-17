@@ -12,9 +12,11 @@ import { API } from '../../api/endpoints';
 
 import {
   dateFormatterUTC,
-  getCurrentDate
+  getCurrentDate,
+  getLastWeekDate
 } from '../../../utilities/dateFormatter';
-import amountFormatter from '../../utils/other-text';
+import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
+import toWords from '../../utils/numberToWordsBD';
 import {
   Accordion,
   AccordionBody,
@@ -22,161 +24,353 @@ import {
   AccordionItem
 } from 'react-bootstrap';
 
-import pdfMake from 'pdfmake/build/pdfmake';
-import { vfs_fonts } from './vfs_fonts';
+import { postingKeyTypesMap } from '../../utils/constants';
+import useExcelDownload from '../../hooks/use-download-excel';
+import { SiMicrosoftexcel } from 'react-icons/si';
 
-pdfMake.vfs = vfs_fonts;
-// eslint-disable-next-line no-import-assign
-pdfMake.fonts = {
-  poppins: {
-    normal: 'poppinsRegular',
-    bold: 'poppinsBold'
-  }
-};
+import pdfMake from 'pdfmake/build/pdfmake';
+import { vfs_fonts } from '../../utilities/vfs_fonts';
+import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
-  const documentDefinition = {
-    pageSize: 'A4',
-    info: {
-      title: 'Transaction Report',
-      author: 'Samindra Saha',
-      subject: '',
-      keywords: '',
-      creator: 'TechnoNext',
-      producer: 'TechnoNext'
-    },
-    defaultStyle: {
-      fontSize: 9,
-      font: 'poppins'
-    },
-    styles: {
-      title: {
-        fontSize: 13,
-        bold: true,
-        alignment: 'center',
-        margin: [2, 8]
-      },
-      tableData: {
-        bold: false
-      },
-      header: {
-        fontSize: 9,
-        bold: true,
-        alignment: 'center'
-      },
-      number: {
-        alignment: 'right'
-      }
-    },
-    content: [
-      data?.map((master) => {
-        const titleContent = {
-          margin: [0, 20, 0, 10],
-          table: {
-            widths: ['47%', '53%'],
-            body: [
-              [
-                {
-                  text: 'Transaction Master Details Report',
-                  style: 'title',
-                  colSpan: 2
-                },
-                {}
-              ],
-              // [
-              //   `Branch Code: ${master?.branchCode}`,
-              //   `Branch Name: ${master?.branchName}`
-              // ],
-              [
-                `Transaction No: ${master?.transactionNo}`,
-                `Txn Date: ${dateFormatterUTC(master?.transDate)} | Clearing Date: ${dateFormatterUTC(master?.clearingDate)}`
-              ]
-            ]
-          }
-        };
-
-        // calculate table content body
-        const transformedData = master?.transactionDetails?.map((item) => ({
-          accNo: { text: item?.accountNo, style: 'tableData' },
-          accName: { text: item?.chartofAccountAccName, style: 'tableData' },
-          drAmount: {
-            text: item?.drCrAmount > 0 ? amountFormatter(item?.drCrAmount) : 0,
-            style: 'number'
-          },
-          crAmount: {
-            text: item?.drCrAmount < 0 ? amountFormatter(-item?.drCrAmount) : 0,
-            style: 'number'
-          },
-          accountParticular: item?.accountParticular
-        }));
-
-        const tableBody = transformedData?.map((obj) => Object.values(obj));
-
-        const mainContent = {
-          table: {
-            widths: ['*', '*', 60, 60, '*'],
-            headerRows: 1,
-            body: [
-              [
-                { text: 'Account No', style: 'header' },
-                { text: 'Account Name', style: 'header' },
-                { text: 'Dr. Amount(Tk)', style: 'header' },
-                { text: 'Cr. Amount(Tk)', style: 'header' },
-                { text: 'Remarks/Note', style: 'header' }
-              ],
-              ...tableBody,
-              [
-                { text: 'Total Amount: ', style: 'number', colSpan: 2 },
-                {},
-                { text: amountFormatter(master?.total) ?? '', style: 'number' },
-                { text: amountFormatter(master?.total) ?? '', style: 'number' },
-                ''
-              ]
-            ],
-            lineWidth: 0.2,
-            lineHeight: 0.2
-          }
-        };
-
-        const footerContent = {
-          margin: [0, 10, 0, 0],
-          table: {
-            widths: ['*', '*', '*'],
-            body: [
-              [
-                {
-                  text: `Narration: ${master?.genParticular ?? 'N/A'}`,
-                  colSpan: 3
-                },
-                {},
-                {}
-              ],
-              [
-                `Posting Status: ${master?.postingStatus ? 'Posted' : 'Unposted'}`,
-                `Entry User: ${master?.entryBy}`,
-                `Posting User: ${master?.postingBy ?? 'N/A'}`
-              ],
-              [
-                `Print Date: ${dateFormatterUTC(new Date())}`,
-                `Entry Date : ${dateFormatterUTC(master?.entryDate)}`,
-                `Posting Date : ${dateFormatterUTC(master?.postedDate)}`
-              ]
-            ]
-          },
-          pageBreak: showInSinglePage === 'yes' ? 'after' : 'avoid'
-        };
-
-        return [titleContent, mainContent, footerContent];
-      })
-    ],
-    footer: function (currentPage, pageCount) {
-      return {
-        text: 'Page ' + currentPage.toString() + ' of ' + pageCount,
-        alignment: 'right',
-        margin: [0, 0, 40, 0]
-      };
+  function totalDrCrAmountInWords(totalDrCrAmount) {
+    if (totalDrCrAmount) {
+      const amountToNumber = parseAmountToNumber(totalDrCrAmount);
+      return toWords?.convert(amountToNumber);
     }
-  };
+    return '';
+  }
+
+  const documentDefinition = createDocDef(
+    {
+      pageOrientation: 'landscape',
+      styles: {
+        title: {
+          fontSize: 14,
+          bold: true,
+          alignment: 'center',
+          margin: [2, 8]
+        },
+        tableData: {
+          bold: false
+        },
+        // header: {
+        //   fontSize: 9,
+        //   bold: true,
+        //   alignment: 'center'
+        // },
+        number: {
+          alignment: 'right'
+        }
+      },
+      content: [
+        data?.map((master, index) => {
+          const titleContent = {
+            margin: [0, 20],
+            table: {
+              widths: ['*', '*', '*', '*', '*', '*', '*'],
+              body: [
+                [
+                  {
+                    text: 'Transaction Details',
+                    style: 'title',
+                    colSpan: 7
+                  },
+                  {},
+                  {},
+                  {},
+                  {},
+                  {},
+                  {}
+                ],
+                [
+                  {
+                    text: `Document No: ${master?.documentNumber || ''} `,
+                    alignment: 'left',
+                    colSpan: 3
+                  },
+                  {},
+                  {},
+                  {
+                    text: `Document Date: ${dateFormatterUTC(master?.transDate) || ''} `,
+                    alignment: 'right',
+                    colSpan: 4
+                  },
+                  {},
+                  {},
+                  {}
+                ],
+                [
+                  {
+                    text: `Document Type: ${master?.voucherCategoryName || ''} `,
+                    alignment: 'left',
+                    colSpan: 3
+                  },
+                  {},
+                  {},
+                  {
+                    text: `Posting Status: ${
+                      master?.prePostingTrnsactionId > 0
+                        ? ' Unposted'
+                        : master?.transactionMasterId > 0
+                          ? ' Posted'
+                          : ''
+                    }`,
+                    alignment: 'right',
+                    colSpan: 4
+                  },
+                  {},
+                  {},
+                  {}
+                ]
+              ]
+            },
+            layout: {
+              hLineColor: function (i, node) {
+                return i === 0 || i === node.table.body.length
+                  ? 'black'
+                  : 'gray';
+              },
+              vLineColor: function (i, node) {
+                return i === 0 || i === node.table.widths.length
+                  ? 'black'
+                  : 'gray';
+              }
+            }
+          };
+
+          // calculate table content body
+          const transformedData =
+            master?.moduleWiseTransactionResponseDetailsDto?.map((item) => ({
+              postingKey: {
+                text: item?.postingKeyName ?? '',
+                style: 'tableData'
+              },
+              accNo: {
+                text:
+                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank'
+                    ? item?.bankAccountNo
+                    : postingKeyTypesMap?.get(item?.postingKeyType) ===
+                        'Customer'
+                      ? item?.customerCode
+                      : postingKeyTypesMap?.get(item?.postingKeyType) ===
+                          'Vendor'
+                        ? item?.supplierCode
+                        : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
+                          ? item?.chartOfAccountNo
+                          : '',
+                style: 'tableData'
+              },
+              accName: {
+                text:
+                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank'
+                    ? item?.bankAccountName
+                    : postingKeyTypesMap?.get(item?.postingKeyType) ===
+                        'Customer'
+                      ? item?.customerName
+                      : postingKeyTypesMap?.get(item?.postingKeyType) ===
+                          'Vendor'
+                        ? item?.supplierName
+                        : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
+                          ? item?.chartofAccountName
+                          : '',
+                style: 'tableData'
+              },
+              spgl: {
+                text: item?.indicator ? `${item?.indicator}` : '',
+                style: 'tableData'
+              },
+              drAmount: {
+                text:
+                  item?.drCrAmount > 0 ? amountFormatter(item?.drCrAmount) : 0,
+                style: 'number'
+              },
+              crAmount: {
+                text:
+                  item?.drCrAmount < 0 ? amountFormatter(-item?.drCrAmount) : 0,
+                style: 'number'
+              },
+              accountParticular: item?.accountParticular
+            }));
+
+          const tableBody = transformedData?.map((obj) => Object.values(obj));
+
+          const mainContent = {
+            table: {
+              widths: ['*', 65, '*', 20, 65, 65, '*'],
+              headerRows: 1,
+              body: [
+                [
+                  {
+                    text: 'Posting Key',
+                    bold: true,
+                    alignment: 'center',
+                    color: '#fff',
+                    fillColor: '#9568ff',
+                    border: [false, false, false, false]
+                  },
+                  {
+                    text: 'Account Number',
+                    bold: true,
+                    alignment: 'center',
+                    color: '#fff',
+                    fillColor: '#9568ff',
+                    border: [false, false, false, false]
+                  },
+                  {
+                    text: 'Account Name',
+                    bold: true,
+                    alignment: 'center',
+                    color: '#fff',
+                    fillColor: '#9568ff',
+                    border: [false, false, false, false]
+                  },
+                  {
+                    text: 'SPGL',
+                    bold: true,
+                    alignment: 'center',
+                    color: '#fff',
+                    fillColor: '#9568ff',
+                    border: [false, false, false, false]
+                  },
+                  {
+                    text: 'Dr. Amount (Tk)',
+                    bold: true,
+                    alignment: 'center',
+                    color: '#fff',
+                    fillColor: '#9568ff',
+                    border: [false, false, false, false]
+                  },
+                  {
+                    text: 'Cr. Amount (Tk)',
+                    bold: true,
+                    alignment: 'center',
+                    color: '#fff',
+                    fillColor: '#9568ff',
+                    border: [false, false, false, false]
+                  },
+                  {
+                    text: 'Remarks/Note',
+                    bold: true,
+                    alignment: 'center',
+                    color: '#fff',
+                    fillColor: '#9568ff',
+                    border: [false, false, false, false]
+                  }
+                ],
+                ...tableBody,
+                [
+                  { text: 'Total Amount: ', style: 'number', colSpan: 4 },
+                  {},
+                  {},
+                  {},
+                  {
+                    text: amountFormatter(master?.total) ?? '',
+                    style: 'number'
+                  },
+                  {
+                    text: amountFormatter(master?.total) ?? '',
+                    style: 'number'
+                  },
+                  {}
+                ]
+              ],
+              lineWidth: 0.2,
+              lineHeight: 0.2
+            },
+            layout: {
+              hLineColor: 'gray',
+              vLineColor: 'gray'
+            }
+          };
+
+          const footerContent = {
+            margin: [0, 20, 0, 0],
+            table: {
+              widths: ['*', '*', '*', '*', '*', '*'],
+              body: [
+                [
+                  {
+                    text: `${totalDrCrAmountInWords(master?.total)}`,
+                    colSpan: 6,
+                    alignment: 'center',
+                    bold: true
+                  },
+                  {},
+                  {},
+                  {},
+                  {},
+                  {}
+                ],
+                [
+                  {
+                    text: `Narration: ${master?.genParticular ?? ''}`,
+                    colSpan: 6
+                  },
+                  {},
+                  {},
+                  {},
+                  {},
+                  {}
+                ],
+                [
+                  {
+                    text: `Entry User: ${master?.entryBy ?? ''}`,
+                    colSpan: 3
+                  },
+                  {},
+                  {},
+                  {
+                    text: `Posting User: ${master?.postingBy ?? ''}`,
+                    colSpan: 3
+                  },
+                  {},
+                  {}
+                ],
+                [
+                  {
+                    text: `Entry Date: ${master?.entryDate ? dateFormatterUTC(master?.entryDate) : ''}`,
+                    colSpan: 3
+                  },
+                  {},
+                  {},
+                  {
+                    text: `Posting Date: ${master?.postedDate ? dateFormatterUTC(master?.postedDate) : ''}`,
+                    colSpan: 3
+                  },
+                  {},
+                  {}
+                ]
+                // [
+                //   `Posting Status: ${postingStatus ? 'Posted' : 'Unposted'}`,
+                //   `Entry User: ${entryBy}`,
+                //   `Posting User: ${postingBy ?? ''}`
+                // ],
+                // [
+                //   `Print Date: ${dateFormatterUTC(new Date())}`,
+                //   `Entry Date : ${dateFormatterUTC(entryDate)}`,
+                //   `Posting Date : ${dateFormatterUTC(postedDate)}`
+                // ]
+              ]
+            },
+            layout: {
+              hLineColor: 'gray',
+              vLineColor: 'gray'
+            },
+            pageBreak:
+              showInSinglePage === 'yes'
+                ? data?.length === index + 1
+                  ? 'avoid'
+                  : 'after'
+                : 'avoid'
+          };
+
+          return [titleContent, mainContent, footerContent];
+        })
+      ]
+    },
+    `Transaction Report`
+  );
 
   pdfMake
     .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
@@ -189,17 +383,79 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 const TransactionReports = () => {
   const { REPORT_TITLE_TXT, TRANSACTION_TXT } = BREADCRUMB_TEXT.report;
   const [query, setQuery] = useState(
-    `PostingStatus=both&FromDate=${getCurrentDate()}&ToDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
+    `PostingStatus=both&FromDate=${getLastWeekDate()}&ToDate=${getCurrentDate()}&PostingType=both`
+    // `PostingStatus=both&FromDate=${getLastWeekDate()}&ToDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
   );
   const [showInSinglePage, setShowInSinglePage] = useState('yes');
   const [isTransactionReportEnabled, setIsTransactionReportEnabled] =
-    useState(false);
+    useState(true);
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+
+  function mapQueryStringToFormData(queryString) {
+    const params = new URLSearchParams(queryString);
+
+    let formData = {
+      isPosted: null,
+      voucherCategoryIds: [],
+      transactionNo: null,
+      moduleWiseTransactionId: null,
+      financialyearId: null,
+      userId: null,
+      fromDate: null,
+      toDate: null,
+      postingStatus: null,
+      bookingCode: null,
+      referenceCode: null,
+      paymentGatewayTrackingId: null,
+      dataSource: null
+    };
+
+    params.forEach((value, key) => {
+      if (key === 'voucherCategoryIds') {
+        formData.voucherCategoryIds.push(Number(value));
+      } else if (
+        key === 'userId' ||
+        // key === 'transactionNo' ||
+        key === 'moduleWiseTransactionId' ||
+        key === 'financialyearId' ||
+        key === 'dataSource'
+      ) {
+        formData[key] = Number(value);
+      } else if (
+        key.toLowerCase() === 'isposted' ||
+        key.toLowerCase() === 'postingstatus'
+      ) {
+        formData.isPosted =
+          value === 'both' ? null : value.toLowerCase() === 'true';
+      } else if (key.toLowerCase() === 'fromdate') {
+        formData.fromDate = value;
+      } else if (key.toLowerCase() === 'todate') {
+        formData.toDate = value;
+      } else {
+        formData[key] = value;
+      }
+    });
+
+    return formData;
+  }
+
+  const handleExport = () => {
+    // console.log(mapQueryStringToFormData(query));
+    const fileName = 'Transaction Report';
+    downloadExcel(
+      API.TransactionReport,
+      mapQueryStringToFormData(query),
+      fileName
+    );
+  };
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
   };
+
   const handleAccordion1Toggle = () => {
     setIsAccordion1Open(!isAccordion1Open);
   };
@@ -221,7 +477,7 @@ const TransactionReports = () => {
     isLoading: transactionReportsLoading,
     isSuccess
   } = useGET(
-    `/api/Report/TransactionSummary?PageNumber=${page}&PageSize=${size}&${query}`
+    `${API.ModuleWiseTransactionReport}?PageNumber=${page}&PageSize=${size}&${query}`
   );
 
   useEffect(() => {
@@ -246,13 +502,7 @@ const TransactionReports = () => {
   // );
 
   // get transaction data
-  const {
-    data,
-    isLoading: transactionDataLoading,
-    isError,
-    error,
-    refetch
-  } = useGET(
+  const { data, isLoading: transactionDataLoading } = useGET(
     `${API.GetTransactionReport}?${query}`,
     null,
     isTransactionReportEnabled
@@ -290,17 +540,6 @@ const TransactionReports = () => {
                 </AccordionBody>
               </AccordionItem>
             </Accordion>
-            {/* <div className="card-header">
-              <div className="w-100 d-flex justify-content-between gap-3">
-                <h4 className="card-title">Transaction Report Filter</h4>
-              </div>
-            </div> */}
-            {/* <div className="card-body">
-              <TransactionReportFilter
-                setQuery={setQuery}
-                isEnabled={setIsTransactionReportEnabled}
-              />
-            </div> */}
           </div>
         </div>
         <div className="col-lg-12">
@@ -312,19 +551,14 @@ const TransactionReports = () => {
                 </AccordionHeader>
                 <AccordionBody>
                   <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
-                    <select
-                      className="form-select"
-                      style={{ maxWidth: '230px' }}
-                      id="is-all-content-in-single-page"
-                      name="is-all-content-in-single-page"
-                      onChange={(e) => setShowInSinglePage(e?.target?.value)}
-                      value={showInSinglePage}
-                      disabled={!data?.data?.length > 0}>
-                      <option value={'yes'}>One report per page</option>
-                      <option value={'no'}>Multiple report per page</option>
-                    </select>
-
-                    {/* {console.log('v: ', showInSinglePage)} */}
+                    <CommonTooltip text={'Excel'}>
+                      <button
+                        onClick={handleExport}
+                        className={`btn btn-info shadow sharp me-1`}
+                        disabled={excelLoading}>
+                        <SiMicrosoftexcel className="fs-3" />
+                      </button>
+                    </CommonTooltip>
 
                     <CommonTooltip text={'All'}>
                       <button
@@ -341,9 +575,21 @@ const TransactionReports = () => {
                         <BsFiletypePdf className="fs-3" />
                       </button>
                     </CommonTooltip>
+
+                    <select
+                      className="form-select"
+                      style={{ maxWidth: '230px' }}
+                      id="is-all-content-in-single-page"
+                      name="is-all-content-in-single-page"
+                      onChange={(e) => setShowInSinglePage(e?.target?.value)}
+                      value={showInSinglePage}
+                      disabled={!data?.data?.length > 0}>
+                      <option value={'yes'}>One report per page</option>
+                      <option value={'no'}>Multiple report per page</option>
+                    </select>
                   </div>
+
                   <div className="card">
-                    {/* {transactionReportsData?.data ? ( */}
                     <TransactionReportsTable
                       data={transactionReportsData?.data}
                       dataLoading={transactionReportsLoading}
@@ -352,62 +598,10 @@ const TransactionReports = () => {
                       size={size}
                       setSize={setSize}
                     />
-                    {/* ) : (
-                      <div className="alert alert-info" role="alert">
-                        <p className="m-0 text-success text-center fs-5">
-                          Please filter to view <strong>transaction</strong>{' '}
-                          data
-                        </p>
-                      </div>
-                    )} */}
                   </div>
                 </AccordionBody>
               </AccordionItem>
             </Accordion>
-            {/* <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <div className="w-100 d-flex justify-content-between gap-3">
-                <h4 className="card-title">Transaction List</h4>
-                <div className="d-flex justify-content-end  gap-2">
-                  <select
-                    className="form-select"
-                    id="is-all-content-in-single-page"
-                    name="is-all-content-in-single-page"
-                    onChange={(e) => setShowInSinglePage(e?.target?.value)}
-                    value={showInSinglePage}
-                    disabled={!data?.data?.length > 0}>
-                    <option value={'yes'}>One report per page</option>
-                    <option value={'no'}>Multiple report per page</option>
-                  </select>
-
-
-                  <CommonTooltip text={'All'}>
-                    <button
-                      onClick={
-                        () =>
-                          generateTransactionMasterDetailsReport(
-                            data?.data,
-                            showInSinglePage
-                          )
-                        // printPDF(docDef, LEDGER_TXT)
-                      }
-                      className={`btn btn-success shadow sharp me-1`}
-                      disabled={!data?.data?.length > 0}>
-                      <BsFiletypePdf className="fs-3" />
-                    </button>
-                  </CommonTooltip>
-                </div>
-              </div>
-            </div>
-            <div className="card-body">
-              {/* {transactionReportsData?.data ? ( */}
-            {/* ) : (
-                <div className="alert alert-info" role="alert">
-                  <p className="m-0 text-success text-center fs-5">
-                    Please filter to view <strong>transaction</strong> data
-                  </p>
-                </div>
-              )}
-            </div> */}
           </div>
         </div>
       </div>

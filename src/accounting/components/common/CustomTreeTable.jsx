@@ -5,46 +5,83 @@ import {
   getFilteredRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import React, { memo, useMemo, useState, useEffect } from 'react';
+import React, { memo, useEffect, useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
+import { AiOutlineClose } from 'react-icons/ai';
 
 // column filter component
 function Filter({ column, setExpandedAllRow }) {
+  const [rawInput, setRawInput] = useState('');
   const columnFilterValue = column.getFilterValue();
+
+  // Sync local state with table filter value
+  useEffect(() => {
+    setRawInput(columnFilterValue || '');
+  }, [columnFilterValue]);
+
+  const handleClear = () => {
+    setRawInput('');
+    column.setFilterValue('');
+    setExpandedAllRow(true);
+  };
 
   // status dropdown style
   const dropdownStyle = { height: '35px', color: 'black', borderRadius: '7px' };
 
-  if (column.id === 'accStatus') {
+  const isStatusColumnId = column.id === 'accStatus';
+  const isReconGLColumnId = column.id === 'isReconGL';
+
+  if (isStatusColumnId || isReconGLColumnId) {
     return (
       <select
         style={dropdownStyle}
-        value={columnFilterValue ?? ''}
+        value={columnFilterValue || ''}
         onChange={(e) => {
           setExpandedAllRow(true);
-          column.setFilterValue(e.target.value ?? '');
+          column.setFilterValue(e.target.value || '');
         }}>
-        <option value={''}>-- Select --</option>
-        <option value={'true'}>Active</option>
-        <option value={'false'}>In Active</option>
+        <option value={''} className="text-center">
+          -- Select --
+        </option>
+        <option value={true} className="text-center">
+          {isReconGLColumnId ? 'Yes' : '  Active'}
+        </option>
+        <option value={false} className="text-center">
+          {isReconGLColumnId ? 'No' : '  In Active'}
+        </option>
       </select>
     );
   }
 
   return (
-    <input
-      style={{ color: 'black' }}
-      type="text"
-      value={columnFilterValue ?? ''}
-      onChange={(e) => {
-        setExpandedAllRow(true);
-        column.setFilterValue(e.target.value ?? '');
-      }}
-      placeholder={`Search...`}
-      className="form-control"
-    />
+    <div
+      style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <input
+        style={{ color: 'black', paddingRight: '25px' }}
+        type="text"
+        value={rawInput}
+        onChange={(e) => {
+          setExpandedAllRow(true);
+          setRawInput(e.target.value);
+          column.setFilterValue(e.target.value.trim() || '');
+        }}
+        placeholder="Search..."
+        className="form-control"
+      />
+      {rawInput && (
+        <AiOutlineClose
+          onClick={handleClear}
+          style={{
+            position: 'absolute',
+            right: '8px',
+            cursor: 'pointer',
+            color: 'red'
+          }}
+        />
+      )}
+    </div>
   );
 }
 
@@ -285,8 +322,10 @@ function CustomTreeTable({
   useEffect(() => {
     if (onFilteredDataChange) {
       // Extract the original data from the filtered rows
-      const filteredData = table.getFilteredRowModel().rows.map(row => row.original);
-      onFilteredDataChange(filteredData);
+      const filteredData = table
+        .getFilteredRowModel()
+        .rows.map((row) => row.original);
+      onFilteredDataChange(filteredData, columnFilters);
     }
   }, [table.getFilteredRowModel().rows, onFilteredDataChange]);
 
@@ -336,7 +375,7 @@ function CustomTreeTable({
                             <Filter
                               setExpandedAllRow={setExpanded}
                               column={header.column}
-                              table={table}
+                              // table={table}
                             />
                           </div>
                         ) : null}
@@ -358,10 +397,18 @@ function CustomTreeTable({
                 return (
                   <tr key={row.id}>
                     {row.getVisibleCells().map((cell) => {
+                      const isReconGL = cell?.row?.original?.isReconGL;
+                      const isParent =
+                        cell?.row?.original?.isParent?.toLowerCase() === 'p';
+
                       return (
-                        <td key={cell.id}>
+                        <td
+                          key={cell.id}
+                          className={`${
+                            isReconGL ? 'fst-italic bg-light' : ''
+                          } ${isParent ? 'fw-bold' : ''}`}>
                           <span
-                            className="d-inline-block"
+                            className={`d-inline-block ${isReconGL ? 'bg-light' : ''}`}
                             style={fnSelectedRowStyle({
                               cellValue: cell.getValue(cell.column.id)
                             })}>
@@ -388,6 +435,7 @@ function CustomTreeTable({
           </tbody>
         )}
       </Table>
+
       {/* <div className="h-2" />
       <div className="flex items-center gap-2">
         <button

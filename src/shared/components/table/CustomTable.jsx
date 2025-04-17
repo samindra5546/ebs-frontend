@@ -11,8 +11,8 @@ import {
 import React, { useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { AiOutlineCloseCircle } from 'react-icons/ai';
-import CustomClearableInput from '../../hook-form-components/CustomClearableInput';
 import useUrlPagination from '../../hooks/useUrlPagination';
+import CustomFilter from './CustomFilter';
 import CustomTablePagination from './CustomTablePaginations';
 
 /**
@@ -28,6 +28,15 @@ import CustomTablePagination from './CustomTablePaginations';
  */
 
 /**
+ * @typedef {Object} PaginationProps
+ * @property {Number} page - page number
+ * @property {Number} size - size number
+ * @property {Number} total - total number
+ * @property {Function} setPage - page change setter function
+ * @property {Function} setSize - size change setter function
+ */
+
+/**
  * @component
  * @param {Object} props - Component props
  * @param {Array.<Object>} props.columns - Table columns
@@ -37,6 +46,11 @@ import CustomTablePagination from './CustomTablePaginations';
  * @param {FilterProps} [props.filterProps] - Filter configuration for the table
  * @param {SearchCallback} [props.onSearch] - Callback function to trigger filter search
  * @param {Boolean} [props.isLoading] - Table loading indicator flag
+ * @param {Boolean} [props.isHideSearch] - Table default search hide or not - default false
+ * @param {Boolean} [props.isHidePagination] - Table pagination hide or not - default false
+ * @param {PaginationProps} [props.pagination] - Server pagination local instance values
+ * @param {Boolean} [props.isMinimalTable] - Table design minimal or not - default false
+ * @param {Boolean} [props.isNoSticky] - Table design sticky or not - default false
  *
  * @returns {JSX.Element}
  */
@@ -45,17 +59,30 @@ export const CustomTable = ({
   title,
   data = [],
   serverPagination = false,
+  pagination,
   filterProps,
   onSearch,
-  isLoading = false
+  isLoading = false,
+  fieldArray,
+  isPrimarySearch,
+  isHideSearch = false,
+  isHidePagination = false,
+  isMinimalTable = false,
+  isNoSticky = false,
+  setIsDateSelected = () => {}
 }) => {
   const [globalFilter, setGlobalFilter] = useState('');
-  const [isOpen, setOpen] = useState(false);
+  /**
+   * The custom table component use url pagination when it is server pagination.
+   * In the case of multiple tables in same page with server pagination it's extends to use local pagination.
+   */
   const {
     page: serverPage,
     size: serverSize,
-    total: serverTotal
-  } = useUrlPagination();
+    total: serverTotal,
+    setPage,
+    setSize
+  } = pagination || useUrlPagination();
 
   const tableInstance = useReactTable({
     data,
@@ -91,20 +118,26 @@ export const CustomTable = ({
       <div className="col-lg-12">
         <div className="card">
           <TitleWithFilter
-            isOpen={isOpen}
             isServerSide={serverPagination}
             filter={globalFilter}
             onSearch={onSearch}
             props={filterProps}
             setFilter={setGlobalFilter}
-            setOpen={setOpen}
             title={title}
+            fieldArray={fieldArray}
+            isHideSearch={isHideSearch}
+            isPrimarySearch={isPrimarySearch}
+            setIsDateSelected={setIsDateSelected}
           />
 
-          <section className="card-body pt-2 ">
-            <div className="custom-tour-table-container">
+          <section className="card-body py-2 ">
+            <div
+              className={`custom-tour-table-container mb-2 ${isNoSticky ? 'no-sticky' : ''}`}>
               <Table className="primary-table-bordered table-bordered">
-                <TableHeader tableInstance={tableInstance} />
+                <TableHeader
+                  tableInstance={tableInstance}
+                  isMinimalTable={isMinimalTable}
+                />
 
                 {isLoading ? (
                   <TableLoader />
@@ -113,95 +146,36 @@ export const CustomTable = ({
                     tableInstance={tableInstance}
                     page={page}
                     size={size}
+                    isMinimalTable={isMinimalTable}
                   />
                 )}
               </Table>
+              {tableInstance?.getRowModel()?.rows?.length === 0 && (
+                <EmptyTable />
+              )}
             </div>
 
-            <CustomTablePagination
-              tableInstance={tableInstance}
-              dataLength={serverPagination ? serverTotal : data?.length ?? 0}
-              serverPagination={serverPagination}
-            />
+            {!isHidePagination && (
+              <CustomTablePagination
+                tableInstance={tableInstance}
+                dataLength={serverPagination ? serverTotal : data?.length ?? 0}
+                serverPagination={serverPagination}
+                isMinimalTable={isMinimalTable}
+                pagination={{
+                  serverPage,
+                  serverSize,
+                  serverTotal,
+                  setPage,
+                  setSize
+                }}
+              />
+            )}
           </section>
         </div>
       </div>
     </div>
   );
 };
-
-function TableGlobalSearch({ value, setValue }) {
-  return (
-    <div className="search-input">
-      <input
-        className="form-control pe-5"
-        type="text"
-        placeholder="Search"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-      />
-      {value && (
-        <AiOutlineCloseCircle
-          className="search-close"
-          onClick={() => setValue()}
-        />
-      )}
-    </div>
-  );
-}
-
-function TableServerSearch({
-  filterProps,
-  onSearch = () => {},
-  isFilterPanelOpen,
-  setIsFilterPanelOpen
-}) {
-  function handleFilterToggleButtonClick() {
-    setIsFilterPanelOpen?.((prev) => !prev);
-  }
-  const [searchCount, setSearchCount] = useState(false);
-
-  return (
-    <div className="d-flex gap-2 align-items-center">
-      {filterProps?.name && filterProps?.control && (
-        <>
-          <CustomClearableInput
-            hideLabel
-            control={filterProps.control}
-            name={filterProps?.name}
-            {...(filterProps?.placeholder
-              ? { placeholder: filterProps.placeholder }
-              : {})}
-            handleClear={function () {
-              filterProps?.resetField(filterProps?.name);
-              searchCount && onSearch();
-              setSearchCount(() => false);
-            }}
-            handleSubmit={() => {
-              onSearch();
-              setSearchCount(true);
-            }}
-          />
-          <button className="btn btn-primary px-3" onClick={onSearch}>
-            Search
-          </button>
-        </>
-      )}
-
-      <div onClick={handleFilterToggleButtonClick} role="button">
-        <div
-          className={`d-flex justify-content-center align-items-center rounded-1 action-btn-rounded ${isFilterPanelOpen ? 'bg-danger' : 'bg-primary'}`}>
-          <i
-            className={`fa text-white fs-5 d-block ${isFilterPanelOpen ? 'fa-times' : 'fa-filter'}`}></i>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function TableTitle({ title = ' Table Title' }) {
-  return <h4 className="card-title">{title}</h4>;
-}
 
 function TableLoader() {
   const tablePlaceholder = useMemo(
@@ -222,40 +196,27 @@ function TableLoader() {
   return tablePlaceholder;
 }
 
-// function EmptyTable() {
-//   return (
-//     <tbody>
-//       <tr>
-//         <td colSpan={99} className="text-center py-4">
-//           <div className="text-primary fs-5">No data available.</div>
-//         </td>
-//       </tr>
-//     </tbody>
-//   );
-// }
-
 function EmptyTable() {
   return (
-    <tbody
-      className="d-flex justify-content-center align-items-center "
-      style={{
-        width: '75vw'
-      }}>
-      <div className=" text-primary text-center fs-4">No data available.</div>
-    </tbody>
+    <div className="d-flex justify-content-center align-items-center ">
+      <p className=" text-primary text-center fs-4">No data available.</p>
+    </div>
   );
 }
 
-const TableHeader = ({ tableInstance }) => {
+const TableHeader = ({ tableInstance, isMinimalTable }) => {
   return (
     <thead className="thead-primary">
       {tableInstance?.getHeaderGroups()?.map((headerGroup) => (
         <tr key={headerGroup.id}>
-          <th scope="col" className="">
+          <th scope="col" className={isMinimalTable ? 'py-0' : ''}>
             SL
           </th>
           {headerGroup?.headers?.map((header) => (
-            <th colSpan={header.colSpan} className="" key={header.id}>
+            <th
+              colSpan={header.colSpan}
+              className={isMinimalTable ? 'py-0' : ''}
+              key={header.id}>
               {header.isPlaceholder
                 ? null
                 : flexRender(
@@ -270,18 +231,19 @@ const TableHeader = ({ tableInstance }) => {
   );
 };
 
-const TableBody = ({ tableInstance, page, size }) => {
-  if (tableInstance?.getRowModel()?.rows?.length === 0) return <EmptyTable />;
+const TableBody = ({ tableInstance, page, size, isMinimalTable }) => {
+  if (tableInstance?.getRowModel()?.rows?.length === 0) return null;
 
   return (
     <tbody>
       {tableInstance?.getRowModel()?.rows?.map((row, idx) => (
         <tr key={idx}>
-          <td className="text-center fw-bolder">
+          <td
+            className={`text-center fw-bolder ${isMinimalTable ? 'py-1' : ''}`}>
             {(page - 1) * size + (idx + 1)}
           </td>
           {row?.getVisibleCells()?.map((cell, idx) => (
-            <td key={idx}>
+            <td key={idx} className={isMinimalTable ? 'py-1' : ''}>
               {flexRender(cell.column.columnDef.cell, cell.getContext())}
             </td>
           ))}
@@ -294,50 +256,51 @@ const TableBody = ({ tableInstance, page, size }) => {
 function TitleWithFilter({
   title,
   isServerSide,
-  props,
   onSearch,
-  isOpen,
-  setOpen,
   filter,
-  setFilter
+  setFilter,
+  fieldArray,
+  isPrimarySearch,
+  isHideSearch,
+  setIsDateSelected = () => {}
 }) {
   return (
     <section>
-      <div className="card-header d-flex justify-content-between gap-2">
-        <h4 className="card-title">{title}</h4>
-        {isServerSide && props ? (
-          <TableServerSearch
-            filterProps={props}
-            onSearch={onSearch}
-            isFilterPanelOpen={isOpen}
-            setIsFilterPanelOpen={setOpen}
-          />
-        ) : !isServerSide ? (
-          <div className="search-input">
-            <input
-              className="form-control pe-5"
-              type="text"
-              placeholder="Search"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            />
-            {filter && (
-              <AiOutlineCloseCircle
-                className="search-close"
-                onClick={() => setFilter(() => '')}
-              />
-            )}
-          </div>
-        ) : (
-          <></>
-        )}
-      </div>
-
-      {/* {isOpen && props?.child && ( */}
-      <div className={`collapsible ${isOpen ? 'open' : ''}`}>
-        {props?.child && <div className=" card-body py-3">{props.child}</div>}
-      </div>
-      {/* )} */}
+      {isServerSide && fieldArray?.length ? (
+        <CustomFilter
+          fieldArray={fieldArray}
+          onSearchCallback={onSearch}
+          title={title}
+          isPrimarySearch={isPrimarySearch}
+          setIsDateSelected={setIsDateSelected}
+        />
+      ) : (
+        !isHideSearch && (
+          <section>
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">{title}</h4>
+              {!isServerSide && (
+                <div className="search-input">
+                  <input
+                    className="form-control pe-5"
+                    type="text"
+                    placeholder="Search"
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                  />
+                  {filter && (
+                    <AiOutlineCloseCircle
+                      className="search-close"
+                      onClick={() => setFilter(() => '')}
+                    />
+                  )}
+                </div>
+              )}
+            </div>
+          </section>
+        )
+      )}
     </section>
   );
 }
+

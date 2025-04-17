@@ -1,46 +1,49 @@
 import React, { useState } from 'react';
-import { MdModeEditOutline, MdDelete, MdClose } from 'react-icons/md';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonTable from '../../components/common/CommonTable';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
-import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { Controller, useForm } from 'react-hook-form';
 import Select from 'react-select';
+import * as yup from 'yup';
 import { useUserContext } from '../../../context/UserProvider';
 import CommonModal from '../../components/common/CommonModal';
-import * as yup from 'yup';
 
 //Requisition
 import RequisitionUseGet from '../../../requisition/hooks/useGet';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
-import useGET from '../../hooks/use-get.hook';
-import useIsSearching from '../../hooks/useIsSearching';
 import useDelete from '../../hooks/use-delete';
-import usePut from '../../hooks/use-put.hook';
+import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
+import usePut from '../../hooks/use-put.hook';
+import useIsSearching from '../../hooks/useIsSearching';
 
-import styles from '../chequeManagement/common.module.css';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import styles from '../chequeManagement/common.module.css';
+import useExcelDownload from '../../hooks/use-download-excel';
 
 const UserBranch = () => {
   const {
     hasViewPermission,
     hasAddPermission,
-    hasDownloadPermission,
+    // hasDownloadPermission,
     hasUpdatePermission
   } = useAccessPermission();
 
-  const { USER_BRANCH_LIST, MOTHER_MENU } = BREADCRUMB_TEXT.config;
+  const { USER_BRANCH_LIST, USER_BRANCH, CONFIG_TITLE_TXT } =
+    BREADCRUMB_TEXT.config;
   const { userData } = useUserContext();
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
   const [isAdd, setIsAdd] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -49,6 +52,11 @@ const UserBranch = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+
+  const handleExport = () => {
+    const fileName = 'User Branches';
+    downloadExcel(API.USER_BRANCH_EXPORT, searchValues, fileName);
+  };
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -141,13 +149,17 @@ const UserBranch = () => {
     handleSubmit,
     reset,
     control,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
-    resolver: yupResolver(UserBranchMapSchema)
+    resolver: yupResolver(UserBranchMapSchema),
+    defaultValues: {
+      userId: [],
+      branchId: null
+    }
   });
 
   const handleReset = () => {
-    reset({ userId: null });
+    reset();
   };
 
   //Create Bank
@@ -182,9 +194,17 @@ const UserBranch = () => {
     handleSubmit: submitUpdate,
     control: updateControl,
     setValue: updateSetVal,
-    formState: { errors: updateError }
+    formState: { errors: updateError, isDirty: updateIsDirty }
   } = useForm({
-    resolver: yupResolver(UserBranchUpdateMapSchema)
+    resolver: yupResolver(UserBranchUpdateMapSchema),
+    defaultValues: {
+      userId: [],
+      branchId: null
+    },
+    values: {
+      userId: editableItem?.userId,
+      branchId: editableItem?.branchId
+    }
   });
 
   const handleEdit = (data) => {
@@ -193,8 +213,8 @@ const UserBranch = () => {
       branchId: data?.branchId,
       id: data?.id
     });
-    updateSetVal('userId', data?.userId);
-    updateSetVal('branchId', data?.branchId);
+    updateSetVal('userId', data?.userId, { shouldDirty: true });
+    updateSetVal('branchId', data?.branchId, { shouldDirty: true });
     setIsUpdating(true);
   };
 
@@ -248,7 +268,7 @@ const UserBranch = () => {
 
   return (
     <>
-      <PageTitle motherMenu={MOTHER_MENU} activeMenu={USER_BRANCH_LIST} />
+      <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={USER_BRANCH} />
 
       <div className="row">
         <div className="col-lg-12">
@@ -264,6 +284,8 @@ const UserBranch = () => {
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
               // enableExport={hasDownloadPermission}
+              enableExport={true}
+              handleExport={handleExport}
             />
 
             {/*...................... Modal for Create Form ......................*/}
@@ -367,17 +389,17 @@ const UserBranch = () => {
 
                           <div className="d-flex justify-content-end gap-3 mt-4">
                             <button
-                              type="button"
+                              type="reset"
                               className="btn btn-danger"
                               onClick={handleReset}
-                              disabled={mapCreationInProgress}>
+                              disabled={mapCreationInProgress || !isDirty}>
                               Reset
                             </button>
 
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={mapCreationInProgress}>
+                              disabled={mapCreationInProgress || !isDirty}>
                               Save
                             </button>
                           </div>
@@ -506,7 +528,7 @@ const UserBranch = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={updateMapInProgress}>
+                              disabled={updateMapInProgress || !updateIsDirty}>
                               Update
                             </button>
                           </div>

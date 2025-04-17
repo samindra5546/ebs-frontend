@@ -1,20 +1,23 @@
 import { Fragment } from 'react';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
-import useTourUrlPagination from '../../hooks/useUrlPagination';
 
 const CustomTablePagination = ({
   tableInstance,
   dataLength,
-  serverPagination
+  serverPagination,
+  isMinimalTable,
+  pagination
 }) => {
-  const {
-    page: serverPage,
-    size: serverSize,
-    total: serverTotal,
-    setPage,
-    setSize
-  } = useTourUrlPagination();
+  // const {
+  //   page: serverPage,
+  //   size: serverSize,
+  //   total: serverTotal,
+  //   setPage,
+  //   setSize
+  // } = useTourUrlPagination();
+  const { serverPage, serverSize, serverTotal, setPage, setSize } =
+    pagination || {};
 
   const size = serverPagination
     ? serverSize
@@ -35,13 +38,13 @@ const CustomTablePagination = ({
   return (
     <Fragment>
       {!!totalPages && (
-        <div className="d-flex gap-2 justify-content-between align-items-center">
+        <div className="d-flex gap-2 justify-content-between align-items-center ">
           <div className="mx-2">
             <select
               value={size}
               name="page"
               id="page"
-              className="form-select"
+              className={`form-select ${isMinimalTable ? 'py-0' : ''}`}
               onChange={(e) => {
                 if (serverPagination) {
                   setSize(e.target.value);
@@ -75,15 +78,15 @@ const CustomTablePagination = ({
                 activeClassName={'item active-pagination'}
                 breakClassName={'item break-me '}
                 breakLabel="..."
-                containerClassName={'pagination'}
+                containerClassName={`pagination ${isMinimalTable ? 'h-25' : ''}`}
                 disabledClassName={'disabled-page'}
                 disabledLinkClassName={'disabled-link'}
                 marginPagesDisplayed={4}
-                nextClassName={'item next'}
+                nextClassName={`item next ${isMinimalTable ? 'h-25' : ''}`}
                 nextLabel={<MdNavigateNext size={25} />}
-                previousClassName={'item previous'}
+                previousClassName={`item previous ${isMinimalTable ? 'h-25' : ''}`}
                 previousLabel={<MdNavigateBefore size={25} />}
-                pageClassName={'item pagination-page '}
+                pageClassName={`item pagination-page ${isMinimalTable ? 'fs-6 p-0 rounded-circle' : ''}`}
                 pageCount={totalPages ?? 0}
                 onPageChange={({ selected }) => {
                   if (serverPagination) {

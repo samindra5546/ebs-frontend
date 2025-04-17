@@ -20,6 +20,7 @@ import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
 import SecurityAdminOutlet from './outlets/SecurityAdminOutlet';
 import TourAdminOutlet from './outlets/TourAdminOutlet';
 import VisaAdminOutlet from './outlets/VisaAdminOutlet';
+import HotelAdminOutlet from './outlets/HotelAdminOutlet';
 
 // project routes
 import AccountingRoutes from './accounting/AccountingRoutes';
@@ -37,6 +38,7 @@ import RequisitionRoutes from './requisition/RequisitionRoutes';
 import SecurityRoutes from './security/SecurityRoutes';
 import TourRoutes from './tour/Routes';
 import VisaRoutes from './visa/VisaRoutes';
+import HotelRoutes from './hotel/Routes';
 
 //#region Lazy imports
 const HomePage = lazy(() => import('./common/pages/Home/HomePage'));
@@ -130,6 +132,11 @@ const MainApp = () => {
               path: '',
               element: <VisaAdminOutlet />,
               children: VisaRoutes
+            },
+            {
+              path: '',
+              element: <HotelAdminOutlet />,
+              children: HotelRoutes
             },
             {
               element: <CRMOutlet />,

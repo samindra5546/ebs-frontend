@@ -7,11 +7,14 @@ import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
+import {
+  CustomConfirmationCheck,
+  CustomInput
+} from '../../../shared/hook-form-components';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { PolicyTypeTable } from './PolicyTypeTable';
-import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const RefundPolicy = () => {
   const { state } = useLocation();
@@ -266,22 +269,15 @@ export const RefundPolicy = () => {
                     <div className="col-xl-12">
                       <div className="form-group mb-3 row">
                         <div className="col-lg-2">
-                          <FormLabel title="Refund Policy Name" />
+                          <FormLabel required title="Refund Policy Name" />
                         </div>
                         <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-policy-name"
-                            name="val-policy-name"
-                            placeholder="Enter policy name"
-                            {...register('name')}
+                          <CustomInput
+                            control={control}
+                            name="name"
+                            hideLabel
+                            placeholder="Enter Policy Name"
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
@@ -295,11 +291,6 @@ export const RefundPolicy = () => {
                             control={control}
                             name="description"
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.description?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                       <div className="form-group mb-3 row">

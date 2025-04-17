@@ -117,7 +117,7 @@ const SortingCommonTable = ({
                   );
                 })}
 
-                {actionIcons && (
+                {actionIcons?.length > 0 && (
                   <th
                     scope="col"
                     className="text-center sticky-col-right"
@@ -125,7 +125,7 @@ const SortingCommonTable = ({
                       width: '5%',
                       ...(isActionSticky ? { ...stickyCSS } : {})
                     }}>
-                    Action
+                    {columnList?.length > 0 ? 'Action' : null}
                   </th>
                 )}
               </tr>
@@ -160,7 +160,7 @@ const SortingCommonTable = ({
                               Action
                             </button>
                           </td> */}
-                          {actionIcons && (
+                          {actionIcons?.length > 0 && (
                             <td
                               className="sticky-col-right"
                               style={{
@@ -215,6 +215,8 @@ const SortingCommonTable = ({
                 <option value={20}>20</option>
                 <option value={50}>50</option>
                 <option value={100}>100</option>
+                <option value={500}>500</option>
+                <option value={1000}>1000</option>
               </select>
             </div>
 

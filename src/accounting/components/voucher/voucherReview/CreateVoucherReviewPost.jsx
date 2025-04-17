@@ -7,7 +7,7 @@ import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toast
 import { API } from '../../../api/endpoints';
 import CommonTable from '../../../components/common/CommonTable';
 import usePost from '../../../hooks/use-post.hook';
-import usePut from '../../../hooks/use-put.hook';
+// import usePut from '../../../hooks/use-put.hook';
 import CommonInputFields from '../../common/CommonInputFields';
 import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
 import PreviewFiles from '../../ui/PreviewFiles';
@@ -15,17 +15,10 @@ import toWords from '../../../utils/numberToWordsBD';
 import amountFormatter from '../../../utils/other-text';
 import CommonTooltip from '../../common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
-
-pdfMake.vfs = vfs_fonts;
-pdfMake.fonts = {
-  poppins: {
-    normal: 'poppinsRegular',
-    bold: 'poppinsBold'
-  }
-};
+import { vfs_fonts } from '../../../utilities/vfs_fonts';
 
 function CreateVoucherReviewPost({
   closebtn,
@@ -63,7 +56,7 @@ function CreateVoucherReviewPost({
   const { mutate } = usePost(API.PostTransaction, onSuccess);
   const { mutate: reviewMutate } = usePost(API.AddVoucherReview, onSuccess);
   const { mutate: updateVoucherPosting } = usePost(
-    API.UpdateTransaction,
+    API.UpdatePostedTransaction,
     onSuccess
   );
 
@@ -134,6 +127,7 @@ function CreateVoucherReviewPost({
 
     reviewMutate(payload);
   };
+
   const onSubmit = (data) => {
     const payload = {
       ...data,
@@ -256,143 +250,127 @@ function CreateVoucherReviewPost({
     ]
   ];
 
-  var docDef = {
-    pageSize: 'A4',
-    info: {
-      title: 'Voucher Details',
-      author: 'Samindra Saha',
-      subject: '',
-      keywords: '',
-      creator: 'TechnoNext',
-      producer: 'TechnoNext'
-    },
-    // pageOrientation: 'landscape',
-    styles: {
-      header: {
-        fontSize: 14,
-        bold: true,
-        margin: [5, 10, 5, 10]
-      }
-    },
+  const docDef = createDocDef(
+    {
+      content: [
+        {
+          fontSize: 8,
+          table: {
+            widths: ['*', '*'],
+            body: [
+              [
+                {
+                  text: 'Voucher Details',
+                  colSpan: 2,
+                  alignment: 'center',
+                  style: 'header'
+                },
+                {}
+              ],
+              [
+                {
+                  text: `Document No: ${voucherInfo?.transNo}`,
+                  alignment: 'left'
+                },
 
-    content: [
-      {
-        fontSize: 8,
-        table: {
-          widths: ['*', '*'],
-          body: [
-            [
-              {
-                text: 'Voucher Details',
-                colSpan: 2,
-                alignment: 'center',
-                style: 'header'
-              },
-              {}
-            ],
-            [
-              {
-                text: `TNX No: ${voucherInfo?.transNo}`,
-                alignment: 'left'
-              },
-
-              {
-                text: `TNX Date: ${formatDatewithMonth(voucherInfo?.transDate) ?? ''}`,
-                alignment: 'right'
-                // color: '#fff'
-              }
-            ],
-            [
-              {
-                text: `Voucher Type: ${voucherInfo?.voucherType}`,
-                alignment: 'left'
-              },
-              {
-                text: `Clearing Date: ${formatDatewithMonth(voucherInfo?.clearingDate) ?? ''}`,
-                alignment: 'right'
-              }
+                {
+                  text: `Document Date: ${formatDatewithMonth(voucherInfo?.transDate) ?? ''}`,
+                  alignment: 'right'
+                  // color: '#fff'
+                }
+              ],
+              [
+                {
+                  text: `Voucher Type: ${voucherInfo?.voucherType}`,
+                  alignment: 'left'
+                },
+                {
+                  text: `Clearing Date: ${formatDatewithMonth(voucherInfo?.clearingDate) ?? ''}`,
+                  alignment: 'right'
+                }
+              ]
             ]
-          ]
-        },
-        layout: {
-          hLineColor: function (i, node) {
-            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
           },
-          vLineColor: function (i, node) {
-            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          layout: {
+            hLineColor: function (i, node) {
+              return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+            },
+            vLineColor: function (i, node) {
+              return i === 0 || i === node.table.widths.length
+                ? 'black'
+                : 'gray';
+            }
+          }
+        },
+
+        { text: '.', color: '#fff' },
+        { text: '.', color: '#fff' },
+        {
+          // layout: 'lightHorizontalLines', // optional
+          fontSize: 8,
+          table: {
+            headerRows: 1,
+            widths: [10, 70, '*', 80, 80, 'auto'],
+            body: tableBody
+          },
+          layout: {
+            // hLineWidth: function (i, node) {
+            //   return i === 0 || i === node.table.body.length ? 2 : 1;
+            // },
+            // vLineWidth: function (i, node) {
+            //   return i === 0 || i === node.table.widths.length ? 2 : 1;
+            // },
+            // hLineColor: function (i, node) {
+            //   return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+            // },
+            // vLineColor: function (i, node) {
+            //   return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+            // },
+            hLineColor: 'gray',
+            vLineColor: 'gray'
+            // hLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
+            // vLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
+            // paddingLeft: function(i, node) { return 4; },
+            // paddingRight: function(i, node) { return 4; },
+            // paddingTop: function(i, node) { return 2; },
+            // paddingBottom: function(i, node) { return 2; },
+            // fillColor: function (rowIndex, node, columnIndex) { return null; }
+          }
+        },
+
+        { text: '.', color: '#fff' },
+        {
+          // layout: 'lightHorizontalLines', // optional
+          fontSize: 8,
+          table: {
+            headerRows: 1,
+            widths: ['*'],
+            body: [
+              [
+                {
+                  text: totalDrCrAmountInWords(),
+                  alignment: 'center',
+                  bold: true
+                }
+              ],
+              [
+                {
+                  text: `Narration: ${voucherInfo?.genParticular}`
+                  // alignment: 'center',
+                  // bold: true
+                }
+              ]
+            ]
+          },
+          layout: {
+            hLineColor: 'gray',
+            vLineColor: 'gray'
           }
         }
-      },
-
-      { text: '.', color: '#fff' },
-      { text: '.', color: '#fff' },
-      {
-        // layout: 'lightHorizontalLines', // optional
-        fontSize: 8,
-        table: {
-          headerRows: 1,
-          widths: [10, 70, '*', 80, 80, 'auto'],
-          body: tableBody
-        },
-        layout: {
-          // hLineWidth: function (i, node) {
-          //   return i === 0 || i === node.table.body.length ? 2 : 1;
-          // },
-          // vLineWidth: function (i, node) {
-          //   return i === 0 || i === node.table.widths.length ? 2 : 1;
-          // },
-          // hLineColor: function (i, node) {
-          //   return i === 0 || i === node.table.body.length ? 'black' : 'gray';
-          // },
-          // vLineColor: function (i, node) {
-          //   return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
-          // },
-          hLineColor: 'gray',
-          vLineColor: 'gray'
-          // hLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
-          // vLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
-          // paddingLeft: function(i, node) { return 4; },
-          // paddingRight: function(i, node) { return 4; },
-          // paddingTop: function(i, node) { return 2; },
-          // paddingBottom: function(i, node) { return 2; },
-          // fillColor: function (rowIndex, node, columnIndex) { return null; }
-        }
-      },
-
-      { text: '.', color: '#fff' },
-      {
-        // layout: 'lightHorizontalLines', // optional
-        fontSize: 8,
-        table: {
-          headerRows: 1,
-          widths: ['*'],
-          body: [
-            [
-              {
-                text: totalDrCrAmountInWords(),
-                alignment: 'center',
-                bold: true
-              }
-            ],
-            [
-              {
-                text: `Narration: ${voucherInfo?.genParticular}`
-                // alignment: 'center',
-                // bold: true
-              }
-            ]
-          ]
-        },
-        layout: {
-          hLineColor: 'gray',
-          vLineColor: 'gray'
-        }
-      }
-    ],
-    defaultStyle: {
-      font: 'poppins'
-    }
-  };
+      ]
+    },
+    'Voucher Details'
+  );
 
   const printPDFprint = (content) => {
     pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
@@ -443,10 +421,10 @@ function CreateVoucherReviewPost({
 
               <div className="d-flex gap-3 flex-wrap m-3 fs-3">
                 <Badge bg="info" className="flex-grow-1">
-                  TNX No - {voucherInfo?.transNo}
+                  Document No - {voucherInfo?.transNo}
                 </Badge>
                 <Badge bg="success" className="flex-grow-1">
-                  TXN Date - {formatDatewithMonth(voucherInfo?.transDate)}
+                  Document Date - {formatDatewithMonth(voucherInfo?.transDate)}
                 </Badge>
                 <Badge bg="primary" className="flex-grow-1">
                   Clearing Date -{' '}

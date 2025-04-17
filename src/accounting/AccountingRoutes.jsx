@@ -1,31 +1,46 @@
 import { lazy } from '@loadable/component';
 import {
+  account_category_route__path,
+  bank_payment_create__path,
+  bank_payment_list__path,
   CASH_FLOW_REPORT_PATH,
   CASH_FLOW_REPORT_PREVIEW_PATH,
+  CHEQUE_BANK_ACCOUNT,
+  CHEQUE_BANK_BRANCH,
+  CHEQUE_BANK_LIST,
+  CHEQUE_MODIFY_CREATE,
+  CHEQUE_MODIFY_UPDATE,
+  CHEQUE_QUEUE,
+  customer_invoice_list__path,
+  customer_journal_create__path,
+  CUSTOMER_MASTER,
+  CUSTOMER_RECON_CONFIG,
+  gl_journal_create__path,
+  group_wise_customer_code_range_route__path,
+  group_wise_supplier_code_range_route__path,
+  INTEGRATED_DATA_LIST,
+  journal_invoice_list__path,
+  OPERATION,
+  PARTICULAR_W_GL_MAP,
+  PARTICULAR_WISE_GL_CREATE_AND_MAP,
+  periods_route__path,
+  posting_key_route__path,
+  spgl_route__path,
+  supplier_invoice_list__path,
+  supplier_journal_create__path,
+  SUPPLIER_MASTER,
+  SUPPLIER_RECON_CONFIG,
+  voucher_category_route__path,
   voucher_edit_route__path,
   voucher_entry_route__path,
   voucher_list_route__path,
-  CHEQUE_BANK_LIST,
-  CHEQUE_BANK_BRANCH,
-  CHEQUE_MODIFY_CREATE,
-  CHEQUE_MODIFY_UPDATE,
-  CHEQUE_BANK_ACCOUNT,
-  CHEQUE_QUEUE,
-  OPERATION,
-  VOUCHER_TYPE,
   VOUCHER_PARTICULAR,
-  VOUCHER_TYPE_PARTICULAR,
-  PARTICULAR_W_GL_MAP,
-  INTEGRATED_DATA_LIST,
-  PARTICULAR_WISE_GL_CREATE_AND_MAP,
-  SUPPLIER_MASTER,
-  CUSTOMER_MASTER,
-  CUSTOMER_RECON_CONFIG,
-  SUPPLIER_RECON_CONFIG
+  VOUCHER_TYPE,
+  VOUCHER_TYPE_PARTICULAR
 } from '../accounting/utilities/pathName';
 
 /**
- 
+
 Always convert imports to lazy imports
 
 **/
@@ -61,7 +76,37 @@ const CashFlowStatement = lazy(
 const UserBranch = lazy(
   () => import('./pages/centralconfiguration/UserBranch')
 );
+const ConsumerUserMap = lazy(
+  () => import('./pages/centralconfiguration/ConsumerUserMap')
+);
+const DataUpload = lazy(
+  () => import('./pages/centralconfiguration/DataUpload_backUp')
+);
 const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
+const PostingKey = lazy(
+  () => import('./pages/centralconfiguration/PostingKey')
+);
+const GLindicator = lazy(
+  () => import('./pages/centralconfiguration/GLindicator')
+);
+const AccountCategory = lazy(
+  () => import('./pages/centralconfiguration/AccountCategory')
+);
+const VoucherCategory = lazy(
+  () => import('./pages/centralconfiguration/VoucherCategory')
+);
+const GroupWiseCustomerCodeRange = lazy(
+  () => import('./pages/centralconfiguration/GroupWiseCustomerCodeRange')
+);
+const GroupWiseSupplierCodeRange = lazy(
+  () => import('./pages/centralconfiguration/GroupWiseSupplierCodeRange')
+);
+const CreateOrUpdatePeriod = lazy(
+  () => import('./components/centralconfiguration/periods/createOrUpdatePeriod')
+);
+const GenericEntry = lazy(
+  () => import('./pages/centralconfiguration/GenericEntry')
+);
 //#endregion
 
 //--------------------  ota integration --------------------
@@ -116,7 +161,16 @@ const DayOpenClose = lazy(
 const FiscalYearClosing = lazy(
   () => import('./pages/centralconfiguration/FiscalYearClosing')
 );
+const FiscalYearReopen = lazy(
+  () => import('./pages/periodicalprocess/FiscalYearReopen')
+);
 //#endregion
+
+// -- report configuration -- //
+const FinancialReportCaption = lazy(
+  () => import('./pages/report-configurations/FinancialReportCaption')
+);
+// -- end report configuration -- //
 
 //--------------------  reports --------------------
 
@@ -126,6 +180,8 @@ const CashFlowReport = lazy(() => import('./pages/reports/CashFlowReport'));
 const TransactionReports = lazy(
   () => import('./pages/reports/TransactionReports')
 );
+const IncomeStatement = lazy(() => import('./pages/reports/IncomeStatement'));
+const BalanceSheet = lazy(() => import('./pages/reports/BalanceSheet'));
 const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
 const LedgerReportSummary = lazy(
   () => import('./pages/reports/LedgerReportSummary')
@@ -133,6 +189,7 @@ const LedgerReportSummary = lazy(
 const TrailBalanceReport = lazy(
   () => import('./pages/reports/TrailBalanceReport')
 );
+
 // reports preview
 const TrailBalanceReportPreview = lazy(
   () => import('./pages/reports/TrailBalanceReportPreview')
@@ -149,6 +206,14 @@ const CashFlowReportPreview = lazy(
 const LedgerReportPreview = lazy(
   () => import('./pages/reports/LedgerReportPreview')
 );
+const ReportBuilder = lazy(() => import('./components/reports/ReportBuilder'));
+const CustomerWiseBalance = lazy(
+  () => import('./pages/reports/CustomerWiseBalance')
+);
+const SupplierWiseBalance = lazy(
+  () => import('./pages/reports/SupplierWiseBalance')
+);
+
 //#endregion
 
 //--------------------  GL Module --------------------
@@ -162,6 +227,7 @@ const ChartOfAccounting = lazy(
   () => import('./pages/centralconfiguration/ChartOfAccounting')
 );
 const JVentry = lazy(() => import('./pages/GLmodule/JVentry'));
+const InvoiceList = lazy(() => import('./pages/shared/InvoiceList'));
 //#endregion
 
 //--------------------  account payable --------------------
@@ -170,6 +236,9 @@ const JVentry = lazy(() => import('./pages/GLmodule/JVentry'));
 const Supplier = lazy(() => import('./pages/accountPayable/Supplier'));
 const SupplierReconGLconfig = lazy(
   () => import('./pages/accountPayable/SupplierReconGLconfig')
+);
+const SupplierLedgerReport = lazy(
+  () => import('./pages/reports/SupplierLedgerReport/SupplierLedgerReport')
 );
 
 //#endregion
@@ -180,6 +249,9 @@ const SupplierReconGLconfig = lazy(
 const Customer = lazy(() => import('./pages/accountReceivable/Customer'));
 const CustomerReconGLconfig = lazy(
   () => import('./pages/accountReceivable/CustomerReconGLconfig')
+);
+const CustomerLedgerReport = lazy(
+  () => import('./pages/reports/CustomerLedgerReport/CustomerLedgerReport')
 );
 //#endregion
 
@@ -193,6 +265,12 @@ const BankBranchList = lazy(
 const BankBranchModify = lazy(
   () => import('./pages/chequeManagement/BankBranchModify')
 );
+const GatewayBankAccountMap = lazy(
+  () => import('./pages/chequeManagement/GatewayBankAccountMap')
+);
+const PaymentGateway = lazy(
+  () => import('./pages/chequeManagement/PaymentGateway')
+);
 const BankAccountList = lazy(
   () => import('./pages/chequeManagement/BankAccountList')
 );
@@ -200,6 +278,9 @@ const BankAccountModify = lazy(
   () => import('./pages/chequeManagement/BankAccountModify')
 );
 const ChequeQueue = lazy(() => import('./pages/chequeManagement/ChequeQueue'));
+const BankLedgerReport = lazy(
+  () => import('./pages/reports/BankLedgerReport/BankLedgerReport')
+);
 //#endregion
 
 const AccountingRoutes = [
@@ -257,8 +338,48 @@ const AccountingRoutes = [
     element: <UserBranch />
   },
   {
+    path: 'data-upload',
+    element: <DataUpload />
+  },
+  {
     path: 'cfs-coa-map',
     element: <CFScoaMap />
+  },
+  {
+    path: posting_key_route__path,
+    element: <PostingKey />
+  },
+  {
+    path: spgl_route__path,
+    element: <GLindicator />
+  },
+  {
+    path: account_category_route__path,
+    element: <AccountCategory />
+  },
+  {
+    path: voucher_category_route__path,
+    element: <VoucherCategory />
+  },
+  {
+    path: group_wise_customer_code_range_route__path,
+    element: <GroupWiseCustomerCodeRange />
+  },
+  {
+    path: group_wise_supplier_code_range_route__path,
+    element: <GroupWiseSupplierCodeRange />
+  },
+  {
+    path: periods_route__path,
+    element: <CreateOrUpdatePeriod />
+  },
+  {
+    path: 'consumer-user-map',
+    element: <ConsumerUserMap />
+  },
+  {
+    path: 'generic-entry',
+    element: <GenericEntry />
   },
   //#endregion
 
@@ -328,7 +449,7 @@ const AccountingRoutes = [
   {
     // LIST
     path: voucher_list_route__path,
-    element: <VoucherEntryList />
+    element: <InvoiceList />
   },
   //#endregion
 
@@ -347,13 +468,28 @@ const AccountingRoutes = [
     path: 'fiscal-year-closing',
     element: <FiscalYearClosing />
   },
+  {
+    path: 'fiscal-year-reopen',
+    element: <FiscalYearReopen />
+  },
   //#endregion
+
+  //-- report configurations
+  {
+    path: 'financial-report-caption',
+    element: <FinancialReportCaption />
+  },
+  // -- end report configurations -- //
 
   /**
    * -------------------- reports --------------------
    * **/
 
   //#region
+  {
+    path: 'report-builder', // cash-flow-report
+    element: <ReportBuilder />
+  },
   {
     path: CASH_FLOW_REPORT_PATH, // cash-flow-report
     element: <CashFlowReport />
@@ -378,6 +514,7 @@ const AccountingRoutes = [
     path: 'financial-report',
     element: <FinancialReport />
   },
+
   // report preview
   {
     path: 'trail-balance-report/preview',
@@ -394,6 +531,22 @@ const AccountingRoutes = [
   {
     path: 'ledger-report/preview',
     element: <LedgerReportPreview />
+  },
+  {
+    path: 'income-statement',
+    element: <IncomeStatement />
+  },
+  {
+    path: 'balance-sheet',
+    element: <BalanceSheet />
+  },
+  {
+    path: 'supplier-wise-balance',
+    element: <SupplierWiseBalance />
+  },
+  {
+    path: 'customer-wise-balance',
+    element: <CustomerWiseBalance />
   },
   //#endregion
 
@@ -416,8 +569,16 @@ const AccountingRoutes = [
     element: <ChartOfAccounting />
   },
   {
-    path: 'JV-entry',
+    path: gl_journal_create__path,
     element: <JVentry />
+  },
+  {
+    path: `${gl_journal_create__path}/:id`,
+    element: <JVentry />
+  },
+  {
+    path: journal_invoice_list__path,
+    element: <InvoiceList />
   },
   //#endregion
 
@@ -434,7 +595,22 @@ const AccountingRoutes = [
     path: SUPPLIER_RECON_CONFIG,
     element: <SupplierReconGLconfig />
   },
-
+  {
+    path: supplier_journal_create__path,
+    element: <JVentry />
+  },
+  {
+    path: `${supplier_journal_create__path}/:id`,
+    element: <JVentry />
+  },
+  {
+    path: supplier_invoice_list__path,
+    element: <InvoiceList />
+  },
+  {
+    path: 'supplier-ledger',
+    element: <SupplierLedgerReport />
+  },
   //#endregion
 
   /**
@@ -449,6 +625,22 @@ const AccountingRoutes = [
   {
     path: CUSTOMER_RECON_CONFIG,
     element: <CustomerReconGLconfig />
+  },
+  {
+    path: customer_journal_create__path,
+    element: <JVentry />
+  },
+  {
+    path: `${customer_journal_create__path}/:id`,
+    element: <JVentry />
+  },
+  {
+    path: customer_invoice_list__path,
+    element: <InvoiceList />
+  },
+  {
+    path: 'customer-ledger',
+    element: <CustomerLedgerReport />
   },
   //#endregion
 
@@ -488,6 +680,30 @@ const AccountingRoutes = [
   {
     path: CHEQUE_QUEUE,
     element: <ChequeQueue />
+  },
+  {
+    path: bank_payment_create__path,
+    element: <JVentry />
+  },
+  {
+    path: `${bank_payment_create__path}/:id`,
+    element: <JVentry />
+  },
+  {
+    path: bank_payment_list__path,
+    element: <InvoiceList />
+  },
+  {
+    path: 'bank-ledger',
+    element: <BankLedgerReport />
+  },
+  {
+    path: 'gateway-bank-account-map',
+    element: <GatewayBankAccountMap />
+  },
+  {
+    path: 'payment-gateway',
+    element: <PaymentGateway />
   }
   //#endregion
 ];

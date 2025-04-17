@@ -5,6 +5,8 @@ import React, {
   useImperativeHandle,
   useEffect
 } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
 
 import CommonTooltip from '../../../components/common/CommonTooltip';
 import { MdDelete, MdModeEditOutline, MdAdd, MdClose } from 'react-icons/md';
@@ -94,6 +96,18 @@ const TreeNode = forwardRef(
     const nodeRef = useRef(null);
     const childNodeRefs = useRef([]);
 
+    const getSchema = () =>
+      yup.object({
+        operationCode:
+          (level === 0 && showCreateForm) || (level === 1 && showUpdateForm)
+            ? yup
+                .string()
+                .trim()
+                .required('Operation code is required')
+                .max(10, 'Maximum 10 characters allowed')
+            : yup.string().nullable()
+      });
+
     const {
       // register,
       handleSubmit,
@@ -105,7 +119,7 @@ const TreeNode = forwardRef(
       watch,
       formState: { errors }
     } = useForm({
-      // resolver: yupResolver(operationAddSchema),
+      resolver: yupResolver(getSchema())
       // values: {
       // operationName: editableItem?.operationName,
       // serviceId: editableItem?.serviceId
@@ -194,7 +208,7 @@ const TreeNode = forwardRef(
           return {
             del: COA_ParticularDeleteEndpoint,
             put: COA_ParticularUpdateEndpoint,
-            post: ''
+            post: COA_ParticularDeleteEndpoint
           };
 
         default:
@@ -203,6 +217,7 @@ const TreeNode = forwardRef(
     };
 
     const setInitialValues = () => {
+      // console.log(node);
       reset();
       switch (level) {
         case 0:
@@ -211,6 +226,7 @@ const TreeNode = forwardRef(
           break;
         case 1:
           setValue('operationName', node?.operationName);
+          setValue('operationCode', node?.operationCode);
           setValue('serviceId', node?.serviceId);
           setValue('id', node?.id);
 
@@ -219,15 +235,18 @@ const TreeNode = forwardRef(
           setValue('operationId', node?.operationId);
           setValue('voucherName', node?.voucherName);
           setValue('code', node?.code);
+          setValue('voucherCategoryId', node?.voucherCategoryId);
           setValue('id', node?.id);
 
           break;
         case 3:
           setValue('operationId', node?.operationId);
-          setValue('transactionType', node?.transactionType);
+          // setValue('transactionType', node?.transactionType);
           setValue('voucherParticularId', node?.voucherParticularId);
-          setValue('transactionType', node?.transactionType);
           setValue('voucherTypeId', node?.voucherTypeId);
+          setValue('glIndicatorId', node?.glIndicatorId);
+          setValue('postingKeyId', node?.postingKeyId);
+          setValue('type', node?.glIndicator?.type);
           setValue('id', node?.id);
 
           break;
@@ -305,8 +324,12 @@ const TreeNode = forwardRef(
       return {
         voucherParticularListDtos: [
           {
-            transactionType: originalData?.transactionType,
-            voucherParticularId: originalData?.voucherParticularId
+            // transactionType: originalData?.transactionType,
+            voucherParticularId: originalData?.voucherParticularId,
+            glIndicatorId: !!originalData?.glIndicatorId
+              ? originalData?.glIndicatorId
+              : null,
+            postingKeyId: originalData?.postingKeyId
           }
         ],
         voucherTypeId: originalData?.voucherTypeId,
@@ -331,25 +354,47 @@ const TreeNode = forwardRef(
 
     const onSubmit = (data) => {
       let formData = data;
-
       if (showCreateForm) {
         if (level === 2) formData = transformPostDataForLevel2(formData);
         if (level === 3) {
           formData = transformDataForVoucherTypeParticularMap(formData);
-          formData = [{ ...formData, supplierId: 0 }];
+          formData = {
+            addedItems: [{ ...formData, supplierId: 0 }],
+            deletedItems: null
+          };
         }
         addMutation(formData);
       } else {
         if (level === 4)
           formData = transformDataForVoucherTypeParticularMap(formData);
-
         updateMutation(formData);
       }
     };
 
     const handleDelete = () => {
       let id = node?.id;
-      if (id) {
+      if (id && level === 4) {
+        deleteConfirmation().then((result) => {
+          if (result.isConfirmed) {
+            const formData = {
+              addedItems: null,
+              deletedItems: [
+                {
+                  id: id,
+                  accName: node?.chartofAccount?.accName,
+                  chartOfAccountId: node?.chartofAccount?.accountNo,
+                  chartOfParentAccountId:
+                    node?.chartofAccount?.chartOfParentAccountId,
+                  voucherParticularId: node?.voucherParticularId,
+                  supplierId: node?.supplierId,
+                  isDefault: node?.isDefault
+                }
+              ]
+            };
+            addMutation(formData);
+          }
+        });
+      } else {
         deleteConfirmation().then((result) => {
           if (result.isConfirmed) {
             mutate(id);
@@ -406,23 +451,25 @@ const TreeNode = forwardRef(
             {/* )} */}
             <strong className="mx-3 text-center">{levelDecider(level)}</strong>
 
-            {canModify && hasModifyPermission && (
+            {hasModifyPermission && (
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center'
                 }}>
-                <CommonTooltip text="Edit" placement={'bottom'}>
-                  <button
-                    onClick={handleEdit}
-                    className={`btn shadow btn-xs sharp me-1`}
-                    disabled={updateInProgress}
-                    style={{
-                      backgroundColor: 'var(--primary)'
-                    }}>
-                    <MdModeEditOutline color="white" size={16} />
-                  </button>
-                </CommonTooltip>
+                {canModify && (
+                  <CommonTooltip text="Edit" placement={'bottom'}>
+                    <button
+                      onClick={handleEdit}
+                      className={`btn shadow btn-xs sharp me-1`}
+                      disabled={updateInProgress}
+                      style={{
+                        backgroundColor: 'var(--primary)'
+                      }}>
+                      <MdModeEditOutline color="white" size={16} />
+                    </button>
+                  </CommonTooltip>
+                )}
 
                 <CommonTooltip text="Delete" placement={'bottom'}>
                   <button
@@ -503,6 +550,7 @@ const TreeNode = forwardRef(
                   control={control}
                   disabledArr={['serviceId']}
                   btn={'Add'}
+                  errors={errors}
                 />
               )}
             </>
@@ -515,6 +563,7 @@ const TreeNode = forwardRef(
                   onSubmit={onSubmit}
                   control={control}
                   loadingState={updateInProgress}
+                  errors={errors}
                 />
               )}
               {showCreateForm && (
@@ -544,6 +593,7 @@ const TreeNode = forwardRef(
                   handleSubmit={handleSubmit}
                   onSubmit={onSubmit}
                   control={control}
+                  setValue={setValue}
                   watch={watch}
                   disabledArr={['voucherTypeId', 'operationId']}
                   btn={'Add'}
@@ -559,6 +609,7 @@ const TreeNode = forwardRef(
                   handleSubmit={handleSubmit}
                   onSubmit={onSubmit}
                   control={control}
+                  setValue={setValue}
                   watch={watch}
                   loadingState={updateInProgress}
                 />
@@ -649,6 +700,7 @@ const TreeNode = forwardRef(
                   refetch={refetch}
                   ref={(el) => (childNodeRefs.current[index] = el)}
                   hasModifyPermission={hasChartOfAccountParticularPermission}
+                  canModify={false}
                 />
               )
             )}

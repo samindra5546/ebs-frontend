@@ -1,12 +1,8 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import { createColumnHelper } from '@tanstack/react-table';
-import moment from 'moment';
 import React, { Fragment, useEffect, useState } from 'react';
-import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import * as yup from 'yup';
 import {
   useGetQuery,
   usePatchMutation,
@@ -19,24 +15,25 @@ import {
   TableCellLargeText,
   ViewAction
 } from '../../../shared/components/table/CustomTableActions';
-import { formattedDate } from '../../../shared/utils/dateFormatter';
 import { declineConfirmation } from '../../../shared/utils/swal';
 import {
   actionableStatusMapping,
   customerTypeMapping,
   statusMapping
 } from '../../../tour/components/common/CommonTypes';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  formatDateOnly
+} from '../../../utilities/dateFormatter';
+import { VisaInquiryStatuses } from '../../constants/constants';
 import PageTitle from './../../../shared/components/Pagetitle';
 import { CustomTable } from './../../../shared/components/table/CustomTable';
 import useUrlPagination from './../../../shared/hooks/useUrlPagination';
 import RemarksModal from './RemarksModal';
-import { VisaInquirySearchComponent } from './VisaInquirySearchComponent';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
   const { page, size, setPage, setSize, setPagination } = useUrlPagination();
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [visaInquiryId, setVisaInquiryId] = useState(null);
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [searchParam, setSearchParam] = useState({});
@@ -44,16 +41,6 @@ const VisaInquiryList = () => {
   const [modalData, setModalData] = useState('');
 
   const columnHelper = createColumnHelper();
-
-  const initialSearchState = {
-    inquiryId: null,
-    name: null,
-    mode: null,
-    country: null,
-    status: null
-  };
-
-  const [searchState, setSearchState] = useState(initialSearchState);
 
   const {
     mutate,
@@ -67,9 +54,7 @@ const VisaInquiryList = () => {
         if (data?.data) {
           const { content, ...rest } = data.data;
           setPagination(rest);
-          if (isSearchOn) {
-            setIsModalOpen(false);
-          }
+          // setIsSearchOn(false);
         }
       }
     },
@@ -81,159 +66,43 @@ const VisaInquiryList = () => {
     }
   );
 
-  // const { data: contactNames } = useGetQuery(
-  //   [searchState?.name],
-  //   '/visaInquiries/contactNames/DropDown',
-  //   {
-  //     enabled: isModalOpen,
-  //     select: (res) => res.map((item) => ({ label: item, value: item }))
-  //   },
-  //   { contactName: searchState.name }
-  // );
-
   const { data: modes } = useGetQuery(
     ['modes'],
-    '/countryWiseVisaService/visaMode/dropDown',
-    { enabled: isModalOpen }
-  );
-  const { data: countries } = useGetQuery(
-    [`/countryWiseVisaService/visaCountry/dropDown ${searchState?.country}`],
-    '/countryWiseVisaService/visaCountry/dropDown',
-    { enabled: isModalOpen },
-    { searchText: searchState?.country }
+    '/countryWiseVisaService/visaMode/dropDown'
   );
 
-  const advanceSearchSchema = yup
-    .object({
-      inquiryNumber: yup.array().of(yup.object()).optional().nullable(),
-      country: yup.array().of(yup.object()).optional().nullable(),
-      mode: yup.number().optional().nullable(),
-      name: yup.array().of(yup.object()).optional().nullable(),
-      status: yup.array().of(yup.object()).optional().nullable(),
-      fromDate: yup.string().nullable().optional(),
-      toDate: yup.string().optional().nullable()
-    })
-    .test({
-      test: function (values) {
-        const isAnyFieldFilled = Object.entries(values).some(([key, value]) => {
-          if (Array.isArray(value)) {
-            return value.length > 0;
-          } else if (key === 'mode') {
-            return value !== null && value !== undefined;
-          } else {
-            return value !== null && value !== undefined;
-          }
-        });
-        if (!isAnyFieldFilled) {
-          return this.createError({
-            path: 'search',
-            message: 'At least one field must be filled'
-          });
-        }
-        if (isAnyFieldFilled) {
-          trigger('search');
-        }
-        if (values.fromDate && !values.toDate) {
-          return this.createError({
-            path: 'toDate',
-            message: 'To Date cannot be blank when From Date is set'
-          });
-        } else if (values.toDate && !values.fromDate) {
-          return this.createError({
-            path: 'fromDate',
-            message: 'From Date cannot be blank when To Date is set'
-          });
-        } else if (values.fromDate && values.toDate) {
-          let fromDate = formattedDate(values.fromDate);
-          let toDate = formattedDate(values.toDate);
-          if (fromDate > toDate) {
-            return this.createError({
-              path: 'fromDate',
-              message: 'From Date cannot be larger than To Date'
-            });
-          }
-        }
-        return true;
-      }
-    });
-
-  const advanceSearchDefault = {
-    inquiryNumber: null,
-    country: null,
-    mode: null,
-    name: null,
-    status: null,
+  const defaultParam = {
+    requestId: null,
+    countryName: null,
+    visaModeId: null,
+    customerName: null,
+    inquiryStatus: null,
     fromDate: null,
     toDate: null
   };
 
-  const defaultParam = {
-    isAllNull: true,
-    requestId: null,
-    country: null,
-    visaModeId: null,
-    customerName: null,
-    status: null,
-    startDate: null,
-    endDate: null
-  };
-
-  const {
-    handleSubmit,
-    control,
-    reset,
-    trigger,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(advanceSearchSchema),
-    defaultValues: advanceSearchDefault
-  });
-
   const onSubmit = (data) => {
     const params = {};
-    data?.inquiryNumber && data?.inquiryNumber?.length > 0
-      ? (params.requestId = data?.inquiryNumber?.map((item) => item?.id))
-      : (params.requestId = null);
-    data?.country && data?.country?.length > 0
-      ? (params.countryId = data?.country?.map((item) => item?.id))
-      : (params.countryId = null);
-    data?.mode ? (params.visaModeId = data?.mode) : (params.visaModeId = null);
-    data?.name && data?.name?.length > 0
-      ? (params.customerName = data?.name?.map((item) => item?.value))
-      : (params.customerName = null);
-    data?.status && data?.status?.length > 0
-      ? (params.status = data?.status?.map((item) => item?.value))
-      : (params.status = null);
-    data?.fromDate
-      ? (params.startDate = new Date(
-          moment(data?.fromDate).startOf('day').toISOString()
-        ))
-      : (params.startDate = null);
-    data?.toDate
-      ? (params.endDate = new Date(
-          moment(data?.toDate).add(1, 'days').startOf('day').toISOString()
-        ))
-      : (params.endDate = null);
-    setSearchParam(params);
+    params.requestId = data?.requestId ?? null;
+    params.customerName = data?.customerName ?? null;
+    params.countryName = data?.countryName ?? null;
+    params.visaMode =
+      modes?.find((item) => item?.id == data?.visaModeId)?.name ?? null;
+
+    params.inquiryStatus =
+      data?.inquiryStatus?.length > 0
+        ? data?.inquiryStatus?.map((item) => item?.value)
+        : null;
+
+    params.fromDate = data?.fromDate ? formatDateOnly(data.fromDate) : null;
+
+    params.toDate = data?.toDate ? formatDateOnly(data.toDate) : null;
+
     setIsSearchOn(true);
+    setSearchParam(params);
     setPage(1);
     setSize(10);
     mutate(params);
-  };
-
-  const refetchVisaInquiries = () => {
-    isSearchOn ? mutate(searchParam) : mutate(defaultParam);
-  };
-
-  useEffect(() => {
-    refetchVisaInquiries();
-  }, [page, size, isSearchOn]);
-  const resetForm = () => {
-    setPage(1);
-    setSize(10);
-    reset(advanceSearchDefault);
-    setIsSearchOn(false);
   };
 
   //decline mutate
@@ -373,6 +242,9 @@ const VisaInquiryList = () => {
     columnHelper.accessor('noOfTravellers', {
       header: () => <span>No Of Travellers</span>
     }),
+    columnHelper.accessor('platformType', {
+      header: () => <span>Platform Type</span>
+    }),
     columnHelper.accessor('remarks', {
       header: () => <span>Remarks</span>,
       // cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
@@ -455,48 +327,76 @@ const VisaInquiryList = () => {
     })
   ];
 
+  const advanceSearchFields = [
+    {
+      name: 'requestId',
+      label: 'Request ID',
+      type: 'input'
+    },
+    {
+      name: 'visaModeId',
+      label: 'Visa Mode',
+      type: 'select',
+      options: modes
+    },
+    {
+      name: 'countryName',
+      label: 'Country',
+      type: 'input'
+    },
+    {
+      name: 'inquiryStatus',
+      label: 'Inquiry Status',
+      options: VisaInquiryStatuses,
+      type: 'select',
+      fieldProps: {
+        isMultiSelect: true
+      }
+    },
+    {
+      name: 'customerName',
+      label: 'Booking Customer Name',
+      type: 'input'
+    },
+
+    {
+      name: 'fromDate',
+      label: 'From Date (Inquiry Date)',
+      type: 'date'
+    },
+    {
+      name: 'toDate',
+      label: 'To Date (Inquiry Date)',
+      type: 'date'
+    }
+  ];
+
+  const refetchVisaInquiries = () => {
+    isSearchOn ? mutate(searchParam) : mutate(defaultParam);
+  };
+
+  useEffect(() => {
+    refetchVisaInquiries();
+  }, [page, size]);
+
   return (
     <Fragment>
-      {isModalOpen && (
-        <VisaInquirySearchComponent
-          isModalOpen={isModalOpen}
-          setIsModalOpen={setIsModalOpen}
-          setSearchState={setSearchState}
-          // inquiryNumbers={inquiryNumbers}
-          // contactNames={contactNames}
-          modes={modes}
-          countries={countries}
-          control={control}
-          resetForm={resetForm}
-          handleSubmit={handleSubmit}
-          onSubmit={onSubmit}
-          errors={errors}
-        />
-      )}
-
       <PageTitle
         activeMenu="Visa Inquiry List"
         motherMenu="Visa Service"
         pageContent="Visa Inquiry List"
       />
 
-      <div className="d-flex justify-content-end mb-4">
-        <Button
-          variant="outline-secondary"
-          type="button"
-          onClick={() => setIsModalOpen(true)}>
-          <i className="fa fa-filter"></i>
-        </Button>
-      </div>
-      {!visaInquiriesLoading && (
-        <CustomTable
-          isLoading={visaInquiriesLoading}
-          columns={columnsData}
-          data={allVisaInquiries?.data?.content}
-          title="Visa Inquiry List"
-          serverPagination
-        />
-      )}
+      <CustomTable
+        isLoading={visaInquiriesLoading}
+        columns={columnsData}
+        serverPagination
+        fieldArray={advanceSearchFields}
+        onSearch={onSubmit}
+        data={allVisaInquiries?.data?.content}
+        title="Visa Inquiry List"
+      />
+
       <RemarksModal
         setShowModal={setShowModal}
         showModal={showModal}
@@ -507,3 +407,4 @@ const VisaInquiryList = () => {
 };
 
 export default VisaInquiryList;
+

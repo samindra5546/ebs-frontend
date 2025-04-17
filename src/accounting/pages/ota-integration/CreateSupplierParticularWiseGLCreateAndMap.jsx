@@ -19,6 +19,7 @@ import {
   notifySuccess,
   notifyWarning
 } from '../../../flight/components/SharedLayouts/Toaster';
+import { ParticularType } from '../../utils/constants';
 
 const TableBody = ({
   dataList,
@@ -41,7 +42,10 @@ const TableBody = ({
     console.log(rowIndex);
     console.log(rows?.[rowIndex]?.[item?.id]?.length);
 
-    if (item?.chartOfAccountAndParticularMaps?.length > 0 || rows?.[rowIndex]?.[item?.id]?.length) {
+    if (
+      item?.chartOfAccountAndParticularMaps?.length > 0 ||
+      rows?.[rowIndex]?.[item?.id]?.length
+    ) {
       notifyWarning('Multiple mapping not allowed!');
       return;
     }
@@ -673,13 +677,6 @@ function CreateSupplierParticularWiseGLCreateAndMap() {
                     </div>
 
                     <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        className="mt-2"
-                        disabled={isLoading}>
-                        {FORM_TEXTS.SUBMIT}
-                      </Button>
                       <button
                         type="button"
                         className="btn btn-danger mt-2"
@@ -687,6 +684,13 @@ function CreateSupplierParticularWiseGLCreateAndMap() {
                         disabled={isLoading}>
                         {FORM_TEXTS.CLEAR}
                       </button>
+                      <Button
+                        type="submit"
+                        variant="primary"
+                        className="mt-2"
+                        disabled={isLoading}>
+                        {FORM_TEXTS.SUBMIT}
+                      </Button>
                     </div>
                   </form>
 
@@ -757,11 +761,11 @@ const tabList = [
   //   { id: 7, code: B2B_APP, name: 'Sub Ledger For B2B Applications' }
 ];
 
-const ParticularType = {
-  Common: 1,
-  Supplier: 2,
-  NonSupplier: 3
-};
+// const ParticularType = {
+//   Common: 1,
+//   Supplier: 2,
+//   NonSupplier: 3
+// };
 
 const isDefaultOptions = [
   { name: 'Yes', value: 'Yes' },

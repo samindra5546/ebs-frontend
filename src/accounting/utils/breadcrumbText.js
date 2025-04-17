@@ -16,6 +16,10 @@ export const BREADCRUMB_TEXT = {
     CURRENCY_LIST_TXT: 'Currency List',
     CURRENCY_CREATE_TXT: 'Currency / Create',
 
+    PERIOD_TXT: 'Period',
+    PERIOD_LIST_TXT: 'Period List',
+    PERIOD_CREATE_TXT: 'Period / Create',
+
     CURRENCY_RATE_TXT: 'Currency Rate',
     CURRENCY_RATE_LIST_TXT: 'Currency Rate List',
     CURRENCY_RATE_CREATE_TXT: 'Currency Rate / Create',
@@ -46,8 +50,14 @@ export const BREADCRUMB_TEXT = {
     WEEKEND_LIST_TXT: 'Weekend List',
     WEEKEND_CREATE_TXT: 'Weekend / Create',
 
-    MOTHER_MENU: 'User Branch',
-    USER_BRANCH_LIST: 'User Branch List'
+    USER_BRANCH: 'User Branch',
+    USER_BRANCH_LIST: 'User Branch List',
+
+    CONSUMER_USER_MENU: 'API Consumer - User',
+    CONSUMER_USER_LIST: 'Consumer With User List',
+
+    GEN_MENU: 'Generic Entry',
+    GEN_MENU_LIST: 'Table List'
   },
 
   // ota integration
@@ -92,15 +102,36 @@ export const BREADCRUMB_TEXT = {
 
     CASHFLOW_TXT: 'Cash Flow Statement Report',
     CASHFLOW_PREVIEW_TXT: 'Cash Flow Statement Report Preview',
+
     FINANCE_TXT: 'Financial Statement Report',
     FINANCE_PREVIEW_TXT: 'Financial Statement Report Preview',
-    LEDGER_TXT: 'Ledger Report',
-    LEDGER_SUM_TXT: 'Ledger Summary Report',
-    LEDGER_PREVIEW_TXT: 'Ledger Report Preview',
+
+    LEDGER_TXT: 'General Ledger Report',
+    LEDGER_SUM_TXT: 'GL Summary Report',
+    LEDGER_PREVIEW_TXT: 'GL Report Preview',
+
     TRANSACTION_TXT: 'Transaction Report',
     TRANSACTION_PREVIEW_TXT: 'Transaction Report Preview',
+
     TRAILBALANCE_TXT: 'Trial Balance Report',
-    TRAILBALANCE_PREVIEW_TXT: 'Trial Balance Report Preview'
+    TRAILBALANCE_PREVIEW_TXT: 'Trial Balance Report Preview',
+
+    CUST_LEDGER_TXT: 'Customer Ledger Report',
+    CUST_LEDGER_FILTER_TXT: 'Customer Ledger Report Filters',
+    CUST_LEDGER_PREVIEW_TXT: 'Customer Ledger Report Preview',
+
+    SUP_LEDGER_TXT: 'Supplier Ledger Report',
+    SUP_LEDGER_FILTER_TXT: 'Supplier Ledger Report Filters',
+    SUP_LEDGER_PREVIEW_TXT: 'Supplier Ledger Report Preview',
+
+    BANK_LEDGER_TXT: 'Bank Ledger Report',
+    BANK_LEDGER_FILTER_TXT: 'Bank Ledger Report Filters',
+    BANK_LEDGER_PREVIEW_TXT: 'Bank Ledger Report Preview',
+
+    INCOME_STMT_TXT: 'Income Statement',
+    BAL_SHEET_TXT: 'Balance Sheet',
+    SUPPLIER_BAL_TXT: 'Supplier Balance',
+    CUSTOMER_BAL_TXT: 'Customer Balance'
   },
 
   //GL Module
@@ -144,12 +175,13 @@ export const BREADCRUMB_TEXT = {
     DAY_OC_LIST_TXT: 'Day Open Close List',
     DAY_OC_CREATE_TXT: 'Day Open Close / Create',
 
-    FISCAL_TXT: 'Fiscal Year Close'
+    FISCAL_TXT: 'Fiscal Year Close',
+    FISCAL_TXT_REOPEN: 'Fiscal Year Reopen'
   },
 
   //cheque management
   chequeManagement: {
-    MOTHER_MENU: 'Cheque Management',
+    MOTHER_MENU: 'Bank',
 
     BANK_INFO: 'Bank Info',
     BANK_LIST: 'Bank List',
@@ -164,7 +196,13 @@ export const BREADCRUMB_TEXT = {
     CHEQUE_LIST: 'Cheque Queue List',
 
     BANK_MODIFY_CREATE: 'Create',
-    BANK_MODIFY_UPDATE: 'Update'
+    BANK_MODIFY_UPDATE: 'Update',
+
+    GATEWAY_ACCOUNT: 'Gateway Account Map',
+    GATEWAY_ACCOUNT_LIST: 'Gateway Bank Account Map List',
+
+    PAYMENT_GATEWAY: 'Payment Gateway',
+    PAYMENT_GATEWAY_LIST: 'Payment Gateway List'
   }
 };
 

@@ -1,47 +1,42 @@
-import { yupResolver } from '@hookform/resolvers/yup';
-import moment from 'moment';
 import React, { Fragment, useEffect, useState } from 'react';
-import { Button, Tab, Tabs } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { Tab, Tabs } from 'react-bootstrap';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import * as yup from 'yup';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import {
-  useGetQuery,
   usePatchMutation,
   usePostMutation
 } from '../../../shared/api/Mutations';
+import CustomModal from '../../../shared/components/CustomModal';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   BookingAction,
   DeclineAction,
   ResponseAction,
-  WithToolTip,
+  TableCellLargeText,
   ViewAction,
-  TableCellLargeText
+  WithToolTip
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
-import { formattedDate } from '../../../shared/utils/dateFormatter';
 import { declineConfirmation } from '../../../shared/utils/swal';
-import { PACKAGE_BOOKING } from '../../constants/constants';
+import {
+  dateFormatter,
+  formatDateOnly
+} from '../../../utilities/dateFormatter';
+import { InquiryStatuses, PACKAGE_BOOKING } from '../../constants/constants';
 import {
   actionableStatusMapping,
   customerTypeMapping,
   statusMapping
 } from '../common/CommonTypes';
-import { AdvanceSearchComponentForInquiry } from '../tour-inquiry/AdvanceSearchComponentForInquiry';
-import CustomModal from '../../../shared/components/CustomModal';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
 
   const [tourPackageInquiryId, setTourPackageInquiryId] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(false);
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -54,18 +49,8 @@ const TourPackageInquiryListComponent = () => {
     setSize,
     setPagination
   } = useUrlPagination();
-  const [searchState, setSearchState] = useState({
-    inquiryId: '',
-    bookingNumber: '',
-    name: '',
-    mobile: '',
-    package: '',
-    location: '',
-    inquiryStatus: ''
-  });
 
   const defaultParam = {
-    isAllNull: true,
     inquiryId: null,
     inquiryLocation: null,
     mobileNumber: null,
@@ -74,142 +59,6 @@ const TourPackageInquiryListComponent = () => {
     status: null,
     startDate: null,
     endDate: null
-  };
-
-  const { data: inquiryNumbers } = useGetQuery(
-    [searchState?.inquiryId, hajjUmrahPackage],
-    `tourInquiries/inquiryNumbers/dropDown`,
-    { enabled: isModalOpen },
-    {
-      inquiryNumber: searchState?.inquiryId,
-      inquiryType: 2,
-      isHajjUmrah: hajjUmrahPackage
-    }
-  );
-
-  const { data: locations } = useGetQuery(
-    [searchState?.location, hajjUmrahPackage],
-    `tourInquiries/inquiryLocations/dropDown`,
-    {
-      enabled: isModalOpen,
-      select: (res) => res.map((item) => ({ label: item, value: item }))
-    },
-    { inquiryLocation: searchState?.location, isHajjUmrah: hajjUmrahPackage }
-  );
-
-  const { data: names } = useGetQuery(
-    [searchState?.name, hajjUmrahPackage],
-    `tourInquiries/names/dropDown`,
-    {
-      enabled: isModalOpen,
-      select: (res) => res.map((item) => ({ label: item, value: item }))
-    },
-    { name: searchState?.name, inquiryType: 2, isHajjUmrah: hajjUmrahPackage }
-  );
-
-  const { data: mobileNumbers } = useGetQuery(
-    [searchState?.mobile, hajjUmrahPackage],
-    `tourInquiries/mobileNumbers/dropDown`,
-    {
-      enabled: isModalOpen,
-      select: (res) => res.map((item) => ({ label: item, value: item }))
-    },
-    {
-      mobileNumber: searchState?.mobile,
-      inquiryType: 2,
-      isHajjUmrah: hajjUmrahPackage
-    }
-  );
-
-  const { data: packageNames } = useGetQuery(
-    [searchState?.package, hajjUmrahPackage],
-    `tourPackages/packageNames/DropDown`,
-    { enabled: isModalOpen },
-    {
-      packageName: searchState?.package,
-      isHajjUmrah: hajjUmrahPackage
-    }
-  );
-
-  const advanceSearchSchema = yup
-    .object({
-      inquiryNumber: yup.array().of(yup.object()).optional().nullable(),
-      location: yup.array().of(yup.object()).optional().nullable(),
-      mobile: yup.array().of(yup.object()).optional().nullable(),
-      name: yup.array().of(yup.object()).optional().nullable(),
-      package: yup.array().of(yup.object()).optional().nullable(),
-      status: yup.array().of(yup.object()).optional().nullable(),
-      fromDate: yup.string().nullable().optional(),
-      toDate: yup.string().optional().nullable()
-    })
-    .test({
-      test: function (values, schema) {
-        const nonNullFields = Object.values(values).filter((value) => {
-          return (
-            value !== null &&
-            value !== undefined &&
-            Array.isArray(value) &&
-            value.length !== 0
-          );
-        });
-        if (values.fromDate && !values.toDate) {
-          return schema.createError({
-            path: 'toDate',
-            message: `'To Date' cannot be blank when 'From Date' is set`
-          });
-        } else if (values.toDate && !values.fromDate) {
-          if (!values.fromDate) {
-            return schema.createError({
-              path: 'fromDate',
-              message: `'From Date' cannot be blank when 'To Date' is set`
-            });
-          }
-        } else if (values.fromDate && values.toDate) {
-          let fromDate = formattedDate(values.fromDate);
-          let toDate = formattedDate(values.toDate);
-          if (fromDate > toDate) {
-            return schema.createError({
-              path: 'fromDate',
-              message: `'From Date' cannot be larger than 'To Date'`
-            });
-          }
-        } else if (nonNullFields.length === 0) {
-          return schema.createError({
-            path: 'search',
-            message: 'At least one field must be filled'
-          });
-        }
-        return true;
-      }
-    });
-
-  const advanceSearchDefault = {
-    inquiryNumber: null,
-    location: null,
-    mobile: null,
-    name: null,
-    package: null,
-    status: null,
-    fromDate: null,
-    toDate: null
-  };
-
-  const {
-    handleSubmit,
-    control,
-    reset,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(advanceSearchSchema),
-    defaultValues: advanceSearchDefault
-  });
-
-  const resetForm = () => {
-    reset(advanceSearchDefault);
-    setPage(1);
-    setSize(10);
-    setIsSearchOn(false);
   };
 
   const {
@@ -224,9 +73,6 @@ const TourPackageInquiryListComponent = () => {
         if (data?.data) {
           const { content, ...rest } = data.data;
           setPagination(rest);
-          if (isSearchOn) {
-            setIsModalOpen(false);
-          }
         }
       }
     },
@@ -242,34 +88,15 @@ const TourPackageInquiryListComponent = () => {
   //TODO:: change dateTime to date only
   const onSubmit = (data) => {
     const params = {};
-    data?.inquiryNumber && data?.inquiryNumber?.length > 0
-      ? (params.inquiryId = data?.inquiryNumber?.map((item) => item?.id))
-      : (params.inquiryId = null);
-    data?.location && data?.location?.length > 0
-      ? (params.inquiryLocation = data?.location?.map((item) => item?.value))
-      : (params.inquiryLocation = null);
-    data?.mobile && data?.mobile?.length > 0
-      ? (params.mobileNumber = data?.mobile?.map((item) => item?.value))
-      : (params.mobileNumber = null);
-    data?.name && data?.name?.length > 0
-      ? (params.name = data?.name?.map((item) => item?.value))
-      : (params.name = null);
-    data?.package && data?.package?.length > 0
-      ? (params.packageId = data?.package?.map((item) => item?.id))
-      : (params.packageId = null);
-    data?.status && data?.status?.length > 0
-      ? (params.status = data?.status?.map((item) => item?.value))
-      : (params.status = null);
-    data?.fromDate
-      ? (params.startDate = new Date(
-          moment(data?.fromDate).startOf('days').toISOString()
-        ))
-      : (params.startDate = null);
-    data?.toDate
-      ? (params.endDate = new Date(
-          moment(data?.toDate).add(1, 'days').startOf('day').toISOString()
-        ))
-      : (params.endDate = null);
+    params.inquiryId = data?.inquiryId ?? null;
+    params.location = data?.inquiryLocation ?? null;
+    params.phone = data?.mobileNumber ?? null;
+    params.name = data?.customerName ?? null;
+    params.holidayName = data?.packageName ?? null;
+    params.status =
+      data?.status?.length > 0 ? data.status.map((item) => item?.value) : null;
+    params.startDate = data?.startDate ? formatDateOnly(data.startDate) : null;
+    params.endDate = data?.endDate ? formatDateOnly(data.endDate) : null;
     setIsSearchOn(true);
     setSearchParam(params);
     setPage(1);
@@ -282,7 +109,7 @@ const TourPackageInquiryListComponent = () => {
   };
   useEffect(() => {
     refetchTourPackageInquiryList();
-  }, [page, size, isSearchOn, hajjUmrahPackage]);
+  }, [page, size, hajjUmrahPackage]);
 
   // decline mutate
   const {
@@ -294,7 +121,7 @@ const TourPackageInquiryListComponent = () => {
         'Declined!',
         hajjUmrahPackage
           ? 'Hajj Package Inquiry has been declined '
-          : 'Tour Package Inquiry has been declined',
+          : 'Holiday Package Inquiry has been declined',
         'success'
       );
       refetchTourPackageInquiryList();
@@ -424,10 +251,16 @@ const TourPackageInquiryListComponent = () => {
         );
       }
     },
-
+    {
+      key: 'platformType',
+      header: () => <span>Platform type</span>,
+      cell: ({ row }) => {
+        return <div className="">{row.original.platformType}</div>;
+      }
+    },
     {
       id: 'tourCode',
-      header: () => <span>Tour Code</span>,
+      header: () => <span>Holiday Code</span>,
       accessorFn: (row) => `${row?.tourCode} `,
       cell: ({ row }) => {
         return <div>{row.original.tourCode}</div>;
@@ -526,6 +359,53 @@ const TourPackageInquiryListComponent = () => {
     state && handleHajjUmrahMode(state.isHajj);
   }, []);
 
+  const advanceSearchFields = [
+    {
+      name: 'inquiryId',
+      label: 'Inquiry ID',
+      type: 'input'
+    },
+    {
+      name: 'inquiryLocation',
+      label: 'Inquiry Location',
+      type: 'input'
+    },
+    {
+      name: 'customerName',
+      label: 'Customer Name',
+      type: 'input'
+    },
+    {
+      name: 'status',
+      label: 'InquiryStatus',
+      options: InquiryStatuses,
+      type: 'select',
+      fieldProps: {
+        isMultiSelect: true
+      }
+    },
+    {
+      name: 'packageName',
+      label: 'Package Name',
+      type: 'input'
+    },
+    {
+      name: 'startDate',
+      label: 'From Date (Inquiry Date)',
+      type: 'date'
+    },
+    {
+      name: 'endDate',
+      label: 'To Date (Inquiry Date)',
+      type: 'date'
+    },
+    {
+      name: 'mobileNumber',
+      label: 'Mobile Number',
+      type: 'input'
+    }
+  ];
+
   return (
     <Fragment>
       <CustomModal
@@ -538,64 +418,19 @@ const TourPackageInquiryListComponent = () => {
       </CustomModal>
       <PageTitle
         activeMenu={
-          !hajjUmrahPackage ? `Tour Package Inquiry` : `Hajj Package Inquiry`
+          !hajjUmrahPackage ? `Holiday Package Inquiry` : `Hajj Package Inquiry`
         }
         motherMenu="Dashboard"
         pageContent={
-          !hajjUmrahPackage ? `Tour Package Inquiry` : `Hajj Package Inquiry`
+          !hajjUmrahPackage ? `Holiday Package Inquiry` : `Hajj Package Inquiry`
         }
       />
-      {/* <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-body">
-              <div className="mb-2">
-                <input
-                  id="tour"
-                  className="mt-2"
-                  type="radio"
-                  name="isHajjOrUmrah"
-                  value={false}
-                  onChange={() => handleHajjUmrahMood(false)}
-                  checked={!hajjUmrahPackage}
-                  style={{ height: '20px', width: '20px' }}
-                />
-                <label htmlFor="tour" className="ms-2 me-3">
-                  <span style={{ fontSize: '18px' }}>Tour Package</span>
-                </label>
-
-                <input
-                  id="hajj"
-                  className="mt-2"
-                  type="radio"
-                  name="isHajjOrUmrah"
-                  value={true}
-                  onChange={() => handleHajjUmrahMood(true)}
-                  checked={hajjUmrahPackage}
-                  style={{ height: '20px', width: '20px' }}
-                />
-                <label htmlFor="hajj" className="ms-2">
-                  <span style={{ fontSize: '18px' }}>Hajj Package</span>
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div> */}
-      <div className="d-flex justify-content-end mb-4">
-        <Button
-          variant="outline-secondary"
-          type="button"
-          onClick={() => setIsModalOpen(true)}>
-          <i className="fa fa-filter"></i>
-        </Button>
-      </div>
 
       <Tabs
         onSelect={(eventKey) => handleHajjUmrahMode(eventKey === 'hajj')}
         activeKey={hajjUmrahPackage ? 'hajj' : 'tour'}
         className="custom-tab border-0 ps-2">
-        <Tab title="Tour Package" eventKey="tour"></Tab>
+        <Tab title="Holiday Package" eventKey="tour"></Tab>
         <Tab title="Hajj Package" eventKey="hajj"></Tab>
       </Tabs>
 
@@ -604,30 +439,14 @@ const TourPackageInquiryListComponent = () => {
           isLoading={tourPackageInquiriesLoading}
           columns={tourPackageInquiryColumn}
           data={tourPackageInquiries?.data?.content}
+          fieldArray={advanceSearchFields}
+          onSearch={onSubmit}
           title={
             hajjUmrahPackage
               ? 'Hajj Package Inquiry List'
-              : 'Tour Package Inquiry List'
+              : 'Holiday Package Inquiry List'
           }
-          serverPagination={true}
-        />
-
-        <AdvanceSearchComponentForInquiry
-          isModalOpen={isModalOpen}
-          setIsModalOpen={setIsModalOpen}
-          setSearchState={setSearchState}
-          isTour={true}
-          isHajj={hajjUmrahPackage}
-          packageNames={packageNames}
-          inquiryNumbers={inquiryNumbers}
-          inquiryLocations={locations}
-          customerNames={names}
-          contactNumbers={mobileNumbers}
-          control={control}
-          resetForm={resetForm}
-          handleSubmit={handleSubmit}
-          onSubmit={onSubmit}
-          errors={errors}
+          serverPagination
         />
       </div>
     </Fragment>
@@ -635,3 +454,4 @@ const TourPackageInquiryListComponent = () => {
 };
 
 export default TourPackageInquiryListComponent;
+

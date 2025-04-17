@@ -1,14 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import TransactionReportModal from './TransactionReportModal';
-import {
-  dateFormatterUTC
-  // formatDateWithTime12H
-} from '../../../../utilities/dateFormatter';
+import General from '../../../pages/reports/Details/General';
+import { dateFormatterUTC } from '../../../../utilities/dateFormatter';
 import { FaEye } from 'react-icons/fa';
-// import CommonTable from '../../common/CommonTable';
+
 import amountFormatter from '../../../utils/other-text';
 import SortingCommonTable from '../../common/SortingCommonTable';
-// import formatDate from '../../../utils/formatDate';
 
 const TransactionReportsTable = ({
   data,
@@ -34,25 +30,40 @@ const TransactionReportsTable = ({
         enableSorting: false
       },
       {
-        header: 'Account Name',
-        accessorKey: 'accountName',
+        header: 'Document Number',
+        accessorKey: 'documentNumber',
         enableSorting: true
       },
       {
-        header: 'Voucher Type',
+        header: 'Document Type',
         accessorKey: 'voucherCategoryName'
       },
       {
-        header: 'Clearing Date',
-        accessorKey: 'clearingDate',
-        cell: ({ getValue }) => <>{dateFormatterUTC(getValue())}</>,
+        header: 'Booking Code',
+        accessorKey: 'bookingCode',
         enableSorting: true
       },
       {
-        header: 'TXN No',
-        accessorKey: 'transactionNo',
+        header: 'Reference Code',
+        accessorKey: 'referenceCode',
         enableSorting: true
       },
+      {
+        header: 'Gateway Tracking ID',
+        accessorKey: 'paymentGatewayTrackingId',
+        enableSorting: true
+      },
+      {
+        header: 'Document Date',
+        accessorKey: 'transDate',
+        cell: ({ getValue }) => <>{dateFormatterUTC(getValue())}</>,
+        enableSorting: true
+      },
+      // {
+      //   header: 'TXN No',
+      //   accessorKey: 'transactionNo',
+      //   enableSorting: true
+      // },
       {
         header: 'Debit Amount',
         id: 'debitAmount',
@@ -65,6 +76,11 @@ const TransactionReportsTable = ({
         id: 'creditAmount',
         accessorKey: 'total',
         cell: ({ getValue }) => amountFormatter(getValue() || ''),
+        enableSorting: false
+      },
+      {
+        header: 'Data Source',
+        accessorKey: 'dataSourceName',
         enableSorting: false
       }
     ],
@@ -172,7 +188,7 @@ const TransactionReportsTable = ({
 
   const tableactionIcons = [
     {
-      icon: <FaEye color="white" size={16} />, // Edit icon
+      icon: <FaEye color="white" size={16} />,
       handler: (item) => {
         setTransactionId(item?.id);
         setStatus(item?.postingStatus ? 'pv' : 'uv');
@@ -210,11 +226,11 @@ const TransactionReportsTable = ({
         />
       </div>
       {!!transactionId && (
-        <TransactionReportModal
+        <General
           show={show}
           handleClose={handleClose}
           id={transactionId}
-          status={status}
+          status={'both'}
         />
       )}
     </>

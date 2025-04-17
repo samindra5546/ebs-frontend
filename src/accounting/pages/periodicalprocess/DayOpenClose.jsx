@@ -3,7 +3,8 @@ import { RiCheckboxCircleFill, RiCloseCircleFill } from 'react-icons/ri';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   formatDatewithMonth,
-  formatDatewithTime
+  formatDatewithTime,
+  formatDateWithTime12H
 } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -27,7 +28,7 @@ const headings = [
     key: 'branchName'
   },
   {
-    label: 'Transaction Date',
+    label: 'Document Date',
     className: 'w-25',
     key: 'transDate',
     render: (value) => {
@@ -42,7 +43,7 @@ const headings = [
     key: 'modifiedDate',
     render: (value) => {
       if (value) {
-        return formatDatewithTime(value);
+        return formatDateWithTime12H(value);
       }
     }
   },

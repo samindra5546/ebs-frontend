@@ -1,3 +1,5 @@
+// TODO - delete this component
+
 import React from 'react';
 import { Controller } from 'react-hook-form';
 import { toast } from 'react-toastify';
@@ -100,3 +102,4 @@ function PackageImageTableRows({
 }
 
 export default PackageImageTableRows;
+

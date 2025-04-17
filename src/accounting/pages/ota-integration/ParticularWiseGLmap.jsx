@@ -26,6 +26,7 @@ import AccReactSelectInputController from '../../components/common/FormControlle
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { postingKeyTypes } from '../../utils/constants';
 
 const ParticularWiseGLmap = () => {
   const {
@@ -129,20 +130,12 @@ const ParticularWiseGLmap = () => {
 
   const { data: voucherDropDown } = useGET(API.DROPDOWN_VOUCHER_PARTICULAR);
 
-  const ParticularTypeOptions = [
-    {
-      name: 'Common',
-      id: '1'
-    },
-    {
-      name: 'Supplier',
-      id: '2'
-    },
-    {
-      name: 'NonSupplier',
-      id: '3'
-    }
-  ];
+  const ParticularTypeOptions = Object.entries(postingKeyTypes).map(
+    ([name, id]) => ({
+      name,
+      id
+    })
+  );
 
   const VoucherTypeOptions =
     voucherDropDown?.data?.map((item) => ({
@@ -271,9 +264,9 @@ const ParticularWiseGLmap = () => {
       key: 'parentAccType'
     },
     { label: 'Sub Ledger Number', className: '', key: 'accountNo' },
-    { label: 'Sub Ledger Name', className: '', key: 'accName' },
+    { label: 'Sub Ledger Name', className: '', key: 'accName' }
     // { label: 'Sub GL Type', className: '', key: 'accType' },
-    { label: 'Supplier', className: '', key: 'supplierName' }
+    // { label: 'Supplier', className: '', key: 'supplierName' }
   ];
 
   //actions

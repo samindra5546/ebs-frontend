@@ -10,10 +10,15 @@ import {
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
+import {
+  CustomCheck,
+  CustomConfirmationCheck,
+  CustomSelect
+} from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
+import FormLabel from '../../../shared/components/FormLabel';
 
 export const PackageTag = () => {
   const { state } = useLocation();
@@ -142,9 +147,6 @@ export const PackageTag = () => {
     defaultValues: initialState
   });
 
-  const activeStatus = watch('isActive');
-  const hajjUmrahStatus = watch('isApplicableForHajjUmrah');
-
   const onSubmit = (data) => {
     if (packageTagId) {
       packageTagUpdateMutate({
@@ -261,41 +263,40 @@ export const PackageTag = () => {
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label pe-none"
-                          htmlFor="tagIdentifierId">
-                          Tag Identifier
-                        </label>
+                        <div className="col-lg-4">
+                          <FormLabel
+                            xl
+                            title="Tag Identifier"
+                            id="tagIdentifierId"
+                          />
+                        </div>
                         <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            defaultValue=""
-                            {...register('tagIdentifierId')}>
-                            <option value="">--Select--</option>
-                            {tagIdentifierList?.map((item) => (
-                              <option key={item.id} value={item.id}>
-                                {item.name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.tagIdentifierId?.message}
-                            </p>
-                          )}
+                          <CustomSelect
+                            hideLabel
+                            name="tagIdentifierId"
+                            control={control}
+                            isClearable={true}
+                            options={tagIdentifierList?.map((item) => ({
+                              label: item?.name,
+                              value: item?.id
+                            }))}
+                          />
                         </div>
                       </div>
                     </div>
                   </div>
                   <div className="row">
                     <div className="col-lg-6">
-                      <div className=" form-group mb-3 row">
-                        <label
-                          className="col-lg-8 col-form-label"
-                          htmlFor="val-colorCode pe-none">
-                          Color Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
+                      <div className="form-group mb-3 row">
+                        <div className="col-lg-8">
+                          <FormLabel
+                            xl
+                            title="Color Code"
+                            id="val-colorCode"
+                            required
+                          />
+                        </div>
+
                         <div className="col-lg-4">
                           <input
                             type="color"
@@ -315,12 +316,14 @@ export const PackageTag = () => {
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-8 col-form-label pe-none"
-                          htmlFor="val-textColorCode">
-                          Text Color Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
+                        <div className="col-lg-8">
+                          <FormLabel
+                            xl
+                            title="Text Color Code"
+                            id="val-textColorCode"
+                            required
+                          />
+                        </div>
                         <div className="col-lg-4">
                           <input
                             type="color"
@@ -360,41 +363,33 @@ export const PackageTag = () => {
                     </div>
                     <div className="row">
                       <div className="form-group mb-3 row align-items-center">
-                        <label
-                          className="col-lg-4 col-form-label pe-none"
-                          htmlFor="val-hajjUmrah">
-                          Is Hajj/Umrah
-                        </label>
-                        <div className="col-lg-6 mx-lg-3">
-                          <div className="form-check form-switch">
-                            <input
-                              id="val-hajjUmrah"
-                              className="form-check-input"
-                              role="switch"
-                              type="checkbox"
-                              {...register('isApplicableForHajjUmrah')}
-                              disabled={!!packageTagId}
-                            />
-                            <label
-                              htmlFor="val-hajjUmrah"
-                              className="form-check-label">
-                              {hajjUmrahStatus === true ? `Yes` : `No`}
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isApplicableForHajjUmrah?.message}
-                            </p>
-                          )}
+                        <div className="col-lg-4 col-form-label">
+                          <FormLabel
+                            xl
+                            title="Is Hajj/Umrah"
+                            id="val-hajjUmrah"
+                          />
+                        </div>
+                        <div className="col-lg-6 mx-4">
+                          <CustomCheck
+                            control={control}
+                            name="isApplicableForHajjUmrah"
+                            disabled={!!packageTagId}
+                            type="switch"
+                            options={[
+                              { label: 'No', value: false },
+                              { label: 'Yes', value: true }
+                            ]}
+                            hideLabel={true}
+                            isSwitchSingleItem
+                          />
                         </div>
                       </div>
                       <div className="form-group mb-3 row align-items-center">
-                        <label
-                          className="col-lg-4 col-form-label pe-none"
-                          htmlFor="val-isActive">
-                          Status
-                        </label>
-                        <div className="col-lg-6 mx-lg-3">
+                        <div className="col-lg-4 col-form-label">
+                          <FormLabel xl title="Status" id="val-isActive" />
+                        </div>
+                        <div className="col-lg-6 mx-4">
                           <CustomConfirmationCheck
                             name="isActive"
                             type="switch"

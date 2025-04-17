@@ -43,7 +43,8 @@ const CommonTable = ({
   children,
   isActionSticky = false,
   checkPermission = false,
-  hasScrollAnimation = true
+  hasScrollAnimation = true,
+  showTopRow = null
 }) => {
   const stickyCSS = {
     position: 'sticky',
@@ -56,9 +57,15 @@ const CommonTable = ({
       <Table
         responsive
         className="primary-table-bordered table-bordered table-hover">
+        {showTopRow && <tbody>{showTopRow}</tbody>}
         <thead className="thead-primary">
           <tr>
-            <th>SL</th>
+            <th
+              style={{
+                width: `${(data?.data?.length ?? 1).toString().length * 10}px`
+              }}>
+              SL
+            </th>
             {headings?.map((heading, index) => (
               <th
                 key={index}
@@ -73,7 +80,7 @@ const CommonTable = ({
                 scope="col"
                 className="text-center sticky-col-right"
                 style={{
-                  width: '5%',
+                  width: `${actionIcons.length * 50}px`,
                   ...(isActionSticky ? { ...stickyCSS } : {})
                 }}>
                 Action
@@ -94,7 +101,15 @@ const CommonTable = ({
                   <tr key={index}>
                     <td>{(page - 1) * size + index + 1}</td>
                     {headings?.map((heading, colIndex) => (
-                      <td key={colIndex} className={heading.className}>
+                      <td
+                        key={colIndex}
+                        className={heading.className}
+                        style={{
+                          // maxWidth: '150px', // Set your desired width
+                          // wordWrap: 'break-word', // Allows long words to wrap
+                          // whiteSpace: 'normal', // Ensures content can wrap
+                          ...heading.style // Retain any other styles passed
+                        }}>
                         {heading.render
                           ? heading.render(item[heading.key], item)
                           : item[heading.key]}
@@ -162,6 +177,8 @@ const CommonTable = ({
               <option value={20}>20</option>
               <option value={50}>50</option>
               <option value={100}>100</option>
+              <option value={500}>500</option>
+              <option value={1000}>1000</option>
             </select>
           </div>
           <ReactPagination

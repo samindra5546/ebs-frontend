@@ -124,16 +124,6 @@ const VisaPackageReport = () => {
         }
       }
     );
-  // Details Report Excel download
-  const {
-    mutate: detailReportExcelMutate,
-    isLoading: detailReportExcelLoading
-  } = usePostFileMutation(`/visaReport/visaBookingDetailsReportExcel`);
-  // Summary Report Excel Download
-  const {
-    mutate: summaryReportExcelMutate,
-    isLoading: summaryReportExcelLoading
-  } = usePostFileMutation(`/visaReport/visaBookingSummaryReportExcel`);
 
   const formattedDate = (date) => {
     // Get the time zone offset in minutes
@@ -145,6 +135,18 @@ const VisaPackageReport = () => {
     // Format the adjusted date
     return adjustedDate.format('YYYY-MM-DD');
   };
+
+  // Details Report Excel download
+  const {
+    mutate: detailReportExcelMutate,
+    isLoading: detailReportExcelLoading
+  } = usePostFileMutation(`/visaReport/visaBookingDetailsReportExcel`);
+  // Summary Report Excel Download
+  const {
+    mutate: summaryReportExcelMutate,
+    isLoading: summaryReportExcelLoading
+  } = usePostFileMutation(`/visaReport/visaBookingSummaryReportExcel`);
+
   // Calculate min and max based on selected dates
   const minFromDate = toDate
     ? moment(toDate).subtract(3, 'months').toDate()
@@ -164,8 +166,8 @@ const VisaPackageReport = () => {
       .join();
 
     const reqBody = {
-      fromDate: formattedDate(data?.fromDate),
-      toDate: formattedDate(moment(data?.toDate).add(1, 'days').toDate()),
+      fromDate: moment(data?.fromDate).utc(true).format('YYYY-MM-DD'),
+      toDate: moment(data?.toDate).utc(true).format('YYYY-MM-DD'),
       isBookingDate: data?.isBookingDate,
       countryId: reportCountryList,
       visaPackageId: packagesNameList
@@ -378,3 +380,4 @@ const VisaPackageReport = () => {
 };
 
 export default VisaPackageReport;
+

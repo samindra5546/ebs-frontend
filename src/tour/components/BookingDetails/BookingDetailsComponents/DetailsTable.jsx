@@ -64,10 +64,11 @@ export const DetailsTable = ({
             <th
               style={{
                 whiteSpace: 'break-spaces',
-                ...(label && index === 0 ? { width: '22.4%' } : {})
+                ...(label && index === 0 ? { width: '22.4%' } : {}),
+                borderRight: index === 0 ? '2px solid #CED4DAFF' : ''
               }}
               {...(!label ? { colSpan: header.colSpan } : {})}
-              className={`text-dark invoice-fw-medium p-2 px-3 ${index === 0 ? (label ? 'border-right-dashed' : 'border-right-dashed col-3') : 'text-center'} ${theme === 'advanced' ? 'bg-light' : ''}`}
+              className={`text-dark invoice-fw-medium p-2 px-3 ${index === 0 ? (label ? '' : 'col-3') : 'text-center'} ${theme === 'advanced' ? 'bg-light' : ''}`}
               key={header.id}>
               {header.isPlaceholder
                 ? null
@@ -95,9 +96,12 @@ export const DetailsTable = ({
           }>
           {row.getVisibleCells().map((cell, idx) => (
             <td
-              style={{ whiteSpace: 'break-spaces' }}
+              style={{
+                whiteSpace: 'break-spaces',
+                borderRight: idx === 0 ? '2px solid #CED4DAFF' : ''
+              }}
               key={idx}
-              className={`${typeof cell.getValue() === 'number' ? (cell.getValue() < 0 ? 'text-danger' : 'text-dark') : 'text-dark'} ${tbodySpacing(index)} ${idx === 0 ? 'border-right-dashed' : 'text-center'}`}>
+              className={`${typeof cell.getValue() === 'number' ? (cell.getValue() < 0 ? 'text-danger' : 'text-dark') : 'text-dark'} ${tbodySpacing(index)} ${idx === 0 ? '' : 'text-center'}`}>
               {/* {flexRender(cell.column.columnDef.cell, cell.getContext())} */}
               {manipulateCellValue(
                 flexRender(
@@ -132,4 +136,3 @@ export const DetailsTable = ({
     </div>
   );
 };
-

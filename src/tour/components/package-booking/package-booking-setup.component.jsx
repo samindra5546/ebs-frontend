@@ -1,29 +1,36 @@
 import React, { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
+import PageTitle from '../../../shared/components/Pagetitle';
 import { BookingFormBody } from './booking-form-body.component';
 import { BookingFormHead } from './booking-form-head.component';
 import { BookingPayment } from './booking-payment.component';
-import PageTitle from '../../../shared/components/Pagetitle';
 
 export const PackageBookingSetup = () => {
   const { state, key } = useLocation();
   const inquiryId = state?.inquiryId;
   const bookingId = state?.bookingId;
+  const listPath = state?.path;
 
-  return <BookingForm key={key} inquiryId={inquiryId} bookingId={bookingId} />;
+  return (
+    <BookingForm
+      key={key}
+      inquiryId={inquiryId}
+      bookingId={bookingId}
+      listPath={listPath}
+    />
+  );
 };
 
-const BookingForm = ({ inquiryId, bookingId }) => {
+const BookingForm = ({ inquiryId, bookingId, listPath }) => {
   const [fetchedFormData, setFetchedFormData] = useState();
 
   const [selectedBooking, setSelectedBooking] = useState();
   const [selectedPackage, setSelectedPackage] = useState(); // value from api response, or from booking form input
 
-
   return (
     <div>
-      <PageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
+      <PageTitle motherMenu="Holiday Package" activeMenu="Package Booking" />
 
       <BookingFormHead
         inquiryId={inquiryId}
@@ -42,6 +49,7 @@ const BookingForm = ({ inquiryId, bookingId }) => {
                 bookingId={bookingId}
                 setSelectedPackage={setSelectedPackage}
                 fetchedFormData={fetchedFormData}
+                listPath={listPath}
               />
             </Tab>
 

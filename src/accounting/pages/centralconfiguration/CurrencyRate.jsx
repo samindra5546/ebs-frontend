@@ -2,7 +2,6 @@ import React, { Fragment, useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   formatDatewithMonth,
-  formatDatewithTime,
   formatDateWithTime12H
 } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';

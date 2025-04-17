@@ -11,7 +11,7 @@ const transactionSchema = yup.object().shape({
 // const chequeAddSchema = yup.object({
 //   bankId: yup.string().required('Bank information is required'),
 //   bankBranchId: yup.string().required('Branch information is required'),
-//   banKAccountId: yup.string().required('Account information is required'),
+//   bankAccountId: yup.string().required('Account information is required'),
 //   chequeNo: yup.string().required('Cheque number is required'),
 //   passDate: yup
 //     .date()
@@ -34,7 +34,7 @@ const VoucherEnterSchema = yup
       .date()
       .nullable()
       .transform((value) => (isNaN(value) ? undefined : value))
-      .required('Transaction Date is required'),
+      .required('Document Date is required'),
     voucherCategoryId: yup.string().required('Voucher type is required'),
     clearingDate: yup
       .date()
@@ -46,7 +46,7 @@ const VoucherEnterSchema = yup
 
     // bankId: yup.string().required('Bank information is required'),
     // bankBranchId: yup.string().required('Branch information is required'),
-    // banKAccountId: yup.string().required('Account information is required'),
+    // bankAccountId: yup.string().required('Account information is required'),
     // chequeNo: yup.string().required('Cheque number is required'),
     // passDate: yup
     //   .date()

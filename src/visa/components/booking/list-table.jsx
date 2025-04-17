@@ -216,7 +216,12 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
       );
     }
   }),
-
+  columnHelper.accessor('platformType', {
+    header: () => <span>Platform Type</span>
+  }),
+  columnHelper.accessor('visaServiceName', {
+    header: () => <span>Visa Service Name</span>
+  }),
   columnHelper.accessor('countryName', {
     header: () => <span>Country Name</span>
   }),
@@ -318,3 +323,4 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
     )
   })
 ];
+

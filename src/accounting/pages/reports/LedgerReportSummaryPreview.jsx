@@ -18,7 +18,8 @@ import { exportToExcel } from '../../utils/exportToExcel';
 
 import formatTransaction from './transactionHelper';
 import formatDate from '../../utils/formatDate';
-// import { render } from 'nprogress';
+
+import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 //pdfMake
 //importing pdfmake to generate our PDF file
@@ -32,19 +33,20 @@ import formatDate from '../../utils/formatDate';
 
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
+
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
+import { vfs_fonts } from '../../utilities/vfs_fonts';
 
-pdfMake.vfs = vfs_fonts;
-// eslint-disable-next-line no-import-assign
-pdfMake.fonts = {
-  poppins: {
-    normal: 'poppinsRegular',
-    bold: 'poppinsBold'
-  }
-};
+// pdfMake.vfs = vfs_fonts;
+// // eslint-disable-next-line no-import-assign
+// pdfMake.fonts = {
+//   poppins: {
+//     normal: 'poppinsRegular',
+//     bold: 'poppinsBold'
+//   }
+// };
 
-const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
+const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_SUM_TXT } =
   BREADCRUMB_TEXT.report;
 
 const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
@@ -157,6 +159,8 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
     // }
   ];
 
+  const titleText = 'General Ledger Summary Report';
+
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
       const { transactionType, amount } = formatTransaction(
@@ -185,7 +189,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
 
     exportToExcel(
       dataArr,
-      'Ledger Report',
+      titleText,
       setIsLoading,
       transformProperties,
       true,
@@ -339,24 +343,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
 
   // console.log(tableBody);
 
-  var docDef = {
-    pageSize: 'A4',
-    info: {
-      title: 'Ledger Summary Report',
-      author: 'Samindra Saha',
-      subject: '',
-      keywords: '',
-      creator: 'TechnoNext',
-      producer: 'TechnoNext'
-    },
-    pageOrientation: 'portrait',
-    styles: {
-      header: {
-        fontSize: 14,
-        bold: true,
-        margin: [5, 10, 5, 10]
-      }
-    },
+  const docDef = createDocDef({
     content: [
       {
         fontSize: 8,
@@ -365,7 +352,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
           body: [
             [
               {
-                text: 'Month Wise Ledger Summary Report',
+                text: titleText,
                 colSpan: 8,
                 alignment: 'center',
                 style: 'header'
@@ -444,11 +431,8 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
           // fillColor: function (rowIndex, node, columnIndex) { return null; }
         }
       }
-    ],
-    defaultStyle: {
-      font: 'poppins'
-    }
-  };
+    ]
+  });
 
   const printPDFprint = (content) => {
     pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
@@ -497,7 +481,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
           navigate('/ledger-report', {
             state: {
               filtering: {
-                dateFilter: queryParams?.dateFilter,
+                // dateFilter: queryParams?.dateFilter,
                 // isIgnoreZero: queryParams?.isIgnoreZero,
                 // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
 
@@ -561,7 +545,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
             <CommonTooltip text={'Print'}>
               <button
-                onClick={() => printPDFprint(docDef, LEDGER_TXT)}
+                onClick={() => printPDFprint(docDef, LEDGER_SUM_TXT)}
                 className={`btn btn-primary shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsPrinter className="fs-3" />
@@ -571,8 +555,8 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
             <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, LEDGER_TXT)
-                  printPDF(docDef, LEDGER_TXT)
+                  // exportPdfAndSaveAsync(reportRef, LEDGER_SUM_TXT)
+                  printPDF(docDef, LEDGER_SUM_TXT)
                 }
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
@@ -596,7 +580,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
               <thead>
                 <tr className="fs-4 fw-bold text-center">
                   <td colSpan={6} className="text-center">
-                    Month Wise Ledger Summary Report
+                    {titleText}
                   </td>
                 </tr>
 
@@ -659,7 +643,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
       ) : (
         <div className="alert alert-info" role="alert">
           <p className="m-0 text-success text-center fs-5">
-            Please filter to view <strong>ledger summary</strong> data
+            Please filter to view <strong>GL summary</strong> data
           </p>
         </div>
       )}

@@ -1,28 +1,20 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState, Fragment } from 'react';
+import React, { Fragment, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { FORM_TEXTS } from '../../utils/formText';
-import CashFlowReportValidationSchema from '../centralconfiguration/validation/cashFlowReportValidationSchema';
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
-import AccDatePickerController from '../common/AccDatePickerController';
-import formatDate from '../../utils/formatDate';
-import amountFormatter from '../../utils/other-text';
-import { SiMicrosoftexcel } from 'react-icons/si';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import { API } from '../../api/endpoints';
+import useGET from '../../hooks/use-get.hook';
+import formatDate from '../../utils/formatDate';
+import { FORM_TEXTS } from '../../utils/formText';
+import amountFormatter from '../../utils/other-text';
+import CashFlowReportValidationSchema from '../centralconfiguration/validation/cashFlowReportValidationSchema';
+import AccDatePickerController from '../common/AccDatePickerController';
 import CommonTooltip from '../common/CommonTooltip';
+import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../pages/reports/vfs_fonts';
-
-pdfMake.vfs = vfs_fonts;
-pdfMake.fonts = {
-  poppins: {
-    normal: 'poppinsRegular',
-    bold: 'poppinsBold'
-  }
-};
+import { vfs_fonts } from '../../utilities/vfs_fonts';
 
 const displayAmount = (amount) => {
   let finalValue = 0;
@@ -92,19 +84,17 @@ const CreateCashFlowReport = () => {
   const { data } = useGET(API.GetCashFlowReport, queryParams);
 
   const {
-    // register,
     handleSubmit,
-    // setValue,
-    // setFocus,
     reset,
-    // clearErrors,
-    control
-    // formState: { errors }
+    control,
+    setValue,
+    watch,
+    formState: { isDirty }
   } = useForm({
     resolver: yupResolver(CashFlowReportValidationSchema),
     defaultValues: {
       branchId: 2,
-      toDate: new Date()
+      toDate: new Date(new Date().setHours(0, 0, 0, 0))
     }
   });
 
@@ -176,8 +166,8 @@ const CreateCashFlowReport = () => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
+      fillColor: '#9568ff'
+      // border: [true, false, false, false]
     },
     {
       text: 'Details',
@@ -185,7 +175,7 @@ const CreateCashFlowReport = () => {
       alignment: 'center',
       color: '#fff',
       fillColor: '#9568ff',
-      border: [false, false, false, false],
+      // border: [true, false, false, false],
       colSpan: 2
     },
     {},
@@ -194,89 +184,74 @@ const CreateCashFlowReport = () => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
+      fillColor: '#9568ff'
+      // border: [true, false, false, false]
     }
   ];
 
   const tableBody = [tableColumns, ...pdfTableDataRows(data?.data, 0)];
 
-  var docDef = {
-    pageSize: 'A4',
-    info: {
-      title: 'Cash Flow Report',
-      author: 'Samindra Saha',
-      subject: '',
-      keywords: '',
-      creator: 'TechnoNext',
-      producer: 'TechnoNext'
-    },
-    // pageOrientation: reportType === 'details' ? 'landscape' : 'portrait',
-    styles: {
-      header: {
-        fontSize: 12,
-        bold: true,
-        margin: [5, 10, 5, 10]
-      }
-    },
-    content: [
-      {
-        fontSize: 8,
-        table: {
-          widths: ['*', 85, 85],
-          body: [
-            [
-              {
-                text: 'Cash Flow Report',
-                colSpan: 3,
-                alignment: 'center',
-                style: 'header',
-                border: [false, false, false, false]
-              },
-              {},
-              {}
+  const titleText = 'Cash Flow Report';
+
+  const docDef = createDocDef(
+    {
+      content: [
+        {
+          fontSize: 8,
+          table: {
+            widths: ['*', 85, 85],
+            body: [
+              [
+                {
+                  text: titleText,
+                  colSpan: 3,
+                  alignment: 'center',
+                  style: 'header',
+                  border: [false, false, false, false]
+                },
+                {},
+                {}
+              ]
+              // [
+              //   {
+              //     text: `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`,
+              //     colSpan: 3,
+              //     alignment: 'center'
+              //   },
+              //   {},
+              //   {}
+              // ]
             ]
-            // [
-            //   {
-            //     text: `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`,
-            //     colSpan: 3,
-            //     alignment: 'center'
-            //   },
-            //   {},
-            //   {}
-            // ]
-          ]
-        }
-        // layout: {
-        //   hLineColor: function (i, node) {
-        //     return i === 0 || i === node.table.body.length ? 'black' : 'gray';
-        //   },
-        //   vLineColor: function (i, node) {
-        //     return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
-        //   }
-        // }
-      },
-      // { text: '.', color: '#fff' },
-      {
-        fontSize: 8,
-        table: {
-          headerRows: 1,
-          widths: ['*', '*', '*', 75],
-          body: tableBody
+          }
+          // layout: {
+          //   hLineColor: function (i, node) {
+          //     return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+          //   },
+          //   vLineColor: function (i, node) {
+          //     return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          //   }
+          // }
         },
-        layout: {
-          hLineColor: 'gray',
-          vLineColor: 'gray',
-          fillColor: function (rowIndex, node, columnIndex) {
-            return rowIndex % 2 === 0 ? '#e1e1e3' : null;
+        // { text: '.', color: '#fff' },
+        {
+          fontSize: 8,
+          table: {
+            headerRows: 1,
+            widths: ['*', '*', '*', 75],
+            body: tableBody
+          },
+          layout: {
+            hLineColor: 'gray',
+            vLineColor: 'gray',
+            fillColor: function (rowIndex, node, columnIndex) {
+              return rowIndex % 2 === 0 ? '#e1e1e3' : null;
+            }
           }
         }
-      }
-    ],
-    defaultStyle: {
-      font: 'poppins'
-    }
-  };
+      ]
+    },
+    titleText
+  );
 
   const printPDFprint = (content) => {
     pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
@@ -315,23 +290,17 @@ const CreateCashFlowReport = () => {
           </Row>
 
           <div className="d-flex align-items-center justify-content-center pt-2 gap-3">
-            <Button
-              type="submit"
-              variant="primary"
-              className="mt-2"
-              // disabled={isDisable}
-            >
-              {PREVIEW}
-            </Button>
-
             <button
-              type="button"
+              type="reset"
+              disabled={!isDirty}
               className="btn btn-danger mt-2"
-              onClick={() => {
-                reset();
-              }}>
+              onClick={() => reset()}>
               {CLEAR}
             </button>
+
+            <Button type="submit" variant="primary" className="mt-2">
+              {PREVIEW}
+            </Button>
           </div>
         </form>
       </div>
@@ -341,7 +310,7 @@ const CreateCashFlowReport = () => {
           <CommonTooltip text={'Print'}>
             <button
               // onClick={() => console.log(tableBody)}
-              onClick={() => printPDFprint(docDef, 'Cash Flow Report')}
+              onClick={() => printPDFprint(docDef, titleText)}
               className={`btn btn-primary shadow sharp me-1`}
               // disabled={isLoading || trialBalanceDataLoading}
             >
@@ -350,7 +319,7 @@ const CreateCashFlowReport = () => {
           </CommonTooltip>
           <CommonTooltip text={'PDF'}>
             <button
-              onClick={() => printPDF(docDef, 'Cash Flow Report')}
+              onClick={() => printPDF(docDef, titleText)}
               className={`btn btn-success shadow sharp me-1`}
               // disabled={isLoading || trialBalanceDataLoading}
             >
