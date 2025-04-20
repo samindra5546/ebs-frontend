@@ -1,11 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { scrollToForm } from '../../utilities/helperUtils';
+import { validateNumber } from '../../utilities/validationUtils';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
@@ -27,7 +31,13 @@ const SpenderRuleConfiguration = () => {
         .string()
         .trim()
         .required('Category name required')
-        .max(200, 'Category name should be less than 200 characters')
+        .max(100, 'Category name should be less than 100 characters'),
+      minimumSpendAmount: validateNumber().required(
+        'Total Spend Amount Range From is required'
+      ),
+      maximumSpendAmount: validateNumber().required(
+        'Total Spend Amount Range To is required'
+      )
     })
     .required();
   const { control, handleSubmit, setValue, setFocus, reset } =
@@ -40,13 +50,13 @@ const SpenderRuleConfiguration = () => {
       required: true
     },
     {
-      name: 'from',
-      label: 'Spend Amount From',
+      name: 'minimumSpendAmount',
+      label: 'Total Spend Amount Range (From)',
       required: true
     },
     {
-      name: 'to',
-      label: 'Spend Amount To',
+      name: 'maximumSpendAmount',
+      label: 'Total Spend Amount Range (To)',
       required: true
     }
   ];
@@ -64,12 +74,12 @@ const SpenderRuleConfiguration = () => {
   //#endregion
 
   const {
-    data: { data: allSpenderRules = {} } = {},
+    data: allSpenderRules = {},
     isLoading: allSpenderRulesLoading,
     refetch: allSpenderRulesRefetch
   } = useQuery(
     [
-      `/api/Organization/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
+      `/api/SpenderCategory/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -79,7 +89,7 @@ const SpenderRuleConfiguration = () => {
   );
 
   const { data: { data: spenderDataForUpdate = {} } = {} } = useQuery(
-    [`/api/Organization/Get/${spenderRuleId}`],
+    [`/api/SpenderCategory/Get/${spenderRuleId}`],
     {
       enabled: !!spenderRuleId,
       onSuccess: ({ data }) => {
@@ -105,12 +115,12 @@ const SpenderRuleConfiguration = () => {
       headerName: 'Category Name'
     },
     {
-      field: 'from',
-      headerName: 'Spend Amount From'
+      field: 'minimumSpendAmount',
+      headerName: 'Total Spend Amount Range (From)'
     },
     {
-      field: 'to',
-      headerName: 'SPend Amount To'
+      field: 'maximumSpendAmount',
+      headerName: 'Total Spend Amount Range (To)'
     },
     {
       field: 'actions',
@@ -119,23 +129,23 @@ const SpenderRuleConfiguration = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            {/* <PermissionWrapper componentCode={AdminComponentCode.Update}> */}
-            <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Edit"
-              disabled={spenderRuleId === row?.id}
-              onClick={() => setSpenderRuleId(row)}>
-              <i className="fas fa-edit"></i>
-            </button>
-            {/* </PermissionWrapper> */}
-            {/* <PermissionWrapper componentCode={AdminComponentCode.Delete}> */}
-            <button
-              onClick={() => handleDelete(row?.id)}
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Delete">
-              <i className="fas fa-trash"></i>
-            </button>
-            {/* </PermissionWrapper> */}
+            <PermissionWrapper componentCode={AdminComponentCode.Update}>
+              <button
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                title="Edit"
+                disabled={spenderRuleId === row?.id}
+                onClick={() => setSpenderRuleId(row?.id)}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+            <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+              <button
+                onClick={() => handleDelete(row?.id)}
+                className="btn btn-danger shadow btn-xs sharp"
+                title="Delete">
+                <i className="fas fa-trash"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
@@ -143,12 +153,11 @@ const SpenderRuleConfiguration = () => {
   ];
   //#endregion
 
-  //#region Organization Mutations
   const {
     mutate: spenderRulesCreateMutation,
     isLoading: spenderRulesCreateLoading
   } = useFlightCreate({
-    endpoint: '/api/Organization/Add',
+    endpoint: '/api/SpenderCategory/Add',
     onSuccess: () => {
       allSpenderRulesRefetch();
       reset();
@@ -159,7 +168,7 @@ const SpenderRuleConfiguration = () => {
     mutate: spenderRulesUpdateMutation,
     isLoading: spenderRulesUpdateLoading
   } = useFlightUpdate({
-    endpoint: '/api/Organization/Update',
+    endpoint: '/api/SpenderCategory/Update',
     onSuccess: () => {
       reset();
       setSpenderRuleId(null);
@@ -168,7 +177,7 @@ const SpenderRuleConfiguration = () => {
   });
 
   const { mutate: deleteMutation } = useFlightDelete({
-    endpoint: '/api/Organization/Delete',
+    endpoint: '/api/SpenderCategory/Delete',
     onSuccess: () => {
       allSpenderRulesRefetch();
     }
@@ -205,52 +214,64 @@ const SpenderRuleConfiguration = () => {
         motherMenu="Discount Setup"
       />
 
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">
-            {spenderRuleId ? 'Update' : 'Create'} Spender Rules
-          </h4>
-        </div>
-        <div className="card-body">
-          <form
-            onSubmit={handleSubmit(handleFormSubmit)}
-            id="spender-rules-form">
-            <SimpleFormBuilder control={control} formInputs={formInputs} />
-            <SimpleFormActions
-              onFormReset={handleFormReset}
-              onUpdateReset={() => setFormValues(spenderDataForUpdate)}
-              isUpdating={!!spenderRuleId}
-              isLoading={spenderRulesCreateLoading || spenderRulesUpdateLoading}
-            />
-          </form>
-        </div>
-      </div>
-
-      {/* <PermissionWrapper componentCode={AdminComponentCode.View}> */}
-      <div className="card">
-        <div className="card-header d-block">
-          <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">Spender Rules List</h4>
-            <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText="Name" />
-            </div>
+      <FormPermissionWrapper
+        addComponentCode={AdminComponentCode.Add}
+        updateComponentCode={AdminComponentCode.Update}
+        isUpdating={!!spenderRuleId}>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">
+              {spenderRuleId ? 'Update' : 'Create'} Spender Rules
+            </h4>
+          </div>
+          <div className="card-body">
+            <form
+              onSubmit={handleSubmit(handleFormSubmit)}
+              id="spender-rules-form">
+              <SimpleFormBuilder
+                isSingleColumn
+                control={control}
+                formInputs={formInputs}
+              />
+              <SimpleFormActions
+                isSingleColumn
+                onFormReset={handleFormReset}
+                onUpdateReset={() => setFormValues(spenderDataForUpdate)}
+                isUpdating={!!spenderRuleId}
+                isLoading={
+                  spenderRulesCreateLoading || spenderRulesUpdateLoading
+                }
+              />
+            </form>
           </div>
         </div>
+      </FormPermissionWrapper>
 
-        <div className="card-body">
-          <SimpleTableBuilder
-            columns={tableColumns}
-            data={allSpenderRules?.data}
-            tableLoading={allSpenderRulesLoading}
-          />
+      <PermissionWrapper componentCode={AdminComponentCode.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <div className="d-flex justify-content-between gap-2">
+              <h4 className="card-title">Spender Rules List</h4>
+              <div className="d-flex gap-2 align-items-center">
+                <TableSearchBar placeholderText="Name" />
+              </div>
+            </div>
+          </div>
 
-          <TablePagination
-            totalPages={allSpenderRules?.totalPages}
-            totalRecords={allSpenderRules?.totalRecords}
-          />
+          <div className="card-body">
+            <SimpleTableBuilder
+              columns={tableColumns}
+              data={allSpenderRules?.data}
+              tableLoading={allSpenderRulesLoading}
+            />
+
+            <TablePagination
+              totalPages={allSpenderRules?.totalPages}
+              totalRecords={allSpenderRules?.totalRecords}
+            />
+          </div>
         </div>
-      </div>
-      {/* </PermissionWrapper> */}
+      </PermissionWrapper>
     </div>
   );
 };
