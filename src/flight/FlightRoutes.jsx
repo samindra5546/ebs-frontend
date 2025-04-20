@@ -4,6 +4,19 @@ import { lazy } from '@loadable/component';
  Always convert imports to lazy imports
  **/
 //#region Flight Components Lazy Imports
+const SpenderRuleConfiguration = lazy(
+  () => import('./pages/SpenderRuleConfiguration.jsx')
+);
+const InactiveUserConfiguration = lazy(
+  () => import('./pages/InactiveUserConfiguration.jsx')
+);
+const LoyaltyPointConfiguration = lazy(
+  () => import('./pages/LoyaltyPointConfiguration.jsx')
+);
+const LoyaltyCategories = lazy(() => import('./pages/LoyaltyCategories.jsx'));
+const LoyaltyPointConversation = lazy(
+  () => import('./pages/LoyaltyPointConversation.jsx')
+);
 const AirlineWiseSalesReport = lazy(
   () => import('./pages/AirlineWiseSalesReport.jsx')
 );
@@ -138,6 +151,26 @@ const FlightRoutes = [
   {
     path: 'coupon',
     element: <Coupon />
+  },
+  {
+    path: 'spender-rule-configuration',
+    element: <SpenderRuleConfiguration />
+  },
+  {
+    path: 'inactive-user-configuration',
+    element: <InactiveUserConfiguration />
+  },
+  {
+    path: 'loyalty-point-configuration',
+    element: <LoyaltyPointConfiguration />
+  },
+  {
+    path: 'loyalty-categories',
+    element: <LoyaltyCategories />
+  },
+  {
+    path: 'loyalty-point-conversation',
+    element: <LoyaltyPointConversation />
   },
   {
     path: 'coupon/:id/dynamic-configuration',

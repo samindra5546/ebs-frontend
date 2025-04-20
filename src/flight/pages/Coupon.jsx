@@ -77,6 +77,30 @@ const Coupon = () => {
     '/api/CommonDropdown/DropdownForFlightTypes'
   ]);
 
+  const { data: { data: couponTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForCouponTypes'
+  ]);
+
+  const { data: { data: targetedUsers = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForTargetedUserTypes'
+  ]);
+
+  const { data: { data: mobileOperators = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForMobileOperatorTypes'
+  ]);
+
+  const { data: { data: platformTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForPlatformTypes'
+  ]);
+
+  const { data: { data: otherPlatformTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForOtherPlatformTypes'
+  ]);
+
+  const { data: { data: discountTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForDiscountTypes'
+  ]);
+
   let flighTypesId = flighTypes?.map((item = {}) => item?.id);
 
   //coupon create validation schema
@@ -98,13 +122,14 @@ const Coupon = () => {
     displaySequencePriority: validateNumber()
       .required('Sequence Priority is required')
       .max(100000, 'Max sequence should be less than 100000'),
-    discountType: validateNumber().when(
-      'isDynamicConfigurationEnabled',
-      (value, schema) =>
+    discountType: yup
+      .string()
+      .trim()
+      .when('isDynamicConfigurationEnabled', (value, schema) =>
         !value[0]
           ? schema.required('Discount Type is required')
           : schema.notRequired()
-    ),
+      ),
     discountValue: yup
       .number()
       .transform((p, o) => (o === '' ? 0 : p))
@@ -188,16 +213,16 @@ const Coupon = () => {
           const paymentMethodIds = value.map((e) => e?.paymentMethodId);
           return paymentMethodIds.length === new Set(paymentMethodIds).size;
         }
-      )
-      .test(
-        'defaultRequired',
-        'At least one method should match the Default Payment Method',
-        (value, schema) => {
-          return value?.some(
-            (e) => e?.paymentMethodId === schema?.parent?.defaultPaymentMethodId
-          );
-        }
       ),
+      // .test(
+      //   'defaultRequired',
+      //   'At least one method should match the Default Payment Method',
+      //   (value, schema) => {
+      //     return value?.some(
+      //       (e) => e?.paymentMethodId === schema?.parent?.defaultPaymentMethodId
+      //     );
+      //   }
+      // ),
     resourcePath: yup
       .string()
       .max(2000, 'Blog Resource Path should be less than 2000 characters')
@@ -332,11 +357,7 @@ const Coupon = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: [
-          { id: 1, name: 'Generic' },
-          { id: 2, name: 'BOGO' },
-          { id: 3, name: 'Special' }
-        ]
+        options: couponTypes
       }
     },
     {
@@ -344,11 +365,7 @@ const Coupon = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: [
-          { id: 1, name: 'All' },
-          { id: 2, name: 'First Time User' },
-          { id: 3, name: 'Inactive' }
-        ],
+        options: targetedUsers,
         readOnly: watch('couponType') === 1
       }
     },
@@ -397,10 +414,7 @@ const Coupon = () => {
       controller: ReactSelectInputController,
       required: !watch('isDynamicConfigurationEnabled'),
       inputProps: {
-        options: [
-          { id: 1, name: 'P' },
-          { id: 2, name: 'F' }
-        ],
+        options: discountTypes,
         readOnly: !!watch('isDynamicConfigurationEnabled')
       }
     },
@@ -535,11 +549,8 @@ const Coupon = () => {
       name: 'couponPlatforms',
       controller: ReactSelectInputController,
       inputProps: {
-        options: [
-          { id: 1, name: 'Web' },
-          { id: 2, name: 'Android' },
-          { id: 3, name: 'IOS' }
-        ]
+        isMulti: true,
+        options: platformTypes
       }
     },
     {
@@ -547,7 +558,8 @@ const Coupon = () => {
       label: 'Other Platforms',
       controller: ReactSelectInputController,
       inputProps: {
-        options: [{ id: 1, name: 'Bkash' }]
+        isMulti: true,
+        options: otherPlatformTypes
       }
     },
     {
@@ -555,7 +567,8 @@ const Coupon = () => {
       label: 'Mobile Operators',
       controller: ReactSelectInputController,
       inputProps: {
-        options: [{ id: 1, name: 'GP Star' }]
+        isMulti: true,
+        options: mobileOperators
       }
     },
     {
