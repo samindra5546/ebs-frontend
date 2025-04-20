@@ -2,7 +2,10 @@ import { Button, Col, Container, Row } from 'react-bootstrap';
 import { useHotelPatch } from '../../../api/hotelQueryClient';
 import useHookForm from '../../../../shared/hooks/useHookForm';
 import CustomModal from '../../../../shared/components/CustomModal';
-import { CustomInput } from '../../../../shared/hook-form-components';
+import {
+  CustomInput,
+  CustomSelect
+} from '../../../../shared/hook-form-components';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { hotelReferenceSchema } from './ReservationValidation';
 import { PurchaseValidation } from './PurchaseValidation';
@@ -11,12 +14,13 @@ import { HotelBookingInfo } from '../booking-preview/HotelBookingInfo';
 import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
 import Swal from 'sweetalert2';
 import { FilePreviewItem } from '../../../../shared/components/custom-uploader/custom-file-uploader/FilePreviewItem';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CustomTable } from '../../../../shared/components/table/CustomTable';
 import { createColumnHelper } from '@tanstack/react-table';
 import FormLabel from '../../../../shared/components/FormLabel';
 import CustomFileUploader from '../../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
 import { HOTEL_PAYMENT_STATUS } from '../../../constants/constants';
+import { useWatch } from 'react-hook-form';
 
 export const ReservationModal = ({
   showModal,
@@ -25,13 +29,48 @@ export const ReservationModal = ({
   setShowModal,
   editDataId,
   fetchSearchResults,
-  reservationDetailsData = null,
+  reservationDetailsData: detailsData = null,
   setSelectedReservationId
 }) => {
+  const reservationDetailsMap = Object.fromEntries(
+    detailsData?.map((item) => [item?.settlementType, item]) || []
+  );
+
+  const [reservationDetailsData, setReservationDetailsData] = useState(null);
+
   const [purchaseAmount, setPurchaseAmount] = useState(
     reservationDetailsData?.amount || null
   );
+
+  console.log({ purchaseAmount });
+
   const [showPreview, setShowPreview] = useState(false);
+
+  const { handleSubmit: handleSubmitPurchase, control: controlPurchase } =
+    useHookForm({
+      resolver: yupResolver(PurchaseValidation)
+    });
+
+  // Watch for settlementType changes
+  const watchedSettlementType = useWatch({
+    control: controlPurchase,
+    name: 'settlementType'
+  });
+
+  useEffect(() => {
+    if (!watchedSettlementType) return;
+
+    const updatedData = reservationDetailsMap?.[watchedSettlementType];
+
+    // Update the reservationDetailsData based on selected settlement type
+    if (updatedData) {
+      setReservationDetailsData(updatedData);
+      setPurchaseAmount(updatedData?.amount);
+    } else {
+      // Optional: reset if not found
+      setReservationDetailsData(null);
+    }
+  }, [watchedSettlementType]);
 
   // fetch reservation details
   const {
@@ -39,7 +78,7 @@ export const ReservationModal = ({
     isFetching: isReservationSettlementPreviewDataFetching
   } = useGetQuery(
     ['reservationSettlementPreviewData'],
-    `/supplierSettlement/previewBeforeSubmission?bookingId=${editDataId}&amount=${purchaseAmount}`,
+    `/supplierSettlement/previewBeforeSubmission?bookingId=${editDataId}&amount=${purchaseAmount}&settlementType=${watchedSettlementType}`,
     {
       enabled: !!purchaseAmount,
       onSuccess: () => {
@@ -66,14 +105,21 @@ export const ReservationModal = ({
     }
   });
 
+  const { data: settlementTypeOptions } = useGetQuery(
+    ['settlementTypeOptions'],
+    `/supplierSettlement/settlementType`,
+    {
+      select: (data) =>
+        data?.map((item) => ({
+          label: item?.name,
+          value: item?.id
+        }))
+    }
+  );
+
   const { handleSubmit: handleSubmitReference, control: controlReference } =
     useHookForm({
       resolver: yupResolver(hotelReferenceSchema)
-    });
-
-  const { handleSubmit: handleSubmitPurchase, control: controlPurchase } =
-    useHookForm({
-      resolver: yupResolver(PurchaseValidation)
     });
 
   const fileToBase64 = (file) => {
@@ -229,6 +275,22 @@ export const ReservationModal = ({
             className="form-validation"
             onSubmit={handleSubmitPurchase(onSubmitReservation)}>
             <h4 className="border-bottom">Purchase Information</h4>
+            <div className="form-group mb-3 row">
+              <div className="col-lg-4">
+                <FormLabel title="Settlement Type" required={true} />
+              </div>
+              <div className="col-lg-6">
+                <CustomSelect
+                  name="settlementType"
+                  control={controlPurchase}
+                  options={settlementTypeOptions}
+                  inlineLabel={false}
+                  hideLabel
+                  placeholder="Select settlement type"
+                  isClearable
+                />
+              </div>
+            </div>
             <div className="form-group mb-3 row">
               <div className="col-lg-4">
                 <FormLabel title="Purchase Amount" required={true} />
