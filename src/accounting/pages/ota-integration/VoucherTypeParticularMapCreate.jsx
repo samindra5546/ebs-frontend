@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Button, Table } from 'react-bootstrap';
+import React, { useState, useEffect } from 'react';
+import { Button, Form, Table } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -8,8 +8,12 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-
+import {
+  notifyError,
+  notifySuccess
+} from '../../../flight/components/SharedLayouts/Toaster';
+import CommonTable from '../../components/common/CommonTable';
+import { MdDelete } from 'react-icons/md';
 import { API } from '../../api/endpoints';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import useGET from '../../hooks/use-get.hook';
@@ -18,10 +22,14 @@ import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { isEmptyObject } from '../../utils/commonFunc';
 import { parseToIntOrNull } from '../../utils/other-text';
 import { postingKeyTypes } from '../../utils/constants';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 // import get from 'lodash/get';
 
 const VoucherTypeParticularMapCreate = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
+  const [existingMap, setExistingMap] = useState([]);
+  const [isAllChecked, setIsAllChecked] = useState(false);
+  const [deletableData, setDeletableData] = useState([]);
 
   const { VOUCHER_TYPE_PARTICULAR, INTEGRATION_TITLE_TXT } =
     BREADCRUMB_TEXT.otaIntegration;
@@ -87,7 +95,6 @@ const VoucherTypeParticularMapCreate = () => {
     })
     .required();
 
-  // form hook
   const {
     control,
     handleSubmit,
@@ -141,6 +148,21 @@ const VoucherTypeParticularMapCreate = () => {
     name: 'voucherParticularListDtos'
   });
 
+  // Get operation voucher type map list //
+  const {
+    data: operationVoucherTypeList,
+    isLoading: isLoadingMap,
+    refetch: getExistingMap
+  } = useGET(
+    `${API.GET_OPERATION_TYPE_MAP}?operationId=${watch('operationId')}&voucherTypeId=${watch('voucherTypeId')}`,
+    null,
+    watch('operationId') > 0 && watch('voucherTypeId') > 0
+  );
+
+  useEffect(() => {
+    setExistingMap(operationVoucherTypeList?.data);
+  }, [operationVoucherTypeList]);
+
   // Get operation dropdown list //
   const { data: operationDropdownList } = useGET(API.DROPDOWN_OPERATION);
   const OperationOptions =
@@ -169,33 +191,61 @@ const VoucherTypeParticularMapCreate = () => {
   const onSuccess = (message) => {
     notifySuccess(message);
     fnClear();
-    navigate(-1);
+    // navigate(-1);
+    uncheckCheckbox();
   };
 
   // console.log(errors);
-  const sanitizeFormData = (formData) => {
+  // const sanitizeFormData = (formData) => {
+  //   return {
+  //     voucherTypeId: parseToIntOrNull(formData.voucherTypeId),
+  //     operationId: parseToIntOrNull(formData.operationId),
+  //     voucherParticularListDtos: formData.voucherParticularListDtos.map(
+  //       (item) => ({
+  //         voucherParticularId: parseToIntOrNull(item.voucherParticularId),
+  //         glIndicatorId: parseToIntOrNull(item.glIndicatorId),
+  //         postingKeyId: parseToIntOrNull(item.postingKeyId),
+  //         isReceivedFromPayload: item.isReceivedFromPayload,
+  //         isUsingDefault: item.isUsingDefault,
+  //         defaultValue: parseToIntOrNull(item.defaultValue)
+  //       })
+  //     ),
+  //     deletedItems: []
+  //   };
+  // };
+
+  const sanitizeParticularItem = (item) => ({
+    voucherParticularId: parseToIntOrNull(item?.voucherParticularId),
+    glIndicatorId: parseToIntOrNull(item?.glIndicatorId),
+    postingKeyId: parseToIntOrNull(item?.postingKeyId),
+    isReceivedFromPayload: item?.isReceivedFromPayload,
+    isUsingDefault: item?.isUsingDefault,
+    defaultValue: parseToIntOrNull(item?.defaultValue),
+    id: parseToIntOrNull(item?.id) || 0
+  });
+
+  const sanitizeFormData = (formData, mode = 'add') => {
     return {
-      voucherTypeId: parseToIntOrNull(formData.voucherTypeId),
-      operationId: parseToIntOrNull(formData.operationId),
-      voucherParticularListDtos: formData.voucherParticularListDtos.map(
-        (item) => ({
-          voucherParticularId: parseToIntOrNull(item.voucherParticularId),
-          glIndicatorId: parseToIntOrNull(item.glIndicatorId),
-          postingKeyId: parseToIntOrNull(item.postingKeyId),
-          isReceivedFromPayload: item.isReceivedFromPayload,
-          isUsingDefault: item.isUsingDefault,
-          defaultValue: parseToIntOrNull(item.defaultValue)
-        })
-      )
+      voucherTypeId: parseToIntOrNull(formData?.voucherTypeId),
+      operationId: parseToIntOrNull(formData?.operationId),
+      voucherParticularListDtos:
+        mode === 'add'
+          ? (formData?.voucherParticularListDtos || []).map(
+              sanitizeParticularItem
+            )
+          : [],
+      deletedItems:
+        mode === 'delete'
+          ? (formData?.deletedItems || []).map(sanitizeParticularItem)
+          : []
     };
   };
 
   const onSubmit = (data) => {
-    // console.log(sanitizeFormData(data));
-    mutate(sanitizeFormData(data));
+    // console.log(sanitizeFormData(data, 'add'));
+    mutate(sanitizeFormData(data, 'add'));
   };
 
-  //Create Bank Branch
   const addEndPint = API.ADD_VOUCHER_TYPE_PARTICULAR;
   const { mutate, isLoading } = usePost(addEndPint, onSuccess);
 
@@ -501,12 +551,146 @@ const VoucherTypeParticularMapCreate = () => {
     }
   };
 
+  const handleAllCheckboxChange = (e) => {
+    const isChecked = e.target.checked;
+    setIsAllChecked(isChecked);
+
+    if (isChecked) {
+      setDeletableData(
+        existingMap?.map((item) => ({
+          id: item?.id
+        }))
+      );
+    } else {
+      setDeletableData([]);
+    }
+  };
+
+  const uncheckCheckbox = () => {
+    setIsAllChecked(false);
+    setDeletableData([]);
+  };
+
+  const handleSingleSelection = (e, item) => {
+    if (e.target.checked) {
+      if (!deletableData?.some((post) => post?.id === item?.id)) {
+        setDeletableData((deletableData) => [
+          ...deletableData,
+          { id: item?.id }
+        ]);
+      }
+    } else {
+      setDeletableData((deletableData) => {
+        const newPostData = [...deletableData];
+        return newPostData?.filter((post) => post?.id !== item?.id);
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (deletableData?.length === existingMap?.length) setIsAllChecked(true);
+    else setIsAllChecked(false);
+  }, [deletableData, existingMap]);
+
+  const handleBulkDelete = async () => {
+    if (!deletableData?.length) {
+      notifyError('At least one row must be selected!');
+      return;
+    }
+
+    const deletableIds = new Set(deletableData.map((item) => item?.id));
+    const deletableItems = existingMap.filter((item) =>
+      deletableIds.has(item?.id)
+    );
+
+    handleDelete({
+      voucherTypeId: deletableItems[0]?.voucherTypeId,
+      operationId: deletableItems[0]?.operationId,
+      deletedItems: deletableItems
+    });
+  };
+
+  const headings = [
+    // { label: 'Service Name', className: '', key: 'serviceName' },
+    { label: 'Operation', className: '', key: 'operationName' },
+    { label: 'Type Code', className: '', key: 'voucherTypeCode' },
+    { label: 'Voucher Type', className: '', key: 'voucherType' },
+    { label: 'Particular Code', className: '', key: 'voucherParticularCode' },
+    {
+      label: 'Voucher Particular',
+      className: '',
+      key: 'voucherParticularName'
+    },
+    { label: 'Posting Key', className: '', key: 'postingKeyName' },
+    {
+      label: 'SPGL',
+      className: '',
+      key: 'glIndicatorName',
+      render: (value, item) => {
+        return value ? `${value} (${item?.indicator})` : '';
+      }
+    },
+    {
+      label: 'From Payload',
+      className: '',
+      key: 'isReceivedFromPayload',
+      render: (value) => {
+        if (value) {
+          return '🟢 Yes';
+        } else {
+          return '🟤 No';
+        }
+      }
+    },
+    {
+      label: 'Is Default',
+      className: '',
+      key: 'isUsingDefault',
+      render: (value) => {
+        if (value) {
+          return '🟢 Yes';
+        } else {
+          return '🟤 No';
+        }
+      }
+    },
+    { label: 'Default Value', className: '', key: 'defaultAccount' },
+    {
+      label: (
+        <Form.Check
+          label={'All'}
+          checked={isAllChecked}
+          onChange={handleAllCheckboxChange}
+        />
+      ),
+      key: 'id',
+      render: (value, item) => {
+        return (
+          <Form.Check
+            checked={deletableData.some((post) => post?.id === item?.id)}
+            onChange={(e) => handleSingleSelection(e, item)}
+          />
+        );
+      }
+    }
+  ];
+
+  const handleDelete = (data) => {
+    if (data?.deletedItems?.length > 0) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          // console.log(sanitizeFormData(data, 'delete'));
+          mutate(sanitizeFormData(data, 'delete'));
+        }
+      });
+    }
+  };
+
   return (
     <>
       <PageTitle
         motherMenu={`${INTEGRATION_TITLE_TXT}`}
         activeMenu={VOUCHER_TYPE_PARTICULAR}
-        isBack
         subMenus={['Create']}
       />
 
@@ -734,6 +918,35 @@ const VoucherTypeParticularMapCreate = () => {
               </div>
             </>
           </form>
+
+          {watch('operationId') > 0 && watch('voucherTypeId') > 0 && (
+            <div className="row mt-5">
+              {/* {hasPostingPermission && ( */}
+              <div className="d-flex justify-content-between mb-3">
+                <h4 className="card-title">Previous Map</h4>
+                <Button
+                  disabled={!(deletableData?.length > 0)}
+                  variant="danger"
+                  onClick={handleBulkDelete}>
+                  Delete
+                </Button>
+              </div>
+
+              <CommonTable
+                headings={headings}
+                data={existingMap || []}
+                isLoading={isLoadingMap}
+                page={1}
+                size={20}
+                // actionIcons={actionIcons}
+                // setPage={setPage}
+                // setSize={setSize}
+                // refetch={refetch}
+                isActionSticky={true}
+                disablePagination={true}
+              />
+            </div>
+          )}
         </div>
       </div>
     </>
