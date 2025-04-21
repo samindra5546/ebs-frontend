@@ -20,6 +20,12 @@ import { HOTEL_PAYMENT_STATUS } from '../../../constants/constants';
 import { useWatch } from 'react-hook-form';
 import Loader from '../../../../flight/components/SharedLayouts/Loader';
 
+/**
+ * Good to know:
+ * The preview feature is currently not implemented.
+ * It is planned for a future update.
+ */
+
 export const ReservationModal = ({
   singleReservationDetailsForEdit,
   handleCloseModal,
@@ -143,10 +149,6 @@ export const ReservationModal = ({
     singleReservationDetailsForEdit?.paymentStatus ===
     HOTEL_PAYMENT_STATUS.SUCCESS;
 
-  /**
-   * Good to know:
-   * Currently omit the preview feature
-   */
   // const columnHelper = createColumnHelper();
 
   // columns for settlement preview table
@@ -319,17 +321,17 @@ export const ReservationModal = ({
                 </div>
 
                 {/* {showPreview && (
-              <div className="mt-4">
-                <h4 className="border-bottom">Settlement Preview</h4>
-                <CustomTable
-                  columns={previewColumns}
-                  data={reservationSettlementPreviewData || []}
-                  isLoading={isReservationSettlementPreviewDataFetching}
-                  isHideSearch={true}
-                  isHidePagination={true}
-                />
-              </div>
-            )} */}
+                  <div className="mt-4">
+                    <h4 className="border-bottom">Settlement Preview</h4>
+                    <CustomTable
+                      columns={previewColumns}
+                      data={reservationSettlementPreviewData || []}
+                      isLoading={isReservationSettlementPreviewDataFetching}
+                      isHideSearch={true}
+                      isHidePagination={true}
+                    />
+                  </div>
+                )} */}
 
                 {isReservationNotFound && (
                   <Row className="mt-4">
