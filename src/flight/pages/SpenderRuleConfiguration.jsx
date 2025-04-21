@@ -74,7 +74,7 @@ const SpenderRuleConfiguration = () => {
   //#endregion
 
   const {
-    data: allSpenderRules = {},
+    data: { data: allSpenderRules = {} } = {},
     isLoading: allSpenderRulesLoading,
     refetch: allSpenderRulesRefetch
   } = useQuery(
