@@ -355,9 +355,5 @@ export const ReservationModal = ({
 };
 
 function LoadingUI() {
-  return (
-    <div className="purchase-preview-loading-wrapper">
-      <Loader size={80} />
-    </div>
-  );
+  return <Loader size={80} />;
 }
