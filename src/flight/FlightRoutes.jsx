@@ -16,8 +16,8 @@ const LoyaltyPointConfiguration = lazy(
   () => import('./pages/LoyaltyPointConfiguration.jsx')
 );
 const LoyaltyCategories = lazy(() => import('./pages/LoyaltyCategories.jsx'));
-const LoyaltyPointConversation = lazy(
-  () => import('./pages/LoyaltyPointConversation.jsx')
+const LoyaltyPointConversion = lazy(
+  () => import('./pages/LoyaltyPointConversion.jsx')
 );
 const AirlineWiseSalesReport = lazy(
   () => import('./pages/AirlineWiseSalesReport.jsx')
@@ -172,7 +172,7 @@ const FlightRoutes = [
   },
   {
     path: 'loyalty-point-conversation',
-    element: <LoyaltyPointConversation />
+    element: <LoyaltyPointConversion />
   },
   {
     path: 'coupon/:id/phone-number',

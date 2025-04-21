@@ -1,14 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { scrollToForm } from '../../utilities/helperUtils';
+import { validateNumber } from '../../utilities/validationUtils';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
@@ -23,11 +26,16 @@ const LoyaltyPointConfiguration = () => {
   const schema = yup
     .object()
     .shape({
-      name: yup
-        .string()
-        .trim()
-        .required('Category name required')
-        .max(200, 'Category name should be less than 200 characters')
+      loyaltyPoint: validateNumber()
+        .required('Loyalty Point is required')
+        .min(0, 'Loyalty Point is should be greater than or equal 0')
+        .max(99, 'Loyalty Point is should be less than or equal 99'),
+      minimumSpendAmount: validateNumber()
+        .required('Minimum Spend Amount is required')
+        .min(0, 'Minimum Spend Amount is should be greater than or equal 0'),
+      maximumSpendAmount: validateNumber()
+        .required('Maximum Spend Amount is required')
+        .min(0, 'Maxiimum Spend Amount is should be greater than or equal 0')
     })
     .required();
   const { control, handleSubmit, setValue, setFocus, reset } =
@@ -35,17 +43,17 @@ const LoyaltyPointConfiguration = () => {
 
   const formInputs = [
     {
-      name: 'from',
-      label: 'Spend Amount From',
-      required: true
-    },
-    {
-      name: 'to',
-      label: 'Spend Amount To',
-      required: true
-    },
-    {
       name: 'loyaltyPoint',
+      required: true
+    },
+    {
+      name: 'minimumSpendAmount',
+      label: 'Total Spend Amount (From)',
+      required: true
+    },
+    {
+      name: 'maximumSpendAmount',
+      label: 'Total Spend Amount (To)',
       required: true
     }
   ];
@@ -68,7 +76,7 @@ const LoyaltyPointConfiguration = () => {
     refetch: allLoyaltyPointRefetch
   } = useQuery(
     [
-      `/api/Organization/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
+      `/api/LoyaltyConfiguration/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -78,7 +86,7 @@ const LoyaltyPointConfiguration = () => {
   );
 
   const { data: { data: loyaltyDataForUpdate = {} } = {} } = useQuery(
-    [`/api/Organization/Get/${loyaltyPointId}`],
+    [`/api/LoyaltyConfiguration/Get/${loyaltyPointId}`],
     {
       enabled: !!loyaltyPointId,
       onSuccess: ({ data }) => {
@@ -100,15 +108,15 @@ const LoyaltyPointConfiguration = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'from',
-      headerName: 'Spend Amount From'
-    },
-    {
-      field: 'to',
-      headerName: 'SPend Amount To'
-    },
-    {
       field: 'loyaltyPoint'
+    },
+    {
+      field: 'minimumSpendAmount',
+      headerName: 'Total Spend Amount Range (From)'
+    },
+    {
+      field: 'maximumSpendAmount',
+      headerName: 'Total Spend Amount Range (To)'
     },
     {
       field: 'actions',
@@ -117,23 +125,23 @@ const LoyaltyPointConfiguration = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            {/* <PermissionWrapper componentCode={AdminComponentCode.Update}> */}
-            <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Edit"
-              disabled={loyaltyPointId === row?.id}
-              onClick={() => setLoyaltyPointId(row)}>
-              <i className="fas fa-edit"></i>
-            </button>
-            {/* </PermissionWrapper> */}
-            {/* <PermissionWrapper componentCode={AdminComponentCode.Delete}> */}
-            <button
-              onClick={() => handleDelete(row?.id)}
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Delete">
-              <i className="fas fa-trash"></i>
-            </button>
-            {/* </PermissionWrapper> */}
+            <PermissionWrapper componentCode={FlightComponentCode.Update}>
+              <button
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                title="Edit"
+                disabled={loyaltyPointId === row?.id}
+                onClick={() => setLoyaltyPointId(row?.id)}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+            <PermissionWrapper componentCode={FlightComponentCode.Delete}>
+              <button
+                onClick={() => handleDelete(row?.id)}
+                className="btn btn-danger shadow btn-xs sharp"
+                title="Delete">
+                <i className="fas fa-trash"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
@@ -141,12 +149,12 @@ const LoyaltyPointConfiguration = () => {
   ];
   //#endregion
 
-  //#region Organization Mutations
+  //#region Loyalty Configuration Mutations
   const {
     mutate: loyaltyPointCreateMutation,
     isLoading: loyaltyPointCreateLoading
   } = useFlightCreate({
-    endpoint: '/api/Organization/Add',
+    endpoint: '/api/LoyaltyConfiguration/Add',
     onSuccess: () => {
       allLoyaltyPointRefetch();
       reset();
@@ -157,7 +165,7 @@ const LoyaltyPointConfiguration = () => {
     mutate: loyaltyPointUpdateMutation,
     isLoading: loyaltyPointUpdateLoading
   } = useFlightUpdate({
-    endpoint: '/api/Organization/Update',
+    endpoint: '/api/LoyaltyConfiguration/Update',
     onSuccess: () => {
       reset();
       setLoyaltyPointId(null);
@@ -166,7 +174,7 @@ const LoyaltyPointConfiguration = () => {
   });
 
   const { mutate: deleteMutation } = useFlightDelete({
-    endpoint: '/api/Organization/Delete',
+    endpoint: '/api/LoyaltyConfiguration/Delete',
     onSuccess: () => {
       allLoyaltyPointRefetch();
     }
@@ -203,52 +211,61 @@ const LoyaltyPointConfiguration = () => {
         motherMenu="Discount Setup"
       />
 
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">
-            {loyaltyPointId ? 'Update' : 'Create'} Loyalty Point
-          </h4>
-        </div>
-        <div className="card-body">
-          <form
-            onSubmit={handleSubmit(handleFormSubmit)}
-            id="loyalty-point-form">
-            <SimpleFormBuilder control={control} formInputs={formInputs} />
-            <SimpleFormActions
-              onFormReset={handleFormReset}
-              onUpdateReset={() => setFormValues(loyaltyDataForUpdate)}
-              isUpdating={!!loyaltyPointId}
-              isLoading={loyaltyPointCreateLoading || loyaltyPointUpdateLoading}
-            />
-          </form>
-        </div>
-      </div>
-
-      {/* <PermissionWrapper componentCode={AdminComponentCode.View}> */}
-      <div className="card">
-        <div className="card-header d-block">
-          <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">Loyalty Point List</h4>
-            <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText="Name" />
-            </div>
+      <FormPermissionWrapper
+        addComponentCode={FlightComponentCode.Add}
+        updateComponentCode={FlightComponentCode.Update}
+        isUpdating={loyaltyPointId}>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">
+              {loyaltyPointId ? 'Update' : 'Create'} Loyalty Point
+            </h4>
+          </div>
+          <div className="card-body">
+            <form
+              onSubmit={handleSubmit(handleFormSubmit)}
+              id="loyalty-point-form">
+              <SimpleFormBuilder
+                isSingleColumn
+                control={control}
+                formInputs={formInputs}
+              />
+              <SimpleFormActions
+                isSingleColumn
+                onFormReset={handleFormReset}
+                onUpdateReset={() => setFormValues(loyaltyDataForUpdate)}
+                isUpdating={!!loyaltyPointId}
+                isLoading={
+                  loyaltyPointCreateLoading || loyaltyPointUpdateLoading
+                }
+              />
+            </form>
           </div>
         </div>
+      </FormPermissionWrapper>
 
-        <div className="card-body">
-          <SimpleTableBuilder
-            columns={tableColumns}
-            data={allLoyaltyPoints?.data}
-            tableLoading={allLoyaltyPointsLoading}
-          />
+      <PermissionWrapper componentCode={FlightComponentCode.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <div className="d-flex justify-content-between gap-2">
+              <h4 className="card-title">Loyalty Point List</h4>
+            </div>
+          </div>
 
-          <TablePagination
-            totalPages={allLoyaltyPoints?.totalPages}
-            totalRecords={allLoyaltyPoints?.totalRecords}
-          />
+          <div className="card-body">
+            <SimpleTableBuilder
+              columns={tableColumns}
+              data={allLoyaltyPoints?.data}
+              tableLoading={allLoyaltyPointsLoading}
+            />
+
+            <TablePagination
+              totalPages={allLoyaltyPoints?.totalPages}
+              totalRecords={allLoyaltyPoints?.totalRecords}
+            />
+          </div>
         </div>
-      </div>
-      {/* </PermissionWrapper> */}
+      </PermissionWrapper>
     </div>
   );
 };

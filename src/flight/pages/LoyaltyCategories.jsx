@@ -117,8 +117,7 @@ const LoyaltyCategories = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'from',
-      headerName: 'Spend Amount From'
+      field: 'name'
     },
     {
       field: 'minimumPoint',
@@ -127,6 +126,9 @@ const LoyaltyCategories = () => {
     {
       field: 'maximumPoint',
       headerName: 'Loyalty Point Range (To)'
+    },
+    {
+      field: 'expiryDays'
     },
     {
       field: 'actions',
@@ -140,7 +142,7 @@ const LoyaltyCategories = () => {
                 className="btn btn-primary shadow btn-xs sharp me-1"
                 title="Edit"
                 disabled={loyaltyCategoryId === row?.id}
-                onClick={() => setLoyaltyCategoryId(row)}>
+                onClick={() => setLoyaltyCategoryId(row?.id)}>
                 <i className="fas fa-edit"></i>
               </button>
             </PermissionWrapper>

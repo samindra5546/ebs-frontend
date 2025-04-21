@@ -129,6 +129,7 @@ const Coupon = () => {
     targetedUser: validateNumber().required('Targeted User is required'),
     displaySequencePriority: validateNumber()
       .required('Sequence Priority is required')
+      .min(1, 'Sequence Priority must be greater than or equal to 1')
       .max(100000, 'Max sequence should be less than 100000'),
     discountType: yup
       .string()
