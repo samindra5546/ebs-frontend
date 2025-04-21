@@ -36,7 +36,7 @@ export const ReservationModal = ({
   const {
     handleSubmit: handleSubmitPurchase,
     control: controlPurchase,
-    setValue
+    setValue: setPurchaseFormValue
   } = useHookForm({
     resolver: yupResolver(PurchaseValidation)
   });
@@ -69,7 +69,7 @@ export const ReservationModal = ({
 
   const {
     mutateAsync: reservationSettlementMutation,
-    isLoading: isUpdatingReservation
+    isLoading: isUpdatingReservationSettlement
   } = usePostMutation('/supplierSettlement/create', {
     Content: 'multipart/form-data'
   });
@@ -109,7 +109,7 @@ export const ReservationModal = ({
     PutBookingMutation(payload);
   };
 
-  const onSubmitReservation = async (data) => {
+  const onSubmitReservationSettlement = async (data) => {
     try {
       const base64File = await fileToBase64(data?.file);
       const formData = new FormData();
@@ -181,7 +181,7 @@ export const ReservationModal = ({
 
   const isReservationNotFound =
     !reservationDetailsData ||
-    reservationDetailsData.code === 'RESERVATION_NOT_FOUND';
+    reservationDetailsData?.code === 'RESERVATION_NOT_FOUND';
 
   return (
     <CustomModal
@@ -239,7 +239,7 @@ export const ReservationModal = ({
         {isPaidBooking && (
           <form
             className="form-validation"
-            onSubmit={handleSubmitPurchase(onSubmitReservation)}>
+            onSubmit={handleSubmitPurchase(onSubmitReservationSettlement)}>
             <h4 className="border-bottom">Purchase Information</h4>
             <div className="form-group mb-3 row">
               <div className="col-lg-4">
@@ -255,8 +255,8 @@ export const ReservationModal = ({
                     handler(e);
 
                     // Reset other dependent fields
-                    setValue('purchaseAmount', null);
-                    setValue('file', null);
+                    setPurchaseFormValue('purchaseAmount', null);
+                    setPurchaseFormValue('file', null);
                   }}
                   inlineLabel={false}
                   hideLabel
@@ -337,7 +337,7 @@ export const ReservationModal = ({
                   <Row className="mt-4">
                     <Col className="d-flex justify-content-end gap-4">
                       <Button
-                        disabled={isUpdatingReservation}
+                        disabled={isUpdatingReservationSettlement}
                         variant="secondary"
                         type="submit">
                         {'Confirm'}
