@@ -1,11 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { scrollToForm } from '../../utilities/helperUtils';
+import { validateNumber } from '../../utilities/validationUtils';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
@@ -27,29 +31,38 @@ const LoyaltyCategories = () => {
         .string()
         .trim()
         .required('Category name required')
-        .max(200, 'Category name should be less than 200 characters')
+        .max(200, 'Category name should be less than 200 characters'),
+      minimumPoint: validateNumber()
+        .required('Loyalty Point Range From is required')
+        .max(1000000, 'Loyalty Point Range From should be less than 1000000'),
+      maximumPoint: validateNumber()
+        .required('Loyalty Point Range To is required')
+        .max(1000000, 'Loyalty Point Range To should be less than 1000000'),
+      expiryDays: validateNumber().required('Expiry Time (Days) is required')
     })
+
     .required();
   const { control, handleSubmit, setValue, setFocus, reset } =
     useValidatedForm(schema);
 
   const formInputs = [
     {
-      name: 'from',
-      label: 'Spend Amount From',
+      name: 'name',
       required: true
     },
     {
-      name: 'to',
-      label: 'Spend Amount To',
+      name: 'minimumPoint',
+      label: 'Loyalty Point Range (From)',
       required: true
     },
     {
-      name: 'categoryName',
+      name: 'maximumPoint',
+      label: 'Loyalty Point Range (To)',
       required: true
     },
     {
-      name: 'expiryTime',
+      name: 'expiryDays',
+      label: 'Expiry Time (Days)',
       required: true
     }
   ];
@@ -72,7 +85,7 @@ const LoyaltyCategories = () => {
     refetch: allLoyaltyCategoriesRefetch
   } = useQuery(
     [
-      `/api/Organization/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
+      `/api/LoyaltyCategory/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -82,7 +95,7 @@ const LoyaltyCategories = () => {
   );
 
   const { data: { data: loyaltyDataForUpdate = {} } = {} } = useQuery(
-    [`/api/Organization/Get/${loyaltyCategoryId}`],
+    [`/api/LoyaltyCategory/Get/${loyaltyCategoryId}`],
     {
       enabled: !!loyaltyCategoryId,
       onSuccess: ({ data }) => {
@@ -108,11 +121,12 @@ const LoyaltyCategories = () => {
       headerName: 'Spend Amount From'
     },
     {
-      field: 'to',
-      headerName: 'SPend Amount To'
+      field: 'minimumPoint',
+      headerName: 'Loyalty Point Range (From)'
     },
     {
-      field: 'loyaltyPoint'
+      field: 'maximumPoint',
+      headerName: 'Loyalty Point Range (To)'
     },
     {
       field: 'actions',
@@ -121,23 +135,23 @@ const LoyaltyCategories = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            {/* <PermissionWrapper componentCode={AdminComponentCode.Update}> */}
-            <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Edit"
-              disabled={loyaltyCategoryId === row?.id}
-              onClick={() => setLoyaltyCategoryId(row)}>
-              <i className="fas fa-edit"></i>
-            </button>
-            {/* </PermissionWrapper> */}
-            {/* <PermissionWrapper componentCode={AdminComponentCode.Delete}> */}
-            <button
-              onClick={() => handleDelete(row?.id)}
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Delete">
-              <i className="fas fa-trash"></i>
-            </button>
-            {/* </PermissionWrapper> */}
+            <PermissionWrapper componentCode={FlightComponentCode.Update}>
+              <button
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                title="Edit"
+                disabled={loyaltyCategoryId === row?.id}
+                onClick={() => setLoyaltyCategoryId(row)}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+            <PermissionWrapper componentCode={FlightComponentCode.Delete}>
+              <button
+                onClick={() => handleDelete(row?.id)}
+                className="btn btn-danger shadow btn-xs sharp"
+                title="Delete">
+                <i className="fas fa-trash"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
@@ -150,7 +164,7 @@ const LoyaltyCategories = () => {
     mutate: loyaltyPointCreateMutation,
     isLoading: loyaltyPointCreateLoading
   } = useFlightCreate({
-    endpoint: '/api/Organization/Add',
+    endpoint: '/api/LoyaltyCategory/Add',
     onSuccess: () => {
       allLoyaltyCategoriesRefetch();
       reset();
@@ -161,7 +175,7 @@ const LoyaltyCategories = () => {
     mutate: loyaltyPointUpdateMutation,
     isLoading: loyaltyPointUpdateLoading
   } = useFlightUpdate({
-    endpoint: '/api/Organization/Update',
+    endpoint: '/api/LoyaltyCategory/Update',
     onSuccess: () => {
       reset();
       setLoyaltyCategoryId(null);
@@ -170,7 +184,7 @@ const LoyaltyCategories = () => {
   });
 
   const { mutate: deleteMutation } = useFlightDelete({
-    endpoint: '/api/Organization/Delete',
+    endpoint: '/api/LoyaltyCategory/Delete',
     onSuccess: () => {
       allLoyaltyCategoriesRefetch();
     }
@@ -204,52 +218,64 @@ const LoyaltyCategories = () => {
     <div>
       <PageTitle activeMenu="Loyalty Category" motherMenu="Discount Setup" />
 
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">
-            {loyaltyCategoryId ? 'Update' : 'Create'} Loyalty Category
-          </h4>
-        </div>
-        <div className="card-body">
-          <form
-            onSubmit={handleSubmit(handleFormSubmit)}
-            id="loyalty-point-form">
-            <SimpleFormBuilder control={control} formInputs={formInputs} />
-            <SimpleFormActions
-              onFormReset={handleFormReset}
-              onUpdateReset={() => setFormValues(loyaltyDataForUpdate)}
-              isUpdating={!!loyaltyCategoryId}
-              isLoading={loyaltyPointCreateLoading || loyaltyPointUpdateLoading}
-            />
-          </form>
-        </div>
-      </div>
-
-      {/* <PermissionWrapper componentCode={AdminComponentCode.View}> */}
-      <div className="card">
-        <div className="card-header d-block">
-          <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">Loyalty Categories List</h4>
-            <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText="Name" />
-            </div>
+      <FormPermissionWrapper
+        addComponentCode={FlightComponentCode.Add}
+        updateComponentCode={FlightComponentCode.Update}
+        isUpdating={!!loyaltyCategoryId}>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">
+              {loyaltyCategoryId ? 'Update' : 'Create'} Loyalty Category
+            </h4>
+          </div>
+          <div className="card-body">
+            <form
+              onSubmit={handleSubmit(handleFormSubmit)}
+              id="loyalty-point-form">
+              <SimpleFormBuilder
+                isSingleColumn
+                control={control}
+                formInputs={formInputs}
+              />
+              <SimpleFormActions
+                isSingleColumn
+                onFormReset={handleFormReset}
+                onUpdateReset={() => setFormValues(loyaltyDataForUpdate)}
+                isUpdating={!!loyaltyCategoryId}
+                isLoading={
+                  loyaltyPointCreateLoading || loyaltyPointUpdateLoading
+                }
+              />
+            </form>
           </div>
         </div>
+      </FormPermissionWrapper>
 
-        <div className="card-body">
-          <SimpleTableBuilder
-            columns={tableColumns}
-            data={allLoyaltyCategories?.data}
-            tableLoading={allLoyaltyCategoriesLoading}
-          />
+      <PermissionWrapper componentCode={FlightComponentCode.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <div className="d-flex justify-content-between gap-2">
+              <h4 className="card-title">Loyalty Categories List</h4>
+              <div className="d-flex gap-2 align-items-center">
+                <TableSearchBar placeholderText="Name" />
+              </div>
+            </div>
+          </div>
 
-          <TablePagination
-            totalPages={allLoyaltyCategories?.totalPages}
-            totalRecords={allLoyaltyCategories?.totalRecords}
-          />
+          <div className="card-body">
+            <SimpleTableBuilder
+              columns={tableColumns}
+              data={allLoyaltyCategories?.data}
+              tableLoading={allLoyaltyCategoriesLoading}
+            />
+
+            <TablePagination
+              totalPages={allLoyaltyCategories?.totalPages}
+              totalRecords={allLoyaltyCategories?.totalRecords}
+            />
+          </div>
         </div>
-      </div>
-      {/* </PermissionWrapper> */}
+      </PermissionWrapper>
     </div>
   );
 };

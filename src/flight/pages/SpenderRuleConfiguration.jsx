@@ -32,12 +32,18 @@ const SpenderRuleConfiguration = () => {
         .trim()
         .required('Category name required')
         .max(100, 'Category name should be less than 100 characters'),
-      minimumSpendAmount: validateNumber().required(
-        'Total Spend Amount Range From is required'
-      ),
-      maximumSpendAmount: validateNumber().required(
-        'Total Spend Amount Range To is required'
-      )
+      minimumSpendAmount: validateNumber()
+        .required('Total Spend Amount Range From is required')
+        .max(
+          1000000000,
+          'Total Spend Amount Range From should be less than 1000000000'
+        ),
+      maximumSpendAmount: validateNumber()
+        .required('Total Spend Amount Range To is required')
+        .max(
+          1000000000,
+          'Total Spend Amount Range To should be less than 1000000000'
+        )
     })
     .required();
   const { control, handleSubmit, setValue, setFocus, reset } =
