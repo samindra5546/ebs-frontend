@@ -157,6 +157,7 @@ export const ReservationModal = ({
       formData.append('amount', parseInt(data.purchaseAmount));
       formData.append('document', base64File);
       formData.append('bookingId', editDataId);
+      formData.append('settlementType', watchedSettlementType);
 
       // confirmation dialog
       Swal.fire({
