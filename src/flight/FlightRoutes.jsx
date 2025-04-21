@@ -1,9 +1,11 @@
 import { lazy } from '@loadable/component';
+import CouponEmail from './pages/CouponEmail.jsx';
 
 /**
  Always convert imports to lazy imports
  **/
 //#region Flight Components Lazy Imports
+const CouponPhone = lazy(() => import('./pages/CouponPhone.jsx'));
 const SpenderRuleConfiguration = lazy(
   () => import('./pages/SpenderRuleConfiguration.jsx')
 );
@@ -171,6 +173,14 @@ const FlightRoutes = [
   {
     path: 'loyalty-point-conversation',
     element: <LoyaltyPointConversation />
+  },
+  {
+    path: 'coupon/:id/phone-number',
+    element: <CouponPhone />
+  },
+  {
+    path: 'coupon/:id/email',
+    element: <CouponEmail />
   },
   {
     path: 'coupon/:id/dynamic-configuration',

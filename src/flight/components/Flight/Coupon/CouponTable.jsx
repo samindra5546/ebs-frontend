@@ -146,6 +146,26 @@ const CouponTable = ({
           <div className="d-flex gap-1 justify-content-center">
             <PermissionWrapper
               componentCode={FlightComponentCode?.CouponDynamicConfiguration}>
+              <Link to={`/coupon/${row?.id}/phone-number`}>
+                <button
+                  className="btn btn-info shadow btn-xs sharp me-1"
+                  title="Add Phone Numbers">
+                  <i className="fa-solid fa-phone text-white"></i>
+                </button>
+              </Link>
+            </PermissionWrapper>
+            <PermissionWrapper
+              componentCode={FlightComponentCode?.CouponDynamicConfiguration}>
+              <Link to={`/coupon/${row?.id}/email`}>
+                <button
+                  className="btn btn-warning shadow btn-xs sharp me-1"
+                  title="Add Emails">
+                  <i className="fa-solid fa-envelope text-white"></i>
+                </button>
+              </Link>
+            </PermissionWrapper>
+            <PermissionWrapper
+              componentCode={FlightComponentCode?.CouponDynamicConfiguration}>
               <Link to={`/coupon/${row?.id}/dynamic-configuration`}>
                 <button
                   className="btn btn-secondary shadow btn-xs sharp me-1"
