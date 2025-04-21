@@ -407,18 +407,24 @@ const AccountingRoutes = [
     path: VOUCHER_PARTICULAR,
     element: <VoucherParticulars />
   },
+  // {
+  //   path: VOUCHER_TYPE_PARTICULAR,
+  //   element: <VoucherTypeParticularMap />
+  // },
   {
-    path: VOUCHER_TYPE_PARTICULAR,
-    element: <VoucherTypeParticularMap />
-  },
-  {
-    path: `${VOUCHER_TYPE_PARTICULAR}/${CHEQUE_MODIFY_CREATE}`,
+    // path: `${VOUCHER_TYPE_PARTICULAR}/${CHEQUE_MODIFY_CREATE}`,
+    path: `${VOUCHER_TYPE_PARTICULAR}`,
     element: <VoucherTypeParticularMapCreate />
   },
-  {
-    path: PARTICULAR_W_GL_MAP,
-    element: <ParticularWiseGLmap />
-  },
+  // {
+  //   path: PARTICULAR_W_GL_MAP,
+  //   element: <ParticularWiseGLmap />
+  // },
+  // {
+  //   path: `${PARTICULAR_W_GL_MAP}/${CHEQUE_MODIFY_CREATE}`,
+  //   element: <CreateParticularWiseGLMap />
+  //   // element: <VoucherParticularGLSubGLMapCreate />
+  // },
   {
     path: PARTICULAR_WISE_GL_CREATE_AND_MAP,
     element: <ParticularWiseGLCreateAndMap />
@@ -426,11 +432,6 @@ const AccountingRoutes = [
   {
     path: `${PARTICULAR_WISE_GL_CREATE_AND_MAP}/${CHEQUE_MODIFY_CREATE}`,
     element: <CreateSupplierParticularWiseGLCreateAndMap />
-  },
-  {
-    path: `${PARTICULAR_W_GL_MAP}/${CHEQUE_MODIFY_CREATE}`,
-    element: <CreateParticularWiseGLMap />
-    // element: <VoucherParticularGLSubGLMapCreate />
   },
   {
     path: INTEGRATED_DATA_LIST,

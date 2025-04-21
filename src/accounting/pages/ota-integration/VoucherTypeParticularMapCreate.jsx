@@ -52,9 +52,9 @@ const VoucherTypeParticularMapCreate = () => {
         .when(
           ['isUsingDefault', 'spglTypeId'],
           ([isUsingDefault, spglTypeId], schema) => {
-            if (spglTypeId === 4) {
-              return schema.notRequired();
-            }
+            // if (spglTypeId === 4) {
+            //   return schema.notRequired();
+            // }
             return isUsingDefault
               ? schema.required('Select Default')
               : schema.notRequired();
@@ -146,7 +146,7 @@ const VoucherTypeParticularMapCreate = () => {
   const OperationOptions =
     operationDropdownList?.data?.map((item) => ({
       id: item.id,
-      name: item.name
+      name: `${item?.name} - (${item?.code})`
     })) ?? [];
 
   // Get voucher type dropdown list //
@@ -191,6 +191,7 @@ const VoucherTypeParticularMapCreate = () => {
   };
 
   const onSubmit = (data) => {
+    // console.log(sanitizeFormData(data));
     mutate(sanitizeFormData(data));
   };
 
@@ -387,7 +388,7 @@ const VoucherTypeParticularMapCreate = () => {
             if (__TYPE === postingKeyTypes?.Vendor) {
               return {
                 code: `${item?.supplierNumber} ${item?.supplierName}`,
-                name: `${item?.supplierName}`,
+                name: `${item?.supplierNumber} ${item?.supplierName}`,
                 id: item?.id,
                 indicatorDropdown: item?.indicatorDropdown,
                 type: __TYPE
@@ -397,7 +398,7 @@ const VoucherTypeParticularMapCreate = () => {
             if (__TYPE === postingKeyTypes?.Customer) {
               return {
                 code: `${item?.customerNumber} ${item?.customerName}`,
-                name: `${item?.customerName}`,
+                name: `${item?.customerNumber} ${item?.customerName}`,
                 id: item?.id,
                 indicatorDropdown: item?.indicatorDropdown,
                 type: __TYPE
@@ -407,7 +408,7 @@ const VoucherTypeParticularMapCreate = () => {
             if (__TYPE === postingKeyTypes?.Bank) {
               return {
                 code: `${item?.code} ${item?.name}`,
-                name: `${item?.name}`,
+                name: `${item?.code} ${item?.name}`,
                 id: item?.id,
                 indicatorDropdown: [],
                 type: __TYPE
@@ -417,7 +418,17 @@ const VoucherTypeParticularMapCreate = () => {
             if (__TYPE === postingKeyTypes?.Gateway) {
               return {
                 code: `${item?.code} ${item?.name}`,
-                name: `${item?.name}`,
+                name: `${item?.code} ${item?.name}`,
+                id: item?.id,
+                indicatorDropdown: [],
+                type: __TYPE
+              };
+            }
+
+            if (__TYPE === postingKeyTypes?.GL) {
+              return {
+                code: `${item?.accountNo} ${item?.accName}`,
+                name: `${item?.accountNo} ${item?.accName}`,
                 id: item?.id,
                 indicatorDropdown: [],
                 type: __TYPE
@@ -445,11 +456,14 @@ const VoucherTypeParticularMapCreate = () => {
     );
 
     if (
-      selectedPostingKey &&
-      selectedPostingKey?.type !== postingKeyTypes?.GL
+      selectedPostingKey
+      // && selectedPostingKey?.type !== postingKeyTypes?.GL
     ) {
       let reqURL = '';
 
+      if (selectedPostingKey?.type === postingKeyTypes?.GL) {
+        reqURL = `${API.GlCode}?allowedTransaction=A&getAll=true&isActive=true`;
+      }
       if (selectedPostingKey?.type === postingKeyTypes?.Bank) {
         reqURL = `${API.DROPDOWN_ACCOUNT}`;
       }
@@ -549,7 +563,7 @@ const VoucherTypeParticularMapCreate = () => {
                           {/* ----------------- SL ----------------- */}
                           <td>{index + 1}</td>
 
-                          {/* ----------------- Particular / Posting Key / SPGL ----------------- */}
+                          {/* ----------------- Particular / Posting Key / SPGL / Default Value ----------------- */}
                           {fieldsInsideTable.map((field, locIndex) => (
                             <td key={locIndex}>
                               <CommonInputFields
@@ -591,13 +605,13 @@ const VoucherTypeParticularMapCreate = () => {
                                         : {}),
                                       ...(field?.name === 'defaultValue'
                                         ? {
-                                            readOnly:
-                                              !watch(
-                                                `voucherParticularListDtos[${index}].isUsingDefault`
-                                              ) ||
-                                              watch(
-                                                `voucherParticularListDtos[${index}].spglTypeId`
-                                              ) === 4
+                                            readOnly: !watch(
+                                              `voucherParticularListDtos[${index}].isUsingDefault`
+                                            )
+                                            // ||
+                                            // watch(
+                                            //   `voucherParticularListDtos[${index}].spglTypeId`
+                                            // ) === 4
                                           }
                                         : {})
                                     }
