@@ -249,9 +249,10 @@ export const ReservationModal = ({
                   control={controlPurchase}
                   options={invoiceTypeOptions}
                   handleChange={(e, handler) => {
+                    // This handles setting 'invoiceType'
                     handler(e);
 
-                    setValue('invoiceType', e.target.value);
+                    // Reset other dependent fields
                     setValue('purchaseAmount', null);
                     setValue('file', null);
                   }}
@@ -271,7 +272,7 @@ export const ReservationModal = ({
                   <div className="col-lg-4">
                     <FormLabel title="Purchase Amount" required={true} />
                   </div>
-                  <div className="col-lg-6">
+                  <div className="col-lg-4">
                     {isReservationNotFound ? (
                       <CustomInput
                         name="purchaseAmount"
@@ -330,18 +331,18 @@ export const ReservationModal = ({
               </div>
             )} */}
 
-                <Row className="mt-4">
-                  <Col className="d-flex justify-content-end gap-4">
-                    {isReservationNotFound && (
+                {isReservationNotFound && (
+                  <Row className="mt-4">
+                    <Col className="d-flex justify-content-end gap-4">
                       <Button
                         disabled={isUpdatingReservation}
                         variant="secondary"
                         type="submit">
                         {'Confirm'}
                       </Button>
-                    )}
-                  </Col>
-                </Row>
+                    </Col>
+                  </Row>
+                )}
               </>
             )}
           </form>
