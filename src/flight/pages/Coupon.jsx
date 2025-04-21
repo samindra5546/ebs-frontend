@@ -101,6 +101,14 @@ const Coupon = () => {
     '/api/CommonDropdown/DropdownForDiscountTypes'
   ]);
 
+  const { data: { data: spenderCategories = [] } = {} } = useQuery([
+    '/api/SpenderCategory/DropdownForSpenderCategory'
+  ]);
+
+  const { data: { data: loyaltyCategories = [] } = {} } = useQuery([
+    '/api/LoyaltyCategory/DropdownForLoyaltyCategory'
+  ]);
+
   let flighTypesId = flighTypes?.map((item = {}) => item?.id);
 
   //coupon create validation schema
@@ -214,15 +222,15 @@ const Coupon = () => {
           return paymentMethodIds.length === new Set(paymentMethodIds).size;
         }
       ),
-      // .test(
-      //   'defaultRequired',
-      //   'At least one method should match the Default Payment Method',
-      //   (value, schema) => {
-      //     return value?.some(
-      //       (e) => e?.paymentMethodId === schema?.parent?.defaultPaymentMethodId
-      //     );
-      //   }
-      // ),
+    // .test(
+    //   'defaultRequired',
+    //   'At least one method should match the Default Payment Method',
+    //   (value, schema) => {
+    //     return value?.some(
+    //       (e) => e?.paymentMethodId === schema?.parent?.defaultPaymentMethodId
+    //     );
+    //   }
+    // ),
     resourcePath: yup
       .string()
       .max(2000, 'Blog Resource Path should be less than 2000 characters')
@@ -375,11 +383,7 @@ const Coupon = () => {
       controller: ReactSelectInputController,
       inputProps: {
         isMulti: true,
-        options: [
-          { id: 1, name: 'Low' },
-          { id: 2, name: 'Medium' },
-          { id: 3, name: 'High' }
-        ]
+        options: spenderCategories
       }
     },
     {
@@ -388,11 +392,7 @@ const Coupon = () => {
       controller: ReactSelectInputController,
       inputProps: {
         isMulti: true,
-        options: [
-          { id: 1, name: 'Business' },
-          { id: 2, name: 'Economy' },
-          { id: 3, name: 'Premium' }
-        ]
+        options: loyaltyCategories
       }
     },
     {
