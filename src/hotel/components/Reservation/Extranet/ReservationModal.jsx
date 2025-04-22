@@ -49,7 +49,7 @@ export const ReservationModal = ({
 
   const {
     data: reservationDetailsData,
-    refetch: refetchGetByBookingId,
+    refetch: refetchGetByBookingData,
     isFetching: isReservationDetailsFetching
   } = useGetQuery(
     ['reservationDetailsData', bookingId, watchedInvoiceType],
@@ -71,7 +71,10 @@ export const ReservationModal = ({
     mutateAsync: reservationSettlementMutation,
     isLoading: isUpdatingReservationSettlement
   } = usePostMutation('/supplierSettlement/create', {
-    Content: 'multipart/form-data'
+    Content: 'multipart/form-data',
+    onSuccess: () => {
+      refetchGetByBookingData();
+    }
   });
 
   const { data: invoiceTypeOptions } = useGetQuery(
@@ -119,7 +122,7 @@ export const ReservationModal = ({
       formData.append('invoiceType', watchedInvoiceType);
 
       // confirmation dialog
-      const result = await Swal.fire({
+      const result = Swal.fire({
         title: 'Are you sure?',
         text: 'You want to submit this purchase information',
         icon: 'warning',
@@ -130,8 +133,7 @@ export const ReservationModal = ({
       });
 
       if (result.isConfirmed) {
-        await reservationSettlementMutation(formData);
-        refetchGetByBookingId();
+        reservationSettlementMutation(formData);
       }
     } catch (error) {
       console.error('Error converting file to Base64:', error);
