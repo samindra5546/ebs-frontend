@@ -53,16 +53,13 @@ import copyToClipboard from '../../../../flight/helpers/copyToClipboard';
 
 const ReservationListAdmin = () => {
   const [bookingData, setBookingData] = useState(null);
-  const [editDataId, setEditDataId] = useState(null);
-  const [editData, setEditData] = useState(null);
-  const [showModal, setShowModal] = useState(false);
   const { page, size, setPagination } = useUrlPagination();
   const [searchCriteria, setSearchCriteria] = useState(null);
-
   const [isDateSelected, setIsDateSelected] = useState(false);
   const [SearchValues, setSearchValues] = useState(null);
   const [selectedBookingId, setSelectedBookingId] = useState(null);
-  const [selectedReservationId, setSelectedReservationId] = useState(null);
+  const [singleReservationDetailsForEdit, setSingleReservationDetailsForEdit] =
+    useState(null);
   const navigate = useNavigate();
 
   // Mutations
@@ -88,18 +85,6 @@ const ReservationListAdmin = () => {
         enabled: !!selectedBookingId
       }
     );
-
-  // get reservation by id
-  const {
-    data: reservationDetailsData,
-    isFetching: isReservationDetailsDataFetching
-  } = useGetQuery(
-    ['reservationDetailsData', selectedReservationId],
-    `/supplierSettlement/getByBookingId?bookingId=${selectedReservationId}`,
-    {
-      enabled: !!selectedReservationId
-    }
-  );
 
   const bookingListAction = (row) => {
     const {
@@ -138,8 +123,7 @@ const ReservationListAdmin = () => {
         )}
 
         <EditAction
-          onCLick={() => EditRoomRate(row.original)}
-          disabled={isReservationDetailsDataFetching}
+          onCLick={() => handleEditSingleReservationItem(row.original)}
         />
 
         {showRefundAction && (
@@ -621,25 +605,14 @@ const ReservationListAdmin = () => {
     setPagination({ pageNumber: 1, pageSize: size });
   };
 
-  const EditRoomRate = (data) => {
+  const handleEditSingleReservationItem = (data) => {
     if (data) {
-      setEditData(data);
-      setEditDataId(data?.id);
-      setSelectedReservationId(data?.id);
+      setSingleReservationDetailsForEdit(data);
     }
-    setShowModal(true);
-  };
-
-  const EditPurchaseAmount = (data) => {
-    if (data) {
-      setEditData(data);
-      setEditDataId(data?.id);
-    }
-    setShowModal(true);
   };
 
   const handleCloseModal = () => {
-    setShowModal(false);
+    setSingleReservationDetailsForEdit(null);
   };
 
   function onSubmit(values) {
@@ -759,16 +732,12 @@ const ReservationListAdmin = () => {
         data={bookingData || []}
         title="Reservation List"
       />
-      {showModal && !isReservationDetailsDataFetching && (
+
+      {!!singleReservationDetailsForEdit && (
         <ReservationModal
-          showModal={showModal}
           handleCloseModal={handleCloseModal}
-          editData={editData}
-          setShowModal={setShowModal}
-          editDataId={editDataId}
+          singleReservationDetailsForEdit={singleReservationDetailsForEdit}
           fetchSearchResults={fetchSearchResults}
-          reservationDetailsData={reservationDetailsData}
-          setSelectedReservationId={setSelectedReservationId}
         />
       )}
 
