@@ -192,6 +192,20 @@ const BookingReport = () => {
     handlePostReport(newData);
   };
 
+  //  function for rendering array values in cells
+  const renderArrayAsParagraphs = (arrayValue) => {
+    if (Array.isArray(arrayValue) && arrayValue.length > 0) {
+      return (
+        <div>
+          {arrayValue.map((item, index) => (
+            <p key={index}>{item}</p>
+          ))}
+        </div>
+      );
+    }
+    return arrayValue;
+  };
+
   // column helper instance for react table grouping
   const columnHelper = createColumnHelper();
 
@@ -205,11 +219,8 @@ const BookingReport = () => {
           columnHelper.accessor('hotelName', {
             header: 'Hotel Name'
           }),
-          columnHelper.accessor('hotelLocation', {
+          columnHelper.accessor('destinationName', {
             header: 'Hotel Location'
-          }),
-          columnHelper.accessor('hotelCountry', {
-            header: 'Hotel Country'
           })
         ]
       }),
@@ -259,37 +270,11 @@ const BookingReport = () => {
           }),
           columnHelper.accessor('roomNameList', {
             header: 'Room Name (Room Type)',
-            cell: (props) => {
-              const roomList = props.getValue();
-              if (Array.isArray(roomList) && roomList.length > 0) {
-                return (
-                  <div>
-                    {roomList.map((item, index) => (
-                      <p key={index}>{item}</p>
-                    ))}
-                  </div>
-                );
-              } else {
-                return roomList;
-              }
-            }
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
           columnHelper.accessor('ratePlanNameList', {
             header: 'Rate Plan Name',
-            cell: (props) => {
-              const ratePlanList = props.getValue();
-              if (Array.isArray(ratePlanList) && ratePlanList.length > 0) {
-                return (
-                  <div>
-                    {ratePlanList.map((item, index) => (
-                      <p key={index}>{item}</p>
-                    ))}
-                  </div>
-                );
-              } else {
-                return ratePlanList;
-              }
-            }
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
           columnHelper.accessor('nights', {
             header: 'Nights'
@@ -307,114 +292,38 @@ const BookingReport = () => {
         columns: [
           columnHelper.accessor('baseRackRateList', {
             header: 'Base Rack Rate',
-            cell: (props) => {
-              const baseRackRateList = props.getValue();
-              if (
-                Array.isArray(baseRackRateList) &&
-                baseRackRateList.length > 0
-              ) {
-                return (
-                  <div>
-                    {baseRackRateList.map((item, index) => (
-                      <p key={index}>{item}</p>
-                    ))}
-                  </div>
-                );
-              } else {
-                return baseRackRateList;
-              }
-            }
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
-          columnHelper.accessor('hotelOffer', {
-            header: 'Hotel Offer'
+          columnHelper.accessor('hotelDiscountList', {
+            header: 'Hotel Offer',
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
           columnHelper.accessor('markupPercentageList', {
             header: 'Markup %',
-            cell: (props) => {
-              const markupPercentageList = props.getValue();
-              if (
-                Array.isArray(markupPercentageList) &&
-                markupPercentageList.length > 0
-              ) {
-                return (
-                  <div>
-                    {markupPercentageList.map((item, index) => (
-                      <p key={index}>{item}</p>
-                    ))}
-                  </div>
-                );
-              } else {
-                return markupPercentageList;
-              }
-            }
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
           columnHelper.accessor('markupAmountList', {
             header: 'Markup Amount',
-            cell: (props) => {
-              const markupAmountList = props.getValue();
-              if (
-                Array.isArray(markupAmountList) &&
-                markupAmountList.length > 0
-              ) {
-                return (
-                  <div>
-                    {markupAmountList.map((item, index) => (
-                      <p key={index}>{item}</p>
-                    ))}
-                  </div>
-                );
-              } else {
-                return markupAmountList;
-              }
-            }
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
           columnHelper.accessor('totalMarkupAmount', {
             header: 'Total Markup Amount'
           }),
           columnHelper.accessor('baseBarRateList', {
             header: 'Base Bar Rate After Markup',
-            cell: (props) => {
-              const baseBarRateList = props.getValue();
-              if (
-                Array.isArray(baseBarRateList) &&
-                baseBarRateList.length > 0
-              ) {
-                return (
-                  <div>
-                    {baseBarRateList.map((item, index) => (
-                      <p key={index}>{item}</p>
-                    ))}
-                  </div>
-                );
-              } else {
-                return baseBarRateList;
-              }
-            }
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
           columnHelper.accessor('totalBaseBarAfterMarkup', {
             header: 'Total Base Bar After Markup'
           }),
           columnHelper.accessor('taxAndFeesList', {
             header: 'Tax & Fees After Markup',
-            cell: (props) => {
-              const taxAndFeesList = props.getValue();
-              if (Array.isArray(taxAndFeesList) && taxAndFeesList.length > 0) {
-                return (
-                  <div>
-                    {taxAndFeesList.map((item, index) => (
-                      <p key={index}>{item}</p>
-                    ))}
-                  </div>
-                );
-              } else {
-                return taxAndFeesList;
-              }
-            }
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
           columnHelper.accessor('totalTaxAndFees', {
             header: 'Total Tax & Fees After Markup'
           }),
-          columnHelper.accessor('totalBarAf', {
+          columnHelper.accessor('totalBaseBarAfterMarkup', {
             header: 'Total Bar After Markup'
           }),
           columnHelper.accessor('subTotal', {
@@ -454,23 +363,7 @@ const BookingReport = () => {
         columns: [
           columnHelper.accessor('baseBarRateList', {
             header: 'Bar Rate',
-            cell: (props) => {
-              const baseBarRateList = props.getValue();
-              if (
-                Array.isArray(baseBarRateList) &&
-                baseBarRateList.length > 0
-              ) {
-                return (
-                  <div>
-                    {baseBarRateList.map((item, index) => (
-                      <p key={index}>{item}</p>
-                    ))}
-                  </div>
-                );
-              } else {
-                return baseBarRateList;
-              }
-            }
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
           columnHelper.accessor('totalBar', {
             header: 'Total Bar'
@@ -492,7 +385,7 @@ const BookingReport = () => {
           columnHelper.accessor('gatewayCharge', {
             header: 'Gateway Charge'
           }),
-          columnHelper.accessor('emiChargePercentage', {
+          columnHelper.accessor('emiBankChargeAmount', {
             header: 'EMI Charge'
           }),
           columnHelper.accessor('totalPurchasePrice', {
