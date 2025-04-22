@@ -1,6 +1,7 @@
 import * as yup from 'yup';
 
 export const PurchaseValidation = yup.object().shape({
+  invoiceType: yup.string().required('Invoice type is required'),
   purchaseAmount: yup
     .number()
     .typeError('Purchase amount must be a valid number')
