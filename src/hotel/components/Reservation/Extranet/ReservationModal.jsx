@@ -122,7 +122,7 @@ export const ReservationModal = ({
       formData.append('invoiceType', watchedInvoiceType);
 
       // confirmation dialog
-      const result = Swal.fire({
+      const result = await Swal.fire({
         title: 'Are you sure?',
         text: 'You want to submit this purchase information',
         icon: 'warning',
@@ -133,7 +133,7 @@ export const ReservationModal = ({
       });
 
       if (result.isConfirmed) {
-        reservationSettlementMutation(formData);
+        await reservationSettlementMutation(formData);
       }
     } catch (error) {
       console.error('Error converting file to Base64:', error);
