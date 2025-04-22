@@ -194,7 +194,7 @@ export const ReservationModal = ({
           <div className="booking-info-list mb-4">
             <div className="booking-info-item">
               <HotelBookingPreviewTitle>Booking Info</HotelBookingPreviewTitle>
-              <HotelBookingInfo bookingInfo={bookingInfo} isUpdateMode={true} />
+              <HotelBookingInfo bookingInfo={bookingInfo} isUpdateMode />
             </div>
           </div>
         )}
@@ -207,7 +207,7 @@ export const ReservationModal = ({
             <h4 className="border-bottom">Reference Information</h4>
             <div className="form-group mb-3 row">
               <div className="col-lg-4">
-                <FormLabel title="Hotel Reference" required={true} />
+                <FormLabel title="Hotel Reference" required />
               </div>
               <div className="col-lg-6">
                 <CustomInput
@@ -243,7 +243,7 @@ export const ReservationModal = ({
             <h4 className="border-bottom">Purchase Information</h4>
             <div className="form-group mb-3 row">
               <div className="col-lg-4">
-                <FormLabel title="Invoice Type" required={true} />
+                <FormLabel title="Invoice Type" required />
               </div>
               <div className="col-lg-6">
                 <CustomSelect
@@ -272,7 +272,7 @@ export const ReservationModal = ({
               <>
                 <div className="form-group mb-3 row">
                   <div className="col-lg-4">
-                    <FormLabel title="Purchase Amount" required={true} />
+                    <FormLabel title="Purchase Amount" required />
                   </div>
                   <div className="col-lg-4">
                     {isReservationNotFound ? (
@@ -294,7 +294,7 @@ export const ReservationModal = ({
                 </div>
                 <div className="form-group mb-3 row">
                   <div className="col-lg-4">
-                    <FormLabel title="Purchase Document" required={true} />
+                    <FormLabel title="Purchase Document" required />
                   </div>
                   <div className="col-lg-6">
                     {isReservationNotFound ? (
@@ -313,7 +313,7 @@ export const ReservationModal = ({
                         <FilePreviewItem
                           value={reservationDetailsData?.documentPath}
                           onDelete={() => {}}
-                          isPreview={true}
+                          isPreview
                         />
                       </div>
                     )}
@@ -327,8 +327,8 @@ export const ReservationModal = ({
                       columns={previewColumns}
                       data={reservationSettlementPreviewData || []}
                       isLoading={isReservationSettlementPreviewDataFetching}
-                      isHideSearch={true}
-                      isHidePagination={true}
+                      isHideSearch
+                      isHidePagination
                     />
                   </div>
                 )} */}
