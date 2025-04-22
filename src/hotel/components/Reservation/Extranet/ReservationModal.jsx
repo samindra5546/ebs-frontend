@@ -253,12 +253,12 @@ export const ReservationModal = ({
                   control={controlPurchase}
                   options={invoiceTypeOptions}
                   handleChange={(e, handler) => {
-                    // This handles setting 'invoiceType'
-                    handler(e);
-
                     // Reset other dependent fields
                     setPurchaseFormValue('purchaseAmount', null);
                     setPurchaseFormValue('file', null);
+
+                    // This handles setting 'invoiceType'
+                    handler(e);
                   }}
                   inlineLabel={false}
                   hideLabel
