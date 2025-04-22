@@ -192,6 +192,20 @@ const BookingReport = () => {
     handlePostReport(newData);
   };
 
+  //  function for rendering array values in cells
+  const renderArrayAsParagraphs = (arrayValue) => {
+    if (Array.isArray(arrayValue) && arrayValue.length > 0) {
+      return (
+        <div>
+          {arrayValue.map((item, index) => (
+            <p key={index}>{item}</p>
+          ))}
+        </div>
+      );
+    }
+    return arrayValue;
+  };
+
   // column helper instance for react table grouping
   const columnHelper = createColumnHelper();
 
@@ -204,6 +218,9 @@ const BookingReport = () => {
         columns: [
           columnHelper.accessor('hotelName', {
             header: 'Hotel Name'
+          }),
+          columnHelper.accessor('destinationName', {
+            header: 'Hotel Location'
           })
         ]
       }),
@@ -233,61 +250,84 @@ const BookingReport = () => {
           columnHelper.accessor('formattedCheckOutDate', {
             header: 'Check Out Date'
           }),
-          columnHelper.accessor('roomName', {
-            header: 'Room Name (Room Type)'
+          columnHelper.accessor('noOfRoomList', {
+            header: 'No of Rooms',
+            cell: (props) => {
+              const roomList = props.getValue();
+              if (Array.isArray(roomList) && roomList.length > 0) {
+                return (
+                  <div>
+                    {/* return sum of roomList */}
+                    {roomList.reduce((acc, item) => {
+                      return acc + item;
+                    }, 0)}
+                  </div>
+                );
+              } else {
+                return roomList;
+              }
+            }
           }),
-          columnHelper.accessor('ratePlanName', {
-            header: 'Rate Plan Name'
+          columnHelper.accessor('roomNameList', {
+            header: 'Room Name (Room Type)',
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
-          columnHelper.accessor('noOfRoom', {
-            header: 'No of Rooms'
+          columnHelper.accessor('ratePlanNameList', {
+            header: 'Rate Plan Name',
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
           columnHelper.accessor('nights', {
             header: 'Nights'
-          }),
-          columnHelper.accessor('noOfGuest', {
-            header: 'No of Guests'
           }),
           columnHelper.accessor('paxAdults', {
             header: 'Adult'
           }),
           columnHelper.accessor('paxChild', {
-            header: 'Children'
+            header: 'Child'
           })
         ]
       }),
       columnHelper.group({
         header: 'Selling Price Information',
         columns: [
-          columnHelper.accessor('baseRackRate', {
-            header: 'Base Rack Rate'
+          columnHelper.accessor('baseRackRateList', {
+            header: 'Base Rack Rate',
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
-          columnHelper.accessor('hotelDiscount', {
-            header: 'Hotel Discount'
+          columnHelper.accessor('hotelDiscountList', {
+            header: 'Hotel Offer',
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
-          columnHelper.accessor('baseBarRate', {
-            header: 'Base Bar Rate'
+          columnHelper.accessor('markupPercentageList', {
+            header: 'Markup %',
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
-          columnHelper.accessor('totalBaseBar', {
-            header: 'Total Base Rate'
-          }),
-          columnHelper.accessor('taxAndFees', {
-            header: 'Tax & Fees'
-          }),
-          columnHelper.accessor('totalBar', {
-            header: 'Total Bar Rate'
-          }),
-          columnHelper.accessor('markupPercentage', {
-            header: 'Markup %'
-          }),
-          columnHelper.accessor('markupAmount', {
-            header: 'Markup Amount'
+          columnHelper.accessor('markupAmountList', {
+            header: 'Markup Amount',
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
           columnHelper.accessor('totalMarkupAmount', {
             header: 'Total Markup Amount'
           }),
+          columnHelper.accessor('baseBarRateList', {
+            header: 'Base Bar Rate After Markup',
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
+          }),
           columnHelper.accessor('totalBaseBarAfterMarkup', {
             header: 'Total Base Bar After Markup'
+          }),
+          columnHelper.accessor('taxAndFeesList', {
+            header: 'Tax & Fees After Markup',
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
+          }),
+          columnHelper.accessor('totalTaxAndFees', {
+            header: 'Total Tax & Fees After Markup'
+          }),
+          columnHelper.accessor('totalBaseBarAfterMarkup', {
+            header: 'Total Bar After Markup'
+          }),
+          columnHelper.accessor('subTotal', {
+            header: 'Sub Total'
           }),
           columnHelper.accessor('couponCode', {
             header: 'Coupon Code'
@@ -304,16 +344,13 @@ const BookingReport = () => {
           columnHelper.accessor('appliedCouponAmount', {
             header: 'Applied Coupon Amount'
           }),
-          columnHelper.accessor('subTotal', {
-            header: 'Sub Total'
-          }),
           columnHelper.accessor('convenienceFeePercentage', {
             header: 'Convenience Fee %'
           }),
           columnHelper.accessor('convenienceFeeAmount', {
             header: 'Convenience Fee Amount'
           }),
-          columnHelper.accessor('emiCustomerChargeRate', {
+          columnHelper.accessor('emiBankChargeAmount', {
             header: 'EMI Charge'
           }),
           columnHelper.accessor('totalSalesPrice', {
@@ -324,6 +361,10 @@ const BookingReport = () => {
       columnHelper.group({
         header: 'Hotel Purchase Price Information',
         columns: [
+          columnHelper.accessor('baseBarRateList', {
+            header: 'Bar Rate',
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
+          }),
           columnHelper.accessor('totalBar', {
             header: 'Total Bar'
           }),
@@ -338,10 +379,20 @@ const BookingReport = () => {
           })
         ]
       }),
-      {
-        key: 'totalSalesPrice',
-        header: () => <span>Total Sales Price</span>
-      },
+      columnHelper.group({
+        header: 'Additional Purchase Price Information',
+        columns: [
+          columnHelper.accessor('gatewayCharge', {
+            header: 'Gateway Charge'
+          }),
+          columnHelper.accessor('emiBankChargeAmount', {
+            header: 'EMI Charge'
+          }),
+          columnHelper.accessor('totalPurchasePrice', {
+            header: 'Total Purchase Price'
+          })
+        ]
+      }),
       columnHelper.group({
         header: 'Profit/Loss',
         columns: [

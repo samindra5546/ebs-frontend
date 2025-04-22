@@ -9,7 +9,8 @@ import {
   RefundAction,
   ReTrySalesTransactionAction,
   TableCellLargeText,
-  ViewAction
+  ViewAction,
+  VoidAction
 } from '../../../../shared/components/table/CustomTableActions';
 
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
@@ -39,7 +40,9 @@ import {
   HOTEL_PAYMENT_STATUS_CLASSES,
   HOTEL_REFUND_ROUTES,
   HOTEL_REFUND_STATUS_CLASSES,
-  REFUND_ACTION_BUTTONS_TOOLTIP_LABEL
+  HOTEL_VOID_ROUTES,
+  REFUND_ACTION_BUTTONS_TOOLTIP_LABEL,
+  VOID_ACTION_BUTTONS_TOOLTIP_LABEL
 } from '../../../constants/constants';
 import {
   showHotelEmailAction,
@@ -50,16 +53,13 @@ import copyToClipboard from '../../../../flight/helpers/copyToClipboard';
 
 const ReservationListAdmin = () => {
   const [bookingData, setBookingData] = useState(null);
-  const [editDataId, setEditDataId] = useState(null);
-  const [editData, setEditData] = useState(null);
-  const [showModal, setShowModal] = useState(false);
   const { page, size, setPagination } = useUrlPagination();
   const [searchCriteria, setSearchCriteria] = useState(null);
-
   const [isDateSelected, setIsDateSelected] = useState(false);
   const [SearchValues, setSearchValues] = useState(null);
   const [selectedBookingId, setSelectedBookingId] = useState(null);
-  const [selectedReservationId, setSelectedReservationId] = useState(null);
+  const [singleReservationDetailsForEdit, setSingleReservationDetailsForEdit] =
+    useState(null);
   const navigate = useNavigate();
 
   // Mutations
@@ -86,25 +86,14 @@ const ReservationListAdmin = () => {
       }
     );
 
-  // get reservation by id
-  const {
-    data: reservationDetailsData,
-    isFetching: isReservationDetailsDataFetching
-  } = useGetQuery(
-    ['reservationDetailsData', selectedReservationId],
-    `/supplierSettlement/getByBookingId?bookingId=${selectedReservationId}`,
-    {
-      enabled: !!selectedReservationId
-    }
-  );
-
   const bookingListAction = (row) => {
     const {
       bookingStatus,
       id,
       paymentStatus,
       isAccountingPosted,
-      showRefundAction
+      showRefundAction,
+      showVoidAction
     } = row.original;
 
     const showDownloadAction = showHotelInvoiceDownloadAction({
@@ -134,14 +123,20 @@ const ReservationListAdmin = () => {
         )}
 
         <EditAction
-          onCLick={() => EditRoomRate(row.original)}
-          disabled={isReservationDetailsDataFetching}
+          onCLick={() => handleEditSingleReservationItem(row.original)}
         />
 
         {showRefundAction && (
           <RefundAction
             onCLick={() => navigate(HOTEL_REFUND_ROUTES.reservationToInit(id))}
             label={REFUND_ACTION_BUTTONS_TOOLTIP_LABEL.reservationToInit}
+          />
+        )}
+
+        {showVoidAction && (
+          <VoidAction
+            onCLick={() => navigate(HOTEL_VOID_ROUTES.reservationToInit(id))}
+            label={VOID_ACTION_BUTTONS_TOOLTIP_LABEL.reservationToInit}
           />
         )}
 
@@ -610,25 +605,14 @@ const ReservationListAdmin = () => {
     setPagination({ pageNumber: 1, pageSize: size });
   };
 
-  const EditRoomRate = (data) => {
+  const handleEditSingleReservationItem = (data) => {
     if (data) {
-      setEditData(data);
-      setEditDataId(data?.id);
-      setSelectedReservationId(data?.id);
+      setSingleReservationDetailsForEdit(data);
     }
-    setShowModal(true);
-  };
-
-  const EditPurchaseAmount = (data) => {
-    if (data) {
-      setEditData(data);
-      setEditDataId(data?.id);
-    }
-    setShowModal(true);
   };
 
   const handleCloseModal = () => {
-    setShowModal(false);
+    setSingleReservationDetailsForEdit(null);
   };
 
   function onSubmit(values) {
@@ -748,16 +732,12 @@ const ReservationListAdmin = () => {
         data={bookingData || []}
         title="Reservation List"
       />
-      {showModal && !isReservationDetailsDataFetching && (
+
+      {!!singleReservationDetailsForEdit && (
         <ReservationModal
-          showModal={showModal}
           handleCloseModal={handleCloseModal}
-          editData={editData}
-          setShowModal={setShowModal}
-          editDataId={editDataId}
+          singleReservationDetailsForEdit={singleReservationDetailsForEdit}
           fetchSearchResults={fetchSearchResults}
-          reservationDetailsData={reservationDetailsData}
-          setSelectedReservationId={setSelectedReservationId}
         />
       )}
 
