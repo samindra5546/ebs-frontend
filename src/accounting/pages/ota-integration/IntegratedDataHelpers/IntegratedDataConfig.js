@@ -39,6 +39,18 @@ export const VoucherTypeAndParticularMapsColumns = [
     name: 'Particular Type',
     accessor: 'particularType',
     objectKey: 'voucherParticular'
+  },
+  {
+    name: 'From Payload',
+    accessor: 'isReceivedFromPayload'
+  },
+  {
+    name: 'Is Default',
+    accessor: 'isUsingDefault'
+  },
+  {
+    name: 'Default Value',
+    accessor: 'defaultValue'
   }
 ];
 

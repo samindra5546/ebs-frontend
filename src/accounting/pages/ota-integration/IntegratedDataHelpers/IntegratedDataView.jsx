@@ -246,8 +246,12 @@ const TreeNode = forwardRef(
           setValue('voucherTypeId', node?.voucherTypeId);
           setValue('glIndicatorId', node?.glIndicatorId);
           setValue('postingKeyId', node?.postingKeyId);
-          setValue('type', node?.glIndicator?.type);
+          setValue('type', node?.postingKey?.type);
+          setValue('isSPGL', node?.postingKey?.isSPGL);
           setValue('id', node?.id);
+          setValue('isReceivedFromPayload', node?.isReceivedFromPayload);
+          setValue('isUsingDefault', node?.isUsingDefault);
+          setValue('defaultValue', node?.defaultValue);
 
           break;
 
@@ -329,9 +333,14 @@ const TreeNode = forwardRef(
             glIndicatorId: !!originalData?.glIndicatorId
               ? originalData?.glIndicatorId
               : null,
-            postingKeyId: originalData?.postingKeyId
+            postingKeyId: originalData?.postingKeyId,
+            isReceivedFromPayload: originalData?.isReceivedFromPayload,
+            isUsingDefault: originalData?.isUsingDefault,
+            defaultValue: originalData?.defaultValue,
+            id: 0
           }
         ],
+        deletedItems: [],
         voucherTypeId: originalData?.voucherTypeId,
         operationId: originalData?.operationId
       };
