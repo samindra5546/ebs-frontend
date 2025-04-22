@@ -1,5 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Button, Form, Table } from 'react-bootstrap';
+import {
+  Button,
+  Form,
+  Table,
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem
+} from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -647,16 +655,20 @@ const VoucherTypeParticularMapCreate = () => {
 
   const headings = [
     // { label: 'Service Name', className: '', key: 'serviceName' },
-    { label: 'Operation', className: '', key: 'operationName' },
-    { label: 'Type Code', className: '', key: 'voucherTypeCode' },
-    { label: 'Voucher Type', className: '', key: 'voucherType' },
-    { label: 'Particular Code', className: '', key: 'voucherParticularCode' },
+    // { label: 'Operation', className: '', key: 'operationName' },
+    // { label: 'Type Code', className: '', key: 'voucherTypeCode' },
+    // { label: 'Voucher Type', className: '', key: 'voucherType' },
+    // { label: 'Particular Code', className: '', key: 'voucherParticularCode' },
+    { label: 'Posting Key', className: '', key: 'postingKeyName' },
     {
       label: 'Voucher Particular',
       className: '',
-      key: 'voucherParticularName'
+      key: 'voucherParticularName',
+      render: (value, item) => {
+        return value ? `${value} (${item?.voucherParticularCode})` : '';
+      }
     },
-    { label: 'Posting Key', className: '', key: 'postingKeyName' },
+
     {
       label: 'SPGL',
       className: '',
@@ -719,6 +731,17 @@ const VoucherTypeParticularMapCreate = () => {
     }
   ];
 
+  const [accordionKey, setAccordionKey] = useState(null);
+
+  // Optionally auto-open when conditions are met
+  useEffect(() => {
+    if (watch('operationId') > 0 && watch('voucherTypeId') > 0) {
+      setAccordionKey('0');
+    } else {
+      setAccordionKey(null);
+    }
+  }, [watch('operationId'), watch('voucherTypeId')]);
+
   return (
     <>
       <PageTitle
@@ -731,7 +754,7 @@ const VoucherTypeParticularMapCreate = () => {
         <div className="card-body">
           <form onSubmit={handleSubmit(onSubmit)}>
             <>
-              <div className="row p-2">
+              <div className="row ps-2 pe-2">
                 {fieldsOutsideTable.map((field, index) => (
                   <div className="col-6" key={index}>
                     <CommonInputFields
@@ -752,8 +775,40 @@ const VoucherTypeParticularMapCreate = () => {
                   </div>
                 ))}
               </div>
+              <div className="row p-2">
+                <Accordion
+                  activeKey={accordionKey}
+                  onSelect={(key) => setAccordionKey(key)}>
+                  <AccordionItem eventKey="0">
+                    <AccordionHeader>
+                      <span className="fs-5 fw-bold">
+                        Existing Voucher Type Wise Particular Map
+                      </span>
+                    </AccordionHeader>
+                    <AccordionBody>
+                      {watch('operationId') > 0 &&
+                        watch('voucherTypeId') > 0 && (
+                          <CommonTable
+                            headings={headings}
+                            data={existingMap || []}
+                            isLoading={isLoadingMap}
+                            page={1}
+                            size={20}
+                            actionIcons={actionIcons}
+                            // setPage={setPage}
+                            // setSize={setSize}
+                            // refetch={refetch}
+                            isActionSticky={true}
+                            disablePagination={true}
+                          />
+                        )}
+                    </AccordionBody>
+                  </AccordionItem>
+                </Accordion>
+              </div>
 
-              <div className="row ps-2 pe-2 mt-3">
+              <div className="row ps-2 pe-2">
+                <h4 className="card-title">New Map</h4>
                 <Table
                   responsive
                   className="primary-table-bordered table-bordered">
@@ -932,36 +987,6 @@ const VoucherTypeParticularMapCreate = () => {
                   </div>
                 </div>
               </div>
-
-              {watch('operationId') > 0 && watch('voucherTypeId') > 0 && (
-                <div className="row mt-5">
-                  {/* {hasPostingPermission && ( */}
-                  <div className="d-flex justify-content-between mb-3">
-                    <h4 className="card-title">Previous Map</h4>
-                    {/* <Button
-                      disabled={!(deletableData?.length > 0)}
-                      variant="danger"
-                      onClick={handleBulkDelete}
-                      type="button">
-                      Delete
-                    </Button> */}
-                  </div>
-
-                  <CommonTable
-                    headings={headings}
-                    data={existingMap || []}
-                    isLoading={isLoadingMap}
-                    page={1}
-                    size={20}
-                    actionIcons={actionIcons}
-                    // setPage={setPage}
-                    // setSize={setSize}
-                    // refetch={refetch}
-                    isActionSticky={true}
-                    disablePagination={true}
-                  />
-                </div>
-              )}
 
               <div className="row">
                 <div className="d-flex justify-content-center gap-3 mt-4">
