@@ -18,6 +18,7 @@ function CActionButton({ action, index, item, hasScrollAnimation = true }) {
             action?.handler(item);
             hasScrollAnimation ? scrollToTopOnAction() : '';
           }}
+          type="button"
           className={`btn shadow btn-xs sharp me-1 ${action?.bgColor}`}
           style={{
             backgroundColor: action?.bgColor
