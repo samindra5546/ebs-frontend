@@ -198,7 +198,9 @@ const BookingReport = () => {
       return (
         <div>
           {arrayValue.map((item, index) => (
-            <p key={index}>{item}</p>
+            <span className="d-block" key={index}>
+              {item}
+            </span>
           ))}
         </div>
       );
