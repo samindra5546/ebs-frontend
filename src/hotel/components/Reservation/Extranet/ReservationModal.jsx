@@ -286,9 +286,9 @@ export const ReservationModal = ({
                         placeholder="Write Purchase Amount"
                       />
                     ) : (
-                      <div className="form-control-plaintext">
+                      <p className="form-control-plaintext">
                         {reservationDetailsData.amount}
-                      </div>
+                      </p>
                     )}
                   </div>
                 </div>
