@@ -196,7 +196,7 @@ const Login = () => {
                           name="val-otp"
                           placeholder="Enter OTP"
                           {...otpRegister('otp')}
-                          onKeyDown={() => handleNumberInput()}
+                          onKeyDown={(e) => handleNumberInput(e)}
                         />
                         <button
                           type="submit"
