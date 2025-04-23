@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { API } from '../../../api/endpoints';
 import CommonInputFields from '../../../components/common/CommonInputFields';
 import AccReactSelectInputController from '../../../components/common/FormController/AccReactSelectInputController';
@@ -350,8 +350,8 @@ export const UpdateVoucherTypeParticularForm = ({
     setDefaultValueOptions(dynamicAccountList);
   };
 
-  const handleCheckboxField = async (data, field) => {
-    setValue(`defaultValue`, null);
+  const handleCheckboxField = async (data, field, preload = false) => {
+    if (!preload) setValue(`defaultValue`, null);
 
     if (field !== 'isUsingDefault' || !data) return;
 
@@ -405,6 +405,16 @@ export const UpdateVoucherTypeParticularForm = ({
       }
     }
   };
+
+  const hasInitialized = useRef(false);
+  useEffect(() => {
+    if (!hasInitialized.current) {
+      if (watch('isUsingDefault')) {
+        handleCheckboxField(true, 'isUsingDefault', true);
+      }
+      hasInitialized.current = true;
+    }
+  }, []);
 
   return (
     <div
@@ -547,7 +557,7 @@ export const UpdateVoucherTypeParticularForm = ({
                   text={watch('isUsingDefault') ? 'Yes' : 'No'}
                   disabled={!watch('postingKeyId')}
                   onChange={(fieldValue) =>
-                    handleCheckboxField(fieldValue, 'isUsingDefault')
+                    handleCheckboxField(fieldValue, 'isUsingDefault', false)
                   }
                 />
               </div>
@@ -568,6 +578,7 @@ export const UpdateVoucherTypeParticularForm = ({
                   options={defaultValueOptions}
                   name="defaultValue"
                   readOnly={!!!watch('isUsingDefault')}
+                  optionMaxWidth="400px"
                 />
               </div>
             </div>
