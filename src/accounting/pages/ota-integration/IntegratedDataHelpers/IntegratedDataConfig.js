@@ -49,8 +49,12 @@ export const VoucherTypeAndParticularMapsColumns = [
     accessor: 'isUsingDefault'
   },
   {
-    name: 'Default Value',
+    name: 'Default Account ID',
     accessor: 'defaultValue'
+  },
+  {
+    name: 'Default Account',
+    accessor: 'defaultAccount'
   }
 ];
 
