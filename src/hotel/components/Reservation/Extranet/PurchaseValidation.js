@@ -9,7 +9,7 @@ export const PurchaseValidation = yup.object().shape({
       originalValue === '' ? undefined : value
     )
     .required('Purchase amount is required'),
-  file: yup
+  purchaseDocument: yup
     .mixed()
     .required('Invoice file is required')
     .test(
