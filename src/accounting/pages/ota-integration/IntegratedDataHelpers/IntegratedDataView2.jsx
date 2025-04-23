@@ -1,0 +1,350 @@
+import React, { useState, useRef, useEffect } from 'react';
+
+import CommonTooltip from '../../../components/common/CommonTooltip';
+
+import {
+  ServicesColumn,
+  OperationsColumn,
+  VoucherTypesColumn,
+  VoucherTypeAndParticularMapsColumns,
+  ChartOfAccountAndParticularMapsColumns
+} from './IntegratedDataConfig';
+
+import Tree from 'react-d3-tree';
+
+const transformData = (inputData) => {
+  const tree =
+    inputData?.map((service) => ({
+      name: service?.name,
+      info: { type: 'Service', level: 1, id: service?.id, name: service?.name },
+      children:
+        service.operations?.map((op) => ({
+          name: `${op?.operationName} (${op?.operationCode})`,
+          info: {
+            type: 'Operation',
+            level: 2,
+            id: op?.id,
+            operationName: op?.operationName,
+            operationCode: op?.operationCode,
+            serviceId: op?.serviceId
+          },
+          children:
+            op?.voucherTypes?.map((vt) => ({
+              name: vt?.voucherName,
+              info: {
+                type: 'Voucher Types',
+                level: 3,
+                id: vt?.id,
+                voucherName: vt?.voucherName,
+                code: vt?.code,
+                voucherCategory: vt?.voucherCategory,
+                operationId: vt?.operationId
+              },
+              children:
+                vt?.voucherTypeAndParticularMaps?.map((vpm) => ({
+                  name: vpm?.voucherParticular?.name,
+                  info: {
+                    type: 'Voucher Types - Particular Map',
+                    level: 4,
+                    id: vpm?.id,
+                    voucherTypeId: vpm?.voucherTypeId,
+                    voucherParticularId: vpm?.voucherParticularId,
+
+                    postingKey: vpm?.postingKey,
+                    glIndicator: vpm?.glIndicator,
+                    voucherParticular: vpm?.voucherParticular,
+
+                    isReceivedFromPayload: vpm?.isReceivedFromPayload,
+                    isUsingDefault: vpm?.isUsingDefault,
+                    defaultValue: vpm?.defaultValue,
+                    defaultAccount: vpm?.defaultAccount
+                  },
+                  children:
+                    vpm?.voucherParticular?.chartOfAccountAndParticularMaps?.map(
+                      (map) => ({
+                        name:
+                          map?.chartofAccount?.accName +
+                          ` (${map?.chartofAccount?.accountNo})`,
+                        info: {
+                          type: 'Chart of Account - Particular Map',
+                          level: 5,
+                          id: map?.id,
+                          isDefault: map?.isDefault,
+                          voucherParticularId: map?.voucherParticularId,
+                          chartofAccount: map?.chartofAccount,
+                          chartOfParentAccount: map?.chartOfParentAccount
+                        },
+                        children: []
+                      })
+                    ) || []
+                })) || []
+            })) || []
+        })) || []
+    })) || [];
+
+  return [{ name: 'Root', info: { type: 'Root', level: '0' }, children: tree }];
+};
+
+const IntegratedDataView2 = ({ data, refetch }) => {
+  const treeContainer = useRef(null);
+
+  const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
+  const [selectedDirection, setSelectedDirection] = useState('vertical');
+  const [selectedPathDecoration, setSelectedPathDecoration] =
+    useState('diagonal');
+  const [isZoomable, setIsZoomable] = useState(true);
+  const [isDraggable, setIsDraggable] = useState(true);
+  const [isLegacyTransitions, setIsLegacyTransitions] = useState(true);
+  const [isExpandAll, setIsExpandAll] = useState(false);
+
+  useEffect(() => {
+    if (treeContainer.current) {
+      const { offsetWidth, offsetHeight } = treeContainer.current;
+      setDimensions({ width: offsetWidth, height: offsetHeight });
+    }
+  }, []);
+
+  const treeData = transformData(data);
+
+  const dataRenderer = (nodeDatum) => {
+    if (nodeDatum?.info?.level === 1 && Array.isArray(ServicesColumn)) {
+      return ServicesColumn.map((item, index) => (
+        <tspan key={index} x="0" dy="1.2em">
+          {item?.name}: {nodeDatum?.info?.[item?.accessor] || '—'}
+        </tspan>
+      ));
+    }
+
+    if (nodeDatum?.info?.level === 2 && Array.isArray(OperationsColumn)) {
+      return OperationsColumn.map((item, index) => (
+        <tspan key={index} x="0" dy="1.2em">
+          {item?.name}: {nodeDatum?.info?.[item?.accessor] || '—'}
+        </tspan>
+      ));
+    }
+
+    if (nodeDatum?.info?.level === 3 && Array.isArray(VoucherTypesColumn)) {
+      return VoucherTypesColumn.map((item, index) => (
+        <tspan key={index} x="0" dy="1.2em">
+          {item?.name}:{' '}
+          {item?.objectKey
+            ? (nodeDatum?.info?.[item?.objectKey]?.[item?.accessor] ?? '—')
+            : (nodeDatum?.info?.[item?.accessor] ?? '—')}
+        </tspan>
+      ));
+    }
+
+    if (
+      nodeDatum?.info?.level === 4 &&
+      Array.isArray(VoucherTypeAndParticularMapsColumns)
+    ) {
+      return VoucherTypeAndParticularMapsColumns.map((item, index) => (
+        <tspan key={index} x="0" dy="1.2em">
+          {item?.name}:{' '}
+          {item?.objectKey
+            ? (nodeDatum?.info?.[item?.objectKey]?.[item?.accessor] ?? '—')
+            : (nodeDatum?.info?.[item?.accessor] ?? '—')}
+        </tspan>
+      ));
+    }
+
+    if (
+      nodeDatum?.info?.level === 5 &&
+      Array.isArray(ChartOfAccountAndParticularMapsColumns)
+    ) {
+      return ChartOfAccountAndParticularMapsColumns.map((item, index) => (
+        <tspan key={index} x="0" dy="1.2em">
+          {item?.name}:{' '}
+          {item?.objectKey
+            ? (nodeDatum?.info?.[item?.objectKey]?.[item?.accessor] ?? '—')
+            : (nodeDatum?.info?.[item?.accessor] ?? '—')}
+        </tspan>
+      ));
+    }
+
+    return null;
+  };
+
+  const renderNode = ({ nodeDatum, toggleNode }) => (
+    <g
+      cursor="pointer"
+      fill="#777"
+      stroke="none"
+      // stroke="#000"
+      // stroke-width="none"
+      // transform="translate(200, -200)"
+      onClick={toggleNode}>
+      <circle r="10" fill="var(--primary)"></circle>
+      <g>
+        <text
+          fill="#000"
+          stroke="none"
+          fontWeight="bolder"
+          textAnchor="middle"
+          y="40">
+          {`Lv: ${nodeDatum?.info?.level} - ${nodeDatum?.info?.type}`}
+        </text>
+        <text
+          x="0"
+          y="40"
+          fill="#777"
+          stroke="none"
+          textAnchor="right"
+          // font-weight="bolder"
+          fontSize="smaller">
+          {dataRenderer(nodeDatum)}
+          {/* <tspan x="0" dy="1.2em">
+            Type: {nodeDatum.info.type}
+          </tspan>
+          <tspan x="0" dy="1.2em">
+            Account No: {nodeDatum.info.accNo}
+          </tspan> */}
+          {/* <tspan x="0" dy="1.2em">
+            weeklyHours: 80
+          </tspan> */}
+        </text>
+      </g>
+    </g>
+  );
+
+  const handleNodeClick = (nodeDatum, toggleNode) => {
+    toggleNode();
+  };
+
+  return (
+    <>
+      {/* ------------------ Tool Bar ------------------ */}
+      <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+        <div className="d-flex gap-3 flex-wrap">
+          <div className="form-check form-switch">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              checked={isZoomable}
+              onChange={() => setIsZoomable((prev) => !prev)}
+              id="zoom"
+            />
+            <label className="form-check-label" htmlFor="zoom">
+              Zoomable
+            </label>
+          </div>
+
+          <div className="form-check form-switch">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              checked={isDraggable}
+              onChange={() => setIsDraggable((prev) => !prev)}
+              id="isDrag"
+            />
+            <label className="form-check-label" htmlFor="isDrag">
+              Draggable
+            </label>
+          </div>
+
+          <div className="form-check form-switch">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              checked={isLegacyTransitions}
+              onChange={() => setIsLegacyTransitions((prev) => !prev)}
+              id="isTransition"
+            />
+            <label className="form-check-label" htmlFor="isTransition">
+              Transition
+            </label>
+          </div>
+
+          <div className="form-check form-switch">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              checked={isExpandAll}
+              onChange={() => setIsExpandAll((prev) => !prev)}
+              id="isAllExpanded"
+            />
+            <label className="form-check-label" htmlFor="isAllExpanded">
+              Expand All
+            </label>
+          </div>
+        </div>
+
+        <div className="d-flex gap-3 flex-wrap">
+          <div style={{ minWidth: '150px' }}>
+            <CommonTooltip text="Orientation">
+              <select
+                value={selectedDirection}
+                className="form-select px-3 p-1"
+                onChange={(e) => setSelectedDirection(e.target.value)}>
+                {allDirections.map((item, index) => (
+                  <option value={item.value} key={index}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </CommonTooltip>
+          </div>
+
+          <div style={{ minWidth: '150px' }}>
+            <CommonTooltip text="Path">
+              <select
+                value={selectedPathDecoration}
+                className="form-select px-3 p-1"
+                onChange={(e) => setSelectedPathDecoration(e.target.value)}>
+                {allPathDecorations.map((item, index) => (
+                  <option value={item.value} key={index}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </CommonTooltip>
+          </div>
+        </div>
+      </div>
+
+      {/* ------------------ Canvas ------------------ */}
+      <div
+        style={{
+          width: '100%',
+          height: '750px',
+          border: '1px solid var(--primary)',
+          borderRadius: '0.75rem'
+        }}>
+        <Tree
+          data={treeData}
+          renderCustomNodeElement={renderNode}
+          onNodeClick={handleNodeClick}
+          orientation={selectedDirection}
+          pathFunc={selectedPathDecoration}
+          // translate={{ x: window.innerWidth / 2, y: 100 }}
+          translate={{
+            x: dimensions.width / 2,
+            y: 100
+          }}
+          scaleExtent={{ min: 0.25, max: 10 }}
+          initialDepth={isExpandAll ? 6 : 1}
+          zoomable={isZoomable}
+          draggable={isDraggable}
+          enableLegacyTransitions={isLegacyTransitions}
+          nodeSize={{ x: 300, y: 240 }}
+          separation={{ siblings: 1, nonSiblings: 2 }}
+        />
+      </div>
+    </>
+  );
+};
+
+const allDirections = [
+  { name: 'Horizontal', value: 'horizontal' },
+  { name: 'Vertical', value: 'vertical' }
+];
+
+const allPathDecorations = [
+  { name: 'Diagonal', value: 'diagonal' },
+  { name: 'Elbow', value: 'elbow' },
+  { name: 'Straight', value: 'straight' },
+  { name: 'Step', value: 'step' }
+];
+
+export default IntegratedDataView2;
+
