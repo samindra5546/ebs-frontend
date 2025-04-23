@@ -32,11 +32,11 @@ const BookingReport = () => {
   const formatTableNumber = (value) => {
     if (value === null || value === undefined) return value;
 
-    // only format if it's a number with decimal places
-    if (typeof value === 'number' && !Number.isInteger(value)) {
-      return maxTwoDigitsAfterDecimal({ number: value });
-    }
-    return value;
+    return (
+      <div className="text-end">
+        {maxTwoDigitsAfterDecimal({ number: value })}
+      </div>
+    );
   };
 
   //download exel/CSV file handler
@@ -208,10 +208,10 @@ const BookingReport = () => {
   const renderArrayAsParagraphs = (arrayValue) => {
     if (Array.isArray(arrayValue) && arrayValue.length > 0) {
       return (
-        <div>
+        <div className="text-end">
           {arrayValue.map((item, index) => (
             <span className="d-block" key={index}>
-              {formatTableNumber(item)}
+              {maxTwoDigitsAfterDecimal({ number: item })}
             </span>
           ))}
         </div>
@@ -270,7 +270,7 @@ const BookingReport = () => {
               const roomList = props.getValue();
               if (Array.isArray(roomList) && roomList.length > 0) {
                 return (
-                  <div>
+                  <div className="text-end">
                     {/* return sum of roomList */}
                     {roomList.reduce((acc, item) => {
                       return acc + item;
@@ -291,13 +291,22 @@ const BookingReport = () => {
             cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
           columnHelper.accessor('nights', {
-            header: 'Nights'
+            header: 'Nights',
+            cell: (props) => (
+              <span className="d-block text-end">{props.getValue()}</span>
+            )
           }),
           columnHelper.accessor('paxAdults', {
-            header: 'Adult'
+            header: 'Adult',
+            cell: (props) => (
+              <span className="d-block text-end">{props.getValue()}</span>
+            )
           }),
           columnHelper.accessor('paxChild', {
-            header: 'Child'
+            header: 'Child',
+            cell: (props) => (
+              <span className="d-block text-end">{props.getValue()}</span>
+            )
           })
         ]
       }),
