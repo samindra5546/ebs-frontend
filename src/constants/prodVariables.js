@@ -9,31 +9,31 @@ By ignoring modification of this in development branches of specific teams, no c
 If endpoints are changed in development branch, also make a commit into deployment branches instead of main branch, as we merge code from main branches into our own development branches.
 Main branch should not contain any endpoints except dev server.
 
-Dev Server: http://192.168.61.26:5xxx
+Dev Server: http://192.168.61.26:5xxx|3xxxx
 Stage Server: http://18.138.20.165:6xxx
 
 --- End of Developer Note ---
 */
 
-export const PROD_FLIGHT_ADMIN_BASE_URL = 'http://192.168.61.26:5008';
+export const PROD_FLIGHT_ADMIN_BASE_URL = 'http://192.168.169.101:30008';
 
-export const PROD_ADMIN_PANEL_BASE_URL = 'http://192.168.61.26:5001';
+export const PROD_ADMIN_PANEL_BASE_URL = 'http://192.168.169.101:30001';
 
 export const PROD_COD_ADMIN_BASE_URL = 'http://192.168.61.26:5001';
 
 export const PROD_INSURANCE_ADMIN_BASE_URL = 'http://192.168.61.26:5002';
 
-export const PROD_GROUPFARE_ADMIN_BASE_URL = 'http://192.168.61.26:5003';
+export const PROD_GROUPFARE_ADMIN_BASE_URL = 'http://192.168.169.101:30003';
 
-export const PROD_GREETINGS_ADMIN_BASE_URL = 'http://192.168.61.26:5004';
+export const PROD_GREETINGS_ADMIN_BASE_URL = 'http://192.168.169.101:30004';
 
-export const PROD_CRM_ADMIN_BASE_URL = 'http://192.168.61.26:5005';
+export const PROD_CRM_ADMIN_BASE_URL = 'http://192.168.169.101:30005';
 
 export const PROD_TOUR_BASE_URL = 'http://192.168.61.26:2005/api/v1';
 
 export const PROD_VISA_BASE_URL = 'http://192.168.61.26:2006/api/v1';
 
-export const PROD_AUTH_ADMIN_BASE_URL = 'http://192.168.61.26:5006';
+export const PROD_AUTH_ADMIN_BASE_URL = 'http://192.168.169.101:30006';
 
 export const PROD_ACCOUNTING_BASE_URL = 'http://192.168.61.26:5300';
 
