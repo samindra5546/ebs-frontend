@@ -97,7 +97,7 @@ const ReservationListAdmin = () => {
     } = row.original;
 
     const showDownloadAction = showHotelInvoiceDownloadAction({
-      bookingStatus
+      paymentStatus
     });
 
     const showEmailAction = showHotelEmailAction({ bookingStatus });
