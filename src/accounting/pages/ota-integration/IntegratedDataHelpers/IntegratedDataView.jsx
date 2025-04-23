@@ -430,6 +430,7 @@ const TreeNode = forwardRef(
         style={{
           display: 'flex',
           gap: '15px'
+          // alignItems: 'center'
         }}>
         <div
           style={{
@@ -438,6 +439,7 @@ const TreeNode = forwardRef(
             minWidth: level > 2 ? '600px' : '400px',
             maxWidth: level > 2 ? '700px' : '500px',
             marginBottom: '15px'
+            // border: '1px solid red'
           }}
           className={`p-3`}>
           <div className="d-flex justify-content-between align-items-center">
