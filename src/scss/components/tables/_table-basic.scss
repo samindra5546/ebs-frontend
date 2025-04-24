@@ -677,7 +677,7 @@ table.dataTable.display tbody td {
       }
 
       &:last-child {
-        position: sticky;
+        position: sticky !important;
         right: -1px;
         z-index: 1;
         text-align: center;
