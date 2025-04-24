@@ -1,4 +1,5 @@
 import React from 'react';
+import { BsEnvelopePlusFill, BsFillTelephonePlusFill } from 'react-icons/bs';
 import { Link } from 'react-router-dom';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
@@ -56,6 +57,15 @@ const CouponTable = ({
             {m_type?.paymentMethodName}
           </span>
         ))
+    },
+    {
+      field: 'couponTypeName',
+      headerName: 'Coupon Type'
+    },
+    {
+      field: 'targetedUserName',
+      headerName: 'Targeted User',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'discountTypeName',
@@ -157,7 +167,7 @@ const CouponTable = ({
                 <button
                   className="btn btn-info shadow btn-xs sharp me-1"
                   title="Add Phone Numbers">
-                  <i className="fa-solid fa-phone text-white"></i>
+                  <BsFillTelephonePlusFill />
                 </button>
               </Link>
             </PermissionWrapper>
@@ -165,9 +175,9 @@ const CouponTable = ({
               componentCode={FlightComponentCode?.CouponDynamicConfiguration}>
               <Link to={`/coupon/${row?.id}/email`}>
                 <button
-                  className="btn btn-warning shadow btn-xs sharp me-1"
+                  className="btn btn-primary shadow btn-xs sharp me-1"
                   title="Add Emails">
-                  <i className="fa-solid fa-envelope text-white"></i>
+                  <BsEnvelopePlusFill />
                 </button>
               </Link>
             </PermissionWrapper>
