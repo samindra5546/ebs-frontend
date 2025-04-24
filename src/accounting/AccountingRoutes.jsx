@@ -200,9 +200,9 @@ const TrailBalanceReportPreview = lazy(
 const FinancialReportPreview = lazy(
   () => import('./pages/reports/FinancialReportPreview')
 );
-const CashFlowReportPreview = lazy(
-  () => import('./pages/reports/CashFlowReportPreview')
-);
+// const CashFlowReportPreview = lazy(
+//   () => import('./pages/reports/CashFlowReportPreview')
+// );
 // const TransactionReportPreview = lazy(
 //   () => import('./pages/reports/TransactionReportPreview')
 // );
@@ -495,7 +495,7 @@ const AccountingRoutes = [
 
   //#region
   {
-    path: 'report-builder', // cash-flow-report
+    path: 'report-builder',
     element: <ReportBuilder />
   },
   {
@@ -532,10 +532,10 @@ const AccountingRoutes = [
     path: 'financial-report/preview',
     element: <FinancialReportPreview />
   },
-  {
-    path: CASH_FLOW_REPORT_PREVIEW_PATH, // cash-flow-report/preview
-    element: <CashFlowReportPreview />
-  },
+  // {
+  //   path: CASH_FLOW_REPORT_PREVIEW_PATH, // cash-flow-report/preview
+  //   element: <CashFlowReportPreview />
+  // },
   {
     path: 'ledger-report/preview',
     element: <LedgerReportPreview />

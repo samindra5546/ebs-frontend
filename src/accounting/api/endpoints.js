@@ -211,6 +211,9 @@ export const API = {
   //Balance Sheet
   CustomizedBalanceSheet: `${ApiPrefix}/Report/CustomizedBalanceSheet`,
 
+  //Cash Flow Statement
+  CustomizedCashFlow: `${ApiPrefix}/Report/CustomizedCashFlow`,
+
   //Customer balance
   GetCustomerWiseBalance: `${ApiPrefix}/Report/CustomerWiseBalance`,
 
