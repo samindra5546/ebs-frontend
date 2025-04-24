@@ -1,7 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-
 import CommonTooltip from '../../../components/common/CommonTooltip';
-
 import {
   ServicesColumn,
   OperationsColumn,
@@ -9,8 +7,8 @@ import {
   VoucherTypeAndParticularMapsColumns,
   ChartOfAccountAndParticularMapsColumns
 } from './IntegratedDataConfig';
-
 import Tree from 'react-d3-tree';
+import styles from './IntegratedDataView2.module.css';
 
 const transformData = (inputData) => {
   const tree =
@@ -88,14 +86,18 @@ const transformData = (inputData) => {
 const IntegratedDataView2 = ({ data, refetch }) => {
   const treeContainer = useRef(null);
 
-  const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
+  const [dimensions, setDimensions] = useState({
+    width: initialWidth,
+    height: initialHeight
+  });
+  const [selectedHeight, setSelectedHeight] = useState(initialCanvasHeight);
   const [selectedDirection, setSelectedDirection] = useState('vertical');
   const [selectedPathDecoration, setSelectedPathDecoration] =
     useState('diagonal');
-  const [isZoomable, setIsZoomable] = useState(true);
-  const [isDraggable, setIsDraggable] = useState(true);
+  // const [isZoomable, setIsZoomable] = useState(true);
+  // const [isDraggable, setIsDraggable] = useState(true);
   const [isLegacyTransitions, setIsLegacyTransitions] = useState(true);
-  const [isExpandAll, setIsExpandAll] = useState(false);
+  const [isExpandAll, setIsExpandAll] = useState(1);
 
   useEffect(() => {
     if (treeContainer.current) {
@@ -216,7 +218,7 @@ const IntegratedDataView2 = ({ data, refetch }) => {
       {/* ------------------ Tool Bar ------------------ */}
       <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap">
         <div className="d-flex gap-3 flex-wrap">
-          <div className="form-check form-switch">
+          {/* <div className="form-check form-switch">
             <input
               className="form-check-input"
               type="checkbox"
@@ -240,7 +242,7 @@ const IntegratedDataView2 = ({ data, refetch }) => {
             <label className="form-check-label" htmlFor="isDrag">
               Draggable
             </label>
-          </div>
+          </div> */}
 
           <div className="form-check form-switch">
             <input
@@ -251,11 +253,11 @@ const IntegratedDataView2 = ({ data, refetch }) => {
               id="isTransition"
             />
             <label className="form-check-label" htmlFor="isTransition">
-              Transition
+              Animation
             </label>
           </div>
 
-          <div className="form-check form-switch">
+          {/* <div className="form-check form-switch">
             <input
               className="form-check-input"
               type="checkbox"
@@ -266,11 +268,26 @@ const IntegratedDataView2 = ({ data, refetch }) => {
             <label className="form-check-label" htmlFor="isAllExpanded">
               Expand All
             </label>
-          </div>
+          </div> */}
         </div>
 
         <div className="d-flex gap-3 flex-wrap">
-          <div style={{ minWidth: '150px' }}>
+          <div style={{ minWidth: '80px' }}>
+            <CommonTooltip text="Height">
+              <select
+                value={selectedHeight}
+                className="form-select px-3 p-1"
+                onChange={(e) => setSelectedHeight(e.target.value)}>
+                {allHeights.map((item, index) => (
+                  <option value={item.value} key={index}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </CommonTooltip>
+          </div>
+
+          <div style={{ minWidth: '120px' }}>
             <CommonTooltip text="Orientation">
               <select
                 value={selectedDirection}
@@ -285,7 +302,7 @@ const IntegratedDataView2 = ({ data, refetch }) => {
             </CommonTooltip>
           </div>
 
-          <div style={{ minWidth: '150px' }}>
+          <div style={{ minWidth: '100px' }}>
             <CommonTooltip text="Path">
               <select
                 value={selectedPathDecoration}
@@ -299,14 +316,30 @@ const IntegratedDataView2 = ({ data, refetch }) => {
               </select>
             </CommonTooltip>
           </div>
+
+          <div style={{ minWidth: '70px' }}>
+            <CommonTooltip text="Expand">
+              <select
+                value={isExpandAll}
+                className="form-select px-3 p-1"
+                onChange={(e) => setIsExpandAll(e.target.value)}>
+                {expandableLevels.map((item, index) => (
+                  <option value={item.value} key={index}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </CommonTooltip>
+          </div>
         </div>
       </div>
 
       {/* ------------------ Canvas ------------------ */}
       <div
+        ref={treeContainer}
         style={{
           width: '100%',
-          height: '750px',
+          height: selectedHeight,
           border: '1px solid var(--primary)',
           borderRadius: '0.75rem'
         }}>
@@ -321,18 +354,24 @@ const IntegratedDataView2 = ({ data, refetch }) => {
             x: dimensions.width / 2,
             y: 100
           }}
-          scaleExtent={{ min: 0.25, max: 10 }}
-          initialDepth={isExpandAll ? 6 : 1}
-          zoomable={isZoomable}
-          draggable={isDraggable}
+          scaleExtent={{ min: 0.1, max: 15 }}
+          zoom={0.55}
+          initialDepth={isExpandAll || 1}
+          // zoomable={isZoomable}
+          // draggable={isDraggable}
           enableLegacyTransitions={isLegacyTransitions}
           nodeSize={{ x: 300, y: 240 }}
           separation={{ siblings: 1, nonSiblings: 2 }}
+          pathClassFunc={() => styles.customPath}
         />
       </div>
     </>
   );
 };
+
+const initialWidth = 500;
+const initialHeight = 600;
+const initialCanvasHeight = '750px';
 
 const allDirections = [
   { name: 'Horizontal', value: 'horizontal' },
@@ -344,6 +383,22 @@ const allPathDecorations = [
   { name: 'Elbow', value: 'elbow' },
   { name: 'Straight', value: 'straight' },
   { name: 'Step', value: 'step' }
+];
+
+const expandableLevels = [
+  { name: 'Root', value: '0' },
+  { name: 'Lv 1', value: '1' },
+  { name: 'Lv 2', value: '2' },
+  { name: 'Lv 3', value: '3' },
+  { name: 'Lv 4', value: '4' },
+  { name: 'Lv 5', value: '5' }
+];
+const allHeights = [
+  { name: 'Initial', value: initialCanvasHeight },
+  { name: 'S', value: '400px' },
+  { name: 'L', value: '800px' },
+  { name: 'XL', value: '900px' },
+  { name: 'XXL', value: '1200px' }
 ];
 
 export default IntegratedDataView2;
