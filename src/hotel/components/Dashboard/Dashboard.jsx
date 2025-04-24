@@ -172,6 +172,52 @@ export const Dashboard = () => {
         </Col>
       </Row>
 
+      <Row className="gy-4 mb-4">
+        <Col xs={12} sm={6} lg={3}>
+          <Card className="h-100 shadow-sm">
+            <Card.Body>
+              <div className="d-flex align-items-center gap-3">
+                <div className="d-flex justify-content-center align-items-center">
+                  <span
+                    className="shadow-sm p-3 rounded"
+                    style={{ backgroundColor: 'rgba(255, 193, 7, 0.1)' }}>
+                    <LuCalendarX color="#FFC107" size={25} />
+                  </span>
+                </div>
+                <div>
+                  <p className="mb-1">Void Booking</p>
+                  <p className="mb-0 fs-2">
+                    {bookingSummaryData?.voidBookingCount}
+                  </p>
+                </div>
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+
+        <Col xs={12} sm={6} lg={3}>
+          <Card className="h-100 shadow-sm">
+            <Card.Body>
+              <div className="d-flex align-items-center gap-3">
+                <div className="d-flex justify-content-center align-items-center">
+                  <span
+                    className="shadow-sm p-3 rounded"
+                    style={{ backgroundColor: 'rgba(108, 117, 125, 0.1)' }}>
+                    <LuCalendarX color="#6c757d" size={25} />
+                  </span>
+                </div>
+                <div>
+                  <p className="mb-1">Failed Booking</p>
+                  <p className="mb-0 fs-2">
+                    {bookingSummaryData?.failedBookingCount}
+                  </p>
+                </div>
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+
       <Row className="gy-4 gx-4 mb-4">
         <Col lg={6}>
           <Card className="h-100 shadow-">

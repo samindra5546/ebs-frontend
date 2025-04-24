@@ -127,7 +127,7 @@ const HotelRoutes = [
     element: <BookingReport />
   },
   {
-    path: '/dashboard',
+    path: '/hotel-dashboard',
     element: <DashboardPage />
   },
   {
