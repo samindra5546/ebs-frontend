@@ -53,7 +53,7 @@ export const ReservationModal = ({
     isFetching: isReservationDetailsFetching
   } = useGetQuery(
     ['reservationDetailsData', bookingId, watchedInvoiceType],
-    `/supplierSettlement/getByBookingId?bookingId=${bookingId}&invoiceType=${watchedInvoiceType}`,
+    `/supplierSettlements?bookingId=${bookingId}&invoiceType=${watchedInvoiceType}`,
     {
       enabled: !!bookingId && !!watchedInvoiceType
     }
@@ -70,7 +70,7 @@ export const ReservationModal = ({
   const {
     mutateAsync: reservationSettlementMutation,
     isLoading: isUpdatingReservationSettlement
-  } = usePostMutation('/supplierSettlement/create', {
+  } = usePostMutation('/supplierSettlements', {
     Content: 'multipart/form-data',
     onSuccess: () => {
       refetchGetByBookingData();
@@ -79,7 +79,7 @@ export const ReservationModal = ({
 
   const { data: invoiceTypeOptions } = useGetQuery(
     ['invoiceTypeOptions'],
-    `/supplierSettlement/invoiceType`,
+    `/supplierSettlements/invoiceTypes`,
     {
       select: (data) =>
         data?.map((item) => ({
