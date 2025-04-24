@@ -144,7 +144,8 @@ export const ReservationModal = ({
     bookingNumber: singleReservationDetailsForEdit?.bookingNumber,
     bookingDate: singleReservationDetailsForEdit?.bookingDate,
     bookingStatus: singleReservationDetailsForEdit?.bookingStatus,
-    totalAmount: singleReservationDetailsForEdit?.totalPaid
+    totalAmount: singleReservationDetailsForEdit?.totalPaid,
+    paymentStatus: singleReservationDetailsForEdit?.paymentStatus
   };
 
   const isPaidBooking =
@@ -191,138 +192,139 @@ export const ReservationModal = ({
       showModal={!!singleReservationDetailsForEdit}
       onClose={handleCloseModal}>
       <Container fluid>
-        {/* booking info preview - only show for paid status */}
-        {isPaidBooking && (
-          <div className="booking-info-list mb-4">
-            <div className="booking-info-item">
-              <HotelBookingPreviewTitle>Booking Info</HotelBookingPreviewTitle>
-              <HotelBookingInfo bookingInfo={bookingInfo} isUpdateMode />
-            </div>
+        {/* booking info preview */}
+        <div className="booking-info-list mb-4">
+          <div className="booking-info-item">
+            <HotelBookingPreviewTitle>Booking Info</HotelBookingPreviewTitle>
+            <HotelBookingInfo bookingInfo={bookingInfo} isUpdateMode />
           </div>
-        )}
+        </div>
 
-        {/* first form - hotel reference */}
-        <form
-          className="form-validation mb-4"
-          onSubmit={handleSubmitReference(onSubmitReference)}>
-          <Row className="mb-4">
-            <h4 className="border-bottom">Reference Information</h4>
-            <div className="form-group mb-3 row">
-              <div className="col-lg-4">
-                <FormLabel title="Hotel Reference" required />
-              </div>
-              <div className="col-lg-6">
-                <CustomInput
-                  name="hotelReference"
-                  control={controlReference}
-                  inlineLabel={false}
-                  hideLabel
-                  isRequired
-                  placeholder="Write Hotel Reference"
-                  defaultValue={singleReservationDetailsForEdit?.hotelReference}
-                />
-              </div>
-            </div>
-          </Row>
-
-          <Row className="mt-4">
-            <Col className="d-flex justify-content-end gap-4">
-              <Button
-                disabled={isUpdatingBooking}
-                variant="secondary"
-                type="submit">
-                Update Reference
-              </Button>
-            </Col>
-          </Row>
-        </form>
-
-        {/* second form - purchase information - only show for paid status */}
         {isPaidBooking && (
-          <form
-            className="form-validation"
-            onSubmit={handleSubmitPurchase(onSubmitReservationSettlement)}>
-            <h4 className="border-bottom">Purchase Information</h4>
-            <div className="form-group mb-3 row">
-              <div className="col-lg-4">
-                <FormLabel title="Invoice Type" required />
-              </div>
-              <div className="col-lg-6">
-                <CustomSelect
-                  name="invoiceType"
-                  control={controlPurchase}
-                  options={invoiceTypeOptions}
-                  handleChange={(e, handler) => {
-                    // Reset other dependent fields
-                    setPurchaseFormValue('purchaseAmount', null);
-                    setPurchaseFormValue('file', null);
-
-                    // This handles setting 'invoiceType'
-                    handler(e);
-                  }}
-                  inlineLabel={false}
-                  hideLabel
-                  placeholder="Select invoice type"
-                  isClearable
-                />
-              </div>
-            </div>
-
-            {isReservationDetailsFetching ? (
-              <LoadingUI />
-            ) : (
-              <>
+          <>
+            {/* first form - hotel reference */}
+            <form
+              className="form-validation mb-4"
+              onSubmit={handleSubmitReference(onSubmitReference)}>
+              <Row className="mb-4">
+                <h4 className="border-bottom">Reference Information</h4>
                 <div className="form-group mb-3 row">
                   <div className="col-lg-4">
-                    <FormLabel title="Purchase Amount" required />
-                  </div>
-                  <div className="col-lg-4">
-                    {isReservationNotFound ? (
-                      <CustomInput
-                        name="purchaseAmount"
-                        type="number"
-                        isNumberLeftAlign
-                        control={controlPurchase}
-                        inlineLabel={false}
-                        hideLabel
-                        placeholder="Write Purchase Amount"
-                      />
-                    ) : (
-                      <p className="form-control-plaintext">
-                        {reservationDetailsData.amount}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <div className="form-group mb-3 row">
-                  <div className="col-lg-4">
-                    <FormLabel title="Purchase Document" required />
+                    <FormLabel title="Hotel Reference" required />
                   </div>
                   <div className="col-lg-6">
-                    {isReservationNotFound ? (
-                      <CustomFileUploader.Single
-                        control={controlPurchase}
-                        name="file"
-                        btnText="Browse"
-                        acceptedFileTypes={{
-                          'image/*': [],
-                          'application/pdf': []
-                        }}
-                        placeholder="Drop your file here or click to browse"
-                      />
-                    ) : (
-                      <div className="form-control-plaintext">
-                        <FilePreviewItem
-                          value={reservationDetailsData?.documentPath}
-                          onDelete={() => {}}
-                          isPreview
-                        />
-                      </div>
-                    )}
+                    <CustomInput
+                      name="hotelReference"
+                      control={controlReference}
+                      inlineLabel={false}
+                      hideLabel
+                      isRequired
+                      placeholder="Write Hotel Reference"
+                      defaultValue={
+                        singleReservationDetailsForEdit?.hotelReference
+                      }
+                    />
                   </div>
                 </div>
+              </Row>
 
-                {/* {showPreview && (
+              <Row className="mt-4">
+                <Col className="d-flex justify-content-end gap-4">
+                  <Button
+                    disabled={isUpdatingBooking}
+                    variant="secondary"
+                    type="submit">
+                    Update Reference
+                  </Button>
+                </Col>
+              </Row>
+            </form>
+
+            {/* second form - purchase information - only show for paid status */}
+            <form
+              className="form-validation"
+              onSubmit={handleSubmitPurchase(onSubmitReservationSettlement)}>
+              <h4 className="border-bottom">Purchase Information</h4>
+              <div className="form-group mb-3 row">
+                <div className="col-lg-4">
+                  <FormLabel title="Invoice Type" required />
+                </div>
+                <div className="col-lg-6">
+                  <CustomSelect
+                    name="invoiceType"
+                    control={controlPurchase}
+                    options={invoiceTypeOptions}
+                    handleChange={(e, handler) => {
+                      // Reset other dependent fields
+                      setPurchaseFormValue('purchaseAmount', null);
+                      setPurchaseFormValue('file', null);
+
+                      // This handles setting 'invoiceType'
+                      handler(e);
+                    }}
+                    inlineLabel={false}
+                    hideLabel
+                    placeholder="Select invoice type"
+                    isClearable
+                  />
+                </div>
+              </div>
+
+              {isReservationDetailsFetching ? (
+                <LoadingUI />
+              ) : (
+                <>
+                  <div className="form-group mb-3 row">
+                    <div className="col-lg-4">
+                      <FormLabel title="Purchase Amount" required />
+                    </div>
+                    <div className="col-lg-4">
+                      {isReservationNotFound ? (
+                        <CustomInput
+                          name="purchaseAmount"
+                          type="number"
+                          isNumberLeftAlign
+                          control={controlPurchase}
+                          inlineLabel={false}
+                          hideLabel
+                          placeholder="Write Purchase Amount"
+                        />
+                      ) : (
+                        <p className="form-control-plaintext">
+                          {reservationDetailsData.amount}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="form-group mb-3 row">
+                    <div className="col-lg-4">
+                      <FormLabel title="Purchase Document" required />
+                    </div>
+                    <div className="col-lg-6">
+                      {isReservationNotFound ? (
+                        <CustomFileUploader.Single
+                          control={controlPurchase}
+                          name="file"
+                          btnText="Browse"
+                          acceptedFileTypes={{
+                            'image/*': [],
+                            'application/pdf': []
+                          }}
+                          placeholder="Drop your file here or click to browse"
+                        />
+                      ) : (
+                        <div className="form-control-plaintext">
+                          <FilePreviewItem
+                            value={reservationDetailsData?.documentPath}
+                            onDelete={() => {}}
+                            isPreview
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* {showPreview && (
                   <div className="mt-4">
                     <h4 className="border-bottom">Settlement Preview</h4>
                     <CustomTable
@@ -335,21 +337,22 @@ export const ReservationModal = ({
                   </div>
                 )} */}
 
-                {isReservationNotFound && (
-                  <Row className="mt-4">
-                    <Col className="d-flex justify-content-end gap-4">
-                      <Button
-                        disabled={isUpdatingReservationSettlement}
-                        variant="secondary"
-                        type="submit">
-                        {'Confirm'}
-                      </Button>
-                    </Col>
-                  </Row>
-                )}
-              </>
-            )}
-          </form>
+                  {isReservationNotFound && (
+                    <Row className="mt-4">
+                      <Col className="d-flex justify-content-end gap-4">
+                        <Button
+                          disabled={isUpdatingReservationSettlement}
+                          variant="secondary"
+                          type="submit">
+                          {'Confirm'}
+                        </Button>
+                      </Col>
+                    </Row>
+                  )}
+                </>
+              )}
+            </form>
+          </>
         )}
       </Container>
     </CustomModal>

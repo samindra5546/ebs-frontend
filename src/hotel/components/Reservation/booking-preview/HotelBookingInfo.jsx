@@ -9,6 +9,7 @@ export function HotelBookingInfo({ bookingInfo = {}, isUpdateMode = false }) {
             <th>Booking Number</th>
             <th>Booking Date</th>
             <th>Booking Status</th>
+            <th>Payment Status</th>
             {isUpdateMode && <th>Total Amount</th>}
           </tr>
 
@@ -20,6 +21,7 @@ export function HotelBookingInfo({ bookingInfo = {}, isUpdateMode = false }) {
                 : 'N/A'}
             </td>
             <td>{bookingInfo?.bookingStatus || 'N/A'}</td>
+            <td>{bookingInfo?.paymentStatus || 'N/A'}</td>
             {isUpdateMode && <td>{bookingInfo?.totalAmount || 0}</td>}
           </tr>
         </tbody>
