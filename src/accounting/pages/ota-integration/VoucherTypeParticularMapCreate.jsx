@@ -538,7 +538,7 @@ const VoucherTypeParticularMapCreate = () => {
       let reqURL = '';
 
       if (selectedPostingKey?.type === postingKeyTypes?.GL) {
-        reqURL = `${API.GlCode}?allowedTransaction=A&getAll=true&isActive=true`;
+        reqURL = `${API.GlCode}?allowedTransaction=A&getAll=true&isActive=true&isReconGL=false`;
       }
       if (selectedPostingKey?.type === postingKeyTypes?.Bank) {
         reqURL = `${API.DROPDOWN_ACCOUNT}`;
