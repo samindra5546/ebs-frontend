@@ -86,6 +86,7 @@ const transformData = (inputData) => {
 const IntegratedDataView2 = ({ data, refetch }) => {
   const treeContainer = useRef(null);
 
+  const [ready, setReady] = useState(false);
   const [dimensions, setDimensions] = useState({
     width: initialWidth,
     height: initialHeight
@@ -100,13 +101,28 @@ const IntegratedDataView2 = ({ data, refetch }) => {
   const [isExpandAll, setIsExpandAll] = useState(1);
 
   useEffect(() => {
-    if (treeContainer.current) {
-      const { offsetWidth, offsetHeight } = treeContainer.current;
-      setDimensions({ width: offsetWidth, height: offsetHeight });
+    if (dimensions.width > 0) {
+      setReady(true);
     }
+  }, [dimensions]);
+
+  useEffect(() => {
+    const updateDimensions = () => {
+      if (treeContainer.current) {
+        const { offsetWidth, offsetHeight } = treeContainer.current;
+        setDimensions({ width: offsetWidth, height: offsetHeight });
+      }
+    };
+
+    // TEMP: Delay to ensure it's after paint (production timing issue)
+    const timeout = setTimeout(updateDimensions, 0);
+
+    return () => clearTimeout(timeout);
   }, []);
 
   const treeData = transformData(data);
+
+  // console.log('Tree data after transform:', treeData);
 
   const dataRenderer = (nodeDatum) => {
     if (nodeDatum?.info?.level === 1 && Array.isArray(ServicesColumn)) {
@@ -343,27 +359,29 @@ const IntegratedDataView2 = ({ data, refetch }) => {
           border: '1px solid var(--primary)',
           borderRadius: '0.75rem'
         }}>
-        <Tree
-          data={treeData}
-          renderCustomNodeElement={renderNode}
-          onNodeClick={handleNodeClick}
-          orientation={selectedDirection}
-          pathFunc={selectedPathDecoration}
-          // translate={{ x: window.innerWidth / 2, y: 100 }}
-          translate={{
-            x: dimensions.width / 2,
-            y: 100
-          }}
-          scaleExtent={{ min: 0.1, max: 15 }}
-          zoom={0.55}
-          initialDepth={isExpandAll || 1}
-          // zoomable={isZoomable}
-          // draggable={isDraggable}
-          enableLegacyTransitions={isLegacyTransitions}
-          nodeSize={{ x: 300, y: 240 }}
-          separation={{ siblings: 1, nonSiblings: 2 }}
-          pathClassFunc={() => styles.customPath}
-        />
+        {ready && (
+          <Tree
+            data={treeData}
+            renderCustomNodeElement={renderNode}
+            onNodeClick={handleNodeClick}
+            orientation={selectedDirection}
+            pathFunc={selectedPathDecoration}
+            // translate={{ x: window.innerWidth / 2, y: 100 }}
+            translate={{
+              x: dimensions.width / 2,
+              y: 100
+            }}
+            scaleExtent={{ min: 0.1, max: 15 }}
+            zoom={0.55}
+            initialDepth={isExpandAll}
+            // zoomable={isZoomable}
+            // draggable={isDraggable}
+            enableLegacyTransitions={isLegacyTransitions}
+            nodeSize={{ x: 300, y: 240 }}
+            separation={{ siblings: 1, nonSiblings: 2 }}
+            pathClassFunc={() => styles.customPath}
+          />
+        )}
       </div>
     </>
   );
@@ -393,6 +411,7 @@ const expandableLevels = [
   { name: 'Lv 4', value: '4' },
   { name: 'Lv 5', value: '5' }
 ];
+
 const allHeights = [
   { name: 'Initial', value: initialCanvasHeight },
   { name: 'S', value: '400px' },
