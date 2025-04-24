@@ -4,6 +4,7 @@ import PermissionWrapper from '../../../../common/components/AuthorizationCompon
 import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
 import { FlightComponentCode } from '../../../../constants/PermissionComponentCode';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import useFlightDelete from '../../../hooks/useFlightDelete';
 import CustomTable from '../../Common/TableComponents/SimpleTableBuilder';
@@ -57,8 +58,14 @@ const CouponTable = ({
         ))
     },
     {
+      field: 'discountTypeName',
+      headerName: 'Discount Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
       field: 'discountRate',
-      renderCell: ({ value }) => value + '%'
+      renderCell: ({ row }) =>
+        row?.discountRate + (row?.discountType === 'P' && '%')
     },
     {
       field: 'maximumDiscountAmount',

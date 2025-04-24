@@ -16,17 +16,17 @@ const LoyaltyPointConversion = () => {
   const schema = yup
     .object()
     .shape({
-      minimumRedeemPoints: validateNumber().required(
-        'Minimum Redeem Point is required'
-      ),
-      conversionRate: validateNumber()
+      minimumRedeemPoints: validateNumber()
+        .required('Minimum Redeem Point is required')
+        .max(99999999, 'Max 8 digits allowed'),
+      conversionPoint: validateNumber()
         .required('Conversion Point is required')
         .min(0, 'Conversion Point should grater than or equal to 0')
-        .max(1000000, 'Conversion Point should less than or equal to 1000000'),
-      conversionPoint: validateNumber()
-        .required('Conversion Amount is required')
-        .min(0, 'Conversion Amount should greater than or equal to 0')
-        .max(20, 'Conversion Amount should less than or equal to 20')
+        .max(99999999, 'Max 8 digits allowed'),
+      conversionRate: validateNumber()
+        .required('Conversion Rate is required')
+        .min(0, 'Conversion Rate should greater than or equal to 0')
+        .max(20, 'Conversion Rate should less than or equal to 20')
     })
     .required();
 
@@ -39,19 +39,18 @@ const LoyaltyPointConversion = () => {
       required: true
     },
     {
-      name: 'conversionRate',
-      label: 'Conversation Rate (Point)',
+      name: 'conversionPoint',
       required: true,
       inputProps: {
-        placeholder: 'Enter Conversion Rate (Point)'
+        placeholder: 'Enter Conversion Point'
       }
     },
     {
-      name: 'conversionPoint',
-      label: 'Conversation Amount (BDT)',
+      name: 'conversionRate',
+      label: 'Conversation Rate (BDT)',
       required: true,
       inputProps: {
-        placeholder: 'Enter Conversion Amount (BDT)'
+        placeholder: 'Enter Conversion Rate (BDT)'
       }
     }
   ];
@@ -118,7 +117,7 @@ const LoyaltyPointConversion = () => {
               />
               <SimpleFormActions
                 isSingleColumn
-                onFormReset={setFormValues(data)}
+                onFormReset={() => setFormValues(data)}
                 onUpdateReset={() => setFormValues(data)}
                 isLoading={addUpdateLoading}
               />

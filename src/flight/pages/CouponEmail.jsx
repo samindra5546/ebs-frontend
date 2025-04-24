@@ -10,24 +10,21 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode as FlightComponentCode } from '../../constants/PermissionComponentCode';
-import { scrollToForm } from '../../utilities/helperUtils';
 import { validateEmail } from '../../utilities/validationUtils';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import CouponEmailUploadModal from '../components/Flight/Coupon/CouponEmailUploadModal';
 import PageTitle from '../components/SharedLayouts/PageTitle';
-import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
+import { deleteConfirmation } from '../helpers/swalConfirmations';
 import useFlightCreate from '../hooks/useFlightCreate';
-import useFlightUpdate from '../hooks/useFlightUpdate';
+import useFlightDelete from '../hooks/useFlightDelete';
 
 const CouponEmail = () => {
   const { id: couponId } = useParams();
-  console.log(couponId);
   const inputFormRef = useRef(null);
-  const [numberId, setNumberId] = useState('');
   const [show, setShow] = useState(false);
-  const { page, size, searchParam } = useUrlPagination();
+  const { page, size, searchParam, setPage } = useUrlPagination();
 
   //getting all data
   const {
@@ -35,44 +32,16 @@ const CouponEmail = () => {
     isLoading: emailLoading,
     refetch
   } = useQuery([
-    `/api/BankBinInfo/GetAll?bin=${searchParam}&PageNumber=${page}&PageSize=${size}`
+    `/api/CouponEmail/GetAll?Email=${searchParam}&PageNumber=${page}&PageSize=${size}`
   ]);
-
-  //getting single bank info data
-  const { refetch: singleRefetch } = useQuery(
-    [`/api/BankBinInfo/Get/${numberId}`],
-    {
-      enabled: !!numberId,
-      onSuccess: ({ data = {} }) => {
-        reset();
-        setFormValues(data);
-      },
-      onError: (response) => {
-        setNumberId('');
-        handleOnErrorValidationMessage(response);
-      }
-    }
-  );
 
   // POST Request
   const { isLoading: addEmailLoading, mutate: addEmailMutate } =
     useFlightCreate({
-      endpoint: '/api/BankBinInfo/Add',
-      isMultiPart: true,
+      endpoint: '/api/CouponEmail/Add',
       onSuccess: () => {
         reset();
         refetch();
-      }
-    });
-  // PUT Request
-  const { isLoading: emailUpdateLoading, mutate: emailUpdateMutate } =
-    useFlightUpdate({
-      endpoint: '/api/BankBinInfo/Update',
-      isMultiPart: true,
-      onSuccess: () => {
-        setNumberId('');
-        refetch();
-        reset();
       }
     });
 
@@ -85,29 +54,13 @@ const CouponEmail = () => {
     .required();
 
   // hook form
-  const { handleSubmit, setValue, setFocus, control, reset } = useForm({
+  const { handleSubmit, control, reset } = useForm({
     mode: 'onChange',
     resolver: yupResolver(emailSchema)
   });
 
   const handleFormSubmit = (data) => {
-    if (!numberId) {
-      addEmailMutate(data);
-    } else {
-      data['id'] = numberId;
-      emailUpdateMutate(data);
-    }
-  };
-
-  const setFormValues = (data) => {
-    reset();
-
-    formInputs.forEach((el) => {
-      setValue(el.name, data[el.name]);
-    });
-
-    setFocus(formInputs[0].name);
-    scrollToForm();
+    addEmailMutate({ couponId: couponId, ...data });
   };
 
   const formInputs = [
@@ -117,8 +70,22 @@ const CouponEmail = () => {
     }
   ];
 
+  const { mutate: deleteMutate } = useFlightDelete({
+    endpoint: '/api/CouponEmail/Delete',
+    onSuccess: () => {
+      refetch();
+      setPage(1);
+    }
+  });
+
   const deleteHandler = (id) => {
-    console.log(id);
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          deleteMutate(id);
+        }
+      });
+    }
   };
 
   const tableColumns = [
@@ -139,15 +106,6 @@ const CouponEmail = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <PermissionWrapper componentCode={FlightComponentCode.Update}>
-              <button
-                className="btn btn-primary shadow btn-xs sharp me-1"
-                title="Edit"
-                disabled={numberId === row?.id}
-                onClick={() => setNumberId(row?.id)}>
-                <i className="fas fa-edit"></i>
-              </button>
-            </PermissionWrapper>
             <PermissionWrapper componentCode={FlightComponentCode?.Delete}>
               <button
                 className="btn btn-danger shadow btn-xs sharp"
@@ -169,15 +127,10 @@ const CouponEmail = () => {
       <PageTitle activeMenu="Coupon Email" motherMenu="Coupon" isBack />
       <div className="row">
         <div className="col-lg-12">
-          <FormPermissionWrapper
-            addComponentCode={FlightComponentCode.Add}
-            updateComponentCode={FlightComponentCode.Update}
-            isUpdating={!!numberId}>
+          <FormPermissionWrapper addComponentCode={FlightComponentCode.Add}>
             <div className="card">
               <div className="card-header flex justify-between">
-                <h4 className="card-title">
-                  {numberId ? 'Update' : 'Create'} Email
-                </h4>
+                <h4 className="card-title">Create Email</h4>
                 <button
                   className="btn btn-secondary"
                   type="button"
@@ -197,11 +150,8 @@ const CouponEmail = () => {
                     <SimpleFormActions
                       onFormReset={() => {
                         reset();
-                        setNumberId('');
                       }}
-                      onUpdateReset={() => singleRefetch()}
-                      isUpdating={numberId}
-                      isLoading={addEmailLoading || emailUpdateLoading}
+                      isLoading={addEmailLoading}
                     />
                   </form>
                 </div>

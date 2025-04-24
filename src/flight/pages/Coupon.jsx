@@ -142,6 +142,9 @@ const Coupon = () => {
     discountValue: yup
       .number()
       .transform((p, o) => (o === '' ? 0 : p))
+      .test('isValue', 'Please type markup type', (_, context) => {
+        return !!context.parent.discountType;
+      })
       .when('isDynamicConfigurationEnabled', (value, schema) =>
         !value[0]
           ? schema
@@ -421,11 +424,11 @@ const Coupon = () => {
     },
     {
       name: 'discountValue',
-      label: `Discount ${watch('discountType') === 1 ? 'Rate' : 'Value'}`,
+      label: `Discount ${watch('discountType') === 'P' ? 'Rate' : 'Value'}`,
       required: !watch('isDynamicConfigurationEnabled'),
       inputProps: {
         type: 'number',
-        placeholder: `Enter discount ${watch('discountType') === 1 ? 'rate' : 'value'}`,
+        placeholder: `Enter discount ${watch('discountType') === 'P' ? 'rate' : 'value'}`,
         readOnly: !!watch('isDynamicConfigurationEnabled')
       }
     },

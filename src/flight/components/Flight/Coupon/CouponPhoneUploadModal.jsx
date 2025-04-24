@@ -3,6 +3,7 @@ import FileSaver from 'file-saver';
 import React from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
@@ -11,7 +12,8 @@ import { handleOnErrorValidationMessage } from '../../../helpers/validationMessa
 import useDownloadExcelCSVFileForFlight from '../../../hooks/useDownloadExcelCSVFileForFlight';
 import { notifyError, notifySuccess } from '../../SharedLayouts/Toaster';
 
-const CouponMobileUploadModal = ({ show, handleClose, refetch }) => {
+const CouponPhoneUploadModal = ({ show, handleClose, refetch }) => {
+  const { id } = useParams();
   const { downloadExcelCSVFile } = useDownloadExcelCSVFileForFlight();
 
   const schema = yup.object().shape({
@@ -43,8 +45,8 @@ const CouponMobileUploadModal = ({ show, handleClose, refetch }) => {
     try {
       const response = await toast.promise(
         flightAPI.post(
-          '/api/BankBinInfo/BulkBankBinInfo',
-          { file: data.file[0] },
+          `/api/CouponPhone/BulkCouponPhoneInfo?CouponId=${id}`,
+          { couponId: id, file: data.file[0] },
           {
             headers: { 'Content-Type': 'multipart/form-data' },
             responseType: 'blob'
@@ -121,9 +123,10 @@ const CouponMobileUploadModal = ({ show, handleClose, refetch }) => {
                   className="btn btn-info w-100"
                   onClick={() =>
                     downloadExcelCSVFile({
-                      apiEndpoint: '/api/BankBinInfo/DownloadFormat',
-                      fileName: 'BankBinInfoFormat',
-                      requestType: 'GET'
+                      apiEndpoint: '/api/CouponPhone/DownloadFormat',
+                      fileName: 'CouponPhoneFormat',
+                      requestType: 'GET',
+                      fileType: ''
                     })
                   }
                   type="button">
@@ -141,4 +144,4 @@ const CouponMobileUploadModal = ({ show, handleClose, refetch }) => {
   );
 };
 
-export default CouponMobileUploadModal;
+export default CouponPhoneUploadModal;
