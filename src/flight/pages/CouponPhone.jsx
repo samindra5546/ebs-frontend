@@ -32,7 +32,7 @@ const CouponPhone = () => {
     isLoading: phoneNumbersLoading,
     refetch
   } = useQuery([
-    `/api/CouponPhone/GetAll?Phone=${searchParam}&PageNumber=${page}&PageSize=${size}`
+    `/api/CouponPhone/GetAll?CouponId=${couponId}&Phone=${searchParam}&PageNumber=${page}&PageSize=${size}`
   ]);
 
   // POST Request
@@ -94,6 +94,9 @@ const CouponPhone = () => {
       headerClasses: 'w-5 text-center sticky-col-left',
       bodyClasses: 'text-center fw-bold sticky-col-left',
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'couponCode'
     },
     {
       field: 'phone'

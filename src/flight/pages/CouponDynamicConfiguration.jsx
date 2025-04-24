@@ -14,6 +14,7 @@ import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { greaterThanZeroRegExp } from '../../utilities/validationUtils';
 import MultiRbdController from '../components/Common/DynamicSelection/MultiRbdController';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
+import CouponBlackoutDateTable from '../components/Flight/Coupon/CouponBlackoutDateTable';
 import CouponDynamicConfigurationTable from '../components/Flight/Coupon/CouponDynamicConfigurationTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
@@ -100,6 +101,44 @@ const CouponDynamicConfiguration = () => {
     `/api/CommonDropdown/DropdownForAirportsWithCode?${isDomestic ? 'IsDomestic=true' : ''}`
   ]);
 
+  const blackoutDateSchema = yup
+    .object()
+    .shape({
+      from: yup
+        .date()
+        .nullable()
+        .transform((value, originalValue) => {
+          return originalValue === '' ? null : value;
+        })
+        .typeError('From must be a valid datetime'),
+      to: yup
+        .date()
+        .nullable()
+        .transform((value, originalValue) => {
+          return originalValue === '' ? null : value;
+        })
+        .typeError('To must be a valid datetime')
+    })
+    .test(
+      'from-to-validation-required',
+      'Both From and To dates are required.',
+      (value) => {
+        const { from, to } = value || {};
+        if (from && !to) return false;
+        if (!from && to) return false;
+        return true;
+      }
+    )
+    .test(
+      'from-to-validation',
+      'From date should be greater than To date',
+      (value) => {
+        const { from, to } = value || {};
+        if (from && to && new Date(from) > new Date(to)) return false;
+        return true;
+      }
+    );
+
   const couponSchema = yup.object().shape({
     supplierCode: yup.string().trim().required('Supplier is required'),
     airlineCode: yup.string().trim().required('Airlines is required'),
@@ -132,7 +171,8 @@ const CouponDynamicConfiguration = () => {
             greaterThanZeroRegExp?.exec(value)
           );
         }
-      )
+      ),
+    couponBlackOutDates: yup.array().of(blackoutDateSchema)
   });
 
   const defaultValues = {
@@ -142,12 +182,26 @@ const CouponDynamicConfiguration = () => {
     cabinClassId: null,
     departureAirportCode: null,
     arrivalAirportCode: null,
-    rbd: null,
-    discountRate: null
+    rbds: null,
+    discountRate: null,
+    couponBlackOutDates: [
+      {
+        from: '',
+        to: ''
+      }
+    ]
   };
 
   // coupon submit form
-  const { handleSubmit, setFocus, control, reset } = useForm({
+  const {
+    handleSubmit,
+    setFocus,
+    control,
+    setValue,
+    reset,
+    watch,
+    formState: { errors }
+  } = useForm({
     mode: 'onChange',
     resolver: yupResolver(couponSchema),
     defaultValues
@@ -321,6 +375,23 @@ const CouponDynamicConfiguration = () => {
                       control={control}
                       formInputs={formInputs}
                     />
+
+                    <div>
+                      <hr />
+                    </div>
+                    <div>
+                      <CouponBlackoutDateTable
+                        control={control}
+                        watch={watch}
+                        setValue={setValue}
+                        errors={errors}
+                      />
+                      {!!errors?.couponBlackOutDates?.root && (
+                        <p className="text-danger mb-4 mx-2">
+                          {errors?.couponBlackOutDates?.root?.message}
+                        </p>
+                      )}
+                    </div>
 
                     <SimpleFormActions
                       onFormReset={handleFormReset}

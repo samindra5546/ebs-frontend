@@ -142,26 +142,38 @@ const Coupon = () => {
     discountValue: yup
       .number()
       .transform((p, o) => (o === '' ? 0 : p))
-      .test('isValue', 'Please type markup type', (_, context) => {
+      .test('isValue', 'Please type discount type', (_, context) => {
         return !!context.parent.discountType;
       })
-      .when('isDynamicConfigurationEnabled', (value, schema) =>
-        !value[0]
-          ? schema
-              .required('The field cannot be left blank.')
-              .test(
-                'greaterThanZero',
-                'Value must be greater than 0 and less than or equal to 50, with up to 2 decimal places',
-                (value) => {
-                  return !!(
-                    parseFloat(value) > 0 &&
-                    parseFloat(value) <= 50 &&
-                    greaterThanZeroRegExp?.exec(value)
-                  );
-                }
-              )
-          : schema.notRequired()
-      ),
+      .when('isDynamicConfigurationEnabled', (_, schema, context) => {
+        if (context.parent.discountType === 'P') {
+          return schema
+            .required('The field cannot be left blank.')
+            .test(
+              'greaterThanZero',
+              'Discount Rate must be greater than 0 and less than or equal to 50',
+              (value) => {
+                return !!(parseFloat(value) > 0 && parseFloat(value) <= 50);
+              }
+            );
+        } else if (context.parent.discountType === 'F') {
+          return schema
+            .required('The field cannot be left blank.')
+            .test(
+              'greaterThanZeroLessThan100000',
+              'Dicount Value must be greater than 0 and less than or equal to 100000, with up to 2 decimal places',
+              (value) => {
+                return !!(
+                  parseFloat(value) > 0 &&
+                  parseFloat(value) <= 100000 &&
+                  greaterThanZeroRegExp?.exec(value)
+                );
+              }
+            );
+        } else {
+          return schema.notRequired();
+        }
+      }),
     description: yup
       .string()
       .trim()

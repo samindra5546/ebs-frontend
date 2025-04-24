@@ -32,7 +32,7 @@ const CouponEmail = () => {
     isLoading: emailLoading,
     refetch
   } = useQuery([
-    `/api/CouponEmail/GetAll?Email=${searchParam}&PageNumber=${page}&PageSize=${size}`
+    `/api/CouponEmail/GetAll?CouponId=${couponId}&Email=${searchParam}&PageNumber=${page}&PageSize=${size}`
   ]);
 
   // POST Request
@@ -95,6 +95,9 @@ const CouponEmail = () => {
       headerClasses: 'w-5 text-center sticky-col-left',
       bodyClasses: 'text-center fw-bold sticky-col-left',
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'code'
     },
     {
       field: 'email'
