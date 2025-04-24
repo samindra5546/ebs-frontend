@@ -58,12 +58,14 @@ const SpenderRuleConfiguration = () => {
     {
       name: 'minimumSpendAmount',
       label: 'Total Spend Amount Range (From)',
-      required: true
+      required: true,
+      inputProps: { type: 'number' }
     },
     {
       name: 'maximumSpendAmount',
       label: 'Total Spend Amount Range (To)',
-      required: true
+      required: true,
+      inputProps: { type: 'number' }
     }
   ];
 
@@ -283,4 +285,6 @@ const SpenderRuleConfiguration = () => {
 };
 
 export default SpenderRuleConfiguration;
+
+
 

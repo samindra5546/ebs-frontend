@@ -53,17 +53,20 @@ const LoyaltyCategories = () => {
     {
       name: 'minimumPoint',
       label: 'Loyalty Point Range (From)',
-      required: true
+      required: true,
+      inputProps: { type: 'number' }
     },
     {
       name: 'maximumPoint',
       label: 'Loyalty Point Range (To)',
-      required: true
+      required: true,
+      inputProps: { type: 'number' }
     },
     {
       name: 'expiryDays',
       label: 'Expiry Time (Days)',
-      required: true
+      required: true,
+      inputProps: { type: 'number' }
     }
   ];
 

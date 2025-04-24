@@ -376,31 +376,34 @@ const CouponDynamicConfiguration = () => {
                       formInputs={formInputs}
                     />
 
-                    <div>
-                      <hr />
-                    </div>
-                    <div>
-                      <CouponBlackoutDateTable
-                        control={control}
-                        watch={watch}
-                        setValue={setValue}
-                        errors={errors}
-                      />
-                      {!!errors?.couponBlackOutDates?.root && (
-                        <p className="text-danger mb-4 mx-2">
-                          {errors?.couponBlackOutDates?.root?.message}
-                        </p>
-                      )}
-                    </div>
+                    <div className="row">
+                      <div>
+                        <hr />
+                      </div>
+                      <div>
+                        <CouponBlackoutDateTable
+                          control={control}
+                          watch={watch}
+                          setValue={setValue}
+                          errors={errors}
+                        />
+                        {!!errors?.couponBlackOutDates?.root && (
+                          <p className="text-danger mb-4 mx-2">
+                            {errors?.couponBlackOutDates?.root?.message}
+                          </p>
+                        )}
+                      </div>
 
-                    <SimpleFormActions
-                      onFormReset={handleFormReset}
-                      onUpdateReset={() =>
-                        setFormValues(singleDynamicConfigData)
-                      }
-                      isUpdating={!!dynamicConfigId}
-                      isLoading={updateCouponLoading || couponCreateLoading}
-                    />
+                      <SimpleFormActions
+                        isNoColumn
+                        onFormReset={handleFormReset}
+                        onUpdateReset={() =>
+                          setFormValues(singleDynamicConfigData)
+                        }
+                        isUpdating={!!dynamicConfigId}
+                        isLoading={updateCouponLoading || couponCreateLoading}
+                      />
+                    </div>
                   </form>
                 </div>
               </div>

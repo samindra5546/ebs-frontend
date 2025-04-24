@@ -36,13 +36,15 @@ const LoyaltyPointConversion = () => {
   const formInputs = [
     {
       name: 'minimumRedeemPoints',
-      required: true
+      required: true,
+      inputProps: { type: 'number' }
     },
     {
       name: 'conversionPoint',
       required: true,
       inputProps: {
-        placeholder: 'Enter Conversion Point'
+        placeholder: 'Enter Conversion Point',
+        type: 'number'
       }
     },
     {
@@ -50,7 +52,8 @@ const LoyaltyPointConversion = () => {
       label: 'Conversation Rate (BDT)',
       required: true,
       inputProps: {
-        placeholder: 'Enter Conversion Rate (BDT)'
+        placeholder: 'Enter Conversion Rate (BDT)',
+        type: 'number'
       }
     }
   ];

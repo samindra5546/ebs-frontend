@@ -49,12 +49,14 @@ const LoyaltyPointConfiguration = () => {
     {
       name: 'minimumSpendAmount',
       label: 'Total Spend Amount (From)',
-      required: true
+      required: true,
+      inputProps: { type: 'number' }
     },
     {
       name: 'maximumSpendAmount',
       label: 'Total Spend Amount (To)',
-      required: true
+      required: true,
+      inputProps: { type: 'number' }
     }
   ];
 

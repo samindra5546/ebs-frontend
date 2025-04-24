@@ -7,6 +7,7 @@ import FormPermissionWrapper from '../../common/components/AuthorizationComponen
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
@@ -422,7 +423,8 @@ const Coupon = () => {
     },
     {
       name: 'displaySequencePriority',
-      required: true
+      required: true,
+      inputProps: { type: 'number' }
     },
     {
       name: 'discountType',
@@ -522,10 +524,12 @@ const Coupon = () => {
       }
     },
     {
-      name: 'perUserUsageLimit'
+      name: 'perUserUsageLimit',
+      inputProps: { type: 'number' }
     },
     {
-      name: 'totalUsageLimit'
+      name: 'totalUsageLimit',
+      inputProps: { type: 'number' }
     },
     {
       name: 'resourcePath',
@@ -707,47 +711,16 @@ const Coupon = () => {
                         )}
                       </div>
 
-                      <div className="col-xl-12">
-                        <div className="form-group ps-2  gap-2">
-                          <div className="ms-auto d-flex gap-1">
-                            {!couponId ? (
-                              <button
-                                type="submit"
-                                className="btn btn-primary"
-                                disabled={couponCreateLoading}>
-                                {couponCreateLoading ? `Saving...` : 'Save'}
-                              </button>
-                            ) : (
-                              <button
-                                type="submit"
-                                className="btn btn-primary"
-                                disabled={updateCouponLoading}>
-                                {updateCouponLoading ? 'Updating...' : 'Update'}
-                              </button>
-                            )}
-
-                            {couponId && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setFormValues(couponForUpdate);
-                                }}
-                                className="btn btn-info">
-                                Reset
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                reset(defaultValues);
-                                setCouponId(null);
-                              }}
-                              className="btn btn-danger">
-                              {couponId ? 'Cancel' : 'Reset'}
-                            </button>
-                          </div>
-                        </div>
-                      </div>
+                      <SimpleFormActions
+                        isNoColumn
+                        onFormReset={() => {
+                          reset(defaultValues);
+                          setCouponId(null);
+                        }}
+                        onUpdateReset={() => setFormValues(couponForUpdate)}
+                        isUpdating={!!couponId}
+                        isLoading={updateCouponLoading || couponCreateLoading}
+                      />
                     </div>
                   </form>
                 </div>
