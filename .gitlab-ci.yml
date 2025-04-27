@@ -1,11 +1,11 @@
 variables:
   CENTRAL_HCR_REGISTRY: "registry.home-k8s.lab"
   TAG: "$CI_PIPELINE_IID"
-  DEPLOYMENT_FILE: "ft-admin-backend-deployment.yaml"
-  IMAGE_NAME_STAGE: "ft-k8s-admin-backend"
+  DEPLOYMENT_FILE: "ft-admin-frontend-deployment.yaml"
+  IMAGE_NAME_STAGE: "ft-k8s-admin-frontend"
   IMAGE_NAME: "${CENTRAL_HCR_REGISTRY}/ft-k8s-stage/${IMAGE_NAME_STAGE}:${TAG}"
   MAIN_IMAGE: "image: $IMAGE_NAME"
-  CONFIG_FILES_STAGE: "/opt/k8s-config/ft-admin-backend/*"
+  CONFIG_FILES_STAGE: "/opt/k8s-config/ft-admin-frontend/*"
 
 stages:
   - build_stage
@@ -27,7 +27,7 @@ build_stage:
 update_argocd_repo:
   stage: update_argocd_repo
   script:
-    - cd /home/gitlab-runner/firsttrip-k8s-cluster/Manifest-File/FT-Admin-Backend
+    - cd /home/gitlab-runner/firsttrip-k8s-cluster/Manifest-File/FT-Admin-Frontend
     - git pull
     - git checkout deployment-stage
     - git config user.email "shayok.islam@technonext.com"
