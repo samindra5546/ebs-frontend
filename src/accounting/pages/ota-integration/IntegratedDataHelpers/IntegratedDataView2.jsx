@@ -102,7 +102,7 @@ const IntegratedDataView2 = ({ data, refetch }) => {
 
   useEffect(() => {
     if (dimensions.width > 0) {
-      setReady(true);
+      setTimeout(() => setReady(true), 1000);
     }
   }, [dimensions]);
 
@@ -338,7 +338,7 @@ const IntegratedDataView2 = ({ data, refetch }) => {
               <select
                 value={isExpandAll}
                 className="form-select px-3 p-1"
-                onChange={(e) => setIsExpandAll(e.target.value)}>
+                onChange={(e) => setIsExpandAll(Number(e.target.value))}>
                 {expandableLevels.map((item, index) => (
                   <option value={item.value} key={index}>
                     {item.name}
@@ -404,12 +404,12 @@ const allPathDecorations = [
 ];
 
 const expandableLevels = [
-  { name: 'Root', value: '0' },
-  { name: 'Lv 1', value: '1' },
-  { name: 'Lv 2', value: '2' },
-  { name: 'Lv 3', value: '3' },
-  { name: 'Lv 4', value: '4' },
-  { name: 'Lv 5', value: '5' }
+  { name: 'Root', value: 0 },
+  { name: 'Lv 1', value: 1 },
+  { name: 'Lv 2', value: 2 },
+  { name: 'Lv 3', value: 3 },
+  { name: 'Lv 4', value: 4 },
+  { name: 'Lv 5', value: 5 }
 ];
 
 const allHeights = [
