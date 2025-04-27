@@ -53,7 +53,7 @@ export const ReservationModal = ({
     isFetching: isReservationDetailsFetching
   } = useGetQuery(
     ['reservationDetailsData', bookingId, watchedInvoiceType],
-    `/supplierSettlement/getByBookingId?bookingId=${bookingId}&invoiceType=${watchedInvoiceType}`,
+    `/supplierSettlements?bookingId=${bookingId}&invoiceType=${watchedInvoiceType}`,
     {
       enabled: !!bookingId && !!watchedInvoiceType
     }
@@ -70,7 +70,7 @@ export const ReservationModal = ({
   const {
     mutateAsync: reservationSettlementMutation,
     isLoading: isUpdatingReservationSettlement
-  } = usePostMutation('/supplierSettlement/create', {
+  } = usePostMutation('/supplierSettlements', {
     Content: 'multipart/form-data',
     onSuccess: () => {
       refetchGetByBookingData();
@@ -79,7 +79,7 @@ export const ReservationModal = ({
 
   const { data: invoiceTypeOptions } = useGetQuery(
     ['invoiceTypeOptions'],
-    `/supplierSettlement/invoiceType`,
+    `/supplierSettlements/invoiceTypes`,
     {
       select: (data) =>
         data?.map((item) => ({
@@ -94,17 +94,6 @@ export const ReservationModal = ({
       resolver: yupResolver(hotelReferenceSchema)
     });
 
-  const fileToBase64 = (file) => {
-    if (!file || !(file instanceof File)) return Promise.resolve(null);
-
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  };
-
   const onSubmitReference = (formData) => {
     const payload = {
       hotelReference: formData?.hotelReference
@@ -113,30 +102,26 @@ export const ReservationModal = ({
   };
 
   const onSubmitReservationSettlement = async (data) => {
-    try {
-      const base64File = await fileToBase64(data?.file);
-      const formData = new FormData();
-      formData.append('amount', parseInt(data.purchaseAmount));
-      formData.append('document', base64File);
-      formData.append('bookingId', bookingId);
-      formData.append('invoiceType', watchedInvoiceType);
+    const formData = new FormData();
 
-      // confirmation dialog
-      const result = await Swal.fire({
-        title: 'Are you sure?',
-        text: 'You want to submit this purchase information',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, proceed'
-      });
+    formData.append('bookingId', bookingId);
+    formData.append('purchaseAmount', parseInt(data?.purchaseAmount));
+    formData.append('purchaseDocument', data?.purchaseDocument);
+    formData.append('invoiceType', watchedInvoiceType);
 
-      if (result.isConfirmed) {
-        await reservationSettlementMutation(formData);
-      }
-    } catch (error) {
-      console.error('Error converting file to Base64:', error);
+    // Confirmation dialog
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: 'You want to submit this purchase information',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, proceed'
+    });
+
+    if (result.isConfirmed) {
+      reservationSettlementMutation(formData);
     }
   };
 
@@ -255,7 +240,7 @@ export const ReservationModal = ({
                   handleChange={(e, handler) => {
                     // Reset other dependent fields
                     setPurchaseFormValue('purchaseAmount', null);
-                    setPurchaseFormValue('file', null);
+                    setPurchaseFormValue('purchaseDocument', null);
 
                     // This handles setting 'invoiceType'
                     handler(e);
@@ -302,11 +287,13 @@ export const ReservationModal = ({
                     {isReservationNotFound ? (
                       <CustomFileUploader.Single
                         control={controlPurchase}
-                        name="file"
+                        name="purchaseDocument"
                         btnText="Browse"
                         acceptedFileTypes={{
-                          'image/*': [],
-                          'application/pdf': []
+                          'application/pdf': [],
+                          'image/png': [],
+                          'image/jpeg': [],
+                          'image/jpg': []
                         }}
                         placeholder="Drop your file here or click to browse"
                       />
