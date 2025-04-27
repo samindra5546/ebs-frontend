@@ -18,7 +18,7 @@ import { validateEmail } from '../../utilities/validationUtils';
 import B2CUserUpdateModal from '../components/AdminPanel/B2CUser/B2CUserUpdateModal';
 import adminPanelAPI from '../helpers/adminPanelAPI';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
-import useDownloadExcelCSVFileForAdmin from '../hooks/useDownloadExcelCSVFileForAdmin';
+import useAdminPanelReportDownloader from '../hooks/useAdminPanelReportDownloader';
 
 const schema = yup
   .object()
@@ -241,8 +241,7 @@ export default function B2CUserList() {
   // #endregion
 
   //download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } =
-    useDownloadExcelCSVFileForAdmin();
+  const { isDownloadingReport, reportDownloaderFn } = useAdminPanelReportDownloader();
 
   const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
@@ -252,10 +251,10 @@ export default function B2CUserList() {
       resultObject[key] = value;
     });
 
-    downloadExcelCSVFile({
-      payload: { ...resultObject, type: downloadType },
+    reportDownloaderFn({
+      payload: resultObject,
       apiEndpoint: '/api/Report/GetB2CUserListReportNExport',
-      fileName: 'B2CUserReport',
+      fallbackFileName: 'B2CUserReport',
       fileType: downloadType
     });
   };
@@ -356,7 +355,7 @@ export default function B2CUserList() {
             reportDownloadHandler={reportDownloadHandler}
             validationSchema={schema}
             mutate={mutate}
-            disableButtons={isFileDownloading}
+            disableButtons={isDownloadingReport}
           />
         </div>
         <PermissionWrapper componentCode={AdminComponentCode.View}>
