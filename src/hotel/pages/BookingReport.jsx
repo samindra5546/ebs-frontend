@@ -144,7 +144,8 @@ const BookingReport = () => {
       ),
     checkInDate: yup
       .string()
-      .optional()
+      .nullable()
+      .transform((value) => (value === '' ? null : value))
       .test(
         'maxCheckOutDate',
         'Check-in date must be less than check-out date',
@@ -155,7 +156,8 @@ const BookingReport = () => {
       ),
     checkOutDate: yup
       .string()
-      .optional()
+      .nullable()
+      .transform((value) => (value === '' ? null : value))
       .test(
         'minCheckInDate',
         'Check-out date must be greater than check-in date',
