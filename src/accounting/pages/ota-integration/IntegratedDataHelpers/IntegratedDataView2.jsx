@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { cloneDeep } from 'lodash';
 import CommonTooltip from '../../../components/common/CommonTooltip';
 import {
   ServicesColumn,
@@ -11,6 +12,7 @@ import Tree from 'react-d3-tree';
 import styles from './IntegratedDataView2.module.css';
 import { BsFiletypePdf } from 'react-icons/bs';
 import html2pdf from 'html2pdf.js';
+import { toast } from 'react-toastify';
 
 const transformData = (inputData) => {
   const tree =
@@ -66,7 +68,7 @@ const transformData = (inputData) => {
                           map?.chartofAccount?.accName +
                           ` (${map?.chartofAccount?.accountNo})`,
                         info: {
-                          type: 'Chart of Account - Particular Map',
+                          type: 'Default (Component)',
                           level: 5,
                           id: map?.id,
                           isDefault: map?.isDefault,
@@ -101,10 +103,12 @@ const IntegratedDataView2 = ({ data, refetch }) => {
   // const [isDraggable, setIsDraggable] = useState(true);
   const [isLegacyTransitions, setIsLegacyTransitions] = useState(true);
   const [isExpandAll, setIsExpandAll] = useState(1);
+  const [isExporting, setIsExporting] = useState(false);
 
   useEffect(() => {
     if (dimensions.width > 0) {
-      setTimeout(() => setReady(true), 1000);
+      setReady(true);
+      // setTimeout(() => setReady(true), 1000);
     }
   }, [dimensions]);
 
@@ -122,7 +126,18 @@ const IntegratedDataView2 = ({ data, refetch }) => {
     return () => clearTimeout(timeout);
   }, []);
 
-  const treeData = transformData(data);
+  // const treeData = transformData(data);
+
+  const transformedData = useMemo(
+    () => transformData(data, isExpandAll),
+    [data, isExpandAll]
+  );
+
+  const [treeData, setTreeData] = useState(transformedData);
+
+  useEffect(() => {
+    setTreeData(transformedData);
+  }, [transformedData]);
 
   // console.log('Tree data after transform:', treeData);
 
@@ -228,11 +243,39 @@ const IntegratedDataView2 = ({ data, refetch }) => {
   );
 
   const handleNodeClick = (nodeDatum, toggleNode) => {
-    toggleNode();
+    // toggleNode();
+
+    const toggleNodeCollapse = (node) => {
+      if (
+        node.info?.id === nodeDatum.info?.id &&
+        node.info?.level === nodeDatum.info?.level
+      ) {
+        node.__rd3t = { ...node.__rd3t, collapsed: !node.__rd3t?.collapsed };
+      }
+      if (node.children) {
+        node.children.forEach(toggleNodeCollapse);
+      }
+    };
+
+    setTreeData((prevData) => {
+      // const newData = JSON.parse(JSON.stringify(prevData)); // deep clone
+
+      const newData = cloneDeep(prevData);
+      toggleNodeCollapse(newData[0]);
+      return newData;
+    });
   };
 
   const handleDownload = async () => {
+    toast.loading('Exporting...', {
+      toastId: 'export-toast',
+      autoClose: false,
+      closeButton: false
+    });
+    setIsExporting(true);
     await exportPdfAndSaveAsync(treeContainer, `All-in-One Map_${Date.now()}`);
+    setIsExporting(false);
+    toast.dismiss('export-toast');
   };
 
   return (
@@ -357,6 +400,7 @@ const IntegratedDataView2 = ({ data, refetch }) => {
           <CommonTooltip text={'PDF'}>
             <button
               type="button"
+              disabled={isExporting}
               onClick={handleDownload}
               className={`btn btn-success shadow sharp`}>
               <BsFiletypePdf className="fs-3" />
@@ -403,7 +447,7 @@ const IntegratedDataView2 = ({ data, refetch }) => {
               // draggable={isDraggable}
               enableLegacyTransitions={isLegacyTransitions}
               nodeSize={{ x: 300, y: 240 }}
-              separation={{ siblings: 1, nonSiblings: 2 }}
+              separation={{ siblings: 1, nonSiblings: 1 }}
               pathClassFunc={() => styles.customPath}
             />
           )}
@@ -445,7 +489,7 @@ const allHeights = [
   { name: 'Letter', value: '612pt' },
   { name: 'A3', value: '841.89pt' },
   { name: 'XL', value: '900px' },
-  { name: 'XXL', value: '1200px' }
+  { name: 'XXL', value: '1400px' }
 ];
 
 const PDF_OPTIONS = {

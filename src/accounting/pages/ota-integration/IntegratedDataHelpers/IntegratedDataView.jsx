@@ -160,7 +160,7 @@ const TreeNode = forwardRef(
         case 3:
           return 'Voucher Types - Particular Map';
         case 4:
-          return 'Chart of Account - Particular Map';
+          return 'Default (Component)';
         default:
           return '';
       }
