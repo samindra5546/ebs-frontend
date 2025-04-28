@@ -74,6 +74,7 @@ const CouponTable = ({
     },
     {
       field: 'discountRate',
+      headerName: 'Discount Value',
       renderCell: ({ row }) =>
         row?.discountRate + (row?.discountType === 'P' && '%')
     },
@@ -162,7 +163,7 @@ const CouponTable = ({
         return (
           <div className="d-flex gap-1 justify-content-center">
             <PermissionWrapper
-              componentCode={FlightComponentCode?.CouponDynamicConfiguration}>
+              componentCode={FlightComponentCode?.CouponPhoneView}>
               <Link to={`/coupon/${row?.id}/phone-number`}>
                 <button
                   className="btn btn-info shadow btn-xs sharp me-1"
@@ -172,10 +173,10 @@ const CouponTable = ({
               </Link>
             </PermissionWrapper>
             <PermissionWrapper
-              componentCode={FlightComponentCode?.CouponDynamicConfiguration}>
+              componentCode={FlightComponentCode?.CouponEmailView}>
               <Link to={`/coupon/${row?.id}/email`}>
                 <button
-                  className="btn btn-primary shadow btn-xs sharp me-1"
+                  className="btn btn-warning shadow btn-xs sharp me-1"
                   title="Add Emails">
                   <BsEnvelopePlusFill />
                 </button>

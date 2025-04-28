@@ -101,17 +101,21 @@ const CouponDynamicConfiguration = () => {
     `/api/CommonDropdown/DropdownForAirportsWithCode?${isDomestic ? 'IsDomestic=true' : ''}`
   ]);
 
+  const { data: { data: discountTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForDiscountTypes'
+  ]);
+
   const blackoutDateSchema = yup
     .object()
     .shape({
-      from: yup
+      blackOutFrom: yup
         .date()
         .nullable()
         .transform((value, originalValue) => {
           return originalValue === '' ? null : value;
         })
         .typeError('From must be a valid datetime'),
-      to: yup
+      blackOutTo: yup
         .date()
         .nullable()
         .transform((value, originalValue) => {
@@ -123,18 +127,23 @@ const CouponDynamicConfiguration = () => {
       'from-to-validation-required',
       'Both From and To dates are required.',
       (value) => {
-        const { from, to } = value || {};
-        if (from && !to) return false;
-        if (!from && to) return false;
+        const { blackOutFrom, blackOutTo } = value || {};
+        if (blackOutFrom && !blackOutTo) return false;
+        if (!blackOutFrom && blackOutTo) return false;
         return true;
       }
     )
     .test(
-      'from-to-validation',
+      'blackOutFrom-blackOutTo-validation',
       'From date should be greater than To date',
       (value) => {
-        const { from, to } = value || {};
-        if (from && to && new Date(from) > new Date(to)) return false;
+        const { blackOutFrom, blackOutTo } = value || {};
+        if (
+          blackOutFrom &&
+          blackOutTo &&
+          new Date(blackOutFrom) > new Date(blackOutTo)
+        )
+          return false;
         return true;
       }
     );
@@ -157,22 +166,41 @@ const CouponDynamicConfiguration = () => {
           return `${value}` !== `${context.parent.departureAirportCode}`;
         }
       }),
-    discountRate: yup
+    discountType: yup.string().trim().required('Discount Type is required'),
+    discountValue: yup
       .number()
-      .typeError('Discount Rate is required')
-      .required('Discount Rate is required')
-      .test(
-        'greaterThanZero',
-        'Value must be greater than 0 and less than or equal to 100, with up to 2 decimal places',
-        (value) => {
-          return !!(
-            parseFloat(value) > 0 &&
-            parseFloat(value) <= 100 &&
-            greaterThanZeroRegExp?.exec(value)
-          );
+      .transform((p, o) => (o === '' ? 0 : p))
+      .test('isValue', 'Please select discount type', (_, context) => {
+        return !!context.parent.discountType;
+      })
+      .when('discoun-type', (_, schema, context) => {
+        if (context.parent.discountType === 'P') {
+          return schema
+            .required('The field cannot be left blank.')
+            .test(
+              'greaterThanZero',
+              'Discount Rate must be greater than 0 and less than or equal to 50',
+              (value) => {
+                return !!(parseFloat(value) > 0 && parseFloat(value) <= 50);
+              }
+            );
+        } else {
+          return schema
+            .required('The field cannot be left blank.')
+            .test(
+              'greaterThanZeroLessThan100000',
+              'Dicount Value must be greater than 0 and less than or equal to 100000, with up to 2 decimal places',
+              (value) => {
+                return !!(
+                  parseFloat(value) > 0 &&
+                  parseFloat(value) <= 100000 &&
+                  greaterThanZeroRegExp?.exec(value)
+                );
+              }
+            );
         }
-      ),
-    couponBlackOutDates: yup.array().of(blackoutDateSchema)
+      }),
+    couponDynamicConfigurationBlackOuts: yup.array().of(blackoutDateSchema)
   });
 
   const defaultValues = {
@@ -183,13 +211,9 @@ const CouponDynamicConfiguration = () => {
     departureAirportCode: null,
     arrivalAirportCode: null,
     rbds: null,
-    discountRate: null,
-    couponBlackOutDates: [
-      {
-        from: '',
-        to: ''
-      }
-    ]
+    discountType: null,
+    discountValue: null,
+    couponDynamicConfigurationBlackOuts: [{}]
   };
 
   // coupon submit form
@@ -209,8 +233,14 @@ const CouponDynamicConfiguration = () => {
 
   // form submit handler
   const onSubmit = (data) => {
-    const payload = { couponId: parseInt(id), ...data };
-
+    const payload = {
+      couponId: parseInt(id),
+      ...data,
+      couponDynamicConfigurationBlackOuts: data
+        ?.couponDynamicConfigurationBlackOuts[0]?.blackOutFrom
+        ? data?.couponDynamicConfigurationBlackOuts
+        : []
+    };
     if (!dynamicConfigId) {
       couponCreateMutate(payload);
     } else {
@@ -298,19 +328,30 @@ const CouponDynamicConfiguration = () => {
       }
     },
     {
+      name: 'discountType',
+      label: 'Discount Type',
+      controller: ReactSelectInputController,
+      required: true,
+      inputProps: {
+        options: discountTypes
+      }
+    },
+    {
+      name: 'discountValue',
+      label: `Discount ${watch('discountType') === 'P' ? 'Rate' : 'Value'}`,
+      required: true,
+      inputProps: {
+        type: 'number',
+        placeholder: `Enter discount ${watch('discountType') === 'P' ? 'rate' : 'value'}`
+      }
+    },
+    {
       name: 'rbds',
       label: 'RBD',
       controller: MultiRbdController,
       inputProps: {
         listFieldName: 'rbds',
         isClearable: true
-      }
-    },
-    {
-      name: 'discountRate',
-      required: true,
-      inputProps: {
-        type: 'number'
       }
     }
   ];
@@ -325,7 +366,12 @@ const CouponDynamicConfiguration = () => {
       departureAirportCode: data?.departureAirportCode,
       arrivalAirportCode: data?.arrivalAirportCode,
       rbds: data?.rbds,
-      discountRate: data?.discountRate
+      discountType: data?.discountType,
+      discountValue: data?.discountValue,
+      couponDynamicConfigurationBlackOuts: data
+        ?.couponDynamicConfigurationBlackOuts[0]?.blackOutFrom
+        ? data?.couponDynamicConfigurationBlackOuts
+        : [{ blackOutFrom: '', blackOutTo: '' }]
     };
 
     reset(payload);
@@ -384,8 +430,8 @@ const CouponDynamicConfiguration = () => {
                         <CouponBlackoutDateTable
                           control={control}
                           watch={watch}
-                          setValue={setValue}
                           errors={errors}
+                          setValue={setValue}
                         />
                         {!!errors?.couponBlackOutDates?.root && (
                           <p className="text-danger mb-4 mx-2">

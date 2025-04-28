@@ -9,7 +9,7 @@ import PermissionWrapper from '../../common/components/AuthorizationComponents/P
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
-import { AdminComponentCode as FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { validateNumber } from '../../utilities/validationUtils';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
@@ -108,7 +108,8 @@ const CouponPhone = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <PermissionWrapper componentCode={FlightComponentCode?.Delete}>
+            <PermissionWrapper
+              componentCode={FlightComponentCode?.CouponPhoneDelete}>
               <button
                 className="btn btn-danger shadow btn-xs sharp"
                 onClick={() => {
@@ -129,16 +130,20 @@ const CouponPhone = () => {
       <PageTitle activeMenu="Coupon Phone Number" motherMenu="Coupon" isBack />
       <div className="row">
         <div className="col-lg-12">
-          <FormPermissionWrapper addComponentCode={FlightComponentCode.Add}>
+          <FormPermissionWrapper
+            addComponentCode={FlightComponentCode.CouponPhoneAdd}>
             <div className="card">
               <div className="card-header flex justify-between">
                 <h4 className="card-title">Create Phone Number</h4>
-                <button
-                  className="btn btn-secondary"
-                  type="button"
-                  onClick={() => setShow(true)}>
-                  + Upload
-                </button>
+                <PermissionWrapper
+                  componentCode={FlightComponentCode?.CouponPhoneAdd}>
+                  <button
+                    className="btn btn-secondary"
+                    type="button"
+                    onClick={() => setShow(true)}>
+                    + Upload
+                  </button>
+                </PermissionWrapper>
               </div>
               <div className="card-body">
                 <div className="form-validation">
@@ -162,7 +167,8 @@ const CouponPhone = () => {
           </FormPermissionWrapper>
         </div>
         <div className="col-lg-12">
-          <PermissionWrapper componentCode={FlightComponentCode.View}>
+          <PermissionWrapper
+            componentCode={FlightComponentCode.CouponPhoneView}>
             <div className="card">
               <div className="card-header d-block">
                 <div className="d-flex justify-content-between gap-2">

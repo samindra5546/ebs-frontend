@@ -143,7 +143,7 @@ const Coupon = () => {
     discountValue: yup
       .number()
       .transform((p, o) => (o === '' ? 0 : p))
-      .test('isValue', 'Please type discount type', (_, context) => {
+      .test('isValue', 'Please select discount type', (_, context) => {
         return !!context.parent.discountType;
       })
       .when('isDynamicConfigurationEnabled', (_, schema, context) => {

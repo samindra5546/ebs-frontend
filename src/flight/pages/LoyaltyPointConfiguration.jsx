@@ -43,10 +43,6 @@ const LoyaltyPointConfiguration = () => {
 
   const formInputs = [
     {
-      name: 'loyaltyPoint',
-      required: true
-    },
-    {
       name: 'minimumSpendAmount',
       label: 'Total Spend Amount (From)',
       required: true,
@@ -57,6 +53,10 @@ const LoyaltyPointConfiguration = () => {
       label: 'Total Spend Amount (To)',
       required: true,
       inputProps: { type: 'number' }
+    },
+    {
+      name: 'loyaltyPoint',
+      required: true
     }
   ];
 
@@ -109,9 +109,7 @@ const LoyaltyPointConfiguration = () => {
       bodyClasses: 'text-center fw-bold sticky-col-left',
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
-    {
-      field: 'loyaltyPoint'
-    },
+
     {
       field: 'minimumSpendAmount',
       headerName: 'Total Spend Amount Range (From)'
@@ -119,6 +117,9 @@ const LoyaltyPointConfiguration = () => {
     {
       field: 'maximumSpendAmount',
       headerName: 'Total Spend Amount Range (To)'
+    },
+    {
+      field: 'loyaltyPoint'
     },
     {
       field: 'actions',
