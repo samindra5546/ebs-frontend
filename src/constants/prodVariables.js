@@ -17,9 +17,11 @@ Stage Server: http://18.138.20.165:6xxx
 
 export const PROD_FLIGHT_ADMIN_BASE_URL = 'http://192.168.61.26:5008';
 
-export const PROD_ADMIN_PANEL_BASE_URL = 'http://192.168.61.26:5001';
+export const PROD_ADMIN_PANEL_BASE_URL =
+  'https://b2c-dev-admin-api.firsttrip.com/admin';
 
-export const PROD_COD_ADMIN_BASE_URL = 'http://192.168.61.26:5001';
+export const PROD_COD_ADMIN_BASE_URL =
+  'https://b2c-dev-admin-api.firsttrip.com/admin';
 
 export const PROD_INSURANCE_ADMIN_BASE_URL = 'http://192.168.61.26:5002';
 

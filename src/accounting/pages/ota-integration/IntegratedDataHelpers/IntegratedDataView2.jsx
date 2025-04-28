@@ -231,10 +231,8 @@ const IntegratedDataView2 = ({ data, refetch }) => {
     toggleNode();
   };
 
-  // const pdfRef = useRef();
   const handleDownload = async () => {
-    await exportPdfAndSaveAsync(treeContainer, `Test Graph`);
-    console.log('clicked');
+    await exportPdfAndSaveAsync(treeContainer, `All-in-One Map_${Date.now()}`);
   };
 
   return (
@@ -368,38 +366,50 @@ const IntegratedDataView2 = ({ data, refetch }) => {
       </div>
 
       {/* ------------------ Canvas ------------------ */}
+
       <div
-        ref={treeContainer}
         style={{
+          position: 'relative',
           width: '100%',
-          height: selectedHeight,
-          border: '1px solid var(--primary)',
-          borderRadius: '0.75rem'
+          border: '1px solid var(--primary)'
         }}>
-        {ready && (
-          <Tree
-            // ref={pdfRef}
-            data={treeData}
-            renderCustomNodeElement={renderNode}
-            onNodeClick={handleNodeClick}
-            orientation={selectedDirection}
-            pathFunc={selectedPathDecoration}
-            // translate={{ x: window.innerWidth / 2, y: 100 }}
-            translate={{
-              x: dimensions.width / 2,
-              y: 100
-            }}
-            scaleExtent={{ min: 0.1, max: 15 }}
-            zoom={0.55}
-            initialDepth={isExpandAll}
-            // zoomable={isZoomable}
-            // draggable={isDraggable}
-            enableLegacyTransitions={isLegacyTransitions}
-            nodeSize={{ x: 300, y: 240 }}
-            separation={{ siblings: 1, nonSiblings: 2 }}
-            pathClassFunc={() => styles.customPath}
-          />
-        )}
+        <div
+          ref={treeContainer}
+          style={{
+            width: '100%',
+            height: selectedHeight,
+
+            borderRadius: '0.75rem',
+            position: 'relative', // Important for overlay positioning
+            overflow: 'hidden'
+          }}>
+          {ready && (
+            <Tree
+              // ref={pdfRef}
+              data={treeData}
+              renderCustomNodeElement={renderNode}
+              onNodeClick={handleNodeClick}
+              orientation={selectedDirection}
+              pathFunc={selectedPathDecoration}
+              // translate={{ x: window.innerWidth / 2, y: 100 }}
+              translate={{
+                x: dimensions.width / 2,
+                y: 100
+              }}
+              scaleExtent={{ min: 0.1, max: 15 }}
+              zoom={0.55}
+              initialDepth={isExpandAll}
+              // zoomable={isZoomable}
+              // draggable={isDraggable}
+              enableLegacyTransitions={isLegacyTransitions}
+              nodeSize={{ x: 300, y: 240 }}
+              separation={{ siblings: 1, nonSiblings: 2 }}
+              pathClassFunc={() => styles.customPath}
+            />
+          )}
+        </div>
+
+        <div className={styles.printableOverlay} />
       </div>
     </>
   );
@@ -407,7 +417,7 @@ const IntegratedDataView2 = ({ data, refetch }) => {
 
 const initialWidth = 500;
 const initialHeight = 600;
-const initialCanvasHeight = '750px';
+const initialCanvasHeight = '595.28pt';
 
 const allDirections = [
   { name: 'Horizontal', value: 'horizontal' },
@@ -431,23 +441,23 @@ const expandableLevels = [
 ];
 
 const allHeights = [
-  { name: 'Initial', value: initialCanvasHeight },
-  { name: 'S', value: '400px' },
-  { name: 'L', value: '800px' },
+  { name: 'A4', value: initialCanvasHeight },
+  { name: 'Letter', value: '612pt' },
+  { name: 'A3', value: '841.89pt' },
   { name: 'XL', value: '900px' },
   { name: 'XXL', value: '1200px' }
 ];
 
 const PDF_OPTIONS = {
-  margin: [10, 10],
+  // margin: [-10, -10],
   image: { type: 'jpeg', quality: 0.7 },
   html2canvas: {
-    scale: 3,
+    scale: 4,
     useCORS: true
   },
   jsPDF: {
     unit: 'pt',
-    format: [650, 1080],
+    format: [595.28, 841.89], //-> 'a4' //[920, 650],
     orientation: 'landscape' // 'portrait'
   },
   pagebreak: {
