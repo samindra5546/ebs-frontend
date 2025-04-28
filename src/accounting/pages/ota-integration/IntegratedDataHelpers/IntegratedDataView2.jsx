@@ -56,8 +56,10 @@ const transformData = (inputData) => {
                     glIndicator: vpm?.glIndicator,
                     voucherParticular: vpm?.voucherParticular,
 
-                    isReceivedFromPayload: vpm?.isReceivedFromPayload,
-                    isUsingDefault: vpm?.isUsingDefault,
+                    isReceivedFromPayload: vpm?.isReceivedFromPayload
+                      ? 'Yes'
+                      : 'No',
+                    isUsingDefault: vpm?.isUsingDefault ? 'Yes' : 'No',
                     defaultValue: vpm?.defaultValue,
                     defaultAccount: vpm?.defaultAccount
                   },
@@ -71,7 +73,7 @@ const transformData = (inputData) => {
                           type: 'Default (Component)',
                           level: 5,
                           id: map?.id,
-                          isDefault: map?.isDefault,
+                          isDefault: map?.isDefault ? 'Yes' : 'No',
                           voucherParticularId: map?.voucherParticularId,
                           chartofAccount: map?.chartofAccount,
                           chartOfParentAccount: map?.chartOfParentAccount
