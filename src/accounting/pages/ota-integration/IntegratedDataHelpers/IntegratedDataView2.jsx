@@ -9,6 +9,8 @@ import {
 } from './IntegratedDataConfig';
 import Tree from 'react-d3-tree';
 import styles from './IntegratedDataView2.module.css';
+import { BsFiletypePdf } from 'react-icons/bs';
+import html2pdf from 'html2pdf.js';
 
 const transformData = (inputData) => {
   const tree =
@@ -229,6 +231,12 @@ const IntegratedDataView2 = ({ data, refetch }) => {
     toggleNode();
   };
 
+  // const pdfRef = useRef();
+  const handleDownload = async () => {
+    await exportPdfAndSaveAsync(treeContainer, `Test Graph`);
+    console.log('clicked');
+  };
+
   return (
     <>
       {/* ------------------ Tool Bar ------------------ */}
@@ -347,6 +355,15 @@ const IntegratedDataView2 = ({ data, refetch }) => {
               </select>
             </CommonTooltip>
           </div>
+
+          <CommonTooltip text={'PDF'}>
+            <button
+              type="button"
+              onClick={handleDownload}
+              className={`btn btn-success shadow sharp`}>
+              <BsFiletypePdf className="fs-3" />
+            </button>
+          </CommonTooltip>
         </div>
       </div>
 
@@ -361,6 +378,7 @@ const IntegratedDataView2 = ({ data, refetch }) => {
         }}>
         {ready && (
           <Tree
+            // ref={pdfRef}
             data={treeData}
             renderCustomNodeElement={renderNode}
             onNodeClick={handleNodeClick}
@@ -419,6 +437,44 @@ const allHeights = [
   { name: 'XL', value: '900px' },
   { name: 'XXL', value: '1200px' }
 ];
+
+const PDF_OPTIONS = {
+  margin: [10, 10],
+  image: { type: 'jpeg', quality: 0.7 },
+  html2canvas: {
+    scale: 3,
+    useCORS: true
+  },
+  jsPDF: {
+    unit: 'pt',
+    format: [650, 1080],
+    orientation: 'landscape' // 'portrait'
+  },
+  pagebreak: {
+    avoid: '.break-avoid'
+  }
+};
+
+export const exportPdfAndSaveAsync = async (
+  printRef = null,
+  fileName = 'FastTrip_Document'
+) => {
+  if (!printRef?.current) return;
+
+  const element = printRef.current;
+  try {
+    await html2pdf()
+      .set({
+        ...PDF_OPTIONS,
+        filename: fileName
+      })
+      .from(element)
+      .toPdf()
+      .save();
+  } catch (error) {
+    console.log(error);
+  }
+};
 
 export default IntegratedDataView2;
 
