@@ -482,17 +482,19 @@ const TreeNode = forwardRef(
                   </CommonTooltip>
                 )}
 
-                <CommonTooltip text="Delete" placement={'bottom'}>
-                  <button
-                    onClick={handleDelete}
-                    className={`btn shadow btn-xs sharp me-1`}
-                    disabled={delLoading}
-                    style={{
-                      backgroundColor: '#eb5757'
-                    }}>
-                    <MdDelete color="white" size={16} />
-                  </button>
-                </CommonTooltip>
+                {level !== 4 && (
+                  <CommonTooltip text="Delete" placement={'bottom'}>
+                    <button
+                      onClick={handleDelete}
+                      className={`btn shadow btn-xs sharp me-1`}
+                      disabled={delLoading}
+                      style={{
+                        backgroundColor: '#eb5757'
+                      }}>
+                      <MdDelete color="white" size={16} />
+                    </button>
+                  </CommonTooltip>
+                )}
               </div>
             )}
           </div>
@@ -699,22 +701,33 @@ const TreeNode = forwardRef(
                 hasModifyPermission={hasVoucherTypeParticularPermission}
               />
             ))}
-            {node.voucherParticular?.chartOfAccountAndParticularMaps?.map(
-              (chartMap, index) => (
+
+            {/* {node.voucherParticular?.chartOfAccountAndParticularMaps?.map(
+              (chartMap, index) => ( */}
+
+            {node?.defaultEntity &&
+              Object?.entries(node?.defaultEntity)?.length > 0 && (
                 <TreeNode
                   level={4}
                   key={getRandomId()}
-                  node={chartMap}
-                  cols={ChartOfAccountAndParticularMapsColumns}
+                  node={node?.defaultEntity}
+                  // node={chartMap}
+                  cols={Object?.entries(node?.defaultEntity)?.map(
+                    ([key, value], index) => ({ name: key, accessor: key })
+                  )}
+                  // cols={ChartOfAccountAndParticularMapsColumns}
                   bgCol={'#ffbd80'}
                   onExpand={onExpand}
                   refetch={refetch}
-                  ref={(el) => (childNodeRefs.current[index] = el)}
+                  ref={(el) => (childNodeRefs.current[0] = el)}
+                  // ref={(el) => (childNodeRefs.current[index] = el)}
                   hasModifyPermission={hasChartOfAccountParticularPermission}
                   canModify={false}
                 />
-              )
-            )}
+              )}
+
+            {/* )
+            )} */}
           </div>
         )}
       </div>
