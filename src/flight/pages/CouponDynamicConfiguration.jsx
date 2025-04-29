@@ -135,7 +135,7 @@ const CouponDynamicConfiguration = () => {
     )
     .test(
       'blackOutFrom-blackOutTo-validation',
-      'From date should be greater than To date',
+      'From date should be less than To date',
       (value) => {
         const { blackOutFrom, blackOutTo } = value || {};
         if (

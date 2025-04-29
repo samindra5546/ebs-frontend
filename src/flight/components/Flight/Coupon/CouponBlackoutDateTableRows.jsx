@@ -30,6 +30,7 @@ const CouponBlackoutDateTableRows = ({
         <DatePickerController
           control={control}
           defaultValue={''}
+          min={new Date()}
           name={`couponDynamicConfigurationBlackOuts.${index}.blackOutFrom`}
         />
         {errors.couponDynamicConfigurationBlackOuts?.[index]?.message && (
@@ -44,6 +45,7 @@ const CouponBlackoutDateTableRows = ({
         <DatePickerController
           control={control}
           defaultValue={''}
+          min={new Date()}
           name={`couponDynamicConfigurationBlackOuts.${index}.blackOutTo`}
         />
       </td>
