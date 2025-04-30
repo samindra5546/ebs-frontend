@@ -50,10 +50,10 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
       // });
       setValue('fromDate', filtering?.fromDate || '', { shouldDirty: true });
       setValue('toDate', filtering?.toDate || '', { shouldDirty: true });
-      setValue('isIgnoreClosingYear', filtering?.isIgnoreClosingYear || '', {
+      setValue('isIgnoreClosingYear', filtering?.isIgnoreClosingYear || false, {
         shouldDirty: true
       });
-      setValue('isIgnoreZero', filtering?.isIgnoreZero || '', {
+      setValue('isIgnoreZero', filtering?.isIgnoreZero || false, {
         shouldDirty: true
       });
     }
@@ -285,3 +285,4 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
 };
 
 export default CreateLedgerSummaryReport;
+
