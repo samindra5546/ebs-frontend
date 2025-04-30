@@ -21,7 +21,7 @@ import { notifyError } from '../components/SharedLayouts/Toaster';
 import copyToClipboard from '../helpers/copyToClipboard';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaTime } from '../helpers/utilities';
-import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
+import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
 import ReportFilter from './ReportFilter';
 
 function IssueReissueReport() {
@@ -35,14 +35,14 @@ function IssueReissueReport() {
     setClickedRowIndex(idx);
   };
 
-  const { downloadExcelCSVFile, isFileDownloading } = useDownloadExcelCSVFileForFlight();
+  const { isDownloadingReport, reportDownloaderFn } = useFlightReportDownloader();
 
   const reportDownloadHandler = (downloadType, searchQuery) => {
-    downloadExcelCSVFile({
+    reportDownloaderFn({
       apiEndpoint: `/api/Report/GetTicketIssueReissueReportExport?Type=${downloadType}&${searchQuery}`,
       requestType: 'GET',
       fileType: downloadType,
-      fileName: 'IssueReissueReport'
+      fallbackFileName: 'IssueReissueReport'
     });
   };
 
@@ -213,7 +213,7 @@ function IssueReissueReport() {
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
-                  isFileDownloading={isFileDownloading}
+                  isFileDownloading={isDownloadingReport}
                 />
               </div>
               {/* new filter end  */}
