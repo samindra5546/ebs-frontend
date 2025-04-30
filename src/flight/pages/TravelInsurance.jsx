@@ -14,6 +14,8 @@ import ActiveStatusTableCell from '../../common/components/TableComponents/Activ
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
+import { convertToTitleCase } from '../../utilities/helperUtils';
+import { validateNumber } from '../../utilities/validationUtils';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
@@ -47,6 +49,10 @@ const TravelInsurance = () => {
   //getting suppliers
   const { data: { data: allSuppliers = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForCommonSuppliers'
+  ]);
+
+  const { data: { data: insuranceTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForInsuranceType'
   ]);
 
   //POST Add travel insurance
@@ -115,6 +121,7 @@ const TravelInsurance = () => {
         .required('Fligth Type is required'),
       purchasePrice: yup.string().trim().required('Purchase Price is required'),
       sellingPrice: yup.string().trim().required('Selling Price is required'),
+      insuranceType: validateNumber().required('Insurance Type is required'),
       imageUrl: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -162,6 +169,7 @@ const TravelInsurance = () => {
         .required('Fligth Type is required'),
       purchasePrice: yup.string().trim().required('Purchase Price is required'),
       sellingPrice: yup.string().trim().required('Selling Price is required'),
+      insuranceType: validateNumber().required('Insurance Type is required'),
       imageUrl: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -291,6 +299,14 @@ const TravelInsurance = () => {
       }
     },
     {
+      name: 'insuranceType',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: insuranceTypes
+      }
+    },
+    {
       name: 'isActive',
       label: 'Status',
       controller: SwitchInputController,
@@ -384,6 +400,11 @@ const TravelInsurance = () => {
           {`${value?.toString()?.length > 50 ? `${value?.slice(0, 50)}...` : value || ''}`}
         </p>
       )
+    },
+    {
+      field: 'insuranceTypeName',
+      headerName: 'Insurace Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'isActive',
