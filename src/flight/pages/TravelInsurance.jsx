@@ -14,6 +14,8 @@ import ActiveStatusTableCell from '../../common/components/TableComponents/Activ
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
+import { convertToTitleCase } from '../../utilities/helperUtils';
+import { validateNumber } from '../../utilities/validationUtils';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
@@ -41,12 +43,16 @@ const TravelInsurance = () => {
     isLoading: travelInsuranceLoading,
     refetch
   } = useQuery([
-    `/api/TravelInsurance/GetAll?PageNumber=${page}&PageSize=${size}&${searchParam}`
+    `/api/TravelInsurance/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
   ]);
 
   //getting suppliers
   const { data: { data: allSuppliers = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForCommonSuppliers'
+  ]);
+
+  const { data: { data: insuranceTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForInsuranceType'
   ]);
 
   //POST Add travel insurance
@@ -115,6 +121,7 @@ const TravelInsurance = () => {
         .required('Fligth Type is required'),
       purchasePrice: yup.string().trim().required('Purchase Price is required'),
       sellingPrice: yup.string().trim().required('Selling Price is required'),
+      insuranceType: validateNumber().required('Insurance Type is required'),
       imageUrl: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -162,6 +169,7 @@ const TravelInsurance = () => {
         .required('Fligth Type is required'),
       purchasePrice: yup.string().trim().required('Purchase Price is required'),
       sellingPrice: yup.string().trim().required('Selling Price is required'),
+      insuranceType: validateNumber().required('Insurance Type is required'),
       imageUrl: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -273,8 +281,12 @@ const TravelInsurance = () => {
       }
     },
     {
-      name: 'productModel',
-      required: true
+      name: 'insuranceType',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: insuranceTypes
+      }
     },
     {
       name: 'purchasePrice',
@@ -289,6 +301,10 @@ const TravelInsurance = () => {
       inputProps: {
         type: 'number'
       }
+    },
+    {
+      name: 'productModel',
+      required: true
     },
     {
       name: 'isActive',
@@ -344,6 +360,11 @@ const TravelInsurance = () => {
     {
       field: 'flightTypeName',
       headerName: 'Flight Type'
+    },
+    {
+      field: 'insuranceTypeName',
+      headerName: 'Insurace Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'imageUrl',
