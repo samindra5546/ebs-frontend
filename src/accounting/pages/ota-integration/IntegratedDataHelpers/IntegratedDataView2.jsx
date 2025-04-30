@@ -64,23 +64,38 @@ const transformData = (inputData) => {
                     defaultAccount: vpm?.defaultAccount
                   },
                   children:
-                    vpm?.voucherParticular?.chartOfAccountAndParticularMaps?.map(
-                      (map) => ({
-                        name:
-                          map?.chartofAccount?.accName +
-                          ` (${map?.chartofAccount?.accountNo})`,
-                        info: {
-                          type: 'Default (Component)',
-                          level: 5,
-                          id: map?.id,
-                          isDefault: map?.isDefault ? 'Yes' : 'No',
-                          voucherParticularId: map?.voucherParticularId,
-                          chartofAccount: map?.chartofAccount,
-                          chartOfParentAccount: map?.chartOfParentAccount
-                        },
-                        children: []
-                      })
-                    ) || []
+                    vpm?.defaultEntity &&
+                    Object?.entries(vpm?.defaultEntity)?.length > 0
+                      ? [
+                          {
+                            name: 'Last',
+                            info: {
+                              ...vpm?.defaultEntity,
+                              level: 5,
+                              type: 'Default (Component)'
+                            },
+                            children: []
+                          }
+                        ]
+                      : []
+
+                  // vpm?.voucherParticular?.chartOfAccountAndParticularMaps?.map(
+                  //   (map) => ({
+                  //     name:
+                  //       map?.chartofAccount?.accName +
+                  //       ` (${map?.chartofAccount?.accountNo})`,
+                  //     info: {
+                  //       type: 'Default (Component)',
+                  //       level: 5,
+                  //       id: map?.id,
+                  //       isDefault: map?.isDefault ? 'Yes' : 'No',
+                  //       voucherParticularId: map?.voucherParticularId,
+                  //       chartofAccount: map?.chartofAccount,
+                  //       chartOfParentAccount: map?.chartOfParentAccount
+                  //     },
+                  //     children: []
+                  //   })
+                  // ) || []
                 })) || []
             })) || []
         })) || []
@@ -185,16 +200,33 @@ const IntegratedDataView2 = ({ data, refetch }) => {
       ));
     }
 
-    if (
-      nodeDatum?.info?.level === 5 &&
-      Array.isArray(ChartOfAccountAndParticularMapsColumns)
-    ) {
-      return ChartOfAccountAndParticularMapsColumns.map((item, index) => (
+    // if (
+    //   nodeDatum?.info?.level === 5 &&
+    //   Array.isArray(ChartOfAccountAndParticularMapsColumns)
+    // ) {
+    //   return ChartOfAccountAndParticularMapsColumns.map((item, index) => (
+    //     <tspan key={index} x="0" dy="1.2em">
+    //       {item?.name}:{' '}
+    //       {item?.objectKey
+    //         ? (nodeDatum?.info?.[item?.objectKey]?.[item?.accessor] ?? '—')
+    //         : (nodeDatum?.info?.[item?.accessor] ?? '—')}
+    //     </tspan>
+    //   ));
+    // }
+
+    if (nodeDatum?.info?.level === 5 && nodeDatum?.info) {
+      return Object?.entries(nodeDatum.info)?.map(([key, value], index) => (
         <tspan key={index} x="0" dy="1.2em">
-          {item?.name}:{' '}
-          {item?.objectKey
-            ? (nodeDatum?.info?.[item?.objectKey]?.[item?.accessor] ?? '—')
-            : (nodeDatum?.info?.[item?.accessor] ?? '—')}
+          <tspan key={index} x="0" dy="1.2em">
+            {key}:{' '}
+            {typeof value === 'boolean'
+              ? value
+                ? 'Yes'
+                : 'No'
+              : typeof value === 'object' && value !== null
+                ? JSON.stringify(value) // or handle this more gracefully if you want
+                : (value ?? '—')}
+          </tspan>
         </tspan>
       ));
     }
