@@ -113,7 +113,8 @@ const TravelInsurance = () => {
         .number()
         .typeError('Fligth Type is required')
         .required('Fligth Type is required'),
-      amount: yup.string().trim().required('Amount is required'),
+      purchasePrice: yup.string().trim().required('Purchase Price is required'),
+      sellingPrice: yup.string().trim().required('Selling Price is required'),
       imageUrl: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -159,7 +160,8 @@ const TravelInsurance = () => {
         .number()
         .typeError('Fligth Type is required')
         .required('Fligth Type is required'),
-      amount: yup.string().trim().required('Amount is required'),
+      purchasePrice: yup.string().trim().required('Purchase Price is required'),
+      sellingPrice: yup.string().trim().required('Selling Price is required'),
       imageUrl: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -247,7 +249,7 @@ const TravelInsurance = () => {
   const formInputs = [
     {
       name: 'name',
-      required: true,
+      required: true
     },
     {
       name: 'commonSupplierId',
@@ -271,15 +273,22 @@ const TravelInsurance = () => {
       }
     },
     {
-      name: 'amount',
+      name: 'productModel',
+      required: true
+    },
+    {
+      name: 'purchasePrice',
       required: true,
       inputProps: {
         type: 'number'
       }
     },
     {
-      name: 'productModel',
+      name: 'sellingPrice',
       required: true,
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       name: 'isActive',
@@ -363,7 +372,10 @@ const TravelInsurance = () => {
         ) : null
     },
     {
-      field: 'amount'
+      field: 'purchasePrice'
+    },
+    {
+      field: 'sellingPrice'
     },
     {
       field: 'productModel',

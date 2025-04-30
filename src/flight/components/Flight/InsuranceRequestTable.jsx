@@ -1,5 +1,6 @@
 import React from 'react';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 import copyToClipboard from '../../helpers/copyToClipboard';
 import CustomTable from '../Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../Common/TableComponents/TablePagination';
@@ -23,11 +24,19 @@ const InsuranceRequestTable = ({ data, dataLoading, page, size }) => {
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'enrollmentId'
+      field: 'referenceId'
     },
 
     { field: 'uniquePassengerCode' },
     { field: 'uniquePassengerName' },
+    {
+      field: 'commonSupplierName',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'insuranceType',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
     {
       field: 'requestBody',
       renderCell: ({ value }) => {
