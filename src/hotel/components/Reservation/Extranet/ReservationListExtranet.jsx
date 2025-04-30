@@ -45,6 +45,7 @@ import {
   VOID_ACTION_BUTTONS_TOOLTIP_LABEL
 } from '../../../constants/constants';
 import {
+  showHotelBookingEditAction,
   showHotelEmailAction,
   showHotelInvoiceDownloadAction,
   showHotelSalesTransactionAction
@@ -107,6 +108,8 @@ const ReservationListAdmin = () => {
       isAccountingPosted
     });
 
+    const showEditAction = showHotelBookingEditAction({ bookingStatus });
+
     return (
       <div className="d-flex gap-1 justify-content-start">
         <ViewAction
@@ -122,9 +125,11 @@ const ReservationListAdmin = () => {
           />
         )}
 
-        <EditAction
-          onCLick={() => handleEditSingleReservationItem(row.original)}
-        />
+        {showEditAction && (
+          <EditAction
+            onCLick={() => handleEditSingleReservationItem(row.original)}
+          />
+        )}
 
         {showRefundAction && (
           <RefundAction

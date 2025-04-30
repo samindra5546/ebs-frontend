@@ -14,6 +14,7 @@ import useTableColumn from '../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../shared/hooks/useUrlPagination';
 import ReportFilter from './ReportFilter';
 import { createColumnHelper } from '@tanstack/react-table';
+import { maxTwoDigitsAfterDecimal } from '../../tour/tour-utils/helperUtils';
 
 const BookingReport = () => {
   // Hooks
@@ -26,6 +27,17 @@ const BookingReport = () => {
 
   // Mutations
   const { mutate: cpCreateMutate } = usePostFileMutation('/report/booking', {});
+
+  // format number values in the table
+  const formatTableNumber = (value) => {
+    if (value === null || value === undefined) return value;
+
+    return (
+      <div className="text-end">
+        {maxTwoDigitsAfterDecimal({ number: value })}
+      </div>
+    );
+  };
 
   //download exel/CSV file handler
   const reportDownloadHandler = (downloadType, searchQuery) => {
@@ -132,7 +144,8 @@ const BookingReport = () => {
       ),
     checkInDate: yup
       .string()
-      .optional()
+      .nullable()
+      .transform((value) => (value === '' ? null : value))
       .test(
         'maxCheckOutDate',
         'Check-in date must be less than check-out date',
@@ -143,7 +156,8 @@ const BookingReport = () => {
       ),
     checkOutDate: yup
       .string()
-      .optional()
+      .nullable()
+      .transform((value) => (value === '' ? null : value))
       .test(
         'minCheckInDate',
         'Check-out date must be greater than check-in date',
@@ -192,12 +206,28 @@ const BookingReport = () => {
     handlePostReport(newData);
   };
 
-  //  function for rendering array values in cells
+  //  function for rendering number array values in cells
   const renderArrayAsParagraphs = (arrayValue) => {
     if (Array.isArray(arrayValue) && arrayValue.length > 0) {
       return (
-        <div>
+        <div className="text-end">
           {arrayValue.map((item, index) => (
+            <span className="d-block" key={index}>
+              {maxTwoDigitsAfterDecimal({ number: item })}
+            </span>
+          ))}
+        </div>
+      );
+    }
+    return formatTableNumber(arrayValue);
+  };
+
+  // render string arrays as separate lines
+  const renderArrayAsLines = (value) => {
+    if (Array.isArray(value) && value.length > 0) {
+      return (
+        <div>
+          {value.map((item, index) => (
             <span className="d-block" key={index}>
               {item}
             </span>
@@ -205,7 +235,7 @@ const BookingReport = () => {
         </div>
       );
     }
-    return arrayValue;
+    return value;
   };
 
   // column helper instance for react table grouping
@@ -258,7 +288,7 @@ const BookingReport = () => {
               const roomList = props.getValue();
               if (Array.isArray(roomList) && roomList.length > 0) {
                 return (
-                  <div>
+                  <div className="text-end">
                     {/* return sum of roomList */}
                     {roomList.reduce((acc, item) => {
                       return acc + item;
@@ -272,20 +302,29 @@ const BookingReport = () => {
           }),
           columnHelper.accessor('roomNameList', {
             header: 'Room Name (Room Type)',
-            cell: (props) => renderArrayAsParagraphs(props.getValue())
+            cell: (props) => renderArrayAsLines(props.getValue())
           }),
           columnHelper.accessor('ratePlanNameList', {
             header: 'Rate Plan Name',
-            cell: (props) => renderArrayAsParagraphs(props.getValue())
+            cell: (props) => renderArrayAsLines(props.getValue())
           }),
           columnHelper.accessor('nights', {
-            header: 'Nights'
+            header: 'Nights',
+            cell: (props) => (
+              <span className="d-block text-end">{props.getValue()}</span>
+            )
           }),
           columnHelper.accessor('paxAdults', {
-            header: 'Adult'
+            header: 'Adult',
+            cell: (props) => (
+              <span className="d-block text-end">{props.getValue()}</span>
+            )
           }),
           columnHelper.accessor('paxChild', {
-            header: 'Child'
+            header: 'Child',
+            cell: (props) => (
+              <span className="d-block text-end">{props.getValue()}</span>
+            )
           })
         ]
       }),
@@ -309,75 +348,92 @@ const BookingReport = () => {
             cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
           columnHelper.accessor('totalMarkupAmount', {
-            header: 'Total Markup Amount'
+            header: 'Total Markup Amount',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('baseBarRateList', {
             header: 'Base Bar Rate After Markup',
             cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
           columnHelper.accessor('totalBaseBarAfterMarkup', {
-            header: 'Total Base Bar After Markup'
+            header: 'Total Base Bar After Markup',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('taxAndFeesList', {
             header: 'Tax & Fees After Markup',
             cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
           columnHelper.accessor('totalTaxAndFees', {
-            header: 'Total Tax & Fees After Markup'
+            header: 'Total Tax & Fees After Markup',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('totalBaseBarAfterMarkup', {
-            header: 'Total Bar After Markup'
+          columnHelper.accessor('totalBarAfterMarkup', {
+            header: 'Total Bar After Markup',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('subTotal', {
-            header: 'Sub Total'
+            header: 'Sub Total',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('couponCode', {
             header: 'Coupon Code'
           }),
           columnHelper.accessor('couponPercentage', {
-            header: 'Coupon %'
+            header: 'Coupon %',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('maxCouponAmount', {
-            header: 'Max Coupon Amount'
+            header: 'Max Coupon Amount',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('couponAmount', {
-            header: 'Coupon Amount'
+            header: 'Coupon Amount',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('appliedCouponAmount', {
-            header: 'Applied Coupon Amount'
+            header: 'Applied Coupon Amount',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('convenienceFeePercentage', {
-            header: 'Convenience Fee %'
+            header: 'Convenience Fee %',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('convenienceFeeAmount', {
-            header: 'Convenience Fee Amount'
+            header: 'Convenience Fee Amount',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('emiBankChargeAmount', {
-            header: 'EMI Charge'
+            header: 'EMI Charge',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('totalSalesPrice', {
-            header: 'Total Sales Price'
+            header: 'Sales Price',
+            cell: (props) => formatTableNumber(props.getValue())
           })
         ]
       }),
       columnHelper.group({
         header: 'Hotel Purchase Price Information',
         columns: [
-          columnHelper.accessor('baseBarRateList', {
-            header: 'Bar Rate',
-            cell: (props) => renderArrayAsParagraphs(props.getValue())
-          }),
-          columnHelper.accessor('totalBar', {
-            header: 'Total Bar'
+          // columnHelper.accessor('baseBarRateList', {
+          //   header: 'Bar Rate',
+          //   cell: (props) => renderArrayAsParagraphs(props.getValue())
+          // }),
+          columnHelper.accessor('purchaseTotalBar', {
+            header: 'Total Bar',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('supplierCommissionPercentage', {
-            header: 'Supplier Commission %'
+            header: 'Supplier Commission %',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('supplierCommissionAmount', {
-            header: 'Supplier Commission Amount'
+            header: 'Supplier Commission Amount',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('purchaseAmount', {
-            header: 'Hotel Purchase Price'
+            header: 'Hotel Purchase Price',
+            cell: (props) => formatTableNumber(props.getValue())
           })
         ]
       }),
@@ -385,13 +441,16 @@ const BookingReport = () => {
         header: 'Additional Purchase Price Information',
         columns: [
           columnHelper.accessor('gatewayCharge', {
-            header: 'Gateway Charge'
+            header: 'Gateway Charge',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('emiBankChargeAmount', {
-            header: 'EMI Charge'
+            header: 'EMI Charge',
+            cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('totalPurchasePrice', {
-            header: 'Total Purchase Price'
+            header: 'Total Purchase Price',
+            cell: (props) => formatTableNumber(props.getValue())
           })
         ]
       }),
@@ -399,7 +458,8 @@ const BookingReport = () => {
         header: 'Profit/Loss',
         columns: [
           columnHelper.accessor('netProfitOrLoss', {
-            header: 'Net Profit/Loss'
+            header: 'Net Profit/Loss',
+            cell: (props) => formatTableNumber(props.getValue())
           })
         ]
       }),
@@ -419,7 +479,8 @@ const BookingReport = () => {
             header: 'Card/Mobile No'
           }),
           columnHelper.accessor('transactionAmount', {
-            header: 'Transaction Amount'
+            header: 'Transaction Amount',
+            cell: (props) => formatTableNumber(props.getValue())
           })
         ]
       })
@@ -480,6 +541,7 @@ const BookingReport = () => {
                 columns={columnData}
                 data={allData?.data?.content || []}
                 title="Booking Report List"
+                isNoSticky={true}
               />
             )}
           </div>
