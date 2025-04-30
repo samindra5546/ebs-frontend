@@ -281,8 +281,12 @@ const TravelInsurance = () => {
       }
     },
     {
-      name: 'productModel',
-      required: true
+      name: 'insuranceType',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: insuranceTypes
+      }
     },
     {
       name: 'purchasePrice',
@@ -299,12 +303,8 @@ const TravelInsurance = () => {
       }
     },
     {
-      name: 'insuranceType',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: insuranceTypes
-      }
+      name: 'productModel',
+      required: true
     },
     {
       name: 'isActive',
@@ -362,6 +362,11 @@ const TravelInsurance = () => {
       headerName: 'Flight Type'
     },
     {
+      field: 'insuranceTypeName',
+      headerName: 'Insurace Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
       field: 'imageUrl',
       headerName: 'Image',
       renderCell: ({ value }) =>
@@ -400,11 +405,6 @@ const TravelInsurance = () => {
           {`${value?.toString()?.length > 50 ? `${value?.slice(0, 50)}...` : value || ''}`}
         </p>
       )
-    },
-    {
-      field: 'insuranceTypeName',
-      headerName: 'Insurace Type',
-      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'isActive',
