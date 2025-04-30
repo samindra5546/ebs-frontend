@@ -148,7 +148,8 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
               },
               accNo: {
                 text:
-                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank'
+                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank' ||
+                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Gateway'
                     ? item?.bankAccountNo
                     : postingKeyTypesMap?.get(item?.postingKeyType) ===
                         'Customer'
@@ -163,7 +164,8 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
               },
               accName: {
                 text:
-                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank'
+                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank' ||
+                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Gateway'
                     ? item?.bankAccountName
                     : postingKeyTypesMap?.get(item?.postingKeyType) ===
                         'Customer'
