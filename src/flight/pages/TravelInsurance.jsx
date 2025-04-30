@@ -43,7 +43,7 @@ const TravelInsurance = () => {
     isLoading: travelInsuranceLoading,
     refetch
   } = useQuery([
-    `/api/TravelInsurance/GetAll?PageNumber=${page}&PageSize=${size}&${searchParam}`
+    `/api/TravelInsurance/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
   ]);
 
   //getting suppliers
