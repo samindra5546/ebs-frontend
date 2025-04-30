@@ -21,7 +21,7 @@ import { notifyError } from '../components/SharedLayouts/Toaster';
 import copyToClipboard from '../helpers/copyToClipboard';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaTime } from '../helpers/utilities';
-import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
+import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
 import ReportFilter from './ReportFilter';
 
 function PaymentReversalReport() {
@@ -34,14 +34,15 @@ function PaymentReversalReport() {
   const handleClick = (idx) => {
     setClickedRowIndex(idx);
   };
+  
 
   //download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } =
-    useDownloadExcelCSVFileForFlight();
+  const { isDownloadingReport, reportDownloaderFn } = useFlightReportDownloader();
+
   const reportDownloadHandler = (downloadType, searchQuery) => {
-    downloadExcelCSVFile({
+    reportDownloaderFn({
       apiEndpoint: `/api/Report/GetPaymentReversalReportExport?Type=${downloadType}&${searchQuery}`,
-      fileName: 'PaymentReversalReport',
+      fallbackFileName: 'PaymentReversalReport',
       fileType: downloadType,
       requestType: 'GET'
     });
@@ -193,7 +194,7 @@ function PaymentReversalReport() {
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
-                  isFileDownloading={isFileDownloading}
+                  isFileDownloading={isDownloadingReport}
                 />
               </div>
               {/* new filter end  */}
