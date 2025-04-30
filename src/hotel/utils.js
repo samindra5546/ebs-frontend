@@ -48,15 +48,15 @@ export function showHotelSalesTransactionAction({
  * Determines whether the hotel booking invoice download action should be shown.
  *
  * @param {Object} params - The parameters object.
- * @param {string} params.bookingStatus - The current booking status.
- * @returns {boolean} - Returns `true` if the booking status is "PAID", otherwise `false`.
+ * @param {string} params.paymentStatus - The current payment status.
+ * @returns {boolean} - Returns `true` if the payment status is "SUCCESS", otherwise `false`.
  */
-export function showHotelInvoiceDownloadAction({ bookingStatus }) {
-  // Return false if bookingStatus is not provided
-  if (!bookingStatus) return false;
+export function showHotelInvoiceDownloadAction({ paymentStatus }) {
+  // Return false if paymentStatus is not provided
+  if (!paymentStatus) return false;
 
-  // Check if the booking status is "PAID" to allow invoice download
-  return bookingStatus === HOTEL_BOOKING_STATUS.PAID;
+  // Check if the payment status is "SUCCESS" to allow invoice download
+  return paymentStatus === HOTEL_PAYMENT_STATUS.SUCCESS;
 }
 
 /**
