@@ -7,7 +7,7 @@ import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
 import adminPanelAPI from '../helpers/adminPanelAPI';
 
 const PowerBI = () => {
-  const { isLoading, data } = useQuery(
+  const { isLoading, data, isError, error } = useQuery(
     ['powerbi-data'],
     () => adminPanelAPI.get('api/PowerBI/GetEmbedInfo'),
 
@@ -27,8 +27,7 @@ const PowerBI = () => {
     type: 'report',
     tokenType: 1,
     embedUrl: powerBIData?.embedUrl || '',
-    embedToken: powerBIData?.accessToken || '',
-    expiration: powerBIData?.expiration,
+    accessToken: powerBIData?.embedToken || '',
     settings: {
       filterPaneEnabled: false,
       navContentPaneEnabled: false
@@ -38,9 +37,9 @@ const PowerBI = () => {
   return (
     <Card>
       <CardBody>
-        {isLoading ? (
-          <CustomLoading />
-        ) : (
+        {isLoading && <CustomLoading />}
+        {!isLoading && isError && <p><strong>{error?.message || "Something went wrong!"}</strong><br /> Unable to load report</p> }
+        {!isLoading && !isError && (
           <PowerBIEmbed
             embedConfig={config}
             cssClassName="powerBIReportClass"
