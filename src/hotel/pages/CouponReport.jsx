@@ -58,7 +58,7 @@ const CouponReport = () => {
   ];
   const { columnData } = useTableColumn({ columnsData });
   const defaultValues = {
-    fromDate: moment().format('YYYY-MM-DDTHH:mm'),
+    fromDate: moment().subtract(1, 'days').format('YYYY-MM-DDTHH:mm'),
     toDate: moment().format('YYYY-MM-DDTHH:mm')
   };
   const schema = yup.object({
