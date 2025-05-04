@@ -30,7 +30,6 @@ export const API = {
 
   //GL setup API
   GetDropdownForAccTypes: `${ApiPrefix}/ChartOfParentAccount/DropdownForAccTypes`, // get
-  GetSetupDateOfParentGL: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`, // get
   GetAllChartOfParentAccount: `${ApiPrefix}/ChartOfParentAccount/GetAll`, // get
   GetChartOfParentAccountTree: `${ApiPrefix}/ChartOfParentAccount/GetChartOfParentAccountTree`, // get
   GetParentGlById: `${ApiPrefix}/ChartOfParentAccount/Get`, // get
@@ -73,7 +72,6 @@ export const API = {
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/Add`,
   currencydropdownyear: `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`, // get  dropdown
   getallCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/GetAll?`, //get all
-  validDateCurrencyRate: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`,
   // getupdateCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/Update`, //update
 
   //GL setup API
