@@ -56,7 +56,8 @@ const LoyaltyPointConfiguration = () => {
     },
     {
       name: 'loyaltyPoint',
-      required: true
+      required: true,
+      inputProps: { type: 'number' }
     }
   ];
 
@@ -274,4 +275,3 @@ const LoyaltyPointConfiguration = () => {
 };
 
 export default LoyaltyPointConfiguration;
-
