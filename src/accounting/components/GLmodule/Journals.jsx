@@ -120,7 +120,7 @@ const Journals = ({
   };
 
   //valid transaction date
-  const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
+  // const { data: transDate } = useGET(API.GetValidTransactionDate);
   //financial year info
   const { data: yearInfo } = useGET(API.FinancialDateTransaction);
 
@@ -155,8 +155,8 @@ const Journals = ({
     requisitionId: '',
     templateId: '',
     voucherCategoryId: '',
-    transDate:
-      !!transDate?.data?.lastOpenDate && new Date(transDate?.data?.lastOpenDate)
+    transDate: formatDate(new Date())
+    // !!transDate?.data?.lastOpenDate && new Date(transDate?.data?.lastOpenDate)
   };
 
   const {
@@ -509,9 +509,10 @@ const Journals = ({
       setShouldResetForm((prev) => !prev);
     } else {
       reset({
-        transDate: transDate?.data?.lastOpenDate
-          ? new Date(transDate?.data?.lastOpenDate)
-          : '',
+        transDate: formatDate(new Date()),
+        // transDate: transDate?.data?.lastOpenDate
+        //   ? new Date(transDate?.data?.lastOpenDate)
+        //   : '',
         transactionDetailsGlobals: [
           {
             ...journalDetailSingleRow,
@@ -535,9 +536,10 @@ const Journals = ({
     setReqAttachments([]);
     setTempName('');
     reset({
-      transDate: transDate?.data?.lastOpenDate
-        ? new Date(transDate?.data?.lastOpenDate)
-        : '',
+      transDate: formatDate(new Date()),
+      // transDate: transDate?.data?.lastOpenDate
+      //   ? new Date(transDate?.data?.lastOpenDate)
+      //   : '',
       transactionDetailsGlobals: [
         {
           ...journalDetailSingleRow,
@@ -1334,9 +1336,9 @@ const Journals = ({
   };
 
   const fnMaxValueDate = () => {
-    if (transDate?.data?.lastOpenDate) {
-      return new Date(transDate?.data?.lastOpenDate);
-    }
+    // if (transDate?.data?.lastOpenDate) {
+    //   return new Date(transDate?.data?.lastOpenDate);
+    // }
     return new Date();
   };
 
