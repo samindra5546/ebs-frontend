@@ -92,6 +92,9 @@ const SpenderRuleConfiguration = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
+      },
+      onError: (response) => {
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -285,6 +288,3 @@ const SpenderRuleConfiguration = () => {
 };
 
 export default SpenderRuleConfiguration;
-
-
-

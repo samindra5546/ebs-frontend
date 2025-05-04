@@ -84,6 +84,9 @@ const LoyaltyPointConfiguration = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
+      },
+      onError: (response) => {
+        handleOnErrorValidationMessage(response);
       }
     }
   );

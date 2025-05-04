@@ -93,6 +93,9 @@ const LoyaltyCategories = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
+      },
+      onError: (response) => {
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -286,4 +289,3 @@ const LoyaltyCategories = () => {
 };
 
 export default LoyaltyCategories;
-
