@@ -87,7 +87,7 @@ const TravelInsurance = () => {
     }
   });
 
-  const { data: { data: singleTravelInsurance = {} } = {} } = useQuery(
+  const { data: { data: singleData = {} } = {} } = useQuery(
     [`/api/TravelInsurance/Get/${travelInsuranceId}`],
     {
       enabled: !!travelInsuranceId,
@@ -469,7 +469,7 @@ const TravelInsurance = () => {
                     />
                     <SimpleFormActions
                       onFormReset={handleFormReset}
-                      onUpdateReset={() => setFormValues(singleTravelInsurance)}
+                      onUpdateReset={() => setFormValues(singleData)}
                       isUpdating={!!travelInsuranceId}
                       isLoading={
                         addTravelInsurancesLoading ||
