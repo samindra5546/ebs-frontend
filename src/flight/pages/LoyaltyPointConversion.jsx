@@ -6,7 +6,6 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
-import { scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
@@ -30,7 +29,7 @@ const LoyaltyPointConversion = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, setFocus } =
+  const { control, handleSubmit, setValue } =
     useValidatedForm(schema);
 
   const formInputs = [
@@ -62,9 +61,6 @@ const LoyaltyPointConversion = () => {
     setValue('minimumRedeemPoints', data?.minimumRedeemPoints);
     setValue('conversionPoint', data?.conversionPoint);
     setValue('conversionRate', data?.conversionRate);
-
-    setFocus(formInputs[0].name);
-    scrollToForm();
   };
   //#endregion
 
