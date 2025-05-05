@@ -167,6 +167,7 @@ export const API = {
   delete_financial_report_caption__api: `${ApiPrefix}/FinancialReportCaption/Delete`,
   fcr_dropdown_for_report_type__api: `${ApiPrefix}/FinancialReportCaption/DropdownForReportType`,
   frc_dropdown_for_captions__api: `${ApiPrefix}/FinancialReportCaption/DropdownForCaptions`,
+  GetInitialDataByParentId: `${ApiPrefix}/FinancialReportCaption/GetInitialDataByParentId`,
 
   //-- end -> report configuration -- //
 
@@ -177,7 +178,6 @@ export const API = {
   AddFinancialReportMappedData: `${ApiPrefix}/FinancialReportMap/Add`,
   GetDropdownForArithmeticOperation: `${ApiPrefix}/FinancialReportMap/GetDropdownForArithmeticOperation`,
   GetDropdownForMapWith: `${ApiPrefix}/FinancialReportMap/GetDropdownForMapWith`,
-  DropdownForCaptions: `${ApiPrefix}/FinancialReportCaption/DropdownForCaptions`,
 
   //cash flow
   GetCashFlowReport: `${ApiPrefix}/Report/CashFlow`,
