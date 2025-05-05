@@ -114,8 +114,8 @@ function FinancialReportCaption() {
   // );
 
   // Get Valid Caption Parent
-  // const captionParent = API.frc_dropdown_for_captions__api;
-  // const { data: parentData } = useGET(captionParent);
+  const captionParent = API.frc_dropdown_for_captions__api;
+  const { data: parentData } = useGET(captionParent);
 
   const handleEdit = (item) => {
     setEditableItem(item);
@@ -207,13 +207,13 @@ function FinancialReportCaption() {
     {
       label: 'Parent',
       name: 'parentId',
-      type: 'dropdown',
+      // type: 'dropdown',
+      isSearchable: true,
       placeholder: 'Select one',
       isRequired: false,
       dataLabel: 'name',
       dataValue: 'id',
-      options: []
-      // options: parentData?.data ?? []
+      options: parentData?.data ?? []
     },
     {
       label: 'Order',

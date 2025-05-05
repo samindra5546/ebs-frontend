@@ -113,11 +113,12 @@ function CreateOrUpdateFinancialReportCaption({
 
   useEffect(() => {
     const { code, level, order, sequence } = InitialData?.data || {};
-
-    setValue('code', code);
-    setValue('level', level);
-    setValue('order', order);
-    setValue('clickSequence', sequence);
+    if (InitialData?.data) {
+      setValue('code', code);
+      setValue('level', level);
+      setValue('order', order);
+      setValue('clickSequence', sequence);
+    }
   }, [InitialData?.data]);
 
   const getSelectedValueForReportType = (obj) => {
@@ -148,9 +149,11 @@ function CreateOrUpdateFinancialReportCaption({
   //success response
   const onSuccess = (message) => {
     notifySuccess(message);
-    reset();
+    const prevReportType = reportType;
+    reset({ ...initialValues, reportType: prevReportType });
+    setSelectedParentId(0);
     refetch();
-    closeBtn();
+    // closeBtn();
   };
 
   //Add caption
