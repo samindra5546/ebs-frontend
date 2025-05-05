@@ -38,7 +38,7 @@ const CashFlowTable = ({
       ...item
     })) || [];
   const { data: availableCaptions } = useGET(
-    `${API.DropdownForCaptions}?reportType=${currentReportType}`,
+    `${API.frc_dropdown_for_captions__api}?reportType=${currentReportType}`,
     {},
     !!currentReportType
   );
