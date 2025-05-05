@@ -206,7 +206,8 @@ export const CustomInput = ({
 export const ColorPickerController = ({
   control,
   name,
-  defaultValue = '#d9d9d9'
+  defaultValue = '#d9d9d9',
+  disabled = false
 }) => {
   return (
     <Controller
@@ -219,6 +220,7 @@ export const ColorPickerController = ({
             type="color"
             className="form-control"
             id={`color-picker-${name}`}
+            disabled={disabled}
             {...rest}
             value={value ?? defaultValue}
           />
