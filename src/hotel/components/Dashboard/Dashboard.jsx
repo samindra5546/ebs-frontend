@@ -96,7 +96,9 @@ export const Dashboard = () => {
                 </div>
                 <div>
                   <p className="mb-1">Total Booking</p>
-                  <p className="mb-0 fs-2">{bookingSummaryData?.totalCount}</p>
+                  <p className="mb-0 fs-2">
+                    {bookingSummaryData?.totalCount ?? 0}
+                  </p>
                 </div>
               </div>
             </Card.Body>
@@ -115,7 +117,7 @@ export const Dashboard = () => {
                 <div>
                   <p className="mb-1">Cancelled Booking</p>
                   <p className="mb-0 fs-2">
-                    {bookingSummaryData?.cancelledBookingCount}
+                    {bookingSummaryData?.cancelledBookingCount ?? 0}
                   </p>
                 </div>
               </div>
@@ -135,7 +137,7 @@ export const Dashboard = () => {
                 <div>
                   <p className="mb-1">Unpaid Booking</p>
                   <p className="mb-0 fs-2">
-                    {bookingSummaryData?.unpaidBookingCount}
+                    {bookingSummaryData?.unpaidBookingCount ?? 0}
                   </p>
                 </div>
               </div>
@@ -155,7 +157,7 @@ export const Dashboard = () => {
                 <div>
                   <p className="mb-1">Paid Booking</p>
                   <p className="mb-0 fs-2">
-                    {bookingSummaryData?.paidBookingCount}
+                    {bookingSummaryData?.paidBookingCount ?? 0}
                   </p>
                 </div>
               </div>
@@ -177,7 +179,7 @@ export const Dashboard = () => {
                 <div>
                   <p className="mb-1">Void Booking</p>
                   <p className="mb-0 fs-2">
-                    {bookingSummaryData?.voidBookingCount}
+                    {bookingSummaryData?.voidBookingCount ?? 0}
                   </p>
                 </div>
               </div>
@@ -197,7 +199,27 @@ export const Dashboard = () => {
                 <div>
                   <p className="mb-1">Failed Booking</p>
                   <p className="mb-0 fs-2">
-                    {bookingSummaryData?.failedBookingCount}
+                    {bookingSummaryData?.failedBookingCount ?? 0}
+                  </p>
+                </div>
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+
+        <Col xs={12} sm={6} lg={3}>
+          <Card className="h-100 shadow-sm">
+            <Card.Body>
+              <div className="d-flex align-items-center gap-3">
+                <div className="d-flex justify-content-center align-items-center">
+                  <span className="shadow-sm dashboard-icon-bg dashboard-icon-bg-info">
+                    <LuCalendarCheck color="#17a2b8" size={25} />
+                  </span>
+                </div>
+                <div>
+                  <p className="mb-1">Completed Booking</p>
+                  <p className="mb-0 fs-2">
+                    {bookingSummaryData?.completedBookingCount ?? 0}
                   </p>
                 </div>
               </div>
