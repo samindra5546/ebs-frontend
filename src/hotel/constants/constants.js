@@ -41,7 +41,8 @@ export const HOTEL_BOOKING_STATUS = Object.freeze({
   CANCELLED: 'Cancelled',
   REFUNDED: 'Refunded',
   CANCEL_REQUESTED: 'Cancel Requested',
-  VOID: 'Void'
+  VOID: 'Void',
+  COMPLETED: 'Completed'
 });
 
 export const HOTEL_BOOKING_STATUS_CLASSES = Object.freeze({
@@ -51,7 +52,8 @@ export const HOTEL_BOOKING_STATUS_CLASSES = Object.freeze({
   [HOTEL_BOOKING_STATUS.CANCELLED]: 'badge rounded-pill bg-danger',
   [HOTEL_BOOKING_STATUS.REFUNDED]: 'badge rounded-pill bg-primary',
   [HOTEL_BOOKING_STATUS.CANCEL_REQUESTED]: 'badge rounded-pill bg-info',
-  [HOTEL_BOOKING_STATUS.VOID]: 'badge rounded-pill bg-warning text-black'
+  [HOTEL_BOOKING_STATUS.VOID]: 'badge rounded-pill bg-warning text-black',
+  [HOTEL_BOOKING_STATUS.COMPLETED]: 'badge rounded-pill bg-success'
 });
 
 // Hotel Payment Status
