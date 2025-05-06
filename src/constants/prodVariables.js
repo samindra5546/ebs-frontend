@@ -40,8 +40,8 @@ export const PROD_HOTEL_BASE_URL = 'http://192.168.61.26:2001/api/v1';
 export const PROD_AUTH_ADMIN_BASE_URL =
   'https://b2c-dev-admin-api.firsttrip.com/auth';
 
-export const PROD_ACCOUNTING_BASE_URL =
-  'https://b2c-dev-admin-api.firsttrip.com/accounting';
+export const PROD_ACCOUNTING_BASE_URL = 'http://192.168.169.98:30009';
+//   'https://b2c-dev-admin-api.firsttrip.com/accounting';
 
 export const PROD_REQUISITION_BASE_URL = 'http://192.168.61.26:5301';
 
