@@ -64,7 +64,7 @@ export default function useCRMReportDownloader() {
           notifyError(error.message || 'An error occurred');
         }
       } catch (e) {
-        notifyError(e.message || 'An unexpected error occurred');
+        notifyError(e.message || "We're unable to process your request because we didn't receive a response from backend service. Please contact the help desk.");
       }
     }
   });
