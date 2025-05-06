@@ -394,9 +394,6 @@ const BookingReport = () => {
             header: 'Applied Coupon Amount',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('subTotal', {
-            header: 'Sub Total'
-          }),
           columnHelper.accessor('convenienceFeePercentage', {
             header: 'Convenience Fee %',
             cell: (props) => formatTableNumber(props.getValue())
