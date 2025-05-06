@@ -2,8 +2,8 @@ import { useMutation } from '@tanstack/react-query';
 import FileSaver from 'file-saver';
 import { toast } from 'react-toastify';
 import {
-    notifyError,
-    notifySuccess
+  notifyError,
+  notifySuccess
 } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
 
@@ -66,7 +66,7 @@ export default function useFlightReportDownloader() {
           notifyError(error.message || 'An error occurred');
         }
       } catch (e) {
-        notifyError(e.message || 'An unexpected error occurred');
+        notifyError(e.message || "We're unable to process your request because we didn't receive a response from backend service. Please contact the help desk.");
       }
     }
   });
