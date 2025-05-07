@@ -402,7 +402,7 @@ const BookingReport = () => {
             header: 'Convenience Fee Amount',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('emiBankChargeAmount', {
+          columnHelper.accessor('emiCustomerChargeAmount', {
             header: 'EMI Charge',
             cell: (props) => formatTableNumber(props.getValue())
           }),
