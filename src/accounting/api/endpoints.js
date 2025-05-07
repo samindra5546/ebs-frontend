@@ -270,6 +270,7 @@ export const API = {
   DEL_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Delete`,
   DROPDOWN_ACCOUNT_TYPES: `${ApiPrefix}/BankAccount/DropdownForBankAccountTypes`,
   DROPDOWN_ACCOUNT: `${ApiPrefix}/BankAccount/DropdownForBankAccount`,
+  DROPDOWN_ACCOUNT_FOR: `${ApiPrefix}/BankAccount/DropdownAccountFor`,
   EXCEL_ACCOUNT: `${ApiPrefix}/BankAccount/ExportExcel`,
 
   //-------------------------------- Bank Branch --------------------------------

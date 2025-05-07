@@ -181,7 +181,7 @@ export default function InvoiceList() {
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
     },
-    { label: 'Reference No', key: 'referenceNumber' },
+    { label: 'Reference No', key: 'referenceCode' },
 
     {
       label: 'Amount',
@@ -253,7 +253,7 @@ export default function InvoiceList() {
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
     },
-    { label: 'Reference No', key: 'referenceNumber' },
+    { label: 'Reference No', key: 'referenceCode' },
 
     {
       label: 'Amount',
@@ -433,7 +433,7 @@ export default function InvoiceList() {
       fromDate: null,
       toDate: null,
       dataSource: null,
-      referenceNumber: null
+      referenceCode: null
     };
 
     urlParams.forEach((value, key) => {
