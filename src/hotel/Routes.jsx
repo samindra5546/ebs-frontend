@@ -1,5 +1,6 @@
 import { lazy } from '@loadable/component';
 import { ServiceWisePropertySupplier } from './components/PropertyWiseSupplier/PropertyWiseSupplier';
+import PropertySearchConfig from './components/PropertySearchConfig/PropertySearchConfig';
 
 const CouponReport = lazy(() => import('./pages/CouponReport'));
 const EMIReport = lazy(() => import('./pages/EMIReport'));
@@ -133,6 +134,10 @@ const HotelRoutes = [
   {
     path: 'property-wise-supplier',
     element: <ServiceWisePropertySupplier />
+  },
+  {
+    path: 'property-search-configuration',
+    element: <PropertySearchConfig />
   }
 ];
 
