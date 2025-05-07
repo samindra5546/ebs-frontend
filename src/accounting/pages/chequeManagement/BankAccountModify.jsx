@@ -36,6 +36,7 @@ const BankAccountModify = () => {
 
   // Get all bank list
   const { data: BankDropDown } = useGET(API.DROPDOWN_BANK);
+  const { data: AccountForDropDown } = useGET(API.DROPDOWN_ACCOUNT_FOR);
 
   // Get all account type list
   const { data: AccountDropDown } = useGET(API.DROPDOWN_ACCOUNT_TYPES);
@@ -53,6 +54,7 @@ const BankAccountModify = () => {
     defaultValues: {
       bankId: ACCOUNT_INFO?.bankId || null,
       bankBranchId: ACCOUNT_INFO?.bankBranchId || null,
+      accountFor: ACCOUNT_INFO?.accountFor || null,
       bankAccountName: ACCOUNT_INFO?.bankAccountName || '',
       bankAccountNo: ACCOUNT_INFO?.bankAccountNo || '',
       chartofAccountId: ACCOUNT_INFO?.chartofAccountId || null,
@@ -76,7 +78,8 @@ const BankAccountModify = () => {
       chartofAccountId,
       bankAccountTypeId,
       bankAccountNo,
-      bankAccountName
+      bankAccountName,
+      accountFor
     } = data;
 
     const formData = {
@@ -84,14 +87,15 @@ const BankAccountModify = () => {
       bankBranchId: parseInt(bankBranchId),
       chartofAccountId: parseInt(chartofAccountId),
       bankAccountTypeId: parseInt(bankAccountTypeId),
+      accountFor: parseInt(accountFor),
       bankAccountNo,
       bankAccountName
     };
 
-    if (MODE === 'create') AddAccount(data);
+    if (MODE === 'create') AddAccount(formData);
     else {
-      data.id = ACCOUNT_INFO?.id;
-      UpdateAccount(data);
+      formData.id = ACCOUNT_INFO?.id;
+      UpdateAccount(formData);
     }
   };
 
@@ -130,6 +134,7 @@ const BankAccountModify = () => {
       setValue('bankId', ACCOUNT_INFO?.bankId);
       setValue('bankBranchId', ACCOUNT_INFO?.bankBranchId);
       setValue('bankAccountTypeId', ACCOUNT_INFO?.bankAccountTypeId);
+      setValue('accountFor', ACCOUNT_INFO?.accountFor);
       setValue('chartofAccountId', ACCOUNT_INFO?.chartofAccountId);
       setValue('bankAccountNo', ACCOUNT_INFO?.bankAccountNo);
       setValue('bankAccountName', ACCOUNT_INFO?.bankAccountName);
@@ -229,6 +234,16 @@ const BankAccountModify = () => {
       options: AccountDropDown?.data,
       dataLabel: 'name',
       dataValue: 'id'
+    },
+    {
+      name: 'accountFor',
+      label: 'Account For',
+      required: true,
+      type: 'searchableDropdown',
+      options: AccountForDropDown?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      isClearable: true
     }
   ];
 
