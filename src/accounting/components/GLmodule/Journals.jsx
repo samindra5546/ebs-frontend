@@ -915,7 +915,7 @@ const Journals = ({
         periodId: parseInt(data?.periodId),
         requisitionNo: data?.requisitionId ? data?.requisitionId : null,
         paymentMode: data?.paymentMode,
-        referenceNumber: data?.referenceNumber,
+        referenceCode: data?.referenceCode,
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => ({
             serialNo: details?.serialNo,
@@ -1110,7 +1110,7 @@ const Journals = ({
         },
         {
           label: 'Reference Number',
-          name: 'referenceNumber',
+          name: 'referenceCode',
           type: 'text',
           placeholder: 'Enter Payment Ref.',
           // required: true,
@@ -1710,7 +1710,7 @@ const Journals = ({
 
       //generalInfo
       setValue('voucherCategoryCode', data?.code || '', { shouldDirty: true });
-      setValue('referenceNumber', '', { shouldDirty: true });
+      setValue('referenceCode', '', { shouldDirty: true });
       setValue('paymentMode', '', { shouldDirty: true });
       setValue('templateId', '', { shouldDirty: true });
       setValue(
@@ -2112,10 +2112,10 @@ const Journals = ({
                         {section?.fields
                           ?.filter((field) => {
                             if (selectedDocumentType === 'KZ') {
-                              // Show paymentMode, referenceNumber, and common fields for KZ
+                              // Show paymentMode, referenceCode, and common fields for KZ
                               return (
                                 field?.name === 'paymentMode' ||
-                                // field?.name === 'referenceNumber' ||
+                                // field?.name === 'referenceCode' ||
                                 !['purchaseOrderNumber'].includes(field?.name)
                               );
                             } else if (
@@ -2126,7 +2126,7 @@ const Journals = ({
                               return (
                                 field?.name === 'purchaseOrderNumber' ||
                                 !['paymentMode'].includes(
-                                  // !['paymentMode', 'referenceNumber'].includes(
+                                  // !['paymentMode', 'referenceCode'].includes(
                                   field?.name
                                 )
                               );
@@ -2134,7 +2134,7 @@ const Journals = ({
                               // Show only common fields for other document types
                               return ![
                                 'paymentMode',
-                                // 'referenceNumber',
+                                // 'referenceCode',
                                 'purchaseOrderNumber'
                               ].includes(field?.name);
                             }

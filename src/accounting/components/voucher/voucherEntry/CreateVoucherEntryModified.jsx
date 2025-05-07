@@ -743,7 +743,7 @@ const CreateVoucherEntryModified = ({
         periodId: parseInt(data?.periodId),
         requisitionNo: data?.requisitionId,
         // paymentMode: data?.paymentMode,
-        // referenceNumber: data?.referenceNumber,
+        // referenceCode: data?.referenceCode,
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => ({
             serialNo: details?.serialNo,
