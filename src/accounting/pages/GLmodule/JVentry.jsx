@@ -29,11 +29,12 @@ const JVentry = () => {
     ['/bank-payment', MOTHER_MENU]
   ]);
 
-  function getMenuName({ pathname, MapToCheck }) {
-    const basePath = pathname.replace(/\/\d+$/, '');
+  const whatIsMyPath = (pathname) => pathname.replace(/\/\d+$/, '');
 
+  const getMenuName = ({ pathname, MapToCheck }) => {
+    const basePath = whatIsMyPath(pathname);
     return MapToCheck.get(basePath) || null;
-  }
+  };
 
   const location = useLocation();
   const { id: invoiceId } = useParams();
@@ -55,7 +56,7 @@ const JVentry = () => {
 
   const resetInvoiceData = () => {
     setInitialData({});
-    navigate('/jv-entry');
+    navigate(whatIsMyPath(pathname));
   };
 
   return (
