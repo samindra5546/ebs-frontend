@@ -197,7 +197,7 @@ export const Dashboard = () => {
                   </span>
                 </div>
                 <div>
-                  <p className="mb-1">Failed Booking</p>
+                  <p className="mb-1">Payment Failed Booking</p>
                   <p className="mb-0 fs-2">
                     {bookingSummaryData?.failedBookingCount ?? 0}
                   </p>
