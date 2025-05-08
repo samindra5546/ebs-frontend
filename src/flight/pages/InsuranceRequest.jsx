@@ -23,8 +23,13 @@ const InsuranceRequest = () => {
   const { data: { data: commonSuppliers = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForInsuranceCommonSuppliers'
   ]);
+
   const { data: { data: insuranceTypes = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForInsuranceType'
+  ]);
+
+  const { data: { data: requestTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForRequestType'
   ]);
 
   const searchFields = [
@@ -36,7 +41,14 @@ const InsuranceRequest = () => {
         isClearable: true
       }
     },
-
+    {
+      name: 'requestType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: requestTypes,
+        isClearable: true
+      }
+    },
     {
       name: 'CommonSupplierId',
       label: 'Common Supplier',
