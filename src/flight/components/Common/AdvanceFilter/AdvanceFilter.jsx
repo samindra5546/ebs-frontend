@@ -169,7 +169,7 @@ const AdvanceFilter = ({
         isClearable: true,
         options: specialFareTypeDropdown
       },
-      isShow: location?.pathname === '/ticket-moderation' && show
+      isShow: (location?.pathname === '/ticket-moderation' || location?.pathname === '/all-tickets' ) && show
     }
   ];
 
