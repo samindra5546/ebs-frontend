@@ -252,7 +252,7 @@ const BookingReport = () => {
             header: 'Hotel Name'
           }),
           columnHelper.accessor('destinationName', {
-            header: 'Hotel Location'
+            header: 'Hotel City'
           })
         ]
       }),
