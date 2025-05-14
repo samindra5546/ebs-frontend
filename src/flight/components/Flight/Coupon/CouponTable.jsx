@@ -1,9 +1,10 @@
-import React from 'react';
+import { BsEnvelopePlusFill, BsFillTelephonePlusFill } from 'react-icons/bs';
 import { Link } from 'react-router-dom';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
 import { FlightComponentCode } from '../../../../constants/PermissionComponentCode';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import useFlightDelete from '../../../hooks/useFlightDelete';
 import CustomTable from '../../Common/TableComponents/SimpleTableBuilder';
@@ -57,8 +58,24 @@ const CouponTable = ({
         ))
     },
     {
-      field: 'discountRate',
-      renderCell: ({ value }) => value + '%'
+      field: 'couponTypeName',
+      headerName: 'Coupon Type'
+    },
+    {
+      field: 'targetedUserName',
+      headerName: 'Targeted User',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'discountTypeName',
+      headerName: 'Discount Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'discountValue',
+      headerName: 'Discount Value',
+      renderCell: ({ row }) =>
+        row?.discountValue + (row?.discountType === 'P' && '%')
     },
     {
       field: 'maximumDiscountAmount',
@@ -144,6 +161,26 @@ const CouponTable = ({
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
+            <PermissionWrapper
+              componentCode={FlightComponentCode?.CouponPhoneView}>
+              <Link to={`/coupon/${row?.id}/phone-number`}>
+                <button
+                  className="btn btn-info shadow btn-xs sharp me-1"
+                  title="Add Phone Numbers">
+                  <BsFillTelephonePlusFill />
+                </button>
+              </Link>
+            </PermissionWrapper>
+            <PermissionWrapper
+              componentCode={FlightComponentCode?.CouponEmailView}>
+              <Link to={`/coupon/${row?.id}/email`}>
+                <button
+                  className="btn btn-warning shadow btn-xs sharp me-1"
+                  title="Add Emails">
+                  <BsEnvelopePlusFill />
+                </button>
+              </Link>
+            </PermissionWrapper>
             <PermissionWrapper
               componentCode={FlightComponentCode?.CouponDynamicConfiguration}>
               <Link to={`/coupon/${row?.id}/dynamic-configuration`}>
