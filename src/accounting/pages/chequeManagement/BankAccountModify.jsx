@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
@@ -10,7 +10,7 @@ import chequeMgmtBankAccountAddSchema from '../../components/centralconfiguratio
 import CommonInputFields from '../../components/common/CommonInputFields';
 import SearchModal from '../../components/common/SearchModal';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { allowOnlyNumber } from '../../utils/commonFunc';
+import { allowOnlyIntegerNumberWithPasting } from '../../utils/commonFunc';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
@@ -118,9 +118,19 @@ const BankAccountModify = () => {
     setShowModal(false);
   }
 
+  const enableAlphanumericInput = useRef(false);
+
   const handleSearchableDropdown = (data, field) => {
     if (field?.name === 'bankId' && !data) setValue('bankId', null);
     if (field?.name === 'bankId') setValue('bankBranchId', null);
+
+    if (field?.name === 'accountFor') {
+      setValue('bankAccountNo', null);
+
+      data?.name?.toLowerCase() === 'gateway'
+        ? (enableAlphanumericInput.current = true)
+        : (enableAlphanumericInput.current = false);
+    }
   };
 
   const onSuccess = (message) => {
@@ -139,8 +149,10 @@ const BankAccountModify = () => {
       setValue('bankAccountNo', ACCOUNT_INFO?.bankAccountNo);
       setValue('bankAccountName', ACCOUNT_INFO?.bankAccountName);
       setValue('accountNo', ACCOUNT_INFO?.accountNo);
+      enableAlphanumericInput.current = false;
     } else {
       reset();
+      enableAlphanumericInput.current = false;
     }
   };
 
@@ -193,6 +205,16 @@ const BankAccountModify = () => {
       isClearable: true
     },
     {
+      name: 'accountFor',
+      label: 'Account For',
+      required: true,
+      type: 'searchableDropdown',
+      options: AccountForDropDown?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      isClearable: true
+    },
+    {
       label: 'Account Name',
       name: 'bankAccountName',
       type: 'text',
@@ -234,16 +256,6 @@ const BankAccountModify = () => {
       options: AccountDropDown?.data,
       dataLabel: 'name',
       dataValue: 'id'
-    },
-    {
-      name: 'accountFor',
-      label: 'Account For',
-      required: true,
-      type: 'searchableDropdown',
-      options: AccountForDropDown?.data,
-      dataLabel: 'name',
-      dataValue: 'id',
-      isClearable: true
     }
   ];
 
@@ -284,12 +296,18 @@ const BankAccountModify = () => {
                           type={field?.type}
                           placeholder={field?.placeholder}
                           required={field?.required}
-                          disabled={field?.disabled}
+                          disabled={
+                            field?.disabled ||
+                            (field?.name === 'bankAccountNo' &&
+                              !watch('accountFor'))
+                          }
                           control={control}
                           errors={errors}
-                          {...(field?.name === 'bankAccountNo' && {
-                            onKeyPress: allowOnlyNumber
-                          })}
+                          {...(field?.name === 'bankAccountNo' &&
+                            !enableAlphanumericInput.current && {
+                              onKeyDown: allowOnlyIntegerNumberWithPasting,
+                              onPaste: allowOnlyIntegerNumberWithPasting
+                            })}
                           {...(field?.type === 'searchableDropdown' && {
                             isClearable: field?.isClearable,
                             labelKey: field?.dataLabel,
