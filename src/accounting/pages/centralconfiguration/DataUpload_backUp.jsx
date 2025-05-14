@@ -256,8 +256,10 @@ export default function DataUpload() {
           }
           // setDataUploadLoading(false);
         } catch (error) {
+          setIsPreparing(false);
           setDataUploadLoading(false);
-          // console.error('Error uploading file:', error);
+          setFileError('Unexpected error, please try again later');
+          console.error('Error uploading file:', error);
         }
       } else {
         setIsPreparing(false);
@@ -646,6 +648,7 @@ export default function DataUpload() {
                           aspectRatioInfo={'100/100'}
                           registerName={'files'}
                           disableClearAddBtn={dataUploadLoading}
+                          isClearDisabled
                         />
                       </div>
                     </div>
