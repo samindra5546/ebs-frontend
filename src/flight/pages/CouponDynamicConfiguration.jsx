@@ -424,10 +424,10 @@ const CouponDynamicConfiguration = () => {
 
                     <div className="row">
                       <div>
+                        <h4 className="card-title mt-3">Blackout Date</h4>
                         <hr />
                       </div>
                       <div>
-                        <h4 className="ms-2">Blackout Date</h4>
                         <CouponBlackoutDateTable
                           control={control}
                           watch={watch}

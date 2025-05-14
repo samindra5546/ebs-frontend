@@ -168,7 +168,7 @@ const Coupon = () => {
               'Dicount Value must be greater than 0 and less than or equal to 100000, with up to 2 decimal places',
               (value) => {
                 return !!(
-                  parseFloat(value) > 0 &&
+                  parseFloat(value) >= 0 &&
                   parseFloat(value) <= 100000 &&
                   greaterThanZeroRegExp?.exec(value)
                 );
@@ -324,8 +324,8 @@ const Coupon = () => {
     if (watch('isDynamicConfigurationEnabled')) {
       clearErrors('discountValue');
       clearErrors('discountType');
-      setValue('discountType', null);
-      setValue('discountValue', '');
+      setValue('discountType', 'F');
+      setValue('discountValue', 0);
     }
   }, [watch('isDynamicConfigurationEnabled')]);
 
