@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import { useState } from 'react';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
@@ -38,6 +39,11 @@ const InsuranceRequest = () => {
       insuranceType: validateNumber().required('Insurance Type is required')
     })
     .required();
+
+  const defaultValues = {
+    fromDate: moment().format('YYYY-MM-DDT00:00:00').concat('Z'),
+    toDate: moment().format('YYYY-MM-DDT23:59:59').concat('Z')
+  };
 
   const searchFields = [
     {
@@ -144,6 +150,7 @@ const InsuranceRequest = () => {
             show
             setQueryFilters={setSearchQueryFilter}
             searchFields={searchFields}
+            defaultValues={defaultValues}
             filterButtonText="Search"
             submitActionButtons={submitActionButtons}
             mutate={mutate}
