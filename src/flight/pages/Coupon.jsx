@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -144,7 +144,10 @@ const Coupon = () => {
       .number()
       .transform((p, o) => (o === '' ? 0 : p))
       .test('isValue', 'Please select discount type', (_, context) => {
-        return !!context.parent.discountType;
+        return (
+          !!context.parent.discountType ||
+          !!context.parent.isDynamicConfigurationEnabled
+        );
       })
       .when('isDynamicConfigurationEnabled', (_, schema, context) => {
         if (context.parent.discountType === 'P') {

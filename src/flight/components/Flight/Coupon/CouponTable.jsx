@@ -1,4 +1,3 @@
-import React from 'react';
 import { BsEnvelopePlusFill, BsFillTelephonePlusFill } from 'react-icons/bs';
 import { Link } from 'react-router-dom';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -73,10 +72,10 @@ const CouponTable = ({
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'discountRate',
+      field: 'discountValue',
       headerName: 'Discount Value',
       renderCell: ({ row }) =>
-        row?.discountRate + (row?.discountType === 'P' && '%')
+        row?.discountValue + (row?.discountType === 'P' && '%')
     },
     {
       field: 'maximumDiscountAmount',

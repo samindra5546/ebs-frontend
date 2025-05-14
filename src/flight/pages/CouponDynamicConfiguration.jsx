@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
@@ -427,6 +427,7 @@ const CouponDynamicConfiguration = () => {
                         <hr />
                       </div>
                       <div>
+                        <h4 className="ms-2">Blackout Date</h4>
                         <CouponBlackoutDateTable
                           control={control}
                           watch={watch}
