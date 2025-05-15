@@ -99,7 +99,7 @@ const BankAccountModify = () => {
     }
   };
 
-  const watchedValues = watch();
+  // const watchedValues = watch();
   const {
     id = '',
     bankAccountTypeName = '',
@@ -107,12 +107,18 @@ const BankAccountModify = () => {
     bankBranchName = '',
     ...rest
   } = ACCOUNT_INFO || {};
-  const [isFormChanged, setIsFormChanged] = useState(false);
+
+  // const [isFormChanged, setIsFormChanged] = useState(false);
 
   useEffect(() => {
-    const isValueChanged = detectFormChange(watchedValues, rest);
-    setIsFormChanged(isValueChanged);
-  }, [watchedValues, ACCOUNT_INFO]);
+    // const isValueChanged = detectFormChange(watchedValues, rest);
+    // setIsFormChanged(isValueChanged);
+
+    if (ACCOUNT_INFO?.accountFor)
+      isItGateway(ACCOUNT_INFO?.accountFor)
+        ? (enableAlphanumericInput.current = true)
+        : (enableAlphanumericInput.current = false);
+  }, [ACCOUNT_INFO]);
 
   function handleCloseModal() {
     setShowModal(false);
@@ -120,14 +126,22 @@ const BankAccountModify = () => {
 
   const enableAlphanumericInput = useRef(false);
 
+  const isItGateway = (id) => {
+    if (!id) return;
+    const isGateway = AccountForDropDown.data.some(
+      (item) => item?.id === id && item?.name?.toLowerCase() === 'gateway'
+    );
+
+    return isGateway;
+  };
+
   const handleSearchableDropdown = (data, field) => {
     if (field?.name === 'bankId' && !data) setValue('bankId', null);
     if (field?.name === 'bankId') setValue('bankBranchId', null);
 
     if (field?.name === 'accountFor') {
       setValue('bankAccountNo', null);
-
-      data?.name?.toLowerCase() === 'gateway'
+      isItGateway(data?.id)
         ? (enableAlphanumericInput.current = true)
         : (enableAlphanumericInput.current = false);
     }
@@ -149,7 +163,9 @@ const BankAccountModify = () => {
       setValue('bankAccountNo', ACCOUNT_INFO?.bankAccountNo);
       setValue('bankAccountName', ACCOUNT_INFO?.bankAccountName);
       setValue('accountNo', ACCOUNT_INFO?.accountNo);
-      enableAlphanumericInput.current = false;
+      isItGateway(ACCOUNT_INFO?.accountFor)
+        ? (enableAlphanumericInput.current = true)
+        : (enableAlphanumericInput.current = false);
     } else {
       reset();
       enableAlphanumericInput.current = false;
@@ -387,9 +403,8 @@ const BankAccountModify = () => {
                             onClick={fnClear}
                             className="btn btn-danger"
                             disabled={
-                              !isFormChanged ||
-                              addAccountInProgress ||
-                              updateAccountInProgress
+                              // !isFormChanged ||
+                              addAccountInProgress || updateAccountInProgress
                             }>
                             Reset
                           </button>
@@ -397,9 +412,8 @@ const BankAccountModify = () => {
                             type="submit"
                             className="btn btn-primary"
                             disabled={
-                              !isFormChanged ||
-                              addAccountInProgress ||
-                              updateAccountInProgress
+                              // !isFormChanged ||
+                              addAccountInProgress || updateAccountInProgress
                             }>
                             {MODE === 'create'
                               ? FORM_TEXTS?.SUBMIT
