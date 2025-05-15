@@ -233,7 +233,7 @@ function IssueReissueReport() {
                         <td></td>
                         <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={28}>Booking Info</td>
+                        <td colSpan={29}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
                         <td colSpan={17}>Purchase Info</td>
