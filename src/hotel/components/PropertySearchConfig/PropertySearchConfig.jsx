@@ -22,7 +22,7 @@ export const PropertySearchConfig = () => {
         .number()
         .typeError('Default booking date must be a number')
         .positive('Default booking date must be a positive number')
-        .integer('Default booking date must be an integer')
+        .integer('Default booking date must be a whole number (no decimals)')
         .min(1, 'Default booking date must be at least 1')
         .max(30, 'Default booking date cannot exceed 30')
         .required('Default booking date is required')
