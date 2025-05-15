@@ -73,7 +73,7 @@ const BookingReport = () => {
     {
       name: 'bookingDateFrom',
       controller: CustomDatePicker,
-      required: true,
+      required: false,
       inputProps: {
         max: new Date(),
         dateOnly: true,
@@ -83,7 +83,7 @@ const BookingReport = () => {
     {
       name: 'bookingDateTo',
       controller: CustomDatePicker,
-      required: true,
+      required: false,
       inputProps: {
         max: new Date().setHours(23, 59, 59, 999),
         dateOnly: true,
@@ -125,13 +125,15 @@ const BookingReport = () => {
   const schema = yup.object({
     bookingDateFrom: yup
       .string()
-      .required('Booking Date From is required')
+      .nullable()
+      .transform((value) => (value === '' ? null : value))
       .test('minToday', 'From date cannot be greater than today', (value) =>
         value ? moment(value).isSameOrBefore(moment(), 'day') : true
       ),
     bookingDateTo: yup
       .string()
-      .required('Booking Date To is required')
+      .nullable()
+      .transform((value) => (value === '' ? null : value))
       .test(
         'minBookingFromDate',
         'To date cannot be less than from date',
@@ -252,7 +254,7 @@ const BookingReport = () => {
             header: 'Hotel Name'
           }),
           columnHelper.accessor('destinationName', {
-            header: 'Hotel Destination'
+            header: 'Hotel City'
           })
         ]
       }),
