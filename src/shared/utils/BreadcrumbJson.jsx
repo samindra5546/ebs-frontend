@@ -203,6 +203,10 @@ export const BREADCRUMB_TEXT = {
     PROPERTY_WISE_SUPPLIER: {
       path: '/property-wise-supplier',
       name: 'Hotel Configurations / Property Wise Supplier List & Setup'
+    },
+    PROPERTY_SEARCH_CONFIG: {
+      path: '/property-search-configuration',
+      name: 'Property Configuration / Search Restriction'
     }
   }
 };
