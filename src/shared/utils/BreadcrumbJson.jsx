@@ -206,7 +206,7 @@ export const BREADCRUMB_TEXT = {
     },
     PROPERTY_SEARCH_CONFIG: {
       path: '/property-search-configuration',
-      name: 'Hotel Configurations / Property Search Configuration'
+      name: 'Property Configuration / Search Restriction'
     }
   }
 };

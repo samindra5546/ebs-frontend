@@ -1,17 +1,16 @@
-import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useState } from 'react';
 import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup';
+import { Button } from 'react-bootstrap';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import { CustomInput } from '../../../shared/hook-form-components';
 import CustomCheck from '../../../shared/hook-form-components/CustomCheck';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import { usePutMutation, useGetQuery } from '../../../shared/api/Mutations';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 export const PropertySearchConfig = () => {
   const [isEditMode, setIsEditMode] = useState(false);
-  const [isSaveSuccess, setIsSaveSuccess] = useState(false);
 
   // validation schema
   const propertySearchConfigSchema = yup
@@ -30,66 +29,58 @@ export const PropertySearchConfig = () => {
     })
     .required();
 
+  const { handleSubmit, control, reset } = useHookForm({
+    schema: propertySearchConfigSchema,
+    defaultValues: {
+      currentDateBookable: false,
+      defaultBookingOffsetDays: 1
+    }
+  });
+
   // update mutation
   const { mutate: updateMutate, isLoading: configUpdateLoading } =
     usePutMutation(`/config/property_search`, {
-      onSuccess: (response) => {
-        setIsSaveSuccess(true);
+      onSuccess: () => {
+        refetch();
         setIsEditMode(false);
-        setCurrentValue(getValues());
       }
     });
 
   // get config
-  const { data: propertySearchConfigData, isLoading: configDataLoading } =
-    useGetQuery(`/config/property_search`, {
+  const { data: propertySearchConfigData, refetch } = useGetQuery(
+    ['propertySearchConfigData'],
+    `/config/property_search`,
+    {
       onSuccess: (data) => {
-        setValue('currentDateBookable', data?.currentDateBookable || false);
-        setValue(
-          'defaultBookingOffsetDays',
-          data?.defaultBookingOffsetDays || 1
-        );
-        setCurrentValue({
+        const defaultValues = {
           currentDateBookable: data?.currentDateBookable || false,
           defaultBookingOffsetDays: data?.defaultBookingOffsetDays || 1
-        });
+        };
+
+        reset(defaultValues);
       }
-    });
-
-  // track current values
-  const [currentValue, setCurrentValue] = useState({
-    currentDateBookable: false,
-    defaultBookingOffsetDays: 1
-  });
-
-  const {
-    handleSubmit,
-    setValue,
-    getValues,
-    control,
-    reset,
-    formState: { errors }
-  } = useForm({
-    resolver: yupResolver(propertySearchConfigSchema),
-    defaultValues: currentValue,
-    mode: 'onChange'
-  });
+    }
+  );
 
   const handleReset = () => {
-    reset(currentValue);
+    reset({
+      currentDateBookable:
+        propertySearchConfigData?.currentDateBookable || false,
+      defaultBookingOffsetDays:
+        propertySearchConfigData?.defaultBookingOffsetDays || 1
+    });
     setIsEditMode(false);
   };
 
   const onSubmit = (data) => {
-    updateMutate(data);
+    updateMutate({
+      isCurrentDateBookable: data?.currentDateBookable,
+      defaultBookingOffsetDays: data?.defaultBookingOffsetDays
+    });
   };
 
   // toggle edit mode
-  const toggleEditMode = (e) => {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
+  const toggleEditMode = () => {
     setIsEditMode(!isEditMode);
   };
 
@@ -118,7 +109,6 @@ export const PropertySearchConfig = () => {
                       { label: 'Yes', value: true },
                       { label: 'No', value: false }
                     ]}
-                    defaultValue={currentValue.currentDateBookable}
                     isSwitchSingleItem
                     inlineLabel
                     isRequired
@@ -183,12 +173,9 @@ export const PropertySearchConfig = () => {
                   </div>
                 </div>
                 <div className="mt-4 d-flex flex-row justify-content-end mr-10">
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={toggleEditMode}>
+                  <Button variant="primary" onClick={toggleEditMode}>
                     Edit
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
