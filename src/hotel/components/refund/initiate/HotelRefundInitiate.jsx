@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
-import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
+import { useGetQuery } from '../../../../shared/api/Mutations';
 import { BookingDetailsContent } from '../../Reservation/Extranet/HotelBookingDetailsModal';
 import { useState } from 'react';
 import { HotelRefundInitiateModal } from './HotelRefundInitiateModal';
@@ -29,44 +29,36 @@ const HotelRefundInitiate = () => {
   });
 
   const {
-    mutateAsync: checkSupplierInvoiceMutateAsync,
-    isLoading: checkSupplierInvoiceMutateLoading
-  } = usePostMutation(
+    data: checkSupplierInvoiceData,
+    isFetching: checkSupplierInvoiceDataFetching
+  } = useGetQuery(
+    ['checkSupplierInvoiceData', id],
     HOTEL_REFUND_API_ENDPOINTS.checkSupplierInvoice({ bookingId: id }),
     {
-      isDisableToaster: true
+      enabled: !!id
     }
   );
 
   async function handleOpenRefundModal() {
     if (!id) return;
 
-    try {
-      const response = await checkSupplierInvoiceMutateAsync();
-      const { invoiceExists } = response || {};
+    const { invoiceExists } = checkSupplierInvoiceData || {};
 
-      if (invoiceExists) {
-        setShowRefundModal(true);
-      } else {
-        const result = await Swal.fire({
-          title: 'No Supplier Invoice Found',
-          text: 'Are you sure you want to initiate a refund without a supplier invoice?',
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonText: 'Yes, proceed',
-          cancelButtonText: 'Cancel'
-        });
-
-        if (result.isConfirmed) {
-          setShowRefundModal(true);
-        }
-      }
-    } catch (error) {
-      await Swal.fire({
-        title: 'Error',
-        text: 'Failed to verify supplier invoice. Please try again later.',
-        icon: 'error'
+    if (invoiceExists) {
+      setShowRefundModal(true);
+    } else {
+      const result = await Swal.fire({
+        title: 'No Supplier Invoice Found',
+        text: 'Are you sure you want to initiate a refund without a supplier invoice?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, proceed',
+        cancelButtonText: 'Cancel'
       });
+
+      if (result.isConfirmed) {
+        setShowRefundModal(true);
+      }
     }
   }
 
@@ -75,7 +67,7 @@ const HotelRefundInitiate = () => {
   }
 
   const disabledAction =
-    !bookingDetailsData?.showRefundAction || checkSupplierInvoiceMutateLoading;
+    !bookingDetailsData?.showRefundAction || checkSupplierInvoiceDataFetching;
 
   return (
     <>
