@@ -12,6 +12,7 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { validateNumber } from '../../utilities/validationUtils';
 import InsuranceReportTable from '../components/Flight/InsuranceReportTable';
+import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import flightAPI from '../helpers/flightAPI';
 import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
@@ -160,6 +161,7 @@ const InsuranceRequest = () => {
           />
         </div>
         <PermissionWrapper componentCode={FlightComponentCode?.View}>
+          {insuranceRequestLoading && <CustomLoading />}
           {searchQueryFilters && insuranceRequestData?.data && (
             <div className="card-body table-container">
               <InsuranceReportTable
