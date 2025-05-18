@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
@@ -187,7 +187,7 @@ const RefundReport = () => {
                         <th>Public Net Fare</th>
                         <th>Refunded Price</th>
                         <th>Public Refund Penalty</th>
-                        <th>FirstTrip Service Charge for Refund</th>
+                        <th>Firsttrip Service Charge for Refund</th>
                         <th> Other Charges for Refund</th>
                         <th>Total Refund Value</th>
                         <th>Refund Type</th>

@@ -185,7 +185,7 @@ const VoidReport = () => {
                         <th>Public Net Fare</th>
                         <th>Refunded Price</th>
                         <th>Public Refund Penalty</th>
-                        <th>FirstTrip Service Charge for Refund</th>
+                        <th>Firsttrip Service Charge for Refund</th>
                         <th>Other Charges for Refund</th>
                         <th>Total Refund Value</th>
                         <th>Ticket Status</th>
