@@ -5,6 +5,7 @@ import PageTitle from '../../shared/components/Pagetitle';
 // import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import * as yup from 'yup';
 import {
+  useGetQuery,
   usePostFileMutation,
   usePostMutation
 } from '../../shared/api/Mutations';
@@ -15,6 +16,7 @@ import useUrlPagination from '../../shared/hooks/useUrlPagination';
 import ReportFilter from './ReportFilter';
 import { createColumnHelper } from '@tanstack/react-table';
 import { maxTwoDigitsAfterDecimal } from '../../tour/tour-utils/helperUtils';
+import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 
 const BookingReport = () => {
   // Hooks
@@ -48,6 +50,12 @@ const BookingReport = () => {
     });
   };
 
+  // report date type list
+  const { data: dateTypeList } = useGetQuery(
+    ['date-type-list'],
+    '/report/dateTypes'
+  );
+
   const {
     mutate: postBookingReport,
     isLoading: allDataLoading,
@@ -64,14 +72,33 @@ const BookingReport = () => {
   });
 
   // Forms
-  const defaultValues = {
-    bookingDateFrom: moment().format('YYYY-MM-DD'),
-    bookingDateTo: moment().format('YYYY-MM-DD')
-  };
+  // const defaultValues = {
+  //   fromDate: moment().format('YYYY-MM-DD'),
+  //   toDate: moment().format('YYYY-MM-DD'),
+  //   dateType: ''
+  // };
+
+  // formatting date type list for select input
+  const formattedDateTypeList = useMemo(
+    () =>
+      dateTypeList?.map((item) => ({
+        id: item.value,
+        name: item.name
+      })) || [],
+    [dateTypeList]
+  );
 
   const searchFields = [
     {
-      name: 'bookingDateFrom',
+      name: 'dateType',
+      controller: SelectInputController,
+      required: false,
+      inputProps: {
+        options: formattedDateTypeList
+      }
+    },
+    {
+      name: 'fromDate',
       controller: CustomDatePicker,
       required: false,
       inputProps: {
@@ -81,29 +108,11 @@ const BookingReport = () => {
       }
     },
     {
-      name: 'bookingDateTo',
+      name: 'toDate',
       controller: CustomDatePicker,
       required: false,
       inputProps: {
         max: new Date().setHours(23, 59, 59, 999),
-        dateOnly: true,
-        hideLabel: true
-      }
-    },
-    {
-      name: 'checkInDate',
-      controller: CustomDatePicker,
-      required: false,
-      inputProps: {
-        dateOnly: true,
-        hideLabel: true
-      }
-    },
-    {
-      name: 'checkOutDate',
-      controller: CustomDatePicker,
-      required: false,
-      inputProps: {
         dateOnly: true,
         hideLabel: true
       }
@@ -123,49 +132,32 @@ const BookingReport = () => {
   ];
 
   const schema = yup.object({
-    bookingDateFrom: yup
+    dateType: yup.string().notRequired(),
+    fromDate: yup
       .string()
-      .nullable()
-      .transform((value) => (value === '' ? null : value))
+      .when('dateType', {
+        is: (val) => val && val !== '',
+        then: (schema) =>
+          schema.required('From Date is required when Date Type is selected'),
+        otherwise: (schema) => schema.notRequired()
+      })
       .test('minToday', 'From date cannot be greater than today', (value) =>
         value ? moment(value).isSameOrBefore(moment(), 'day') : true
       ),
-    bookingDateTo: yup
+    toDate: yup
       .string()
-      .nullable()
-      .transform((value) => (value === '' ? null : value))
+      .when('dateType', {
+        is: (val) => val && val !== '',
+        then: (schema) =>
+          schema.required('To Date is required when Date Type is selected'),
+        otherwise: (schema) => schema.notRequired()
+      })
       .test(
-        'minBookingFromDate',
+        'minFromDate',
         'To date cannot be less than from date',
         (value, schema) =>
-          !!value && !!schema?.parent?.bookingDateFrom
-            ? moment(value).isSameOrAfter(
-                moment(schema?.parent?.bookingDateFrom)
-              )
-            : true
-      ),
-    checkInDate: yup
-      .string()
-      .nullable()
-      .transform((value) => (value === '' ? null : value))
-      .test(
-        'maxCheckOutDate',
-        'Check-in date must be less than check-out date',
-        (value, schema) =>
-          !!value && !!schema?.parent?.checkOutDate
-            ? moment(value).isBefore(moment(schema?.parent?.checkOutDate))
-            : true
-      ),
-    checkOutDate: yup
-      .string()
-      .nullable()
-      .transform((value) => (value === '' ? null : value))
-      .test(
-        'minCheckInDate',
-        'Check-out date must be greater than check-in date',
-        (value, schema) =>
-          !!value && !!schema?.parent?.checkInDate
-            ? moment(value).isAfter(moment(schema?.parent?.checkInDate))
+          !!value && !!schema?.parent?.fromDate
+            ? moment(value).isSameOrAfter(moment(schema?.parent?.fromDate))
             : true
       ),
     email: yup.string().trim().optional()
@@ -176,14 +168,10 @@ const BookingReport = () => {
 
     let newData = {
       ...data,
-      bookingDateFrom: moment(data?.bookingDateFrom).format('YYYY-MM-DD'),
-      bookingDateTo: moment(data?.bookingDateTo).format('YYYY-MM-DD'),
-      checkInDate: data?.checkInDate
-        ? moment(data.checkInDate).format('YYYY-MM-DD')
+      fromDate: data?.fromDate
+        ? moment(data?.fromDate).format('YYYY-MM-DD')
         : '',
-      checkOutDate: data?.checkOutDate
-        ? moment(data?.checkOutDate).format('YYYY-MM-DD')
-        : '',
+      toDate: data?.toDate ? moment(data?.toDate).format('YYYY-MM-DD') : '',
       email: data?.email ? data.email.trim() : null,
       contactNo: data?.contactNo ? data.contactNo.trim() : null
     };
@@ -254,7 +242,7 @@ const BookingReport = () => {
             header: 'Hotel Name'
           }),
           columnHelper.accessor('destinationName', {
-            header: 'Hotel City'
+            header: 'Hotel Destination'
           })
         ]
       }),
@@ -524,7 +512,7 @@ const BookingReport = () => {
               <ReportFilter
                 searchFields={searchFields}
                 schema={schema}
-                defaultValues={defaultValues}
+                // defaultValues={defaultValues}
                 onSubmit={onSubmit}
                 reportDownloadHandler={reportDownloadHandler}
                 apiUrl={apiUrl}
