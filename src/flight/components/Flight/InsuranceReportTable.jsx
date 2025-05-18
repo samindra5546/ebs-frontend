@@ -30,10 +30,10 @@ const InsuranceReportTable = ({ data, dataLoading, page, size }) => {
       field: 'insuranceSupplierName',
       headerName: 'Supplier Name'
     },
-    {
-      field: 'policyType',
-      renderCell: () => ''
-    },
+    // {
+    //   field: 'policyType',
+    //   renderCell: () => ''
+    // },
     {
       field: 'insuranceTypeName',
       headerName: 'Insurance Type'
@@ -46,15 +46,7 @@ const InsuranceReportTable = ({ data, dataLoading, page, size }) => {
       field: 'uniquePassengerName'
     },
     {
-      field: 'isSuccess',
-      headerName: 'Status',
-      renderCell: ({ value }) => {
-        return (
-          <div className={`${value ? 'text-success' : 'text-danger'}`}>
-            {value ? 'Success' : 'Failed'}
-          </div>
-        );
-      }
+      field: 'status'
     }
   ];
 
