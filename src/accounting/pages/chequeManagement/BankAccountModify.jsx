@@ -32,14 +32,13 @@ const BankAccountModify = () => {
   const MODE = location.state?.mode;
   const ACCOUNT_INFO = location.state?.data;
 
-  // console.log(ACCOUNT_INFO);
+  const {
+    BankDropDown = [],
+    AccountForDropDown = [],
+    AccountDropDown = []
+  } = ACCOUNT_INFO;
 
-  // Get all bank list
-  const { data: BankDropDown } = useGET(API.DROPDOWN_BANK);
-  const { data: AccountForDropDown } = useGET(API.DROPDOWN_ACCOUNT_FOR);
-
-  // Get all account type list
-  const { data: AccountDropDown } = useGET(API.DROPDOWN_ACCOUNT_TYPES);
+  console.log(ACCOUNT_INFO)
 
   const {
     handleSubmit,
@@ -128,7 +127,7 @@ const BankAccountModify = () => {
 
   const isItGateway = (id) => {
     if (!id) return;
-    const isGateway = AccountForDropDown.data.some(
+    const isGateway = AccountForDropDown?.data?.some(
       (item) => item?.id === id && item?.name?.toLowerCase() === 'gateway'
     );
 
