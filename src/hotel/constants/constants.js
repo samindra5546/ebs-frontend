@@ -30,7 +30,9 @@ export const HOTEL_REFUND_API_ENDPOINTS = {
   approvalQueueList: ({ page, size }) =>
     `/refund/approval-queue/list?pageNumber=${page}&pageSize=${size}`,
   refundedList: ({ page, size }) =>
-    `/refund/refunded/list?pageNumber=${page}&pageSize=${size}`
+    `/refund/refunded/list?pageNumber=${page}&pageSize=${size}`,
+  checkSupplierInvoice: ({ bookingId }) =>
+    `/refund/check-supplier-invoice/${bookingId}`
 };
 
 // Hotel Booking Status
