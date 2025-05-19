@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -101,6 +101,10 @@ const InvalidTickets = () => {
       field: 'platformType'
     },
     {
+      field: 'fareType',
+      headerName: 'Special Fare Type'
+    },
+    {
       field: 'supplierName'
     },
     {
@@ -176,6 +180,10 @@ const InvalidTickets = () => {
     {
       field: 'travelInsuranceAddOns',
       headerName: 'Travel Insurance'
+    },
+    {
+      field: 'hasBaggageProtection',
+      headerName: 'Baggage Protection'
     },
     {
       field: 'emiAddOns',

@@ -34,6 +34,10 @@ const RefundRequestsTable = ({
       field: 'platformType'
     },
     {
+      field: 'fareType',
+      headerName: 'Special Fare Type'
+    },
+    {
       field: 'supplierName'
     },
     {
@@ -112,6 +116,10 @@ const RefundRequestsTable = ({
     {
       field: 'travelInsuranceAddOns',
       headerName: 'Travel Insurance'
+    },
+    {
+      field: 'hasBaggageProtection',
+      headerName: 'Baggage Protection'
     },
     {
       field: 'emiAddOns',
