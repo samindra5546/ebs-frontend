@@ -1,10 +1,11 @@
 import moment from 'moment';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState, useCallback } from 'react';
 import CustomLoading from '../../shared/components/CustomLoading';
 import PageTitle from '../../shared/components/Pagetitle';
 // import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import * as yup from 'yup';
 import {
+  useGetQuery,
   usePostFileMutation,
   usePostMutation
 } from '../../shared/api/Mutations';
@@ -15,6 +16,8 @@ import useUrlPagination from '../../shared/hooks/useUrlPagination';
 import ReportFilter from './ReportFilter';
 import { createColumnHelper } from '@tanstack/react-table';
 import { maxTwoDigitsAfterDecimal } from '../../tour/tour-utils/helperUtils';
+import SelectInputController from '../../common/components/FormComponents/SelectInputController';
+import useHookForm from '../../shared/hooks/useHookForm';
 
 const BookingReport = () => {
   // Hooks
@@ -26,7 +29,10 @@ const BookingReport = () => {
   const { page, size, setPagination } = useUrlPagination();
 
   // Mutations
-  const { mutate: cpCreateMutate } = usePostFileMutation('/report/booking', {});
+  const { mutate: cpCreateMutate } = usePostFileMutation(
+    '/report/booking/download',
+    {}
+  );
 
   // format number values in the table
   const formatTableNumber = (value) => {
@@ -48,6 +54,12 @@ const BookingReport = () => {
     });
   };
 
+  // report date type list
+  const { data: dateTypeList } = useGetQuery(
+    ['date-type-list'],
+    '/report/booking/dateTypes'
+  );
+
   const {
     mutate: postBookingReport,
     isLoading: allDataLoading,
@@ -65,47 +77,89 @@ const BookingReport = () => {
 
   // Forms
   const defaultValues = {
-    bookingDateFrom: moment().format('YYYY-MM-DD'),
-    bookingDateTo: moment().format('YYYY-MM-DD')
+    dateType: '',
+    fromDate: '',
+    toDate: '',
+    bookingNumber: '',
+    hotelName: '',
+    email: '',
+    contactNo: ''
   };
+
+  const schema = yup.object({
+    dateType: yup.string().required('Date Type is required'),
+    fromDate: yup
+      .string()
+      .required('From Date is required')
+      .test('minToday', 'From date cannot be greater than today', (value) =>
+        value ? moment(value).isSameOrBefore(moment(), 'day') : true
+      ),
+    toDate: yup
+      .string()
+      .required('To Date is required')
+      .test(
+        'minFromDate',
+        'To date cannot be less than from date',
+        (value, schema) =>
+          !!value && !!schema?.parent?.fromDate
+            ? moment(value).isSameOrAfter(moment(schema?.parent?.fromDate))
+            : true
+      ),
+    email: yup.string().trim().optional()
+  });
+
+  const { control, handleSubmit, reset, watch } = useHookForm({
+    defaultValues,
+    schema
+  });
+
+  const watchDateType = watch('dateType');
+
+  // handle form reset
+  const onFormReset = useCallback(() => {
+    reset(defaultValues);
+    setApiUrl('');
+  }, [reset]);
+
+  // formatting date type list for select input
+  const formattedDateTypeList = useMemo(
+    () =>
+      dateTypeList?.map((item) => ({
+        id: item.value,
+        name: item.name
+      })) || [],
+    [dateTypeList]
+  );
 
   const searchFields = [
     {
-      name: 'bookingDateFrom',
+      name: 'dateType',
+      controller: SelectInputController,
+      required: true,
+      inputProps: {
+        options: formattedDateTypeList
+      }
+    },
+    {
+      name: 'fromDate',
       controller: CustomDatePicker,
-      required: false,
+      required: true,
       inputProps: {
         max: new Date(),
         dateOnly: true,
-        hideLabel: true
+        hideLabel: true,
+        disabled: !watchDateType
       }
     },
     {
-      name: 'bookingDateTo',
+      name: 'toDate',
       controller: CustomDatePicker,
-      required: false,
+      required: true,
       inputProps: {
         max: new Date().setHours(23, 59, 59, 999),
         dateOnly: true,
-        hideLabel: true
-      }
-    },
-    {
-      name: 'checkInDate',
-      controller: CustomDatePicker,
-      required: false,
-      inputProps: {
-        dateOnly: true,
-        hideLabel: true
-      }
-    },
-    {
-      name: 'checkOutDate',
-      controller: CustomDatePicker,
-      required: false,
-      inputProps: {
-        dateOnly: true,
-        hideLabel: true
+        hideLabel: true,
+        disabled: !watchDateType
       }
     },
     {
@@ -122,68 +176,15 @@ const BookingReport = () => {
     }
   ];
 
-  const schema = yup.object({
-    bookingDateFrom: yup
-      .string()
-      .nullable()
-      .transform((value) => (value === '' ? null : value))
-      .test('minToday', 'From date cannot be greater than today', (value) =>
-        value ? moment(value).isSameOrBefore(moment(), 'day') : true
-      ),
-    bookingDateTo: yup
-      .string()
-      .nullable()
-      .transform((value) => (value === '' ? null : value))
-      .test(
-        'minBookingFromDate',
-        'To date cannot be less than from date',
-        (value, schema) =>
-          !!value && !!schema?.parent?.bookingDateFrom
-            ? moment(value).isSameOrAfter(
-                moment(schema?.parent?.bookingDateFrom)
-              )
-            : true
-      ),
-    checkInDate: yup
-      .string()
-      .nullable()
-      .transform((value) => (value === '' ? null : value))
-      .test(
-        'maxCheckOutDate',
-        'Check-in date must be less than check-out date',
-        (value, schema) =>
-          !!value && !!schema?.parent?.checkOutDate
-            ? moment(value).isBefore(moment(schema?.parent?.checkOutDate))
-            : true
-      ),
-    checkOutDate: yup
-      .string()
-      .nullable()
-      .transform((value) => (value === '' ? null : value))
-      .test(
-        'minCheckInDate',
-        'Check-out date must be greater than check-in date',
-        (value, schema) =>
-          !!value && !!schema?.parent?.checkInDate
-            ? moment(value).isAfter(moment(schema?.parent?.checkInDate))
-            : true
-      ),
-    email: yup.string().trim().optional()
-  });
-
   const onSubmit = (data, e) => {
     const submitter = e?.nativeEvent?.submitter;
 
     let newData = {
       ...data,
-      bookingDateFrom: moment(data?.bookingDateFrom).format('YYYY-MM-DD'),
-      bookingDateTo: moment(data?.bookingDateTo).format('YYYY-MM-DD'),
-      checkInDate: data?.checkInDate
-        ? moment(data.checkInDate).format('YYYY-MM-DD')
+      fromDate: data?.fromDate
+        ? moment(data?.fromDate).format('YYYY-MM-DD')
         : '',
-      checkOutDate: data?.checkOutDate
-        ? moment(data?.checkOutDate).format('YYYY-MM-DD')
-        : '',
+      toDate: data?.toDate ? moment(data?.toDate).format('YYYY-MM-DD') : '',
       email: data?.email ? data.email.trim() : null,
       contactNo: data?.contactNo ? data.contactNo.trim() : null
     };
@@ -246,7 +247,7 @@ const BookingReport = () => {
   // grouped columns
   const columnsData = useMemo(
     () => [
-      { key: 'bookingNumber', header: () => <span>Booking</span> },
+      { key: 'bookingNumber', header: () => <span>Booking Number</span> },
       columnHelper.group({
         header: 'Hotel Information',
         columns: [
@@ -524,14 +525,15 @@ const BookingReport = () => {
               <ReportFilter
                 searchFields={searchFields}
                 schema={schema}
-                defaultValues={defaultValues}
                 onSubmit={onSubmit}
                 reportDownloadHandler={reportDownloadHandler}
                 apiUrl={apiUrl}
                 setApiUrl={setApiUrl}
                 postReport={handlePostReport}
                 downloadOption={downloadOption}
-                additionalDefaultValues
+                control={control}
+                handleSubmit={handleSubmit}
+                onFormReset={onFormReset}
               />
             </div>
             {/* new filter end  */}
