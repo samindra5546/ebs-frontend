@@ -35,6 +35,12 @@ const ReissueRequestsTable = ({
       field: 'platformType'
     },
     {
+      field: 'requestDate',
+      renderCell: ({ value }) => {
+        return value ? prettyDateTime(value, true) : 'N/A';
+      }
+    },
+    {
       field: 'fareType',
       headerName: 'Special Fare Type'
     },
