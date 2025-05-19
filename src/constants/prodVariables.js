@@ -31,12 +31,12 @@ export const PROD_GROUPFARE_ADMIN_BASE_URL = 'http://192.168.169.101:30003';
 
 export const PROD_GREETINGS_ADMIN_BASE_URL = 'http://192.168.169.101:30004';
 
-export const PROD_TOUR_BASE_URL = 'http://192.168.61.26:2005/tour/api/v1';
+export const PROD_TOUR_BASE_URL = 'http://192.168.169.101:30300/tour/api/v1';
 
-export const PROD_VISA_BASE_URL = 'http://192.168.61.26:2006/visa/api/v1';
+export const PROD_VISA_BASE_URL = 'http://192.168.169.101:30302/visa/api/v1';
 //
 export const PROD_HOTEL_BASE_URL =
-  'http://192.168.61.26:2001/hotel-admin/api/v1';
+  'http://192.168.169.101:30304/hotel-admin/api/v1';
 
 export const PROD_ACCOUNTING_BASE_URL = 'http://192.168.169.98:30009';
 //   'https://b2c-dev-admin-api.firsttrip.com/accounting';
