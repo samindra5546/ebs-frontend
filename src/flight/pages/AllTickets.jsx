@@ -165,6 +165,10 @@ const AllTickets = () => {
       headerName: 'Travel Insurance'
     },
     {
+      field: 'hasBaggageProtection',
+      headerName: 'Baggage Protection'
+    },
+    {
       field: 'emiAddOns',
       headerName: 'EMI'
     },
