@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import * as yup from 'yup';
@@ -15,6 +15,7 @@ import InsuranceReportTable from '../components/Flight/InsuranceReportTable';
 import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import flightAPI from '../helpers/flightAPI';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
 
 const InsuranceRequest = () => {
@@ -136,9 +137,16 @@ const InsuranceRequest = () => {
     {
       onSuccess: ({ response = {} }) => {
         rollbackPageByRecords(response?.totalRecords);
+      },
+      onError: (error) => {
+        handleOnErrorValidationMessage(error);
       }
     }
   );
+
+  useEffect(() => {
+    !!searchQueryFilters && mutate();
+  }, [page, size, mutate]);
 
   return (
     <>
