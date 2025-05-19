@@ -265,7 +265,7 @@ const RefundReport = () => {
             header: 'Hotel Name'
           }),
           columnHelper.accessor('destinationName', {
-            header: 'Hotel Destination'
+            header: 'Hotel City'
           })
         ]
       }),
@@ -286,16 +286,16 @@ const RefundReport = () => {
       columnHelper.group({
         header: 'Booking Information',
         columns: [
-          columnHelper.accessor('formattedBookingDate', {
+          columnHelper.accessor('bookingDate', {
             header: 'Booking Date'
           }),
-          columnHelper.accessor('formattedCheckInDate', {
+          columnHelper.accessor('checkInDate', {
             header: 'Check In Date'
           }),
-          columnHelper.accessor('formattedCheckOutDate', {
+          columnHelper.accessor('checkOutDate', {
             header: 'Check Out Date'
           }),
-          columnHelper.accessor('noOfRoomList', {
+          columnHelper.accessor('noOfRoom', {
             header: 'No of Rooms',
             cell: (props) => {
               const roomList = props.getValue();
@@ -313,27 +313,33 @@ const RefundReport = () => {
               }
             }
           }),
-          columnHelper.accessor('roomNameList', {
+          columnHelper.accessor('roomName', {
             header: 'Room Name (Room Type)',
             cell: (props) => renderArrayAsLines(props.getValue())
           }),
-          columnHelper.accessor('ratePlanNameList', {
+          columnHelper.accessor('ratePlanName', {
             header: 'Rate Plan Name',
             cell: (props) => renderArrayAsLines(props.getValue())
           }),
-          columnHelper.accessor('nights', {
+          columnHelper.accessor('noOfNights', {
             header: 'Nights',
             cell: (props) => (
               <span className="d-block text-end">{props.getValue()}</span>
             )
           }),
-          columnHelper.accessor('paxAdults', {
+          columnHelper.accessor('noOfGuests', {
+            header: 'No. Of Guests',
+            cell: (props) => (
+              <span className="d-block text-end">{props.getValue()}</span>
+            )
+          }),
+          columnHelper.accessor('noOfAdults', {
             header: 'Adult',
             cell: (props) => (
               <span className="d-block text-end">{props.getValue()}</span>
             )
           }),
-          columnHelper.accessor('paxChild', {
+          columnHelper.accessor('noOfChildren', {
             header: 'Child',
             cell: (props) => (
               <span className="d-block text-end">{props.getValue()}</span>
@@ -344,19 +350,19 @@ const RefundReport = () => {
       columnHelper.group({
         header: 'Selling Price Information',
         columns: [
-          columnHelper.accessor('baseRackRateList', {
+          columnHelper.accessor('baseRackRates', {
             header: 'Base Rack Rate',
             cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
-          columnHelper.accessor('hotelDiscountList', {
-            header: 'Hotel Offer',
+          columnHelper.accessor('hotelDiscounts', {
+            header: 'Hotel Discount',
             cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
-          columnHelper.accessor('markupPercentageList', {
+          columnHelper.accessor('markupPercentages', {
             header: 'Markup %',
             cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
-          columnHelper.accessor('markupAmountList', {
+          columnHelper.accessor('markupAmounts', {
             header: 'Markup Amount',
             cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
@@ -364,7 +370,7 @@ const RefundReport = () => {
             header: 'Total Markup Amount',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('baseBarRateList', {
+          columnHelper.accessor('baseBarRate', {
             header: 'Base Bar Rate After Markup',
             cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
@@ -372,7 +378,7 @@ const RefundReport = () => {
             header: 'Total Base Bar After Markup',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('taxAndFeesList', {
+          columnHelper.accessor('taxAndFees', {
             header: 'Tax & Fees After Markup',
             cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
@@ -432,7 +438,7 @@ const RefundReport = () => {
           //   header: 'Bar Rate',
           //   cell: (props) => renderArrayAsParagraphs(props.getValue())
           // }),
-          columnHelper.accessor('purchaseTotalBar', {
+          columnHelper.accessor('totalBar', {
             header: 'Total Bar',
             cell: (props) => formatTableNumber(props.getValue())
           }),
@@ -444,7 +450,7 @@ const RefundReport = () => {
             header: 'Supplier Commission Amount',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('purchaseAmount', {
+          columnHelper.accessor('purchaseCostAmount', {
             header: 'Hotel Purchase Price',
             cell: (props) => formatTableNumber(props.getValue())
           })
@@ -460,32 +466,32 @@ const RefundReport = () => {
           columnHelper.accessor('emiBankChargeAmount', {
             header: 'EMI Charge',
             cell: (props) => formatTableNumber(props.getValue())
-          }),
-          columnHelper.accessor('totalPurchasePrice', {
-            header: 'Total Purchase Price',
-            cell: (props) => formatTableNumber(props.getValue())
           })
+          //   columnHelper.accessor('totalPurchasePrice', {
+          //     header: 'Total Purchase Price',
+          //     cell: (props) => formatTableNumber(props.getValue())
+          //   })
         ]
       }),
-      columnHelper.group({
-        header: 'Profit/Loss',
-        columns: [
-          columnHelper.accessor('netProfitOrLoss', {
-            header: 'Net Profit/Loss',
-            cell: (props) => formatTableNumber(props.getValue())
-          })
-        ]
-      }),
+      //   columnHelper.group({
+      //     header: 'Profit/Loss',
+      //     columns: [
+      //       columnHelper.accessor('netProfitOrLoss', {
+      //         header: 'Net Profit/Loss',
+      //         cell: (props) => formatTableNumber(props.getValue())
+      //       })
+      //     ]
+      //   }),
       columnHelper.group({
         header: 'Received Details',
         columns: [
           columnHelper.accessor('transactionId', {
             header: 'Transaction ID'
           }),
-          columnHelper.accessor('formattedTransactionDate', {
+          columnHelper.accessor('transactionDate', {
             header: 'Transaction Date'
           }),
-          columnHelper.accessor('gateway', {
+          columnHelper.accessor('paymentGateway', {
             header: 'Gateway'
           }),
           columnHelper.accessor('cardOrMobileNo', {
