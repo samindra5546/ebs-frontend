@@ -69,7 +69,6 @@ export const PropertySearchConfig = () => {
       defaultBookingOffsetDays:
         propertySearchConfigData?.defaultBookingOffsetDays || 1
     });
-    setIsEditMode(false);
   };
 
   const onSubmit = (data) => {
