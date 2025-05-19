@@ -254,7 +254,7 @@ const BookingReport = () => {
   // grouped columns
   const columnsData = useMemo(
     () => [
-      { key: 'bookingNumber', header: () => <span>Booking</span> },
+      { key: 'bookingNumber', header: () => <span>Booking Number</span> },
       columnHelper.group({
         header: 'Hotel Information',
         columns: [
