@@ -20,9 +20,6 @@ const InsuranceReportTable = ({ data, dataLoading, page, size }) => {
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'bookingStatus'
-    },
-    {
       field: 'platingCarrierName',
       headerName: 'Airline Name'
     },
@@ -38,6 +35,9 @@ const InsuranceReportTable = ({ data, dataLoading, page, size }) => {
     //   renderCell: () => ''
     // },
     {
+      field: 'invoiceType'
+    },
+    {
       field: 'insuranceTypeName',
       headerName: 'Insurance Type'
     },
@@ -46,7 +46,8 @@ const InsuranceReportTable = ({ data, dataLoading, page, size }) => {
       headerName: 'Amount'
     },
     {
-      field: 'uniquePassengerName'
+      field: 'uniquePassengerName',
+      headerName: 'Passenger Name'
     },
     {
       field: 'status'
