@@ -64,7 +64,7 @@ const RefundReport = () => {
     mutate: postRefundReport,
     isLoading: allDataLoading,
     data: allData
-  } = usePostMutation(`/report/booking/view`, {
+  } = usePostMutation(`/report/refund/view`, {
     onSuccess: (res) => {
       setPagination({
         pageNumber: res?.data?.number,
