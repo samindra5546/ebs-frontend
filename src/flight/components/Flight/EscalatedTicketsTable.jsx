@@ -36,6 +36,10 @@ const EscalatedTicketsTable = ({
       field: 'platformType'
     },
     {
+      field: 'fareType',
+      headerName: 'Special Fare Type'
+    },
+    {
       field: 'supplierPNR',
       headerName: (
         <span>
@@ -136,6 +140,10 @@ const EscalatedTicketsTable = ({
     {
       field: 'travelInsuranceAddOns',
       headerName: 'Travel Insurance'
+    },
+    {
+      field: 'hasBaggageProtection',
+      headerName: 'Baggage Protection'
     },
     {
       field: 'emiAddOns',
