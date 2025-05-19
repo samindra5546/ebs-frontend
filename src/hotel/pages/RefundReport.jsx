@@ -57,7 +57,7 @@ const RefundReport = () => {
   // report date type list
   const { data: dateTypeList } = useGetQuery(
     ['date-type-list'],
-    '/report/dateTypes'
+    'report/refund/dateTypes'
   );
 
   const {
