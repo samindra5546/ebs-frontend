@@ -20,6 +20,9 @@ const InsuranceReportTable = ({ data, dataLoading, page, size }) => {
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
+      field: 'bookingStatus'
+    },
+    {
       field: 'platingCarrierName',
       headerName: 'Airline Name'
     },
