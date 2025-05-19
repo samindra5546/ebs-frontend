@@ -207,6 +207,10 @@ export const BREADCRUMB_TEXT = {
     PROPERTY_SEARCH_CONFIG: {
       path: '/property-search-configuration',
       name: 'Property Configuration / Search Restriction'
+    },
+    HOTEL_REFUND_REPORT: {
+      path: '/hotel-refund-report',
+      name: 'Refund / Refund Report'
     }
   }
 };
