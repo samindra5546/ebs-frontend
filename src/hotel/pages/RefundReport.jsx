@@ -29,7 +29,10 @@ const RefundReport = () => {
   const { page, size, setPagination } = useUrlPagination();
 
   // Mutations
-  const { mutate: cpCreateMutate } = usePostFileMutation('/report/booking', {});
+  const { mutate: cpCreateMutate } = usePostFileMutation(
+    '/report/refund/download',
+    {}
+  );
 
   // format number values in the table
   const formatTableNumber = (value) => {
