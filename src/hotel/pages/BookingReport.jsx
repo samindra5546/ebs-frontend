@@ -1,5 +1,5 @@
 import moment from 'moment';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState, useCallback } from 'react';
 import CustomLoading from '../../shared/components/CustomLoading';
 import PageTitle from '../../shared/components/Pagetitle';
 // import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
@@ -17,6 +17,7 @@ import ReportFilter from './ReportFilter';
 import { createColumnHelper } from '@tanstack/react-table';
 import { maxTwoDigitsAfterDecimal } from '../../tour/tour-utils/helperUtils';
 import SelectInputController from '../../common/components/FormComponents/SelectInputController';
+import useHookForm from '../../shared/hooks/useHookForm';
 
 const BookingReport = () => {
   // Hooks
@@ -72,64 +73,15 @@ const BookingReport = () => {
   });
 
   // Forms
-  // const defaultValues = {
-  //   fromDate: moment().format('YYYY-MM-DD'),
-  //   toDate: moment().format('YYYY-MM-DD'),
-  //   dateType: ''
-  // };
-
-  // formatting date type list for select input
-  const formattedDateTypeList = useMemo(
-    () =>
-      dateTypeList?.map((item) => ({
-        id: item.value,
-        name: item.name
-      })) || [],
-    [dateTypeList]
-  );
-
-  const searchFields = [
-    {
-      name: 'dateType',
-      controller: SelectInputController,
-      required: false,
-      inputProps: {
-        options: formattedDateTypeList
-      }
-    },
-    {
-      name: 'fromDate',
-      controller: CustomDatePicker,
-      required: false,
-      inputProps: {
-        max: new Date(),
-        dateOnly: true,
-        hideLabel: true
-      }
-    },
-    {
-      name: 'toDate',
-      controller: CustomDatePicker,
-      required: false,
-      inputProps: {
-        max: new Date().setHours(23, 59, 59, 999),
-        dateOnly: true,
-        hideLabel: true
-      }
-    },
-    {
-      name: 'bookingNumber'
-    },
-    {
-      name: 'hotelName'
-    },
-    {
-      name: 'email'
-    },
-    {
-      name: 'contactNo'
-    }
-  ];
+  const defaultValues = {
+    dateType: '',
+    fromDate: '',
+    toDate: '',
+    bookingNumber: '',
+    hotelName: '',
+    email: '',
+    contactNo: ''
+  };
 
   const schema = yup.object({
     dateType: yup.string().notRequired(),
@@ -162,6 +114,74 @@ const BookingReport = () => {
       ),
     email: yup.string().trim().optional()
   });
+
+  const { control, handleSubmit, reset, watch } = useHookForm({
+    defaultValues,
+    schema
+  });
+
+  const watchDateType = watch('dateType');
+
+  // handle form reset
+  const onFormReset = useCallback(() => {
+    reset(defaultValues);
+    setApiUrl('');
+  }, [reset]);
+
+  // formatting date type list for select input
+  const formattedDateTypeList = useMemo(
+    () =>
+      dateTypeList?.map((item) => ({
+        id: item.value,
+        name: item.name
+      })) || [],
+    [dateTypeList]
+  );
+
+  const searchFields = [
+    {
+      name: 'dateType',
+      controller: SelectInputController,
+      required: false,
+      inputProps: {
+        options: formattedDateTypeList
+      }
+    },
+    {
+      name: 'fromDate',
+      controller: CustomDatePicker,
+      required: false,
+      inputProps: {
+        max: new Date(),
+        dateOnly: true,
+        hideLabel: true,
+        disabled: !watchDateType
+      }
+    },
+    {
+      name: 'toDate',
+      controller: CustomDatePicker,
+      required: false,
+      inputProps: {
+        max: new Date().setHours(23, 59, 59, 999),
+        dateOnly: true,
+        hideLabel: true,
+        disabled: !watchDateType
+      }
+    },
+    {
+      name: 'bookingNumber'
+    },
+    {
+      name: 'hotelName'
+    },
+    {
+      name: 'email'
+    },
+    {
+      name: 'contactNo'
+    }
+  ];
 
   const onSubmit = (data, e) => {
     const submitter = e?.nativeEvent?.submitter;
@@ -512,14 +532,15 @@ const BookingReport = () => {
               <ReportFilter
                 searchFields={searchFields}
                 schema={schema}
-                // defaultValues={defaultValues}
                 onSubmit={onSubmit}
                 reportDownloadHandler={reportDownloadHandler}
                 apiUrl={apiUrl}
                 setApiUrl={setApiUrl}
                 postReport={handlePostReport}
                 downloadOption={downloadOption}
-                additionalDefaultValues
+                control={control}
+                handleSubmit={handleSubmit}
+                onFormReset={onFormReset}
               />
             </div>
             {/* new filter end  */}
