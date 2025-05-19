@@ -145,7 +145,7 @@ const RefundReport = () => {
     {
       name: 'dateType',
       controller: SelectInputController,
-      required: false,
+      required: true,
       inputProps: {
         options: formattedDateTypeList
       }
@@ -153,7 +153,7 @@ const RefundReport = () => {
     {
       name: 'fromDate',
       controller: CustomDatePicker,
-      required: false,
+      required: true,
       inputProps: {
         max: new Date(),
         dateOnly: true,
@@ -164,7 +164,7 @@ const RefundReport = () => {
     {
       name: 'toDate',
       controller: CustomDatePicker,
-      required: false,
+      required: true,
       inputProps: {
         max: new Date().setHours(23, 59, 59, 999),
         dateOnly: true,
