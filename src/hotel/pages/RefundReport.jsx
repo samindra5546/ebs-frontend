@@ -87,26 +87,16 @@ const RefundReport = () => {
   };
 
   const schema = yup.object({
-    dateType: yup.string().notRequired(),
+    dateType: yup.string().required('Date Type is required'),
     fromDate: yup
       .string()
-      .when('dateType', {
-        is: (val) => val && val !== '',
-        then: (schema) =>
-          schema.required('From Date is required when Date Type is selected'),
-        otherwise: (schema) => schema.notRequired()
-      })
+      .required('From Date is required')
       .test('minToday', 'From date cannot be greater than today', (value) =>
         value ? moment(value).isSameOrBefore(moment(), 'day') : true
       ),
     toDate: yup
       .string()
-      .when('dateType', {
-        is: (val) => val && val !== '',
-        then: (schema) =>
-          schema.required('To Date is required when Date Type is selected'),
-        otherwise: (schema) => schema.notRequired()
-      })
+      .required('To Date is required')
       .test(
         'minFromDate',
         'To date cannot be less than from date',
