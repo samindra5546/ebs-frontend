@@ -257,7 +257,7 @@ const RefundReport = () => {
   // grouped columns
   const columnsData = useMemo(
     () => [
-      { key: 'bookingNumber', header: () => <span>Booking</span> },
+      { key: 'bookingNumber', header: () => <span>Booking Number</span> },
       columnHelper.group({
         header: 'Hotel Information',
         columns: [
@@ -522,14 +522,14 @@ const RefundReport = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu={'Booking-Report'} motherMenu="Booking-Reports" />
+      <PageTitle activeMenu={'Refund-Report'} motherMenu="Refund-Reports" />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             {/* new filter start  */}
             <div className="card-header">
-              <h4 className="card-title">Booking Report Filter</h4>
+              <h4 className="card-title">Refund Report Filter</h4>
             </div>
             <div className="card-body">
               <ReportFilter
@@ -554,7 +554,7 @@ const RefundReport = () => {
                 isLoading={allDataLoading}
                 columns={columnData}
                 data={allData?.data?.content || []}
-                title="Booking Report List"
+                title="Refund Report List"
                 isNoSticky={true}
               />
             )}
