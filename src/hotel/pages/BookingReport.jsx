@@ -29,7 +29,10 @@ const BookingReport = () => {
   const { page, size, setPagination } = useUrlPagination();
 
   // Mutations
-  const { mutate: cpCreateMutate } = usePostFileMutation('/report/booking', {});
+  const { mutate: cpCreateMutate } = usePostFileMutation(
+    '/report/booking/download',
+    {}
+  );
 
   // format number values in the table
   const formatTableNumber = (value) => {
@@ -54,7 +57,7 @@ const BookingReport = () => {
   // report date type list
   const { data: dateTypeList } = useGetQuery(
     ['date-type-list'],
-    '/report/dateTypes'
+    '/report/booking/dateTypes'
   );
 
   const {
@@ -84,26 +87,16 @@ const BookingReport = () => {
   };
 
   const schema = yup.object({
-    dateType: yup.string().notRequired(),
+    dateType: yup.string().required('Date Type is required'),
     fromDate: yup
       .string()
-      .when('dateType', {
-        is: (val) => val && val !== '',
-        then: (schema) =>
-          schema.required('From Date is required when Date Type is selected'),
-        otherwise: (schema) => schema.notRequired()
-      })
+      .required('From Date is required')
       .test('minToday', 'From date cannot be greater than today', (value) =>
         value ? moment(value).isSameOrBefore(moment(), 'day') : true
       ),
     toDate: yup
       .string()
-      .when('dateType', {
-        is: (val) => val && val !== '',
-        then: (schema) =>
-          schema.required('To Date is required when Date Type is selected'),
-        otherwise: (schema) => schema.notRequired()
-      })
+      .required('To Date is required')
       .test(
         'minFromDate',
         'To date cannot be less than from date',
@@ -142,7 +135,7 @@ const BookingReport = () => {
     {
       name: 'dateType',
       controller: SelectInputController,
-      required: false,
+      required: true,
       inputProps: {
         options: formattedDateTypeList
       }
@@ -150,7 +143,7 @@ const BookingReport = () => {
     {
       name: 'fromDate',
       controller: CustomDatePicker,
-      required: false,
+      required: true,
       inputProps: {
         max: new Date(),
         dateOnly: true,
@@ -161,7 +154,7 @@ const BookingReport = () => {
     {
       name: 'toDate',
       controller: CustomDatePicker,
-      required: false,
+      required: true,
       inputProps: {
         max: new Date().setHours(23, 59, 59, 999),
         dateOnly: true,
@@ -262,7 +255,7 @@ const BookingReport = () => {
             header: 'Hotel Name'
           }),
           columnHelper.accessor('destinationName', {
-            header: 'Hotel Destination'
+            header: 'Hotel City'
           })
         ]
       }),
