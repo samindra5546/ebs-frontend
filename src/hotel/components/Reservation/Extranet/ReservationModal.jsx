@@ -208,13 +208,15 @@ export const ReservationModal = ({
                 <h4 className="border-bottom">Reference Information</h4>
                 <div className="form-group mb-3 row">
                   <div className="col-lg-4">
-                    <FormLabel title="Hotel Reference" required />
+                    <FormLabel title="Hotel Reference" />
                   </div>
                   <div className="col-lg-6">
                     {isHotelReferenceFetching ? (
                       <LoadingUI />
                     ) : (
-                      <span>{hotelReferenceData?.hotelReference || 'N/A'}</span>
+                      <p className="mt-2">
+                        {hotelReferenceData?.data?.hotelReference || 'N/A'}
+                      </p>
                     )}
                   </div>
                 </div>
