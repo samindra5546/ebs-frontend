@@ -233,7 +233,7 @@ function IssueReissueReport() {
                         <td></td>
                         <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={28}>Booking Info</td>
+                        <td colSpan={29}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
                         <td colSpan={17}>Purchase Info</td>
@@ -263,6 +263,7 @@ function IssueReissueReport() {
                         <th colSpan={2}>Booking</th>
                         <th colSpan={2}>Ticket Issue</th>
                         <th rowSpan={2}>Trip Type</th>
+                        <th rowSpan={2}>Special Fare Type</th>
                         <th rowSpan={2}>Platform Type</th>
                         <th colSpan={2}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
@@ -435,6 +436,9 @@ function IssueReissueReport() {
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.tripType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.fareType}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.platformType}

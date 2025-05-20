@@ -38,6 +38,9 @@ const InsuranceRequestTable = ({ data, dataLoading, page, size }) => {
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
+      field: 'requestType'
+    },
+    {
       field: 'requestBody',
       renderCell: ({ value }) => {
         return value ? (

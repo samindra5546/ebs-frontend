@@ -34,6 +34,10 @@ const FailedPaymentsTable = ({
       field: 'platformType'
     },
     {
+      field: 'fareType',
+      headerName: 'Special Fare Type'
+    },
+    {
       field: 'supplierName'
     },
     {
@@ -109,6 +113,10 @@ const FailedPaymentsTable = ({
     {
       field: 'travelInsuranceAddOns',
       headerName: 'Travel Insurance'
+    },
+    {
+      field: 'hasBaggageProtection',
+      headerName: 'Baggage Protection'
     },
     {
       field: 'emiAddOns',

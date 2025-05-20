@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
@@ -210,7 +210,7 @@ const ReissueReport = () => {
                         <th>Reissued Sub-Total</th>
                         <th>Public Price Difference</th>
                         <th>Total Re-Issue Penalty</th>
-                        <th>FirstTrip Service Charge for Re-Issue</th>
+                        <th>Firsttrip Service Charge for Re-Issue</th>
                         <th>Other Charges for Re-Issue</th>
                         <th>Re-Issue Invoice Amount</th>
                         <th>Ticket Status</th>
