@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import {
   CancelAction,
+  DefaultAction,
   EditAction,
   MailAction,
   UpdateAction,
@@ -82,6 +83,7 @@ const VisaBookingActionColumn = (props, handleReset, handleModalOpen) => {
   return (
     <div className="d-flex gap-2">
       <div className="d-flex gap-2">
+        {/* <DefaultAction /> */}
         <ViewAction
           onCLick={() =>
             handleModalOpen?.(props?.original?.id, 'payment_history')
@@ -105,7 +107,7 @@ const VisaBookingActionColumn = (props, handleReset, handleModalOpen) => {
           <div className="d-flex gap-2">
             <EditAction
               onCLick={() => {
-                navigate('/visa-booking-list/create', {
+                navigate('/visa-booking-list/update', {
                   state: {
                     bookingId: props?.original?.id
                   }

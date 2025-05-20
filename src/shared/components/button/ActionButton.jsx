@@ -76,6 +76,11 @@ const ACTION_BTN_INIT_DATA = {
     label: 'Void',
     iconClass: 'fas fa-crosshairs',
     btnClass: 'btn-warning text-black'
+  },
+  action: {
+    label: 'Action(s)',
+    iconClass: 'fa-solid fa-ellipsis-vertical',
+    btnClass: 'btn-secondary '
   }
 };
 

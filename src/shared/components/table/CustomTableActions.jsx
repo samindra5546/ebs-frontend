@@ -31,6 +31,10 @@ export const BookingAction = ({ onCLick }) => {
 export const DeclineAction = ({ onCLick }) => {
   return <ActionButton type="decline" label="Decline" onCLick={onCLick} />;
 };
+
+export const DefaultAction = ({ onCLick }) => {
+  return <ActionButton type="action" label="Actions" onCLick={onCLick} />;
+};
 export const ViewAction = ({ onCLick, label, disabled }) => {
   return (
     <ActionButton
