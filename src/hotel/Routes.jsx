@@ -52,7 +52,7 @@ const HotelRefundedListPage = lazy(
 const HotelVoidInitiatePage = lazy(
   () => import('./pages/HotelVoidInitiatePage')
 );
-
+const RefundReport = lazy(() => import('./pages/RefundReport'));
 const HotelRoutes = [
   {
     path: 'hotel-coupon',
@@ -138,6 +138,10 @@ const HotelRoutes = [
   {
     path: 'property-search-configuration',
     element: <PropertySearchConfig />
+  },
+  {
+    path: '/hotel-refund-report',
+    element: <RefundReport />
   }
 ];
 
