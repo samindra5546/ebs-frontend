@@ -360,7 +360,7 @@ const RefundReport = () => {
             header: 'Total Markup Amount',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('baseBarRate', {
+          columnHelper.accessor('baseBarRates', {
             header: 'Base Bar Rate After Markup',
             cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
@@ -376,7 +376,7 @@ const RefundReport = () => {
             header: 'Total Tax & Fees After Markup',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('totalBarAfterMarkup', {
+          columnHelper.accessor('totalBar', {
             header: 'Total Bar After Markup',
             cell: (props) => formatTableNumber(props.getValue())
           }),
@@ -414,66 +414,70 @@ const RefundReport = () => {
           columnHelper.accessor('emiCustomerChargeAmount', {
             header: 'EMI Charge',
             cell: (props) => formatTableNumber(props.getValue())
-          }),
+          })
+        ]
+      }),
+      columnHelper.group({
+        header: 'Customer Refund Information',
+        columns: [
           columnHelper.accessor('totalSalesPrice', {
             header: 'Sales Price',
+            cell: (props) => formatTableNumber(props.getValue())
+          }),
+          columnHelper.accessor('convenienceFeeAmount', {
+            header: 'Convenience Fee',
+            cell: (props) => formatTableNumber(props.getValue())
+          }),
+          columnHelper.accessor('customerPenaltyAmount', {
+            header: 'Customer Penalty',
+            cell: (props) => formatTableNumber(props.getValue())
+          }),
+          columnHelper.accessor('refundServiceCharge', {
+            header: 'Refund Service Charge',
+            cell: (props) => formatTableNumber(props.getValue())
+          }),
+          columnHelper.accessor('totalRefundableAmount', {
+            header: 'Total Refundable Amount',
             cell: (props) => formatTableNumber(props.getValue())
           })
         ]
       }),
       columnHelper.group({
-        header: 'Hotel Purchase Price Information',
+        header: 'Supplier Refund Information',
         columns: [
-          // columnHelper.accessor('baseBarRateList', {
-          //   header: 'Bar Rate',
-          //   cell: (props) => renderArrayAsParagraphs(props.getValue())
-          // }),
           columnHelper.accessor('totalBar', {
             header: 'Total Bar',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('supplierCommissionPercentage', {
-            header: 'Supplier Commission %',
+          columnHelper.accessor('purchaseCostAmount', {
+            header: 'Purchase Cost',
             cell: (props) => formatTableNumber(props.getValue())
           }),
           columnHelper.accessor('supplierCommissionAmount', {
-            header: 'Supplier Commission Amount',
+            header: 'FirstTrip Commission Amount',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('purchaseCostAmount', {
-            header: 'Hotel Purchase Price',
+          columnHelper.accessor('refundServiceCharge', {
+            header: 'Refund Service Charge',
+            cell: (props) => formatTableNumber(props.getValue())
+          }),
+          columnHelper.accessor('refundServiceCharge', {
+            header: 'Total Refundable Amount',
             cell: (props) => formatTableNumber(props.getValue())
           })
         ]
       }),
+      // columnHelper.group({
+      //   header: 'Profit/Loss',
+      //   columns: [
+      //     columnHelper.accessor('netProfitOrLoss', {
+      //       header: 'Net Profit/Loss',
+      //       cell: (props) => formatTableNumber(props.getValue())
+      //     })
+      //   ]
+      // }),
       columnHelper.group({
-        header: 'Additional Purchase Price Information',
-        columns: [
-          columnHelper.accessor('gatewayCharge', {
-            header: 'Gateway Charge',
-            cell: (props) => formatTableNumber(props.getValue())
-          }),
-          columnHelper.accessor('emiBankChargeAmount', {
-            header: 'EMI Charge',
-            cell: (props) => formatTableNumber(props.getValue())
-          })
-          //   columnHelper.accessor('totalPurchasePrice', {
-          //     header: 'Total Purchase Price',
-          //     cell: (props) => formatTableNumber(props.getValue())
-          //   })
-        ]
-      }),
-      //   columnHelper.group({
-      //     header: 'Profit/Loss',
-      //     columns: [
-      //       columnHelper.accessor('netProfitOrLoss', {
-      //         header: 'Net Profit/Loss',
-      //         cell: (props) => formatTableNumber(props.getValue())
-      //       })
-      //     ]
-      //   }),
-      columnHelper.group({
-        header: 'Received Details',
+        header: 'Paid Details',
         columns: [
           columnHelper.accessor('transactionId', {
             header: 'Transaction ID'
