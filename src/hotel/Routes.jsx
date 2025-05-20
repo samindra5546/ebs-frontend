@@ -1,5 +1,6 @@
 import { lazy } from '@loadable/component';
 import { ServiceWisePropertySupplier } from './components/PropertyWiseSupplier/PropertyWiseSupplier';
+
 const PropertySearchConfig = lazy(() => import('./pages/PropertySearchConfig'));
 
 const CouponReport = lazy(() => import('./pages/CouponReport'));
@@ -18,6 +19,7 @@ const ReservationListPage = lazy(
   () => import('./pages/ReservationListPageExtranet')
 );
 const BookingReport = lazy(() => import('./pages/BookingReport'));
+const VoidReport = lazy(() => import('./pages/VoidReport'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 
 const HotelRefundInitiatePage = lazy(
@@ -52,7 +54,7 @@ const HotelRefundedListPage = lazy(
 const HotelVoidInitiatePage = lazy(
   () => import('./pages/HotelVoidInitiatePage')
 );
-
+const RefundReport = lazy(() => import('./pages/RefundReport'));
 const HotelRoutes = [
   {
     path: 'hotel-coupon',
@@ -128,6 +130,10 @@ const HotelRoutes = [
     element: <BookingReport />
   },
   {
+    path: 'hotel-void-report',
+    element: <VoidReport />
+  },
+  {
     path: '/dashboard',
     element: <DashboardPage />
   },
@@ -138,6 +144,10 @@ const HotelRoutes = [
   {
     path: 'property-search-configuration',
     element: <PropertySearchConfig />
+  },
+  {
+    path: '/hotel-refund-report',
+    element: <RefundReport />
   }
 ];
 
