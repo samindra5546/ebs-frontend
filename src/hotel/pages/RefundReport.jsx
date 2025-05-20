@@ -411,8 +411,16 @@ const RefundReport = () => {
             header: 'Convenience Fee Amount',
             cell: (props) => formatTableNumber(props.getValue())
           }),
+          columnHelper.accessor('emiCustomerChargeRate', {
+            header: 'EMI %',
+            cell: (props) => formatTableNumber(props.getValue())
+          }),
           columnHelper.accessor('emiCustomerChargeAmount', {
             header: 'EMI Charge',
+            cell: (props) => formatTableNumber(props.getValue())
+          }),
+          columnHelper.accessor('totalSalesPrice', {
+            header: 'Total Sales Price',
             cell: (props) => formatTableNumber(props.getValue())
           })
         ]
@@ -436,7 +444,7 @@ const RefundReport = () => {
             header: 'Refund Service Charge',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('totalRefundableAmount', {
+          columnHelper.accessor('totalCustomerRefundableAmount', {
             header: 'Total Refundable Amount',
             cell: (props) => formatTableNumber(props.getValue())
           })
@@ -461,21 +469,12 @@ const RefundReport = () => {
             header: 'Refund Service Charge',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('refundServiceCharge', {
+          columnHelper.accessor('totalSupplierRefundableAmount', {
             header: 'Total Refundable Amount',
             cell: (props) => formatTableNumber(props.getValue())
           })
         ]
       }),
-      // columnHelper.group({
-      //   header: 'Profit/Loss',
-      //   columns: [
-      //     columnHelper.accessor('netProfitOrLoss', {
-      //       header: 'Net Profit/Loss',
-      //       cell: (props) => formatTableNumber(props.getValue())
-      //     })
-      //   ]
-      // }),
       columnHelper.group({
         header: 'Paid Details',
         columns: [
