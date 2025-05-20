@@ -47,6 +47,19 @@ export const ReservationModal = ({
     name: 'invoiceType'
   });
 
+  // get hotel reference number by booking id
+  const {
+    data: hotelReferenceData,
+
+    isFetching: isHotelReferenceFetching
+  } = useGetQuery(
+    ['hotelReferenceData', bookingId],
+    `/bookings/reference/${bookingId}`,
+    {
+      enabled: !!bookingId
+    }
+  );
+
   const {
     data: reservationDetailsData,
     refetch: refetchGetByBookingData,
@@ -198,30 +211,13 @@ export const ReservationModal = ({
                     <FormLabel title="Hotel Reference" required />
                   </div>
                   <div className="col-lg-6">
-                    <CustomInput
-                      name="hotelReference"
-                      control={controlReference}
-                      inlineLabel={false}
-                      hideLabel
-                      isRequired
-                      placeholder="Write Hotel Reference"
-                      defaultValue={
-                        singleReservationDetailsForEdit?.hotelReference
-                      }
-                    />
+                    {isHotelReferenceFetching ? (
+                      <LoadingUI />
+                    ) : (
+                      <span>{hotelReferenceData?.hotelReference || 'N/A'}</span>
+                    )}
                   </div>
                 </div>
-              </Row>
-
-              <Row className="mt-4">
-                <Col className="d-flex justify-content-end gap-4">
-                  <Button
-                    disabled={isUpdatingBooking}
-                    variant="secondary"
-                    type="submit">
-                    Update Reference
-                  </Button>
-                </Col>
               </Row>
             </form>
 
