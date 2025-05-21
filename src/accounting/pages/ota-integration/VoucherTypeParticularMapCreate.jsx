@@ -31,11 +31,35 @@ import { isEmptyObject } from '../../utils/commonFunc';
 import { parseToIntOrNull } from '../../utils/other-text';
 import { postingKeyTypes } from '../../utils/constants';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import InvoiceCommonDetails from '../../components/invoice/InvoiceCommonDetails';
 // import get from 'lodash/get';
 
 const VoucherTypeParticularMapCreate = () => {
+  const initialInvoiceProps = {
+    isReport: true,
+    transNo: 'XXXX-XXXX',
+    transDate: new Date(),
+    prePostingTransactionId: null,
+    transactionMasterId: null,
+    cModuleWiseTransactionDetails: [],
+    totalDrCrAmount: 0,
+    entryUser: 'XXXX XXXX',
+    postingUser: 'XXXX XXXX',
+    entryDate: new Date(),
+    postingDate: new Date(),
+    genParticularValue: 'XXXX XXXXX XXXXX XX XXXXXXXX',
+    voucherCategoryName: 'XXXX',
+    prePostingTransactionId: 1
+  };
+
   // const navigate = useNavigate();
+
   const [existingMap, setExistingMap] = useState([]);
+  const [
+    mappedCModuleWiseTransactionDetails,
+    setMappedCModuleWiseTransactionDetails
+  ] = useState([]);
+
   // const [isAllChecked, setIsAllChecked] = useState(false);
   const [deletableData, setDeletableData] = useState([]);
 
@@ -167,8 +191,51 @@ const VoucherTypeParticularMapCreate = () => {
     watch('operationId') > 0 && watch('voucherTypeId') > 0
   );
 
+  const accountInfo = (str) => {
+    const match = str?.match(/^\((\d+)\)\s*(.+)$/);
+    return {
+      accNumber: match?.[1]?.trim() || null,
+      accName: match?.[2]?.trim() || null
+    };
+  };
+
+  const transactionDataTransform = (data) => {
+    return (
+      data?.map((item) => {
+        const isDebitAmount = item?.isDebit;
+        // ||item?.postingKeyName?.toLowerCase()?.includes('debit');
+
+        const account = item?.isUsingDefault
+          ? accountInfo(item?.defaultAccount)
+          : {};
+
+        const fallback = (type) => type.toUpperCase();
+
+        return {
+          ...item,
+          isDebitAmount,
+          accountParticular: item?.voucherParticularName,
+
+          bankAccountNo: account.accNumber || fallback('bank account number'),
+          bankAccountName: account.accName || fallback('bank account name'),
+
+          customerCode: account.accNumber || fallback('customer code'),
+          customerName: account.accName || fallback('customer name'),
+
+          supplierCode: account.accNumber || fallback('supplier code'),
+          supplierName: account.accName || fallback('supplier name'),
+
+          chartOfAccountNo: account.accNumber || fallback('coa number'),
+          chartofAccountName: account.accName || fallback('coa name')
+        };
+      }) || []
+    );
+  };
+
   useEffect(() => {
     setExistingMap(operationVoucherTypeList?.data);
+    const temp = transactionDataTransform(operationVoucherTypeList?.data);
+    setMappedCModuleWiseTransactionDetails(temp);
   }, [operationVoucherTypeList]);
 
   // Get operation dropdown list //
@@ -200,6 +267,7 @@ const VoucherTypeParticularMapCreate = () => {
     });
     setDeletableData([]);
     setExistingMap([]);
+    setMappedCModuleWiseTransactionDetails([]);
   };
 
   const onSuccess = (message) => {
@@ -209,6 +277,7 @@ const VoucherTypeParticularMapCreate = () => {
     // uncheckCheckbox();
     setDeletableData([]);
     setExistingMap([]);
+    setMappedCModuleWiseTransactionDetails([]);
   };
 
   // console.log(errors);
@@ -651,6 +720,8 @@ const VoucherTypeParticularMapCreate = () => {
     setDeletableData((prev) => [...prev, ...[data]]);
     const remainingMap = existingMap?.filter((item) => item?.id !== data?.id);
     setExistingMap(remainingMap);
+    const temp = transactionDataTransform(remainingMap);
+    setMappedCModuleWiseTransactionDetails(temp);
   };
 
   const headings = [
@@ -732,6 +803,7 @@ const VoucherTypeParticularMapCreate = () => {
   ];
 
   const [accordionKey, setAccordionKey] = useState(null);
+  const [accordionPreview, setAccordionPreview] = useState(null);
 
   // Optionally auto-open when conditions are met
   useEffect(() => {
@@ -739,6 +811,7 @@ const VoucherTypeParticularMapCreate = () => {
       setAccordionKey('0');
     } else {
       setAccordionKey(null);
+      setAccordionPreview(null);
     }
   }, [watch('operationId'), watch('voucherTypeId')]);
 
@@ -802,6 +875,35 @@ const VoucherTypeParticularMapCreate = () => {
                             disablePagination={true}
                           />
                         )}
+                    </AccordionBody>
+                  </AccordionItem>
+                </Accordion>
+              </div>
+
+              <div className="row p-2">
+                <Accordion
+                  activeKey={accordionPreview}
+                  onSelect={(key) => setAccordionPreview(key)}>
+                  <AccordionItem eventKey="0">
+                    <AccordionHeader>
+                      <span className="fs-5 fw-bold">
+                        Existing Invoice Preview
+                      </span>
+                    </AccordionHeader>
+                    <AccordionBody>
+                      <div
+                        className="p-3"
+                        style={{
+                          border: '1px solid var(--primary)',
+                          borderRadius: '0.65rem'
+                        }}>
+                        <InvoiceCommonDetails
+                          {...initialInvoiceProps}
+                          cModuleWiseTransactionDetails={
+                            mappedCModuleWiseTransactionDetails
+                          }
+                        />
+                      </div>
                     </AccordionBody>
                   </AccordionItem>
                 </Accordion>
