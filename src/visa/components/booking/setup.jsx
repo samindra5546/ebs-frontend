@@ -21,7 +21,6 @@ import TravelerInformation from './traveler-information';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
-  console.log('🚀 ~ VisaBookingSetup ~ state:', state);
   const navigate = useNavigate();
   const [inquiryNum, setInquiryNum] = useState(state.inquiryNumber);
   const [inquiryId, setInquiryId] = useState(state.inquiryId);
@@ -117,7 +116,6 @@ const VisaBookingSetup = () => {
     defaultValues: defaultState
   });
 
-  console.log('🚀 ~ VisaBookingSetup ~ errors:', errors);
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'visaBookingTravellerInfo'
@@ -194,8 +192,6 @@ const VisaBookingSetup = () => {
     );
   };
 
- 
-
   const calculate = () => {
     const visaFee =
       typeof totalVisaFeeBooking === 'number'
@@ -242,7 +238,6 @@ const VisaBookingSetup = () => {
   ]);
 
   const handleSetupSave = (data) => {
-
     const selectedSupplier = suppliers?.find(
       (supplier) => supplier.value === data?.supplierId
     );
@@ -263,14 +258,14 @@ const VisaBookingSetup = () => {
     }
 
     const payload = {
-      inquiryNumber: data.inquiryNumber,
-      visaInquiryId: data?.inquiryId,
+      inquiryNumber: inquiryNum,
+      visaInquiryId: inquiryId,
       dateOfInquiry: data?.dateOfInquiry
         ? new Date(data?.dateOfInquiry).toISOString()
         : null,
       // processingTime: 'string',
-      visaFeePerPerson: data?.visaFeePerPerson,
-      serviceChargePerPerson: data?.serviceChargePerPerson,
+      visaFeePerPerson: data?.totalVisaFeeBooking,
+      serviceChargePerPerson: data?.totalChargePerPersonInWeb,
       totalChargePerPersonInWeb: data?.totalChargePerPersonInWeb,
       contactName: data?.contactName,
       phoneNumber: data?.phoneNumber,
