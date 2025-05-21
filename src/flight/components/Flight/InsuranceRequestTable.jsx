@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import Swal from 'sweetalert2';
+import JsonRequestResponseLogViewer from '../../../common/components/TableComponents/JsonRequestResponseViewer';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
-import copyToClipboard from '../../helpers/copyToClipboard';
 import { defaultConfirmation } from '../../helpers/swalConfirmations';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import CustomTable from '../Common/TableComponents/SimpleTableBuilder';
@@ -85,12 +85,7 @@ const InsuranceRequestTable = ({ data, dataLoading, page, size, refetch }) => {
         return value ? (
           <div className="d-flex gap-2 align-items-center">
             <span>{value ? value?.slice(0, 12) + '...' : 'N/A'}</span>
-            <button
-              title="Click to copy"
-              onClick={() => copyToClipboard(value)}
-              className="btn btn-primary shadow btn-xs sharp me-1">
-              <i className="fa-solid fa-copy"></i>
-            </button>
+            <JsonRequestResponseLogViewer logData={value} title={"Insurance Log Viewer - Request Body"}/>
           </div>
         ) : (
           <div>N/A</div>
@@ -103,12 +98,7 @@ const InsuranceRequestTable = ({ data, dataLoading, page, size, refetch }) => {
         return value ? (
           <div className="d-flex gap-2 align-items-center">
             <span>{value ? value?.slice(0, 12) + '...' : 'N/A'}</span>
-            <button
-              title="Click to copy"
-              onClick={() => copyToClipboard(value)}
-              className="btn btn-primary shadow btn-xs sharp me-1">
-              <i className="fa-solid fa-copy"></i>
-            </button>
+            <JsonRequestResponseLogViewer logData={value} title={"Insurance Log Viewer - Response Body"}/>
           </div>
         ) : (
           <div>N/A</div>
