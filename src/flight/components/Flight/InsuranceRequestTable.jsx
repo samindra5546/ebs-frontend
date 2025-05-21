@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import JsonRequestResponseLogViewer from '../../../common/components/TableComponents/JsonRequestResponseViewer';
+import { FlightComponentCode } from '../../../constants/PermissionComponentCode';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import { defaultConfirmation } from '../../helpers/swalConfirmations';
@@ -85,7 +87,10 @@ const InsuranceRequestTable = ({ data, dataLoading, page, size, refetch }) => {
         return value ? (
           <div className="d-flex gap-2 align-items-center">
             <span>{value ? value?.slice(0, 12) + '...' : 'N/A'}</span>
-            <JsonRequestResponseLogViewer logData={value} title={"Insurance Log Viewer - Request Body"}/>
+            <JsonRequestResponseLogViewer
+              logData={value}
+              title={'Insurance Log Viewer - Request Body'}
+            />
           </div>
         ) : (
           <div>N/A</div>
@@ -98,7 +103,10 @@ const InsuranceRequestTable = ({ data, dataLoading, page, size, refetch }) => {
         return value ? (
           <div className="d-flex gap-2 align-items-center">
             <span>{value ? value?.slice(0, 12) + '...' : 'N/A'}</span>
-            <JsonRequestResponseLogViewer logData={value} title={"Insurance Log Viewer - Response Body"}/>
+            <JsonRequestResponseLogViewer
+              logData={value}
+              title={'Insurance Log Viewer - Response Body'}
+            />
           </div>
         ) : (
           <div>N/A</div>
@@ -122,13 +130,15 @@ const InsuranceRequestTable = ({ data, dataLoading, page, size, refetch }) => {
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            className="btn btn-primary shadow btn-xs sharp me-1"
-            title="Retry request"
-            disabled={row?.isSuccess}
-            onClick={() => insuranceRequestRetryHandler(row?.id)}>
-            <i className="fa-solid fa-rotate-right"></i>
-          </button>
+          <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+            <button
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              title="Retry request"
+              disabled={row?.isSuccess}
+              onClick={() => insuranceRequestRetryHandler(row?.id)}>
+              <i className="fa-solid fa-rotate-right"></i>
+            </button>
+          </PermissionWrapper>
         </div>
       )
     }
