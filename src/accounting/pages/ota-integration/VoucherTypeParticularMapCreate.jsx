@@ -39,7 +39,6 @@ const VoucherTypeParticularMapCreate = () => {
     isReport: true,
     transNo: 'XXXX-XXXX',
     transDate: new Date(),
-    prePostingTransactionId: null,
     transactionMasterId: null,
     cModuleWiseTransactionDetails: [],
     totalDrCrAmount: 0,
