@@ -214,7 +214,7 @@ const VoucherTypeParticularMapCreate = () => {
         return {
           ...item,
           isDebitAmount,
-          accountParticular: item?.voucherParticularName,
+          accountParticular: `${item?.voucherParticularName} (${item?.voucherParticularCode})`,
 
           bankAccountNo: account.accNumber || fallback('bank account number'),
           bankAccountName: account.accName || fallback('bank account name'),
