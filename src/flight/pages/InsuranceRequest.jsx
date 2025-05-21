@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
@@ -83,8 +83,7 @@ const InsuranceRequest = () => {
   const {
     mutate,
     data: { data: { data: insuranceRequestData = {} } = {} } = {},
-    isLoading: insuranceRequestLoading,
-    refetch: refetchInsuranceRequest
+    isLoading: insuranceRequestLoading
   } = useMutation(
     () =>
       flightAPI.get(
@@ -128,7 +127,7 @@ const InsuranceRequest = () => {
               setPage={setPage}
               size={size}
               setSize={setSize}
-              refetch={refetchInsuranceRequest}
+              refetch={mutate}
             />
           </div>
         </div>
