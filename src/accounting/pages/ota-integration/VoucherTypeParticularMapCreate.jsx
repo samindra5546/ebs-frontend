@@ -30,9 +30,11 @@ import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { isEmptyObject } from '../../utils/commonFunc';
 import { parseToIntOrNull } from '../../utils/other-text';
 import { postingKeyTypes } from '../../utils/constants';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+// import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import InvoiceCommonDetails from '../../components/invoice/InvoiceCommonDetails';
-// import get from 'lodash/get';
+import transactionPDFMaker from '../../components/pdf/transactionPDFMaker';
+import CommonTooltip from '../../components/common/CommonTooltip';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
 const VoucherTypeParticularMapCreate = () => {
   const initialInvoiceProps = {
@@ -198,6 +200,14 @@ const VoucherTypeParticularMapCreate = () => {
     };
   };
 
+  const postingKeyTypeFallbackMap = new Map([
+    [1, 'supplier'],
+    [2, 'customer'],
+    [3, 'bank'],
+    [4, 'coa'],
+    [5, 'gateway']
+  ]);
+
   const transactionDataTransform = (data) => {
     return (
       data?.map((item) => {
@@ -212,20 +222,33 @@ const VoucherTypeParticularMapCreate = () => {
 
         return {
           ...item,
+          accName:
+            account.accName ||
+            fallback(
+              `${postingKeyTypeFallbackMap.get(item?.postingKeyType)} account name`
+            ),
+          accNo:
+            account.accNumber ||
+            fallback(
+              `${postingKeyTypeFallbackMap.get(item?.postingKeyType)} account number`
+            ),
+
           isDebitAmount,
           accountParticular: `${item?.voucherParticularName} (${item?.voucherParticularCode})`,
 
-          bankAccountNo: account.accNumber || fallback('bank account number'),
           bankAccountName: account.accName || fallback('bank account name'),
+          bankAccountNo: account.accNumber || fallback('bank account number'),
 
-          customerCode: account.accNumber || fallback('customer code'),
-          customerName: account.accName || fallback('customer name'),
+          customerName: account.accName || fallback('customer account name'),
+          customerCode:
+            account.accNumber || fallback('customer account number'),
 
-          supplierCode: account.accNumber || fallback('supplier code'),
-          supplierName: account.accName || fallback('supplier name'),
+          supplierName: account.accName || fallback('supplier account name'),
+          supplierCode:
+            account.accNumber || fallback('supplier account number'),
 
-          chartOfAccountNo: account.accNumber || fallback('coa number'),
-          chartofAccountName: account.accName || fallback('coa name')
+          chartofAccountName: account.accName || fallback('gl account name'),
+          chartOfAccountNo: account.accNumber || fallback('gl account number')
         };
       }) || []
     );
@@ -814,6 +837,14 @@ const VoucherTypeParticularMapCreate = () => {
     }
   }, [watch('operationId'), watch('voucherTypeId')]);
 
+  const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
+    ...initialInvoiceProps,
+    voucherDetails: mappedCModuleWiseTransactionDetails,
+    genParticular: initialInvoiceProps.genParticularValue,
+    postingBy: initialInvoiceProps.postingUser,
+    voucherCategory: initialInvoiceProps.voucherCategoryName
+  });
+
   return (
     <>
       <PageTitle
@@ -897,6 +928,29 @@ const VoucherTypeParticularMapCreate = () => {
                           borderRadius: '0.65rem',
                           backgroundColor: 'rgba(190, 183, 176, 0.05)'
                         }}>
+                        <div className="d-flex justify-content-end my-3 mx-4 gap-2">
+                          <CommonTooltip text={'Print'}>
+                            <button
+                              type="button"
+                              onClick={() => printPDFprint(docDef)}
+                              className={`btn btn-primary shadow sharp me-1`}
+                              disabled={isLoading}>
+                              <BsPrinter className="fs-3" />
+                            </button>
+                          </CommonTooltip>
+
+                          <CommonTooltip text={'PDF'}>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                printPDF(docDef, 'Preview Invoice')
+                              }
+                              className={`btn btn-success shadow sharp me-1`}
+                              disabled={isLoading}>
+                              <BsFiletypePdf className="fs-3" />
+                            </button>
+                          </CommonTooltip>
+                        </div>
                         <InvoiceCommonDetails
                           {...initialInvoiceProps}
                           cModuleWiseTransactionDetails={

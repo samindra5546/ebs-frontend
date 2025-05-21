@@ -6,7 +6,7 @@ import CommonTooltip from '../../../components/common/CommonTooltip';
 import InvoiceCommonDetails from '../../../components/invoice/InvoiceCommonDetails';
 import transactionPDFMaker from '../../../components/pdf/transactionPDFMaker';
 import useGET from '../../../hooks/use-get.hook';
-import { postingKeyTypes } from '../../../utils/constants';
+import { accountNameNumberMapOnView } from '../../../utils/constants';
 
 const General = ({ show, handleClose, id, status, isTotal = false }) => {
   const reportRef = useRef();
@@ -34,29 +34,6 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
     voucherCategoryName,
     total
   } = transactionReportDetailsData ?? {};
-
-  const accountNameNumberMapOnView = new Map([
-    [
-      postingKeyTypes?.Bank,
-      { accNo: 'bankAccountNo', accName: 'bankAccountName' }
-    ],
-    [
-      postingKeyTypes?.Gateway,
-      { accNo: 'bankAccountNo', accName: 'bankAccountName' }
-    ],
-    [
-      postingKeyTypes?.Customer,
-      { accNo: 'customerCode', accName: 'customerName' }
-    ],
-    [
-      postingKeyTypes?.GL,
-      { accNo: 'chartOfAccountNo', accName: 'chartofAccountName' }
-    ],
-    [
-      postingKeyTypes?.Vendor,
-      { accNo: 'supplierCode', accName: 'supplierName' }
-    ]
-  ]);
 
   const voucherDetails = moduleWiseTransactionDetails?.map((details) => ({
     ...details,

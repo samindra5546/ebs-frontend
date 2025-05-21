@@ -44,7 +44,10 @@ import {
   voucher_entry_route__path,
   voucher_list_route__path
 } from '../../utilities/pathName';
-import { postingKeyTypes } from '../../utils/constants';
+import {
+  accountNameNumberMapOnView,
+  postingKeyTypes
+} from '../../utils/constants';
 // import formatDate from '../../utils/formatDate';
 import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
 import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
@@ -91,25 +94,6 @@ export default function InvoiceList() {
     [
       voucher_list_route__path,
       { parentMenu: 'Voucher', activeMenu: 'Voucher List' }
-    ]
-  ]);
-
-  const accountNameNumberMapOnView = new Map([
-    [
-      postingKeyTypes?.Bank,
-      { accNo: 'bankAccountNo', accName: 'bankAccountName' }
-    ],
-    [
-      postingKeyTypes?.Customer,
-      { accNo: 'customerCode', accName: 'customerName' }
-    ],
-    [
-      postingKeyTypes?.GL,
-      { accNo: 'chartOfAccountNo', accName: 'chartofAccountName' }
-    ],
-    [
-      postingKeyTypes?.Vendor,
-      { accNo: 'supplierCode', accName: 'supplierName' }
     ]
   ]);
 
@@ -515,7 +499,7 @@ export default function InvoiceList() {
         transactionMasterId: response?.data?.data?.transactionMasterId,
         genParticular: response?.data?.data?.genParticular,
         totalDrCrAmount: response?.data?.data?.total,
-        postedVoucherId: response?.data?.data?.id,
+        postedVoucherId: response?.data?.data?.id
       });
 
       setCreatedById(response?.data?.data?.createdBy);
