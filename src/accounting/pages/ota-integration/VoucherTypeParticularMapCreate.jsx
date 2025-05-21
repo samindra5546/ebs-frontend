@@ -214,7 +214,7 @@ const VoucherTypeParticularMapCreate = () => {
         return {
           ...item,
           isDebitAmount,
-          accountParticular: item?.voucherParticularName,
+          accountParticular: `${item?.voucherParticularName} (${item?.voucherParticularCode})`,
 
           bankAccountNo: account.accNumber || fallback('bank account number'),
           bankAccountName: account.accName || fallback('bank account name'),
@@ -894,8 +894,9 @@ const VoucherTypeParticularMapCreate = () => {
                       <div
                         className="p-3"
                         style={{
-                          border: '1px solid var(--primary)',
-                          borderRadius: '0.65rem'
+                          border: '1px dashed var(--primary)',
+                          borderRadius: '0.65rem',
+                          backgroundColor: 'rgba(190, 183, 176, 0.05)'
                         }}>
                         <InvoiceCommonDetails
                           {...initialInvoiceProps}

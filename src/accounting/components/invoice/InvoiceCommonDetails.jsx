@@ -170,7 +170,11 @@ const InvoiceCommonDetails = ({
                       className="text-end"
                       style={{
                         backgroundColor:
-                          item?.isDebitAmount === true ? 'var(--success)' : undefined
+                          item?.isDebitAmount === true
+                            ? 'rgba(12, 189, 80, 0.58)'
+                            : undefined,
+                        color:
+                          item?.isDebitAmount === true ? '#ffffff' : undefined
                       }}>
                       {item?.drCrAmount > 0
                         ? amountFormatter(item?.drCrAmount)
@@ -181,7 +185,11 @@ const InvoiceCommonDetails = ({
                       className="text-end"
                       style={{
                         backgroundColor:
-                          item?.isDebitAmount === false ? 'var(--danger)' : undefined
+                          item?.isDebitAmount === false
+                            ? 'rgba(209, 10, 10, 0.66)'
+                            : undefined,
+                        color:
+                          item?.isDebitAmount === false ? '#ffffff' : undefined
                       }}>
                       {item?.drCrAmount < 0
                         ? amountFormatter(-item?.drCrAmount)
