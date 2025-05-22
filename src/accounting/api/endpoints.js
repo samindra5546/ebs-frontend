@@ -30,7 +30,6 @@ export const API = {
 
   //GL setup API
   GetDropdownForAccTypes: `${ApiPrefix}/ChartOfParentAccount/DropdownForAccTypes`, // get
-  GetSetupDateOfParentGL: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`, // get
   GetAllChartOfParentAccount: `${ApiPrefix}/ChartOfParentAccount/GetAll`, // get
   GetChartOfParentAccountTree: `${ApiPrefix}/ChartOfParentAccount/GetChartOfParentAccountTree`, // get
   GetParentGlById: `${ApiPrefix}/ChartOfParentAccount/Get`, // get
@@ -73,7 +72,6 @@ export const API = {
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/Add`,
   currencydropdownyear: `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`, // get  dropdown
   getallCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/GetAll?`, //get all
-  validDateCurrencyRate: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`,
   // getupdateCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/Update`, //update
 
   //GL setup API
@@ -169,6 +167,7 @@ export const API = {
   delete_financial_report_caption__api: `${ApiPrefix}/FinancialReportCaption/Delete`,
   fcr_dropdown_for_report_type__api: `${ApiPrefix}/FinancialReportCaption/DropdownForReportType`,
   frc_dropdown_for_captions__api: `${ApiPrefix}/FinancialReportCaption/DropdownForCaptions`,
+  GetInitialDataByParentId: `${ApiPrefix}/FinancialReportCaption/GetInitialDataByParentId`,
 
   //-- end -> report configuration -- //
 
@@ -179,7 +178,6 @@ export const API = {
   AddFinancialReportMappedData: `${ApiPrefix}/FinancialReportMap/Add`,
   GetDropdownForArithmeticOperation: `${ApiPrefix}/FinancialReportMap/GetDropdownForArithmeticOperation`,
   GetDropdownForMapWith: `${ApiPrefix}/FinancialReportMap/GetDropdownForMapWith`,
-  DropdownForCaptions: `${ApiPrefix}/FinancialReportCaption/DropdownForCaptions`,
 
   //cash flow
   GetCashFlowReport: `${ApiPrefix}/Report/CashFlow`,
@@ -210,6 +208,9 @@ export const API = {
 
   //Balance Sheet
   CustomizedBalanceSheet: `${ApiPrefix}/Report/CustomizedBalanceSheet`,
+
+  //Cash Flow Statement
+  CustomizedCashFlow: `${ApiPrefix}/Report/CustomizedCashFlow`,
 
   //Customer balance
   GetCustomerWiseBalance: `${ApiPrefix}/Report/CustomerWiseBalance`,
@@ -269,6 +270,7 @@ export const API = {
   DEL_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Delete`,
   DROPDOWN_ACCOUNT_TYPES: `${ApiPrefix}/BankAccount/DropdownForBankAccountTypes`,
   DROPDOWN_ACCOUNT: `${ApiPrefix}/BankAccount/DropdownForBankAccount`,
+  DROPDOWN_ACCOUNT_FOR: `${ApiPrefix}/BankAccount/DropdownAccountFor`,
   EXCEL_ACCOUNT: `${ApiPrefix}/BankAccount/ExportExcel`,
 
   //-------------------------------- Bank Branch --------------------------------
@@ -326,6 +328,7 @@ export const API = {
   DROPDOWN_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/DropdownForVoucherParticular`,
 
   // Voucher Type Particular Map
+  GET_OPERATION_TYPE_MAP: `${ApiPrefix}/VoucherTypeAndParticularMap/GetVoucherTypeAndParticularMaps`,
   ADD_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Add`,
   VOUCHER_TYPE_PARTICULAR_LIST: `${ApiPrefix}/VoucherTypeAndParticularMap/GetAll`,
   UPDATE_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Update`,
@@ -433,6 +436,10 @@ export const API = {
 
   //-------------------------------- Generic Entry --------------------------------
   TAB_DD: `${ApiPrefix}/GenericEntity/GetDropdownForEntities`,
-  GET_TAB: `${ApiPrefix}/GenericEntity/GetAll`
+  GET_TAB: `${ApiPrefix}/GenericEntity/GetAll`,
+  GET_FUNC: `${ApiPrefix}/GenericEntity/GetFunctionDefinations`,
+  DELETE_TAB: `${ApiPrefix}/GenericEntity/Delete`,
+  INSERT_INTO_TAB: `${ApiPrefix}/GenericEntity/Add`,
+  UPDATE_TAB: `${ApiPrefix}/GenericEntity/Update`
 };
 

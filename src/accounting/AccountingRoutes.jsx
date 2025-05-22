@@ -107,6 +107,9 @@ const CreateOrUpdatePeriod = lazy(
 const GenericEntry = lazy(
   () => import('./pages/centralconfiguration/GenericEntry')
 );
+const GenericFunction = lazy(
+  () => import('./pages/centralconfiguration/GenericFunction')
+);
 //#endregion
 
 //--------------------  ota integration --------------------
@@ -197,9 +200,9 @@ const TrailBalanceReportPreview = lazy(
 const FinancialReportPreview = lazy(
   () => import('./pages/reports/FinancialReportPreview')
 );
-const CashFlowReportPreview = lazy(
-  () => import('./pages/reports/CashFlowReportPreview')
-);
+// const CashFlowReportPreview = lazy(
+//   () => import('./pages/reports/CashFlowReportPreview')
+// );
 // const TransactionReportPreview = lazy(
 //   () => import('./pages/reports/TransactionReportPreview')
 // );
@@ -381,6 +384,10 @@ const AccountingRoutes = [
     path: 'generic-entry',
     element: <GenericEntry />
   },
+  {
+    path: 'generic-function',
+    element: <GenericFunction />
+  },
   //#endregion
 
   /**
@@ -400,18 +407,24 @@ const AccountingRoutes = [
     path: VOUCHER_PARTICULAR,
     element: <VoucherParticulars />
   },
+  // {
+  //   path: VOUCHER_TYPE_PARTICULAR,
+  //   element: <VoucherTypeParticularMap />
+  // },
   {
-    path: VOUCHER_TYPE_PARTICULAR,
-    element: <VoucherTypeParticularMap />
-  },
-  {
-    path: `${VOUCHER_TYPE_PARTICULAR}/${CHEQUE_MODIFY_CREATE}`,
+    // path: `${VOUCHER_TYPE_PARTICULAR}/${CHEQUE_MODIFY_CREATE}`,
+    path: `${VOUCHER_TYPE_PARTICULAR}`,
     element: <VoucherTypeParticularMapCreate />
   },
-  {
-    path: PARTICULAR_W_GL_MAP,
-    element: <ParticularWiseGLmap />
-  },
+  // {
+  //   path: PARTICULAR_W_GL_MAP,
+  //   element: <ParticularWiseGLmap />
+  // },
+  // {
+  //   path: `${PARTICULAR_W_GL_MAP}/${CHEQUE_MODIFY_CREATE}`,
+  //   element: <CreateParticularWiseGLMap />
+  //   // element: <VoucherParticularGLSubGLMapCreate />
+  // },
   {
     path: PARTICULAR_WISE_GL_CREATE_AND_MAP,
     element: <ParticularWiseGLCreateAndMap />
@@ -419,11 +432,6 @@ const AccountingRoutes = [
   {
     path: `${PARTICULAR_WISE_GL_CREATE_AND_MAP}/${CHEQUE_MODIFY_CREATE}`,
     element: <CreateSupplierParticularWiseGLCreateAndMap />
-  },
-  {
-    path: `${PARTICULAR_W_GL_MAP}/${CHEQUE_MODIFY_CREATE}`,
-    element: <CreateParticularWiseGLMap />
-    // element: <VoucherParticularGLSubGLMapCreate />
   },
   {
     path: INTEGRATED_DATA_LIST,
@@ -487,7 +495,7 @@ const AccountingRoutes = [
 
   //#region
   {
-    path: 'report-builder', // cash-flow-report
+    path: 'report-builder',
     element: <ReportBuilder />
   },
   {
@@ -524,10 +532,10 @@ const AccountingRoutes = [
     path: 'financial-report/preview',
     element: <FinancialReportPreview />
   },
-  {
-    path: CASH_FLOW_REPORT_PREVIEW_PATH, // cash-flow-report/preview
-    element: <CashFlowReportPreview />
-  },
+  // {
+  //   path: CASH_FLOW_REPORT_PREVIEW_PATH, // cash-flow-report/preview
+  //   element: <CashFlowReportPreview />
+  // },
   {
     path: 'ledger-report/preview',
     element: <LedgerReportPreview />

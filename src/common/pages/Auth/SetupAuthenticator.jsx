@@ -19,7 +19,7 @@ const otpSchema = yup
       .string()
       .trim()
       .required('Please enter the verification code.')
-      .min(6, 'Verification code must be exaxt 6 characters')
+      .min(6, 'Verification code must be exact 6 characters')
       .max(6, 'Verification code must be exact 6 characters')
   })
   .required();

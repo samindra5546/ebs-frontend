@@ -14,7 +14,8 @@ export const ParticularType = {
 
 export const ReportType = {
   Balance: 1,
-  Income: 2
+  Income: 2,
+  CashFlow: 3
 };
 
 export const postingKeyTypesMap = new Map([
@@ -24,6 +25,26 @@ export const postingKeyTypesMap = new Map([
   [4, 'GL'],
   [5, 'Gateway']
 ]);
+
+export const accountNameNumberMapOnView = new Map([
+  [
+    postingKeyTypes?.Bank,
+    { accNo: 'bankAccountNo', accName: 'bankAccountName' }
+  ],
+  [
+    postingKeyTypes?.Customer,
+    { accNo: 'customerCode', accName: 'customerName' }
+  ],
+  [
+    postingKeyTypes?.GL,
+    { accNo: 'chartOfAccountNo', accName: 'chartofAccountName' }
+  ],
+  [
+    postingKeyTypes?.Vendor,
+    { accNo: 'supplierCode', accName: 'supplierName' }
+  ]
+]);
+
 
 export const booleanOptions = (isStatus = false) => [
   {
