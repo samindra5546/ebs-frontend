@@ -166,13 +166,31 @@ const InvoiceCommonDetails = ({
                       {item?.indicator ? `${item?.indicator}` : ''}
                     </td>
 
-                    <td className="text-end">
+                    <td
+                      className="text-end"
+                      style={{
+                        backgroundColor:
+                          item?.isDebitAmount === true
+                            ? 'rgba(12, 189, 80, 0.58)'
+                            : undefined,
+                        color:
+                          item?.isDebitAmount === true ? '#ffffff' : undefined
+                      }}>
                       {item?.drCrAmount > 0
                         ? amountFormatter(item?.drCrAmount)
                         : 0}
                     </td>
 
-                    <td className="text-end">
+                    <td
+                      className="text-end"
+                      style={{
+                        backgroundColor:
+                          item?.isDebitAmount === false
+                            ? 'rgba(209, 10, 10, 0.66)'
+                            : undefined,
+                        color:
+                          item?.isDebitAmount === false ? '#ffffff' : undefined
+                      }}>
                       {item?.drCrAmount < 0
                         ? amountFormatter(-item?.drCrAmount)
                         : 0}

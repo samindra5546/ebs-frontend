@@ -30,12 +30,37 @@ import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { isEmptyObject } from '../../utils/commonFunc';
 import { parseToIntOrNull } from '../../utils/other-text';
 import { postingKeyTypes } from '../../utils/constants';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-// import get from 'lodash/get';
+// import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import InvoiceCommonDetails from '../../components/invoice/InvoiceCommonDetails';
+import transactionPDFMaker from '../../components/pdf/transactionPDFMaker';
+import CommonTooltip from '../../components/common/CommonTooltip';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
 const VoucherTypeParticularMapCreate = () => {
+  const initialInvoiceProps = {
+    isReport: true,
+    transNo: 'XXXX-XXXX',
+    transDate: new Date(),
+    transactionMasterId: null,
+    cModuleWiseTransactionDetails: [],
+    totalDrCrAmount: 0,
+    entryUser: 'XXXX XXXX',
+    postingUser: 'XXXX XXXX',
+    entryDate: new Date(),
+    postingDate: new Date(),
+    genParticularValue: 'XXXX XXXXX XXXXX XX XXXXXXXX',
+    voucherCategoryName: 'XXXX',
+    prePostingTransactionId: 1
+  };
+
   // const navigate = useNavigate();
+
   const [existingMap, setExistingMap] = useState([]);
+  const [
+    mappedCModuleWiseTransactionDetails,
+    setMappedCModuleWiseTransactionDetails
+  ] = useState([]);
+
   // const [isAllChecked, setIsAllChecked] = useState(false);
   const [deletableData, setDeletableData] = useState([]);
 
@@ -167,8 +192,72 @@ const VoucherTypeParticularMapCreate = () => {
     watch('operationId') > 0 && watch('voucherTypeId') > 0
   );
 
+  const accountInfo = (str) => {
+    const match = str?.match(/^\((\d+)\)\s*(.+)$/);
+    return {
+      accNumber: match?.[1]?.trim() || null,
+      accName: match?.[2]?.trim() || null
+    };
+  };
+
+  const postingKeyTypeFallbackMap = new Map([
+    [1, 'supplier'],
+    [2, 'customer'],
+    [3, 'bank'],
+    [4, 'coa'],
+    [5, 'gateway']
+  ]);
+
+  const transactionDataTransform = (data) => {
+    return (
+      data?.map((item) => {
+        const isDebitAmount = item?.isDebit;
+        // ||item?.postingKeyName?.toLowerCase()?.includes('debit');
+
+        const account = item?.isUsingDefault
+          ? accountInfo(item?.defaultAccount)
+          : {};
+
+        const fallback = (type) => type.toUpperCase();
+
+        return {
+          ...item,
+          accName:
+            account.accName ||
+            fallback(
+              `${postingKeyTypeFallbackMap.get(item?.postingKeyType)} account name`
+            ),
+          accNo:
+            account.accNumber ||
+            fallback(
+              `${postingKeyTypeFallbackMap.get(item?.postingKeyType)} account number`
+            ),
+
+          isDebitAmount,
+          accountParticular: `${item?.voucherParticularName} (${item?.voucherParticularCode})`,
+
+          bankAccountName: account.accName || fallback('bank account name'),
+          bankAccountNo: account.accNumber || fallback('bank account number'),
+
+          customerName: account.accName || fallback('customer account name'),
+          customerCode:
+            account.accNumber || fallback('customer account number'),
+
+          supplierName: account.accName || fallback('supplier account name'),
+          supplierCode:
+            account.accNumber || fallback('supplier account number'),
+
+          chartofAccountName: account.accName || fallback('gl account name'),
+          chartOfAccountNo: account.accNumber || fallback('gl account number')
+        };
+      }) || []
+    );
+  };
+
   useEffect(() => {
     setExistingMap(operationVoucherTypeList?.data);
+    const temp = transactionDataTransform(operationVoucherTypeList?.data);
+    setMappedCModuleWiseTransactionDetails(temp);
   }, [operationVoucherTypeList]);
 
   // Get operation dropdown list //
@@ -200,6 +289,7 @@ const VoucherTypeParticularMapCreate = () => {
     });
     setDeletableData([]);
     setExistingMap([]);
+    setMappedCModuleWiseTransactionDetails([]);
   };
 
   const onSuccess = (message) => {
@@ -209,6 +299,7 @@ const VoucherTypeParticularMapCreate = () => {
     // uncheckCheckbox();
     setDeletableData([]);
     setExistingMap([]);
+    setMappedCModuleWiseTransactionDetails([]);
   };
 
   // console.log(errors);
@@ -651,6 +742,8 @@ const VoucherTypeParticularMapCreate = () => {
     setDeletableData((prev) => [...prev, ...[data]]);
     const remainingMap = existingMap?.filter((item) => item?.id !== data?.id);
     setExistingMap(remainingMap);
+    const temp = transactionDataTransform(remainingMap);
+    setMappedCModuleWiseTransactionDetails(temp);
   };
 
   const headings = [
@@ -732,6 +825,7 @@ const VoucherTypeParticularMapCreate = () => {
   ];
 
   const [accordionKey, setAccordionKey] = useState(null);
+  const [accordionPreview, setAccordionPreview] = useState(null);
 
   // Optionally auto-open when conditions are met
   useEffect(() => {
@@ -739,8 +833,17 @@ const VoucherTypeParticularMapCreate = () => {
       setAccordionKey('0');
     } else {
       setAccordionKey(null);
+      setAccordionPreview(null);
     }
   }, [watch('operationId'), watch('voucherTypeId')]);
+
+  const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
+    ...initialInvoiceProps,
+    voucherDetails: mappedCModuleWiseTransactionDetails,
+    genParticular: initialInvoiceProps.genParticularValue,
+    postingBy: initialInvoiceProps.postingUser,
+    voucherCategory: initialInvoiceProps.voucherCategoryName
+  });
 
   return (
     <>
@@ -802,6 +905,59 @@ const VoucherTypeParticularMapCreate = () => {
                             disablePagination={true}
                           />
                         )}
+                    </AccordionBody>
+                  </AccordionItem>
+                </Accordion>
+              </div>
+
+              <div className="row p-2">
+                <Accordion
+                  activeKey={accordionPreview}
+                  onSelect={(key) => setAccordionPreview(key)}>
+                  <AccordionItem eventKey="0">
+                    <AccordionHeader>
+                      <span className="fs-5 fw-bold">
+                        Existing Invoice Preview
+                      </span>
+                    </AccordionHeader>
+                    <AccordionBody>
+                      <div
+                        className="p-3"
+                        style={{
+                          border: '1px dashed var(--primary)',
+                          borderRadius: '0.65rem',
+                          backgroundColor: 'rgba(190, 183, 176, 0.05)'
+                        }}>
+                        <div className="d-flex justify-content-end my-3 mx-4 gap-2">
+                          <CommonTooltip text={'Print'}>
+                            <button
+                              type="button"
+                              onClick={() => printPDFprint(docDef)}
+                              className={`btn btn-primary shadow sharp me-1`}
+                              disabled={isLoading}>
+                              <BsPrinter className="fs-3" />
+                            </button>
+                          </CommonTooltip>
+
+                          <CommonTooltip text={'PDF'}>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                printPDF(docDef, 'Preview Invoice')
+                              }
+                              className={`btn btn-success shadow sharp me-1`}
+                              disabled={isLoading}>
+                              <BsFiletypePdf className="fs-3" />
+                            </button>
+                          </CommonTooltip>
+                        </div>
+                        <InvoiceCommonDetails
+                          {...initialInvoiceProps}
+                          cModuleWiseTransactionDetails={
+                            mappedCModuleWiseTransactionDetails
+                          }
+                        />
+                      </div>
                     </AccordionBody>
                   </AccordionItem>
                 </Accordion>
