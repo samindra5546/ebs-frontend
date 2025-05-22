@@ -5,3 +5,5 @@ services:
       dockerfile: Dockerfile
     ports:
       - 3500:3000
+    image: admin-frontend-app
+    restart: unless-stopped

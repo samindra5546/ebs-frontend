@@ -23,7 +23,8 @@ export const PROD_FLIGHT_ADMIN_BASE_URL = 'http://192.168.169.98:30008';
 
 export const PROD_CRM_ADMIN_BASE_URL = 'http://192.168.169.101:30005';
 
-export const PROD_COD_ADMIN_BASE_URL = 'https://b2c-dev-admin-api.firsttrip.com/admin';
+export const PROD_COD_ADMIN_BASE_URL =
+  'https://b2c-dev-admin-api.firsttrip.com/admin';
 
 export const PROD_INSURANCE_ADMIN_BASE_URL = 'http://192.168.61.26:5002';
 
