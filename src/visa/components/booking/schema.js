@@ -30,7 +30,7 @@ const optionalNumberField = (fieldName) =>
 
 export const visaBookingSchema = yup.object({
   inquiryNumber: yup.string().optional().nullable(),
-  dateOfInquiry: yup.string().optional(),
+  // dateOfInquiry: yup.string().optional(),
   bookingDate: yup.string(),
   preferredJourneyDate: yup
     .string()

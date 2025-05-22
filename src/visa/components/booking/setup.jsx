@@ -22,8 +22,8 @@ import TravelerInformation from './traveler-information';
 const VisaBookingSetup = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
-  const [inquiryNum, setInquiryNum] = useState(state.inquiryNumber);
-  const [inquiryId, setInquiryId] = useState(state.inquiryId);
+  const { inquiryNumber: inquiryNum, inquiryId } = state || {};
+
   const [defaultState, setDefaultState] = useState({
     noOfTravellers: 1,
     totalChargePerPersonInWeb: undefined,
@@ -92,15 +92,18 @@ const VisaBookingSetup = () => {
     }
   );
 
-  const { mutate: submitVisaBooking } = usePostMutation('/visaBooking', {
-    onSuccess: (data) => {
-      navigate('/visa-booking-list/update', {
-        state: {
-          bookingId: data?.data?.data
-        }
-      });
+  const { mutate: submitVisaBooking, isLoading: isCreating } = usePostMutation(
+    '/visaBooking',
+    {
+      onSuccess: (data) => {
+        navigate('/visa-booking-list/update', {
+          state: {
+            bookingId: data?.data?.data
+          }
+        });
+      }
     }
-  });
+  );
 
   const {
     handleSubmit: handleSetupSubmit,
@@ -740,8 +743,9 @@ const VisaBookingSetup = () => {
             <CustomSubmit
               isSubmitOnly
               isUpdateMood={false}
-              disableButton={false}
+              disableButton={isCreating}
               submitClassName="px-5"
+              isLoading={isCreating}
             />
           </section>
         </div>

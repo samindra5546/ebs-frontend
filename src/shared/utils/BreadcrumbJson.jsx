@@ -157,6 +157,11 @@ export const BREADCRUMB_TEXT = {
       name: 'Visa Service / Visa Service Booking List / Visa Service Booking Manual Setup',
       listPath: 'visa-booking-list'
     },
+    VISA_SERVICE_BOOKING_UPDATE: {
+      path: '/visa-booking-list/update',
+      name: 'Visa Service / Visa Service Booking List / Visa Service Booking Update',
+      listPath: 'visa-booking-list'
+    },
     TRAVELER_WISE_SERVICE_UPDATE: {
       path: '/traveller-status',
       name: 'Visa Service / Traveler Wise Status Update'

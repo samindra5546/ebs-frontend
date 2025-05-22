@@ -1,9 +1,10 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import CustomLoading from '../../../shared/components/CustomLoading';
 import {
   useGetQuery,
   usePostMutation,
@@ -28,7 +29,7 @@ import TravelerInformation from './traveler-information';
 
 const VisaBookingUpdate = () => {
   const { state } = useLocation();
-  const [bookingId, setBookingId] = useState(state?.bookingId);
+  const { bookingId } = state;
   const [inquiryNum, setInquiryNum] = useState(null);
   const [claimData, setClaimData] = useState({
     amount: '',
@@ -64,7 +65,8 @@ const VisaBookingUpdate = () => {
     visaType: '',
     visaEntryType: '',
     countryName: '',
-    visaServiceName: ''
+    visaServiceName: '',
+    visaBookingType: ''
   });
 
   const { data: suppliers } = useGetQuery(
@@ -95,13 +97,19 @@ const VisaBookingUpdate = () => {
         res?.map((item) => ({ label: item?.displayName, value: item?.name }))
     }
   );
-  const { data: bookingDetails, refetch: visaBookingRefetch } = useGetQuery(
-    ['booking-details', bookingId],
-    `/visaBooking/${bookingId}`,
-    {
-      enabled: !!bookingId
+  const {
+    data: bookingDetails,
+    isLoading: isLoadingBookingDetails,
+    refetch: visaBookingRefetch
+  } = useGetQuery(['booking-details', bookingId], `/visaBooking/${bookingId}`, {
+    enabled: !!bookingId,
+    onSuccess: (res) => {
+      setInquiryNum(res?.inquiryNumber);
+
+      handleReadOnlyData(res);
     }
-  );
+  });
+
   const {
     data: payments,
     isLoading: isPaymentsLoading,
@@ -137,7 +145,7 @@ const VisaBookingUpdate = () => {
     }
   );
 
-  const { mutate: updateVisaBooking } = usePutMutation(
+  const { mutate: updateVisaBooking, isLoading: isUpdating } = usePutMutation(
     `/visaBooking/${bookingId}`
   );
 
@@ -154,7 +162,6 @@ const VisaBookingUpdate = () => {
     resolver: yupResolver(visaBookingSchema),
     defaultValues: defaultState
   });
-  console.log('🚀 ~ VisaBookingUpdate ~ errors:', errors);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -244,7 +251,6 @@ const VisaBookingUpdate = () => {
       remarksForStatus,
       cancellationDate,
       visaInquiryId,
-
       ...rest
     } = data;
     setReadOnlyValues({
@@ -252,7 +258,8 @@ const VisaBookingUpdate = () => {
       visaMode: data?.visaModeName,
       visaType: data?.visaTypeName,
       visaServiceName: data?.visaServiceName,
-      countryName: data?.countryName
+      countryName: data?.countryName,
+      visaBookingType: data?.visaBookingType
     });
     setValue('countryName', data?.countryName);
     setValue('visaServiceName', data?.visaServiceName);
@@ -267,8 +274,6 @@ const VisaBookingUpdate = () => {
         setValue(key, rest[key]);
       }
     }
-
-    setInquiryNum(bookingDetails?.inquiryNumber);
   };
 
   const calculate = () => {
@@ -294,10 +299,10 @@ const VisaBookingUpdate = () => {
     if (discount) {
       netAmount = total - discount;
       setValue('netServiceAmountAfterDiscBooking', netAmount);
-      setValue('totalDue', netAmount - (defaultState.totalPaid ?? 0));
+      setValue('totalDue', netAmount - (defaultState?.totalPaid ?? 0));
     } else {
       setValue('netServiceAmountAfterDiscBooking', netAmount);
-      setValue('totalDue', netAmount - (defaultState.totalPaid ?? 0));
+      setValue('totalDue', netAmount - (defaultState?.totalPaid ?? 0));
     }
     setValue('grossMargin', netAmount - supplier);
     trigger('grossMargin');
@@ -317,7 +322,6 @@ const VisaBookingUpdate = () => {
   ]);
 
   const handleSetupSave = (data) => {
-    console.log('🚀 ~ handleSetupSave ~ data:', data);
     // if (!inquiryNumberWatch?.editable) return;
 
     const selectedSupplier = suppliers?.find(
@@ -375,12 +379,11 @@ const VisaBookingUpdate = () => {
       grossMargin: data?.grossMargin ?? null,
       totalPaid: data?.totalPaid ?? 0,
       totalDue: data?.totalDue ?? null,
-
       visaBookingStatus: data?.visaBookingStatus,
       remarksForStatus: data?.remarksForStatus,
       cancellationDate: data?.cancellationDate,
       visaServiceName: data?.visaServiceName,
-      // countryWiseVisaServiceId: data?.countryWiseVisaServiceId,
+      countryWiseVisaServiceId: data?.countryWiseVisaServiceId,
       visaEntryTypeId: data?.visaEntryTypeId,
       supplierId: data?.supplierId,
       visaBookingTravellerInfo: data?.visaBookingTravellerInfo?.map((item) => ({
@@ -401,11 +404,9 @@ const VisaBookingUpdate = () => {
     }
   };
 
-  useEffect(() => {
-    if (!bookingDetails) return;
-
-    handleReadOnlyData(bookingDetails);
-  }, [bookingId]);
+  if (isLoadingBookingDetails) {
+    return <CustomLoading fullscreen={true} />;
+  }
 
   return (
     <Fragment>
@@ -424,7 +425,7 @@ const VisaBookingUpdate = () => {
         {inquiryNum && (
           <section>
             <div className="card">
-              <AppCardHeader title="Search Info" />
+              <AppCardHeader title="Inquiry Information" />
 
               <div className="card-body">
                 <div className="row justify-content-lg-between">
@@ -492,43 +493,18 @@ const VisaBookingUpdate = () => {
                             label="Entry Type"
                             value={readOnlyValues?.visaEntryType}
                           />
-                          {/* <CustomInput
-                              control={control}
-                              name="visaEntryTypeName"
-                              label="Entry Type"
-                              conditions={{ disabled: true, readOnly: true }}
-                              isRequired
-                            /> */}
                         </div>
                         <div className="col-lg-6">
                           <CustomReadonlyValue
                             label="Visa Mode"
                             value={readOnlyValues?.visaMode}
                           />
-                          {/* <CustomSelect
-                              control={control}
-                              name="visaModeId"
-                              label="Visa Mode"
-                              placeholder="Select visa mode"
-                              options={selectedBookingDropdowns.visaMode}
-                              isRequired
-                              conditions={{ disabled: true, readOnly: true }}
-                            /> */}
                         </div>
                         <div className="col-lg-6">
                           <CustomReadonlyValue
                             label="Visa Type"
                             value={readOnlyValues?.visaType}
                           />
-                          {/* <CustomSelect
-                              control={control}
-                              name="visaTypeId"
-                              label="Visa Type"
-                              placeholder="Select visa type"
-                              options={selectedBookingDropdowns.visaType}
-                              isRequired
-                              conditions={{ disabled: true, readOnly: true }}
-                            /> */}
                         </div>
                         <div className="col-lg-6">
                           <CustomSelect
@@ -537,9 +513,6 @@ const VisaBookingUpdate = () => {
                             label="Supplier Name"
                             placeholder="Select Supplier Name"
                             options={suppliers}
-                            // conditions={
-                            //   bookingId && { disabled: true, readOnly: true }
-                            // }
                             isRequired
                             isOptionDisabled={(option) => option.isDisabled}
                           />
@@ -550,8 +523,13 @@ const VisaBookingUpdate = () => {
                             name="noOfTravellers"
                             label="Number of travelers"
                             placeholder="Number of travelers"
-                            isRequired
                             conditions={{ disabled: true, readOnly: true }}
+                          />
+                        </div>
+                        <div className="col-lg-6">
+                          <CustomReadonlyValue
+                            label="Booking Type"
+                            value={readOnlyValues?.visaBookingType}
                           />
                         </div>
                       </div>
@@ -681,7 +659,7 @@ const VisaBookingUpdate = () => {
                         <CustomAmountInput
                           control={control}
                           name="totalVisaFeeBooking"
-                          defaultValue={defaultState.totalVisaFeeBooking}
+                          defaultValue={defaultState?.totalVisaFeeBooking}
                           placeholder="__"
                           label="Visa Fee  :"
                           isRequired
@@ -850,7 +828,8 @@ const VisaBookingUpdate = () => {
               <CustomSubmit
                 isSubmitOnly
                 isUpdateMood={true}
-                // disableButton={!inquiryNumberWatch?.editable}
+                isLoading={isUpdating}
+                disableButton={isUpdating}
                 submitClassName="px-5"
               />
             </section>
