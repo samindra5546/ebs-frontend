@@ -17,8 +17,10 @@ import useHookForm from '../../../shared/hooks/useHookForm';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
 import CustomReadonlyValue from '../../../shared/components/CustomReadonlyValue';
+import { useNavigate } from 'react-router-dom';
 
 const VisaBookingSetupWithoutInquiry = () => {
+  const navigate = useNavigate();
   const [visaServiceIdentity, setVisaServiceIdentity] = useState(null);
   const [countryId, setCountryId] = useState(null);
 
@@ -184,8 +186,12 @@ const VisaBookingSetupWithoutInquiry = () => {
 
   const { mutate: submitVisaBooking, isLoading: isSubmitLoading } =
     usePostMutation('/visaBooking', {
-      onSuccess: () => {
-        reset(defaultState);
+      onSuccess: (data) => {
+        navigate('/visa-booking-list/update', {
+          state: {
+            bookingId: data?.data?.data
+          }
+        });
       }
     });
 
