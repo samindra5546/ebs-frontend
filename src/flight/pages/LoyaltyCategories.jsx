@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
+import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
@@ -15,6 +17,7 @@ import TablePagination from '../components/Common/TableComponents/TablePaginatio
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
+import { imageDimensionChecker } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightDelete from '../hooks/useFlightDelete';
@@ -32,13 +35,42 @@ const LoyaltyCategories = () => {
         .trim()
         .required('Category name required')
         .max(200, 'Category name should be less than 200 characters'),
+      maxRedeemPoint: yup
+        .string()
+        .trim()
+        .required('Max Redeem Point is required'),
       minimumPoint: validateNumber()
         .required('Loyalty Point Range From is required')
         .max(1000000, 'Loyalty Point Range From should be less than 1000000'),
       maximumPoint: validateNumber()
         .required('Loyalty Point Range To is required')
         .max(1000000, 'Loyalty Point Range To should be less than 1000000'),
-      expiryDays: validateNumber().required('Expiry Time (Days) is required')
+      blogResourcePath: yup
+        .string()
+        .trim()
+        .required('Blog Resource Path is required')
+        .url('Blog Resource Path must be valid URL'),
+      description: yup.string().trim().required('Description is required'),
+      logo: yup
+        .mixed()
+        .required('Logo is required')
+        .test(
+          'fileSize',
+          'Logo required with Maximum file size 2MB',
+          (value) => {
+            return value?.size <= 2 * 1024 * 1024;
+          }
+        )
+        .test(
+          'fileDimension',
+          `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+          async (value) => {
+            if (typeof value !== 'string') {
+              return await imageDimensionChecker(value, 1024, 1024);
+            }
+            return true;
+          }
+        )
     })
 
     .required();
@@ -50,6 +82,12 @@ const LoyaltyCategories = () => {
       name: 'name',
       required: true
     },
+    {
+      name: 'maxRedeemPoint',
+      required: true,
+      inputProps: { type: 'number' }
+    },
+
     {
       name: 'minimumPoint',
       label: 'Loyalty Point Range (From)',
@@ -63,10 +101,26 @@ const LoyaltyCategories = () => {
       inputProps: { type: 'number' }
     },
     {
+      name: 'blogResourcePath',
+      required: true
+    },
+    {
       name: 'expiryDays',
       label: 'Expiry Time (Days)',
-      required: true,
       inputProps: { type: 'number' }
+    },
+    {
+      name: 'description',
+      controller: TextAreaInputController,
+      required: true,
+      inputProps: {
+        rowNumber: 3
+      }
+    },
+    {
+      name: 'logo',
+      required: true,
+      controller: ImageInputController
     }
   ];
 
@@ -240,11 +294,7 @@ const LoyaltyCategories = () => {
             <form
               onSubmit={handleSubmit(handleFormSubmit)}
               id="loyalty-point-form">
-              <SimpleFormBuilder
-                isSingleColumn
-                control={control}
-                formInputs={formInputs}
-              />
+              <SimpleFormBuilder control={control} formInputs={formInputs} />
               <SimpleFormActions
                 isSingleColumn
                 onFormReset={handleFormReset}
