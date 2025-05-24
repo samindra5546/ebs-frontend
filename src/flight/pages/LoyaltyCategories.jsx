@@ -35,7 +35,7 @@ const LoyaltyCategories = () => {
         .trim()
         .required('Category name required')
         .max(200, 'Category name should be less than 200 characters'),
-      maxRedeemPoint: yup
+      maximumRedemptionPoint: yup
         .string()
         .trim()
         .required('Max Redeem Point is required'),
@@ -48,9 +48,9 @@ const LoyaltyCategories = () => {
       blogResourcePath: yup
         .string()
         .trim()
-        .required('Blog Resource Path is required')
-        .url('Blog Resource Path must be valid URL'),
+        .required('Blog Resource Path is required'),
       description: yup.string().trim().required('Description is required'),
+      expiryDays: validateNumber().required('Expiry Days is required'),
       logo: yup
         .mixed()
         .required('Logo is required')
@@ -83,7 +83,7 @@ const LoyaltyCategories = () => {
       required: true
     },
     {
-      name: 'maxRedeemPoint',
+      name: 'maximumRedemptionPoint',
       required: true,
       inputProps: { type: 'number' }
     },
@@ -107,6 +107,7 @@ const LoyaltyCategories = () => {
     {
       name: 'expiryDays',
       label: 'Expiry Time (Days)',
+      required: true,
       inputProps: { type: 'number' }
     },
     {
@@ -130,6 +131,8 @@ const LoyaltyCategories = () => {
     formInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });
+
+    setValue('logo', data?.logoFileNameURL);
 
     setFocus(formInputs[0].name);
     scrollToForm();
@@ -187,8 +190,23 @@ const LoyaltyCategories = () => {
       field: 'maximumPoint',
       headerName: 'Loyalty Point Range (To)'
     },
+    { field: 'maximumRedemptionPoint' },
     {
       field: 'expiryDays'
+    },
+    {
+      field: 'logoFileNameURL',
+      headerName: 'Logo',
+      renderCell: ({ row }) => {
+        return (
+          <img
+            src={row?.logoFileNameURL}
+            alt={row?.name}
+            className="img-fluid rounded"
+            style={{ width: '50px', height: '50px' }}
+          />
+        );
+      }
     },
     {
       field: 'actions',
@@ -227,6 +245,7 @@ const LoyaltyCategories = () => {
     isLoading: loyaltyPointCreateLoading
   } = useFlightCreate({
     endpoint: '/api/LoyaltyCategory/Add',
+    isMultiPart: true,
     onSuccess: () => {
       allLoyaltyCategoriesRefetch();
       reset();
@@ -238,6 +257,7 @@ const LoyaltyCategories = () => {
     isLoading: loyaltyPointUpdateLoading
   } = useFlightUpdate({
     endpoint: '/api/LoyaltyCategory/Update',
+    isMultiPart: true,
     onSuccess: () => {
       reset();
       setLoyaltyCategoryId(null);
@@ -296,7 +316,6 @@ const LoyaltyCategories = () => {
               id="loyalty-point-form">
               <SimpleFormBuilder control={control} formInputs={formInputs} />
               <SimpleFormActions
-                isSingleColumn
                 onFormReset={handleFormReset}
                 onUpdateReset={() => setFormValues(loyaltyDataForUpdate)}
                 isUpdating={!!loyaltyCategoryId}
