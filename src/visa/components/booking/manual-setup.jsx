@@ -94,11 +94,7 @@ const VisaBookingSetupWithoutInquiry = () => {
 
   const { data: deliveryModes } = useGetQuery(
     ['delivery-mode'],
-    '/visaBooking/passportDeliveryMode/dropDown',
-    {
-      select: (res) =>
-        res?.map((item) => ({ label: item?.displayName, value: item?.id }))
-    }
+    '/visaBooking/passportDeliveryMode/dropDown'
   );
 
   const { data: nationalities } = useGetQuery(
@@ -256,8 +252,8 @@ const VisaBookingSetupWithoutInquiry = () => {
 
   const isDeliveryModeCourier = useMemo(() => {
     if (
-      deliveryModes?.find((item) => item?.value == passportDeliveryMode)
-        ?.label == 'Courier'
+      deliveryModes?.find((item) => item?.id == passportDeliveryMode)?.name ==
+      'Courier'
     ) {
       return true;
     } else {

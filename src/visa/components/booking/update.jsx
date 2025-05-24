@@ -81,14 +81,12 @@ const VisaBookingUpdate = () => {
         }))
     }
   );
+
   const { data: deliveryModes } = useGetQuery(
     ['delivery-mode'],
-    '/visaBooking/passportDeliveryMode/dropDown',
-    {
-      select: (res) =>
-        res?.map((item) => ({ label: item?.displayName, value: item?.id }))
-    }
+    '/visaBooking/passportDeliveryMode/dropDown'
   );
+
   const { data: nationalities } = useGetQuery(
     ['nationality'],
     '/visaBooking/nationality',
@@ -97,6 +95,7 @@ const VisaBookingUpdate = () => {
         res?.map((item) => ({ label: item?.displayName, value: item?.name }))
     }
   );
+
   const {
     data: bookingDetails,
     isLoading: isLoadingBookingDetails,
@@ -181,7 +180,6 @@ const VisaBookingUpdate = () => {
   ] = useWatch({
     control,
     name: [
-      'inquiryNumber',
       'passportDeliveryMode',
       'noOfTravellers',
       'totalSupplierCost',
@@ -196,8 +194,8 @@ const VisaBookingUpdate = () => {
 
   const isDeliveryModeCourier = useMemo(() => {
     if (
-      deliveryModes?.find((item) => item?.value == passportDeliveryMode)
-        ?.label == 'Courier'
+      deliveryModes?.find((item) => item?.id == passportDeliveryMode)?.name ==
+      'Courier'
     ) {
       return true;
     } else {
