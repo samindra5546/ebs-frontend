@@ -38,8 +38,6 @@ const BankAccountModify = () => {
     AccountDropDown = []
   } = ACCOUNT_INFO;
 
-  console.log(ACCOUNT_INFO)
-
   const {
     handleSubmit,
     setValue,
