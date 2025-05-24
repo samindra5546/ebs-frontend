@@ -48,8 +48,11 @@ export const visaBookingSchema = yup.object({
   phoneNumber: yup
     .string()
     .required('Phone number is required')
-    .matches(/^\d+$/, 'Phone number must contain only digits')
-    .max(15, 'Phone number must be at most 15 digits'),
+    .matches(
+      /^\+?\d+$/,
+      'Phone number must contain only digits with an optional "+" at the beginning'
+    )
+    .max(15, 'Phone number must be at most 15 characters'),
   email: yup.string().trim().required('Email is required'),
   passportDeliveryMode: requiredNumberField('Passport delivery mode'),
   courierAddress: yup.string().when('passportDeliveryMode', {
