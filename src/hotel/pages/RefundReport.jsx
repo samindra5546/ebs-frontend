@@ -376,7 +376,7 @@ const RefundReport = () => {
             header: 'Total Tax & Fees After Markup',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('totalBar', {
+          columnHelper.accessor('subTotal', {
             header: 'Total Bar After Markup',
             cell: (props) => formatTableNumber(props.getValue())
           }),
