@@ -29,7 +29,8 @@ const VoidReport = () => {
   };
 
   //download excel/CSV file handler
-  const { downloadExcelCSVFile, isFileDownloading } = useDownloadExcelCSVFileForFlight();
+  const { downloadExcelCSVFile, isFileDownloading } =
+    useDownloadExcelCSVFileForFlight();
   const reportDownloadHandler = (downloadType, apiUrl) => {
     downloadExcelCSVFile({
       apiEndpoint: `/api/Report/GetVoidReportExport?Type=${downloadType}&${apiUrl}`,
@@ -319,3 +320,4 @@ const VoidReport = () => {
 };
 
 export default VoidReport;
+
