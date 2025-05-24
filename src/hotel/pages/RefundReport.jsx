@@ -285,7 +285,7 @@ const RefundReport = () => {
           columnHelper.accessor('checkOutDate', {
             header: 'Check Out Date'
           }),
-          columnHelper.accessor('noOfRoom', {
+          columnHelper.accessor('noOfRooms', {
             header: 'No of Rooms',
             cell: (props) => {
               const roomList = props.getValue();
@@ -303,11 +303,11 @@ const RefundReport = () => {
               }
             }
           }),
-          columnHelper.accessor('roomName', {
+          columnHelper.accessor('roomNames', {
             header: 'Room Name (Room Type)',
             cell: (props) => renderArrayAsLines(props.getValue())
           }),
-          columnHelper.accessor('ratePlanName', {
+          columnHelper.accessor('ratePlanNames', {
             header: 'Rate Plan Name',
             cell: (props) => renderArrayAsLines(props.getValue())
           }),
