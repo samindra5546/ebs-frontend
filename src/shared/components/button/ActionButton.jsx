@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 
 const ACTION_BTN_INIT_DATA = {
@@ -87,6 +87,8 @@ const ActionButton = ({
   btnClass = '',
   disabled = false
 }) => {
+  const [showTooltip, setShowTooltip] = useState(false);
+
   if (!type) return <button className="btn btn-primary">Select type</button>;
   const btnData = new Map(Object.entries(ACTION_BTN_INIT_DATA));
 
@@ -100,10 +102,20 @@ const ActionButton = ({
       });
     }
   }, []);
+
+  const handleWheel = () => {
+    if (showTooltip) setShowTooltip(false);
+  };
+
   return (
-    <div className="d-flex gap-1 justify-content-center" onClick={onCLick}>
+    <div
+      className="d-flex gap-1 justify-content-center"
+      onClick={onCLick}
+      onWheel={handleWheel}>
       <OverlayTrigger
         placement="top"
+        show={showTooltip}
+        onToggle={setShowTooltip}
         overlay={
           <Tooltip placement="top" className="in" id="tooltip-top">
             {label || data?.label}
