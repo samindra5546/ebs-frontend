@@ -16,6 +16,7 @@ import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTable
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import copyToClipboard from '../helpers/copyToClipboard';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
 import { imageDimensionChecker } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
@@ -193,6 +194,24 @@ const LoyaltyCategories = () => {
     { field: 'maximumRedemptionPoint' },
     {
       field: 'expiryDays'
+    },
+    {
+      field: 'blogResourcePath',
+      renderCell: ({ value }) => {
+        return value ? (
+          <div className="d-flex gap-2 align-items-center">
+            <span>{value ? value?.slice(0, 12) + '...' : 'N/A'}</span>
+            <button
+              title="Click to copy"
+              onClick={() => copyToClipboard(value)}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fa-solid fa-copy"></i>
+            </button>
+          </div>
+        ) : (
+          <span>N/A</span>
+        );
+      }
     },
     {
       field: 'logoFileNameURL',
