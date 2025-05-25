@@ -213,8 +213,30 @@ const VoucherTypeParticularMapCreate = () => {
   ]);
 
   const transactionDataTransform = (data) => {
+    if (!Array.isArray(data)) return [];
+
+    const debitItems = [];
+    const creditItems = [];
+    for (const item of data) {
+      if (item?.isDebit) {
+        debitItems.push(item);
+      } else {
+        creditItems.push(item);
+      }
+    }
+
+    const sortByVoucherCode = (a, b) =>
+      (a?.voucherParticularCode || '')?.localeCompare(
+        b?.voucherParticularCode || ''
+      );
+
+    const orderedDebitItems = debitItems?.sort(sortByVoucherCode);
+    const orderedCreditItems = creditItems?.sort(sortByVoucherCode);
+
+    const orderedData = [...orderedDebitItems, ...orderedCreditItems];
+
     return (
-      data?.map((item) => {
+      orderedData?.map((item) => {
         const isDebitAmount = item?.isDebit;
         // ||item?.postingKeyName?.toLowerCase()?.includes('debit');
 
