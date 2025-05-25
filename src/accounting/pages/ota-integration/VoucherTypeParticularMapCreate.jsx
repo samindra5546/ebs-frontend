@@ -226,8 +226,8 @@ const VoucherTypeParticularMapCreate = () => {
     }
 
     const sortByVoucherCode = (a, b) =>
-      (a?.voucherParticularCode || '')?.localeCompare(
-        b?.voucherParticularCode || ''
+      (a?.voucherParticularName || '')?.localeCompare(
+        b?.voucherParticularName || ''
       );
 
     const orderedDebitItems = debitItems?.sort(sortByVoucherCode);
