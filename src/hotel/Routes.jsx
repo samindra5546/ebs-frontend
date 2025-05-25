@@ -134,7 +134,7 @@ const HotelRoutes = [
     element: <VoidReport />
   },
   {
-    path: '/dashboard',
+    path: '/hotel-overview',
     element: <DashboardPage />
   },
   {
