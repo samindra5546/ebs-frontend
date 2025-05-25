@@ -27,6 +27,10 @@ import { handleOnErrorValidationMessage } from '../helpers/validationMessageHand
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
+const GENERIC = 1;
+
+const ALL_USERS = 1;
+
 const Coupon = () => {
   // coupon id setup
   const [couponId, setCouponId] = useState(null);
@@ -326,6 +330,9 @@ const Coupon = () => {
       clearErrors('discountType');
       setValue('discountType', 'F');
       setValue('discountValue', 0);
+    } else {
+      setValue('discountType', couponForUpdate?.discountType);
+      setValue('discountValue', couponForUpdate?.discountValue);
     }
   }, [watch('isDynamicConfigurationEnabled')]);
 
@@ -368,7 +375,15 @@ const Coupon = () => {
     });
 
   useEffect(() => {
-    watch('couponType') === 1 && setValue('targetedUser', 1);
+    if (watch('couponType') === GENERIC) {
+      setValue('targetedUser', ALL_USERS);
+      setValue('couponSpenderCategories', []);
+      setValue('couponLoyaltyCategories', []);
+      setValue('couponOtherPlatforms', []);
+      setValue('couponMobileOperators', []);
+    } else {
+      setValue('targetedUser', []);
+    }
   }, [watch('couponType')]);
 
   const formInputs = [
@@ -385,7 +400,8 @@ const Coupon = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: couponTypes
+        options: couponTypes,
+        readOnly: !!couponId
       }
     },
     {
@@ -394,7 +410,7 @@ const Coupon = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: targetedUsers,
-        readOnly: watch('couponType') === 1
+        readOnly: watch('couponType') === GENERIC
       }
     },
     {
@@ -403,7 +419,8 @@ const Coupon = () => {
       controller: ReactSelectInputController,
       inputProps: {
         isMulti: true,
-        options: spenderCategories
+        options: spenderCategories,
+        readOnly: watch('couponType') === GENERIC
       }
     },
     {
@@ -412,7 +429,8 @@ const Coupon = () => {
       controller: ReactSelectInputController,
       inputProps: {
         isMulti: true,
-        options: loyaltyCategories
+        options: loyaltyCategories,
+        readOnly: watch('couponType') === GENERIC
       }
     },
     {
@@ -582,7 +600,8 @@ const Coupon = () => {
       controller: ReactSelectInputController,
       inputProps: {
         isMulti: true,
-        options: otherPlatformTypes
+        options: otherPlatformTypes,
+        readOnly: watch('couponType') === GENERIC
       }
     },
     {
@@ -591,7 +610,8 @@ const Coupon = () => {
       controller: ReactSelectInputController,
       inputProps: {
         isMulti: true,
-        options: mobileOperators
+        options: mobileOperators,
+        readOnly: watch('couponType') === GENERIC
       }
     },
     {

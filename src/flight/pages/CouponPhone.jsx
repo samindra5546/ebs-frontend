@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
@@ -66,12 +66,13 @@ const CouponPhone = () => {
   const formInputs = [
     {
       name: 'phone',
-      required: true
+      required: true,
+      inputProps: { type: 'number' }
     }
   ];
 
   const { mutate: deleteMutate } = useFlightDelete({
-    endpoint: '/api/CouponPhone/Delete',
+    endpoint: `/api/CouponPhone/Delete/${couponId}`,
     onSuccess: () => {
       refetch();
     }

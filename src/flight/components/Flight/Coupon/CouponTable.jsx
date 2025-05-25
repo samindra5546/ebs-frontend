@@ -1,5 +1,5 @@
 import { BsEnvelopePlusFill, BsFillTelephonePlusFill } from 'react-icons/bs';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
 import { FlightComponentCode } from '../../../../constants/PermissionComponentCode';
@@ -10,6 +10,8 @@ import useFlightDelete from '../../../hooks/useFlightDelete';
 import CustomTable from '../../Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 
+const GENERIC = 1;
+
 const CouponTable = ({
   data,
   dataLoading,
@@ -19,6 +21,8 @@ const CouponTable = ({
   couponId: couponIdFromParent,
   setCouponId: setCouponIdFromParent
 }) => {
+  const navigate = useNavigate();
+
   // coupon Delete mutation
   const { mutate: deleteMutate } = useFlightDelete({
     endpoint: '/api/Coupon/Delete',
@@ -159,27 +163,37 @@ const CouponTable = ({
       headerClasses: 'text-center sticky-col-right w-5',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
+        const isPhoneOrMailExist = !row?.hasPhone && !row?.hasEmail;
+        const isOnlyPhone = row?.hasPhone && !row?.hasEmail;
+        const isOnlyEmail = row?.hasEmail && !row?.hasPhone;
+
         return (
           <div className="d-flex gap-1 justify-content-center">
             <PermissionWrapper
               componentCode={FlightComponentCode?.CouponPhoneView}>
-              <Link to={`/coupon/${row?.id}/phone-number`}>
-                <button
-                  className="btn btn-info shadow btn-xs sharp me-1"
-                  title="Add Phone Numbers">
-                  <BsFillTelephonePlusFill />
-                </button>
-              </Link>
+              <button
+                className="btn btn-info shadow btn-xs sharp me-1"
+                title="Add Phone Numbers"
+                onClick={() => navigate(`/coupon/${row?.id}/phone-number`)}
+                disabled={
+                  row?.couponType === GENERIC ||
+                  (!isPhoneOrMailExist && isOnlyEmail)
+                }>
+                <BsFillTelephonePlusFill />
+              </button>
             </PermissionWrapper>
             <PermissionWrapper
               componentCode={FlightComponentCode?.CouponEmailView}>
-              <Link to={`/coupon/${row?.id}/email`}>
-                <button
-                  className="btn btn-warning shadow btn-xs sharp me-1"
-                  title="Add Emails">
-                  <BsEnvelopePlusFill />
-                </button>
-              </Link>
+              <button
+                className="btn btn-warning shadow btn-xs sharp me-1"
+                title="Add Emails"
+                onClick={() => navigate(`/coupon/${row?.id}/email`)}
+                disabled={
+                  row?.couponType === GENERIC ||
+                  (!isPhoneOrMailExist && isOnlyPhone)
+                }>
+                <BsEnvelopePlusFill />
+              </button>
             </PermissionWrapper>
             <PermissionWrapper
               componentCode={FlightComponentCode?.CouponDynamicConfiguration}>
