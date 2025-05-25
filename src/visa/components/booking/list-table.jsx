@@ -184,22 +184,26 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
     accessorFn: (data) =>
       `${dateFormatter(data?.requestDate)} ${dateFormatter(data?.bookingDate)}`,
     cell: ({ row }) => {
+      const { requestDate, bookingDate } = row.original;
+
       return (
         <div>
-          <div>
-            <OverlayTrigger
-              placement="top"
-              overlay={
-                <Tooltip placement="top" className="in" id="tooltip-top">
-                  Request Date
-                </Tooltip>
-              }>
-              <div className="d-flex gap-2 align-items-center justify-content-center">
-                <i className="fa-regular fa-calendar text-secondary"></i>
-                <span>{dateFormatter(row.original.requestDate)}</span>
-              </div>
-            </OverlayTrigger>
-          </div>
+          {requestDate && (
+            <div>
+              <OverlayTrigger
+                placement="top"
+                overlay={
+                  <Tooltip placement="top" className="in" id="tooltip-top">
+                    Request Date
+                  </Tooltip>
+                }>
+                <div className="d-flex gap-2 align-items-center justify-content-center">
+                  <i className="fa-regular fa-calendar text-secondary"></i>
+                  <span>{dateFormatter(requestDate)}</span>
+                </div>
+              </OverlayTrigger>
+            </div>
+          )}
           <div className="mt-2">
             <OverlayTrigger
               placement="top"
@@ -210,7 +214,7 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
               }>
               <div className="d-flex gap-2 align-items-center justify-content-center">
                 <i className="text-secondary fa-solid fa-calendar"></i>
-                <span>{dateFormatter(row.original.bookingDate)}</span>
+                <span>{dateFormatter(bookingDate)}</span>
               </div>
             </OverlayTrigger>
           </div>
