@@ -183,7 +183,7 @@ const RefundReport = () => {
                         <th>Public Net Fare</th>
                         <th>Refunded Price</th>
                         <th>Public Refund Penalty</th>
-                        <th>FirstTrip Service Charge for Refund</th>
+                        <th>US-Bangla Airlines Service Charge for Refund</th>
                         <th> Other Charges for Refund</th>
                         <th>Total Refund Value</th>
                         <th>Refund Type</th>

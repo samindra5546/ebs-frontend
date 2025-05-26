@@ -229,7 +229,7 @@ const Login = () => {
               <span>
                 © Copyright by{' '}
                 <strong className="text-primary">
-                  FirstTrip {new Date().getFullYear()} .
+                  US-Bangla Airlines {new Date().getFullYear()}.
                 </strong>{' '}
                 All rights reserved.
               </span>

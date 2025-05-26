@@ -47,7 +47,7 @@ const OrderForTicketReIssue = ({
             <td></td>
             <td></td>
             <td>
-              <p className="font-w600">FirstTrip Service Charge</p>
+              <p className="font-w600">US-Bangla Airlines Service Charge</p>
 
               {!!orderDetails?.totalEMIFeesAmount && (
                 <p>

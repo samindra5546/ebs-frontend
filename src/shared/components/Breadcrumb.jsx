@@ -37,7 +37,7 @@ export const Breadcrumb = ({ isBack }) => {
       <Helmet>
         <title>{`${submenuName ? submenuName + ' - ' : ''}${
           parentMenu ? parentMenu + ' - ' : ''
-        }FirstTrip - Admin`}</title>
+        }US-Bangla Airlines - Admin`}</title>
       </Helmet>
       <div className="row page-titles mx-0">
         <div className="d-flex justify-content-between align-items-center">

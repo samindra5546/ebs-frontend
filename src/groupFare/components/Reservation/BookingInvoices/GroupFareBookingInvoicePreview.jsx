@@ -4,7 +4,7 @@ import FlightDetailsForGroupFare from '../../../../flight/components/BookingAndT
 import NoticeForGroupFareNGreetTravellers from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForGroupFareNGreetTravellers';
 import OrderDetailsForGroupFare from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForGroupFare';
 import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
-import FirstTripLogoRed from '../../../../images/logo/firsttrip-red-logo.svg';
+import FirstTripLogoRed from '../../../../images/logo/logo-new.svg';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 
 const noticeData = [
@@ -34,7 +34,7 @@ const noticeData = [
     title: 'Booking Conditions',
     contents: [
       'Changes to group fare bookings are subject to availability and may incur additional charges. Cancellation policies vary by airline and may involve penalties.',
-      'Any service or carriage provided is subject to the terms and conditions specified by FirstTrip and the respective service providers. Any deviation from these terms and conditions releases FirstTrip from liability.'
+      'Any service or carriage provided is subject to the terms and conditions specified by US-Bangla Airlines and the respective service providers. Any deviation from these terms and conditions releases US-Bangla Airlines from liability.'
     ]
   }
 ];

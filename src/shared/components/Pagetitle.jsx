@@ -37,7 +37,7 @@ const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
   return (
     <>
       <Helmet>
-        <title>{headerTitle} - FirstTrip - Admin</title>
+        <title>{headerTitle} - US-Bangla Airlines - Admin</title>
       </Helmet>
 
       <div className="row page-titles mx-0">

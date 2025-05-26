@@ -54,7 +54,9 @@ const Header = () => {
         <nav className="navbar navbar-expand">
           <div className="collapse navbar-collapse justify-content-between">
             <div className="header-left">
-              <div className="dashboard_bar text-capitalize">Banani</div>
+              <div className="dashboard_bar">
+                77, Sohrawardi Avenue, Baridhara Diplomatic Zone
+              </div>
             </div>
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center gap-3">

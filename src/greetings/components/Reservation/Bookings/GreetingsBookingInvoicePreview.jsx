@@ -2,7 +2,7 @@ import React, { forwardRef } from 'react';
 import ContactUser from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/ContactUser';
 import NoticeForGroupFareNGreetTravellers from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForGroupFareNGreetTravellers';
 import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
-import FirstTripLogoRed from '../../../../images/logo/firsttrip-red-logo.svg';
+import FirstTripLogoRed from '../../../../images/logo/logo-new.svg';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import OrderDetailsForMeetNGreet from './../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForMeetNGreet';
 
@@ -26,7 +26,7 @@ const noticeData = [
     title: 'Booking Changes',
     contents: [
       'Changes to meet and greet bookings must be made at least 48 hours before the scheduled service time. Late changes may not be accommodated and are subject to availability.',
-      'Any service or carriage provided is subject to the terms and conditions specified by FirstTrip and the respective service providers. Any deviation from these terms and conditions releases FirstTrip from liability.'
+      'Any service or carriage provided is subject to the terms and conditions specified by US-Bangla Airlines and the respective service providers. Any deviation from these terms and conditions releases US-Bangla Airlines from liability.'
     ]
   }
 ];

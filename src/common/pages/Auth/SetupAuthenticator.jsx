@@ -150,8 +150,10 @@ const SetupAuthenticator = () => {
             <div className="col-lg-12 text-center copyright-notice">
               <span>
                 © Copyright by&nbsp;{' '}
-                <strong className="text-primary">FirstTrip 2023</strong>. All
-                rights reserved.
+                <strong className="text-primary">
+                  US-Bangla Airlines {new Date().getFullYear()}
+                </strong>
+                . All rights reserved.
               </span>
             </div>
           </div>
@@ -164,3 +166,4 @@ const SetupAuthenticator = () => {
 };
 
 export default SetupAuthenticator;
+

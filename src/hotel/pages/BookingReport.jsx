@@ -256,7 +256,7 @@ const BookingReport = () => {
       { key: 'totalPaidAmount', header: () => <span>Total Paid Amount</span> },
       { key: 'totalDueAmount', header: () => <span>Total Due Amount</span> },
       { key: 'supplierPenalty', header: () => <span>Supplier Penalty</span> },
-      { key: 'firstTripPenalty', header: () => <span>FirstTrip Penalty</span> },
+      { key: 'firstTripPenalty', header: () => <span>US-Bangla Airlines Penalty</span> },
       { key: 'refundAmount', header: () => <span>Refund Amount</span> },
       {
         key: 'totalRefundedAmount',
