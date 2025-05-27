@@ -85,7 +85,7 @@ const InsuranceRequestTable = ({ data, dataLoading, page, size, refetch }) => {
       field: 'requestBody',
       renderCell: ({ value }) => {
         return value ? (
-          <div className="d-flex gap-2 align-items-center">
+          <div className="d-flex gap-2 align-items-center justify-content-between">
             <span>{value ? value?.slice(0, 12) + '...' : 'N/A'}</span>
             <JsonRequestResponseLogViewer
               logData={value}
@@ -101,7 +101,7 @@ const InsuranceRequestTable = ({ data, dataLoading, page, size, refetch }) => {
       field: 'responseBody',
       renderCell: ({ value }) => {
         return value ? (
-          <div className="d-flex gap-2 align-items-center">
+          <div className="d-flex gap-2 align-items-center justify-content-between">
             <span>{value ? value?.slice(0, 12) + '...' : 'N/A'}</span>
             <JsonRequestResponseLogViewer
               logData={value}
