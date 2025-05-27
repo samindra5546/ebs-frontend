@@ -1,4 +1,5 @@
-import React, { Fragment, useEffect, useRef, useState } from 'react';
+import moment from 'moment';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -38,8 +39,8 @@ import {
 } from './package-booking-form-state';
 import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
+import { TourCurrencyInput } from './tour-small-currency-input.component';
 import { TourSmallInput } from './tour-small-input.component';
-import moment from 'moment';
 
 export const BookingFormBody = ({
   inquiryId,
@@ -89,6 +90,26 @@ export const BookingFormBody = ({
       unregister('activityDuration');
     }
   }, [nonInputVariables?.isPackageActivityBased]);
+
+
+  // PAX Value Calculation 
+  const [paxValue, setPAXValue] = useState({
+    perAdultPrice: 0,
+    perChildPrice: 0,
+    perInfantPrice: 0
+  });
+
+  useEffect(() => {
+    const adultCount = parseInt(nonInputVariables?.noOfAdults);
+    const childCount = parseInt(nonInputVariables?.noOfChilds);
+    const infantCount = parseInt(nonInputVariables?.noOfInfants);
+
+
+    const totalValue = (parseInt(paxValue?.perAdultPrice) * adultCount) + (parseInt(paxValue?.perChildPrice) * childCount) + (parseInt(paxValue?.perInfantPrice) * infantCount);
+
+    setValue('totalPAXPrice', totalValue)
+  }, [paxValue, nonInputVariables?.noOfAdults, nonInputVariables?.noOfChilds, nonInputVariables?.noOfInfants])
+
 
   const [
     tourCode,
@@ -338,7 +359,10 @@ export const BookingFormBody = ({
       totalPaid: getValues('totalPaid'),
       totalDue: getValues('totalDue'),
       childPolicyIds: data?.childPolicies === '' ? null : data?.childPolicies,
-      bookingChildAge: data?.childAges?.map((childAge) => childAge?.age)
+      bookingChildAge: data?.childAges?.map((childAge) => childAge?.age),
+      perAdultPrice: data?.perAdultPrice ?? 0,
+      perChildPrice: data?.perChildPrice ?? 0,
+      perInfantPrice: data?.perInfantPrice ?? 0
     };
 
     if (nonInputVariables?.isPackageActivityBased) {
@@ -722,6 +746,7 @@ export const BookingFormBody = ({
     }
   }, [bookingDate, journeyDate]);
 
+
   return (
     <form onSubmit={onSubmit} noValidate>
       <div className="card">
@@ -1086,15 +1111,12 @@ export const BookingFormBody = ({
                         setTravelerAddPanelOpenStatus((prev) => !prev);
                       }}>
                       <span>
-                        {`${nonInputVariables?.noOfAdults} Adult${
-                          nonInputVariables?.noOfAdults > 1 ? 's' : ''
-                        }`}
-                        {` ${nonInputVariables?.noOfChilds} Child${
-                          nonInputVariables?.noOfChilds > 1 ? 'ren ' : ' '
-                        }`}
-                        {`${nonInputVariables?.noOfInfants} Infant${
-                          nonInputVariables?.noOfInfants > 1 ? 's' : ''
-                        }`}
+                        {`${nonInputVariables?.noOfAdults} Adult${nonInputVariables?.noOfAdults > 1 ? 's' : ''
+                          }`}
+                        {` ${nonInputVariables?.noOfChilds} Child${nonInputVariables?.noOfChilds > 1 ? 'ren ' : ' '
+                          }`}
+                        {`${nonInputVariables?.noOfInfants} Infant${nonInputVariables?.noOfInfants > 1 ? 's' : ''
+                          }`}
                       </span>
                       <i className="fa-solid fa-chevron-down"></i>
                     </div>
@@ -1127,24 +1149,41 @@ export const BookingFormBody = ({
                     {travelerAddPanelOpenStatus && (
                       <div className="form-validation mt-4">
                         <div className="row fs-5">
-                          <div className="col-xl-12 d-flex justify-content-between">
-                            <label>Adult (12 years and above)</label>
-                            <TourSmallCounter
-                              setNonInputVariables={setNonInputVariables}
-                              nonInputVariables={nonInputVariables}
-                              itemToModify="noOfAdults"
-                              onButtonClick={() => {
-                                !showZeroTravelerError &&
-                                  setTimeout(() => {
-                                    setShowZeroTravelerError(true);
-                                  }, 500);
+                          {/* Adult  */}
+                          <div className="col-xl-12 pe-0 row justify-content-between align-items-center">
+                            <label className='col-5'>Adult (12 years and above)</label>
+                            <div className="col-3">
+                              <TourSmallCounter
+                                setNonInputVariables={setNonInputVariables}
+                                nonInputVariables={nonInputVariables}
+                                itemToModify="noOfAdults"
+                                onButtonClick={() => {
+                                  !showZeroTravelerError &&
+                                    setTimeout(() => {
+                                      setShowZeroTravelerError(true);
+                                    }, 500);
+                                }}
+                              />
+                            </div>
+                            {/* working  */}
+                            <TourCurrencyInput
+                              className='col-4 ml-auto p-0 d-flex justify-content-end '
+                              name="perAdultPrice"
+                              currency="BDT"
+                              register={register}
+                              onChange={(e) => {
+                                setPAXValue({ ...paxValue, perAdultPrice: e?.target?.value })
+                                setValue('perAdultPrice', e?.target?.value)
                               }}
+                              errors={errors}
                             />
-                          </div>
 
-                          <div className="col-xl-12">
-                            <div className="d-flex justify-content-between mt-2">
-                              <label>Child (2 years - under 12 years)</label>
+                          </div>
+                          {/* Children  */}
+                          <div className="col-xl-12 pe-0 row justify-content-between align-items-center">
+
+                            <label className="col-5">Child (2 years - under 12 years)</label>
+                            <div className="col-3">
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1168,6 +1207,20 @@ export const BookingFormBody = ({
                                 }}
                               />
                             </div>
+                            {
+                              nonInputVariables?.noOfAdults > 0 ? <TourCurrencyInput
+                                className='col-4 ml-auto p-0 d-flex justify-content-end'
+                                name="perChildPrice"
+                                currency="BDT"
+                                register={register}
+                                onChange={(e) => {
+                                  setPAXValue({ ...paxValue, perChildPrice: e?.target?.value })
+                                  setValue('perChildPrice', e?.target?.value)
+                                }}
+                                errors={errors}
+                              /> : null
+                            }
+
                           </div>
 
                           <div className="col-xl-12">
@@ -1195,11 +1248,10 @@ export const BookingFormBody = ({
                                           })
                                         )}
                                         placeholderFn={() => {
-                                          return `Child ${
-                                            index + 1 > 0 && index + 1 < 10
-                                              ? `0${index + 1}`
-                                              : index + 1
-                                          }`;
+                                          return `Child ${index + 1 > 0 && index + 1 < 10
+                                            ? `0${index + 1}`
+                                            : index + 1
+                                            }`;
                                         }}
                                         fieldName="childAges"
                                         indexNumber={index}
@@ -1216,9 +1268,10 @@ export const BookingFormBody = ({
                             </div>
                           </div>
 
-                          <div className="col-xl-12">
-                            <div className="d-flex justify-content-between mt-2">
-                              <label>Infant (Below 2 years)</label>
+                          {/* Infant  */}
+                          <div className="col-xl-12 pe-0 row justify-content-between align-items-center">
+                            <label className="col-5">Infant (Below 2 years)</label>
+                            <div className="col-3">
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1231,6 +1284,31 @@ export const BookingFormBody = ({
                                 }}
                               />
                             </div>
+                            {/* {nonInputVariables?.noOfInfants ? */}
+                            <TourCurrencyInput
+                              className='col-4 ml-auto p-0  justify-content-end'
+                              name="perInfantPrice"
+                              currency="BDT"
+                              onChange={(e) => {
+                                setPAXValue({ ...paxValue, perInfantPrice: e?.target?.value })
+                                setValue('perInfantPrice', e?.target?.value)
+                              }}
+                              register={register}
+                              errors={errors}
+                            />
+                            {/* : null
+                            } */}
+                          </div>
+                          <hr className="" />
+                          <div className="col-xl-12 pe-0 row justify-content-end align-items-center">
+                            <label className="col-3 text-end">Sub Total</label>
+                            <TourCurrencyInput
+                              className='col-4 ml-auto p-0 d-flex justify-content-end'
+                              name="totalPAXPrice"
+                              isDisabled
+                              currency="BDT"
+                              register={register}
+                              errors={errors} />
                           </div>
                         </div>
                       </div>
@@ -1243,6 +1321,7 @@ export const BookingFormBody = ({
         </div>
       </div>
 
+      {/* Traeller Information  */}
       <div
         className="card overflow-hidden"
         style={{
@@ -1355,9 +1434,9 @@ export const BookingFormBody = ({
         </div>
       </div>
 
+      {/* Booking Policy  */}
       <div className="card">
         <AppCardHeader title="Booking Policy" />
-
         <div className="card-body">
           <div className="form-validation">
             <div className="row">
@@ -1408,9 +1487,9 @@ export const BookingFormBody = ({
         </div>
       </div>
 
+      {/* Payment Details  */}
       <div className="card">
         <AppCardHeader title="Payment Details" />
-
         <div className="card-body">
           <div className="form-validation">
             <div className="row">
@@ -1517,13 +1596,12 @@ export const BookingFormBody = ({
                                     value={1}
                                   />
                                   <label
-                                    className={`mb-0 ${
-                                      parseInt(
-                                        getValues('currentMarkupType')
-                                      ) === 1
-                                        ? 'fw-bold'
-                                        : ''
-                                    }`}
+                                    className={`mb-0 ${parseInt(
+                                      getValues('currentMarkupType')
+                                    ) === 1
+                                      ? 'fw-bold'
+                                      : ''
+                                      }`}
                                     style={
                                       parseInt(
                                         getValues('currentMarkupType')
@@ -1555,13 +1633,12 @@ export const BookingFormBody = ({
                                     value={2}
                                   />
                                   <label
-                                    className={`mb-0 ${
-                                      parseInt(
-                                        getValues('currentMarkupType')
-                                      ) === 2
-                                        ? 'fw-bold'
-                                        : ''
-                                    }`}
+                                    className={`mb-0 ${parseInt(
+                                      getValues('currentMarkupType')
+                                    ) === 2
+                                      ? 'fw-bold'
+                                      : ''
+                                      }`}
                                     style={
                                       parseInt(
                                         getValues('currentMarkupType')
@@ -1647,11 +1724,10 @@ export const BookingFormBody = ({
                                     value={1}
                                   />
                                   <label
-                                    className={`mb-0 ${
-                                      parseInt(getValues('discountType')) === 1
-                                        ? 'fw-bold'
-                                        : ''
-                                    }`}
+                                    className={`mb-0 ${parseInt(getValues('discountType')) === 1
+                                      ? 'fw-bold'
+                                      : ''
+                                      }`}
                                     style={
                                       parseInt(getValues('discountType')) === 1
                                         ? { color: '#000' }
@@ -1679,11 +1755,10 @@ export const BookingFormBody = ({
                                     value={2}
                                   />
                                   <label
-                                    className={`mb-0 ${
-                                      parseInt(getValues('discountType')) === 2
-                                        ? 'fw-bold'
-                                        : ''
-                                    }`}
+                                    className={`mb-0 ${parseInt(getValues('discountType')) === 2
+                                      ? 'fw-bold'
+                                      : ''
+                                      }`}
                                     style={
                                       parseInt(getValues('discountType')) === 2
                                         ? { color: '#000' }

@@ -313,6 +313,65 @@ export function getPackageBookingFormSchema() {
       //   })
       //   .notRequired(),
 
+      // PAX validation 
+      perAdultPrice: yup
+        .number()
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Invalid Data')
+        .positive('Please input more than zero')
+        // .test(maxGlobalNumberOfDigitsTest)
+        // .test(maxTwoDecimalPointsTest)
+        .test({
+          name: 'Max global digits test',
+          message: 'Must be less than 10000000',
+          test: (value) =>
+            isNumber(value) ? maxGlobalNumberOfDigitsRegex.test(value) : true
+        })
+        .test({
+          name: 'Max global digits test',
+          message: 'Must not exceed two fraction digits',
+          test: (value) =>
+            isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+        }),
+      perChildPrice: yup
+        .number()
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Invalid Data')
+        .positive('Please input more than zero')
+        // .test(maxGlobalNumberOfDigitsTest)
+        // .test(maxTwoDecimalPointsTest)
+        .test({
+          name: 'Max global digits test',
+          message: 'Must be less than 10000000',
+          test: (value) =>
+            isNumber(value) ? maxGlobalNumberOfDigitsRegex.test(value) : true
+        })
+        .test({
+          name: 'Max global digits test',
+          message: 'Must not exceed two fraction digits',
+          test: (value) =>
+            isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+        }),
+      perInfantPrice: yup
+        .number()
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Invalid Data')
+        .positive('Please input more than zero')
+        // .test(maxGlobalNumberOfDigitsTest)
+        // .test(maxTwoDecimalPointsTest)
+        .test({
+          name: 'Max global digits test',
+          message: 'Must be less than 10000000',
+          test: (value) =>
+            isNumber(value) ? maxGlobalNumberOfDigitsRegex.test(value) : true
+        })
+        .test({
+          name: 'Max global digits test',
+          message: 'Must not exceed two fraction digits',
+          test: (value) =>
+            isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+        }),
+
       // travelers information
       travelerInformation: travelerSchema,
       childAges: yup.array().of(
@@ -630,4 +689,7 @@ export function setPackageBookingForm(
         : 1
     );
   }
+  setValue('perAdultPrice', data?.perAdultPrice)
+  setValue('perChildPrice', data?.perChildPrice)
+  setValue('perInfantPrice', data?.perInfantPrice)
 }
