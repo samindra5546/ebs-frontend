@@ -1,6 +1,3 @@
-@use 'sass:meta';
-@use 'sass:list';
-
 // stylelint-disable property-disallowed-list
 // Single side border-radius
 
@@ -8,10 +5,10 @@
 @function valid-radius($radius) {
   $return: ();
   @each $value in $radius {
-    @if meta.type-of($value) == number {
-      $return: list.append($return, max($value, 0));
+    @if type-of($value) == number {
+      $return: append($return, max($value, 0));
     } @else {
-      $return: list.append($return, $value);
+      $return: append($return, $value);
     }
   }
   @return $return;
@@ -20,7 +17,8 @@
 @mixin border-radius($radius: $border-radius, $fallback-border-radius: false) {
   @if $enable-rounded {
     border-radius: valid-radius($radius);
-  } @else if $fallback-border-radius != false {
+  }
+  @else if $fallback-border-radius != false {
     border-radius: $fallback-border-radius;
   }
 }
