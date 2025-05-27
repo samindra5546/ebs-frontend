@@ -785,8 +785,7 @@ table.dataTable.display tbody td {
   .table {
     thead tr th:last-child,
     tbody tr td:last-child {
-      position: unset;
-      left: auto;
+      right: unset;
     }
   }
 }

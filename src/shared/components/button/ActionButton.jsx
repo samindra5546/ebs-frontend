@@ -71,6 +71,11 @@ const ACTION_BTN_INIT_DATA = {
     label: 'View Booking Cycle',
     iconClass: 'fas fa-list-alt',
     btnClass: 'btn-info'
+  },
+  void: {
+    label: 'Void',
+    iconClass: 'fas fa-crosshairs',
+    btnClass: 'btn-warning text-black'
   }
 };
 
