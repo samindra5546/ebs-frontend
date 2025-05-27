@@ -403,7 +403,7 @@ function CreateVoucherReviewPost({
             <button
               type="button"
               onClick={() => printPDF(docDef, 'Voucher Details')}
-              className={`btn btn-success shadow sharp`}
+              className={`btn btn-primary shadow sharp`}
               // disabled={isLoading}
             >
               <BsFiletypePdf className="fs-3" />

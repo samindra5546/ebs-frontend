@@ -572,7 +572,7 @@ const TransactionReports = () => {
                             )
                           // printPDF(docDef, LEDGER_TXT)
                         }
-                        className={`btn btn-success shadow sharp me-1`}
+                        className={`btn btn-primary shadow sharp me-1`}
                         disabled={!data?.data?.length > 0}>
                         <BsFiletypePdf className="fs-3" />
                       </button>

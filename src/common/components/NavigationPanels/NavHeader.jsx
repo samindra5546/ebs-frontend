@@ -32,7 +32,7 @@ const NavHeader = () => {
         <img
           src={!toggle ? logo1 : logo2}
           className={
-            !toggle ? `width-180 img-fluid mt-4` : `width-40 img-fluid`
+            !toggle ? `width-180 img-fluid mt-4` : `width-80 img-fluid mt-4`
           }
           alt=""
           style={{ transitionDuration: '0.8s' }}
@@ -56,15 +56,15 @@ const NavHeader = () => {
             viewBox="0 0 26 26"
             fill="none"
             xmlns="http://www.w3.org/2000/svg">
-            <rect x="22" y="11" width="4" height="4" rx="2" fill="#2A353A" />
-            <rect x="11" width="4" height="4" rx="2" fill="#2A353A" />
-            <rect x="22" width="4" height="4" rx="2" fill="#2A353A" />
-            <rect x="11" y="11" width="4" height="4" rx="2" fill="#2A353A" />
-            <rect x="11" y="22" width="4" height="4" rx="2" fill="#2A353A" />
-            <rect width="4" height="4" rx="2" fill="#2A353A" />
-            <rect y="11" width="4" height="4" rx="2" fill="#2A353A" />
-            <rect x="22" y="22" width="4" height="4" rx="2" fill="#2A353A" />
-            <rect y="22" width="4" height="4" rx="2" fill="#2A353A" />
+            <rect x="22" y="11" width="4" height="4" rx="2" fill="var(--primary)" />
+            <rect x="11" width="4" height="4" rx="2" fill="var(--primary)" />
+            <rect x="22" width="4" height="4" rx="2" fill="var(--primary)" />
+            <rect x="11" y="11" width="4" height="4" rx="2" fill="var(--primary)" />
+            <rect x="11" y="22" width="4" height="4" rx="2" fill="var(--primary)" />
+            <rect width="4" height="4" rx="2" fill="var(--primary)" />
+            <rect y="11" width="4" height="4" rx="2" fill="var(--primary)" />
+            <rect x="22" y="22" width="4" height="4" rx="2" fill="var(--primary)" />
+            <rect y="22" width="4" height="4" rx="2" fill="var(--primary)" />
           </svg>
         </div>
       </button>

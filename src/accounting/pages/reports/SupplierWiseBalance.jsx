@@ -570,7 +570,7 @@ const SupplierWiseBalance = () => {
                       <CommonTooltip text={'PDF'}>
                         <button
                           onClick={() => printPDF(docDef, titleText)}
-                          className={`btn btn-success shadow sharp me-1`}
+                          className={`btn btn-primary shadow sharp me-1`}
                           disabled={dataLoading}>
                           <BsFiletypePdf className="fs-3" />
                         </button>

@@ -462,7 +462,7 @@ function RequisitionDashboard() {
           `Requisition Details_${item.requisitionCode ?? ''}`
         );
       },
-      bgColor: 'btn-success',
+      bgColor: 'btn-primary',
       tooltip: 'PDF',
       isShow: () => true,
       componentCode: RequisitionComponentCode.ViewRequisition

@@ -33,7 +33,7 @@
     font-weight: 600;
     color: var(--secondary);
     @include respond('tab-land') {
-      font-size: 2.125rem;
+      font-size: 1rem;
     }
     @include respond('phone-land') {
       display: none;
