@@ -1148,11 +1148,11 @@ export const BookingFormBody = ({
 
                     {travelerAddPanelOpenStatus && (
                       <div className="form-validation mt-4">
-                        <div className="row fs-5">
+                        <div className="row fs-5 gy-3">
                           {/* Adult  */}
                           <div className="col-xl-12 pe-0 row justify-content-between align-items-center">
                             <label className='col-5'>Adult (12 years and above)</label>
-                            <div className="col-3 d-flex justify-content-start">
+                            <div className="col-3 d-flex align-items-center justify-content-start">
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1165,24 +1165,24 @@ export const BookingFormBody = ({
                                 }}
                               />
                             </div>
-                            {/* working  */}
-                            <TourCurrencyInput
-                              className='col-4 ml-auto p-0 d-flex justify-content-end '
-                              name="perAdultPrice"
-                              currency="BDT"
-                              register={register}
-                              onChange={(e) => {
-                                setValue('perAdultPrice', e?.target?.value)
-                              }}
-                              errors={errors}
-                            />
-
+                            <div className="col-4 ml-auto p-0 d-flex justify-content-end">
+                              <TourCurrencyInput
+                                className='w-100 p-0 '
+                                name="perAdultPrice"
+                                currency="BDT"
+                                register={register}
+                                onChange={(e) => {
+                                  setValue('perAdultPrice', e?.target?.value)
+                                }}
+                                errors={errors}
+                              />
+                            </div>
                           </div>
                           {/* Children  */}
                           <div className="col-xl-12 pe-0 row justify-content-between align-items-center">
 
                             <label className="col-5">Child (2 years - under 12 years)</label>
-                            <div className="col-3 d-flex justify-content-start">
+                            <div className="col-3 d-flex justify-content-start align-items-center">
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1206,70 +1206,71 @@ export const BookingFormBody = ({
                                 }}
                               />
                             </div>
-                            {
-                              nonInputVariables?.noOfAdults > 0 ? <TourCurrencyInput
-                                className='col-4 ml-auto p-0 d-flex justify-content-end'
-                                name="perChildPrice"
-                                currency="BDT"
-                                register={register}
-                                onChange={(e) => {
-                                  setValue('perChildPrice', e?.target?.value)
-                                }}
-                                errors={errors}
-                              /> : null
-                            }
-
+                            <div className="col-4 ml-auto p-0 d-flex justify-content-end">
+                              {
+                                nonInputVariables?.noOfChilds > 0 ?
+                                  <TourCurrencyInput
+                                    className='w-100 p-0'
+                                    name="perChildPrice"
+                                    currency="BDT"
+                                    register={register}
+                                    onChange={(e) => {
+                                      setValue('perChildPrice', e?.target?.value)
+                                    }}
+                                    errors={errors}
+                                  /> : null
+                              }
+                            </div>
                           </div>
-
-                          <div className="col-xl-12">
-                            {nonInputVariables?.noOfChilds > 0 && (
+                          {nonInputVariables?.noOfChilds > 0 ? (
+                            <div className="col-xl-12">
                               <p
                                 className="font-weight-light"
                                 style={{ fontSize: '14px' }}>
                                 Select age of child
                               </p>
-                            )}
-                            <div className="row gy-3 mb-3">
-                              {childAges.map((child, index) => {
-                                return (
-                                  <div
-                                    key={index}
-                                    className="col-6 col-sm-6 col-md-4">
+                              <div className="row gy-3 mb-3">
+                                {childAges.map((child, index) => {
+                                  return (
                                     <div
-                                      className="mx-auto"
-                                      style={{ width: 'fit-content' }}>
-                                      <TourDialpadStyleSelect
-                                        items={childAgesList?.map(
-                                          (childAge) => ({
-                                            label: childAge?.age,
-                                            value: childAge?.age
-                                          })
-                                        )}
-                                        placeholderFn={() => {
-                                          return `Child ${index + 1 > 0 && index + 1 < 10
-                                            ? `0${index + 1}`
-                                            : index + 1
-                                            }`;
-                                        }}
-                                        fieldName="childAges"
-                                        indexNumber={index}
-                                        propertyName="age"
-                                        setValue={setValue}
-                                        getValues={getValues}
-                                        register={register}
-                                        errors={errors}
-                                      />
+                                      key={index}
+                                      className="col-6 col-sm-6 col-md-4">
+                                      <div
+                                        className="mx-auto"
+                                        style={{ width: 'fit-content' }}>
+                                        <TourDialpadStyleSelect
+                                          items={childAgesList?.map(
+                                            (childAge) => ({
+                                              label: childAge?.age,
+                                              value: childAge?.age
+                                            })
+                                          )}
+                                          placeholderFn={() => {
+                                            return `Child ${index + 1 > 0 && index + 1 < 10
+                                              ? `0${index + 1}`
+                                              : index + 1
+                                              }`;
+                                          }}
+                                          fieldName="childAges"
+                                          indexNumber={index}
+                                          propertyName="age"
+                                          setValue={setValue}
+                                          getValues={getValues}
+                                          register={register}
+                                          errors={errors}
+                                        />
+                                      </div>
                                     </div>
-                                  </div>
-                                );
-                              })}
+                                  );
+                                })}
+                              </div>
                             </div>
-                          </div>
+                          ) : null}
 
                           {/* Infant  */}
                           <div className="col-xl-12 pe-0 row justify-content-between align-items-center">
                             <label className="col-5">Infant (Below 2 years)</label>
-                            <div className="col-3 d-flex justify-content-start">
+                            <div className="col-3 d-flex justify-content-start align-items-center">
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1282,19 +1283,21 @@ export const BookingFormBody = ({
                                 }}
                               />
                             </div>
-                            {/* {nonInputVariables?.noOfInfants ? */}
-                            <TourCurrencyInput
-                              className='col-4 ml-auto p-0  justify-content-end'
-                              name="perInfantPrice"
-                              currency="BDT"
-                              onChange={(e) => {
-                                setValue('perInfantPrice', e?.target?.value)
-                              }}
-                              register={register}
-                              errors={errors}
-                            />
-                            {/* : null
-                            } */}
+                            <div className="col-4 ml-auto p-0 d-flex justify-content-end">
+                              {nonInputVariables?.noOfInfants ?
+                                <TourCurrencyInput
+                                  className='w-100 p-0'
+                                  name="perInfantPrice"
+                                  currency="BDT"
+                                  onChange={(e) => {
+                                    setValue('perInfantPrice', e?.target?.value)
+                                  }}
+                                  register={register}
+                                  errors={errors}
+                                />
+                                : null
+                              }
+                            </div>
                           </div>
                           <hr className="" />
                           <div className="col-xl-12 pe-0 row justify-content-end align-items-center">
