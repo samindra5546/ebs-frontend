@@ -247,8 +247,8 @@ export function getPackageBookingFormSchema() {
             ? true
             : value < today
               ? context.createError({
-                  message: 'Journey date can not be any previous date'
-                })
+                message: 'Journey date can not be any previous date'
+              })
               : true
         )
         // .min(today, 'Journey date can not be any previous date')
@@ -507,7 +507,7 @@ export function getChildAgesArray(formControl) {
 }
 
 // For now, this function does not clear the package code dropdown
-export function resetTourPackageFormFields(resetField = () => {}) {
+export function resetTourPackageFormFields(resetField = () => { }) {
   const fieldsToReset = [
     'tourLocation',
     'inquiryLocation',
@@ -533,9 +533,9 @@ export function resetTourPackageFormFields(resetField = () => {}) {
 
 export function setTourPackageFormSection(
   data,
-  setValue = () => {},
+  setValue = () => { },
   locations = [],
-  trigger = () => {}
+  trigger = () => { }
 ) {
   setValue('isHajjUmrah', data?.isHajjUmrahPackage ? true : false);
 
@@ -597,9 +597,22 @@ export function setTourPackageFormSection(
   trigger && trigger(fieldsToReValidate);
 }
 
+const getTotalPAXValue = (data) => {
+  const adultCount = data?.noOfAdults;
+  const childCouunt = data?.noOfChilds;
+  const infantCount = data?.noOfInfants;
+
+  const perAdultPrice = parseInt(data?.perAdultPrice);
+  const perChildPrice = parseInt(data?.perChildPrice);
+  const perInfantPrice = parseInt(data?.perInfantPrice);
+
+  const totalAmount = (adultCount * perAdultPrice) + (childCouunt * perChildPrice) + (infantCount * perInfantPrice);
+  return totalAmount;
+}
+
 export function setPackageBookingForm(
   data,
-  setValue = () => {},
+  setValue = () => { },
   locations = []
 ) {
   // booking customer info
@@ -692,4 +705,6 @@ export function setPackageBookingForm(
   setValue('perAdultPrice', data?.perAdultPrice)
   setValue('perChildPrice', data?.perChildPrice)
   setValue('perInfantPrice', data?.perInfantPrice)
+
+  setValue('totalPAXPrice', getTotalPAXValue(data))
 }

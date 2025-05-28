@@ -93,22 +93,22 @@ export const BookingFormBody = ({
 
 
   // PAX Value Calculation 
-  const [paxValue, setPAXValue] = useState({
-    perAdultPrice: 0,
-    perChildPrice: 0,
-    perInfantPrice: 0
+  const [adult, child, infant] = useWatch({
+    control,
+    name: ['perAdultPrice', 'perChildPrice', 'perInfantPrice'],
   });
 
   useEffect(() => {
-    const adultCount = parseInt(nonInputVariables?.noOfAdults);
-    const childCount = parseInt(nonInputVariables?.noOfChilds);
-    const infantCount = parseInt(nonInputVariables?.noOfInfants);
+    const adultCount = nonInputVariables?.noOfAdults;
+    const childCount = nonInputVariables?.noOfChilds
+    const inFantCount = nonInputVariables?.noOfInfants
+    const total =
+      Number((adult * adultCount) || 0) +
+      Number((child * childCount) || 0) +
+      Number((infant * inFantCount) || 0);
+    setValue('totalPAXPrice', total);
+  }, [adult, child, infant, nonInputVariables?.noOfAdults, nonInputVariables?.noOfChilds, nonInputVariables?.noOfInfants]);
 
-
-    const totalValue = (parseInt(paxValue?.perAdultPrice) * adultCount) + (parseInt(paxValue?.perChildPrice) * childCount) + (parseInt(paxValue?.perInfantPrice) * infantCount);
-
-    setValue('totalPAXPrice', totalValue)
-  }, [paxValue, nonInputVariables?.noOfAdults, nonInputVariables?.noOfChilds, nonInputVariables?.noOfInfants])
 
 
   const [
@@ -1152,7 +1152,7 @@ export const BookingFormBody = ({
                           {/* Adult  */}
                           <div className="col-xl-12 pe-0 row justify-content-between align-items-center">
                             <label className='col-5'>Adult (12 years and above)</label>
-                            <div className="col-3">
+                            <div className="col-3 d-flex justify-content-start">
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1172,7 +1172,6 @@ export const BookingFormBody = ({
                               currency="BDT"
                               register={register}
                               onChange={(e) => {
-                                setPAXValue({ ...paxValue, perAdultPrice: e?.target?.value })
                                 setValue('perAdultPrice', e?.target?.value)
                               }}
                               errors={errors}
@@ -1183,7 +1182,7 @@ export const BookingFormBody = ({
                           <div className="col-xl-12 pe-0 row justify-content-between align-items-center">
 
                             <label className="col-5">Child (2 years - under 12 years)</label>
-                            <div className="col-3">
+                            <div className="col-3 d-flex justify-content-start">
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1214,7 +1213,6 @@ export const BookingFormBody = ({
                                 currency="BDT"
                                 register={register}
                                 onChange={(e) => {
-                                  setPAXValue({ ...paxValue, perChildPrice: e?.target?.value })
                                   setValue('perChildPrice', e?.target?.value)
                                 }}
                                 errors={errors}
@@ -1271,7 +1269,7 @@ export const BookingFormBody = ({
                           {/* Infant  */}
                           <div className="col-xl-12 pe-0 row justify-content-between align-items-center">
                             <label className="col-5">Infant (Below 2 years)</label>
-                            <div className="col-3">
+                            <div className="col-3 d-flex justify-content-start">
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1290,7 +1288,6 @@ export const BookingFormBody = ({
                               name="perInfantPrice"
                               currency="BDT"
                               onChange={(e) => {
-                                setPAXValue({ ...paxValue, perInfantPrice: e?.target?.value })
                                 setValue('perInfantPrice', e?.target?.value)
                               }}
                               register={register}
