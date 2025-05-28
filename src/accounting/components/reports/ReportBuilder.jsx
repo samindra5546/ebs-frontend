@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CommonCardHeader from '../common/CommonCardHeader';
 import {
@@ -33,7 +33,9 @@ const CashFlowTable = ({
   setDeletedRows,
   triggerClear,
   watch,
-  currentReportType = null
+  currentReportType = null,
+  currentRef = null,
+  setLatestRef = () => null
 }) => {
   const { data: availableOperations } = useGET(
     API.GetDropdownForArithmeticOperation
@@ -57,6 +59,7 @@ const CashFlowTable = ({
   const [rows, setRows] = useState({});
 
   const appendField = (rowIndex, item) => {
+    setLatestRef(`${item?.id}-${item?.level}`);
     setRows((prev) => ({
       ...prev,
       [rowIndex]: {
@@ -173,10 +176,19 @@ const CashFlowTable = ({
     setRows({});
   }, [triggerClear]);
 
+  useEffect(() => {
+    if (currentRef.current) {
+      currentRef?.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  }, [currentRef]);
+
   const renderTableRows = (items) => {
     return items?.map((item, index) => {
       const tableData = (
-        <Accordion>
+        <Accordion ref={currentRef}>
           <AccordionItem>
             <AccordionHeader>
               {/* <strong className="fs-5">
@@ -775,6 +787,8 @@ const ReportBuilder = () => {
     reset();
   };
 
+  const currentRef = useRef(null);
+
   return (
     <>
       <PageTitle
@@ -862,23 +876,36 @@ const ReportBuilder = () => {
                             triggerClear={clearBtnToggle}
                             watch={watch}
                             currentReportType={testWatch('reportType')}
+                            currentRef={currentRef}
+                            setLatestRef={(data) => (currentRef.current = data)}
                           />
                         </tbody>
                       </table>
                     </div>
 
-                    <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
+                    <div
+                      className="d-flex align-items-center justify-content-center gap-3"
+                      style={{
+                        position: 'fixed',
+                        bottom: '4rem',
+                        right: '2rem',
+                        zIndex: 9999,
+                        backgroundColor: '#fff',
+                        padding: '0.625rem 2rem',
+                        borderRadius: '0.625rem',
+                        boxShadow: '0 0 10px rgba(0,0,0,0.1)',
+                        border: '1px solid var(--primary)'
+                      }}>
                       <Button
                         type="submit"
                         variant="primary"
-                        className="mt-2"
                         // disabled={isLoading}
                       >
                         Submit
                       </Button>
                       <button
                         type="button"
-                        className="btn btn-danger mt-2"
+                        className="btn btn-danger"
                         onClick={() => {
                           reset();
                           setClearBtnToggle((prev) => !prev);
