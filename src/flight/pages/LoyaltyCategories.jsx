@@ -28,55 +28,78 @@ const LoyaltyCategories = () => {
   const [loyaltyCategoryId, setLoyaltyCategoryId] = useState('');
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
-  const schema = yup
-    .object()
-    .shape({
-      name: yup
-        .string()
-        .trim()
-        .required('Category name required')
-        .max(200, 'Category name should be less than 200 characters'),
-      maximumRedemptionPoint: yup
-        .string()
-        .trim()
-        .required('Max Redeem Point is required'),
-      minimumPoint: validateNumber()
-        .required('Loyalty Point Range From is required')
-        .max(1000000, 'Loyalty Point Range From should be less than 1000000'),
-      maximumPoint: validateNumber()
-        .required('Loyalty Point Range To is required')
-        .max(1000000, 'Loyalty Point Range To should be less than 1000000'),
-      blogResourcePath: yup
-        .string()
-        .trim()
-        .required('Blog Resource Path is required'),
-      description: yup.string().trim().required('Description is required'),
-      expiryDays: validateNumber().required('Expiry Days is required'),
-      logo: yup
-        .mixed()
-        .required('Logo is required')
-        .test(
-          'fileSize',
-          'Logo required with Maximum file size 2MB',
-          (value) => {
-            return value?.size <= 2 * 1024 * 1024;
+  const schema = {
+    name: yup
+      .string()
+      .trim()
+      .required('Category name required')
+      .max(200, 'Category name should be less than 200 characters'),
+    maximumRedemptionPoint: yup
+      .string()
+      .trim()
+      .required('Max Redeem Point is required'),
+    minimumPoint: validateNumber()
+      .required('Loyalty Point Range From is required')
+      .max(1000000, 'Loyalty Point Range From should be less than 1000000'),
+    maximumPoint: validateNumber()
+      .required('Loyalty Point Range To is required')
+      .max(1000000, 'Loyalty Point Range To should be less than 1000000'),
+    blogResourcePath: yup
+      .string()
+      .trim()
+      .required('Blog Resource Path is required'),
+    description: yup.string().trim().required('Description is required'),
+    expiryDays: validateNumber().required('Expiry Days is required')
+  };
+  const addSchema = yup.object({
+    ...schema,
+    logo: yup
+      .mixed()
+      .required('Logo is required')
+      .test('fileSize', 'Logo required with Maximum file size 2MB', (value) => {
+        return value?.size <= 2 * 1024 * 1024;
+      })
+      .test(
+        'fileDimension',
+        `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+        async (value) => {
+          if (typeof value !== 'string') {
+            return await imageDimensionChecker(value, 1024, 1024);
           }
-        )
-        .test(
-          'fileDimension',
-          `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-          async (value) => {
-            if (typeof value !== 'string') {
-              return await imageDimensionChecker(value, 1024, 1024);
-            }
-            return true;
-          }
-        )
-    })
+          return true;
+        }
+      )
+  });
 
-    .required();
-  const { control, handleSubmit, setValue, setFocus, reset } =
-    useValidatedForm(schema);
+  const updateSchema = yup.object({
+    ...schema,
+    logo: yup.lazy((value) => {
+      if (typeof value === 'object') {
+        return yup
+          .mixed()
+          .test('fileSize', 'Maximum file size 2MB', (value) => {
+            return value?.size <= 2 * 1024 * 1024;
+          })
+          .test(
+            'fileDimension',
+            `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+            async (value) => {
+              if (typeof value !== 'string') {
+                return await imageDimensionChecker(value, 1024, 1024);
+              }
+              return true;
+            }
+          )
+          .required('Logo is required');
+      } else {
+        return yup.string().notRequired();
+      }
+    })
+  });
+
+  const { control, handleSubmit, setValue, setFocus, reset } = useValidatedForm(
+    loyaltyCategoryId ? updateSchema : addSchema
+  );
 
   const formInputs = [
     {
@@ -292,11 +315,15 @@ const LoyaltyCategories = () => {
   });
 
   const handleFormSubmit = (data) => {
+    const payload = {
+      ...data,
+      logo: typeof data.logo === 'object' ? data.logo : null
+    };
     if (loyaltyCategoryId) {
-      data['id'] = loyaltyCategoryId;
-      loyaltyPointUpdateMutation(data);
+      payload['id'] = loyaltyCategoryId;
+      loyaltyPointUpdateMutation(payload);
     } else {
-      loyaltyPointCreateMutation(data);
+      loyaltyPointCreateMutation(payload);
     }
   };
 
