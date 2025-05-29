@@ -78,7 +78,7 @@ export const SupplierSettlementTabContent = ({ bookingDetails }) => {
     }
   );
 
-  const onSubmitReservationSettlement = async (data) => {
+  const onSubmitReservationSettlement = (data) => {
     const formData = new FormData();
 
     formData.append('bookingId', bookingId);
@@ -88,7 +88,7 @@ export const SupplierSettlementTabContent = ({ bookingDetails }) => {
     formData.append('invoiceType', watchedInvoiceType);
 
     // Confirmation dialog
-    const result = await Swal.fire({
+    const result = Swal.fire({
       title: 'Are you sure?',
       text: 'You want to submit this purchase information',
       icon: 'warning',
