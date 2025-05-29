@@ -13,9 +13,9 @@ import Swal from 'sweetalert2';
 import { FilePreviewItem } from '../../../shared/components/custom-uploader/custom-file-uploader/FilePreviewItem';
 import FormLabel from '../../../shared/components/FormLabel';
 import CustomFileUploader from '../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
-import { HOTEL_PAYMENT_STATUS } from '../../../hotel/constants/constants';
 import { useWatch } from 'react-hook-form';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { HOTEL_PAYMENT_STATUS } from '../../../hotel/constants/constants';
 
 export const SupplierSettlementTabContent = ({ bookingDetails }) => {
   const {
@@ -78,7 +78,7 @@ export const SupplierSettlementTabContent = ({ bookingDetails }) => {
     }
   );
 
-  const onSubmitReservationSettlement = (data) => {
+  const onSubmitReservationSettlement = async (data) => {
     const formData = new FormData();
 
     formData.append('bookingId', bookingId);
@@ -87,8 +87,7 @@ export const SupplierSettlementTabContent = ({ bookingDetails }) => {
     formData.append('purchaseDocument', data?.purchaseDocument);
     formData.append('invoiceType', watchedInvoiceType);
 
-    // Confirmation dialog
-    const result = Swal.fire({
+    const result = await Swal.fire({
       title: 'Are you sure?',
       text: 'You want to submit this purchase information',
       icon: 'warning',
@@ -99,7 +98,7 @@ export const SupplierSettlementTabContent = ({ bookingDetails }) => {
     });
 
     if (result.isConfirmed) {
-      reservationSettlementMutation(formData);
+      await reservationSettlementMutation(formData);
     }
   };
 
@@ -111,37 +110,7 @@ export const SupplierSettlementTabContent = ({ bookingDetails }) => {
     paymentStatus: paymentStatus
   };
 
-  const isPaidBooking = true; //paymentStatus === HOTEL_PAYMENT_STATUS.SUCCESS;
-
-  // const columnHelper = createColumnHelper();
-
-  // columns for settlement preview table
-  // const previewColumns = [
-  //   columnHelper.accessor('particularName', {
-  //     header: () => <span>Name</span>,
-  //     cell: (props) => <span>{props.getValue()}</span>
-  //   }),
-  //   columnHelper.accessor('amount', {
-  //     header: () => <span>Debit</span>,
-  //     cell: (props) => (
-  //       <div className="text-right">
-  //         {props.row.original.transactionType === 'DEBIT'
-  //           ? props.getValue()?.toFixed(2)
-  //           : '-'}
-  //       </div>
-  //     )
-  //   }),
-  //   columnHelper.accessor('amount', {
-  //     header: () => <span>Credit</span>,
-  //     cell: (props) => (
-  //       <div className="text-right">
-  //         {props.row.original.transactionType === 'CREDIT'
-  //           ? props.getValue()?.toFixed(2)
-  //           : '-'}
-  //       </div>
-  //     )
-  //   })
-  // ];
+  const isPaidBooking = paymentStatus === HOTEL_PAYMENT_STATUS.SUCCESS;
 
   const isReservationNotFound =
     !reservationDetailsData ||
@@ -157,9 +126,7 @@ export const SupplierSettlementTabContent = ({ bookingDetails }) => {
       </div>
 
       {isPaidBooking && (
-        <form
-          className="form-validation"
-          onSubmit={handleSubmitPurchase(onSubmitReservationSettlement)}>
+        <div className="form-validation">
           <h4 className="border-bottom">Purchase Information</h4>
           <div className="form-group mb-3 row">
             <div className="col-lg-4">
@@ -246,9 +213,14 @@ export const SupplierSettlementTabContent = ({ bookingDetails }) => {
                 <Row className="mt-4">
                   <Col className="d-flex justify-content-end gap-4">
                     <Button
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleSubmitPurchase(onSubmitReservationSettlement)(e);
+                      }}
                       disabled={isUpdatingReservationSettlement}
                       variant="secondary"
-                      type="submit">
+                      type="button">
                       {'Confirm'}
                     </Button>
                   </Col>
@@ -256,7 +228,7 @@ export const SupplierSettlementTabContent = ({ bookingDetails }) => {
               )}
             </>
           )}
-        </form>
+        </div>
       )}
     </>
   );

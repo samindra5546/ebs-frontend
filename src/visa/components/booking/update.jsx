@@ -30,7 +30,6 @@ import SupplierSettlementTab from './supplier-settlement-tab';
 
 const VisaBookingUpdate = () => {
   const { state } = useLocation();
-  console.log('🚀 ~ VisaBookingUpdate ~ state:', state);
   const { bookingId } = state;
   const [inquiryNum, setInquiryNum] = useState(null);
   const [claimData, setClaimData] = useState({
