@@ -820,12 +820,14 @@ const VisaBookingUpdate = () => {
                 />
               </Tab>
               {/* supplier settlement */}
-              <Tab
-                title="Supplier Settlement"
-                eventKey="supplier-settlement"
-                mountOnEnter>
-                <SupplierSettlementTab bookingDetails={bookingDetails} />
-              </Tab>
+              {bookingDetails && (
+                <Tab
+                  title="Supplier Settlement"
+                  eventKey="supplier-settlement"
+                  mountOnEnter>
+                  <SupplierSettlementTab bookingDetails={bookingDetails} />
+                </Tab>
+              )}
             </Tabs>
           </section>
 
