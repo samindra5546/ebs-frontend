@@ -1,5 +1,7 @@
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
+import { configs } from '../../../tour-configs/config.js';
+import { isNumber } from '../../../tour-utils/helperUtils.js';
 
 export function getServiceArray(formControl) {
     return useFieldArray({
@@ -7,6 +9,11 @@ export function getServiceArray(formControl) {
         control: formControl
     });
 }
+const maxGlobalNumberOfDigitsRegex = new RegExp(
+    '^\\d{0,' + configs.MAX_INPUT_DIGIT.toString().length + '}(\\.\\d*)?$'
+);
+
+const maxTwoDecimalPointsRegex = new RegExp('^(\\d*)?(\\.\\d{1,2})?$');
 
 export function getSupplierSettlemtSchema() {
     return yup.object().shape({
@@ -23,9 +30,22 @@ export function getSupplierSettlemtSchema() {
                         .required('Service name is required'),
                     purchaseAmount: yup
                         .number()
-                        .typeError('Service amount must be a number')
-                        .positive('Service amount must be positive')
-                        .required('Service amount is required')
+                        .transform((val, orig) => (orig == '' ? undefined : val))
+                        .typeError('Purchase amount must be a number')
+                        .positive('Purchase amount must be positive')
+                        .test({
+                            name: 'Max global digits test',
+                            message: 'Must be less than 10000000',
+                            test: (value) =>
+                                isNumber(value) ? maxGlobalNumberOfDigitsRegex.test(value) : true
+                        })
+                        .test({
+                            name: 'Max global digits test after decimal',
+                            message: 'Must not exceed two fraction digits',
+                            test: (value) =>
+                                isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+                        })
+                        .required('Purchase amount is required')
                 })
             )
             .min(1, 'At least one service is required'),
@@ -36,9 +56,9 @@ export function getSupplierSettlemtSchema() {
 
         invoiceAmount: yup
             .number()
-            .typeError('Purchase amount must be a number')
-            .positive('Purchase amount must be positive')
-            .required('Purchase amount is required'),
+            .typeError('Invoice amount must be a number')
+            .positive('Invoice amount must be positive')
+            .required('Invoice amount is required'),
 
         purchaseDocument: yup
             .mixed()

@@ -4,7 +4,6 @@ import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
 import CustomFileUploader from '../../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
 import CustomSubmit from "../../../../shared/hook-form-components/CustomSubmitComponent";
 import useHookForm from '../../../../shared/hooks/useHookForm';
-import { PACKAGE_BOOKING } from '../../../constants/constants';
 import { AppSelectControlled } from "../app-select-controlled.component";
 import { AppInput } from '../AppInput';
 import HolidayBookingInfo from './holiday-booking-info.component';
@@ -71,11 +70,11 @@ export const SupplierSettlement = ({ bookingId, bookingNumber, bookingDate, book
     const { mutateAsync: supplierPostMutate, isLoading: supplierPostLoading } =
         usePostMutation(`/supplierSettlement`, {
             onSuccess: (result) => {
-                navigate(PACKAGE_BOOKING, {
-                    state: {
-                        bookingId: result?.data?.data
-                    }
-                });
+                // navigate(PACKAGE_BOOKING, {
+                //     state: {
+                //         bookingId: result?.data?.data
+                //     }
+                // });
             }
         });
 
@@ -98,7 +97,6 @@ export const SupplierSettlement = ({ bookingId, bookingNumber, bookingDate, book
         }
     }
 
-    // TODO:Working on On submit 
     const onSubmit = async (data) => {
         if (!data) return;
 
@@ -187,6 +185,7 @@ export const SupplierSettlement = ({ bookingId, bookingNumber, bookingDate, book
                                             name={`services.${index}.purchaseAmount`}
                                             type='number'
                                             label={"Service Amount"}
+                                            isRequireds
                                             placeholder="Write Service Amount"
                                         />
                                     </div>
