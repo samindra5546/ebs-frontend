@@ -15,7 +15,10 @@ import FormLabel from '../../../shared/components/FormLabel';
 import CustomFileUploader from '../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
 import { useWatch } from 'react-hook-form';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
-import { HOTEL_PAYMENT_STATUS } from '../../../hotel/constants/constants';
+import {
+  HOTEL_PAYMENT_STATUS,
+  VISA_SETTLEMENT_STATUS
+} from '../../../hotel/constants/constants';
 
 export const SupplierSettlementTabContent = ({ bookingDetails }) => {
   const {
@@ -110,7 +113,7 @@ export const SupplierSettlementTabContent = ({ bookingDetails }) => {
     paymentStatus: paymentStatus
   };
 
-  const isPaidBooking = paymentStatus === HOTEL_PAYMENT_STATUS.SUCCESS;
+  const isPaidBooking = paymentStatus === VISA_SETTLEMENT_STATUS.FULL_PAID;
 
   const isReservationNotFound =
     !reservationDetailsData ||
