@@ -1,50 +1,83 @@
-import { Fragment } from 'react';
 
-import {
-    useGetQuery
-} from '../../../../shared/api/Mutations';
-import { AppCardHeader } from "../../../../shared/components/card/CardHeader";
+import { useNavigate } from 'react-router-dom';
+import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
 import CustomFileUploader from '../../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
+import CustomSubmit from "../../../../shared/hook-form-components/CustomSubmitComponent";
 import useHookForm from '../../../../shared/hooks/useHookForm';
+import { PACKAGE_BOOKING } from '../../../constants/constants';
 import { AppSelectControlled } from "../app-select-controlled.component";
-import { AppTourReadonlyInput } from "../app-tour-readonly-input.component";
 import { AppInput } from '../AppInput';
+import HolidayBookingInfo from './holiday-booking-info.component';
 import { getServiceArray, getSupplierSettlemtSchema } from './supplier-settlemnt-form-state';
 
 //Constant Values.
-const ModuleNames = [
-    { id: 0, name: "Flight" },
-    { id: 1, name: "Holiday" },
-    { id: 2, name: "Visa" },
-    { id: 3, name: "Hotel" } // Fixed duplicate id
-]
+const defaultSupplierSettlementValues = {
+    supplierName: '',
+    services: [{ serviceName: '', purchaseAmount: '' }],
+    invoiceType: '',
+    invoiceAmount: '',
+    purchaseDocument: null
+};
 
-export const SupplierSettlement = ({ bookingInfo, selectedPackage }) => {
-    console.log({ bookingInfo, selectedPackage })
-
+export const SupplierSettlement = ({ bookingId, bookingNumber, bookingDate, bookingStatus, paymentStatus, totalAmount }) => {
+    const navigate = useNavigate();
     const {
         control,
-        register
+        register,
+        handleSubmit,
+        reset
     } = useHookForm({
         schema: getSupplierSettlemtSchema(),
-        defaultValues: {
-            services: [{}] // Initialize with one empty service
-        }
+        defaultValues: defaultSupplierSettlementValues
     })
 
-    //Supplier dropdown
-    //TODO: data for Supplier List
-    const { data: supplierInfo } = useGetQuery(
-        ['package-modes'],
-        `/tourPackages/packageModes`,
+    //fetching
+    // Supplier dropdown
+    const { data: supplierList } = useGetQuery(
+        ['tour-suppler-list'],
+        `/tourSuppliers/dropDown`,
         {
             select: (data) =>
-                data?.map((packageMode) => ({
-                    id: packageMode.name,
-                    name: packageMode?.displayName
+                data?.map((singleSupplier) => ({
+                    ...singleSupplier
                 }))
         }
     );
+
+    //Service List
+    const { data: serviceList } = useGetQuery(
+        ['tour-service-list'],
+        `/supplierSettlement/serviceTypes`,
+        {
+            select: (data) =>
+                data?.map((singleService) => ({
+                    ...singleService
+                }))
+        }
+    );
+
+    //Invoice Type
+    const { data: invoiceType } = useGetQuery(
+        ['tour-invoice-type'],
+        '/supplierSettlement/invoiceTypes',
+        {
+            select: (data) =>
+                data?.map((singleInvoiceType) => ({
+                    ...singleInvoiceType
+                }))
+        }
+    )
+
+    const { mutateAsync: supplierPostMutate, isLoading: supplierPostLoading } =
+        usePostMutation(`/supplierSettlement`, {
+            onSuccess: (result) => {
+                navigate(PACKAGE_BOOKING, {
+                    state: {
+                        bookingId: result?.data?.data
+                    }
+                });
+            }
+        });
 
     const {
         fields: services,
@@ -65,40 +98,66 @@ export const SupplierSettlement = ({ bookingInfo, selectedPackage }) => {
         }
     }
 
+    // TODO:Working on On submit 
+    const onSubmit = async (data) => {
+        if (!data) return;
+
+        // Create the request object matching your payload structure
+        const requestObject = {
+            bookingId, // from props
+            invoiceType: Number(data.invoiceType),
+            invoiceAmount: Number(data?.invoiceAmount),
+            tourSupplierId: Number(data.supplierName),
+            serviceDetails: data.services.map((service) => ({
+                serviceType: Number(service.serviceName),
+                amount: Number(service.purchaseAmount)
+            }))
+        };
+
+        const purchaseDocument = data?.purchaseDocument;
+        const formData = new FormData();
+
+
+        formData.append('request', JSON.stringify(requestObject));
+
+        // Append the file as 'file' (not 'purchaseDocument')
+        if (purchaseDocument) {
+            formData.append('file', purchaseDocument);
+        }
+        console.log(purchaseDocument)
+
+        await supplierPostMutate(formData);
+    }
+
+
+
     return (
-        <Fragment>
+        <form onSubmit={handleSubmit(onSubmit)} >
             <div className="card">
-                <AppCardHeader title="Supplier Settlement" />
                 <div className="card-body pb-0">
-                    <div className="form-validation">
-                        {/* header section  */}
-                        <div className="row">
-                            <div className="col-xl-6">
-                                <AppTourReadonlyInput
-                                    data={bookingInfo?.businessId}
-                                    label="Booking ID"
-                                    isRequired
-                                    dimmed
-                                />
-                            </div>
-                            <div className="col-xl-6">
-                                <AppTourReadonlyInput
-                                    data={selectedPackage?.name}
-                                    label="Package Name"
-                                    isRequired
-                                    dimmed
-                                />
-                            </div>
-                            <div className="col-xl-6">
-                                <AppSelectControlled
-                                    items={supplierInfo}
-                                    name="supplierName"
-                                    label="Supplier Name"
-                                    placeholder="Select Supplier"
-                                    isRequired
-                                    control={control}
-                                />
-                            </div>
+                    <h4 className="card-title">Booking Information</h4>
+                    <hr />
+                    <HolidayBookingInfo
+                        bookingNumber={bookingNumber}
+                        bookingDate={bookingDate}
+                        bookingStatus={bookingStatus}
+                        paymentStatus={paymentStatus}
+                        totalAmount={totalAmount}
+                    />
+                </div>
+                <div className="card-body pb-0 ">
+                    <h4 className="card-title">Supplier Information</h4>
+                    <hr />
+                    <div className="form-validation row">
+                        <div className="col-xl-6">
+                            <AppSelectControlled
+                                items={supplierList}
+                                name="supplierName"
+                                label="Supplier Name"
+                                placeholder="Select Supplier"
+                                isRequired
+                                control={control}
+                            />
                         </div>
                     </div>
                 </div>
@@ -114,9 +173,9 @@ export const SupplierSettlement = ({ bookingInfo, selectedPackage }) => {
                                 <div className="row position-relative">
                                     <div className="col-xl-6">
                                         <AppSelectControlled
-                                            items={ModuleNames}
+                                            items={serviceList}
                                             name={`services.${index}.serviceName`}
-                                            label={`Service${onlyOneField ? "" : ` ${index + 1}`}`}
+                                            label={`Service Type${onlyOneField ? "" : ` ${index + 1}`}`}
                                             placeholder="Select Service"
                                             isRequired
                                             control={control}
@@ -166,7 +225,7 @@ export const SupplierSettlement = ({ bookingInfo, selectedPackage }) => {
                     <div className="row">
                         <div className="col-xl-9">
                             <AppSelectControlled
-                                items={ModuleNames}
+                                items={invoiceType}
                                 name="invoiceType"
                                 label="Invoice Type"
                                 placeholder="Select Invoice Type"
@@ -204,9 +263,17 @@ export const SupplierSettlement = ({ bookingInfo, selectedPackage }) => {
                                 </div>
                             </div>
                         </div>
+                        <div className="col-12 d-flex justify-content-end align-items-center">
+                            <CustomSubmit
+                                // isUpdateMood={bookingNumber}
+                                isLoading={supplierPostLoading}
+                                onReset={() => reset(defaultSupplierSettlementValues)}
+                            // onUpdate={() => navigate(BOOKED_PACKAGES_LIST)}
+                            />
+                        </div>
                     </div>
                 </div>
             </div >
-        </Fragment >
+        </form >
     )
 }

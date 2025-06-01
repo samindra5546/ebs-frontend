@@ -70,8 +70,12 @@ const BookingForm = ({ inquiryId, bookingId, listPath }) => {
               // disabled={!bookingId || fetchedFormData?.totalDue > 0}
               mountOnEnter>
               <SupplierSettlement
-                bookingInfo={selectedBooking}
-                selectedPackage={selectedPackage}
+                bookingId={bookingId}
+                bookingNumber={fetchedFormData?.bookingNumber}
+                bookingDate={fetchedFormData?.bookingDate}
+                bookingStatus={fetchedFormData?.bookingStatus}
+                paymentStatus={fetchedFormData?.paymentStatus}
+                totalAmount={fetchedFormData?.packageNetPrice}
               />
             </Tab>
           </Tabs>
