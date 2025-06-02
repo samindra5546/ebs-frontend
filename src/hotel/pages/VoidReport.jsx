@@ -20,6 +20,7 @@ import ReportFilter from './ReportFilter';
 import { createColumnHelper } from '@tanstack/react-table';
 import { maxTwoDigitsAfterDecimal } from '../../tour/tour-utils/helperUtils';
 import useHookForm from '../../shared/hooks/useHookForm';
+import { removeEmptyValues } from '../utils';
 
 const VoidReport = () => {
   // Hooks
@@ -235,24 +236,27 @@ const VoidReport = () => {
       contactNo: data?.contactNo ? data.contactNo.trim() : null
     };
 
+    // remove empty values from the newData object
+    const filteredData = removeEmptyValues(newData);
+
     if (submitter?.name === 'excel') {
-      reportDownloadHandler('excel', newData);
+      reportDownloadHandler('excel', filteredData);
       return;
     }
 
     if (submitter?.name === 'csv') {
-      reportDownloadHandler('csv', newData);
+      reportDownloadHandler('csv', filteredData);
       return;
     }
 
     if (submitter?.name === 'pdf') {
-      reportDownloadHandler('pdf', newData);
+      reportDownloadHandler('pdf', filteredData);
       return;
     }
 
     setApiUrl(data);
     setPage(1);
-    handlePostReport(newData);
+    handlePostReport(filteredData);
   };
 
   //  function for rendering number array values in cells
