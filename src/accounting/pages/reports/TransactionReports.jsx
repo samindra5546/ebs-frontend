@@ -9,6 +9,7 @@ import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
+import { toast } from 'react-toastify';
 
 import {
   dateFormatterUTC,
@@ -31,6 +32,7 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 import pdfMake from 'pdfmake/build/pdfmake';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
+import { orderTransactionDataWithSorting } from '../ota-integration/VoucherTypeParticularMapCreate';
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   function totalDrCrAmountInWords(totalDrCrAmount) {
@@ -140,60 +142,57 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
           };
 
           // calculate table content body
-          const transformedData =
-            master?.moduleWiseTransactionResponseDetailsDto?.map((item) => ({
-              postingKey: {
-                text: item?.postingKeyName ?? '',
-                style: 'tableData'
-              },
-              accNo: {
-                text:
-                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank' ||
-                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Gateway'
-                    ? item?.bankAccountNo
-                    : postingKeyTypesMap?.get(item?.postingKeyType) ===
-                        'Customer'
-                      ? item?.customerCode
-                      : postingKeyTypesMap?.get(item?.postingKeyType) ===
-                          'Vendor'
-                        ? item?.supplierCode
-                        : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
-                          ? item?.chartOfAccountNo
-                          : '',
-                style: 'tableData'
-              },
-              accName: {
-                text:
-                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank' ||
-                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Gateway'
-                    ? item?.bankAccountName
-                    : postingKeyTypesMap?.get(item?.postingKeyType) ===
-                        'Customer'
-                      ? item?.customerName
-                      : postingKeyTypesMap?.get(item?.postingKeyType) ===
-                          'Vendor'
-                        ? item?.supplierName
-                        : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
-                          ? item?.chartofAccountName
-                          : '',
-                style: 'tableData'
-              },
-              spgl: {
-                text: item?.indicator ? `${item?.indicator}` : '',
-                style: 'tableData'
-              },
-              drAmount: {
-                text:
-                  item?.drCrAmount > 0 ? amountFormatter(item?.drCrAmount) : 0,
-                style: 'number'
-              },
-              crAmount: {
-                text:
-                  item?.drCrAmount < 0 ? amountFormatter(-item?.drCrAmount) : 0,
-                style: 'number'
-              },
-              accountParticular: item?.accountParticular
-            }));
+          const transformedData = orderTransactionDataWithSorting(
+            master?.moduleWiseTransactionResponseDetailsDto
+          )?.map((item) => ({
+            postingKey: {
+              text: item?.postingKeyName ?? '',
+              style: 'tableData'
+            },
+            accNo: {
+              text:
+                postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank' ||
+                postingKeyTypesMap?.get(item?.postingKeyType) === 'Gateway'
+                  ? item?.bankAccountNo
+                  : postingKeyTypesMap?.get(item?.postingKeyType) === 'Customer'
+                    ? item?.customerCode
+                    : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
+                      ? item?.supplierCode
+                      : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
+                        ? item?.chartOfAccountNo
+                        : '',
+              style: 'tableData'
+            },
+            accName: {
+              text:
+                postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank' ||
+                postingKeyTypesMap?.get(item?.postingKeyType) === 'Gateway'
+                  ? item?.bankAccountName
+                  : postingKeyTypesMap?.get(item?.postingKeyType) === 'Customer'
+                    ? item?.customerName
+                    : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
+                      ? item?.supplierName
+                      : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
+                        ? item?.chartofAccountName
+                        : '',
+              style: 'tableData'
+            },
+            spgl: {
+              text: item?.indicator ? `${item?.indicator}` : '',
+              style: 'tableData'
+            },
+            drAmount: {
+              text:
+                item?.drCrAmount > 0 ? amountFormatter(item?.drCrAmount) : 0,
+              style: 'number'
+            },
+            crAmount: {
+              text:
+                item?.drCrAmount < 0 ? amountFormatter(-item?.drCrAmount) : 0,
+              style: 'number'
+            },
+            accountParticular: item?.accountParticular
+          }));
 
           const tableBody = transformedData?.map((obj) => Object.values(obj));
 
@@ -565,11 +564,18 @@ const TransactionReports = () => {
                     <CommonTooltip text={'All'}>
                       <button
                         onClick={
-                          () =>
+                          () => {
+                            if (data?.data?.length > 100) {
+                              toast.info(
+                                `Maximum 100 records printable, found ${data?.data?.length}`
+                              );
+                              return;
+                            }
                             generateTransactionMasterDetailsReport(
                               data?.data,
                               showInSinglePage
-                            )
+                            );
+                          }
                           // printPDF(docDef, LEDGER_TXT)
                         }
                         className={`btn btn-success shadow sharp me-1`}

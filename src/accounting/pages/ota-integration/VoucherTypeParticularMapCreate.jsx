@@ -215,25 +215,10 @@ const VoucherTypeParticularMapCreate = () => {
   const transactionDataTransform = (data) => {
     if (!Array.isArray(data)) return [];
 
-    const debitItems = [];
-    const creditItems = [];
-    for (const item of data) {
-      if (item?.isDebit) {
-        debitItems.push(item);
-      } else {
-        creditItems.push(item);
-      }
-    }
-
-    const sortByVoucherCode = (a, b) =>
-      (a?.voucherParticularName || '')?.localeCompare(
-        b?.voucherParticularName || ''
-      );
-
-    const orderedDebitItems = debitItems?.sort(sortByVoucherCode);
-    const orderedCreditItems = creditItems?.sort(sortByVoucherCode);
-
-    const orderedData = [...orderedDebitItems, ...orderedCreditItems];
+    const orderedData = orderTransactionDataWithSorting(
+      data,
+      'voucherParticularName'
+    );
 
     return (
       orderedData?.map((item) => {
@@ -281,8 +266,9 @@ const VoucherTypeParticularMapCreate = () => {
   };
 
   useEffect(() => {
-    setExistingMap(operationVoucherTypeList?.data);
+    // setExistingMap(operationVoucherTypeList?.data);
     const temp = transactionDataTransform(operationVoucherTypeList?.data);
+    setExistingMap(temp);
     setMappedCModuleWiseTransactionDetails(temp);
   }, [operationVoucherTypeList]);
 
@@ -767,8 +753,9 @@ const VoucherTypeParticularMapCreate = () => {
   const handleIndividualDelete = (data) => {
     setDeletableData((prev) => [...prev, ...[data]]);
     const remainingMap = existingMap?.filter((item) => item?.id !== data?.id);
-    setExistingMap(remainingMap);
+    // setExistingMap(remainingMap);
     const temp = transactionDataTransform(remainingMap);
+    setExistingMap(temp);
     setMappedCModuleWiseTransactionDetails(temp);
   };
 
@@ -1200,6 +1187,32 @@ const VoucherTypeParticularMapCreate = () => {
       </div>
     </>
   );
+};
+
+export const orderTransactionDataWithSorting = (
+  data = [],
+  sortBy = 'accountParticular'
+) => {
+  if (!Array.isArray(data)) return [];
+
+  const debitItems = [];
+  const creditItems = [];
+  for (const item of data) {
+    if (item?.isDebit) {
+      debitItems.push(item);
+    } else {
+      creditItems.push(item);
+    }
+  }
+
+  const sortByVoucherCode = (a, b) =>
+    (a?.[sortBy] || '')?.localeCompare(b?.[sortBy] || '');
+
+  const orderedDebitItems = debitItems?.sort(sortByVoucherCode);
+  const orderedCreditItems = creditItems?.sort(sortByVoucherCode);
+
+  const orderedData = [...orderedDebitItems, ...orderedCreditItems];
+  return orderedData;
 };
 
 export default VoucherTypeParticularMapCreate;
