@@ -194,7 +194,7 @@ export const SupplierSettlement = ({ bookingId, bookingNumber, bookingDate, book
                                                 name={`services.${index}.purchaseAmount`}
                                                 type='number'
                                                 label={"Service Amount"}
-                                                isRequireds
+                                                isRequired
                                                 placeholder="Write Service Amount"
                                             />
                                         </div>
@@ -248,6 +248,7 @@ export const SupplierSettlement = ({ bookingId, bookingNumber, bookingDate, book
                                     type='number'
                                     label={"Invoice Amount"}
                                     placeholder="Write Purchase Amount"
+                                    isRequired
                                 />
                             </div>
                             <div className="col-xl-12 ">
@@ -259,6 +260,7 @@ export const SupplierSettlement = ({ bookingId, bookingNumber, bookingDate, book
                                         <CustomFileUploader.Single
                                             control={control}
                                             name="purchaseDocument"
+                                            isRequired
                                             btnText="Browse"
                                             acceptedFileTypes={{
                                                 'application/pdf': [],
