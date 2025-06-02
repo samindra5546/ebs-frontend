@@ -20,6 +20,7 @@ import ReportFilter from './ReportFilter';
 import { createColumnHelper } from '@tanstack/react-table';
 import { maxTwoDigitsAfterDecimal } from '../../tour/tour-utils/helperUtils';
 import useHookForm from '../../shared/hooks/useHookForm';
+import { removeEmptyValues } from '../utils';
 
 const BookingReport = () => {
   // Hooks
@@ -235,24 +236,27 @@ const BookingReport = () => {
       contactNo: data?.contactNo ? data.contactNo.trim() : null
     };
 
+    // remove empty values from the newData object
+    const filteredData = removeEmptyValues(newData);
+
     if (submitter?.name === 'excel') {
-      reportDownloadHandler('excel', newData);
+      reportDownloadHandler('excel', filteredData);
       return;
     }
 
     if (submitter?.name === 'csv') {
-      reportDownloadHandler('csv', newData);
+      reportDownloadHandler('csv', filteredData);
       return;
     }
 
     if (submitter?.name === 'pdf') {
-      reportDownloadHandler('pdf', newData);
+      reportDownloadHandler('pdf', filteredData);
       return;
     }
 
     setApiUrl(data);
     setPage(1);
-    handlePostReport(newData);
+    handlePostReport(filteredData);
   };
 
   //  function for rendering number array values in cells
@@ -538,17 +542,16 @@ const BookingReport = () => {
   );
 
   const handlePostReport = (data) => {
-    let newData = {
-      ...data,
-      ...(data.email == '' ? { email: null } : {})
-    };
-    setFilters(newData);
-    postBookingReport({ ...newData, page: 1, size: size });
+    // No need to handle email separately as it's already handled in onSubmit
+    const filteredData = removeEmptyValues(data);
+    postBookingReport({ ...filteredData, page: 1, size: size });
   };
 
   useEffect(() => {
     if (page && size && allData) {
-      postBookingReport({ ...filters, page: page, size: size });
+      // Also filter out empty values when paginating
+      const filteredFilters = removeEmptyValues(filters);
+      postBookingReport({ ...filteredFilters, page: page, size: size });
     }
   }, [page, size]);
 
