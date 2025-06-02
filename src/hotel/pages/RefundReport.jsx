@@ -181,6 +181,7 @@ const RefundReport = () => {
     {
       name: 'dateType',
       controller: CustomSelect,
+      required: true,
       inputProps: {
         options: dateTypeList,
         hideLabel: true,
@@ -192,6 +193,7 @@ const RefundReport = () => {
     },
     {
       name: 'fromDate',
+      required: true,
       controller: CustomDatePicker,
       inputProps: {
         max: watchDateType === '1' ? new Date() : null,
@@ -202,6 +204,7 @@ const RefundReport = () => {
     },
     {
       name: 'toDate',
+      required: true,
       controller: CustomDatePicker,
       inputProps: {
         max: watchDateType === '1' ? new Date() : null,
@@ -210,18 +213,18 @@ const RefundReport = () => {
         disabled: !watchDateType
       }
     },
-    {
-      name: 'bookingNumber'
-    },
+    // {
+    //   name: 'bookingNumber'
+    // },
     {
       name: 'hotelName'
-    },
-    {
-      name: 'email'
-    },
-    {
-      name: 'contactNo'
     }
+    // {
+    //   name: 'email'
+    // },
+    // {
+    //   name: 'contactNo'
+    // }
   ];
 
   const onSubmit = (data, e) => {
