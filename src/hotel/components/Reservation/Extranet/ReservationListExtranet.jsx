@@ -255,7 +255,7 @@ const ReservationListAdmin = () => {
                 placement="top"
                 overlay={<Tooltip placement="top">Booking Date</Tooltip>}>
                 <time className="lh-base" dateTime={bookingDate}>
-                  {dateFormatterWithShortMonth(bookingDate)}
+                  {formatDateTimeWithShortMonthYear(bookingDate)}
                 </time>
               </OverlayTrigger>
             )}
