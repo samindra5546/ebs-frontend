@@ -209,18 +209,18 @@ const BookingReport = () => {
         disabled: !watchDateType
       }
     },
-    {
-      name: 'bookingNumber'
-    },
+    // {
+    //   name: 'bookingNumber'
+    // },
     {
       name: 'hotelName'
-    },
-    {
-      name: 'email'
-    },
-    {
-      name: 'contactNo'
     }
+    // {
+    //   name: 'email'
+    // },
+    // {
+    //   name: 'contactNo'
+    // }
   ];
 
   const onSubmit = (data, e) => {
