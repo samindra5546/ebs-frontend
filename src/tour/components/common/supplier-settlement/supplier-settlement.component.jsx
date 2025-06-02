@@ -286,7 +286,7 @@ export const SupplierSettlement = ({ bookingId, bookingNumber, bookingDate, book
                 </div >
             </form >
             <div className="card py-0">
-                <AppCardHeader title="Supplier History" />
+                <AppCardHeader title="Supplier History List" />
                 <div className="card-body">
                     <SupplierSettlementTable
                         data={supplierTableData}
