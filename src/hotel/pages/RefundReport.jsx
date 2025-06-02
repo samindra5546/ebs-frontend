@@ -476,6 +476,14 @@ const RefundReport = () => {
         ]
       }),
       columnHelper.group({
+        header: 'Profit/Loss',
+        columns: [
+          columnHelper.accessor('grossProfitOrLoss', {
+            header: 'Gross Profit/Loss'
+          })
+        ]
+      }),
+      columnHelper.group({
         header: 'Paid Details',
         columns: [
           columnHelper.accessor('transactionId', {
