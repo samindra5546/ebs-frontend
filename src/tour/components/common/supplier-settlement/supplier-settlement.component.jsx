@@ -132,8 +132,6 @@ export const SupplierSettlement = ({ bookingId, bookingNumber, bookingDate, book
         if (purchaseDocument) {
             formData.append('file', purchaseDocument);
         }
-        console.log(purchaseDocument)
-
         await supplierPostMutate(formData);
     }
 
