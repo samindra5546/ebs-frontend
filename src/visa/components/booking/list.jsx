@@ -268,7 +268,7 @@ const VisaBookingList = () => {
         <button
           className="btn btn-secondary"
           onClick={() => {
-            navigate('/visa-booking-list/create');
+            navigate('/visa-booking-list/manual-create');
           }}>
           Create
         </button>
