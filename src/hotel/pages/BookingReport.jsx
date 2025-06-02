@@ -180,6 +180,7 @@ const BookingReport = () => {
     {
       name: 'dateType',
       controller: CustomSelect,
+      required: true,
       inputProps: {
         options: dateTypeList,
         hideLabel: true,
@@ -191,6 +192,7 @@ const BookingReport = () => {
     },
     {
       name: 'fromDate',
+      required: true,
       controller: CustomDatePicker,
       inputProps: {
         max: watchDateType === '1' ? new Date() : null,
@@ -201,6 +203,7 @@ const BookingReport = () => {
     },
     {
       name: 'toDate',
+      required: true,
       controller: CustomDatePicker,
       inputProps: {
         max: watchDateType === '1' ? new Date() : null,
