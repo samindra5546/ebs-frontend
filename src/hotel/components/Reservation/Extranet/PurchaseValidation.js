@@ -12,6 +12,13 @@ export const PurchaseValidation = yup.object().shape({
       originalValue === '' ? undefined : value
     )
     .required('Purchase amount is required'),
+  commissionAmount: yup
+    .number()
+    .typeError('Commision amount must be a valid number')
+    .transform((value, originalValue) =>
+      originalValue === '' ? undefined : value
+    )
+    .required('Commision amount is required'),
   purchaseDocument: yup
     .mixed()
     .required('Invoice file is required')

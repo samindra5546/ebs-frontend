@@ -10,7 +10,8 @@ import {
   ReTrySalesTransactionAction,
   TableCellLargeText,
   ViewAction,
-  VoidAction
+  VoidAction,
+  FetchAction
 } from '../../../../shared/components/table/CustomTableActions';
 
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
@@ -51,6 +52,7 @@ import {
   showHotelSalesTransactionAction
 } from '../../../utils';
 import copyToClipboard from '../../../../flight/helpers/copyToClipboard';
+import { toast } from 'react-toastify';
 
 const ReservationListAdmin = () => {
   const [bookingData, setBookingData] = useState(null);
@@ -59,6 +61,7 @@ const ReservationListAdmin = () => {
   const [isDateSelected, setIsDateSelected] = useState(false);
   const [SearchValues, setSearchValues] = useState(null);
   const [selectedBookingId, setSelectedBookingId] = useState(null);
+  const [referenceBookingId, setReferenceBookingId] = useState(null);
   const [singleReservationDetailsForEdit, setSingleReservationDetailsForEdit] =
     useState(null);
   const navigate = useNavigate();
@@ -86,6 +89,43 @@ const ReservationListAdmin = () => {
         enabled: !!selectedBookingId
       }
     );
+
+  // get hotel reference number by booking id
+  const { isFetching: isHotelReferenceFetching } = useGetQuery(
+    ['hotelReferenceData', referenceBookingId],
+    `/bookings/reference/${referenceBookingId}`,
+    {
+      enabled: !!referenceBookingId,
+      onSuccess: (res) => {
+        if (res?.data?.hotelReference) {
+          const { hotelReference } = res.data;
+
+          // update the booking data with hotel reference
+          setBookingData((prevData) => {
+            if (!prevData) return [];
+
+            return prevData.map((booking) =>
+              booking.id === referenceBookingId
+                ? { ...booking, hotelReference }
+                : booking
+            );
+          });
+        } else {
+          toast.warn(res?.message || 'Could not fetch hotel reference');
+        }
+      },
+      onError: (error) => {
+        toast.error(error?.message || 'Error fetching hotel reference');
+        setReferenceBookingId(null);
+      }
+    }
+  );
+
+  // Handler for fetching hotel reference
+  const handleFetchHotelReference = (bookingId) => {
+    if (!bookingId) return;
+    setReferenceBookingId(bookingId);
+  };
 
   const bookingListAction = (row) => {
     const {
@@ -255,7 +295,7 @@ const ReservationListAdmin = () => {
                 placement="top"
                 overlay={<Tooltip placement="top">Booking Date</Tooltip>}>
                 <time className="lh-base" dateTime={bookingDate}>
-                  {dateFormatterWithShortMonth(bookingDate)}
+                  {formatDateTimeWithShortMonthYear(bookingDate)}
                 </time>
               </OverlayTrigger>
             )}
@@ -283,11 +323,11 @@ const ReservationListAdmin = () => {
       key: 'hotelReference',
       header: () => <span>Hotel Reference</span>,
       cell: (props) => {
-        const { hotelReference = null } = props.row.original;
+        const { hotelReference = null, id } = props.row.original;
 
         return (
           <>
-            {hotelReference && (
+            {hotelReference ? (
               <div className="d-flex gap-1 align-items-center">
                 <TableCellLargeText cellValue={hotelReference} />
                 <button
@@ -297,6 +337,11 @@ const ReservationListAdmin = () => {
                   <i className="fa-solid fa-copy"></i>
                 </button>
               </div>
+            ) : (
+              <FetchAction
+                onCLick={() => handleFetchHotelReference(id)}
+                disabled={isHotelReferenceFetching && referenceBookingId === id}
+              />
             )}
           </>
         );

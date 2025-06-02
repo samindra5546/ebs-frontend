@@ -47,6 +47,19 @@ export const ReservationModal = ({
     name: 'invoiceType'
   });
 
+  // get hotel reference number by booking id
+  const {
+    data: hotelReferenceData,
+
+    isFetching: isHotelReferenceFetching
+  } = useGetQuery(
+    ['hotelReferenceData', bookingId],
+    `/bookings/reference/${bookingId}`,
+    {
+      enabled: !!bookingId
+    }
+  );
+
   const {
     data: reservationDetailsData,
     refetch: refetchGetByBookingData,
@@ -106,6 +119,7 @@ export const ReservationModal = ({
 
     formData.append('bookingId', bookingId);
     formData.append('purchaseAmount', parseInt(data?.purchaseAmount));
+    formData.append('commissionAmount', parseInt(data?.commissionAmount));
     formData.append('purchaseDocument', data?.purchaseDocument);
     formData.append('invoiceType', watchedInvoiceType);
 
@@ -195,33 +209,18 @@ export const ReservationModal = ({
                 <h4 className="border-bottom">Reference Information</h4>
                 <div className="form-group mb-3 row">
                   <div className="col-lg-4">
-                    <FormLabel title="Hotel Reference" required />
+                    <FormLabel title="Hotel Reference" />
                   </div>
                   <div className="col-lg-6">
-                    <CustomInput
-                      name="hotelReference"
-                      control={controlReference}
-                      inlineLabel={false}
-                      hideLabel
-                      isRequired
-                      placeholder="Write Hotel Reference"
-                      defaultValue={
-                        singleReservationDetailsForEdit?.hotelReference
-                      }
-                    />
+                    {isHotelReferenceFetching ? (
+                      <LoadingUI />
+                    ) : (
+                      <p className="mt-2">
+                        {hotelReferenceData?.data?.hotelReference || 'N/A'}
+                      </p>
+                    )}
                   </div>
                 </div>
-              </Row>
-
-              <Row className="mt-4">
-                <Col className="d-flex justify-content-end gap-4">
-                  <Button
-                    disabled={isUpdatingBooking}
-                    variant="secondary"
-                    type="submit">
-                    Update Reference
-                  </Button>
-                </Col>
               </Row>
             </form>
 
@@ -242,6 +241,7 @@ export const ReservationModal = ({
                     handleChange={(e, handler) => {
                       // Reset other dependent fields
                       setPurchaseFormValue('purchaseAmount', null);
+                      setPurchaseFormValue('commissionAmount', null);
                       setPurchaseFormValue('purchaseDocument', null);
 
                       // This handles setting 'invoiceType'
@@ -272,15 +272,39 @@ export const ReservationModal = ({
                           control={controlPurchase}
                           inlineLabel={false}
                           hideLabel
-                          placeholder="Write Purchase Amount"
+                          placeholder="Enter Purchase Amount"
                         />
                       ) : (
                         <p className="form-control-plaintext">
-                          {reservationDetailsData.amount}
+                          {reservationDetailsData?.amount}
                         </p>
                       )}
                     </div>
                   </div>
+
+                  <div className="form-group mb-3 row">
+                    <div className="col-lg-4">
+                      <FormLabel title="Commission Amount" required />
+                    </div>
+                    <div className="col-lg-4">
+                      {isReservationNotFound ? (
+                        <CustomInput
+                          name="commissionAmount"
+                          type="number"
+                          isNumberLeftAlign
+                          control={controlPurchase}
+                          inlineLabel={false}
+                          hideLabel
+                          placeholder="Enter Commission Amount"
+                        />
+                      ) : (
+                        <p className="form-control-plaintext">
+                          {reservationDetailsData?.commissionAmount}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
                   <div className="form-group mb-3 row">
                     <div className="col-lg-4">
                       <FormLabel title="Purchase Document" required />

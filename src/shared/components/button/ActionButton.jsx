@@ -81,6 +81,11 @@ const ACTION_BTN_INIT_DATA = {
     label: 'Action(s)',
     iconClass: 'fa-solid fa-ellipsis-vertical',
     btnClass: 'btn-secondary '
+  },
+  fetch: {
+    label: 'Fetch',
+    iconClass: 'fas fa-sync',
+    btnClass: 'btn-secondary'
   }
 };
 

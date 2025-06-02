@@ -90,6 +90,17 @@ export const ViewBookingCycleAction = ({ onCLick, label, disabled }) => {
   );
 };
 
+export const FetchAction = ({ onCLick, label, disabled }) => {
+  return (
+    <ActionButton
+      type="fetch"
+      label={label}
+      onCLick={onCLick}
+      disabled={disabled}
+    />
+  );
+};
+
 export const ReTrySalesTransactionAction = ({ apiEndpoint, onRefetch }) => {
   if (!apiEndpoint) return null;
 
