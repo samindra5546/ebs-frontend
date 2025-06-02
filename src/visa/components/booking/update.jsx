@@ -26,6 +26,7 @@ import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
+import SupplierSettlementTab from './supplier-settlement-tab';
 
 const VisaBookingUpdate = () => {
   const { state } = useLocation();
@@ -818,10 +819,19 @@ const VisaBookingUpdate = () => {
                   claimPayment={handleClaimPayment}
                 />
               </Tab>
+              {/* supplier settlement */}
+              {bookingDetails && (
+                <Tab
+                  title="Supplier Settlement"
+                  eventKey="supplier-settlement"
+                  mountOnEnter>
+                  <SupplierSettlementTab bookingDetails={bookingDetails} />
+                </Tab>
+              )}
             </Tabs>
           </section>
 
-          {activeTab !== 'payment' && (
+          {activeTab !== 'payment' && activeTab !== 'supplier-settlement' && (
             <section className="d-flex justify-content-end align-items-center">
               <CustomSubmit
                 isSubmitOnly
