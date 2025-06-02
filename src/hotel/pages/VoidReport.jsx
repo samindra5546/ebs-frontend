@@ -179,6 +179,7 @@ const VoidReport = () => {
   const searchFields = [
     {
       name: 'dateType',
+      required: true,
       controller: CustomSelect,
       inputProps: {
         options: dateTypeList,
@@ -191,6 +192,7 @@ const VoidReport = () => {
     },
     {
       name: 'fromDate',
+      required: true,
       controller: CustomDatePicker,
       inputProps: {
         max: watchDateType === '1' ? new Date() : null,
@@ -201,6 +203,7 @@ const VoidReport = () => {
     },
     {
       name: 'toDate',
+      required: true,
       controller: CustomDatePicker,
       inputProps: {
         max: watchDateType === '1' ? new Date() : null,
@@ -209,18 +212,18 @@ const VoidReport = () => {
         disabled: !watchDateType
       }
     },
-    {
-      name: 'bookingNumber'
-    },
+    // {
+    //   name: 'bookingNumber'
+    // },
     {
       name: 'hotelName'
-    },
-    {
-      name: 'email'
-    },
-    {
-      name: 'contactNo'
     }
+    // {
+    //   name: 'email'
+    // },
+    // {
+    //   name: 'contactNo'
+    // }
   ];
 
   const onSubmit = (data, e) => {
