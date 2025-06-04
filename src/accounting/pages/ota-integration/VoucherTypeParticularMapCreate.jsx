@@ -59,6 +59,7 @@ const VoucherTypeParticularMapCreate = () => {
 
   // const navigate = useNavigate();
 
+  const [previewNarration, setPreviewNarration] = useState('');
   const [existingMap, setExistingMap] = useState([]);
   const [
     mappedCModuleWiseTransactionDetails,
@@ -467,6 +468,11 @@ const VoucherTypeParticularMapCreate = () => {
 
     if (field?.name === 'operationId') {
       setValue(`voucherTypeId`, '', { shouldDirty: true });
+      setPreviewNarration('');
+    }
+
+    if (field?.name === 'voucherTypeId') {
+      setPreviewNarration(data?.name);
     }
 
     if (field?.name === 'voucherParticularId') {
@@ -854,7 +860,7 @@ const VoucherTypeParticularMapCreate = () => {
   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
     ...initialInvoiceProps,
     voucherDetails: mappedCModuleWiseTransactionDetails,
-    genParticular: initialInvoiceProps.genParticularValue,
+    genParticular: previewNarration || initialInvoiceProps.genParticularValue,
     postingBy: initialInvoiceProps.postingUser,
     voucherCategory: initialInvoiceProps.voucherCategoryName
   });
@@ -967,6 +973,10 @@ const VoucherTypeParticularMapCreate = () => {
                         </div>
                         <InvoiceCommonDetails
                           {...initialInvoiceProps}
+                          genParticularValue={
+                            previewNarration ||
+                            initialInvoiceProps.genParticularValue
+                          }
                           cModuleWiseTransactionDetails={
                             mappedCModuleWiseTransactionDetails
                           }
