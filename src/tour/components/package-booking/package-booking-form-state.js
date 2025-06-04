@@ -337,7 +337,7 @@ export function getPackageBookingFormSchema() {
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
-        .positive('Please input more than zero')
+        .min(0, 'Price cannot be negative.')
         // .test(maxGlobalNumberOfDigitsTest)
         // .test(maxTwoDecimalPointsTest)
         .test({
@@ -356,7 +356,7 @@ export function getPackageBookingFormSchema() {
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
-        .positive('Please input more than zero')
+        .min(0, 'Price cannot be negative.')
         // .test(maxGlobalNumberOfDigitsTest)
         // .test(maxTwoDecimalPointsTest)
         .test({
