@@ -1,6 +1,9 @@
 import * as yup from 'yup';
 import { maxTwoDecimalPlaces } from '../../../shared/utils/helperUtils';
 import { configs } from '../../../tour/tour-configs/config';
+import { mbToBytes } from '../../../shared/components/custom-uploader/common/utils';
+
+const MAX_DOCUMENT_SIZE_IN_MB = 2;
 
 const requiredNumberField = (fieldName) =>
   yup
@@ -29,8 +32,8 @@ const optionalNumberField = (fieldName) =>
     .nullable();
 
 export const visaBookingSchema = yup.object({
-  inquiryNumber: yup.object().required('Request ID is required'),
-  dateOfInquiry: yup.string().required('Request date is required'),
+  inquiryNumber: yup.string().optional().nullable(),
+  // dateOfInquiry: yup.string().optional(),
   bookingDate: yup.string(),
   preferredJourneyDate: yup
     .string()
@@ -43,9 +46,16 @@ export const visaBookingSchema = yup.object({
   // visaModeId: requiredNumberField('Visa mode'),
   // visaTypeId: requiredNumberField('Visa type'),
   supplierId: requiredNumberField('Supplier name'),
-  countryName: yup.string().trim().required('Country is required'),
+  countryName: yup.string().trim().optional(),
   contactName: yup.string().required('Customer name is required'),
-  phoneNumber: yup.string().required('Phone number is required'),
+  phoneNumber: yup
+    .string()
+    .required('Phone number is required')
+    .matches(
+      /^\+?\d+$/,
+      'Phone number must contain only digits with an optional "+" at the beginning'
+    )
+    .max(15, 'Phone number must be at most 15 characters'),
   email: yup.string().trim().required('Email is required'),
   passportDeliveryMode: requiredNumberField('Passport delivery mode'),
   courierAddress: yup.string().when('passportDeliveryMode', {
@@ -179,5 +189,41 @@ export const visaBookingSchema = yup.object({
     .transform((val, orig) => (orig == '' ? 0 : val))
     .min(0, 'Gross margin should be minimum 0')
     .optional()
+});
+
+export const SupplierPurchaseValidation = yup.object().shape({
+  invoiceType: yup.string().required('Invoice type is required'),
+  purchaseAmount: yup
+    .number()
+    .typeError('Purchase amount must be a valid number')
+    .transform((value, originalValue) =>
+      originalValue === '' ? undefined : value
+    )
+    .required('Purchase amount is required'),
+  purchaseDocument: yup
+    .mixed()
+    .required('Invoice file is required')
+    .test(
+      'fileType',
+      'Only PDF and image files (PNG, JPG, JPEG) are allowed',
+      (value) => {
+        if (!value) return false;
+        const acceptedTypes = [
+          'application/pdf',
+          'image/png',
+          'image/jpeg',
+          'image/jpg'
+        ];
+        return acceptedTypes.includes(value.type);
+      }
+    )
+    .test(
+      'fileSize',
+      `File size limit is ${MAX_DOCUMENT_SIZE_IN_MB}MB.`,
+      (value) => {
+        if (!value) return false;
+        return value.size <= mbToBytes(MAX_DOCUMENT_SIZE_IN_MB);
+      }
+    )
 });
 

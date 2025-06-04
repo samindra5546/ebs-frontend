@@ -119,6 +119,7 @@ export const ReservationModal = ({
 
     formData.append('bookingId', bookingId);
     formData.append('purchaseAmount', parseInt(data?.purchaseAmount));
+    formData.append('commissionAmount', parseInt(data?.commissionAmount));
     formData.append('purchaseDocument', data?.purchaseDocument);
     formData.append('invoiceType', watchedInvoiceType);
 
@@ -240,6 +241,7 @@ export const ReservationModal = ({
                     handleChange={(e, handler) => {
                       // Reset other dependent fields
                       setPurchaseFormValue('purchaseAmount', null);
+                      setPurchaseFormValue('commissionAmount', null);
                       setPurchaseFormValue('purchaseDocument', null);
 
                       // This handles setting 'invoiceType'
@@ -270,15 +272,39 @@ export const ReservationModal = ({
                           control={controlPurchase}
                           inlineLabel={false}
                           hideLabel
-                          placeholder="Write Purchase Amount"
+                          placeholder="Enter Purchase Amount"
                         />
                       ) : (
                         <p className="form-control-plaintext">
-                          {reservationDetailsData.amount}
+                          {reservationDetailsData?.amount}
                         </p>
                       )}
                     </div>
                   </div>
+
+                  <div className="form-group mb-3 row">
+                    <div className="col-lg-4">
+                      <FormLabel title="Commission Amount" required />
+                    </div>
+                    <div className="col-lg-4">
+                      {isReservationNotFound ? (
+                        <CustomInput
+                          name="commissionAmount"
+                          type="number"
+                          isNumberLeftAlign
+                          control={controlPurchase}
+                          inlineLabel={false}
+                          hideLabel
+                          placeholder="Enter Commission Amount"
+                        />
+                      ) : (
+                        <p className="form-control-plaintext">
+                          {reservationDetailsData?.commissionAmount}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
                   <div className="form-group mb-3 row">
                     <div className="col-lg-4">
                       <FormLabel title="Purchase Document" required />
