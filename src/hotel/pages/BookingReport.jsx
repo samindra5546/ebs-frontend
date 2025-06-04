@@ -134,10 +134,12 @@ const BookingReport = () => {
       .test(
         'minFromDate',
         'To date cannot be less than from date',
-        (value, schema) =>
-          !!value && !!schema?.parent?.fromDate
-            ? moment(value).isSameOrAfter(moment(schema?.parent?.fromDate))
-            : true
+        function (value) {
+          const fromDate = this.parent.fromDate;
+          return !!value && !!fromDate
+            ? moment(value).isSameOrAfter(moment(fromDate))
+            : true;
+        }
       ),
     email: yup.string().trim().optional(),
     bookingNumber: yup.string().trim().optional(),
@@ -145,10 +147,12 @@ const BookingReport = () => {
     contactNo: yup.string().trim().optional()
   });
 
-  const { control, handleSubmit, reset, watch, setValue } = useHookForm({
-    defaultValues,
-    schema
-  });
+  const { control, handleSubmit, reset, watch, setValue, trigger } =
+    useHookForm({
+      defaultValues,
+      schema,
+      mode: 'onChange'
+    });
 
   const watchDateType = watch('dateType');
 
@@ -198,7 +202,11 @@ const BookingReport = () => {
         max: watchDateType === '1' ? new Date() : null,
         dateOnly: true,
         hideLabel: true,
-        disabled: !watchDateType
+        disabled: !watchDateType,
+        handleChange: (date, onChange) => {
+          onChange(date);
+          setTimeout(() => trigger('toDate'), 0);
+        }
       }
     },
     {
