@@ -195,18 +195,17 @@ const Coupon = () => {
       .typeError('Must be a number type')
       .required('The field cannot be left blank.')
       .oneOf(flighTypesId ?? [], 'Must choose one option'),
-
     maximumDiscountAmount: yup
       .number()
       .typeError('The field cannot be left blank.')
       .required('The field cannot be left blank.')
       .test(
         'greaterThanZero',
-        'Value must be greater than 0 and less than or equal to 20000, with up to 2 decimal places',
+        'Value must be greater than 0 with up to 2 decimal places',
         (value) => {
           return !!(
             parseFloat(value) > 0 &&
-            parseFloat(value) <= 20000 &&
+            // parseFloat(value) <= 20000 &&
             greaterThanZeroRegExp?.exec(value)
           );
         }
