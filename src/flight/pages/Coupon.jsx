@@ -164,7 +164,10 @@ const Coupon = () => {
                 return !!(parseFloat(value) > 0 && parseFloat(value) <= 50);
               }
             );
-        } else if (context.parent.discountType === 'F') {
+        } else if (
+          context.parent.discountType === 'F' &&
+          context.parent.isDynamicConfigurationEnabled === false
+        ) {
           return schema
             .required('The field cannot be left blank.')
             .test(
@@ -172,7 +175,7 @@ const Coupon = () => {
               'Dicount Value must be greater than 0 and less than or equal to 100000, with up to 2 decimal places',
               (value) => {
                 return !!(
-                  parseFloat(value) >= 0 &&
+                  parseFloat(value) > 0 &&
                   parseFloat(value) <= 100000 &&
                   greaterThanZeroRegExp?.exec(value)
                 );
