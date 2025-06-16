@@ -33,7 +33,7 @@ const SalesReport = () => {
 
   // Mutations
   const { mutate: cpCreateMutate } = usePostFileMutation(
-    '/ourReports/sales/download',
+    '/tourReports/sales/download',
     {}
   );
 
