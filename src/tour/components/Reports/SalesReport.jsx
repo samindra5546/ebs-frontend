@@ -288,20 +288,20 @@ const SalesReport = () => {
   };
 
   // render string arrays as separate lines
-  const renderArrayAsLines = (value) => {
-    if (Array.isArray(value) && value.length > 0) {
-      return (
-        <div>
-          {value.map((item, index) => (
-            <span className="d-block" key={index}>
-              {item}
-            </span>
-          ))}
-        </div>
-      );
-    }
-    return value;
-  };
+  // const renderArrayAsLines = (value) => {
+  //   if (Array.isArray(value) && value.length > 0) {
+  //     return (
+  //       <div>
+  //         {value.map((item, index) => (
+  //           <span className="d-block" key={index}>
+  //             {item}
+  //           </span>
+  //         ))}
+  //       </div>
+  //     );
+  //   }
+  //   return value;
+  // };
 
   // column helper instance for react table grouping
   const columnHelper = createColumnHelper();
