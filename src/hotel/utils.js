@@ -87,3 +87,14 @@ export function showHotelBookingEditAction({ bookingStatus }) {
   return bookingStatus !== HOTEL_BOOKING_STATUS.VOID;
 }
 
+// filter out empty properties for reports
+export const removeEmptyValues = (obj) => {
+  const filteredObj = {};
+  Object.keys(obj).forEach((key) => {
+    if (obj[key] !== null && obj[key] !== undefined && obj[key] !== '') {
+      filteredObj[key] = obj[key];
+    }
+  });
+  return filteredObj;
+};
+

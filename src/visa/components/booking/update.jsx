@@ -104,8 +104,8 @@ const VisaBookingUpdate = () => {
   } = useGetQuery(['booking-details', bookingId], `/visaBooking/${bookingId}`, {
     enabled: !!bookingId,
     onSuccess: (res) => {
+      setDefaultState(res);
       setInquiryNum(res?.inquiryNumber);
-
       handleReadOnlyData(res);
     }
   });
@@ -267,7 +267,6 @@ const VisaBookingUpdate = () => {
     setValue('visaFeePerPerson', data?.visaFeePerPerson);
     setValue('serviceChargePerPerson', data?.serviceChargePerPerson);
     setValue('visaEntryType', data?.visaEntryTypeName);
-    setDefaultState(bookingDetails);
     for (const key in rest) {
       if (Object.hasOwnProperty.call(rest, key)) {
         setValue(key, rest[key]);

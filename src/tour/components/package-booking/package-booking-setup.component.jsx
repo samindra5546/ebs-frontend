@@ -66,7 +66,7 @@ const BookingForm = ({ inquiryId, bookingId, listPath }) => {
             <Tab
               title="Supplier Settlement"
               eventKey="settlement"
-              disabled={fetchedFormData?.totalDue > 0}
+              disabled={fetchedFormData?.paymentStatus !== "Full Payment"}
               mountOnEnter>
               <SupplierSettlement
                 bookingId={bookingId}
