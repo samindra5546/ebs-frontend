@@ -33,7 +33,7 @@ const SalesReport = () => {
 
   // Mutations
   const { mutate: cpCreateMutate } = usePostFileMutation(
-    '/report/refund/download',
+    '/ourReports/sales/download',
     {}
   );
 
@@ -60,14 +60,14 @@ const SalesReport = () => {
   // report date type list
   const { data: dateTypeList } = useGetQuery(
     ['date-type-list'],
-    'report/refund/dateTypes'
+    'tourReports/dateTypes'
   );
 
   const {
     mutate: postSalesReport,
     isLoading: allDataLoading,
     data: allData
-  } = usePostMutation(`/report/refund/view`, {
+  } = usePostMutation(`/tourReports/sales/view`, {
     onSuccess: (res) => {
       setPagination({
         pageNumber: res?.data?.number,
@@ -84,7 +84,7 @@ const SalesReport = () => {
     fromDate: '',
     toDate: '',
     bookingNumber: '',
-    hotelName: '',
+    packageName: '',
     email: '',
     contactNo: ''
   };
@@ -92,16 +92,16 @@ const SalesReport = () => {
   const schema = yup.object({
     dateType: yup
       .string()
-      .when(['bookingNumber', 'hotelName', 'email', 'contactNo'], {
-        is: (bookingNumber, hotelName, email, contactNo) => {
-          const hasHotelName = Boolean(hotelName?.trim());
+      .when(['bookingNumber', 'packageName', 'email', 'contactNo'], {
+        is: (bookingNumber, packageName, email, contactNo) => {
+          const hasPackageName = Boolean(packageName?.trim());
           const hasOtherCriteria = Boolean(
             bookingNumber?.trim() || email?.trim() || contactNo?.trim()
           );
 
           return (
-            (hasHotelName && !hasOtherCriteria) ||
-            (!hasHotelName && !hasOtherCriteria)
+            (hasPackageName && !hasOtherCriteria) ||
+            (!hasPackageName && !hasOtherCriteria)
           );
         },
         then: (schema) => schema.required('Date Type is required'),
@@ -143,7 +143,7 @@ const SalesReport = () => {
       ),
     email: yup.string().trim().optional(),
     bookingNumber: yup.string().trim().optional(),
-    hotelName: yup.string().trim().optional(),
+    packageName: yup.string().trim().optional(),
     contactNo: yup.string().trim().optional()
   });
 
@@ -225,7 +225,7 @@ const SalesReport = () => {
     //   name: 'bookingNumber'
     // },
     {
-      name: 'hotelName'
+      name: 'packageName'
     }
     // {
     //   name: 'email'
@@ -313,8 +313,8 @@ const SalesReport = () => {
       columnHelper.group({
         header: 'Hotel Information',
         columns: [
-          columnHelper.accessor('hotelName', {
-            header: 'Hotel Name'
+          columnHelper.accessor('packageName', {
+            header: 'Package Name'
           }),
           columnHelper.accessor('destinationName', {
             header: 'Hotel City'
