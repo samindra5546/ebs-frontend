@@ -228,6 +228,8 @@ const Supplier = () => {
   const onSubmit = (data) => {
     if (supplierId) {
       data.id = supplierId;
+      data.isBrandedFareEnabled = false;
+
       supplierUpdateMutate(
         watch('supplierType') === aggreator
           ? {
@@ -269,7 +271,7 @@ const Supplier = () => {
       'isAutoTicketForInternational',
       data?.isAutoTicketForInternational
     );
-    setValue('isBrandedFareEnabled', data?.isBrandedFareEnabled);
+    setValue('isBrandedFareEnabled', false);
     setFocus('name');
     window.scrollTo({
       behavior: 'smooth',
@@ -413,6 +415,7 @@ const Supplier = () => {
       label: 'Branded Fare',
       controller: SwitchInputController,
       inputProps: {
+        readOnly: true,
         activeText: 'Yes',
         inactiveText: 'No',
         defaultValue: false
