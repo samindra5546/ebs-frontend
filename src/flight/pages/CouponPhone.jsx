@@ -10,7 +10,6 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
-import { validateNumber } from '../../utilities/validationUtils';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
@@ -49,7 +48,7 @@ const CouponPhone = () => {
   const numberSchema = yup
     .object()
     .shape({
-      phone: validateNumber().required('Phone Number is required')
+      phone: yup.string().required('Phone Number is required')
     })
     .required();
 
@@ -67,7 +66,9 @@ const CouponPhone = () => {
     {
       name: 'phone',
       required: true,
-      inputProps: { type: 'number' }
+      inputProps: {
+        isPhoneNumber: true
+      }
     }
   ];
 
