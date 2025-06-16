@@ -358,23 +358,23 @@ const SalesReport = () => {
           })
         ]
       }),
-      columnHelper.group({
-        header: 'Customer Information',
-        columns: [
-          columnHelper.accessor('userId', {
-            header: 'User ID'
-          }),
-          columnHelper.accessor('userName', {
-            header: 'User Name (Customer Name)'
-          }),
-          columnHelper.accessor('email', {
-            header: 'Email'
-          }),
-          columnHelper.accessor('contactNumber', {
-            header: 'Contact No.'
-          })
-        ]
-      }),
+      // columnHelper.group({
+      //   header: 'Customer Information',
+      //   columns: [
+      //     columnHelper.accessor('userId', {
+      //       header: 'User ID'
+      //     }),
+      //     columnHelper.accessor('userName', {
+      //       header: 'User Name (Customer Name)'
+      //     }),
+      //     columnHelper.accessor('email', {
+      //       header: 'Email'
+      //     }),
+      //     columnHelper.accessor('contactNumber', {
+      //       header: 'Contact No.'
+      //     })
+      //   ]
+      // }),
       columnHelper.group({
         header: 'PAX',
         columns: [
@@ -407,6 +407,10 @@ const SalesReport = () => {
           }),
           columnHelper.accessor('appliedMarkup', {
             header: 'Applied Markup',
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
+          }),
+          columnHelper.accessor('packagePriceAfterMarkup', {
+            header: 'Package Price After Markup',
             cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
           columnHelper.accessor('discountPercentage', {
@@ -454,6 +458,28 @@ const SalesReport = () => {
       }),
       columnHelper.group({
         header: 'Additional Purchase Information',
+        columns: [
+          columnHelper.accessor('gatewayFee', {
+            header: 'Gateway Fee',
+            cell: (props) => formatTableNumber(props.getValue())
+          }),
+          columnHelper.accessor('totalPurchasePrice', {
+            header: 'Total Purchase Price',
+            cell: (props) => formatTableNumber(props.getValue())
+          })
+        ]
+      }),
+      columnHelper.group({
+        header: 'Profit/Loss',
+        columns: [
+          columnHelper.accessor('netProfitLoss', {
+            header: 'Gross Profit/Loss',
+            cell: (props) => formatTableNumber(props.getValue())
+          })
+        ]
+      }),
+      columnHelper.group({
+        header: 'Paid Details',
         columns: [
           columnHelper.accessor('paymentRelatedInfo', {
             id: 'transactionId',
