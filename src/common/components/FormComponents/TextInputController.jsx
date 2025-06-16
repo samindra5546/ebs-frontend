@@ -67,9 +67,7 @@ const handleOnKeyDown = (event, type = 'text', isPhoneNumber = false) => {
       'ArrowDown',
       'Tab',
       'Delete',
-      'Enter',
-      '+',
-      '-'
+      'Enter'
     ];
 
     if (!allowedKeys.includes(event.key) && !/^[0-9+-]$/.test(event.key)) {
