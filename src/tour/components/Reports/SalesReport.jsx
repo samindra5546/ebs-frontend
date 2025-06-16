@@ -311,19 +311,22 @@ const SalesReport = () => {
     () => [
       { key: 'bookingNumber', header: () => <span>Booking Number</span> },
       columnHelper.group({
-        header: 'Hotel Information',
+        header: 'Package Information',
         columns: [
           columnHelper.accessor('packageName', {
             header: 'Package Name'
           }),
-          columnHelper.accessor('destinationName', {
-            header: 'Hotel City'
+          columnHelper.accessor('packageCode', {
+            header: 'Package Code'
           })
         ]
       }),
       columnHelper.group({
         header: 'Customer Information',
         columns: [
+          columnHelper.accessor('userId', {
+            header: 'User ID'
+          }),
           columnHelper.accessor('userName', {
             header: 'User Name (Customer Name)'
           }),
@@ -341,58 +344,54 @@ const SalesReport = () => {
           columnHelper.accessor('bookingDate', {
             header: 'Booking Date'
           }),
-          columnHelper.accessor('checkInDate', {
-            header: 'Check In Date'
+          columnHelper.accessor('packageType', {
+            header: 'Package Type'
           }),
-          columnHelper.accessor('checkOutDate', {
-            header: 'Check Out Date'
+          columnHelper.accessor('duration', {
+            header: 'Duration'
           }),
-          columnHelper.accessor('noOfRooms', {
-            header: 'No of Rooms',
-            cell: (props) => {
-              const roomList = props.getValue();
-              if (Array.isArray(roomList) && roomList.length > 0) {
-                return (
-                  <div className="text-end">
-                    {/* return sum of roomList */}
-                    {roomList.reduce((acc, item) => {
-                      return acc + item;
-                    }, 0)}
-                  </div>
-                );
-              } else {
-                return roomList;
-              }
-            }
+          columnHelper.accessor('journeyDate', {
+            header: 'Journey Date'
           }),
-          columnHelper.accessor('roomNames', {
-            header: 'Room Name (Room Type)',
-            cell: (props) => renderArrayAsLines(props.getValue())
+          columnHelper.accessor('returnDate', {
+            header: 'Return Date'
+          })
+        ]
+      }),
+      columnHelper.group({
+        header: 'Customer Information',
+        columns: [
+          columnHelper.accessor('userId', {
+            header: 'User ID'
           }),
-          columnHelper.accessor('ratePlanNames', {
-            header: 'Rate Plan Name',
-            cell: (props) => renderArrayAsLines(props.getValue())
+          columnHelper.accessor('userName', {
+            header: 'User Name (Customer Name)'
           }),
-          columnHelper.accessor('noOfNights', {
-            header: 'Nights',
-            cell: (props) => (
-              <span className="d-block text-end">{props.getValue()}</span>
-            )
+          columnHelper.accessor('email', {
+            header: 'Email'
           }),
-          columnHelper.accessor('noOfGuests', {
-            header: 'No. Of Guests',
-            cell: (props) => (
-              <span className="d-block text-end">{props.getValue()}</span>
-            )
-          }),
-          columnHelper.accessor('noOfAdults', {
+          columnHelper.accessor('contactNumber', {
+            header: 'Contact No.'
+          })
+        ]
+      }),
+      columnHelper.group({
+        header: 'PAX',
+        columns: [
+          columnHelper.accessor('noOfAdult', {
             header: 'Adult',
             cell: (props) => (
               <span className="d-block text-end">{props.getValue()}</span>
             )
           }),
-          columnHelper.accessor('noOfChildren', {
+          columnHelper.accessor('noOfChild', {
             header: 'Child',
+            cell: (props) => (
+              <span className="d-block text-end">{props.getValue()}</span>
+            )
+          }),
+          columnHelper.accessor('noOfInfant', {
+            header: 'Infant',
             cell: (props) => (
               <span className="d-block text-end">{props.getValue()}</span>
             )
@@ -402,167 +401,114 @@ const SalesReport = () => {
       columnHelper.group({
         header: 'Selling Price Information',
         columns: [
-          columnHelper.accessor('baseRackRates', {
-            header: 'Base Rack Rate',
+          columnHelper.accessor('totalPackageCostPrice', {
+            header: 'Total Package Cost Price',
             cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
-          columnHelper.accessor('hotelDiscounts', {
-            header: 'Hotel Discount',
+          columnHelper.accessor('appliedMarkup', {
+            header: 'Applied Markup',
             cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
-          columnHelper.accessor('markupPercentages', {
-            header: 'Markup %',
+          columnHelper.accessor('discountPercentage', {
+            header: 'Discount in %',
             cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
-          columnHelper.accessor('markupAmounts', {
-            header: 'Markup Amount',
+          columnHelper.accessor('discountAmount', {
+            header: 'Discount in Amount',
             cell: (props) => renderArrayAsParagraphs(props.getValue())
           }),
-          columnHelper.accessor('totalMarkupAmount', {
-            header: 'Total Markup Amount',
+          columnHelper.accessor('packageSalesPrice', {
+            header: 'Package Sales Price',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('baseBarRates', {
-            header: 'Base Bar Rate After Markup',
-            cell: (props) => renderArrayAsParagraphs(props.getValue())
-          }),
-          columnHelper.accessor('totalBaseBarAfterMarkup', {
-            header: 'Total Base Bar After Markup',
+          columnHelper.accessor('totalPaid', {
+            header: 'Paid Amount',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('taxAndFees', {
-            header: 'Tax & Fees After Markup',
-            cell: (props) => renderArrayAsParagraphs(props.getValue())
-          }),
-          columnHelper.accessor('totalTaxAndFees', {
-            header: 'Total Tax & Fees After Markup',
-            cell: (props) => formatTableNumber(props.getValue())
-          }),
-          columnHelper.accessor('subTotal', {
-            header: 'Total Bar After Markup',
-            cell: (props) => formatTableNumber(props.getValue())
-          }),
-          columnHelper.accessor('subTotal', {
-            header: 'Sub Total',
-            cell: (props) => formatTableNumber(props.getValue())
-          }),
-          columnHelper.accessor('couponCode', {
-            header: 'Coupon Code'
-          }),
-          columnHelper.accessor('couponPercentage', {
-            header: 'Coupon %',
-            cell: (props) => formatTableNumber(props.getValue())
-          }),
-          columnHelper.accessor('maxCouponAmount', {
-            header: 'Max Coupon Amount',
-            cell: (props) => formatTableNumber(props.getValue())
-          }),
-          columnHelper.accessor('couponAmount', {
-            header: 'Coupon Amount',
-            cell: (props) => formatTableNumber(props.getValue())
-          }),
-          columnHelper.accessor('appliedCouponAmount', {
-            header: 'Applied Coupon Amount',
-            cell: (props) => formatTableNumber(props.getValue())
-          }),
-          columnHelper.accessor('convenienceFeePercentage', {
-            header: 'Convenience Fee %',
-            cell: (props) => formatTableNumber(props.getValue())
-          }),
-          columnHelper.accessor('convenienceFeeAmount', {
-            header: 'Convenience Fee Amount',
-            cell: (props) => formatTableNumber(props.getValue())
-          }),
-          columnHelper.accessor('emiCustomerChargeRate', {
-            header: 'EMI %',
-            cell: (props) => formatTableNumber(props.getValue())
-          }),
-          columnHelper.accessor('emiCustomerChargeAmount', {
-            header: 'EMI Charge',
-            cell: (props) => formatTableNumber(props.getValue())
-          }),
-          columnHelper.accessor('totalSalesPrice', {
-            header: 'Total Sales Price',
+          columnHelper.accessor('totalDue', {
+            header: 'Payment Due',
             cell: (props) => formatTableNumber(props.getValue())
           })
         ]
       }),
       columnHelper.group({
-        header: 'Customer Refund Information',
+        header: 'Package Price Purchase Information',
         columns: [
-          columnHelper.accessor('totalSalesPrice', {
-            header: 'Sales Price',
+          columnHelper.accessor('hotelPurchaseAmount', {
+            header: 'Hotel',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('convenienceFeeAmount', {
-            header: 'Convenience Fee',
+          columnHelper.accessor('flightPurchaseAmount', {
+            header: 'Flight',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('customerPenaltyAmount', {
-            header: 'Customer Penalty',
+          columnHelper.accessor('transferPurchaseAmount', {
+            header: 'Transfer',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('refundServiceCharge', {
-            header: 'Refund Service Charge',
-            cell: (props) => formatTableNumber(props.getValue())
-          }),
-          columnHelper.accessor('totalCustomerRefundableAmount', {
-            header: 'Total Refundable Amount',
+          columnHelper.accessor('activitiesPurchaseAmount', {
+            header: 'Activities',
             cell: (props) => formatTableNumber(props.getValue())
           })
         ]
       }),
       columnHelper.group({
-        header: 'Supplier Refund Information',
+        header: 'Additional Purchase Information',
         columns: [
-          columnHelper.accessor('totalBar', {
-            header: 'Total Bar',
-            cell: (props) => formatTableNumber(props.getValue())
+          columnHelper.accessor('paymentRelatedInfo', {
+            id: 'transactionId',
+            header: 'Transaction ID',
+            cell: ({ getValue }) =>
+              getValue()?.map((info, idx, arr) => (
+                <div key={idx}>
+                  {info.transactionId}
+                  {idx !== arr.length - 1 && <hr className="custom-divider" />}
+                </div>
+              ))
           }),
-          columnHelper.accessor('purchaseCostAmount', {
-            header: 'Purchase Cost',
-            cell: (props) => formatTableNumber(props.getValue())
+          columnHelper.accessor('paymentRelatedInfo', {
+            id: 'transactionDate',
+            header: 'Transaction Date',
+            cell: ({ getValue }) =>
+              getValue()?.map((info, idx, arr) => (
+                <div key={idx}>
+                  {info.transactionDate}
+                  {idx !== arr.length - 1 && <hr className="custom-divider" />}
+                </div>
+              ))
           }),
-          columnHelper.accessor('supplierCommissionAmount', {
-            header: 'FirstTrip Commission Amount',
-            cell: (props) => formatTableNumber(props.getValue())
+          columnHelper.accessor('paymentRelatedInfo', {
+            id: 'paymentGateway',
+            header: 'Gateway',
+            cell: ({ getValue }) =>
+              getValue()?.map((info, idx, arr) => (
+                <div key={idx}>
+                  {info.gateway || '-'}
+                  {idx !== arr.length - 1 && <hr className="custom-divider" />}
+                </div>
+              ))
           }),
-          columnHelper.accessor('refundServiceCharge', {
-            header: 'Refund Service Charge',
-            cell: (props) => formatTableNumber(props.getValue())
+          columnHelper.accessor('paymentRelatedInfo', {
+            id: 'cardOrMobileNo',
+            header: 'Card/Mobile No',
+            cell: ({ getValue }) =>
+              getValue()?.map((info, idx, arr) => (
+                <div key={idx}>
+                  {info.cardOrMobileNo}
+                  {idx !== arr.length - 1 && <hr className="custom-divider" />}
+                </div>
+              ))
           }),
-          columnHelper.accessor('totalSupplierRefundableAmount', {
-            header: 'Total Refundable Amount',
-            cell: (props) => formatTableNumber(props.getValue())
-          })
-        ]
-      }),
-      columnHelper.group({
-        header: 'Profit/Loss',
-        columns: [
-          columnHelper.accessor('grossProfitOrLoss', {
-            header: 'Gross Profit/Loss'
-          })
-        ]
-      }),
-      columnHelper.group({
-        header: 'Paid Details',
-        columns: [
-          columnHelper.accessor('transactionId', {
-            header: 'Transaction ID'
-          }),
-          columnHelper.accessor('transactionDate', {
-            header: 'Transaction Date'
-          }),
-          columnHelper.accessor('paymentGateway', {
-            header: 'Gateway'
-          }),
-          columnHelper.accessor('cardOrMobileNo', {
-            header: 'Card/Mobile No'
-          }),
-          columnHelper.accessor('transactionAmount', {
+          columnHelper.accessor('paymentRelatedInfo', {
+            id: 'transactionAmount',
             header: 'Transaction Amount',
-            cell: (props) => formatTableNumber(props.getValue())
+            cell: ({ getValue }) =>
+              getValue()?.map((info, idx, arr) => (
+                <div key={idx}>
+                  {formatTableNumber(info.transactionAmount)}
+                  {idx !== arr.length - 1 && <hr className="custom-divider" />}
+                </div>
+              ))
           })
         ]
       })
