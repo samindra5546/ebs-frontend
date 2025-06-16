@@ -358,23 +358,6 @@ const SalesReport = () => {
           })
         ]
       }),
-      // columnHelper.group({
-      //   header: 'Customer Information',
-      //   columns: [
-      //     columnHelper.accessor('userId', {
-      //       header: 'User ID'
-      //     }),
-      //     columnHelper.accessor('userName', {
-      //       header: 'User Name (Customer Name)'
-      //     }),
-      //     columnHelper.accessor('email', {
-      //       header: 'Email'
-      //     }),
-      //     columnHelper.accessor('contactNumber', {
-      //       header: 'Contact No.'
-      //     })
-      //   ]
-      // }),
       columnHelper.group({
         header: 'PAX',
         columns: [
