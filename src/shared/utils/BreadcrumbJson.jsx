@@ -225,6 +225,10 @@ export const BREADCRUMB_TEXT = {
     HOTEL_REFUND_REPORT: {
       path: '/hotel-refund-report',
       name: 'Refund / Refund Report'
+    },
+    SALES_REPORT: {
+      path: '/sales-report',
+      name: 'Sales / Sales Report'
     }
   }
 };

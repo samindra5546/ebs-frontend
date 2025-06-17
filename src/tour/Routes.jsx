@@ -31,6 +31,8 @@ const MailSetup = lazy(() => import('./components/mail-setup/MailSetup'));
 
 const TagIdentifier = lazy(() => import('./pages/TagIdentifier'));
 
+const SalesReportPage = lazy(() => import('./pages/SalesReportPage'));
+
 const TourRoutes = [
   {
     path: 'package-list/create',
@@ -132,6 +134,10 @@ const TourRoutes = [
   {
     path: 'tour-wise-supplier',
     element: <TourWiseSupplier />
+  },
+  {
+    path: 'sales-report',
+    element: <SalesReportPage />
   }
 ];
 
