@@ -108,12 +108,11 @@ export const BookingFormBody = ({
       Number((infant * inFantCount) || 0);
 
     //extracting valid value for input field.
-    const totalPAXPrice = !subTotal || subTotal < 0 ? '' : subTotal;
-    const paxWiseSubTotal = (!totalPAXPrice || totalPAXPrice > 0) ? maxTwoDigitsAfterDecimal({ number: totalPAXPrice }) : ""
-
+    const totalPAXPrice = !subTotal || subTotal < 0 ? '' : maxTwoDigitsAfterDecimal({ number: subTotal });
+    
     //setting value
-    setValue('totalPAXPrice', maxTwoDigitsAfterDecimal({ number: totalPAXPrice }));
-    setValue('paxWiseSubTotal', paxWiseSubTotal)
+    setValue('totalPAXPrice', totalPAXPrice);
+    setValue('paxWiseSubTotal', totalPAXPrice)
   }, [adult, child, infant, nonInputVariables?.noOfAdults, nonInputVariables?.noOfChilds, nonInputVariables?.noOfInfants]);
 
   const [
