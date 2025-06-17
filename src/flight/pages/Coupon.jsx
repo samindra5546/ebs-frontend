@@ -23,6 +23,7 @@ import CouponTable from '../components/Flight/Coupon/CouponTable';
 import PaymentFormTable from '../components/Flight/Coupon/PaymentFormTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
+import { min1Max16TwoDigitAfterDecimalPointRegExp } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
@@ -144,44 +145,70 @@ const Coupon = () => {
           ? schema.required('Discount Type is required')
           : schema.notRequired()
       ),
+
     discountValue: yup
       .number()
       .transform((p, o) => (o === '' ? 0 : p))
       .test('isValue', 'Please select discount type', (_, context) => {
+        if (
+          context.parent.discountValue === undefined ||
+          context.parent.discountValue === null ||
+          context.parent.discountValue === ''
+        ) {
+          return true;
+        }
+
         return (
           !!context.parent.discountType ||
           !!context.parent.isDynamicConfigurationEnabled
         );
       })
       .when('isDynamicConfigurationEnabled', (_, schema, context) => {
-        if (context.parent.discountType === 'P') {
+        const { discountType, isDynamicConfigurationEnabled } = context.parent;
+
+        if (discountType === 'P') {
           return schema
             .required('The field cannot be left blank.')
             .test(
               'greaterThanZero',
               'Discount Rate must be greater than 0 and less than or equal to 50',
-              (value) => {
-                return !!(parseFloat(value) > 0 && parseFloat(value) <= 50);
-              }
+              (value) => parseFloat(value) > 0 && parseFloat(value) <= 50
             );
-        } else if (context.parent.discountType === 'F') {
+        } else if (
+          discountType === 'F' &&
+          isDynamicConfigurationEnabled === false
+        ) {
           return schema
             .required('The field cannot be left blank.')
             .test(
               'greaterThanZeroLessThan100000',
-              'Dicount Value must be greater than 0 and less than or equal to 100000, with up to 2 decimal places',
-              (value) => {
-                return !!(
-                  parseFloat(value) >= 0 &&
-                  parseFloat(value) <= 100000 &&
-                  greaterThanZeroRegExp?.exec(value)
-                );
+              'Discount Value must be greater than 0 and less than or equal to 100000, with up to 2 decimal places',
+              (value) =>
+                parseFloat(value) > 0 &&
+                parseFloat(value) <= 100000 &&
+                greaterThanZeroRegExp?.exec(value)
+            )
+            .test(
+              'notMoreThanMaximumDiscount',
+              'Discount Value cannot exceed Maximum Discount Amount',
+              function (value) {
+                const max = parseFloat(this.parent.maximumDiscountAmount);
+                return isNaN(max) || parseFloat(value) <= max;
+              }
+            )
+            .test(
+              'notMoreThanMinimumSales',
+              'Discount Value cannot exceed Minimum Base Price',
+              function (value) {
+                const minSales = parseFloat(this.parent.minimumSalesAmount);
+                return isNaN(minSales) || parseFloat(value) <= minSales;
               }
             );
         } else {
           return schema.notRequired();
         }
       }),
+
     description: yup
       .string()
       .trim()
@@ -192,19 +219,17 @@ const Coupon = () => {
       .typeError('Must be a number type')
       .required('The field cannot be left blank.')
       .oneOf(flighTypesId ?? [], 'Must choose one option'),
-
     maximumDiscountAmount: yup
-      .number()
-      .typeError('The field cannot be left blank.')
+      .string()
+      .trim()
       .required('The field cannot be left blank.')
       .test(
         'greaterThanZero',
-        'Value must be greater than 0 and less than or equal to 20000, with up to 2 decimal places',
+        'Value must be greater than 0 with up to 2 decimal places',
         (value) => {
           return !!(
             parseFloat(value) > 0 &&
-            parseFloat(value) <= 20000 &&
-            greaterThanZeroRegExp?.exec(value)
+            min1Max16TwoDigitAfterDecimalPointRegExp?.exec(value)
           );
         }
       ),
@@ -317,12 +342,26 @@ const Coupon = () => {
     watch,
     setValue,
     clearErrors,
+    trigger,
     formState: { errors }
   } = useForm({
     mode: 'onChange',
     resolver: yupResolver(couponSchemaWithDate),
     defaultValues
   });
+
+  const maxAmount = watch('maximumDiscountAmount');
+  const minSales = watch('minimumSalesAmount');
+
+  useEffect(() => {
+    trigger('discountValue');
+  }, [maxAmount, minSales]);
+
+  useEffect(() => {
+    if (watch('discountType')) {
+      clearErrors('discountValue');
+    }
+  }, [watch('discountType')]);
 
   useEffect(() => {
     if (watch('isDynamicConfigurationEnabled')) {
@@ -385,6 +424,22 @@ const Coupon = () => {
       setValue('targetedUser', []);
     }
   }, [watch('couponType')]);
+
+  // const dicountValue = parseFloat(watch('discountValue'));
+  // const maximumDiscountAmount = parseFloat(watch('maximumDiscountAmount'));
+  // const minBasePrice = parseFloat(watch('minimumSalesAmount'));
+  // console.log(dicountValue, maximumDiscountAmount, minBasePrice);
+  // console.log(11 > 10);
+  // useEffect(() => {
+  //   if (dicountValue > maximumDiscountAmount || dicountValue > minBasePrice) {
+  //     setError('discountValue', {
+  //       message:
+  //         'Discount Value cannot be greater than Maximum Discount Amount and Min Base Price'
+  //     });
+  //   } else {
+  //     clearErrors('discountValue');
+  //   }
+  // }, [dicountValue, maximumDiscountAmount, minBasePrice]);
 
   const formInputs = [
     {
