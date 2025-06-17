@@ -98,3 +98,26 @@ export const removeEmptyValues = (obj) => {
   return filteredObj;
 };
 
+/**
+ * Finds properties with value `true` and converts their names to normal case strings.
+ *
+ * @param {Object} obj - The object to process.
+ * @returns {string[]} - An array of property names in normal case for properties with value `true`.
+ */
+export const getTruePropertiesAsNormalCase = (obj) => {
+  if (!obj || typeof obj !== 'object') return [];
+
+  return Object.keys(obj)
+    .filter((key) => obj[key] === true)
+    .map((key) =>
+      key
+        // insert space before uppercase letters (camelCase to normal case)
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        // handle consecutive uppercase letters
+        .replace(/([A-Z])([A-Z][a-z])/g, '$1 $2')
+        // capitalize first letter and make rest lowercase
+        .toLowerCase()
+        .replace(/^\w/, (char) => char.toUpperCase())
+    );
+};
+

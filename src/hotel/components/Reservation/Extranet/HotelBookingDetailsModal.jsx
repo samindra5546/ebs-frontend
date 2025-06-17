@@ -1,5 +1,6 @@
 import Loader from '../../../../flight/components/SharedLayouts/Loader';
 import CustomModal from '../../../../shared/components/CustomModal';
+import { getTruePropertiesAsNormalCase } from '../../../utils';
 import { HotelBookingPreview } from '../booking-preview/HotelBookingPreview';
 
 export const HotelBookingDetailsModal = ({
@@ -69,6 +70,15 @@ function bookingDetailsDTO({ data }) {
     // Room
     roomDetails = [],
 
+    // Additional Request
+    additionalRequest = null,
+
+    // customer note
+    customerNote = null,
+
+    // booking purpose
+    bookingPurpose = null,
+
     // Others
     noOfAdults = null,
     noOfChildren = null,
@@ -116,6 +126,14 @@ function bookingDetailsDTO({ data }) {
         })
       : undefined;
 
+  const additionalRequestInfo = getTruePropertiesAsNormalCase(
+    additionalRequest || {}
+  );
+
+  const bookingPurposeInfo = bookingPurpose || 'Not specified';
+
+  const customerNoteInfo = customerNote || 'No note provided';
+
   const priceSummaryInfo = {
     product: 'Hotel',
     noOfRooms: noOfRooms,
@@ -152,6 +170,9 @@ function bookingDetailsDTO({ data }) {
     roomInfo,
     priceSummaryInfo,
     paymentDetailsInfo,
-    cancellationPolicies
+    cancellationPolicies,
+    additionalRequest: additionalRequestInfo,
+    bookingPurpose: bookingPurposeInfo,
+    customerNote: customerNoteInfo
   };
 }
