@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import useUrlPagination from '../../../../shared/hooks/useUrlPagination';
 import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
 import {
@@ -7,7 +7,10 @@ import {
   ViewBookingCycleAction
 } from '../../../../shared/components/table/CustomTableActions';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { dateFormatterWithShortMonth } from '../../../../shared/utils/dateFormatter';
+import {
+  dateFormatterWithShortMonth,
+  formatDateTimeWithShortMonthYear
+} from '../../../../shared/utils/dateFormatter';
 import { formatAdultCount } from '../../../../utilities/formatAdultCount';
 import { formatChildCount } from '../../../../utilities/formatChildCount';
 import { formatAmount } from '../../../../shared/utils/numberFormat';
@@ -126,7 +129,7 @@ const HotelRefundedList = () => {
                 placement="top"
                 overlay={<Tooltip placement="top">Reservation Date</Tooltip>}>
                 <time className="lh-base" dateTime={bookingDate}>
-                  {dateFormatterWithShortMonth(bookingDate)}
+                  {formatDateTimeWithShortMonthYear(bookingDate)}
                 </time>
               </OverlayTrigger>
             )}
