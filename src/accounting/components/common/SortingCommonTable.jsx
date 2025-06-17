@@ -17,6 +17,7 @@ const SortingCommonTable = ({
   data,
   actionIcons = [],
   isActionSticky = false,
+  isHeaderSticky = false,
   page,
   setPage,
   size,
@@ -48,7 +49,13 @@ const SortingCommonTable = ({
   const stickyCSS = {
     position: 'sticky',
     right: '0',
-    zIndex: '1'
+    zIndex: '10'
+  };
+
+  const stickyHeaderCSS = {
+    position: 'sticky',
+    top: '0',
+    zIndex: '9'
   };
 
   const columnCount = columns.length + (actionIcons ? 1 : 0);
@@ -78,8 +85,13 @@ const SortingCommonTable = ({
 
   return (
     <>
-      <div>
-        <Table responsive className="primary-table-bordered table-bordered">
+      <div
+        style={{
+          ...(isHeaderSticky ? { maxHeight: '500px', overflowY: 'auto' } : {})
+        }}>
+        <Table
+          responsive={!isHeaderSticky}
+          className="primary-table-bordered table-bordered">
           <thead className="thead-primary">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
@@ -89,7 +101,10 @@ const SortingCommonTable = ({
                       scope="col"
                       key={header.id}
                       colSpan={header.colSpan}
-                      className={headerWrap ? 'text-wrap' : ''}>
+                      className={headerWrap ? 'text-wrap' : ''}
+                      style={{
+                        ...(isHeaderSticky ? { ...stickyHeaderCSS } : {})
+                      }}>
                       {header.isPlaceholder ? null : (
                         <div
                           onClick={header.column.getToggleSortingHandler()}
@@ -128,6 +143,7 @@ const SortingCommonTable = ({
                     className="text-center sticky-col-right"
                     style={{
                       width: '5%',
+                      ...(isHeaderSticky ? { ...stickyHeaderCSS } : {}),
                       ...(isActionSticky ? { ...stickyCSS } : {})
                     }}>
                     {columnList?.length > 0 ? 'Action' : null}
@@ -170,7 +186,11 @@ const SortingCommonTable = ({
                               className="sticky-col-right"
                               style={{
                                 ...(isActionSticky
-                                  ? { ...stickyCSS, backgroundColor: '#fff' }
+                                  ? {
+                                      ...stickyCSS,
+                                      zIndex: '9',
+                                      backgroundColor: '#fff'
+                                    }
                                   : {})
                               }}>
                               <div className="d-flex gap-1 justify-content-center">
@@ -203,36 +223,36 @@ const SortingCommonTable = ({
             </tbody>
           )}
         </Table>
-
-        {dataList?.length > 0 && (
-          <div className="d-flex gap-2 justify-content-between align-items-center pt-4">
-            <div>
-              <select
-                name="page"
-                id="page"
-                className="form-select"
-                value={size}
-                onChange={(e) => {
-                  setSize(e.target.value);
-                  setPage(1);
-                }}>
-                <option value={10}>10</option>
-                <option value={20}>20</option>
-                <option value={50}>50</option>
-                <option value={100}>100</option>
-                <option value={500}>500</option>
-                <option value={1000}>1000</option>
-              </select>
-            </div>
-
-            <ReactPagination
-              currentPage={page || 1}
-              setCurrentPage={setPage}
-              totalPages={totalPages || 1}
-            />
-          </div>
-        )}
       </div>
+
+      {dataList?.length > 0 && (
+        <div className="d-flex gap-2 justify-content-between align-items-center pt-4">
+          <div>
+            <select
+              name="page"
+              id="page"
+              className="form-select"
+              value={size}
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}>
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+              <option value={500}>500</option>
+              <option value={1000}>1000</option>
+            </select>
+          </div>
+
+          <ReactPagination
+            currentPage={page || 1}
+            setCurrentPage={setPage}
+            totalPages={totalPages || 1}
+          />
+        </div>
+      )}
     </>
   );
 };

@@ -249,6 +249,7 @@ const TransactionReportsTable = ({
           columns={columns}
           data={tableData}
           actionIcons={tableActionIcons}
+          isHeaderSticky
           page={page}
           setPage={setPage}
           size={size}
