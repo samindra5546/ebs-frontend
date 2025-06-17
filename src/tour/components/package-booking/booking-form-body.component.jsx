@@ -106,23 +106,15 @@ export const BookingFormBody = ({
       Number((adult * adultCount) || 0) +
       Number((child * childCount) || 0) +
       Number((infant * inFantCount) || 0);
-    const total = !subTotal || subTotal < 0 ? '' : subTotal
-    setValue('totalPAXPrice', total);
+
+    //extracting valid value for input field.
+    const totalPAXPrice = !subTotal || subTotal < 0 ? '' : subTotal;
+    const paxWiseSubTotal = (!totalPAXPrice || totalPAXPrice > 0) ? maxTwoDigitsAfterDecimal({ number: totalPAXPrice }) : ""
+
+    //setting value
+    setValue('totalPAXPrice', maxTwoDigitsAfterDecimal({ number: totalPAXPrice }));
+    setValue('paxWiseSubTotal', paxWiseSubTotal)
   }, [adult, child, infant, nonInputVariables?.noOfAdults, nonInputVariables?.noOfChilds, nonInputVariables?.noOfInfants]);
-
-
-  //PAX wise Total cost Price update. 
-  const [totalPAXPrice] = useWatch({
-    control,
-    name: ['totalPAXPrice'],
-  });
-
-  useEffect(() => {
-    if (totalPAXPrice && inquiryId) {
-      setValue('packageCostPrice', totalPAXPrice, { shouldValidate: true, shouldDirty: true });
-      calculatePayment({ source: 'input', fetchedFormData })
-    }
-  }, [totalPAXPrice]);
 
   const [
     tourCode,
@@ -1532,7 +1524,14 @@ export const BookingFormBody = ({
                     register={register}
                     errors={errors}
                   />
-
+                  <TourSmallInput
+                    name="paxWiseSubTotal"
+                    label="PAX Wise Sub Total :"
+                    currency="BDT"
+                    isDisabled
+                    register={register}
+                    errors={errors}
+                  />
                   <TourSmallInput
                     name="packageCostPrice"
                     label="Total Package Cost Price :"
