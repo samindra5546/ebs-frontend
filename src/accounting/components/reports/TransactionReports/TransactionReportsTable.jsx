@@ -218,7 +218,7 @@ const TransactionReportsTable = ({
 
   // actions
 
-  const tableactionIcons = [
+  const tableActionIcons = [
     {
       icon: <FaEye color="white" size={16} />,
       handler: (item) => {
@@ -238,7 +238,7 @@ const TransactionReportsTable = ({
           headings={tableHeadings}
           data={data}
           isLoading={dataLoading}
-          actionIcons={tableactionIcons}
+          actionIcons={tableActionIcons}
           page={page}
           setPage={setPage}
           size={size}
@@ -248,7 +248,7 @@ const TransactionReportsTable = ({
         <SortingCommonTable
           columns={columns}
           data={tableData}
-          actionIcons={tableactionIcons}
+          actionIcons={tableActionIcons}
           page={page}
           setPage={setPage}
           size={size}
