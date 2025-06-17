@@ -266,7 +266,7 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
                 variant="primary"
                 className="mt-2"
                 disabled={!isDirty}>
-                {PREVIEW}
+                Generate Report
               </Button>
             </div>
           </form>

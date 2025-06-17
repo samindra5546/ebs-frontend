@@ -422,7 +422,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
               className="btn btn-primary px-3"
               // disabled={!isDirty}
             >
-              Filter
+              Generate Report
             </button>
           </div>
         </div>
