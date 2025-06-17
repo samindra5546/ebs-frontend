@@ -277,7 +277,7 @@ export default function DataUpload() {
         } catch (error) {
           setIsPreparing(false);
           setDataUploadLoading(false);
-          setFileError('Unexpected error, please try again later');
+          setFileError('Network error, please try again later');
           console.error('Error uploading file:', error);
         }
       } else {
