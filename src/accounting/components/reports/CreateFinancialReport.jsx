@@ -288,7 +288,7 @@ const CreateFinancialReport = ({
                 variant="primary"
                 className="mt-2"
                 disabled={!isDirtyBS}>
-                {PREVIEW}
+                Generate Report
               </Button>
             </div>
           </form>
@@ -386,7 +386,7 @@ const CreateFinancialReport = ({
                   variant="primary"
                   className="mt-2"
                   disabled={!isDirtyIS}>
-                  {PREVIEW}
+                  Generate Report
                 </Button>
               </div>
             </form>
@@ -398,3 +398,4 @@ const CreateFinancialReport = ({
 };
 
 export default CreateFinancialReport;
+

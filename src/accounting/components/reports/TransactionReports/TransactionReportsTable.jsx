@@ -74,6 +74,18 @@ const TransactionReportsTable = ({
         enableSorting: true
       },
       {
+        header: 'Entry Date',
+        accessorKey: 'entryDate',
+        cell: ({ getValue }) => <>{dateFormatterUTC(getValue())}</>,
+        enableSorting: true
+      },
+      {
+        header: 'Posting Date',
+        accessorKey: 'postedDate',
+        cell: ({ getValue }) => <>{dateFormatterUTC(getValue())}</>,
+        enableSorting: true
+      },
+      {
         header: 'Document Date',
         accessorKey: 'transDate',
         cell: ({ getValue }) => <>{dateFormatterUTC(getValue())}</>,

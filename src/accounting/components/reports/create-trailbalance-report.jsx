@@ -207,7 +207,7 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
               variant="primary"
               className="mt-2"
               disabled={isDisable || !fromDate || !toDate}>
-              {PREVIEW}
+              Generate Report
             </Button>
           </div>
         </form>
