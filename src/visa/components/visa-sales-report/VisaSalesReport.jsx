@@ -60,14 +60,26 @@ const VisaSalesReport = () => {
   // report date type list
   const { data: dateTypeList } = useGetQuery(
     ['date-type-list'],
-    '/report/booking/dateTypes'
+    '/visaReport/dateTypes'
+  );
+
+  // country list
+  const { data: countryList } = useGetQuery(
+    ['country-list'],
+    '/visaReport/usedCountryNameDropdown'
+  );
+
+  // package list
+  const { data: packageList } = useGetQuery(
+    ['package-list'],
+    '/visaReport/packageNameDropdown'
   );
 
   const {
     mutate: postBookingReport,
     isLoading: allDataLoading,
     data: allData
-  } = usePostMutation(`/report/booking/view`, {
+  } = usePostMutation(`/visaReport/sales/view`, {
     onSuccess: (res) => {
       setPagination({
         pageNumber: res?.data?.number,
@@ -84,29 +96,24 @@ const VisaSalesReport = () => {
     fromDate: '',
     toDate: '',
     bookingNumber: '',
-    hotelName: '',
+    country: '',
+    visaService: '',
     email: '',
     contactNo: ''
   };
 
   const schema = yup.object({
-    dateType: yup
-      .string()
-      .when(['bookingNumber', 'hotelName', 'email', 'contactNo'], {
-        is: (bookingNumber, hotelName, email, contactNo) => {
-          const hasHotelName = Boolean(hotelName?.trim());
-          const hasOtherCriteria = Boolean(
-            bookingNumber?.trim() || email?.trim() || contactNo?.trim()
-          );
+    dateType: yup.string().when(['bookingNumber', 'email', 'contactNo'], {
+      is: (bookingNumber, email, contactNo) => {
+        const hasOtherCriteria = Boolean(
+          bookingNumber?.trim() || email?.trim() || contactNo?.trim()
+        );
 
-          return (
-            (hasHotelName && !hasOtherCriteria) ||
-            (!hasHotelName && !hasOtherCriteria)
-          );
-        },
-        then: (schema) => schema.required('Date Type is required'),
-        otherwise: (schema) => schema.optional()
-      }),
+        return !hasOtherCriteria;
+      },
+      then: (schema) => schema.required('Date Type is required'),
+      otherwise: (schema) => schema.optional()
+    }),
     fromDate: yup
       .string()
       .when('dateType', {
@@ -141,10 +148,8 @@ const VisaSalesReport = () => {
             : true;
         }
       ),
-    email: yup.string().trim().optional(),
-    bookingNumber: yup.string().trim().optional(),
-    hotelName: yup.string().trim().optional(),
-    contactNo: yup.string().trim().optional()
+    country: yup.string().trim().optional(),
+    visaService: yup.string().trim().optional()
   });
 
   const { control, handleSubmit, reset, watch, setValue, trigger } =
@@ -220,31 +225,40 @@ const VisaSalesReport = () => {
         disabled: !watchDateType
       }
     },
-    // {
-    //   name: 'bookingNumber'
-    // },
     {
-      name: 'hotelName'
+      name: 'country',
+      controller: CustomSelect,
+      inputProps: {
+        options: countryList,
+        hideLabel: true,
+        placeholder: 'Select Country',
+        isClearable: true
+      }
+    },
+    {
+      name: 'visaService',
+      controller: CustomSelect,
+      inputProps: {
+        options: packageList,
+        hideLabel: true,
+        placeholder: 'Select Package',
+        isClearable: true
+      }
     }
-    // {
-    //   name: 'email'
-    // },
-    // {
-    //   name: 'contactNo'
-    // }
   ];
 
   const onSubmit = (data, e) => {
+    const { visaService, country, ...rest } = data;
     const submitter = e?.nativeEvent?.submitter;
 
     let newData = {
-      ...data,
+      ...rest,
       fromDate: data?.fromDate
         ? moment(data?.fromDate).format('YYYY-MM-DD')
         : '',
       toDate: data?.toDate ? moment(data?.toDate).format('YYYY-MM-DD') : '',
-      email: data?.email ? data.email.trim() : null,
-      contactNo: data?.contactNo ? data.contactNo.trim() : null
+      visaPackageId: visaService || null,
+      countryId: country || null
     };
 
     // remove empty values from the newData object
@@ -308,52 +322,49 @@ const VisaSalesReport = () => {
   // grouped columns
   const columnsData = useMemo(
     () => [
-      { key: 'bookingNumber', header: () => <span>Booking ID</span> },
+      { key: 'bookingId', header: () => <span>Booking ID</span> },
       columnHelper.group({
         header: 'Customer Information',
         columns: [
-          columnHelper.accessor('hotelName', {
-            header: 'Customer ID'
-          }),
-          columnHelper.accessor('destinationName', {
+          columnHelper.accessor('customerName', {
             header: 'Customer Name'
           }),
-          columnHelper.accessor('destinationName', {
+          columnHelper.accessor('customerPhone', {
             header: 'Phone Number'
           }),
-          columnHelper.accessor('destinationName', {
+          columnHelper.accessor('customerEmail', {
             header: 'Email'
           })
         ]
       }),
       columnHelper.group({
-        header: 'Traveller information',
+        header: 'Traveler information',
         columns: [
-          columnHelper.accessor('userName', {
-            header: 'Traveler Name'
+          columnHelper.accessor('travelerNames', {
+            header: 'Traveler Name',
+            cell: (props) => renderArrayAsLines(props.getValue())
           }),
-          columnHelper.accessor('email', {
-            header: 'Traveler DoB'
+          columnHelper.accessor('travelerDOBs', {
+            header: 'Traveler DoB',
+            cell: (props) => renderArrayAsLines(props.getValue())
           }),
-          columnHelper.accessor('contactNumber', {
-            header: 'Passport Number'
+          columnHelper.accessor('travelerPassportNumbers', {
+            header: 'Passport Number',
+            cell: (props) => renderArrayAsLines(props.getValue())
           })
         ]
       }),
       columnHelper.group({
         header: 'Travel Information',
         columns: [
-          columnHelper.accessor('formattedBookingDate', {
+          columnHelper.accessor('visaCountry', {
             header: 'Visa Country'
           }),
-          columnHelper.accessor('formattedCheckInDate', {
+          columnHelper.accessor('estimatedJourneyDate', {
             header: 'Estimated Journey Date'
           }),
-          columnHelper.accessor('formattedCheckOutDate', {
-            header: 'Check Out Date'
-          }),
-          columnHelper.accessor('nights', {
-            header: 'Number of Travellers',
+          columnHelper.accessor('noOfTravelers', {
+            header: 'Number of Travelers',
             cell: (props) => (
               <span className="d-block text-end">{props.getValue()}</span>
             )
@@ -363,23 +374,23 @@ const VisaSalesReport = () => {
       columnHelper.group({
         header: 'Selling Price Information',
         columns: [
-          columnHelper.accessor('totalTaxAndFees', {
+          columnHelper.accessor('grossSalesAmount', {
             header: 'Gross Sales Amount',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('totalBarAfterMarkup', {
+          columnHelper.accessor('discountAmount', {
             header: 'Discount',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('subTotal', {
+          columnHelper.accessor('convenienceFeeAmount', {
             header: 'Convenience Fee',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('subTotal', {
+          columnHelper.accessor('customerEmiFeeAmount', {
             header: 'EMI Fee',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('subTotal', {
+          columnHelper.accessor('netSalesAmount', {
             header: 'Net Sales Amount',
             cell: (props) => formatTableNumber(props.getValue())
           })
@@ -388,22 +399,22 @@ const VisaSalesReport = () => {
       columnHelper.group({
         header: 'Purchase Information',
         columns: [
-          columnHelper.accessor('formattedBookingDate', {
+          columnHelper.accessor('supplierName', {
             header: 'Supplier Name'
           }),
-          columnHelper.accessor('supplierCommissionPercentage', {
+          columnHelper.accessor('purchaseAmount', {
             header: 'Purchase Amount',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('supplierCommissionPercentage', {
+          columnHelper.accessor('gatewayFeeAmount', {
             header: 'Gateway Fee',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('supplierCommissionPercentage', {
+          columnHelper.accessor('supplierEmiFeeAmount', {
             header: 'EMI Fee',
             cell: (props) => formatTableNumber(props.getValue())
           }),
-          columnHelper.accessor('supplierCommissionPercentage', {
+          columnHelper.accessor('grossPurchaseAmount', {
             header: 'Gross Purchase Amount',
             cell: (props) => formatTableNumber(props.getValue())
           })
@@ -412,7 +423,7 @@ const VisaSalesReport = () => {
       columnHelper.group({
         header: 'Gross Profit/Loss',
         columns: [
-          columnHelper.accessor('netProfitOrLoss', {
+          columnHelper.accessor('grossProfitOrLoss', {
             header: 'Net Profit/Loss',
             cell: (props) => formatTableNumber(props.getValue())
           })
@@ -421,21 +432,25 @@ const VisaSalesReport = () => {
       columnHelper.group({
         header: 'Received Details',
         columns: [
-          columnHelper.accessor('transactionId', {
-            header: 'Transaction ID'
+          columnHelper.accessor('transactionIds', {
+            header: 'Transaction ID',
+            cell: (props) => renderArrayAsLines(props.getValue())
           }),
-          columnHelper.accessor('formattedTransactionDate', {
-            header: 'Transaction Date'
+          columnHelper.accessor('transactionDates', {
+            header: 'Transaction Date',
+            cell: (props) => renderArrayAsLines(props.getValue())
           }),
-          columnHelper.accessor('gateway', {
-            header: 'Gateway'
+          columnHelper.accessor('gateways', {
+            header: 'Gateway',
+            cell: (props) => renderArrayAsLines(props.getValue())
           }),
-          columnHelper.accessor('cardOrMobileNo', {
-            header: 'Card/Mobile No'
+          columnHelper.accessor('cardOrMobileNos', {
+            header: 'Card/Mobile No',
+            cell: (props) => renderArrayAsLines(props.getValue())
           }),
-          columnHelper.accessor('transactionAmount', {
+          columnHelper.accessor('receivedAmounts', {
             header: 'Transaction Amount',
-            cell: (props) => formatTableNumber(props.getValue())
+            cell: (props) => renderArrayAsParagraphs(props.getValue())
           })
         ]
       })
@@ -444,9 +459,12 @@ const VisaSalesReport = () => {
   );
 
   const handlePostReport = (data) => {
-    // No need to handle email separately as it's already handled in onSubmit
-    const filteredData = removeEmptyValues(data);
-    postBookingReport({ ...filteredData, page: 1, size: size });
+    let newData = {
+      ...data,
+      ...(data.email == '' ? { email: null } : {})
+    };
+    setFilters(newData);
+    postBookingReport({ ...newData, page: 1, size: size });
   };
 
   useEffect(() => {
