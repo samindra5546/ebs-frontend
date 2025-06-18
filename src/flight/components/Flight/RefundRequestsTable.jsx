@@ -44,6 +44,9 @@ const RefundRequestsTable = ({
       headerName: 'Special Fare Type'
     },
     {
+      field: 'brandedFare'
+    },
+    {
       field: 'supplierName'
     },
     {

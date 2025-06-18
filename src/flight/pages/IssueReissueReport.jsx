@@ -35,7 +35,8 @@ function IssueReissueReport() {
     setClickedRowIndex(idx);
   };
 
-  const { isDownloadingReport, reportDownloaderFn } = useFlightReportDownloader();
+  const { isDownloadingReport, reportDownloaderFn } =
+    useFlightReportDownloader();
 
   const reportDownloadHandler = (downloadType, searchQuery) => {
     reportDownloaderFn({
@@ -109,7 +110,7 @@ function IssueReissueReport() {
     },
     {
       name: 'toDate',
-      label: "To Date (Ticket Issue)",
+      label: 'To Date (Ticket Issue)',
       controller: DatePickerController,
       required: true,
       inputProps: {
@@ -233,7 +234,7 @@ function IssueReissueReport() {
                         <td></td>
                         <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={29}>Booking Info</td>
+                        <td colSpan={30}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
                         <td colSpan={17}>Purchase Info</td>
@@ -264,6 +265,7 @@ function IssueReissueReport() {
                         <th colSpan={2}>Ticket Issue</th>
                         <th rowSpan={2}>Trip Type</th>
                         <th rowSpan={2}>Special Fare Type</th>
+                        <th rowSpan={2}>Branded Fare</th>
                         <th rowSpan={2}>Platform Type</th>
                         <th colSpan={2}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
@@ -439,6 +441,9 @@ function IssueReissueReport() {
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.fareType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.isBrandedFare ? 'Yes' : 'No'}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.platformType}
@@ -752,7 +757,9 @@ function IssueReissueReport() {
                                     </td>
                                     {/* emi charge */}
                                     <td className="text-end">
-                                      {formatNum(passenger?.emiCustomerChargeAmount)}
+                                      {formatNum(
+                                        passenger?.emiCustomerChargeAmount
+                                      )}
                                     </td>
                                     {/* sales amount */}
                                     <td className="text-end">

@@ -45,6 +45,9 @@ const ReissueRequestsTable = ({
       headerName: 'Special Fare Type'
     },
     {
+      field: 'brandedFare'
+    },
+    {
       field: 'supplierName'
     },
     {

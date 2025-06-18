@@ -9,6 +9,7 @@ const TicketBookingInfo = ({ bookingInfo = {} }) => {
             <th>Booking Id</th>
             <th>Unique Transaction Id</th>
             <th>Special Fare Type</th>
+            <th>Branded Fare</th>
             <th>Platform Type</th>
             <th>Supplier</th>
             <th>Supplier PNR</th>
@@ -20,6 +21,7 @@ const TicketBookingInfo = ({ bookingInfo = {} }) => {
             <td>{bookingInfo?.bookingCode || 'N/A'}</td>
             <td>{bookingInfo?.uniqueTransID || 'N/A'}</td>
             <td>{bookingInfo?.fareType || 'N/A'}</td>
+            <td>{bookingInfo?.brandedFare || 'N/A'}</td>
             <td>{bookingInfo?.platformType || 'N/A'}</td>
             <td>{bookingInfo?.supplierName || 'N/A'}</td>
             <td>{bookingInfo?.supplierPnr || 'N/A'}</td>
