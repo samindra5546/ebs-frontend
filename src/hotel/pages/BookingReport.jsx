@@ -555,7 +555,7 @@ const BookingReport = () => {
   const handlePostReport = (data) => {
     let newData = {
       ...data,
-      ...(data.email == '' ? { email: null } : {})
+      ...(data?.email == '' ? { email: null } : {})
     };
     setFilters(newData);
     postBookingReport({ ...newData, page: 1, size: size });
