@@ -1,6 +1,6 @@
 import Loader from '../../../../flight/components/SharedLayouts/Loader';
 import CustomModal from '../../../../shared/components/CustomModal';
-import { getTruePropertiesAsNormalCase } from '../../../utils';
+import { extractActiveHotelRequests } from '../../../utils';
 import { HotelBookingPreview } from '../booking-preview/HotelBookingPreview';
 
 export const HotelBookingDetailsModal = ({
@@ -126,7 +126,7 @@ function bookingDetailsDTO({ data }) {
         })
       : undefined;
 
-  const additionalRequestInfo = getTruePropertiesAsNormalCase(
+  const additionalRequestInfo = extractActiveHotelRequests(
     additionalRequest || {}
   );
 

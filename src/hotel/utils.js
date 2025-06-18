@@ -105,7 +105,7 @@ export const removeEmptyValues = (obj) => {
  * @param {Object} obj - The object to process.
  * @returns {string[]} - An array of readable request names for properties with value `true`.
  */
-export const getTruePropertiesAsNormalCase = (obj) => {
+export const extractActiveHotelRequests = (obj) => {
   if (!obj || typeof obj !== 'object') return [];
 
   return Object.keys(obj)

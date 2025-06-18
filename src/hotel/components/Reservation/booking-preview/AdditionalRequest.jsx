@@ -1,11 +1,11 @@
 import { HotelBookingPreviewTitle } from './HotelBookingPreviewTitle';
-import { getTruePropertiesAsNormalCase } from '../../../utils';
+import { extractActiveHotelRequests } from '../../../utils';
 
 export function AdditionalRequest({ requests = [] }) {
   // handle both array of strings and object with boolean properties
   const processedRequests = Array.isArray(requests)
     ? requests
-    : getTruePropertiesAsNormalCase(requests);
+    : extractActiveHotelRequests(requests);
 
   if (!processedRequests || processedRequests.length === 0) {
     return null;
