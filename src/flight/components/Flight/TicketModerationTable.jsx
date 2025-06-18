@@ -39,6 +39,9 @@ const TicketModerationTable = ({
       headerName: 'Special Fare Type'
     },
     {
+      field: 'brandedFare'
+    },
+    {
       field: 'supplierName'
     },
     {

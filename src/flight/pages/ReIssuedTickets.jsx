@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -49,6 +49,9 @@ const ReIssuedTickets = () => {
     {
       field: 'fareType',
       headerName: 'Special Fare Type'
+    },
+    {
+      field: 'brandedFare'
     },
     {
       field: 'supplierName'
