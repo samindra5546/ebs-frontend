@@ -130,9 +130,9 @@ function bookingDetailsDTO({ data }) {
     additionalRequest || {}
   );
 
-  const bookingPurposeInfo = bookingPurpose || 'Not specified';
+  const bookingPurposeInfo = bookingPurpose;
 
-  const customerNoteInfo = customerNote || 'No note provided';
+  const customerNoteInfo = customerNote;
 
   const priceSummaryInfo = {
     product: 'Hotel',
