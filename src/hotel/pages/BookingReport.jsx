@@ -553,9 +553,12 @@ const BookingReport = () => {
   );
 
   const handlePostReport = (data) => {
-    // No need to handle email separately as it's already handled in onSubmit
-    const filteredData = removeEmptyValues(data);
-    postBookingReport({ ...filteredData, page: 1, size: size });
+    let newData = {
+      ...data,
+      ...(data.email == '' ? { email: null } : {})
+    };
+    setFilters(newData);
+    postBookingReport({ ...newData, page: 1, size: size });
   };
 
   useEffect(() => {
