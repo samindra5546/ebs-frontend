@@ -1,7 +1,13 @@
 import { HotelBookingPreviewTitle } from './HotelBookingPreviewTitle';
+import { getTruePropertiesAsNormalCase } from '../../../utils';
 
 export function AdditionalRequest({ requests = [] }) {
-  if (requests && Array.isArray(requests) && requests.length == 0) {
+  // handle both array of strings and object with boolean properties
+  const processedRequests = Array.isArray(requests)
+    ? requests
+    : getTruePropertiesAsNormalCase(requests);
+
+  if (!processedRequests || processedRequests.length === 0) {
     return null;
   }
 
@@ -10,7 +16,7 @@ export function AdditionalRequest({ requests = [] }) {
       <HotelBookingPreviewTitle>Additional Request</HotelBookingPreviewTitle>
 
       <ul className="policy-list">
-        {requests.map((request, index) => (
+        {processedRequests.map((request, index) => (
           <li className="policy-item" key={index}>
             {request}
           </li>

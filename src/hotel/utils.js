@@ -1,6 +1,7 @@
 import {
   HOTEL_BOOKING_STATUS,
-  HOTEL_PAYMENT_STATUS
+  HOTEL_PAYMENT_STATUS,
+  HOTEL_ADDITIONAL_REQUESTS
 } from './constants/constants';
 
 /**
@@ -99,25 +100,17 @@ export const removeEmptyValues = (obj) => {
 };
 
 /**
- * Finds properties with value `true` and converts their names to normal case strings.
+ * Finds properties with value `true` and converts their names using HOTEL_ADDITIONAL_REQUESTS mapping.
  *
  * @param {Object} obj - The object to process.
- * @returns {string[]} - An array of property names in normal case for properties with value `true`.
+ * @returns {string[]} - An array of readable request names for properties with value `true`.
  */
 export const getTruePropertiesAsNormalCase = (obj) => {
   if (!obj || typeof obj !== 'object') return [];
 
   return Object.keys(obj)
     .filter((key) => obj[key] === true)
-    .map((key) =>
-      key
-        // insert space before uppercase letters (camelCase to normal case)
-        .replace(/([a-z])([A-Z])/g, '$1 $2')
-        // handle consecutive uppercase letters
-        .replace(/([A-Z])([A-Z][a-z])/g, '$1 $2')
-        // capitalize first letter and make rest lowercase
-        .toLowerCase()
-        .replace(/^\w/, (char) => char.toUpperCase())
-    );
+    .map((key) => HOTEL_ADDITIONAL_REQUESTS[key] || key)
+    .filter(Boolean);
 };
 
