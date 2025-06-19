@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
@@ -17,20 +16,22 @@ const LoyaltyPointConversion = () => {
     .shape({
       minimumRedeemPoints: validateNumber()
         .required('Minimum Redeem Point is required')
-        .max(99999999, 'Max 8 digits allowed'),
+        .max(99999999, 'Max 8 digits allowed')
+        .integer('Minimum Redeem Point should be an integer'),
       conversionPoint: validateNumber()
         .required('Conversion Point is required')
-        .min(0, 'Conversion Point should grater than or equal to 0')
-        .max(99999999, 'Max 8 digits allowed'),
+        .min(0, 'Conversion Point should greater than or equal to 0')
+        .max(99999999, 'Max 8 digits allowed')
+        .integer('Conversion Point should be an integer'),
       conversionRate: validateNumber()
         .required('Conversion Rate is required')
         .min(0, 'Conversion Rate should greater than or equal to 0')
         .max(20, 'Conversion Rate should less than or equal to 20')
+        .integer('Conversion Rate should be an integer')
     })
     .required();
 
-  const { control, handleSubmit, setValue } =
-    useValidatedForm(schema);
+  const { control, handleSubmit, setValue } = useValidatedForm(schema);
 
   const formInputs = [
     {
