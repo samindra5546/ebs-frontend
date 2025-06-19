@@ -135,8 +135,8 @@ const VisaSalesReport = () => {
             : true;
         }
       ),
-    country: yup.mixed().optional(),
-    visaService: yup.mixed().optional()
+    country: yup.mixed().nullable().optional(),
+    visaService: yup.mixed().nullable().optional()
   });
 
   const { control, handleSubmit, reset, watch, setValue, trigger } =
@@ -244,8 +244,8 @@ const VisaSalesReport = () => {
         ? moment(data?.fromDate).format('YYYY-MM-DD')
         : '',
       toDate: data?.toDate ? moment(data?.toDate).format('YYYY-MM-DD') : '',
-      visaPackageId: visaService?.id || null,
-      countryId: country?.id || null
+      visaPackageId: visaService?.id || '',
+      countryId: country?.id || ''
     };
 
     // remove empty values from the newData object
