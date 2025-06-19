@@ -16,7 +16,7 @@ import amountFormatter from '../../utils/other-text';
 import usePost from '../../hooks/use-post.hook';
 // import useLoadingToast from '../../utils/useLoadingToast';
 import GeneralFilters from './FilterComponents/GeneralFilters';
-import { isEmptyObject } from '../../utils/commonFunc';
+import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
@@ -26,6 +26,7 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import formatTransaction from './transactionHelper';
+import { toast } from 'react-toastify';
 
 const CustomerWiseBalance = () => {
   const navigate = useNavigate();
@@ -196,8 +197,14 @@ const CustomerWiseBalance = () => {
     return item ? item?.label : null;
   };
 
+  const onError = (errors) => {
+    toast.dismiss('export-toast');
+    notifyError(errors.response?.data?.message || 'Error occurred');
+  };
+
   const fromDate = useRef(null);
   const onSuccess = (message, data) => {
+    toast.dismiss('export-toast');
     const apiData = data?.data;
     fromDate.current = data?.data?.fromDate || '';
 
@@ -305,7 +312,8 @@ const CustomerWiseBalance = () => {
 
   const { mutate: filterPageWith, isLoading: dataLoading } = usePost(
     API.GetCustomerWiseBalance,
-    onSuccess
+    onSuccess,
+    onError
   );
 
   const displayAmount = (amount) => {
@@ -317,7 +325,14 @@ const CustomerWiseBalance = () => {
   };
 
   useEffect(() => {
-    if (!isEmptyObject(params)) filterPageWith(params);
+    if (!isEmptyObject(params)) {
+      toast.loading('Generating Report...', {
+        toastId: 'export-toast',
+        autoClose: false,
+        closeButton: false
+      });
+      filterPageWith(params);
+    }
   }, [params]);
 
   useEffect(() => {
@@ -494,7 +509,7 @@ const CustomerWiseBalance = () => {
   const printPDF = (content, fileName) => {
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   return (
