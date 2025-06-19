@@ -2450,6 +2450,8 @@ const Journals = ({
                                 name={`transactionDetailsGlobals.${index}.glIndicatorId`}
                                 errors={errors}
                                 placeholder={'Any'}
+                                showToolTip
+                                toolTipKey='indicatorName'
                                 // options={SPGLlist?.data?.filter(
                                 //   (item) =>
                                 //     item?.type ===
