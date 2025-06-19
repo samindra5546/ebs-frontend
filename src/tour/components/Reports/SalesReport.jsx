@@ -268,17 +268,16 @@ const SalesReport = () => {
   ];
 
   const onSubmit = (data, e) => {
-    console.log('🚀 ~ onSubmit ~ data:', data);
-    const { packageName, ...rest } = data;
+    const { packageName, fromDate, toDate, ...rest } = data;
 
     const submitter = e?.nativeEvent?.submitter;
 
     let newData = {
       ...rest,
-      fromDate: data?.fromDate
-        ? moment(data?.fromDate).format('YYYY-MM-DD')
+      fromDate: fromDate
+        ? moment(fromDate).format('YYYY-MM-DD')
         : '',
-      toDate: data?.toDate ? moment(data?.toDate).format('YYYY-MM-DD') : '',
+      toDate: toDate ? moment(toDate).format('YYYY-MM-DD') : '',
       packageId: packageName
       // email: data?.email ? data.email.trim() : null,
       // contactNo: data?.contactNo ? data.contactNo.trim() : null
