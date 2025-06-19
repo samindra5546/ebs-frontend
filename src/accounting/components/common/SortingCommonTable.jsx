@@ -24,7 +24,8 @@ const SortingCommonTable = ({
   setSize,
   totalPages,
   isLoading,
-  headerWrap = true
+  headerWrap = true,
+  children
 }) => {
   function CActionButton({ action, index, item }) {
     return (
@@ -166,7 +167,11 @@ const SortingCommonTable = ({
                         <tr key={row.id}>
                           {row.getVisibleCells().map((cell) => {
                             return (
-                              <td key={cell.id}>
+                              <td
+                                key={cell.id}
+                                className={
+                                  cell.column.columnDef.meta?.className
+                                }>
                                 {flexRender(
                                   cell.column.columnDef.cell,
                                   cell.getContext()
@@ -209,6 +214,7 @@ const SortingCommonTable = ({
                         </tr>
                       );
                     })}
+                    {children}
                   </>
                 ) : (
                   <tr className="text-center">
