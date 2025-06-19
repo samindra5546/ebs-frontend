@@ -28,7 +28,7 @@ export const HotelRefundApprovedModal = ({
   );
 
   return (
-    <CustomModal title="Confirm Refund" showModal={showModal} onClose={onClose}>
+    <CustomModal title="Refund Confirmation" showModal={showModal} onClose={onClose}>
       <RefundDetailsContent
         id={id}
         isLoading={isLoading}
