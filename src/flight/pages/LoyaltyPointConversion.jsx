@@ -49,7 +49,7 @@ const LoyaltyPointConversion = () => {
     },
     {
       name: 'conversionRate',
-      label: 'Conversation Rate (BDT)',
+      label: 'Conversion Rate (BDT)',
       required: true,
       inputProps: {
         placeholder: 'Enter Conversion Rate (BDT)',

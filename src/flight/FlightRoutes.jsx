@@ -172,7 +172,7 @@ const FlightRoutes = [
     element: <LoyaltyCategories />
   },
   {
-    path: 'loyalty-point-conversation',
+    path: 'loyalty-point-conversion',
     element: <LoyaltyPointConversion />
   },
   {
