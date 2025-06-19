@@ -345,6 +345,10 @@ const AccountingRoutes = [
     element: <DataUpload />
   },
   {
+    path: 'data-upload-menu',
+    element: <DataUpload />
+  },
+  {
     path: 'cfs-coa-map',
     element: <CFScoaMap />
   },
