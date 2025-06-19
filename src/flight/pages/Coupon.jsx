@@ -133,7 +133,7 @@ const Coupon = () => {
       .required('Promotional Title is required')
       .max(100, 'Promotional Title should be less than 100 characters'),
     couponType: validateNumber().required('Coupon Type is required'),
-    targetedUser: validateNumber().required('Targeted User is required'),
+    targetedUser: yup.number().typeError('Targeted User is required.').required('Targeted User is required'),
     displaySequencePriority: validateNumber()
       .required('Sequence Priority is required')
       .min(1, 'Sequence Priority must be greater than or equal to 1')
@@ -422,8 +422,6 @@ const Coupon = () => {
       setValue('couponLoyaltyCategories', []);
       setValue('couponOtherPlatforms', []);
       setValue('couponMobileOperators', []);
-    } else {
-      setValue('targetedUser', []);
     }
   }, [watch('couponType')]);
 
