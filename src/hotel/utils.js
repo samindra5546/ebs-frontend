@@ -84,7 +84,7 @@ export function showHotelEmailAction({ bookingStatus }) {
  */
 export function showHotelBookingEditAction({ bookingStatus }) {
   // Allow edit action only if the booking status is not "VOID"
-  return bookingStatus !== HOTEL_BOOKING_STATUS.VOID;
+  return bookingStatus === HOTEL_BOOKING_STATUS.PAID;
 }
 
 // filter out empty properties for reports

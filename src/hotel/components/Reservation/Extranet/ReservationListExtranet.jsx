@@ -168,6 +168,7 @@ const ReservationListAdmin = () => {
         {showEditAction && (
           <EditAction
             onCLick={() => handleEditSingleReservationItem(row.original)}
+            label='Purchase Information Details'
           />
         )}
 

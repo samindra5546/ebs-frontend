@@ -10,7 +10,7 @@ export const HotelBookingDetailsModal = ({
 }) => {
   return (
     <CustomModal
-      title="Booking details"
+      title="Reservation details"
       showModal={showBookingDetailsModal}
       onClose={onCloseBookingDetailsModal}>
       <BookingDetailsContent isLoading={isLoading} data={bookingDetailsData} />
