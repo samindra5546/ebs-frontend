@@ -95,14 +95,7 @@ const SalesReport = () => {
   };
 
   const schema = yup.object({
-    dateType: yup.string().when('packageId', {
-      is: (packageId) => {
-        const hasPackageName = Boolean(packageId?.trim());
-        return !hasPackageName; // Require dateType only if packageId is empty
-      },
-      then: (schema) => schema.required('Date Type is required'),
-      otherwise: (schema) => schema.optional()
-    }),
+    dateType: yup.string().required('Date Type is required'),
     fromDate: yup
       .string()
       .when('dateType', {
@@ -139,7 +132,7 @@ const SalesReport = () => {
       ),
     // email: yup.string().trim().optional(),
     // bookingNumber: yup.string().trim().optional(),
-    packageId: yup.string().trim().optional()
+    packageName: yup.mixed().notRequired()
     // contactNo: yup.string().trim().optional()
   });
 
