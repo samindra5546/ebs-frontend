@@ -11,6 +11,7 @@ import {
 } from '../../../shared/api/Mutations';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
+  CustomAdvanceSelect,
   CustomDatePicker,
   CustomSelect
 } from '../../../shared/hook-form-components';
@@ -247,7 +248,7 @@ const SalesReport = () => {
     // },
     {
       name: 'packageName',
-      controller: CustomSelect,
+      controller: CustomAdvanceSelect,
       required: false,
       inputProps: {
         options: packageNameDropdown,
@@ -274,11 +275,9 @@ const SalesReport = () => {
 
     let newData = {
       ...rest,
-      fromDate: fromDate
-        ? moment(fromDate).format('YYYY-MM-DD')
-        : '',
+      fromDate: fromDate ? moment(fromDate).format('YYYY-MM-DD') : '',
       toDate: toDate ? moment(toDate).format('YYYY-MM-DD') : '',
-      packageId: packageName
+      packageId: packageName?.id
       // email: data?.email ? data.email.trim() : null,
       // contactNo: data?.contactNo ? data.contactNo.trim() : null
     };
