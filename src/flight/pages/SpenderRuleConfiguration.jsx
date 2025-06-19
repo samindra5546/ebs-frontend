@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -33,17 +33,19 @@ const SpenderRuleConfiguration = () => {
         .required('Category name required')
         .max(100, 'Category name should be less than 100 characters'),
       minimumSpendAmount: validateNumber()
-        .required('Total Spend Amount Range From is required')
+        .required('Total Spend Amount Range (From) is required')
         .max(
           1000000000,
-          'Total Spend Amount Range From should be less than 1000000000'
-        ),
-      maximumSpendAmount: validateNumber()
-        .required('Total Spend Amount Range To is required')
-        .max(
-          1000000000,
-          'Total Spend Amount Range To should be less than 1000000000'
+          'Total Spend Amount Range (From) should be less than 1000000000'
         )
+        .integer('Total Spend Amount Range (From) should be an integer'),
+      maximumSpendAmount: validateNumber()
+        .required('Total Spend Amount Range (To) is required')
+        .max(
+          1000000000,
+          'Total Spend Amount Range (To) should be less than 1000000000'
+        )
+        .integer('Total Spend Amount Range (To) should be an integer')
     })
     .required();
   const { control, handleSubmit, setValue, setFocus, reset } =

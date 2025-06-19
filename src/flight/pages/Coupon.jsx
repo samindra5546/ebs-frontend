@@ -300,6 +300,7 @@ const Coupon = () => {
     totalUsageLimit: validateNumber()
       .notRequired()
       .max(1000000, 'Maximum length not more than 1000000')
+      .integer('Total Usage Limit should be an integer')
   });
 
   const couponSchemaWithDate = validAndActivationValidationSchemaInject(
