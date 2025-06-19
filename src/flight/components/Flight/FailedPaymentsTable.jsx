@@ -38,6 +38,9 @@ const FailedPaymentsTable = ({
       headerName: 'Special Fare Type'
     },
     {
+      field: 'brandedFare'
+    },
+    {
       field: 'supplierName'
     },
     {

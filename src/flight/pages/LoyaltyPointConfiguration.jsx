@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -29,13 +29,19 @@ const LoyaltyPointConfiguration = () => {
       loyaltyPoint: validateNumber()
         .required('Loyalty Point is required')
         .min(0, 'Loyalty Point is should be greater than or equal 0')
-        .max(99, 'Loyalty Point is should be less than or equal 99'),
+        .max(99, 'Loyalty Point is should be less than or equal 99')
+        .integer('Loyalty Point should be an integer'),
       minimumSpendAmount: validateNumber()
-        .required('Minimum Spend Amount is required')
-        .min(0, 'Minimum Spend Amount is should be greater than or equal 0'),
+        .required('Total Spend Amount (From) is required')
+        .min(
+          0,
+          'Total Spend Amount (From) is should be greater than or equal 0'
+        )
+        .integer('Total Spend Amount (From) should be an integer'),
       maximumSpendAmount: validateNumber()
-        .required('Maximum Spend Amount is required')
-        .min(0, 'Maxiimum Spend Amount is should be greater than or equal 0')
+        .required('Total Spend Amount (To) is required')
+        .min(0, 'Total Spend Amount (To) is should be greater than or equal 0')
+        .integer('Total Spend Amount (To) should be an integer')
     })
     .required();
   const { control, handleSubmit, setValue, setFocus, reset } =
