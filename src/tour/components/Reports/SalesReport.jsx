@@ -62,6 +62,10 @@ const SalesReport = () => {
     ['date-type-list'],
     'tourReports/dateTypes'
   );
+  const { data: packageNameDropdown } = useGetQuery(
+    ['package-name-list'],
+    'tourPackages/packageNameDropdown'
+  );
 
   const {
     mutate: postSalesReport,
@@ -92,9 +96,9 @@ const SalesReport = () => {
   const schema = yup.object({
     dateType: yup
       .string()
-      .when(['bookingNumber', 'packageName', 'email', 'contactNo'], {
-        is: (bookingNumber, packageName, email, contactNo) => {
-          const hasPackageName = Boolean(packageName?.trim());
+      .when(['bookingNumber', 'packageId', 'email', 'contactNo'], {
+        is: (bookingNumber, packageId, email, contactNo) => {
+          const hasPackageName = Boolean(packageId?.trim());
           const hasOtherCriteria = Boolean(
             bookingNumber?.trim() || email?.trim() || contactNo?.trim()
           );
@@ -143,7 +147,7 @@ const SalesReport = () => {
       ),
     email: yup.string().trim().optional(),
     bookingNumber: yup.string().trim().optional(),
-    packageName: yup.string().trim().optional(),
+    packageId: yup.string().trim().optional(),
     contactNo: yup.string().trim().optional()
   });
 
@@ -172,6 +176,23 @@ const SalesReport = () => {
       setValue('fromDate', '');
       setValue('toDate', '');
     }
+  };
+
+  const handlePackageChange = (event, onChange) => {
+    // const selectedValue = event?.target?.value || null;
+
+    // Update the form value
+    onChange(event);
+
+    // Optionally clear related dependent fields
+    // Example: reset date fields or any others based on package selection
+    // if (!selectedValue) {
+    //   setValue('fromDate', '');
+    //   setValue('toDate', '');
+    // }
+
+    // Optional: trigger validation if needed
+    // trigger(['fromDate', 'toDate']);
   };
 
   // handle form reset
@@ -225,8 +246,19 @@ const SalesReport = () => {
     //   name: 'bookingNumber'
     // },
     {
-      name: 'packageName'
+      name: 'packageName',
+      controller: CustomSelect,
+      required: false,
+      inputProps: {
+        options: packageNameDropdown,
+        hideLabel: true,
+        placeholder: 'Select Package',
+        isRequired: false,
+        isClearable: true,
+        handleChange: handlePackageChange
+      }
     }
+
     // {
     //   name: 'email'
     // },
@@ -236,16 +268,20 @@ const SalesReport = () => {
   ];
 
   const onSubmit = (data, e) => {
+    console.log('🚀 ~ onSubmit ~ data:', data);
+    const { packageName, ...rest } = data;
+
     const submitter = e?.nativeEvent?.submitter;
 
     let newData = {
-      ...data,
+      ...rest,
       fromDate: data?.fromDate
         ? moment(data?.fromDate).format('YYYY-MM-DD')
         : '',
       toDate: data?.toDate ? moment(data?.toDate).format('YYYY-MM-DD') : '',
-      email: data?.email ? data.email.trim() : null,
-      contactNo: data?.contactNo ? data.contactNo.trim() : null
+      packageId: packageName
+      // email: data?.email ? data.email.trim() : null,
+      // contactNo: data?.contactNo ? data.contactNo.trim() : null
     };
 
     // remove empty values from the newData object
