@@ -19,6 +19,8 @@ const HotelRefundApproved = () => {
 
   const [showRefundModal, setShowRefundModal] = useState(false);
 
+  const { refunded, markRefund } = REFUND_ACTION_BUTTONS_LABEL
+
   const {
     data: bookingDetailsData,
     isFetching: isBookingDetailsDataFetching,
@@ -59,7 +61,7 @@ const HotelRefundApproved = () => {
                   className="btn"
                   disabled={disabledAction}
                   onClick={handleOpenRefundModal}>
-                  {REFUND_ACTION_BUTTONS_LABEL?.refunded}
+                  {disabledAction ? refunded : markRefund}
                 </button>
               </div>
             }

@@ -105,6 +105,7 @@ export const REFUND_ACTION_BUTTONS_LABEL = Object.freeze({
   cancel: 'Cancel Refund',
   approve: 'Approve Refund',
   voidApprove: 'Approve Void',
+  markRefund: 'Mark as Refunded',
   refunded: 'Refunded'
 });
 
@@ -112,7 +113,7 @@ export const REFUND_ACTION_BUTTONS_TOOLTIP_LABEL = Object.freeze({
   reservationToInit: 'Initiate Refund',
   initToApprovalQueue: 'Refundable',
   queueToManualRefund: 'Approve',
-  manualPendingToRefund: 'Refunded'
+  manualPendingToRefund: 'Refund'
 });
 
 export const HOTEL_VOID_ROUTES = {
