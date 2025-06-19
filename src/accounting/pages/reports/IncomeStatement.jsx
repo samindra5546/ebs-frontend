@@ -31,6 +31,7 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
+import { getFormattedFileName } from '../../utils/commonFunc';
 
 const IncomeStatement = () => {
   const { REPORT_TITLE_TXT, INCOME_STMT_TXT } = BREADCRUMB_TEXT.report;
@@ -379,7 +380,7 @@ const IncomeStatement = () => {
 
     pdfMake
       .createPdf(docDef, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   const reportHeader = `Statement of Profit or Loss and Other Comprehensive Income for the period ended ${getDateRange()?.currentYearDateRange}`;

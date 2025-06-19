@@ -14,7 +14,7 @@ import usePost from '../../hooks/use-post.hook';
 import CommonTable from '../../components/common/CommonTable';
 import amountFormatter from '../../utils/other-text';
 import GeneralFilters from './FilterComponents/GeneralFilters';
-import { isEmptyObject } from '../../utils/commonFunc';
+import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
 import formatDate from '../../utils/formatDate';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CommonTooltip from '../../components/common/CommonTooltip';
@@ -514,7 +514,7 @@ const SupplierWiseBalance = () => {
   const printPDF = (content, fileName) => {
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   return (

@@ -19,7 +19,7 @@ import formatTransaction from '../transactionHelper';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import usePost from '../../../hooks/use-post.hook';
-import { isEmptyObject } from '../../../utils/commonFunc';
+import { getFormattedFileName, isEmptyObject } from '../../../utils/commonFunc';
 
 const { SUP_LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
@@ -483,10 +483,9 @@ const SupplierLedgerReportPreview = ({ params }) => {
   };
 
   const printPDF = (content, fileName) => {
-    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   const actionIcons = [

@@ -25,6 +25,7 @@ import { vfs_fonts } from '../../utilities/vfs_fonts';
 import CommonInputFields from '../common/CommonInputFields';
 import { ReportType } from '../../utils/constants';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { getFormattedFileName } from '../../utils/commonFunc';
 
 const CreateCashFlowReport = () => {
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
@@ -311,7 +312,7 @@ const CreateCashFlowReport = () => {
 
     pdfMake
       .createPdf(docDef, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   const reportHeader = `Statement of Financial Position As on to ${getDateRange()?.currentYearDateRange}`;

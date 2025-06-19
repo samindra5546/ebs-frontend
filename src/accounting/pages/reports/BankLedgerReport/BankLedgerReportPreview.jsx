@@ -18,7 +18,7 @@ import General from '../Details/General';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
-import { isEmptyObject } from '../../../utils/commonFunc';
+import { getFormattedFileName, isEmptyObject } from '../../../utils/commonFunc';
 import usePost from '../../../hooks/use-post.hook';
 
 const { BANK_LEDGER_TXT } = BREADCRUMB_TEXT.report;
@@ -478,10 +478,9 @@ const BankLedgerReportPreview = ({ params }) => {
   };
 
   const printPDF = (content, fileName) => {
-    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   const actionIcons = [

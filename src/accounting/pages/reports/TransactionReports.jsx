@@ -33,6 +33,7 @@ import pdfMake from 'pdfmake/build/pdfmake';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import { orderTransactionDataWithSorting } from '../ota-integration/VoucherTypeParticularMapCreate';
+import { getFormattedFileName } from '../../utils/commonFunc';
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   function totalDrCrAmountInWords(totalDrCrAmount) {
@@ -375,7 +376,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 
   pdfMake
     .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
-    .download(`Transaction Master Details Report_${Date.now()}`);
+    .download(`${getFormattedFileName('Transaction Master Details Report')}`);
 
   // pdfMake.createPdf(documentDefinition, undefined, undefined, vfs_fonts)
   // .download(`Transaction Master Details Report`);
