@@ -427,22 +427,6 @@ const Coupon = () => {
     }
   }, [watch('couponType')]);
 
-  // const dicountValue = parseFloat(watch('discountValue'));
-  // const maximumDiscountAmount = parseFloat(watch('maximumDiscountAmount'));
-  // const minBasePrice = parseFloat(watch('minimumSalesAmount'));
-  // console.log(dicountValue, maximumDiscountAmount, minBasePrice);
-  // console.log(11 > 10);
-  // useEffect(() => {
-  //   if (dicountValue > maximumDiscountAmount || dicountValue > minBasePrice) {
-  //     setError('discountValue', {
-  //       message:
-  //         'Discount Value cannot be greater than Maximum Discount Amount and Min Base Price'
-  //     });
-  //   } else {
-  //     clearErrors('discountValue');
-  //   }
-  // }, [dicountValue, maximumDiscountAmount, minBasePrice]);
-
   const formInputs = [
     {
       name: 'code',
