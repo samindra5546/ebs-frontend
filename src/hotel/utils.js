@@ -1,6 +1,7 @@
 import {
   HOTEL_BOOKING_STATUS,
-  HOTEL_PAYMENT_STATUS
+  HOTEL_PAYMENT_STATUS,
+  HOTEL_ADDITIONAL_REQUESTS
 } from './constants/constants';
 
 /**
@@ -96,5 +97,20 @@ export const removeEmptyValues = (obj) => {
     }
   });
   return filteredObj;
+};
+
+/**
+ * Finds properties with value `true` and converts their names using HOTEL_ADDITIONAL_REQUESTS mapping.
+ *
+ * @param {Object} obj - The object to process.
+ * @returns {string[]} - An array of readable request names for properties with value `true`.
+ */
+export const extractActiveHotelRequests = (obj) => {
+  if (!obj || typeof obj !== 'object') return [];
+
+  return Object.keys(obj)
+    .filter((key) => obj[key] === true)
+    .map((key) => HOTEL_ADDITIONAL_REQUESTS[key] || key)
+    .filter(Boolean);
 };
 

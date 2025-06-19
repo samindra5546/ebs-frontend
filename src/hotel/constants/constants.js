@@ -130,3 +130,10 @@ export const HOTEL_VOID_API_ENDPOINTS = {
   voidInitiate: '/void/booking-void'
 };
 
+export const HOTEL_ADDITIONAL_REQUESTS = Object.freeze({
+  roomDecoration: 'Room Decoration',
+  higherFloor: 'Higher Floor',
+  extraBed: 'Extra Bed',
+  airportTransfer: 'Airport Transfer'
+});
+
