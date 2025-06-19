@@ -494,9 +494,7 @@ const HotelRefundInitiateList = () => {
   /**
      * Closes the booking cycle modal.
      */
-  function handleCloseBookingCycleModal() {
-    setSelectedBookingIdForLog(null);
-  }
+
   return (
     <Fragment>
       <PageTitle
@@ -526,7 +524,7 @@ const HotelRefundInitiateList = () => {
       {!!selectedBookingIdForLog && (
         <HotelBookingCycleModal
           showBookingCycleModal={!!selectedBookingIdForLog}
-          onCloseBookingCycleModal={handleCloseBookingCycleModal}
+          onCloseBookingCycleModal={() => handleBookingIdForLog(null)}
           bookingId={selectedBookingIdForLog}
         />
       )}

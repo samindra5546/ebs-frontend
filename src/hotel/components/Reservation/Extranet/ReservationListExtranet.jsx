@@ -778,10 +778,6 @@ const ReservationListAdmin = () => {
     }
   ];
 
-  function handleCloseBookingDetailsModal() {
-    setSelectedBookingId(null);
-  }
-
   return (
     <Fragment>
       <PageTitle
@@ -810,7 +806,7 @@ const ReservationListAdmin = () => {
       {!!selectedBookingId && (
         <HotelBookingDetailsModal
           showBookingDetailsModal={!!selectedBookingId}
-          onCloseBookingDetailsModal={handleCloseBookingDetailsModal}
+          onCloseBookingDetailsModal={() => handleBookingIdForLog(null)}
           bookingDetailsData={bookingDetailsData}
           isLoading={isBookingDetailsDataFetching}
         />
@@ -819,7 +815,7 @@ const ReservationListAdmin = () => {
       {!!selectedBookingIdForLog && (
         <HotelBookingCycleModal
           showBookingCycleModal={!!selectedBookingIdForLog}
-          onCloseBookingCycleModal={handleCloseBookingCycleModal}
+          onCloseBookingCycleModal={() => handleBookingIdForLog(null)}
           bookingId={selectedBookingIdForLog}
         />
       )}
