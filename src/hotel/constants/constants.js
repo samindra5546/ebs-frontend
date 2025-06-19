@@ -121,7 +121,8 @@ export const HOTEL_VOID_ROUTES = {
 };
 
 export const VOID_ACTION_BUTTONS_LABEL = Object.freeze({
-  voidInitiate: 'Void'
+  voidInitiate: 'Mark as Void',
+  voided: 'Voided'
 });
 
 export const VOID_ACTION_BUTTONS_TOOLTIP_LABEL = Object.freeze({
