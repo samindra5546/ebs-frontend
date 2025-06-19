@@ -49,10 +49,7 @@ const PaymentExpireTimeLimit = () => {
       insurancePaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
       tourPaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
       visaPaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
-      minimumEligibleEMIAmount: validateAmount({
-        minimumDigit: 1,
-        allowDecimal: false
-      })
+      minimumEligibleEMIAmount: validateAmount()
         .min(1, "Minimum Eligible EMI Amount can't be zero")
         .required('Minimum Eligible EMI Amount is required.'),
       userInActiveDurationDay: yup
