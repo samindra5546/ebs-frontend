@@ -54,16 +54,10 @@ const PaymentExpireTimeLimit = () => {
         .required('Minimum Eligible EMI Amount is required.'),
       userInActiveDurationDay: yup
         .number()
-        .typeError('Value must be a number')
-        .required('Value is required')
-        .test(
-          'is-positive-integer',
-          'Value must be an Integer number greater than 0',
-          (value) => {
-            return Number.isInteger(value) && value > 0;
-          }
-        )
-        .required('User Inactive Duration (Days) is required')
+        .integer('Enter an Integer number')
+        .typeError('This field is Required')
+        .min(1, 'Enter an Integer number greater than 0')
+        .required('This field is Required')
     })
     .required();
 
