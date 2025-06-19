@@ -11,7 +11,10 @@ import {
 } from '../../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../../shared/hooks/useUrlPagination';
-import { dateFormatterWithShortMonth } from '../../../../shared/utils/dateFormatter';
+import {
+  dateFormatterWithShortMonth,
+  formatDateTimeWithShortMonthYear
+} from '../../../../shared/utils/dateFormatter';
 import { formatAmount } from '../../../../shared/utils/numberFormat';
 import { formatDateOnly } from '../../../../utilities/dateFormatter';
 import { formatAdultCount } from '../../../../utilities/formatAdultCount';
@@ -119,7 +122,7 @@ const HotelRefundApprovalQueueList = () => {
                 placement="top"
                 overlay={<Tooltip placement="top">Reservation Date</Tooltip>}>
                 <time className="lh-base" dateTime={bookingDate}>
-                  {dateFormatterWithShortMonth(bookingDate)}
+                  {formatDateTimeWithShortMonthYear(bookingDate)}
                 </time>
               </OverlayTrigger>
             )}

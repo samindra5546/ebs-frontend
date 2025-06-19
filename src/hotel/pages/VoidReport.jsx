@@ -537,7 +537,7 @@ const VoidReport = () => {
         ]
       }),
       columnHelper.group({
-        header: 'Paid Details',
+        header: 'Payment Details',
         columns: [
           columnHelper.accessor('transactionId', {
             header: 'Transaction ID'

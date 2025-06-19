@@ -1,4 +1,5 @@
 import { HOTEL_BOOKING_STATUS } from '../../../constants/constants';
+import { AdditionalRequest } from './AdditionalRequest';
 import { CancellationPolicy } from './CancellationPolicy';
 import { HotelBookingCustomerInfo } from './HotelBookingCustomerInfo';
 import { HotelBookingDetails } from './HotelBookingDetails';
@@ -14,9 +15,12 @@ export function HotelBookingPreview({
   hotelInfo,
   roomInfo,
   priceSummaryInfo,
+  additionalRequest,
   paymentDetailsInfo,
   cancellationPolicies,
-  refundAction
+  refundAction,
+  customerNote,
+  bookingPurpose
 }) {
 
   const isBookingActive = bookingInfo?.bookingStatus !== HOTEL_BOOKING_STATUS.VOID
@@ -52,6 +56,28 @@ export function HotelBookingPreview({
           <HotelBookingPreviewTitle>Room Details</HotelBookingPreviewTitle>
 
           <HotelRoomDetails rooms={roomInfo} />
+        </div>
+      )}
+
+      {additionalRequest && (
+        <div className="booking-info-item">
+          <AdditionalRequest requests={additionalRequest} />
+        </div>
+      )}
+
+      {bookingPurpose && (
+        <div className="booking-info-item">
+          <HotelBookingPreviewTitle>Booking Purpose</HotelBookingPreviewTitle>
+
+          <p className="booking-purpose">{bookingPurpose}</p>
+        </div>
+      )}
+
+      {customerNote && (
+        <div className="booking-info-item">
+          <HotelBookingPreviewTitle>Customer Note</HotelBookingPreviewTitle>
+
+          <p className="customer-note">{customerNote}</p>
         </div>
       )}
 
