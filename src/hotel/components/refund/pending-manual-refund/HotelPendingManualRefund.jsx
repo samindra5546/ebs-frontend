@@ -1,14 +1,14 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { useGetQuery } from '../../../../shared/api/Mutations';
-import { BookingDetailsContent } from '../../Reservation/Extranet/HotelBookingDetailsModal';
-import { useState } from 'react';
-import { HotelPendingManualRefundModal } from './HotelPendingManualRefundModal';
 import {
   HOTEL_REFUND_STATUS,
   REFUND_ACTION_BUTTONS_LABEL
 } from '../../../constants/constants';
 import { HotelBookingCycle } from '../../booking-cycle/BookingCycle';
+import { BookingDetailsContent } from '../../Reservation/Extranet/HotelBookingDetailsModal';
+import { HotelPendingManualRefundModal } from './HotelPendingManualRefundModal';
 
 const HotelPendingManualRefund = () => {
   const { id } = useParams();
@@ -41,8 +41,8 @@ const HotelPendingManualRefund = () => {
   return (
     <>
       <PageTitle
-        activeMenu="Hotel Pending Manual Refund List"
-        motherMenu="Hotel Reservation List"
+        activeMenu="Pending Manual Refund"
+        motherMenu="Revenue Action"
         isBack
       />
 
