@@ -103,7 +103,8 @@ export const REFUND_ACTION_BUTTONS_LABEL = Object.freeze({
   refundInitiate: 'Initiate Refund',
   markAsRefundable: 'Mark as Refundable',
   cancel: 'Cancel Refund',
-  approve: 'Approve',
+  approve: 'Approve Refund',
+  voidApprove: 'Approve Void',
   refunded: 'Refunded'
 });
 

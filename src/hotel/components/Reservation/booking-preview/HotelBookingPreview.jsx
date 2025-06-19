@@ -1,11 +1,12 @@
-import { HotelBookingPreviewTitle } from './HotelBookingPreviewTitle';
-import { HotelBookingInfo } from './HotelBookingInfo';
+import { HOTEL_BOOKING_STATUS } from '../../../constants/constants';
+import { CancellationPolicy } from './CancellationPolicy';
 import { HotelBookingCustomerInfo } from './HotelBookingCustomerInfo';
 import { HotelBookingDetails } from './HotelBookingDetails';
-import { HotelRoomDetails } from './HotelRoomDetails';
+import { HotelBookingInfo } from './HotelBookingInfo';
+import { HotelBookingPreviewTitle } from './HotelBookingPreviewTitle';
 import { HotelOrderDetails } from './HotelOrderDetails';
 import { HotelPaymentDetailsInfo } from './HotelPaymentDetailsInfo';
-import { CancellationPolicy } from './CancellationPolicy';
+import { HotelRoomDetails } from './HotelRoomDetails';
 
 export function HotelBookingPreview({
   bookingInfo,
@@ -17,6 +18,9 @@ export function HotelBookingPreview({
   cancellationPolicies,
   refundAction
 }) {
+
+  const isBookingActive = bookingInfo?.bookingStatus !== HOTEL_BOOKING_STATUS.VOID
+
   return (
     <div className="booking-info-list">
       {bookingInfo && (
@@ -69,7 +73,7 @@ export function HotelBookingPreview({
         </div>
       )}
 
-      {cancellationPolicies && (
+      {(isBookingActive && cancellationPolicies) && (
         <div className="booking-info-item">
           <CancellationPolicy policies={cancellationPolicies} />
         </div>
