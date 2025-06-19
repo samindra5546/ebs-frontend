@@ -29,6 +29,7 @@ import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const GENERIC = 1;
+const SPECIAL = 2;
 
 const ALL_USERS = 1;
 
@@ -375,7 +376,7 @@ const Coupon = () => {
       setValue('discountValue', couponForUpdate?.discountValue);
     }
   }, [watch('isDynamicConfigurationEnabled')]);
-  console.log(watch('discountValue'));
+
   // form submit handler
   const onSubmit = (data) => {
     const payload = {
@@ -657,7 +658,8 @@ const Coupon = () => {
       inputProps: {
         isMulti: true,
         options: otherPlatformTypes,
-        readOnly: watch('couponType') === GENERIC
+        readOnly:
+          watch('couponType') === GENERIC || watch('couponType') === SPECIAL
       }
     },
     {
@@ -667,7 +669,8 @@ const Coupon = () => {
       inputProps: {
         isMulti: true,
         options: mobileOperators,
-        readOnly: watch('couponType') === GENERIC
+        readOnly:
+          watch('couponType') === GENERIC || watch('couponType') === SPECIAL
       }
     },
     {
