@@ -33,7 +33,7 @@ const VisaSalesReport = () => {
 
   // Mutations
   const { mutate: cpCreateMutate } = usePostFileMutation(
-    '/report/booking/download',
+    'visaReport/sales/download',
     {}
   );
 
@@ -420,15 +420,11 @@ const VisaSalesReport = () => {
           })
         ]
       }),
-      columnHelper.group({
-        header: 'Gross Profit/Loss',
-        columns: [
-          columnHelper.accessor('grossProfitOrLoss', {
-            header: 'Net Profit/Loss',
-            cell: (props) => formatTableNumber(props.getValue())
-          })
-        ]
-      }),
+      {
+        key: 'grossProfitOrLoss',
+        header: () => <span>Gross Profit/Loss</span>,
+        cell: (props) => formatTableNumber(props.getValue())
+      },
       columnHelper.group({
         header: 'Received Details',
         columns: [
