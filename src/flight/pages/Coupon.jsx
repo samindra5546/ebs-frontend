@@ -133,7 +133,10 @@ const Coupon = () => {
       .required('Promotional Title is required')
       .max(100, 'Promotional Title should be less than 100 characters'),
     couponType: validateNumber().required('Coupon Type is required'),
-    targetedUser: validateNumber().required('Targeted User is required'),
+    targetedUser: yup
+      .number()
+      .typeError('Targeted User is required.')
+      .required('Targeted User is required'),
     displaySequencePriority: validateNumber()
       .required('Sequence Priority is required')
       .min(1, 'Sequence Priority must be greater than or equal to 1')
@@ -297,6 +300,7 @@ const Coupon = () => {
     totalUsageLimit: validateNumber()
       .notRequired()
       .max(1000000, 'Maximum length not more than 1000000')
+      .integer('Total Usage Limit should be an integer')
   });
 
   const couponSchemaWithDate = validAndActivationValidationSchemaInject(
@@ -422,26 +426,8 @@ const Coupon = () => {
       setValue('couponLoyaltyCategories', []);
       setValue('couponOtherPlatforms', []);
       setValue('couponMobileOperators', []);
-    } else {
-      setValue('targetedUser', []);
     }
   }, [watch('couponType')]);
-
-  // const dicountValue = parseFloat(watch('discountValue'));
-  // const maximumDiscountAmount = parseFloat(watch('maximumDiscountAmount'));
-  // const minBasePrice = parseFloat(watch('minimumSalesAmount'));
-  // console.log(dicountValue, maximumDiscountAmount, minBasePrice);
-  // console.log(11 > 10);
-  // useEffect(() => {
-  //   if (dicountValue > maximumDiscountAmount || dicountValue > minBasePrice) {
-  //     setError('discountValue', {
-  //       message:
-  //         'Discount Value cannot be greater than Maximum Discount Amount and Min Base Price'
-  //     });
-  //   } else {
-  //     clearErrors('discountValue');
-  //   }
-  // }, [dicountValue, maximumDiscountAmount, minBasePrice]);
 
   const formInputs = [
     {

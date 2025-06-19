@@ -34,22 +34,25 @@ const LoyaltyCategories = () => {
       .trim()
       .required('Category name required')
       .max(200, 'Category name should be less than 200 characters'),
-    maximumRedemptionPoint: yup
-      .string()
-      .trim()
-      .required('Max Redeem Point is required'),
+    maximumRedemptionPoint: validateNumber()
+      .required('Max Redeem Point is required')
+      .integer('Max Redeem Point should be an integer'),
     minimumPoint: validateNumber()
-      .required('Loyalty Point Range From is required')
-      .max(1000000, 'Loyalty Point Range From should be less than 1000000'),
+      .required('Loyalty Point Range (From) is required')
+      .max(1000000, 'Loyalty Point Range (From) should be less than 1000000')
+      .integer('Loyalty Point Range (From) should be an integer'),
     maximumPoint: validateNumber()
-      .required('Loyalty Point Range To is required')
-      .max(1000000, 'Loyalty Point Range To should be less than 1000000'),
+      .required('Loyalty Point Range (To) is required')
+      .max(1000000, 'Loyalty Point Range (To) should be less than 1000000')
+      .integer('Loyalty Point Range (To) should be an integer'),
     blogResourcePath: yup
       .string()
       .trim()
       .required('Blog Resource Path is required'),
     description: yup.string().trim().required('Description is required'),
-    expiryDays: validateNumber().required('Expiry Days is required')
+    expiryDays: validateNumber()
+      .required('Expiry Days is required')
+      .integer('Expiry Days should be an integer')
   };
   const addSchema = yup.object({
     ...schema,
