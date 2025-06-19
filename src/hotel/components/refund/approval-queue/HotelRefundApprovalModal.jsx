@@ -47,12 +47,12 @@ export const HotelRefundApprovedModal = ({
 
   return (
     <CustomModal
-      title="Mark As Refundable"
+      title="Initiate Refund"
       showModal={showModal}
       onClose={onClose}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <CustomInput
-          label="Remarks"
+          label="Initiation Remarks"
           control={control}
           name="remarks"
           isMultiline
@@ -81,7 +81,7 @@ export const HotelRefundApprovedModal = ({
             <div className="form-group p-0">
               <div className="col-lg-12 p-0 text-end">
                 <button type="submit" className="btn btn-primary me-3">
-                  Save
+                  Confirm
                 </button>
                 <button
                   type="button"

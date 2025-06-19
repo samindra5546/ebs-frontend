@@ -46,6 +46,9 @@ const HotelRefundedList = () => {
         enabled: !!selectedBookingId
       }
     );
+  const handleBookingIdForLog = (id) => {
+    setSelectedBookingIdForLog(id)
+  }
 
   const bookingListAction = (row) => {
     return (
@@ -55,7 +58,7 @@ const HotelRefundedList = () => {
           disabled={isBookingDetailsDataFetching}
         />
         <ViewBookingCycleAction
-          onCLick={() => setSelectedBookingIdForLog(row.original.id)}
+          onCLick={() => handleBookingIdForLog(row.original.id)}
         />
       </div>
     );

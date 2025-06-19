@@ -135,6 +135,9 @@ const ReservationListAdmin = () => {
   function handleCloseBookingCycleModal() {
     setSelectedBookingIdForLog(null);
   }
+  const handleBookingIdForLog = (id) => {
+    setSelectedBookingIdForLog(id)
+  }
 
   const bookingListAction = (row) => {
     const {
@@ -208,7 +211,7 @@ const ReservationListAdmin = () => {
           />
         )}
         <ViewBookingCycleAction
-          onCLick={() => setSelectedBookingIdForLog(row.original.id)}
+          onCLick={() => handleBookingIdForLog(row.original.id)}
         />
       </div>
     );

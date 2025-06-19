@@ -52,6 +52,13 @@ const HotelRefundInitiateList = () => {
         enabled: !!selectedBookingId
       }
     );
+
+
+  //Setting booking ID for Booking Cycle
+  const handleBookingIdForLog = (id) => {
+    setSelectedBookingIdForLog(id)
+  }
+
   const bookingListAction = (row) => {
     const { id } = row.original;
 
@@ -67,7 +74,7 @@ const HotelRefundInitiateList = () => {
           label={REFUND_ACTION_BUTTONS_TOOLTIP_LABEL?.initToApprovalQueue}
         />
         <ViewBookingCycleAction
-          onCLick={() => setSelectedBookingIdForLog(row.original.id)}
+          onCLick={() => handleBookingIdForLog(row.original.id)}
         />
       </div>
     );
