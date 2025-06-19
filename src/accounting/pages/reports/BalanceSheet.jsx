@@ -31,6 +31,7 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
+import { getFormattedFileName } from '../../utils/commonFunc';
 
 const BalanceSheet = () => {
   const { REPORT_TITLE_TXT, BAL_SHEET_TXT } = BREADCRUMB_TEXT.report;
@@ -386,7 +387,7 @@ const BalanceSheet = () => {
 
     pdfMake
       .createPdf(docDef, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   const reportHeader = `Statement of Financial Position As on to ${getDateRange()?.currentYearDateRange}`;

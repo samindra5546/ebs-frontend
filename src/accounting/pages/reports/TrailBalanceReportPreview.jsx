@@ -18,6 +18,7 @@ import ReportCustomTreeTableV2 from '../../../requisition/pages/ReportCustomTree
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
+import { getFormattedFileName } from '../../utils/commonFunc';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -526,7 +527,7 @@ const TrailBalanceReportPreview = ({ params }) => {
 
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   const expandableColumn = [

@@ -13,6 +13,7 @@ import styles from './IntegratedDataView2.module.css';
 import { BsFiletypePdf } from 'react-icons/bs';
 import html2pdf from 'html2pdf.js';
 import { toast } from 'react-toastify';
+import { getFormattedFileName } from '../../../utils/commonFunc';
 
 const transformData = (inputData) => {
   const tree =
@@ -307,7 +308,10 @@ const IntegratedDataView2 = ({ data, refetch }) => {
       closeButton: false
     });
     setIsExporting(true);
-    await exportPdfAndSaveAsync(treeContainer, `All-in-One Map_${Date.now()}`);
+    await exportPdfAndSaveAsync(
+      treeContainer,
+      `${getFormattedFileName('All-in-One Map')}`
+    );
     setIsExporting(false);
     toast.dismiss('export-toast');
   };

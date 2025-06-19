@@ -191,9 +191,7 @@ const CashFlowTable = ({
         <Accordion ref={currentRef}>
           <AccordionItem>
             <AccordionHeader>
-              {/* <strong className="fs-5">
-                Expand / Collapse at Level {item?.level} Mappings
-              </strong> */}
+              {`${item?.caption} (${item?.code})`}
             </AccordionHeader>
             <AccordionBody>
               <div className="d-flex gap-2 flex-column">
@@ -897,15 +895,8 @@ const ReportBuilder = () => {
                         border: '1px solid var(--primary)'
                       }}>
                       <Button
-                        type="submit"
-                        variant="primary"
-                        // disabled={isLoading}
-                      >
-                        Submit
-                      </Button>
-                      <button
                         type="button"
-                        className="btn btn-danger"
+                        variant="danger"
                         onClick={() => {
                           reset();
                           setClearBtnToggle((prev) => !prev);
@@ -913,7 +904,14 @@ const ReportBuilder = () => {
                         // disabled={isLoading}
                       >
                         Clear
-                      </button>
+                      </Button>
+                      <Button
+                        type="submit"
+                        variant="primary"
+                        // disabled={isLoading}
+                      >
+                        Submit
+                      </Button>
                     </div>
                   </form>
 

@@ -606,6 +606,8 @@ export const CustomDropdown = ({
   dataLabel,
   dataValue,
   fnCustomLabel,
+  showToolTip = false,
+  toolTipKey = '',
   ...props
 }) => {
   // Get fetch dropdown.
@@ -617,6 +619,7 @@ export const CustomDropdown = ({
 
   const optionList = options ?? data?.data ?? [];
   const _options = optionList?.map((option) => ({
+    ...option,
     label: (fnCustomLabel ? option : option[dataLabel]) ?? '',
     value: option[dataValue] ?? ''
   }));
@@ -665,7 +668,10 @@ export const CustomDropdown = ({
             <option value="">{fnShowPlaceholderItem()}</option>
             {_options?.length &&
               _options.map((option) => (
-                <option key={option.value} value={option.value}>
+                <option
+                  key={option.value}
+                  value={option.value}
+                  title={showToolTip ? option[toolTipKey] : undefined}>
                   {fnCustomLabel ? fnCustomLabel(option.label) : option.label}
                 </option>
               ))}
