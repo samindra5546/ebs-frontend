@@ -105,6 +105,9 @@ const InvalidTickets = () => {
       headerName: 'Special Fare Type'
     },
     {
+      field: 'brandedFare'
+    },
+    {
       field: 'supplierName'
     },
     {

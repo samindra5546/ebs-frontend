@@ -34,10 +34,10 @@ function PaymentReversalReport() {
   const handleClick = (idx) => {
     setClickedRowIndex(idx);
   };
-  
 
   //download excel/CSV file handler
-  const { isDownloadingReport, reportDownloaderFn } = useFlightReportDownloader();
+  const { isDownloadingReport, reportDownloaderFn } =
+    useFlightReportDownloader();
 
   const reportDownloadHandler = (downloadType, searchQuery) => {
     reportDownloaderFn({
@@ -214,7 +214,7 @@ function PaymentReversalReport() {
                         <td></td>
                         <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={9}>Booking Info</td>
+                        <td colSpan={10}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
                         <td colSpan={6}>Refund Info</td>
@@ -242,6 +242,7 @@ function PaymentReversalReport() {
                         <th colSpan={2}>Booking</th>
                         <th rowSpan={2}>Trip Type</th>
                         <th rowSpan={2}>Platform Type</th>
+                        <th rowSpan={2}>Branded Fare</th>
                         <th colSpan={2}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
                         <th rowSpan={2}>Airline PNR</th>
@@ -340,6 +341,9 @@ function PaymentReversalReport() {
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.platformType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.isBrandedFare ? 'Yes' : 'No'}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.supplierName}

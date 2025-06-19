@@ -78,6 +78,9 @@ const AllTickets = () => {
       headerName: 'Special Fare Type'
     },
     {
+      field: 'brandedFare'
+    },
+    {
       field: 'supplierName'
     },
     {

@@ -39,6 +39,9 @@ const ManuallyIssuedTicketsTable = ({
       headerName: 'Special Fare Type'
     },
     {
+      field: 'brandedFare'
+    },
+    {
       field: 'supplierName'
     },
     {

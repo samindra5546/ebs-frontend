@@ -213,7 +213,7 @@ function TicketRefundReport() {
                         <td></td>
                         <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={15}>Booking Info</td>
+                        <td colSpan={16}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
                         <td colSpan={19}>Refund Info</td>
@@ -243,6 +243,7 @@ function TicketRefundReport() {
                         <th colSpan={2}>Ticket Issue</th>
                         <th rowSpan={2}>Trip Type</th>
                         <th rowSpan={2}>Special Fare Type</th>
+                        <th rowSpan={2}>Branded Fare</th>
                         <th rowSpan={2}>Platform Type</th>
                         <th colSpan={2}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
@@ -379,6 +380,9 @@ function TicketRefundReport() {
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.fareType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.isBrandedFare ? 'Yes' : 'No'}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.platformType}

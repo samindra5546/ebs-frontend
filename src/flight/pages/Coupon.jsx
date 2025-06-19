@@ -29,6 +29,7 @@ import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const GENERIC = 1;
+const SPECIAL = 2;
 
 const ALL_USERS = 1;
 
@@ -153,7 +154,8 @@ const Coupon = () => {
         if (
           context.parent.discountValue === undefined ||
           context.parent.discountValue === null ||
-          context.parent.discountValue === ''
+          context.parent.discountValue === '' ||
+          !context.parent.discountValue
         ) {
           return true;
         }
@@ -656,7 +658,8 @@ const Coupon = () => {
       inputProps: {
         isMulti: true,
         options: otherPlatformTypes,
-        readOnly: watch('couponType') === GENERIC
+        readOnly:
+          watch('couponType') === GENERIC || watch('couponType') === SPECIAL
       }
     },
     {
@@ -666,7 +669,8 @@ const Coupon = () => {
       inputProps: {
         isMulti: true,
         options: mobileOperators,
-        readOnly: watch('couponType') === GENERIC
+        readOnly:
+          watch('couponType') === GENERIC || watch('couponType') === SPECIAL
       }
     },
     {
