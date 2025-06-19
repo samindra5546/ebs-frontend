@@ -32,7 +32,7 @@ import { formatDateOnly } from '../../../../utilities/dateFormatter';
 import { formatAdultCount } from '../../../../utilities/formatAdultCount';
 import { formatChildCount } from '../../../../utilities/formatChildCount';
 import { ReservationModal } from './ReservationModal';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { OverlayTrigger, Tooltip, Spinner } from 'react-bootstrap';
 import { HotelBookingDetailsModal } from './HotelBookingDetailsModal';
 import { formatAmount } from '../../../../shared/utils/numberFormat';
 import {
@@ -799,6 +799,23 @@ const ReservationListAdmin = () => {
           bookingDetailsData={bookingDetailsData}
           isLoading={isBookingDetailsDataFetching}
         />
+      )}
+
+      {/* Loading Overlay */}
+      {bookingInvoiceMutateLoading && (
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
+          style={{
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            zIndex: 9999
+          }}
+        >
+          <div className="bg-white p-4 rounded shadow-lg text-center">
+            <Spinner animation="border" variant="primary" className="mb-3" />
+            <div className="fw-bold">Downloading Invoice...</div>
+            <div className="text-muted">Please wait while we prepare your invoice</div>
+          </div>
+        </div>
       )}
     </Fragment>
   );
