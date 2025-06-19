@@ -1,17 +1,19 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PageTitle from '../../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../../shared/components/table/CustomTable';
+import { HotelBookingCycleModal } from '../../booking-cycle/BookingCycleModal';
 
 import {
   DownloadAction,
   EditAction,
+  FetchAction,
   RefundAction,
   ReTrySalesTransactionAction,
   TableCellLargeText,
   ViewAction,
-  VoidAction,
-  FetchAction
+  ViewBookingCycleAction,
+  VoidAction
 } from '../../../../shared/components/table/CustomTableActions';
 
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
@@ -23,18 +25,18 @@ import {
 import { CancelActionComponent } from './CancelActionComponent';
 import { EmailActionComponent } from './EmailActionComponent';
 
+import { OverlayTrigger, Spinner, Tooltip } from 'react-bootstrap';
+import { toast } from 'react-toastify';
+import copyToClipboard from '../../../../flight/helpers/copyToClipboard';
 import {
   useGetQuery,
   usePostFileMutation,
   usePostMutation
 } from '../../../../shared/api/Mutations';
+import { formatAmount } from '../../../../shared/utils/numberFormat';
 import { formatDateOnly } from '../../../../utilities/dateFormatter';
 import { formatAdultCount } from '../../../../utilities/formatAdultCount';
 import { formatChildCount } from '../../../../utilities/formatChildCount';
-import { ReservationModal } from './ReservationModal';
-import { OverlayTrigger, Tooltip, Spinner } from 'react-bootstrap';
-import { HotelBookingDetailsModal } from './HotelBookingDetailsModal';
-import { formatAmount } from '../../../../shared/utils/numberFormat';
 import {
   HOTEL_BOOKING_STATUS,
   HOTEL_BOOKING_STATUS_CLASSES,
@@ -51,8 +53,8 @@ import {
   showHotelInvoiceDownloadAction,
   showHotelSalesTransactionAction
 } from '../../../utils';
-import copyToClipboard from '../../../../flight/helpers/copyToClipboard';
-import { toast } from 'react-toastify';
+import { HotelBookingDetailsModal } from './HotelBookingDetailsModal';
+import { ReservationModal } from './ReservationModal';
 
 const ReservationListAdmin = () => {
   const [bookingData, setBookingData] = useState(null);
@@ -64,6 +66,9 @@ const ReservationListAdmin = () => {
   const [referenceBookingId, setReferenceBookingId] = useState(null);
   const [singleReservationDetailsForEdit, setSingleReservationDetailsForEdit] =
     useState(null);
+
+  const [selectedBookingIdForLog, setSelectedBookingIdForLog] = useState(null);
+
   const navigate = useNavigate();
 
   // Mutations
@@ -126,6 +131,20 @@ const ReservationListAdmin = () => {
     if (!bookingId) return;
     setReferenceBookingId(bookingId);
   };
+
+  //Capturing booking cycle
+  const { data: bookingCycleData, isFetching: isBookingCycleDataFetching } =
+    useGetQuery(
+      ['bookingCycleData', selectedBookingIdForLog],
+      `/bookings/booking-cycle/${selectedBookingIdForLog}`,
+      {
+        enabled: !!selectedBookingIdForLog
+      }
+    );
+
+  function handleCloseBookingCycleModal() {
+    setSelectedBookingIdForLog(null);
+  }
 
   const bookingListAction = (row) => {
     const {
@@ -198,6 +217,10 @@ const ReservationListAdmin = () => {
             onRefetch={fetchSearchResults}
           />
         )}
+        <ViewBookingCycleAction
+          onCLick={() => setSelectedBookingIdForLog(row.original.id)}
+          disabled={isBookingCycleDataFetching}
+        />
       </div>
     );
   };
@@ -798,6 +821,15 @@ const ReservationListAdmin = () => {
           onCloseBookingDetailsModal={handleCloseBookingDetailsModal}
           bookingDetailsData={bookingDetailsData}
           isLoading={isBookingDetailsDataFetching}
+        />
+      )}
+
+      {!!selectedBookingIdForLog && (
+        <HotelBookingCycleModal
+          showBookingCycleModal={!!selectedBookingIdForLog}
+          onCloseBookingCycleModal={handleCloseBookingCycleModal}
+          bookingCycleData={bookingCycleData}
+          isLoading={isBookingCycleDataFetching}
         />
       )}
 
