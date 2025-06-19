@@ -11,6 +11,7 @@ import {
 } from '../../../shared/api/Mutations';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
+  CustomAdvanceSelect,
   CustomDatePicker,
   CustomSelect
 } from '../../../shared/hook-form-components';
@@ -52,7 +53,6 @@ const VisaSalesReport = () => {
   const reportDownloadHandler = (downloadType, searchQuery) => {
     cpCreateMutate({
       ...searchQuery,
-      ...(searchQuery.email == '' ? { email: null } : {}),
       reportFormat: downloadType.toUpperCase()
     });
   };
@@ -95,25 +95,12 @@ const VisaSalesReport = () => {
     dateType: '',
     fromDate: '',
     toDate: '',
-    bookingNumber: '',
     country: '',
-    visaService: '',
-    email: '',
-    contactNo: ''
+    visaService: ''
   };
 
   const schema = yup.object({
-    dateType: yup.string().when(['bookingNumber', 'email', 'contactNo'], {
-      is: (bookingNumber, email, contactNo) => {
-        const hasOtherCriteria = Boolean(
-          bookingNumber?.trim() || email?.trim() || contactNo?.trim()
-        );
-
-        return !hasOtherCriteria;
-      },
-      then: (schema) => schema.required('Date Type is required'),
-      otherwise: (schema) => schema.optional()
-    }),
+    dateType: yup.string().required('Date Type is required'),
     fromDate: yup
       .string()
       .when('dateType', {
@@ -148,8 +135,8 @@ const VisaSalesReport = () => {
             : true;
         }
       ),
-    country: yup.string().trim().optional(),
-    visaService: yup.string().trim().optional()
+    country: yup.mixed().optional(),
+    visaService: yup.mixed().optional()
   });
 
   const { control, handleSubmit, reset, watch, setValue, trigger } =
@@ -227,7 +214,7 @@ const VisaSalesReport = () => {
     },
     {
       name: 'country',
-      controller: CustomSelect,
+      controller: CustomAdvanceSelect,
       inputProps: {
         options: countryList,
         hideLabel: true,
@@ -237,7 +224,7 @@ const VisaSalesReport = () => {
     },
     {
       name: 'visaService',
-      controller: CustomSelect,
+      controller: CustomAdvanceSelect,
       inputProps: {
         options: packageList,
         hideLabel: true,
@@ -257,8 +244,8 @@ const VisaSalesReport = () => {
         ? moment(data?.fromDate).format('YYYY-MM-DD')
         : '',
       toDate: data?.toDate ? moment(data?.toDate).format('YYYY-MM-DD') : '',
-      visaPackageId: visaService || null,
-      countryId: country || null
+      visaPackageId: visaService?.id || null,
+      countryId: country?.id || null
     };
 
     // remove empty values from the newData object
@@ -455,12 +442,8 @@ const VisaSalesReport = () => {
   );
 
   const handlePostReport = (data) => {
-    let newData = {
-      ...data,
-      ...(data.email == '' ? { email: null } : {})
-    };
-    setFilters(newData);
-    postBookingReport({ ...newData, page: 1, size: size });
+    setFilters(data);
+    postBookingReport({ ...data, page: 1, size: size });
   };
 
   useEffect(() => {
