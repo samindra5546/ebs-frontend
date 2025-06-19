@@ -88,30 +88,21 @@ const SalesReport = () => {
     dateType: '',
     fromDate: '',
     toDate: '',
-    bookingNumber: '',
-    packageName: '',
-    email: '',
-    contactNo: ''
+    // bookingNumber: '',
+    packageName: ''
+    // email: '',
+    // contactNo: ''
   };
 
   const schema = yup.object({
-    dateType: yup
-      .string()
-      .when(['bookingNumber', 'packageId', 'email', 'contactNo'], {
-        is: (bookingNumber, packageId, email, contactNo) => {
-          const hasPackageName = Boolean(packageId?.trim());
-          const hasOtherCriteria = Boolean(
-            bookingNumber?.trim() || email?.trim() || contactNo?.trim()
-          );
-
-          return (
-            (hasPackageName && !hasOtherCriteria) ||
-            (!hasPackageName && !hasOtherCriteria)
-          );
-        },
-        then: (schema) => schema.required('Date Type is required'),
-        otherwise: (schema) => schema.optional()
-      }),
+    dateType: yup.string().when('packageId', {
+      is: (packageId) => {
+        const hasPackageName = Boolean(packageId?.trim());
+        return !hasPackageName; // Require dateType only if packageId is empty
+      },
+      then: (schema) => schema.required('Date Type is required'),
+      otherwise: (schema) => schema.optional()
+    }),
     fromDate: yup
       .string()
       .when('dateType', {
@@ -146,10 +137,10 @@ const SalesReport = () => {
             : true;
         }
       ),
-    email: yup.string().trim().optional(),
-    bookingNumber: yup.string().trim().optional(),
-    packageId: yup.string().trim().optional(),
-    contactNo: yup.string().trim().optional()
+    // email: yup.string().trim().optional(),
+    // bookingNumber: yup.string().trim().optional(),
+    packageId: yup.string().trim().optional()
+    // contactNo: yup.string().trim().optional()
   });
 
   const { control, handleSubmit, reset, watch, setValue, trigger } =
