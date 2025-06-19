@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useGetQuery } from '../../../shared/api/Mutations';
 import { HotelBookingCycleModal } from './BookingCycleModal';
 
 /**
@@ -19,16 +18,6 @@ export function HotelBookingCycle({ bookingId }) {
 
   // State to control the visibility of the booking cycle modal
   const [showBookingCycleModal, setShowBookingCycleModal] = useState(false);
-
-  // Fetch booking cycle data when the modal is opened
-  const { data: bookingCycleData, isFetching: isBookingCycleDataFetching } =
-    useGetQuery(
-      ['bookingCycleData', bookingId],
-      `/bookings/booking-cycle/${bookingId}`,
-      {
-        enabled: showBookingCycleModal
-      }
-    );
 
   /**
    * Opens the booking cycle modal.
@@ -60,8 +49,7 @@ export function HotelBookingCycle({ bookingId }) {
         <HotelBookingCycleModal
           showBookingCycleModal={showBookingCycleModal}
           onCloseBookingCycleModal={handleCloseBookingCycleModal}
-          bookingCycleData={bookingCycleData}
-          isLoading={isBookingCycleDataFetching}
+          bookingId={bookingId}
         />
       )}
     </>

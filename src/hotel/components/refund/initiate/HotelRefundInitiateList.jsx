@@ -52,17 +52,6 @@ const HotelRefundInitiateList = () => {
         enabled: !!selectedBookingId
       }
     );
-
-  //Capturing Booking Cycle data
-  const { data: bookingCycleData, isFetching: isBookingCycleDataFetching } =
-    useGetQuery(
-      ['bookingCycleData', selectedBookingIdForLog],
-      `/bookings/booking-cycle/${selectedBookingIdForLog}`,
-      {
-        enabled: !!selectedBookingIdForLog
-      }
-    );
-
   const bookingListAction = (row) => {
     const { id } = row.original;
 
@@ -79,7 +68,6 @@ const HotelRefundInitiateList = () => {
         />
         <ViewBookingCycleAction
           onCLick={() => setSelectedBookingIdForLog(row.original.id)}
-          disabled={isBookingCycleDataFetching}
         />
       </div>
     );
@@ -532,8 +520,7 @@ const HotelRefundInitiateList = () => {
         <HotelBookingCycleModal
           showBookingCycleModal={!!selectedBookingIdForLog}
           onCloseBookingCycleModal={handleCloseBookingCycleModal}
-          bookingCycleData={bookingCycleData}
-          isLoading={isBookingCycleDataFetching}
+          bookingId={selectedBookingIdForLog}
         />
       )}
     </Fragment>

@@ -132,16 +132,6 @@ const ReservationListAdmin = () => {
     setReferenceBookingId(bookingId);
   };
 
-  //Capturing booking cycle
-  const { data: bookingCycleData, isFetching: isBookingCycleDataFetching } =
-    useGetQuery(
-      ['bookingCycleData', selectedBookingIdForLog],
-      `/bookings/booking-cycle/${selectedBookingIdForLog}`,
-      {
-        enabled: !!selectedBookingIdForLog
-      }
-    );
-
   function handleCloseBookingCycleModal() {
     setSelectedBookingIdForLog(null);
   }
@@ -219,7 +209,6 @@ const ReservationListAdmin = () => {
         )}
         <ViewBookingCycleAction
           onCLick={() => setSelectedBookingIdForLog(row.original.id)}
-          disabled={isBookingCycleDataFetching}
         />
       </div>
     );
@@ -828,8 +817,7 @@ const ReservationListAdmin = () => {
         <HotelBookingCycleModal
           showBookingCycleModal={!!selectedBookingIdForLog}
           onCloseBookingCycleModal={handleCloseBookingCycleModal}
-          bookingCycleData={bookingCycleData}
-          isLoading={isBookingCycleDataFetching}
+          bookingId={selectedBookingIdForLog}
         />
       )}
 

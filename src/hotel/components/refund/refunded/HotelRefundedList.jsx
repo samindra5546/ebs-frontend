@@ -47,15 +47,6 @@ const HotelRefundedList = () => {
       }
     );
 
-  const { data: bookingCycleData, isFetching: isBookingCycleDataFetching } =
-    useGetQuery(
-      ['bookingCycleData', selectedBookingIdForLog],
-      `/bookings/booking-cycle/${selectedBookingIdForLog}`,
-      {
-        enabled: !!selectedBookingIdForLog
-      }
-    );
-
   const bookingListAction = (row) => {
     return (
       <div className="d-flex gap-1 justify-content-start">
@@ -63,10 +54,8 @@ const HotelRefundedList = () => {
           onCLick={() => setSelectedBookingId(row.original.id)}
           disabled={isBookingDetailsDataFetching}
         />
-
         <ViewBookingCycleAction
           onCLick={() => setSelectedBookingIdForLog(row.original.id)}
-          disabled={isBookingCycleDataFetching}
         />
       </div>
     );
@@ -517,8 +506,7 @@ const HotelRefundedList = () => {
         <HotelBookingCycleModal
           showBookingCycleModal={!!selectedBookingIdForLog}
           onCloseBookingCycleModal={handleCloseBookingCycleModal}
-          bookingCycleData={bookingCycleData}
-          isLoading={isBookingCycleDataFetching}
+          bookingId={selectedBookingIdForLog}
         />
       )}
     </Fragment>
