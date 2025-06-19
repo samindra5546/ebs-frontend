@@ -153,7 +153,8 @@ const Coupon = () => {
         if (
           context.parent.discountValue === undefined ||
           context.parent.discountValue === null ||
-          context.parent.discountValue === ''
+          context.parent.discountValue === '' ||
+          !context.parent.discountValue
         ) {
           return true;
         }
@@ -374,7 +375,7 @@ const Coupon = () => {
       setValue('discountValue', couponForUpdate?.discountValue);
     }
   }, [watch('isDynamicConfigurationEnabled')]);
-
+  console.log(watch('discountValue'));
   // form submit handler
   const onSubmit = (data) => {
     const payload = {
