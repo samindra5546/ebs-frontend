@@ -6,6 +6,7 @@ import { HotelRoomDetails } from './HotelRoomDetails';
 import { HotelOrderDetails } from './HotelOrderDetails';
 import { HotelPaymentDetailsInfo } from './HotelPaymentDetailsInfo';
 import { CancellationPolicy } from './CancellationPolicy';
+import { AdditionalRequest } from './AdditionalRequest';
 
 export function HotelBookingPreview({
   bookingInfo,
@@ -13,9 +14,12 @@ export function HotelBookingPreview({
   hotelInfo,
   roomInfo,
   priceSummaryInfo,
+  additionalRequest,
   paymentDetailsInfo,
   cancellationPolicies,
-  refundAction
+  refundAction,
+  customerNote,
+  bookingPurpose
 }) {
   return (
     <div className="booking-info-list">
@@ -48,6 +52,28 @@ export function HotelBookingPreview({
           <HotelBookingPreviewTitle>Room Details</HotelBookingPreviewTitle>
 
           <HotelRoomDetails rooms={roomInfo} />
+        </div>
+      )}
+
+      {additionalRequest && (
+        <div className="booking-info-item">
+          <AdditionalRequest requests={additionalRequest} />
+        </div>
+      )}
+
+      {bookingPurpose && (
+        <div className="booking-info-item">
+          <HotelBookingPreviewTitle>Booking Purpose</HotelBookingPreviewTitle>
+
+          <p className="booking-purpose">{bookingPurpose}</p>
+        </div>
+      )}
+
+      {customerNote && (
+        <div className="booking-info-item">
+          <HotelBookingPreviewTitle>Customer Note</HotelBookingPreviewTitle>
+
+          <p className="customer-note">{customerNote}</p>
         </div>
       )}
 

@@ -10,14 +10,17 @@ import {
   usePostMutation
 } from '../../shared/api/Mutations';
 import { CustomTable } from '../../shared/components/table/CustomTable';
-import { CustomDatePicker } from '../../shared/hook-form-components';
+import {
+  CustomDatePicker,
+  CustomSelect
+} from '../../shared/hook-form-components';
 import useTableColumn from '../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../shared/hooks/useUrlPagination';
 import ReportFilter from './ReportFilter';
 import { createColumnHelper } from '@tanstack/react-table';
 import { maxTwoDigitsAfterDecimal } from '../../tour/tour-utils/helperUtils';
-import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import useHookForm from '../../shared/hooks/useHookForm';
+import { removeEmptyValues } from '../utils';
 
 const RefundReport = () => {
   // Hooks
@@ -87,33 +90,89 @@ const RefundReport = () => {
   };
 
   const schema = yup.object({
-    dateType: yup.string().required('Date Type is required'),
+    dateType: yup
+      .string()
+      .when(['bookingNumber', 'hotelName', 'email', 'contactNo'], {
+        is: (bookingNumber, hotelName, email, contactNo) => {
+          const hasHotelName = Boolean(hotelName?.trim());
+          const hasOtherCriteria = Boolean(
+            bookingNumber?.trim() || email?.trim() || contactNo?.trim()
+          );
+
+          return (
+            (hasHotelName && !hasOtherCriteria) ||
+            (!hasHotelName && !hasOtherCriteria)
+          );
+        },
+        then: (schema) => schema.required('Date Type is required'),
+        otherwise: (schema) => schema.optional()
+      }),
     fromDate: yup
       .string()
-      .required('From Date is required')
-      .test('minToday', 'From date cannot be greater than today', (value) =>
-        value ? moment(value).isSameOrBefore(moment(), 'day') : true
+      .when('dateType', {
+        is: (dateType) => Boolean(dateType),
+        then: (schema) => schema.required('From Date is required'),
+        otherwise: (schema) => schema.optional()
+      })
+      .test(
+        'minToday',
+        'From date cannot be greater than today',
+        (value, context) => {
+          if (value && context.parent.dateType === '1') {
+            return moment(value).isSameOrBefore(moment(), 'day');
+          }
+          return true;
+        }
       ),
     toDate: yup
       .string()
-      .required('To Date is required')
+      .when('dateType', {
+        is: (dateType) => Boolean(dateType),
+        then: (schema) => schema.required('To Date is required'),
+        otherwise: (schema) => schema.optional()
+      })
       .test(
         'minFromDate',
         'To date cannot be less than from date',
-        (value, schema) =>
-          !!value && !!schema?.parent?.fromDate
-            ? moment(value).isSameOrAfter(moment(schema?.parent?.fromDate))
-            : true
+        function (value) {
+          const fromDate = this.parent.fromDate;
+          return !!value && !!fromDate
+            ? moment(value).isSameOrAfter(moment(fromDate))
+            : true;
+        }
       ),
-    email: yup.string().trim().optional()
+    email: yup.string().trim().optional(),
+    bookingNumber: yup.string().trim().optional(),
+    hotelName: yup.string().trim().optional(),
+    contactNo: yup.string().trim().optional()
   });
 
-  const { control, handleSubmit, reset, watch } = useHookForm({
-    defaultValues,
-    schema
-  });
+  const { control, handleSubmit, reset, watch, setValue, trigger } =
+    useHookForm({
+      defaultValues,
+      schema,
+      mode: 'onChange'
+    });
 
   const watchDateType = watch('dateType');
+
+  // handle date type change and reset date fields
+  const handleDateTypeChange = (event, onChange) => {
+    const prevDateTypeValue = watchDateType;
+    const newDateTypeValue = event.target.value;
+
+    onChange(event);
+
+    if (
+      !newDateTypeValue ||
+      !prevDateTypeValue ||
+      newDateTypeValue === '1' ||
+      prevDateTypeValue === '1'
+    ) {
+      setValue('fromDate', '');
+      setValue('toDate', '');
+    }
+  };
 
   // handle form reset
   const onFormReset = useCallback(() => {
@@ -122,58 +181,58 @@ const RefundReport = () => {
   }, [reset]);
 
   // formatting date type list for select input
-  const formattedDateTypeList = useMemo(
-    () =>
-      dateTypeList?.map((item) => ({
-        id: item.value,
-        name: item.name
-      })) || [],
-    [dateTypeList]
-  );
-
   const searchFields = [
     {
       name: 'dateType',
-      controller: SelectInputController,
+      controller: CustomSelect,
       required: true,
       inputProps: {
-        options: formattedDateTypeList
+        options: dateTypeList,
+        hideLabel: true,
+        placeholder: 'Select Date Type',
+        isRequired: true,
+        isClearable: true,
+        handleChange: handleDateTypeChange
       }
     },
     {
       name: 'fromDate',
-      controller: CustomDatePicker,
       required: true,
+      controller: CustomDatePicker,
       inputProps: {
-        max: new Date(),
+        max: watchDateType === '1' ? new Date() : null,
         dateOnly: true,
         hideLabel: true,
-        disabled: !watchDateType
+        disabled: !watchDateType,
+        handleChange: (date, onChange) => {
+          onChange(date);
+          setTimeout(() => trigger('toDate'), 0);
+        }
       }
     },
     {
       name: 'toDate',
-      controller: CustomDatePicker,
       required: true,
+      controller: CustomDatePicker,
       inputProps: {
-        max: new Date().setHours(23, 59, 59, 999),
+        max: watchDateType === '1' ? new Date() : null,
         dateOnly: true,
         hideLabel: true,
         disabled: !watchDateType
       }
     },
-    {
-      name: 'bookingNumber'
-    },
+    // {
+    //   name: 'bookingNumber'
+    // },
     {
       name: 'hotelName'
-    },
-    {
-      name: 'email'
-    },
-    {
-      name: 'contactNo'
     }
+    // {
+    //   name: 'email'
+    // },
+    // {
+    //   name: 'contactNo'
+    // }
   ];
 
   const onSubmit = (data, e) => {
@@ -189,24 +248,27 @@ const RefundReport = () => {
       contactNo: data?.contactNo ? data.contactNo.trim() : null
     };
 
+    // remove empty values from the newData object
+    const filteredData = removeEmptyValues(newData);
+
     if (submitter?.name === 'excel') {
-      reportDownloadHandler('excel', newData);
+      reportDownloadHandler('excel', filteredData);
       return;
     }
 
     if (submitter?.name === 'csv') {
-      reportDownloadHandler('csv', newData);
+      reportDownloadHandler('csv', filteredData);
       return;
     }
 
     if (submitter?.name === 'pdf') {
-      reportDownloadHandler('pdf', newData);
+      reportDownloadHandler('pdf', filteredData);
       return;
     }
 
     setApiUrl(data);
     setPage(1);
-    handlePostReport(newData);
+    handlePostReport(filteredData);
   };
 
   //  function for rendering number array values in cells
@@ -476,7 +538,15 @@ const RefundReport = () => {
         ]
       }),
       columnHelper.group({
-        header: 'Paid Details',
+        header: 'Profit/Loss',
+        columns: [
+          columnHelper.accessor('grossProfitOrLoss', {
+            header: 'Gross Profit/Loss'
+          })
+        ]
+      }),
+      columnHelper.group({
+        header: 'Payment Details',
         columns: [
           columnHelper.accessor('transactionId', {
             header: 'Transaction ID'

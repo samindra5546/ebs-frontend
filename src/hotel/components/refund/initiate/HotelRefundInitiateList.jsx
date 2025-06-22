@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useUrlPagination from '../../../../shared/hooks/useUrlPagination';
 import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
@@ -8,7 +8,10 @@ import {
   ViewAction
 } from '../../../../shared/components/table/CustomTableActions';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { dateFormatterWithShortMonth } from '../../../../shared/utils/dateFormatter';
+import {
+  dateFormatterWithShortMonth,
+  formatDateTimeWithShortMonthYear
+} from '../../../../shared/utils/dateFormatter';
 import { formatAdultCount } from '../../../../utilities/formatAdultCount';
 import { formatChildCount } from '../../../../utilities/formatChildCount';
 import { formatAmount } from '../../../../shared/utils/numberFormat';
@@ -121,7 +124,7 @@ const HotelRefundInitiateList = () => {
                 placement="top"
                 overlay={<Tooltip placement="top">Reservation Date</Tooltip>}>
                 <time className="lh-base" dateTime={bookingDate}>
-                  {dateFormatterWithShortMonth(bookingDate)}
+                  {formatDateTimeWithShortMonthYear(bookingDate)}
                 </time>
               </OverlayTrigger>
             )}
@@ -508,3 +511,4 @@ const HotelRefundInitiateList = () => {
 };
 
 export default HotelRefundInitiateList;
+

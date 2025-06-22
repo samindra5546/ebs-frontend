@@ -85,6 +85,11 @@ export const HOTEL_REFUND_STATUS = Object.freeze({
   REFUNDED: 'Refunded'
 });
 
+// visa settlement status
+export const VISA_SETTLEMENT_STATUS = Object.freeze({
+  FULL_PAID: 'Full Payment'
+});
+
 export const HOTEL_REFUND_STATUS_CLASSES = Object.freeze({
   [HOTEL_REFUND_STATUS.INITIATED]: 'badge rounded-pill bg-secondary',
   [HOTEL_REFUND_STATUS.IN_PROGRESS]: 'badge rounded-pill bg-secondary',
@@ -124,4 +129,11 @@ export const VOID_ACTION_BUTTONS_TOOLTIP_LABEL = Object.freeze({
 export const HOTEL_VOID_API_ENDPOINTS = {
   voidInitiate: '/void/booking-void'
 };
+
+export const HOTEL_ADDITIONAL_REQUESTS = Object.freeze({
+  roomDecoration: 'Room Decoration',
+  higherFloor: 'Higher Floor',
+  extraBed: 'Extra Bed',
+  airportTransfer: 'Airport Transfer'
+});
 
