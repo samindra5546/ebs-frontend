@@ -8,6 +8,7 @@ import {
   DownloadAction,
   EditAction,
   FetchAction,
+  FollowUpAction,
   RefundAction,
   ReTrySalesTransactionAction,
   TableCellLargeText,
@@ -45,7 +46,8 @@ import {
   HOTEL_REFUND_STATUS_CLASSES,
   HOTEL_VOID_ROUTES,
   REFUND_ACTION_BUTTONS_TOOLTIP_LABEL,
-  VOID_ACTION_BUTTONS_TOOLTIP_LABEL
+  VOID_ACTION_BUTTONS_TOOLTIP_LABEL,
+  HOTEL_FOLLOW_UP_ACTION_BUTTONS_LABEL
 } from '../../../constants/constants';
 import {
   showHotelBookingEditAction,
@@ -55,6 +57,7 @@ import {
 } from '../../../utils';
 import { HotelBookingDetailsModal } from './HotelBookingDetailsModal';
 import { ReservationModal } from './ReservationModal';
+import { FollowUpActionComponent } from './FollowUpActionComponent';
 
 const ReservationListAdmin = () => {
   const [bookingData, setBookingData] = useState(null);
@@ -64,6 +67,11 @@ const ReservationListAdmin = () => {
   const [SearchValues, setSearchValues] = useState(null);
   const [selectedBookingId, setSelectedBookingId] = useState(null);
   const [referenceBookingId, setReferenceBookingId] = useState(null);
+  const [isShowFollowUpModal, setIsShowFollowUpModal] = useState(null);
+  console.log(
+    '🚀 ~ ReservationListAdmin ~ isShowFollowUpModal:',
+    !!isShowFollowUpModal
+  );
   const [singleReservationDetailsForEdit, setSingleReservationDetailsForEdit] =
     useState(null);
 
@@ -84,6 +92,13 @@ const ReservationListAdmin = () => {
     bookingInvoiceMutate({
       bookingId: bookingId
     });
+  };
+
+  // handle follow up action
+  const handleFollowUpAction = (bookingId) => {
+    if (!bookingId) return;
+
+    setIsShowFollowUpModal(bookingId);
   };
 
   const { data: bookingDetailsData, isFetching: isBookingDetailsDataFetching } =
@@ -136,8 +151,8 @@ const ReservationListAdmin = () => {
     setSelectedBookingIdForLog(null);
   }
   const handleBookingIdForLog = (id) => {
-    setSelectedBookingIdForLog(id)
-  }
+    setSelectedBookingIdForLog(id);
+  };
 
   const bookingListAction = (row) => {
     const {
@@ -180,7 +195,7 @@ const ReservationListAdmin = () => {
         {showEditAction && (
           <EditAction
             onCLick={() => handleEditSingleReservationItem(row.original)}
-            label='Purchase Information Details'
+            label="Purchase Information Details"
           />
         )}
 
@@ -197,6 +212,11 @@ const ReservationListAdmin = () => {
             label={VOID_ACTION_BUTTONS_TOOLTIP_LABEL.reservationToInit}
           />
         )}
+
+        <FollowUpAction
+          onCLick={() => handleFollowUpAction(row.original.id)}
+          label={HOTEL_FOLLOW_UP_ACTION_BUTTONS_LABEL.followUp}
+        />
 
         {bookingStatus === HOTEL_BOOKING_STATUS.CANCEL_REQUESTED && (
           <CancelActionComponent data={row.original} />
@@ -681,6 +701,10 @@ const ReservationListAdmin = () => {
     setSingleReservationDetailsForEdit(null);
   };
 
+  const handleCloseFollowUpModal = () => {
+    setIsShowFollowUpModal(null);
+  };
+
   function onSubmit(values) {
     onSubmitSearch(values);
   }
@@ -803,6 +827,13 @@ const ReservationListAdmin = () => {
         />
       )}
 
+      <FollowUpActionComponent
+        isShowFollowUpModal={isShowFollowUpModal}
+        handleCloseModal={handleCloseFollowUpModal}
+        bookingId={isShowFollowUpModal}
+        fetchSearchResults={fetchSearchResults}
+      />
+
       {!!selectedBookingId && (
         <HotelBookingDetailsModal
           showBookingDetailsModal={!!selectedBookingId}
@@ -827,12 +858,13 @@ const ReservationListAdmin = () => {
           style={{
             backgroundColor: 'rgba(0, 0, 0, 0.5)',
             zIndex: 9999
-          }}
-        >
+          }}>
           <div className="bg-white p-4 rounded shadow-lg text-center">
             <Spinner animation="border" variant="primary" className="mb-3" />
             <div className="fw-bold">Downloading Invoice...</div>
-            <div className="text-muted">Please wait while we prepare your invoice</div>
+            <div className="text-muted">
+              Please wait while we prepare your invoice
+            </div>
           </div>
         </div>
       )}
