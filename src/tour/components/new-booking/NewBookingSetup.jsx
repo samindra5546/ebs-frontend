@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
@@ -35,6 +35,7 @@ import { SearchableSelect } from '../common/searchable-select.component';
 import { handleTotalPackageCostPriceChange } from '../package-booking/bookingPaymentCalculationFunctions';
 import { childAgesList } from '../package-booking/staticData/staticData';
 import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
+import { TourCurrencyInput } from '../package-booking/tour-small-currency-input.component';
 import { TourSmallInput } from '../package-booking/tour-small-input.component';
 
 export const NewBookingSetup = ({ setSelectedPackage }) => {
@@ -105,6 +106,32 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
     useState(false);
   const [travelerInfoPanelOpenStatus, setTravelerInfoPanelOpenStatus] =
     useState(false);
+
+  // PAX Value Calculation 
+  const [adult, child, infant] = useWatch({
+    control,
+    name: ['perAdultPrice', 'perChildPrice', 'perInfantPrice'],
+  });
+
+  useEffect(() => {
+    const adultCount = nonInputVariables?.noOfAdults;
+    const childCount = nonInputVariables?.noOfChilds
+    const inFantCount = nonInputVariables?.noOfInfants;
+
+    if (adultCount === 0) setValue('perAdultPrice', '')
+
+    const subTotal =
+      Number((adult * adultCount) || 0) +
+      Number((child * childCount) || 0) +
+      Number((infant * inFantCount) || 0);
+
+    //extracting valid value for input field.
+    const totalPAXPrice = !subTotal || subTotal < 0 ? '' : maxTwoDigitsAfterDecimal({ number: subTotal });
+
+    //setting value
+    setValue('totalPAXPrice', totalPAXPrice);
+    setValue('paxWiseSubTotal', totalPAXPrice)
+  }, [adult, child, infant, nonInputVariables?.noOfAdults, nonInputVariables?.noOfChilds, nonInputVariables?.noOfInfants]);
 
   // this uses client-side react-select component search
   const [customLocation, setCustomLocation] = useState(null);
@@ -228,7 +255,10 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
       totalPaid: getValues('totalPaid'),
       totalDue: getValues('totalDue'),
       childPolicyIds: data?.childPolicies === '' ? null : data?.childPolicies,
-      bookingChildAge: data?.childAges?.map((childAge) => childAge?.age)
+      bookingChildAge: data?.childAges?.map((childAge) => childAge?.age),
+      perAdultPrice: data?.perAdultPrice ? Number(data?.perAdultPrice) : 0,
+      perChildPrice: data?.perChildPrice ? Number(data?.perChildPrice) : 0,
+      perInfantPrice: data?.perInfantPrice ? Number(data?.perInfantPrice) : 0
     };
 
     if (nonInputVariables?.isPackageActivityBased) {
@@ -533,7 +563,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
       <CreateOrBackToList
         path="/booked-package"
         type={'list'}
-        // refetch={refetch}
+      // refetch={refetch}
       />
       <form onSubmit={onSubmit} noValidate>
         <div className="card">
@@ -825,169 +855,51 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                     control={control}
                   />
 
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="card">
+          <AppCardHeader title="Booking Policy" />
+
+          <div className="card-body">
+            <div className="form-validation">
+              <div className="row">
+                <div className="col-xl-6">
+                  <AppSelectControlled
+                    items={refundPolicyDropdown}
+                    name="refundPolicyId"
+                    label="Refund Policy"
+                    placeholder="Select Item"
+                    control={control}
+                  />
+                </div>
+                <div className="col-xl-6">
+                  <AppSelectControlled
+                    control={control}
+                    label="Child Policy"
+                    name="childPolicies"
+                    placeholder="Select Item"
+                    items={childPolicyDropdown}
+                  />
+                </div>
+              </div>
+              <div className="row">
+                <div className="col-xl-12">
                   <div className="form-group mb-3 row">
-                    <label className="col-lg-2 col-form-label">
-                      Number of Travelers
-                      <span className="text-danger">&nbsp;*</span>
+                    <label
+                      className="col-lg-2 col-form-label"
+                      htmlFor={'childPolicies'}>
+                      Other Policy
                     </label>
-                    <div
-                      onClick={(e) => e.stopPropagation()}
-                      className="col-lg-9">
-                      <div
-                        className="form-control d-flex align-items-center user-select-none justify-content-between text-muted fs-6"
-                        onClick={() => {
-                          setTravelerAddPanelOpenStatus((prev) => !prev);
-                        }}>
-                        <span>
-                          {`${nonInputVariables?.noOfAdults} Adult${
-                            nonInputVariables?.noOfAdults > 1 ? 's' : ''
-                          }`}
-                          {` ${nonInputVariables?.noOfChilds} Child${
-                            nonInputVariables?.noOfChilds > 1 ? 'ren ' : ' '
-                          }`}
-                          {`${nonInputVariables?.noOfInfants} Infant${
-                            nonInputVariables?.noOfInfants > 1 ? 's' : ''
-                          }`}
-                        </span>
-                        <i className="fa-solid fa-chevron-down"></i>
-                      </div>
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {nonInputVariables?.noOfAdults === 0 &&
-                            showZeroTravelerError &&
-                            'Minimum one adult is required'}
-                        </p>
-                      )}
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {
-                            errors?.['childAges']?.find(
-                              (v) => v?.['age']?.message
-                            )?.['age']?.message
-                          }
-                        </p>
-                      )}
-
-                      {nonInputVariables?.noOfTravelers < 0 ||
-                        nonInputVariables?.noOfAdults < 0 ||
-                        nonInputVariables?.noOfChilds < 0 ||
-                        (nonInputVariables?.noOfInfants < 0 && (
-                          <p className="text-danger m-0">
-                            Incorrect Traveler Count
-                          </p>
-                        ))}
-
-                      {travelerAddPanelOpenStatus && (
-                        <div className="form-validation mt-4">
-                          <div className="row fs-5">
-                            <div className="col-xl-12 d-flex justify-content-between">
-                              <label>Adult (12 years and above)</label>
-                              <TourSmallCounter
-                                setNonInputVariables={setNonInputVariables}
-                                nonInputVariables={nonInputVariables}
-                                itemToModify="noOfAdults"
-                                onButtonClick={() => {
-                                  !showZeroTravelerError &&
-                                    setTimeout(() => {
-                                      setShowZeroTravelerError(true);
-                                    }, 500);
-                                }}
-                              />
-                            </div>
-
-                            <div className="col-xl-12">
-                              <div className="d-flex justify-content-between mt-2">
-                                <label>Child (2 years - under 12 years)</label>
-                                <TourSmallCounter
-                                  setNonInputVariables={setNonInputVariables}
-                                  nonInputVariables={nonInputVariables}
-                                  itemToModify="noOfChilds"
-                                  onButtonClick={(buttonType) => {
-                                    !showZeroTravelerError &&
-                                      setTimeout(() => {
-                                        setShowZeroTravelerError(true);
-                                      }, 500);
-
-                                    if (buttonType === 'add') {
-                                      appendChildAge(
-                                        { age: '' },
-                                        {
-                                          shouldFocus: false
-                                        }
-                                      );
-                                    } else {
-                                      removeChildAge(childAges?.length - 1);
-                                    }
-                                  }}
-                                />
-                              </div>
-                            </div>
-
-                            <div className="col-xl-12">
-                              {nonInputVariables?.noOfChilds > 0 && (
-                                <p
-                                  className="font-weight-light"
-                                  style={{ fontSize: '14px' }}>
-                                  Select age of child
-                                </p>
-                              )}
-                              <div className="row gy-3 mb-3">
-                                {childAges.map((child, index) => {
-                                  return (
-                                    <div
-                                      key={index}
-                                      className="col-6 col-sm-6 col-md-4">
-                                      <div
-                                        className="mx-auto"
-                                        style={{ width: 'fit-content' }}>
-                                        <TourDialpadStyleSelect
-                                          items={childAgesList?.map(
-                                            (childAge) => ({
-                                              label: childAge?.age,
-                                              value: childAge?.age
-                                            })
-                                          )}
-                                          placeholderFn={() => {
-                                            return `Child ${
-                                              index + 1 > 0 && index + 1 < 10
-                                                ? `0${index + 1}`
-                                                : index + 1
-                                            }`;
-                                          }}
-                                          fieldName="childAges"
-                                          indexNumber={index}
-                                          propertyName="age"
-                                          setValue={setValue}
-                                          getValues={getValues}
-                                          register={register}
-                                          errors={errors}
-                                        />
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-
-                            <div className="col-xl-12">
-                              <div className="d-flex justify-content-between mt-2">
-                                <label>Infant (Below 2 years)</label>
-                                <TourSmallCounter
-                                  setNonInputVariables={setNonInputVariables}
-                                  nonInputVariables={nonInputVariables}
-                                  itemToModify="noOfInfants"
-                                  onButtonClick={() => {
-                                    !showZeroTravelerError &&
-                                      setTimeout(() => {
-                                        setShowZeroTravelerError(true);
-                                      }, 500);
-                                  }}
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
+                    <div className="col-lg-9">
+                      <MyJoditEditor
+                        value={otherPolicy ?? ''}
+                        control={control}
+                        name="otherPolicy"
+                      />
                     </div>
                   </div>
                 </div>
@@ -995,7 +907,6 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
             </div>
           </div>
         </div>
-
         <div
           className="card overflow-hidden"
           style={{
@@ -1108,48 +1019,225 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
           </div>
         </div>
 
-        <div className="card">
-          <AppCardHeader title="Booking Policy" />
-
+        <div className="card overflow-hidden">
+          <AppCardHeader title="PAX Wise Price" />
           <div className="card-body">
-            <div className="form-validation">
-              <div className="row">
-                <div className="col-xl-6">
-                  <AppSelectControlled
-                    items={refundPolicyDropdown}
-                    name="refundPolicyId"
-                    label="Refund Policy"
-                    placeholder="Select Item"
-                    control={control}
-                  />
+            <div className="form-group mb-3 row">
+              <label className="col-lg-2 col-form-label">
+                Number of Travelers
+                <span className="text-danger">&nbsp;*</span>
+              </label>
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="col-lg-9">
+                <div
+                  className="form-control d-flex align-items-center user-select-none justify-content-between text-muted fs-6"
+                  onClick={() => {
+                    setTravelerAddPanelOpenStatus((prev) => !prev);
+                  }}>
+                  <span>
+                    {`${nonInputVariables?.noOfAdults} Adult${nonInputVariables?.noOfAdults > 1 ? 's' : ''
+                      }`}
+                    {` ${nonInputVariables?.noOfChilds} Child${nonInputVariables?.noOfChilds > 1 ? 'ren ' : ' '
+                      }`}
+                    {`${nonInputVariables?.noOfInfants} Infant${nonInputVariables?.noOfInfants > 1 ? 's' : ''
+                      }`}
+                  </span>
+                  <i className="fa-solid fa-chevron-down"></i>
                 </div>
-                <div className="col-xl-6">
-                  <AppSelectControlled
-                    control={control}
-                    label="Child Policy"
-                    name="childPolicies"
-                    placeholder="Select Item"
-                    items={childPolicyDropdown}
-                  />
-                </div>
-              </div>
-              <div className="row">
-                <div className="col-xl-12">
-                  <div className="form-group mb-3 row">
-                    <label
-                      className="col-lg-2 col-form-label"
-                      htmlFor={'childPolicies'}>
-                      Other Policy
-                    </label>
-                    <div className="col-lg-9">
-                      <MyJoditEditor
-                        value={otherPolicy ?? ''}
-                        control={control}
-                        name="otherPolicy"
-                      />
+                {errors && (
+                  <p className="text-danger m-0">
+                    {nonInputVariables?.noOfAdults === 0 &&
+                      showZeroTravelerError &&
+                      'Minimum one adult is required'}
+                  </p>
+                )}
+                {errors && (
+                  <p className="text-danger m-0">
+                    {
+                      errors?.['childAges']?.find(
+                        (v) => v?.['age']?.message
+                      )?.['age']?.message
+                    }
+                  </p>
+                )}
+
+                {nonInputVariables?.noOfTravelers < 0 ||
+                  nonInputVariables?.noOfAdults < 0 ||
+                  nonInputVariables?.noOfChilds < 0 ||
+                  (nonInputVariables?.noOfInfants < 0 && (
+                    <p className="text-danger m-0">
+                      Incorrect Traveler Count
+                    </p>
+                  ))}
+
+                {travelerAddPanelOpenStatus && (
+                  <div className="form-validation mt-4">
+                    <div className="row fs-5 gy-3">
+                      {/* Adult  */}
+                      <div className="col-xl-12 pe-0 row justify-content-between align-items-center">
+                        <label className='col-5'>Adult (12 years and above)</label>
+                        <div className="col-3 d-flex align-items-center justify-content-start">
+                          <TourSmallCounter
+                            setNonInputVariables={setNonInputVariables}
+                            nonInputVariables={nonInputVariables}
+                            itemToModify="noOfAdults"
+                            onButtonClick={() => {
+                              !showZeroTravelerError &&
+                                setTimeout(() => {
+                                  setShowZeroTravelerError(true);
+                                }, 500);
+                            }}
+                          />
+                        </div>
+                        <div className="col-4 ml-auto p-0 d-flex justify-content-end">
+                          <TourCurrencyInput
+                            className='w-100 p-0 '
+                            name="perAdultPrice"
+                            currency="BDT"
+                            register={register}
+                            onChange={(e) => {
+                              setValue('perAdultPrice', e?.target?.value)
+                            }}
+                            errors={errors}
+                          />
+                        </div>
+                      </div>
+                      {/* Children  */}
+                      <div className="col-xl-12 pe-0 row justify-content-between align-items-center">
+
+                        <label className="col-5">Child (2 years - under 12 years)</label>
+                        <div className="col-3 d-flex justify-content-start align-items-center">
+                          <TourSmallCounter
+                            setNonInputVariables={setNonInputVariables}
+                            nonInputVariables={nonInputVariables}
+                            itemToModify="noOfChilds"
+                            onButtonClick={(buttonType) => {
+                              !showZeroTravelerError &&
+                                setTimeout(() => {
+                                  setShowZeroTravelerError(true);
+                                }, 500);
+
+                              if (buttonType === 'add') {
+                                appendChildAge(
+                                  { age: null },
+                                  {
+                                    shouldFocus: false
+                                  }
+                                );
+                              } else {
+                                removeChildAge(childAges?.length - 1);
+                              }
+                            }}
+                          />
+                        </div>
+                        <div className="col-4 ml-auto p-0 d-flex justify-content-end">
+                          {
+                            nonInputVariables?.noOfChilds > 0 ?
+                              <TourCurrencyInput
+                                className='w-100 p-0'
+                                name="perChildPrice"
+                                currency="BDT"
+                                register={register}
+                                onChange={(e) => {
+                                  setValue('perChildPrice', e?.target?.value)
+                                }}
+                                errors={errors}
+                              /> : null
+                          }
+                        </div>
+                      </div>
+                      {nonInputVariables?.noOfChilds > 0 ? (
+                        <div className="col-xl-12">
+                          <p
+                            className="font-weight-light"
+                            style={{ fontSize: '14px' }}>
+                            Select age of child
+                          </p>
+                          <div className="row gy-3 mb-3">
+                            {childAges.map((child, index) => {
+                              return (
+                                <div
+                                  key={index}
+                                  className="col-6 col-sm-6 col-md-4">
+                                  <div
+                                    className="mx-auto"
+                                    style={{ width: 'fit-content' }}>
+                                    <TourDialpadStyleSelect
+                                      items={childAgesList?.map(
+                                        (childAge) => ({
+                                          label: childAge?.age,
+                                          value: childAge?.age
+                                        })
+                                      )}
+                                      placeholderFn={() => {
+                                        return `Child ${index + 1 > 0 && index + 1 < 10
+                                          ? `0${index + 1}`
+                                          : index + 1
+                                          }`;
+                                      }}
+                                      fieldName="childAges"
+                                      indexNumber={index}
+                                      propertyName="age"
+                                      setValue={setValue}
+                                      getValues={getValues}
+                                      register={register}
+                                      errors={errors}
+                                    />
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ) : null}
+
+                      {/* Infant  */}
+                      <div className="col-xl-12 pe-0 row justify-content-between align-items-center">
+                        <label className="col-5">Infant (Below 2 years)</label>
+                        <div className="col-3 d-flex justify-content-start align-items-center">
+                          <TourSmallCounter
+                            setNonInputVariables={setNonInputVariables}
+                            nonInputVariables={nonInputVariables}
+                            itemToModify="noOfInfants"
+                            onButtonClick={() => {
+                              !showZeroTravelerError &&
+                                setTimeout(() => {
+                                  setShowZeroTravelerError(true);
+                                }, 500);
+                            }}
+                          />
+                        </div>
+                        <div className="col-4 ml-auto p-0 d-flex justify-content-end">
+                          {nonInputVariables?.noOfInfants ?
+                            <TourCurrencyInput
+                              className='w-100 p-0'
+                              name="perInfantPrice"
+                              currency="BDT"
+                              onChange={(e) => {
+                                setValue('perInfantPrice', e?.target?.value)
+                              }}
+                              register={register}
+                              errors={errors}
+                            />
+                            : null
+                          }
+                        </div>
+                      </div>
+                      <hr className="" />
+                      <div className="col-xl-12 pe-0 row justify-content-end align-items-center">
+                        <label className="col-3 text-end">Sub Total</label>
+                        <TourCurrencyInput
+                          className='col-4 ml-auto p-0 d-flex justify-content-end'
+                          name="totalPAXPrice"
+                          isDisabled
+                          currency="BDT"
+                          register={register}
+                          errors={errors} />
+                      </div>
                     </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
           </div>
@@ -1178,6 +1266,14 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                       label="Discounted Package Sales Price (Per Person in Web) :"
                       currency="BDT"
                       isRequired
+                      isDisabled
+                      register={register}
+                      errors={errors}
+                    />
+                    <TourSmallInput
+                      name="paxWiseSubTotal"
+                      label="PAX Wise Sub Total :"
+                      currency="BDT"
                       isDisabled
                       register={register}
                       errors={errors}

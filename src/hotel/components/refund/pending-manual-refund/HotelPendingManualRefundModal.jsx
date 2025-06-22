@@ -1,22 +1,23 @@
-import CustomModal from '../../../../shared/components/CustomModal';
 import * as yup from 'yup';
-import useHookForm from '../../../../shared/hooks/useHookForm';
-import { CustomInput } from '../../../../shared/hook-form-components';
 import { usePostMutation } from '../../../../shared/api/Mutations';
-import CustomFileUploader from '../../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
 import {
   MAX_IMAGE_FILE_SIZE_IN_BYTE,
   MAX_PDF_FILE_SIZE_IN_BYTE,
   validateFile,
   validateImage
 } from '../../../../shared/components/custom-uploader/common/utils';
+import CustomFileUploader from '../../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
+import CustomModal from '../../../../shared/components/CustomModal';
+import { CustomInput } from '../../../../shared/hook-form-components';
+import useHookForm from '../../../../shared/hooks/useHookForm';
 import { HOTEL_REFUND_API_ENDPOINTS } from '../../../constants/constants';
 
 export const HotelPendingManualRefundModal = ({
   showModal,
   onClose,
   id,
-  refetch
+  refetch,
+  title
 }) => {
   const { mutateAsync } = usePostMutation(
     HOTEL_REFUND_API_ENDPOINTS.refundApproved
@@ -47,7 +48,7 @@ export const HotelPendingManualRefundModal = ({
 
   return (
     <CustomModal
-      title="Approved Refund"
+      title={title}
       showModal={showModal}
       onClose={onClose}>
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -57,13 +58,14 @@ export const HotelPendingManualRefundModal = ({
           name="remarks"
           isMultiline
           isRequired
+          position="2/10"
         />
 
         <div className="row my-3">
-          <div className="col-lg-4">
+          <div className="col-lg-2">
             <span className="col-form-label fs-5 mb-0 pe-none">Attachment</span>
           </div>
-          <div className="col-lg-8">
+          <div className="col-lg-10">
             <CustomFileUploader.Single
               control={control}
               name="attachment"
@@ -80,7 +82,7 @@ export const HotelPendingManualRefundModal = ({
             <div className="form-group p-0">
               <div className="col-lg-12 p-0 text-end">
                 <button type="submit" className="btn btn-primary me-3">
-                  Save
+                  Approve
                 </button>
                 <button
                   type="button"

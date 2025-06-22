@@ -23,6 +23,7 @@ const VisaServiceList = lazy(() => import('./pages/VisaServiceList'));
 const InquiryResponseVisa = lazy(() => import('./pages/InquiryResponseVisa'));
 const VisaReport = lazy(() => import('./pages/VisaReport'));
 const VisaSupplier = lazy(() => import('./pages/VisaSupplier'));
+const VisaSalesReport = lazy(() => import('./pages/VisaSalesReport'));
 
 const VisaRoutes = [
   {
@@ -96,6 +97,10 @@ const VisaRoutes = [
   {
     path: 'visa-country-dnd',
     element: <VisaCountryDnd />
+  },
+  {
+    path: 'visa-sales-report',
+    element: <VisaSalesReport />
   }
 ];
 

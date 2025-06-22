@@ -7,8 +7,8 @@ import ActionButton from '../button/ActionButton';
 import { defaultConfirmation } from '../../utils/swal';
 import { HttpStatusCode } from 'axios';
 
-export const EditAction = ({ onCLick }) => {
-  return <ActionButton type="edit" onCLick={onCLick} />;
+export const EditAction = ({ onCLick, label = '' }) => {
+  return <ActionButton type="edit" onCLick={onCLick} label={label} />;
 };
 export const CancelAction = ({ onCLick }) => {
   return <ActionButton type="cancel" onCLick={onCLick} />;
@@ -231,7 +231,7 @@ export const CustomCell = ({ props }) => {
 export const CreateOrBackToList = ({
   path,
   type = 'create',
-  refetch = () => {}
+  refetch = () => { }
 }) => {
   const navigate = useNavigate();
 
@@ -290,9 +290,8 @@ export const NestedCell = ({ props, type }) => {
     <>
       {props.getValue()?.map((policyMethod, idx) => (
         <div
-          className={`d-flex py-2 gap-2 align-items-center justify-content-center ${
-            idx === props.getValue()?.length - 1 ? `` : ` border-bottom`
-          }`}
+          className={`d-flex py-2 gap-2 align-items-center justify-content-center ${idx === props.getValue()?.length - 1 ? `` : ` border-bottom`
+            }`}
           key={idx + 1}>
           {policyMethod[`${type}`]}
         </div>

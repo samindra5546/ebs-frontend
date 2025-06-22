@@ -53,7 +53,7 @@ export const EmailActionComponent = ({ data }) => {
     <>
       <MailAction onCLick={handleCancel}></MailAction>
       <CustomModal
-        title="Email Resent"
+        title="Resend Email"
         showModal={showModal}
         onClose={handleCloseModal}>
         <form

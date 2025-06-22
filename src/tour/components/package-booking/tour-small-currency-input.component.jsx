@@ -1,12 +1,10 @@
 export const TourCurrencyInput = ({
     name,
-    label,
     currency,
     appendix,
     register,
     errors,
     onChange,
-    isRequired,
     isDisabled = false,
     type = 'number',
     className = ""

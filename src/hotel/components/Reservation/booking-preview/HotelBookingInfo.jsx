@@ -1,4 +1,4 @@
-import { formatDateWithDay } from '../../../../shared/utils/dateFormatter';
+import { formatDateTimeWithShortMonthYear } from '../../../../shared/utils/dateFormatter';
 
 export function HotelBookingInfo({ bookingInfo = {}, isUpdateMode = false }) {
   return (
@@ -17,7 +17,7 @@ export function HotelBookingInfo({ bookingInfo = {}, isUpdateMode = false }) {
             <td className="fw-bold">{bookingInfo?.bookingNumber || 'N/A'}</td>
             <td>
               {bookingInfo?.bookingDate
-                ? formatDateWithDay(bookingInfo?.bookingDate)
+                ? formatDateTimeWithShortMonthYear(bookingInfo?.bookingDate)
                 : 'N/A'}
             </td>
             <td>{bookingInfo?.bookingStatus || 'N/A'}</td>
