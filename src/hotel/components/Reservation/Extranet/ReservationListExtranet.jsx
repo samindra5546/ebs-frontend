@@ -1,17 +1,19 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PageTitle from '../../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../../shared/components/table/CustomTable';
+import { HotelBookingCycleModal } from '../../booking-cycle/BookingCycleModal';
 
 import {
   DownloadAction,
   EditAction,
+  FetchAction,
   RefundAction,
   ReTrySalesTransactionAction,
   TableCellLargeText,
   ViewAction,
-  VoidAction,
-  FetchAction
+  ViewBookingCycleAction,
+  VoidAction
 } from '../../../../shared/components/table/CustomTableActions';
 
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
@@ -23,18 +25,18 @@ import {
 import { CancelActionComponent } from './CancelActionComponent';
 import { EmailActionComponent } from './EmailActionComponent';
 
+import { OverlayTrigger, Spinner, Tooltip } from 'react-bootstrap';
+import { toast } from 'react-toastify';
+import copyToClipboard from '../../../../flight/helpers/copyToClipboard';
 import {
   useGetQuery,
   usePostFileMutation,
   usePostMutation
 } from '../../../../shared/api/Mutations';
+import { formatAmount } from '../../../../shared/utils/numberFormat';
 import { formatDateOnly } from '../../../../utilities/dateFormatter';
 import { formatAdultCount } from '../../../../utilities/formatAdultCount';
 import { formatChildCount } from '../../../../utilities/formatChildCount';
-import { ReservationModal } from './ReservationModal';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { HotelBookingDetailsModal } from './HotelBookingDetailsModal';
-import { formatAmount } from '../../../../shared/utils/numberFormat';
 import {
   HOTEL_BOOKING_STATUS,
   HOTEL_BOOKING_STATUS_CLASSES,
@@ -51,8 +53,8 @@ import {
   showHotelInvoiceDownloadAction,
   showHotelSalesTransactionAction
 } from '../../../utils';
-import copyToClipboard from '../../../../flight/helpers/copyToClipboard';
-import { toast } from 'react-toastify';
+import { HotelBookingDetailsModal } from './HotelBookingDetailsModal';
+import { ReservationModal } from './ReservationModal';
 
 const ReservationListAdmin = () => {
   const [bookingData, setBookingData] = useState(null);
@@ -64,6 +66,9 @@ const ReservationListAdmin = () => {
   const [referenceBookingId, setReferenceBookingId] = useState(null);
   const [singleReservationDetailsForEdit, setSingleReservationDetailsForEdit] =
     useState(null);
+
+  const [selectedBookingIdForLog, setSelectedBookingIdForLog] = useState(null);
+
   const navigate = useNavigate();
 
   // Mutations
@@ -127,6 +132,13 @@ const ReservationListAdmin = () => {
     setReferenceBookingId(bookingId);
   };
 
+  function handleCloseBookingCycleModal() {
+    setSelectedBookingIdForLog(null);
+  }
+  const handleBookingIdForLog = (id) => {
+    setSelectedBookingIdForLog(id)
+  }
+
   const bookingListAction = (row) => {
     const {
       bookingStatus,
@@ -168,6 +180,7 @@ const ReservationListAdmin = () => {
         {showEditAction && (
           <EditAction
             onCLick={() => handleEditSingleReservationItem(row.original)}
+            label='Purchase Information Details'
           />
         )}
 
@@ -197,6 +210,9 @@ const ReservationListAdmin = () => {
             onRefetch={fetchSearchResults}
           />
         )}
+        <ViewBookingCycleAction
+          onCLick={() => handleBookingIdForLog(row.original.id)}
+        />
       </div>
     );
   };
@@ -762,10 +778,6 @@ const ReservationListAdmin = () => {
     }
   ];
 
-  function handleCloseBookingDetailsModal() {
-    setSelectedBookingId(null);
-  }
-
   return (
     <Fragment>
       <PageTitle
@@ -794,10 +806,35 @@ const ReservationListAdmin = () => {
       {!!selectedBookingId && (
         <HotelBookingDetailsModal
           showBookingDetailsModal={!!selectedBookingId}
-          onCloseBookingDetailsModal={handleCloseBookingDetailsModal}
+          onCloseBookingDetailsModal={() => handleBookingIdForLog(null)}
           bookingDetailsData={bookingDetailsData}
           isLoading={isBookingDetailsDataFetching}
         />
+      )}
+
+      {!!selectedBookingIdForLog && (
+        <HotelBookingCycleModal
+          showBookingCycleModal={!!selectedBookingIdForLog}
+          onCloseBookingCycleModal={() => handleBookingIdForLog(null)}
+          bookingId={selectedBookingIdForLog}
+        />
+      )}
+
+      {/* Loading Overlay */}
+      {bookingInvoiceMutateLoading && (
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
+          style={{
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            zIndex: 9999
+          }}
+        >
+          <div className="bg-white p-4 rounded shadow-lg text-center">
+            <Spinner animation="border" variant="primary" className="mb-3" />
+            <div className="fw-bold">Downloading Invoice...</div>
+            <div className="text-muted">Please wait while we prepare your invoice</div>
+          </div>
+        </div>
       )}
     </Fragment>
   );

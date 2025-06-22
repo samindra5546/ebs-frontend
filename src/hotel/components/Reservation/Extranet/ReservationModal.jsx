@@ -187,14 +187,14 @@ export const ReservationModal = ({
 
   return (
     <CustomModal
-      title="Update"
+      title="Purchase Information Update"
       showModal={!!singleReservationDetailsForEdit}
       onClose={handleCloseModal}>
       <Container fluid>
         {/* Booking info preview */}
         <div className="booking-info-list mb-4">
           <div className="booking-info-item">
-            <HotelBookingPreviewTitle>Booking Info</HotelBookingPreviewTitle>
+            <HotelBookingPreviewTitle>Booking Summary</HotelBookingPreviewTitle>
             <HotelBookingInfo bookingInfo={bookingInfo} isUpdateMode />
           </div>
         </div>

@@ -1,4 +1,5 @@
 import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { useGetQuery } from '../../../shared/api/Mutations';
 import CustomModal from '../../../shared/components/CustomModal';
 import { formatDateTimeWithShortMonthYear } from '../../../shared/utils/dateFormatter';
 import { isValidUrl } from '../../utils';
@@ -14,16 +15,23 @@ import { isValidUrl } from '../../utils';
  * @param {Object} props - Component props
  * @param {boolean} props.showBookingCycleModal - Controls modal visibility
  * @param {Function} props.onCloseBookingCycleModal - Callback to close modal
- * @param {Array<Object>} [props.bookingCycleData] - Booking cycle logs data
- * @param {boolean} props.isLoading - Indicates data fetching state
- * @returns {JSX.Element} The rendered modal component
+ * @param {String} [props.bookingId] -Selected Booking Id
  */
 export const HotelBookingCycleModal = ({
   showBookingCycleModal,
   onCloseBookingCycleModal,
-  bookingCycleData,
-  isLoading
+  bookingId
 }) => {
+
+  //Capturing Booking Cycle data
+  const { data: bookingCycleData, isFetching: isLoading } =
+    useGetQuery(
+      ['bookingCycleData', bookingId],
+      `/bookings/booking-cycle/${bookingId}`,
+      {
+        enabled: !!bookingId
+      }
+    );
   return (
     <CustomModal
       title="Hotel booking logs"
