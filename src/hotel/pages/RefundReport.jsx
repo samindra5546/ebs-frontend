@@ -52,7 +52,6 @@ const RefundReport = () => {
   const reportDownloadHandler = (downloadType, searchQuery) => {
     cpCreateMutate({
       ...searchQuery,
-      ...(searchQuery.email == '' ? { email: null } : {}),
       reportFormat: downloadType.toUpperCase()
     });
   };
@@ -83,30 +82,11 @@ const RefundReport = () => {
     dateType: '',
     fromDate: '',
     toDate: '',
-    bookingNumber: '',
-    hotelName: '',
-    email: '',
-    contactNo: ''
+    hotelName: ''
   };
 
   const schema = yup.object({
-    dateType: yup
-      .string()
-      .when(['bookingNumber', 'hotelName', 'email', 'contactNo'], {
-        is: (bookingNumber, hotelName, email, contactNo) => {
-          const hasHotelName = Boolean(hotelName?.trim());
-          const hasOtherCriteria = Boolean(
-            bookingNumber?.trim() || email?.trim() || contactNo?.trim()
-          );
-
-          return (
-            (hasHotelName && !hasOtherCriteria) ||
-            (!hasHotelName && !hasOtherCriteria)
-          );
-        },
-        then: (schema) => schema.required('Date Type is required'),
-        otherwise: (schema) => schema.optional()
-      }),
+    dateType: yup.string().required('Date Type is required'),
     fromDate: yup
       .string()
       .when('dateType', {
@@ -141,10 +121,7 @@ const RefundReport = () => {
             : true;
         }
       ),
-    email: yup.string().trim().optional(),
-    bookingNumber: yup.string().trim().optional(),
-    hotelName: yup.string().trim().optional(),
-    contactNo: yup.string().trim().optional()
+    hotelName: yup.string().trim().optional()
   });
 
   const { control, handleSubmit, reset, watch, setValue, trigger } =
@@ -221,18 +198,9 @@ const RefundReport = () => {
         disabled: !watchDateType
       }
     },
-    // {
-    //   name: 'bookingNumber'
-    // },
     {
       name: 'hotelName'
     }
-    // {
-    //   name: 'email'
-    // },
-    // {
-    //   name: 'contactNo'
-    // }
   ];
 
   const onSubmit = (data, e) => {
@@ -243,9 +211,7 @@ const RefundReport = () => {
       fromDate: data?.fromDate
         ? moment(data?.fromDate).format('YYYY-MM-DD')
         : '',
-      toDate: data?.toDate ? moment(data?.toDate).format('YYYY-MM-DD') : '',
-      email: data?.email ? data.email.trim() : null,
-      contactNo: data?.contactNo ? data.contactNo.trim() : null
+      toDate: data?.toDate ? moment(data?.toDate).format('YYYY-MM-DD') : ''
     };
 
     // remove empty values from the newData object
@@ -572,8 +538,7 @@ const RefundReport = () => {
 
   const handlePostReport = (data) => {
     let newData = {
-      ...data,
-      ...(data.email == '' ? { email: null } : {})
+      ...data
     };
     setFilters(newData);
     postRefundReport({ ...newData, page: 1, size: size });
