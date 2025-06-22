@@ -11,6 +11,7 @@ import {
 } from '../../../shared/api/Mutations';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
+  CustomAdvanceSelect,
   CustomDatePicker,
   CustomSelect
 } from '../../../shared/hook-form-components';
@@ -62,6 +63,10 @@ const SalesReport = () => {
     ['date-type-list'],
     'tourReports/dateTypes'
   );
+  const { data: packageNameDropdown } = useGetQuery(
+    ['package-name-list'],
+    'tourPackages/packageNameDropdown'
+  );
 
   const {
     mutate: postSalesReport,
@@ -83,30 +88,14 @@ const SalesReport = () => {
     dateType: '',
     fromDate: '',
     toDate: '',
-    bookingNumber: '',
-    packageName: '',
-    email: '',
-    contactNo: ''
+    // bookingNumber: '',
+    packageName: ''
+    // email: '',
+    // contactNo: ''
   };
 
   const schema = yup.object({
-    dateType: yup
-      .string()
-      .when(['bookingNumber', 'packageName', 'email', 'contactNo'], {
-        is: (bookingNumber, packageName, email, contactNo) => {
-          const hasPackageName = Boolean(packageName?.trim());
-          const hasOtherCriteria = Boolean(
-            bookingNumber?.trim() || email?.trim() || contactNo?.trim()
-          );
-
-          return (
-            (hasPackageName && !hasOtherCriteria) ||
-            (!hasPackageName && !hasOtherCriteria)
-          );
-        },
-        then: (schema) => schema.required('Date Type is required'),
-        otherwise: (schema) => schema.optional()
-      }),
+    dateType: yup.string().required('Date Type is required'),
     fromDate: yup
       .string()
       .when('dateType', {
@@ -141,10 +130,10 @@ const SalesReport = () => {
             : true;
         }
       ),
-    email: yup.string().trim().optional(),
-    bookingNumber: yup.string().trim().optional(),
-    packageName: yup.string().trim().optional(),
-    contactNo: yup.string().trim().optional()
+    // email: yup.string().trim().optional(),
+    // bookingNumber: yup.string().trim().optional(),
+    packageName: yup.mixed().notRequired()
+    // contactNo: yup.string().trim().optional()
   });
 
   const { control, handleSubmit, reset, watch, setValue, trigger } =
@@ -172,6 +161,23 @@ const SalesReport = () => {
       setValue('fromDate', '');
       setValue('toDate', '');
     }
+  };
+
+  const handlePackageChange = (event, onChange) => {
+    // const selectedValue = event?.target?.value || null;
+
+    // Update the form value
+    onChange(event);
+
+    // Optionally clear related dependent fields
+    // Example: reset date fields or any others based on package selection
+    // if (!selectedValue) {
+    //   setValue('fromDate', '');
+    //   setValue('toDate', '');
+    // }
+
+    // Optional: trigger validation if needed
+    // trigger(['fromDate', 'toDate']);
   };
 
   // handle form reset
@@ -225,8 +231,19 @@ const SalesReport = () => {
     //   name: 'bookingNumber'
     // },
     {
-      name: 'packageName'
+      name: 'packageName',
+      controller: CustomAdvanceSelect,
+      required: false,
+      inputProps: {
+        options: packageNameDropdown,
+        hideLabel: true,
+        placeholder: 'Select Package',
+        isRequired: false,
+        isClearable: true,
+        handleChange: handlePackageChange
+      }
     }
+
     // {
     //   name: 'email'
     // },
@@ -236,16 +253,17 @@ const SalesReport = () => {
   ];
 
   const onSubmit = (data, e) => {
+    const { packageName, fromDate, toDate, ...rest } = data;
+
     const submitter = e?.nativeEvent?.submitter;
 
     let newData = {
-      ...data,
-      fromDate: data?.fromDate
-        ? moment(data?.fromDate).format('YYYY-MM-DD')
-        : '',
-      toDate: data?.toDate ? moment(data?.toDate).format('YYYY-MM-DD') : '',
-      email: data?.email ? data.email.trim() : null,
-      contactNo: data?.contactNo ? data.contactNo.trim() : null
+      ...rest,
+      fromDate: fromDate ? moment(fromDate).format('YYYY-MM-DD') : '',
+      toDate: toDate ? moment(toDate).format('YYYY-MM-DD') : '',
+      packageId: packageName?.id
+      // email: data?.email ? data.email.trim() : null,
+      // contactNo: data?.contactNo ? data.contactNo.trim() : null
     };
 
     // remove empty values from the newData object
