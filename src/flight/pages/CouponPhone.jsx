@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -24,6 +24,7 @@ const CouponPhone = () => {
   const inputFormRef = useRef(null);
   const [show, setShow] = useState(false);
   const { page, size, searchParam } = useUrlPagination();
+  const navigate = useNavigate();
 
   //getting all data
   const {
@@ -126,10 +127,18 @@ const CouponPhone = () => {
     }
   ];
 
+  const isBackCallback = () => {
+    navigate('/coupon');
+  };
+
   return (
     <div>
       <div ref={inputFormRef} />
-      <PageTitle activeMenu="Coupon Phone Number" motherMenu="Coupon" isBack />
+      <PageTitle
+        activeMenu="Coupon Phone Number"
+        motherMenu="Coupon"
+        isBackCallback={isBackCallback}
+      />
       <div className="row">
         <div className="col-lg-12">
           <FormPermissionWrapper
