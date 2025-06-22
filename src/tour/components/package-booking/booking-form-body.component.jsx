@@ -101,7 +101,10 @@ export const BookingFormBody = ({
   useEffect(() => {
     const adultCount = nonInputVariables?.noOfAdults;
     const childCount = nonInputVariables?.noOfChilds
-    const inFantCount = nonInputVariables?.noOfInfants
+    const inFantCount = nonInputVariables?.noOfInfants;
+
+    if (adultCount === 0) setValue('perAdultPrice', '')
+
     const subTotal =
       Number((adult * adultCount) || 0) +
       Number((child * childCount) || 0) +
@@ -364,9 +367,9 @@ export const BookingFormBody = ({
       totalDue: getValues('totalDue'),
       childPolicyIds: data?.childPolicies === '' ? null : data?.childPolicies,
       bookingChildAge: data?.childAges?.map((childAge) => childAge?.age),
-      perAdultPrice: data?.perAdultPrice ?? 0,
-      perChildPrice: data?.perChildPrice ?? 0,
-      perInfantPrice: data?.perInfantPrice ?? 0
+      perAdultPrice: data?.perAdultPrice ? Number(data?.perAdultPrice) : 0,
+      perChildPrice: data?.perChildPrice ? Number(data?.perChildPrice) : 0,
+      perInfantPrice: data?.perInfantPrice ? Number(data?.perInfantPrice) : 0
     };
 
     if (nonInputVariables?.isPackageActivityBased) {
