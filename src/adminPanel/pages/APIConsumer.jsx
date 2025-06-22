@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -204,7 +204,7 @@ const APIConsumer = () => {
     });
 
   const { mutate: deleteMutation } = useAdminPanelDelete({
-    endpoint: '/api/Consumer/Delete',
+    endpoint: 'api/ApiConsumer/Delete',
     onSuccess: () => {
       allConsumerRefetch();
     }
