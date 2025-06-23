@@ -95,10 +95,11 @@ export const FollowUpActionComponent = ({
             </div>
           </div>
         </form>
-        <p className="border-bottom"></p>
+
         {/* History Section */}
         {bookingFollowUpData?.length > 0 && (
-          <div className="mt-4">
+          <div>
+            <h4 className="border-bottom">History</h4>
             <Timeline
               data={bookingFollowUpData}
               isLoading={isBookingFollowUpDataFetching}
