@@ -140,3 +140,7 @@ export const HOTEL_ADDITIONAL_REQUESTS = Object.freeze({
   airportTransfer: 'Airport Transfer'
 });
 
+export const HOTEL_FOLLOW_UP_ACTION_BUTTONS_LABEL = Object.freeze({
+  followUp: 'Follow Up'
+});
+
