@@ -39,7 +39,7 @@ const HotelVoidInitiate = () => {
   return (
     <>
       <PageTitle
-        activeMenu="Void Initiate"
+        activeMenu="Void Initiation"
         motherMenu="Hotel Reservation List"
         isBack
       />
