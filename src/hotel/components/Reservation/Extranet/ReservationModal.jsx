@@ -32,6 +32,7 @@ export const ReservationModal = ({
   fetchSearchResults
 }) => {
   const bookingId = singleReservationDetailsForEdit?.id;
+  const bookingStatus = singleReservationDetailsForEdit?.bookingStatus;
 
   const {
     handleSubmit: handleSubmitPurchase,
@@ -94,11 +95,21 @@ export const ReservationModal = ({
     ['invoiceTypeOptions'],
     `/supplierSettlements/invoiceTypes`,
     {
-      select: (data) =>
-        data?.map((item) => ({
+      select: (data) => {
+        // Filter options based on bookingStatus
+        const filteredData = data?.filter((item) => {
+          if (bookingStatus === 'Cancelled') {
+            return item.id === 2;
+          } else {
+            return item.id === 1;
+          }
+        });
+
+        return filteredData?.map((item) => ({
           label: item?.name,
           value: item?.id
-        }))
+        }));
+      }
     }
   );
 
@@ -250,7 +261,6 @@ export const ReservationModal = ({
                     inlineLabel={false}
                     hideLabel
                     placeholder="Select invoice type"
-                    isClearable
                   />
                 </div>
               </div>
