@@ -170,10 +170,10 @@ export const BREADCRUMB_TEXT = {
       path: '/traveller-status',
       name: 'Visa Service / Traveler Wise Status Update'
     },
-    SERVICE_COUNTRY_SORT: {
-      path: '/visa-country-dnd',
-      name: 'Visa Service Configuration / Service Country Sort'
-    }
+    // SERVICE_COUNTRY_SORT: {
+    //   path: '/visa-country-dnd',
+    //   name: 'Visa Service Configuration / Service Country Sort'
+    // }
   },
   hotelBreadcrumbs: {
     HOTEL_COUPON_LIST: {
