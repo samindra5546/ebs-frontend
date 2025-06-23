@@ -132,11 +132,12 @@ const ReservationListAdmin = () => {
     setReferenceBookingId(bookingId);
   };
 
-  function handleCloseBookingCycleModal() {
-    setSelectedBookingIdForLog(null);
-  }
   const handleBookingIdForLog = (id) => {
     setSelectedBookingIdForLog(id)
+  }
+
+  const handleBookingViewAction = (id) => {
+    setSelectedBookingId(id)
   }
 
   const bookingListAction = (row) => {
@@ -165,7 +166,7 @@ const ReservationListAdmin = () => {
     return (
       <div className="d-flex gap-1 justify-content-start">
         <ViewAction
-          onCLick={() => setSelectedBookingId(row.original.id)}
+          onCLick={() => handleBookingViewAction(row.original.id)}
           disabled={isBookingDetailsDataFetching}
         />
 
@@ -806,7 +807,7 @@ const ReservationListAdmin = () => {
       {!!selectedBookingId && (
         <HotelBookingDetailsModal
           showBookingDetailsModal={!!selectedBookingId}
-          onCloseBookingDetailsModal={() => handleBookingIdForLog(null)}
+          onCloseBookingDetailsModal={() => handleBookingViewAction(null)}
           bookingDetailsData={bookingDetailsData}
           isLoading={isBookingDetailsDataFetching}
         />
