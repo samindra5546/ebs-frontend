@@ -16,7 +16,6 @@ import TableSearchBar from '../components/Common/TableComponents/TableSearchBar'
 import CouponPhoneUploadModal from '../components/Flight/Coupon/CouponPhoneUploadModal';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
-import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightDelete from '../hooks/useFlightDelete';
 
@@ -43,9 +42,6 @@ const CouponPhone = () => {
       onSuccess: () => {
         reset();
         refetch();
-      },
-      onError: ({ error }) => {
-        handleOnErrorValidationMessage(error);
       }
     });
 
