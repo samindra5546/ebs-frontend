@@ -526,7 +526,7 @@ const VisaBookingUpdate = () => {
                         </div>
                         <div className="col-lg-6">
                           <CustomReadonlyValue
-                            label="Booking Type"
+                            label="Sales Channel"
                             value={readOnlyValues?.visaBookingType}
                           />
                         </div>
