@@ -126,7 +126,13 @@ const Coupon = () => {
       .required('Coupon code is required')
       .min(6, 'Coupon code can not be less than 6 characters')
       .max(10, 'Coupon code can not be more than 10 characters')
-      .matches(/^[a-zA-Z0-9-]*$/, 'Coupon code must be alphanumeric'),
+      .when('couponType', {
+        is: SPECIAL,
+        then: (schema) =>
+          schema.matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric'),
+        otherwise: (schema) =>
+          schema.matches(/^[a-zA-Z0-9-]*$/, 'Coupon code must be alphanumeric')
+      }),
     promotionTitle: yup
       .string()
       .trim()
@@ -356,12 +362,13 @@ const Coupon = () => {
     defaultValues
   });
 
-  const maxAmount = watch('maximumDiscountAmount');
-  const minSales = watch('minimumSalesAmount');
+  useEffect(() => {
+    watch('couponType') && trigger('code');
+  }, [watch('couponType')]);
 
   useEffect(() => {
     trigger('discountValue');
-  }, [maxAmount, minSales]);
+  }, [watch('maximumDiscountAmount'), watch('minimumSalesAmount')]);
 
   useEffect(() => {
     if (watch('discountType')) {
