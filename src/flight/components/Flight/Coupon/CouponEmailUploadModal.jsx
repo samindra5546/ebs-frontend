@@ -124,8 +124,7 @@ const CouponEmailUploadModal = ({ show, handleClose, refetch }) => {
                     downloadExcelCSVFile({
                       apiEndpoint: '/api/CouponEmail/EmailDownloadFormat',
                       fileName: 'EmailDownloadFormat',
-                      requestType: 'GET',
-                      fileType: ''
+                      requestType: 'GET'
                     })
                   }
                   type="button">
