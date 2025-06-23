@@ -523,8 +523,8 @@ const VisaBookingSetupWithoutInquiry = () => {
                     <CustomSelect
                       control={control}
                       name="visaBookingType"
-                      label="Booking Type"
-                      placeholder="Select Booking Type"
+                      label="Sales Channel"
+                      placeholder="Select Sales Channel"
                       options={bookingType}
                       isRequired
                       isOptionDisabled={(option) => option.isDisabled}
