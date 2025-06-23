@@ -1,21 +1,12 @@
-import React, { useState } from 'react';
 import CustomModal from '../../../../shared/components/CustomModal';
 import * as yup from 'yup';
 import useHookForm from '../../../../shared/hooks/useHookForm';
 import { CustomInput } from '../../../../shared/hook-form-components';
 import { usePostMutation, useGetQuery } from '../../../../shared/api/Mutations';
-import Loader from '../../../../flight/components/SharedLayouts/Loader';
-import { formatDateTimeWithShortMonthYear } from '../../../../shared/utils/dateFormatter';
-import { isValidUrl } from '../../../utils';
-import { FollowUpAction } from '../../../../shared/components/table/CustomTableActions';
 import { Container } from 'react-bootstrap';
 import Timeline from '../../shared/Timeline';
 
-export const FollowUpActionComponent = ({
-  isShowFollowUpModal,
-  bookingId,
-  handleCloseModal
-}) => {
+export const FollowUpActionComponent = ({ bookingId, handleCloseModal }) => {
   const {
     data: bookingFollowUpData,
     isFetching: isBookingFollowUpDataFetching,
@@ -36,7 +27,7 @@ export const FollowUpActionComponent = ({
     }
   );
 
-  const { control, handleSubmit, reset } = useHookForm({
+  const { control, handleSubmit, reset, setValue } = useHookForm({
     schema: HotelInitiateVoidFormSchema,
     defaultValues: hotelInitiateVoidFormDefaultValues
   });
@@ -65,12 +56,15 @@ export const FollowUpActionComponent = ({
   return (
     <CustomModal
       title="Follow Up"
-      showModal={!!isShowFollowUpModal}
-      onClose={handleCloseModal}>
+      showModal={!!bookingId}
+      onClose={() => {
+        setValue('comments', '');
+        handleCloseModal();
+      }}>
       <Container fluid>
         <form onSubmit={handleSubmit(onSubmit)}>
           <CustomInput
-            label="Comments"
+            label="Message"
             control={control}
             name="comments"
             isMultiline
@@ -114,8 +108,8 @@ export const FollowUpActionComponent = ({
 const HotelInitiateVoidFormSchema = yup.object({
   comments: yup
     .string()
-    .max(500, 'Comment must not exceed 500 characters')
-    .required('Comment is required')
+    .max(500, 'Message must not exceed 500 characters')
+    .required('Message is required')
 });
 
 const hotelInitiateVoidFormDefaultValues = {

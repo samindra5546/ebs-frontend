@@ -68,10 +68,7 @@ const ReservationListAdmin = () => {
   const [selectedBookingId, setSelectedBookingId] = useState(null);
   const [referenceBookingId, setReferenceBookingId] = useState(null);
   const [isShowFollowUpModal, setIsShowFollowUpModal] = useState(null);
-  console.log(
-    '🚀 ~ ReservationListAdmin ~ isShowFollowUpModal:',
-    !!isShowFollowUpModal
-  );
+
   const [singleReservationDetailsForEdit, setSingleReservationDetailsForEdit] =
     useState(null);
 
@@ -828,10 +825,8 @@ const ReservationListAdmin = () => {
       )}
 
       <FollowUpActionComponent
-        isShowFollowUpModal={isShowFollowUpModal}
         handleCloseModal={handleCloseFollowUpModal}
         bookingId={isShowFollowUpModal}
-        fetchSearchResults={fetchSearchResults}
       />
 
       {!!selectedBookingId && (
