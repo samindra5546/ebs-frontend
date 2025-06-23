@@ -76,7 +76,7 @@ const VisaBookingSetupWithoutInquiry = () => {
   // get country list
   const { data: countryList } = useGetQuery(
     ['country-list'],
-    '/visaInquiries/active/countryNames/DropDown'
+    '/visaInquiries/bookable/countryNames'
   );
 
   const { data: suppliers } = useGetQuery(
