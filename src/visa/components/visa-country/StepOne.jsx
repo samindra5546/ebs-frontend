@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
@@ -9,8 +9,19 @@ import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
 import PackageTourImageDropzone from '../../../tour/components/package/PackageTourImageDropzone';
 
 export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
-  const [specialOffers, setSpecialOffers] = useState('');
-  const [hotDeals, setHotDeals] = useState('');
+  // const [specialOffers, setSpecialOffers] = useState('');
+  // const [hotDeals, setHotDeals] = useState('');
+  const [showLoader, setShowLoader] = useState(true);
+
+  // Show loader for 1s to remove the glitch during data updating
+  useEffect(() => {
+    setShowLoader(true);
+    const timer = setTimeout(() => {
+      setShowLoader(false);
+    }, 1000);
+    return () => clearTimeout(timer);
+
+  }, [formData]);
 
   const visaCountryStepOneSchema = yup
     .object({
@@ -305,7 +316,6 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
         <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
           <div className="card">
             <AppCardHeader title="Country Setup" />
-
             <div className="card-body">
               <div className="row">
                 <div className="col-md-3">
@@ -317,47 +327,56 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
 
                 <div className="col-3" style={{ width: '380px' }}>
                   <>
-                    {formData?.isEditMode ? (
-                      <>
-                        <input
-                          type="text"
-                          className="form-control"
-                          disabled
-                          value={
-                            formData?.stepOne?.countryName +
-                            ' (' +
-                            formData?.stepOne?.countryCode +
-                            ')'
-                          }
-                          id="countryId"
-                        />
-                      </>
-                    ) : (
-                      <>
-                        <Controller
-                          control={control}
-                          defaultValue={formData?.stepOne?.countryId}
-                          name="countryId"
-                          render={({ field, fieldState: { error } }) => (
-                            <>
-                              <Select
-                                {...field}
-                                onChange={field.onChange}
-                                value={field?.value}
-                                options={dataCountryList}
-                                inputId="countryId"
-                              />
+                    {
+                      showLoader ? <input
+                        type="text"
+                        className="form-control"
+                        disabled
+                        value={
+                          'Loading...'
+                        }
+                      /> :
+                        formData?.isEditMode ? (
+                          <>
+                            <input
+                              type="text"
+                              className="form-control"
+                              disabled
+                              value={
+                                formData?.stepOne?.countryName +
+                                ' (' +
+                                formData?.stepOne?.countryCode +
+                                ')'
+                              }
+                              id="countryId"
+                            />
+                          </>
+                        ) : (
+                          <>
+                            <Controller
+                              control={control}
+                              defaultValue={formData?.stepOne?.countryId}
+                              name="countryId"
+                              render={({ field, fieldState: { error } }) => (
+                                <>
+                                  <Select
+                                    {...field}
+                                    onChange={field.onChange}
+                                    value={field?.value}
+                                    options={dataCountryList}
+                                    inputId="countryId"
+                                  />
 
-                              {error && (
-                                <p className="text-danger m-0">
-                                  {error?.message}
-                                </p>
+                                  {error && (
+                                    <p className="text-danger m-0">
+                                      {error?.message}
+                                    </p>
+                                  )}
+                                </>
                               )}
-                            </>
-                          )}
-                        />
-                      </>
-                    )}
+                            />
+                          </>
+                        )}
                   </>
                 </div>
               </div>
@@ -371,16 +390,21 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
                 </div>
 
                 <div className="col-md-6">
-                  <PackageTourImageDropzone
-                    control={control}
-                    lengthInfo={``}
-                    aspectRatioInfo={'450/200'}
-                    widthInfo={'350px'}
-                    registerName={'imageFile'}
-                    maxSize={2}
-                    // registerpath={(v) => setValue(`image.path`, v?.path)}
-                    isDisableIndex
-                  />
+                  {
+                    showLoader ?
+                      <DragImageLoader title={'Visa Service Image'} />
+                      :
+                      <PackageTourImageDropzone
+                        control={control}
+                        lengthInfo={``}
+                        aspectRatioInfo={'450/200'}
+                        widthInfo={'350px'}
+                        registerName={'imageFile'}
+                        maxSize={2}
+                        // registerpath={(v) => setValue(`image.path`, v?.path)}
+                        isDisableIndex
+                      />
+                  }
                 </div>
               </div>
 
@@ -393,16 +417,20 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
                 </div>
 
                 <div className="col-md-6">
-                  <PackageTourImageDropzone
-                    control={control}
-                    lengthInfo={`Min width 1024px`}
-                    aspectRatioInfo={'450/200'}
-                    widthInfo={'350px'}
-                    registerName={'bannerFile'}
-                    maxSize={2}
-                    // registerpath={(v) => setValue(`image.path`, v?.path)}
-                    isDisableIndex
-                  />
+                  {showLoader ?
+                    <DragImageLoader title={'Country Banner Image'} />
+                    :
+                    <PackageTourImageDropzone
+                      control={control}
+                      lengthInfo={`Min width 1024px`}
+                      aspectRatioInfo={'450/200'}
+                      widthInfo={'350px'}
+                      registerName={'bannerFile'}
+                      maxSize={2}
+                      // registerpath={(v) => setValue(`image.path`, v?.path)}
+                      isDisableIndex
+                    />
+                  }
                 </div>
               </div>
 
@@ -449,3 +477,21 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
   );
 };
 
+const DragImageLoader = ({ title }) => {
+
+  return (
+    <div className='dropzone' style={{
+      aspectRatio: '450/200',
+      width: '100%',
+      maxWidth: '350px',
+      maxHeight: 200,
+      zIndex: 0
+    }
+    }>
+      <div className='dropzone__selector text-primary px-5 text-center d-flex flex-column justify-content-center align-items-center'>
+        <p>{title}</p>
+        <p>is Loading...</p>
+      </div>
+    </div >
+  )
+}
