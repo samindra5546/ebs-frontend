@@ -16,7 +16,10 @@ import Swal from 'sweetalert2';
 import { FilePreviewItem } from '../../../../shared/components/custom-uploader/custom-file-uploader/FilePreviewItem';
 import FormLabel from '../../../../shared/components/FormLabel';
 import CustomFileUploader from '../../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
-import { HOTEL_PAYMENT_STATUS } from '../../../constants/constants';
+import {
+  HOTEL_BOOKING_STATUS,
+  HOTEL_PAYMENT_STATUS
+} from '../../../constants/constants';
 import { useWatch } from 'react-hook-form';
 import Loader from '../../../../flight/components/SharedLayouts/Loader';
 
@@ -98,7 +101,7 @@ export const ReservationModal = ({
       select: (data) => {
         // Filter options based on bookingStatus
         const filteredData = data?.filter((item) => {
-          if (bookingStatus === 'Cancelled') {
+          if (bookingStatus === HOTEL_BOOKING_STATUS.CANCELLED) {
             return item.id === 2;
           } else {
             return item.id === 1;
