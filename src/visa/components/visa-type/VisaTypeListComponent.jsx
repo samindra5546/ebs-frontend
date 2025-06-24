@@ -1,6 +1,5 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import { Fragment, useRef, useState } from 'react';
-import * as yup from 'yup';
 import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
@@ -13,25 +12,11 @@ import {
 import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import { visaTypeSchema } from './VisaTypeSchema';
 
 export const VisaTypeListComponent = () => {
   const [visaTypeId, setVisaTypeId] = useState('');
   const inputFormRef = useRef(null);
-
-  const visaTypeSchema = yup
-    .object({
-      name: yup
-        .string()
-        .trim()
-        .required('Visa type name is required')
-        .max(100, "Visa type name shouldn't be larger than 100 characters"),
-      description: yup
-        .string()
-        .trim()
-        .nullable()
-        .max(200, "Description shouldn't be larger than 200 characters")
-    })
-    .required();
 
   // hook form
   const {
