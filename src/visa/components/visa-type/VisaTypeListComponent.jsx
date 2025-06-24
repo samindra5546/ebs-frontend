@@ -15,7 +15,6 @@ import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitCompo
 import useHookForm from '../../../shared/hooks/useHookForm';
 
 export const VisaTypeListComponent = () => {
-  // const { state } = useLocation();
   const [visaTypeId, setVisaTypeId] = useState('');
   const inputFormRef = useRef(null);
 
@@ -171,7 +170,6 @@ export const VisaTypeListComponent = () => {
 
   return (
     <Fragment>
-      {/* {JSON.stringify(state)} */}
       <PageTitle
         activeMenu={'Visa Type Creation & List'}
         motherMenu="Visa Service Configuration"
