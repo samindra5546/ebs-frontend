@@ -8,16 +8,22 @@ import { API } from '../../api/endpoints';
 import SearchModal from '../common/SearchModal';
 import CommonInputFields from '../common/CommonInputFields';
 import usePost from '../../hooks/use-post.hook';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import {
+  notifySuccess,
+  notifyWarning
+} from '../../../flight/components/SharedLayouts/Toaster';
 import { ReportType } from '../../utils/constants';
-import ReportBuilderTableBody from './ReportBuilderTableBody';
+
+import ReportBuilderTableColForm from './ReportBuilderTableColForm';
 
 const ReportBuilder = () => {
   const { control: testControl, watch: testWatch } = useForm({
     defaultValues: { reportType: 1 }
   });
 
-  const { data, isLoading, isError, error, refetch } = useGET(
+  // #region Dropdown options & API call
+
+  const { data, refetch } = useGET(
     `${API.GetFinancialReportMappedData}?reportType=${testWatch('reportType')}`,
     {},
     !!testWatch('reportType')
@@ -26,11 +32,13 @@ const ReportBuilder = () => {
   const { data: availableOperations } = useGET(
     API.GetDropdownForArithmeticOperation
   );
+
   const { data: availableForMapWith } = useGET(API.GetDropdownForMapWith);
   const availableForMapWithOptions =
     availableForMapWith?.data?.map((item) => ({
       ...item
     })) || [];
+
   const { data: availableCaptions } = useGET(
     `${API.frc_dropdown_for_captions__api}?reportType=${testWatch('reportType')}`,
     {},
@@ -41,41 +49,48 @@ const ReportBuilder = () => {
     name: `${item?.name} (${item?.code})`
   }));
 
+  const reportTypeOptions = [
+    {
+      id: ReportType.Balance,
+      name: 'Balance Sheet Report'
+    },
+    {
+      id: ReportType.Income,
+      name: 'Income Statement Report'
+    },
+    {
+      id: ReportType.CashFlow,
+      name: 'Cash Flow Report'
+    }
+  ];
+
+  // #endregion
+
   const [showModal, setShowModal] = useState(false);
-  const [clearBtnToggle, setClearBtnToggle] = useState(false);
   const [curParentGLCodeName, setCurParentGLCodeName] = useState('');
   const [curCaption, setCurCaption] = useState({});
   const [deletedRows, setDeletedRows] = useState([]);
 
-  const {
-    // register,
-    reset,
-    control,
-    handleSubmit,
-    setValue,
-    getValues,
-    unregister,
-    watch
-    // formState: { errors }
-  } = useForm({
-    // defaultValues: {
-    //   captionCoAMaps: [{ id: 0, financialReportCaptionId: 0, chartOfAccountId: 0 }]
-    // }
+  const { reset, control, handleSubmit, setValue, watch } = useForm({
+    defaultValues: {
+      rows: {},
+      deletedItems: []
+    }
   });
 
   const handleCloseModal = () => {
     setShowModal(false);
   };
 
-  //success response
-  const onSuccess = (message) => {
+  const formReset = () => {
     setDeletedRows([]);
-    setClearBtnToggle((prev) => !prev);
-    notifySuccess(message);
-
-    refetch();
     reset();
-    // closeBtn();
+  };
+
+  const onSuccess = (message) => {
+    formReset();
+    refetch();
+    notifySuccess(message);
   };
 
   //Add caption
@@ -83,181 +98,78 @@ const ReportBuilder = () => {
   const { mutate, isLoading: addInProgress } = usePost(AddMap, onSuccess);
 
   const getItemFromParentGlTable = (data, item) => {
-    // console.log(data);
-    // console.log(curParentGLCodeName);
-    const [rowIndex, itemId, fieldIndex] = curParentGLCodeName
-      .split('.')
-      .map(Number);
-
+    const [currentRow, rowIndex, itemId, fieldIndex] =
+      curParentGLCodeName.split('.');
+    // .map(Number);
+    const selectedItem = `${currentRow}.${rowIndex}.${itemId}.${fieldIndex}`;
     if (data?.accountNo) {
-      setValue(
-        `${rowIndex}.${itemId}.${fieldIndex}.accParent`,
-        data?.accountNo
-      );
-      setValue(`${rowIndex}.${itemId}.${fieldIndex}.accName`, data?.accName);
-      setValue(
-        `${rowIndex}.${itemId}.${fieldIndex}.chartOfAccountId`,
-        data?.id
-      );
-      setValue(
-        `${rowIndex}.${itemId}.${fieldIndex}.financialReportCaptionId`,
-        item?.id
-      );
+      setValue(`${selectedItem}.accParent`, data?.accountNo);
+      setValue(`${selectedItem}.accName`, data?.accName);
+      setValue(`${selectedItem}.chartOfAccountId`, data?.id);
+      setValue(`${selectedItem}.financialReportCaptionId`, item?.id);
     }
   };
 
-  const prepareDataToSubmit = (inputData) => {
+  const onSubmit = (data) => {
     const addedItems = [];
 
-    Object.keys(inputData).forEach((key) => {
-      const nestedArray = inputData[key];
+    Object.entries(data.rows || {}).forEach(([index, itemsById]) => {
+      Object.entries(itemsById).forEach(([itemId, rows]) => {
+        rows.forEach((row) => {
+          const financialReportCaptionId = Number(itemId) || null;
+          const mapWith = Number(row.mapWith) || null;
+          const arithmeticOperation = Number(row.arithmeticOperation) || null;
+          const mappedFinancialReportCaptionId =
+            Number(row.mappedFinancialReportCaptionId) || null;
+          const chartOfAccountId = Number(row.chartOfAccountId) || null;
 
-      if (Array.isArray(nestedArray)) {
-        nestedArray.forEach((item) => {
-          if (Array.isArray(item)) {
-            item.forEach((nestedItem) => {
-              const {
-                financialReportCaptionId = null,
-                mappedFinancialReportCaptionId = null,
-                mapWith = null,
-                chartOfAccountId = null,
-                arithmeticOperation = null
-              } = nestedItem;
+          const hasValidMap =
+            (chartOfAccountId && !mappedFinancialReportCaptionId) ||
+            (!chartOfAccountId && mappedFinancialReportCaptionId);
 
-              if (
-                financialReportCaptionId &&
-                mapWith &&
-                arithmeticOperation &&
-                ((chartOfAccountId && !mappedFinancialReportCaptionId) ||
-                  (!chartOfAccountId && mappedFinancialReportCaptionId))
-              ) {
-                addedItems.push({
-                  mappedFinancialReportCaptionId:
-                    mappedFinancialReportCaptionId > 0
-                      ? mappedFinancialReportCaptionId
-                      : null,
-                  financialReportCaptionId,
-                  chartOfAccountId:
-                    chartOfAccountId > 0 ? chartOfAccountId : null,
-                  mapWith,
-                  arithmeticOperation
-                });
-              }
+          if (
+            financialReportCaptionId &&
+            mapWith &&
+            arithmeticOperation &&
+            hasValidMap
+          ) {
+            addedItems.push({
+              mappedFinancialReportCaptionId:
+                mappedFinancialReportCaptionId > 0
+                  ? mappedFinancialReportCaptionId
+                  : null,
+              financialReportCaptionId,
+              chartOfAccountId: chartOfAccountId > 0 ? chartOfAccountId : null,
+              mapWith,
+              arithmeticOperation
             });
           }
         });
-      }
+      });
     });
 
-    return {
-      addedItems: addedItems,
+    const payload = {
+      addedItems,
       deletedItems: deletedRows?.length > 0 ? deletedRows : []
     };
-  };
-
-  // const prepareDataToSubmit = (inputData) => {
-  //   console.log(inputData)
-  //   const addedItems = [];
-
-  //   Object.keys(inputData).forEach((key) => {
-  //     inputData[key]?.forEach((item) => {
-  //       // Ensure that the item exists and is an array with at least one element
-  //       if (item && Array.isArray(item) && item[0]) {
-  //         const {
-  //           mappedFinancialReportCaptionId = null,
-  //           financialReportCaptionId = null,
-  //           chartOfAccountId = null,
-  //           mapWith = null,
-  //           arithmeticOperation = null
-  //         } = item[0];
-
-  //         // Add item only if conditions are met
-  //         if (
-  //           financialReportCaptionId &&
-  //           mapWith &&
-  //           arithmeticOperation &&
-  //           ((chartOfAccountId && !mappedFinancialReportCaptionId) ||
-  //             (!chartOfAccountId && mappedFinancialReportCaptionId))
-  //         ) {
-  //           addedItems.push({
-  //             mappedFinancialReportCaptionId,
-  //             financialReportCaptionId,
-  //             chartOfAccountId,
-  //             mapWith,
-  //             arithmeticOperation
-  //           });
-  //         }
-  //       }
-  //     });
-  //   });
-
-  //   return {
-  //     addedItems: addedItems,
-  //     deletedItems: deletedRows?.length > 0 ? deletedRows : []
-  //   };
-  // };
-
-  //   const prepareDataToSubmit = (inputData) => {
-  //     const addedItems = [];
-
-  //     Object.keys(inputData).forEach((key) => {
-  //       inputData[key]?.forEach((item) => {
-  //         // Ensure that the item exists and is an array with at least one element
-  //         if (item && Array.isArray(item) && item[0]) {
-  //           const {
-  //             mappedFinancialReportCaptionId = null,
-  //             financialReportCaptionId = null,
-  //             chartOfAccountId = null,
-  //             mapWith = null,
-  //             arithmeticOperation = null
-  //           } = item[0];
-  //           //   const { financialReportCaptionId, chartOfAccountId } = item[0];
-
-  //           // Only add the item if both financialReportCaptionId and chartOfAccountId are present
-  //           if (financialReportCaptionId && mapWith && arithmeticOperation) {
-  //             addedItems.push({
-  //               mappedFinancialReportCaptionId,
-  //               financialReportCaptionId,
-  //               chartOfAccountId,
-  //               mapWith,
-  //               arithmeticOperation
-  //             });
-  //           }
-  //         }
-  //       });
-  //     });
-
-  //     return {
-  //       addedItems,
-  //       deletedItems: deletedRows?.length > 0 ? deletedRows : []
-  //     };
-  //   };
-
-  const onSubmit = (data) => {
-    const formData = prepareDataToSubmit(data);
-    console.log(formData);
 
     if (
-      formData?.addedItems?.length === 0 &&
-      formData?.deletedItems?.length === 0
+      payload?.addedItems?.length === 0 &&
+      payload?.deletedItems?.length === 0
     ) {
       notifyWarning('Can not submit empty data!');
       return;
-    } else mutate(formData);
-  };
-
-  const handleReportChange = (data) => {
-    // console.log(data);
-
-    setDeletedRows([]);
-    reset();
+    } else mutate(payload);
   };
 
   const currentRef = useRef(null);
 
   return (
     <>
-      <PageTitle motherMenu={`Reports`} activeMenu={`Builder`} />
+      <PageTitle
+        motherMenu={`Report Configuration`}
+        activeMenu={`Report Builder`}
+      />
 
       <div className="row">
         <div className="col-lg-12">
@@ -268,136 +180,89 @@ const ReportBuilder = () => {
               disabledAdd
               enableExport={false}
             />
+
             <div className="card-body">
               <div className="row">
                 <div className="col-6">
                   <CommonInputFields
                     label={'Report Type'}
                     type={'searchableDropdown'}
-                    options={[
-                      {
-                        id: ReportType.Balance,
-                        name: 'Balance Sheet Report'
-                      },
-                      {
-                        id: ReportType.Income,
-                        name: 'Income Statement Report'
-                      },
-                      {
-                        id: ReportType.CashFlow,
-                        name: 'Cash Flow Report'
-                      }
-                    ]}
+                    options={reportTypeOptions}
                     name={`reportType`}
                     control={testControl}
-                    onChangeHandler={handleReportChange}
+                    onChangeHandler={formReset}
                   />
                 </div>
               </div>
             </div>
 
-            <div className="row">
-              <div className="card-body">
-                <div className="form-validation">
-                  <form
-                    className="form-valide"
-                    action="#"
-                    method="post"
-                    onSubmit={handleSubmit(onSubmit)}>
-                    <div
-                      className="table-responsive"
-                      //   style={tableContainerStyle}
-                      // className="position-relative"
-                    >
-                      <table
-                        className="table table-responsive"
-                        // style={tableStyle}
-                      >
-                        <thead className="text-center thead-primary">
-                          <tr>
-                            <th>Level</th>
-                            <th>Mappings</th>
-                          </tr>
-                        </thead>
-
-                        <ReportBuilderTableBody
-                          financialReportCaptions={data?.data}
-                          control={control}
-                          setValue={setValue}
-                          setShowModal={setShowModal}
-                          setCurParentGLCodeName={setCurParentGLCodeName}
-                          setCurCaption={setCurCaption}
-                          getValues={getValues}
-                          unregister={unregister}
-                          deletedRows={deletedRows}
-                          setDeletedRows={setDeletedRows}
-                          triggerClear={clearBtnToggle}
-                          watch={watch}
-                          // currentReportType={testWatch('reportType')}
-                          // currentRef={currentRef}
-                          // setLatestRef={(data) => {
-                          //   currentRef.current = data;
-                          //   console.log(data);
-                          // }}
-                          availableOperations={availableOperations?.data || []}
-                          availableForMapWithOptions={
-                            availableForMapWithOptions || []
-                          }
-                          availableCaptionsOptions={
-                            availableCaptionsOptions || []
-                          }
-                          tableLoading={false}
-                        />
-                      </table>
-                    </div>
-
-                    <div
-                      className="d-flex align-items-center justify-content-center gap-3"
-                      style={{
-                        position: 'fixed',
-                        bottom: '4rem',
-                        right: '2rem',
-                        zIndex: 9999,
-                        backgroundColor: '#fff',
-                        padding: '0.625rem 2rem',
-                        borderRadius: '0.625rem',
-                        boxShadow: '0 0 10px rgba(0,0,0,0.1)',
-                        border: '1px solid var(--primary)'
-                      }}>
-                      <Button
-                        type="button"
-                        variant="danger"
-                        onClick={() => {
-                          reset();
-                          setClearBtnToggle((prev) => !prev);
-                        }}
-                        // disabled={isLoading}
-                      >
-                        Clear
-                      </Button>
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        // disabled={isLoading}
-                      >
-                        Submit
-                      </Button>
-                    </div>
-                  </form>
-
-                  {/* modal */}
-                  <SearchModal
-                    show={showModal}
-                    onClose={handleCloseModal}
-                    size={'lg'}
-                    criteria={'c'}
-                    getItemFromParentGlTable={(data) =>
-                      getItemFromParentGlTable(data, curCaption)
-                    }
-                    status={true}
-                  />
+            <div className="form-validation">
+              <form
+                className="form-valide"
+                action="#"
+                method="post"
+                onSubmit={handleSubmit(onSubmit)}>
+                <div className="table-responsive">
+                  <table className="table table-responsive">
+                    <thead className="text-center thead-primary">
+                      <tr>
+                        <th>Level</th>
+                        <th>Mappings</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <RenderTableRows
+                        items={data?.data}
+                        control={control}
+                        watch={watch}
+                        setValue={setValue}
+                        availableForMapWithOptions={
+                          availableForMapWithOptions || []
+                        }
+                        availableOperations={availableOperations?.data || []}
+                        availableCaptionsOptions={
+                          availableCaptionsOptions || []
+                        }
+                        setShowModal={setShowModal}
+                        setCurCaption={setCurCaption}
+                        setCurParentGLCodeName={setCurParentGLCodeName}
+                        deletedRows={deletedRows}
+                        setDeletedRows={setDeletedRows}
+                      />
+                    </tbody>
+                  </table>
                 </div>
-              </div>
+
+                <div
+                  className="d-flex align-items-center justify-content-center gap-3"
+                  style={{ ...floatingButtonStyle }}>
+                  <Button
+                    type="button"
+                    variant="danger"
+                    onClick={formReset}
+                    disabled={addInProgress}>
+                    Reset
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    disabled={addInProgress}>
+                    Submit
+                  </Button>
+                </div>
+              </form>
+
+              <SearchModal
+                show={showModal}
+                onClose={handleCloseModal}
+                size={'lg'}
+                criteria={'c'}
+                getItemFromParentGlTable={(data) =>
+                  getItemFromParentGlTable(data, curCaption)
+                }
+                hasScrollAnimation={false}
+                status={true}
+              />
             </div>
           </div>
         </div>
@@ -407,4 +272,84 @@ const ReportBuilder = () => {
 };
 
 export default ReportBuilder;
+
+const RenderTableRows = ({ items, control, watch, setValue, ...rest }) => {
+  return (
+    <>
+      {items?.map((item, index) => (
+        <Fragment key={item.id}>
+          <tr>
+            <td
+              // style={{
+              //   ...levelStyle[item.level]
+              // }}
+              className="text-center">
+              <strong className="fs-3">Level {item.level}</strong>
+            </td>
+            <td className="py-3 text-wrap px-5">
+              <ReportBuilderTableColForm
+                item={item}
+                index={index}
+                control={control}
+                watch={watch}
+                setValue={setValue}
+                {...rest}
+              />
+            </td>
+          </tr>
+
+          {item.financialReportCaptions?.length > 0 && (
+            <RenderTableRows
+              items={item.financialReportCaptions}
+              control={control}
+              watch={watch}
+              setValue={setValue}
+              {...rest}
+            />
+          )}
+        </Fragment>
+      ))}
+    </>
+  );
+};
+
+const floatingButtonStyle = {
+  position: 'fixed',
+  bottom: '4rem',
+  right: '2rem',
+  zIndex: 9999,
+  backgroundColor: '#fff',
+  padding: '0.625rem 2rem',
+  borderRadius: '0.625rem',
+  boxShadow: '0 0 10px rgba(0,0,0,0.1)',
+  border: '1px solid var(--primary)'
+};
+
+// const levelStyle = {
+//   1: { backgroundColor: '#6c757d', color: '#fff' },
+//   2: { backgroundColor: '#adb5bd', color: '#fff' },
+//   3: { backgroundColor: '#e9ecef', color: '#fff' },
+//   4: { backgroundColor: '#918383', color: '#fff' }
+// };
+
+// const levelStyle = {
+//   1: { backgroundColor: '#272757', color: '#fff' },
+//   2: { backgroundColor: '#8686ac', color: '#fff' },
+//   3: { backgroundColor: '#505081', color: '#fff' },
+//   4: { backgroundColor: '#0f0e47', color: '#fff' }
+// };
+
+// const levelStyle = {
+//   1: { backgroundColor: '#6a89a7', color: '#fff' },
+//   2: { backgroundColor: '#bdddfc', color: '#fff' },
+//   3: { backgroundColor: '#88bdf2', color: '#fff' },
+//   4: { backgroundColor: '#384959', color: '#fff' }
+// };
+
+export const levelStyle = {
+  1: { backgroundColor: '#b3ebf2', color: '#000' },
+  2: { backgroundColor: '#85d1db', color: '#000' },
+  3: { backgroundColor: '#b6f2d1', color: '#000' },
+  4: { backgroundColor: '#c9edf2', color: '#000' }
+};
 
