@@ -149,8 +149,8 @@ const ReservationListAdmin = () => {
   };
 
   const handleBookingViewAction = (id) => {
-    setSelectedBookingId(id)
-  }
+    setSelectedBookingId(id);
+  };
 
   const bookingListAction = (row) => {
     const {
@@ -173,7 +173,7 @@ const ReservationListAdmin = () => {
       isAccountingPosted
     });
 
-    const showEditAction = showHotelBookingEditAction({ bookingStatus });
+    const showEditAction = showHotelBookingEditAction({ paymentStatus });
 
     return (
       <div className="d-flex gap-1 justify-content-start">
