@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
@@ -52,8 +51,6 @@ export const VisaCountrySetupComponent = () => {
           return (
             <div
               key={index}
-            // style={{ cursor: isActive ? 'pointer' : '' }}
-            // onClick={() => isActive && setStep(item?.id)}
             >
               <span
                 key={index}
@@ -68,27 +65,17 @@ export const VisaCountrySetupComponent = () => {
                 }}>
                 {item.id}
               </span>
-
-              <OverlayTrigger
-                placement="top"
-                overlay={
-                  <Tooltip placement="top" className="in" id="tooltip-top">
-                    {' '}
-                    {item.Description}
-                  </Tooltip>
-                }>
+              <span
+                style={{
+                  marginLeft: '10px',
+                  fontWeight: isActive ? 'bold' : 'normal'
+                }}>
+                {item.name}
                 <span
-                  style={{
-                    marginLeft: '10px',
-                    fontWeight: isActive ? 'bold' : 'normal'
-                  }}>
-                  {item.name}
-                  <span
-                    className={`${step - 1 < index + 1 && 'invisible'} ms-1`}>
-                    &gt;
-                  </span>
+                  className={`${step - 1 < index + 1 && 'invisible'} ms-1`}>
+                  &gt;
                 </span>
-              </OverlayTrigger>
+              </span>
             </div>
           );
         })}
