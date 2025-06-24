@@ -101,6 +101,17 @@ export const FetchAction = ({ onCLick, label, disabled }) => {
   );
 };
 
+export const FollowUpAction = ({ onCLick, label, disabled }) => {
+  return (
+    <ActionButton
+      type="followUp"
+      label={label}
+      onCLick={onCLick}
+      disabled={disabled}
+    />
+  );
+};
+
 export const ReTrySalesTransactionAction = ({ apiEndpoint, onRefetch }) => {
   if (!apiEndpoint) return null;
 
