@@ -2,7 +2,6 @@ import { lazy } from '@loadable/component';
 
 const TravellerStatus = lazy(() => import('./pages/TravellerStatus'));
 const VisaInquiry = lazy(() => import('./pages/VisaInquiry'));
-const VisaTypeSetup = lazy(() => import('./pages/VisaTypeSetup'));
 const VisaTypeList = lazy(() => import('./pages/VisaTypeList'));
 const VisaCountrySetup = lazy(() => import('./pages/VisaCountrySetup'));
 const VisaCountryList = lazy(() => import('./pages/VisaCountryList'));
@@ -33,10 +32,6 @@ const VisaRoutes = [
   {
     path: 'traveller-status',
     element: <TravellerStatus />
-  },
-  {
-    path: 'visa-type-list/create',
-    element: <VisaTypeSetup />
   },
   {
     path: 'visa-type-list',
