@@ -93,7 +93,7 @@ const ReportBuilder = () => {
     notifySuccess(message);
   };
 
-  //Add caption
+  //Add Map
   const AddMap = API.AddFinancialReportMappedData;
   const { mutate, isLoading: addInProgress } = usePost(AddMap, onSuccess);
 
