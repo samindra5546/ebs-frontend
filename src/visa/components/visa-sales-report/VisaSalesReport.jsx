@@ -415,25 +415,53 @@ const VisaSalesReport = () => {
       columnHelper.group({
         header: 'Received Details',
         columns: [
-          columnHelper.accessor('transactionIds', {
+          columnHelper.accessor('paymentReceiveInfos', {
+            id: 'transactionId',
             header: 'Transaction ID',
-            cell: (props) => renderArrayAsLines(props.getValue())
+            cell: ({ getValue }) =>
+              getValue()?.map((info, idx) => (
+                <div key={idx}>{info.transactionId}</div>
+              ))
           }),
-          columnHelper.accessor('transactionDates', {
+          columnHelper.accessor('paymentReceiveInfos', {
+            id: 'transactionDate',
             header: 'Transaction Date',
-            cell: (props) => renderArrayAsLines(props.getValue())
+            cell: ({ getValue }) =>
+              getValue()?.map((info, idx) => (
+                <div key={idx}>{info.transactionDate}</div>
+              ))
           }),
-          columnHelper.accessor('gateways', {
+          columnHelper.accessor('paymentReceiveInfos', {
+            id: 'gateway',
             header: 'Gateway',
-            cell: (props) => renderArrayAsLines(props.getValue())
+            cell: ({ getValue }) =>
+              getValue()?.map((info, idx) => (
+                <div key={idx}>{info.gateway || '-'}</div>
+              ))
           }),
-          columnHelper.accessor('cardOrMobileNos', {
+          columnHelper.accessor('paymentReceiveInfos', {
+            id: 'convenienceFee',
+            header: 'Convenience Fee',
+            cell: ({ getValue }) =>
+              getValue()?.map((info, idx) => (
+                <div key={idx}>{info.convenienceFee || '-'}</div>
+              ))
+          }),
+          columnHelper.accessor('paymentReceiveInfos', {
+            id: 'cardOrMobileNo',
             header: 'Card/Mobile No',
-            cell: (props) => renderArrayAsLines(props.getValue())
+            cell: ({ getValue }) =>
+              getValue()?.map((info, idx) => (
+                <div key={idx}>{info.cardOrMobileNo}</div>
+              ))
           }),
-          columnHelper.accessor('receivedAmounts', {
+          columnHelper.accessor('paymentReceiveInfos', {
+            id: 'receivedAmount',
             header: 'Transaction Amount',
-            cell: (props) => renderArrayAsParagraphs(props.getValue())
+            cell: ({ getValue }) =>
+              getValue()?.map((info, idx) => (
+                <div key={idx}>{formatTableNumber(info.receivedAmount)}</div>
+              ))
           })
         ]
       })
@@ -492,7 +520,7 @@ const VisaSalesReport = () => {
                 isLoading={allDataLoading}
                 columns={columnData}
                 data={allData?.data?.content || []}
-                title="Booking Report List"
+                title="Sales Report List"
                 isNoSticky={true}
               />
             )}
