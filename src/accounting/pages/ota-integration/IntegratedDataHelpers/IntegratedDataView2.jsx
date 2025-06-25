@@ -119,6 +119,7 @@ const IntegratedDataView2 = ({ data, refetch }) => {
     useState('diagonal');
   // const [isZoomable, setIsZoomable] = useState(true);
   // const [isDraggable, setIsDraggable] = useState(true);
+  const [isPreview, setIsPreview] = useState(false);
   const [isLegacyTransitions, setIsLegacyTransitions] = useState(true);
   const [isExpandAll, setIsExpandAll] = useState(1);
   const [isExporting, setIsExporting] = useState(false);
@@ -360,6 +361,19 @@ const IntegratedDataView2 = ({ data, refetch }) => {
             </label>
           </div>
 
+          <div className="form-check form-switch">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              checked={isPreview}
+              onChange={() => setIsPreview((prev) => !prev)}
+              id="isPreview"
+            />
+            <label className="form-check-label" htmlFor="isPreview">
+              Printable Area Preview
+            </label>
+          </div>
+
           {/* <div className="form-check form-switch">
             <input
               className="form-check-input"
@@ -491,7 +505,7 @@ const IntegratedDataView2 = ({ data, refetch }) => {
           )}
         </div>
 
-        <div className={styles.printableOverlay} />
+        {isPreview && <div className={styles.printableOverlay} />}
       </div>
     </>
   );
