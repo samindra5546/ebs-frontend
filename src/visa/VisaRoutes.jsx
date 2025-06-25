@@ -90,10 +90,6 @@ const VisaRoutes = [
     element: <VisaInquiryPage />
   },
   {
-    path: 'visa-country-dnd',
-    element: <VisaCountryDnd />
-  },
-  {
     path: 'visa-sales-report',
     element: <VisaSalesReport />
   }

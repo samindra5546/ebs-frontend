@@ -1,6 +1,6 @@
-import { VisaCountryListComponent } from '../components/visa-country/VisaCountryListComponent';
+import { VisaCountryDndComponent } from '../components/visa-country/VisaCountryDndComponent';
 
 const VisaCountryList = () => {
-  return <VisaCountryListComponent />;
+  return <VisaCountryDndComponent />;
 };
 export default VisaCountryList;
