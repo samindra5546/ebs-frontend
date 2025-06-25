@@ -280,11 +280,11 @@ const RenderTableRows = ({ items, control, watch, setValue, ...rest }) => {
         <Fragment key={item.id}>
           <tr>
             <td
-              // style={{
-              //   ...levelStyle[item.level]
-              // }}
+              style={{
+                ...levelStyle[item.level]
+              }}
               className="text-center">
-              <strong className="fs-3">Level {item.level}</strong>
+              <strong className="fs-4">Level {item.level}</strong>
             </td>
             <td className="py-3 text-wrap px-5">
               <ReportBuilderTableColForm
@@ -325,25 +325,32 @@ const floatingButtonStyle = {
   border: '1px solid var(--primary)'
 };
 
-// const levelStyle = {
+// export const levelStyle = {
 //   1: { backgroundColor: '#6c757d', color: '#fff' },
 //   2: { backgroundColor: '#adb5bd', color: '#fff' },
-//   3: { backgroundColor: '#e9ecef', color: '#fff' },
+//   3: { backgroundColor: '#e9ecef', color: '#000' },
 //   4: { backgroundColor: '#918383', color: '#fff' }
 // };
 
-// const levelStyle = {
+// export const levelStyle = {
 //   1: { backgroundColor: '#272757', color: '#fff' },
 //   2: { backgroundColor: '#8686ac', color: '#fff' },
 //   3: { backgroundColor: '#505081', color: '#fff' },
 //   4: { backgroundColor: '#0f0e47', color: '#fff' }
 // };
 
-// const levelStyle = {
+// export const levelStyle = {
 //   1: { backgroundColor: '#6a89a7', color: '#fff' },
-//   2: { backgroundColor: '#bdddfc', color: '#fff' },
+//   2: { backgroundColor: '#bdddfc', color: '#000' },
 //   3: { backgroundColor: '#88bdf2', color: '#fff' },
 //   4: { backgroundColor: '#384959', color: '#fff' }
+// };
+
+// export const levelStyle = {
+//   1: { backgroundColor: '#c6c0b9', color: '#000' },
+//   2: { backgroundColor: '#705e46', color: '#fff' },
+//   3: { backgroundColor: '#d6b588', color: '#fff' },
+//   4: { backgroundColor: '#422701', color: '#fff' }
 // };
 
 export const levelStyle = {

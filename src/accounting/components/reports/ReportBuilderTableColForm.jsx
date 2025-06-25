@@ -58,23 +58,12 @@ const ReportBuilderTableColForm = ({
     setDeletedRows((prev) => [...prev, ...[{ ...deletedData }]]);
   };
 
-  const headerRef = useRef(null);
-
-  useEffect(() => {
-    const btn = headerRef.current?.querySelector('.accordion-button');
-    if (btn) {
-      btn.style.border = 'none';
-      btn.style.backgroundColor = 'transparent';
-      btn.style.boxShadow = 'none';
-    }
-  }, []);
-
   return (
-    <>
+    <div className="report-builder-accordion">
       <Accordion>
-        <AccordionItem ref={headerRef}>
+        <AccordionItem>
           <AccordionHeader
-            className="rounded px-3 py-2"
+            className="rounded"
             style={{
               backgroundColor: levelStyle[item.level]?.backgroundColor,
               color: levelStyle[item.level]?.color
@@ -331,7 +320,7 @@ const ReportBuilderTableColForm = ({
           </AccordionBody>
         </AccordionItem>
       </Accordion>
-    </>
+    </div>
   );
 };
 
