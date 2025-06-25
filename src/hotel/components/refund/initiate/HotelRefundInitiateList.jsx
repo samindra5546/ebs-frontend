@@ -498,7 +498,7 @@ const HotelRefundInitiateList = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu={'Refund Initiate List'}
+        activeMenu={'Refund Initiation List'}
         motherMenu="Hotel Service"
         pageContent={'Refund Initiate List : Reservation'}
       />
