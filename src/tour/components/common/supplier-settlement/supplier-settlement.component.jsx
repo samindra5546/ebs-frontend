@@ -1,4 +1,4 @@
-
+import { useEffect } from 'react'; // Add this import
 import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../../shared/components/card/CardHeader';
 import CustomFileUploader from '../../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
@@ -24,11 +24,30 @@ export const SupplierSettlement = ({ bookingId, bookingNumber, bookingDate, book
         control,
         register,
         handleSubmit,
-        reset
+        reset,
+        watch,
+        setValue
     } = useHookForm({
         schema: getSupplierSettlemtSchema(),
         defaultValues: defaultSupplierSettlementValues
     })
+
+    // Watch the services array for changes
+    const watchedServices = watch('services');
+
+    // Calculate total invoice amount whenever services change
+    useEffect(() => {
+        if (watchedServices && Array.isArray(watchedServices)) {
+            const totalAmount = watchedServices.reduce((sum, service) => {
+                const amount = parseFloat(service.purchaseAmount) || 0;
+                return sum + amount;
+            }, 0);
+
+            const finalAmount = totalAmount && totalAmount > 0 ? totalAmount.toString() : ''
+            // Set the calculated total as invoice amount
+            setValue('invoiceAmount', finalAmount);
+        }
+    }, [watchedServices, setValue]);
 
     //fetching
     // Supplier dropdown
@@ -247,8 +266,9 @@ export const SupplierSettlement = ({ bookingId, bookingNumber, bookingDate, book
                                     name="invoiceAmount"
                                     type='number'
                                     label={"Invoice Amount"}
-                                    placeholder="Write Purchase Amount"
+                                    placeholder="Invoice Amount"
                                     isRequired
+                                    disabled
                                 />
                             </div>
                             <div className="col-xl-12 ">
