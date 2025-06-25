@@ -1,9 +1,7 @@
-import moment from 'moment';
 import { Fragment, useEffect, useMemo, useState, useCallback } from 'react';
 import CustomLoading from '../../shared/components/CustomLoading';
 import PageTitle from '../../shared/components/Pagetitle';
 // import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
-import * as yup from 'yup';
 import {
   useGetQuery,
   usePostFileMutation,
@@ -12,6 +10,7 @@ import {
 import { CustomTable } from '../../shared/components/table/CustomTable';
 import {
   CustomDatePicker,
+  CustomInput,
   CustomSelect
 } from '../../shared/hook-form-components';
 import useTableColumn from '../../shared/hooks/useTableColumn';
@@ -21,6 +20,12 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { maxTwoDigitsAfterDecimal } from '../../tour/tour-utils/helperUtils';
 import useHookForm from '../../shared/hooks/useHookForm';
 import { removeEmptyValues } from '../utils';
+import {
+  hotelReportSchema,
+  hotelReportDefaultValues,
+  createReportSearchFields
+} from '../schemas/reportSchemas';
+import moment from 'moment';
 
 const BookingReport = () => {
   // Hooks
@@ -52,7 +57,6 @@ const BookingReport = () => {
   const reportDownloadHandler = (downloadType, searchQuery) => {
     cpCreateMutate({
       ...searchQuery,
-      ...(searchQuery.email == '' ? { email: null } : {}),
       reportFormat: downloadType.toUpperCase()
     });
   };
@@ -79,160 +83,29 @@ const BookingReport = () => {
   });
 
   // Forms
-  const defaultValues = {
-    dateType: '',
-    fromDate: '',
-    toDate: '',
-    bookingNumber: '',
-    hotelName: '',
-    email: '',
-    contactNo: ''
-  };
-
-  const schema = yup.object({
-    dateType: yup
-      .string()
-      .when(['bookingNumber', 'hotelName', 'email', 'contactNo'], {
-        is: (bookingNumber, hotelName, email, contactNo) => {
-          const hasHotelName = Boolean(hotelName?.trim());
-          const hasOtherCriteria = Boolean(
-            bookingNumber?.trim() || email?.trim() || contactNo?.trim()
-          );
-
-          return (
-            (hasHotelName && !hasOtherCriteria) ||
-            (!hasHotelName && !hasOtherCriteria)
-          );
-        },
-        then: (schema) => schema.required('Date Type is required'),
-        otherwise: (schema) => schema.optional()
-      }),
-    fromDate: yup
-      .string()
-      .when('dateType', {
-        is: (dateType) => Boolean(dateType),
-        then: (schema) => schema.required('From Date is required'),
-        otherwise: (schema) => schema.optional()
-      })
-      .test(
-        'minToday',
-        'From date cannot be greater than today',
-        (value, context) => {
-          if (value && context.parent.dateType === '1') {
-            return moment(value).isSameOrBefore(moment(), 'day');
-          }
-          return true;
-        }
-      ),
-    toDate: yup
-      .string()
-      .when('dateType', {
-        is: (dateType) => Boolean(dateType),
-        then: (schema) => schema.required('To Date is required'),
-        otherwise: (schema) => schema.optional()
-      })
-      .test(
-        'minFromDate',
-        'To date cannot be less than from date',
-        function (value) {
-          const fromDate = this.parent.fromDate;
-          return !!value && !!fromDate
-            ? moment(value).isSameOrAfter(moment(fromDate))
-            : true;
-        }
-      ),
-    email: yup.string().trim().optional(),
-    bookingNumber: yup.string().trim().optional(),
-    hotelName: yup.string().trim().optional(),
-    contactNo: yup.string().trim().optional()
-  });
 
   const { control, handleSubmit, reset, watch, setValue, trigger } =
     useHookForm({
-      defaultValues,
-      schema,
+      defaultValues: hotelReportDefaultValues,
+      schema: hotelReportSchema,
       mode: 'onChange'
     });
 
   const watchDateType = watch('dateType');
 
-  // handle date type change and reset date fields
-  const handleDateTypeChange = (event, onChange) => {
-    const prevDateTypeValue = watchDateType;
-    const newDateTypeValue = event.target.value;
-
-    onChange(event);
-
-    if (
-      !newDateTypeValue ||
-      !prevDateTypeValue ||
-      newDateTypeValue === '1' ||
-      prevDateTypeValue === '1'
-    ) {
-      setValue('fromDate', '');
-      setValue('toDate', '');
-    }
-  };
-
   // handle form reset
   const onFormReset = useCallback(() => {
-    reset(defaultValues);
+    reset(hotelReportDefaultValues);
     setApiUrl('');
   }, [reset]);
 
-  const searchFields = [
-    {
-      name: 'dateType',
-      controller: CustomSelect,
-      required: true,
-      inputProps: {
-        options: dateTypeList,
-        hideLabel: true,
-        placeholder: 'Select Date Type',
-        isRequired: true,
-        isClearable: true,
-        handleChange: handleDateTypeChange
-      }
-    },
-    {
-      name: 'fromDate',
-      required: true,
-      controller: CustomDatePicker,
-      inputProps: {
-        max: watchDateType === '1' ? new Date() : null,
-        dateOnly: true,
-        hideLabel: true,
-        disabled: !watchDateType,
-        handleChange: (date, onChange) => {
-          onChange(date);
-          setTimeout(() => trigger('toDate'), 0);
-        }
-      }
-    },
-    {
-      name: 'toDate',
-      required: true,
-      controller: CustomDatePicker,
-      inputProps: {
-        max: watchDateType === '1' ? new Date() : null,
-        dateOnly: true,
-        hideLabel: true,
-        disabled: !watchDateType
-      }
-    },
-    // {
-    //   name: 'bookingNumber'
-    // },
-    {
-      name: 'hotelName'
-    }
-    // {
-    //   name: 'email'
-    // },
-    // {
-    //   name: 'contactNo'
-    // }
-  ];
+  const searchFields = createReportSearchFields(
+    dateTypeList,
+    watchDateType,
+    setValue,
+    trigger,
+    { CustomSelect, CustomDatePicker, CustomInput }
+  );
 
   const onSubmit = (data, e) => {
     const submitter = e?.nativeEvent?.submitter;
@@ -242,9 +115,7 @@ const BookingReport = () => {
       fromDate: data?.fromDate
         ? moment(data?.fromDate).format('YYYY-MM-DD')
         : '',
-      toDate: data?.toDate ? moment(data?.toDate).format('YYYY-MM-DD') : '',
-      email: data?.email ? data.email.trim() : null,
-      contactNo: data?.contactNo ? data.contactNo.trim() : null
+      toDate: data?.toDate ? moment(data?.toDate).format('YYYY-MM-DD') : ''
     };
 
     // remove empty values from the newData object
@@ -554,8 +425,7 @@ const BookingReport = () => {
 
   const handlePostReport = (data) => {
     let newData = {
-      ...data,
-      ...(data?.email == '' ? { email: null } : {})
+      ...data
     };
     setFilters(newData);
     postBookingReport({ ...newData, page: 1, size: size });
@@ -587,7 +457,7 @@ const BookingReport = () => {
             <div className="card-body">
               <ReportFilter
                 searchFields={searchFields}
-                schema={schema}
+                schema={hotelReportSchema}
                 onSubmit={onSubmit}
                 reportDownloadHandler={reportDownloadHandler}
                 apiUrl={apiUrl}

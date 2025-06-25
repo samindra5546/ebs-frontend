@@ -86,6 +86,11 @@ const ACTION_BTN_INIT_DATA = {
     label: 'Fetch',
     iconClass: 'fas fa-sync',
     btnClass: 'btn-secondary'
+  },
+  followUp: {
+    label: 'Follow Up',
+    iconClass: 'fas fa-calendar-check',
+    btnClass: 'btn-secondary'
   }
 };
 
