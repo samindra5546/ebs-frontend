@@ -3,11 +3,11 @@ import { Helmet } from 'react-helmet-async';
 import { Link, useLocation } from 'react-router-dom';
 import { BREADCRUMB_TEXT } from '../utils/BreadcrumbJson';
 
-const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
+const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack, path = null }) => {
   const location = useLocation();
   let headerTitle = `${activeMenu} - ${motherMenu}`;
 
-  const currentPath = location?.pathname;
+  const currentPath = path ?? location?.pathname;
 
   if (subMenus?.length) {
     subMenus?.reverse()?.forEach((menu) => {

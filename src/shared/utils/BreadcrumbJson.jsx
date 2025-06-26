@@ -88,7 +88,11 @@ export const BREADCRUMB_TEXT = {
     },
     PACKAGE_BOOKING: {
       path: '/package-booking',
-      name: 'Package / Existing Package Booking'
+      name: 'Package / Create Booking'
+    },
+    BOOKED_BOOKING_UPDATE: {
+      path: '/booked-booking-update',
+      name: 'Package / Update Booking'
     },
     NEW_PACKAGE_BOOKING: {
       path: '/new-booking',
@@ -169,10 +173,6 @@ export const BREADCRUMB_TEXT = {
     TRAVELER_WISE_SERVICE_UPDATE: {
       path: '/traveller-status',
       name: 'Visa Service / Traveler Wise Status Update'
-    },
-    SERVICE_COUNTRY_SORT: {
-      path: '/visa-country-dnd',
-      name: 'Visa Service Configuration / Service Country Sort'
     }
   },
   hotelBreadcrumbs: {

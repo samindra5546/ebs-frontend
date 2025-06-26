@@ -80,12 +80,11 @@ export function showHotelEmailAction({ bookingStatus }) {
  * Determines whether the hotel booking edit action should be displayed.
  *
  * @param {Object} params - The parameters object.
- * @param {string} params.bookingStatus - The current status of the hotel booking.
- * @returns {boolean} - Returns `true` if the booking status is not "VOID"; otherwise, returns `false`.
+ * @param {string} params.paymentStatus - The current status of the hotel booking payment.
+ * @returns {boolean} - Returns `true` if the payment status is "SUCCESS", otherwise `false`.
  */
-export function showHotelBookingEditAction({ bookingStatus }) {
-  // Allow edit action only if the booking status is not "VOID"
-  return bookingStatus === HOTEL_BOOKING_STATUS.PAID;
+export function showHotelBookingEditAction({ paymentStatus }) {
+  return paymentStatus === HOTEL_PAYMENT_STATUS.SUCCESS;
 }
 
 // filter out empty properties for reports
