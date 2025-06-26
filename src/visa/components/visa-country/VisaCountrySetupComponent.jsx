@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
@@ -33,8 +32,8 @@ export const VisaCountrySetupComponent = () => {
   };
 
   const stepData = [
-    { id: 1, name: 'Step One', Description: 'Basic Info' },
-    { id: 2, name: 'Step Two', Description: 'FAQ' }
+    { id: 1, name: 'Basic Info', Description: 'Basic Info' },
+    { id: 2, name: 'FAQ', Description: 'FAQ' }
   ];
 
   const StepCountComponent = ({
@@ -52,8 +51,6 @@ export const VisaCountrySetupComponent = () => {
           return (
             <div
               key={index}
-              // style={{ cursor: isActive ? 'pointer' : '' }}
-              // onClick={() => isActive && setStep(item?.id)}
             >
               <span
                 key={index}
@@ -68,27 +65,17 @@ export const VisaCountrySetupComponent = () => {
                 }}>
                 {item.id}
               </span>
-
-              <OverlayTrigger
-                placement="top"
-                overlay={
-                  <Tooltip placement="top" className="in" id="tooltip-top">
-                    {' '}
-                    {item.Description}
-                  </Tooltip>
-                }>
+              <span
+                style={{
+                  marginLeft: '10px',
+                  fontWeight: isActive ? 'bold' : 'normal'
+                }}>
+                {item.name}
                 <span
-                  style={{
-                    marginLeft: '10px',
-                    fontWeight: isActive ? 'bold' : 'normal'
-                  }}>
-                  {item.name}
-                  <span
-                    className={`${step - 1 < index + 1 && 'invisible'} ms-1`}>
-                    &gt;
-                  </span>
+                  className={`${step - 1 < index + 1 && 'invisible'} ms-1`}>
+                  &gt;
                 </span>
-              </OverlayTrigger>
+              </span>
             </div>
           );
         })}
@@ -170,21 +157,21 @@ export const VisaCountrySetupComponent = () => {
         bannerFile: bannerExistingFile,
         countryTagSorts: _data?.tagIdentifierResponse?.length
           ? _data?.tagIdentifierResponse?.map((item) => ({
-              tagIdentifierId: item?.tagIdentifierId,
-              displayPosition: item?.displayPosition
-            }))
+            tagIdentifierId: item?.tagIdentifierId,
+            displayPosition: item?.displayPosition
+          }))
           : [{ tagIdentifierId: '', displayPosition: '' }]
       },
       stepTwo: {
         ...prevState.stepTwo,
         faq: _data?.countryWiseFAQResponse?.length
           ? _data?.countryWiseFAQResponse
-              ?.map((item) => ({
-                serialNumber: item?.serialNumber,
-                question: item?.question,
-                answer: item?.answer
-              }))
-              .sort((a, b) => a.serialNumber - b.serialNumber)
+            ?.map((item) => ({
+              serialNumber: item?.serialNumber,
+              question: item?.question,
+              answer: item?.answer
+            }))
+            .sort((a, b) => a.serialNumber - b.serialNumber)
           : [{ serialNumber: '1', question: '', answer: '' }]
       }
     }));

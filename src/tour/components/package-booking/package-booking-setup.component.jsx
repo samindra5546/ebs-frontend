@@ -28,9 +28,13 @@ const BookingForm = ({ inquiryId, bookingId, listPath }) => {
 
   const [selectedBooking, setSelectedBooking] = useState();
   const [selectedPackage, setSelectedPackage] = useState(); // value from api response, or from booking form input
+
+  const activeMenu = bookingId ? "Booked Package Update:" : "Package Booking";
+  const relatedParentPath = bookingId ? "/booked-booking-update" : null
+
   return (
     <div>
-      <PageTitle motherMenu="Holiday Package" activeMenu="Package Booking" />
+      <PageTitle motherMenu="Holiday Package" activeMenu={activeMenu} path={relatedParentPath} />
 
       <BookingFormHead
         inquiryId={inquiryId}
