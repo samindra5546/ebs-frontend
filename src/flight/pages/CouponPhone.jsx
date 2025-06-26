@@ -6,6 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import PhoneNumberInputController from '../../common/components/FormComponents/PhoneNumberInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -60,15 +61,16 @@ const CouponPhone = () => {
   });
 
   const handleFormSubmit = (data) => {
-    addNumberMutate({ couponId: couponId, phone: data?.phone?.toString() });
+    addNumberMutate({ couponId: couponId, ...data });
   };
 
   const formInputs = [
     {
       name: 'phone',
       required: true,
+      controller: PhoneNumberInputController,
       inputProps: {
-        isPhoneNumber: true
+        countryCodeKey: 'phoneCountryCode'
       }
     }
   ];

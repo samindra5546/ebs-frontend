@@ -54,6 +54,9 @@ const Coupon = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
+      },
+      onError: (response) => {
+        handleOnErrorValidationMessage(response);
       }
     }
   );
