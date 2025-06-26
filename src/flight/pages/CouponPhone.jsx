@@ -26,6 +26,7 @@ const CouponPhone = () => {
   const [show, setShow] = useState(false);
   const { page, size, searchParam } = useUrlPagination();
   const navigate = useNavigate();
+  const encodedSearchParam = encodeURIComponent(searchParam);
 
   //getting all data
   const {
@@ -33,7 +34,7 @@ const CouponPhone = () => {
     isLoading: phoneNumbersLoading,
     refetch
   } = useQuery([
-    `/api/CouponPhone/GetAll?CouponId=${couponId}&Phone=${searchParam}&PageNumber=${page}&PageSize=${size}`
+    `/api/CouponPhone/GetAll?CouponId=${couponId}&Phone=${encodedSearchParam}&PageNumber=${page}&PageSize=${size}`
   ]);
 
   // POST Request
