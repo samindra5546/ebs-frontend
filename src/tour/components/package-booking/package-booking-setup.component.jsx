@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { SupplierSettlement } from '../common/supplier-settlement/supplier-settlement.component';
 import { BookingFormBody } from './booking-form-body.component';
@@ -9,10 +9,17 @@ import { BookingPayment } from './booking-payment.component';
 
 export const PackageBookingSetup = () => {
   const { state, key } = useLocation();
+  const navigate = useNavigate();
+
   const inquiryId = state?.inquiryId;
   const bookingId = state?.bookingId;
   const listPath = state?.path;
-
+  
+  useEffect(() => {
+    if (!inquiryId && !bookingId) {
+      navigate(-1);
+    }
+  }, [inquiryId, bookingId, navigate]);
   return (
     <BookingForm
       key={key}
