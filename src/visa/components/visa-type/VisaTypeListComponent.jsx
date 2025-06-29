@@ -63,6 +63,25 @@ export const VisaTypeListComponent = () => {
     }
   };
 
+  const handleEditAction = (tableInstance) => {
+    setFormValues(tableInstance?.row?.original)
+    setVisaTypeId(tableInstance?.row?.original?.id)
+    // Focusing the input field after a short delay to ensure rendering is done
+    setTimeout(() => {
+      if (inputFormRef.current) {
+        const input = inputFormRef.current;
+        input.focus();
+        // Moving the caret to the end of the input value
+        const length = input.value.length;
+        input.setSelectionRange(length, length);
+      }
+    }, 100);
+    window.scrollTo({
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
+    });
+  }
+
 
   const setFormValues = (data) => {
     setValue('id', data?.id)
@@ -71,11 +90,6 @@ export const VisaTypeListComponent = () => {
     setValue('isActive', data?.isActive);
     // Clear error for 'name' field
     clearErrors('name');
-
-    window.scrollTo({
-      behavior: 'smooth',
-      top: inputFormRef.current?.offsetTop
-    });
   };
 
   // *************************Table Actions************************
@@ -91,12 +105,8 @@ export const VisaTypeListComponent = () => {
       <>
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
-            onCLick={() => {
-              setFormValues(tableInstance?.row?.original)
-              setVisaTypeId(tableInstance?.row?.original?.id)
-            }}
+            onCLick={() => handleEditAction(tableInstance)}
           />
-
           <DeleteAction
             title="Visa Type"
             apiEndpoint={`/visaTypes`}
@@ -182,6 +192,10 @@ export const VisaTypeListComponent = () => {
                   placeholder="Visa Type Name"
                   {...register('name')}
                   id="name"
+                  ref={(e) => {
+                    register('name').ref(e);
+                    inputFormRef.current = e;
+                  }}
                 />
                 {errors && (
                   <p className="text-danger m-0">{errors.name?.message}</p>
