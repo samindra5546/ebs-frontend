@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { SupplierSettlement } from '../common/supplier-settlement/supplier-settlement.component';
 import { BookingFormBody } from './booking-form-body.component';
@@ -9,10 +9,17 @@ import { BookingPayment } from './booking-payment.component';
 
 export const PackageBookingSetup = () => {
   const { state, key } = useLocation();
+  const navigate = useNavigate();
+
   const inquiryId = state?.inquiryId;
   const bookingId = state?.bookingId;
   const listPath = state?.path;
-
+  
+  useEffect(() => {
+    if (!inquiryId && !bookingId) {
+      navigate(-1);
+    }
+  }, [inquiryId, bookingId, navigate]);
   return (
     <BookingForm
       key={key}
@@ -28,9 +35,13 @@ const BookingForm = ({ inquiryId, bookingId, listPath }) => {
 
   const [selectedBooking, setSelectedBooking] = useState();
   const [selectedPackage, setSelectedPackage] = useState(); // value from api response, or from booking form input
+
+  const activeMenu = bookingId ? "Booked Package Update:" : "Package Booking";
+  const relatedParentPath = bookingId ? "/booked-booking-update" : null
+
   return (
     <div>
-      <PageTitle motherMenu="Holiday Package" activeMenu="Package Booking" />
+      <PageTitle motherMenu="Holiday Package" activeMenu={activeMenu} path={relatedParentPath} />
 
       <BookingFormHead
         inquiryId={inquiryId}
@@ -66,7 +77,7 @@ const BookingForm = ({ inquiryId, bookingId, listPath }) => {
             <Tab
               title="Supplier Settlement"
               eventKey="settlement"
-              disabled={fetchedFormData?.totalDue > 0}
+              disabled={fetchedFormData?.paymentStatus !== "Full Payment"}
               mountOnEnter>
               <SupplierSettlement
                 bookingId={bookingId}

@@ -335,41 +335,58 @@ export function getPackageBookingFormSchema() {
         }),
       perChildPrice: yup
         .number()
-        .transform((val, orig) => (orig == '' ? undefined : val))
+        .nullable()
+        .transform((val, orig) => {
+          if (orig === '' || orig === null || orig === undefined) {
+            return null;
+          }
+          return val;
+        })
         .typeError('Invalid Data')
-        .positive('Please input more than zero')
-        // .test(maxGlobalNumberOfDigitsTest)
-        // .test(maxTwoDecimalPointsTest)
+        .min(0, 'Price cannot be negative.')
         .test({
-          name: 'Max global digits test',
+          name: 'max-digits',
           message: 'Must be less than 10000000',
-          test: (value) =>
-            isNumber(value) ? maxGlobalNumberOfDigitsRegex.test(value) : true
+          test: (value) => {
+            if (value === null || value === undefined) return true;
+            return isNumber(value) ? maxGlobalNumberOfDigitsRegex.test(value) : true;
+          }
         })
         .test({
-          name: 'Max global digits test',
+          name: 'max-decimal-places',
           message: 'Must not exceed two fraction digits',
-          test: (value) =>
-            isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+          test: (value) => {
+            if (value === null || value === undefined) return true;
+            return isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true;
+          }
         }),
+
       perInfantPrice: yup
         .number()
-        .transform((val, orig) => (orig == '' ? undefined : val))
+        .nullable()
+        .transform((val, orig) => {
+          if (orig === '' || orig === null || orig === undefined) {
+            return null;
+          }
+          return val;
+        })
         .typeError('Invalid Data')
-        .positive('Please input more than zero')
-        // .test(maxGlobalNumberOfDigitsTest)
-        // .test(maxTwoDecimalPointsTest)
+        .min(0, 'Price cannot be negative.')
         .test({
-          name: 'Max global digits test',
+          name: 'max-digits',
           message: 'Must be less than 10000000',
-          test: (value) =>
-            isNumber(value) ? maxGlobalNumberOfDigitsRegex.test(value) : true
+          test: (value) => {
+            if (value === null || value === undefined) return true;
+            return isNumber(value) ? maxGlobalNumberOfDigitsRegex.test(value) : true;
+          }
         })
         .test({
-          name: 'Max global digits test',
+          name: 'max-decimal-places',
           message: 'Must not exceed two fraction digits',
-          test: (value) =>
-            isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+          test: (value) => {
+            if (value === null || value === undefined) return true;
+            return isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true;
+          }
         }),
 
       // travelers information

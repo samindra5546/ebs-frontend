@@ -1,11 +1,13 @@
-import { HotelBookingPreviewTitle } from './HotelBookingPreviewTitle';
-import { HotelBookingInfo } from './HotelBookingInfo';
+import { HOTEL_BOOKING_STATUS } from '../../../constants/constants';
+import { AdditionalRequest } from './AdditionalRequest';
+import { CancellationPolicy } from './CancellationPolicy';
 import { HotelBookingCustomerInfo } from './HotelBookingCustomerInfo';
 import { HotelBookingDetails } from './HotelBookingDetails';
-import { HotelRoomDetails } from './HotelRoomDetails';
+import { HotelBookingInfo } from './HotelBookingInfo';
+import { HotelBookingPreviewTitle } from './HotelBookingPreviewTitle';
 import { HotelOrderDetails } from './HotelOrderDetails';
 import { HotelPaymentDetailsInfo } from './HotelPaymentDetailsInfo';
-import { CancellationPolicy } from './CancellationPolicy';
+import { HotelRoomDetails } from './HotelRoomDetails';
 
 export function HotelBookingPreview({
   bookingInfo,
@@ -13,10 +15,16 @@ export function HotelBookingPreview({
   hotelInfo,
   roomInfo,
   priceSummaryInfo,
+  additionalRequest,
   paymentDetailsInfo,
   cancellationPolicies,
-  refundAction
+  refundAction,
+  customerNote,
+  bookingPurpose
 }) {
+
+  const isBookingActive = bookingInfo?.bookingStatus !== HOTEL_BOOKING_STATUS.VOID
+
   return (
     <div className="booking-info-list">
       {bookingInfo && (
@@ -51,6 +59,28 @@ export function HotelBookingPreview({
         </div>
       )}
 
+      {additionalRequest && (
+        <div className="booking-info-item">
+          <AdditionalRequest requests={additionalRequest} />
+        </div>
+      )}
+
+      {bookingPurpose && (
+        <div className="booking-info-item">
+          <HotelBookingPreviewTitle>Booking Purpose</HotelBookingPreviewTitle>
+
+          <p className="booking-purpose">{bookingPurpose}</p>
+        </div>
+      )}
+
+      {customerNote && (
+        <div className="booking-info-item">
+          <HotelBookingPreviewTitle>Customer Note</HotelBookingPreviewTitle>
+
+          <p className="customer-note">{customerNote}</p>
+        </div>
+      )}
+
       {priceSummaryInfo && (
         <div className="booking-info-item">
           <HotelBookingPreviewTitle>Order Details</HotelBookingPreviewTitle>
@@ -69,7 +99,7 @@ export function HotelBookingPreview({
         </div>
       )}
 
-      {cancellationPolicies && (
+      {(isBookingActive && cancellationPolicies) && (
         <div className="booking-info-item">
           <CancellationPolicy policies={cancellationPolicies} />
         </div>

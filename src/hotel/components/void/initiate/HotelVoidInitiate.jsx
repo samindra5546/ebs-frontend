@@ -16,6 +16,8 @@ const HotelVoidInitiate = () => {
 
   const [showVoidModal, setShowVoidModal] = useState(false);
 
+  const { voidInitiate, voided } = VOID_ACTION_BUTTONS_LABEL
+
   const {
     data: bookingDetailsData,
     isFetching: isBookingDetailsDataFetching,
@@ -37,7 +39,7 @@ const HotelVoidInitiate = () => {
   return (
     <>
       <PageTitle
-        activeMenu="Hotel Void Initiate"
+        activeMenu="Void Initiation"
         motherMenu="Hotel Reservation List"
         isBack
       />
@@ -55,7 +57,7 @@ const HotelVoidInitiate = () => {
                   className="btn"
                   disabled={disabledAction}
                   onClick={handleOpenVoidModal}>
-                  {VOID_ACTION_BUTTONS_LABEL.voidInitiate}
+                  {disabledAction ? voided : voidInitiate}
                 </button>
               </div>
             }
