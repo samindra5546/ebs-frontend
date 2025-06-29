@@ -643,6 +643,15 @@ const ReservationListAdmin = () => {
       }
     },
     {
+      key: 'followUpRemarks',
+      header: () => <span>Follow Up Remarks</span>,
+      cell: (props) => {
+        const value = props.getValue();
+
+        return <TableCellLargeText cellValue={value} />;
+      }
+    },
+    {
       key: 'id',
       header: () => <span>Action</span>,
       cell: ({ row }) => bookingListAction(row)
