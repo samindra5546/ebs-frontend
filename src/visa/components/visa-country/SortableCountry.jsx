@@ -7,7 +7,7 @@ import {
   EditAction
 } from '../../../shared/components/table/CustomTableActions';
 
-export const SortableCountry = ({ country, refetch }) => {
+export const SortableCountry = ({ country, refetch, serialNo = null }) => {
   const navigate = useNavigate();
 
   const {
@@ -40,6 +40,7 @@ export const SortableCountry = ({ country, refetch }) => {
       // {...attributes}
       // {...listeners}
       className="">
+      {serialNo ? <td className="text-center fw-bolder">{serialNo}</td> : null}
       <td className="text-center" {...attributes} {...listeners}>
         <RxDragHandleHorizontal className="d-block mx-auto fs-2" />
       </td>

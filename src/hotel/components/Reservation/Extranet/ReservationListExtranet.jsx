@@ -1,15 +1,19 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PageTitle from '../../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../../shared/components/table/CustomTable';
+import { HotelBookingCycleModal } from '../../booking-cycle/BookingCycleModal';
 
 import {
   DownloadAction,
   EditAction,
+  FetchAction,
+  FollowUpAction,
   RefundAction,
   ReTrySalesTransactionAction,
   TableCellLargeText,
   ViewAction,
+  ViewBookingCycleAction,
   VoidAction
 } from '../../../../shared/components/table/CustomTableActions';
 
@@ -22,18 +26,18 @@ import {
 import { CancelActionComponent } from './CancelActionComponent';
 import { EmailActionComponent } from './EmailActionComponent';
 
+import { OverlayTrigger, Spinner, Tooltip } from 'react-bootstrap';
+import { toast } from 'react-toastify';
+import copyToClipboard from '../../../../flight/helpers/copyToClipboard';
 import {
   useGetQuery,
   usePostFileMutation,
   usePostMutation
 } from '../../../../shared/api/Mutations';
+import { formatAmount } from '../../../../shared/utils/numberFormat';
 import { formatDateOnly } from '../../../../utilities/dateFormatter';
 import { formatAdultCount } from '../../../../utilities/formatAdultCount';
 import { formatChildCount } from '../../../../utilities/formatChildCount';
-import { ReservationModal } from './ReservationModal';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { HotelBookingDetailsModal } from './HotelBookingDetailsModal';
-import { formatAmount } from '../../../../shared/utils/numberFormat';
 import {
   HOTEL_BOOKING_STATUS,
   HOTEL_BOOKING_STATUS_CLASSES,
@@ -42,7 +46,8 @@ import {
   HOTEL_REFUND_STATUS_CLASSES,
   HOTEL_VOID_ROUTES,
   REFUND_ACTION_BUTTONS_TOOLTIP_LABEL,
-  VOID_ACTION_BUTTONS_TOOLTIP_LABEL
+  VOID_ACTION_BUTTONS_TOOLTIP_LABEL,
+  HOTEL_FOLLOW_UP_ACTION_BUTTONS_LABEL
 } from '../../../constants/constants';
 import {
   showHotelBookingEditAction,
@@ -50,7 +55,9 @@ import {
   showHotelInvoiceDownloadAction,
   showHotelSalesTransactionAction
 } from '../../../utils';
-import copyToClipboard from '../../../../flight/helpers/copyToClipboard';
+import { HotelBookingDetailsModal } from './HotelBookingDetailsModal';
+import { ReservationModal } from './ReservationModal';
+import { FollowUpActionComponent } from './FollowUpActionComponent';
 
 const ReservationListAdmin = () => {
   const [bookingData, setBookingData] = useState(null);
@@ -59,8 +66,14 @@ const ReservationListAdmin = () => {
   const [isDateSelected, setIsDateSelected] = useState(false);
   const [SearchValues, setSearchValues] = useState(null);
   const [selectedBookingId, setSelectedBookingId] = useState(null);
+  const [referenceBookingId, setReferenceBookingId] = useState(null);
+  const [isShowFollowUpModal, setIsShowFollowUpModal] = useState(null);
+
   const [singleReservationDetailsForEdit, setSingleReservationDetailsForEdit] =
     useState(null);
+
+  const [selectedBookingIdForLog, setSelectedBookingIdForLog] = useState(null);
+
   const navigate = useNavigate();
 
   // Mutations
@@ -78,6 +91,13 @@ const ReservationListAdmin = () => {
     });
   };
 
+  // handle follow up action
+  const handleFollowUpAction = (bookingId) => {
+    if (!bookingId) return;
+
+    setIsShowFollowUpModal(bookingId);
+  };
+
   const { data: bookingDetailsData, isFetching: isBookingDetailsDataFetching } =
     useGetQuery(
       ['bookingDetailsData', selectedBookingId],
@@ -86,6 +106,51 @@ const ReservationListAdmin = () => {
         enabled: !!selectedBookingId
       }
     );
+
+  // get hotel reference number by booking id
+  const { isFetching: isHotelReferenceFetching } = useGetQuery(
+    ['hotelReferenceData', referenceBookingId],
+    `/bookings/reference/${referenceBookingId}`,
+    {
+      enabled: !!referenceBookingId,
+      onSuccess: (res) => {
+        if (res?.data?.hotelReference) {
+          const { hotelReference } = res.data;
+
+          // update the booking data with hotel reference
+          setBookingData((prevData) => {
+            if (!prevData) return [];
+
+            return prevData.map((booking) =>
+              booking.id === referenceBookingId
+                ? { ...booking, hotelReference }
+                : booking
+            );
+          });
+        } else {
+          toast.warn(res?.message || 'Could not fetch hotel reference');
+        }
+      },
+      onError: (error) => {
+        toast.error(error?.message || 'Error fetching hotel reference');
+        setReferenceBookingId(null);
+      }
+    }
+  );
+
+  // Handler for fetching hotel reference
+  const handleFetchHotelReference = (bookingId) => {
+    if (!bookingId) return;
+    setReferenceBookingId(bookingId);
+  };
+
+  const handleBookingIdForLog = (id) => {
+    setSelectedBookingIdForLog(id);
+  };
+
+  const handleBookingViewAction = (id) => {
+    setSelectedBookingId(id);
+  };
 
   const bookingListAction = (row) => {
     const {
@@ -108,12 +173,12 @@ const ReservationListAdmin = () => {
       isAccountingPosted
     });
 
-    const showEditAction = showHotelBookingEditAction({ bookingStatus });
+    const showEditAction = showHotelBookingEditAction({ paymentStatus });
 
     return (
       <div className="d-flex gap-1 justify-content-start">
         <ViewAction
-          onCLick={() => setSelectedBookingId(row.original.id)}
+          onCLick={() => handleBookingViewAction(row.original.id)}
           disabled={isBookingDetailsDataFetching}
         />
 
@@ -128,6 +193,7 @@ const ReservationListAdmin = () => {
         {showEditAction && (
           <EditAction
             onCLick={() => handleEditSingleReservationItem(row.original)}
+            label="Purchase Information Details"
           />
         )}
 
@@ -145,6 +211,11 @@ const ReservationListAdmin = () => {
           />
         )}
 
+        <FollowUpAction
+          onCLick={() => handleFollowUpAction(row.original.id)}
+          label={HOTEL_FOLLOW_UP_ACTION_BUTTONS_LABEL.followUp}
+        />
+
         {bookingStatus === HOTEL_BOOKING_STATUS.CANCEL_REQUESTED && (
           <CancelActionComponent data={row.original} />
         )}
@@ -157,6 +228,9 @@ const ReservationListAdmin = () => {
             onRefetch={fetchSearchResults}
           />
         )}
+        <ViewBookingCycleAction
+          onCLick={() => handleBookingIdForLog(row.original.id)}
+        />
       </div>
     );
   };
@@ -255,7 +329,7 @@ const ReservationListAdmin = () => {
                 placement="top"
                 overlay={<Tooltip placement="top">Booking Date</Tooltip>}>
                 <time className="lh-base" dateTime={bookingDate}>
-                  {dateFormatterWithShortMonth(bookingDate)}
+                  {formatDateTimeWithShortMonthYear(bookingDate)}
                 </time>
               </OverlayTrigger>
             )}
@@ -283,11 +357,11 @@ const ReservationListAdmin = () => {
       key: 'hotelReference',
       header: () => <span>Hotel Reference</span>,
       cell: (props) => {
-        const { hotelReference = null } = props.row.original;
+        const { hotelReference = null, id } = props.row.original;
 
         return (
           <>
-            {hotelReference && (
+            {hotelReference ? (
               <div className="d-flex gap-1 align-items-center">
                 <TableCellLargeText cellValue={hotelReference} />
                 <button
@@ -297,6 +371,11 @@ const ReservationListAdmin = () => {
                   <i className="fa-solid fa-copy"></i>
                 </button>
               </div>
+            ) : (
+              <FetchAction
+                onCLick={() => handleFetchHotelReference(id)}
+                disabled={isHotelReferenceFetching && referenceBookingId === id}
+              />
             )}
           </>
         );
@@ -620,6 +699,10 @@ const ReservationListAdmin = () => {
     setSingleReservationDetailsForEdit(null);
   };
 
+  const handleCloseFollowUpModal = () => {
+    setIsShowFollowUpModal(null);
+  };
+
   function onSubmit(values) {
     onSubmitSearch(values);
   }
@@ -717,10 +800,6 @@ const ReservationListAdmin = () => {
     }
   ];
 
-  function handleCloseBookingDetailsModal() {
-    setSelectedBookingId(null);
-  }
-
   return (
     <Fragment>
       <PageTitle
@@ -746,13 +825,44 @@ const ReservationListAdmin = () => {
         />
       )}
 
+      <FollowUpActionComponent
+        handleCloseModal={handleCloseFollowUpModal}
+        bookingId={isShowFollowUpModal}
+      />
+
       {!!selectedBookingId && (
         <HotelBookingDetailsModal
           showBookingDetailsModal={!!selectedBookingId}
-          onCloseBookingDetailsModal={handleCloseBookingDetailsModal}
+          onCloseBookingDetailsModal={() => handleBookingViewAction(null)}
           bookingDetailsData={bookingDetailsData}
           isLoading={isBookingDetailsDataFetching}
         />
+      )}
+
+      {!!selectedBookingIdForLog && (
+        <HotelBookingCycleModal
+          showBookingCycleModal={!!selectedBookingIdForLog}
+          onCloseBookingCycleModal={() => handleBookingIdForLog(null)}
+          bookingId={selectedBookingIdForLog}
+        />
+      )}
+
+      {/* Loading Overlay */}
+      {bookingInvoiceMutateLoading && (
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
+          style={{
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            zIndex: 9999
+          }}>
+          <div className="bg-white p-4 rounded shadow-lg text-center">
+            <Spinner animation="border" variant="primary" className="mb-3" />
+            <div className="fw-bold">Downloading Invoice...</div>
+            <div className="text-muted">
+              Please wait while we prepare your invoice
+            </div>
+          </div>
+        </div>
       )}
     </Fragment>
   );

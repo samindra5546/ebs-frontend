@@ -1,6 +1,7 @@
 import {
   HOTEL_BOOKING_STATUS,
-  HOTEL_PAYMENT_STATUS
+  HOTEL_PAYMENT_STATUS,
+  HOTEL_ADDITIONAL_REQUESTS
 } from './constants/constants';
 
 /**
@@ -79,11 +80,36 @@ export function showHotelEmailAction({ bookingStatus }) {
  * Determines whether the hotel booking edit action should be displayed.
  *
  * @param {Object} params - The parameters object.
- * @param {string} params.bookingStatus - The current status of the hotel booking.
- * @returns {boolean} - Returns `true` if the booking status is not "VOID"; otherwise, returns `false`.
+ * @param {string} params.paymentStatus - The current status of the hotel booking payment.
+ * @returns {boolean} - Returns `true` if the payment status is "SUCCESS", otherwise `false`.
  */
-export function showHotelBookingEditAction({ bookingStatus }) {
-  // Allow edit action only if the booking status is not "VOID"
-  return bookingStatus !== HOTEL_BOOKING_STATUS.VOID;
+export function showHotelBookingEditAction({ paymentStatus }) {
+  return paymentStatus === HOTEL_PAYMENT_STATUS.SUCCESS;
 }
+
+// filter out empty properties for reports
+export const removeEmptyValues = (obj) => {
+  const filteredObj = {};
+  Object.keys(obj).forEach((key) => {
+    if (obj[key] !== null && obj[key] !== undefined && obj[key] !== '') {
+      filteredObj[key] = obj[key];
+    }
+  });
+  return filteredObj;
+};
+
+/**
+ * Finds properties with value `true` and converts their names using HOTEL_ADDITIONAL_REQUESTS mapping.
+ *
+ * @param {Object} obj - The object to process.
+ * @returns {string[]} - An array of readable request names for properties with value `true`.
+ */
+export const extractActiveHotelRequests = (obj) => {
+  if (!obj || typeof obj !== 'object') return [];
+
+  return Object.keys(obj)
+    .filter((key) => obj[key] === true)
+    .map((key) => HOTEL_ADDITIONAL_REQUESTS[key] || key)
+    .filter(Boolean);
+};
 

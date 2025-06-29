@@ -1,14 +1,15 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { useGetQuery } from '../../../../shared/api/Mutations';
-import { BookingDetailsContent } from '../../Reservation/Extranet/HotelBookingDetailsModal';
-import { useState } from 'react';
-import { HotelPendingManualRefundModal } from './HotelPendingManualRefundModal';
 import {
+  HOTEL_BOOKING_STATUS,
   HOTEL_REFUND_STATUS,
   REFUND_ACTION_BUTTONS_LABEL
 } from '../../../constants/constants';
 import { HotelBookingCycle } from '../../booking-cycle/BookingCycle';
+import { BookingDetailsContent } from '../../Reservation/Extranet/HotelBookingDetailsModal';
+import { HotelPendingManualRefundModal } from './HotelPendingManualRefundModal';
 
 const HotelPendingManualRefund = () => {
   const { id } = useParams();
@@ -18,6 +19,7 @@ const HotelPendingManualRefund = () => {
   }
 
   const [showApprovedModal, setShowApprovedModal] = useState(false);
+  const { approve, voidApprove } = REFUND_ACTION_BUTTONS_LABEL
 
   const {
     data: bookingDetailsData,
@@ -38,11 +40,13 @@ const HotelPendingManualRefund = () => {
   const disabledAction =
     bookingDetailsData?.refundStatus === HOTEL_REFUND_STATUS.APPROVED;
 
+  const isVoid = bookingDetailsData?.bookingStatus === HOTEL_BOOKING_STATUS.VOID;
+
   return (
     <>
       <PageTitle
-        activeMenu="Hotel Pending Manual Refund List"
-        motherMenu="Hotel Reservation List"
+        activeMenu="Pending Manual Refund"
+        motherMenu="Revenue Action"
         isBack
       />
 
@@ -59,7 +63,7 @@ const HotelPendingManualRefund = () => {
                   className="btn"
                   disabled={disabledAction}
                   onClick={handleOpenApprovedModal}>
-                  {REFUND_ACTION_BUTTONS_LABEL?.approve}
+                  {isVoid ? voidApprove : approve}
                 </button>
               </div>
             }
@@ -73,6 +77,7 @@ const HotelPendingManualRefund = () => {
           onClose={handleCloseApprovedModal}
           showModal={showApprovedModal}
           refetch={refetch}
+          title={isVoid ? "Void Approval" : "Refund Approval"}
         />
       )}
     </>

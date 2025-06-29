@@ -16,7 +16,10 @@ import Swal from 'sweetalert2';
 import { FilePreviewItem } from '../../../../shared/components/custom-uploader/custom-file-uploader/FilePreviewItem';
 import FormLabel from '../../../../shared/components/FormLabel';
 import CustomFileUploader from '../../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
-import { HOTEL_PAYMENT_STATUS } from '../../../constants/constants';
+import {
+  HOTEL_BOOKING_STATUS,
+  HOTEL_PAYMENT_STATUS
+} from '../../../constants/constants';
 import { useWatch } from 'react-hook-form';
 import Loader from '../../../../flight/components/SharedLayouts/Loader';
 
@@ -32,6 +35,7 @@ export const ReservationModal = ({
   fetchSearchResults
 }) => {
   const bookingId = singleReservationDetailsForEdit?.id;
+  const bookingStatus = singleReservationDetailsForEdit?.bookingStatus;
 
   const {
     handleSubmit: handleSubmitPurchase,
@@ -94,11 +98,21 @@ export const ReservationModal = ({
     ['invoiceTypeOptions'],
     `/supplierSettlements/invoiceTypes`,
     {
-      select: (data) =>
-        data?.map((item) => ({
+      select: (data) => {
+        // Filter options based on bookingStatus
+        const filteredData = data?.filter((item) => {
+          if (bookingStatus === HOTEL_BOOKING_STATUS.CANCELLED) {
+            return item.id === 2;
+          } else {
+            return item.id === 1;
+          }
+        });
+
+        return filteredData?.map((item) => ({
           label: item?.name,
           value: item?.id
-        }))
+        }));
+      }
     }
   );
 
@@ -119,6 +133,7 @@ export const ReservationModal = ({
 
     formData.append('bookingId', bookingId);
     formData.append('purchaseAmount', parseInt(data?.purchaseAmount));
+    formData.append('commissionAmount', parseInt(data?.commissionAmount));
     formData.append('purchaseDocument', data?.purchaseDocument);
     formData.append('invoiceType', watchedInvoiceType);
 
@@ -186,14 +201,14 @@ export const ReservationModal = ({
 
   return (
     <CustomModal
-      title="Update"
+      title="Purchase Information Update"
       showModal={!!singleReservationDetailsForEdit}
       onClose={handleCloseModal}>
       <Container fluid>
         {/* Booking info preview */}
         <div className="booking-info-list mb-4">
           <div className="booking-info-item">
-            <HotelBookingPreviewTitle>Booking Info</HotelBookingPreviewTitle>
+            <HotelBookingPreviewTitle>Booking Summary</HotelBookingPreviewTitle>
             <HotelBookingInfo bookingInfo={bookingInfo} isUpdateMode />
           </div>
         </div>
@@ -240,6 +255,7 @@ export const ReservationModal = ({
                     handleChange={(e, handler) => {
                       // Reset other dependent fields
                       setPurchaseFormValue('purchaseAmount', null);
+                      setPurchaseFormValue('commissionAmount', null);
                       setPurchaseFormValue('purchaseDocument', null);
 
                       // This handles setting 'invoiceType'
@@ -248,7 +264,6 @@ export const ReservationModal = ({
                     inlineLabel={false}
                     hideLabel
                     placeholder="Select invoice type"
-                    isClearable
                   />
                 </div>
               </div>
@@ -270,15 +285,39 @@ export const ReservationModal = ({
                           control={controlPurchase}
                           inlineLabel={false}
                           hideLabel
-                          placeholder="Write Purchase Amount"
+                          placeholder="Enter Purchase Amount"
                         />
                       ) : (
                         <p className="form-control-plaintext">
-                          {reservationDetailsData.amount}
+                          {reservationDetailsData?.amount}
                         </p>
                       )}
                     </div>
                   </div>
+
+                  <div className="form-group mb-3 row">
+                    <div className="col-lg-4">
+                      <FormLabel title="Commission Amount" required />
+                    </div>
+                    <div className="col-lg-4">
+                      {isReservationNotFound ? (
+                        <CustomInput
+                          name="commissionAmount"
+                          type="number"
+                          isNumberLeftAlign
+                          control={controlPurchase}
+                          inlineLabel={false}
+                          hideLabel
+                          placeholder="Enter Commission Amount"
+                        />
+                      ) : (
+                        <p className="form-control-plaintext">
+                          {reservationDetailsData?.commissionAmount}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
                   <div className="form-group mb-3 row">
                     <div className="col-lg-4">
                       <FormLabel title="Purchase Document" required />

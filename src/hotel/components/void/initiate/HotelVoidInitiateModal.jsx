@@ -34,7 +34,7 @@ export const HotelVoidInitiateModal = ({ showModal, onClose, id, refetch }) => {
   };
 
   return (
-    <CustomModal title="Initiate Void" showModal={showModal} onClose={onClose}>
+    <CustomModal title="Void Remarks" showModal={showModal} onClose={onClose}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <CustomInput
           label="Remarks"
@@ -42,6 +42,7 @@ export const HotelVoidInitiateModal = ({ showModal, onClose, id, refetch }) => {
           name="remarks"
           isMultiline
           isRequired
+          position="2/10"
         />
 
         <div className="mt-3 mb-5">
@@ -49,7 +50,7 @@ export const HotelVoidInitiateModal = ({ showModal, onClose, id, refetch }) => {
             <div className="form-group p-0">
               <div className="col-lg-12 p-0 text-end">
                 <button type="submit" className="btn btn-primary me-3">
-                  Save
+                  Initiate Void
                 </button>
                 <button
                   type="button"
