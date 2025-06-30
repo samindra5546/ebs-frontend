@@ -6,6 +6,7 @@ import CustomModal from '../../../../shared/components/CustomModal';
 //import useHookForm from '../../../../shared/hooks/useHookForm';
 //import { schema } from './ReservationValidation';
 import { usePostMutation } from '../../../../shared/api/Mutations';
+import { HOTEL_EMAIL_RESEND } from '../../../constants/constants';
 
 export const EmailActionComponent = ({ data }) => {
   const {
@@ -41,12 +42,13 @@ export const EmailActionComponent = ({ data }) => {
     setShowModal(false);
   };
 
-  const onSubmitModal = (isApprove) => {
-    const data = {
-      emailType: isApprove
+  const onSubmitModal = (emailType) => {
+    const payload = {
+      emailType: emailType,
+      refundStatus: data?.currentRefundStatus
     };
-    const updatePayload = { ...data };
-    PostCancelMutation(updatePayload);
+
+    PostCancelMutation(payload);
   };
 
   return (
@@ -86,7 +88,7 @@ export const EmailActionComponent = ({ data }) => {
                 {/* {isCustomerEmailFailed == true && ( */}
                 <Button
                   style={{}}
-                  onClick={() => onSubmitModal('1')}
+                  onClick={() => onSubmitModal(HOTEL_EMAIL_RESEND.customer)}
                   variant="secondary"
                   type="button">
                   Resend Customer Email
@@ -96,7 +98,7 @@ export const EmailActionComponent = ({ data }) => {
                 {/* {isSupplierEmailFailed == true && ( */}
                 <Button
                   style={{}}
-                  onClick={() => onSubmitModal('2')}
+                  onClick={() => onSubmitModal(HOTEL_EMAIL_RESEND.supplier)}
                   variant="secondary"
                   type="button">
                   Resend Supplier Email
