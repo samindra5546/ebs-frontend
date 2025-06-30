@@ -157,12 +157,9 @@ const City = () => {
     .shape({
       name: yup
         .string()
+        .trim()
         .required('City Name is required')
-        .max(200, 'City Name should not be more than 200 characters')
-        .matches(
-          /^[a-zA-Z\s]+$/,
-          'City Name should not contain special characters or numbers'
-        ),
+        .max(500, 'City Name should not be more than 500 characters'),
       countryId: validateNumber().required('Country is required')
     })
     .required();
