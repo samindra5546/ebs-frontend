@@ -1,36 +1,28 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import {
   Accordion,
   AccordionBody,
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import GeneralFilters from './FilterComponents/GeneralFilters';
-import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
-import { API } from '../../api/endpoints';
-import useGET from '../../hooks/use-get.hook';
-import { postingKeyTypes } from '../../utils/constants';
-import formatDate from '../../utils/formatDate';
-import CommonTooltip from '../../components/common/CommonTooltip';
+import GeneralFilters from '../FilterComponents/GeneralFilters';
+import { getFormattedFileName, isEmptyObject } from '../../../utils/commonFunc';
+import { API } from '../../../api/endpoints';
+import useGET from '../../../hooks/use-get.hook';
+import formatDate from '../../../utils/formatDate';
+import CommonTooltip from '../../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
-import usePost from '../../hooks/use-post.hook';
-import CommonTable from '../../components/common/CommonTable';
-import amountFormatter from '../../utils/other-text';
-import formatTransaction from './transactionHelper';
+import usePost from '../../../hooks/use-post.hook';
+import CommonTable from '../../../components/common/CommonTable';
+import amountFormatter from '../../../utils/other-text';
+import formatTransaction from '../transactionHelper';
 import { FaList } from 'react-icons/fa';
-import { createDocDef } from '../../utilities/pdfBaseConfiguration';
-import { vfs_fonts } from '../../utilities/vfs_fonts';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '../../../utilities/vfs_fonts';
+import { dateFormatter } from '../../../../utilities/dateFormatter';
 
-const SupplierWiseSummaryReport = () => {
-  const {
-    report: { SUP_SUM_REP },
-    accPayable: { TITLE_TEXT }
-  } = BREADCRUMB_TEXT;
-
+const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const hostFilterParams = location.state?.hostFilterParams;
@@ -48,8 +40,6 @@ const SupplierWiseSummaryReport = () => {
   const [size, setSize] = useState(20);
   const [params, setParams] = useState({});
 
-  const titleText = 'Suppler Wise Summary Report';
-
   const handleAccordion0Toggle = () => {
     if (dataLoading) return;
     setIsAccordion0Open(!isAccordion0Open);
@@ -60,18 +50,78 @@ const SupplierWiseSummaryReport = () => {
     setIsAccordion1Open(!isAccordion1Open);
   };
 
-  const { data: SuppliersList } = useGET(API.SUPPLIER_DD);
-  const SuppliersDropDown = useMemo(() => {
+  const generalType = {
+    1: {
+      dropDownListEndPoint: API.SUPPLIER_DD,
+      forwardPath: '/supplier-ledger',
+      tableLabel: 'Supplier Name & Code',
+      filterSelectionLabel: 'Suppliers'
+    },
+    2: {
+      dropDownListEndPoint: API.CUSTOMER_DD,
+      forwardPath: '/customer-ledger',
+      tableLabel: 'Customer Name & Code',
+      filterSelectionLabel: 'Customers'
+    },
+    3: {
+      dropDownListEndPoint: API.DROPDOWN_ACCOUNT,
+      forwardPath: '/bank-ledger',
+      tableLabel: 'Account Name',
+      filterSelectionLabel: 'Account'
+    }
+  };
+
+  const tableColumns = [
+    { label: 'Account Number', key: 'accountNumber', value: '' },
+    {
+      label: generalType?.[postingKeyType]?.tableLabel,
+      key: 'accountName',
+      render: (val, row) => <span>{`${val} (${row?.code})`}</span>
+    },
+    {
+      label: 'Opening Balance',
+      key: 'openingBalance',
+      value: '',
+      className: 'text-end',
+      render: (value, row) => formatTransaction(row?.accTypeId, value).amount
+    },
+    {
+      label: 'Dr. Amount',
+      key: 'drAmount',
+      value: '',
+      className: 'text-end',
+      render: (value) => amountFormatter(value)
+    },
+    {
+      label: 'Cr. Amount',
+      key: 'crAmount',
+      value: '',
+      className: 'text-end',
+      render: (value) => amountFormatter(value)
+    },
+    {
+      label: 'Closing Balance',
+      key: 'closingBalance',
+      value: '',
+      className: 'text-end',
+      render: (value, row) => formatTransaction(row?.accTypeId, value).amount
+    }
+  ];
+
+  const { data: GeneralTypeListRawData } = useGET(
+    generalType?.[postingKeyType]?.dropDownListEndPoint
+  );
+  const GeneralTypeDropDown = useMemo(() => {
     return (
-      SuppliersList?.data?.map((item) => ({
+      GeneralTypeListRawData?.data?.map((item) => ({
         label: `${item?.name} (${item?.code})`,
         value: item?.id
       })) ?? []
     );
-  }, [SuppliersList]);
+  }, [GeneralTypeListRawData]);
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Vendor}`
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyType}`
   );
   const TransactionTypeDropDown = useMemo(() => {
     return (
@@ -104,8 +154,8 @@ const SupplierWiseSummaryReport = () => {
         {
           type: 'searchableMultiselectDropdown',
           name: 'accountIds',
-          label: 'Suppliers',
-          options: SuppliersDropDown,
+          label: generalType?.[postingKeyType]?.filterSelectionLabel,
+          options: GeneralTypeDropDown,
           required: true,
           floatingLabel: true
         }
@@ -150,13 +200,17 @@ const SupplierWiseSummaryReport = () => {
   };
 
   const { mutate: filterPageWith, isLoading: dataLoading } = usePost(
-    API.SupplierWiseSummary,
+    API.IndicatorWiseBalance,
     onSuccess
   );
 
   useEffect(() => {
     if (!isEmptyObject(params)) filterPageWith(params);
   }, [params]);
+
+  useEffect(() => {
+    if (!isEmptyObject(hostFilterParams)) setParams(hostFilterParams);
+  }, [hostFilterParams]);
 
   const setQuery = (searchParam) => {
     const {
@@ -173,7 +227,7 @@ const SupplierWiseSummaryReport = () => {
       indicatorId: Number(indicatorId),
       pageSize: 20,
       pageNumber: 1,
-      reconGlFor: postingKeyTypes.Vendor
+      reconGLFor: postingKeyType
     };
 
     setPage(1);
@@ -196,13 +250,20 @@ const SupplierWiseSummaryReport = () => {
       supplierId: item?.accountId,
       supplierName: item?.accountName,
       supplierNumber: item?.accountNumber,
+
+      accountNumber: item?.accountNumber,
+
+      customerId: item?.accountId,
+      customerName: item?.accountName,
+      customerNumber: item?.accountNumber,
+
       documentTypeIds: [],
       indicatorIds: [params?.indicatorId],
       fromDate: params?.fromDate,
       toDate: params?.toDate
     };
 
-    navigate('/supplier-ledger', {
+    navigate(generalType?.[postingKeyType]?.forwardPath, {
       state: {
         filteringParams: formData,
         hostFilterParams: params,
@@ -303,7 +364,7 @@ const SupplierWiseSummaryReport = () => {
             body: [
               [
                 {
-                  text: 'Supplier Wise Summary Report',
+                  text: titleText,
                   colSpan: 5,
                   alignment: 'center',
                   style: 'header'
@@ -362,7 +423,7 @@ const SupplierWiseSummaryReport = () => {
         }
       ]
     },
-    SUP_SUM_REP
+    titleText
   );
 
   const printPDF = (content, fileName) => {
@@ -394,122 +455,77 @@ const SupplierWiseSummaryReport = () => {
   };
 
   return (
-    <>
-      <PageTitle
-        activeMenu={SUP_SUM_REP}
-        motherMenu={TITLE_TEXT}
-        pageContent={SUP_SUM_REP}
-      />
-
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card p-2 mb-3">
-            <Accordion activeKey={isAccordion0Open ? '0' : null}>
-              <AccordionItem eventKey="0">
-                <AccordionHeader onClick={handleAccordion0Toggle}>
-                  <span className="fs-5 fw-bold">{titleText} Filters</span>
-                </AccordionHeader>
-                <AccordionBody>
-                  <GeneralFilters
-                    sections={filterSection}
-                    setFields={setQuery}
-                    {...(!isEmptyObject(hostFilterParams) && {
-                      filteringParams: {
-                        ...hostFilterParams
-                        // tillDate: hostFilterParams?.toDate || ''
-                      }
-                    })}
-                  />
-                </AccordionBody>
-              </AccordionItem>
-            </Accordion>
-          </div>
-        </div>
-        <div className="col-lg-12">
-          <div className="card p-2 mb-3">
-            <Accordion activeKey={isAccordion1Open ? '0' : null}>
-              <AccordionItem eventKey="0">
-                <AccordionHeader onClick={handleAccordion1Toggle}>
-                  <span className="fs-5 fw-bold">{titleText} Report</span>
-                </AccordionHeader>
-                <AccordionBody>
-                  <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
-                    {!isEmptyObject(params) && (
-                      <CommonTooltip text={'PDF'}>
-                        <button
-                          onClick={() => {
-                            printPDF(docDef, titleText);
-                          }}
-                          className={`btn btn-success shadow sharp me-1`}
-                          disabled={dataLoading}>
-                          <BsFiletypePdf className="fs-3" />
-                        </button>
-                      </CommonTooltip>
-                    )}
-                  </div>
-                  <div className="card">
-                    <CommonTable
-                      headings={tableColumns}
-                      data={tableRows}
-                      isLoading={dataLoading}
-                      actionIcons={actionIcons}
-                      page={page}
-                      setPage={handlePageChange}
-                      size={size}
-                      setSize={handlePageSizeChange}
-                      showTopRow={renderSummaryRowForTable(
-                        'Grand Total',
-                        'grandTotalBalance'
-                      )}>
-                      {renderSummaryRowForTable('Sub Total', 'pageWiseBalance')}
-                    </CommonTable>
-                  </div>
-                </AccordionBody>
-              </AccordionItem>
-            </Accordion>
-          </div>
+    <div className="row">
+      <div className="col-lg-12">
+        <div className="card p-2 mb-3">
+          <Accordion activeKey={isAccordion0Open ? '0' : null}>
+            <AccordionItem eventKey="0">
+              <AccordionHeader onClick={handleAccordion0Toggle}>
+                <span className="fs-5 fw-bold">{titleText} Filters</span>
+              </AccordionHeader>
+              <AccordionBody>
+                <GeneralFilters
+                  sections={filterSection}
+                  setFields={setQuery}
+                  {...(!isEmptyObject(hostFilterParams) && {
+                    filteringParams: {
+                      ...hostFilterParams
+                      // tillDate: hostFilterParams?.toDate || ''
+                    }
+                  })}
+                />
+              </AccordionBody>
+            </AccordionItem>
+          </Accordion>
         </div>
       </div>
-    </>
+      <div className="col-lg-12">
+        <div className="card p-2 mb-3">
+          <Accordion activeKey={isAccordion1Open ? '0' : null}>
+            <AccordionItem eventKey="0">
+              <AccordionHeader onClick={handleAccordion1Toggle}>
+                <span className="fs-5 fw-bold">{titleText}</span>
+              </AccordionHeader>
+              <AccordionBody>
+                <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
+                  {!isEmptyObject(params) && (
+                    <CommonTooltip text={'PDF'}>
+                      <button
+                        onClick={() => {
+                          printPDF(docDef, titleText);
+                        }}
+                        className={`btn btn-success shadow sharp me-1`}
+                        disabled={dataLoading}>
+                        <BsFiletypePdf className="fs-3" />
+                      </button>
+                    </CommonTooltip>
+                  )}
+                </div>
+                <div className="card">
+                  <CommonTable
+                    headings={tableColumns}
+                    data={tableRows}
+                    isLoading={dataLoading}
+                    actionIcons={actionIcons}
+                    page={page}
+                    setPage={handlePageChange}
+                    size={size}
+                    setSize={handlePageSizeChange}
+                    showTopRow={renderSummaryRowForTable(
+                      'Grand Total',
+                      'grandTotalBalance'
+                    )}>
+                    {renderSummaryRowForTable('Sub Total', 'pageWiseBalance')}
+                  </CommonTable>
+                </div>
+              </AccordionBody>
+            </AccordionItem>
+          </Accordion>
+        </div>
+      </div>
+    </div>
   );
 };
 
-export default SupplierWiseSummaryReport;
-
-const tableColumns = [
-  { label: 'Account Number', key: 'accountNumber', value: '' },
-  {
-    label: 'Supplier Name & Code',
-    key: 'accountName',
-    render: (val, row) => <span>{`${val} (${row?.code})`}</span>
-  },
-  {
-    label: 'Opening Balance',
-    key: 'openingBalance',
-    value: '',
-    className: 'text-end',
-    render: (value, row) => formatTransaction(row?.accTypeId, value).amount
-  },
-  {
-    label: 'Dr. Amount',
-    key: 'drAmount',
-    value: '',
-    className: 'text-end',
-    render: (value) => amountFormatter(value)
-  },
-  {
-    label: 'Cr. Amount',
-    key: 'crAmount',
-    value: '',
-    className: 'text-end',
-    render: (value) => amountFormatter(value)
-  },
-  {
-    label: 'Closing Balance',
-    key: 'closingBalance',
-    value: '',
-    className: 'text-end',
-    render: (value, row) => formatTransaction(row?.accTypeId, value).amount
-  }
-];
+export default GeneralReportDetails;
 

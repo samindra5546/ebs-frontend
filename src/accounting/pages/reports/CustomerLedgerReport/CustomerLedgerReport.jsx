@@ -29,6 +29,7 @@ const CustomerLedgerReport = () => {
   const location = useLocation();
   const filteringParams = location.state?.filteringParams;
   const hostFilterParams = location.state?.hostFilterParams;
+  const goBackRoute = location.state?.goBackRoute || null;
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -182,9 +183,9 @@ const CustomerLedgerReport = () => {
         motherMenu={TITLE_TEXT}
         pageContent={CUST_LEDGER_TXT}
         {...(!isEmptyObject(hostFilterParams) && {
-          isBack: true,
+          isBack: !!goBackRoute,
           isBackCallback: () =>
-            navigate('/customer-wise-balance', {
+            navigate(goBackRoute, {
               state: {
                 hostFilterParams
               }

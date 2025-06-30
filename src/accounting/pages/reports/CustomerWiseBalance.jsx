@@ -171,7 +171,8 @@ const CustomerWiseBalance = () => {
     navigate('/customer-ledger', {
       state: {
         filteringParams: formData,
-        hostFilterParams: params
+        hostFilterParams: params,
+        goBackRoute: location.pathname
       }
     });
   };
