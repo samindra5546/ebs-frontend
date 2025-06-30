@@ -60,7 +60,7 @@ export const BREADCRUMB_TEXT = {
     GEN_MENU_LIST: 'Table List',
 
     GEN_FUNC_MENU: 'Generic Function',
-    GEN_MENU_FUNC_LIST: 'Function List',
+    GEN_MENU_FUNC_LIST: 'Function List'
   },
 
   // ota integration
@@ -120,6 +120,7 @@ export const BREADCRUMB_TEXT = {
     TRAILBALANCE_PREVIEW_TXT: 'Trial Balance Report Preview',
 
     CUST_LEDGER_TXT: 'Customer Ledger Report',
+    CUST_SUM_REP: 'Customer Wise Summary Report',
     CUST_LEDGER_FILTER_TXT: 'Customer Ledger Report Filters',
     CUST_LEDGER_PREVIEW_TXT: 'Customer Ledger Report Preview',
 
@@ -129,6 +130,7 @@ export const BREADCRUMB_TEXT = {
     SUP_LEDGER_PREVIEW_TXT: 'Supplier Ledger Report Preview',
 
     BANK_LEDGER_TXT: 'Bank Ledger Report',
+    BANK_ACC_SUM_REP: 'Bank Account Wise Summary Report',
     BANK_LEDGER_FILTER_TXT: 'Bank Ledger Report Filters',
     BANK_LEDGER_PREVIEW_TXT: 'Bank Ledger Report Preview',
 

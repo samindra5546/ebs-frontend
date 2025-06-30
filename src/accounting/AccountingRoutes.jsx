@@ -213,11 +213,14 @@ const ReportBuilder = lazy(() => import('./components/reports/ReportBuilder'));
 const CustomerWiseBalance = lazy(
   () => import('./pages/reports/CustomerWiseBalance')
 );
+const CustomerWiseSummaryReport = lazy(
+  () => import('./pages/reports/SummaryReport/CustomerWiseSummaryReport')
+);
 const SupplierWiseBalance = lazy(
   () => import('./pages/reports/SupplierWiseBalance')
 );
 const SupplierWiseSummaryReport = lazy(
-  () => import('./pages/reports/SupplierWiseSummaryReport')
+  () => import('./pages/reports/SummaryReport/SupplierWiseSummaryReport')
 );
 
 //#endregion
@@ -286,6 +289,9 @@ const BankAccountModify = lazy(
 const ChequeQueue = lazy(() => import('./pages/chequeManagement/ChequeQueue'));
 const BankLedgerReport = lazy(
   () => import('./pages/reports/BankLedgerReport/BankLedgerReport')
+);
+const AccountWiseSummaryReport = lazy(
+  () => import('./pages/reports/SummaryReport/AccountWiseSummaryReport')
 );
 //#endregion
 
@@ -567,6 +573,10 @@ const AccountingRoutes = [
     path: 'customer-wise-balance',
     element: <CustomerWiseBalance />
   },
+  {
+    path: 'customer-wise-summary-report',
+    element: <CustomerWiseSummaryReport />
+  },
   //#endregion
 
   /**
@@ -715,6 +725,10 @@ const AccountingRoutes = [
   {
     path: 'bank-ledger',
     element: <BankLedgerReport />
+  },
+  {
+    path: 'bank-account-wise-summary-report',
+    element: <AccountWiseSummaryReport />
   },
   {
     path: 'gateway-bank-account-map',
