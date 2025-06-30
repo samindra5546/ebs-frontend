@@ -44,8 +44,7 @@ export const EmailActionComponent = ({ data }) => {
 
   const onSubmitModal = (emailType) => {
     const payload = {
-      emailType: emailType,
-      refundStatus: data?.currentRefundStatus
+      emailType: emailType
     };
 
     PostCancelMutation(payload);
