@@ -1,4 +1,5 @@
 import { lazy } from '@loadable/component';
+import City from './pages/City.jsx';
 import PowerBI from './pages/PowerBI.jsx';
 
 /**
@@ -118,6 +119,10 @@ const AdminPanelRoutes = [
   {
     path: 'country',
     element: <Country />
+  },
+  {
+    path: 'city',
+    element: <City />
   },
   {
     path: 'push-notification',
