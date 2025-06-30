@@ -19,6 +19,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import usePost from '../../hooks/use-post.hook';
 import CommonTable from '../../components/common/CommonTable';
 import amountFormatter from '../../utils/other-text';
+import formatTransaction from './transactionHelper';
 import { FaList } from 'react-icons/fa';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
@@ -36,6 +37,12 @@ const SupplierWiseSummaryReport = () => {
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+  const [tableRows, setTableRows] = useState({
+    totalPages: 1,
+    grandTotalBalance: [],
+    pageWiseBalance: [],
+    data: []
+  });
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
@@ -131,120 +138,27 @@ const SupplierWiseSummaryReport = () => {
   ];
 
   const onSuccess = (message, data) => {
-    console.log(message);
-    console.log(data);
-
-    // const apiData = data?.data;
-    // fromDate.current = data?.data?.fromDate || '';
-
-    // //------------------------------ Creating columns ------------------------------
-    // const fixedColumns = [
-    //   { label: 'Supplier Number', key: 'supplierNumber', value: '' },
-    //   { label: 'Supplier Name', key: 'supplierName', value: '' },
-    //   { label: 'Agency Code', key: 'agencyCode', value: '' }
-    // ];
-
-    // const filteredGrandTotal =
-    //   apiData?.grandTotalBalance?.filter(
-    //     (item) =>
-    //       params?.indicatorIds?.find((id) => id === item?.glIndicatorId) ||
-    //       item?.indicator?.toLowerCase()?.startsWith('total')
-    //   ) || [];
-
-    // const getKeyForIndicator = (item) =>
-    //   item?.glIndicatorId > 0
-    //     ? item?.isSpGl
-    //       ? `${item?.indicator}Balance`
-    //       : 'balance'
-    //     : 'totalBalance';
-
-    // const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
-
-    // const createColumn = (item) => ({
-    //   label:
-    //     item?.glIndicatorId > 0
-    //       ? item?.isSpGl
-    //         ? getLabelByCode(item?.indicator)
-    //         : 'Balance'
-    //       : 'Total',
-    //   key: getKeyForIndicator(item),
-    //   value: item?.balance,
-    //   className: 'text-end',
-    //   render: (value, row) => (
-    //     <HoverButton value={value} row={row} item={item} />
-    //   )
-    // });
-
-    // const sortedDynamicColumns = filteredGrandTotal
-    //   .map(createColumn)
-    //   .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
-
-    // setTableColumn([...fixedColumns, ...sortedDynamicColumns]);
-
-    // //------------------------------ Page total calculation ------------------------------
-    // const pageWiseMap = new Map(
-    //   apiData?.pageWiseBalance?.map((item) => [
-    //     getKeyForIndicator(item),
-    //     item?.balance
-    //   ]) || []
-    // );
-
-    // const sortedPageTotal = grandTotalKeys
-    //   .map((key) => ({
-    //     label:
-    //       key === 'balance'
-    //         ? 'Balance'
-    //         : key === 'totalBalance'
-    //           ? 'Total'
-    //           : `SPGL ${key.replace('Balance', '')} Balance`,
-    //     key,
-    //     value: pageWiseMap.get(key) || '',
-    //     className: 'text-end'
-    //   }))
-    //   .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
-
-    // setPageTotal(sortedPageTotal);
-
-    // //------------------------------ Creating rows ------------------------------
-    // const dynamicRows =
-    //   apiData?.accountWiseBalanceDetails?.map((item) => {
-    //     const temp = {
-    //       ...item,
-    //       supplierNumber: item?.accountNumber,
-    //       supplierName: item?.accountName,
-    //       agencyCode: item?.code
-    //     };
-
-    //     if (item?.indicatorWiseBalances?.length > 0) {
-    //       item?.indicatorWiseBalances?.forEach((itemBalance) => {
-    //         const balanceValue = displayAmount(itemBalance?.balance);
-    //         temp[getKeyForIndicator(itemBalance)] = balanceValue;
-    //       });
-    //     }
-    //     return temp;
-    //   }) || [];
-
-    // setTableRows({
-    //   data: dynamicRows,
-    //   totalPages: data?.totalPages || 1
-    // });
+    setTableRows({
+      grandTotalBalance: data?.data?.grandTotalBalance || [],
+      pageWiseBalance: data?.data?.pageWiseBalance || [],
+      data: data?.data?.accountWiseBalanceDetails || [],
+      totalPages: data?.totalPages || 1
+    });
 
     setIsAccordion0Open(false);
     setIsAccordion1Open(true);
   };
 
   const { mutate: filterPageWith, isLoading: dataLoading } = usePost(
-    API.GetSupplierWiseBalance,
+    API.SupplierWiseSummary,
     onSuccess
   );
 
   useEffect(() => {
-    // if (!isEmptyObject(params)) filterPageWith(params);
-    console.log(params);
+    if (!isEmptyObject(params)) filterPageWith(params);
   }, [params]);
 
   const setQuery = (searchParam) => {
-    console.log(searchParam);
     const {
       fromDate = '',
       toDate = '',
@@ -258,7 +172,8 @@ const SupplierWiseSummaryReport = () => {
       accountIds: accountIds?.map((item) => item.value),
       indicatorId: Number(indicatorId),
       pageSize: 20,
-      pageNumber: 1
+      pageNumber: 1,
+      reconGlFor: postingKeyTypes.Vendor
     };
 
     setPage(1);
@@ -320,27 +235,29 @@ const SupplierWiseSummaryReport = () => {
     border: [false, false, false, false]
   }));
 
-  const tableRows = sampleData.data.data.accountWiseBalanceDetails?.map(
-    ({
-      accountNumber,
-      accountName,
-      code,
+  const tablePDFRows = tableRows.data?.map((row) => {
+    const {
+      accountNumber = '',
+      accountName = '',
+      code = '',
       openingBalance,
       drAmount,
       crAmount,
-      closingBalance
-    }) => {
-      return {
-        accountNumber: accountNumber || '',
-        accountName: `${accountName} (${code})` || '',
+      closingBalance,
+      accTypeId = null
+    } = row;
 
-        drAmount: amountFormatter(drAmount) || '',
-        crAmount: amountFormatter(crAmount) || '',
-        closingBalance: amountFormatter(closingBalance) || '',
-        openingBalance: amountFormatter(openingBalance) || ''
-      };
-    }
-  );
+    const format = (value) => formatTransaction(accTypeId, value).amount || '';
+
+    return {
+      accountNumber,
+      accountName: `${accountName} (${code})`,
+      drAmount: amountFormatter(drAmount),
+      crAmount: amountFormatter(crAmount),
+      closingBalance: format(closingBalance),
+      openingBalance: format(openingBalance)
+    };
+  });
 
   const renderSummaryRow = (label, dataKey) => [
     {
@@ -351,7 +268,13 @@ const SupplierWiseSummaryReport = () => {
     },
     {},
     ...tableColumns.slice(2).map(({ key }) => ({
-      text: amountFormatter(sampleData.data.data[dataKey][key]),
+      text:
+        key === 'openingBalance' || key === 'closingBalance'
+          ? formatTransaction(
+              tableRows[dataKey]?.accTypeId,
+              tableRows[dataKey][key]
+            ).amount
+          : amountFormatter(tableRows[dataKey][key]),
       alignment: 'right',
       bold: true
     }))
@@ -359,7 +282,7 @@ const SupplierWiseSummaryReport = () => {
 
   const tableBody = [
     pdfTableColumns,
-    ...tableRows.map((item) =>
+    ...tablePDFRows?.map((item) =>
       tableColumns.map(({ key }, index) => ({
         text: item[key] ?? '',
         alignment: index < 2 ? '' : 'right'
@@ -429,7 +352,7 @@ const SupplierWiseSummaryReport = () => {
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: [80, 100, '*', '*', '*', '*'],
+            widths: [80, 120, '*', '*', '*', '*'],
             body: tableBody
           },
           layout: {
@@ -449,7 +372,8 @@ const SupplierWiseSummaryReport = () => {
   };
 
   const renderSummaryRowForTable = (label, dataKey) => {
-    const balance = sampleData.data.data[dataKey];
+    const balance = tableRows[dataKey];
+
     if (!balance || Object.keys(balance).length === 0) return null;
 
     return (
@@ -459,7 +383,9 @@ const SupplierWiseSummaryReport = () => {
         </td>
         {tableColumns.slice(2, 6).map(({ key }) => (
           <td key={key} className="text-end" style={{ background: '#d9d9d9' }}>
-            {amountFormatter(balance[key])}
+            {key === 'openingBalance' || key === 'closingBalance'
+              ? formatTransaction(balance?.accTypeId, balance[key]).amount
+              : amountFormatter(balance[key])}
           </td>
         ))}
         <td className="text-end" style={{ background: '#d9d9d9' }}></td>
@@ -524,7 +450,7 @@ const SupplierWiseSummaryReport = () => {
                   <div className="card">
                     <CommonTable
                       headings={tableColumns}
-                      data={sampleData.data.data.accountWiseBalanceDetails}
+                      data={tableRows}
                       isLoading={dataLoading}
                       actionIcons={actionIcons}
                       page={page}
@@ -562,7 +488,7 @@ const tableColumns = [
     key: 'openingBalance',
     value: '',
     className: 'text-end',
-    render: (value) => amountFormatter(value)
+    render: (value, row) => formatTransaction(row?.accTypeId, value).amount
   },
   {
     label: 'Dr. Amount',
@@ -583,363 +509,7 @@ const tableColumns = [
     key: 'closingBalance',
     value: '',
     className: 'text-end',
-    render: (value) => amountFormatter(value)
+    render: (value, row) => formatTransaction(row?.accTypeId, value).amount
   }
 ];
-
-const sampleData = {
-  message: null,
-  data: {
-    totalRecords: 240,
-    currentPageNumber: 1,
-    pageSize: 20,
-    totalPages: 12,
-    hasNextPage: true,
-    hasPreviousPage: false,
-    data: {
-      grandTotalBalance: {
-        accountId: null,
-        accountNumber: '',
-        accountName: '',
-        code: '',
-        openingBalance: 100222555,
-        drAmount: 15464465,
-        crAmount: 15665464,
-        closingBalance: 1616161816
-      },
-      pageWiseBalance: {
-        accountId: null,
-        accountNumber: '',
-        accountName: '',
-        code: '',
-        openingBalance: '',
-        drAmount: 5737,
-        crAmount: 73737,
-        closingBalance: 88949
-      },
-      accountWiseBalanceDetails: [
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: ''
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: null
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 252525252525,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 0,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: '44',
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        },
-        {
-          accountId: 315,
-          accountNumber: '100065',
-          accountName: 'Motherland',
-          code: '11',
-          openingBalance: 212,
-          drAmount: 44,
-          crAmount: 141414,
-          closingBalance: 1341414124
-        }
-      ]
-    }
-  }
-};
 
