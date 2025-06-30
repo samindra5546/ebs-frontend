@@ -29,6 +29,7 @@ const SupplierLedgerReport = () => {
   const location = useLocation();
   const filteringParams = location.state?.filteringParams;
   const hostFilterParams = location.state?.hostFilterParams;
+  const goBackRoute = location.state?.goBackRoute || null;
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -178,9 +179,9 @@ const SupplierLedgerReport = () => {
         motherMenu={TITLE_TEXT}
         pageContent={SUP_LEDGER_TXT}
         {...(!isEmptyObject(hostFilterParams) && {
-          isBack: true,
+          isBack: !!goBackRoute,
           isBackCallback: () =>
-            navigate('/supplier-wise-balance', {
+            navigate(goBackRoute, {
               state: {
                 hostFilterParams
               }

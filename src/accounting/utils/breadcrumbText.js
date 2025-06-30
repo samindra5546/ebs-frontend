@@ -124,6 +124,7 @@ export const BREADCRUMB_TEXT = {
     CUST_LEDGER_PREVIEW_TXT: 'Customer Ledger Report Preview',
 
     SUP_LEDGER_TXT: 'Supplier Ledger Report',
+    SUP_SUM_REP: 'Supplier Wise Summary Report',
     SUP_LEDGER_FILTER_TXT: 'Supplier Ledger Report Filters',
     SUP_LEDGER_PREVIEW_TXT: 'Supplier Ledger Report Preview',
 

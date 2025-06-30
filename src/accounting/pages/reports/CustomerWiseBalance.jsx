@@ -12,9 +12,7 @@ import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import formatDate from '../../utils/formatDate';
 import CommonTable from '../../components/common/CommonTable';
-import amountFormatter from '../../utils/other-text';
 import usePost from '../../hooks/use-post.hook';
-// import useLoadingToast from '../../utils/useLoadingToast';
 import GeneralFilters from './FilterComponents/GeneralFilters';
 import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -33,7 +31,10 @@ const CustomerWiseBalance = () => {
   const location = useLocation();
   const hostFilterParams = location.state?.hostFilterParams;
 
-  const { REPORT_TITLE_TXT, CUSTOMER_BAL_TXT } = BREADCRUMB_TEXT.report;
+  const {
+    report: { CUSTOMER_BAL_TXT },
+    accReceivable: { TITLE_TEXT }
+  } = BREADCRUMB_TEXT;
   // const { isLoading, startLoading, stopLoading } = useLoadingToast();
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
@@ -516,7 +517,7 @@ const CustomerWiseBalance = () => {
     <>
       <PageTitle
         activeMenu={CUSTOMER_BAL_TXT}
-        motherMenu={REPORT_TITLE_TXT}
+        motherMenu={TITLE_TEXT}
         pageContent={CUSTOMER_BAL_TXT}
       />
       <div className="row">
@@ -552,15 +553,6 @@ const CustomerWiseBalance = () => {
                 </AccordionHeader>
                 <AccordionBody>
                   <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
-                    {/* <CommonTooltip text={'Excel'}>
-                      <button
-                        onClick={handleExport}
-                        className={`btn btn-info shadow sharp me-1`}
-                        disabled={excelLoading}>
-                        <SiMicrosoftexcel className="fs-3" />
-                      </button>
-                    </CommonTooltip> */}
-
                     {!isEmptyObject(params) && (
                       <CommonTooltip text={'PDF'}>
                         <button
@@ -571,18 +563,6 @@ const CustomerWiseBalance = () => {
                         </button>
                       </CommonTooltip>
                     )}
-
-                    {/* <select
-                      className="form-select"
-                      style={{ maxWidth: '230px' }}
-                      id="is-all-content-in-single-page"
-                      name="is-all-content-in-single-page"
-                      onChange={(e) => setShowInSinglePage(e?.target?.value)}
-                      value={showInSinglePage}
-                      disabled={!data?.data?.length > 0}>
-                      <option value={'yes'}>One report per page</option>
-                      <option value={'no'}>Multiple report per page</option>
-                    </select> */}
                   </div>
 
                   <div className="card">
