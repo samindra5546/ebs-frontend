@@ -25,7 +25,7 @@ import { getFormattedFileName } from '../../utils/commonFunc';
 
 const { LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
-const LedgerReportPreview = ({ params }) => {
+const LedgerReportPreview = ({ params = {} }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [transactionId, setTransactionId] = useState('');
 
@@ -633,7 +633,7 @@ const LedgerReportPreview = ({ params }) => {
             <CommonTooltip text={'Print'}>
               <button
                 onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                  // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
                   printPDFprint(docDef, LEDGER_TXT)
                 }
                 className={`btn btn-primary shadow sharp me-1`}

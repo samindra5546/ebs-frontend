@@ -27,6 +27,7 @@ import amountFormatter from '../../utils/other-text';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { ReportType } from '../../utils/constants';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
+import { FORM_TEXTS } from '../../utils/formText';
 
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
@@ -35,6 +36,7 @@ import { getFormattedFileName } from '../../utils/commonFunc';
 
 const IncomeStatement = () => {
   const { REPORT_TITLE_TXT, INCOME_STMT_TXT } = BREADCRUMB_TEXT.report;
+  const { CLEAR, GEN_REP } = FORM_TEXTS;
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -515,7 +517,7 @@ const IncomeStatement = () => {
                             onClick={handleReset}
                             // disabled={!isDirty}
                           >
-                            Reset
+                            {CLEAR}
                           </button>
 
                           <button
@@ -523,7 +525,7 @@ const IncomeStatement = () => {
                             className="btn btn-primary px-3"
                             // disabled={!isDirty}
                           >
-                            Generate Report
+                            {GEN_REP}
                           </button>
                         </div>
                       </div>
