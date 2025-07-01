@@ -29,7 +29,7 @@ import { getFormattedFileName } from '../../utils/commonFunc';
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
-const TrailBalanceReportPreview = ({ params }) => {
+const TrialBalanceReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
 
   // const location = useLocation();
@@ -42,12 +42,11 @@ const TrailBalanceReportPreview = ({ params }) => {
   //   queryParams[key] = value;
   // }
 
-  const queryParams = params;
-  const { reportType } = params;
-  const { accType } = params;
+  const queryParams = params || {};
+  const { reportType = '', accType = '' } = params || {};
 
   const { data, isLoading: trialBalanceDataLoading } = useGET(
-    reportType === 'details' ? API.GetTrailBalanceDetails : API.GetTrailBalance,
+    reportType === 'details' ? API.GetTrialBalanceDetails : API.GetTrialBalance,
     queryParams,
     Boolean(Object.values(queryParams).length)
   );
@@ -512,7 +511,7 @@ const TrailBalanceReportPreview = ({ params }) => {
         }
       ]
     },
-    'Trail Balance Report'
+    'Trial Balance Report'
   );
 
   const printPDFprint = (content) => {
@@ -726,7 +725,7 @@ const TrailBalanceReportPreview = ({ params }) => {
             <CommonTooltip text={'Print'}>
               <button
                 onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                  // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
                   printPDFprint(docDef, 'Trial Balance Report')
                 }
                 className={`btn btn-primary shadow sharp me-1`}
@@ -738,7 +737,7 @@ const TrailBalanceReportPreview = ({ params }) => {
             <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                  // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
                   printPDF(docDef, 'Trial Balance Report')
                 }
                 className={`btn btn-success shadow sharp me-1`}
@@ -799,7 +798,7 @@ const TrailBalanceReportPreview = ({ params }) => {
   );
 };
 
-export default TrailBalanceReportPreview;
+export default TrialBalanceReportPreview;
 
 const sampleData = [
   {

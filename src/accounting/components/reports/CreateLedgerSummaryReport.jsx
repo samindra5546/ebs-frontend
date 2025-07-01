@@ -11,10 +11,10 @@ import AccDatePickerController from '../common/AccDatePickerController';
 import formatDate from '../../utils/formatDate';
 import { BiSearch } from 'react-icons/bi';
 import SearchModal from '../common/SearchModal';
-import LedgerReportSchema from '../centralconfiguration/validation/ledgerreport-validation-schema';
+import LedgerReportSchema from '../centralconfiguration/validation/ledger-report-validation-schema.js';
 import { isEmptyObject } from '../../utils/commonFunc.js';
 
-const { PREVIEW, CLEAR } = FORM_TEXTS;
+const { GEN_REP, CLEAR } = FORM_TEXTS;
 
 const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
   const [showModal, setShowModal] = useState(false);
@@ -266,7 +266,7 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
                 variant="primary"
                 className="mt-2"
                 disabled={!isDirty}>
-                Generate Report
+                {GEN_REP}
               </Button>
             </div>
           </form>

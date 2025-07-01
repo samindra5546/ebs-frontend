@@ -182,9 +182,9 @@ export const API = {
   //cash flow
   GetCashFlowReport: `${ApiPrefix}/Report/CashFlow`,
 
-  // trail balance
-  GetTrailBalance: `${ApiPrefix}/Report/TrialBalance`,
-  GetTrailBalanceDetails: `${ApiPrefix}/Report/TrialBalanceDetails`,
+  // trial balance
+  GetTrialBalance: `${ApiPrefix}/Report/TrialBalance`,
+  GetTrialBalanceDetails: `${ApiPrefix}/Report/TrialBalanceDetails`,
   GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
   GetBalanceSheetReport: `${ApiPrefix}/Report/BalanceSheet`,
   // GetTransactionReport: `${ApiPrefix}/Report/Transaction`,
