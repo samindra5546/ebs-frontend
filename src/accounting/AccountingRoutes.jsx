@@ -189,26 +189,20 @@ const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
 const LedgerReportSummary = lazy(
   () => import('./pages/reports/LedgerReportSummary')
 );
-const TrailBalanceReport = lazy(
-  () => import('./pages/reports/TrailBalanceReport')
+const TrialBalanceReport = lazy(
+  () => import('./pages/reports/TrialBalanceReport')
 );
 
-// reports preview
-const TrailBalanceReportPreview = lazy(
-  () => import('./pages/reports/TrailBalanceReportPreview')
-);
-const FinancialReportPreview = lazy(
-  () => import('./pages/reports/FinancialReportPreview')
-);
-// const CashFlowReportPreview = lazy(
-//   () => import('./pages/reports/CashFlowReportPreview')
+// const TrialBalanceReportPreview = lazy(
+//   () => import('./pages/reports/TrialBalanceReportPreview')
 // );
-// const TransactionReportPreview = lazy(
-//   () => import('./pages/reports/TransactionReportPreview')
+// const FinancialReportPreview = lazy(
+//   () => import('./pages/reports/FinancialReportPreview')
 // );
-const LedgerReportPreview = lazy(
-  () => import('./pages/reports/LedgerReportPreview')
-);
+// const LedgerReportPreview = lazy(
+//   () => import('./pages/reports/LedgerReportPreview')
+// );
+
 const ReportBuilder = lazy(() => import('./components/reports/ReportBuilder'));
 const CustomerWiseBalance = lazy(
   () => import('./pages/reports/CustomerWiseBalance')
@@ -512,7 +506,7 @@ const AccountingRoutes = [
     element: <ReportBuilder />
   },
   {
-    path: CASH_FLOW_REPORT_PATH, // cash-flow-report
+    path: CASH_FLOW_REPORT_PATH,
     element: <CashFlowReport />
   },
   {
@@ -529,30 +523,25 @@ const AccountingRoutes = [
   },
   {
     path: 'trail-balance-report',
-    element: <TrailBalanceReport />
+    element: <TrialBalanceReport />
   },
   {
     path: 'financial-report',
     element: <FinancialReport />
   },
 
-  // report preview
-  {
-    path: 'trail-balance-report/preview',
-    element: <TrailBalanceReportPreview />
-  },
-  {
-    path: 'financial-report/preview',
-    element: <FinancialReportPreview />
-  },
   // {
-  //   path: CASH_FLOW_REPORT_PREVIEW_PATH, // cash-flow-report/preview
-  //   element: <CashFlowReportPreview />
+  //   path: 'trail-balance-report/preview',
+  //   element: <TrialBalanceReportPreview />
   // },
-  {
-    path: 'ledger-report/preview',
-    element: <LedgerReportPreview />
-  },
+  // {
+  //   path: 'financial-report/preview',
+  //   element: <FinancialReportPreview />
+  // },
+  // {
+  //   path: 'ledger-report/preview',
+  //   element: <LedgerReportPreview />
+  // },
   {
     path: 'income-statement',
     element: <IncomeStatement />

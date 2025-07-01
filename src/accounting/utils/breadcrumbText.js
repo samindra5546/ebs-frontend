@@ -103,8 +103,8 @@ export const BREADCRUMB_TEXT = {
   report: {
     REPORT_TITLE_TXT: 'Reports',
 
-    CASHFLOW_TXT: 'Cash Flow Statement Report',
-    CASHFLOW_PREVIEW_TXT: 'Cash Flow Statement Report Preview',
+    CASHFLOW_TXT: 'Cash Flow Statement',
+    CASHFLOW_PREVIEW_TXT: 'Cash Flow Statement Preview',
 
     FINANCE_TXT: 'Financial Statement Report',
     FINANCE_PREVIEW_TXT: 'Financial Statement Report Preview',
@@ -116,8 +116,7 @@ export const BREADCRUMB_TEXT = {
     TRANSACTION_TXT: 'Transaction Report',
     TRANSACTION_PREVIEW_TXT: 'Transaction Report Preview',
 
-    TRAILBALANCE_TXT: 'Trial Balance Report',
-    TRAILBALANCE_PREVIEW_TXT: 'Trial Balance Report Preview',
+    TRIAL_BALANCE_TXT: 'Trial Balance Report',
 
     CUST_LEDGER_TXT: 'Customer Ledger Report',
     CUST_SUM_REP: 'Customer Wise Summary Report',
