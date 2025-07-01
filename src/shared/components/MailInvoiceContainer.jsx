@@ -1,12 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal } from 'react-bootstrap';
-import { useReactToPrint } from 'react-to-print';
-import TourInvoice from '../../tour/components/BookingDetails/BookingDetailsComponents/BookingDetailsInvoiceCopy';
-import {
-  exportPdfAndSaveAsync,
-  exportPdfFile
-} from '../../utilities/exportPdfUtils';
-import VisaInvoice from '../../visa/components/booking/invoice/VisaBookingDetailsInvoice';
 import { useGetQuery, usePostMutation } from '../api/Mutations';
 import MailConfiguration from './MailConfiguration';
 
@@ -18,18 +11,76 @@ const MailInvoiceContainer = ({
   setShow,
   module = 'tour'
 }) => {
-  const [invoiceElement, setInvoiceElement] = useState(null);
+  const [isInvoiceClicked, setIsInvoiceClicked] = useState(false);
+  const [invoiceFile, setInvoiceFile] = useState(null);
 
-  const { data: tourBookingData, isLoading: tourLoading } = useGetQuery(
-    ['bookingData', bookingPackageID],
-    `/tourReports/bookingInvoice/${bookingPackageID}`,
-    { enabled: !!bookingPackageID && module === 'tour' }
-  );
-  const { data: visaBookingData, isLoading: visaLoading } = useGetQuery(
-    ['bookingData', bookingPackageID],
-    `/visaBooking/bookingInvoice/${bookingPackageID}`,
-    { enabled: !!bookingPackageID && module === 'visa' }
-  );
+  //Actions
+
+  const handleClose = () => setShow(false);
+  // Function to convert base64 to File object
+  const base64ToFile = (base64Data, filename = 'invoice.pdf') => {
+    try {
+      // Remove data URL prefix if present
+      const base64String = base64Data.includes(',')
+        ? base64Data.split(',')[1]
+        : base64Data;
+
+      // Convert base64 to blob
+      const byteCharacters = atob(base64String);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: 'application/pdf' });
+
+      // Convert blob to File object
+      return new File([blob], filename, { type: 'application/pdf' });
+    } catch (error) {
+      return null;
+    }
+  };
+
+  // Function to open base64 PDF in new tab
+  const openPdfInNewTab = (base64Data) => {
+    try {
+      // Remove data URL prefix if present
+      const base64String = base64Data.includes(',')
+        ? base64Data.split(',')[1]
+        : base64Data;
+
+      // Convert base64 to blob
+      const byteCharacters = atob(base64String);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: 'application/pdf' });
+
+      // Create object URL and open in new tab
+      const url = URL.createObjectURL(blob);
+      const newWindow = window.open(url, '_blank');
+
+      // Clean up the URL after opening
+      if (newWindow) {
+        newWindow.onload = () => {
+          URL.revokeObjectURL(url);
+        };
+      }
+    } catch (error) {
+      //Error
+    }
+  };
+
+  // API calling 
+
+  const { mutate: sendMailMutate } = usePostMutation(`/email/sendmail`, {
+    onSuccess: () => {
+      handleClose();
+    },
+    isDisableToaster: false
+  });
 
   const { data: mailData, isLoading: emailLoading } = useGetQuery(
     ['mailData', bookingPackageID, claimId],
@@ -38,134 +89,54 @@ const MailInvoiceContainer = ({
     { id: bookingPackageID, area: notificationArea, claimId: claimId }
   );
 
-  const [isDownloading, setIsDownloading] = useState(false);
-  const [selectedComponent, setSelectedComponent] = useState('emailConfig');
-  const [invoice, setInvoice] = useState({});
+  //
+  const { data: previewInvoice, isLoading: previewLoading } = useGetQuery(
+    ['previewData', bookingPackageID],
+    `visaReport/preview/invoice/${bookingPackageID}`,
+    { enabled: !!bookingPackageID },
+  );
 
-  const handlePrint = useReactToPrint({
-    content: () => invoiceElement,
-    bodyClass: 'mt-2'
-  });
-
-  const handleClose = () => setShow(false);
-
-  const handleDownloadPdf = async () => {
-    setIsDownloading(true);
-    if (invoiceElement) {
-      await exportPdfAndSaveAsync(
-        { current: invoiceElement },
-        `Booking Details`
-      );
-    }
-    setIsDownloading(false);
-  };
-
-  const convertToFile = async () => {
-    if (invoiceElement) {
-      const file = await exportPdfFile({ current: invoiceElement });
-      setInvoice(file);
-    }
-  };
+  //Effects
+  // Convert previewEmail to File object when it's available
   useEffect(() => {
-    if (invoiceElement) {
-      convertToFile();
+    if (previewInvoice && !previewLoading) {
+      const file = base64ToFile(
+        previewInvoice,
+        `invoice_${new Date().getDate()}${Number(new Date().getMonth() + 1)}${new Date().getFullYear()}.pdf`
+      );
+      setInvoiceFile(file);
     }
-  }, [invoiceElement, module]);
+  }, [previewInvoice, previewLoading]);
 
-  const handleButtonClick = (component) => {
-    setSelectedComponent(component);
-  };
+  // Effect to handle PDF preview when isInvoiceClicked becomes true
+  useEffect(() => {
+    if (isInvoiceClicked && previewInvoice && !previewLoading) {
+      openPdfInNewTab(previewInvoice);
+      // Reset the state after opening
+      setIsInvoiceClicked(false);
+    }
+  }, [isInvoiceClicked, previewInvoice, previewLoading]);
 
-  const { mutate: sendMailMutate } = usePostMutation(`/email/sendmail`, {
-    onSuccess: () => {
-      handleClose();
-    },
-    isDisableToaster: false
-  });
   return (
     <div>
       <Modal show={show} onHide={handleClose} centered size="xl">
         <Modal.Header closeButton>
           <div className="pageButtonSection py-0 my-0">
-            <button
-              className={`buttonStyle ${
-                selectedComponent === 'emailConfig' ? ' active' : 'pageButton'
-              }`}
-              onClick={() => {
-                handleButtonClick('emailConfig');
-              }}>
+            <button className={`buttonStyle active`} >
               <i className="material-icons">mail</i>
               <span className="ms-1">Email Configuration</span>
-            </button>
-
-            <button
-              className={`buttonStyle ${
-                selectedComponent === 'invoicePreview'
-                  ? ' active'
-                  : 'pageButton'
-              }`}
-              onClick={() => handleButtonClick('invoicePreview')}>
-              <i className="material-icons">confirmation_number</i>
-              <span className="ms-1">Invoice Preview</span>
             </button>
           </div>
         </Modal.Header>
         <Modal.Body
           style={{ maxHeight: 'calc(100vh - 100px)', overflowY: 'auto' }}>
-          {/* Modal body Section  */}
-          <div>
-            {/* Button Section  */}
-            <div
-              className="d-flex justify-content-end"
-              style={{ marginRight: '2.5rem' }}>
-              {selectedComponent === 'invoicePreview' && (
-                <div className="d-flex gap-3">
-                  <button
-                    className="btn btn-primary"
-                    disabled={isDownloading}
-                    onClick={handleDownloadPdf}>
-                    Download
-                  </button>
-                  <button className="btn btn-primary" onClick={handlePrint}>
-                    Print
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <div>
-              <div
-                className={
-                  selectedComponent === 'emailConfig' ? 'd-flex' : 'd-none'
-                }>
-                <MailConfiguration
-                  mailData={mailData}
-                  invoice={invoice}
-                  onSubmit={sendMailMutate}
-                />
-              </div>
-
-              {(!!tourBookingData || !!visaBookingData) && (
-                <div
-                  className={
-                    selectedComponent === 'invoicePreview' ? 'd-flex' : 'd-none'
-                  }>
-                  {module === 'tour' ? (
-                    <TourInvoice
-                      ref={setInvoiceElement}
-                      data={tourBookingData}
-                    />
-                  ) : module === 'visa' ? (
-                    <VisaInvoice
-                      ref={setInvoiceElement}
-                      data={visaBookingData}
-                    />
-                  ) : (
-                    <></>
-                  )}
-                </div>
-              )}
-            </div>
+          <div className={'d-flex'}>
+            <MailConfiguration
+              mailData={mailData}
+              invoice={invoiceFile} // Pass the converted File object
+              onSubmit={sendMailMutate}
+              setIsInvoiceClicked={setIsInvoiceClicked}
+            />
           </div>
         </Modal.Body>
       </Modal>

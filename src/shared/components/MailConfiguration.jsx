@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Controller } from 'react-hook-form';
+import { FaExternalLinkAlt } from "react-icons/fa";
 import CreatableSelect from 'react-select/creatable';
 import * as yup from 'yup';
 import { RichEditor } from '../hook-form-components';
@@ -15,7 +16,7 @@ const mailSchema = yup.object().shape({
   mailBody: yup.string().required('Body is required')
 });
 
-const MailConfiguration = ({ mailData, invoice, onSubmit = () => {} }) => {
+const MailConfiguration = ({ mailData, invoice, onSubmit = () => { }, setIsInvoiceClicked }) => {
   const {
     control,
     handleSubmit: handleEmailSubmit,
@@ -81,24 +82,23 @@ const MailConfiguration = ({ mailData, invoice, onSubmit = () => {} }) => {
         'attachmentList',
         invoice,
         'invoice_' +
-          new Date().getDate() +
-          Number(new Date().getMonth() + 1) +
-          new Date().getFullYear() +
-          '.pdf'
+        new Date().getDate() +
+        Number(new Date().getMonth() + 1) +
+        new Date().getFullYear() +
+        '.pdf'
       );
     }
 
     if (data?.file && data?.file instanceof File) {
       formData.append('attachmentList', data.file);
     }
-
     // this callback will trigger API call to backend
     mailConfirmationHandler(formData);
   };
 
   return (
     <form className="form-valide" onSubmit={handleEmailSubmit(handleEmailSend)}>
-      <div className="form-validation m-4">
+      <div className="form-validation mx-4">
         <div className="row">
           <div className="col-xl-12">
             <Controller
@@ -210,7 +210,17 @@ const MailConfiguration = ({ mailData, invoice, onSubmit = () => {} }) => {
                 );
               }}
             />
+            <div className="form-group my-3  row ">
+              <label className="col-lg-3 text-start col-form-label">
 
+              </label>
+              <div type="button" onClick={() => setIsInvoiceClicked(true)} className="col-lg-8 text-end ms-1  text-decoration-underline ">
+                Preview Invoice
+                <FaExternalLinkAlt
+                  className="w-2 h-2 ms-2"
+                />
+              </div>
+            </div>
             <Controller
               control={control}
               name="file"
