@@ -37,7 +37,14 @@ export const FollowUpActionComponent = ({
   });
 
   // create a mutation for follow-up action
-  const { mutateAsync } = usePostMutation('bookings/followUp');
+  const { mutateAsync } = usePostMutation('bookings/followUp', {
+    onSuccess: () => {
+      if (refetch) {
+        refetch();
+      }
+      if (refetchList) refetchList();
+    }
+  });
 
   const onSubmit = async (data) => {
     if (!data) return;
@@ -48,12 +55,6 @@ export const FollowUpActionComponent = ({
     };
 
     await mutateAsync(payload);
-
-    if (refetch) {
-      refetch();
-    }
-
-    if (refetchList) refetchList();
 
     reset();
     handleCloseModal();
