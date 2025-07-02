@@ -6,7 +6,11 @@ import { usePostMutation, useGetQuery } from '../../../../shared/api/Mutations';
 import { Container } from 'react-bootstrap';
 import Timeline from '../../shared/Timeline';
 
-export const FollowUpActionComponent = ({ bookingId, handleCloseModal }) => {
+export const FollowUpActionComponent = ({
+  bookingId,
+  handleCloseModal,
+  refetchList
+}) => {
   const {
     data: bookingFollowUpData,
     isFetching: isBookingFollowUpDataFetching,
@@ -33,7 +37,14 @@ export const FollowUpActionComponent = ({ bookingId, handleCloseModal }) => {
   });
 
   // create a mutation for follow-up action
-  const { mutateAsync } = usePostMutation('bookings/followUp');
+  const { mutateAsync } = usePostMutation('bookings/followUp', {
+    onSuccess: () => {
+      if (refetch) {
+        refetch();
+      }
+      if (refetchList) refetchList();
+    }
+  });
 
   const onSubmit = async (data) => {
     if (!data) return;
@@ -45,10 +56,6 @@ export const FollowUpActionComponent = ({ bookingId, handleCloseModal }) => {
 
     await mutateAsync(payload);
 
-    if (refetch) {
-      refetch();
-    }
-
     reset();
     handleCloseModal();
   };
@@ -59,6 +66,7 @@ export const FollowUpActionComponent = ({ bookingId, handleCloseModal }) => {
       showModal={!!bookingId}
       onClose={() => {
         setValue('comments', '');
+
         handleCloseModal();
       }}>
       <Container fluid>
