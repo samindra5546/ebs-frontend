@@ -26,16 +26,18 @@ const SupplierWiseSummaryReport = () => {
         activeMenu={SUP_SUM_REP}
         motherMenu={TITLE_TEXT}
         pageContent={SUP_SUM_REP}
-        isBack
-        isBackCallback={() =>
-          navigate('/ledger-report-summary', {
-            state: {
-              summaryPageFilter,
-              financialReportPageFilter,
-              trialBalanceReportPageFilter
+        {...(summaryPageFilter
+          ? {
+              isBackCallback: () =>
+                navigate('/ledger-report-summary', {
+                  state: {
+                    summaryPageFilter,
+                    financialReportPageFilter,
+                    trialBalanceReportPageFilter
+                  }
+                })
             }
-          })
-        }
+          : {})}
       />
 
       <GeneralReportDetails
