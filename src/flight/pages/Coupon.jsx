@@ -83,7 +83,7 @@ const Coupon = () => {
   ]);
 
   //.........getting fligh types  data.........//
-  const { data: { data: flighTypes = [] } = {} } = useQuery([
+  const { data: { data: flightTypes = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFlightTypes'
   ]);
 
@@ -119,7 +119,7 @@ const Coupon = () => {
     '/api/LoyaltyCategory/DropdownForLoyaltyCategory'
   ]);
 
-  let flighTypesId = flighTypes?.map((item = {}) => item?.id);
+  let flightTypesId = flightTypes?.map((item = {}) => item?.id);
 
   //coupon create validation schema
   const couponSchema = yup.object().shape({
@@ -230,7 +230,7 @@ const Coupon = () => {
       .number()
       .typeError('Must be a number type')
       .required('The field cannot be left blank.')
-      .oneOf(flighTypesId ?? [], 'Must choose one option'),
+      .oneOf(flightTypesId ?? [], 'Must choose one option'),
     maximumDiscountAmount: yup
       .string()
       .trim()
@@ -490,7 +490,7 @@ const Coupon = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: flighTypes,
+        options: flightTypes,
         readOnly: !!couponId
       }
     },
