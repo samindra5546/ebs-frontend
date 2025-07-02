@@ -148,6 +148,10 @@ export class CrmComponentCode extends CommonComponentCode {
   static SupportHistory = '0016';
 }
 
+export class SecurityComponentCode extends CommonComponentCode {
+  static GetApiKey = '0013';
+}
+
 export class TourComponentCode extends CommonComponentCode {}
 
 export class VisaComponentCode extends CommonComponentCode {}
