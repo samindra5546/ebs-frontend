@@ -26,16 +26,18 @@ const AccountWiseSummaryReport = () => {
         activeMenu={BANK_ACC_SUM_REP}
         motherMenu={MOTHER_MENU}
         pageContent={BANK_ACC_SUM_REP}
-        isBack
-        isBackCallback={() =>
-          navigate('/ledger-report-summary', {
-            state: {
-              summaryPageFilter,
-              financialReportPageFilter,
-              trialBalanceReportPageFilter
+        {...(summaryPageFilter
+          ? {
+              isBackCallback: () =>
+                navigate('/ledger-report-summary', {
+                  state: {
+                    summaryPageFilter,
+                    financialReportPageFilter,
+                    trialBalanceReportPageFilter
+                  }
+                })
             }
-          })
-        }
+          : {})}
       />
 
       <GeneralReportDetails

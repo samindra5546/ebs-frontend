@@ -26,17 +26,14 @@ const LedgerReportSummary = () => {
   const summaryPageFilter = location.state?.summaryPageFilter;
   const trialBalanceReportPageFilter =
     location.state?.trialBalanceReportPageFilter;
-  // console.log(summaryPageFilter)
 
   useEffect(() => {
     if (summaryPageFilter) {
       setParams(summaryPageFilter);
     } else if (filteringData) {
       setParams(filteringData);
-    } else if (trialBalanceReportPageFilter) {
-      setParams(trialBalanceReportPageFilter);
     } else setParams({});
-  }, [summaryPageFilter, filteringData, trialBalanceReportPageFilter]);
+  }, [summaryPageFilter, filteringData]);
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {
@@ -59,20 +56,22 @@ const LedgerReportSummary = () => {
         activeMenu={LEDGER_SUM_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={LEDGER_SUM_TXT}
-        isBack
-        isBackCallback={() =>
-          navigate(
-            trialBalanceReportPageFilter
-              ? '/trail-balance-report'
-              : '/financial-report',
-            {
-              state: {
-                financialReportPageFilter,
-                trialBalanceReportPageFilter
-              }
+        {...(financialReportPageFilter || trialBalanceReportPageFilter
+          ? {
+              isBackCallback: () =>
+                navigate(
+                  trialBalanceReportPageFilter
+                    ? '/trail-balance-report'
+                    : '/financial-report',
+                  {
+                    state: {
+                      financialReportPageFilter,
+                      trialBalanceReportPageFilter
+                    }
+                  }
+                )
             }
-          )
-        }
+          : {})}
       />
 
       <div className="row">
