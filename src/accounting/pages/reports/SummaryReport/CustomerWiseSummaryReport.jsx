@@ -18,23 +18,25 @@ const CustomerWiseSummaryReport = () => {
   const summaryPageFilter = location.state?.summaryPageFilter;
   const trialBalanceReportPageFilter =
     location.state?.trialBalanceReportPageFilter;
-    
+
   return (
     <>
       <PageTitle
         activeMenu={CUST_SUM_REP}
         motherMenu={TITLE_TEXT}
         pageContent={CUST_SUM_REP}
-        isBack
-        isBackCallback={() =>
-          navigate('/ledger-report-summary', {
-            state: {
-              summaryPageFilter,
-              financialReportPageFilter,
-              trialBalanceReportPageFilter
+        {...(summaryPageFilter
+          ? {
+              isBackCallback: () =>
+                navigate('/ledger-report-summary', {
+                  state: {
+                    summaryPageFilter,
+                    financialReportPageFilter,
+                    trialBalanceReportPageFilter
+                  }
+                })
             }
-          })
-        }
+          : {})}
       />
 
       <GeneralReportDetails
