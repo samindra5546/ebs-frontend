@@ -509,10 +509,7 @@ const BankLedgerReportPreview = ({ params }) => {
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
             <CommonTooltip text={'Print'}>
               <button
-                onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
-                  printPDFprint(docDef, BANK_LEDGER_TXT)
-                }
+                onClick={() => printPDFprint(docDef, BANK_LEDGER_TXT)}
                 className={`btn btn-primary shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsPrinter className="fs-3" />

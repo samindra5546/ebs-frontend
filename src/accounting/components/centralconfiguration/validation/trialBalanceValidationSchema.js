@@ -1,5 +1,5 @@
 import * as yup from 'yup';
-const TrailBalanceReportSchema = yup
+const TrialBalanceReportSchema = yup
   .object({
     fromDate: yup.date().required('Form Date is Required'),
     // .nullable()
@@ -10,5 +10,5 @@ const TrailBalanceReportSchema = yup
   })
   .required();
 
-export default TrailBalanceReportSchema;
+export default TrialBalanceReportSchema;
 

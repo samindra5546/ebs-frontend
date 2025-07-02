@@ -19,6 +19,8 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import { getFormattedFileName } from '../../utils/commonFunc';
+import { FaList } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -29,11 +31,12 @@ import { getFormattedFileName } from '../../utils/commonFunc';
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
-const TrailBalanceReportPreview = ({ params }) => {
+const TrialBalanceReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
 
   // const location = useLocation();
   // const reportRef = useRef();
+  const navigate = useNavigate();
 
   // Access search parameters from the location object
   // const searchParams = new URLSearchParams(location.search);
@@ -42,12 +45,11 @@ const TrailBalanceReportPreview = ({ params }) => {
   //   queryParams[key] = value;
   // }
 
-  const queryParams = params;
-  const { reportType } = params;
-  const { accType } = params;
+  const queryParams = params || {};
+  const { reportType = '', accType = '' } = params || {};
 
   const { data, isLoading: trialBalanceDataLoading } = useGET(
-    reportType === 'details' ? API.GetTrailBalanceDetails : API.GetTrailBalance,
+    reportType === 'details' ? API.GetTrialBalanceDetails : API.GetTrialBalance,
     queryParams,
     Boolean(Object.values(queryParams).length)
   );
@@ -512,7 +514,7 @@ const TrailBalanceReportPreview = ({ params }) => {
         }
       ]
     },
-    'Trail Balance Report'
+    'Trial Balance Report'
   );
 
   const printPDFprint = (content) => {
@@ -668,53 +670,80 @@ const TrailBalanceReportPreview = ({ params }) => {
           summaryTextColSpan: accType === 'c' ? 1 : 2
         };
 
-  const detailsGeneralColumns2 = [
-    {
-      header: '',
-      accessorKey: 'accNameNav'
-    },
-    {
-      header: 'Particulars',
-      accessorKey: 'accountName',
-      cell: (info) => {
-        const { accountName, accountNo } = info.row.original;
-        return (
-          <div
-          // style={{
-          //   paddingLeft: `${info.row.depth * 1}rem`
-          // }}
-          >
-            {`${accountName} (${accountNo})`}
-          </div>
-        );
-      }
-    },
-    {
-      accessorKey: 'openingBalance',
-      header: () => 'Opening Balance',
+  // const detailsGeneralColumns2 = [
+  //   {
+  //     header: '',
+  //     accessorKey: 'accNameNav'
+  //   },
+  //   {
+  //     header: 'Particulars',
+  //     accessorKey: 'accountName',
+  //     cell: (info) => {
+  //       const { accountName, accountNo } = info.row.original;
+  //       return (
+  //         <div
+  //         // style={{
+  //         //   paddingLeft: `${info.row.depth * 1}rem`
+  //         // }}
+  //         >
+  //           {`${accountName} (${accountNo})`}
+  //         </div>
+  //       );
+  //     }
+  //   },
+  //   {
+  //     accessorKey: 'openingBalance',
+  //     header: () => 'Opening Balance',
 
-      cell: (info) => {
-        const { accTypeId, openingBalance } = info.row.original;
-        return 'Test';
-      }
-    },
+  //     cell: (info) => {
+  //       const { accTypeId, openingBalance } = info.row.original;
+  //       return 'Test';
+  //     }
+  //   },
+  //   {
+  //     accessorKey: 'totalDrAmount',
+  //     header: () => 'Total Dr.',
+  //     cell: (info) => amountFormatter(Math.abs(info.getValue()))
+  //   },
+  //   {
+  //     accessorKey: 'totalCrAmount',
+  //     header: () => 'Total Cr.',
+  //     cell: (info) => amountFormatter(Math.abs(info.getValue()))
+  //   },
+  //   {
+  //     accessorKey: 'closingBalance',
+  //     header: () => 'Closing Balance',
+  //     cell: (info) => {
+  //       const { accTypeId, closingBalance } = info.row.original;
+  //       return 'Test';
+  //     }
+  //   }
+  // ];
+
+  const actionIcons = [
     {
-      accessorKey: 'totalDrAmount',
-      header: () => 'Total Dr.',
-      cell: (info) => amountFormatter(Math.abs(info.getValue()))
-    },
-    {
-      accessorKey: 'totalCrAmount',
-      header: () => 'Total Cr.',
-      cell: (info) => amountFormatter(Math.abs(info.getValue()))
-    },
-    {
-      accessorKey: 'closingBalance',
-      header: () => 'Closing Balance',
-      cell: (info) => {
-        const { accTypeId, closingBalance } = info.row.original;
-        return 'Test';
-      }
+      icon: <FaList color="white" size={14} />,
+      handler: (item) => {
+        // console.log(item);
+        navigate('/ledger-report-summary', {
+          state: {
+            filtering: {
+              // dateFilter: queryParams?.dateFilter,
+              isIgnoreZero: queryParams?.isIgnoreZero,
+              IsIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
+              accountNumber: item?.accountNo,
+              accTypeId: item?.accTypeId,
+              accountName: item?.accountName,
+              chartOfAccountId: item?.accountId,
+              fromDate: queryParams?.fromDate,
+              toDate: queryParams?.toDate
+            },
+            trialBalanceReportPageFilter: queryParams
+          }
+        });
+      },
+      bgColor: 'btn-primary',
+      tooltip: 'Details'
     }
   ];
 
@@ -726,7 +755,7 @@ const TrailBalanceReportPreview = ({ params }) => {
             <CommonTooltip text={'Print'}>
               <button
                 onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                  // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
                   printPDFprint(docDef, 'Trial Balance Report')
                 }
                 className={`btn btn-primary shadow sharp me-1`}
@@ -738,7 +767,7 @@ const TrailBalanceReportPreview = ({ params }) => {
             <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                  // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
                   printPDF(docDef, 'Trial Balance Report')
                 }
                 className={`btn btn-success shadow sharp me-1`}
@@ -780,6 +809,7 @@ const TrailBalanceReportPreview = ({ params }) => {
               isLoading={trialBalanceDataLoading}
               {...conditionalProps}
               isTree={accType === 'c' ? false : true}
+              actionIcons={actionIcons}
             />
 
             {/* <ReportCustomTreeTableV2
@@ -799,7 +829,7 @@ const TrailBalanceReportPreview = ({ params }) => {
   );
 };
 
-export default TrailBalanceReportPreview;
+export default TrialBalanceReportPreview;
 
 const sampleData = [
   {

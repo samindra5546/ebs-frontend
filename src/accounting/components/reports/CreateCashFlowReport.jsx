@@ -26,6 +26,7 @@ import CommonInputFields from '../common/CommonInputFields';
 import { ReportType } from '../../utils/constants';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { getFormattedFileName } from '../../utils/commonFunc';
+import { FORM_TEXTS } from '../../utils/formText';
 
 const CreateCashFlowReport = () => {
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
@@ -33,6 +34,8 @@ const CreateCashFlowReport = () => {
   const [searchParam, setSearchParam] = useState({});
   const [reportData, setReportData] = useState([]);
   const [lastItemId, setLastItemId] = useState(null);
+
+  const { CLEAR, GEN_REP } = FORM_TEXTS;
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -458,14 +461,14 @@ const CreateCashFlowReport = () => {
                             className="btn btn-danger px-3"
                             onClick={handleReset}
                             disabled={!isDirty}>
-                            Reset
+                            {CLEAR}
                           </button>
 
                           <button
                             type="submit"
                             className="btn btn-primary px-3"
                             disabled={!isDirty}>
-                            Generate Report
+                            {GEN_REP}
                           </button>
                         </div>
                       </div>

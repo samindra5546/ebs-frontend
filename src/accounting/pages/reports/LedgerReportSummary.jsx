@@ -18,12 +18,14 @@ const LedgerReportSummary = () => {
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+  const [specialParams, setSpecialParams] = useState({});
 
   const location = useLocation();
   const filteringData = location.state?.filtering;
   const financialReportPageFilter = location.state?.financialReportPageFilter;
   const summaryPageFilter = location.state?.summaryPageFilter;
-
+  const trialBalanceReportPageFilter =
+    location.state?.trialBalanceReportPageFilter;
   // console.log(summaryPageFilter)
 
   useEffect(() => {
@@ -31,8 +33,10 @@ const LedgerReportSummary = () => {
       setParams(summaryPageFilter);
     } else if (filteringData) {
       setParams(filteringData);
+    } else if (trialBalanceReportPageFilter) {
+      setParams(trialBalanceReportPageFilter);
     } else setParams({});
-  }, [summaryPageFilter, filteringData]);
+  }, [summaryPageFilter, filteringData, trialBalanceReportPageFilter]);
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {
@@ -57,11 +61,17 @@ const LedgerReportSummary = () => {
         pageContent={LEDGER_SUM_TXT}
         isBack
         isBackCallback={() =>
-          navigate('/financial-report', {
-            state: {
-              financialReportPageFilter
+          navigate(
+            trialBalanceReportPageFilter
+              ? '/trail-balance-report'
+              : '/financial-report',
+            {
+              state: {
+                financialReportPageFilter,
+                trialBalanceReportPageFilter
+              }
             }
-          })
+          )
         }
       />
 
@@ -77,7 +87,10 @@ const LedgerReportSummary = () => {
                   <CreateLedgerSummaryReport
                     fields={fields}
                     setFields={setParams}
-                    filtering={summaryPageFilter ? summaryPageFilter : filteringData}
+                    filtering={
+                      summaryPageFilter ? summaryPageFilter : filteringData
+                    }
+                    setSpecialParams={setSpecialParams}
                   />
                 </AccordionBody>
               </AccordionItem>
@@ -96,6 +109,8 @@ const LedgerReportSummary = () => {
                   <LedgerReportSummaryPreview
                     params={params}
                     financialReportPageFilter={financialReportPageFilter}
+                    trialBalanceReportPageFilter={trialBalanceReportPageFilter}
+                    specialParams={specialParams}
                   />
                 </AccordionBody>
               </AccordionItem>

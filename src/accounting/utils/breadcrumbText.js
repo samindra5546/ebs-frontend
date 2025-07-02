@@ -60,7 +60,7 @@ export const BREADCRUMB_TEXT = {
     GEN_MENU_LIST: 'Table List',
 
     GEN_FUNC_MENU: 'Generic Function',
-    GEN_MENU_FUNC_LIST: 'Function List',
+    GEN_MENU_FUNC_LIST: 'Function List'
   },
 
   // ota integration
@@ -103,8 +103,8 @@ export const BREADCRUMB_TEXT = {
   report: {
     REPORT_TITLE_TXT: 'Reports',
 
-    CASHFLOW_TXT: 'Cash Flow Statement Report',
-    CASHFLOW_PREVIEW_TXT: 'Cash Flow Statement Report Preview',
+    CASHFLOW_TXT: 'Cash Flow Statement',
+    CASHFLOW_PREVIEW_TXT: 'Cash Flow Statement Preview',
 
     FINANCE_TXT: 'Financial Statement Report',
     FINANCE_PREVIEW_TXT: 'Financial Statement Report Preview',
@@ -116,18 +116,20 @@ export const BREADCRUMB_TEXT = {
     TRANSACTION_TXT: 'Transaction Report',
     TRANSACTION_PREVIEW_TXT: 'Transaction Report Preview',
 
-    TRAILBALANCE_TXT: 'Trial Balance Report',
-    TRAILBALANCE_PREVIEW_TXT: 'Trial Balance Report Preview',
+    TRIAL_BALANCE_TXT: 'Trial Balance Report',
 
     CUST_LEDGER_TXT: 'Customer Ledger Report',
+    CUST_SUM_REP: 'Customer Wise Summary Report',
     CUST_LEDGER_FILTER_TXT: 'Customer Ledger Report Filters',
     CUST_LEDGER_PREVIEW_TXT: 'Customer Ledger Report Preview',
 
     SUP_LEDGER_TXT: 'Supplier Ledger Report',
+    SUP_SUM_REP: 'Supplier Wise Summary Report',
     SUP_LEDGER_FILTER_TXT: 'Supplier Ledger Report Filters',
     SUP_LEDGER_PREVIEW_TXT: 'Supplier Ledger Report Preview',
 
     BANK_LEDGER_TXT: 'Bank Ledger Report',
+    BANK_ACC_SUM_REP: 'Bank Account Wise Summary Report',
     BANK_LEDGER_FILTER_TXT: 'Bank Ledger Report Filters',
     BANK_LEDGER_PREVIEW_TXT: 'Bank Ledger Report Preview',
 

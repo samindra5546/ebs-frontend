@@ -12,7 +12,6 @@ import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import CommonTable from '../../components/common/CommonTable';
-import amountFormatter from '../../utils/other-text';
 import GeneralFilters from './FilterComponents/GeneralFilters';
 import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
 import formatDate from '../../utils/formatDate';
@@ -31,7 +30,10 @@ const SupplierWiseBalance = () => {
   const location = useLocation();
   const hostFilterParams = location.state?.hostFilterParams;
 
-  const { REPORT_TITLE_TXT, SUPPLIER_BAL_TXT } = BREADCRUMB_TEXT.report;
+  const {
+    report: { SUPPLIER_BAL_TXT },
+    accPayable: { TITLE_TEXT }
+  } = BREADCRUMB_TEXT;
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -166,7 +168,8 @@ const SupplierWiseBalance = () => {
     navigate('/supplier-ledger', {
       state: {
         filteringParams: formData,
-        hostFilterParams: params
+        hostFilterParams: params,
+        goBackRoute: location.pathname
       }
     });
 
@@ -521,7 +524,7 @@ const SupplierWiseBalance = () => {
     <>
       <PageTitle
         activeMenu={SUPPLIER_BAL_TXT}
-        motherMenu={REPORT_TITLE_TXT}
+        motherMenu={TITLE_TEXT}
         pageContent={SUPPLIER_BAL_TXT}
       />
       <div className="row">
@@ -557,15 +560,6 @@ const SupplierWiseBalance = () => {
                 </AccordionHeader>
                 <AccordionBody>
                   <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
-                    {/* <CommonTooltip text={'Excel'}>
-                      <button
-                        onClick={handleExport}
-                        className={`btn btn-info shadow sharp me-1`}
-                        disabled={excelLoading}>
-                        <SiMicrosoftexcel className="fs-3" />
-                      </button>
-                    </CommonTooltip> */}
-
                     {!isEmptyObject(params) && (
                       <CommonTooltip text={'PDF'}>
                         <button
@@ -576,19 +570,6 @@ const SupplierWiseBalance = () => {
                         </button>
                       </CommonTooltip>
                     )}
-
-                    {/* 
-                    <select
-                      className="form-select"
-                      style={{ maxWidth: '230px' }}
-                      id="is-all-content-in-single-page"
-                      name="is-all-content-in-single-page"
-                      onChange={(e) => setShowInSinglePage(e?.target?.value)}
-                      value={showInSinglePage}
-                      disabled={!data?.data?.length > 0}>
-                      <option value={'yes'}>One report per page</option>
-                      <option value={'no'}>Multiple report per page</option>
-                    </select> */}
                   </div>
 
                   <div className="card">
