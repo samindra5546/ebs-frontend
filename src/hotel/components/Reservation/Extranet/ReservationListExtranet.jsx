@@ -837,6 +837,7 @@ const ReservationListAdmin = () => {
       <FollowUpActionComponent
         handleCloseModal={handleCloseFollowUpModal}
         bookingId={isShowFollowUpModal}
+        refetchList={fetchSearchResults}
       />
 
       {!!selectedBookingId && (
