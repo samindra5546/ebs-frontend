@@ -16,7 +16,12 @@ import { isEmptyObject } from '../../utils/commonFunc.js';
 
 const { GEN_REP, CLEAR } = FORM_TEXTS;
 
-const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
+const CreateLedgerSummaryReport = ({
+  fields,
+  setFields,
+  filtering,
+  setSpecialParams
+}) => {
   const [showModal, setShowModal] = useState(false);
   const handleCloseModal = () => {
     setShowModal(false);
@@ -30,6 +35,12 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
     setValue('accTypeId', obj?.accTypeId || '', { shouldDirty: true });
 
     clearErrors('accountNumber');
+
+    setSpecialParams({
+      isReconGL: obj?.isReconGL,
+      reconGLType: obj?.reconGLType,
+      reconGLFor: obj?.reconGLFor
+    });
   };
 
   useEffect(() => {
@@ -114,6 +125,12 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
     setValue('accTypeId', obj?.accTypeId || '', { shouldDirty: true });
     setValue('chartOfAccountId', obj?.id || '', { shouldDirty: true });
     clearErrors('accountName');
+
+    setSpecialParams({
+      isReconGL: obj?.isReconGL,
+      reconGLType: obj?.reconGLType,
+      reconGLFor: obj?.reconGLFor
+    });
   };
 
   const accountNumberValue = watch('accountNumber');

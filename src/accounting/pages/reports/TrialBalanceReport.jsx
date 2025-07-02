@@ -10,6 +10,7 @@ import {
   AccordionItem
 } from 'react-bootstrap';
 import TrialBalanceReportPreview from './TrialBalanceReportPreview';
+import { useLocation } from 'react-router-dom';
 
 const { REPORT_TITLE_TXT, TRIAL_BALANCE_TXT } = BREADCRUMB_TEXT.report;
 
@@ -17,6 +18,17 @@ const TrialBalanceReport = () => {
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+
+  const location = useLocation();
+
+  const trialBalanceReportPageFilter =
+    location.state?.trialBalanceReportPageFilter;
+
+  useEffect(() => {
+    if (trialBalanceReportPageFilter) {
+      setParams(trialBalanceReportPageFilter);
+    }
+  }, [trialBalanceReportPageFilter]);
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {

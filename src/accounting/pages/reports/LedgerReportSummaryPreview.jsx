@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import { FaList } from 'react-icons/fa';
+import { FaList, FaRegListAlt } from 'react-icons/fa';
 
 import { useNavigate } from 'react-router-dom';
 // import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -50,7 +50,12 @@ import { getFormattedFileName } from '../../utils/commonFunc';
 const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_SUM_TXT } =
   BREADCRUMB_TEXT.report;
 
-const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
+const LedgerReportSummaryPreview = ({
+  params,
+  financialReportPageFilter,
+  trialBalanceReportPageFilter,
+  specialParams = {}
+}) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const [totalCr, setTotalCr] = useState(0);
@@ -495,7 +500,8 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
                 glType: 'c'
               },
               summaryPageFilter: queryParams,
-              financialReportPageFilter
+              financialReportPageFilter,
+              trialBalanceReportPageFilter
             }
           });
         }
@@ -508,6 +514,16 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
         }
         return false;
       }
+    },
+    {
+      icon: <FaRegListAlt color="white" size={14} />,
+      handler: (item) => {
+        console.log(item);
+        console.log(specialParams);
+      },
+      bgColor: 'btn-primary',
+      tooltip: 'Balance',
+      isShow: (item) => !!(specialParams?.isReconGL && Number(item?.year))
     }
   ];
 
