@@ -5,7 +5,7 @@ variables:
   IMAGE_NAME_STAGE: "ft-k8s-admin-frontend"
   IMAGE_NAME: "${CENTRAL_HCR_REGISTRY}/ft-k8s-stage/${IMAGE_NAME_STAGE}:${TAG}"
   MAIN_IMAGE: "image: $IMAGE_NAME"
-  CONFIG_FILES_STAGE: "/opt/k8s-config/ft-admin-frontend/*"
+  CONFIG_FILES_STAGE: "/opt/k8s-config/ft-admin-frontend/."
 
 stages:
   - build_stage
@@ -15,7 +15,7 @@ stages:
 build_stage:
   stage: build_stage
   script:
-    #- cp $CONFIG_FILES_STAGE .
+    - cp -a $CONFIG_FILES_STAGE .
     - docker build -t $IMAGE_NAME .
     - docker push $IMAGE_NAME
     - docker rmi $IMAGE_NAME || true
