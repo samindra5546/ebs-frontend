@@ -25,6 +25,9 @@ const BankLedgerReport = () => {
   const filteringParams = location.state?.filteringParams;
   const hostFilterParams = location.state?.hostFilterParams;
   const goBackRoute = location.state?.goBackRoute || null;
+  const summaryPageFilter = location.state?.summaryPageFilter;
+  const trialBalanceReportPageFilter =
+    location.state?.trialBalanceReportPageFilter;
 
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
@@ -135,7 +138,9 @@ const BankLedgerReport = () => {
           isBackCallback: () =>
             navigate(goBackRoute, {
               state: {
-                hostFilterParams
+                hostFilterParams,
+                summaryPageFilter,
+                trialBalanceReportPageFilter
               }
             })
         })}

@@ -28,6 +28,9 @@ const SupplierLedgerReport = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const filteringParams = location.state?.filteringParams;
+  const summaryPageFilter = location.state?.summaryPageFilter;
+  const trialBalanceReportPageFilter =
+    location.state?.trialBalanceReportPageFilter;
   const hostFilterParams = location.state?.hostFilterParams;
   const goBackRoute = location.state?.goBackRoute || null;
 
@@ -183,7 +186,9 @@ const SupplierLedgerReport = () => {
           isBackCallback: () =>
             navigate(goBackRoute, {
               state: {
-                hostFilterParams
+                hostFilterParams,
+                summaryPageFilter,
+                trialBalanceReportPageFilter
               }
             })
         })}
