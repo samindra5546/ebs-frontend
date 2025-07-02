@@ -82,7 +82,7 @@ const Coupon = () => {
     '/api/CommonDropdown/DropdownForPaymentMethods'
   ]);
 
-  //.........getting fligh types  data.........//
+  //.........getting flight types  data.........//
   const { data: { data: flightTypes = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFlightTypes'
   ]);
@@ -228,9 +228,8 @@ const Coupon = () => {
       .max(500, 'Description should be less than 500 characters'),
     flightType: yup
       .number()
-      .typeError('Must be a number type')
-      .required('The field cannot be left blank.')
-      .oneOf(flightTypesId ?? [], 'Must choose one option'),
+      .nullable()
+      .notRequired(),
     maximumDiscountAmount: yup
       .string()
       .trim()
@@ -487,7 +486,6 @@ const Coupon = () => {
     },
     {
       name: 'flightType',
-      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: flightTypes,
