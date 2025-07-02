@@ -339,6 +339,7 @@ const Coupon = () => {
     isDynamicConfigurationEnabled: false,
     isPushNotificationSent: false,
     isActive: true,
+    isAllowWithCoupon: true,
     description: '',
     couponPlatforms: [],
     couponOtherPlatforms: [],
@@ -638,6 +639,15 @@ const Coupon = () => {
       }
     },
     {
+      name: 'isAllowWithCoupon',
+      label: 'Offer Allow',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No'
+      }
+    },
+    {
       name: 'couponPlatforms',
       controller: ReactSelectInputController,
       inputProps: {
@@ -724,6 +734,7 @@ const Coupon = () => {
       isDynamicConfigurationEnabled: data?.isDynamicConfigurationEnabled,
       isPushNotificationSent: data?.isPushNotificationSent,
       isActive: data?.isActive,
+      isAllowWithCoupon: data?.isAllowWithCoupon,
       description: data?.description,
       couponPlatforms: data?.couponPlatforms,
       couponOtherPlatforms: data?.couponOtherPlatforms,
