@@ -144,3 +144,8 @@ export const HOTEL_FOLLOW_UP_ACTION_BUTTONS_LABEL = Object.freeze({
   followUp: 'Follow Up'
 });
 
+export const HOTEL_EMAIL_RESEND = Object.freeze({
+  customer: '1',
+  supplier: '2'
+});
+

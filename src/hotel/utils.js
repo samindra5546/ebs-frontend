@@ -65,14 +65,15 @@ export function showHotelInvoiceDownloadAction({ paymentStatus }) {
  *
  * @param {Object} params - The parameters object.
  * @param {string} params.bookingStatus - The current booking status.
- * @returns {boolean} - Returns `true` if the booking status is "PAID" or "CANCELLED", otherwise `false`.
+ * @returns {boolean} - Returns `true` if the booking status is "PAID" or "CANCELLED" or "VOID", otherwise `false`.
  */
 export function showHotelEmailAction({ bookingStatus }) {
   if (!bookingStatus) return false;
 
   return (
     bookingStatus === HOTEL_BOOKING_STATUS.PAID ||
-    bookingStatus === HOTEL_BOOKING_STATUS.CANCELLED
+    bookingStatus === HOTEL_BOOKING_STATUS.CANCELLED ||
+    bookingStatus === HOTEL_BOOKING_STATUS.VOID
   );
 }
 
