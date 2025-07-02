@@ -10,12 +10,9 @@ const MailInvoiceContainer = ({
   module = 'tour'
 }) => {
   //Actions
-
   const handleClose = () => setShow(false);
-  // Function to convert base64 to File object
 
   // API calling 
-
   const { mutate: sendMailMutate } = usePostMutation(`/email/sendmail`, {
     onSuccess: () => {
       handleClose();
@@ -31,7 +28,7 @@ const MailInvoiceContainer = ({
   );
 
   //
-  const { data: InvoiceBinaryData, isLoading: previewLoading } = useGetQuery(
+  const { data: visaInvoiceBinaryData, isLoading: previewLoading } = useGetQuery(
     ['previewData', bookingPackageID],
     `visaReport/preview/invoice/${bookingPackageID}`,
     {
@@ -57,7 +54,7 @@ const MailInvoiceContainer = ({
           <div className={'d-flex'}>
             <MailConfiguration
               mailData={mailData}
-              invoice={InvoiceBinaryData} // Pass the converted File object
+              invoice={visaInvoiceBinaryData}
               onSubmit={sendMailMutate}
             />
           </div>
