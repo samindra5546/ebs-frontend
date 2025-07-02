@@ -30,6 +30,9 @@ const CustomerLedgerReport = () => {
   const filteringParams = location.state?.filteringParams;
   const hostFilterParams = location.state?.hostFilterParams;
   const goBackRoute = location.state?.goBackRoute || null;
+  const summaryPageFilter = location.state?.summaryPageFilter;
+  const trialBalanceReportPageFilter =
+    location.state?.trialBalanceReportPageFilter;
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -187,7 +190,9 @@ const CustomerLedgerReport = () => {
           isBackCallback: () =>
             navigate(goBackRoute, {
               state: {
-                hostFilterParams
+                hostFilterParams,
+                summaryPageFilter,
+                trialBalanceReportPageFilter
               }
             })
         })}

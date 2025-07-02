@@ -37,6 +37,7 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { getFormattedFileName } from '../../utils/commonFunc';
+import { postingKeyTypes } from '../../utils/constants';
 
 // pdfMake.vfs = vfs_fonts;
 // // eslint-disable-next-line no-import-assign
@@ -473,6 +474,12 @@ const LedgerReportSummaryPreview = ({
   // console.log(`First day: ${firstDay.toDateString()}`); // Output: "First day: Wed May 01 2024"
   // console.log(`Last day: ${lastDay.toDateString()}`); // Output: "Last day: Fri May 31 2024"
 
+  const pathMap = {
+    Vendor: '/supplier-wise-summary-report',
+    Customer: '/customer-wise-summary-report',
+    Bank: '/bank-account-wise-summary-report'
+  };
+
   const actionIcons = [
     {
       icon: <FaList color="white" size={14} />, // Edit icon
@@ -518,8 +525,28 @@ const LedgerReportSummaryPreview = ({
     {
       icon: <FaRegListAlt color="white" size={14} />,
       handler: (item) => {
-        console.log(item);
-        console.log(specialParams);
+        const { firstDay, lastDay } = getFirstAndLastDayOfMonth(
+          item?.year,
+          item?.month - 1
+        );
+        const indicatorWiseReportFilter = {
+          accountIds: [],
+          indicatorId: specialParams?.glIndicatorId,
+          reconGLFor: postingKeyTypes[specialParams?.reconGLFor],
+          fromDate: formatDate(firstDay),
+          toDate: formatDate(lastDay),
+          pageNumber: 1,
+          pageSize: 20
+        };
+
+        navigate(pathMap[specialParams?.reconGLFor], {
+          state: {
+            filtering: indicatorWiseReportFilter,
+            summaryPageFilter: queryParams,
+            financialReportPageFilter,
+            trialBalanceReportPageFilter
+          }
+        });
       },
       bgColor: 'btn-primary',
       tooltip: 'Balance',

@@ -39,7 +39,8 @@ const CreateLedgerSummaryReport = ({
     setSpecialParams({
       isReconGL: obj?.isReconGL,
       reconGLType: obj?.reconGLType,
-      reconGLFor: obj?.reconGLFor
+      reconGLFor: obj?.reconGLFor,
+      glIndicatorId: obj?.glIndicatorId,
     });
   };
 
@@ -129,7 +130,8 @@ const CreateLedgerSummaryReport = ({
     setSpecialParams({
       isReconGL: obj?.isReconGL,
       reconGLType: obj?.reconGLType,
-      reconGLFor: obj?.reconGLFor
+      reconGLFor: obj?.reconGLFor,
+      glIndicatorId: obj?.glIndicatorId
     });
   };
 
