@@ -19,6 +19,8 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import { getFormattedFileName } from '../../utils/commonFunc';
+import { FaList } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -34,6 +36,7 @@ const TrialBalanceReportPreview = ({ params }) => {
 
   // const location = useLocation();
   // const reportRef = useRef();
+  const navigate = useNavigate();
 
   // Access search parameters from the location object
   // const searchParams = new URLSearchParams(location.search);
@@ -667,53 +670,80 @@ const TrialBalanceReportPreview = ({ params }) => {
           summaryTextColSpan: accType === 'c' ? 1 : 2
         };
 
-  const detailsGeneralColumns2 = [
-    {
-      header: '',
-      accessorKey: 'accNameNav'
-    },
-    {
-      header: 'Particulars',
-      accessorKey: 'accountName',
-      cell: (info) => {
-        const { accountName, accountNo } = info.row.original;
-        return (
-          <div
-          // style={{
-          //   paddingLeft: `${info.row.depth * 1}rem`
-          // }}
-          >
-            {`${accountName} (${accountNo})`}
-          </div>
-        );
-      }
-    },
-    {
-      accessorKey: 'openingBalance',
-      header: () => 'Opening Balance',
+  // const detailsGeneralColumns2 = [
+  //   {
+  //     header: '',
+  //     accessorKey: 'accNameNav'
+  //   },
+  //   {
+  //     header: 'Particulars',
+  //     accessorKey: 'accountName',
+  //     cell: (info) => {
+  //       const { accountName, accountNo } = info.row.original;
+  //       return (
+  //         <div
+  //         // style={{
+  //         //   paddingLeft: `${info.row.depth * 1}rem`
+  //         // }}
+  //         >
+  //           {`${accountName} (${accountNo})`}
+  //         </div>
+  //       );
+  //     }
+  //   },
+  //   {
+  //     accessorKey: 'openingBalance',
+  //     header: () => 'Opening Balance',
 
-      cell: (info) => {
-        const { accTypeId, openingBalance } = info.row.original;
-        return 'Test';
-      }
-    },
+  //     cell: (info) => {
+  //       const { accTypeId, openingBalance } = info.row.original;
+  //       return 'Test';
+  //     }
+  //   },
+  //   {
+  //     accessorKey: 'totalDrAmount',
+  //     header: () => 'Total Dr.',
+  //     cell: (info) => amountFormatter(Math.abs(info.getValue()))
+  //   },
+  //   {
+  //     accessorKey: 'totalCrAmount',
+  //     header: () => 'Total Cr.',
+  //     cell: (info) => amountFormatter(Math.abs(info.getValue()))
+  //   },
+  //   {
+  //     accessorKey: 'closingBalance',
+  //     header: () => 'Closing Balance',
+  //     cell: (info) => {
+  //       const { accTypeId, closingBalance } = info.row.original;
+  //       return 'Test';
+  //     }
+  //   }
+  // ];
+
+  const actionIcons = [
     {
-      accessorKey: 'totalDrAmount',
-      header: () => 'Total Dr.',
-      cell: (info) => amountFormatter(Math.abs(info.getValue()))
-    },
-    {
-      accessorKey: 'totalCrAmount',
-      header: () => 'Total Cr.',
-      cell: (info) => amountFormatter(Math.abs(info.getValue()))
-    },
-    {
-      accessorKey: 'closingBalance',
-      header: () => 'Closing Balance',
-      cell: (info) => {
-        const { accTypeId, closingBalance } = info.row.original;
-        return 'Test';
-      }
+      icon: <FaList color="white" size={14} />,
+      handler: (item) => {
+        // console.log(item);
+        navigate('/ledger-report-summary', {
+          state: {
+            filtering: {
+              // dateFilter: queryParams?.dateFilter,
+              isIgnoreZero: queryParams?.isIgnoreZero,
+              IsIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
+              accountNumber: item?.accountNo,
+              accTypeId: item?.accTypeId,
+              accountName: item?.accountName,
+              chartOfAccountId: item?.accountId,
+              fromDate: queryParams?.fromDate,
+              toDate: queryParams?.toDate
+            },
+            trialBalanceReportPageFilter: queryParams
+          }
+        });
+      },
+      bgColor: 'btn-primary',
+      tooltip: 'Details'
     }
   ];
 
@@ -779,6 +809,7 @@ const TrialBalanceReportPreview = ({ params }) => {
               isLoading={trialBalanceDataLoading}
               {...conditionalProps}
               isTree={accType === 'c' ? false : true}
+              actionIcons={actionIcons}
             />
 
             {/* <ReportCustomTreeTableV2

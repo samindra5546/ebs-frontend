@@ -22,6 +22,7 @@ const LedgerReport = () => {
   const filteringData = location.state?.filtering;
   const summaryPageFilter = location.state?.summaryPageFilter;
   const financialReportPageFilter = location.state?.financialReportPageFilter;
+  const trialBalanceReportPageFilter = location.state?.trialBalanceReportPageFilter;
 
   useEffect(() => {
     if (filteringData) {
@@ -55,7 +56,8 @@ const LedgerReport = () => {
           navigate('/ledger-report-summary', {
             state: {
               summaryPageFilter,
-              financialReportPageFilter
+              financialReportPageFilter,
+              trialBalanceReportPageFilter
             }
           })
         }

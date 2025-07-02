@@ -22,10 +22,17 @@ import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 
-const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
+const GeneralReportDetails = ({
+  titleText = '',
+  postingKeyType = 1,
+  filtering
+}) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const hostFilterParams = location.state?.hostFilterParams;
+  const hostFilterParams = location.state?.hostFilterParams || filtering;
+  const summaryPageFilter = location.state?.summaryPageFilter;
+  const trialBalanceReportPageFilter =
+    location.state?.trialBalanceReportPageFilter;
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -267,7 +274,9 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       state: {
         filteringParams: formData,
         hostFilterParams: params,
-        goBackRoute: location.pathname
+        goBackRoute: location.pathname,
+        summaryPageFilter,
+        trialBalanceReportPageFilter
       }
     });
   };
