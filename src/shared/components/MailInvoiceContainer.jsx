@@ -9,6 +9,7 @@ const MailInvoiceContainer = ({
   setShow,
   module = 'tour'
 }) => {
+  const isTour = module === 'tour'
   //Actions
   const handleClose = () => setShow(false);
 
@@ -28,9 +29,9 @@ const MailInvoiceContainer = ({
   );
 
   //
-  const { data: visaInvoiceBinaryData, isLoading: previewLoading } = useGetQuery(
+  const { data: invoiceBinaryData, isLoading: previewLoading } = useGetQuery(
     ['previewData', bookingPackageID],
-    `visaReport/preview/invoice/${bookingPackageID}`,
+    `${module}Report${isTour ? 's' : ''}/preview/invoice/${bookingPackageID}`,
     {
       enabled: !!bookingPackageID,
     },
@@ -54,8 +55,9 @@ const MailInvoiceContainer = ({
           <div className={'d-flex'}>
             <MailConfiguration
               mailData={mailData}
-              invoice={visaInvoiceBinaryData}
+              invoice={invoiceBinaryData}
               onSubmit={sendMailMutate}
+              isPreviewLoading={previewLoading}
             />
           </div>
         </Modal.Body>

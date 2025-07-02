@@ -17,7 +17,7 @@ const mailSchema = yup.object().shape({
   mailBody: yup.string().required('Body is required')
 });
 
-const MailConfiguration = ({ mailData, invoice, onSubmit = () => { }, }) => {
+const MailConfiguration = ({ mailData, invoice, onSubmit = () => { }, isPreviewLoading }) => {
   const {
     control,
     handleSubmit: handleEmailSubmit,
@@ -211,17 +211,21 @@ const MailConfiguration = ({ mailData, invoice, onSubmit = () => { }, }) => {
                 );
               }}
             />
-            {invoice ? <div className="form-group my-3  row ">
-              <label className="col-lg-3 text-start col-form-label">
-
-              </label>
-              <div type="button" onClick={() => openBinaryPdfInNewTab(invoice)} className="col-lg-8 text-end ms-1  text-decoration-underline ">
-                Preview Invoice
-                <FaExternalLinkAlt
-                  className="w-2 h-2 ms-2"
-                />
-              </div>
-            </div> : null}
+            {isPreviewLoading ?
+              <div className="form-group my-3  row ">
+                <label className="col-lg-3"></label>
+                <p className='col-lg-8 text-end ms-1 '>Invoice Preview is Loading...</p>
+              </div> :
+              invoice ?
+                <div className="form-group my-3  row ">
+                  <label className="col-lg-3 text-start col-form-label"></label>
+                  <div type="button" onClick={() => openBinaryPdfInNewTab(invoice)} className="col-lg-8 text-end ms-1  text-decoration-underline ">
+                    Preview Invoice
+                    <FaExternalLinkAlt
+                      className="w-2 h-2 ms-2"
+                    />
+                  </div>
+                </div> : null}
             <Controller
               control={control}
               name="file"
