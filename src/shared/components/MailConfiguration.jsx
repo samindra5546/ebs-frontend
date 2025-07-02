@@ -3,6 +3,7 @@ import { Controller } from 'react-hook-form';
 import { FaExternalLinkAlt } from "react-icons/fa";
 import CreatableSelect from 'react-select/creatable';
 import * as yup from 'yup';
+import { binaryToFile, openBinaryPdfInNewTab } from '../../utilities/fileConversion';
 import { RichEditor } from '../hook-form-components';
 import useHookForm from '../hooks/useHookForm';
 import { mailConfirmation } from '../utils/swal';
@@ -16,7 +17,7 @@ const mailSchema = yup.object().shape({
   mailBody: yup.string().required('Body is required')
 });
 
-const MailConfiguration = ({ mailData, invoice, onSubmit = () => { }, setIsInvoiceClicked }) => {
+const MailConfiguration = ({ mailData, invoice, onSubmit = () => { }, }) => {
   const {
     control,
     handleSubmit: handleEmailSubmit,
@@ -80,7 +81,7 @@ const MailConfiguration = ({ mailData, invoice, onSubmit = () => { }, setIsInvoi
     if (invoice) {
       formData.append(
         'attachmentList',
-        invoice,
+        binaryToFile(invoice),
         'invoice_' +
         new Date().getDate() +
         Number(new Date().getMonth() + 1) +
@@ -210,17 +211,17 @@ const MailConfiguration = ({ mailData, invoice, onSubmit = () => { }, setIsInvoi
                 );
               }}
             />
-            <div className="form-group my-3  row ">
+            {invoice ? <div className="form-group my-3  row ">
               <label className="col-lg-3 text-start col-form-label">
 
               </label>
-              <div type="button" onClick={() => setIsInvoiceClicked(true)} className="col-lg-8 text-end ms-1  text-decoration-underline ">
+              <div type="button" onClick={() => openBinaryPdfInNewTab(invoice)} className="col-lg-8 text-end ms-1  text-decoration-underline ">
                 Preview Invoice
                 <FaExternalLinkAlt
                   className="w-2 h-2 ms-2"
                 />
               </div>
-            </div>
+            </div> : null}
             <Controller
               control={control}
               name="file"
