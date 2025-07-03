@@ -132,7 +132,10 @@ const Coupon = () => {
       .when('couponType', {
         is: SPECIAL,
         then: (schema) =>
-          schema.matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric')
+          schema.matches(
+            /^[a-zA-Z0-9]*$/,
+            'Coupon Code must be alphanumeric for Special Coupon'
+          )
       }),
     promotionTitle: yup
       .string()
