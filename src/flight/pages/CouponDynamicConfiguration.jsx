@@ -32,6 +32,15 @@ const CouponDynamicConfiguration = () => {
 
   const inputFormRef = useRef(null);
 
+  const handleAirportCodeFlightTypeParams = () => {
+    if (isDomestic === true) {
+      return 'IsDomestic=true';
+    } else if (isDomestic === false) {
+      return 'IsDomestic=false';
+    }
+    return '';
+  };
+
   //getting all coupons data
   const {
     refetch,
@@ -72,8 +81,10 @@ const CouponDynamicConfiguration = () => {
     onSuccess: ({ data }) => {
       if (data?.flightType === 1) {
         setIsDomestic(true);
-      } else {
+      } else if (data?.flightType === 2) {
         setIsDomestic(false);
+      } else {
+        setIsDomestic(null);
       }
     },
     onError: (response) => {
@@ -98,7 +109,7 @@ const CouponDynamicConfiguration = () => {
   ]);
 
   const { data: { data: airports = [] } = {} } = useQuery([
-    `/api/CommonDropdown/DropdownForAirportsWithCode?${isDomestic ? 'IsDomestic=true' : ''}`
+    `/api/CommonDropdown/DropdownForAirportsWithCode?${handleAirportCodeFlightTypeParams()}`
   ]);
 
   const { data: { data: discountTypes = [] } = {} } = useQuery([
