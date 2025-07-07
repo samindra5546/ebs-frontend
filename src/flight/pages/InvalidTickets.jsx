@@ -25,6 +25,7 @@ const InvalidTickets = () => {
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
   const [advanceSearchQuery, setAdvanceSearchQuery] = useState('');
+  const [invalidTicketId, setInvalidTicketId] = useState(null);
 
   // get all tickets data
   const {
@@ -64,6 +65,13 @@ const InvalidTickets = () => {
     }
   });
 
+  const { mutateAsync: bookingSentToFailedAutoTicketMutation } = useFlightUpdate({
+    endpoint: `/api/Booking/RevalidateBookingPaymentStatus/${invalidTicketId}`,
+    onSuccess: () => {
+      refetch();
+    }
+  });
+
   const handleBookingCancel = async (id) => {
     if (!id) return;
 
@@ -78,6 +86,26 @@ const InvalidTickets = () => {
     if (isConfirmed) {
       await bookingCancelMutation({
         BookingId: id
+      });
+    }
+  };
+
+  const handleSentToFailedAutoTicket = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await Swal.fire({
+      title: 'Do you want to sent this Booking to Failed Auto Ticket?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
+
+    setInvalidTicketId(id);
+
+    if (isConfirmed) {
+      await bookingSentToFailedAutoTicketMutation({
+        bookingId: id
       });
     }
   };
@@ -243,6 +271,17 @@ const InvalidTickets = () => {
                 disabled={!row?.hasUpdateAction}
                 onClick={() => handleBookingCancel(row?.id)}>
                 <i className="fas fa-times"></i>
+              </button>
+            </PermissionWrapper>
+
+            <PermissionWrapper
+              componentCode={FlightComponentCode?.SentToFailedAutoTicket}>
+              <button
+                className="btn btn-dark shadow btn-xs p-0 sharp"
+                title="Sent To Failed Auto Ticket"
+                // disabled={!row?.hasUpdateAction}
+                onClick={() => handleSentToFailedAutoTicket(row?.id)}>
+                <i className="fas fa-ticket"></i>
               </button>
             </PermissionWrapper>
           </div>

@@ -119,8 +119,6 @@ const Coupon = () => {
     '/api/LoyaltyCategory/DropdownForLoyaltyCategory'
   ]);
 
-  let flightTypesId = flightTypes?.map((item = {}) => item?.id);
-
   //coupon create validation schema
   const couponSchema = yup.object().shape({
     code: yup
@@ -132,7 +130,10 @@ const Coupon = () => {
       .when('couponType', {
         is: SPECIAL,
         then: (schema) =>
-          schema.matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric')
+          schema.matches(
+            /^[a-zA-Z0-9]*$/,
+            'Coupon Code must be alphanumeric for Special Coupon'
+          )
       }),
     promotionTitle: yup
       .string()
@@ -226,10 +227,7 @@ const Coupon = () => {
       .trim()
       .required('Description is required')
       .max(500, 'Description should be less than 500 characters'),
-    flightType: yup
-      .number()
-      .nullable()
-      .notRequired(),
+    flightType: yup.number().nullable().notRequired(),
     maximumDiscountAmount: yup
       .string()
       .trim()
