@@ -2,6 +2,10 @@ import * as yup from 'yup';
 import { maxTwoDecimalPlaces } from '../../../shared/utils/helperUtils';
 import { configs } from '../../../tour/tour-configs/config';
 import { mbToBytes } from '../../../shared/components/custom-uploader/common/utils';
+import {
+  emailAddressPattern,
+  mobileNumberPattern
+} from '../../../utilities/validationUtils';
 
 const MAX_DOCUMENT_SIZE_IN_MB = 2;
 
@@ -51,12 +55,16 @@ export const visaBookingSchema = yup.object({
   phoneNumber: yup
     .string()
     .required('Phone number is required')
-    .matches(
-      /^\+?\d+$/,
-      'Phone number must contain only digits with an optional "+" at the beginning'
-    )
+    .matches(mobileNumberPattern, 'Enter a valid mobile number')
     .max(15, 'Phone number must be at most 15 characters'),
-  email: yup.string().trim().required('Email is required'),
+  email: yup
+    .string()
+    .trim()
+    .required('Email is required')
+    .matches(
+      emailAddressPattern,
+      'Email must have at least 2 characters before @ sign and be a valid email address'
+    ),
   passportDeliveryMode: requiredNumberField('Passport delivery mode'),
   courierAddress: yup.string().when('passportDeliveryMode', {
     is: (val) => val == 2,

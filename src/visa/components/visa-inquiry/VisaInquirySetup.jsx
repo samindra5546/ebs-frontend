@@ -17,12 +17,13 @@ import {
   CustomSubmit
 } from '../../../shared/hook-form-components';
 import FormLabel from '../../../shared/components/FormLabel';
+import { trimObjectValues } from '../../../utilities/trimObjectValues';
 
 const dashedPlaceholder = '---------------';
 const noErrorValueForSelect = '_';
-const mobileNumberPattern = /^[0-9\-\+\(\)\s]{9,15}$/gm;
+const mobileNumberPattern = /^(\+[0-9()]{8,14}|[0-9()]{9,15})$/;
 const emailAddressPattern =
-  /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
+  /^[a-zA-Z0-9_.]{2,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
 const englishNamePattern = /^[a-zA-Z\s.'-]+$/;
 
 // * Schema
@@ -263,10 +264,18 @@ export const VisaInquirySetup = () => {
   };
 
   const onSubmit = (data) => {
-    data.isReRequest = isReRequest;
-    data.previousInquiryNumber = selectedInquiryNumber?.value?.inquiryNumber;
-    data.journeyDate = moment(data.journeyDate).format('YYYY-MM-DDTHH:mm:ss');
-    data.requestDate = moment(data.requestDate).format('YYYY-MM-DDTHH:mm:ss');
+    // trim all string values before processing
+    const trimmedData = trimObjectValues(data);
+
+    trimmedData.isReRequest = isReRequest;
+    trimmedData.previousInquiryNumber =
+      selectedInquiryNumber?.value?.inquiryNumber;
+    trimmedData.journeyDate = moment(trimmedData.journeyDate).format(
+      'YYYY-MM-DDTHH:mm:ss'
+    );
+    trimmedData.requestDate = moment(trimmedData.requestDate).format(
+      'YYYY-MM-DDTHH:mm:ss'
+    );
 
     const {
       selectedCountry,
@@ -275,7 +284,7 @@ export const VisaInquirySetup = () => {
       visaCountry,
       visaType,
       ...rest
-    } = data;
+    } = trimmedData;
 
     if (isCreate) {
       viCreateMutate(rest);
