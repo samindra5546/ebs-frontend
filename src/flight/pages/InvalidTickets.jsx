@@ -25,14 +25,13 @@ const InvalidTickets = () => {
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
   const [advanceSearchQuery, setAdvanceSearchQuery] = useState('');
-  const [invalidTicketId, setInvalidTicketId] = useState(null);
+  const [invalidBookingId, setInvalidBookingId] = useState(null);
 
   // get all tickets data
   const {
     mutate,
     data: { data: allTickets = {} } = {},
     isLoading: allTicketsLoading,
-    refetch
   } = useMutation(
     () =>
       flightAPI.get(
@@ -61,14 +60,15 @@ const InvalidTickets = () => {
   const { mutateAsync: bookingCancelMutation } = useFlightUpdate({
     endpoint: `/api/InvalidTicket/CancelInvalidBooking`,
     onSuccess: () => {
-      refetch();
+      mutate();
     }
   });
 
   const { mutateAsync: bookingSentToFailedAutoTicketMutation } = useFlightUpdate({
-    endpoint: `/api/Booking/RevalidateBookingPaymentStatus/${invalidTicketId}`,
+    endpoint: `/api/Booking/RevalidateBookingPaymentStatus/${invalidBookingId}`,
+    idempotencyKey: invalidBookingId,
     onSuccess: () => {
-      refetch();
+      mutate();
     }
   });
 
@@ -101,7 +101,7 @@ const InvalidTickets = () => {
       cancelButtonText: 'No'
     });
 
-    setInvalidTicketId(id);
+    setInvalidBookingId(id);
 
     if (isConfirmed) {
       await bookingSentToFailedAutoTicketMutation({
