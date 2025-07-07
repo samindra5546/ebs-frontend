@@ -245,6 +245,17 @@ const InvalidTickets = () => {
                 <i className="fas fa-times"></i>
               </button>
             </PermissionWrapper>
+
+            <PermissionWrapper
+              componentCode={FlightComponentCode?.SentToFailedAutoTicket}>
+              <button
+                className="btn btn-info shadow btn-xs p-0 sharp"
+                title="Edit"
+                // disabled={!row?.hasUpdateAction}
+                onClick={() => handleBookingCancel(row?.id)}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
