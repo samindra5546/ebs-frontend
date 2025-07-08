@@ -366,11 +366,11 @@ const Coupon = () => {
   }, [watch('couponType')]);
   
   useEffect(() => {
-    const couponType = watch('couponType') ;
+    const couponType = watch('couponType');
     if (couponType !== 2) {
       setValue('isAllowWithCoupon', false);
     }
-  }, []);
+  }, [watch('couponType')]);
 
   useEffect(() => {
     trigger('discountValue');
