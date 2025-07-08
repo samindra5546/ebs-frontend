@@ -6,6 +6,10 @@ import {
   isNumber,
   maxTwoDigitsAfterDecimal
 } from '../../tour-utils/helperUtils';
+import {
+  emailAddressPattern,
+  mobileNumberPattern
+} from '../../../utilities/validationUtils';
 
 export const packageBookingFormDefaultValues = {
   invoiceAddress: null,
@@ -160,11 +164,15 @@ export function getPackageBookingFormSchema() {
         .required('Booking date is required'),
       mobileNumber: yup
         .string()
-        .matches(/^[0-9\,\-\+\(\)\s]*$/gm, 'Invalid character used') //eslint-disable-line
+        .matches(mobileNumberPattern, 'Enter a valid mobile number') //eslint-disable-line
         .max(15, 'Maximum 15 characters')
         .required('Mobile number is required'),
       bookingEmail: yup
         .string()
+        .matches(
+          emailAddressPattern,
+          'Email must have at least 2 characters before @ sign and be a valid email address'
+        )
         .email('Email is not properly formatted')
         .required('Customer email is required'),
       bookingName: yup
@@ -247,8 +255,8 @@ export function getPackageBookingFormSchema() {
             ? true
             : value < today
               ? context.createError({
-                message: 'Journey date can not be any previous date'
-              })
+                  message: 'Journey date can not be any previous date'
+                })
               : true
         )
         // .min(today, 'Journey date can not be any previous date')
@@ -313,7 +321,7 @@ export function getPackageBookingFormSchema() {
       //   })
       //   .notRequired(),
 
-      // PAX validation 
+      // PAX validation
       perAdultPrice: yup
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
@@ -349,7 +357,9 @@ export function getPackageBookingFormSchema() {
           message: 'Must be less than 10000000',
           test: (value) => {
             if (value === null || value === undefined) return true;
-            return isNumber(value) ? maxGlobalNumberOfDigitsRegex.test(value) : true;
+            return isNumber(value)
+              ? maxGlobalNumberOfDigitsRegex.test(value)
+              : true;
           }
         })
         .test({
@@ -357,7 +367,9 @@ export function getPackageBookingFormSchema() {
           message: 'Must not exceed two fraction digits',
           test: (value) => {
             if (value === null || value === undefined) return true;
-            return isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true;
+            return isNumber(value)
+              ? maxTwoDecimalPointsRegex.test(value)
+              : true;
           }
         }),
 
@@ -377,7 +389,9 @@ export function getPackageBookingFormSchema() {
           message: 'Must be less than 10000000',
           test: (value) => {
             if (value === null || value === undefined) return true;
-            return isNumber(value) ? maxGlobalNumberOfDigitsRegex.test(value) : true;
+            return isNumber(value)
+              ? maxGlobalNumberOfDigitsRegex.test(value)
+              : true;
           }
         })
         .test({
@@ -385,7 +399,9 @@ export function getPackageBookingFormSchema() {
           message: 'Must not exceed two fraction digits',
           test: (value) => {
             if (value === null || value === undefined) return true;
-            return isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true;
+            return isNumber(value)
+              ? maxTwoDecimalPointsRegex.test(value)
+              : true;
           }
         }),
 
@@ -524,7 +540,7 @@ export function getChildAgesArray(formControl) {
 }
 
 // For now, this function does not clear the package code dropdown
-export function resetTourPackageFormFields(resetField = () => { }) {
+export function resetTourPackageFormFields(resetField = () => {}) {
   const fieldsToReset = [
     'tourLocation',
     'inquiryLocation',
@@ -550,9 +566,9 @@ export function resetTourPackageFormFields(resetField = () => { }) {
 
 export function setTourPackageFormSection(
   data,
-  setValue = () => { },
+  setValue = () => {},
   locations = [],
-  trigger = () => { }
+  trigger = () => {}
 ) {
   setValue('isHajjUmrah', data?.isHajjUmrahPackage ? true : false);
 
@@ -623,13 +639,16 @@ const getTotalPAXValue = (data) => {
   const perChildPrice = parseInt(data?.perChildPrice);
   const perInfantPrice = parseInt(data?.perInfantPrice);
 
-  const totalAmount = (adultCount * perAdultPrice) + (childCouunt * perChildPrice) + (infantCount * perInfantPrice);
+  const totalAmount =
+    adultCount * perAdultPrice +
+    childCouunt * perChildPrice +
+    infantCount * perInfantPrice;
   return totalAmount;
-}
+};
 
 export function setPackageBookingForm(
   data,
-  setValue = () => { },
+  setValue = () => {},
   locations = []
 ) {
   // booking customer info
@@ -719,9 +738,9 @@ export function setPackageBookingForm(
         : 1
     );
   }
-  setValue('perAdultPrice', data?.perAdultPrice)
-  setValue('perChildPrice', data?.perChildPrice)
-  setValue('perInfantPrice', data?.perInfantPrice)
+  setValue('perAdultPrice', data?.perAdultPrice);
+  setValue('perChildPrice', data?.perChildPrice);
+  setValue('perInfantPrice', data?.perInfantPrice);
 
-  setValue('totalPAXPrice', getTotalPAXValue(data))
+  setValue('totalPAXPrice', getTotalPAXValue(data));
 }
