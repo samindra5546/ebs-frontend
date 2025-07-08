@@ -1,5 +1,5 @@
 import moment from 'moment';
-import React, { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Select from 'react-select';
 import * as yup from 'yup';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
@@ -18,12 +18,13 @@ import {
 } from '../../../shared/hook-form-components';
 import FormLabel from '../../../shared/components/FormLabel';
 import { trimObjectValues } from '../../../utilities/trimObjectValues';
+import {
+  emailAddressPattern,
+  mobileNumberPattern
+} from '../../../utilities/validationUtils';
 
 const dashedPlaceholder = '---------------';
 const noErrorValueForSelect = '_';
-const mobileNumberPattern = /^(\+[0-9()]{8,14}|[0-9()]{9,15})$/;
-const emailAddressPattern =
-  /^[a-zA-Z0-9_.]{2,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
 const englishNamePattern = /^[a-zA-Z\s.'-]+$/;
 
 // * Schema
