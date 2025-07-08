@@ -4,6 +4,7 @@
  * @property {Number} currentMarkup - Current markup
  * @property {Number} discount - Discount applicable
  * @property {Number} defaultMarkup - Default markup
+ * @property {Number} convenienceFee - Convenience Fee
  */
 
 import {
@@ -17,6 +18,7 @@ import {
  * @property {Number} currentMarkup - current markup
  * @property {Number} defaultMarkup - default markup
  * @property {Number} discount - discount
+ * @property {Number} convenienceFee - Convenience Fee
  */
 
 /**
