@@ -336,7 +336,7 @@ const Coupon = () => {
     isDynamicConfigurationEnabled: false,
     isPushNotificationSent: false,
     isActive: true,
-    isAllowWithCoupon: true,
+    isAllowWithCoupon: false,
     description: '',
     couponPlatforms: [],
     couponOtherPlatforms: [],
@@ -364,6 +364,13 @@ const Coupon = () => {
   useEffect(() => {
     watch('couponType') && trigger('code');
   }, [watch('couponType')]);
+  
+  useEffect(() => {
+    const couponType = watch('couponType') ;
+    if (couponType !== 2) {
+      setValue('isAllowWithCoupon', false);
+    }
+  }, []);
 
   useEffect(() => {
     trigger('discountValue');
@@ -486,8 +493,8 @@ const Coupon = () => {
       name: 'flightType',
       controller: ReactSelectInputController,
       inputProps: {
-        options: flightTypes,
-        readOnly: !!couponId
+        isClearable: true,
+        options: flightTypes
       }
     },
     {
@@ -639,6 +646,7 @@ const Coupon = () => {
       label: 'Offer Allow',
       controller: SwitchInputController,
       inputProps: {
+        readOnly: watch('couponType') !== SPECIAL,
         activeText: 'Yes',
         inactiveText: 'No'
       }
