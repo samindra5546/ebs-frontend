@@ -41,7 +41,7 @@ function inputValueAccessor(params) {
  * @param {Number} params.mainValue - the value to perform operation on
  * @param {Number} params.operationValue - the value to use when performing operation
  */
-function markupOrDiscountCalculator(params) {
+function calculatePriceAdjustment(params) {
   if (params.valueType === 1) {
     if (params.operationType === 'markup' || params.operationType === 'convenienceFee') {
       return params.mainValue + params.operationValue;
@@ -64,6 +64,47 @@ function markupOrDiscountCalculator(params) {
 /**
  * @param {Object} params
  * @param {Object} params.data
+ * @param {Object} params.data.totalPackageSalesPriceAfterDiscount - Total package cost After discount
+ * @param {Object} params.data.convenienceFee - Package's convenience fee
+ * @param {*} params.getValues - the react hook form getValues method
+ * @param {*} params.setValue - the react hook form setValue method
+ */
+function handleConvenienceFeeChange(params) {
+  const { getValues, setValue } = params;
+  const { totalPackageSalesPriceAfterDiscount, convenienceFee } =
+    params.data || {};
+
+  //Adding Convenience Fee here.
+  const totalPackageSalesPriceAfterConvenienceFee = isNumber(convenienceFee)
+    ? calculatePriceAdjustment({
+      mainValue: totalPackageSalesPriceAfterDiscount,
+      operationValue: convenienceFee,
+      operationType: 'convenienceFee',
+      valueType: parseInt(getValues('convenienceFeeType'))
+    })
+    : totalPackageSalesPriceAfterDiscount;
+
+  setValue(
+    'grandTotal',
+    maxTwoDigitsAfterDecimal({
+      number: totalPackageSalesPriceAfterConvenienceFee
+    })
+  );
+
+  const totalPaid = getValues('totalPaid');
+
+  //Setting total Due
+  const totalDue = isNumber(totalPaid)
+    ? totalPackageSalesPriceAfterConvenienceFee - totalPaid
+    : totalPackageSalesPriceAfterConvenienceFee;
+
+  // Setting the total due
+  setValue('totalDue', maxTwoDigitsAfterDecimal({ number: totalDue }));
+}
+
+/**
+ * @param {Object} params
+ * @param {Object} params.data
  * @param {Object} params.data.packageCostPrice - Total package cost price
  * @param {Object} params.data.packagePriceAfterBothMarkups - Package sales price after applying either the defaultMarkup or the currentMarkup
  * @param {Object} params.data.discount - Discount applicable
@@ -78,7 +119,7 @@ function handleDiscountChange(params) {
 
   // Setting the package price after applying discount
   const totalPackageSalesPriceAfterDiscount = isNumber(discount)
-    ? markupOrDiscountCalculator({
+    ? calculatePriceAdjustment({
       mainValue: packagePriceAfterBothMarkups,
       operationValue: discount,
       operationType: 'discount',
@@ -86,34 +127,10 @@ function handleDiscountChange(params) {
     })
     : packagePriceAfterBothMarkups;
 
-  //Adding Convenience Fee here.
-  const totalPackageSalesPriceAfterConvenienceFee = isNumber(convenienceFee)
-    ? markupOrDiscountCalculator({
-      mainValue: totalPackageSalesPriceAfterDiscount,
-      operationValue: convenienceFee,
-      operationType: 'convenienceFee',
-      valueType: parseInt(getValues('convenienceFeeType'))
-    })
-    : totalPackageSalesPriceAfterDiscount;
-
-  console.log(totalPackageSalesPriceAfterConvenienceFee);
-
-  setValue(
-    'totalPackageSalesPriceAfterDiscount',
-    maxTwoDigitsAfterDecimal({
-      number: totalPackageSalesPriceAfterConvenienceFee
-    })
-  );
-
-  const totalPaid = getValues('totalPaid');
-
-  const totalDue = isNumber(totalPaid)
-    ? totalPackageSalesPriceAfterConvenienceFee - totalPaid
-    : totalPackageSalesPriceAfterConvenienceFee;
-
-  // Setting the total due
-  setValue('totalDue', maxTwoDigitsAfterDecimal({ number: totalDue }));
-
+  //setting Package Sales price after discount
+  setValue('totalPackageSalesPriceAfterDiscount', maxTwoDigitsAfterDecimal({
+    number: totalPackageSalesPriceAfterDiscount
+  }))
   // Setting the gross margin
   setValue(
     'grossMargin',
@@ -121,6 +138,15 @@ function handleDiscountChange(params) {
       number: totalPackageSalesPriceAfterDiscount - packageCostPrice
     })
   );
+
+  //setting grand total & total Due
+  handleConvenienceFeeChange({
+    data: {
+      totalPackageSalesPriceAfterDiscount, convenienceFee
+    },
+    getValues,
+    setValue
+  })
 }
 
 /**
@@ -146,7 +172,7 @@ function handleCurrentMarkupChange(params) {
 
 
   // Setting the package price after current markup
-  const packagePriceAfterCurrentMarkup = markupOrDiscountCalculator({
+  const packagePriceAfterCurrentMarkup = calculatePriceAdjustment({
     mainValue: packageCostPrice,
     operationValue: currentMarkup,
     operationType: 'markup',
@@ -217,7 +243,7 @@ export function handleTotalPackageCostPriceChange(params) {
 
   if (packageCostPrice && packageCostPrice > 0) {
     // Setting the package price after default markup
-    const packagePriceAfterDefaultMarkup = markupOrDiscountCalculator({
+    const packagePriceAfterDefaultMarkup = calculatePriceAdjustment({
       mainValue: packageCostPrice,
       operationValue: defaultMarkup,
       operationType: 'markup',
@@ -243,7 +269,7 @@ export function handleTotalPackageCostPriceChange(params) {
   } else {
     setValue('packagePriceAfterDefaultMarkup', '');
     setValue('totalPackageSalesPrice', '');
-    setValue('totalPackageSalesPriceAfterDiscount', '');
+    setValue('grandTotal', '');
     setValue('totalDue', '');
     setValue('grossMargin', '');
   }

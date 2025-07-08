@@ -254,7 +254,7 @@ export const BookingFormBody = ({
       //   );
       // fetchedFormData?.packageNetPrice &&
       //   setValue(
-      //     'totalPackageSalesPriceAfterDiscount',
+      //     'grandTotal',
       //     fetchedFormData?.packageNetPrice
       //   );
       // setValue('totalDue', fetchedFormData?.totalDue);
@@ -368,7 +368,7 @@ export const BookingFormBody = ({
       isCurrentMarkUpBookingInPercentage:
         parseInt(getValues('currentMarkupType')) !== 1,
       discount: data?.discount,
-      packageNetPrice: getValues('totalPackageSalesPriceAfterDiscount'),
+      packageNetPrice: getValues('grandTotal'),
       totalPaid: getValues('totalPaid'),
       totalDue: getValues('totalDue'),
       childPolicyIds: data?.childPolicies === '' ? null : data?.childPolicies,
@@ -732,7 +732,7 @@ export const BookingFormBody = ({
 
     if (
       finalPriceWarningMessageRef.current &&
-      getValues('totalPackageSalesPriceAfterDiscount') < 0
+      getValues('grandTotal') < 0
     ) {
       if (finalPriceWarningMessageRef.current.style.display === 'none') {
         finalPriceWarningMessageRef.current.style.display = 'block';
@@ -1832,6 +1832,15 @@ export const BookingFormBody = ({
                     </div>
                   </div>
 
+                  <TourSmallInput
+                    isDisabled
+                    name="totalPackageSalesPriceAfterDiscount"
+                    label="Total Package Sales Price after discount :"
+                    currency="BDT"
+                    register={register}
+                    errors={errors}
+                  />
+
                   {/* Convenience Fee Section  */}
                   <div className="form-group row mb-2">
                     <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
@@ -1848,7 +1857,7 @@ export const BookingFormBody = ({
                                 <div className="d-flex gap-2 align-items-center">
                                   <input
                                     type="radio"
-                                    id="amount"
+                                    id="convenienceAmount"
                                     checked={
                                       parseInt(getValues('convenienceFeeType')) === 1
                                     }
@@ -1871,7 +1880,7 @@ export const BookingFormBody = ({
                                         : { color: '#555' }
                                     }
                                     role="button"
-                                    htmlFor="amount">
+                                    htmlFor="convenienceAmount">
                                     Amount
                                   </label>
                                 </div>
@@ -1879,7 +1888,7 @@ export const BookingFormBody = ({
                                 <div className="d-flex gap-2 align-items-center">
                                   <input
                                     type="radio"
-                                    id="percentage"
+                                    id="conveniencePercentage"
                                     checked={
                                       parseInt(getValues('convenienceFeeType')) === 2
                                     }
@@ -1902,7 +1911,7 @@ export const BookingFormBody = ({
                                         : { color: '#555' }
                                     }
                                     role="button"
-                                    htmlFor="percentage">
+                                    htmlFor="conveniencePercentage">
                                     Percentage
                                   </label>
                                 </div>
@@ -1944,8 +1953,8 @@ export const BookingFormBody = ({
 
                   <TourSmallInput
                     isDisabled
-                    name="totalPackageSalesPriceAfterDiscount"
-                    label="Total Package Sales Price after discount :"
+                    name="grandTotal"
+                    label="Grand Total"
                     currency="BDT"
                     register={register}
                     errors={errors}

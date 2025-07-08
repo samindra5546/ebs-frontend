@@ -251,7 +251,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
       isCurrentMarkUpBookingInPercentage:
         parseInt(getValues('currentMarkupType')) !== 1,
       discount: data?.discount,
-      packageNetPrice: getValues('totalPackageSalesPriceAfterDiscount'),
+      packageNetPrice: getValues('grandTotal'),
       totalPaid: getValues('totalPaid'),
       totalDue: getValues('totalDue'),
       childPolicyIds: data?.childPolicies === '' ? null : data?.childPolicies,
@@ -520,7 +520,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
 
     if (
       finalPriceWarningMessageRef.current &&
-      getValues('totalPackageSalesPriceAfterDiscount') < 0
+      getValues('grandTotal') < 0
     ) {
       if (finalPriceWarningMessageRef.current.style.display === 'none') {
         finalPriceWarningMessageRef.current.style.display = 'block';
@@ -1364,13 +1364,12 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                                       value={1}
                                     />
                                     <label
-                                      className={`mb-0 ${
-                                        parseInt(
-                                          getValues('currentMarkupType')
-                                        ) === 1
+                                      className={`mb-0 ${parseInt(
+                                        getValues('currentMarkupType')
+                                      ) === 1
                                           ? 'fw-bold'
                                           : ''
-                                      }`}
+                                        }`}
                                       style={
                                         parseInt(
                                           getValues('currentMarkupType')
@@ -1402,13 +1401,12 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                                       value={2}
                                     />
                                     <label
-                                      className={`mb-0 ${
-                                        parseInt(
-                                          getValues('currentMarkupType')
-                                        ) === 2
+                                      className={`mb-0 ${parseInt(
+                                        getValues('currentMarkupType')
+                                      ) === 2
                                           ? 'fw-bold'
                                           : ''
-                                      }`}
+                                        }`}
                                       style={
                                         parseInt(
                                           getValues('currentMarkupType')
@@ -1499,15 +1497,14 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                                       value={1}
                                     />
                                     <label
-                                      className={`mb-0 ${
-                                        parseInt(getValues('discountType')) ===
-                                        1
+                                      className={`mb-0 ${parseInt(getValues('discountType')) ===
+                                          1
                                           ? 'fw-bold'
                                           : ''
-                                      }`}
+                                        }`}
                                       style={
                                         parseInt(getValues('discountType')) ===
-                                        1
+                                          1
                                           ? { color: '#000' }
                                           : { color: '#555' }
                                       }
@@ -1534,15 +1531,14 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                                       value={2}
                                     />
                                     <label
-                                      className={`mb-0 ${
-                                        parseInt(getValues('discountType')) ===
-                                        2
+                                      className={`mb-0 ${parseInt(getValues('discountType')) ===
+                                          2
                                           ? 'fw-bold'
                                           : ''
-                                      }`}
+                                        }`}
                                       style={
                                         parseInt(getValues('discountType')) ===
-                                        2
+                                          2
                                           ? { color: '#000' }
                                           : { color: '#555' }
                                       }
@@ -1593,7 +1589,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
 
                     <TourSmallInput
                       isDisabled
-                      name="totalPackageSalesPriceAfterDiscount"
+                      name="grandTotal"
                       label="Total Package Sales Price after discount :"
                       currency="BDT"
                       register={register}
