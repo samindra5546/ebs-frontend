@@ -242,7 +242,8 @@ export const BookingFormBody = ({
             currentMarkup: fetchedFormData?.currentMarkup,
             discount: fetchedFormData?.discount,
             packageCostPrice: fetchedFormData?.packageTotalCostPrice,
-            defaultMarkup: dataGeneralPolicy?.defaultMarkup
+            defaultMarkup: dataGeneralPolicy?.defaultMarkup,
+            convenienceFee: fetchedFormData?.convenienceFee
           }
         });
 
