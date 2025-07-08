@@ -112,7 +112,6 @@ export const BookingFormBody = ({
 
     //extracting valid value for input field.
     const totalPAXPrice = !subTotal || subTotal < 0 ? '' : maxTwoDigitsAfterDecimal({ number: subTotal });
-    
     //setting value
     setValue('totalPAXPrice', totalPAXPrice);
     setValue('paxWiseSubTotal', totalPAXPrice)
@@ -225,6 +224,12 @@ export const BookingFormBody = ({
         }
         if ('isDiscountInPercentage' in fetchedFormData) {
           delete fetchedFormData.isDiscountInPercentage;
+        }
+        if ('convenienceFee' in fetchedFormData) {
+          delete fetchedFormData.convenienceFee;
+        }
+        if ('isConvenienceFeeInPercentage' in fetchedFormData) {
+          delete fetchedFormData.isConvenienceFeeInPercentage;
         }
       }
 
@@ -369,7 +374,9 @@ export const BookingFormBody = ({
       bookingChildAge: data?.childAges?.map((childAge) => childAge?.age),
       perAdultPrice: data?.perAdultPrice ? Number(data?.perAdultPrice) : 0,
       perChildPrice: data?.perChildPrice ? Number(data?.perChildPrice) : 0,
-      perInfantPrice: data?.perInfantPrice ? Number(data?.perInfantPrice) : 0
+      perInfantPrice: data?.perInfantPrice ? Number(data?.perInfantPrice) : 0,
+      isConvenienceFeeInPercentage: parseInt(getValues('convenienceFeeType')) !== 1,
+      convenienceFee: data?.convenienceFee,
     };
 
     if (nonInputVariables?.isPackageActivityBased) {
@@ -1819,6 +1826,116 @@ export const BookingFormBody = ({
                       {errors && (
                         <p className="text-danger m-0">
                           {errors?.['discount']?.message}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Convenience Fee Section  */}
+                  <div className="form-group row mb-2">
+                    <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
+                      <label
+                        htmlFor="convenienceFee"
+                        className="mb-0 d-flex align-items-center gap-3">
+                        Convenience Fee :
+                        <Controller
+                          control={control}
+                          name="convenienceFeeType"
+                          render={({ field }) => {
+                            return (
+                              <div className="d-flex flex-column flex-md-row gap-2">
+                                <div className="d-flex gap-2 align-items-center">
+                                  <input
+                                    type="radio"
+                                    id="amount"
+                                    checked={
+                                      parseInt(getValues('convenienceFeeType')) === 1
+                                    }
+                                    {...field}
+                                    onChange={(e) => {
+                                      field.onChange(e);
+                                      trigger('convenienceFee');
+                                      calculatePayment({ source: 'input' });
+                                    }}
+                                    value={1}
+                                  />
+                                  <label
+                                    className={`mb-0 ${parseInt(getValues('convenienceFeeType')) === 1
+                                      ? 'fw-bold'
+                                      : ''
+                                      }`}
+                                    style={
+                                      parseInt(getValues('convenienceFeeType')) === 1
+                                        ? { color: '#000' }
+                                        : { color: '#555' }
+                                    }
+                                    role="button"
+                                    htmlFor="amount">
+                                    Amount
+                                  </label>
+                                </div>
+
+                                <div className="d-flex gap-2 align-items-center">
+                                  <input
+                                    type="radio"
+                                    id="percentage"
+                                    checked={
+                                      parseInt(getValues('convenienceFeeType')) === 2
+                                    }
+                                    {...field}
+                                    onChange={(e) => {
+                                      field.onChange(e);
+                                      trigger('convenienceFee');
+                                      calculatePayment({ source: 'input' });
+                                    }}
+                                    value={2}
+                                  />
+                                  <label
+                                    className={`mb-0 ${parseInt(getValues('convenienceFeeType')) === 2
+                                      ? 'fw-bold'
+                                      : ''
+                                      }`}
+                                    style={
+                                      parseInt(getValues('convenienceFeeType')) === 2
+                                        ? { color: '#000' }
+                                        : { color: '#555' }
+                                    }
+                                    role="button"
+                                    htmlFor="percentage">
+                                    Percentage
+                                  </label>
+                                </div>
+                              </div>
+                            );
+                          }}
+                        />
+                      </label>
+                    </div>
+                    <div className="col-4" style={{ fontSize: '1rem' }}>
+                      <div className="d-flex align-items-center">
+                        <input
+                          type="number"
+                          className="form-control"
+                          id="convenienceFee"
+                          {...register('convenienceFee', {
+                            onChange: () =>
+                              calculatePayment({ source: 'input' })
+                          })}
+                          style={{ textAlign: 'right' }}
+                        />
+                        {parseInt(getValues('convenienceFeeType')) === 1 ? (
+                          <strong className="text-end" style={{ width: '5ch' }}>
+                            BDT
+                          </strong>
+                        ) : (
+                          <strong className="text-end" style={{ width: '5ch' }}>
+                            %
+                          </strong>
+                        )}
+                      </div>
+                      {errors && (
+                        <p className="text-danger m-0">
+                          {errors?.['convenienceFee']?.message}
                         </p>
                       )}
                     </div>

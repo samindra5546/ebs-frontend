@@ -1,15 +1,15 @@
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 import { dateFormatter } from '../../../shared/utils/dateFormatter';
+import {
+  emailAddressPattern,
+  mobileNumberPattern
+} from '../../../utilities/validationUtils';
 import { configs } from '../../tour-configs/config';
 import {
   isNumber,
   maxTwoDigitsAfterDecimal
 } from '../../tour-utils/helperUtils';
-import {
-  emailAddressPattern,
-  mobileNumberPattern
-} from '../../../utilities/validationUtils';
 
 export const packageBookingFormDefaultValues = {
   invoiceAddress: null,
@@ -43,6 +43,8 @@ export const packageBookingFormDefaultValues = {
   discountType: 1,
   currentMarkupType: 2,
   discount: null,
+  convenienceFeeType: 1,
+  convenienceFee: null,
 
   travelerInformation: [
     {
@@ -255,8 +257,8 @@ export function getPackageBookingFormSchema() {
             ? true
             : value < today
               ? context.createError({
-                  message: 'Journey date can not be any previous date'
-                })
+                message: 'Journey date can not be any previous date'
+              })
               : true
         )
         // .min(today, 'Journey date can not be any previous date')
@@ -515,7 +517,38 @@ export function getPackageBookingFormSchema() {
         })
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
-        .notRequired()
+        .notRequired(),
+      convenienceFeeType: yup.number().notRequired(),
+      convenienceFee: yup
+        .number()
+        .min(0, 'Minimum 0')
+        .when(['convenienceFeeType'], {
+          is: (convenienceFeeType) => convenienceFeeType === 1,
+          then: (schema) =>
+            schema
+              .test({
+                name: 'Max global digits test',
+                message: 'Must be less than 100000',
+                test: (value) =>
+                  isNumber(value) ? maxFiveDigitsRegex.test(value) : true
+              })
+              .test({
+                name: 'Max global digits test',
+                message: 'Must not exceed two fraction digits',
+                test: (value) =>
+                  isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+              }),
+          otherwise: (schema) =>
+            schema.max(100, 'Maximum 100').test({
+              name: 'Max global digits test',
+              message: 'Must not exceed two fraction digits',
+              test: (value) =>
+                isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+            })
+        })
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Invalid Data')
+        .notRequired(),
     },
     [
       ['activityDuration', 'noOfNights'],
@@ -540,7 +573,7 @@ export function getChildAgesArray(formControl) {
 }
 
 // For now, this function does not clear the package code dropdown
-export function resetTourPackageFormFields(resetField = () => {}) {
+export function resetTourPackageFormFields(resetField = () => { }) {
   const fieldsToReset = [
     'tourLocation',
     'inquiryLocation',
@@ -566,9 +599,9 @@ export function resetTourPackageFormFields(resetField = () => {}) {
 
 export function setTourPackageFormSection(
   data,
-  setValue = () => {},
+  setValue = () => { },
   locations = [],
-  trigger = () => {}
+  trigger = () => { }
 ) {
   setValue('isHajjUmrah', data?.isHajjUmrahPackage ? true : false);
 
@@ -648,7 +681,7 @@ const getTotalPAXValue = (data) => {
 
 export function setPackageBookingForm(
   data,
-  setValue = () => {},
+  setValue = () => { },
   locations = []
 ) {
   // booking customer info
@@ -721,6 +754,10 @@ export function setPackageBookingForm(
   setValue('totalPaid', maxTwoDigitsAfterDecimal({ number: data?.totalPaid }));
 
   setValue('discountType', data?.isDiscountInPercentage ? 2 : 1);
+
+  setValue('convenienceFee', maxTwoDigitsAfterDecimal({ number: data?.convenienceFee }))
+  setValue('convenienceFeeType', data?.isConvenienceFeeInPercentage ? 2 : 1)
+
   if (data?.bookingNumber !== null) {
     setValue(
       'currentMarkupType',
