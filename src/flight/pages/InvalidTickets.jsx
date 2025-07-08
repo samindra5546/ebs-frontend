@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Fragment, useEffect, useState } from 'react';
 import { AiFillEye } from 'react-icons/ai';
+import { FaMoneyBillAlt } from "react-icons/fa";
 import { Link, useLocation } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -277,11 +278,11 @@ const InvalidTickets = () => {
             <PermissionWrapper
               componentCode={FlightComponentCode?.SentToFailedAutoTicket}>
               <button
-                className="btn btn-dark shadow btn-xs p-0 sharp"
-                title="Sent To Failed Auto Ticket"
+                className="btn btn-primary shadow btn-xs p-0 sharp"
+                title="Revalidate Payment Status"
                 // disabled={!row?.hasUpdateAction}
                 onClick={() => handleSentToFailedAutoTicket(row?.id)}>
-                <i className="fas fa-ticket"></i>
+                <FaMoneyBillAlt/>
               </button>
             </PermissionWrapper>
           </div>
