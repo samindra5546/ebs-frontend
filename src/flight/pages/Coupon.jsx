@@ -341,7 +341,7 @@ const Coupon = () => {
     couponPlatforms: [],
     couponOtherPlatforms: [],
     couponMobileOperators: [],
-    couponPaymentMethods: [{}] // Assuming at least one default empty object
+    couponPaymentMethods: [{}]
   };
 
   // coupon submit form
