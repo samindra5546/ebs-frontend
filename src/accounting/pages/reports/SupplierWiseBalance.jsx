@@ -241,22 +241,27 @@ const SupplierWiseBalance = () => {
           item?.indicator?.toLowerCase()?.startsWith('total')
       ) || [];
 
+    // const getKeyForIndicator = (item) =>
+    //   item?.glIndicatorId > 0
+    //     ? item?.isSpGl
+    //       ? `${item?.indicator}Balance`
+    //       : 'balance'
+    //     : 'totalBalance';
+
     const getKeyForIndicator = (item) =>
-      item?.glIndicatorId > 0
-        ? item?.isSpGl
-          ? `${item?.indicator}Balance`
-          : 'balance'
-        : 'totalBalance';
+      item?.glIndicatorId > 0 ? `${item?.indicator}Balance` : 'totalBalance';
 
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
     const createColumn = (item) => ({
+      // label:
+      //   item?.glIndicatorId > 0
+      //     ? item?.isSpGl
+      //       ? getLabelByCode(item?.indicator)
+      //       : 'Balance'
+      //     : 'Total',
       label:
-        item?.glIndicatorId > 0
-          ? item?.isSpGl
-            ? getLabelByCode(item?.indicator)
-            : 'Balance'
-          : 'Total',
+        item?.glIndicatorId > 0 ? getLabelByCode(item?.indicator) : 'Total',
       key: getKeyForIndicator(item),
       value: item?.balance,
       className: 'text-end',
