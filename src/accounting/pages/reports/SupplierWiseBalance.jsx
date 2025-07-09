@@ -81,7 +81,7 @@ const SupplierWiseBalance = () => {
   }, [SuppliersList]);
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Vendor}`
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Vendor}&purpose=1`
   );
   const TransactionTypeDropDown = useMemo(() => {
     return (

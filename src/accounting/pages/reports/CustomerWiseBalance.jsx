@@ -84,7 +84,7 @@ const CustomerWiseBalance = () => {
   }, [CustomersList]);
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}`
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}&purpose=1`
   );
   const TransactionTypeDropDown = useMemo(() => {
     return (

@@ -128,7 +128,7 @@ const GeneralReportDetails = ({
   }, [GeneralTypeListRawData]);
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyType}`
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyType}&purpose=1`
   );
   const TransactionTypeDropDown = useMemo(() => {
     return (
