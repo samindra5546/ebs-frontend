@@ -56,7 +56,8 @@ export const useGetQuery = (
   queryKey,
   apiEndPoint,
   options = {},
-  queryParam = {}
+  queryParam = {},
+  config= {},
 ) => {
   const backend = useApiContext();
   return useQuery(
@@ -65,6 +66,7 @@ export const useGetQuery = (
       : [queryKey, apiEndPoint],
     async () => {
       const { data = {} } = await backend.axiosInstance.get(apiEndPoint, {
+        ...config,
         params: queryParam
       });
       return data;
