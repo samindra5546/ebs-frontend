@@ -84,7 +84,7 @@ const CustomerLedgerReport = () => {
           // isClearable: true,
         },
         {
-          label: 'Transaction Type',
+          label: 'GL Indicator',
           name: 'indicatorIds',
           type: 'searchableMultiselectDropdown',
           options: TransactionTypeDropDown,

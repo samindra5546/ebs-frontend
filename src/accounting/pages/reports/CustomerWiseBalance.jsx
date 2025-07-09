@@ -106,7 +106,7 @@ const CustomerWiseBalance = () => {
         {
           type: 'searchableMultiselectDropdown',
           name: 'indicatorIds',
-          label: 'Transaction Type',
+          label: 'GL Indicator',
           required: true,
           options: TransactionTypeDropDown,
           floatingLabel: true

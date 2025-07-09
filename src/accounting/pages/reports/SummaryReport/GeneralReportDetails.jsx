@@ -150,7 +150,7 @@ const GeneralReportDetails = ({
         {
           type: 'searchableDropdown',
           name: 'indicatorId',
-          label: 'Transaction Type',
+          label: 'GL Indicator',
           required: true,
           options: TransactionTypeDropDown,
           floatingLabel: true,
@@ -385,7 +385,7 @@ const GeneralReportDetails = ({
               ],
               [
                 {
-                  text: `Transaction Type: ${
+                  text: `GL Indicator: ${
                     TransactionTypeDropDown?.find(
                       (item) =>
                         Number(item?.value) === Number(params?.['indicatorId'])
