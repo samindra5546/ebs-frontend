@@ -36,7 +36,9 @@ import {
   voucher_list_route__path,
   VOUCHER_PARTICULAR,
   VOUCHER_TYPE,
-  VOUCHER_TYPE_PARTICULAR
+  VOUCHER_TYPE_PARTICULAR,
+  general_entry_path,
+  general_list_path
 } from '../accounting/utilities/pathName';
 
 /**
@@ -466,6 +468,23 @@ const AccountingRoutes = [
     path: voucher_list_route__path,
     element: <InvoiceList />
   },
+
+  //latest code @09 Jul 2025
+
+  {
+    path: `${general_entry_path}`,
+    element: <JVentry />
+  },
+  {
+    path: `${general_entry_path}/:id`,
+    element: <JVentry />
+  },
+  {
+    path: general_list_path,
+    element: <InvoiceList />
+  },
+  //latest code @09 Jul 2025
+
   //#endregion
 
   //#endregion

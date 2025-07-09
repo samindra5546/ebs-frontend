@@ -267,6 +267,12 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
     },
     {
       type: 'text',
+      name: 'narration',
+      label: 'Narration',
+      placeholder: 'Enter Narration'
+    },
+    {
+      type: 'text',
       name: 'paymentGatewayTrackingId',
       label: 'Gateway Tracking ID',
       placeholder: 'Enter Tracking ID'
