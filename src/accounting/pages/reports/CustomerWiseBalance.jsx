@@ -84,7 +84,7 @@ const CustomerWiseBalance = () => {
   }, [CustomersList]);
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}`
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}&purpose=1`
   );
   const TransactionTypeDropDown = useMemo(() => {
     return (
@@ -106,7 +106,7 @@ const CustomerWiseBalance = () => {
         {
           type: 'searchableMultiselectDropdown',
           name: 'indicatorIds',
-          label: 'Transaction Type',
+          label: 'GL Indicator',
           required: true,
           options: TransactionTypeDropDown,
           floatingLabel: true
@@ -229,22 +229,27 @@ const CustomerWiseBalance = () => {
           item?.indicator?.toLowerCase()?.startsWith('total')
       ) || [];
 
+    // const getKeyForIndicator = (item) =>
+    //   item?.glIndicatorId > 0
+    //     ? item?.isSpGl
+    //       ? `${item?.indicator}Balance`
+    //       : 'balance'
+    //     : 'totalBalance';
+
     const getKeyForIndicator = (item) =>
-      item?.glIndicatorId > 0
-        ? item?.isSpGl
-          ? `${item?.indicator}Balance`
-          : 'balance'
-        : 'totalBalance';
+      item?.glIndicatorId > 0 ? `${item?.indicator}Balance` : 'totalBalance';
 
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
     const createColumn = (item) => ({
+      // label:
+      //   item?.glIndicatorId > 0
+      //     ? item?.isSpGl
+      //       ? getLabelByCode(item?.indicator)
+      //       : 'Balance'
+      //     : 'Total',
       label:
-        item?.glIndicatorId > 0
-          ? item?.isSpGl
-            ? getLabelByCode(item?.indicator)
-            : 'Balance'
-          : 'Total',
+        item?.glIndicatorId > 0 ? getLabelByCode(item?.indicator) : 'Total',
       key: getKeyForIndicator(item),
       value: item?.balance,
       className: 'text-end',

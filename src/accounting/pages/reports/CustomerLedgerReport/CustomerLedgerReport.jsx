@@ -49,7 +49,7 @@ const CustomerLedgerReport = () => {
   }));
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}`
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}&purpose=1`
   );
   const TransactionTypeDropDown = spglDropDown?.data?.map((item) => ({
     label: `${item?.name} (${item?.indicator})`,
@@ -84,7 +84,7 @@ const CustomerLedgerReport = () => {
           // isClearable: true,
         },
         {
-          label: 'Transaction Type',
+          label: 'GL Indicator',
           name: 'indicatorIds',
           type: 'searchableMultiselectDropdown',
           options: TransactionTypeDropDown,

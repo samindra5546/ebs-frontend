@@ -481,6 +481,13 @@ const TransactionReports = () => {
     `${API.ModuleWiseTransactionReport}?PageNumber=${page}&PageSize=${size}&${query}`
   );
 
+  // get transaction data
+  const { data, isLoading: transactionDataLoading } = useGET(
+    `${API.GetTransactionReport}?${query}`,
+    null,
+    isTransactionReportEnabled
+  );
+
   useEffect(() => {
     rollbackPageByRecords(transactionReportsData?.totalRecords);
   }, [isSuccess]);
@@ -501,13 +508,6 @@ const TransactionReports = () => {
   //     }
   //   }
   // );
-
-  // get transaction data
-  const { data, isLoading: transactionDataLoading } = useGET(
-    `${API.GetTransactionReport}?${query}`,
-    null,
-    isTransactionReportEnabled
-  );
 
   useEffect(() => {
     if (isTransactionReportEnabled) {
