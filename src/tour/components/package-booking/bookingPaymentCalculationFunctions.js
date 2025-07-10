@@ -4,6 +4,7 @@
  * @property {Number} currentMarkup - Current markup
  * @property {Number} discount - Discount applicable
  * @property {Number} defaultMarkup - Default markup
+ * @property {Number} convenienceFee - Convenience Fee
  */
 
 import {
@@ -17,6 +18,7 @@ import {
  * @property {Number} currentMarkup - current markup
  * @property {Number} defaultMarkup - default markup
  * @property {Number} discount - discount
+ * @property {Number} convenienceFee - Convenience Fee
  */
 
 /**
@@ -37,19 +39,19 @@ function inputValueAccessor(params) {
 /**
  * @param {Object} params
  * @param {(1 | 2)} params.valueType - determines if the value is amount (1) or percentage (2)
- * @param {('markup' | 'discount')} params.operationType - determines if the operation is a markup or discount
+ * @param {('markup' | 'discount' | 'convenienceFee')} params.operationType - determines if the operation is a markup or discount
  * @param {Number} params.mainValue - the value to perform operation on
  * @param {Number} params.operationValue - the value to use when performing operation
  */
-function markupOrDiscountCalculator(params) {
+function calculatePriceAdjustment(params) {
   if (params.valueType === 1) {
-    if (params.operationType === 'markup') {
+    if (params.operationType === 'markup' || params.operationType === 'convenienceFee') {
       return params.mainValue + params.operationValue;
     } else {
       return params.mainValue - params.operationValue;
     }
   } else {
-    if (params.operationType === 'markup') {
+    if (params.operationType === 'markup' || params.operationType === 'convenienceFee') {
       return (
         params.mainValue + params.mainValue * (params.operationValue / 100)
       );
@@ -64,6 +66,47 @@ function markupOrDiscountCalculator(params) {
 /**
  * @param {Object} params
  * @param {Object} params.data
+ * @param {Object} params.data.totalPackageSalesPriceAfterDiscount - Total package cost After discount
+ * @param {Object} params.data.convenienceFee - Package's convenience fee
+ * @param {*} params.getValues - the react hook form getValues method
+ * @param {*} params.setValue - the react hook form setValue method
+ */
+function handleConvenienceFeeChange(params) {
+  const { getValues, setValue } = params;
+  const { totalPackageSalesPriceAfterDiscount, convenienceFee } =
+    params.data || {};
+
+  //Adding Convenience Fee here.
+  const totalPackageSalesPriceAfterConvenienceFee = isNumber(convenienceFee)
+    ? calculatePriceAdjustment({
+      mainValue: totalPackageSalesPriceAfterDiscount,
+      operationValue: convenienceFee,
+      operationType: 'convenienceFee',
+      valueType: parseInt(getValues('convenienceFeeType'))
+    })
+    : totalPackageSalesPriceAfterDiscount;
+
+  setValue(
+    'grandTotal',
+    maxTwoDigitsAfterDecimal({
+      number: totalPackageSalesPriceAfterConvenienceFee
+    })
+  );
+
+  const totalPaid = getValues('totalPaid');
+
+  //Setting total Due
+  const totalDue = isNumber(totalPaid)
+    ? totalPackageSalesPriceAfterConvenienceFee - totalPaid
+    : totalPackageSalesPriceAfterConvenienceFee;
+
+  // Setting the total due
+  setValue('totalDue', maxTwoDigitsAfterDecimal({ number: totalDue }));
+}
+
+/**
+ * @param {Object} params
+ * @param {Object} params.data
  * @param {Object} params.data.packageCostPrice - Total package cost price
  * @param {Object} params.data.packagePriceAfterBothMarkups - Package sales price after applying either the defaultMarkup or the currentMarkup
  * @param {Object} params.data.discount - Discount applicable
@@ -73,35 +116,23 @@ function markupOrDiscountCalculator(params) {
 function handleDiscountChange(params) {
   const { getValues, setValue } = params;
 
-  const { packageCostPrice, packagePriceAfterBothMarkups, discount } =
+  const { packageCostPrice, packagePriceAfterBothMarkups, discount, convenienceFee } =
     params.data || {};
 
   // Setting the package price after applying discount
   const totalPackageSalesPriceAfterDiscount = isNumber(discount)
-    ? markupOrDiscountCalculator({
-        mainValue: packagePriceAfterBothMarkups,
-        operationValue: discount,
-        operationType: 'discount',
-        valueType: parseInt(getValues('discountType'))
-      })
+    ? calculatePriceAdjustment({
+      mainValue: packagePriceAfterBothMarkups,
+      operationValue: discount,
+      operationType: 'discount',
+      valueType: parseInt(getValues('discountType'))
+    })
     : packagePriceAfterBothMarkups;
 
-  setValue(
-    'totalPackageSalesPriceAfterDiscount',
-    maxTwoDigitsAfterDecimal({
-      number: totalPackageSalesPriceAfterDiscount
-    })
-  );
-
-  const totalPaid = getValues('totalPaid');
-
-  const totalDue = isNumber(totalPaid)
-    ? totalPackageSalesPriceAfterDiscount - totalPaid
-    : totalPackageSalesPriceAfterDiscount;
-
-  // Setting the total due
-  setValue('totalDue', maxTwoDigitsAfterDecimal({ number: totalDue }));
-
+  //setting Package Sales price after discount
+  setValue('totalPackageSalesPriceAfterDiscount', maxTwoDigitsAfterDecimal({
+    number: totalPackageSalesPriceAfterDiscount
+  }))
   // Setting the gross margin
   setValue(
     'grossMargin',
@@ -109,6 +140,15 @@ function handleDiscountChange(params) {
       number: totalPackageSalesPriceAfterDiscount - packageCostPrice
     })
   );
+
+  //setting grand total & total Due
+  handleConvenienceFeeChange({
+    data: {
+      totalPackageSalesPriceAfterDiscount, convenienceFee
+    },
+    getValues,
+    setValue
+  })
 }
 
 /**
@@ -128,11 +168,13 @@ function handleCurrentMarkupChange(params) {
     packageCostPrice,
     currentMarkup,
     packagePriceAfterDefaultMarkup,
-    discount
+    discount,
+    convenienceFee
   } = params.data || {};
 
+
   // Setting the package price after current markup
-  const packagePriceAfterCurrentMarkup = markupOrDiscountCalculator({
+  const packagePriceAfterCurrentMarkup = calculatePriceAdjustment({
     mainValue: packageCostPrice,
     operationValue: currentMarkup,
     operationType: 'markup',
@@ -152,7 +194,8 @@ function handleCurrentMarkupChange(params) {
     data: {
       discount,
       packageCostPrice,
-      packagePriceAfterBothMarkups
+      packagePriceAfterBothMarkups,
+      convenienceFee
     },
     getValues,
     setValue
@@ -175,32 +218,34 @@ export function handleTotalPackageCostPriceChange(params) {
   let data = {};
 
   if (params.source === 'input') {
-    const { packageCostPrice, currentMarkup, discount, defaultMarkup } =
+    const { packageCostPrice, currentMarkup, discount, defaultMarkup, convenienceFee } =
       inputValueAccessor({
         getValues,
         names: [
           'packageCostPrice',
           'currentMarkup',
           'discount',
-          'defaultMarkup'
+          'defaultMarkup',
+          'convenienceFee'
         ]
       });
     data = {
       packageCostPrice,
       defaultMarkup,
       currentMarkup,
-      discount
+      discount,
+      convenienceFee
     };
   } else {
     data = params?.data;
   }
 
-  const { packageCostPrice, defaultMarkup, currentMarkup, discount } =
+  const { packageCostPrice, defaultMarkup, currentMarkup, discount, convenienceFee } =
     data || {};
 
   if (packageCostPrice && packageCostPrice > 0) {
     // Setting the package price after default markup
-    const packagePriceAfterDefaultMarkup = markupOrDiscountCalculator({
+    const packagePriceAfterDefaultMarkup = calculatePriceAdjustment({
       mainValue: packageCostPrice,
       operationValue: defaultMarkup,
       operationType: 'markup',
@@ -217,7 +262,8 @@ export function handleTotalPackageCostPriceChange(params) {
         currentMarkup,
         discount,
         packageCostPrice,
-        packagePriceAfterDefaultMarkup
+        packagePriceAfterDefaultMarkup,
+        convenienceFee
       },
       getValues,
       setValue
@@ -225,7 +271,7 @@ export function handleTotalPackageCostPriceChange(params) {
   } else {
     setValue('packagePriceAfterDefaultMarkup', '');
     setValue('totalPackageSalesPrice', '');
-    setValue('totalPackageSalesPriceAfterDiscount', '');
+    setValue('grandTotal', '');
     setValue('totalDue', '');
     setValue('grossMargin', '');
   }

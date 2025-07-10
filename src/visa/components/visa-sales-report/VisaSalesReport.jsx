@@ -69,12 +69,6 @@ const VisaSalesReport = () => {
     '/visaReport/usedCountryNameDropdown'
   );
 
-  // package list
-  const { data: packageList } = useGetQuery(
-    ['package-list'],
-    '/visaReport/packageNameDropdown'
-  );
-
   const {
     mutate: postBookingReport,
     isLoading: allDataLoading,
@@ -95,8 +89,7 @@ const VisaSalesReport = () => {
     dateType: '',
     fromDate: '',
     toDate: '',
-    country: '',
-    visaService: ''
+    country: ''
   };
 
   const schema = yup.object({
@@ -135,8 +128,7 @@ const VisaSalesReport = () => {
             : true;
         }
       ),
-    country: yup.mixed().nullable().optional(),
-    visaService: yup.mixed().nullable().optional()
+    country: yup.mixed().nullable().optional()
   });
 
   const { control, handleSubmit, reset, watch, setValue, trigger } =
@@ -221,21 +213,11 @@ const VisaSalesReport = () => {
         placeholder: 'Select Country',
         isClearable: true
       }
-    },
-    {
-      name: 'visaService',
-      controller: CustomAdvanceSelect,
-      inputProps: {
-        options: packageList,
-        hideLabel: true,
-        placeholder: 'Select Package',
-        isClearable: true
-      }
     }
   ];
 
   const onSubmit = (data, e) => {
-    const { visaService, country, ...rest } = data;
+    const { country, ...rest } = data;
     const submitter = e?.nativeEvent?.submitter;
 
     let newData = {
@@ -244,7 +226,6 @@ const VisaSalesReport = () => {
         ? moment(data?.fromDate).format('YYYY-MM-DD')
         : '',
       toDate: data?.toDate ? moment(data?.toDate).format('YYYY-MM-DD') : '',
-      visaPackageId: visaService?.id || '',
       countryId: country?.id || ''
     };
 
