@@ -42,9 +42,9 @@ export const BREADCRUMB_TEXT = {
     POLICY_LIST_TXT: 'Policy List',
     POLICY_CREATE_TXT: 'Policy / Create',
 
-    SUBGL_TXT: 'General Ledger',
-    SUBGL_LIST_TXT: 'General Ledger List',
-    SUBGL_CREATE_TXT: 'General Ledger / Create',
+    SUB_GL_TXT: 'General Ledger',
+    SUB_GL_LIST_TXT: 'General Ledger List',
+    SUB_GL_CREATE_TXT: 'General Ledger / Create',
 
     WEEKEND_TXT: 'Weekend',
     WEEKEND_LIST_TXT: 'Weekend List',
@@ -147,9 +147,9 @@ export const BREADCRUMB_TEXT = {
     PARENT_LIST_TXT: 'Parent GL List',
     PARENT_CREATE_TXT: `Parent GL / Create`,
 
-    SUBGL_TXT: 'General Ledger',
-    SUBGL_LIST_TXT: 'General Ledger List',
-    SUBGL_CREATE_TXT: 'General Ledger / Create',
+    SUB_GL_TXT: 'General Ledger',
+    SUB_GL_LIST_TXT: 'General Ledger List',
+    SUB_GL_CREATE_TXT: 'General Ledger / Create',
 
     JV_ENTRY: 'JV Entry'
   },
