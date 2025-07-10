@@ -15,7 +15,7 @@ export const API = {
   IsActive: `${ApiPrefix}/FinancialYear/CanActiveFinancialYear`,
   GlCode: `${ApiPrefix}/ChartofAccount/GetByGLCode`,
   GetLastYear: `${ApiPrefix}/FinancialYear/GetLastFinancialYear`,
-  GetAllRetaindedGL: `${ApiPrefix}/FinancialYear/GetAllRetainedGL`,
+  GetAllRetainedGL: `${ApiPrefix}/FinancialYear/GetAllRetainedGL`,
   GetReopenFinancialYear: `${ApiPrefix}/FinancialYear/FinancialYearForReopen`,
 
   //weekend api
@@ -41,9 +41,9 @@ export const API = {
   //Sub GL API
   GetDropdownForCFSParentDetails: `${ApiPrefix}/CFSParentDetails/GetDropdownForCFSParentDetails`,
   GetActualSubGLCode: `${ApiPrefix}/ChartofAccount/GetActualSubGLCode/`,
-  AddChartofAccount: `${ApiPrefix}/ChartofAccount/Add`,
-  GetAllChartofAccount: `${ApiPrefix}/ChartofAccount/GetAll`, // get
-  DeleteChartofAccount: `${ApiPrefix}/ChartofAccount/Delete`,
+  AddChartOfAccount: `${ApiPrefix}/ChartofAccount/Add`,
+  // GetAllChartofAccount: `${ApiPrefix}/ChartofAccount/GetAll`, // get
+  DeleteChartOfAccount: `${ApiPrefix}/ChartofAccount/Delete`,
   GetChartOfAccountById: `${ApiPrefix}/ChartofAccount/Get`, // get
   UpdateChartOfAccount: `${ApiPrefix}/ChartofAccount/Update`,
 
