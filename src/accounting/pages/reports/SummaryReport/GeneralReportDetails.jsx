@@ -90,18 +90,19 @@ const GeneralReportDetails = ({
       key: 'openingBalance',
       value: '',
       className: 'text-end',
-      render: (value, row) => formatTransaction(row?.accTypeId, value).amount
+      render: (value, row) =>
+        formatTransaction(row?.accTypeId, value).amount || '0.00'
     },
     {
       label: 'Dr. Amount',
-      key: 'drAmount',
+      key: 'debitAmount',
       value: '',
       className: 'text-end',
       render: (value) => amountFormatter(value)
     },
     {
       label: 'Cr. Amount',
-      key: 'crAmount',
+      key: 'creditAmount',
       value: '',
       className: 'text-end',
       render: (value) => amountFormatter(value)
@@ -111,7 +112,8 @@ const GeneralReportDetails = ({
       key: 'closingBalance',
       value: '',
       className: 'text-end',
-      render: (value, row) => formatTransaction(row?.accTypeId, value).amount
+      render: (value, row) =>
+        formatTransaction(row?.accTypeId, value).amount || '0.00'
     }
   ];
 
@@ -311,21 +313,21 @@ const GeneralReportDetails = ({
       accountName = '',
       code = '',
       openingBalance,
-      drAmount,
-      crAmount,
+      debitAmount,
+      creditAmount,
       closingBalance,
       accTypeId = null
     } = row;
 
-    const format = (value) => formatTransaction(accTypeId, value).amount || '';
+    const format = (value) => formatTransaction(accTypeId, value).amount;
 
     return {
       accountNumber,
       accountName: `${accountName} (${code})`,
-      drAmount: amountFormatter(drAmount),
-      crAmount: amountFormatter(crAmount),
-      closingBalance: format(closingBalance),
-      openingBalance: format(openingBalance)
+      debitAmount: amountFormatter(debitAmount) || '0.00',
+      creditAmount: amountFormatter(creditAmount) || '0.00',
+      closingBalance: format(closingBalance) || '0.00',
+      openingBalance: format(openingBalance) || '0.00'
     };
   });
 
