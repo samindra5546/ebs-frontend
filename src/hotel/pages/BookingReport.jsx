@@ -393,7 +393,7 @@ const BookingReport = () => {
         header: 'Profit/Loss',
         columns: [
           columnHelper.accessor('netProfitOrLoss', {
-            header: 'Net Profit/Loss',
+            header: 'Gross Profit/Loss',
             cell: (props) => formatTableNumber(props.getValue())
           })
         ]

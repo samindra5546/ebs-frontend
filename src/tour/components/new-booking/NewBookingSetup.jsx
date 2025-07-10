@@ -251,14 +251,16 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
       isCurrentMarkUpBookingInPercentage:
         parseInt(getValues('currentMarkupType')) !== 1,
       discount: data?.discount,
-      packageNetPrice: getValues('totalPackageSalesPriceAfterDiscount'),
+      packageNetPrice: getValues('grandTotal'),
       totalPaid: getValues('totalPaid'),
       totalDue: getValues('totalDue'),
       childPolicyIds: data?.childPolicies === '' ? null : data?.childPolicies,
       bookingChildAge: data?.childAges?.map((childAge) => childAge?.age),
       perAdultPrice: data?.perAdultPrice ? Number(data?.perAdultPrice) : 0,
       perChildPrice: data?.perChildPrice ? Number(data?.perChildPrice) : 0,
-      perInfantPrice: data?.perInfantPrice ? Number(data?.perInfantPrice) : 0
+      perInfantPrice: data?.perInfantPrice ? Number(data?.perInfantPrice) : 0,
+      isConvenienceFeeInPercentage: parseInt(getValues('convenienceFeeType')) !== 1,
+      convenienceFee: data?.convenienceFee,
     };
 
     if (nonInputVariables?.isPackageActivityBased) {
@@ -520,7 +522,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
 
     if (
       finalPriceWarningMessageRef.current &&
-      getValues('totalPackageSalesPriceAfterDiscount') < 0
+      getValues('grandTotal') < 0
     ) {
       if (finalPriceWarningMessageRef.current.style.display === 'none') {
         finalPriceWarningMessageRef.current.style.display = 'block';
@@ -1364,13 +1366,12 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                                       value={1}
                                     />
                                     <label
-                                      className={`mb-0 ${
-                                        parseInt(
-                                          getValues('currentMarkupType')
-                                        ) === 1
+                                      className={`mb-0 ${parseInt(
+                                        getValues('currentMarkupType')
+                                      ) === 1
                                           ? 'fw-bold'
                                           : ''
-                                      }`}
+                                        }`}
                                       style={
                                         parseInt(
                                           getValues('currentMarkupType')
@@ -1402,13 +1403,12 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                                       value={2}
                                     />
                                     <label
-                                      className={`mb-0 ${
-                                        parseInt(
-                                          getValues('currentMarkupType')
-                                        ) === 2
+                                      className={`mb-0 ${parseInt(
+                                        getValues('currentMarkupType')
+                                      ) === 2
                                           ? 'fw-bold'
                                           : ''
-                                      }`}
+                                        }`}
                                       style={
                                         parseInt(
                                           getValues('currentMarkupType')
@@ -1499,15 +1499,14 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                                       value={1}
                                     />
                                     <label
-                                      className={`mb-0 ${
-                                        parseInt(getValues('discountType')) ===
-                                        1
+                                      className={`mb-0 ${parseInt(getValues('discountType')) ===
+                                          1
                                           ? 'fw-bold'
                                           : ''
-                                      }`}
+                                        }`}
                                       style={
                                         parseInt(getValues('discountType')) ===
-                                        1
+                                          1
                                           ? { color: '#000' }
                                           : { color: '#555' }
                                       }
@@ -1534,15 +1533,14 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                                       value={2}
                                     />
                                     <label
-                                      className={`mb-0 ${
-                                        parseInt(getValues('discountType')) ===
-                                        2
+                                      className={`mb-0 ${parseInt(getValues('discountType')) ===
+                                          2
                                           ? 'fw-bold'
                                           : ''
-                                      }`}
+                                        }`}
                                       style={
                                         parseInt(getValues('discountType')) ===
-                                        2
+                                          2
                                           ? { color: '#000' }
                                           : { color: '#555' }
                                       }
@@ -1590,11 +1588,128 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                         )}
                       </div>
                     </div>
-
                     <TourSmallInput
                       isDisabled
                       name="totalPackageSalesPriceAfterDiscount"
                       label="Total Package Sales Price after discount :"
+                      currency="BDT"
+                      register={register}
+                      errors={errors}
+                    />
+                    {/* Convenience Fee Section  */}
+                    <div className="form-group row mb-2">
+                      <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
+                        <label
+                          htmlFor="convenienceFee"
+                          className="mb-0 d-flex align-items-center gap-3">
+                          Convenience Fee :
+                          <Controller
+                            control={control}
+                            name="convenienceFeeType"
+                            render={({ field }) => {
+                              return (
+                                <div className="d-flex flex-column flex-md-row gap-2">
+                                  <div className="d-flex gap-2 align-items-center">
+                                    <input
+                                      type="radio"
+                                      id="convenienceAmount"
+                                      checked={
+                                        parseInt(getValues('convenienceFeeType')) === 1
+                                      }
+                                      {...field}
+                                      onChange={(e) => {
+                                        field.onChange(e);
+                                        trigger('convenienceFee');
+                                        calculatePayment({ source: 'input' });
+                                      }}
+                                      value={1}
+                                    />
+                                    <label
+                                      className={`mb-0 ${parseInt(getValues('convenienceFeeType')) === 1
+                                        ? 'fw-bold'
+                                        : ''
+                                        }`}
+                                      style={
+                                        parseInt(getValues('convenienceFeeType')) === 1
+                                          ? { color: '#000' }
+                                          : { color: '#555' }
+                                      }
+                                      role="button"
+                                      htmlFor="convenienceAmount">
+                                      Amount
+                                    </label>
+                                  </div>
+
+                                  <div className="d-flex gap-2 align-items-center">
+                                    <input
+                                      type="radio"
+                                      id="conveniencePercentage"
+                                      checked={
+                                        parseInt(getValues('convenienceFeeType')) === 2
+                                      }
+                                      {...field}
+                                      onChange={(e) => {
+                                        field.onChange(e);
+                                        trigger('convenienceFee');
+                                        calculatePayment({ source: 'input' });
+                                      }}
+                                      value={2}
+                                    />
+                                    <label
+                                      className={`mb-0 ${parseInt(getValues('convenienceFeeType')) === 2
+                                        ? 'fw-bold'
+                                        : ''
+                                        }`}
+                                      style={
+                                        parseInt(getValues('convenienceFeeType')) === 2
+                                          ? { color: '#000' }
+                                          : { color: '#555' }
+                                      }
+                                      role="button"
+                                      htmlFor="conveniencePercentage">
+                                      Percentage
+                                    </label>
+                                  </div>
+                                </div>
+                              );
+                            }}
+                          />
+                        </label>
+                      </div>
+                      <div className="col-4" style={{ fontSize: '1rem' }}>
+                        <div className="d-flex align-items-center">
+                          <input
+                            type="number"
+                            className="form-control"
+                            id="convenienceFee"
+                            {...register('convenienceFee', {
+                              onChange: () =>
+                                calculatePayment({ source: 'input' })
+                            })}
+                            style={{ textAlign: 'right' }}
+                          />
+                          {parseInt(getValues('convenienceFeeType')) === 1 ? (
+                            <strong className="text-end" style={{ width: '5ch' }}>
+                              BDT
+                            </strong>
+                          ) : (
+                            <strong className="text-end" style={{ width: '5ch' }}>
+                              %
+                            </strong>
+                          )}
+                        </div>
+                        {errors && (
+                          <p className="text-danger m-0">
+                            {errors?.['convenienceFee']?.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <TourSmallInput
+                      isDisabled
+                      name="grandTotal"
+                      label="Grand Total :"
                       currency="BDT"
                       register={register}
                       errors={errors}
