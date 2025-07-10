@@ -5,6 +5,7 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import ChangePassword from './ChangePassword';
 import TwoFactorAuthentication from './TwoFactorAuthentication';
 import UserInfo from './UserInfo';
+import UserNotification from './UserNotification';
 
 // change password submit form
 const UserProfile = () => {
@@ -29,7 +30,8 @@ const UserProfile = () => {
       <Tabs
         activeKey={tab}
         onSelect={(key) => setTab(key)}
-        id="user-profile-tabs">
+        id="user-profile-tabs"
+        className='custom-tab-user-profile mx-2'>
         <Tab eventKey="" title={<h5 className="mb-0">User Info</h5>}>
           <UserInfo />
         </Tab>
@@ -40,6 +42,11 @@ const UserProfile = () => {
           eventKey="password"
           title={<h5 className="mb-0">Change Password</h5>}>
           <ChangePassword />
+        </Tab>
+        <Tab
+          eventKey="notifications"
+          title={<h5 className="mb-0">Notifications</h5>}>
+          <UserNotification />
         </Tab>
       </Tabs>
     </Fragment>
