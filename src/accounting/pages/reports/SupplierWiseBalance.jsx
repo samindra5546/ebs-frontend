@@ -256,7 +256,7 @@ const SupplierWiseBalance = () => {
           ? item?.isSpGl
             ? getLabelByCode(item?.indicator)
             : 'Balance'
-          : 'Total',
+          : 'Total Payable',
       key: getKeyForIndicator(item),
       value: item?.balance,
       className: 'text-end',
@@ -285,7 +285,7 @@ const SupplierWiseBalance = () => {
           key === 'balance'
             ? 'Balance'
             : key === 'totalBalance'
-              ? 'Total'
+              ? 'Total Payable'
               : `SPGL ${key.replace('Balance', '')} Balance`,
         key,
         value: pageWiseMap.get(key) || '',
@@ -433,7 +433,7 @@ const SupplierWiseBalance = () => {
       alignment: 'center',
       // alignment: /^.*balance.*$/i.test(item?.label) ? 'right' : 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14a5ab',
       border: [false, false, false, false]
     }));
 
