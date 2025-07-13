@@ -113,7 +113,7 @@ const ReportBuilderTableColForm = ({
                   } = colItem ?? {};
 
                   return (
-                    <div key={index} className="d-flex gap-1 mt-2">
+                    <div key={colItem?.id} className="d-flex gap-1 mt-2">
                       <DataField
                         name={'mapWithName'}
                         val={mapWithName}
