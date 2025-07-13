@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import { forwardRef } from 'react';
 import ContactUser from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/ContactUser';
 import FlightDetailsForGroupFare from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/FlightDetailsForGroupFare';
 import NoticeForGroupFareNGreetTravellers from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForGroupFareNGreetTravellers';

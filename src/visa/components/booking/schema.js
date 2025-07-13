@@ -29,8 +29,8 @@ const optionalNumberField = (fieldName) =>
     .nullable();
 
 export const visaBookingSchema = yup.object({
-  inquiryNumber: yup.object().required('Request ID is required'),
-  dateOfInquiry: yup.string().required('Request date is required'),
+  inquiryNumber: yup.string().optional().nullable(),
+  // dateOfInquiry: yup.string().optional(),
   bookingDate: yup.string(),
   preferredJourneyDate: yup
     .string()
@@ -40,12 +40,19 @@ export const visaBookingSchema = yup.object({
     .trim()
     .required('Visa service name is required'),
   visaEntryTypeName: yup.string().trim().required('Entry type is required'),
-  visaModeId: requiredNumberField('Visa mode'),
-  visaTypeId: requiredNumberField('Visa type'),
+  // visaModeId: requiredNumberField('Visa mode'),
+  // visaTypeId: requiredNumberField('Visa type'),
   supplierId: requiredNumberField('Supplier name'),
-  countryName: yup.string().trim().required('Country is required'),
+  countryName: yup.string().trim().optional(),
   contactName: yup.string().required('Customer name is required'),
-  phoneNumber: yup.string().required('Phone number is required'),
+  phoneNumber: yup
+    .string()
+    .required('Phone number is required')
+    .matches(
+      /^\+?\d+$/,
+      'Phone number must contain only digits with an optional "+" at the beginning'
+    )
+    .max(15, 'Phone number must be at most 15 characters'),
   email: yup.string().trim().required('Email is required'),
   passportDeliveryMode: requiredNumberField('Passport delivery mode'),
   courierAddress: yup.string().when('passportDeliveryMode', {
@@ -180,3 +187,4 @@ export const visaBookingSchema = yup.object({
     .min(0, 'Gross margin should be minimum 0')
     .optional()
 });
+

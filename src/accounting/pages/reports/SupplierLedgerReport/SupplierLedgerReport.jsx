@@ -28,7 +28,11 @@ const SupplierLedgerReport = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const filteringParams = location.state?.filteringParams;
+  const summaryPageFilter = location.state?.summaryPageFilter;
+  const trialBalanceReportPageFilter =
+    location.state?.trialBalanceReportPageFilter;
   const hostFilterParams = location.state?.hostFilterParams;
+  const goBackRoute = location.state?.goBackRoute || null;
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -45,7 +49,7 @@ const SupplierLedgerReport = () => {
   }));
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Vendor}`
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Vendor}&purpose=1`
   );
   const TransactionTypeDropDown = spglDropDown?.data?.map((item) => ({
     label: `${item?.name} (${item?.indicator})`,
@@ -82,7 +86,7 @@ const SupplierLedgerReport = () => {
           // isClearable: true
         },
         {
-          label: 'Transaction Type',
+          label: 'GL Indicator',
           name: 'indicatorIds',
           type: 'searchableMultiselectDropdown',
           options: TransactionTypeDropDown,
@@ -178,11 +182,13 @@ const SupplierLedgerReport = () => {
         motherMenu={TITLE_TEXT}
         pageContent={SUP_LEDGER_TXT}
         {...(!isEmptyObject(hostFilterParams) && {
-          isBack: true,
+          isBack: !!goBackRoute,
           isBackCallback: () =>
-            navigate('/supplier-wise-balance', {
+            navigate(goBackRoute, {
               state: {
-                hostFilterParams
+                hostFilterParams,
+                summaryPageFilter,
+                trialBalanceReportPageFilter
               }
             })
         })}

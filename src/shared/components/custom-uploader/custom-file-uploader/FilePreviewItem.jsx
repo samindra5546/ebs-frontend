@@ -3,7 +3,7 @@ import { bytesToMb, getFileNameFromUrl } from '../common/utils';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
 
-export function FilePreviewItem({ value, onDelete }) {
+export function FilePreviewItem({ value, onDelete, isPreview = false }) {
   return (
     <div className="file-preview-item">
       <OverlayTrigger
@@ -13,7 +13,11 @@ export function FilePreviewItem({ value, onDelete }) {
           <Tooltip className="file-preview-tooltip">
             <p className="file-name">
               Name:{' '}
-              {value instanceof File ? value.name : getFileNameFromUrl(value)}
+              {value instanceof File
+                ? value.name
+                : isPreview
+                  ? value
+                  : getFileNameFromUrl(value)}
             </p>
             {value instanceof File && (
               <p className="file-size"> Size: {bytesToMb(value.size)}MB</p>
@@ -33,23 +37,24 @@ export function FilePreviewItem({ value, onDelete }) {
         </a>
       )}
 
-      {typeof value == 'string' && (
+      {typeof value === 'string' && (
         <a
           href={value}
           target="_blank"
           rel="noreferrer"
           className="file-preview-item-link">
-          {getFileNameFromUrl(value)}
+          {isPreview ? value : getFileNameFromUrl(value)}
         </a>
       )}
 
-      {/* Close button */}
-      <button
-        type="button"
-        className="uploader-preview-close-button"
-        onClick={onDelete}>
-        <i className="fa-solid fa-xmark"></i>
-      </button>
+      {!isPreview && (
+        <button
+          type="button"
+          className="uploader-preview-close-button"
+          onClick={onDelete}>
+          <i className="fa-solid fa-xmark"></i>
+        </button>
+      )}
     </div>
   );
 }

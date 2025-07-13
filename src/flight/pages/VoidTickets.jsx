@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { Fragment, useEffect, useState } from 'react';
 import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -17,6 +17,7 @@ import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
+import flightAPI from '../helpers/flightAPI';
 
 const VoidTickets = () => {
   const { page, size } = useUrlPagination();
@@ -45,6 +46,13 @@ const VoidTickets = () => {
     },
     {
       field: 'platformType'
+    },
+    {
+      field: 'fareType',
+      headerName: 'Special Fare Type'
+    },
+    {
+      field: 'brandedFare'
     },
     {
       field: 'supplierName'
@@ -128,6 +136,10 @@ const VoidTickets = () => {
       headerName: 'Travel Insurance'
     },
     {
+      field: 'hasBaggageProtection',
+      headerName: 'Baggage Protection'
+    },
+    {
       field: 'emiAddOns',
       headerName: 'EMI'
     },
@@ -204,16 +216,31 @@ const VoidTickets = () => {
   ];
 
   // get all tickets data
-  const { data: allTickets, isLoading: allTicketsLoading } = useQuery(
-    [
-      `/api/VoidTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
-    ],
+  const {
+    mutate,
+    data: { data: allTickets = {} } = {},
+    isLoading: allTicketsLoading
+  } = useMutation(
+    () =>
+      flightAPI.get(
+        `/api/VoidTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      ),
     {
-      onError: (error) => {
-        notifyError(error?.response?.data?.message);
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
       }
     }
   );
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      mutate();
+    }, 100);
+
+    return () => clearTimeout(timeout);
+  }, [page, size, advanceSearchQuery]);
 
   return (
     <Fragment>
@@ -237,6 +264,7 @@ const VoidTickets = () => {
             <AdvanceFilter
               show={show}
               setAdvanceSearchQuery={setAdvanceSearchQuery}
+              mutate={mutate}
             />
             <CustomTable
               data={allTickets?.data?.data}

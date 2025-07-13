@@ -2261,7 +2261,7 @@ const Journals = ({
                           Account Name
                         </th>
                         <th className="text-center" style={{ width: '3%' }}>
-                          SPGL
+                          Indicator
                         </th>
                         <th className="text-center d-none">CPC</th>
                         <th className="text-center" style={{ width: '10%' }}>
@@ -2450,6 +2450,8 @@ const Journals = ({
                                 name={`transactionDetailsGlobals.${index}.glIndicatorId`}
                                 errors={errors}
                                 placeholder={'Any'}
+                                showToolTip
+                                toolTipKey="indicatorName"
                                 // options={SPGLlist?.data?.filter(
                                 //   (item) =>
                                 //     item?.type ===

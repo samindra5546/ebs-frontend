@@ -1,4 +1,3 @@
-import React from 'react';
 import { Table } from 'react-bootstrap';
 import InvoiceCustomerInfo from './InvoicePreviewFragments/InvoiceCustomerInfo';
 import InvoiceHeaderInfo from './InvoicePreviewFragments/InvoiceHeaderInfo';

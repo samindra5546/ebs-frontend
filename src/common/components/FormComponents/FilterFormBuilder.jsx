@@ -14,7 +14,7 @@ const FilterFormBuilder = ({
   filterButtonText = 'Filter',
   disableButtons = false,
   validationSchema = null,
-  reportDonwloadhandler,
+  reportDownloadHandler,
   submitActionButtons = [
     {
       title: filterButtonText,
@@ -23,7 +23,7 @@ const FilterFormBuilder = ({
   ],
   mutate
 }) => {
-  const { setPage } = useUrlPagination();
+  const { setPage, setSize } = useUrlPagination();
   const { control, handleSubmit, reset, setValue } = useForm({
     resolver: validationSchema ? yupResolver(validationSchema) : null
   });
@@ -37,12 +37,12 @@ const FilterFormBuilder = ({
       .join('&');
 
     if (submitter?.name === 'excel') {
-      reportDonwloadhandler('excel', searchQuery);
+      reportDownloadHandler('excel', searchQuery);
       return;
     }
 
     if (submitter?.name === 'csv') {
-      reportDonwloadhandler('csv', searchQuery);
+      reportDownloadHandler('csv', searchQuery);
       return;
     }
 
@@ -54,6 +54,8 @@ const FilterFormBuilder = ({
   const onFormReset = () => {
     reset(defaultValues);
     setQueryFilters('');
+    setPage(1);
+    setSize(10);
   };
 
   useEffect(() => {

@@ -15,7 +15,7 @@ export const API = {
   IsActive: `${ApiPrefix}/FinancialYear/CanActiveFinancialYear`,
   GlCode: `${ApiPrefix}/ChartofAccount/GetByGLCode`,
   GetLastYear: `${ApiPrefix}/FinancialYear/GetLastFinancialYear`,
-  GetAllRetaindedGL: `${ApiPrefix}/FinancialYear/GetAllRetainedGL`,
+  GetAllRetainedGL: `${ApiPrefix}/FinancialYear/GetAllRetainedGL`,
   GetReopenFinancialYear: `${ApiPrefix}/FinancialYear/FinancialYearForReopen`,
 
   //weekend api
@@ -41,9 +41,9 @@ export const API = {
   //Sub GL API
   GetDropdownForCFSParentDetails: `${ApiPrefix}/CFSParentDetails/GetDropdownForCFSParentDetails`,
   GetActualSubGLCode: `${ApiPrefix}/ChartofAccount/GetActualSubGLCode/`,
-  AddChartofAccount: `${ApiPrefix}/ChartofAccount/Add`,
-  GetAllChartofAccount: `${ApiPrefix}/ChartofAccount/GetAll`, // get
-  DeleteChartofAccount: `${ApiPrefix}/ChartofAccount/Delete`,
+  AddChartOfAccount: `${ApiPrefix}/ChartofAccount/Add`,
+  // GetAllChartofAccount: `${ApiPrefix}/ChartofAccount/GetAll`, // get
+  DeleteChartOfAccount: `${ApiPrefix}/ChartofAccount/Delete`,
   GetChartOfAccountById: `${ApiPrefix}/ChartofAccount/Get`, // get
   UpdateChartOfAccount: `${ApiPrefix}/ChartofAccount/Update`,
 
@@ -182,9 +182,9 @@ export const API = {
   //cash flow
   GetCashFlowReport: `${ApiPrefix}/Report/CashFlow`,
 
-  // trail balance
-  GetTrailBalance: `${ApiPrefix}/Report/TrialBalance`,
-  GetTrailBalanceDetails: `${ApiPrefix}/Report/TrialBalanceDetails`,
+  // trial balance
+  GetTrialBalance: `${ApiPrefix}/Report/TrialBalance`,
+  GetTrialBalanceDetails: `${ApiPrefix}/Report/TrialBalanceDetails`,
   GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
   GetBalanceSheetReport: `${ApiPrefix}/Report/BalanceSheet`,
   // GetTransactionReport: `${ApiPrefix}/Report/Transaction`,
@@ -217,6 +217,7 @@ export const API = {
 
   //Supplier balance
   GetSupplierWiseBalance: `${ApiPrefix}/Report/SupplierWiseBalance`,
+  IndicatorWiseBalance: `${ApiPrefix}/Report/IndicatorWiseBalance`,
 
   //-------------------------------- Periodical Process --------------------------------
   GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get
@@ -433,6 +434,7 @@ export const API = {
   SERVICES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForServices`,
   DATA_SOURCES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForDataSources`,
   API_CONSUMER_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForApiConsumers`,
+  PURPOSE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPurpose`,
 
   //-------------------------------- Generic Entry --------------------------------
   TAB_DD: `${ApiPrefix}/GenericEntity/GetDropdownForEntities`,

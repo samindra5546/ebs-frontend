@@ -8,13 +8,13 @@ import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 import formatDate from '../../utils/formatDate';
 import { FORM_TEXTS } from '../../utils/formText';
-import TrailBalanceReportSchema from '../centralconfiguration/validation/trailbalancevalidationschema';
+import TrialBalanceReportSchema from '../centralconfiguration/validation/trialBalanceValidationSchema';
 import AccDatePickerController from '../common/AccDatePickerController';
 import CommonInputFields from '../common/CommonInputFields';
 
-const { PREVIEW, CLEAR } = FORM_TEXTS;
+const { GEN_REP, CLEAR } = FORM_TEXTS;
 
-const CreateTrailbalanceReport = ({ fields, setFields }) => {
+const CreateTrialBalanceReport = ({ fields, setFields }) => {
   const { userData } = useUserContext();
 
   const [isDisable, setIsDisable] = useState(false);
@@ -34,7 +34,7 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
     watch,
     formState: { errors, isDirty, dirtyFields }
   } = useForm({
-    resolver: yupResolver(TrailBalanceReportSchema),
+    resolver: yupResolver(TrialBalanceReportSchema),
     defaultValues: {
       accType: '',
       branchId: branchData?.data?.[0]?.id || 2,
@@ -197,7 +197,7 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
             <button
               type="reset"
               className="btn btn-danger mt-2"
-              onClick={() =>  reset()}
+              onClick={() => reset()}
               disabled={!isDirty}>
               {CLEAR}
             </button>
@@ -207,7 +207,7 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
               variant="primary"
               className="mt-2"
               disabled={isDisable || !fromDate || !toDate}>
-              {PREVIEW}
+              {GEN_REP}
             </Button>
           </div>
         </form>
@@ -216,4 +216,5 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
   );
 };
 
-export default CreateTrailbalanceReport;
+export default CreateTrialBalanceReport;
+

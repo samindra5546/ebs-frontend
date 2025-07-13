@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import React from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import logo from '../../../images/logo/logo-new.svg';

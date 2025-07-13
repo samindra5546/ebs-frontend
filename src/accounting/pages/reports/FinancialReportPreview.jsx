@@ -30,10 +30,11 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
+import { getFormattedFileName } from '../../utils/commonFunc';
 
 // const { REPORT_TITLE_TXT, FINANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
-const FinancialReportPreview = ({ params }) => {
+const FinancialReportPreview = ({ params = {} }) => {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
@@ -452,7 +453,7 @@ const FinancialReportPreview = ({ params }) => {
 
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   const printPDFprint = (content) => {
@@ -548,7 +549,7 @@ const FinancialReportPreview = ({ params }) => {
             <CommonTooltip text={'Print'}>
               <button
                 onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                  // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
                   printPDFprint(docDef, titleText)
                 }
                 className={`btn btn-primary shadow sharp me-1`}

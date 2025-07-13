@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import { FaList } from 'react-icons/fa';
+import { FaList, FaRegListAlt } from 'react-icons/fa';
 
 import { useNavigate } from 'react-router-dom';
 // import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -36,6 +36,8 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
+import { getFormattedFileName } from '../../utils/commonFunc';
+import { postingKeyTypes } from '../../utils/constants';
 
 // pdfMake.vfs = vfs_fonts;
 // // eslint-disable-next-line no-import-assign
@@ -49,7 +51,12 @@ import { vfs_fonts } from '../../utilities/vfs_fonts';
 const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_SUM_TXT } =
   BREADCRUMB_TEXT.report;
 
-const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
+const LedgerReportSummaryPreview = ({
+  params,
+  financialReportPageFilter,
+  trialBalanceReportPageFilter,
+  specialParams = {}
+}) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const [totalCr, setTotalCr] = useState(0);
@@ -439,10 +446,9 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
   };
 
   const printPDF = (content, fileName) => {
-    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   const getFirstAndLastDayOfMonth = (year, month) => {
@@ -467,6 +473,12 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
 
   // console.log(`First day: ${firstDay.toDateString()}`); // Output: "First day: Wed May 01 2024"
   // console.log(`Last day: ${lastDay.toDateString()}`); // Output: "Last day: Fri May 31 2024"
+
+  const pathMap = {
+    Vendor: '/supplier-wise-summary-report',
+    Customer: '/customer-wise-summary-report',
+    Bank: '/bank-account-wise-summary-report'
+  };
 
   const actionIcons = [
     {
@@ -495,7 +507,8 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
                 glType: 'c'
               },
               summaryPageFilter: queryParams,
-              financialReportPageFilter
+              financialReportPageFilter,
+              trialBalanceReportPageFilter
             }
           });
         }
@@ -508,6 +521,36 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
         }
         return false;
       }
+    },
+    {
+      icon: <FaRegListAlt color="white" size={14} />,
+      handler: (item) => {
+        const { firstDay, lastDay } = getFirstAndLastDayOfMonth(
+          item?.year,
+          item?.month - 1
+        );
+        const indicatorWiseReportFilter = {
+          accountIds: [],
+          indicatorId: specialParams?.glIndicatorId,
+          reconGLFor: postingKeyTypes[specialParams?.reconGLFor],
+          fromDate: formatDate(firstDay),
+          toDate: formatDate(lastDay),
+          pageNumber: 1,
+          pageSize: 20
+        };
+
+        navigate(pathMap[specialParams?.reconGLFor], {
+          state: {
+            filtering: indicatorWiseReportFilter,
+            summaryPageFilter: queryParams,
+            financialReportPageFilter,
+            trialBalanceReportPageFilter
+          }
+        });
+      },
+      bgColor: 'btn-primary',
+      tooltip: 'Balance',
+      isShow: (item) => !!(specialParams?.isReconGL && Number(item?.year))
     }
   ];
 

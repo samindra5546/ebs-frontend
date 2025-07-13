@@ -13,9 +13,9 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
-import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
+import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
 import ReportFilter from './ReportFilter';
 
 const FlownTicketReport = () => {
@@ -28,12 +28,16 @@ const FlownTicketReport = () => {
     setClickedRowIndex(idx);
   };
 
-  //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
-    downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetFlownTicketReportExport?Type=${downloadType}&${searchQuery}`,
-      fileName: 'FlownTicketReport',
-      type: downloadType
+  //download excel/CSV file handler
+  const { reportDownloaderFn, isDownloadingReport } =
+    useFlightReportDownloader();
+
+  const reportDownloadHandler = (downloadType, searchQuery) => {
+    reportDownloaderFn({
+      requestType: 'GET',
+      fallbackFileName: 'FlownTicketReport',
+      apiEndpoint: `/api/Report/GetFlownTicketReportExport?Type=${downloadType}&${searchQuery}`,
+      fileType: downloadType
     });
   };
 
@@ -115,10 +119,11 @@ const FlownTicketReport = () => {
               <div className="card-body">
                 <ReportFilter
                   searchFields={searchFields}
-                  reportDonwloadhandler={reportDonwloadhandler}
+                  reportDownloadHandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
+                  isFileDownloading={isDownloadingReport}
                 />
               </div>
               {/* new filter end  */}

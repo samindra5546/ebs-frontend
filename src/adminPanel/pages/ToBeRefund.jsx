@@ -15,8 +15,8 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { prettyDateTime } from '../../utilities/dateFormatter';
 import { convertToTitleCase, formatNum } from '../../utilities/helperUtils';
-import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
 import adminPanelAPI from '../helpers/adminPanelAPI';
+import useAdminPanelReportDownloader from '../hooks/useAdminPanelReportDownloader';
 
 const ToBeRefund = () => {
   const [searchQueryFilter, setSearchQueryFilter] = useState('');
@@ -45,8 +45,10 @@ const ToBeRefund = () => {
     '/api/ManualRefund/DropdownForPaymentDateSelection'
   ]);
 
-  //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  //download excel/CSV file handler
+  const { isDownloadingReport, reportDownloaderFn } = useAdminPanelReportDownloader();
+
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
     keyValuePairs.forEach((pair) => {
@@ -54,11 +56,11 @@ const ToBeRefund = () => {
       resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
     });
 
-    adminDownloadExelCsvFilePost({
-      payload: { ...resultObject, type: downloadType },
-      apiEndoint: '/api/Report/GetPaymentToBeRefundReportNExport',
-      fileName: 'ToBeRefundReport',
-      type: downloadType
+    reportDownloaderFn({
+      payload: resultObject,
+      apiEndpoint: '/api/Report/GetPaymentToBeRefundReportNExport',
+      fallbackFileName: 'ToBeRefundReport',
+      fileType: downloadType
     });
   };
 
@@ -259,8 +261,9 @@ const ToBeRefund = () => {
             searchFields={searchFields}
             filterButtonText="Search"
             submitActionButtons={submitActionButtons}
-            reportDonwloadhandler={reportDonwloadhandler}
+            reportDownloadHandler={reportDownloadHandler}
             mutate={mutate}
+            disableButtons={isDownloadingReport}
           />
         </div>
       </div>

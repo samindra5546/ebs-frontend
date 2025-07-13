@@ -18,8 +18,8 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
-import { downloadExcelCsvFile } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
+import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
 
 const SupplierWiseSalesReport = () => {
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
@@ -70,13 +70,14 @@ const SupplierWiseSalesReport = () => {
     setClickedRowIndex(null);
   }, [allSuppliersReportsData?.data?.data]);
 
-  //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, donwloadPayload) => {
-    downloadExcelCsvFile({
-      payload: { ...donwloadPayload, type: downloadType },
-      apiEndoint: '/api/Report/GetSupplierWiseSalesReportNExport',
-      fileName: 'Suppliers_WiseSalesReports',
-      type: downloadType
+  //download excel/CSV file handler
+  const { isDownloadingReport, reportDownloaderFn } = useFlightReportDownloader();
+  const reportDownloadHandler = (downloadType, downloadPayload) => {
+    reportDownloaderFn({
+      payload: downloadPayload,
+      apiEndpoint: '/api/Report/GetSupplierWiseSalesReportNExport',
+      fallbackFileName: 'Suppliers_WiseSalesReports',
+      fileType: downloadType
     });
   };
 
@@ -126,12 +127,12 @@ const SupplierWiseSalesReport = () => {
       const submitter = e?.nativeEvent?.submitter;
 
       if (submitter?.name === 'excel') {
-        reportDonwloadhandler('excel', payload);
+        reportDownloadHandler('excel', payload);
         return;
       }
 
       if (submitter?.name === 'csv') {
-        reportDonwloadhandler('csv', payload);
+        reportDownloadHandler('csv', payload);
         return;
       }
 
@@ -369,7 +370,10 @@ const SupplierWiseSalesReport = () => {
                             type="submit"
                             name="view"
                             className="btn btn-primary px-3"
-                            disabled={allSuppliersReportsDataLoading}>
+                            disabled={
+                              allSuppliersReportsDataLoading ||
+                              isDownloadingReport
+                            }>
                             <FaEye
                               style={{ fontSize: '17px', marginTop: -3 }}
                             />
@@ -383,6 +387,7 @@ const SupplierWiseSalesReport = () => {
                             <button
                               type="submit"
                               name="excel"
+                              disabled={isDownloadingReport}
                               className="btn btn-success px-3">
                               <MdFileDownload
                                 style={{ fontSize: '18px', marginTop: -3 }}
@@ -393,6 +398,7 @@ const SupplierWiseSalesReport = () => {
                             <button
                               type="submit"
                               name="csv"
+                              disabled={isDownloadingReport}
                               className="btn btn-success px-3">
                               <MdFileDownload
                                 style={{ fontSize: '18px', marginTop: -3 }}
@@ -403,6 +409,7 @@ const SupplierWiseSalesReport = () => {
 
                           <button
                             type="button"
+                            disabled={isDownloadingReport}
                             className="btn btn-danger px-3"
                             onClick={() => {
                               queryReset();

@@ -17,9 +17,9 @@ import useGET from '../../hooks/use-get.hook';
 // import usePost from '../../hooks/use-post.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 // import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import { PROD_ACCOUNTING_BASE_URL } from '../../../constants/prodVariables';
 import customFetch from '../../utilities/customFetch';
 import Swal from 'sweetalert2';
+import { ACCOUNTING_BASE_URL } from '../../utils/accountingAxiosInstance';
 
 export default function DataUpload() {
   const [fileError, setFileError] = useState(null);
@@ -164,7 +164,7 @@ export default function DataUpload() {
 
         try {
           const response = await customFetch(
-            `${PROD_ACCOUNTING_BASE_URL}/api/DataUpload/UploadExcelFile?fieldType=${parseInt(selectedExcelTypeId) === 99999 ? 8 : selectedExcelTypeId}`,
+            `${ACCOUNTING_BASE_URL}/api/DataUpload/UploadExcelFile?fieldType=${parseInt(selectedExcelTypeId) === 99999 ? 8 : selectedExcelTypeId}`,
             {
               method: 'POST',
               body: formData,
@@ -277,7 +277,7 @@ export default function DataUpload() {
         } catch (error) {
           setIsPreparing(false);
           setDataUploadLoading(false);
-          setFileError('Unexpected error, please try again later');
+          setFileError('Network error, please try again later');
           console.error('Error uploading file:', error);
         }
       } else {

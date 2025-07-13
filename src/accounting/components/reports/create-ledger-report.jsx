@@ -3,10 +3,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
-// import { dateFormatter } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import formatDate from '../../utils/formatDate';
-import LedgerReportSchema from '../centralconfiguration/validation/ledgerreport-validation-schema';
+import LedgerReportSchema from '../centralconfiguration/validation/ledger-report-validation-schema';
 import AccDatePickerController from '../common/AccDatePickerController';
 import CommonInputFields from '../common/CommonInputFields';
 import SearchModal from '../common/SearchModal';
@@ -29,7 +28,7 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
     // dateFilter: 'vd',
     glType: 'c',
     fromDate: initialDate,
-    toDate: initialDate,
+    toDate: initialDate
   };
 
   const {
@@ -90,16 +89,21 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
       setValue('chartOfAccountId', '', { shouldDirty: true });
     }
   }, [accountNumber]);
-  
 
   // side effects
   useEffect(() => {
     if (filtering) {
       setValue('accTypeId', filtering?.accTypeId || '', { shouldDirty: true });
-      setValue('chartOfAccountId', filtering?.chartOfAccountId || '', { shouldDirty: true });
+      setValue('chartOfAccountId', filtering?.chartOfAccountId || '', {
+        shouldDirty: true
+      });
       // setValue('glType', 'c');
-      setValue('accountName', filtering?.accountName || '', { shouldDirty: true });
-      setValue('accountNumber', filtering?.accountNumber || '', { shouldDirty: true });
+      setValue('accountName', filtering?.accountName || '', {
+        shouldDirty: true
+      });
+      setValue('accountNumber', filtering?.accountNumber || '', {
+        shouldDirty: true
+      });
       // setValue('dateFilter', filtering?.dateFilter || '', { shouldDirty: true });
       setValue('fromDate', filtering?.fromDate || '', { shouldDirty: true });
       setValue('toDate', filtering?.toDate || '', { shouldDirty: true });
@@ -307,3 +311,4 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
 };
 
 export default CreateLedgerReport;
+

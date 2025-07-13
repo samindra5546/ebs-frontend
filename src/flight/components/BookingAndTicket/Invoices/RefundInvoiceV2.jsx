@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -39,14 +39,31 @@ const RefundInvoiceV2 = ({
     )
   });
 
-  const defaultValues = {
-    remarks: invoiceData?.remarks || '',
-    passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
-      bookingPassengerId: passenger.bookingPassengerId,
-      refundPenalty: passenger?.refundPenalty || '',
-      serviceCharge: passenger?.serviceCharge || ''
-    }))
-  };
+  const defaultValues = useMemo(() => {
+    if (!invoiceData) return { remarks: '', passengersInfo: [] };
+
+    return {
+      remarks: invoiceData?.remarks || '',
+      passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
+        bookingPassengerId: passenger.bookingPassengerId,
+        refundPenalty: passenger?.refundPenalty ?? '',
+        serviceCharge: passenger?.serviceCharge ?? ''
+      }))
+    };
+  }, [invoiceData]);
+
+  useEffect(() => {
+    if (invoiceData) {
+      setFormValues({
+        remarks: invoiceData?.remarks ?? '',
+        passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
+          bookingPassengerId: passenger.bookingPassengerId,
+          refundPenalty: passenger?.refundPenalty ?? '',
+          serviceCharge: passenger?.serviceCharge ?? ''
+        }))
+      });
+    }
+  }, [invoiceData]);
 
   const {
     register,
@@ -247,11 +264,11 @@ const RefundInvoiceV2 = ({
                 </td>
                 <td>
                   <span className="fw-bold">PNR: </span>
-                  {invoiceData.pnr}
+                  {invoiceData.pnr ?? 'N/A'}
                 </td>
                 <td className="text-end">
                   <span className="fw-bold">Airline PNR: </span>
-                  {invoiceData.airlinePNR}
+                  {invoiceData.airlinePNR ?? 'N/A'}
                 </td>
               </tr>
             </tbody>

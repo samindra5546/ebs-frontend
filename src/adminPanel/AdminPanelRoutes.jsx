@@ -1,4 +1,5 @@
 import { lazy } from '@loadable/component';
+import PowerBI from './pages/PowerBI.jsx';
 
 /**
 Always convert imports to lazy imports
@@ -20,6 +21,7 @@ const PromotionalNotification = lazy(
 );
 const HeroBanner = lazy(() => import('./pages/HeroBanner.jsx'));
 const SMSTemplate = lazy(() => import('./pages/SMSTemplate.jsx'));
+const GatewayChannel = lazy(() => import('./pages/GatewayChannel.jsx'));
 const PaymentMethod = lazy(() => import('./pages/PaymentMethod.jsx'));
 const Notifications = lazy(() => import('./pages/PushNotification.jsx'));
 const NotificationSetup = lazy(() => import('./pages/NotificationSetup.jsx'));
@@ -53,7 +55,9 @@ const Banner = lazy(() => import('./pages/Banner.jsx'));
 const BankInfo = lazy(() => import('./pages/BankInfo.jsx'));
 const BankBinInfo = lazy(() => import('./pages/BankBinInfo.jsx'));
 const SupplierType = lazy(() => import('./pages/SupplierTypes.jsx'));
-const PaymentGatewayRequestLog = lazy(() => import('./pages/PaymentGatewayRequestLog.jsx'));
+const PaymentGatewayRequestLog = lazy(
+  () => import('./pages/PaymentGatewayRequestLog.jsx')
+);
 const JSONToXMLConversion = lazy(
   () => import('./pages/JSONToXMLConversion.jsx')
 );
@@ -63,6 +67,10 @@ const AdminPanelRoutes = [
   {
     path: 'overview',
     element: <Overview />
+  },
+  {
+    path: 'power-bi',
+    element: <PowerBI />
   },
   {
     path: 'organization',
@@ -91,6 +99,10 @@ const AdminPanelRoutes = [
   {
     path: 'airports',
     element: <Airports />
+  },
+  {
+    path: 'gateway-channel',
+    element: <GatewayChannel />
   },
   {
     path: 'payment-method',

@@ -13,6 +13,7 @@ import styles from './IntegratedDataView2.module.css';
 import { BsFiletypePdf } from 'react-icons/bs';
 import html2pdf from 'html2pdf.js';
 import { toast } from 'react-toastify';
+import { getFormattedFileName } from '../../../utils/commonFunc';
 
 const transformData = (inputData) => {
   const tree =
@@ -118,6 +119,7 @@ const IntegratedDataView2 = ({ data, refetch }) => {
     useState('diagonal');
   // const [isZoomable, setIsZoomable] = useState(true);
   // const [isDraggable, setIsDraggable] = useState(true);
+  const [isPreview, setIsPreview] = useState(false);
   const [isLegacyTransitions, setIsLegacyTransitions] = useState(true);
   const [isExpandAll, setIsExpandAll] = useState(1);
   const [isExporting, setIsExporting] = useState(false);
@@ -307,7 +309,10 @@ const IntegratedDataView2 = ({ data, refetch }) => {
       closeButton: false
     });
     setIsExporting(true);
-    await exportPdfAndSaveAsync(treeContainer, `All-in-One Map_${Date.now()}`);
+    await exportPdfAndSaveAsync(
+      treeContainer,
+      `${getFormattedFileName('All-in-One Map')}`
+    );
     setIsExporting(false);
     toast.dismiss('export-toast');
   };
@@ -353,6 +358,19 @@ const IntegratedDataView2 = ({ data, refetch }) => {
             />
             <label className="form-check-label" htmlFor="isTransition">
               Animation
+            </label>
+          </div>
+
+          <div className="form-check form-switch">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              checked={isPreview}
+              onChange={() => setIsPreview((prev) => !prev)}
+              id="isPreview"
+            />
+            <label className="form-check-label" htmlFor="isPreview">
+              Printable Area Preview
             </label>
           </div>
 
@@ -487,7 +505,7 @@ const IntegratedDataView2 = ({ data, refetch }) => {
           )}
         </div>
 
-        <div className={styles.printableOverlay} />
+        {isPreview && <div className={styles.printableOverlay} />}
       </div>
     </>
   );

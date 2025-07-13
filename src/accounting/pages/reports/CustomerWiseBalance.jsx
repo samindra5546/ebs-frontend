@@ -12,11 +12,9 @@ import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import formatDate from '../../utils/formatDate';
 import CommonTable from '../../components/common/CommonTable';
-import amountFormatter from '../../utils/other-text';
 import usePost from '../../hooks/use-post.hook';
-// import useLoadingToast from '../../utils/useLoadingToast';
 import GeneralFilters from './FilterComponents/GeneralFilters';
-import { isEmptyObject } from '../../utils/commonFunc';
+import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
@@ -26,13 +24,17 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import formatTransaction from './transactionHelper';
+import { toast } from 'react-toastify';
 
 const CustomerWiseBalance = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const hostFilterParams = location.state?.hostFilterParams;
 
-  const { REPORT_TITLE_TXT, CUSTOMER_BAL_TXT } = BREADCRUMB_TEXT.report;
+  const {
+    report: { CUSTOMER_BAL_TXT },
+    accReceivable: { TITLE_TEXT }
+  } = BREADCRUMB_TEXT;
   // const { isLoading, startLoading, stopLoading } = useLoadingToast();
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
@@ -82,7 +84,7 @@ const CustomerWiseBalance = () => {
   }, [CustomersList]);
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}`
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}&purpose=1`
   );
   const TransactionTypeDropDown = useMemo(() => {
     return (
@@ -104,7 +106,7 @@ const CustomerWiseBalance = () => {
         {
           type: 'searchableMultiselectDropdown',
           name: 'indicatorIds',
-          label: 'Transaction Type',
+          label: 'GL Indicator',
           required: true,
           options: TransactionTypeDropDown,
           floatingLabel: true
@@ -169,7 +171,8 @@ const CustomerWiseBalance = () => {
     navigate('/customer-ledger', {
       state: {
         filteringParams: formData,
-        hostFilterParams: params
+        hostFilterParams: params,
+        goBackRoute: location.pathname
       }
     });
   };
@@ -196,8 +199,14 @@ const CustomerWiseBalance = () => {
     return item ? item?.label : null;
   };
 
+  const onError = (errors) => {
+    toast.dismiss('export-toast');
+    notifyError(errors.response?.data?.message || 'Error occurred');
+  };
+
   const fromDate = useRef(null);
   const onSuccess = (message, data) => {
+    toast.dismiss('export-toast');
     const apiData = data?.data;
     fromDate.current = data?.data?.fromDate || '';
 
@@ -220,22 +229,27 @@ const CustomerWiseBalance = () => {
           item?.indicator?.toLowerCase()?.startsWith('total')
       ) || [];
 
+    // const getKeyForIndicator = (item) =>
+    //   item?.glIndicatorId > 0
+    //     ? item?.isSpGl
+    //       ? `${item?.indicator}Balance`
+    //       : 'balance'
+    //     : 'totalBalance';
+
     const getKeyForIndicator = (item) =>
-      item?.glIndicatorId > 0
-        ? item?.isSpGl
-          ? `${item?.indicator}Balance`
-          : 'balance'
-        : 'totalBalance';
+      item?.glIndicatorId > 0 ? `${item?.indicator}Balance` : 'totalBalance';
 
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
     const createColumn = (item) => ({
+      // label:
+      //   item?.glIndicatorId > 0
+      //     ? item?.isSpGl
+      //       ? getLabelByCode(item?.indicator)
+      //       : 'Balance'
+      //     : 'Total',
       label:
-        item?.glIndicatorId > 0
-          ? item?.isSpGl
-            ? getLabelByCode(item?.indicator)
-            : 'Balance'
-          : 'Total',
+        item?.glIndicatorId > 0 ? getLabelByCode(item?.indicator) : 'Total',
       key: getKeyForIndicator(item),
       value: item?.balance,
       className: 'text-end',
@@ -305,7 +319,8 @@ const CustomerWiseBalance = () => {
 
   const { mutate: filterPageWith, isLoading: dataLoading } = usePost(
     API.GetCustomerWiseBalance,
-    onSuccess
+    onSuccess,
+    onError
   );
 
   const displayAmount = (amount) => {
@@ -317,7 +332,14 @@ const CustomerWiseBalance = () => {
   };
 
   useEffect(() => {
-    if (!isEmptyObject(params)) filterPageWith(params);
+    if (!isEmptyObject(params)) {
+      toast.loading('Generating Report...', {
+        toastId: 'export-toast',
+        autoClose: false,
+        closeButton: false
+      });
+      filterPageWith(params);
+    }
   }, [params]);
 
   useEffect(() => {
@@ -494,14 +516,14 @@ const CustomerWiseBalance = () => {
   const printPDF = (content, fileName) => {
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   return (
     <>
       <PageTitle
         activeMenu={CUSTOMER_BAL_TXT}
-        motherMenu={REPORT_TITLE_TXT}
+        motherMenu={TITLE_TEXT}
         pageContent={CUSTOMER_BAL_TXT}
       />
       <div className="row">
@@ -537,15 +559,6 @@ const CustomerWiseBalance = () => {
                 </AccordionHeader>
                 <AccordionBody>
                   <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
-                    {/* <CommonTooltip text={'Excel'}>
-                      <button
-                        onClick={handleExport}
-                        className={`btn btn-info shadow sharp me-1`}
-                        disabled={excelLoading}>
-                        <SiMicrosoftexcel className="fs-3" />
-                      </button>
-                    </CommonTooltip> */}
-
                     {!isEmptyObject(params) && (
                       <CommonTooltip text={'PDF'}>
                         <button
@@ -556,18 +569,6 @@ const CustomerWiseBalance = () => {
                         </button>
                       </CommonTooltip>
                     )}
-
-                    {/* <select
-                      className="form-select"
-                      style={{ maxWidth: '230px' }}
-                      id="is-all-content-in-single-page"
-                      name="is-all-content-in-single-page"
-                      onChange={(e) => setShowInSinglePage(e?.target?.value)}
-                      value={showInSinglePage}
-                      disabled={!data?.data?.length > 0}>
-                      <option value={'yes'}>One report per page</option>
-                      <option value={'no'}>Multiple report per page</option>
-                    </select> */}
                   </div>
 
                   <div className="card">

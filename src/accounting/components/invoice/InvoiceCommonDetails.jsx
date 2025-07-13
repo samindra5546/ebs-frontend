@@ -5,6 +5,7 @@ import { postingKeyTypesMap } from '../../utils/constants';
 import toWords from '../../utils/numberToWordsBD';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import TableNoDataFound from '../common/TableNoDataFound';
+import { orderTransactionDataWithSorting } from '../../pages/ota-integration/VoucherTypeParticularMapCreate';
 
 const InvoiceCommonDetails = ({
   isReport = false,
@@ -136,78 +137,82 @@ const InvoiceCommonDetails = ({
           {cModuleWiseTransactionDetails?.length === 0 ? (
             <TableNoDataFound colSpan={7} />
           ) : (
-            cModuleWiseTransactionDetails?.map((item = {}, index) => {
-              return (
-                <Fragment key={index}>
-                  <tr key={item.id}>
-                    <td>{index + 1}</td>
-                    <td className="">{item?.postingKeyName ?? ''}</td>
-                    <td className="">
-                      {getAccountNameNumberByPostingKey({
-                        currentPostingKeyType: postingKeyTypesMap?.get(
-                          item?.postingKeyType
-                        ),
-                        transaction: item,
-                        type: 'number'
-                      })}
-                    </td>
+            orderTransactionDataWithSorting(cModuleWiseTransactionDetails)?.map(
+              (item = {}, index) => {
+                return (
+                  <Fragment key={index}>
+                    <tr key={item.id}>
+                      <td>{index + 1}</td>
+                      <td className="">{item?.postingKeyName ?? ''}</td>
+                      <td className="">
+                        {getAccountNameNumberByPostingKey({
+                          currentPostingKeyType: postingKeyTypesMap?.get(
+                            item?.postingKeyType
+                          ),
+                          transaction: item,
+                          type: 'number'
+                        })}
+                      </td>
 
-                    <td className="">
-                      {getAccountNameNumberByPostingKey({
-                        currentPostingKeyType: postingKeyTypesMap?.get(
-                          item?.postingKeyType
-                        ),
-                        transaction: item,
-                        type: 'name'
-                      })}
-                    </td>
+                      <td className="">
+                        {getAccountNameNumberByPostingKey({
+                          currentPostingKeyType: postingKeyTypesMap?.get(
+                            item?.postingKeyType
+                          ),
+                          transaction: item,
+                          type: 'name'
+                        })}
+                      </td>
 
-                    <td className="">
-                      {item?.indicator ? `${item?.indicator}` : ''}
-                    </td>
+                      <td className="">
+                        {item?.indicator ? `${item?.indicator}` : ''}
+                      </td>
 
-                    <td
-                      className="text-end"
-                      style={{
-                        backgroundColor:
-                          item?.isDebitAmount === true
-                            ? 'rgba(12, 189, 80, 0.58)'
-                            : undefined,
-                        color:
-                          item?.isDebitAmount === true ? '#ffffff' : undefined
-                      }}>
-                      {item?.drCrAmount > 0
-                        ? amountFormatter(item?.drCrAmount)
-                        : 0}
-                    </td>
+                      <td
+                        className="text-end"
+                        style={{
+                          backgroundColor:
+                            item?.isDebitAmount === true
+                              ? 'rgba(12, 189, 80, 0.58)'
+                              : undefined,
+                          color:
+                            item?.isDebitAmount === true ? '#ffffff' : undefined
+                        }}>
+                        {item?.drCrAmount > 0
+                          ? amountFormatter(item?.drCrAmount)
+                          : 0}
+                      </td>
 
-                    <td
-                      className="text-end"
-                      style={{
-                        backgroundColor:
-                          item?.isDebitAmount === false
-                            ? 'rgba(209, 10, 10, 0.66)'
-                            : undefined,
-                        color:
-                          item?.isDebitAmount === false ? '#ffffff' : undefined
-                      }}>
-                      {item?.drCrAmount < 0
-                        ? amountFormatter(-item?.drCrAmount)
-                        : 0}
-                    </td>
-                    <td
-                      className=""
-                      style={{
-                        maxWidth: '300px',
-                        wordWrap: 'break-word',
-                        whiteSpace: 'normal'
-                      }}>
-                      {item?.accountParticular ?? ''}
-                    </td>
-                  </tr>
-                </Fragment>
-              );
-            })
+                      <td
+                        className="text-end"
+                        style={{
+                          backgroundColor:
+                            item?.isDebitAmount === false
+                              ? 'rgba(209, 10, 10, 0.66)'
+                              : undefined,
+                          color:
+                            item?.isDebitAmount === false
+                              ? '#ffffff'
+                              : undefined
+                        }}>
+                        {item?.drCrAmount < 0
+                          ? amountFormatter(-item?.drCrAmount)
+                          : 0}
+                      </td>
+                      <td
+                        className=""
+                        style={{
+                          maxWidth: '300px',
+                          wordWrap: 'break-word',
+                          whiteSpace: 'normal'
+                        }}>
+                        {item?.accountParticular ?? ''}
+                      </td>
+                    </tr>
+                  </Fragment>
+                );
+              }
+            )
           )}
           <tr>
             <td colSpan="4"></td>

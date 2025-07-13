@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import CustomModal from '../../../shared/components/CustomModal';
@@ -123,7 +123,7 @@ const VisaBookingList = () => {
       ? (params.paymentStatus = data?.paymentStatus?.map((item) => item?.value))
       : (params.paymentStatus = null);
     data?.visaModeId && data?.visaModeId?.length > 0
-      ? (params.visaModeId = data?.visaModeId?.map((item) => item?.value))
+      ? (params.visaModeId = data?.visaModeId?.map((item) => item?.label))
       : (params.visaModeId = null);
 
     params.countryName = data?.countryName ?? null;
@@ -268,7 +268,7 @@ const VisaBookingList = () => {
         <button
           className="btn btn-secondary"
           onClick={() => {
-            navigate('/visa-booking-list/create');
+            navigate('/visa-booking-list/manual-create');
           }}>
           Create
         </button>

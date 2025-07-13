@@ -1,21 +1,44 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import moment from 'moment';
+import React, { useEffect, useState } from 'react';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilderWithExport from '../../../../common/components/FormComponents/FilterFormBuilderWithExport';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import CRMAllTravelersTable from '../../../components/CRMAllTravelers/CRMAllTravelersTable';
-import { crmDownloadExcelCsvFileGet } from '../../../utilities/helper/crmDownloadExelCsvFile';
+import useCRMReportDownloader from '../../../hooks/useCRMReportDownloader';
 
 const CRMAllTravelers = () => {
   const [queryFilters, setQueryFilters] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
 
   const { page, size, setSize, setPage, rollbackPageByRecords } =
     useUrlPagination();
 
+  const defaultValues = {
+    createDateFrom: moment
+      .utc()
+      .startOf('month')
+      .format('YYYY-MM-DDT00:00:00')
+      .concat('Z'),
+    createDateTo: moment.utc().format('YYYY-MM-DDT23:59:59').concat('Z')
+  };
+
+  useEffect(() => {
+    const defaultParams = new URLSearchParams(defaultValues).toString();
+    setQueryFilters(defaultParams);
+  }, []);
+
   const searchFields = [
+    {
+      name: 'createDateFrom',
+      controller: DatePickerController
+    },
+    {
+      name: 'createDateTo',
+      controller: DatePickerController
+    },
     {
       name: 'firstName'
     },
@@ -46,14 +69,17 @@ const CRMAllTravelers = () => {
       `/api/Report/GetAllTraveler?PageNumber=${page}&PageSize=${size}&${queryFilters}`
     ],
     {
+      enabled: !!queryFilters,
       onSuccess: ({ response = {} }) => {
         rollbackPageByRecords(response?.totalRecords);
       }
     }
   );
 
-  // download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  // download excel/CSV file handler
+  const { isDownloadingReport, reportDownloaderFn } = useCRMReportDownloader();
+
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
     keyValuePairs.forEach((pair) => {
@@ -61,12 +87,11 @@ const CRMAllTravelers = () => {
       resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
     });
 
-    crmDownloadExcelCsvFileGet({
-      payload: { ...resultObject, type: downloadType },
-      apiEndoint: `/api/Report/GetAllTravelerExport?Type=${downloadType}&${searchQuery}`,
-      fileName: 'Travelers Report',
-      type: downloadType,
-      setIsLoading
+    reportDownloaderFn({
+      apiEndpoint: `/api/Report/GetAllTravelerExport?Type=${downloadType}&${searchQuery}`,
+      fallbackFileName: 'Travelers Report',
+      fileType: downloadType,
+      requestType: 'GET'
     });
   };
 
@@ -85,8 +110,9 @@ const CRMAllTravelers = () => {
               show
               searchFields={searchFields}
               setQueryFilters={setQueryFilters}
-              reportDonwloadhandler={reportDonwloadhandler}
-              disableButtons={isLoading}
+              reportDownloadHandler={reportDownloadHandler}
+              disableButtons={isDownloadingReport}
+              defaultValues={defaultValues}
             />
           </div>
 

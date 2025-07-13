@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { Fragment, useEffect, useState } from 'react';
 import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -14,10 +14,11 @@ import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
+import flightAPI from '../helpers/flightAPI';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const InvalidTickets = () => {
-  const { page, size } = useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
   const { pathname } = useLocation();
   // advance filter helper state
   const [show, setShow] = useState(false);
@@ -27,19 +28,34 @@ const InvalidTickets = () => {
 
   // get all tickets data
   const {
-    data: allTickets,
+    mutate,
+    data: { data: allTickets = {} } = {},
     isLoading: allTicketsLoading,
     refetch
-  } = useQuery(
-    [
-      `/api/InvalidTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
-    ],
+  } = useMutation(
+    () =>
+      flightAPI.get(
+        `/api/InvalidTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      ),
     {
-      onError: (error) => {
-        notifyError(error?.response?.data?.message);
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
       }
     }
   );
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      mutate();
+    }, 100);
+
+    return () => clearTimeout(timeout);
+  }, [page, size, advanceSearchQuery]);
 
   const { mutateAsync: bookingCancelMutation } = useFlightUpdate({
     endpoint: `/api/InvalidTicket/CancelInvalidBooking`,
@@ -83,6 +99,13 @@ const InvalidTickets = () => {
     },
     {
       field: 'platformType'
+    },
+    {
+      field: 'fareType',
+      headerName: 'Special Fare Type'
+    },
+    {
+      field: 'brandedFare'
     },
     {
       field: 'supplierName'
@@ -160,6 +183,10 @@ const InvalidTickets = () => {
     {
       field: 'travelInsuranceAddOns',
       headerName: 'Travel Insurance'
+    },
+    {
+      field: 'hasBaggageProtection',
+      headerName: 'Baggage Protection'
     },
     {
       field: 'emiAddOns',
@@ -243,6 +270,7 @@ const InvalidTickets = () => {
             <AdvanceFilter
               show={show}
               setAdvanceSearchQuery={setAdvanceSearchQuery}
+              mutate={mutate}
             />
             <CustomTable
               data={allTickets?.data?.data}

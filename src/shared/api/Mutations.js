@@ -168,11 +168,27 @@ export const usePostFileMutation = (apiEndPoint, options = {}, config) => {
     {
       ...options,
       onSuccess: async (res) => {
-
-        const { data, headers } = res;
-        const contentDisposition = headers.get('Content-Disposition');
-        const filename = contentDisposition?.match(/filename="(.+?)"/)?.[1];
         try {
+          const { data, headers } = res;
+          if (!data) {
+            console.error('File download failed: No data received');
+            throw new Error('No file data received');
+          }
+
+          const contentDisposition = headers.get('content-disposition');
+          let filename;
+
+          if (contentDisposition) {
+            filename =
+              contentDisposition.match(/filename="?([^"]+)"?/)?.[1] ||
+              'download-report';
+          } else {
+            filename = 'download-report';
+            console.warn(
+              'Content-Disposition header missing, using default filename'
+            );
+          }
+
           FileSaver.saveAs(data, filename);
         } catch (error) {
           console.error('Error saving file:', error);

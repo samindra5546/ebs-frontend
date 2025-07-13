@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
@@ -13,9 +13,9 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
-import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 import { commaText } from '../helpers/utilities';
+import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
 import ReportFilter from './ReportFilter';
 
 const RefundReport = () => {
@@ -28,12 +28,15 @@ const RefundReport = () => {
     setClickedRowIndex(idx);
   };
 
-  //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, apiUrl) => {
-    downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetRefundReportExport?Type=${downloadType}&${apiUrl}`,
-      fileName: 'RefundReport',
-      type: downloadType
+  //download excel/CSV file handler
+  const { isDownloadingReport, reportDownloaderFn } = useFlightReportDownloader();
+
+  const reportDownloadHandler = (downloadType, apiUrl) => {
+    reportDownloaderFn({
+      apiEndpoint: `/api/Report/GetRefundReportExport?Type=${downloadType}&${apiUrl}`,
+      fallbackFileName: 'RefundReport',
+      fileType: downloadType,
+      requestType: 'GET'
     });
   };
 
@@ -113,10 +116,11 @@ const RefundReport = () => {
               <div className="card-body">
                 <ReportFilter
                   searchFields={searchFields}
-                  reportDonwloadhandler={reportDonwloadhandler}
+                  reportDownloadHandler={reportDownloadHandler}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
+                  isFileDownloading={isDownloadingReport}
                 />
               </div>
               {/* new filter end  */}

@@ -74,6 +74,18 @@ const TransactionReportsTable = ({
         enableSorting: true
       },
       {
+        header: 'Entry Date',
+        accessorKey: 'entryDate',
+        cell: ({ getValue }) => <>{dateFormatterUTC(getValue())}</>,
+        enableSorting: true
+      },
+      {
+        header: 'Posting Date',
+        accessorKey: 'postedDate',
+        cell: ({ getValue }) => <>{dateFormatterUTC(getValue())}</>,
+        enableSorting: true
+      },
+      {
         header: 'Document Date',
         accessorKey: 'transDate',
         cell: ({ getValue }) => <>{dateFormatterUTC(getValue())}</>,
@@ -89,14 +101,20 @@ const TransactionReportsTable = ({
         id: 'debitAmount',
         accessorKey: 'total',
         cell: ({ getValue }) => amountFormatter(getValue() || ''),
-        enableSorting: false
+        enableSorting: false,
+        meta: {
+          className: 'text-end'
+        }
       },
       {
         header: 'Credit Amount',
         id: 'creditAmount',
         accessorKey: 'total',
         cell: ({ getValue }) => amountFormatter(getValue() || ''),
-        enableSorting: false
+        enableSorting: false,
+        meta: {
+          className: 'text-end'
+        }
       },
       {
         header: 'Data Source',
@@ -206,7 +224,7 @@ const TransactionReportsTable = ({
 
   // actions
 
-  const tableactionIcons = [
+  const tableActionIcons = [
     {
       icon: <FaEye color="white" size={16} />,
       handler: (item) => {
@@ -226,7 +244,7 @@ const TransactionReportsTable = ({
           headings={tableHeadings}
           data={data}
           isLoading={dataLoading}
-          actionIcons={tableactionIcons}
+          actionIcons={tableActionIcons}
           page={page}
           setPage={setPage}
           size={size}
@@ -236,14 +254,55 @@ const TransactionReportsTable = ({
         <SortingCommonTable
           columns={columns}
           data={tableData}
-          actionIcons={tableactionIcons}
+          actionIcons={tableActionIcons}
+          isHeaderSticky
           page={page}
           setPage={setPage}
           size={size}
           setSize={setSize}
           totalPages={data?.totalPages}
-          isLoading={dataLoading}
-        />
+          isLoading={dataLoading}>
+          <tr>
+            <td
+              className="text-end fw-bold"
+              colSpan="10"
+              style={{ background: '#d9d9d9' }}>
+              Sub Total :
+            </td>
+            <td className="text-end fw-bold" style={{ background: '#d9d9d9' }}>
+              {amountFormatter(data?.subTotal || '')}
+            </td>
+            <td className="text-end fw-bold" style={{ background: '#d9d9d9' }}>
+              {amountFormatter(data?.subTotal || '')}
+            </td>
+            <td
+              className="text-end fs-5 fw-bold"
+              style={{ background: '#d9d9d9' }}
+              colSpan="2"></td>
+          </tr>
+          <tr>
+            <td
+              className="text-end fs-5 fw-bold"
+              colSpan="10"
+              style={{ background: '#d9d9d9' }}>
+              Grand Total :
+            </td>
+            <td
+              className="text-end fs-5 fw-bold"
+              style={{ background: '#d9d9d9' }}>
+              {amountFormatter(data?.grandTotal || '')}
+            </td>
+            <td
+              className="text-end fs-5 fw-bold"
+              style={{ background: '#d9d9d9' }}>
+              {amountFormatter(data?.grandTotal || '')}
+            </td>
+            <td
+              className="text-end fs-5 fw-bold"
+              style={{ background: '#d9d9d9' }}
+              colSpan="2"></td>
+          </tr>
+        </SortingCommonTable>
       </div>
       {!!transactionId && (
         <General

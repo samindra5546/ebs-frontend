@@ -7,6 +7,7 @@ import InvoiceCommonDetails from '../../../components/invoice/InvoiceCommonDetai
 import transactionPDFMaker from '../../../components/pdf/transactionPDFMaker';
 import useGET from '../../../hooks/use-get.hook';
 import { accountNameNumberMapOnView } from '../../../utils/constants';
+import { orderTransactionDataWithSorting } from '../../ota-integration/VoucherTypeParticularMapCreate';
 
 const General = ({ show, handleClose, id, status, isTotal = false }) => {
   const reportRef = useRef();
@@ -35,7 +36,11 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
     total
   } = transactionReportDetailsData ?? {};
 
-  const voucherDetails = moduleWiseTransactionDetails?.map((details) => ({
+  const sortedTransactionTableData = orderTransactionDataWithSorting(
+    moduleWiseTransactionDetails
+  );
+
+  const voucherDetails = sortedTransactionTableData?.map((details) => ({
     ...details,
     accNo:
       details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo],
@@ -112,7 +117,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
               transDate={transDate}
               prePostingTransactionId={prePostingTrnsactionId}
               transactionMasterId={transactionMasterId}
-              cModuleWiseTransactionDetails={moduleWiseTransactionDetails}
+              cModuleWiseTransactionDetails={sortedTransactionTableData}
               totalDrCrAmount={total}
               entryUser={entryBy}
               entryDate={entryDate}

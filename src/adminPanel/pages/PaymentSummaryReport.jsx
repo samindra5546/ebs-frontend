@@ -9,8 +9,8 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import ReportFilter from '../../flight/pages/ReportFilter';
 import { dateFormatter } from '../../utilities/dateFormatter';
 import { convertToTitleCase, formatNum } from '../../utilities/helperUtils';
-import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
 import adminPanelAPI from '../helpers/adminPanelAPI';
+import useAdminPanelReportDownloader from '../hooks/useAdminPanelReportDownloader';
 
 const PaymentSummaryReport = () => {
   const [queryFilters, setQueryFilters] = useState('');
@@ -23,8 +23,10 @@ const PaymentSummaryReport = () => {
     '/api/PaymentReceive/GetDropdownForPaymentStatus'
   ]);
 
-  //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  //download excel/CSV file handler
+  const { isDownloadingReport, reportDownloaderFn } = useAdminPanelReportDownloader();
+
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
     const resultObject = {};
     keyValuePairs.forEach((pair) => {
@@ -32,11 +34,11 @@ const PaymentSummaryReport = () => {
       resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
     });
 
-    adminDownloadExelCsvFilePost({
-      payload: { ...resultObject, type: downloadType },
-      apiEndoint: '/api/Report/GetPaymentSummaryReportNExport',
-      fileName: 'PaymentSummaryReport',
-      type: downloadType
+    reportDownloaderFn({
+      payload: resultObject,
+      apiEndpoint: '/api/Report/GetPaymentSummaryReportNExport',
+      fallbackFileName: 'PaymentSummaryReport',
+      fileType: downloadType
     });
   };
 
@@ -185,9 +187,10 @@ const PaymentSummaryReport = () => {
         <div className="card-body">
           <ReportFilter
             searchFields={searchFields}
-            reportDonwloadhandler={reportDonwloadhandler}
+            reportDownloadHandler={reportDownloadHandler}
             setApiUrl={setQueryFilters}
             mutate={mutate}
+            isFileDownloading={isDownloadingReport}
           />
         </div>
         {queryFilters && (

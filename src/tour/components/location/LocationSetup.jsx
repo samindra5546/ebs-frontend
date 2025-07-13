@@ -49,7 +49,7 @@ export const LocationSetup = () => {
     isActive: true,
     locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }],
     cityId: null,
-    countryId: {},
+    countryId: '',
     locationImage: null,
     pointsOfInterests: []
   };
@@ -358,7 +358,13 @@ export const LocationSetup = () => {
       </div>
 
       <FormProvider {...methods}>
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          onKeyDown={(e) =>
+            e.key === 'Enter' &&
+            e.target.tagName !== 'TEXTAREA' &&
+            e.preventDefault()
+          }>
           <div ref={inputFormRef} />
 
           <div className="row">

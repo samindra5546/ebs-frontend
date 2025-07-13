@@ -2,8 +2,8 @@ import { Fragment } from 'react';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 export default function AddonDetails({ addonsData = [] }) {
-  const addOnsInfoWithUniquePassengerNames = addonsData?.reduce(
-    (addOns, item) => {
+  const addOnsInfoWithUniquePassengerNames = addonsData
+    ?.reduce((addOns, item) => {
       const {
         addOnType,
         bookingPassengerName,
@@ -40,13 +40,21 @@ export default function AddonDetails({ addonsData = [] }) {
       passenger?.addOns?.push(convertToTitleCase(addOnTypeName) ?? 'N/A');
       passenger?.amounts?.push(amount ?? '');
       passenger?.shortDescriptions?.push(
-        addOnType === 5 ? (code ?? '') : (shortDescription ?? '')
+        addOnType === 5 || addOnType === 6 ? code || '' : shortDescription || ''
       );
       passenger?.statuses?.push(statusName ?? '');
       return addOns;
-    },
-    []
-  );
+    }, [])
+    ?.sort((a, b) =>
+      (a.passengerType || '').localeCompare(b.passengerType || '')
+    )
+    ?.sort((a, b) =>
+      (a.bookingPassengerId?.toString() || '').localeCompare(
+        b.bookingPassengerId || ''
+      )
+    );
+
+  // Original Ticket
 
   return (
     <div className="table-responsive">
