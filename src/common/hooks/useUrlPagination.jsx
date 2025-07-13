@@ -8,7 +8,8 @@ const useUrlPagination = () => {
 
   const page = Number.isInteger(state.page) && state.page > 0 ? state.page : 1;
   const size = Number.isInteger(state.size) && state.size > 0 ? state.size : 10;
-  const searchParam = typeof state.searchParam === 'string' ? state.searchParam : '';
+  const searchParam =
+    typeof state.searchParam === 'string' ? state.searchParam : '';
 
   const updateState = (partialState) => {
     navigate(location.pathname, {
@@ -18,14 +19,16 @@ const useUrlPagination = () => {
   };
 
   const setPage = (value) => {
-    if (Number.isInteger(value) && value > 0) {
-      updateState({ page: value });
+    const parsed = parseInt(value, 10);
+    if (Number.isInteger(parsed) && parsed > 0) {
+      updateState({ page: parsed });
     }
   };
 
   const setSize = (value) => {
-    if (Number.isInteger(value) && value > 0) {
-      updateState({ size: value, page: 1 });
+    const parsed = parseInt(value, 10);
+    if (Number.isInteger(parsed) && parsed > 0) {
+      updateState({ size: parsed, page: 1 });
     }
   };
 
