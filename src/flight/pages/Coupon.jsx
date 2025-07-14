@@ -338,6 +338,7 @@ const Coupon = () => {
     isPushNotificationSent: false,
     isActive: true,
     isAllowWithCoupon: false,
+    isCombo: false,
     description: '',
     couponPlatforms: [],
     couponOtherPlatforms: [],
@@ -365,7 +366,7 @@ const Coupon = () => {
   useEffect(() => {
     watch('couponType') && trigger('code');
   }, [watch('couponType')]);
-  
+
   useEffect(() => {
     const couponType = watch('couponType');
     if (couponType !== 2) {
@@ -662,6 +663,15 @@ const Coupon = () => {
         readOnly: watch('couponType') !== SPECIAL,
         activeText: 'Yes',
         inactiveText: 'No'
+      }
+    },
+    {
+      name: 'isCombo',
+      label: 'Combo Fare',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Enable',
+        inactiveText: 'Disable'
       }
     },
     {

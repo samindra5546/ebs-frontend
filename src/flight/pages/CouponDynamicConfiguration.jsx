@@ -32,6 +32,28 @@ const CouponDynamicConfiguration = () => {
 
   const inputFormRef = useRef(null);
 
+  //.........getting single coupon data.........//
+  const { data: { data: singleCoupon = {} } = {} } = useQuery(
+    [`/api/Coupon/Get/${id}`],
+    {
+      enabled: !!id,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        if (data?.flightType === 1) {
+          setIsDomestic(true);
+        } else if (data?.flightType === 2) {
+          setIsDomestic(false);
+        } else {
+          setIsDomestic(null);
+        }
+      },
+      onError: (response) => {
+        handleOnErrorValidationMessage(response);
+      }
+    }
+  );
+  console.log(singleCoupon?.id);
+
   const handleAirportCodeFlightTypeParams = () => {
     if (isDomestic === true) {
       return 'IsDomestic=true';
@@ -73,24 +95,6 @@ const CouponDynamicConfiguration = () => {
       }
     }
   );
-
-  //.........getting single coupon data.........//
-  useQuery([`/api/Coupon/Get/${id}`], {
-    enabled: !!id,
-    cacheTime: 0,
-    onSuccess: ({ data }) => {
-      if (data?.flightType === 1) {
-        setIsDomestic(true);
-      } else if (data?.flightType === 2) {
-        setIsDomestic(false);
-      } else {
-        setIsDomestic(null);
-      }
-    },
-    onError: (response) => {
-      handleOnErrorValidationMessage(response);
-    }
-  });
 
   const { data: { data: suppliers = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForSuppliersWithCode'
