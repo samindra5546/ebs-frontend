@@ -17,7 +17,12 @@ import formatDate from '../../../utils/formatDate';
 import { useLocation } from 'react-router-dom';
 import { postingKeyTypes } from '../../../utils/constants';
 
-const GeneralFilters = ({ sections, setFields, filteringParams }) => {
+const GeneralFilters = ({
+  sections,
+  setFields,
+  filteringParams,
+  onFormValueChange
+}) => {
   // const [showModal, setShowModal] = useState(false);
   const location = useLocation();
   const { pathname } = location || {};
@@ -258,6 +263,8 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
 
       return;
     }
+
+    onFormValueChange(data, field);
 
     if (field?.name === 'customerId') {
       setValue('customerName', data?.name || '', { shouldDirty: true });
