@@ -98,14 +98,14 @@ const GeneralReportDetails = ({
       key: 'debitAmount',
       value: '',
       className: 'text-end',
-      render: (value) => amountFormatter(value)
+      render: (value) => amountFormatter(Math.abs(value))
     },
     {
       label: 'Cr. Amount',
       key: 'creditAmount',
       value: '',
       className: 'text-end',
-      render: (value) => amountFormatter(value)
+      render: (value) => amountFormatter(Math.abs(value))
     },
     {
       label: 'Closing Balance',
@@ -353,7 +353,7 @@ const GeneralReportDetails = ({
               tableRows[dataKey]?.accTypeId,
               tableRows[dataKey][key]
             ).amount
-          : amountFormatter(tableRows[dataKey][key]),
+          : amountFormatter(Math.abs(tableRows[dataKey][key])),
       alignment: 'right',
       bold: true
     }))
@@ -464,7 +464,7 @@ const GeneralReportDetails = ({
           <td key={key} className="text-end" style={{ background: '#d9d9d9' }}>
             {key === 'openingBalance' || key === 'closingBalance'
               ? formatTransaction(balance?.accTypeId, balance[key]).amount
-              : amountFormatter(balance[key])}
+              : amountFormatter(Math.abs(balance[key]))}
           </td>
         ))}
         <td className="text-end" style={{ background: '#d9d9d9' }}></td>
