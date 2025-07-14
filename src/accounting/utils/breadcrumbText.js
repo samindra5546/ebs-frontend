@@ -135,8 +135,8 @@ export const BREADCRUMB_TEXT = {
 
     INCOME_STMT_TXT: 'Income Statement',
     BAL_SHEET_TXT: 'Balance Sheet',
-    SUPPLIER_BAL_TXT: 'Supplier Balance',
-    CUSTOMER_BAL_TXT: 'Customer Balance'
+    SUPPLIER_BAL_TXT: 'Supplier Activity Report',
+    CUSTOMER_BAL_TXT: 'Customer Activity Report'
   },
 
   //GL Module
@@ -156,7 +156,7 @@ export const BREADCRUMB_TEXT = {
 
   // account payable
   accPayable: {
-    TITLE_TEXT: 'Account Payable',
+    TITLE_TEXT: 'Supplier Module',
     SUPPLIER_TITLE_TEXT: 'Supplier',
     SUPPLIER_LIST: 'Supplier List',
     SUPPLIER_RECON_TITLE_TEXT: 'Supplier Recon GL Config',
@@ -165,7 +165,7 @@ export const BREADCRUMB_TEXT = {
 
   // account receivable
   accReceivable: {
-    TITLE_TEXT: 'Account Receivable',
+    TITLE_TEXT: 'Customer Module',
     CUSTOMER_TITLE_TEXT: 'Customer',
     CUSTOMER_LIST: 'Customer List',
     CUSTOMER_RECON_TITLE_TEXT: 'Customer Recon GL Config',

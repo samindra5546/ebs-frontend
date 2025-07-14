@@ -48,10 +48,11 @@ const GLindicator = () => {
       code: pk?.[1]
     })) || [];
 
-  const purposeOptions = [
-    { name: 'Balance', code: 1 },
-    { name: 'Service', code: 2 }
-  ];
+  const { data: items } = useGET(`${API.PURPOSE_DD}`);
+  const purposeOptions = items?.data?.map((item) => ({
+    name: item?.name,
+    code: item?.id
+  }));
 
   const {
     hasViewPermission,
@@ -70,7 +71,6 @@ const GLindicator = () => {
       key: 'isSpGl',
       render: (value) => `${value ? 'Yes' : 'No'}`
     },
-
     {
       label: 'Type',
       className: '',
@@ -79,7 +79,13 @@ const GLindicator = () => {
     },
     { label: 'Recon GL Code', className: '', key: 'reconGlNo' },
     { label: 'GL Name', className: '', key: 'reconGlName' },
-    { label: 'Purpose', className: '', key: 'purpose' }
+    {
+      label: 'Purpose',
+      className: '',
+      key: 'purposeName',
+      render: (value, row) =>
+        parseInt(value) === 0 ? null : `${value} - (${row?.purpose})`
+    }
   ];
 
   const handleEdit = (data) => {

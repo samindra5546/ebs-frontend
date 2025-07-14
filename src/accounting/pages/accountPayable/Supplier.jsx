@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useState } from 'react';
-import { Button, Col, Row } from 'react-bootstrap';
+import { Button, Col, Row, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { FaEye } from 'react-icons/fa';
@@ -870,6 +870,22 @@ const Supplier = () => {
     }
   ];
 
+  const operatingSuppliers = 'Operating Suppliers';
+  const otherSuppliers = 'Other Suppliers';
+  const myTable = (
+    <CommonTable
+      headings={headings}
+      data={data?.data}
+      isLoading={isLoading}
+      actionIcons={actionIcons}
+      page={page}
+      setPage={setPage}
+      size={size}
+      setSize={setSize}
+      refetch={refetch}
+    />
+  );
+
   return (
     <>
       <PageTitle motherMenu={TITLE_TEXT} activeMenu={SUPPLIER_TITLE_TEXT} />
@@ -1204,17 +1220,26 @@ const Supplier = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
-                <CommonTable
-                  headings={headings}
-                  data={data?.data}
-                  isLoading={isLoading}
-                  actionIcons={actionIcons}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  refetch={refetch}
-                />
+                <Tabs
+                  defaultActiveKey={operatingSuppliers}
+                  id="uncontrolled-tab-example"
+                  className="mb-3"
+                  style={{ fontWeight: 'bold', fontSize: '15px' }}
+                  onSelect={(k) => {
+                    console.log(k);
+                    // setKey(k);
+                    // setIsPosted(k !== operatingSuppliers);
+                    // setVoucherInfo({});
+                    // setVoucherDetails([]);
+                    // setIsView(false);
+                  }}>
+                  <Tab eventKey={operatingSuppliers} title={operatingSuppliers}>
+                    {myTable}
+                  </Tab>
+                  <Tab eventKey={otherSuppliers} title={otherSuppliers}>
+                    {myTable}
+                  </Tab>
+                </Tabs>
               ) : (
                 <UnauthorizedError />
               )}
@@ -1227,3 +1252,4 @@ const Supplier = () => {
 };
 
 export default Supplier;
+

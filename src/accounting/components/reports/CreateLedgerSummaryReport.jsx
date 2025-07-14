@@ -40,7 +40,7 @@ const CreateLedgerSummaryReport = ({
       isReconGL: obj?.isReconGL,
       reconGLType: obj?.reconGLType,
       reconGLFor: obj?.reconGLFor,
-      glIndicatorId: obj?.glIndicatorId,
+      glIndicatorId: obj?.glIndicatorId
     });
   };
 
@@ -71,7 +71,8 @@ const CreateLedgerSummaryReport = ({
     }
   }, [filtering]);
 
-  const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
+  const initialDate = '';
+  // const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
 
   const {
     handleSubmit,
@@ -105,19 +106,19 @@ const CreateLedgerSummaryReport = ({
     setFields(filterFields);
   };
 
-  const fromDate = watch('fromDate');
-  const toDate = watch('toDate');
+  // const fromDate = watch('fromDate');
+  // const toDate = watch('toDate');
 
-  const handleDateChange = useCallback(() => {
-    if (new Date(fromDate) > new Date(toDate)) {
-      setValue('toDate', fromDate, { shouldDirty: true });
-      clearErrors('toDate');
-    }
-  }, [fromDate, toDate, setValue, clearErrors]);
+  // const handleDateChange = useCallback(() => {
+  //   if (new Date(fromDate) > new Date(toDate)) {
+  //     setValue('toDate', fromDate, { shouldDirty: true });
+  //     clearErrors('toDate');
+  //   }
+  // }, [fromDate, toDate, setValue, clearErrors]);
 
-  useEffect(() => {
-    handleDateChange();
-  }, [fromDate, handleDateChange]);
+  // useEffect(() => {
+  //   handleDateChange();
+  // }, [fromDate, handleDateChange]);
 
   const getSelectedValueParentGlName = (obj) => {
     if (isEmptyObject(obj)) return;
@@ -244,11 +245,11 @@ const CreateLedgerSummaryReport = ({
                                   name={field?.name}
                                   dateOnly
                                   canEdit
-                                  min={
-                                    field.name === 'toDate'
-                                      ? new Date(fromDate)
-                                      : ''
-                                  }
+                                  // min={
+                                  //   field.name === 'toDate'
+                                  //     ? new Date(fromDate)
+                                  //     : ''
+                                  // }
                                 />
                               </div>
                             </div>
@@ -270,6 +271,12 @@ const CreateLedgerSummaryReport = ({
                 </Col>
               ))}
             </Row>
+
+            {errors?.['']?.message && (
+              <p className="text-danger m-0 ps-2 text-center">
+                {errors?.['']?.message}
+              </p>
+            )}
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
               <button

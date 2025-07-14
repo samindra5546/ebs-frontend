@@ -25,6 +25,7 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import formatTransaction from './transactionHelper';
 import { toast } from 'react-toastify';
+import amountFormatter from '../../utils/other-text';
 
 const CustomerWiseBalance = () => {
   const navigate = useNavigate();
@@ -60,7 +61,7 @@ const CustomerWiseBalance = () => {
     totalPages: 1
   });
 
-  const titleText = 'Customer Wise Balance';
+  const titleText = 'Customer Wise Activity';
 
   const handleAccordion0Toggle = () => {
     if (dataLoading) return;
@@ -141,6 +142,21 @@ const CustomerWiseBalance = () => {
           options: CustomersDropDown,
           required: true,
           floatingLabel: true
+        }
+      ]
+    },
+    {
+      id: 4,
+      name: 'generalInfo4',
+      title: 'General Selection',
+      showLegend: false,
+      fields: [
+        {
+          type: 'checkbox',
+          name: 'isIgnoreZero',
+          text: 'Ignore Zero Balance'
+          // required: true,
+          // floatingLabel: true
         }
       ]
     }
@@ -249,7 +265,9 @@ const CustomerWiseBalance = () => {
       //       : 'Balance'
       //     : 'Total',
       label:
-        item?.glIndicatorId > 0 ? getLabelByCode(item?.indicator) : 'Total',
+        item?.glIndicatorId > 0
+          ? getLabelByCode(item?.indicator)
+          : 'Total',
       key: getKeyForIndicator(item),
       value: item?.balance,
       className: 'text-end',
@@ -278,7 +296,7 @@ const CustomerWiseBalance = () => {
           key === 'balance'
             ? 'Balance'
             : key === 'totalBalance'
-              ? 'Total'
+              ? 'Total Receivable'
               : `SPGL ${key.replace('Balance', '')} Balance`,
         key,
         value: pageWiseMap.get(key) || '',
@@ -327,8 +345,11 @@ const CustomerWiseBalance = () => {
     if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
       return '-';
     }
-    const formattedAmount = formatTransaction(1, amount);
-    return formattedAmount?.amount;
+    // const formattedAmount = formatTransaction(1, amount);
+    // return formattedAmount?.amount;
+
+    const formattedAmount = amountFormatter(Math.abs(amount));
+    return formattedAmount;
   };
 
   useEffect(() => {
@@ -347,12 +368,18 @@ const CustomerWiseBalance = () => {
   }, [hostFilterParams]);
 
   const setQuery = (searchParam) => {
-    const { tillDate = '', accountIds = [], indicatorIds = [] } = searchParam;
+    const {
+      tillDate = '',
+      accountIds = [],
+      indicatorIds = [],
+      isIgnoreZero = true
+    } = searchParam;
 
     const formData = {
       toDate: formatDate(tillDate),
       accountIds: accountIds?.map((item) => item.value),
       indicatorIds: indicatorIds?.map((item) => item.value),
+      isIgnoreZero,
       pageSize: 20,
       pageNumber: 1
     };
@@ -434,7 +461,7 @@ const CustomerWiseBalance = () => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14a5ab',
       border: [false, false, false, false]
     }));
 
@@ -462,7 +489,7 @@ const CustomerWiseBalance = () => {
             body: [
               [
                 {
-                  text: 'Supplier Wise Balance Report',
+                  text: `${titleText} Report`,
                   colSpan: 3,
                   alignment: 'center',
                   style: 'header'
