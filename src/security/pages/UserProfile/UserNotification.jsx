@@ -12,6 +12,7 @@ import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoadin
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 import noContentAvailableSVG from '../../../images/background/empty.svg';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 
 const UserNotification = () => {
   const [queryFilters, setQueryFilters] = useState('');
@@ -33,7 +34,7 @@ const UserNotification = () => {
     queryFn: () =>
       adminPanelAPI
         .get(
-          `/api/PushNotification/GetAllByUser?${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
+          `/api/PushNotification/GetAllByUser?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
         )
         .then((res) => res.data),
     onError: (error) => {
@@ -213,7 +214,7 @@ const UserNotification = () => {
                 <div className="col-3 d-flex flex-column">
                   {
                     <h5 className="mb-0 text-primary">
-                      {notification?.serviceName || ''}
+                      {convertToTitleCase(notification?.serviceName || '')}
                     </h5>
                   }
                   <h5 className="mb-0">{notification?.bookingCode || ''}</h5>
