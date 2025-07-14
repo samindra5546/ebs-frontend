@@ -338,7 +338,7 @@ const Coupon = () => {
     isPushNotificationSent: false,
     isActive: true,
     isAllowWithCoupon: false,
-    isCombo: false,
+    isForComboFare: false,
     description: '',
     couponPlatforms: [],
     couponOtherPlatforms: [],
@@ -666,7 +666,7 @@ const Coupon = () => {
       }
     },
     {
-      name: 'isCombo',
+      name: 'isForComboFare',
       label: 'Combo Fare',
       controller: SwitchInputController,
       inputProps: {
