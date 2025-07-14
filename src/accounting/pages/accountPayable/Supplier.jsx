@@ -49,6 +49,7 @@ const Supplier = () => {
   const [isAdd, setIsAdd] = useState(false);
   const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
+  const [isOperatingSupplier, setIsOperatingSupplier] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
@@ -313,7 +314,7 @@ const Supplier = () => {
   // Get all supplier list
   const { data, isLoading, isError, error, refetch } = useGET(
     API.GET_LIST_SUPPLIER +
-      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}&isOperatingSupplier=${isOperatingSupplier}`,
     searchValues,
     hasViewPermission
   );
@@ -1225,13 +1226,10 @@ const Supplier = () => {
                   id="uncontrolled-tab-example"
                   className="mb-3"
                   style={{ fontWeight: 'bold', fontSize: '15px' }}
-                  onSelect={(k) => {
-                    console.log(k);
-                    // setKey(k);
-                    // setIsPosted(k !== operatingSuppliers);
-                    // setVoucherInfo({});
-                    // setVoucherDetails([]);
-                    // setIsView(false);
+                  onSelect={(selectedTab) => {
+                    selectedTab === operatingSuppliers
+                      ? setIsOperatingSupplier(true)
+                      : setIsOperatingSupplier(false);
                   }}>
                   <Tab eventKey={operatingSuppliers} title={operatingSuppliers}>
                     {myTable}
