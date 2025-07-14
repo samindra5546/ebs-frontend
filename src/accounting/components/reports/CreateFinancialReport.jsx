@@ -98,6 +98,16 @@ const CreateFinancialReport = ({
       notifyError('Current year as on date is required');
       return;
     }
+
+    if (
+      preparedData?.reportType === 'IS' &&
+      new Date(preparedData?.currentFromDate) >
+        new Date(preparedData?.currentToDate)
+    ) {
+      notifyError('"From Date" is greater than "To Date"');
+      return;
+    }
+
     if (
       preparedData?.reportType === 'IS' &&
       (!preparedData?.currentToDate || !preparedData?.currentFromDate)
