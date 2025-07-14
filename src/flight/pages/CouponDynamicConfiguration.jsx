@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
@@ -38,30 +38,16 @@ const CouponDynamicConfiguration = () => {
     {
       enabled: !!id,
       cacheTime: 0,
-      onSuccess: ({ data }) => {
-        if (data?.flightType === 1) {
-          setIsDomestic(true);
-        } else if (data?.flightType === 2) {
-          setIsDomestic(false);
-        } else {
-          setIsDomestic(null);
-        }
-      },
-      onError: (response) => {
-        handleOnErrorValidationMessage(response);
-      }
+      onSuccess: ({ data }) =>
+        setIsDomestic(
+          data?.flightType === 1 ? true : data?.flightType === 2 ? false : null
+        ),
+      onError: handleOnErrorValidationMessage
     }
   );
-  console.log(singleCoupon?.id);
 
-  const handleAirportCodeFlightTypeParams = () => {
-    if (isDomestic === true) {
-      return 'IsDomestic=true';
-    } else if (isDomestic === false) {
-      return 'IsDomestic=false';
-    }
-    return '';
-  };
+  const handleAirportCodeFlightTypeParams = () =>
+    isDomestic !== null ? `IsDomestic=${isDomestic}` : '';
 
   //getting all coupons data
   const {
@@ -73,7 +59,7 @@ const CouponDynamicConfiguration = () => {
       `/api/Coupon/CouponDynamicConfigurationGetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}&CouponId=${id}`
     ],
     {
-      enabled: !!id,
+      enabled: !!id && !!singleCoupon?.id,
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       }
@@ -164,8 +150,33 @@ const CouponDynamicConfiguration = () => {
     );
 
   const couponSchema = yup.object().shape({
-    supplierCode: yup.string().trim().required('Supplier is required'),
-    airlineCode: yup.string().trim().required('Airlines is required'),
+    suppliers: yup.lazy(() =>
+      !singleCoupon?.isCombo
+        ? yup
+            .array()
+            .transform((val) => (val == null ? [] : val))
+            .of(
+              yup.object({
+                code: yup.string().required('Supplier code is required')
+              })
+            )
+            .min(1, 'Supplier is required')
+        : yup.string().trim().required('Supplier is required')
+    ),
+
+    airlines: yup.lazy(() =>
+      !singleCoupon?.isCombo
+        ? yup
+            .array()
+            .transform((val) => (val == null ? [] : val))
+            .of(
+              yup.object({
+                code: yup.string().required('Airline is required')
+              })
+            )
+            .length(2, 'Airlines is required (Exact 2 airlines)')
+        : yup.string().trim().required('Airlines is required')
+    ),
     departureAirportCode: yup
       .string()
       .trim()
@@ -215,12 +226,12 @@ const CouponDynamicConfiguration = () => {
             );
         }
       }),
-    couponDynamicConfigurationBlackOuts: yup.array().of(blackoutDateSchema)
+    blackOutDates: yup.array().of(blackoutDateSchema)
   });
 
   const defaultValues = {
-    supplierCode: null,
-    airlineCode: null,
+    suppliers: null,
+    airlines: null,
     tripTypeId: null,
     cabinClassId: null,
     departureAirportCode: null,
@@ -228,7 +239,7 @@ const CouponDynamicConfiguration = () => {
     rbds: null,
     discountType: null,
     discountValue: null,
-    couponDynamicConfigurationBlackOuts: [{}]
+    blackOutDates: [{}]
   };
 
   // coupon submit form
@@ -245,15 +256,14 @@ const CouponDynamicConfiguration = () => {
     resolver: yupResolver(couponSchema),
     defaultValues
   });
-
+  console.log(watch('suppliers'));
   // form submit handler
   const onSubmit = (data) => {
     const payload = {
       couponId: parseInt(id),
       ...data,
-      couponDynamicConfigurationBlackOuts: data
-        ?.couponDynamicConfigurationBlackOuts[0]?.blackOutFrom
-        ? data?.couponDynamicConfigurationBlackOuts
+      blackOutDates: data?.blackOutDates[0]?.blackOutFrom
+        ? data?.blackOutDates
         : []
     };
     if (!dynamicConfigId) {
@@ -287,23 +297,25 @@ const CouponDynamicConfiguration = () => {
 
   const formInputs = [
     {
-      name: 'supplierCode',
+      name: 'suppliers',
       label: 'Supplier',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: suppliers,
-        valueKey: 'code'
+        valueKey: 'code',
+        isMulti: !singleCoupon?.isCombo ? true : false
       }
     },
     {
-      name: 'airlineCode',
+      name: 'airlines',
       label: 'Airlines',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: airlines,
-        valueKey: 'code'
+        valueKey: 'code',
+        isMulti: !singleCoupon?.isCombo ? true : false
       }
     },
     {
@@ -330,7 +342,8 @@ const CouponDynamicConfiguration = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: tripTypes?.filter((t) => t.id !== 3),
-        isClearable: true
+        isClearable: true,
+        readOnly: !singleCoupon?.isCombo
       }
     },
     {
@@ -371,11 +384,17 @@ const CouponDynamicConfiguration = () => {
     }
   ];
 
+  useEffect(() => {
+    if (!singleCoupon?.isCombo) {
+      setValue('tripTypeId', 2);
+    }
+  }, [singleCoupon]);
+
   const setFormValues = (data) => {
     reset(defaultValues);
     const payload = {
-      supplierCode: data?.supplierCode,
-      airlineCode: data?.airlineCode,
+      suppliers: data?.suppliers,
+      airlines: data?.airlines,
       tripTypeId: data?.tripTypeId,
       cabinClassId: data?.cabinClassId,
       departureAirportCode: data?.departureAirportCode,
@@ -383,15 +402,14 @@ const CouponDynamicConfiguration = () => {
       rbds: data?.rbds,
       discountType: data?.discountType,
       discountValue: data?.discountValue,
-      couponDynamicConfigurationBlackOuts: data
-        ?.couponDynamicConfigurationBlackOuts[0]?.blackOutFrom
-        ? data?.couponDynamicConfigurationBlackOuts
+      blackOutDates: data?.blackOutDates[0]?.blackOutFrom
+        ? data?.blackOutDates
         : [{ blackOutFrom: '', blackOutTo: '' }]
     };
 
     reset(payload);
 
-    setFocus('supplierCode');
+    setFocus('suppliers');
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop || 0
