@@ -1,5 +1,5 @@
-import { useMutation } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import adminPanelAPI from '../../../adminPanel/helpers/adminPanelAPI';
 import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
@@ -20,35 +20,50 @@ const UserNotification = () => {
 
   const navigate = useNavigate();
 
+  const defaultValues = {
+    PushNotificationFilterTypes: 1
+  };
+
   const {
-    mutate,
-    isLoading: isNotificationsLoading,
-    data: { data: { data: notificationsData = {} } = {} } = {}
-  } = useMutation(
-    () =>
-      adminPanelAPI.get(
-        `/api/PushNotification/GetAllByUser?${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
-      ),
-    {
-      onError: ({ response }) => {
-        if (response.data.message) {
-          notifyError(response.data.message);
-        }
+    data: { data: notificationsData = {} } = {},
+    isLoading: isNotificationsLoading
+  } = useQuery({
+    queryKey: ['notifications', searchParam, page, size, queryFilters],
+    queryFn: () =>
+      adminPanelAPI
+        .get(
+          `/api/PushNotification/GetAllByUser?${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
+        )
+        .then((res) => res.data),
+    onError: (error) => {
+      const response = error?.response;
+      if (response?.data?.message) {
+        notifyError(response.data.message);
       }
     }
-  );
+  });
 
   const {
-    mutate: fetchPushNotificationTypes,
     data: { data: pushNotificationTypes = [] } = {},
     isLoading: pushNotificationTypesLoading
-  } = useMutation(() => adminPanelAPI.get('/api/CommonDropdown/DropdownForPushNotificationTypes'));
+  } = useQuery({
+    queryKey: ['push-notification-types'],
+    queryFn: () =>
+      adminPanelAPI
+        .get('/api/CommonDropdown/DropdownForPushNotificationTypes')
+        .then((res) => res.data)
+  });
 
   const {
-    mutate: fetchServiceTypes,
     data: { data: serviceTypes = [] } = {},
     isLoading: serviceTypesLoading
-  } = useMutation(() => adminPanelAPI.get('/api/CommonDropdown/DropdownForB2CServiceCode'));
+  } = useQuery({
+    queryKey: ['service-types'],
+    queryFn: () =>
+      adminPanelAPI
+        .get('/api/CommonDropdown/DropdownForB2CServiceCode')
+        .then((res) => res.data)
+  });
 
   const searchFields = [
     {
@@ -56,7 +71,7 @@ const UserNotification = () => {
       label: 'Service Type',
       controller: ReactSelectInputController,
       inputProps: {
-        options: serviceTypes?.data,
+        options: serviceTypes,
         isClearable: true,
         isLoading: serviceTypesLoading
       }
@@ -65,7 +80,7 @@ const UserNotification = () => {
       name: 'PushNotificationType',
       controller: ReactSelectInputController,
       inputProps: {
-        options: pushNotificationTypes?.data,
+        options: pushNotificationTypes,
         isClearable: true,
         isLoading: pushNotificationTypesLoading
       }
@@ -76,6 +91,10 @@ const UserNotification = () => {
       inputProps: {
         options: [
           {
+            id: 1,
+            name: 'All'
+          },
+          {
             id: 2,
             name: 'Read'
           },
@@ -83,8 +102,7 @@ const UserNotification = () => {
             id: 3,
             name: 'Unread'
           }
-        ],
-        isClearable: true
+        ]
       }
     }
   ];
@@ -99,12 +117,6 @@ const UserNotification = () => {
       return false;
     });
   };
-
-  useEffect(() => mutate(), [page, size, queryFilters]);
-  useEffect(() => {
-    fetchPushNotificationTypes();
-    fetchServiceTypes();
-  }, []);
 
   return (
     <div className="card">
@@ -132,6 +144,7 @@ const UserNotification = () => {
           show={show}
           searchFields={searchFields}
           setQueryFilters={setQueryFilters}
+          defaultValues={defaultValues}
         />
 
         {!isNotificationsLoading && notificationsData?.data?.length > 0 && (
@@ -154,13 +167,14 @@ const UserNotification = () => {
                     </span>
                   </div>
 
-                  <div className="d-flex flex-column gap-1">
-                    <p className="mb-0 text-primary">
+                  <div className="d-flex w-100 flex-column">
+                    <div className="d-flex  justify-content-between flex-wrap gap-3">
+                      <p className="mb-0 text-primary">
                       {notification?.pushNotificationTypeName}
                     </p>
-                    <h5 className="mb-0">{notification?.message}</h5>
+
                     <div className="d-flex gap-3">
-                      <div>
+                      <div title='arrived time'>
                         <span className="text-dark d-flex align-items-center gap-1">
                           <i className="material-icons  time_icon fs-4">
                             schedule
@@ -170,7 +184,7 @@ const UserNotification = () => {
                       </div>
 
                       {notification?.readTime && (
-                        <div>
+                        <div title='read time'>
                           <span className="text-dark d-flex align-items-center gap-1">
                             <i className="material-icons book_icon fs-4">
                               menu_book
@@ -193,6 +207,9 @@ const UserNotification = () => {
                         </div>
                       )}
                     </div>
+
+                    </div>
+                    <h5 className="mb-0">{notification?.message}</h5>
                   </div>
                 </div>
 
@@ -229,15 +246,16 @@ const UserNotification = () => {
           </div>
         )}
 
-        {!isNotificationsLoading &&
-          notificationsData?.data?.length === 0 && <div style={{ height: '250px' }}>
+        {!isNotificationsLoading && notificationsData?.data?.length === 0 && (
+          <div style={{ height: '250px' }}>
             <img
               className="img-fluid w-100 h-100"
               src={noContentAvailableSVG}
               height={100}
               width={100}
             />
-          </div>}
+          </div>
+        )}
 
         {isNotificationsLoading && <CustomLoading fullscreen={false} />}
       </div>
