@@ -27,7 +27,7 @@ const UserNotification = () => {
   } = useMutation(
     () =>
       adminPanelAPI.get(
-        `/api/PushNotification/GetAllByUser?${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}&notificationFilterTypes=1`
+        `/api/PushNotification/GetAllByUser?${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
       ),
     {
       onError: ({ response }) => {
@@ -50,9 +50,6 @@ const UserNotification = () => {
     isLoading: serviceTypesLoading
   } = useMutation(() => adminPanelAPI.get('/api/CommonDropdown/DropdownForB2CServiceCode'));
 
-  const {mutate: fetchAdminUsers, data: { data: adminUsers = [] } = {}, isLoading: adminUsersLoading } =
-    useMutation(() => adminPanelAPI.get('/api/CommonDropdown/GetDropdownForAllUsers'));
-
   const searchFields = [
     {
       name: 'ServiceId',
@@ -71,16 +68,6 @@ const UserNotification = () => {
         options: pushNotificationTypes?.data,
         isClearable: true,
         isLoading: pushNotificationTypesLoading
-      }
-    },
-    {
-      name: 'NotificationUserId',
-      label: 'Notification User',
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: adminUsers?.data,
-        isClearable: true,
-        isLoading: adminUsersLoading
       }
     },
     {
@@ -117,7 +104,6 @@ const UserNotification = () => {
   useEffect(() => {
     fetchPushNotificationTypes();
     fetchServiceTypes();
-    fetchAdminUsers();
   }, []);
 
   return (
