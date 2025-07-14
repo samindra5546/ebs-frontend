@@ -21,7 +21,8 @@ const CreateTrialBalanceReport = ({ fields, setFields }) => {
 
   const { data: branchData } = useGET(API.Branchdropdownyear);
 
-  const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
+  const initialDate = '';
+  // const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
 
   const {
     // register,
@@ -63,19 +64,19 @@ const CreateTrialBalanceReport = ({ fields, setFields }) => {
     return fLabel;
   };
 
-  const fromDate = watch('fromDate');
-  const toDate = watch('toDate');
+  // const fromDate = watch('fromDate');
+  // const toDate = watch('toDate');
 
-  const handleDateChange = useCallback(() => {
-    if (new Date(fromDate) > new Date(toDate)) {
-      setValue('toDate', fromDate, { shouldDirty: true });
-      clearErrors('toDate');
-    }
-  }, [fromDate, toDate, setValue, clearErrors]);
+  // const handleDateChange = useCallback(() => {
+  //   if (new Date(fromDate) > new Date(toDate)) {
+  //     setValue('toDate', fromDate, { shouldDirty: true });
+  //     clearErrors('toDate');
+  //   }
+  // }, [fromDate, toDate, setValue, clearErrors]);
 
-  useEffect(() => {
-    handleDateChange();
-  }, [fromDate, handleDateChange]);
+  // useEffect(() => {
+  //   handleDateChange();
+  // }, [fromDate, handleDateChange]);
 
   return (
     <div className="card-body">
@@ -150,11 +151,11 @@ const CreateTrialBalanceReport = ({ fields, setFields }) => {
                                 name={field?.name}
                                 dateOnly
                                 canEdit
-                                min={
-                                  field.name === 'toDate'
-                                    ? new Date(fromDate)
-                                    : ''
-                                }
+                                // min={
+                                //   field.name === 'toDate'
+                                //     ? new Date(fromDate)
+                                //     : ''
+                                // }
                               />
                             </div>
                           </div>
@@ -193,6 +194,12 @@ const CreateTrialBalanceReport = ({ fields, setFields }) => {
             ))}
           </Row>
 
+          {errors?.['']?.message && (
+            <p className="text-danger m-0 ps-2 text-center">
+              {errors?.['']?.message}
+            </p>
+          )}
+
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <button
               type="reset"
@@ -206,7 +213,9 @@ const CreateTrialBalanceReport = ({ fields, setFields }) => {
               type="submit"
               variant="primary"
               className="mt-2"
-              disabled={isDisable || !fromDate || !toDate}>
+              disabled={isDisable}
+              // disabled={isDisable || !fromDate || !toDate}
+            >
               {GEN_REP}
             </Button>
           </div>

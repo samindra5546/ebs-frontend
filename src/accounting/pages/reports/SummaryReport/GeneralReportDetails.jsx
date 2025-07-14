@@ -167,6 +167,11 @@ const GeneralReportDetails = ({
           options: GeneralTypeDropDown,
           required: true,
           floatingLabel: true
+        },
+        {
+          type: 'checkbox',
+          name: 'isIgnoreZero',
+          text: 'Ignore Zero Balance'
         }
       ]
     },
@@ -226,7 +231,8 @@ const GeneralReportDetails = ({
       fromDate = '',
       toDate = '',
       accountIds = [],
-      indicatorId = ''
+      indicatorId = '',
+      isIgnoreZero = true
     } = searchParam;
 
     const formData = {
@@ -236,7 +242,8 @@ const GeneralReportDetails = ({
       indicatorId: Number(indicatorId),
       pageSize: 20,
       pageNumber: 1,
-      reconGLFor: postingKeyType
+      reconGLFor: postingKeyType,
+      isIgnoreZero
     };
 
     setPage(1);
