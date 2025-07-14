@@ -192,19 +192,6 @@ const UserNotification = () => {
                             </span>
                           </div>
                         )}
-
-                        {!notification?.readTime && (
-                          <div className="">
-                            {/* <button
-                            className="rounded-3 badge-outline-primary text-underline"
-                            onClick={() => {}}>
-                            <span className="p-1">
-                            Marked as read &nbsp;
-                            <i className="fas fa-check"></i>
-                            </span>
-                          </button> */}
-                          </div>
-                        )}
                       </div>
                     </div>
                     <h5 className="mb-0">{notification?.message}</h5>
