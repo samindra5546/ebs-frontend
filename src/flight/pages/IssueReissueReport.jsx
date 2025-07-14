@@ -234,11 +234,11 @@ function IssueReissueReport() {
                         <td></td>
                         <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={30}>Booking Info</td>
+                        <td colSpan={32}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
                         <td colSpan={17}>Purchase Info</td>
-                        <td colSpan={18}>Selling Info</td>
+                        <td colSpan={19}>Selling Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
                         <th rowSpan={3}>Transaction Date</th>
@@ -271,7 +271,7 @@ function IssueReissueReport() {
                         <th rowSpan={2}>Supplier PNR</th>
                         <th rowSpan={2}>Airline PNR</th>
                         <th colSpan={7}>Charge Rates</th>
-                        <th colSpan={7}>Discount</th>
+                        <th colSpan={9}>Discount</th>
                         {/* flight info */}
                         <th rowSpan={2}>Route With Segments</th>
                         <th rowSpan={2}>Flight Type</th>
@@ -311,6 +311,7 @@ function IssueReissueReport() {
                         <th rowSpan={2}>Dynamic Discount Amount</th>
                         <th rowSpan={2}>Coupon Discount Amount</th>
                         <th rowSpan={2}>Special Coupon Amount</th>
+                        <th rowSpan={2}>Perk Coupon Amount</th>
                         <th rowSpan={2}>Service Charge Amount (re-issue)</th>
                         <th rowSpan={2}>Other Charges</th>
                         <th rowSpan={2}>Convenience Fee</th>
@@ -348,6 +349,8 @@ function IssueReissueReport() {
                         <th>Coupon Rate</th>
                         <th>Special Coupon Code</th>
                         <th>Special Coupon Rate</th>
+                        <th>Perk Coupon Code</th>
+                        <th>Perk Coupon Rate</th>
                         {/* All Departures Without segment */}
                         <th>Date</th>
                         <th>Time</th>
@@ -529,6 +532,16 @@ function IssueReissueReport() {
                                   rowSpan={passengerLength[i] + 1}
                                   className="text-end">
                                   {data?.specialCouponDiscountRate}
+                                </td>
+                                {/* perk coupon code */}
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.perkCouponCode}
+                                </td>
+                                {/* perk coupon rate */}
+                                <td
+                                  rowSpan={passengerLength[i] + 1}
+                                  className="text-end">
+                                  {data?.perkCouponDiscountRate}
                                 </td>
 
                                 {/* flight info */}
@@ -740,6 +753,10 @@ function IssueReissueReport() {
                                       {formatNum(
                                         passenger?.specialCouponAmount
                                       )}
+                                    </td>
+                                    {/* perk coupon amount */}
+                                    <td className="text-end">
+                                      {formatNum(passenger?.perkCouponAmount)}
                                     </td>
                                     {/* service charge */}
                                     <td className="text-end">
