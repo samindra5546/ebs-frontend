@@ -151,7 +151,7 @@ const CouponDynamicConfiguration = () => {
 
   const couponSchema = yup.object().shape({
     suppliers: yup.lazy(() =>
-      !singleCoupon?.isCombo
+      !singleCoupon?.isForComboFare
         ? yup
             .array()
             .transform((val) => (val == null ? [] : val))
@@ -165,7 +165,7 @@ const CouponDynamicConfiguration = () => {
     ),
 
     airlines: yup.lazy(() =>
-      !singleCoupon?.isCombo
+      !singleCoupon?.isForComboFare
         ? yup
             .array()
             .transform((val) => (val == null ? [] : val))
@@ -304,7 +304,7 @@ const CouponDynamicConfiguration = () => {
       inputProps: {
         options: suppliers,
         valueKey: 'code',
-        isMulti: !singleCoupon?.isCombo ? true : false
+        isMulti: !singleCoupon?.isForComboFare ? true : false
       }
     },
     {
@@ -315,7 +315,7 @@ const CouponDynamicConfiguration = () => {
       inputProps: {
         options: airlines,
         valueKey: 'code',
-        isMulti: !singleCoupon?.isCombo ? true : false
+        isMulti: !singleCoupon?.isForComboFare ? true : false
       }
     },
     {
@@ -343,7 +343,7 @@ const CouponDynamicConfiguration = () => {
       inputProps: {
         options: tripTypes?.filter((t) => t.id !== 3),
         isClearable: true,
-        readOnly: !singleCoupon?.isCombo
+        readOnly: !singleCoupon?.isForComboFare
       }
     },
     {
@@ -385,7 +385,7 @@ const CouponDynamicConfiguration = () => {
   ];
 
   useEffect(() => {
-    if (!singleCoupon?.isCombo) {
+    if (!singleCoupon?.isForComboFare) {
       setValue('tripTypeId', 2);
     }
   }, [singleCoupon]);
