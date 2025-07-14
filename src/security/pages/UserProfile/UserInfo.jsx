@@ -1,4 +1,3 @@
-import React from 'react';
 import { useUserContext } from '../../../context/UserProvider';
 
 const UserInfo = () => {
@@ -7,9 +6,6 @@ const UserInfo = () => {
   return (
     <div>
       <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">User Information</h4>
-        </div>
         <div className="card-body">
           <div className="form-validation">
             <form className="form-valide">
@@ -64,4 +60,3 @@ const UserInfo = () => {
 };
 
 export default UserInfo;
-
