@@ -25,6 +25,7 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import formatTransaction from './transactionHelper';
 import { toast } from 'react-toastify';
+import amountFormatter from '../../utils/other-text';
 
 const CustomerWiseBalance = () => {
   const navigate = useNavigate();
@@ -265,10 +266,8 @@ const CustomerWiseBalance = () => {
       //     : 'Total',
       label:
         item?.glIndicatorId > 0
-          ? item?.isSpGl
-            ? getLabelByCode(item?.indicator)
-            : 'Balance'
-          : 'Total Receivable',
+          ? getLabelByCode(item?.indicator)
+          : 'Total',
       key: getKeyForIndicator(item),
       value: item?.balance,
       className: 'text-end',
@@ -346,8 +345,11 @@ const CustomerWiseBalance = () => {
     if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
       return '-';
     }
-    const formattedAmount = formatTransaction(1, amount);
-    return formattedAmount?.amount;
+    // const formattedAmount = formatTransaction(1, amount);
+    // return formattedAmount?.amount;
+
+    const formattedAmount = amountFormatter(Math.abs(amount));
+    return formattedAmount;
   };
 
   useEffect(() => {

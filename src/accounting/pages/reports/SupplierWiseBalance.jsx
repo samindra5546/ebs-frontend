@@ -24,6 +24,7 @@ import { dateFormatter } from '../../../utilities/dateFormatter';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import formatTransaction from './transactionHelper';
+import amountFormatter from '../../utils/other-text';
 
 const SupplierWiseBalance = () => {
   const navigate = useNavigate();
@@ -277,10 +278,8 @@ const SupplierWiseBalance = () => {
       //     : 'Total',
       label:
         item?.glIndicatorId > 0
-          ? item?.isSpGl
-            ? getLabelByCode(item?.indicator)
-            : 'Balance'
-          : 'Total Payable',
+          ? getLabelByCode(item?.indicator)
+          : 'Total Receivable',
       key: getKeyForIndicator(item),
       value: item?.balance,
       className: 'text-end',
@@ -356,8 +355,11 @@ const SupplierWiseBalance = () => {
     if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
       return '-';
     }
-    const formattedAmount = formatTransaction(2, amount);
-    return formattedAmount?.amount;
+    // const formattedAmount = formatTransaction(2, amount);
+    // return formattedAmount?.amount;
+
+    const formattedAmount = amountFormatter(Math.abs(amount));
+    return formattedAmount;
   };
 
   useEffect(() => {
