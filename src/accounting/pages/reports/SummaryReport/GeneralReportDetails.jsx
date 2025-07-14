@@ -43,6 +43,7 @@ const GeneralReportDetails = ({
     data: []
   });
 
+  const [selectedGLindicator, setSelectedGLindicator] = useState(null);
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [params, setParams] = useState({});
@@ -118,7 +119,9 @@ const GeneralReportDetails = ({
   ];
 
   const { data: GeneralTypeListRawData } = useGET(
-    generalType?.[postingKeyType]?.dropDownListEndPoint
+    `${generalType?.[postingKeyType]?.dropDownListEndPoint}?indicatorId=${selectedGLindicator}`,
+    null,
+    !!selectedGLindicator
   );
   const GeneralTypeDropDown = useMemo(() => {
     return (
@@ -491,6 +494,9 @@ const GeneralReportDetails = ({
                       // tillDate: hostFilterParams?.toDate || ''
                     }
                   })}
+                  onFormValueChange={(data) =>
+                    setSelectedGLindicator(data?.value)
+                  }
                 />
               </AccordionBody>
             </AccordionItem>
