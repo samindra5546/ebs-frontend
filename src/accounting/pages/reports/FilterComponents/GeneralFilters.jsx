@@ -15,6 +15,7 @@ import useGET from '../../../hooks/use-get.hook';
 import { isEmptyObject } from '../../../utils/commonFunc';
 import formatDate from '../../../utils/formatDate';
 import { useLocation } from 'react-router-dom';
+import { postingKeyTypes } from '../../../utils/constants';
 
 const GeneralFilters = ({ sections, setFields, filteringParams }) => {
   // const [showModal, setShowModal] = useState(false);
@@ -40,7 +41,8 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
               break;
             case 'datePicker':
               schemaFields[field.name] = yup
-                .date()
+                // .date()
+                .string()
                 .required(`${field.label} is required`);
               break;
             case 'searchableMultiselectDropdown':
@@ -60,12 +62,20 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
       });
     });
 
-    return yup.object().shape(schemaFields);
+    return yup
+      .object()
+      .shape(schemaFields)
+      .test(
+        'dateValidation',
+        '"From Date" is greater than "To Date"',
+        (values) => !(new Date(values.fromDate) > new Date(values.toDate))
+      );
   };
 
   const validationSchema = generateValidationSchema(sections);
 
-  const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
+  const initialDate = '';
+  // const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
 
   const initialValues = useMemo(
     () => ({
@@ -80,7 +90,8 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
       isSPGL: '',
       supplierId: '',
       supplierName: '',
-      toDate: initialDate
+      toDate: initialDate,
+      filteringAccountType: postingKeyTypes.GL
     }),
     []
   );
@@ -175,19 +186,19 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
     }
   }, [filteringParams]);
 
-  const fromDate = watch('fromDate');
-  const toDate = watch('toDate');
+  // const fromDate = watch('fromDate');
+  // const toDate = watch('toDate');
 
-  const handleDateChange = useCallback(() => {
-    if (new Date(fromDate) > new Date(toDate)) {
-      setValue('toDate', fromDate, { shouldDirty: true });
-      clearErrors('toDate');
-    }
-  }, [fromDate, toDate, setValue, clearErrors]);
+  // const handleDateChange = useCallback(() => {
+  //   if (new Date(fromDate) > new Date(toDate)) {
+  //     setValue('toDate', fromDate, { shouldDirty: true });
+  //     clearErrors('toDate');
+  //   }
+  // }, [fromDate, toDate, setValue, clearErrors]);
 
-  useEffect(() => {
-    handleDateChange();
-  }, [fromDate, handleDateChange]);
+  // useEffect(() => {
+  //   handleDateChange();
+  // }, [fromDate, handleDateChange]);
 
   // const handleCloseModal = () => {
   //   setShowModal(false);
@@ -300,7 +311,13 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
       <form onSubmit={handleSubmit(submitForm)}>
         <Row>
           {sections?.map((section) => (
-            <Col key={section?.name} xs={12} sm={12} lg={6} xl={6} xxl={4}>
+            <Col
+              key={section?.name}
+              xs={section?.expand || 12}
+              sm={section?.expand || 12}
+              lg={section?.expand || 6}
+              xl={section?.expand || 6}
+              xxl={section?.expand || 4}>
               <fieldset
                 key={section?.name}
                 className={`${section?.showLegend ? 'border rounded' : null}`}
@@ -341,9 +358,9 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
                         noBottomMargin={field?.noBottomMargin}
                         {...(field?.type === 'datePicker' && {
                           readOnly: field?.disabled,
-                          canEdit: true,
-                          min:
-                            field?.name === 'toDate' ? new Date(fromDate) : ''
+                          canEdit: true
+                          // min:
+                          //   field?.name === 'toDate' ? new Date(fromDate) : ''
                         })}
                         {...(field?.type === 'checkbox' && {
                           text: field?.text
@@ -359,6 +376,12 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
                               { shouldDirty: true }
                             );
                           }
+                        })}
+                        {...(field?.type === 'radioGroup' && {
+                          dataLabel: field?.dataLabel,
+                          dataValue: field?.dataValue,
+                          options: field?.options,
+                          onChangeCallback: (data) => console.log(data)
                         })}
                         {...(field?.type === 'searchableDropdown' && {
                           isClearable: field?.isClearable,
@@ -388,6 +411,12 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
             </Col>
           ))}
         </Row>
+
+        {errors?.['']?.message && (
+          <p className="text-danger m-0 ps-2 text-center">
+            {errors?.['']?.message}
+          </p>
+        )}
 
         <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
           <button
