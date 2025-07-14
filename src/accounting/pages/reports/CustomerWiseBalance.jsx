@@ -143,6 +143,21 @@ const CustomerWiseBalance = () => {
           floatingLabel: true
         }
       ]
+    },
+    {
+      id: 4,
+      name: 'generalInfo4',
+      title: 'General Selection',
+      showLegend: false,
+      fields: [
+        {
+          type: 'checkbox',
+          name: 'isIgnoreZero',
+          text: 'Ignore Zero Balance'
+          // required: true,
+          // floatingLabel: true
+        }
+      ]
     }
   ];
 
@@ -342,12 +357,18 @@ const CustomerWiseBalance = () => {
   }, [hostFilterParams]);
 
   const setQuery = (searchParam) => {
-    const { tillDate = '', accountIds = [], indicatorIds = [] } = searchParam;
+    const {
+      tillDate = '',
+      accountIds = [],
+      indicatorIds = [],
+      isIgnoreZero = true
+    } = searchParam;
 
     const formData = {
       toDate: formatDate(tillDate),
       accountIds: accountIds?.map((item) => item.value),
       indicatorIds: indicatorIds?.map((item) => item.value),
+      isIgnoreZero,
       pageSize: 20,
       pageNumber: 1
     };

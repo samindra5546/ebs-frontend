@@ -91,7 +91,8 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
       supplierId: '',
       supplierName: '',
       toDate: initialDate,
-      filteringAccountType: postingKeyTypes.GL
+      filteringAccountType: postingKeyTypes.GL,
+      isIgnoreZero: true
     }),
     []
   );
