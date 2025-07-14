@@ -60,7 +60,7 @@ const CustomerWiseBalance = () => {
     totalPages: 1
   });
 
-  const titleText = 'Customer Wise Balance';
+  const titleText = 'Customer Wise Activity';
 
   const handleAccordion0Toggle = () => {
     if (dataLoading) return;
@@ -457,7 +457,7 @@ const CustomerWiseBalance = () => {
             body: [
               [
                 {
-                  text: 'Supplier Wise Balance Report',
+                  text: `${titleText} Report`,
                   colSpan: 3,
                   alignment: 'center',
                   style: 'header'

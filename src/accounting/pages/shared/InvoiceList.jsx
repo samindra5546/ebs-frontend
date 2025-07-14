@@ -54,11 +54,17 @@ import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
 
 export default function InvoiceList() {
+  const {
+    accReceivable: { TITLE_TEXT: CUST_MODULE },
+    accPayable: { TITLE_TEXT: SUP_MODULE }
+  } = BREADCRUMB_TEXT;
+
   const postingKeyCategoryTypesMap = new Map([
     [supplier_invoice_list__path, postingKeyTypes?.Vendor],
     [customer_invoice_list__path, postingKeyTypes?.Customer],
@@ -77,11 +83,11 @@ export default function InvoiceList() {
   const parentNActiveMenuTitleMap = new Map([
     [
       supplier_invoice_list__path,
-      { parentMenu: 'Account Payable', activeMenu: 'Supplier Invoice List' }
+      { parentMenu: SUP_MODULE, activeMenu: 'Supplier Invoice List' }
     ],
     [
       customer_invoice_list__path,
-      { parentMenu: 'Account Receivable', activeMenu: 'Customer Invoice List' }
+      { parentMenu: CUST_MODULE, activeMenu: 'Customer Invoice List' }
     ],
     [
       bank_payment_list__path,

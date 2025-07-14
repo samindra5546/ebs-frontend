@@ -58,7 +58,7 @@ const SupplierWiseBalance = () => {
     totalPages: 1
   });
 
-  const titleText = 'Suppler Wise Balance';
+  const titleText = 'Suppler Wise Activity';
 
   const handleAccordion0Toggle = () => {
     if (dataLoading) return;
@@ -463,7 +463,7 @@ const SupplierWiseBalance = () => {
             body: [
               [
                 {
-                  text: 'Supplier Wise Balance Report',
+                  text: `${titleText} Report`,
                   colSpan: 3,
                   alignment: 'center',
                   style: 'header'
