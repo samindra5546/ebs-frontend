@@ -26,7 +26,8 @@ const UserNotification = () => {
 
   const {
     data: { data: notificationsData = {} } = {},
-    isLoading: isNotificationsLoading
+    isLoading: isNotificationsLoading,
+    isError: isNotificationsError
   } = useQuery({
     queryKey: ['notifications', searchParam, page, size, queryFilters],
     queryFn: () =>
@@ -36,10 +37,7 @@ const UserNotification = () => {
         )
         .then((res) => res.data),
     onError: (error) => {
-      const response = error?.response;
-      if (response?.data?.message) {
-        notifyError(response.data.message);
-      }
+      notifyError(error?.message);
     }
   });
 
@@ -170,33 +168,33 @@ const UserNotification = () => {
                   <div className="d-flex w-100 flex-column">
                     <div className="d-flex  justify-content-between flex-wrap gap-3">
                       <p className="mb-0 text-primary">
-                      {notification?.pushNotificationTypeName}
-                    </p>
+                        {notification?.pushNotificationTypeName}
+                      </p>
 
-                    <div className="d-flex gap-3">
-                      <div title='arrived time'>
-                        <span className="text-dark d-flex align-items-center gap-1">
-                          <i className="material-icons  time_icon fs-4">
-                            schedule
-                          </i>
-                          {prettyDateTime(notification?.sendTime)}
-                        </span>
-                      </div>
-
-                      {notification?.readTime && (
-                        <div title='read time'>
+                      <div className="d-flex gap-3">
+                        <div title="arrived time">
                           <span className="text-dark d-flex align-items-center gap-1">
-                            <i className="material-icons book_icon fs-4">
-                              menu_book
+                            <i className="material-icons  time_icon fs-4">
+                              schedule
                             </i>
-                            {prettyDateTime(notification?.readTime)}
+                            {prettyDateTime(notification?.sendTime)}
                           </span>
                         </div>
-                      )}
 
-                      {!notification?.readTime && (
-                        <div className="">
-                          {/* <button
+                        {notification?.readTime && (
+                          <div title="read time">
+                            <span className="text-dark d-flex align-items-center gap-1">
+                              <i className="material-icons book_icon fs-4">
+                                menu_book
+                              </i>
+                              {prettyDateTime(notification?.readTime)}
+                            </span>
+                          </div>
+                        )}
+
+                        {!notification?.readTime && (
+                          <div className="">
+                            {/* <button
                             className="rounded-3 badge-outline-primary text-underline"
                             onClick={() => {}}>
                             <span className="p-1">
@@ -204,10 +202,9 @@ const UserNotification = () => {
                             <i className="fas fa-check"></i>
                             </span>
                           </button> */}
-                        </div>
-                      )}
-                    </div>
-
+                          </div>
+                        )}
+                      </div>
                     </div>
                     <h5 className="mb-0">{notification?.message}</h5>
                   </div>
@@ -246,16 +243,17 @@ const UserNotification = () => {
           </div>
         )}
 
-        {!isNotificationsLoading && notificationsData?.data?.length === 0 && (
-          <div style={{ height: '250px' }}>
-            <img
-              className="img-fluid w-100 h-100"
-              src={noContentAvailableSVG}
-              height={100}
-              width={100}
-            />
-          </div>
-        )}
+        {!isNotificationsLoading &&
+          (notificationsData?.data?.length === 0 || isNotificationsError) && (
+            <div style={{ height: '250px' }}>
+              <img
+                className="img-fluid w-100 h-100"
+                src={noContentAvailableSVG}
+                height={100}
+                width={100}
+              />
+            </div>
+          )}
 
         {isNotificationsLoading && <CustomLoading fullscreen={false} />}
       </div>
