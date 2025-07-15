@@ -1,7 +1,6 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useRef, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -10,12 +9,16 @@ import ReactSelectInputController from '../../common/components/FormComponents/R
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
+import SupplierAncillaryFields from '../components/AncillaryConfigFields.jsx/SupplierAncillaryFields';
+import TravelAncillaryFields from '../components/AncillaryConfigFields.jsx/TravelAncillaryFields';
+import TripAddAncillaryFields from '../components/AncillaryConfigFields.jsx/TripAddAncillaryFields';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
@@ -32,6 +35,13 @@ const AncillaryService = () => {
   const { ImageConfiguration = {} } = useConfigurationContext();
   const { page, size, searchParam } = useUrlPagination();
 
+  const ancillaryServiceTypeIds = {
+    SUPPLIER_ADDONS: 1,
+    TRAVEL_INSURANCE: 2,
+    NOTIFICATION: 3,
+    MOBILE_CATEGORY: 4
+  };
+
   const TravelInsuranceImageUrlWidth =
     ImageConfiguration?.TravelInsuranceImageUrlWidth;
   const TravelInsuranceImageUrlHeight =
@@ -46,13 +56,23 @@ const AncillaryService = () => {
     `/api/TravelInsurance/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
   ]);
 
+  //getting ancillary types
+  const { data: { data: allAncillaryTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForAncillaryServiceTypes'
+  ]);
+
   //getting suppliers
-  const { data: { data: allSuppliers = [] } = {} } = useQuery([
+  const { data: { data: allCommonSuppliers = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForCommonSuppliers'
   ]);
 
   const { data: { data: insuranceTypes = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForInsuranceType'
+  ]);
+
+  // get all common supplier
+  const { data: { data: suppliers = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForSuppliers'
   ]);
 
   //POST Add travel insurance
@@ -198,18 +218,22 @@ const AncillaryService = () => {
     .required();
 
   // hook form
-  const { handleSubmit, setValue, setFocus, control, reset } = useForm({
+  const { handleSubmit, setValue, setFocus, control, reset, watch } = useForm({
     mode: 'onChange',
-    resolver: yupResolver(
-      travelInsuranceId ? travelInsurance_update_schema : travelInsurance_schema
-    ),
+    // resolver: yupResolver(
+    //   travelInsuranceId ? travelInsurance_update_schema : travelInsurance_schema
+    // ),
     defaultValues: {
+      convertedAmount: 0,
       imageUrl: undefined,
       mobileImageUrl: undefined
     }
   });
 
   const onSubmit = (data) => {
+    console.log('data', data);
+
+    return;
     const payload = {
       ...data,
       imageUrl: typeof data.imageUrl === 'object' ? data.imageUrl : null,
@@ -254,10 +278,48 @@ const AncillaryService = () => {
     handleFormReset();
   };
 
+  // other depended api-calling
+  const selectedAncillaryTypeId = useWatch({
+    control,
+    name: 'ancillaryServiceTypeId'
+  });
+
+  const isForeignCurrencyEnabled = watch('isForeignCurrency')
+  const isBundledPriceEnabled = watch('isBundlePrice');
+  const conversionRate = watch('conversionRate');
+  const purchasePriceForeign = watch('purchasePriceForeign');
+  const sellingPriceForeign = watch('sellingPriceForeign');
+  const purchasePriceBDT = watch('purchasePriceBDT');
+  const sellingPriceBDT = watch('sellingPriceBDT');
+
+  //getting ancillary coverage types
+  const { data: { data: allAncillaryCoverageTypes = [] } = {} } = useQuery(
+    [
+      `/api/CommonDropdown/DropdownForAncillaryServiceCoverageTypes?Id=${selectedAncillaryTypeId}`
+    ],
+    {
+      enabled: !!selectedAncillaryTypeId
+    }
+  );
+
   const formInputs = [
     {
-      name: 'name',
-      required: true
+      name: 'ancillaryServiceTypeId',
+      label: 'Ancillary Type',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: allAncillaryTypes
+      }
+    },
+    {
+      name: 'ancillaryServiceCoverageTypeId',
+      label: 'Coverage Type',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: allAncillaryCoverageTypes
+      }
     },
     {
       name: 'commonSupplierId',
@@ -265,46 +327,8 @@ const AncillaryService = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: allSuppliers
+        options: allCommonSuppliers
       }
-    },
-    {
-      name: 'flightTypeId',
-      label: 'Flight Type',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: [
-          { id: 1, name: 'Domestic' },
-          { id: 2, name: 'International' }
-        ]
-      }
-    },
-    {
-      name: 'insuranceType',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: insuranceTypes
-      }
-    },
-    {
-      name: 'purchasePrice',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
-      name: 'sellingPrice',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
-      name: 'productModel',
-      required: true
     },
     {
       name: 'isActive',
@@ -314,10 +338,37 @@ const AncillaryService = () => {
         activeText: 'Active',
         inactiveText: 'Inactive'
       }
+    }
+  ];
+
+  const travelAncillaryFormInputs = [
+    {
+      name: 'name',
+      label: 'Name',
+      required: true
     },
     {
-      name: 'imageUrl',
-      label: 'Image',
+      name: 'productModel',
+      label: 'Product Model',
+      required: true
+    },
+    {
+      name: 'purchasePriceBDT',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'sellingPriceBDT',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'webImageUrl',
+      label: 'Web Image',
       required: true,
       controller: ImageInputController,
       inputProps: {
@@ -339,6 +390,178 @@ const AncillaryService = () => {
         aspectRatio:
           TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
         recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
+      }
+    },
+    {
+      name: 'flightTypeId',
+      label: 'Flight Type',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: [
+          { id: 1, name: 'Domestic' },
+          { id: 2, name: 'International' }
+        ]
+      }
+    },
+  ];
+
+  const supplierAncillaryFormInputs = [
+    {
+      name: 'code',
+      required: true
+    },
+    {
+      name: 'amount',
+      label: 'Amount',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'shortDescription',
+      label: 'Short Description',
+      required: true,
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 3
+      }
+    },
+    {
+      name: 'fullDescription',
+      label: 'Full Description',
+      required: true,
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 3
+      }
+    },
+  ];
+
+  const TripAddAncillaryFormInputs = [
+    {
+      name: 'name',
+      label: 'Name',
+      required: true
+    },
+    {
+      name: 'isForeignCurrency',
+      label: 'Is Foreign Currency',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Enabled',
+        inactiveText: 'Disabled'
+      }
+    },
+    // {
+    //   inputProps: {
+    //     type: 'hidden'
+    //   }
+    // },
+    {
+      name: 'currency',
+      label: 'Currency',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        readOnly: !isForeignCurrencyEnabled,
+        options: [{ id: 1, name: 'USD' }]
+      }
+    },
+    {
+      name: 'conversionRate',
+      inputProps: {
+        readOnly: !isForeignCurrencyEnabled,
+        type: 'number'
+      }
+    },
+    {
+      name: 'purchasePriceForeign',
+      label: `Purchase Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
+      required: true,
+      inputProps: {
+        readOnly: !isForeignCurrencyEnabled,
+        type: 'number'
+      }
+    },
+    {
+      name: 'purchasePriceBDT',
+      required: true,
+      inputProps: {
+        placeholder: '0',
+        readOnly: true,
+        type: 'number',
+      }
+    },
+    {
+      name: 'sellingPriceForeign',
+      label: `Selling Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
+      required: true,
+      inputProps: {
+        readOnly: !isForeignCurrencyEnabled,
+        type: 'number'
+      }
+    },
+    {
+      name: 'sellingPriceBDT',
+      required: true,
+      inputProps: {
+        placeholder: '0',
+        readOnly: true,
+        type: 'number'
+      }
+    },
+    // {
+    //   inputProps: {
+    //     type: 'hidden'
+    //   }
+    // },
+    {
+      name: 'isBundlePrice',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Enabled',
+        inactiveText: 'Disabled'
+      }
+    },
+    {
+      inputProps: {
+        type: 'hidden'
+      }
+    },
+    {
+      name: 'bundledPurchasePriceForeign',
+      label: `Bundle Purchase Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
+      required: true,
+      inputProps: {
+        readOnly: !isBundledPriceEnabled,
+        type: 'number'
+      }
+    },
+    {
+      name: 'bundledPurchasePriceBDT',
+      required: true,
+      inputProps: {
+        readOnly: true,
+        type: 'number'
+      }
+    },
+    {
+      name: 'bundledSellingPriceForeign',
+      label: `Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
+      required: true,
+      inputProps: {
+        readOnly: !isBundledPriceEnabled,
+        type: 'number'
+      }
+    },
+    {
+      name: 'bundledSellingPriceBDT',
+      required: true,
+      inputProps: {
+        readOnly: true,
+        type: 'number'
       }
     }
   ];
@@ -441,6 +664,14 @@ const AncillaryService = () => {
     }
   ];
 
+  useEffect(() => {
+    const convertedPurchasedBDT = conversionRate * purchasePriceForeign;
+    const convertedSellingBDT = conversionRate * sellingPriceForeign;
+
+    setValue('purchasePriceBDT', convertedPurchasedBDT);
+    setValue('sellingPriceBDT', convertedSellingBDT);
+  }, [conversionRate, purchasePriceForeign, sellingPriceForeign]);
+  
   return (
     <div>
       <PageTitle activeMenu="Ancillary Service" motherMenu="Add Ons" />
@@ -450,7 +681,7 @@ const AncillaryService = () => {
           addComponentCode={FlightComponentCode?.Add}
           updateComponentCode={FlightComponentCode?.Update}
           // isUpdating={!!travelInsuranceId}
-          >
+        >
           <div className="col-lg-12">
             <div ref={inputFormRef} />
             <div className="card">
@@ -462,12 +693,40 @@ const AncillaryService = () => {
               <div className="card-body">
                 <div className="form-validation">
                   <form
+                    encType="multipart/form-data"
                     className="form-valide"
                     onSubmit={handleSubmit(onSubmit)}>
                     <SimpleFormBuilder
                       control={control}
                       formInputs={formInputs}
                     />
+
+                    {selectedAncillaryTypeId ===
+                      ancillaryServiceTypeIds.TRAVEL_INSURANCE && (
+                      <TravelAncillaryFields
+                        control={control}
+                        formInputs={travelAncillaryFormInputs}
+                      />
+                    )}
+
+                    {selectedAncillaryTypeId ===
+                      ancillaryServiceTypeIds.SUPPLIER_ADDONS && (
+                      <SupplierAncillaryFields
+                        control={control}
+                        formInputs={supplierAncillaryFormInputs}
+                      />
+                    )}
+
+                    {(selectedAncillaryTypeId ===
+                      ancillaryServiceTypeIds.MOBILE_CATEGORY ||
+                      selectedAncillaryTypeId ===
+                        ancillaryServiceTypeIds.NOTIFICATION) && (
+                      <TripAddAncillaryFields
+                        control={control}
+                        formInputs={TripAddAncillaryFormInputs}
+                      />
+                    )}
+
                     <SimpleFormActions
                       onFormReset={handleFormReset}
                       onUpdateReset={() => setFormValues(singleData)}
