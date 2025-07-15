@@ -21,6 +21,7 @@ const LedgerReportGeneral = () => {
   } = BREADCRUMB_TEXT;
 
   const [params, setParams] = useState({});
+  const [selectedAccountType, setSelectedAccountType] = useState(null);
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
@@ -60,14 +61,14 @@ const LedgerReportGeneral = () => {
   const { data: allGL } = useGET(
     `${API.GlCode}?getAll=true`,
     null,
-    parseInt(params?.filteringAccountType) === postingKeyTypes.GL
+    parseInt(selectedAccountType) === postingKeyTypes.GL
   );
 
   // ---------- suppliers ----------
   const { data: allSuppliers } = useGET(
     `${API.SUPPLIER_DD}?hasReconGL=false&active=false`,
     null,
-    parseInt(params?.filteringAccountType) === postingKeyTypes.Vendor
+    parseInt(selectedAccountType) === postingKeyTypes.Vendor
   );
   const allSuppliersList = allSuppliers?.data?.map((item) => ({
     code: `(${item?.code}) ${item?.name}`,
@@ -80,7 +81,7 @@ const LedgerReportGeneral = () => {
   const { data: allCustomers } = useGET(
     API.CUSTOMER_DD,
     null,
-    parseInt(params?.filteringAccountType) === postingKeyTypes.Customer
+    parseInt(selectedAccountType) === postingKeyTypes.Customer
   );
   const allCustomersList = allCustomers?.data?.map((item) => ({
     code: `(${item?.code}) ${item?.name}`,
@@ -93,7 +94,7 @@ const LedgerReportGeneral = () => {
   const { data: AccountDropDown } = useGET(
     API.DROPDOWN_ACCOUNT,
     {},
-    parseInt(params?.filteringAccountType) === postingKeyTypes.Bank
+    parseInt(selectedAccountType) === postingKeyTypes.Bank
   );
   const BranchWiseAccountList =
     AccountDropDown?.data?.length > 0
@@ -109,7 +110,7 @@ const LedgerReportGeneral = () => {
     {
       id: 1,
       name: 'accInfo',
-      title: 'Account Type Details',
+      title: 'Account Types',
       showLegend: true,
       expand: 12,
       fields: [
@@ -237,7 +238,6 @@ const LedgerReportGeneral = () => {
       setIsAccordion0Open(false);
       setIsAccordion1Open(true);
     }
-    console.log(params);
   }, [params]);
 
   useEffect(() => {
@@ -286,6 +286,7 @@ const LedgerReportGeneral = () => {
                     sections={filterSection}
                     setFields={setParams}
                     filteringParams={filteringParams}
+                    onFormValueChange={setSelectedAccountType}
                   />
                 </AccordionBody>
               </AccordionItem>

@@ -21,7 +21,8 @@ const GeneralFilters = ({
   sections,
   setFields,
   filteringParams,
-  onFormValueChange
+  onFormValueChange,
+  resetFormKeys = []
 }) => {
   // const [showModal, setShowModal] = useState(false);
   const location = useLocation();
@@ -264,7 +265,11 @@ const GeneralFilters = ({
       return;
     }
 
-    onFormValueChange(data, field);
+    //for summary report in customer/supplier/bank
+    if (resetFormKeys?.length > 0) {
+      onFormValueChange(data);
+      resetFormKeys?.map((key) => setValue(key, []));
+    }
 
     if (field?.name === 'customerId') {
       setValue('customerName', data?.name || '', { shouldDirty: true });
@@ -288,6 +293,10 @@ const GeneralFilters = ({
   //   console.log(data);
   //   // console.log(field);
   // };
+
+  const handleRadioGroupChange = (data) => {
+    onFormValueChange(data);
+  };
 
   const { data: AccountDropDown } = useGET(
     API.DROPDOWN_ACCOUNT,
@@ -389,7 +398,7 @@ const GeneralFilters = ({
                           dataLabel: field?.dataLabel,
                           dataValue: field?.dataValue,
                           options: field?.options,
-                          onChangeCallback: (data) => console.log(data)
+                          onChangeCallback: handleRadioGroupChange
                         })}
                         {...(field?.type === 'searchableDropdown' && {
                           isClearable: field?.isClearable,
