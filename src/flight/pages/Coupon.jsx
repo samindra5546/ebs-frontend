@@ -30,6 +30,7 @@ import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const GENERIC = 1;
 const SPECIAL = 2;
+const PERKS = 4;
 
 const ALL_USERS = 1;
 
@@ -119,8 +120,6 @@ const Coupon = () => {
     '/api/LoyaltyCategory/DropdownForLoyaltyCategory'
   ]);
 
-  let flightTypesId = flightTypes?.map((item = {}) => item?.id);
-
   //coupon create validation schema
   const couponSchema = yup.object().shape({
     code: yup
@@ -132,7 +131,10 @@ const Coupon = () => {
       .when('couponType', {
         is: SPECIAL,
         then: (schema) =>
-          schema.matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric')
+          schema.matches(
+            /^[a-zA-Z0-9]*$/,
+            'Coupon Code must be alphanumeric for Special Coupon'
+          )
       }),
     promotionTitle: yup
       .string()
@@ -226,10 +228,7 @@ const Coupon = () => {
       .trim()
       .required('Description is required')
       .max(500, 'Description should be less than 500 characters'),
-    flightType: yup
-      .number()
-      .nullable()
-      .notRequired(),
+    flightType: yup.number().nullable().notRequired(),
     maximumDiscountAmount: yup
       .string()
       .trim()
@@ -338,12 +337,12 @@ const Coupon = () => {
     isDynamicConfigurationEnabled: false,
     isPushNotificationSent: false,
     isActive: true,
-    isAllowWithCoupon: true,
+    isAllowWithCoupon: false,
     description: '',
     couponPlatforms: [],
     couponOtherPlatforms: [],
     couponMobileOperators: [],
-    couponPaymentMethods: [{}] // Assuming at least one default empty object
+    couponPaymentMethods: [{}]
   };
 
   // coupon submit form
@@ -365,6 +364,13 @@ const Coupon = () => {
 
   useEffect(() => {
     watch('couponType') && trigger('code');
+  }, [watch('couponType')]);
+  
+  useEffect(() => {
+    const couponType = watch('couponType');
+    if (couponType !== 2) {
+      setValue('isAllowWithCoupon', false);
+    }
   }, [watch('couponType')]);
 
   useEffect(() => {
@@ -435,6 +441,15 @@ const Coupon = () => {
       setValue('couponOtherPlatforms', []);
       setValue('couponMobileOperators', []);
     }
+    if (watch('couponType') === PERKS) {
+      setValue('targetedUser', ALL_USERS);
+      setValue('couponSpenderCategories', []);
+      setValue('couponLoyaltyCategories', []);
+      setValue('perUserUsageLimit', null);
+      setValue('totalUsageLimit', null);
+      setValue('couponPlatforms', []);
+      setValue('couponOtherPlatforms', []);
+    }
   }, [watch('couponType')]);
 
   const formInputs = [
@@ -461,7 +476,8 @@ const Coupon = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: targetedUsers,
-        readOnly: watch('couponType') === GENERIC
+        readOnly:
+          watch('couponType') === GENERIC || watch('couponType') === PERKS
       }
     },
     {
@@ -471,7 +487,8 @@ const Coupon = () => {
       inputProps: {
         isMulti: true,
         options: spenderCategories,
-        readOnly: watch('couponType') === GENERIC
+        readOnly:
+          watch('couponType') === GENERIC || watch('couponType') === PERKS
       }
     },
     {
@@ -481,15 +498,16 @@ const Coupon = () => {
       inputProps: {
         isMulti: true,
         options: loyaltyCategories,
-        readOnly: watch('couponType') === GENERIC
+        readOnly:
+          watch('couponType') === GENERIC || watch('couponType') === PERKS
       }
     },
     {
       name: 'flightType',
       controller: ReactSelectInputController,
       inputProps: {
-        options: flightTypes,
-        readOnly: !!couponId
+        isClearable: true,
+        options: flightTypes
       }
     },
     {
@@ -596,11 +614,11 @@ const Coupon = () => {
     },
     {
       name: 'perUserUsageLimit',
-      inputProps: { type: 'number' }
+      inputProps: { type: 'number', readOnly: watch('couponType') === PERKS }
     },
     {
       name: 'totalUsageLimit',
-      inputProps: { type: 'number' }
+      inputProps: { type: 'number', readOnly: watch('couponType') === PERKS }
     },
     {
       name: 'resourcePath',
@@ -641,6 +659,7 @@ const Coupon = () => {
       label: 'Offer Allow',
       controller: SwitchInputController,
       inputProps: {
+        readOnly: watch('couponType') !== SPECIAL,
         activeText: 'Yes',
         inactiveText: 'No'
       }
@@ -650,7 +669,8 @@ const Coupon = () => {
       controller: ReactSelectInputController,
       inputProps: {
         isMulti: true,
-        options: platformTypes
+        options: platformTypes,
+        readOnly: watch('couponType') === PERKS
       }
     },
     {
@@ -661,7 +681,9 @@ const Coupon = () => {
         isMulti: true,
         options: otherPlatformTypes,
         readOnly:
-          watch('couponType') === GENERIC || watch('couponType') === SPECIAL
+          watch('couponType') === GENERIC ||
+          watch('couponType') === SPECIAL ||
+          watch('couponType') === PERKS
       }
     },
     {

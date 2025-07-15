@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Fragment, useEffect, useState } from 'react';
 import { AiFillEye } from 'react-icons/ai';
+import { FaMoneyBillAlt } from "react-icons/fa";
 import { Link, useLocation } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -25,13 +26,13 @@ const InvalidTickets = () => {
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
   const [advanceSearchQuery, setAdvanceSearchQuery] = useState('');
+  const [invalidBookingId, setInvalidBookingId] = useState(null);
 
   // get all tickets data
   const {
     mutate,
     data: { data: allTickets = {} } = {},
     isLoading: allTicketsLoading,
-    refetch
   } = useMutation(
     () =>
       flightAPI.get(
@@ -60,7 +61,15 @@ const InvalidTickets = () => {
   const { mutateAsync: bookingCancelMutation } = useFlightUpdate({
     endpoint: `/api/InvalidTicket/CancelInvalidBooking`,
     onSuccess: () => {
-      refetch();
+      mutate();
+    }
+  });
+
+  const { mutateAsync: bookingSentToFailedAutoTicketMutation } = useFlightUpdate({
+    endpoint: `/api/Booking/RevalidateBookingPaymentStatus/${invalidBookingId}`,
+    idempotencyKey: invalidBookingId,
+    onSuccess: () => {
+      mutate();
     }
   });
 
@@ -78,6 +87,26 @@ const InvalidTickets = () => {
     if (isConfirmed) {
       await bookingCancelMutation({
         BookingId: id
+      });
+    }
+  };
+
+  const handleSentToFailedAutoTicket = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await Swal.fire({
+      title: 'Do you want to sent this Booking to Failed Auto Ticket?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
+
+    setInvalidBookingId(id);
+
+    if (isConfirmed) {
+      await bookingSentToFailedAutoTicketMutation({
+        bookingId: id
       });
     }
   };
@@ -243,6 +272,17 @@ const InvalidTickets = () => {
                 disabled={!row?.hasUpdateAction}
                 onClick={() => handleBookingCancel(row?.id)}>
                 <i className="fas fa-times"></i>
+              </button>
+            </PermissionWrapper>
+
+            <PermissionWrapper
+              componentCode={FlightComponentCode?.SentToFailedAutoTicket}>
+              <button
+                className="btn btn-primary shadow btn-xs p-0 sharp"
+                title="Revalidate Payment Status"
+                // disabled={!row?.hasUpdateAction}
+                onClick={() => handleSentToFailedAutoTicket(row?.id)}>
+                <FaMoneyBillAlt/>
               </button>
             </PermissionWrapper>
           </div>
