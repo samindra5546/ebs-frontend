@@ -765,6 +765,7 @@ const Coupon = () => {
       isPushNotificationSent: data?.isPushNotificationSent,
       isActive: data?.isActive,
       isAllowWithCoupon: data?.isAllowWithCoupon,
+      isForComboFare: data?.isForComboFare,
       description: data?.description,
       couponPlatforms: data?.couponPlatforms,
       couponOtherPlatforms: data?.couponOtherPlatforms,

@@ -151,7 +151,7 @@ const CouponDynamicConfiguration = () => {
 
   const couponSchema = yup.object().shape({
     suppliers: yup.lazy(() =>
-      !singleCoupon?.isForComboFare
+      singleCoupon?.isForComboFare
         ? yup
             .array()
             .transform((val) => (val == null ? [] : val))
@@ -165,7 +165,7 @@ const CouponDynamicConfiguration = () => {
     ),
 
     airlines: yup.lazy(() =>
-      !singleCoupon?.isForComboFare
+      singleCoupon?.isForComboFare
         ? yup
             .array()
             .transform((val) => (val == null ? [] : val))
@@ -256,12 +256,18 @@ const CouponDynamicConfiguration = () => {
     resolver: yupResolver(couponSchema),
     defaultValues
   });
-  console.log(watch('suppliers'));
+
   // form submit handler
   const onSubmit = (data) => {
     const payload = {
-      couponId: parseInt(id),
       ...data,
+      couponId: parseInt(id),
+      suppliers: singleCoupon?.isForComboFare
+        ? data?.suppliers
+        : [{ code: data.suppliers }],
+      airlines: singleCoupon?.isForComboFare
+        ? data?.airlines
+        : [{ code: data.airlines }],
       blackOutDates: data?.blackOutDates[0]?.blackOutFrom
         ? data?.blackOutDates
         : []
@@ -304,7 +310,7 @@ const CouponDynamicConfiguration = () => {
       inputProps: {
         options: suppliers,
         valueKey: 'code',
-        isMulti: !singleCoupon?.isForComboFare ? true : false
+        isMulti: singleCoupon?.isForComboFare ?? false
       }
     },
     {
@@ -315,7 +321,7 @@ const CouponDynamicConfiguration = () => {
       inputProps: {
         options: airlines,
         valueKey: 'code',
-        isMulti: !singleCoupon?.isForComboFare ? true : false
+        isMulti: singleCoupon?.isForComboFare ?? false
       }
     },
     {
@@ -343,7 +349,7 @@ const CouponDynamicConfiguration = () => {
       inputProps: {
         options: tripTypes?.filter((t) => t.id !== 3),
         isClearable: true,
-        readOnly: !singleCoupon?.isForComboFare
+        readOnly: singleCoupon?.isForComboFare
       }
     },
     {
@@ -385,7 +391,7 @@ const CouponDynamicConfiguration = () => {
   ];
 
   useEffect(() => {
-    if (!singleCoupon?.isForComboFare) {
+    if (singleCoupon?.isForComboFare) {
       setValue('tripTypeId', 2);
     }
   }, [singleCoupon]);
@@ -393,8 +399,12 @@ const CouponDynamicConfiguration = () => {
   const setFormValues = (data) => {
     reset(defaultValues);
     const payload = {
-      suppliers: data?.suppliers,
-      airlines: data?.airlines,
+      suppliers: singleCoupon?.isForComboFare
+        ? data?.suppliers
+        : data?.suppliers[0]?.code,
+      airlines: singleCoupon?.isForComboFare
+        ? data?.airlines
+        : data?.airlines[0]?.code,
       tripTypeId: data?.tripTypeId,
       cabinClassId: data?.cabinClassId,
       departureAirportCode: data?.departureAirportCode,
@@ -467,9 +477,9 @@ const CouponDynamicConfiguration = () => {
                           errors={errors}
                           setValue={setValue}
                         />
-                        {!!errors?.couponBlackOutDates?.root && (
+                        {!!errors?.blackOutDates?.root && (
                           <p className="text-danger mb-4 mx-2">
-                            {errors?.couponBlackOutDates?.root?.message}
+                            {errors?.blackOutDates?.root?.message}
                           </p>
                         )}
                       </div>
