@@ -497,6 +497,7 @@ const GeneralReportDetails = ({
                   onFormValueChange={(data) =>
                     setSelectedGLindicator(data?.value)
                   }
+                  resetFormKeys={['accountIds']}
                 />
               </AccordionBody>
             </AccordionItem>

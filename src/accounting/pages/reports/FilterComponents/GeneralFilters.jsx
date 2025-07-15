@@ -21,7 +21,8 @@ const GeneralFilters = ({
   sections,
   setFields,
   filteringParams,
-  onFormValueChange
+  onFormValueChange,
+  resetFormKeys = []
 }) => {
   // const [showModal, setShowModal] = useState(false);
   const location = useLocation();
@@ -213,6 +214,9 @@ const GeneralFilters = ({
   const handleFormReset = () => {
     reset({ ...initialValues });
     formRef.current = getValues();
+
+    if (pathname === '/general-ledger-report')
+      onFormValueChange(postingKeyTypes.GL);
   };
 
   const convertStringToBoolean = (val) => {
@@ -264,7 +268,11 @@ const GeneralFilters = ({
       return;
     }
 
-    onFormValueChange(data, field);
+    //for summary report in customer/supplier/bank
+    if (resetFormKeys?.length > 0) {
+      onFormValueChange(data);
+      resetFormKeys?.map((key) => setValue(key, []));
+    }
 
     if (field?.name === 'customerId') {
       setValue('customerName', data?.name || '', { shouldDirty: true });
@@ -282,12 +290,28 @@ const GeneralFilters = ({
       setValue('accName', data?.bankAccountName || '', { shouldDirty: true });
       setValue('accNumber', data?.number || '', { shouldDirty: true });
     }
+
+    if (field?.name === 'chartOfAccountId') {
+      setValue('chartOfAccountName', data?.name || '', { shouldDirty: true });
+      setValue('chartOfAccountNumber', data?.number || '', {
+        shouldDirty: true
+      });
+      clearErrors('chartOfAccountName');
+    }
   };
 
   // const handleSearchableMultiselectDropdown = (data, field) => {
   //   console.log(data);
   //   // console.log(field);
   // };
+
+  //only for path : general-ledger-report
+  const handleRadioGroupChange = (data) => {
+    if (pathname === '/general-ledger-report' && resetFormKeys?.length > 0) {
+      onFormValueChange(data);
+      resetFormKeys?.map((key) => setValue(key, []));
+    }
+  };
 
   const { data: AccountDropDown } = useGET(
     API.DROPDOWN_ACCOUNT,
@@ -389,7 +413,7 @@ const GeneralFilters = ({
                           dataLabel: field?.dataLabel,
                           dataValue: field?.dataValue,
                           options: field?.options,
-                          onChangeCallback: (data) => console.log(data)
+                          onChangeCallback: handleRadioGroupChange
                         })}
                         {...(field?.type === 'searchableDropdown' && {
                           isClearable: field?.isClearable,
