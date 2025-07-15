@@ -2,22 +2,25 @@ import React, { useEffect, useRef, useState } from 'react';
 import General from '../Details/General';
 import { API } from '../../../api/endpoints';
 import usePost from '../../../hooks/use-post.hook';
-import { isEmptyObject } from '../../../utils/commonFunc';
+import { getFormattedFileName, isEmptyObject } from '../../../utils/commonFunc';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
 import { exportToExcel } from '../../../utils/exportToExcel';
 import { FaList } from 'react-icons/fa';
 import CommonTooltip from '../../../components/common/CommonTooltip';
-import { BsPrinter } from 'react-icons/bs';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import { SiMicrosoftexcel } from 'react-icons/si';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import { Table } from 'react-bootstrap';
+import CommonTable from '../../../components/common/CommonTable';
+import { postingKeyTypes } from '../../../utils/constants';
 
-const LedgerReportGeneralPreview = ({ params }) => {
-  console.log(params);
+const LedgerReportGeneralPreview = ({ params = {} }) => {
   const {
     report: { LEDGER_TXT }
   } = BREADCRUMB_TEXT;
@@ -35,6 +38,7 @@ const LedgerReportGeneralPreview = ({ params }) => {
   const reportRef = useRef();
 
   const queryParams = params;
+  const selectedAccountType = parseInt(queryParams?.filteringAccountType) || 0;
 
   // const { data, isLoading: ledgerDataLoading } = useGET(
   //   API.GetSupplierLedgerReport,
@@ -52,19 +56,120 @@ const LedgerReportGeneralPreview = ({ params }) => {
     setTotalDr(totalDr);
   };
 
+  const mapFormToModel = (formData, reqModelTemplate) => {
+    const result = {};
+
+    for (const key in reqModelTemplate) {
+      if (
+        formData.hasOwnProperty(key) &&
+        formData[key] !== undefined &&
+        formData[key] !== null
+      ) {
+        const defaultVal = reqModelTemplate[key];
+
+        if (defaultVal === null && !isNaN(formData[key])) {
+          result[key] = parseInt(formData[key], 10);
+        } else {
+          result[key] = formData[key];
+        }
+      } else {
+        result[key] = reqModelTemplate[key];
+      }
+    }
+
+    return result;
+  };
+
+  const selectedAccountMapping = new Map([
+    [
+      postingKeyTypes?.Bank,
+      {
+        url: API.GetBankLedgerReport,
+        reqModel: {
+          pageNumber: 1,
+          pageSize: 20,
+          bankAccountId: null,
+          documentTypeIds: [],
+          indicatorIds: [],
+          fromDate: '',
+          toDate: ''
+        },
+        accountNameKey: 'accName',
+        accountNumberKey: 'accNumber'
+      }
+    ],
+    [
+      postingKeyTypes?.Customer,
+      {
+        url: API.GetCustomerLedgerReport,
+        reqModel: {
+          pageNumber: 1,
+          pageSize: 20,
+          customerId: null,
+          documentTypeIds: [],
+          indicatorIds: [],
+          fromDate: '',
+          toDate: ''
+        },
+        accountNameKey: 'customerName',
+        accountNumberKey: 'accountNumber'
+      }
+    ],
+    [
+      postingKeyTypes?.GL,
+      {
+        url: API.GetLedgerReports,
+        reqModel: {
+          fromDate: '',
+          toDate: '',
+          chartOfAccountId: null,
+          dateFilter: '',
+          voucherCategoryId: null
+        },
+        accountNameKey: 'chartOfAccountName',
+        accountNumberKey: 'chartOfAccountNumber'
+      }
+    ],
+    [
+      postingKeyTypes?.Vendor,
+      {
+        url: API.GetSupplierLedgerReport,
+        reqModel: {
+          pageNumber: 1,
+          pageSize: 20,
+          supplierId: null,
+          documentTypeIds: [],
+          indicatorIds: [],
+          fromDate: '',
+          toDate: ''
+        },
+        accountNameKey: 'supplierName',
+        accountNumberKey: 'accountNumber'
+      }
+    ]
+  ]);
+
   const { mutate: filterPageWith, isLoading: ledgerDataLoading } = usePost(
-    API.GetSupplierLedgerReport,
+    selectedAccountMapping.get(selectedAccountType)?.url,
     onSuccess
   );
 
   useEffect(() => {
-    const formData = {
-      ...queryParams,
-      documentTypeIds: queryParams?.documentTypeIds?.map((item) => item?.value),
-      indicatorIds: queryParams?.indicatorIds?.map((item) => item?.value)
-    };
+    if (!isEmptyObject(queryParams)) {
+      const formData = {
+        ...queryParams,
+        documentTypeIds: queryParams?.documentTypeIds?.map(
+          (item) => item?.value
+        ),
+        indicatorIds: queryParams?.indicatorIds?.map((item) => item?.value)
+      };
 
-    if (!isEmptyObject(queryParams)) filterPageWith(formData);
+      const modelMappedData = mapFormToModel(
+        formData,
+        selectedAccountMapping.get(selectedAccountType)?.reqModel
+      );
+      filterPageWith(modelMappedData);
+    }
   }, [queryParams]);
 
   const calculateTotals = (data) => {
@@ -418,13 +523,23 @@ const LedgerReportGeneralPreview = ({ params }) => {
               // ],
               [
                 {
-                  text: `Supplier No: ${queryParams?.['accountNumber'] || ''}`,
+                  text: `Account No: ${
+                    queryParams?.[
+                      selectedAccountMapping.get(selectedAccountType)
+                        ?.accountNumberKey
+                    ] || ''
+                  }`,
                   alignment: 'left',
                   colSpan: 2
                 },
                 {},
                 {
-                  text: `Supplier Name: ${queryParams?.['supplierName'] || ''}`,
+                  text: `Account Name: ${
+                    queryParams?.[
+                      selectedAccountMapping.get(selectedAccountType)
+                        ?.accountNameKey
+                    ] || ''
+                  }`,
                   alignment: 'center',
                   colSpan: 3
                 },
@@ -559,10 +674,18 @@ const LedgerReportGeneralPreview = ({ params }) => {
 
                 <tr>
                   <td className="p-2 text-start" style={{ width: '33.33%' }}>
-                    Supplier No: {queryParams?.['accountNumber']}
+                    Account No:{' '}
+                    {queryParams?.[
+                      selectedAccountMapping.get(selectedAccountType)
+                        ?.accountNumberKey
+                    ] || ''}
                   </td>
                   <td className="p-2 text-center" style={{ width: '33.33%' }}>
-                    Supplier Name: {queryParams?.['supplierName'] || ''}
+                    Account Name:{' '}
+                    {queryParams?.[
+                      selectedAccountMapping.get(selectedAccountType)
+                        ?.accountNameKey
+                    ] || ''}
                   </td>
                   <td className="p-2 text-end" style={{ width: '33.33%' }}>
                     Date Range:{' '}
@@ -606,12 +729,7 @@ const LedgerReportGeneralPreview = ({ params }) => {
         </div>
       )}
       {!!documentId && (
-        <General
-          show={show}
-          handleClose={handleClose}
-          id={documentId}
-          status={'Supplier'}
-        />
+        <General show={show} handleClose={handleClose} id={documentId} />
       )}
     </div>
   );

@@ -214,6 +214,9 @@ const GeneralFilters = ({
   const handleFormReset = () => {
     reset({ ...initialValues });
     formRef.current = getValues();
+
+    if (pathname === '/general-ledger-report')
+      onFormValueChange(postingKeyTypes.GL);
   };
 
   const convertStringToBoolean = (val) => {
@@ -287,6 +290,14 @@ const GeneralFilters = ({
       setValue('accName', data?.bankAccountName || '', { shouldDirty: true });
       setValue('accNumber', data?.number || '', { shouldDirty: true });
     }
+
+    if (field?.name === 'chartOfAccountId') {
+      setValue('chartOfAccountName', data?.name || '', { shouldDirty: true });
+      setValue('chartOfAccountNumber', data?.number || '', {
+        shouldDirty: true
+      });
+      clearErrors('chartOfAccountName');
+    }
   };
 
   // const handleSearchableMultiselectDropdown = (data, field) => {
@@ -294,8 +305,12 @@ const GeneralFilters = ({
   //   // console.log(field);
   // };
 
+  //only for path : general-ledger-report
   const handleRadioGroupChange = (data) => {
-    onFormValueChange(data);
+    if (pathname === '/general-ledger-report' && resetFormKeys?.length > 0) {
+      onFormValueChange(data);
+      resetFormKeys?.map((key) => setValue(key, []));
+    }
   };
 
   const { data: AccountDropDown } = useGET(
