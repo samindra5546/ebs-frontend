@@ -9,7 +9,7 @@ const useUrlPagination = () => {
   const page = Number.isInteger(state.page) && state.page > 0 ? state.page : 1;
   const size = Number.isInteger(state.size) && state.size > 0 ? state.size : 10;
   const searchParam =
-    typeof state.searchParam === 'string' ? state.searchParam : '';
+    typeof state.searchParam === 'string' ? state.searchParam : new URLSearchParams(location.search).get('search') || '';
 
   const updateState = (partialState) => {
     navigate(`${location.pathname}${location.search}${location.hash}`, {
@@ -61,4 +61,3 @@ const useUrlPagination = () => {
 };
 
 export default useUrlPagination;
-
