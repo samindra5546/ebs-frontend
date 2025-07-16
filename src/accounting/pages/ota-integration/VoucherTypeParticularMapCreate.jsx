@@ -35,8 +35,12 @@ import InvoiceCommonDetails from '../../components/invoice/InvoiceCommonDetails'
 import transactionPDFMaker from '../../components/pdf/transactionPDFMaker';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import useAccessPermission from '../../hooks/useAccessPermission';
 
 const VoucherTypeParticularMapCreate = () => {
+  const { hasAddPermission } = useAccessPermission();
+
   const initialInvoiceProps = {
     isReport: true,
     transNo: 'XXXX-XXXX',
@@ -55,6 +59,7 @@ const VoucherTypeParticularMapCreate = () => {
 
   // const navigate = useNavigate();
 
+  const [previewNarration, setPreviewNarration] = useState('');
   const [existingMap, setExistingMap] = useState([]);
   const [
     mappedCModuleWiseTransactionDetails,
@@ -209,8 +214,15 @@ const VoucherTypeParticularMapCreate = () => {
   ]);
 
   const transactionDataTransform = (data) => {
+    if (!Array.isArray(data)) return [];
+
+    const orderedData = orderTransactionDataWithSorting(
+      data,
+      'voucherParticularName'
+    );
+
     return (
-      data?.map((item) => {
+      orderedData?.map((item) => {
         const isDebitAmount = item?.isDebit;
         // ||item?.postingKeyName?.toLowerCase()?.includes('debit');
 
@@ -255,8 +267,9 @@ const VoucherTypeParticularMapCreate = () => {
   };
 
   useEffect(() => {
-    setExistingMap(operationVoucherTypeList?.data);
+    // setExistingMap(operationVoucherTypeList?.data);
     const temp = transactionDataTransform(operationVoucherTypeList?.data);
+    setExistingMap(temp);
     setMappedCModuleWiseTransactionDetails(temp);
   }, [operationVoucherTypeList]);
 
@@ -455,6 +468,11 @@ const VoucherTypeParticularMapCreate = () => {
 
     if (field?.name === 'operationId') {
       setValue(`voucherTypeId`, '', { shouldDirty: true });
+      setPreviewNarration('');
+    }
+
+    if (field?.name === 'voucherTypeId') {
+      setPreviewNarration(data?.name);
     }
 
     if (field?.name === 'voucherParticularId') {
@@ -741,8 +759,9 @@ const VoucherTypeParticularMapCreate = () => {
   const handleIndividualDelete = (data) => {
     setDeletableData((prev) => [...prev, ...[data]]);
     const remainingMap = existingMap?.filter((item) => item?.id !== data?.id);
-    setExistingMap(remainingMap);
+    // setExistingMap(remainingMap);
     const temp = transactionDataTransform(remainingMap);
+    setExistingMap(temp);
     setMappedCModuleWiseTransactionDetails(temp);
   };
 
@@ -820,7 +839,8 @@ const VoucherTypeParticularMapCreate = () => {
       icon: <MdDelete color="white" size={16} />,
       handler: handleIndividualDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -840,7 +860,7 @@ const VoucherTypeParticularMapCreate = () => {
   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
     ...initialInvoiceProps,
     voucherDetails: mappedCModuleWiseTransactionDetails,
-    genParticular: initialInvoiceProps.genParticularValue,
+    genParticular: previewNarration || initialInvoiceProps.genParticularValue,
     postingBy: initialInvoiceProps.postingUser,
     voucherCategory: initialInvoiceProps.voucherCategoryName
   });
@@ -953,6 +973,10 @@ const VoucherTypeParticularMapCreate = () => {
                         </div>
                         <InvoiceCommonDetails
                           {...initialInvoiceProps}
+                          genParticularValue={
+                            previewNarration ||
+                            initialInvoiceProps.genParticularValue
+                          }
                           cModuleWiseTransactionDetails={
                             mappedCModuleWiseTransactionDetails
                           }
@@ -963,157 +987,160 @@ const VoucherTypeParticularMapCreate = () => {
                 </Accordion>
               </div>
 
-              <div className="row ps-2 pe-2">
-                <h4 className="card-title">New Map</h4>
-                <Table
-                  responsive
-                  className="primary-table-bordered table-bordered">
-                  <thead className="thead-primary">
-                    <tr className="bg-primary">
-                      <th className="text-wrap">SL</th>
-                      <th className="text-wrap">Posting Key</th>
-                      <th className="text-wrap">Particular</th>
-                      <th className="text-wrap">SPGL</th>
-                      <th className="text-wrap">From Payload</th>
-                      <th className="text-wrap">Is Default</th>
-                      <th className="text-wrap">Default Value</th>
-                      <th
-                        className="text-wrap text-center"
-                        style={{ width: '40px' }}>
-                        Remove
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {fields.map((item, index) => (
-                      <React.Fragment key={item.id}>
-                        <tr>
-                          {/* ----------------- SL ----------------- */}
-                          <td>{index + 1}</td>
-
-                          {/* ----------------- Particular / Posting Key / SPGL / Default Value ----------------- */}
-                          {fieldsInsideTable.map((field, locIndex) => (
-                            <td key={locIndex}>
-                              <CommonInputFields
-                                name={`voucherParticularListDtos[${index}].${field?.name}`}
-                                nestedData
-                                errors={errors}
-                                control={control}
-                                type={field?.type}
-                                noBottomMargin
-                                {...(field?.type === 'searchableDropdown'
-                                  ? {
-                                      options:
-                                        field?.name === 'glIndicatorId'
-                                          ? watch(
-                                              `voucherParticularListDtos[${index}].spglOptions`
-                                            )
-                                          : field?.name ===
-                                              'voucherParticularId'
-                                            ? watch(
-                                                `voucherParticularListDtos[${index}].particularOptions`
-                                              )
-                                            : field?.name === 'defaultValue'
-                                              ? watch(
-                                                  `voucherParticularListDtos[${index}].defaultValueOptions`
-                                                )
-                                              : field?.options,
-                                      onChangeHandler: (data) =>
-                                        handleChange(data, field, index),
-                                      labelKey: 'name',
-                                      valueKey: 'id',
-                                      isClearable: true,
-                                      optionMaxWidth: '400px',
-                                      ...(field?.name === 'glIndicatorId'
-                                        ? {
-                                            readOnly: !watch(
-                                              `voucherParticularListDtos[${index}].isSPGL`
-                                            )
-                                          }
-                                        : {}),
-                                      ...(field?.name === 'defaultValue'
-                                        ? {
-                                            readOnly: !watch(
-                                              `voucherParticularListDtos[${index}].isUsingDefault`
-                                            )
-                                            // ||
-                                            // watch(
-                                            //   `voucherParticularListDtos[${index}].spglTypeId`
-                                            // ) === 4
-                                          }
-                                        : {})
-                                    }
-                                  : {
-                                      disabled: !watch(
-                                        `voucherParticularListDtos[${index}].postingKeyId`
-                                      ),
-                                      onChange: (fieldValue) =>
-                                        handleCheckboxField(
-                                          fieldValue,
-                                          field?.name,
-                                          index
-                                        ),
-                                      text:
-                                        field?.name === 'isUsingDefault'
-                                          ? watch(
-                                              `voucherParticularListDtos[${index}].isUsingDefault`
-                                            )
-                                            ? 'Yes'
-                                            : 'No'
-                                          : watch(
-                                                `voucherParticularListDtos[${index}].isReceivedFromPayload`
-                                              )
-                                            ? 'Yes'
-                                            : 'No'
-                                    })}
-                              />
-                            </td>
-                          ))}
-
-                          {/* ----------------- Remove Button ----------------- */}
-                          <td className="d-flex justify-content-center">
-                            <Button
-                              onClick={() => remove(index)}
-                              style={{
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                display: 'flex'
-                              }}
-                              variant="none"
-                              // disabled={fields.length < 2}
-                            >
-                              <MdRemoveCircle
-                                style={{
-                                  fontSize: '30px',
-                                  color: 'red'
-                                  // color: fields.length < 2 ? 'gray' : 'red'
-                                }}
-                              />
-                            </Button>
-                          </td>
+              {hasAddPermission && (
+                <>
+                  <div className="row ps-2 pe-2">
+                    <h4 className="card-title">New Map</h4>
+                    <Table
+                      responsive
+                      className="primary-table-bordered table-bordered">
+                      <thead className="thead-primary">
+                        <tr className="bg-primary">
+                          <th className="text-wrap">SL</th>
+                          <th className="text-wrap">Posting Key</th>
+                          <th className="text-wrap">Particular</th>
+                          <th className="text-wrap">SPGL</th>
+                          <th className="text-wrap">From Payload</th>
+                          <th className="text-wrap">Is Default</th>
+                          <th className="text-wrap">Default Value</th>
+                          <th
+                            className="text-wrap text-center"
+                            style={{ width: '40px' }}>
+                            Remove
+                          </th>
                         </tr>
+                      </thead>
+                      <tbody>
+                        {fields.map((item, index) => (
+                          <React.Fragment key={item.id}>
+                            <tr>
+                              {/* ----------------- SL ----------------- */}
+                              <td>{index + 1}</td>
 
-                        {/* -------- Error Row (only appears if there is an error for this row) -------- */}
-                        {errors?.voucherParticularListDtos?.[index]?.root && (
-                          <tr>
-                            <td colSpan={8}>
-                              <p className="text-danger m-0 ps-2">
-                                {
-                                  errors.voucherParticularListDtos[index].root
-                                    .message
-                                }
-                              </p>
-                            </td>
-                          </tr>
-                        )}
-                      </React.Fragment>
-                    ))}
-                  </tbody>
-                </Table>
+                              {/* ----------------- Particular / Posting Key / SPGL / Default Value ----------------- */}
+                              {fieldsInsideTable.map((field, locIndex) => (
+                                <td key={locIndex}>
+                                  <CommonInputFields
+                                    name={`voucherParticularListDtos[${index}].${field?.name}`}
+                                    nestedData
+                                    errors={errors}
+                                    control={control}
+                                    type={field?.type}
+                                    noBottomMargin
+                                    {...(field?.type === 'searchableDropdown'
+                                      ? {
+                                          options:
+                                            field?.name === 'glIndicatorId'
+                                              ? watch(
+                                                  `voucherParticularListDtos[${index}].spglOptions`
+                                                )
+                                              : field?.name ===
+                                                  'voucherParticularId'
+                                                ? watch(
+                                                    `voucherParticularListDtos[${index}].particularOptions`
+                                                  )
+                                                : field?.name === 'defaultValue'
+                                                  ? watch(
+                                                      `voucherParticularListDtos[${index}].defaultValueOptions`
+                                                    )
+                                                  : field?.options,
+                                          onChangeHandler: (data) =>
+                                            handleChange(data, field, index),
+                                          labelKey: 'name',
+                                          valueKey: 'id',
+                                          isClearable: true,
+                                          optionMaxWidth: '400px',
+                                          ...(field?.name === 'glIndicatorId'
+                                            ? {
+                                                readOnly: !watch(
+                                                  `voucherParticularListDtos[${index}].isSPGL`
+                                                )
+                                              }
+                                            : {}),
+                                          ...(field?.name === 'defaultValue'
+                                            ? {
+                                                readOnly: !watch(
+                                                  `voucherParticularListDtos[${index}].isUsingDefault`
+                                                )
+                                                // ||
+                                                // watch(
+                                                //   `voucherParticularListDtos[${index}].spglTypeId`
+                                                // ) === 4
+                                              }
+                                            : {})
+                                        }
+                                      : {
+                                          disabled: !watch(
+                                            `voucherParticularListDtos[${index}].postingKeyId`
+                                          ),
+                                          onChange: (fieldValue) =>
+                                            handleCheckboxField(
+                                              fieldValue,
+                                              field?.name,
+                                              index
+                                            ),
+                                          text:
+                                            field?.name === 'isUsingDefault'
+                                              ? watch(
+                                                  `voucherParticularListDtos[${index}].isUsingDefault`
+                                                )
+                                                ? 'Yes'
+                                                : 'No'
+                                              : watch(
+                                                    `voucherParticularListDtos[${index}].isReceivedFromPayload`
+                                                  )
+                                                ? 'Yes'
+                                                : 'No'
+                                        })}
+                                  />
+                                </td>
+                              ))}
 
-                {/* ----------------- Add Button ----------------- */}
-                <div className="row mt-2">
-                  {/* {errors.voucherParticularListDtos?.map(
+                              {/* ----------------- Remove Button ----------------- */}
+                              <td className="d-flex justify-content-center">
+                                <Button
+                                  onClick={() => remove(index)}
+                                  style={{
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    display: 'flex'
+                                  }}
+                                  variant="none"
+                                  // disabled={fields.length < 2}
+                                >
+                                  <MdRemoveCircle
+                                    style={{
+                                      fontSize: '30px',
+                                      color: 'red'
+                                      // color: fields.length < 2 ? 'gray' : 'red'
+                                    }}
+                                  />
+                                </Button>
+                              </td>
+                            </tr>
+
+                            {/* -------- Error Row (only appears if there is an error for this row) -------- */}
+                            {errors?.voucherParticularListDtos?.[index]
+                              ?.root && (
+                              <tr>
+                                <td colSpan={8}>
+                                  <p className="text-danger m-0 ps-2">
+                                    {
+                                      errors.voucherParticularListDtos[index]
+                                        .root.message
+                                    }
+                                  </p>
+                                </td>
+                              </tr>
+                            )}
+                          </React.Fragment>
+                        ))}
+                      </tbody>
+                    </Table>
+
+                    {/* ----------------- Add Button ----------------- */}
+                    <div className="row mt-2">
+                      {/* {errors.voucherParticularListDtos?.map(
                     (error, index) =>
                       error?.root && (
                         <p key={index} className="text-danger m-0">
@@ -1121,53 +1148,81 @@ const VoucherTypeParticularMapCreate = () => {
                         </p>
                       )
                   )} */}
-                  <div className="d-flex justify-content-end">
-                    <Button
-                      type="button"
-                      style={{
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        display: 'flex',
-                        border: '1px solid green'
-                      }}
-                      variant="none"
-                      onClick={handleNewRow}>
-                      <MdAddCircle
-                        style={{
-                          width: '30px',
-                          height: '30px',
-                          color: 'green'
-                        }}
-                      />
-                    </Button>
+                      <div className="d-flex justify-content-end">
+                        <Button
+                          type="button"
+                          style={{
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            display: 'flex',
+                            border: '1px solid green'
+                          }}
+                          variant="none"
+                          onClick={handleNewRow}>
+                          <MdAddCircle
+                            style={{
+                              width: '30px',
+                              height: '30px',
+                              color: 'green'
+                            }}
+                          />
+                        </Button>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
 
-              <div className="row">
-                <div className="d-flex justify-content-center gap-3 mt-4">
-                  <button
-                    type="reset"
-                    className="btn btn-danger"
-                    onClick={fnClear}
-                    disabled={isLoading || !isDirty}>
-                    Reset
-                  </button>
+                  <div className="row">
+                    <div className="d-flex justify-content-center gap-3 mt-4">
+                      <button
+                        type="reset"
+                        className="btn btn-danger"
+                        onClick={fnClear}
+                        disabled={isLoading || !isDirty}>
+                        Reset
+                      </button>
 
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    disabled={isLoading || !isDirty}>
-                    Save
-                  </button>
-                </div>
-              </div>
+                      <button
+                        type="submit"
+                        className="btn btn-primary"
+                        disabled={isLoading || !isDirty}>
+                        Save
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
             </>
           </form>
         </div>
       </div>
     </>
   );
+};
+
+export const orderTransactionDataWithSorting = (
+  data = [],
+  sortBy = 'accountParticular'
+) => {
+  if (!Array.isArray(data)) return [];
+
+  const debitItems = [];
+  const creditItems = [];
+  for (const item of data) {
+    if (item?.isDebit) {
+      debitItems.push(item);
+    } else {
+      creditItems.push(item);
+    }
+  }
+
+  const sortByVoucherCode = (a, b) =>
+    (a?.[sortBy] || '')?.localeCompare(b?.[sortBy] || '');
+
+  const orderedDebitItems = debitItems?.sort(sortByVoucherCode);
+  const orderedCreditItems = creditItems?.sort(sortByVoucherCode);
+
+  const orderedData = [...orderedDebitItems, ...orderedCreditItems];
+  return orderedData;
 };
 
 export default VoucherTypeParticularMapCreate;

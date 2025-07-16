@@ -27,13 +27,16 @@ import amountFormatter from '../../utils/other-text';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { ReportType } from '../../utils/constants';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
+import { FORM_TEXTS } from '../../utils/formText';
 
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
+import { getFormattedFileName } from '../../utils/commonFunc';
 
 const BalanceSheet = () => {
   const { REPORT_TITLE_TXT, BAL_SHEET_TXT } = BREADCRUMB_TEXT.report;
+  const { CLEAR, GEN_REP } = FORM_TEXTS;
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -386,7 +389,7 @@ const BalanceSheet = () => {
 
     pdfMake
       .createPdf(docDef, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   const reportHeader = `Statement of Financial Position As on to ${getDateRange()?.currentYearDateRange}`;
@@ -521,7 +524,7 @@ const BalanceSheet = () => {
                             onClick={handleReset}
                             // disabled={!isDirty}
                           >
-                            Reset
+                            {CLEAR}
                           </button>
 
                           <button
@@ -529,7 +532,7 @@ const BalanceSheet = () => {
                             className="btn btn-primary px-3"
                             // disabled={!isDirty}
                           >
-                            Filter
+                            {GEN_REP}
                           </button>
                         </div>
                       </div>

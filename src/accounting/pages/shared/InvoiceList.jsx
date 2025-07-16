@@ -42,6 +42,8 @@ import {
   supplier_invoice_list__path,
   supplier_journal_create__path,
   voucher_entry_route__path,
+  general_entry_path,
+  general_list_path,
   voucher_list_route__path
 } from '../../utilities/pathName';
 import {
@@ -54,11 +56,73 @@ import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
 
+const {
+  glModule: { CONFIG_TITLE_TXT },
+  accPayable: { TITLE_TEXT, SUPPLIER_TITLE_TEXT },
+  accReceivable: { TITLE_TEXT: CUSTOMER_TITLE, CUSTOMER_TITLE_TEXT },
+  chequeManagement: { MOTHER_MENU },
+  voucher: { VOUCHER_TITLE_TXT, VOUCHER_LIST }
+} = BREADCRUMB_TEXT;
+const JOURNAL = 'Journal';
+const INVOICE_LIST = 'Invoice List';
+const PAY_LIST = 'Payment List';
+
+const postingKeyConfig = {
+  [supplier_invoice_list__path]: {
+    type: postingKeyTypes?.Vendor,
+    createPath: supplier_journal_create__path,
+    excelFileName: `${SUPPLIER_TITLE_TEXT} ${INVOICE_LIST}`,
+    parentMenu: TITLE_TEXT,
+    activeMenu: `${SUPPLIER_TITLE_TEXT} ${INVOICE_LIST}`
+  },
+  [customer_invoice_list__path]: {
+    type: postingKeyTypes?.Customer,
+    createPath: customer_journal_create__path,
+    excelFileName: `${CUSTOMER_TITLE_TEXT} ${INVOICE_LIST}`,
+    parentMenu: CUSTOMER_TITLE,
+    activeMenu: `${CUSTOMER_TITLE_TEXT} ${INVOICE_LIST}`
+  },
+  [bank_payment_list__path]: {
+    type: postingKeyTypes?.Bank,
+    createPath: bank_payment_create__path,
+    excelFileName: `${MOTHER_MENU} ${PAY_LIST}`,
+    parentMenu: MOTHER_MENU,
+    activeMenu: `${MOTHER_MENU} ${PAY_LIST}`
+  },
+  [journal_invoice_list__path]: {
+    type: postingKeyTypes?.GL,
+    createPath: gl_journal_create__path,
+    excelFileName: `${JOURNAL} ${INVOICE_LIST}`,
+    parentMenu: CONFIG_TITLE_TXT,
+    activeMenu: `${JOURNAL} ${INVOICE_LIST}`
+  },
+  [voucher_list_route__path]: {
+    type: null,
+    createPath: voucher_entry_route__path,
+    excelFileName: `${VOUCHER_LIST}`,
+    parentMenu: VOUCHER_TITLE_TXT,
+    activeMenu: VOUCHER_LIST
+  },
+  [general_list_path]: {
+    type: null,
+    createPath: general_entry_path,
+    excelFileName: `${VOUCHER_LIST}`,
+    parentMenu: VOUCHER_TITLE_TXT,
+    activeMenu: VOUCHER_LIST
+  }
+};
+
 export default function InvoiceList() {
+  const {
+    accReceivable: { TITLE_TEXT: CUST_MODULE },
+    accPayable: { TITLE_TEXT: SUP_MODULE }
+  } = BREADCRUMB_TEXT;
+
   const postingKeyCategoryTypesMap = new Map([
     [supplier_invoice_list__path, postingKeyTypes?.Vendor],
     [customer_invoice_list__path, postingKeyTypes?.Customer],
@@ -77,11 +141,11 @@ export default function InvoiceList() {
   const parentNActiveMenuTitleMap = new Map([
     [
       supplier_invoice_list__path,
-      { parentMenu: 'Account Payable', activeMenu: 'Supplier Invoice List' }
+      { parentMenu: SUP_MODULE, activeMenu: 'Supplier Invoice List' }
     ],
     [
       customer_invoice_list__path,
-      { parentMenu: 'Account Receivable', activeMenu: 'Customer Invoice List' }
+      { parentMenu: CUST_MODULE, activeMenu: 'Customer Invoice List' }
     ],
     [
       bank_payment_list__path,
@@ -107,9 +171,7 @@ export default function InvoiceList() {
   const location = useLocation();
   const { pathname } = location || {};
 
-  const currentPostingKeyCategoryId = postingKeyCategoryTypesMap?.get(pathname);
-  const { parentMenu, activeMenu } =
-    parentNActiveMenuTitleMap?.get(pathname) || {};
+  const currentPostingKeyCategoryId = postingKeyConfig[pathname]?.type;
 
   const stringListRemover = (input) => {
     return input
@@ -386,9 +448,8 @@ export default function InvoiceList() {
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
   const fileName = () => {
-    const baseFileNameArray = postingKeyWiseExcelFileNameMap
-      ?.get(currentPostingKeyCategoryId)
-      ?.split(' ');
+    const baseFileNameArray =
+      postingKeyConfig[pathname]?.excelFileName?.split(' ');
 
     baseFileNameArray?.splice(
       1,
@@ -454,10 +515,7 @@ export default function InvoiceList() {
   };
 
   function handleAddBtn() {
-    navigate(
-      postingKeyInvoiceCreateMap?.get(currentPostingKeyCategoryId) ||
-        voucher_entry_route__path
-    );
+    navigate(postingKeyConfig[pathname]?.createPath);
   }
 
   // get and show view info
@@ -509,12 +567,12 @@ export default function InvoiceList() {
   }
 
   function editHandler(item) {
-    const path = postingKeyInvoiceCreateMap.get(currentPostingKeyCategoryId);
+    const path = postingKeyConfig[pathname]?.createPath;
     // return navigate(`${path}/${item?.id}`);
     // return;
     // navigate()
     if (key === unPostedTab) {
-      navigate(`${path || voucher_entry_route__path}/${item?.id}`, {
+      navigate(`${path}/${item?.id}`, {
         state: { id: item?.id, name: key }
       });
     } else {
@@ -737,13 +795,16 @@ export default function InvoiceList() {
 
   return (
     <Fragment>
-      <PageTitle activeMenu={activeMenu} motherMenu={parentMenu} />
+      <PageTitle
+        activeMenu={postingKeyConfig[pathname]?.activeMenu}
+        motherMenu={postingKeyConfig[pathname]?.parentMenu}
+      />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={activeMenu}
+              title={postingKeyConfig[pathname]?.activeMenu}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               handleExport={handleExport}
@@ -852,7 +913,8 @@ export default function InvoiceList() {
               className={'modal-width-2xl'}>
               <Modal.Header closeButton>
                 <Modal.Title>
-                  {stringListRemover(activeMenu)} Details
+                  {stringListRemover(postingKeyConfig[pathname]?.activeMenu)}{' '}
+                  Details
                 </Modal.Title>
               </Modal.Header>
 

@@ -12,6 +12,7 @@ import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import GeneralFilters from '../FilterComponents/GeneralFilters';
 import BankLedgerReportPreview from './BankLedgerReportPreview';
 import { isEmptyObject } from '../../../utils/commonFunc';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const {
   report: { BANK_LEDGER_TXT, BANK_LEDGER_FILTER_TXT, BANK_LEDGER_PREVIEW_TXT },
@@ -19,6 +20,15 @@ const {
 } = BREADCRUMB_TEXT;
 
 const BankLedgerReport = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const filteringParams = location.state?.filteringParams;
+  const hostFilterParams = location.state?.hostFilterParams;
+  const goBackRoute = location.state?.goBackRoute || null;
+  const summaryPageFilter = location.state?.summaryPageFilter;
+  const trialBalanceReportPageFilter =
+    location.state?.trialBalanceReportPageFilter;
+
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -29,6 +39,20 @@ const BankLedgerReport = () => {
       setIsAccordion1Open(true);
     }
   }, [params]);
+
+  useEffect(() => {
+    if (!isEmptyObject(filteringParams)) {
+      const transformedFilteringParams = {
+        ...filteringParams,
+        documentTypeIds: documentTypesList,
+        indicatorIds: TransactionTypeDropDown?.filter(
+          (item) => filteringParams?.indicatorIds?.includes(item?.value)
+          // item?.value === filteringParams?.indicatorIds[0]
+        )
+      };
+      setParams(transformedFilteringParams);
+    }
+  }, [filteringParams]);
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -109,6 +133,17 @@ const BankLedgerReport = () => {
         activeMenu={BANK_LEDGER_TXT}
         motherMenu={MOTHER_MENU}
         pageContent={BANK_LEDGER_TXT}
+        {...(!isEmptyObject(hostFilterParams) && {
+          isBack: !!goBackRoute,
+          isBackCallback: () =>
+            navigate(goBackRoute, {
+              state: {
+                hostFilterParams,
+                summaryPageFilter,
+                trialBalanceReportPageFilter
+              }
+            })
+        })}
       />
 
       <div className="row">
@@ -123,6 +158,9 @@ const BankLedgerReport = () => {
                   <GeneralFilters
                     sections={filterSection}
                     setFields={setParams}
+                    filteringParams={
+                      documentTypesList?.length > 0 ? filteringParams : {}
+                    }
                   />
                 </AccordionBody>
               </AccordionItem>

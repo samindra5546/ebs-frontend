@@ -1,0 +1,53 @@
+import { useLocation, useNavigate } from 'react-router-dom';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import { postingKeyTypes } from '../../../utils/constants';
+
+import GeneralReportDetails from './GeneralReportDetails';
+
+const SupplierWiseSummaryReport = () => {
+  const {
+    report: { SUP_SUM_REP },
+    accPayable: { TITLE_TEXT }
+  } = BREADCRUMB_TEXT;
+
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const filteringData = location.state?.filtering;
+  const financialReportPageFilter = location.state?.financialReportPageFilter;
+  const summaryPageFilter = location.state?.summaryPageFilter;
+  const trialBalanceReportPageFilter =
+    location.state?.trialBalanceReportPageFilter;
+
+  return (
+    <>
+      <PageTitle
+        activeMenu={SUP_SUM_REP}
+        motherMenu={TITLE_TEXT}
+        pageContent={SUP_SUM_REP}
+        {...(summaryPageFilter
+          ? {
+              isBackCallback: () =>
+                navigate('/ledger-report-summary', {
+                  state: {
+                    summaryPageFilter,
+                    financialReportPageFilter,
+                    trialBalanceReportPageFilter
+                  }
+                })
+            }
+          : {})}
+      />
+
+      <GeneralReportDetails
+        titleText={SUP_SUM_REP}
+        postingKeyType={postingKeyTypes.Vendor}
+        filtering={filteringData}
+      />
+    </>
+  );
+};
+
+export default SupplierWiseSummaryReport;
+

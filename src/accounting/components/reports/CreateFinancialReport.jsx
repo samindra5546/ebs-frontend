@@ -13,7 +13,7 @@ import CommonInputFields from '../common/CommonInputFields';
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 import AccDatePickerController from '../common/AccDatePickerController';
 
-const { CLEAR, PREVIEW } = FORM_TEXTS;
+const { CLEAR, GEN_REP } = FORM_TEXTS;
 
 const CreateFinancialReport = ({
   BSfields = [],
@@ -98,6 +98,16 @@ const CreateFinancialReport = ({
       notifyError('Current year as on date is required');
       return;
     }
+
+    if (
+      preparedData?.reportType === 'IS' &&
+      new Date(preparedData?.currentFromDate) >
+        new Date(preparedData?.currentToDate)
+    ) {
+      notifyError('"From Date" is greater than "To Date"');
+      return;
+    }
+
     if (
       preparedData?.reportType === 'IS' &&
       (!preparedData?.currentToDate || !preparedData?.currentFromDate)
@@ -288,7 +298,7 @@ const CreateFinancialReport = ({
                 variant="primary"
                 className="mt-2"
                 disabled={!isDirtyBS}>
-                {PREVIEW}
+                {GEN_REP}
               </Button>
             </div>
           </form>
@@ -386,7 +396,7 @@ const CreateFinancialReport = ({
                   variant="primary"
                   className="mt-2"
                   disabled={!isDirtyIS}>
-                  {PREVIEW}
+                  {GEN_REP}
                 </Button>
               </div>
             </form>
@@ -398,3 +408,4 @@ const CreateFinancialReport = ({
 };
 
 export default CreateFinancialReport;
+

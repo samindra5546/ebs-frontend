@@ -29,6 +29,10 @@ const CustomerLedgerReport = () => {
   const location = useLocation();
   const filteringParams = location.state?.filteringParams;
   const hostFilterParams = location.state?.hostFilterParams;
+  const goBackRoute = location.state?.goBackRoute || null;
+  const summaryPageFilter = location.state?.summaryPageFilter;
+  const trialBalanceReportPageFilter =
+    location.state?.trialBalanceReportPageFilter;
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -45,7 +49,7 @@ const CustomerLedgerReport = () => {
   }));
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}`
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}&purpose=1&statementType=2`
   );
   const TransactionTypeDropDown = spglDropDown?.data?.map((item) => ({
     label: `${item?.name} (${item?.indicator})`,
@@ -80,7 +84,7 @@ const CustomerLedgerReport = () => {
           // isClearable: true,
         },
         {
-          label: 'Transaction Type',
+          label: 'GL Indicator',
           name: 'indicatorIds',
           type: 'searchableMultiselectDropdown',
           options: TransactionTypeDropDown,
@@ -175,6 +179,11 @@ const CustomerLedgerReport = () => {
     }
   }, [filteringParams]);
 
+  const areDropdownOptionsReady =
+    documentTypesList?.length > 0 &&
+    TransactionTypeDropDown?.length > 0 &&
+    allCustomersList?.length > 0;
+
   return (
     <div>
       <PageTitle
@@ -182,11 +191,13 @@ const CustomerLedgerReport = () => {
         motherMenu={TITLE_TEXT}
         pageContent={CUST_LEDGER_TXT}
         {...(!isEmptyObject(hostFilterParams) && {
-          isBack: true,
+          isBack: !!goBackRoute,
           isBackCallback: () =>
-            navigate('/customer-wise-balance', {
+            navigate(goBackRoute, {
               state: {
-                hostFilterParams
+                hostFilterParams,
+                summaryPageFilter,
+                trialBalanceReportPageFilter
               }
             })
         })}
@@ -204,7 +215,9 @@ const CustomerLedgerReport = () => {
                   <GeneralFilters
                     sections={filterSection}
                     setFields={setParams}
-                    filteringParams={filteringParams}
+                    filteringParams={
+                      areDropdownOptionsReady ? filteringParams : {}
+                    }
                   />
                 </AccordionBody>
               </AccordionItem>

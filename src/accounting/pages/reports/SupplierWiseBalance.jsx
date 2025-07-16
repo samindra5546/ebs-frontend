@@ -12,9 +12,8 @@ import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import CommonTable from '../../components/common/CommonTable';
-import amountFormatter from '../../utils/other-text';
 import GeneralFilters from './FilterComponents/GeneralFilters';
-import { isEmptyObject } from '../../utils/commonFunc';
+import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
 import formatDate from '../../utils/formatDate';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CommonTooltip from '../../components/common/CommonTooltip';
@@ -25,13 +24,17 @@ import { dateFormatter } from '../../../utilities/dateFormatter';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import formatTransaction from './transactionHelper';
+import amountFormatter from '../../utils/other-text';
 
 const SupplierWiseBalance = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const hostFilterParams = location.state?.hostFilterParams;
 
-  const { REPORT_TITLE_TXT, SUPPLIER_BAL_TXT } = BREADCRUMB_TEXT.report;
+  const {
+    report: { SUPPLIER_BAL_TXT },
+    accPayable: { TITLE_TEXT }
+  } = BREADCRUMB_TEXT;
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -56,7 +59,7 @@ const SupplierWiseBalance = () => {
     totalPages: 1
   });
 
-  const titleText = 'Suppler Wise Balance';
+  const titleText = 'Suppler Wise Activity';
 
   const handleAccordion0Toggle = () => {
     if (dataLoading) return;
@@ -79,7 +82,7 @@ const SupplierWiseBalance = () => {
   }, [SuppliersList]);
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Vendor}`
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Vendor}&purpose=1`
   );
   const TransactionTypeDropDown = useMemo(() => {
     return (
@@ -101,7 +104,7 @@ const SupplierWiseBalance = () => {
         {
           type: 'searchableMultiselectDropdown',
           name: 'indicatorIds',
-          label: 'Transaction Type',
+          label: 'GL Indicator',
           required: true,
           options: TransactionTypeDropDown,
           floatingLabel: true
@@ -138,6 +141,21 @@ const SupplierWiseBalance = () => {
           floatingLabel: true
         }
       ]
+    },
+    {
+      id: 4,
+      name: 'generalInfo4',
+      title: 'General Selection',
+      showLegend: false,
+      fields: [
+        {
+          type: 'checkbox',
+          name: 'isIgnoreZero',
+          text: 'Ignore Zero Balance'
+          // required: true,
+          // floatingLabel: true
+        }
+      ]
     }
   ];
 
@@ -166,7 +184,8 @@ const SupplierWiseBalance = () => {
     navigate('/supplier-ledger', {
       state: {
         filteringParams: formData,
-        hostFilterParams: params
+        hostFilterParams: params,
+        goBackRoute: location.pathname
       }
     });
 
@@ -189,8 +208,10 @@ const SupplierWiseBalance = () => {
   //   );
   // };
 
-  const HoverButton = ({ value, row, item }) => {
-    return value !== '-' ? (
+  const HoverButton = ({ value, row, item, isBS }) => {
+    if (value === '-') return <span>{value}</span>;
+
+    return isBS ? (
       <button
         className="border-0 bg-transparent p-0"
         style={{
@@ -238,28 +259,41 @@ const SupplierWiseBalance = () => {
           item?.indicator?.toLowerCase()?.startsWith('total')
       ) || [];
 
+    // const getKeyForIndicator = (item) =>
+    //   item?.glIndicatorId > 0
+    //     ? item?.isSpGl
+    //       ? `${item?.indicator}Balance`
+    //       : 'balance'
+    //     : 'totalBalance';
+
     const getKeyForIndicator = (item) =>
-      item?.glIndicatorId > 0
-        ? item?.isSpGl
-          ? `${item?.indicator}Balance`
-          : 'balance'
-        : 'totalBalance';
+      item?.glIndicatorId > 0 ? `${item?.indicator}Balance` : 'totalBalance';
 
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
     const createColumn = (item) => ({
+      // label:
+      //   item?.glIndicatorId > 0
+      //     ? item?.isSpGl
+      //       ? getLabelByCode(item?.indicator)
+      //       : 'Balance'
+      //     : 'Total',
       label:
         item?.glIndicatorId > 0
-          ? item?.isSpGl
-            ? getLabelByCode(item?.indicator)
-            : 'Balance'
-          : 'Total',
+          ? getLabelByCode(item?.indicator)
+          : 'Total Receivable',
       key: getKeyForIndicator(item),
       value: item?.balance,
       className: 'text-end',
-      render: (value, row) => (
-        <HoverButton value={value} row={row} item={item} />
-      )
+      render: (value, row) => {
+        const isBS =
+          row?.indicatorWiseBalances?.filter(
+            (rowItem) =>
+              parseInt(rowItem?.glIndicatorId) === parseInt(item?.glIndicatorId)
+          )[0]?.statementType === 'BS';
+
+        return <HoverButton value={value} row={row} item={item} isBS={isBS} />;
+      }
     });
 
     const sortedDynamicColumns = filteredGrandTotal
@@ -282,7 +316,7 @@ const SupplierWiseBalance = () => {
           key === 'balance'
             ? 'Balance'
             : key === 'totalBalance'
-              ? 'Total'
+              ? 'Total Payable'
               : `SPGL ${key.replace('Balance', '')} Balance`,
         key,
         value: pageWiseMap.get(key) || '',
@@ -329,8 +363,11 @@ const SupplierWiseBalance = () => {
     if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
       return '-';
     }
-    const formattedAmount = formatTransaction(2, amount);
-    return formattedAmount?.amount;
+    // const formattedAmount = formatTransaction(2, amount);
+    // return formattedAmount?.amount;
+
+    const formattedAmount = amountFormatter(Math.abs(amount));
+    return formattedAmount;
   };
 
   useEffect(() => {
@@ -342,12 +379,18 @@ const SupplierWiseBalance = () => {
   }, [hostFilterParams]);
 
   const setQuery = (searchParam) => {
-    const { tillDate = '', accountIds = [], indicatorIds = [] } = searchParam;
+    const {
+      tillDate = '',
+      accountIds = [],
+      indicatorIds = [],
+      isIgnoreZero = true
+    } = searchParam;
 
     const formData = {
       toDate: formatDate(tillDate),
       accountIds: accountIds?.map((item) => item.value),
       indicatorIds: indicatorIds?.map((item) => item.value),
+      isIgnoreZero,
       pageSize: 20,
       pageNumber: 1
     };
@@ -430,7 +473,7 @@ const SupplierWiseBalance = () => {
       alignment: 'center',
       // alignment: /^.*balance.*$/i.test(item?.label) ? 'right' : 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14a5ab',
       border: [false, false, false, false]
     }));
 
@@ -460,7 +503,7 @@ const SupplierWiseBalance = () => {
             body: [
               [
                 {
-                  text: 'Supplier Wise Balance Report',
+                  text: `${titleText} Report`,
                   colSpan: 3,
                   alignment: 'center',
                   style: 'header'
@@ -514,14 +557,14 @@ const SupplierWiseBalance = () => {
   const printPDF = (content, fileName) => {
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   return (
     <>
       <PageTitle
         activeMenu={SUPPLIER_BAL_TXT}
-        motherMenu={REPORT_TITLE_TXT}
+        motherMenu={TITLE_TEXT}
         pageContent={SUPPLIER_BAL_TXT}
       />
       <div className="row">
@@ -557,15 +600,6 @@ const SupplierWiseBalance = () => {
                 </AccordionHeader>
                 <AccordionBody>
                   <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
-                    {/* <CommonTooltip text={'Excel'}>
-                      <button
-                        onClick={handleExport}
-                        className={`btn btn-info shadow sharp me-1`}
-                        disabled={excelLoading}>
-                        <SiMicrosoftexcel className="fs-3" />
-                      </button>
-                    </CommonTooltip> */}
-
                     {!isEmptyObject(params) && (
                       <CommonTooltip text={'PDF'}>
                         <button
@@ -576,19 +610,6 @@ const SupplierWiseBalance = () => {
                         </button>
                       </CommonTooltip>
                     )}
-
-                    {/* 
-                    <select
-                      className="form-select"
-                      style={{ maxWidth: '230px' }}
-                      id="is-all-content-in-single-page"
-                      name="is-all-content-in-single-page"
-                      onChange={(e) => setShowInSinglePage(e?.target?.value)}
-                      value={showInSinglePage}
-                      disabled={!data?.data?.length > 0}>
-                      <option value={'yes'}>One report per page</option>
-                      <option value={'no'}>Multiple report per page</option>
-                    </select> */}
                   </div>
 
                   <div className="card">

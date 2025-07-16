@@ -27,13 +27,16 @@ import amountFormatter from '../../utils/other-text';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { ReportType } from '../../utils/constants';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
+import { FORM_TEXTS } from '../../utils/formText';
 
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
+import { getFormattedFileName } from '../../utils/commonFunc';
 
 const IncomeStatement = () => {
   const { REPORT_TITLE_TXT, INCOME_STMT_TXT } = BREADCRUMB_TEXT.report;
+  const { CLEAR, GEN_REP } = FORM_TEXTS;
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -123,6 +126,11 @@ const IncomeStatement = () => {
           toDate: yup.string().trim().required('To Date is required')
         })
         .required()
+        .test(
+          'dateValidation',
+          '"From Date" is greater than "To Date"',
+          (values) => !(new Date(values.fromDate) > new Date(values.toDate))
+        )
     ),
     defaultValues: {
       reportType: ReportType.Income,
@@ -133,33 +141,33 @@ const IncomeStatement = () => {
     }
   });
 
-  const fromDate = watch('fromDate');
-  const toDate = watch('toDate');
+  // const fromDate = watch('fromDate');
+  // const toDate = watch('toDate');
 
-  const handleDatePickerChange = (date, name) => {
-    setValue(name, date, { shouldDirty: true });
-    // setValue(name, formatDate(date), { shouldDirty: true });
-  };
+  // const handleDatePickerChange = (date, name) => {
+  //   setValue(name, date, { shouldDirty: true });
+  //   // setValue(name, formatDate(date), { shouldDirty: true });
+  // };
 
-  const handleDateChange = useCallback(() => {
-    if (new Date(fromDate) > new Date(toDate)) {
-      setValue('toDate', fromDate, { shouldDirty: true });
-    }
-  }, [fromDate, toDate, setValue]);
+  // const handleDateChange = useCallback(() => {
+  //   if (new Date(fromDate) > new Date(toDate)) {
+  //     setValue('toDate', fromDate, { shouldDirty: true });
+  //   }
+  // }, [fromDate, toDate, setValue]);
 
-  useEffect(() => {
-    handleDateChange();
-  }, [fromDate, handleDateChange]);
+  // useEffect(() => {
+  //   handleDateChange();
+  // }, [fromDate, handleDateChange]);
 
   useEffect(() => {
     setReportData(data?.data);
   }, [data]);
 
-  useEffect(() => {
-    if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
-      setValue('toDate', watch('fromDate'), { shouldDirty: true });
-    }
-  }, [watch('fromDate')]);
+  // useEffect(() => {
+  //   if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
+  //     setValue('toDate', watch('fromDate'), { shouldDirty: true });
+  //   }
+  // }, [watch('fromDate')]);
 
   useEffect(() => {
     if (Object.keys(searchParam)?.length > 0) {
@@ -379,7 +387,7 @@ const IncomeStatement = () => {
 
     pdfMake
       .createPdf(docDef, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   const reportHeader = `Statement of Profit or Loss and Other Comprehensive Income for the period ended ${getDateRange()?.currentYearDateRange}`;
@@ -490,13 +498,13 @@ const IncomeStatement = () => {
                                       isClearable: true
                                     })}
                                     {...(field?.type === 'datePicker' && {
-                                      canEdit: true,
-                                      min:
-                                        field?.name === 'toDate'
-                                          ? new Date(fromDate)
-                                          : '',
-                                      onDateSelect: (e) =>
-                                        handleDatePickerChange(e, field?.name)
+                                      canEdit: true
+                                      // min:
+                                      //   field?.name === 'toDate'
+                                      //     ? new Date(fromDate)
+                                      //     : '',
+                                      // onDateSelect: (e) =>
+                                      //   handleDatePickerChange(e, field?.name)
                                     })}
                                   />
                                 ))}
@@ -504,6 +512,12 @@ const IncomeStatement = () => {
                           </Col>
                         ))}
                       </Row>
+
+                      {errors?.['']?.message && (
+                        <p className="text-danger m-0 ps-2 text-center">
+                          {errors?.['']?.message}
+                        </p>
+                      )}
 
                       {/* action button  */}
                       <div className="col-xl-12 form-group mb-3">
@@ -514,7 +528,7 @@ const IncomeStatement = () => {
                             onClick={handleReset}
                             // disabled={!isDirty}
                           >
-                            Reset
+                            {CLEAR}
                           </button>
 
                           <button
@@ -522,7 +536,7 @@ const IncomeStatement = () => {
                             className="btn btn-primary px-3"
                             // disabled={!isDirty}
                           >
-                            Filter
+                            {GEN_REP}
                           </button>
                         </div>
                       </div>
