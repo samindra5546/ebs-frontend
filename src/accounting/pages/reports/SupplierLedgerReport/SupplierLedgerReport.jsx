@@ -175,6 +175,11 @@ const SupplierLedgerReport = () => {
     }
   }, [filteringParams]);
 
+  const areDropdownOptionsReady =
+    documentTypesList?.length > 0 &&
+    TransactionTypeDropDown?.length > 0 &&
+    allSuppliersList?.length > 0;
+
   return (
     <div>
       <PageTitle
@@ -206,7 +211,9 @@ const SupplierLedgerReport = () => {
                   <GeneralFilters
                     sections={filterSection}
                     setFields={setParams}
-                    filteringParams={filteringParams}
+                    filteringParams={
+                      areDropdownOptionsReady ? filteringParams : {}
+                    }
                   />
                 </AccordionBody>
               </AccordionItem>

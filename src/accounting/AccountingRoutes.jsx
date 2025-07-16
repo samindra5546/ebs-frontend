@@ -350,10 +350,6 @@ const AccountingRoutes = [
     element: <UserBranch />
   },
   {
-    path: 'data-upload-backup',
-    element: <DataUpload />
-  },
-  {
     path: 'data-upload',
     element: <DataUpload />
   },
