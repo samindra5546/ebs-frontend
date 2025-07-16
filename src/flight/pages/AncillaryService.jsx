@@ -76,15 +76,17 @@ const AncillaryService = () => {
   ]);
 
   //POST Add travel insurance
-  const { isLoading: addTravelInsurancesLoading, mutate: addTravelInsurances } =
-    useFlightCreate({
-      endpoint: '/api/TravelInsurance/Add',
-      isMultiPart: true,
-      onSuccess: () => {
-        reset();
-        refetch();
-      }
-    });
+  const {
+    isLoading: isAddAncillaryServiceLoading,
+    mutate: addAncillaryService
+  } = useFlightCreate({
+    endpoint: '/api/AncillaryConfiguration/Add',
+    isMultiPart: true,
+    onSuccess: () => {
+      reset();
+      refetch();
+    }
+  });
 
   //update travel insurance
   const {
@@ -224,9 +226,16 @@ const AncillaryService = () => {
     //   travelInsuranceId ? travelInsurance_update_schema : travelInsurance_schema
     // ),
     defaultValues: {
-      convertedAmount: 0,
+      currency: 1,
       imageUrl: undefined,
-      mobileImageUrl: undefined
+      mobileImageUrl: undefined,
+      bundledPurchasePriceBDT: 0,
+      bundledSellingPriceBDT: 0,
+      purchasePriceBDT: 0,
+      sellingPriceBDT: 0
+    },
+    values: {
+      currency: 1
     }
   });
 
@@ -234,19 +243,19 @@ const AncillaryService = () => {
     console.log('data', data);
 
     return;
-    const payload = {
-      ...data,
-      imageUrl: typeof data.imageUrl === 'object' ? data.imageUrl : null,
-      mobileImageUrl:
-        typeof data.mobileImageUrl === 'object' ? data.mobileImageUrl : null
-    };
+    // const payload = {
+    //   ...data,
+    //   imageUrl: typeof data.imageUrl === 'object' ? data.imageUrl : null,
+    //   mobileImageUrl:
+    //     typeof data.mobileImageUrl === 'object' ? data.mobileImageUrl : null
+    // };
 
-    if (travelInsuranceId) {
-      payload.id = travelInsuranceId;
-      updateTravelInsurances(payload);
-    } else {
-      addTravelInsurances(payload);
-    }
+    // if (travelInsuranceId) {
+    //   payload.id = travelInsuranceId;
+    //   updateTravelInsurances(payload);
+    // } else {
+    //   addTravelInsurances(payload);
+    // }
   };
 
   const setFormValues = (data) => {
@@ -284,13 +293,12 @@ const AncillaryService = () => {
     name: 'ancillaryServiceTypeId'
   });
 
-  const isForeignCurrencyEnabled = watch('isForeignCurrency')
-  const isBundledPriceEnabled = watch('isBundlePrice');
+  const isForeignCurrencyEnabled = watch('isForeignCurrency');
   const conversionRate = watch('conversionRate');
   const purchasePriceForeign = watch('purchasePriceForeign');
   const sellingPriceForeign = watch('sellingPriceForeign');
-  const purchasePriceBDT = watch('purchasePriceBDT');
-  const sellingPriceBDT = watch('sellingPriceBDT');
+  const bundledPurchasePriceForeign = watch('bundledPurchasePriceForeign');
+  const bundledSellingPriceForeign = watch('bundledSellingPriceForeign');
 
   //getting ancillary coverage types
   const { data: { data: allAncillaryCoverageTypes = [] } = {} } = useQuery(
@@ -403,7 +411,7 @@ const AncillaryService = () => {
           { id: 2, name: 'International' }
         ]
       }
-    },
+    }
   ];
 
   const supplierAncillaryFormInputs = [
@@ -436,7 +444,7 @@ const AncillaryService = () => {
       inputProps: {
         rowNumber: 3
       }
-    },
+    }
   ];
 
   const TripAddAncillaryFormInputs = [
@@ -447,24 +455,18 @@ const AncillaryService = () => {
     },
     {
       name: 'isForeignCurrency',
-      label: 'Is Foreign Currency',
+      label: 'Foreign Currency',
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Enabled',
         inactiveText: 'Disabled'
       }
     },
-    // {
-    //   inputProps: {
-    //     type: 'hidden'
-    //   }
-    // },
     {
       name: 'currency',
       label: 'Currency',
       controller: ReactSelectInputController,
       inputProps: {
-        isClearable: true,
         readOnly: !isForeignCurrencyEnabled,
         options: [{ id: 1, name: 'USD' }]
       }
@@ -481,6 +483,7 @@ const AncillaryService = () => {
       label: `Purchase Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
       required: true,
       inputProps: {
+        placeholder: `Enter Purchase Price in${isForeignCurrencyEnabled ? ' USD' : ''}`,
         readOnly: !isForeignCurrencyEnabled,
         type: 'number'
       }
@@ -489,9 +492,9 @@ const AncillaryService = () => {
       name: 'purchasePriceBDT',
       required: true,
       inputProps: {
-        placeholder: '0',
+        placeholder: '',
         readOnly: true,
-        type: 'number',
+        type: 'number'
       }
     },
     {
@@ -499,6 +502,7 @@ const AncillaryService = () => {
       label: `Selling Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
       required: true,
       inputProps: {
+        placeholder: `Enter Selling Price in${isForeignCurrencyEnabled ? ' USD' : ''}`,
         readOnly: !isForeignCurrencyEnabled,
         type: 'number'
       }
@@ -507,35 +511,18 @@ const AncillaryService = () => {
       name: 'sellingPriceBDT',
       required: true,
       inputProps: {
-        placeholder: '0',
+        placeholder: '',
         readOnly: true,
         type: 'number'
       }
     },
-    // {
-    //   inputProps: {
-    //     type: 'hidden'
-    //   }
-    // },
-    {
-      name: 'isBundlePrice',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Enabled',
-        inactiveText: 'Disabled'
-      }
-    },
-    {
-      inputProps: {
-        type: 'hidden'
-      }
-    },
     {
       name: 'bundledPurchasePriceForeign',
-      label: `Bundle Purchase Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
+      label: `Bundled Purchase Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
       required: true,
       inputProps: {
-        readOnly: !isBundledPriceEnabled,
+        placeholder: `Enter Bundled Purchase Price in${isForeignCurrencyEnabled ? ' USD' : ''}`,
+        readOnly: !isForeignCurrencyEnabled,
         type: 'number'
       }
     },
@@ -543,16 +530,18 @@ const AncillaryService = () => {
       name: 'bundledPurchasePriceBDT',
       required: true,
       inputProps: {
+        placeholder: '',
         readOnly: true,
         type: 'number'
       }
     },
     {
       name: 'bundledSellingPriceForeign',
-      label: `Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
+      label: `Bundled Selling Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
       required: true,
       inputProps: {
-        readOnly: !isBundledPriceEnabled,
+        placeholder: `Enter Bundled Selling Price in${isForeignCurrencyEnabled ? ' USD' : ''}`,
+        readOnly: !isForeignCurrencyEnabled,
         type: 'number'
       }
     },
@@ -560,6 +549,7 @@ const AncillaryService = () => {
       name: 'bundledSellingPriceBDT',
       required: true,
       inputProps: {
+        placeholder: '',
         readOnly: true,
         type: 'number'
       }
@@ -665,13 +655,27 @@ const AncillaryService = () => {
   ];
 
   useEffect(() => {
-    const convertedPurchasedBDT = conversionRate * purchasePriceForeign;
-    const convertedSellingBDT = conversionRate * sellingPriceForeign;
+    const convertedPurchasedBDT = conversionRate * purchasePriceForeign || 0;
+    const convertedSellingBDT = conversionRate * sellingPriceForeign || 0;
+    const convertedBundledPurchasedBDT =
+      conversionRate * bundledPurchasePriceForeign || 0;
+    const convertedBundledSellingBDT =
+      conversionRate * bundledSellingPriceForeign || 0;
 
-    setValue('purchasePriceBDT', convertedPurchasedBDT);
-    setValue('sellingPriceBDT', convertedSellingBDT);
-  }, [conversionRate, purchasePriceForeign, sellingPriceForeign]);
-  
+    if (ancillaryServiceTypeIds) {
+      setValue('purchasePriceBDT', convertedPurchasedBDT);
+      setValue('sellingPriceBDT', convertedSellingBDT);
+      setValue('bundledPurchasePriceBDT', convertedBundledPurchasedBDT);
+      setValue('bundledSellingPriceBDT', convertedBundledSellingBDT);
+    }
+  }, [
+    conversionRate,
+    purchasePriceForeign,
+    sellingPriceForeign,
+    bundledPurchasePriceForeign,
+    bundledSellingPriceForeign
+  ]);
+
   return (
     <div>
       <PageTitle activeMenu="Ancillary Service" motherMenu="Add Ons" />
@@ -732,7 +736,7 @@ const AncillaryService = () => {
                       onUpdateReset={() => setFormValues(singleData)}
                       isUpdating={!!travelInsuranceId}
                       isLoading={
-                        addTravelInsurancesLoading ||
+                        isAddAncillaryServiceLoading ||
                         updateTravelInsurancesLoading
                       }
                     />
