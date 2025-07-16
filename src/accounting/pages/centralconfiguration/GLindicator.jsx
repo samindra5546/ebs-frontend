@@ -83,7 +83,8 @@ const GLindicator = () => {
       label: 'Purpose',
       className: '',
       key: 'purposeName',
-      render: (value) => (parseInt(value) === 0 ? null : value)
+      render: (value, row) =>
+        parseInt(value) === 0 ? null : `${value} - (${row?.purpose})`
     }
   ];
 

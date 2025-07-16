@@ -9,7 +9,7 @@ import useGET from '../../../hooks/use-get.hook';
 import { accountNameNumberMapOnView } from '../../../utils/constants';
 import { orderTransactionDataWithSorting } from '../../ota-integration/VoucherTypeParticularMapCreate';
 
-const General = ({ show, handleClose, id, status, isTotal = false }) => {
+const General = ({ show, handleClose, id }) => {
   const reportRef = useRef();
 
   const { data: { data: transactionReportDetailsData = {} } = {}, isLoading } =

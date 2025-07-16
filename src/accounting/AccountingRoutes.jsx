@@ -180,6 +180,10 @@ const FinancialReportCaption = lazy(
 //--------------------  reports --------------------
 
 //#region
+
+const LedgerReportGeneral = lazy(
+  () => import('./pages/reports/LedgerReportGeneral/LedgerReportGeneral')
+);
 const FinancialReport = lazy(() => import('./pages/reports/FinancialReport'));
 const CashFlowReport = lazy(() => import('./pages/reports/CashFlowReport'));
 const TransactionReports = lazy(
@@ -344,10 +348,6 @@ const AccountingRoutes = [
   {
     path: 'user-branch',
     element: <UserBranch />
-  },
-  {
-    path: 'data-upload-backup',
-    element: <DataUpload />
   },
   {
     path: 'data-upload',
@@ -520,6 +520,10 @@ const AccountingRoutes = [
    * **/
 
   //#region
+  {
+    path: 'general-ledger-report',
+    element: <LedgerReportGeneral />
+  },
   {
     path: 'report-builder',
     element: <ReportBuilder />

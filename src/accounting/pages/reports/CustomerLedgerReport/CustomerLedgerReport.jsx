@@ -49,7 +49,7 @@ const CustomerLedgerReport = () => {
   }));
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}&purpose=1`
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}&purpose=1&statementType=2`
   );
   const TransactionTypeDropDown = spglDropDown?.data?.map((item) => ({
     label: `${item?.name} (${item?.indicator})`,
@@ -179,6 +179,11 @@ const CustomerLedgerReport = () => {
     }
   }, [filteringParams]);
 
+  const areDropdownOptionsReady =
+    documentTypesList?.length > 0 &&
+    TransactionTypeDropDown?.length > 0 &&
+    allCustomersList?.length > 0;
+
   return (
     <div>
       <PageTitle
@@ -210,7 +215,9 @@ const CustomerLedgerReport = () => {
                   <GeneralFilters
                     sections={filterSection}
                     setFields={setParams}
-                    filteringParams={filteringParams}
+                    filteringParams={
+                      areDropdownOptionsReady ? filteringParams : {}
+                    }
                   />
                 </AccordionBody>
               </AccordionItem>

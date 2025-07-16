@@ -25,6 +25,7 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import formatTransaction from './transactionHelper';
 import { toast } from 'react-toastify';
+import amountFormatter from '../../utils/other-text';
 
 const CustomerWiseBalance = () => {
   const navigate = useNavigate();
@@ -60,7 +61,7 @@ const CustomerWiseBalance = () => {
     totalPages: 1
   });
 
-  const titleText = 'Customer Wise Balance';
+  const titleText = 'Customer Wise Activity';
 
   const handleAccordion0Toggle = () => {
     if (dataLoading) return;
@@ -143,6 +144,21 @@ const CustomerWiseBalance = () => {
           floatingLabel: true
         }
       ]
+    },
+    {
+      id: 4,
+      name: 'generalInfo4',
+      title: 'General Selection',
+      showLegend: false,
+      fields: [
+        {
+          type: 'checkbox',
+          name: 'isIgnoreZero',
+          text: 'Ignore Zero Balance'
+          // required: true,
+          // floatingLabel: true
+        }
+      ]
     }
   ];
 
@@ -177,8 +193,10 @@ const CustomerWiseBalance = () => {
     });
   };
 
-  const HoverButton = ({ value, row, item }) => {
-    return value !== '-' ? (
+  const HoverButton = ({ value, row, item, isBS }) => {
+    if (value === '-') return <span>{value}</span>;
+
+    return isBS ? (
       <button
         className="border-0 bg-transparent p-0"
         style={{
@@ -253,9 +271,15 @@ const CustomerWiseBalance = () => {
       key: getKeyForIndicator(item),
       value: item?.balance,
       className: 'text-end',
-      render: (value, row) => (
-        <HoverButton value={value} row={row} item={item} />
-      )
+      render: (value, row) => {
+        const isBS =
+          row?.indicatorWiseBalances?.filter(
+            (rowItem) =>
+              parseInt(rowItem?.glIndicatorId) === parseInt(item?.glIndicatorId)
+          )[0]?.statementType === 'BS';
+
+        return <HoverButton value={value} row={row} item={item} isBS={isBS} />;
+      }
     });
 
     const sortedDynamicColumns = filteredGrandTotal
@@ -278,7 +302,7 @@ const CustomerWiseBalance = () => {
           key === 'balance'
             ? 'Balance'
             : key === 'totalBalance'
-              ? 'Total'
+              ? 'Total Receivable'
               : `SPGL ${key.replace('Balance', '')} Balance`,
         key,
         value: pageWiseMap.get(key) || '',
@@ -327,8 +351,11 @@ const CustomerWiseBalance = () => {
     if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
       return '-';
     }
-    const formattedAmount = formatTransaction(1, amount);
-    return formattedAmount?.amount;
+    // const formattedAmount = formatTransaction(1, amount);
+    // return formattedAmount?.amount;
+
+    const formattedAmount = amountFormatter(Math.abs(amount));
+    return formattedAmount;
   };
 
   useEffect(() => {
@@ -347,12 +374,18 @@ const CustomerWiseBalance = () => {
   }, [hostFilterParams]);
 
   const setQuery = (searchParam) => {
-    const { tillDate = '', accountIds = [], indicatorIds = [] } = searchParam;
+    const {
+      tillDate = '',
+      accountIds = [],
+      indicatorIds = [],
+      isIgnoreZero = true
+    } = searchParam;
 
     const formData = {
       toDate: formatDate(tillDate),
       accountIds: accountIds?.map((item) => item.value),
       indicatorIds: indicatorIds?.map((item) => item.value),
+      isIgnoreZero,
       pageSize: 20,
       pageNumber: 1
     };
@@ -434,7 +467,7 @@ const CustomerWiseBalance = () => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14a5ab',
       border: [false, false, false, false]
     }));
 
@@ -462,7 +495,7 @@ const CustomerWiseBalance = () => {
             body: [
               [
                 {
-                  text: 'Supplier Wise Balance Report',
+                  text: `${titleText} Report`,
                   colSpan: 3,
                   alignment: 'center',
                   style: 'header'

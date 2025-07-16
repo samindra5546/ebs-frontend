@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useState } from 'react';
-import { Button, Col, Row } from 'react-bootstrap';
+import { Button, Col, Row, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { FaEye } from 'react-icons/fa';
@@ -49,6 +49,7 @@ const Supplier = () => {
   const [isAdd, setIsAdd] = useState(false);
   const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
+  const [isOperatingSupplier, setIsOperatingSupplier] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
@@ -307,13 +308,17 @@ const Supplier = () => {
   const supplierDownload = API.DOWNLOAD_SUPPLIER;
   const handleExport = () => {
     const fileName = 'Suppliers';
-    downloadExcel(supplierDownload, searchValues, fileName);
+    downloadExcel(
+      supplierDownload,
+      { ...searchValues, isOperatingSupplier: isOperatingSupplier },
+      fileName
+    );
   };
 
   // Get all supplier list
   const { data, isLoading, isError, error, refetch } = useGET(
     API.GET_LIST_SUPPLIER +
-      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}&isOperatingSupplier=${isOperatingSupplier}`,
     searchValues,
     hasViewPermission
   );
@@ -870,6 +875,22 @@ const Supplier = () => {
     }
   ];
 
+  const operatingSuppliers = 'Operating Suppliers';
+  const otherSuppliers = 'Other Suppliers';
+  const myTable = (
+    <CommonTable
+      headings={headings}
+      data={data?.data}
+      isLoading={isLoading}
+      actionIcons={actionIcons}
+      page={page}
+      setPage={setPage}
+      size={size}
+      setSize={setSize}
+      refetch={refetch}
+    />
+  );
+
   return (
     <>
       <PageTitle motherMenu={TITLE_TEXT} activeMenu={SUPPLIER_TITLE_TEXT} />
@@ -1204,17 +1225,23 @@ const Supplier = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
-                <CommonTable
-                  headings={headings}
-                  data={data?.data}
-                  isLoading={isLoading}
-                  actionIcons={actionIcons}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  refetch={refetch}
-                />
+                <Tabs
+                  defaultActiveKey={operatingSuppliers}
+                  id="uncontrolled-tab-example"
+                  className="mb-3"
+                  style={{ fontWeight: 'bold', fontSize: '15px' }}
+                  onSelect={(selectedTab) => {
+                    selectedTab === operatingSuppliers
+                      ? setIsOperatingSupplier(true)
+                      : setIsOperatingSupplier(false);
+                  }}>
+                  <Tab eventKey={operatingSuppliers} title={operatingSuppliers}>
+                    {myTable}
+                  </Tab>
+                  <Tab eventKey={otherSuppliers} title={otherSuppliers}>
+                    {myTable}
+                  </Tab>
+                </Tabs>
               ) : (
                 <UnauthorizedError />
               )}
@@ -1227,3 +1254,4 @@ const Supplier = () => {
 };
 
 export default Supplier;
+
