@@ -467,13 +467,13 @@ const SalesReport = () => {
           columnHelper.accessor('totalGatewayCharge', {
             header: 'Gateway Fee',
             cell: (props) => formatTableNumber(props.getValue())
-          }),
-          columnHelper.accessor('totalPurchasePrice', {
-            header: 'Total Purchase Price',
-            cell: (props) => formatTableNumber(props.getValue())
           })
         ]
       }),
+      {
+        key: 'totalPurchasePrice',
+        header: () => <span>Total Purchase Price</span>
+      },
       columnHelper.group({
         header: 'Profit/Loss',
         columns: [
@@ -519,18 +519,6 @@ const SalesReport = () => {
                 </div>
               ))
           }),
-          columnHelper.accessor('paymentRelatedInfo', {
-            id: 'convenienceFee',
-            header: 'Convenience Fee',
-            cell: ({ getValue }) =>
-              getValue()?.map((info, idx, arr) => (
-                <div key={idx}>
-                  {info.convenienceFee || '-'}
-                  {idx !== arr.length - 1 && <hr className="custom-divider" />}
-                </div>
-              ))
-          }),
-
           columnHelper.accessor('paymentRelatedInfo', {
             id: 'cardOrMobileNo',
             header: 'Card/Mobile No',
