@@ -35,12 +35,10 @@ const AncillaryService = () => {
   const { ImageConfiguration = {} } = useConfigurationContext();
   const { page, size, searchParam } = useUrlPagination();
 
-  const ancillaryServiceTypeIds = {
-    SUPPLIER_ADDONS: 1,
-    TRAVEL_INSURANCE: 2,
-    NOTIFICATION: 3,
-    MOBILE_CATEGORY: 4
-  };
+  const SUPPLIER_ADDONS_TYPE = 1;
+  const TRAVEL_INSURANCE_TYPE = 2;
+  const NOTIFICATION_TYPE = 3;
+  const MOBILE_CATEGORY_TYPE = 4;
 
   const TravelInsuranceImageUrlWidth =
     ImageConfiguration?.TravelInsuranceImageUrlWidth;
@@ -49,12 +47,15 @@ const AncillaryService = () => {
 
   //getting all travel insurance
   const {
-    data: travelInsuranceData = {},
-    isLoading: travelInsuranceLoading,
+    data: ancillaryConfigurationData = {},
+    isLoading: isAncillaryConfigurationDataLoading,
     refetch
   } = useQuery([
-    `/api/TravelInsurance/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
+    `/api/AncillaryConfiguration/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
   ]);
+
+  console.log('ancillaryConfigurationData', ancillaryConfigurationData);
+  
 
   //getting ancillary types
   const { data: { data: allAncillaryTypes = [] } = {} } = useQuery([
@@ -78,7 +79,7 @@ const AncillaryService = () => {
   //POST Add travel insurance
   const {
     isLoading: isAddAncillaryServiceLoading,
-    mutate: addAncillaryService
+    mutate: addAncillaryServiceMutation
   } = useFlightCreate({
     endpoint: '/api/AncillaryConfiguration/Add',
     isMultiPart: true,
@@ -235,12 +236,15 @@ const AncillaryService = () => {
       sellingPriceBDT: 0
     },
     values: {
-      currency: 1
+      currency: 1,
+      isBundledPrice: false,
     }
   });
 
   const onSubmit = (data) => {
-    console.log('data', data);
+    console.log('data: ', data);
+    
+    addAncillaryServiceMutation(data);
 
     return;
     // const payload = {
@@ -655,14 +659,14 @@ const AncillaryService = () => {
   ];
 
   useEffect(() => {
-    const convertedPurchasedBDT = conversionRate * purchasePriceForeign || 0;
-    const convertedSellingBDT = conversionRate * sellingPriceForeign || 0;
-    const convertedBundledPurchasedBDT =
-      conversionRate * bundledPurchasePriceForeign || 0;
-    const convertedBundledSellingBDT =
-      conversionRate * bundledSellingPriceForeign || 0;
+    if (selectedAncillaryTypeId) {
+      const convertedPurchasedBDT = conversionRate * purchasePriceForeign || 0;
+      const convertedSellingBDT = conversionRate * sellingPriceForeign || 0;
+      const convertedBundledPurchasedBDT =
+        conversionRate * bundledPurchasePriceForeign || 0;
+      const convertedBundledSellingBDT =
+        conversionRate * bundledSellingPriceForeign || 0;
 
-    if (ancillaryServiceTypeIds) {
       setValue('purchasePriceBDT', convertedPurchasedBDT);
       setValue('sellingPriceBDT', convertedSellingBDT);
       setValue('bundledPurchasePriceBDT', convertedBundledPurchasedBDT);
@@ -705,26 +709,22 @@ const AncillaryService = () => {
                       formInputs={formInputs}
                     />
 
-                    {selectedAncillaryTypeId ===
-                      ancillaryServiceTypeIds.TRAVEL_INSURANCE && (
+                    {selectedAncillaryTypeId === TRAVEL_INSURANCE_TYPE && (
                       <TravelAncillaryFields
                         control={control}
                         formInputs={travelAncillaryFormInputs}
                       />
                     )}
 
-                    {selectedAncillaryTypeId ===
-                      ancillaryServiceTypeIds.SUPPLIER_ADDONS && (
+                    {selectedAncillaryTypeId === SUPPLIER_ADDONS_TYPE && (
                       <SupplierAncillaryFields
                         control={control}
                         formInputs={supplierAncillaryFormInputs}
                       />
                     )}
 
-                    {(selectedAncillaryTypeId ===
-                      ancillaryServiceTypeIds.MOBILE_CATEGORY ||
-                      selectedAncillaryTypeId ===
-                        ancillaryServiceTypeIds.NOTIFICATION) && (
+                    {(selectedAncillaryTypeId === MOBILE_CATEGORY_TYPE ||
+                      selectedAncillaryTypeId === NOTIFICATION_TYPE) && (
                       <TripAddAncillaryFields
                         control={control}
                         formInputs={TripAddAncillaryFormInputs}
@@ -761,13 +761,13 @@ const AncillaryService = () => {
               <div className="card-body">
                 <SimpleTableBuilder
                   columns={tableColumns}
-                  data={travelInsuranceData?.data?.data}
-                  tableLoading={travelInsuranceLoading}
+                  data={ancillaryConfigurationData?.data?.data}
+                  tableLoading={isAncillaryConfigurationDataLoading}
                 />
 
                 <TablePagination
-                  totalPages={travelInsuranceData?.data?.totalPages}
-                  totalRecords={travelInsuranceData?.data?.totalRecords}
+                  totalPages={ancillaryConfigurationData?.data?.totalPages}
+                  totalRecords={ancillaryConfigurationData?.data?.totalRecords}
                 />
               </div>
             </div>
