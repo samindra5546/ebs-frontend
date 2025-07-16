@@ -423,9 +423,10 @@ const LedgerReportGeneral = () => {
                     sections={dynamicFilterSection}
                     setFields={setParams}
                     filteringParams={filteringParams}
-                    onFormValueChange={(val) =>
-                      setSelectedAccountType(parseInt(val))
-                    }
+                    onFormValueChange={(val) => {
+                      // console.log(val);
+                      setSelectedAccountType(parseInt(val));
+                    }}
                     resetFormKeys={['indicatorIds']}
                   />
                 </AccordionBody>

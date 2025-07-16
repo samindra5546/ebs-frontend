@@ -269,7 +269,11 @@ const GeneralFilters = ({
     }
 
     //for summary report in customer/supplier/bank
-    if (resetFormKeys?.length > 0) {
+    const isSummaryReport =
+      location.pathname === '/supplier-wise-summary-report' ||
+      location.pathname === '/customer-wise-summary-report' ||
+      location.pathname === '/bank-account-wise-summary-report';
+    if (resetFormKeys?.length > 0 && isSummaryReport) {
       onFormValueChange(data);
       resetFormKeys?.map((key) => setValue(key, []));
     }
