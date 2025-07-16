@@ -158,7 +158,9 @@ const BankLedgerReport = () => {
                   <GeneralFilters
                     sections={filterSection}
                     setFields={setParams}
-                    filteringParams={filteringParams}
+                    filteringParams={
+                      documentTypesList?.length > 0 ? filteringParams : {}
+                    }
                   />
                 </AccordionBody>
               </AccordionItem>

@@ -308,7 +308,11 @@ const Supplier = () => {
   const supplierDownload = API.DOWNLOAD_SUPPLIER;
   const handleExport = () => {
     const fileName = 'Suppliers';
-    downloadExcel(supplierDownload, searchValues, fileName);
+    downloadExcel(
+      supplierDownload,
+      { ...searchValues, isOperatingSupplier: isOperatingSupplier },
+      fileName
+    );
   };
 
   // Get all supplier list

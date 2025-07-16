@@ -193,8 +193,10 @@ const CustomerWiseBalance = () => {
     });
   };
 
-  const HoverButton = ({ value, row, item }) => {
-    return value !== '-' ? (
+  const HoverButton = ({ value, row, item, isBS }) => {
+    if (value === '-') return <span>{value}</span>;
+
+    return isBS ? (
       <button
         className="border-0 bg-transparent p-0"
         style={{
@@ -265,15 +267,19 @@ const CustomerWiseBalance = () => {
       //       : 'Balance'
       //     : 'Total',
       label:
-        item?.glIndicatorId > 0
-          ? getLabelByCode(item?.indicator)
-          : 'Total',
+        item?.glIndicatorId > 0 ? getLabelByCode(item?.indicator) : 'Total',
       key: getKeyForIndicator(item),
       value: item?.balance,
       className: 'text-end',
-      render: (value, row) => (
-        <HoverButton value={value} row={row} item={item} />
-      )
+      render: (value, row) => {
+        const isBS =
+          row?.indicatorWiseBalances?.filter(
+            (rowItem) =>
+              parseInt(rowItem?.glIndicatorId) === parseInt(item?.glIndicatorId)
+          )[0]?.statementType === 'BS';
+
+        return <HoverButton value={value} row={row} item={item} isBS={isBS} />;
+      }
     });
 
     const sortedDynamicColumns = filteredGrandTotal
