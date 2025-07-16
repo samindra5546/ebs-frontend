@@ -31,21 +31,21 @@ import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const AncillaryService = () => {
   const inputFormRef = useRef(null);
-  const [travelInsuranceId, setTravelInsuranceId] = useState(null);
+  const [ancillaryServiceConfigurationId, setAncillaryServiceConfigurationId] =
+    useState(null);
   const { ImageConfiguration = {} } = useConfigurationContext();
   const { page, size, searchParam } = useUrlPagination();
 
-  const SUPPLIER_ADDONS_TYPE = 1;
-  const TRAVEL_INSURANCE_TYPE = 2;
-  const NOTIFICATION_TYPE = 3;
-  const MOBILE_CATEGORY_TYPE = 4;
+  const SUPPLIER_ADDONS_ANCILLARY_TYPE = 1;
+  const TRAVEL_INSURANCE__ANCILLARY_TYPE = 2;
+  const NOTIFICATION_ANCILLARY_TYPE = 3;
+  const MOBILE_CATEGORY_ANCILLARY_TYPE = 4;
 
   const TravelInsuranceImageUrlWidth =
     ImageConfiguration?.TravelInsuranceImageUrlWidth;
   const TravelInsuranceImageUrlHeight =
     ImageConfiguration?.TravelInsuranceImageUrlHeight;
 
-  //getting all travel insurance
   const {
     data: ancillaryConfigurationData = {},
     isLoading: isAncillaryConfigurationDataLoading,
@@ -55,7 +55,6 @@ const AncillaryService = () => {
   ]);
 
   console.log('ancillaryConfigurationData', ancillaryConfigurationData);
-  
 
   //getting ancillary types
   const { data: { data: allAncillaryTypes = [] } = {} } = useQuery([
@@ -97,28 +96,28 @@ const AncillaryService = () => {
     endpoint: '/api/TravelInsurance/Update',
     isMultiPart: true,
     onSuccess: () => {
-      setTravelInsuranceId(null);
+      setAncillaryServiceConfigurationId(null);
       refetch();
       reset();
     }
   });
 
   const { mutate: deleteMutation } = useFlightDelete({
-    endpoint: '/api/TravelInsurance/Delete',
+    endpoint: '/api/AncillaryConfiguration/Delete',
     onSuccess: () => {
       refetch();
     }
   });
 
   const { data: { data: singleData = {} } = {} } = useQuery(
-    [`/api/TravelInsurance/Get/${travelInsuranceId}`],
+    [`/api/AncillaryConfiguration/Get/${ancillaryServiceConfigurationId}`],
     {
-      enabled: !!travelInsuranceId,
+      enabled: !!ancillaryServiceConfigurationId,
       onSuccess: ({ data }) => {
         setFormValues(data);
       },
       onError: (response) => {
-        setTravelInsuranceId(null);
+        setAncillaryServiceConfigurationId(null);
         handleOnErrorValidationMessage(response);
       }
     }
@@ -224,7 +223,7 @@ const AncillaryService = () => {
   const { handleSubmit, setValue, setFocus, control, reset, watch } = useForm({
     mode: 'onChange',
     // resolver: yupResolver(
-    //   travelInsuranceId ? travelInsurance_update_schema : travelInsurance_schema
+    //   ancillaryServiceConfigurationId ? travelInsurance_update_schema : travelInsurance_schema
     // ),
     defaultValues: {
       currency: 1,
@@ -237,13 +236,13 @@ const AncillaryService = () => {
     },
     values: {
       currency: 1,
-      isBundledPrice: false,
+      isBundledPrice: false
     }
   });
 
   const onSubmit = (data) => {
     console.log('data: ', data);
-    
+
     addAncillaryServiceMutation(data);
 
     return;
@@ -254,8 +253,8 @@ const AncillaryService = () => {
     //     typeof data.mobileImageUrl === 'object' ? data.mobileImageUrl : null
     // };
 
-    // if (travelInsuranceId) {
-    //   payload.id = travelInsuranceId;
+    // if (ancillaryServiceConfigurationId) {
+    //   payload.id = ancillaryServiceConfigurationId;
     //   updateTravelInsurances(payload);
     // } else {
     //   addTravelInsurances(payload);
@@ -278,7 +277,7 @@ const AncillaryService = () => {
 
   const handleFormReset = () => {
     reset();
-    setTravelInsuranceId(null);
+    setAncillaryServiceConfigurationId(null);
   };
 
   const handleDelete = async (id) => {
@@ -569,7 +568,8 @@ const AncillaryService = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'ancillaryServiceTypeName'
+      field: 'ancillaryServiceTypeName',
+      headerName: 'Service Type'
     },
     {
       field: 'ancillaryServiceCoverageTypeName',
@@ -593,7 +593,7 @@ const AncillaryService = () => {
     },
     {
       field: 'webImageFileName',
-      headerName: 'Image',
+      headerName: 'Web Image',
       renderCell: ({ value }) =>
         value ? (
           <img
@@ -626,7 +626,7 @@ const AncillaryService = () => {
       )
     },
     {
-      field: 'currencyName',
+      field: 'currencyName'
     },
     {
       field: 'purchasePriceBDT'
@@ -674,8 +674,8 @@ const AncillaryService = () => {
               <button
                 className="btn btn-primary shadow btn-xs sharp me-1"
                 title="Edit"
-                disabled={travelInsuranceId === row?.id}
-                onClick={() => setTravelInsuranceId(row?.id)}>
+                disabled={ancillaryServiceConfigurationId === row?.id}
+                onClick={() => setAncillaryServiceConfigurationId(row?.id)}>
                 <i className="fas fa-edit"></i>
               </button>
             </PermissionWrapper>
@@ -723,14 +723,15 @@ const AncillaryService = () => {
         <FormPermissionWrapper
           addComponentCode={FlightComponentCode?.Add}
           updateComponentCode={FlightComponentCode?.Update}
-          // isUpdating={!!travelInsuranceId}
+          // isUpdating={!!ancillaryServiceConfigurationId}
         >
           <div className="col-lg-12">
             <div ref={inputFormRef} />
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {travelInsuranceId ? 'Update' : 'Create'} Ancillary Service
+                  {ancillaryServiceConfigurationId ? 'Update' : 'Create'}{' '}
+                  Ancillary Service
                 </h4>
               </div>
               <div className="card-body">
@@ -744,22 +745,26 @@ const AncillaryService = () => {
                       formInputs={formInputs}
                     />
 
-                    {selectedAncillaryTypeId === TRAVEL_INSURANCE_TYPE && (
+                    {selectedAncillaryTypeId ===
+                      TRAVEL_INSURANCE__ANCILLARY_TYPE && (
                       <TravelAncillaryFields
                         control={control}
                         formInputs={travelAncillaryFormInputs}
                       />
                     )}
 
-                    {selectedAncillaryTypeId === SUPPLIER_ADDONS_TYPE && (
+                    {selectedAncillaryTypeId ===
+                      SUPPLIER_ADDONS_ANCILLARY_TYPE && (
                       <SupplierAncillaryFields
                         control={control}
                         formInputs={supplierAncillaryFormInputs}
                       />
                     )}
 
-                    {(selectedAncillaryTypeId === MOBILE_CATEGORY_TYPE ||
-                      selectedAncillaryTypeId === NOTIFICATION_TYPE) && (
+                    {(selectedAncillaryTypeId ===
+                      MOBILE_CATEGORY_ANCILLARY_TYPE ||
+                      selectedAncillaryTypeId ===
+                        NOTIFICATION_ANCILLARY_TYPE) && (
                       <TripAddAncillaryFields
                         control={control}
                         formInputs={TripAddAncillaryFormInputs}
@@ -769,7 +774,7 @@ const AncillaryService = () => {
                     <SimpleFormActions
                       onFormReset={handleFormReset}
                       onUpdateReset={() => setFormValues(singleData)}
-                      isUpdating={!!travelInsuranceId}
+                      isUpdating={!!ancillaryServiceConfigurationId}
                       isLoading={
                         isAddAncillaryServiceLoading ||
                         updateTravelInsurancesLoading
