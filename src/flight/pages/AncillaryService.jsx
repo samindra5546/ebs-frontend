@@ -569,22 +569,30 @@ const AncillaryService = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
+      field: 'ancillaryServiceTypeName'
+    },
+    {
+      field: 'ancillaryServiceCoverageTypeName',
+      headerName: 'Insurance Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
       field: 'name'
     },
     {
-      field: 'commonSupplierName'
+      field: 'code'
+    },
+    {
+      field: 'commonSupplierName',
+      headerName: 'Common Supplier',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'flightTypeName',
       headerName: 'Flight Type'
     },
     {
-      field: 'insuranceTypeName',
-      headerName: 'Insurace Type',
-      renderCell: ({ value }) => convertToTitleCase(value)
-    },
-    {
-      field: 'imageUrl',
+      field: 'webImageFileName',
       headerName: 'Image',
       renderCell: ({ value }) =>
         value ? (
@@ -597,7 +605,7 @@ const AncillaryService = () => {
         ) : null
     },
     {
-      field: 'mobileImageUrl',
+      field: 'mobileImageFileName',
       headerName: 'Mobile Image',
       renderCell: ({ value }) =>
         value ? (
@@ -610,18 +618,45 @@ const AncillaryService = () => {
         ) : null
     },
     {
-      field: 'purchasePrice'
-    },
-    {
-      field: 'sellingPrice'
-    },
-    {
       field: 'productModel',
       renderCell: ({ value }) => (
         <p title={value?.toString() || ''}>
           {`${value?.toString()?.length > 50 ? `${value?.slice(0, 50)}...` : value || ''}`}
         </p>
       )
+    },
+    {
+      field: 'currencyName',
+    },
+    {
+      field: 'purchasePriceBDT'
+    },
+    {
+      field: 'sellingPriceBDT'
+    },
+    {
+      field: 'purchasePriceForeign'
+    },
+    {
+      field: 'sellingPriceForeign'
+    },
+    {
+      field: 'bundledPurchasePriceBDT'
+    },
+    {
+      field: 'bundledPurchasePriceForeign'
+    },
+    {
+      field: 'bundledSellingPriceBDT'
+    },
+    {
+      field: 'bundledSellingPriceForeign'
+    },
+    {
+      field: 'shortDescription'
+    },
+    {
+      field: 'fullDescription'
     },
     {
       field: 'isActive',
