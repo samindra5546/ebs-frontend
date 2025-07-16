@@ -232,7 +232,7 @@ const CouponDynamicConfiguration = () => {
   const defaultValues = {
     suppliers: null,
     airlines: null,
-    tripTypeId: null,
+    tripTypeId: singleCoupon?.isForComboFare ? 2 : null,
     cabinClassId: null,
     departureAirportCode: null,
     arrivalAirportCode: null,
