@@ -140,7 +140,7 @@ const GeneralReportDetails = ({
       spglDropDown?.data?.map((item) => ({
         label: `${item?.name} (${item?.indicator})`,
         value: item?.id,
-        code: item?.indicator
+        statementType: item?.statementType
       })) ?? []
     );
   }, [spglDropDown]);
@@ -235,6 +235,7 @@ const GeneralReportDetails = ({
       toDate = '',
       accountIds = [],
       indicatorId = '',
+      statementType = '',
       isIgnoreZero = true
     } = searchParam;
 
@@ -246,6 +247,7 @@ const GeneralReportDetails = ({
       pageSize: 20,
       pageNumber: 1,
       reconGLFor: postingKeyType,
+      statementType: statementType,
       isIgnoreZero
     };
 
@@ -301,7 +303,7 @@ const GeneralReportDetails = ({
       tooltip: 'Details',
       isShow: (item) => {
         // if (Number(item?.documentId)) {
-        return true;
+        return params?.statementType === 'BS';
         // }
         // return false;
       }
@@ -532,6 +534,7 @@ const GeneralReportDetails = ({
                     data={tableRows}
                     isLoading={dataLoading}
                     actionIcons={actionIcons}
+                    checkPermission={true}
                     page={page}
                     setPage={handlePageChange}
                     size={size}
