@@ -335,7 +335,7 @@ const LedgerReportGeneral = () => {
       name: 'generalInfo',
       title: 'General Selection',
       showLegend: true,
-      expand: 12,
+      isAccordion: true,
       fields:
         transactionTypeList?.length > 0
           ? [baseDocumentTypeField, glIndicatorField]
