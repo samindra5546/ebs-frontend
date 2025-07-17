@@ -17,7 +17,7 @@ import usePost from '../../../hooks/use-post.hook';
 import CommonTable from '../../../components/common/CommonTable';
 import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
-import { FaList } from 'react-icons/fa';
+import { FaList, FaRegListAlt } from 'react-icons/fa';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
@@ -62,16 +62,20 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     1: {
       dropDownListEndPoint: API.SUPPLIER_DD,
       forwardPath: '/supplier-ledger',
+      balancePath: '/supplier-wise-balance',
       tableLabel: 'Supplier Name & Code',
       filterSelectionLabel: 'Suppliers',
-      filterKey: 'supplierLedgerFilter'
+      filterKey: 'supplierLedgerFilter',
+      balanceFilterKey: 'supplierWiseBalanceFilter'
     },
     2: {
       dropDownListEndPoint: API.CUSTOMER_DD,
       forwardPath: '/customer-ledger',
+      balancePath: '/customer-wise-balance',
       tableLabel: 'Customer Name & Code',
       filterSelectionLabel: 'Customers',
-      filterKey: 'customerLedgerFilter'
+      filterKey: 'customerLedgerFilter',
+      balanceFilterKey: 'customerWiseBalanceFilter'
     },
     3: {
       dropDownListEndPoint: API.DROPDOWN_ACCOUNT,
@@ -301,18 +305,51 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     });
   };
 
+  const handleActivityPageNavigation = (item) => {
+    const formData = {
+      pageNumber: 1,
+      pageSize: 20,
+      toDate: params?.toDate,
+      fromDate: params?.fromDate,
+      accountIds: [item?.accountId],
+      indicatorIds: [],
+      isIgnoreZero: params?.isIgnoreZero || true
+    };
+
+    navigate(generalType?.[postingKeyType]?.balancePath, {
+      state: {
+        allFilters: {
+          ...allFilters,
+          [generalType?.[postingKeyType]?.balanceFilterKey]: formData,
+          indicatorWiseReportFilter: params
+        },
+        stepCounter: stepCounter + 1,
+        goBackRoute: [...goBackRoute, location.pathname]
+      }
+    });
+  };
+
   const actionIcons = [
     {
       icon: <FaList color="white" size={14} />,
       handler: handleButtonClick,
       bgColor: 'btn-primary',
-      tooltip: 'Details',
+      tooltip: 'Ledger',
       isShow: (item) => {
         // if (Number(item?.documentId)) {
         return true;
         // params?.statementType === 'BS';
         // }
         // return false;
+      }
+    },
+    {
+      icon: <FaRegListAlt color="white" size={14} />,
+      handler: handleActivityPageNavigation,
+      bgColor: 'btn-primary',
+      tooltip: 'Activity',
+      isShow: (item) => {
+        return parseInt(postingKeyType) === 1 || parseInt(postingKeyType) === 1;
       }
     }
   ];
