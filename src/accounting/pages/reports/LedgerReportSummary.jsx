@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import {
@@ -15,25 +15,24 @@ const LedgerReportSummary = () => {
   const { REPORT_TITLE_TXT, LEDGER_SUM_TXT } = BREADCRUMB_TEXT.report;
 
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
+  const glSummaryReportPageFilter = allFilters?.glSummaryReportPageFilter;
+
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
   const [specialParams, setSpecialParams] = useState({});
 
-  const location = useLocation();
-  const filteringData = location.state?.filtering;
-  const financialReportPageFilter = location.state?.financialReportPageFilter;
-  const summaryPageFilter = location.state?.summaryPageFilter;
-  const trialBalanceReportPageFilter =
-    location.state?.trialBalanceReportPageFilter;
-
   useEffect(() => {
-    if (summaryPageFilter) {
-      setParams(summaryPageFilter);
-    } else if (filteringData) {
-      setParams(filteringData);
+    if (glSummaryReportPageFilter) {
+      setParams(glSummaryReportPageFilter);
     } else setParams({});
-  }, [summaryPageFilter, filteringData]);
+  }, [glSummaryReportPageFilter]);
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {
@@ -56,20 +55,16 @@ const LedgerReportSummary = () => {
         activeMenu={LEDGER_SUM_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={LEDGER_SUM_TXT}
-        {...(financialReportPageFilter || trialBalanceReportPageFilter
+        {...(stepCounter > 0
           ? {
               isBackCallback: () =>
-                navigate(
-                  trialBalanceReportPageFilter
-                    ? '/trail-balance-report'
-                    : '/financial-report',
-                  {
-                    state: {
-                      financialReportPageFilter,
-                      trialBalanceReportPageFilter
-                    }
+                navigate(goBackRoute?.[stepCounter - 1], {
+                  state: {
+                    allFilters,
+                    stepCounter: stepCounter - 1,
+                    goBackRoute: goBackRoute?.slice(0, -1)
                   }
-                )
+                })
             }
           : {})}
       />
@@ -86,9 +81,7 @@ const LedgerReportSummary = () => {
                   <CreateLedgerSummaryReport
                     fields={fields}
                     setFields={setParams}
-                    filtering={
-                      summaryPageFilter ? summaryPageFilter : filteringData
-                    }
+                    filtering={glSummaryReportPageFilter}
                     setSpecialParams={setSpecialParams}
                   />
                 </AccordionBody>
@@ -107,8 +100,6 @@ const LedgerReportSummary = () => {
                 <AccordionBody>
                   <LedgerReportSummaryPreview
                     params={params}
-                    financialReportPageFilter={financialReportPageFilter}
-                    trialBalanceReportPageFilter={trialBalanceReportPageFilter}
                     specialParams={specialParams}
                   />
                 </AccordionBody>

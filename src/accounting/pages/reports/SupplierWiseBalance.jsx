@@ -29,7 +29,13 @@ import amountFormatter from '../../utils/other-text';
 const SupplierWiseBalance = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const hostFilterParams = location.state?.hostFilterParams;
+
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
+  const hostFilterParams = allFilters?.supplierWiseBalanceFilter;
+  console.log(locationState);
 
   const {
     report: { SUPPLIER_BAL_TXT },
@@ -99,7 +105,7 @@ const SupplierWiseBalance = () => {
       id: 1,
       name: 'generalInfo',
       title: 'General Selection',
-      showLegend: false,
+      showLegend: true,
       fields: [
         {
           type: 'searchableMultiselectDropdown',
@@ -108,30 +114,7 @@ const SupplierWiseBalance = () => {
           required: true,
           options: TransactionTypeDropDown,
           floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 2,
-      name: 'generalInfo2',
-      title: 'General Selection',
-      showLegend: false,
-      fields: [
-        {
-          label: 'As On Date',
-          name: 'tillDate',
-          type: 'datePicker',
-          required: true,
-          floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 3,
-      name: 'generalInfo3',
-      title: 'General Selection',
-      showLegend: false,
-      fields: [
+        },
         {
           type: 'searchableMultiselectDropdown',
           name: 'accountIds',
@@ -139,21 +122,35 @@ const SupplierWiseBalance = () => {
           options: SuppliersDropDown,
           required: true,
           floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 4,
-      name: 'generalInfo4',
-      title: 'General Selection',
-      showLegend: false,
-      fields: [
+        },
         {
           type: 'checkbox',
           name: 'isIgnoreZero',
           text: 'Ignore Zero Balance'
           // required: true,
           // floatingLabel: true
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: 'generalInfo3',
+      title: 'Date Range',
+      showLegend: true,
+      fields: [
+        {
+          label: 'From Date',
+          name: 'fromDate',
+          type: 'datePicker',
+          required: true,
+          floatingLabel: true
+        },
+        {
+          label: 'To Date',
+          name: 'toDate',
+          type: 'datePicker',
+          required: true,
+          floatingLabel: true
         }
       ]
     }
@@ -177,15 +174,19 @@ const SupplierWiseBalance = () => {
       supplierNumber: item?.accountNumber,
       documentTypeIds: [],
       indicatorIds: indicatorID,
-      fromDate: formatDate(fromDate.current),
+      fromDate: params?.fromDate,
       toDate: params?.toDate
     };
 
     navigate('/supplier-ledger', {
       state: {
-        filteringParams: formData,
-        hostFilterParams: params,
-        goBackRoute: location.pathname
+        allFilters: {
+          ...allFilters,
+          supplierLedgerFilter: formData,
+          supplierWiseBalanceFilter: params
+        },
+        stepCounter: stepCounter + 1,
+        goBackRoute: [...goBackRoute, location.pathname]
       }
     });
 
@@ -240,10 +241,8 @@ const SupplierWiseBalance = () => {
     return item ? item?.label : null;
   };
 
-  const fromDate = useRef(null);
   const onSuccess = (message, data) => {
     const apiData = data?.data;
-    fromDate.current = data?.data?.fromDate || '';
 
     //------------------------------ Creating columns ------------------------------
     const fixedColumns = [
@@ -380,14 +379,16 @@ const SupplierWiseBalance = () => {
 
   const setQuery = (searchParam) => {
     const {
-      tillDate = '',
+      toDate = '',
+      fromDate = '',
       accountIds = [],
       indicatorIds = [],
       isIgnoreZero = true
     } = searchParam;
 
     const formData = {
-      toDate: formatDate(tillDate),
+      toDate: formatDate(toDate),
+      fromDate: formatDate(fromDate),
       accountIds: accountIds?.map((item) => item.value),
       indicatorIds: indicatorIds?.map((item) => item.value),
       isIgnoreZero,
@@ -513,7 +514,7 @@ const SupplierWiseBalance = () => {
               ],
               [
                 {
-                  text: `As on date: ${dateFormatter(params?.toDate) || ''}`,
+                  text: `From date: ${dateFormatter(params?.fromDate) || ''} To date: ${dateFormatter(params?.toDate) || ''}`,
                   colSpan: 3,
                   alignment: 'right'
                 },
@@ -566,6 +567,18 @@ const SupplierWiseBalance = () => {
         activeMenu={SUPPLIER_BAL_TXT}
         motherMenu={TITLE_TEXT}
         pageContent={SUPPLIER_BAL_TXT}
+        {...(stepCounter > 0
+          ? {
+              isBackCallback: () =>
+                navigate(goBackRoute?.[stepCounter - 1], {
+                  state: {
+                    allFilters,
+                    stepCounter: stepCounter - 1,
+                    goBackRoute: goBackRoute?.slice(0, -1)
+                  }
+                })
+            }
+          : {})}
       />
       <div className="row">
         <div className="col-lg-12">
@@ -582,7 +595,8 @@ const SupplierWiseBalance = () => {
                     {...(!isEmptyObject(hostFilterParams) && {
                       filteringParams: {
                         ...hostFilterParams,
-                        tillDate: hostFilterParams?.toDate || ''
+                        fromDate: hostFilterParams?.fromDate || '',
+                        toDate: hostFilterParams?.toDate || ''
                       }
                     })}
                   />

@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
@@ -19,8 +19,10 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import { getFormattedFileName } from '../../utils/commonFunc';
-import { FaList } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
+import { FaList, FaRegListAlt } from 'react-icons/fa';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { gl_summary_report_path } from '../../utilities/pathName';
+import formatDate from '../../utils/formatDate';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -34,12 +36,17 @@ import { useNavigate } from 'react-router-dom';
 const TrialBalanceReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
 
-  // const location = useLocation();
-  // const reportRef = useRef();
+  const location = useLocation();
   const navigate = useNavigate();
 
-  // Access search parameters from the location object
-  // const searchParams = new URLSearchParams(location.search);
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
+  console.log(locationState);
+
+  // const reportRef = useRef();
+
   // const queryParams = {};
   // for (const [key, value] of searchParams.entries()) {
   //   queryParams[key] = value;
@@ -720,30 +727,83 @@ const TrialBalanceReportPreview = ({ params }) => {
   //   }
   // ];
 
+  const pathMap = {
+    Vendor: '/supplier-wise-summary-report',
+    Customer: '/customer-wise-summary-report',
+    Bank: '/bank-account-wise-summary-report'
+  };
+
+  const handleSummaryNavigation = (item) => {
+    console.log(item);
+
+    const indicatorWiseReportFilter = {
+      accountIds: [item?.accountId],
+      indicatorId: item?.glIndicatorId,
+      reconGLFor: item?.reconGLType,
+      fromDate: formatDate(queryParams?.fromDate),
+      toDate: formatDate(queryParams?.toDate),
+      pageNumber: 1,
+      pageSize: 20
+    };
+
+    navigate(
+      item?.reconGLType === 1
+        ? pathMap.Vendor
+        : item?.reconGLType === 2
+          ? pathMap.Customer
+          : null,
+      {
+        state: {
+          allFilters: {
+            ...allFilters,
+            indicatorWiseReportFilter: indicatorWiseReportFilter,
+            trialBalanceReportPageFilter: queryParams
+          },
+          stepCounter: stepCounter + 1,
+          goBackRoute: [...goBackRoute, location.pathname]
+        }
+      }
+    );
+  };
+
   const actionIcons = [
     {
       icon: <FaList color="white" size={14} />,
       handler: (item) => {
-        // console.log(item);
-        navigate('/ledger-report-summary', {
+        navigate(gl_summary_report_path, {
           state: {
-            filtering: {
-              // dateFilter: queryParams?.dateFilter,
-              isIgnoreZero: queryParams?.isIgnoreZero,
-              IsIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
-              accountNumber: item?.accountNo,
-              accTypeId: item?.accTypeId,
-              accountName: item?.accountName,
-              chartOfAccountId: item?.accountId,
-              fromDate: queryParams?.fromDate,
-              toDate: queryParams?.toDate
+            allFilters: {
+              ...allFilters,
+              glSummaryReportPageFilter: {
+                // dateFilter: queryParams?.dateFilter,
+                isIgnoreZero: queryParams?.isIgnoreZero,
+                IsIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
+                accountNumber: item?.accountNo,
+                accTypeId: item?.accTypeId,
+                accountName: item?.accountName,
+                chartOfAccountId: item?.accountId,
+                fromDate: queryParams?.fromDate,
+                toDate: queryParams?.toDate
+              },
+              trialBalanceReportPageFilter: queryParams
             },
-            trialBalanceReportPageFilter: queryParams
+            stepCounter: stepCounter + 1,
+            goBackRoute: [...goBackRoute, location.pathname]
           }
         });
       },
+      isShow: (item) => true,
       bgColor: 'btn-primary',
-      tooltip: 'Details'
+      tooltip: 'GL Sum'
+    },
+    {
+      icon: <FaRegListAlt color="white" size={14} />,
+      handler: handleSummaryNavigation,
+      bgColor: 'btn-primary',
+      tooltip: 'Summary',
+      isShow: (item) =>
+        (item?.isReconGL && item?.reconGLType === 1) ||
+        (item?.isReconGL && item?.reconGLType === 2)
     }
   ];
 
@@ -810,6 +870,7 @@ const TrialBalanceReportPreview = ({ params }) => {
               {...conditionalProps}
               isTree={accType === 'c' ? false : true}
               actionIcons={actionIcons}
+              checkPermission={true}
             />
 
             {/* <ReportCustomTreeTableV2

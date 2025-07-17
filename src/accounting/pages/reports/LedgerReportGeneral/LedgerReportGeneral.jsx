@@ -335,7 +335,7 @@ const LedgerReportGeneral = () => {
       name: 'generalInfo',
       title: 'General Selection',
       showLegend: true,
-      expand: 12,
+      isAccordion: true,
       fields:
         transactionTypeList?.length > 0
           ? [baseDocumentTypeField, glIndicatorField]
@@ -423,9 +423,10 @@ const LedgerReportGeneral = () => {
                     sections={dynamicFilterSection}
                     setFields={setParams}
                     filteringParams={filteringParams}
-                    onFormValueChange={(val) =>
-                      setSelectedAccountType(parseInt(val))
-                    }
+                    onFormValueChange={(val) => {
+                      // console.log(val);
+                      setSelectedAccountType(parseInt(val));
+                    }}
                     resetFormKeys={['indicatorIds']}
                   />
                 </AccordionBody>

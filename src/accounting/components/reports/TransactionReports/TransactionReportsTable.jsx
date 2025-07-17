@@ -42,11 +42,13 @@ const TransactionReportsTable = ({
         cell: ({ getValue }) => (
           <>
             {getValue()?.length > 30 ? (
-              <div className={`${st['change-opacity']}`}>
+              <div
+              // className={`${st['change-opacity']}`}
+              >
                 {getValue()?.substring(0, 30) + '. . .'}
-                <div className={`${st['subject-tooltip']}`}>
+                {/* <div className={`${st['subject-tooltip']}`}>
                   <span>{getValue()}</span>
-                </div>
+                </div> */}
               </div>
             ) : (
               getValue()
@@ -262,7 +264,7 @@ const TransactionReportsTable = ({
           setSize={setSize}
           totalPages={data?.totalPages}
           isLoading={dataLoading}>
-          <tr>
+          <tr style={{ position: 'sticky', bottom: '0', zIndex: '2' }}>
             <td
               className="text-end fw-bold"
               colSpan="10"
@@ -280,7 +282,7 @@ const TransactionReportsTable = ({
               style={{ background: '#d9d9d9' }}
               colSpan="2"></td>
           </tr>
-          <tr>
+          <tr style={{ position: 'sticky', bottom: '0', zIndex: '1' }}>
             <td
               className="text-end fs-5 fw-bold"
               colSpan="10"

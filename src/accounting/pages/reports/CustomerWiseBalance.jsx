@@ -30,7 +30,13 @@ import amountFormatter from '../../utils/other-text';
 const CustomerWiseBalance = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const hostFilterParams = location.state?.hostFilterParams;
+
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
+  const hostFilterParams = allFilters?.customerWiseBalanceFilter;
+  console.log(locationState);
 
   const {
     report: { CUSTOMER_BAL_TXT },
@@ -102,7 +108,7 @@ const CustomerWiseBalance = () => {
       id: 1,
       name: 'generalInfo',
       title: 'General Selection',
-      showLegend: false,
+      showLegend: true,
       fields: [
         {
           type: 'searchableMultiselectDropdown',
@@ -111,30 +117,7 @@ const CustomerWiseBalance = () => {
           required: true,
           options: TransactionTypeDropDown,
           floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 2,
-      name: 'generalInfo2',
-      title: 'General Selection',
-      showLegend: false,
-      fields: [
-        {
-          label: 'As On Date',
-          name: 'tillDate',
-          type: 'datePicker',
-          required: true,
-          floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 3,
-      name: 'generalInfo3',
-      title: 'General Selection',
-      showLegend: false,
-      fields: [
+        },
         {
           type: 'searchableMultiselectDropdown',
           name: 'accountIds',
@@ -142,21 +125,35 @@ const CustomerWiseBalance = () => {
           options: CustomersDropDown,
           required: true,
           floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 4,
-      name: 'generalInfo4',
-      title: 'General Selection',
-      showLegend: false,
-      fields: [
+        },
         {
           type: 'checkbox',
           name: 'isIgnoreZero',
           text: 'Ignore Zero Balance'
           // required: true,
           // floatingLabel: true
+        }
+      ]
+    },
+    {
+      id: 2,
+      name: 'generalInfo2',
+      title: 'Date Range',
+      showLegend: true,
+      fields: [
+        {
+          label: 'From Date',
+          name: 'fromDate',
+          type: 'datePicker',
+          required: true,
+          floatingLabel: true
+        },
+        {
+          label: 'To Date',
+          name: 'toDate',
+          type: 'datePicker',
+          required: true,
+          floatingLabel: true
         }
       ]
     }
@@ -180,15 +177,19 @@ const CustomerWiseBalance = () => {
       customerNumber: item?.accountNumber,
       documentTypeIds: [],
       indicatorIds: indicatorID,
-      fromDate: formatDate(fromDate.current),
+      fromDate: params?.fromDate,
       toDate: params?.toDate
     };
 
     navigate('/customer-ledger', {
       state: {
-        filteringParams: formData,
-        hostFilterParams: params,
-        goBackRoute: location.pathname
+        allFilters: {
+          ...allFilters,
+          customerLedgerFilter: formData,
+          customerWiseBalanceFilter: params
+        },
+        stepCounter: stepCounter + 1,
+        goBackRoute: [...goBackRoute, location.pathname]
       }
     });
   };
@@ -222,11 +223,9 @@ const CustomerWiseBalance = () => {
     notifyError(errors.response?.data?.message || 'Error occurred');
   };
 
-  const fromDate = useRef(null);
   const onSuccess = (message, data) => {
     toast.dismiss('export-toast');
     const apiData = data?.data;
-    fromDate.current = data?.data?.fromDate || '';
 
     //------------------------------ Creating columns ------------------------------
     const fixedColumns = [
@@ -375,14 +374,16 @@ const CustomerWiseBalance = () => {
 
   const setQuery = (searchParam) => {
     const {
-      tillDate = '',
+      toDate = '',
+      fromDate = '',
       accountIds = [],
       indicatorIds = [],
       isIgnoreZero = true
     } = searchParam;
 
     const formData = {
-      toDate: formatDate(tillDate),
+      toDate: formatDate(toDate),
+      fromDate: formatDate(fromDate),
       accountIds: accountIds?.map((item) => item.value),
       indicatorIds: indicatorIds?.map((item) => item.value),
       isIgnoreZero,
@@ -505,7 +506,7 @@ const CustomerWiseBalance = () => {
               ],
               [
                 {
-                  text: `As on date: ${dateFormatter(params?.toDate) || ''}`,
+                  text: `From date: ${dateFormatter(params?.fromDate) || ''} To date: ${dateFormatter(params?.toDate) || ''}`,
                   colSpan: 3,
                   alignment: 'right'
                 },
@@ -558,6 +559,18 @@ const CustomerWiseBalance = () => {
         activeMenu={CUSTOMER_BAL_TXT}
         motherMenu={TITLE_TEXT}
         pageContent={CUSTOMER_BAL_TXT}
+        {...(stepCounter > 0
+          ? {
+              isBackCallback: () =>
+                navigate(goBackRoute?.[stepCounter - 1], {
+                  state: {
+                    allFilters,
+                    stepCounter: stepCounter - 1,
+                    goBackRoute: goBackRoute?.slice(0, -1)
+                  }
+                })
+            }
+          : {})}
       />
       <div className="row">
         <div className="col-lg-12">
@@ -574,7 +587,8 @@ const CustomerWiseBalance = () => {
                     {...(!isEmptyObject(hostFilterParams) && {
                       filteringParams: {
                         ...hostFilterParams,
-                        tillDate: hostFilterParams?.toDate || ''
+                        fromDate: hostFilterParams?.fromDate || '',
+                        toDate: hostFilterParams?.toDate || ''
                       }
                     })}
                   />
