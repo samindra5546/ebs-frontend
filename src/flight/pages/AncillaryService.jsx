@@ -132,6 +132,13 @@ const AncillaryService = () => {
       otherwise: (s) => (schema || s).notRequired()
     });
 
+  const whenAncillaryForTripAdd = (typeIds, schema, name) =>
+    yup.mixed().when(['ancillaryServiceTypeId', 'isForeignCurrency'], {
+      is: (ancillaryType, isForeignCurrency) => Array.isArray(typeIds) ? (typeIds.includes(ancillaryType) && isForeignCurrency) : ancillaryType === typeIds,
+      then: (s) => (name ? required({ schema: schema || s, name }) : (schema || s).required()),
+      otherwise: (s) => (schema || s).notRequired()
+    });
+
   const ancillaryServiceConfigSchema = yup.object().shape({
     ancillaryServiceTypeId: yup
       .number()
@@ -184,45 +191,35 @@ const AncillaryService = () => {
       'Flight Type'
     ),
     // trip-add
-    Currency: whenAncillaryType(
+    Currency: whenAncillaryForTripAdd(
       [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
       yup.number(),
       'Currency'
     ),
-    conversionRate: whenAncillaryType(
+    conversionRate: whenAncillaryForTripAdd(
       [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
       validateAmount(),
       'Conversion Rate'
     ),
-    purchasePriceForeign: whenAncillaryType(
+    purchasePriceForeign: whenAncillaryForTripAdd(
       [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
       validateAmount(),
       'Purchase Price Foreign'
     ),
-    sellingPriceForeign: whenAncillaryType(
+    sellingPriceForeign: whenAncillaryForTripAdd(
       [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
       validateAmount(),
       'Selling Price Foreign'
     ),
-    bundledPurchasePriceForeign: whenAncillaryType(
+    bundledPurchasePriceForeign: whenAncillaryForTripAdd(
       [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
       validateAmount(),
       'Bundled Purchase Price Foreign'
     ),
-    bundledSellingPriceForeign: whenAncillaryType(
+    bundledSellingPriceForeign: whenAncillaryForTripAdd(
       [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
       validateAmount(),
       'Bundled Selling Price Foreign'
-    ),
-    bundledPurchasePriceBDT: whenAncillaryType(
-      [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
-      validateAmount(),
-      'Bundle Purchase Price BDT'
-    ),
-    bundledSellingPriceBDT: whenAncillaryType(
-      [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
-      validateAmount(),
-      'Bundle Selling Price BDT'
     ),
     // shared
     name: whenAncillaryType(
@@ -234,24 +231,6 @@ const AncillaryService = () => {
       yup.string().trim(),
       'Name'
     ),
-    purchasePriceBDT: whenAncillaryType(
-      [
-        NOTIFICATION_ANCILLARY_TYPE,
-        MOBILE_CATEGORY_ANCILLARY_TYPE,
-        TRAVEL_INSURANCE__ANCILLARY_TYPE
-      ],
-      validateAmount(),
-      'Purchase Price BDT'
-    ),
-    sellingPriceBDT: whenAncillaryType(
-      [
-        NOTIFICATION_ANCILLARY_TYPE,
-        MOBILE_CATEGORY_ANCILLARY_TYPE,
-        TRAVEL_INSURANCE__ANCILLARY_TYPE
-      ],
-      validateAmount(),
-      'Selling Price BDT'
-    )
   });
 
   //Travel Insurance create schema
@@ -374,16 +353,12 @@ const AncillaryService = () => {
       }
     });
 
-    console.log("Errors: ", errors);
-    
-
   const onSubmit = (data) => {
-    console.log('data: ', data);
-
     const payload = {
       ...(selectedAncillaryTypeId === SUPPLIER_ADDONS_ANCILLARY_TYPE
         ? {
           ...data,
+            isActive: data?.isActive,
             purchasePriceBDT: data?.amount,
             sellingPriceBDT: data?.amount
           }
@@ -393,8 +368,6 @@ const AncillaryService = () => {
       mobileImageUrl:
         typeof data.mobileImageUrl === 'object' ? data.mobileImageUrl : null
     };
-
-    console.log('payload', payload);
 
     if (ancillaryServiceConfigurationId) {
       payload.id = ancillaryServiceConfigurationId;
@@ -406,8 +379,6 @@ const AncillaryService = () => {
 
   const setFormValues = (data) => {
     reset();
-    console.log('data< ', data);
-
     formInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });
@@ -415,8 +386,6 @@ const AncillaryService = () => {
     travelAncillaryFormInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });
-    // setValue('mobileImageUrl', data['mobileImageFileName'] || null);
-    // setValue('webImageUrl', data['webImageFileName'] || null);
 
     supplierAncillaryFormInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
