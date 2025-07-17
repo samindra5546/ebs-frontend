@@ -1,3 +1,4 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -15,7 +16,7 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import { convertToTitleCase } from '../../utilities/helperUtils';
-import { validateNumber } from '../../utilities/validationUtils';
+import { validateAmount, validateNumber } from '../../utilities/validationUtils';
 import SupplierAncillaryFields from '../components/AncillaryConfigFields.jsx/SupplierAncillaryFields';
 import TravelAncillaryFields from '../components/AncillaryConfigFields.jsx/TravelAncillaryFields';
 import TripAddAncillaryFields from '../components/AncillaryConfigFields.jsx/TripAddAncillaryFields';
@@ -54,8 +55,6 @@ const AncillaryService = () => {
     `/api/AncillaryConfiguration/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
   ]);
 
-  console.log('ancillaryConfigurationData', ancillaryConfigurationData);
-
   //getting ancillary types
   const { data: { data: allAncillaryTypes = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForAncillaryServiceTypes'
@@ -88,12 +87,11 @@ const AncillaryService = () => {
     }
   });
 
-  //update travel insurance
   const {
-    isLoading: updateTravelInsurancesLoading,
-    mutate: updateTravelInsurances
+    isLoading: isAncillaryServiceUpdateLoading,
+    mutate: updateAncillaryServiceMutation
   } = useFlightUpdate({
-    endpoint: '/api/TravelInsurance/Update',
+    endpoint: '/api/AncillaryConfiguration/Update',
     isMultiPart: true,
     onSuccess: () => {
       setAncillaryServiceConfigurationId(null);
@@ -123,11 +121,76 @@ const AncillaryService = () => {
     }
   );
 
+  // common required schema 
+  const required = ({ schema, name }) => schema.required(`${name} is required`);
+
+  // helper for conditional field based on ancillaryServiceTypeId
+  const whenAncillaryType = (typeIds, schema, name) =>
+    yup.mixed().when('ancillaryServiceTypeId', {
+      is: (value) => Array.isArray(typeIds) ? typeIds.includes(value) : value === typeIds,
+      then: (s) => (name ? required({ schema: schema || s, name }) : (schema || s).required()),
+      otherwise: (s) => (schema || s).notRequired()
+    });
+
+  const ancillaryServiceConfigSchema = yup.object().shape({
+    ancillaryServiceTypeId: yup
+      .number()
+      .typeError('Ancillary service type is required.')
+      .required('Ancillary Service Type is required.'),
+    ancillaryServiceCoverageTypeId: yup
+      .number()
+      .typeError('Ancillary coverage type is required.')
+      .required('Ancillary coverage type is required.'),
+    commonSupplierId: yup
+      .number()
+      .typeError('Common supplier is required.')
+      .required('Common supplier is required.'),
+      // supplier-addons
+    code: whenAncillaryType(
+      [SUPPLIER_ADDONS_ANCILLARY_TYPE],
+      yup
+      .string()
+      .max(50, 'Code should not be more than 50 characters')
+      // .matches(/^[a-zA-Z0-9]+$/, 'Code should not contain special characters')
+      ,
+      'Code'
+    ),
+    amount: whenAncillaryType(
+      SUPPLIER_ADDONS_ANCILLARY_TYPE,
+      validateAmount(),
+      'Amount'
+    ),
+    shortDescription: whenAncillaryType(
+      SUPPLIER_ADDONS_ANCILLARY_TYPE,
+      yup
+      .string()
+      .max(500, 'Short Description should not be more than 500 characters'),
+      'Short Description'
+    ),
+    fullDescription: whenAncillaryType(
+      SUPPLIER_ADDONS_ANCILLARY_TYPE,
+      yup
+      .string()
+      .max(1000, 'Full Description should not be more than 1000 characters'),
+      'Full Description'
+    ),
+    // travel-insurance
+    name: whenAncillaryType(
+     [TRAVEL_INSURANCE__ANCILLARY_TYPE, NOTIFICATION_ANCILLARY_TYPE],
+      yup.string().trim(),
+      'Name'
+    ),
+    productModel: whenAncillaryType(TRAVEL_INSURANCE__ANCILLARY_TYPE, yup.string().max(200, "Product Model length can't be greater than 200 Characters"), "Product Model"),
+    flightTypeId: whenAncillaryType(TRAVEL_INSURANCE__ANCILLARY_TYPE, validateNumber(), "Flight Type"),
+    purchasePriceBDT: whenAncillaryType(TRAVEL_INSURANCE__ANCILLARY_TYPE, validateAmount(), "Purchase Price BDT"),
+    sellingPriceBDT: whenAncillaryType(TRAVEL_INSURANCE__ANCILLARY_TYPE, validateAmount(), "Selling Price BDT"),
+    
+  });
+
   //Travel Insurance create schema
   const travelInsurance_schema = yup
     .object()
     .shape({
-      name: yup.string().trim().required('Travel Insurance name is required'),
       productModel: yup
         .string()
         .trim()
@@ -220,53 +283,86 @@ const AncillaryService = () => {
     .required();
 
   // hook form
-  const { handleSubmit, setValue, setFocus, control, reset, watch } = useForm({
-    mode: 'onChange',
-    // resolver: yupResolver(
-    //   ancillaryServiceConfigurationId ? travelInsurance_update_schema : travelInsurance_schema
-    // ),
-    defaultValues: {
-      currency: 1,
-      imageUrl: undefined,
-      mobileImageUrl: undefined,
-      bundledPurchasePriceBDT: 0,
-      bundledSellingPriceBDT: 0,
-      purchasePriceBDT: 0,
-      sellingPriceBDT: 0
-    },
-    values: {
-      currency: 1,
-      isBundledPrice: false
-    }
-  });
+  const { handleSubmit, setValue, setFocus, control, reset, watch, formState : { errors } } =
+    useForm({
+      mode: 'onChange',
+      resolver: yupResolver(
+        ancillaryServiceConfigSchema),
+      // resolver: yupResolver(
+      //   ancillaryServiceConfigurationId ? travelInsurance_update_schema : travelInsurance_schema
+      // ),
+      defaultValues: {
+        currency: 1,
+        imageUrl: null,
+        mobileImageUrl: null,
+        bundledPurchasePriceBDT: 0,
+        bundledSellingPriceBDT: 0,
+        purchasePriceBDT: 0,
+        sellingPriceBDT: 0,
+        IsForeignCurrency: true
+      },
+      values: {
+        currency: 1,
+        isBundledPrice: false
+      }
+    });
+
+    console.log("Errors: ", errors);
+    
 
   const onSubmit = (data) => {
     console.log('data: ', data);
 
-    addAncillaryServiceMutation(data);
+    const payload = {
+      ...data,
+      ...(selectedAncillaryTypeId === SUPPLIER_ADDONS_ANCILLARY_TYPE
+        ? {
+            purchasePriceBDT: data?.amount,
+            sellingPriceBDT: data?.amount
+          }
+        : {}),
+      webImageUrl:
+        typeof data.webImageUrl === 'object' ? data.webImageUrl : null,
+      mobileImageUrl:
+        typeof data.mobileImageUrl === 'object' ? data.mobileImageUrl : null
+    };
 
-    return;
-    // const payload = {
-    //   ...data,
-    //   imageUrl: typeof data.imageUrl === 'object' ? data.imageUrl : null,
-    //   mobileImageUrl:
-    //     typeof data.mobileImageUrl === 'object' ? data.mobileImageUrl : null
-    // };
+    console.log('payload', payload);
 
-    // if (ancillaryServiceConfigurationId) {
-    //   payload.id = ancillaryServiceConfigurationId;
-    //   updateTravelInsurances(payload);
-    // } else {
-    //   addTravelInsurances(payload);
-    // }
+    if (ancillaryServiceConfigurationId) {
+      payload.id = ancillaryServiceConfigurationId;
+      updateAncillaryServiceMutation(payload);
+    } else {
+      addAncillaryServiceMutation(payload);
+    }
   };
 
   const setFormValues = (data) => {
     reset();
+    console.log('data< ', data);
 
     formInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });
+
+    travelAncillaryFormInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
+    // setValue('mobileImageUrl', data['mobileImageFileName'] || null);
+    // setValue('webImageUrl', data['webImageFileName'] || null);
+
+    supplierAncillaryFormInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
+
+    TripAddAncillaryFormInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
+    setValue('mobileImageUrl', data['mobileImageFileName'] || null);
+    setValue('webImageUrl', data['webImageFileName'] || null);
+
+    setValue('amount', data['purchasePriceBDT']);
+    setValue('amount', data['sellingPriceBDT']);
 
     setFocus('airlineId');
     window.scrollTo({
@@ -452,6 +548,32 @@ const AncillaryService = () => {
 
   const TripAddAncillaryFormInputs = [
     {
+      name: 'webImageUrl',
+      label: 'Web Image',
+      required: true,
+      controller: ImageInputController,
+      inputProps: {
+        width: TravelInsuranceImageUrlWidth,
+        height: TravelInsuranceImageUrlHeight,
+        aspectRatio:
+          TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
+        recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
+      }
+    },
+    {
+      name: 'mobileImageUrl',
+      label: 'Mobile Image',
+      required: true,
+      controller: ImageInputController,
+      inputProps: {
+        width: TravelInsuranceImageUrlWidth,
+        height: TravelInsuranceImageUrlHeight,
+        aspectRatio:
+          TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
+        recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
+      }
+    },
+    {
       name: 'name',
       label: 'Name',
       required: true
@@ -629,7 +751,7 @@ const AncillaryService = () => {
       field: 'currencyName'
     },
     {
-      field: 'purchasePriceBDT'
+      field: 'PurchasePriceBDT'
     },
     {
       field: 'sellingPriceBDT'
@@ -777,7 +899,7 @@ const AncillaryService = () => {
                       isUpdating={!!ancillaryServiceConfigurationId}
                       isLoading={
                         isAddAncillaryServiceLoading ||
-                        updateTravelInsurancesLoading
+                        isAncillaryServiceUpdateLoading
                       }
                     />
                   </form>
@@ -819,3 +941,6 @@ const AncillaryService = () => {
 };
 
 export default AncillaryService;
+
+
+
