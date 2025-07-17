@@ -1,4 +1,3 @@
-import React from 'react';
 import { Table } from 'react-bootstrap';
 import { useFieldArray } from 'react-hook-form';
 import CouponBlackoutDateTableRows from './CouponBlackoutDateTableRows';
@@ -6,11 +5,11 @@ import CouponBlackoutDateTableRows from './CouponBlackoutDateTableRows';
 const CouponBlackoutDateTable = ({ control, watch, errors, setValue }) => {
   const { fields, append, remove } = useFieldArray({
     control,
-    name: 'couponDynamicConfigurationBlackOuts',
+    name: 'blackOutDates',
     keyName: 'fieldId'
   });
 
-  const formFields = watch('couponDynamicConfigurationBlackOuts', fields);
+  const formFields = watch('blackOutDates', fields);
 
   return (
     <Table className="form-table">
