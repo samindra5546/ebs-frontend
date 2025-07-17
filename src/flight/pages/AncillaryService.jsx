@@ -148,8 +148,7 @@ const AncillaryService = () => {
     // supplier-addons
     code: whenAncillaryType(
       [SUPPLIER_ADDONS_ANCILLARY_TYPE],
-      yup.string().max(50, 'Code should not be more than 50 characters'),
-      // .matches(/^[a-zA-Z0-9]+$/, 'Code should not contain special characters')
+      yup.string().trim().max(50, 'Code should not be more than 50 characters'),
       'Code'
     ),
     amount: whenAncillaryType(
@@ -985,7 +984,7 @@ const AncillaryService = () => {
                 <div className="d-flex justify-content-between gap-2">
                   <h4 className="card-title">Ancillary Service List</h4>
                   <div className="d-flex gap-2 align-items-center">
-                    <TableSearchBar placeholderText="Name" />
+                    <TableSearchBar placeholderText="Name Or Code" />
                   </div>
                 </div>
               </div>
