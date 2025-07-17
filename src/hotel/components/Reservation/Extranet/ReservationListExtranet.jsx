@@ -12,6 +12,7 @@ import {
   RefundAction,
   ReTrySalesTransactionAction,
   TableCellLargeText,
+  UpdateMerchantReferenceAction,
   ViewAction,
   ViewBookingCycleAction,
   VoidAction
@@ -55,9 +56,9 @@ import {
   showHotelInvoiceDownloadAction,
   showHotelSalesTransactionAction
 } from '../../../utils';
+import { FollowUpActionComponent } from './FollowUpActionComponent';
 import { HotelBookingDetailsModal } from './HotelBookingDetailsModal';
 import { ReservationModal } from './ReservationModal';
-import { FollowUpActionComponent } from './FollowUpActionComponent';
 
 const ReservationListAdmin = () => {
   const [bookingData, setBookingData] = useState(null);
@@ -68,6 +69,8 @@ const ReservationListAdmin = () => {
   const [selectedBookingId, setSelectedBookingId] = useState(null);
   const [referenceBookingId, setReferenceBookingId] = useState(null);
   const [isShowFollowUpModal, setIsShowFollowUpModal] = useState(null);
+  const [merchantReferParam, setMerchantReferParam] = useState(null);
+  const [toggleList, setToggleList] = useState(false)
 
   const [singleReservationDetailsForEdit, setSingleReservationDetailsForEdit] =
     useState(null);
@@ -151,7 +154,12 @@ const ReservationListAdmin = () => {
   const handleBookingViewAction = (id) => {
     setSelectedBookingId(id);
   };
-
+  const handleMarchentRefereceAction = (data) => {
+    setMerchantReferParam({
+      paymentOrderId: data?.paymentGatewayTrackingId,
+      trackingId: data?.trackingId
+    })
+  }
   const bookingListAction = (row) => {
     const {
       bookingStatus,
@@ -159,7 +167,8 @@ const ReservationListAdmin = () => {
       paymentStatus,
       isAccountingPosted,
       showRefundAction,
-      showVoidAction
+      showVoidAction,
+      showUpdateMerchantReferenceAction
     } = row.original;
 
     const showDownloadAction = showHotelInvoiceDownloadAction({
@@ -231,9 +240,24 @@ const ReservationListAdmin = () => {
         <ViewBookingCycleAction
           onCLick={() => handleBookingIdForLog(row.original.id)}
         />
+        {
+          showUpdateMerchantReferenceAction ? <UpdateMerchantReferenceAction onClick={() => handleMarchentRefereceAction(row.original)} disabled={updatingMerchantLoading} /> : null
+        }
       </div>
     );
   };
+  //Updating Merchant ID
+  const { mutate: updateMerchant, isLoading: updatingMerchantLoading } = usePostMutation(
+    `payment/updateMerchantReferenceNumber`, {
+    onSuccess: (res) => {
+      setToggleList((prev) => !prev)
+    },
+  }
+  );
+  useEffect(() => {
+    if (merchantReferParam)
+      updateMerchant({ ...merchantReferParam })
+  }, [merchantReferParam])
 
   const { mutate: SearchMutation, isLoading: searchLoading } = usePostMutation(
     `/bookings/search?pageNumber=${page}&pageSize=${size}`,
@@ -259,7 +283,7 @@ const ReservationListAdmin = () => {
     if (page && size && SearchValues != null) {
       fetchSearchResults();
     }
-  }, [page, size, searchCriteria, SearchValues]);
+  }, [page, size, searchCriteria, SearchValues, toggleList]);
 
   useEffect(() => {
     setSearchValues({

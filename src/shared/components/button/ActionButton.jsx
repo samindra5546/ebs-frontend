@@ -91,6 +91,11 @@ const ACTION_BTN_INIT_DATA = {
     label: 'Follow Up',
     iconClass: 'fas fa-calendar-check',
     btnClass: 'btn-secondary'
+  },
+  'update-merchant-reference': {
+    label: 'Update Merchant Reference',
+    iconClass: 'far fa-money-bill-alt',
+    btnClass: 'btn-warning'
   }
 };
 
