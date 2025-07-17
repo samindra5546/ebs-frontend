@@ -29,12 +29,6 @@ const LedgerReportSummary = () => {
   const stepCounter = location.state?.stepCounter;
   const goBackRoute = location.state?.goBackRoute;
 
-  // const trialBalanceReportPageFilter = allFilters?.trialBalanceReportPageFilter;
-  // const financialReportPageFilter = location.state?.financialReportPageFilter;
-  // const glSummaryReportPageFilter = location.state?.glSummaryReportPageFilter;
-
-  console.log(location.state);
-
   useEffect(() => {
     if (glSummaryReportPageFilter) {
       setParams(glSummaryReportPageFilter);

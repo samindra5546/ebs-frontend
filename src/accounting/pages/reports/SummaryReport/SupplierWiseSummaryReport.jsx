@@ -14,11 +14,11 @@ const SupplierWiseSummaryReport = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const filteringData = location.state?.filtering;
-  const financialReportPageFilter = location.state?.financialReportPageFilter;
-  const summaryPageFilter = location.state?.summaryPageFilter;
-  const trialBalanceReportPageFilter =
-    location.state?.trialBalanceReportPageFilter;
+  //incoming filters
+  const allFilters = location.state?.allFilters;
+
+  const stepCounter = location.state?.stepCounter;
+  const goBackRoute = location.state?.goBackRoute;
 
   return (
     <>
@@ -26,14 +26,14 @@ const SupplierWiseSummaryReport = () => {
         activeMenu={SUP_SUM_REP}
         motherMenu={TITLE_TEXT}
         pageContent={SUP_SUM_REP}
-        {...(summaryPageFilter
+        {...(stepCounter > 0
           ? {
               isBackCallback: () =>
-                navigate('/ledger-report-summary', {
+                navigate(goBackRoute?.[stepCounter - 1], {
                   state: {
-                    summaryPageFilter,
-                    financialReportPageFilter,
-                    trialBalanceReportPageFilter
+                    allFilters,
+                    stepCounter: stepCounter - 1,
+                    goBackRoute: goBackRoute?.slice(0, -1)
                   }
                 })
             }
@@ -43,7 +43,6 @@ const SupplierWiseSummaryReport = () => {
       <GeneralReportDetails
         titleText={SUP_SUM_REP}
         postingKeyType={postingKeyTypes.Vendor}
-        filtering={filteringData}
       />
     </>
   );

@@ -21,6 +21,7 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import { getFormattedFileName } from '../../utils/commonFunc';
 import { FaList } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { gl_summary_report_path } from '../../utilities/pathName';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -35,11 +36,9 @@ const TrialBalanceReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const location = useLocation();
-  // const reportRef = useRef();
   const navigate = useNavigate();
+  // const reportRef = useRef();
 
-  // Access search parameters from the location object
-  // const searchParams = new URLSearchParams(location.search);
   // const queryParams = {};
   // for (const [key, value] of searchParams.entries()) {
   //   queryParams[key] = value;
@@ -724,8 +723,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     {
       icon: <FaList color="white" size={14} />,
       handler: (item) => {
-        // console.log(item);
-        navigate('/ledger-report-summary', {
+        navigate(gl_summary_report_path, {
           state: {
             allFilters: {
               glSummaryReportPageFilter: {

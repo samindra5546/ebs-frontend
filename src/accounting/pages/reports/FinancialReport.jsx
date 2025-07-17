@@ -17,15 +17,15 @@ const { REPORT_TITLE_TXT, FINANCE_TXT } = BREADCRUMB_TEXT.report;
 
 function FinancialReport() {
   const location = useLocation();
-  const financialReportPageFilter = location.state?.financialReportPageFilter;
-
-  // console.log('Financial report page')
-  // console.log(financialReportPageFilter);
+  const financialReportPageFilter =
+    location.state?.allFilters?.financialReportPageFilter;
 
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
-  const [currentForm, setCurrentForm] = useState(financialReportPageFilter?.reportType);
+  const [currentForm, setCurrentForm] = useState(
+    financialReportPageFilter?.reportType
+  );
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {
@@ -211,3 +211,4 @@ const ISfields = [
 ];
 
 export default FinancialReport;
+

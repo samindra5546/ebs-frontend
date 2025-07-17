@@ -17,18 +17,24 @@ const LedgerReport = () => {
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+
   const navigate = useNavigate();
   const location = useLocation();
-  const filteringData = location.state?.filtering;
-  const summaryPageFilter = location.state?.summaryPageFilter;
-  const financialReportPageFilter = location.state?.financialReportPageFilter;
-  const trialBalanceReportPageFilter = location.state?.trialBalanceReportPageFilter;
+
+  //incoming filters
+  const allFilters = location.state?.allFilters;
+  const ledgerReportPageFilter = allFilters?.ledgerReportPageFilter;
+
+  const stepCounter = location.state?.stepCounter;
+  const goBackRoute = location.state?.goBackRoute;
+
+  console.log(location.state);
 
   useEffect(() => {
-    if (filteringData) {
-      setParams(filteringData);
+    if (ledgerReportPageFilter) {
+      setParams(ledgerReportPageFilter);
     }
-  }, [filteringData]);
+  }, [ledgerReportPageFilter]);
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {
@@ -51,23 +57,23 @@ const LedgerReport = () => {
         activeMenu={LEDGER_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={LEDGER_TXT}
-        isBack
-        isBackCallback={() =>
-          navigate('/ledger-report-summary', {
-            state: {
-              summaryPageFilter,
-              financialReportPageFilter,
-              trialBalanceReportPageFilter
+        {...(stepCounter > 0
+          ? {
+              isBackCallback: () =>
+                navigate(goBackRoute?.[stepCounter - 1], {
+                  state: {
+                    allFilters,
+                    stepCounter: stepCounter - 1,
+                    goBackRoute: goBackRoute?.slice(0, -1)
+                  }
+                })
             }
-          })
-        }
+          : {})}
       />
 
       <div className="row">
         <div className="col-lg-12">
-          {/* <div className="card">
-            <div className="card-header fs-3">Ledger Report</div>
-            <CreateLedgerReport fields={fields} /> */}
+         
           <div className="card p-2 mb-3">
             <Accordion activeKey={isAccordion0Open ? '0' : null}>
               <AccordionItem eventKey="0">
@@ -78,7 +84,7 @@ const LedgerReport = () => {
                   <CreateLedgerReport
                     fields={fields}
                     setFields={setParams}
-                    filtering={filteringData}
+                    filtering={ledgerReportPageFilter}
                   />
                 </AccordionBody>
               </AccordionItem>

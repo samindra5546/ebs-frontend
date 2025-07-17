@@ -23,8 +23,6 @@ const TrialBalanceReport = () => {
   const trialBalanceReportPageFilter =
     location.state?.allFilters?.trialBalanceReportPageFilter;
 
-    console.log(location.state)
-
   useEffect(() => {
     if (trialBalanceReportPageFilter) {
       setParams(trialBalanceReportPageFilter);
@@ -56,9 +54,6 @@ const TrialBalanceReport = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          {/* <div className="card">
-            <div className="card-header fs-3">Trial Balance Report</div>
-            <CreateTrialBalanceReport fields={fields} /> */}
           <div className="card p-2 mb-3">
             <Accordion activeKey={isAccordion0Open ? '0' : null}>
               <AccordionItem eventKey="0">

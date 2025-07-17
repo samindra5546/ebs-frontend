@@ -22,17 +22,15 @@ import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 
-const GeneralReportDetails = ({
-  titleText = '',
-  postingKeyType = 1,
-  filtering
-}) => {
+const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const hostFilterParams = location.state?.hostFilterParams || filtering;
-  const summaryPageFilter = location.state?.summaryPageFilter;
-  const trialBalanceReportPageFilter =
-    location.state?.trialBalanceReportPageFilter;
+  console.log(location.state);
+
+  const allFilters = location.state?.allFilters;
+  const indicatorWiseReportFilter = allFilters?.indicatorWiseReportFilter;
+  const stepCounter = location.state?.stepCounter;
+  const goBackRoute = location.state?.goBackRoute;
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -226,8 +224,9 @@ const GeneralReportDetails = ({
   }, [params]);
 
   useEffect(() => {
-    if (!isEmptyObject(hostFilterParams)) setParams(hostFilterParams);
-  }, [hostFilterParams]);
+    if (!isEmptyObject(indicatorWiseReportFilter))
+      setParams(indicatorWiseReportFilter);
+  }, [indicatorWiseReportFilter]);
 
   const setQuery = (searchParam) => {
     const {
@@ -286,11 +285,12 @@ const GeneralReportDetails = ({
 
     navigate(generalType?.[postingKeyType]?.forwardPath, {
       state: {
-        filteringParams: formData,
-        hostFilterParams: params,
-        goBackRoute: location.pathname,
-        summaryPageFilter,
-        trialBalanceReportPageFilter
+        allFilters: {
+          ...allFilters,
+          ledgerReportPageFilter: formData
+        },
+        stepCounter: stepCounter + 1,
+        goBackRoute: [...goBackRoute, location.pathname]
       }
     });
   };
@@ -303,7 +303,8 @@ const GeneralReportDetails = ({
       tooltip: 'Details',
       isShow: (item) => {
         // if (Number(item?.documentId)) {
-        return params?.statementType === 'BS';
+        return true;
+        // params?.statementType === 'BS';
         // }
         // return false;
       }
@@ -490,10 +491,10 @@ const GeneralReportDetails = ({
                 <GeneralFilters
                   sections={filterSection}
                   setFields={setQuery}
-                  {...(!isEmptyObject(hostFilterParams) && {
+                  {...(!isEmptyObject(indicatorWiseReportFilter) && {
                     filteringParams: {
-                      ...hostFilterParams
-                      // tillDate: hostFilterParams?.toDate || ''
+                      ...indicatorWiseReportFilter
+                      // tillDate: indicatorWiseReportFilter?.toDate || ''
                     }
                   })}
                   onFormValueChange={(data) =>

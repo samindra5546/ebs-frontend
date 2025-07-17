@@ -14,11 +14,11 @@ const AccountWiseSummaryReport = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const filteringData = location.state?.filtering;
-  const financialReportPageFilter = location.state?.financialReportPageFilter;
-  const summaryPageFilter = location.state?.summaryPageFilter;
-  const trialBalanceReportPageFilter =
-    location.state?.trialBalanceReportPageFilter;
+  //incoming filters
+  const allFilters = location.state?.allFilters;
+
+  const stepCounter = location.state?.stepCounter;
+  const goBackRoute = location.state?.goBackRoute;
 
   return (
     <>
@@ -26,14 +26,14 @@ const AccountWiseSummaryReport = () => {
         activeMenu={BANK_ACC_SUM_REP}
         motherMenu={MOTHER_MENU}
         pageContent={BANK_ACC_SUM_REP}
-        {...(summaryPageFilter
+        {...(stepCounter > 0
           ? {
               isBackCallback: () =>
-                navigate('/ledger-report-summary', {
+                navigate(goBackRoute?.[stepCounter - 1], {
                   state: {
-                    summaryPageFilter,
-                    financialReportPageFilter,
-                    trialBalanceReportPageFilter
+                    allFilters,
+                    stepCounter: stepCounter - 1,
+                    goBackRoute: goBackRoute?.slice(0, -1)
                   }
                 })
             }
@@ -43,7 +43,6 @@ const AccountWiseSummaryReport = () => {
       <GeneralReportDetails
         titleText={BANK_ACC_SUM_REP}
         postingKeyType={postingKeyTypes.Bank}
-        filtering={filteringData}
       />
     </>
   );
