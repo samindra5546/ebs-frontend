@@ -284,8 +284,11 @@ const GeneralFilters = ({
     if (resetFormKeys?.length > 0 && isSummaryReport) {
       onFormValueChange(data);
       resetFormKeys?.map((key) => setValue(key, []));
-      if (field?.name === 'indicatorId')
+      if (field?.name === 'indicatorId') {
         setValue('statementType', data?.statementType);
+        setValue('coaName', data?.reconGlName);
+        setValue('coaNumber', data?.reconGlNo);
+      }
     }
 
     if (field?.name === 'customerId') {

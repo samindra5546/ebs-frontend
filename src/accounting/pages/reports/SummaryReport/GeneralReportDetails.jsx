@@ -145,6 +145,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const TransactionTypeDropDown = useMemo(() => {
     return (
       spglDropDown?.data?.map((item) => ({
+        ...item,
         label: `${item?.name} (${item?.indicator})`,
         value: item?.id,
         statementType: item?.statementType
@@ -187,7 +188,33 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     },
     {
       id: 2,
-      name: 'generalInfo2',
+      name: 'coaInfo',
+      title: 'Chart of Account Information',
+      showLegend: true,
+      fields: [
+        {
+          type: 'text',
+          name: 'coaName',
+          label: 'Account Name',
+          required: false,
+          disabled: true,
+          floatingLabel: true,
+          placeholder: 'Select GL Indicator'
+        },
+        {
+          type: 'text',
+          name: 'coaNumber',
+          label: 'Account Number',
+          required: false,
+          disabled: true,
+          floatingLabel: true,
+          placeholder: 'Select GL Indicator'
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: 'generalInfo3',
       title: 'Date Range',
       showLegend: true,
       fields: [
