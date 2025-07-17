@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -17,22 +17,22 @@ import usePost from '../../../hooks/use-post.hook';
 import CommonTable from '../../../components/common/CommonTable';
 import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
-import { FaList } from 'react-icons/fa';
+import { FaList, FaRegListAlt } from 'react-icons/fa';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 
-const GeneralReportDetails = ({
-  titleText = '',
-  postingKeyType = 1,
-  filtering
-}) => {
+const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const hostFilterParams = location.state?.hostFilterParams || filtering;
-  const summaryPageFilter = location.state?.summaryPageFilter;
-  const trialBalanceReportPageFilter =
-    location.state?.trialBalanceReportPageFilter;
+
+  const locationState = useRef(location.state ?? {});
+  console.log(locationState);
+
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
+  const indicatorWiseReportFilter = allFilters?.indicatorWiseReportFilter;
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -62,20 +62,27 @@ const GeneralReportDetails = ({
     1: {
       dropDownListEndPoint: API.SUPPLIER_DD,
       forwardPath: '/supplier-ledger',
+      balancePath: '/supplier-wise-balance',
       tableLabel: 'Supplier Name & Code',
-      filterSelectionLabel: 'Suppliers'
+      filterSelectionLabel: 'Suppliers',
+      filterKey: 'supplierLedgerFilter',
+      balanceFilterKey: 'supplierWiseBalanceFilter'
     },
     2: {
       dropDownListEndPoint: API.CUSTOMER_DD,
       forwardPath: '/customer-ledger',
+      balancePath: '/customer-wise-balance',
       tableLabel: 'Customer Name & Code',
-      filterSelectionLabel: 'Customers'
+      filterSelectionLabel: 'Customers',
+      filterKey: 'customerLedgerFilter',
+      balanceFilterKey: 'customerWiseBalanceFilter'
     },
     3: {
       dropDownListEndPoint: API.DROPDOWN_ACCOUNT,
       forwardPath: '/bank-ledger',
       tableLabel: 'Account Name',
-      filterSelectionLabel: 'Account'
+      filterSelectionLabel: 'Account',
+      filterKey: 'bankLedgerFilter'
     }
   };
 
@@ -138,9 +145,10 @@ const GeneralReportDetails = ({
   const TransactionTypeDropDown = useMemo(() => {
     return (
       spglDropDown?.data?.map((item) => ({
+        ...item,
         label: `${item?.name} (${item?.indicator})`,
         value: item?.id,
-        code: item?.indicator
+        statementType: item?.statementType
       })) ?? []
     );
   }, [spglDropDown]);
@@ -180,7 +188,33 @@ const GeneralReportDetails = ({
     },
     {
       id: 2,
-      name: 'generalInfo2',
+      name: 'coaInfo',
+      title: 'Chart of Account Information',
+      showLegend: true,
+      fields: [
+        {
+          type: 'text',
+          name: 'coaName',
+          label: 'Account Name',
+          required: false,
+          disabled: true,
+          floatingLabel: true,
+          placeholder: 'Select GL Indicator'
+        },
+        {
+          type: 'text',
+          name: 'coaNumber',
+          label: 'Account Number',
+          required: false,
+          disabled: true,
+          floatingLabel: true,
+          placeholder: 'Select GL Indicator'
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: 'generalInfo3',
       title: 'Date Range',
       showLegend: true,
       fields: [
@@ -226,8 +260,9 @@ const GeneralReportDetails = ({
   }, [params]);
 
   useEffect(() => {
-    if (!isEmptyObject(hostFilterParams)) setParams(hostFilterParams);
-  }, [hostFilterParams]);
+    if (!isEmptyObject(indicatorWiseReportFilter))
+      setParams(indicatorWiseReportFilter);
+  }, [indicatorWiseReportFilter]);
 
   const setQuery = (searchParam) => {
     const {
@@ -235,6 +270,7 @@ const GeneralReportDetails = ({
       toDate = '',
       accountIds = [],
       indicatorId = '',
+      statementType = '',
       isIgnoreZero = true
     } = searchParam;
 
@@ -246,6 +282,7 @@ const GeneralReportDetails = ({
       pageSize: 20,
       pageNumber: 1,
       reconGLFor: postingKeyType,
+      statementType: statementType,
       isIgnoreZero
     };
 
@@ -264,7 +301,7 @@ const GeneralReportDetails = ({
     setSize(pageSize);
   };
 
-  const handleAmountButtonClick = (item) => {
+  const handleButtonClick = (item) => {
     const formData = {
       supplierId: item?.accountId,
       supplierName: item?.accountName,
@@ -284,11 +321,37 @@ const GeneralReportDetails = ({
 
     navigate(generalType?.[postingKeyType]?.forwardPath, {
       state: {
-        filteringParams: formData,
-        hostFilterParams: params,
-        goBackRoute: location.pathname,
-        summaryPageFilter,
-        trialBalanceReportPageFilter
+        allFilters: {
+          ...allFilters,
+          [generalType?.[postingKeyType]?.filterKey]: formData,
+          indicatorWiseReportFilter: params
+        },
+        stepCounter: stepCounter + 1,
+        goBackRoute: [...goBackRoute, location.pathname]
+      }
+    });
+  };
+
+  const handleActivityPageNavigation = (item) => {
+    const formData = {
+      pageNumber: 1,
+      pageSize: 20,
+      toDate: params?.toDate,
+      fromDate: params?.fromDate,
+      accountIds: [item?.accountId],
+      indicatorIds: [],
+      isIgnoreZero: params?.isIgnoreZero || true
+    };
+
+    navigate(generalType?.[postingKeyType]?.balancePath, {
+      state: {
+        allFilters: {
+          ...allFilters,
+          [generalType?.[postingKeyType]?.balanceFilterKey]: formData,
+          indicatorWiseReportFilter: params
+        },
+        stepCounter: stepCounter + 1,
+        goBackRoute: [...goBackRoute, location.pathname]
       }
     });
   };
@@ -296,14 +359,24 @@ const GeneralReportDetails = ({
   const actionIcons = [
     {
       icon: <FaList color="white" size={14} />,
-      handler: handleAmountButtonClick,
+      handler: handleButtonClick,
       bgColor: 'btn-primary',
-      tooltip: 'Details',
+      tooltip: 'Ledger',
       isShow: (item) => {
         // if (Number(item?.documentId)) {
         return true;
+        // params?.statementType === 'BS';
         // }
         // return false;
+      }
+    },
+    {
+      icon: <FaRegListAlt color="white" size={14} />,
+      handler: handleActivityPageNavigation,
+      bgColor: 'btn-primary',
+      tooltip: 'Activity',
+      isShow: (item) => {
+        return parseInt(postingKeyType) === 1 || parseInt(postingKeyType) === 1;
       }
     }
   ];
@@ -488,10 +561,10 @@ const GeneralReportDetails = ({
                 <GeneralFilters
                   sections={filterSection}
                   setFields={setQuery}
-                  {...(!isEmptyObject(hostFilterParams) && {
+                  {...(!isEmptyObject(indicatorWiseReportFilter) && {
                     filteringParams: {
-                      ...hostFilterParams
-                      // tillDate: hostFilterParams?.toDate || ''
+                      ...indicatorWiseReportFilter
+                      // tillDate: indicatorWiseReportFilter?.toDate || ''
                     }
                   })}
                   onFormValueChange={(data) =>
@@ -532,6 +605,7 @@ const GeneralReportDetails = ({
                     data={tableRows}
                     isLoading={dataLoading}
                     actionIcons={actionIcons}
+                    checkPermission={true}
                     page={page}
                     setPage={handlePageChange}
                     size={size}

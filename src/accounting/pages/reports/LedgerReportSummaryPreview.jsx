@@ -4,7 +4,7 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
 
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 // import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 // import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
@@ -48,22 +48,22 @@ import { postingKeyTypes } from '../../utils/constants';
 //   }
 // };
 
-const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_SUM_TXT } =
-  BREADCRUMB_TEXT.report;
+const { LEDGER_SUM_TXT } = BREADCRUMB_TEXT.report;
 
-const LedgerReportSummaryPreview = ({
-  params,
-  financialReportPageFilter,
-  trialBalanceReportPageFilter,
-  specialParams = {}
-}) => {
-  const [isLoading, setIsLoading] = useState(false);
-
-  const [totalCr, setTotalCr] = useState(0);
-  const [totalDr, setTotalDr] = useState(0);
-
+const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
+  const location = useLocation();
   const navigate = useNavigate();
   const reportRef = useRef();
+
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
+  console.log(locationState);
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [totalCr, setTotalCr] = useState(0);
+  const [totalDr, setTotalDr] = useState(0);
 
   // Access search parameters from the location object
   // const searchParams = new URLSearchParams(location.search);
@@ -492,29 +492,32 @@ const LedgerReportSummaryPreview = ({
         if (item?.monthName !== 'Opening Balance') {
           navigate('/ledger-report', {
             state: {
-              filtering: {
+              allFilters: {
                 // dateFilter: queryParams?.dateFilter,
                 // isIgnoreZero: queryParams?.isIgnoreZero,
                 // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
 
-                accountNumber: queryParams?.accountNumber,
-                accTypeId: queryParams?.accTypeId,
-                accountName: queryParams?.accountName,
-                chartOfAccountId: queryParams?.chartOfAccountId,
+                ...allFilters,
+                ledgerReportPageFilter: {
+                  accountNumber: queryParams?.accountNumber,
+                  accTypeId: queryParams?.accTypeId,
+                  accountName: queryParams?.accountName,
+                  chartOfAccountId: queryParams?.chartOfAccountId,
 
-                fromDate: formatDate(firstDay),
-                toDate: formatDate(lastDay),
-                glType: 'c'
+                  fromDate: formatDate(firstDay),
+                  toDate: formatDate(lastDay),
+                  glType: 'c'
+                },
+                glSummaryReportPageFilter: queryParams
               },
-              summaryPageFilter: queryParams,
-              financialReportPageFilter,
-              trialBalanceReportPageFilter
+              stepCounter: stepCounter + 1,
+              goBackRoute: [...goBackRoute, location.pathname]
             }
           });
         }
       },
       bgColor: 'btn-primary',
-      tooltip: 'Details',
+      tooltip: 'Ledger',
       isShow: (item) => {
         if (Number(item?.year)) {
           return true;
@@ -541,15 +544,22 @@ const LedgerReportSummaryPreview = ({
 
         navigate(pathMap[specialParams?.reconGLFor], {
           state: {
-            filtering: indicatorWiseReportFilter,
-            summaryPageFilter: queryParams,
-            financialReportPageFilter,
-            trialBalanceReportPageFilter
+            allFilters: {
+              // dateFilter: queryParams?.dateFilter,
+              // isIgnoreZero: queryParams?.isIgnoreZero,
+              // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
+
+              ...allFilters,
+              indicatorWiseReportFilter: indicatorWiseReportFilter,
+              glSummaryReportPageFilter: queryParams
+            },
+            stepCounter: stepCounter + 1,
+            goBackRoute: [...goBackRoute, location.pathname]
           }
         });
       },
       bgColor: 'btn-primary',
-      tooltip: 'Balance',
+      tooltip: 'Summary',
       isShow: (item) => !!(specialParams?.isReconGL && Number(item?.year))
     }
   ];

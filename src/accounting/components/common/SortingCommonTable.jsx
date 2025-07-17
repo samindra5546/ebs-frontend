@@ -88,7 +88,7 @@ const SortingCommonTable = ({
     <>
       <div
         style={{
-          ...(isHeaderSticky ? { maxHeight: '500px', overflowY: 'auto' } : {})
+          ...(isHeaderSticky ? { maxHeight: '550px', overflowY: 'auto' } : {})
         }}>
         <Table
           responsive={!isHeaderSticky}

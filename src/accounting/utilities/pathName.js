@@ -61,3 +61,6 @@ export const customer_invoice_list__path = '/customer-invoice-list';
 export const bank_payment_list__path = '/bank-payment-list';
 export const general_list_path = '/voucher-list';
 
+export const gl_summary_report_path = '/ledger-report-summary';
+export const trial_balance_path = '/trail-balance-report';
+

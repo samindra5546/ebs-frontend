@@ -18,7 +18,8 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
     setShowModal(false);
   };
 
-  const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
+  const initialDate = '';
+  // const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
 
   const initialValues = {
     accTypeId: '',
@@ -115,19 +116,19 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
     }
   }, [GLType, filtering]);
 
-  const fromDate = watch('fromDate');
-  const toDate = watch('toDate');
+  // const fromDate = watch('fromDate');
+  // const toDate = watch('toDate');
 
-  const handleDateChange = useCallback(() => {
-    if (new Date(fromDate) > new Date(toDate)) {
-      setValue('toDate', fromDate, { shouldDirty: true });
-      clearErrors('toDate');
-    }
-  }, [fromDate, toDate, setValue, clearErrors]);
+  // const handleDateChange = useCallback(() => {
+  //   if (new Date(fromDate) > new Date(toDate)) {
+  //     setValue('toDate', fromDate, { shouldDirty: true });
+  //     clearErrors('toDate');
+  //   }
+  // }, [fromDate, toDate, setValue, clearErrors]);
 
-  useEffect(() => {
-    handleDateChange();
-  }, [fromDate, handleDateChange]);
+  // useEffect(() => {
+  //   handleDateChange();
+  // }, [fromDate, handleDateChange]);
 
   return (
     <div>
@@ -251,11 +252,11 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
                                   // }
                                   // min={fnMinValueDate(transectiondate?.data)}
                                   // max={fnMaxValueDate()}
-                                  min={
-                                    field.name === 'toDate'
-                                      ? new Date(fromDate)
-                                      : ''
-                                  }
+                                  // min={
+                                  //   field.name === 'toDate'
+                                  //     ? new Date(fromDate)
+                                  //     : ''
+                                  // }
                                 />
                               </div>
                             </div>
@@ -278,6 +279,11 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
               ))}
             </Row>
 
+            {errors?.['']?.message && (
+              <p className="text-danger m-0 ps-2 text-center">
+                {errors?.['']?.message}
+              </p>
+            )}
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
               <button
                 type="reset"
