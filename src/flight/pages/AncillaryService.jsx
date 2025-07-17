@@ -16,7 +16,10 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import { convertToTitleCase } from '../../utilities/helperUtils';
-import { validateAmount, validateNumber } from '../../utilities/validationUtils';
+import {
+  validateAmount,
+  validateNumber
+} from '../../utilities/validationUtils';
 import SupplierAncillaryFields from '../components/AncillaryConfigFields.jsx/SupplierAncillaryFields';
 import TravelAncillaryFields from '../components/AncillaryConfigFields.jsx/TravelAncillaryFields';
 import TripAddAncillaryFields from '../components/AncillaryConfigFields.jsx/TripAddAncillaryFields';
@@ -121,21 +124,31 @@ const AncillaryService = () => {
     }
   );
 
-  // common required schema 
+  // common required schema
   const required = ({ schema, name }) => schema.required(`${name} is required`);
 
   // helper for conditional field based on ancillaryServiceTypeId
   const whenAncillaryType = (typeIds, schema, name) =>
     yup.mixed().when('ancillaryServiceTypeId', {
-      is: (value) => Array.isArray(typeIds) ? typeIds.includes(value) : value === typeIds,
-      then: (s) => (name ? required({ schema: schema || s, name }) : (schema || s).required()),
+      is: (value) =>
+        Array.isArray(typeIds) ? typeIds.includes(value) : value === typeIds,
+      then: (s) =>
+        name
+          ? required({ schema: schema || s, name })
+          : (schema || s).required(),
       otherwise: (s) => (schema || s).notRequired()
     });
 
   const whenAncillaryForTripAdd = (typeIds, schema, name) =>
     yup.mixed().when(['ancillaryServiceTypeId', 'isForeignCurrency'], {
-      is: (ancillaryType, isForeignCurrency) => Array.isArray(typeIds) ? (typeIds.includes(ancillaryType) && isForeignCurrency) : ancillaryType === typeIds,
-      then: (s) => (name ? required({ schema: schema || s, name }) : (schema || s).required()),
+      is: (ancillaryType, isForeignCurrency) =>
+        Array.isArray(typeIds)
+          ? typeIds.includes(ancillaryType) && isForeignCurrency
+          : ancillaryType === typeIds,
+      then: (s) =>
+        name
+          ? required({ schema: schema || s, name })
+          : (schema || s).required(),
       otherwise: (s) => (schema || s).notRequired()
     });
 
@@ -230,134 +243,34 @@ const AncillaryService = () => {
       ],
       yup.string().trim(),
       'Name'
-    ),
+    )
   });
 
-  //Travel Insurance create schema
-  const travelInsurance_schema = yup
-    .object()
-    .shape({
-      productModel: yup
-        .string()
-        .trim()
-        .max(200, "Product Model length can't be greater than 200 Characters")
-        .required('Product Model is required'),
-      commonSupplierId: yup
-        .number()
-        .typeError('Common Supplier is required')
-        .required('Common Supplier is required'),
-      flightTypeId: yup
-        .number()
-        .typeError('Fligth Type is required')
-        .required('Fligth Type is required'),
-      purchasePrice: yup.string().trim().required('Purchase Price is required'),
-      sellingPrice: yup.string().trim().required('Selling Price is required'),
-      insuranceType: validateNumber().required('Insurance Type is required'),
-      imageUrl: yup.lazy((value) => {
-        if (typeof value === 'object') {
-          return yup
-            .mixed()
-            .test('fileSize', 'Maximum file size 2MB', (value) => {
-              return value?.size <= 2 * 1024 * 1024;
-            })
-            .required('Image is required');
-        } else {
-          return yup.string().trim().required('Image is required');
-        }
-      }),
-      mobileImageUrl: yup.lazy((value) => {
-        if (typeof value === 'object') {
-          return yup
-            .mixed()
-            .test('fileSize', 'Maximum file size 2MB', (value) => {
-              return value?.size <= 2 * 1024 * 1024;
-            })
-            .required('Mobile Image is required');
-        } else {
-          return yup.string().trim().required('Mobile Image is required');
-        }
-      })
-    })
-    .required();
-
-  //Travel Insurance update schema
-  const travelInsurance_update_schema = yup
-    .object()
-    .shape({
-      name: yup.string().trim().required('Travel Insurance name is required'),
-      productModel: yup
-        .string()
-        .trim()
-        .max(200, "Product Model length can't be greater than 200 Characters")
-        .required('Product Model is required'),
-      commonSupplierId: yup
-        .number()
-        .typeError('Common Supplier is required')
-        .required('Common Supplier is required'),
-      flightTypeId: yup
-        .number()
-        .typeError('Fligth Type is required')
-        .required('Fligth Type is required'),
-      purchasePrice: yup.string().trim().required('Purchase Price is required'),
-      sellingPrice: yup.string().trim().required('Selling Price is required'),
-      insuranceType: validateNumber().required('Insurance Type is required'),
-      imageUrl: yup.lazy((value) => {
-        if (typeof value === 'object') {
-          return yup
-            .mixed()
-            .test('fileSize', 'Maximum file size 2MB', (value) => {
-              return value?.size <= 2 * 1024 * 1024;
-            })
-            .required('Mobile Image is required');
-        } else {
-          return yup.string().trim().notRequired();
-        }
-      }),
-      mobileImageUrl: yup.lazy((value) => {
-        if (typeof value === 'object') {
-          return yup
-            .mixed()
-            .test('fileSize', 'Maximum file size 2MB', (value) => {
-              return value?.size <= 2 * 1024 * 1024;
-            })
-            .required('Mobile Image is required');
-        } else {
-          return yup.string().trim().notRequired();
-        }
-      })
-    })
-    .required();
-
   // hook form
-  const { handleSubmit, setValue, setFocus, control, reset, watch, formState : { errors } } =
-    useForm({
-      mode: 'onChange',
-      resolver: yupResolver(
-        ancillaryServiceConfigSchema),
-      // resolver: yupResolver(
-      //   ancillaryServiceConfigurationId ? travelInsurance_update_schema : travelInsurance_schema
-      // ),
-      defaultValues: {
-        currency: 1,
-        imageUrl: null,
-        mobileImageUrl: null,
-        bundledPurchasePriceBDT: 0,
-        bundledSellingPriceBDT: 0,
-        purchasePriceBDT: 0,
-        sellingPriceBDT: 0,
-        IsForeignCurrency: true
-      },
-      values: {
-        currency: 1,
-        isBundledPrice: false
-      }
-    });
+  const { handleSubmit, setValue, setFocus, control, reset, watch } = useForm({
+    mode: 'onChange',
+    resolver: yupResolver(ancillaryServiceConfigSchema),
+    defaultValues: {
+      currency: 1,
+      imageUrl: null,
+      mobileImageUrl: null,
+      bundledPurchasePriceBDT: 0,
+      bundledSellingPriceBDT: 0,
+      purchasePriceBDT: 0,
+      sellingPriceBDT: 0,
+      IsForeignCurrency: true
+    },
+    values: {
+      currency: 1,
+      isBundledPrice: false
+    }
+  });
 
   const onSubmit = (data) => {
     const payload = {
       ...(selectedAncillaryTypeId === SUPPLIER_ADDONS_ANCILLARY_TYPE
         ? {
-          ...data,
+            ...data,
             isActive: data?.isActive,
             purchasePriceBDT: data?.amount,
             sellingPriceBDT: data?.amount
@@ -978,7 +891,3 @@ const AncillaryService = () => {
 };
 
 export default AncillaryService;
-
-
-
-
