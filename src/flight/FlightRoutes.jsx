@@ -113,6 +113,7 @@ const TicketIssueReport = lazy(() => import('./pages/TicketIssueReport.jsx'));
 const DynamicDiscount = lazy(() => import('./pages/DynamicDiscount.jsx'));
 
 const InsuranceRequest = lazy(() => import('./pages/InsuranceRequest.jsx'));
+const AncillaryRequest = lazy(() => import('./pages/AncillaryRequest.jsx'));
 const InsuranceReport = lazy(() => import('./pages/InsuranceReport.jsx'));
 const SupplierAddOn = lazy(() => import('./pages/SupplierAddOn.jsx'));
 const EmiReport = lazy(() => import('./pages/EmiReport.jsx'));
@@ -387,6 +388,10 @@ const FlightRoutes = [
   {
     path: 'insurance-request',
     element: <InsuranceRequest />
+  },
+  {
+    path: 'ancillary-request',
+    element: <AncillaryRequest />
   },
   {
     path: 'insurance-report',
