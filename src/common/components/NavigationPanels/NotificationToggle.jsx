@@ -221,12 +221,12 @@ const NotificationToggle = () => {
               </div>
             )}
 
-            {/* <ListGroupItem
+            <ListGroupItem
               action
-              onClick={() => handleNavigation('/push-notification')}
+              onClick={() => handleNavigation('/user-profile?t=notifications')}
               className="notification_all_view">
               <p>View all notifications</p>
-            </ListGroupItem> */}
+            </ListGroupItem>
           </ListGroup>
         </Dropdown.Menu>
       </Dropdown>

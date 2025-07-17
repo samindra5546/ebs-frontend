@@ -7,8 +7,8 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import UserInfo from './UserInfo';
 
 const TwoFactorAuthentication = lazy(() => import('./TwoFactorAuthentication'));
-const UserNotification = lazy(() => import('./UserNotification'));
 const ChangePassword = lazy(() => import('./ChangePassword'));
+const UserNotification = lazy(() => import('./UserNotification'));
 
 const tabConfig = [
   {

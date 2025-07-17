@@ -17,7 +17,6 @@ const FareDetails = ({ ticket = {} }) => {
     (a, b) => a?.id - b?.id
   );
 
-  const currBookingId = ticket?.bookingId;
   const linkStyle = {
     textDecoration: 'underline',
     textUnderlineOffset: '2px'
@@ -68,13 +67,6 @@ const FareDetails = ({ ticket = {} }) => {
           </tr>
           <tr className="">
             <td colSpan={6}></td>
-            <td>Coupon Discount (-)</td>
-            <td className="text-end">
-              {ticket?.totalCouponAmount?.toLocaleString('en-IN') ?? 0}
-            </td>
-          </tr>
-          <tr className="">
-            <td colSpan={6}></td>
             <td>Discount (-)</td>
             <td className="text-end">
               {ticket?.totalDiscountAmount?.toLocaleString('en-IN') ?? 0}
@@ -82,9 +74,23 @@ const FareDetails = ({ ticket = {} }) => {
           </tr>
           <tr className="">
             <td colSpan={6}></td>
+            <td>Coupon Discount (-)</td>
+            <td className="text-end">
+              {ticket?.totalCouponAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
             <td>Special Coupon (-)</td>
             <td className="text-end">
               {ticket?.totalSpecialCouponAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
+            <td>Perks Discount (-)</td>
+            <td className="text-end">
+              {ticket?.totalPerkCouponAmount?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">

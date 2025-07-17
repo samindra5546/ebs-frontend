@@ -1,6 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import adminPanelAPI from '../../../adminPanel/helpers/adminPanelAPI';
 import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
@@ -14,29 +13,30 @@ import noContentAvailableSVG from '../../../images/background/empty.svg';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 
+const defaultValues = {
+  PushNotificationFilterTypes: 1
+};
+
 const UserNotification = () => {
-  const [queryFilters, setQueryFilters] = useState('');
   const { page, size, searchParam } = useUrlPagination();
+  const [queryFilters, setQueryFilters] = useState('');
   const [show, setShow] = useState(false);
-
-  const navigate = useNavigate();
-
-  const defaultValues = {
-    PushNotificationFilterTypes: 1
-  };
 
   const {
     data: { data: notificationsData = {} } = {},
-    isLoading: isNotificationsLoading,
-    isError: isNotificationsError
+    isLoading: isNotificationsLoading
   } = useQuery({
-    queryKey: ['notifications', searchParam, page, size, queryFilters],
-    queryFn: () =>
-      adminPanelAPI
-        .get(
-          `/api/PushNotification/GetAllByUser?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
-        )
-        .then((res) => res.data),
+    queryKey: [
+      '/api/PushNotification/GetAllByUser',
+      searchParam,
+      page,
+      size,
+      queryFilters
+    ],
+    queryFn: ({ queryKey }) =>
+      adminPanelAPI(
+        `${queryKey[0]}?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
+      ).then((res) => res.data),
     onError: (error) => {
       notifyError(error?.message);
     }
@@ -106,30 +106,19 @@ const UserNotification = () => {
     }
   ];
 
-  const toggleFilterMenu = () => {
-    setShow((prev) => {
-      if (!prev) {
-        return true;
-      }
-
-      setQueryFilters('');
-      return false;
-    });
-  };
-
   return (
     <div className="card">
-      <div className="card-body mb-0 pb-0 mx-2">
+      <div className="card-body pb-3 mx-2">
         {/* notification items */}
         <div className="d-flex justify-content-between gap-2">
           <h4 className="card-title">User Push Notifications List</h4>
           <div className="d-flex gap-2 align-items-center">
             <TableSearchBar placeholderText="Enter Request ID" />
             <button
+              onClick={() => setShow((prev) => !prev)}
               className={`action-btn-rounded ${
                 show ? 'bg-danger' : 'bg-primary'
-              }`}
-              onClick={toggleFilterMenu}>
+              }`}>
               <i
                 className={`fa ${
                   show ? 'fa-times' : 'fa-filter'
@@ -146,7 +135,18 @@ const UserNotification = () => {
           defaultValues={defaultValues}
         />
 
-        {!isNotificationsLoading && notificationsData?.data?.length > 0 && (
+        {isNotificationsLoading ? (
+          <CustomLoading fullscreen={false} />
+        ) : !notificationsData?.data?.length ? (
+          <div style={{ height: '250px' }}>
+            <img
+              className="img-fluid w-100 h-100"
+              src={noContentAvailableSVG}
+              height={100}
+              width={100}
+            />
+          </div>
+        ) : (
           <div className="d-flex flex-column gap-1 mt-3">
             {notificationsData?.data?.map((notification, index) => (
               <div
@@ -157,10 +157,10 @@ const UserNotification = () => {
                     <span
                       className="p-1 border d-inline-flex justify-content-center align-items-center  rounded-circle text-primary fw-bold"
                       style={{
-                        minWidth: 50,
+                        minWidth: 40,
                         width: 'max-content',
                         height: 'max-content',
-                        minHeight: 50
+                        minHeight: 40
                       }}>
                       {(page - 1) * size + index + 1}
                     </span>
@@ -173,17 +173,8 @@ const UserNotification = () => {
                       </p>
 
                       <div className="d-flex gap-3">
-                        <div title="arrived time">
-                          <span className="text-dark d-flex align-items-center gap-1">
-                            <i className="material-icons  time_icon fs-4">
-                              schedule
-                            </i>
-                            {prettyDateTime(notification?.sendTime)}
-                          </span>
-                        </div>
-
                         {notification?.readTime && (
-                          <div title="read time">
+                          <div title="Read time">
                             <span className="text-dark d-flex align-items-center gap-1">
                               <i className="material-icons book_icon fs-4">
                                 menu_book
@@ -192,6 +183,14 @@ const UserNotification = () => {
                             </span>
                           </div>
                         )}
+                        <div title="Notification time">
+                          <span className="text-dark d-flex align-items-center gap-1">
+                            <i className="material-icons  time_icon fs-4">
+                              schedule
+                            </i>
+                            {prettyDateTime(notification?.sendTime)}
+                          </span>
+                        </div>
                       </div>
                     </div>
                     <h5 className="mb-0">{notification?.message}</h5>
@@ -208,18 +207,7 @@ const UserNotification = () => {
                 </div>
 
                 <div className="col-1 d-flex gap-1 align-items-center">
-                  <div>
-                    {/* <button className='btn btn-outline-primary btn-xxs shadow rounded' type='button' title='Marked as read'>
-                      <i className="fas fa-check scale-2"></i>
-                    </button> */}
-                  </div>
-
-                  <div className="flex flex-column justify-content-center align-items-center text-accent">
-                    <ShowNotificationActionBtn
-                      notificationData={notification}
-                      navigate={navigate}
-                    />
-                  </div>
+                  <NotificationActions notification={notification} />
                 </div>
               </div>
             ))}
@@ -230,41 +218,48 @@ const UserNotification = () => {
             />
           </div>
         )}
-
-        {!isNotificationsLoading &&
-          (notificationsData?.data?.length === 0 || isNotificationsError) && (
-            <div style={{ height: '250px' }}>
-              <img
-                className="img-fluid w-100 h-100"
-                src={noContentAvailableSVG}
-                height={100}
-                width={100}
-              />
-            </div>
-          )}
-
-        {isNotificationsLoading && <CustomLoading fullscreen={false} />}
       </div>
     </div>
   );
 };
 
-export default UserNotification;
+const NotificationActions = ({ notification }) => {
+  const redirectPath = getNotificationActionPath(notification);
+  const queryClient = useQueryClient();
 
-const ShowNotificationActionBtn = ({ notificationData, navigate }) => {
-  const redirectPath = getNotificationActionPath(notificationData);
-
-  if (redirectPath) {
-    return (
-      <div className="d-flex justify-content-center">
-        <button
-          type="button"
-          className="btn btn-primary d-flex shadow rounded p-2 align-items-center gap-2"
-          title="Notification Action"
-          onClick={() => navigate(redirectPath)}>
-          <i className="fas fa-link"></i>
-        </button>
-      </div>
-    );
-  }
+  const {
+    mutate: readNotificationMutation,
+    isLoading: readNotificationMutationLoading
+  } = useMutation(
+    ({ id }) => adminPanelAPI.put(`/api/PushNotification/MarkAsRead/${id}`),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: ['/api/PushNotification/GetAllByUser']
+        });
+      }
+    }
+  );
+  return (
+    <div className="d-flex justify-content-center gap-2">
+      <button
+        type="button"
+        className="btn btn-primary d-flex shadow rounded px-2 align-items-center"
+        title="Notification Action"
+        disabled={!redirectPath}
+        onClick={() => window?.open(redirectPath, '_blank')}>
+        <i className="fas fa-link"></i>
+      </button>
+      <button
+        type="button"
+        className="btn btn-primary d-flex shadow rounded px-2 align-items-center"
+        title="Mark as Read"
+        disabled={notification?.readTime || readNotificationMutationLoading}
+        onClick={() => readNotificationMutation({ id: notification?.id })}>
+        <i className="fas fa-check"></i>
+      </button>
+    </div>
+  );
 };
+
+export default UserNotification;
