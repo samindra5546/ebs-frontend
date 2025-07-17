@@ -19,9 +19,10 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import { getFormattedFileName } from '../../utils/commonFunc';
-import { FaList } from 'react-icons/fa';
+import { FaList, FaRegListAlt } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { gl_summary_report_path } from '../../utilities/pathName';
+import formatDate from '../../utils/formatDate';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -726,6 +727,45 @@ const TrialBalanceReportPreview = ({ params }) => {
   //   }
   // ];
 
+  const pathMap = {
+    Vendor: '/supplier-wise-summary-report',
+    Customer: '/customer-wise-summary-report',
+    Bank: '/bank-account-wise-summary-report'
+  };
+
+  const handleSummaryNavigation = (item) => {
+    console.log(item);
+
+    const indicatorWiseReportFilter = {
+      accountIds: [item?.accountId],
+      indicatorId: item?.glIndicatorId,
+      reconGLFor: item?.reconGLType,
+      fromDate: formatDate(queryParams?.fromDate),
+      toDate: formatDate(queryParams?.toDate),
+      pageNumber: 1,
+      pageSize: 20
+    };
+
+    navigate(
+      item?.reconGLType === 1
+        ? pathMap.Vendor
+        : item?.reconGLType === 2
+          ? pathMap.Customer
+          : null,
+      {
+        state: {
+          allFilters: {
+            ...allFilters,
+            indicatorWiseReportFilter: indicatorWiseReportFilter,
+            trialBalanceReportPageFilter: queryParams
+          },
+          stepCounter: stepCounter + 1,
+          goBackRoute: [...goBackRoute, location.pathname]
+        }
+      }
+    );
+  };
+
   const actionIcons = [
     {
       icon: <FaList color="white" size={14} />,
@@ -752,8 +792,18 @@ const TrialBalanceReportPreview = ({ params }) => {
           }
         });
       },
+      isShow: (item) => true,
       bgColor: 'btn-primary',
-      tooltip: 'Summary'
+      tooltip: 'GL Sum'
+    },
+    {
+      icon: <FaRegListAlt color="white" size={14} />,
+      handler: handleSummaryNavigation,
+      bgColor: 'btn-primary',
+      tooltip: 'Summary',
+      isShow: (item) =>
+        (item?.isReconGL && item?.reconGLType === 1) ||
+        (item?.isReconGL && item?.reconGLType === 2)
     }
   ];
 
@@ -820,6 +870,7 @@ const TrialBalanceReportPreview = ({ params }) => {
               {...conditionalProps}
               isTree={accType === 'c' ? false : true}
               actionIcons={actionIcons}
+              checkPermission={true}
             />
 
             {/* <ReportCustomTreeTableV2
