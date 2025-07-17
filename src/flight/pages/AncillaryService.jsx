@@ -293,28 +293,32 @@ const AncillaryService = () => {
 
   const setFormValues = (data) => {
     reset();
-    formInputs.forEach((el) => {
-      setValue(el.name, data[el.name]);
-    });
 
-    travelAncillaryFormInputs.forEach((el) => {
-      setValue(el.name, data[el.name]);
-    });
+    formInputs.forEach((el) => setValue(el.name, data[el.name]));
 
-    supplierAncillaryFormInputs.forEach((el) => {
-      setValue(el.name, data[el.name]);
-    });
+    const clearFields = (inputs) => inputs.forEach((el) => setValue(el.name, null));
 
-    TripAddAncillaryFormInputs.forEach((el) => {
-      setValue(el.name, data[el.name]);
-    });
-    setValue('mobileImageUrl', data['mobileImageFileName'] || null);
-    setValue('webImageUrl', data['webImageFileName'] || null);
+    const setFields = (inputs) => inputs.forEach((el) => setValue(el.name, data[el.name]));
 
-    setValue('amount', data['purchasePriceBDT']);
-    setValue('amount', data['sellingPriceBDT']);
+    if (selectedAncillaryTypeId === SUPPLIER_ADDONS_ANCILLARY_TYPE) {
+      clearFields(travelAncillaryFormInputs);
+      clearFields(TripAddAncillaryFormInputs);
+      setFields(supplierAncillaryFormInputs);
 
-    setFocus('airlineId');
+      setValue('amount', data['purchasePriceBDT'] ?? data['sellingPriceBDT'] ?? null);
+    } else if (selectedAncillaryTypeId === TRAVEL_INSURANCE__ANCILLARY_TYPE) {
+      clearFields(supplierAncillaryFormInputs);
+      clearFields(TripAddAncillaryFormInputs);
+      setFields(travelAncillaryFormInputs);
+
+      setValue('mobileImageUrl', data['mobileImageFileName'] || null);
+      setValue('webImageUrl', data['webImageFileName'] || null);
+    } else {
+      clearFields(travelAncillaryFormInputs);
+      clearFields(supplierAncillaryFormInputs);
+      setFields(TripAddAncillaryFormInputs);
+    }
+
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop - 100
@@ -910,3 +914,4 @@ const AncillaryService = () => {
 };
 
 export default AncillaryService;
+
