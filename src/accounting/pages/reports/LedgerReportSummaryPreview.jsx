@@ -4,7 +4,7 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
 
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 // import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 // import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
@@ -54,11 +54,18 @@ const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_SUM_TXT } =
 const LedgerReportSummaryPreview = ({
   params,
   financialReportPageFilter,
-  trialBalanceReportPageFilter,
+  // trialBalanceReportPageFilter,
   specialParams = {}
 }) => {
-  const [isLoading, setIsLoading] = useState(false);
+  const location = useLocation();
+  const allFilters = location.state?.allFilters;
 
+  const trialBalanceReportPageFilter = allFilters?.trialBalanceReportPageFilter;
+
+  const stepCounter = location.state?.allFilters;
+  const goBackRoute = location.state?.goBackRoute;
+
+  const [isLoading, setIsLoading] = useState(false);
   const [totalCr, setTotalCr] = useState(0);
   const [totalDr, setTotalDr] = useState(0);
 
@@ -492,23 +499,25 @@ const LedgerReportSummaryPreview = ({
         if (item?.monthName !== 'Opening Balance') {
           navigate('/ledger-report', {
             state: {
-              filtering: {
+              allFilters: {
                 // dateFilter: queryParams?.dateFilter,
                 // isIgnoreZero: queryParams?.isIgnoreZero,
                 // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
 
-                accountNumber: queryParams?.accountNumber,
-                accTypeId: queryParams?.accTypeId,
-                accountName: queryParams?.accountName,
-                chartOfAccountId: queryParams?.chartOfAccountId,
+                ...allFilters,
+                ledgerReportPageFilter: {
+                  accountNumber: queryParams?.accountNumber,
+                  accTypeId: queryParams?.accTypeId,
+                  accountName: queryParams?.accountName,
+                  chartOfAccountId: queryParams?.chartOfAccountId,
 
-                fromDate: formatDate(firstDay),
-                toDate: formatDate(lastDay),
-                glType: 'c'
+                  fromDate: formatDate(firstDay),
+                  toDate: formatDate(lastDay),
+                  glType: 'c'
+                }
               },
-              summaryPageFilter: queryParams,
-              financialReportPageFilter,
-              trialBalanceReportPageFilter
+              stepCounter: stepCounter + 1,
+              goBackRoute: goBackRoute?.push(location.pathname)
             }
           });
         }
@@ -521,37 +530,37 @@ const LedgerReportSummaryPreview = ({
         }
         return false;
       }
-    },
-    {
-      icon: <FaRegListAlt color="white" size={14} />,
-      handler: (item) => {
-        const { firstDay, lastDay } = getFirstAndLastDayOfMonth(
-          item?.year,
-          item?.month - 1
-        );
-        const indicatorWiseReportFilter = {
-          accountIds: [],
-          indicatorId: specialParams?.glIndicatorId,
-          reconGLFor: postingKeyTypes[specialParams?.reconGLFor],
-          fromDate: formatDate(firstDay),
-          toDate: formatDate(lastDay),
-          pageNumber: 1,
-          pageSize: 20
-        };
-
-        navigate(pathMap[specialParams?.reconGLFor], {
-          state: {
-            filtering: indicatorWiseReportFilter,
-            summaryPageFilter: queryParams,
-            financialReportPageFilter,
-            trialBalanceReportPageFilter
-          }
-        });
-      },
-      bgColor: 'btn-primary',
-      tooltip: 'Balance',
-      isShow: (item) => !!(specialParams?.isReconGL && Number(item?.year))
     }
+    // {
+    //   icon: <FaRegListAlt color="white" size={14} />,
+    //   handler: (item) => {
+    //     const { firstDay, lastDay } = getFirstAndLastDayOfMonth(
+    //       item?.year,
+    //       item?.month - 1
+    //     );
+    //     const indicatorWiseReportFilter = {
+    //       accountIds: [],
+    //       indicatorId: specialParams?.glIndicatorId,
+    //       reconGLFor: postingKeyTypes[specialParams?.reconGLFor],
+    //       fromDate: formatDate(firstDay),
+    //       toDate: formatDate(lastDay),
+    //       pageNumber: 1,
+    //       pageSize: 20
+    //     };
+
+    //     navigate(pathMap[specialParams?.reconGLFor], {
+    //       state: {
+    //         filtering: indicatorWiseReportFilter,
+    //         summaryPageFilter: queryParams,
+    //         financialReportPageFilter,
+    //         trialBalanceReportPageFilter
+    //       }
+    //     });
+    //   },
+    //   bgColor: 'btn-primary',
+    //   tooltip: 'Balance',
+    //   isShow: (item) => !!(specialParams?.isReconGL && Number(item?.year))
+    // }
   ];
 
   const calculateTotals = (data) => {

@@ -20,7 +20,7 @@ import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import { getFormattedFileName } from '../../utils/commonFunc';
 import { FaList } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -34,7 +34,7 @@ import { useNavigate } from 'react-router-dom';
 const TrialBalanceReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
 
-  // const location = useLocation();
+  const location = useLocation();
   // const reportRef = useRef();
   const navigate = useNavigate();
 
@@ -727,23 +727,27 @@ const TrialBalanceReportPreview = ({ params }) => {
         // console.log(item);
         navigate('/ledger-report-summary', {
           state: {
-            filtering: {
-              // dateFilter: queryParams?.dateFilter,
-              isIgnoreZero: queryParams?.isIgnoreZero,
-              IsIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
-              accountNumber: item?.accountNo,
-              accTypeId: item?.accTypeId,
-              accountName: item?.accountName,
-              chartOfAccountId: item?.accountId,
-              fromDate: queryParams?.fromDate,
-              toDate: queryParams?.toDate
+            allFilters: {
+              glSummaryReportPageFilter: {
+                // dateFilter: queryParams?.dateFilter,
+                isIgnoreZero: queryParams?.isIgnoreZero,
+                IsIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
+                accountNumber: item?.accountNo,
+                accTypeId: item?.accTypeId,
+                accountName: item?.accountName,
+                chartOfAccountId: item?.accountId,
+                fromDate: queryParams?.fromDate,
+                toDate: queryParams?.toDate
+              },
+              trialBalanceReportPageFilter: queryParams
             },
-            trialBalanceReportPageFilter: queryParams
+            stepCounter: 1,
+            goBackRoute: [location.pathname]
           }
         });
       },
       bgColor: 'btn-primary',
-      tooltip: 'Details'
+      tooltip: 'Summary'
     }
   ];
 

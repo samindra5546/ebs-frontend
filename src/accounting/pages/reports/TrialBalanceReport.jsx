@@ -20,9 +20,10 @@ const TrialBalanceReport = () => {
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
   const location = useLocation();
-
   const trialBalanceReportPageFilter =
-    location.state?.trialBalanceReportPageFilter;
+    location.state?.allFilters?.trialBalanceReportPageFilter;
+
+    console.log(location.state)
 
   useEffect(() => {
     if (trialBalanceReportPageFilter) {
