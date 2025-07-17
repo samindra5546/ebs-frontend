@@ -68,13 +68,8 @@ const AncillaryService = () => {
     '/api/CommonDropdown/DropdownForCommonSuppliers'
   ]);
 
-  const { data: { data: insuranceTypes = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForInsuranceType'
-  ]);
-
-  // get all common supplier
-  const { data: { data: suppliers = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForSuppliers'
+  const { data: { data: pricingTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForPricingType'
   ]);
 
   //POST Add travel insurance
@@ -204,10 +199,15 @@ const AncillaryService = () => {
       'Flight Type'
     ),
     // trip-add
-    Currency: whenAncillaryForTripAdd(
+    currency: whenAncillaryForTripAdd(
       [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
       yup.number(),
       'Currency'
+    ),
+    pricingType: whenAncillaryForTripAdd(
+      [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
+      yup.string().trim(),
+      'Pricing Type'
     ),
     conversionRate: whenAncillaryForTripAdd(
       [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
@@ -258,7 +258,8 @@ const AncillaryService = () => {
       bundledSellingPriceBDT: 0,
       purchasePriceBDT: 0,
       sellingPriceBDT: 0,
-      IsForeignCurrency: true
+      isForeignCurrency: true,
+      isActive: true
     },
     values: {
       currency: 1,
@@ -497,35 +498,15 @@ const AncillaryService = () => {
 
   const TripAddAncillaryFormInputs = [
     {
-      name: 'webImageUrl',
-      label: 'Web Image',
-      required: true,
-      controller: ImageInputController,
-      inputProps: {
-        width: TravelInsuranceImageUrlWidth,
-        height: TravelInsuranceImageUrlHeight,
-        aspectRatio:
-          TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
-        recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
-      }
-    },
-    {
-      name: 'mobileImageUrl',
-      label: 'Mobile Image',
-      required: true,
-      controller: ImageInputController,
-      inputProps: {
-        width: TravelInsuranceImageUrlWidth,
-        height: TravelInsuranceImageUrlHeight,
-        aspectRatio:
-          TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
-        recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
-      }
-    },
-    {
       name: 'name',
       label: 'Name',
       required: true
+    },
+    {
+      name: '',
+      inputProps: {
+        type: 'hidden'
+      }
     },
     {
       name: 'isForeignCurrency',
@@ -534,6 +515,15 @@ const AncillaryService = () => {
       inputProps: {
         activeText: 'Enabled',
         inactiveText: 'Disabled'
+      }
+    },
+    {
+      name: 'pricingType',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        readOnly: !isForeignCurrencyEnabled,
+        options: pricingTypes
       }
     },
     {
@@ -628,6 +618,32 @@ const AncillaryService = () => {
         readOnly: true,
         type: 'number'
       }
+    },
+    {
+      name: 'webImageUrl',
+      label: 'Web Image',
+      required: true,
+      controller: ImageInputController,
+      inputProps: {
+        width: TravelInsuranceImageUrlWidth,
+        height: TravelInsuranceImageUrlHeight,
+        aspectRatio:
+          TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
+        recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
+      }
+    },
+    {
+      name: 'mobileImageUrl',
+      label: 'Mobile Image',
+      required: true,
+      controller: ImageInputController,
+      inputProps: {
+        width: TravelInsuranceImageUrlWidth,
+        height: TravelInsuranceImageUrlHeight,
+        aspectRatio:
+          TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
+        recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
+      }
     }
   ];
 
@@ -699,6 +715,9 @@ const AncillaryService = () => {
     },
     {
       field: 'currencyName'
+    },
+    {
+      field: 'pricingTypeName'
     },
     {
       field: 'PurchasePriceBDT'
@@ -810,7 +829,7 @@ const AncillaryService = () => {
                 <div className="form-validation">
                   <form
                     encType="multipart/form-data"
-                    className="form-valide"
+                    className="form-validate"
                     onSubmit={handleSubmit(onSubmit)}>
                     <SimpleFormBuilder
                       control={control}
