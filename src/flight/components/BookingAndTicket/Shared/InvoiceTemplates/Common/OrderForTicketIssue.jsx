@@ -9,6 +9,7 @@ const OrderForTicketIssue = ({
   const totalDiscountOfferAmount =
     orderDetailsInfo?.totalDiscountAmount ||
     0 + orderDetailsInfo?.totalCouponAmount ||
+    0 + orderDetailsInfo?.totalPerkCouponAmount ||
     0;
   const totalSavingAmount =
     totalDiscountOfferAmount +
@@ -76,6 +77,7 @@ const OrderForTicketIssue = ({
                   <strong className="offer-code">
                     {orderDetailsInfo?.discountCode ||
                       orderDetailsInfo?.couponCode ||
+                      orderDetailsInfo?.perkCouponCode ||
                       ''}
                   </strong>
                 </p>
