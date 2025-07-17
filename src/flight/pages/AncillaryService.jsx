@@ -145,14 +145,10 @@ const AncillaryService = () => {
       .number()
       .typeError('Common supplier is required.')
       .required('Common supplier is required.'),
-      // supplier-addons
+    // supplier-addons
     code: whenAncillaryType(
       [SUPPLIER_ADDONS_ANCILLARY_TYPE],
-      yup
-      .string()
-      .max(50, 'Code should not be more than 50 characters')
-      // .matches(/^[a-zA-Z0-9]+$/, 'Code should not contain special characters')
-      ,
+      yup.string().trim().max(50, 'Code should not be more than 50 characters'),
       'Code'
     ),
     amount: whenAncillaryType(
@@ -163,28 +159,99 @@ const AncillaryService = () => {
     shortDescription: whenAncillaryType(
       SUPPLIER_ADDONS_ANCILLARY_TYPE,
       yup
-      .string()
-      .max(500, 'Short Description should not be more than 500 characters'),
+        .string()
+        .max(500, 'Short Description should not be more than 500 characters'),
       'Short Description'
     ),
     fullDescription: whenAncillaryType(
       SUPPLIER_ADDONS_ANCILLARY_TYPE,
       yup
-      .string()
-      .max(1000, 'Full Description should not be more than 1000 characters'),
+        .string()
+        .max(1000, 'Full Description should not be more than 1000 characters'),
       'Full Description'
     ),
     // travel-insurance
+    productModel: whenAncillaryType(
+      TRAVEL_INSURANCE__ANCILLARY_TYPE,
+      yup
+        .string()
+        .max(200, "Product Model length can't be greater than 200 Characters"),
+      'Product Model'
+    ),
+    flightTypeId: whenAncillaryType(
+      TRAVEL_INSURANCE__ANCILLARY_TYPE,
+      validateNumber(),
+      'Flight Type'
+    ),
+    // trip-add
+    Currency: whenAncillaryType(
+      [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
+      yup.number(),
+      'Currency'
+    ),
+    conversionRate: whenAncillaryType(
+      [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
+      validateAmount(),
+      'Conversion Rate'
+    ),
+    purchasePriceForeign: whenAncillaryType(
+      [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
+      validateAmount(),
+      'Purchase Price Foreign'
+    ),
+    sellingPriceForeign: whenAncillaryType(
+      [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
+      validateAmount(),
+      'Selling Price Foreign'
+    ),
+    bundledPurchasePriceForeign: whenAncillaryType(
+      [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
+      validateAmount(),
+      'Bundled Purchase Price Foreign'
+    ),
+    bundledSellingPriceForeign: whenAncillaryType(
+      [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
+      validateAmount(),
+      'Bundled Selling Price Foreign'
+    ),
+    bundledPurchasePriceBDT: whenAncillaryType(
+      [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
+      validateAmount(),
+      'Bundle Purchase Price BDT'
+    ),
+    bundledSellingPriceBDT: whenAncillaryType(
+      [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
+      validateAmount(),
+      'Bundle Selling Price BDT'
+    ),
+    // shared
     name: whenAncillaryType(
-     [TRAVEL_INSURANCE__ANCILLARY_TYPE, NOTIFICATION_ANCILLARY_TYPE],
+      [
+        TRAVEL_INSURANCE__ANCILLARY_TYPE,
+        NOTIFICATION_ANCILLARY_TYPE,
+        MOBILE_CATEGORY_ANCILLARY_TYPE
+      ],
       yup.string().trim(),
       'Name'
     ),
-    productModel: whenAncillaryType(TRAVEL_INSURANCE__ANCILLARY_TYPE, yup.string().max(200, "Product Model length can't be greater than 200 Characters"), "Product Model"),
-    flightTypeId: whenAncillaryType(TRAVEL_INSURANCE__ANCILLARY_TYPE, validateNumber(), "Flight Type"),
-    purchasePriceBDT: whenAncillaryType(TRAVEL_INSURANCE__ANCILLARY_TYPE, validateAmount(), "Purchase Price BDT"),
-    sellingPriceBDT: whenAncillaryType(TRAVEL_INSURANCE__ANCILLARY_TYPE, validateAmount(), "Selling Price BDT"),
-    
+    purchasePriceBDT: whenAncillaryType(
+      [
+        NOTIFICATION_ANCILLARY_TYPE,
+        MOBILE_CATEGORY_ANCILLARY_TYPE,
+        TRAVEL_INSURANCE__ANCILLARY_TYPE
+      ],
+      validateAmount(),
+      'Purchase Price BDT'
+    ),
+    sellingPriceBDT: whenAncillaryType(
+      [
+        NOTIFICATION_ANCILLARY_TYPE,
+        MOBILE_CATEGORY_ANCILLARY_TYPE,
+        TRAVEL_INSURANCE__ANCILLARY_TYPE
+      ],
+      validateAmount(),
+      'Selling Price BDT'
+    )
   });
 
   //Travel Insurance create schema
@@ -314,13 +381,13 @@ const AncillaryService = () => {
     console.log('data: ', data);
 
     const payload = {
-      ...data,
       ...(selectedAncillaryTypeId === SUPPLIER_ADDONS_ANCILLARY_TYPE
         ? {
+          ...data,
             purchasePriceBDT: data?.amount,
             sellingPriceBDT: data?.amount
           }
-        : {}),
+        : data),
       webImageUrl:
         typeof data.webImageUrl === 'object' ? data.webImageUrl : null,
       mobileImageUrl:
@@ -598,6 +665,7 @@ const AncillaryService = () => {
     },
     {
       name: 'conversionRate',
+      required: true,
       inputProps: {
         readOnly: !isForeignCurrencyEnabled,
         type: 'number'
@@ -817,12 +885,12 @@ const AncillaryService = () => {
 
   useEffect(() => {
     if (selectedAncillaryTypeId) {
-      const convertedPurchasedBDT = conversionRate * purchasePriceForeign || 0;
-      const convertedSellingBDT = conversionRate * sellingPriceForeign || 0;
+      const convertedPurchasedBDT = conversionRate * purchasePriceForeign || '';
+      const convertedSellingBDT = conversionRate * sellingPriceForeign || '';
       const convertedBundledPurchasedBDT =
-        conversionRate * bundledPurchasePriceForeign || 0;
+        conversionRate * bundledPurchasePriceForeign || '';
       const convertedBundledSellingBDT =
-        conversionRate * bundledSellingPriceForeign || 0;
+        conversionRate * bundledSellingPriceForeign || '';
 
       setValue('purchasePriceBDT', convertedPurchasedBDT);
       setValue('sellingPriceBDT', convertedSellingBDT);
@@ -916,7 +984,7 @@ const AncillaryService = () => {
                 <div className="d-flex justify-content-between gap-2">
                   <h4 className="card-title">Ancillary Service List</h4>
                   <div className="d-flex gap-2 align-items-center">
-                    <TableSearchBar placeholderText="Name" />
+                    <TableSearchBar placeholderText="Name Or Code" />
                   </div>
                 </div>
               </div>
@@ -941,6 +1009,7 @@ const AncillaryService = () => {
 };
 
 export default AncillaryService;
+
 
 
 
