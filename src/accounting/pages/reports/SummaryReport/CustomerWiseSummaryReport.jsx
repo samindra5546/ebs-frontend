@@ -3,6 +3,7 @@ import GeneralReportDetails from './GeneralReportDetails';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { postingKeyTypes } from '../../../utils/constants';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useRef } from 'react';
 
 const CustomerWiseSummaryReport = () => {
   const {
@@ -13,11 +14,10 @@ const CustomerWiseSummaryReport = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  //incoming filters
-  const allFilters = location.state?.allFilters;
-
-  const stepCounter = location.state?.stepCounter;
-  const goBackRoute = location.state?.goBackRoute;
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
 
   return (
     <>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CreateLedgerReport from '../../components/reports/create-ledger-report';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
@@ -21,12 +21,12 @@ const LedgerReport = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  //incoming filters
-  const allFilters = location.state?.allFilters;
-  const ledgerReportPageFilter = allFilters?.ledgerReportPageFilter;
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
 
-  const stepCounter = location.state?.stepCounter;
-  const goBackRoute = location.state?.goBackRoute;
+  const ledgerReportPageFilter = allFilters?.ledgerReportPageFilter;
 
   console.log(location.state);
 
@@ -73,7 +73,6 @@ const LedgerReport = () => {
 
       <div className="row">
         <div className="col-lg-12">
-         
           <div className="card p-2 mb-3">
             <Accordion activeKey={isAccordion0Open ? '0' : null}>
               <AccordionItem eventKey="0">

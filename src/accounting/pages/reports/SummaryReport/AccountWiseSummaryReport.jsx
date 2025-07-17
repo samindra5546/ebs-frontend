@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { postingKeyTypes } from '../../../utils/constants';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import GeneralReportDetails from './GeneralReportDetails';
@@ -14,11 +14,10 @@ const AccountWiseSummaryReport = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  //incoming filters
-  const allFilters = location.state?.allFilters;
-
-  const stepCounter = location.state?.stepCounter;
-  const goBackRoute = location.state?.goBackRoute;
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
 
   return (
     <>

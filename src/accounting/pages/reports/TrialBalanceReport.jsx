@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 // import { API } from '../../api/endpoints';
 import CreateTrialBalanceReport from '../../components/reports/create-trial-balance-report';
@@ -20,8 +20,9 @@ const TrialBalanceReport = () => {
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
   const location = useLocation();
-  const trialBalanceReportPageFilter =
-    location.state?.allFilters?.trialBalanceReportPageFilter;
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const trialBalanceReportPageFilter = allFilters?.trialBalanceReportPageFilter;
 
   useEffect(() => {
     if (trialBalanceReportPageFilter) {

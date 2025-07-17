@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import {
@@ -15,19 +15,18 @@ const LedgerReportSummary = () => {
   const { REPORT_TITLE_TXT, LEDGER_SUM_TXT } = BREADCRUMB_TEXT.report;
 
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
+  const glSummaryReportPageFilter = allFilters?.glSummaryReportPageFilter;
+
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
   const [specialParams, setSpecialParams] = useState({});
-
-  const location = useLocation();
-
-  //incoming filters
-  const allFilters = location.state?.allFilters;
-  const glSummaryReportPageFilter = allFilters?.glSummaryReportPageFilter;
-
-  const stepCounter = location.state?.stepCounter;
-  const goBackRoute = location.state?.goBackRoute;
 
   useEffect(() => {
     if (glSummaryReportPageFilter) {
@@ -62,7 +61,7 @@ const LedgerReportSummary = () => {
                 navigate(goBackRoute?.[stepCounter - 1], {
                   state: {
                     allFilters,
-                    stepCounter: 1,
+                    stepCounter: stepCounter - 1,
                     goBackRoute: goBackRoute?.slice(0, -1)
                   }
                 })

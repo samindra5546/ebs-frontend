@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -25,12 +25,14 @@ import { dateFormatter } from '../../../../utilities/dateFormatter';
 const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  console.log(location.state);
 
-  const allFilters = location.state?.allFilters;
+  const locationState = useRef(location.state ?? {});
+  console.log(locationState);
+
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
   const indicatorWiseReportFilter = allFilters?.indicatorWiseReportFilter;
-  const stepCounter = location.state?.stepCounter;
-  const goBackRoute = location.state?.goBackRoute;
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -61,19 +63,22 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       dropDownListEndPoint: API.SUPPLIER_DD,
       forwardPath: '/supplier-ledger',
       tableLabel: 'Supplier Name & Code',
-      filterSelectionLabel: 'Suppliers'
+      filterSelectionLabel: 'Suppliers',
+      filterKey: 'supplierLedgerFilter'
     },
     2: {
       dropDownListEndPoint: API.CUSTOMER_DD,
       forwardPath: '/customer-ledger',
       tableLabel: 'Customer Name & Code',
-      filterSelectionLabel: 'Customers'
+      filterSelectionLabel: 'Customers',
+      filterKey: 'customerLedgerFilter'
     },
     3: {
       dropDownListEndPoint: API.DROPDOWN_ACCOUNT,
       forwardPath: '/bank-ledger',
       tableLabel: 'Account Name',
-      filterSelectionLabel: 'Account'
+      filterSelectionLabel: 'Account',
+      filterKey: 'bankLedgerFilter'
     }
   };
 
@@ -265,7 +270,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     setSize(pageSize);
   };
 
-  const handleAmountButtonClick = (item) => {
+  const handleButtonClick = (item) => {
     const formData = {
       supplierId: item?.accountId,
       supplierName: item?.accountName,
@@ -287,7 +292,8 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       state: {
         allFilters: {
           ...allFilters,
-          ledgerReportPageFilter: formData
+          [generalType?.[postingKeyType]?.filterKey]: formData,
+          indicatorWiseReportFilter: params
         },
         stepCounter: stepCounter + 1,
         goBackRoute: [...goBackRoute, location.pathname]
@@ -298,7 +304,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const actionIcons = [
     {
       icon: <FaList color="white" size={14} />,
-      handler: handleAmountButtonClick,
+      handler: handleButtonClick,
       bgColor: 'btn-primary',
       tooltip: 'Details',
       isShow: (item) => {

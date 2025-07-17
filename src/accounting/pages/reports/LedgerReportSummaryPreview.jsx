@@ -48,27 +48,22 @@ import { postingKeyTypes } from '../../utils/constants';
 //   }
 // };
 
-const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_SUM_TXT } =
-  BREADCRUMB_TEXT.report;
+const { LEDGER_SUM_TXT } = BREADCRUMB_TEXT.report;
 
-const LedgerReportSummaryPreview = ({
-  params,
-  financialReportPageFilter,
-  specialParams = {}
-}) => {
+const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
   const location = useLocation();
-  const allFilters = location.state?.allFilters;
-  console.log(location.state);
+  const navigate = useNavigate();
+  const reportRef = useRef();
 
-  const stepCounter = location.state?.stepCounter;
-  const goBackRoute = location.state?.goBackRoute;
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
+  console.log(locationState);
 
   const [isLoading, setIsLoading] = useState(false);
   const [totalCr, setTotalCr] = useState(0);
   const [totalDr, setTotalDr] = useState(0);
-
-  const navigate = useNavigate();
-  const reportRef = useRef();
 
   // Access search parameters from the location object
   // const searchParams = new URLSearchParams(location.search);
@@ -512,7 +507,8 @@ const LedgerReportSummaryPreview = ({
                   fromDate: formatDate(firstDay),
                   toDate: formatDate(lastDay),
                   glType: 'c'
-                }
+                },
+                glSummaryReportPageFilter: queryParams
               },
               stepCounter: stepCounter + 1,
               goBackRoute: [...goBackRoute, location.pathname]
@@ -554,7 +550,8 @@ const LedgerReportSummaryPreview = ({
               // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
 
               ...allFilters,
-              indicatorWiseReportFilter: indicatorWiseReportFilter
+              indicatorWiseReportFilter: indicatorWiseReportFilter,
+              glSummaryReportPageFilter: queryParams
             },
             stepCounter: stepCounter + 1,
             goBackRoute: [...goBackRoute, location.pathname]

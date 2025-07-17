@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 // import { API } from '../../api/endpoints';
 import CreateFinancialReport from '../../components/reports/CreateFinancialReport';
@@ -17,8 +17,9 @@ const { REPORT_TITLE_TXT, FINANCE_TXT } = BREADCRUMB_TEXT.report;
 
 function FinancialReport() {
   const location = useLocation();
-  const financialReportPageFilter =
-    location.state?.allFilters?.financialReportPageFilter;
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const financialReportPageFilter = allFilters?.financialReportPageFilter;
 
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);

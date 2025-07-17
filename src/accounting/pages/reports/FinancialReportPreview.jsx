@@ -40,6 +40,12 @@ const FinancialReportPreview = ({ params = {} }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
+  console.log(locationState);
+
   // const reportRef = useRef();
   const queryParams = params;
   // for (const [key, value] of searchParams.entries()) {
@@ -515,6 +521,7 @@ const FinancialReportPreview = ({ params = {} }) => {
         navigate(gl_summary_report_path, {
           state: {
             allFilters: {
+              ...allFilters,
               glSummaryReportPageFilter: {
                 // dateFilter: queryParams?.dateFilter,
                 isIgnoreZero: queryParams?.isIgnoreZero,
@@ -528,8 +535,8 @@ const FinancialReportPreview = ({ params = {} }) => {
               },
               financialReportPageFilter: queryParams
             },
-            stepCounter: 1,
-            goBackRoute: [location.pathname]
+            stepCounter: stepCounter + 1,
+            goBackRoute: [...goBackRoute, location.pathname]
           }
         });
       },

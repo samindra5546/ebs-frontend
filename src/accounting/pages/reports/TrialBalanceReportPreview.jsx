@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
@@ -37,6 +37,13 @@ const TrialBalanceReportPreview = ({ params }) => {
 
   const location = useLocation();
   const navigate = useNavigate();
+
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
+  console.log(locationState);
+
   // const reportRef = useRef();
 
   // const queryParams = {};
@@ -726,6 +733,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         navigate(gl_summary_report_path, {
           state: {
             allFilters: {
+              ...allFilters,
               glSummaryReportPageFilter: {
                 // dateFilter: queryParams?.dateFilter,
                 isIgnoreZero: queryParams?.isIgnoreZero,
@@ -739,8 +747,8 @@ const TrialBalanceReportPreview = ({ params }) => {
               },
               trialBalanceReportPageFilter: queryParams
             },
-            stepCounter: 1,
-            goBackRoute: [location.pathname]
+            stepCounter: stepCounter + 1,
+            goBackRoute: [...goBackRoute, location.pathname]
           }
         });
       },
