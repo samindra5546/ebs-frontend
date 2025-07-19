@@ -237,8 +237,8 @@ function IssueReissueReport() {
                         <td colSpan={32}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
-                        <td colSpan={17}>Purchase Info</td>
-                        <td colSpan={19}>Selling Info</td>
+                        <td colSpan={20}>Purchase Info</td>
+                        <td colSpan={22}>Selling Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
                         <th rowSpan={3}>Transaction Date</th>
@@ -299,7 +299,7 @@ function IssueReissueReport() {
                         <th rowSpan={3}>Penalty (Re-issue)</th>
                         <th rowSpan={2}>Supplier Commission</th>
                         <th rowSpan={2}>Supplier Price</th>
-                        <th colSpan={7}>Ancillary Services</th>
+                        <th colSpan={10}>Ancillary Services</th>
                         <th rowSpan={2}>Gateway charge</th>
                         <th rowSpan={2}>EMI Charge</th>
                         <th rowSpan={2}>Purchase Price</th>
@@ -307,7 +307,7 @@ function IssueReissueReport() {
                         <th rowSpan={2}>Penalty (Re-issue)</th>
                         <th rowSpan={2}>AIT</th>
                         <th rowSpan={2}>Markup Amount</th>
-                        <th colSpan={7}>Ancillary Services</th>
+                        <th colSpan={10}>Ancillary Services</th>
                         <th rowSpan={2}>Dynamic Discount Amount</th>
                         <th rowSpan={2}>Coupon Discount Amount</th>
                         <th rowSpan={2}>Special Coupon Amount</th>
@@ -364,6 +364,9 @@ function IssueReissueReport() {
                         <th>Wheel Chair</th>
                         <th>Insurance Fee</th>
                         <th>Baggage protection</th>
+                        <th>Smart Delay</th>
+                        <th>Flight Alerts</th>
+                        <th>Weather Updates</th>
                         <th>ESIM Services</th>
                         {/* Ancillary Services Sells */}
                         <th>Baggage</th>
@@ -372,6 +375,9 @@ function IssueReissueReport() {
                         <th>Wheel Chair</th>
                         <th>Insurance Fee</th>
                         <th>Baggage protection</th>
+                        <th>Smart Delay</th>
+                        <th>Flight Alerts</th>
+                        <th>Weather Updates</th>
                         <th>ESIM Services</th>
                       </tr>
                     </thead>
@@ -674,7 +680,25 @@ function IssueReissueReport() {
                                         passenger?.baggageProtectionPurchasePrice
                                       )}
                                     </td>
-                                    {/* esim services */}
+                                    {/* purchase smart delay */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.samrtDelayPurchasePrice
+                                      )}
+                                    </td>
+                                    {/* purchase flight alerts */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.flightAlertsPurchasePrice
+                                      )}
+                                    </td>
+                                    {/* purchase weather updates */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.weatherUpdatesPurchasePrice
+                                      )}
+                                    </td>
+                                    {/* purchase esim services */}
                                     <td className="text-end">
                                       {formatNum(passenger?.esimPurchasePrice)}
                                     </td>
@@ -736,7 +760,25 @@ function IssueReissueReport() {
                                         passenger?.baggageProtectionSellingPrice
                                       )}
                                     </td>
-                                    {/* esim services */}
+                                    {/* Selling smart delay */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.samrtDelaySellingPrice
+                                      )}
+                                    </td>
+                                    {/* Selling flight alerts */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.flightAlertsSellingPrice
+                                      )}
+                                    </td>
+                                    {/* Selling weather updates */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.weatherUpdatesSellingPrice
+                                      )}
+                                    </td>
+                                    {/* selling esim services */}
                                     <td className="text-end">
                                       {formatNum(passenger?.esimSellingPrice)}
                                     </td>
