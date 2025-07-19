@@ -260,37 +260,29 @@ const Coupon = () => {
       }),
     couponPaymentMethods: yup
       .array()
-      .when('couponType', {
-        is: (couponType) => couponType !== PERKS,
-        then: (schema) =>
-          schema.of(
-            yup.object().shape({
-              paymentMethodId: validateNumber().required(
-                'Must select a payment method'
-              ),
-              isBank: yup
-                .bool()
-                .transform((_, o) => Boolean(o))
-                .notRequired(),
-              couponBankBinInfos: yup
-                .array()
-                .when('isBank', ([isBank], schema) => {
-                  return isBank
-                    ? schema.min(
-                        1,
-                        ' Please select at least one bin to proceed'
-                      )
-                    : schema.notRequired();
-                })
-                .of(
-                  yup.object().shape({
-                    id: validateNumber()
-                  })
-                )
-            })
+      .of(
+        yup.object().shape({
+          paymentMethodId: validateNumber().required(
+            'Must select a payment method'
           ),
-        otherwise: (schema) => schema.notRequired()
-      })
+          isBank: yup
+            .bool()
+            .transform((_, o) => Boolean(o))
+            .notRequired(),
+          couponBankBinInfos: yup
+            .array()
+            .when('isBank', ([isBank], schema) => {
+              return isBank
+                ? schema.min(1, ' Please select at least one bin to proceed')
+                : schema.notRequired();
+            })
+            .of(
+              yup.object().shape({
+                id: validateNumber()
+              })
+            )
+        })
+      )
       .test(
         'noDuplicatePaymentMethods',
         'Cannot add duplicate payment methods',
@@ -409,9 +401,8 @@ const Coupon = () => {
   }, [watch('maximumDiscountAmount'), watch('minimumSalesAmount')]);
 
   useEffect(() => {
-    trigger('couponMobileOperators');
-    trigger('minimumSalesAmount');
-    trigger('couponPaymentMethods');
+    watch('couponType') && trigger('couponMobileOperators');
+    watch('couponType') && trigger('minimumSalesAmount');
   }, [watch('couponType')]);
 
   useEffect(() => {
@@ -862,7 +853,6 @@ const Coupon = () => {
                           paymentMethodTypeData={paymentMethodOptions}
                           paymentMethodBankBinInfo={paymentMethodBankInfo}
                           setValue={setValue}
-                          couponType={watch('couponType')}
                         />
                         {!!errors?.couponPaymentMethods?.root && (
                           <p className="text-danger mb-4 mx-2">

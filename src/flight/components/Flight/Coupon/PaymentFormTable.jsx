@@ -1,4 +1,3 @@
-import React from 'react';
 import { Table } from 'react-bootstrap';
 import { useFieldArray } from 'react-hook-form';
 import PaymentFormTableRows from './PaymentFormTableRows';
@@ -8,8 +7,7 @@ const PaymentFormTable = ({
   watch,
   paymentMethodTypeData = [],
   paymentMethodBankBinInfo = [],
-  setValue,
-  couponType
+  setValue
 }) => {
   const { fields, append, remove } = useFieldArray({
     control,
@@ -54,7 +52,6 @@ const PaymentFormTable = ({
             paymentMethodTypeData={paymentMethodTypeData}
             paymentMethodBankBinInfo={paymentMethodBankBinInfo}
             setValue={setValue}
-            couponType={couponType}
           />
         ))}
       </tbody>
