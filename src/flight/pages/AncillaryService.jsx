@@ -296,16 +296,21 @@ const AncillaryService = () => {
 
     formInputs.forEach((el) => setValue(el.name, data[el.name]));
 
-    const clearFields = (inputs) => inputs.forEach((el) => setValue(el.name, null));
+    const clearFields = (inputs) =>
+      inputs.forEach((el) => setValue(el.name, null));
 
-    const setFields = (inputs) => inputs.forEach((el) => setValue(el.name, data[el.name]));
+    const setFields = (inputs) =>
+      inputs.forEach((el) => setValue(el.name, data[el.name]));
 
     if (selectedAncillaryTypeId === SUPPLIER_ADDONS_ANCILLARY_TYPE) {
       clearFields(travelAncillaryFormInputs);
       clearFields(TripAddAncillaryFormInputs);
       setFields(supplierAncillaryFormInputs);
 
-      setValue('amount', data['purchasePriceBDT'] ?? data['sellingPriceBDT'] ?? null);
+      setValue(
+        'amount',
+        data['purchasePriceBDT'] ?? data['sellingPriceBDT'] ?? null
+      );
     } else if (selectedAncillaryTypeId === TRAVEL_INSURANCE__ANCILLARY_TYPE) {
       clearFields(supplierAncillaryFormInputs);
       clearFields(TripAddAncillaryFormInputs);
@@ -404,6 +409,23 @@ const AncillaryService = () => {
 
   const travelAncillaryFormInputs = [
     {
+      name: 'flightTypeId',
+      label: 'Flight Type',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: [
+          { id: 1, name: 'Domestic' },
+          { id: 2, name: 'International' }
+        ]
+      }
+    },
+    {
+      inputProps: {
+        type: 'hidden'
+      }
+    },
+    {
       name: 'name',
       label: 'Name',
       required: true
@@ -452,18 +474,6 @@ const AncillaryService = () => {
           TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
         recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
       }
-    },
-    {
-      name: 'flightTypeId',
-      label: 'Flight Type',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: [
-          { id: 1, name: 'Domestic' },
-          { id: 2, name: 'International' }
-        ]
-      }
     }
   ];
 
@@ -507,9 +517,11 @@ const AncillaryService = () => {
       required: true
     },
     {
-      name: '',
+      name: 'pricingType',
+      required: true,
+      controller: ReactSelectInputController,
       inputProps: {
-        type: 'hidden'
+        options: pricingTypes
       }
     },
     {
@@ -522,13 +534,7 @@ const AncillaryService = () => {
       }
     },
     {
-      name: 'pricingType',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        readOnly: !isForeignCurrencyEnabled,
-        options: pricingTypes
-      }
+      inputProps: { type: 'hidden' }
     },
     {
       name: 'currency',
@@ -914,4 +920,3 @@ const AncillaryService = () => {
 };
 
 export default AncillaryService;
-
