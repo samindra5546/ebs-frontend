@@ -485,7 +485,6 @@ const Coupon = () => {
       setValue('perUserUsageLimit', null);
       setValue('totalUsageLimit', null);
       setValue('couponPlatforms', []);
-      setValue('couponOtherPlatforms', []);
     }
   }, [watch('couponType')]);
 
@@ -734,9 +733,7 @@ const Coupon = () => {
         isMulti: true,
         options: otherPlatformTypes,
         readOnly:
-          watch('couponType') === GENERIC ||
-          watch('couponType') === SPECIAL ||
-          watch('couponType') === PERKS
+          watch('couponType') === GENERIC || watch('couponType') === SPECIAL
       }
     },
     {
