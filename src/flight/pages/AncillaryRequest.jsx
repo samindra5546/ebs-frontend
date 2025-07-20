@@ -1,0 +1,221 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+import JsonRequestResponseLogViewer from '../../common/components/TableComponents/JsonRequestResponseViewer';
+import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { prettyDateTime } from '../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../utilities/helperUtils';
+import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
+import TablePagination from '../components/Common/TableComponents/TablePagination';
+import PageTitle from '../components/SharedLayouts/PageTitle';
+import flightAPI from '../helpers/flightAPI';
+
+const AncillaryRequest = () => {
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
+
+  const [searchQueryFilters, setSearchQueryFilter] = useState('');
+
+  //.........getting Transaction Posting Status Data.........//
+  const { data: { data: transactionPostingStatusData = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForInsuranceRequestStatus'
+  ]);
+
+  const { data: { data: serviceCoverageTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForAncillaryServiceCoverageTypes'
+  ]);
+
+  const { data: { data: serviceTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForAncillaryServiceTypes'
+  ]);
+
+  const { data: { data: requestTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForRequestType'
+  ]);
+
+  const searchFields = [
+    {
+      name: 'ancillaryService',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: serviceTypes,
+        isClearable: true
+      }
+    },
+    {
+      name: 'requestType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: requestTypes,
+        isClearable: true
+      }
+    },
+    {
+      name: 'ancillaryServiceCoverage',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: serviceCoverageTypes,
+        isClearable: true
+      }
+    },
+    {
+      name: 'status',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: transactionPostingStatusData
+      }
+    },
+    {
+      name: 'bookingCode'
+    }
+  ];
+
+  const submitActionButtons = [
+    {
+      id: 1,
+      title: ' Search',
+      name: 'view',
+      className: 'btn btn-primary px-3',
+      permissionCode: FlightComponentCode.View
+    }
+  ];
+
+  const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'bookingCode'
+    },
+
+    {
+      field: 'bookingDate',
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
+      field: 'referenceId'
+    },
+
+    { field: 'uniquePassengerCode' },
+    { field: 'uniquePassengerName' },
+    {
+      field: 'ancillaryServiceCoverageTypeName',
+      headerName: 'Coverage Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'ancillaryServiceTypeName',
+      headerName: 'Service Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'requestType'
+    },
+    {
+      field: 'requestBody',
+      renderCell: ({ value }) => {
+        return value ? (
+          <div className="d-flex gap-2 align-items-center justify-content-between">
+            <span>{value ? value?.slice(0, 12) + '...' : 'N/A'}</span>
+            <JsonRequestResponseLogViewer
+              logData={value}
+              title={'Ancillary Log Viewer - Request Body'}
+            />
+          </div>
+        ) : (
+          <div>N/A</div>
+        );
+      }
+    },
+    {
+      field: 'responseBody',
+      renderCell: ({ value }) => {
+        return value ? (
+          <div className="d-flex gap-2 align-items-center justify-content-between">
+            <span>{value ? value?.slice(0, 12) + '...' : 'N/A'}</span>
+            <JsonRequestResponseLogViewer
+              logData={value}
+              title={'Ancillary Log Viewer - Response Body'}
+            />
+          </div>
+        ) : (
+          <div>N/A</div>
+        );
+      }
+    },
+    {
+      field: 'isSuccess',
+      headerName: 'Status',
+      renderCell: ({ value }) => {
+        return (
+          <div className={`${value ? 'text-success' : 'text-danger'}`}>
+            {value ? 'Success' : 'Failed'}
+          </div>
+        );
+      }
+    }
+  ];
+
+  const {
+    mutate,
+    data: { data: { data: ancillaryRequestData = {} } = {} } = {},
+    isLoading: ancillaryRequestLoading
+  } = useMutation(
+    () =>
+      flightAPI.get(
+        `/api/AncillaryRequest/GetAllAncillaryRequest?PageNumber=${page}&PageSize=${size}&${searchQueryFilters}`
+      ),
+    {
+      onSuccess: ({ response = {} }) => {
+        rollbackPageByRecords(response?.totalRecords);
+      }
+    }
+  );
+
+  useEffect(() => {
+    mutate();
+  }, [searchQueryFilters, page, size]);
+
+  return (
+    <>
+      <PageTitle activeMenu="Ancillary Request" motherMenu="Action Center" />
+
+      <PermissionWrapper componentCode={FlightComponentCode?.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <h4 className="card-title">Ancillary Request List</h4>
+            <FilterFormBuilder
+              show
+              setQueryFilters={setSearchQueryFilter}
+              searchFields={searchFields}
+              filterButtonText="Search"
+              submitActionButtons={submitActionButtons}
+              mutate={mutate}
+              disableButtons={ancillaryRequestLoading}
+            />
+          </div>
+
+          <div className="card-body table-container">
+            <SimpleTableBuilder
+              columns={columns}
+              data={ancillaryRequestData?.data}
+              tableLoading={ancillaryRequestLoading}
+            />
+            <TablePagination
+              totalPages={ancillaryRequestData?.totalPages}
+              totalRecords={ancillaryRequestData?.totalRecords}
+            />
+          </div>
+        </div>
+      </PermissionWrapper>
+    </>
+  );
+};
+
+export default AncillaryRequest;
