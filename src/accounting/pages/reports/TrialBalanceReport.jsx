@@ -67,6 +67,7 @@ const TrialBalanceReport = () => {
                   <CreateTrialBalanceReport
                     fields={fields}
                     setFields={setParams}
+                    filtering={trialBalanceReportPageFilter}
                   />
                 </AccordionBody>
               </AccordionItem>

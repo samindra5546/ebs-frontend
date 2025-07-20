@@ -260,8 +260,10 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   }, [params]);
 
   useEffect(() => {
-    if (!isEmptyObject(indicatorWiseReportFilter))
+    if (!isEmptyObject(indicatorWiseReportFilter)) {
       setParams(indicatorWiseReportFilter);
+      setSelectedGLindicator(indicatorWiseReportFilter?.indicatorId);
+    }
   }, [indicatorWiseReportFilter]);
 
   const setQuery = (searchParam) => {
@@ -271,7 +273,9 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       accountIds = [],
       indicatorId = '',
       statementType = '',
-      isIgnoreZero = true
+      isIgnoreZero = true,
+      coaName = '',
+      coaNumber = ''
     } = searchParam;
 
     const formData = {
@@ -282,7 +286,9 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       pageSize: 20,
       pageNumber: 1,
       reconGLFor: postingKeyType,
-      statementType: statementType,
+      statementType,
+      coaName,
+      coaNumber,
       isIgnoreZero
     };
 
@@ -339,8 +345,11 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       toDate: params?.toDate,
       fromDate: params?.fromDate,
       accountIds: [item?.accountId],
-      indicatorIds: [],
-      isIgnoreZero: params?.isIgnoreZero || true
+      indicatorIds: [params?.indicatorId],
+      isIgnoreZero: params?.isIgnoreZero || true,
+      statementType: params?.statementType,
+      coaName: params?.coaName,
+      coaNumber: params?.coaNumber
     };
 
     navigate(generalType?.[postingKeyType]?.balancePath, {
@@ -362,13 +371,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       handler: handleButtonClick,
       bgColor: 'btn-primary',
       tooltip: 'Ledger',
-      isShow: (item) => {
-        // if (Number(item?.documentId)) {
-        return true;
-        // params?.statementType === 'BS';
-        // }
-        // return false;
-      }
+      isShow: (item) => params?.statementType === 'BS'
     },
     {
       icon: <FaRegListAlt color="white" size={14} />,
@@ -376,7 +379,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       bgColor: 'btn-primary',
       tooltip: 'Activity',
       isShow: (item) => {
-        return parseInt(postingKeyType) === 1 || parseInt(postingKeyType) === 1;
+        return parseInt(postingKeyType) === 1 || parseInt(postingKeyType) === 2;
       }
     }
   ];
@@ -562,10 +565,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
                   sections={filterSection}
                   setFields={setQuery}
                   {...(!isEmptyObject(indicatorWiseReportFilter) && {
-                    filteringParams: {
-                      ...indicatorWiseReportFilter
-                      // tillDate: indicatorWiseReportFilter?.toDate || ''
-                    }
+                    filteringParams: { ...indicatorWiseReportFilter }
                   })}
                   onFormValueChange={(data) =>
                     setSelectedGLindicator(data?.value)

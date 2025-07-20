@@ -276,11 +276,12 @@ const GeneralFilters = ({
       return;
     }
 
-    //for summary report in customer/supplier/bank
+    //-------------for summary report in customer/supplier/bank-------------
     const isSummaryReport =
       location.pathname === '/supplier-wise-summary-report' ||
       location.pathname === '/customer-wise-summary-report' ||
       location.pathname === '/bank-account-wise-summary-report';
+
     if (resetFormKeys?.length > 0 && isSummaryReport) {
       onFormValueChange(data);
       resetFormKeys?.map((key) => setValue(key, []));
@@ -290,6 +291,7 @@ const GeneralFilters = ({
         setValue('coaNumber', data?.reconGlNo);
       }
     }
+    //-------------for summary report in customer/supplier/bank-------------
 
     if (field?.name === 'customerId') {
       setValue('customerName', data?.name || '', { shouldDirty: true });
