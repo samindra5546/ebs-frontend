@@ -9,12 +9,13 @@ const OrderForTicketIssue = ({
   const totalDiscountOfferAmount =
     orderDetailsInfo?.totalDiscountAmount ||
     0 + orderDetailsInfo?.totalCouponAmount ||
-    0 + orderDetailsInfo?.totalPerkCouponAmount ||
     0;
+
   const totalSavingAmount =
     totalDiscountOfferAmount +
       orderDetailsInfo?.totalSpecialCouponAmount +
-      orderDetailsInfo?.totalLoyaltyRedemptionAmount || 0;
+      orderDetailsInfo?.totalLoyaltyRedemptionAmount +
+      orderDetailsInfo?.totalPerkCouponAmount || 0;
 
   const travellerCount = orderDetailsInfo?.orderDetails?.reduce(
     (acc, item) => acc + item?.count || 0,
@@ -77,8 +78,15 @@ const OrderForTicketIssue = ({
                   <strong className="offer-code">
                     {orderDetailsInfo?.discountCode ||
                       orderDetailsInfo?.couponCode ||
-                      orderDetailsInfo?.perkCouponCode ||
                       ''}
+                  </strong>
+                </p>
+              )}
+              {!!orderDetailsInfo?.totalPerkCouponAmount && (
+                <p>
+                  Perks{' '}
+                  <strong className="offer-code">
+                    {orderDetailsInfo?.perkCouponCode || ''}
                   </strong>
                 </p>
               )}
@@ -118,6 +126,13 @@ const OrderForTicketIssue = ({
               )}
               {!!totalDiscountOfferAmount && (
                 <p>{totalDiscountOfferAmount?.toLocaleString('en-IN')}</p>
+              )}
+              {!!orderDetailsInfo?.totalPerkCouponAmount && (
+                <p>
+                  {orderDetailsInfo?.totalPerkCouponAmount?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
               )}
               {!!orderDetailsInfo?.totalSpecialCouponAmount && (
                 <p>

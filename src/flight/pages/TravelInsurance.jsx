@@ -117,8 +117,8 @@ const TravelInsurance = () => {
         .required('Common Supplier is required'),
       flightTypeId: yup
         .number()
-        .typeError('Fligth Type is required')
-        .required('Fligth Type is required'),
+        .typeError('Flight Type is required')
+        .required('Flight Type is required'),
       purchasePrice: yup.string().trim().required('Purchase Price is required'),
       sellingPrice: yup.string().trim().required('Selling Price is required'),
       insuranceType: validateNumber().required('Insurance Type is required'),
@@ -165,8 +165,8 @@ const TravelInsurance = () => {
         .required('Common Supplier is required'),
       flightTypeId: yup
         .number()
-        .typeError('Fligth Type is required')
-        .required('Fligth Type is required'),
+        .typeError('Flight Type is required')
+        .required('Flight Type is required'),
       purchasePrice: yup.string().trim().required('Purchase Price is required'),
       sellingPrice: yup.string().trim().required('Selling Price is required'),
       insuranceType: validateNumber().required('Insurance Type is required'),

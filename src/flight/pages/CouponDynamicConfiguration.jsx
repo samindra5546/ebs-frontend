@@ -160,7 +160,7 @@ const CouponDynamicConfiguration = () => {
                 code: yup.string().required('Supplier code is required')
               })
             )
-            .min(1, 'Supplier is required')
+            .length(2, 'Supplier is required (Exact 2 suppliers)')
         : yup.string().trim().required('Supplier is required')
     ),
 
