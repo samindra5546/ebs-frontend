@@ -683,19 +683,19 @@ function IssueReissueReport() {
                                     {/* purchase smart delay */}
                                     <td className="text-end">
                                       {formatNum(
-                                        passenger?.samrtDelayPurchasePrice
+                                        passenger?.flightDelayPurchasePrice
                                       )}
                                     </td>
                                     {/* purchase flight alerts */}
                                     <td className="text-end">
                                       {formatNum(
-                                        passenger?.flightAlertsPurchasePrice
+                                        passenger?.flightNotifyPurchasePrice
                                       )}
                                     </td>
                                     {/* purchase weather updates */}
                                     <td className="text-end">
                                       {formatNum(
-                                        passenger?.weatherUpdatesPurchasePrice
+                                        passenger?.weatherUpdatePurchasePrice
                                       )}
                                     </td>
                                     {/* purchase esim services */}
@@ -763,19 +763,19 @@ function IssueReissueReport() {
                                     {/* Selling smart delay */}
                                     <td className="text-end">
                                       {formatNum(
-                                        passenger?.samrtDelaySellingPrice
+                                        passenger?.flightDelaySellingPrice
                                       )}
                                     </td>
                                     {/* Selling flight alerts */}
                                     <td className="text-end">
                                       {formatNum(
-                                        passenger?.flightAlertsSellingPrice
+                                        passenger?.flightNotifySellingPrice
                                       )}
                                     </td>
                                     {/* Selling weather updates */}
                                     <td className="text-end">
                                       {formatNum(
-                                        passenger?.weatherUpdatesSellingPrice
+                                        passenger?.weatherUpdateSellingPrice
                                       )}
                                     </td>
                                     {/* selling esim services */}
