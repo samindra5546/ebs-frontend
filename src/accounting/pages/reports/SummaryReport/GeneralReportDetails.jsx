@@ -339,8 +339,9 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       toDate: params?.toDate,
       fromDate: params?.fromDate,
       accountIds: [item?.accountId],
-      indicatorIds: [],
-      isIgnoreZero: params?.isIgnoreZero || true
+      indicatorIds: [params?.indicatorId],
+      isIgnoreZero: params?.isIgnoreZero || true,
+      allParams: params
     };
 
     navigate(generalType?.[postingKeyType]?.balancePath, {
