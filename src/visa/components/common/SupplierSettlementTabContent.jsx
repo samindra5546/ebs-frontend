@@ -34,7 +34,7 @@ export const SupplierSettlementTabContent = ({ bookingDetails }) => {
   } = useHookForm({
     resolver: yupResolver(SupplierPurchaseValidation),
     defaultValues: {
-      invoiceType: 1
+      invoiceType: ''
     }
   });
 
