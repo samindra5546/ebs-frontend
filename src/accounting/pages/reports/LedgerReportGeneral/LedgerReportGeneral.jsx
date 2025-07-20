@@ -342,23 +342,19 @@ const LedgerReportGeneral = () => {
           : [baseDocumentTypeField]
     };
 
-    const commonFilters = [
-      accountTypeSection,
-      documentTypeSection,
-      dateRangeSection
-    ];
+    const commonFilters = [accountTypeSection, dateRangeSection];
 
     switch (accountType) {
       case postingKeyTypes.GL:
-        return [...commonFilters, glSection];
+        return [...commonFilters, glSection, documentTypeSection];
       case postingKeyTypes.Vendor:
-        return [...commonFilters, supplerSection];
+        return [...commonFilters, supplerSection, documentTypeSection];
       case postingKeyTypes.Customer:
-        return [...commonFilters, customerSection];
+        return [...commonFilters, customerSection, documentTypeSection];
       case postingKeyTypes.Bank:
-        return [...commonFilters, bankAccountSection];
+        return [...commonFilters, bankAccountSection, documentTypeSection];
       default:
-        return [...commonFilters];
+        return [...commonFilters, documentTypeSection];
     }
   };
 
