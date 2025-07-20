@@ -37,7 +37,7 @@ const AncillaryRequest = () => {
 
   const searchFields = [
     {
-      name: 'serviceType',
+      name: 'ancillaryService',
       controller: ReactSelectInputController,
       inputProps: {
         options: serviceTypes,
@@ -53,7 +53,7 @@ const AncillaryRequest = () => {
       }
     },
     {
-      name: 'serviceCoverageType',
+      name: 'ancillaryServiceCoverage',
       controller: ReactSelectInputController,
       inputProps: {
         options: serviceCoverageTypes,
@@ -105,11 +105,13 @@ const AncillaryRequest = () => {
     { field: 'uniquePassengerCode' },
     { field: 'uniquePassengerName' },
     {
-      field: 'serviceCoverageType',
+      field: 'ancillaryServiceCoverageTypeName',
+      headerName: 'Coverage Type',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'serviceType',
+      field: 'ancillaryServiceTypeName',
+      headerName: 'Service Type',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
