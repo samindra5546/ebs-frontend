@@ -144,6 +144,18 @@ const CancelledTickets = () => {
       headerName: 'EMI'
     },
     {
+      field: 'flightDelayProtection'
+    },
+    {
+      field: 'flightNotification'
+    },
+    {
+      field: 'weatherNotification'
+    },
+    {
+      field: 'esim'
+    },
+    {
       field: 'customerStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },

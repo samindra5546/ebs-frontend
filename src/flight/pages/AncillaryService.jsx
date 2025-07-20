@@ -307,7 +307,9 @@ const AncillaryService = () => {
         purchasePriceForeign: null,
         sellingPriceForeign: null,
         bundledPurchasePriceForeign: null,
-        bundledSellingPriceForeign: null
+        bundledSellingPriceForeign: null,
+        webImageUrl: null,
+        mobileImageUrl: null
       };
     } else if (selectedAncillaryTypeId === TRAVEL_INSURANCE__ANCILLARY_TYPE) {
       payload = {
