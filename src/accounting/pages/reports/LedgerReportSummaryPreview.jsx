@@ -533,7 +533,11 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
           item?.month - 1
         );
         const indicatorWiseReportFilter = {
-          accountIds: [],
+          isIgnoreZero: true,
+          statementType: specialParams?.statementType,
+          coaName: queryParams?.accountName,
+          coaNumber: queryParams?.accountNumber,
+          accountIds: [queryParams?.chartOfAccountId],
           indicatorId: specialParams?.glIndicatorId,
           reconGLFor: postingKeyTypes[specialParams?.reconGLFor],
           fromDate: formatDate(firstDay),

@@ -734,8 +734,6 @@ const TrialBalanceReportPreview = ({ params }) => {
   };
 
   const handleSummaryNavigation = (item) => {
-    console.log(item);
-
     const indicatorWiseReportFilter = {
       accountIds: [item?.accountId],
       indicatorId: item?.glIndicatorId,
@@ -743,7 +741,11 @@ const TrialBalanceReportPreview = ({ params }) => {
       fromDate: formatDate(queryParams?.fromDate),
       toDate: formatDate(queryParams?.toDate),
       pageNumber: 1,
-      pageSize: 20
+      pageSize: 20,
+      isIgnoreZero: true,
+      statementType: item?.statementType,
+      coaName: item?.accountName,
+      coaNumber: item?.accountNo
     };
 
     navigate(
