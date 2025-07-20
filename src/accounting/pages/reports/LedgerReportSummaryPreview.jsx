@@ -38,6 +38,7 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { getFormattedFileName } from '../../utils/commonFunc';
 import { postingKeyTypes } from '../../utils/constants';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
 // pdfMake.vfs = vfs_fonts;
 // // eslint-disable-next-line no-import-assign
@@ -474,10 +475,71 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
   // console.log(`First day: ${firstDay.toDateString()}`); // Output: "First day: Wed May 01 2024"
   // console.log(`Last day: ${lastDay.toDateString()}`); // Output: "Last day: Fri May 31 2024"
 
-  const pathMap = {
-    Vendor: '/supplier-wise-summary-report',
-    Customer: '/customer-wise-summary-report',
-    Bank: '/bank-account-wise-summary-report'
+  const pathMap = new Map([
+    [
+      1,
+      {
+        routePath: '/supplier-wise-summary-report',
+        dropDownListEndPoint: API.SUPPLIER_DD
+      }
+    ],
+    [
+      2,
+      {
+        routePath: '/customer-wise-summary-report',
+        dropDownListEndPoint: API.CUSTOMER_DD
+      }
+    ]
+    // [
+    //   3,
+    //   {
+    //     routePath: '/bank-account-wise-summary-report',
+    //     dropDownListEndPoint: API.DROPDOWN_ACCOUNT
+    //   }
+    // ]
+  ]);
+
+  const handleSummaryBtnClick = async (item) => {
+    const whoAmI = postingKeyTypes[specialParams?.reconGLFor];
+
+    const response = await accountingAxiosInstance.get(
+      `${pathMap.get(whoAmI)?.dropDownListEndPoint}?indicatorId=${specialParams?.glIndicatorId}`
+    );
+    const allAccIds = response?.data?.data?.map((item) => item.id) || [];
+
+    const { firstDay, lastDay } = getFirstAndLastDayOfMonth(
+      item?.year,
+      item?.month - 1
+    );
+    const indicatorWiseReportFilter = {
+      isIgnoreZero: true,
+      statementType: specialParams?.statementType,
+      coaName: queryParams?.accountName,
+      coaNumber: queryParams?.accountNumber,
+      accountIds: allAccIds,
+      indicatorId: specialParams?.glIndicatorId,
+      reconGLFor: whoAmI,
+      fromDate: formatDate(firstDay),
+      toDate: formatDate(lastDay),
+      pageNumber: 1,
+      pageSize: 20
+    };
+
+    navigate(pathMap.get(whoAmI)?.routePath, {
+      state: {
+        allFilters: {
+          // dateFilter: queryParams?.dateFilter,
+          // isIgnoreZero: queryParams?.isIgnoreZero,
+          // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
+
+          ...allFilters,
+          indicatorWiseReportFilter: indicatorWiseReportFilter,
+          glSummaryReportPageFilter: queryParams
+        },
+        stepCounter: stepCounter + 1,
+        goBackRoute: [...goBackRoute, location.pathname]
+      }
+    });
   };
 
   const actionIcons = [
@@ -527,41 +589,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     },
     {
       icon: <FaRegListAlt color="white" size={14} />,
-      handler: (item) => {
-        const { firstDay, lastDay } = getFirstAndLastDayOfMonth(
-          item?.year,
-          item?.month - 1
-        );
-        const indicatorWiseReportFilter = {
-          isIgnoreZero: true,
-          statementType: specialParams?.statementType,
-          coaName: queryParams?.accountName,
-          coaNumber: queryParams?.accountNumber,
-          accountIds: [queryParams?.chartOfAccountId],
-          indicatorId: specialParams?.glIndicatorId,
-          reconGLFor: postingKeyTypes[specialParams?.reconGLFor],
-          fromDate: formatDate(firstDay),
-          toDate: formatDate(lastDay),
-          pageNumber: 1,
-          pageSize: 20
-        };
-
-        navigate(pathMap[specialParams?.reconGLFor], {
-          state: {
-            allFilters: {
-              // dateFilter: queryParams?.dateFilter,
-              // isIgnoreZero: queryParams?.isIgnoreZero,
-              // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
-
-              ...allFilters,
-              indicatorWiseReportFilter: indicatorWiseReportFilter,
-              glSummaryReportPageFilter: queryParams
-            },
-            stepCounter: stepCounter + 1,
-            goBackRoute: [...goBackRoute, location.pathname]
-          }
-        });
-      },
+      handler: handleSummaryBtnClick,
       bgColor: 'btn-primary',
       tooltip: 'Summary',
       isShow: (item) => !!(specialParams?.isReconGL && Number(item?.year))
