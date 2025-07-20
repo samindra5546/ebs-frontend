@@ -190,7 +190,8 @@ const Coupon = () => {
             );
         } else if (
           discountType === 'F' &&
-          isDynamicConfigurationEnabled === false
+          isDynamicConfigurationEnabled === false &&
+          watch('couponType') !== PERKS
         ) {
           return schema
             .required('The field cannot be left blank.')
