@@ -102,6 +102,13 @@ const FareDetails = ({ ticket = {} }) => {
           </tr>
           <tr className="">
             <td colSpan={6}></td>
+            <td>Ancillary Amount</td>
+            <td className="text-end">
+              {ticket?.totalAncillaryAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
             <td>
               EMI
               {!!ticket?.emiCustomerChargeRate &&
