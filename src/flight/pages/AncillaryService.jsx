@@ -247,7 +247,7 @@ const AncillaryService = () => {
   });
 
   // hook form
-  const { handleSubmit, setValue, setFocus, control, reset, watch } = useForm({
+  const { handleSubmit, setValue, control, reset, watch } = useForm({
     mode: 'onChange',
     resolver: yupResolver(ancillaryServiceConfigSchema),
     defaultValues: {
@@ -268,20 +268,97 @@ const AncillaryService = () => {
   });
 
   const onSubmit = (data) => {
-    const payload = {
-      ...(selectedAncillaryTypeId === SUPPLIER_ADDONS_ANCILLARY_TYPE
-        ? {
-            ...data,
-            isActive: data?.isActive,
-            purchasePriceBDT: data?.amount,
-            sellingPriceBDT: data?.amount
-          }
-        : data),
+    let payload = {};
+
+    const commonFields = {
+      ancillaryServiceTypeId: data?.ancillaryServiceTypeId,
+      ancillaryServiceCoverageTypeId: data?.ancillaryServiceCoverageTypeId,
+      commonSupplierId: data?.commonSupplierId,
+      purchasePriceBDT: data?.purchasePriceBDT,
+      sellingPriceBDT: data?.sellingPriceBDT,
+      IsActive: data?.isActive
+    };
+
+    const commonImageFields = {
       webImageUrl:
         typeof data.webImageUrl === 'object' ? data.webImageUrl : null,
       mobileImageUrl:
         typeof data.mobileImageUrl === 'object' ? data.mobileImageUrl : null
     };
+
+    if (selectedAncillaryTypeId === SUPPLIER_ADDONS_ANCILLARY_TYPE) {
+      payload = {
+        ...commonFields,
+        code: data?.code,
+        fullDescription: data?.fullDescription,
+        shortDescription: data?.shortDescription,
+        purchasePriceBDT: data?.amount,
+        sellingPriceBDT: data?.amount,
+        // fields not required for supplier add-ons ancillary
+        name: null,
+        productModel: null,
+        flightTypeId: null,
+
+        currency: null,
+        pricingType: null,
+        bundledPurchasePriceBDT: null,
+        bundledSellingPriceBDT: null,
+        conversionRate: null,
+        purchasePriceForeign: null,
+        sellingPriceForeign: null,
+        bundledPurchasePriceForeign: null,
+        bundledSellingPriceForeign: null
+      };
+    } else if (selectedAncillaryTypeId === TRAVEL_INSURANCE__ANCILLARY_TYPE) {
+      payload = {
+        ...commonFields,
+        ...commonImageFields,
+        name: data?.name,
+        productModel: data?.productModel,
+        flightTypeId: data?.flightTypeId,
+        // fields not required for travel insurance ancillary
+        code: null,
+        fullDescription: null,
+        shortDescription: null,
+
+        currency: null,
+        pricingType: null,
+        conversionRate: null,
+        purchasePriceForeign: null,
+        sellingPriceForeign: null,
+        bundledPurchasePriceForeign: null,
+        bundledSellingPriceForeign: null
+      };
+    } else if (
+      selectedAncillaryTypeId === MOBILE_CATEGORY_ANCILLARY_TYPE ||
+      selectedAncillaryTypeId === NOTIFICATION_ANCILLARY_TYPE
+    ) {
+      payload = {
+        ...commonFields,
+        ...commonImageFields,
+        isForeignCurrency: data?.isForeignCurrency,
+        currency: data?.currency,
+        name: data?.name,
+        pricingType: data?.pricingType,
+        bundledPurchasePriceBDT: data?.bundledPurchasePriceBDT,
+        bundledSellingPriceBDT: data?.bundledSellingPriceBDT,
+        conversionRate: data?.conversionRate,
+        purchasePriceForeign: data?.purchasePriceForeign,
+        sellingPriceForeign: data?.sellingPriceForeign,
+        bundledPurchasePriceForeign: data?.bundledPurchasePriceForeign,
+        bundledSellingPriceForeign: data?.bundledSellingPriceForeign,
+        isBundledPrice: false,
+        // fields not required for trip add ancillary
+        code: null,
+        fullDescription: null,
+        shortDescription: null,
+
+        productModel: null,
+        flightTypeId: null
+      };
+    } else {
+      payload = data;
+    }
 
     if (ancillaryServiceConfigurationId) {
       payload.id = ancillaryServiceConfigurationId;
@@ -294,35 +371,28 @@ const AncillaryService = () => {
   const setFormValues = (data) => {
     reset();
 
-    formInputs.forEach((el) => setValue(el.name, data[el.name]));
+    formInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
 
-    const clearFields = (inputs) =>
-      inputs.forEach((el) => setValue(el.name, null));
+    travelAncillaryFormInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
 
-    const setFields = (inputs) =>
-      inputs.forEach((el) => setValue(el.name, data[el.name]));
+    supplierAncillaryFormInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
 
-    if (selectedAncillaryTypeId === SUPPLIER_ADDONS_ANCILLARY_TYPE) {
-      clearFields(travelAncillaryFormInputs);
-      clearFields(TripAddAncillaryFormInputs);
-      setFields(supplierAncillaryFormInputs);
+    TripAddAncillaryFormInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
+    setValue('mobileImageUrl', data['mobileImageFileName'] || null);
+    setValue('webImageUrl', data['webImageFileName'] || null);
 
-      setValue(
-        'amount',
-        data['purchasePriceBDT'] ?? data['sellingPriceBDT'] ?? null
-      );
-    } else if (selectedAncillaryTypeId === TRAVEL_INSURANCE__ANCILLARY_TYPE) {
-      clearFields(supplierAncillaryFormInputs);
-      clearFields(TripAddAncillaryFormInputs);
-      setFields(travelAncillaryFormInputs);
-
-      setValue('mobileImageUrl', data['mobileImageFileName'] || null);
-      setValue('webImageUrl', data['webImageFileName'] || null);
-    } else {
-      clearFields(travelAncillaryFormInputs);
-      clearFields(supplierAncillaryFormInputs);
-      setFields(TripAddAncillaryFormInputs);
-    }
+    setValue(
+      'amount',
+      (data['purchasePriceBDT'] ?? data['sellingPriceBDT']) || null
+    );
 
     window.scrollTo({
       behavior: 'smooth',
@@ -730,7 +800,7 @@ const AncillaryService = () => {
       field: 'pricingTypeName'
     },
     {
-      field: 'PurchasePriceBDT'
+      field: 'purchasePriceBDT'
     },
     {
       field: 'sellingPriceBDT'
