@@ -90,6 +90,7 @@ const BookingRestrictions = lazy(
 const DefaultMarkup = lazy(() => import('./pages/DefaultMarkup.jsx'));
 const TopAirlines = lazy(() => import('./pages/TopAirlines.jsx'));
 const TravelInsurance = lazy(() => import('./pages/TravelInsurance.jsx'));
+const AncillaryService = lazy(() => import('./pages/AncillaryService.jsx'));
 const Supplier = lazy(() => import('./pages/Supplier.jsx'));
 const DefaultSupplierCommission = lazy(
   () => import('./pages/DefaultSupplierCommission.jsx')
@@ -112,7 +113,9 @@ const TicketIssueReport = lazy(() => import('./pages/TicketIssueReport.jsx'));
 const DynamicDiscount = lazy(() => import('./pages/DynamicDiscount.jsx'));
 
 const InsuranceRequest = lazy(() => import('./pages/InsuranceRequest.jsx'));
+const AncillaryRequest = lazy(() => import('./pages/AncillaryRequest.jsx'));
 const InsuranceReport = lazy(() => import('./pages/InsuranceReport.jsx'));
+const AncillaryReport = lazy(() => import('./pages/AncillaryReport.jsx'));
 const SupplierAddOn = lazy(() => import('./pages/SupplierAddOn.jsx'));
 const EmiReport = lazy(() => import('./pages/EmiReport.jsx'));
 const CouponReport = lazy(() => import('./pages/CouponReport.jsx'));
@@ -194,6 +197,10 @@ const FlightRoutes = [
   {
     path: 'travel-insurance',
     element: <TravelInsurance />
+  },
+  {
+    path: 'ancillary-service',
+    element: <AncillaryService />
   },
   {
     path: 'currency',
@@ -384,8 +391,16 @@ const FlightRoutes = [
     element: <InsuranceRequest />
   },
   {
+    path: 'ancillary-request',
+    element: <AncillaryRequest />
+  },
+  {
     path: 'insurance-report',
     element: <InsuranceReport />
+  },
+  {
+    path: 'ancillary-report',
+    element: <AncillaryReport />
   },
   {
     path: 'supplier-add-on',
