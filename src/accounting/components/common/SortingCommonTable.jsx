@@ -88,11 +88,17 @@ const SortingCommonTable = ({
     <>
       <div
         style={{
-          ...(isHeaderSticky ? { maxHeight: '500px', overflowY: 'auto' } : {})
+          ...(isHeaderSticky
+            ? {
+                maxHeight: '500px',
+                overflowY: 'auto'
+              }
+            : {})
         }}>
         <Table
           responsive={!isHeaderSticky}
-          className="primary-table-bordered table-bordered">
+          className="primary-table-bordered table-bordered"
+          style={{ margin: 0, padding: 0 }}>
           <thead className="thead-primary">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>

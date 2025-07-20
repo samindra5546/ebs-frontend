@@ -1,10 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import General from '../../../pages/reports/Details/General';
 import { dateFormatterUTC } from '../../../../utilities/dateFormatter';
 import { FaEye } from 'react-icons/fa';
 
 import amountFormatter from '../../../utils/other-text';
 import SortingCommonTable from '../../common/SortingCommonTable';
+import TooltipOverlay from '../../common/TooltipOverlay';
+
 import st from './TransactionReportsTable.module.css';
 
 const TransactionReportsTable = ({
@@ -16,9 +18,13 @@ const TransactionReportsTable = ({
   setPage
 }) => {
   const [transactionId, setTransactionId] = useState('');
-
   const [status, setStatus] = useState('');
   const [show, setShow] = useState(false);
+  const [tooltip, setTooltip] = useState({
+    content: '',
+    target: null,
+    visible: false
+  });
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
 
@@ -39,20 +45,34 @@ const TransactionReportsTable = ({
         header: 'Narration',
         accessorKey: 'genParticular',
         enableSorting: true,
-        cell: ({ getValue }) => (
-          <>
-            {getValue()?.length > 30 ? (
-              <div className={`${st['change-opacity']}`}>
-                {getValue()?.substring(0, 30) + '. . .'}
-                <div className={`${st['subject-tooltip']}`}>
-                  <span>{getValue()}</span>
+        cell: ({ getValue }) => {
+          const value = getValue();
+          const targetRef = useRef(null);
+
+          return (
+            <>
+              {value?.length > 30 ? (
+                <div
+                  ref={targetRef}
+                  className={`${st['change-opacity']}`}
+                  onMouseEnter={() =>
+                    setTooltip({
+                      content: value,
+                      target: targetRef,
+                      visible: true
+                    })
+                  }
+                  onMouseLeave={() =>
+                    setTooltip({ ...tooltip, visible: false })
+                  }>
+                  {value?.substring(0, 30) + '. . .'}
                 </div>
-              </div>
-            ) : (
-              getValue()
-            )}
-          </>
-        )
+              ) : (
+                value
+              )}
+            </>
+          );
+        }
       },
       {
         header: 'Document Type',
@@ -262,7 +282,13 @@ const TransactionReportsTable = ({
           setSize={setSize}
           totalPages={data?.totalPages}
           isLoading={dataLoading}>
-          <tr>
+          <tr
+            style={{
+              position: 'sticky',
+              bottom: 36,
+              background: '#d9d9d9',
+              zIndex: 8
+            }}>
             <td
               className="text-end fw-bold"
               colSpan="10"
@@ -280,7 +306,13 @@ const TransactionReportsTable = ({
               style={{ background: '#d9d9d9' }}
               colSpan="2"></td>
           </tr>
-          <tr>
+          <tr
+            style={{
+              position: 'sticky',
+              bottom: -5,
+              background: '#d9d9d9',
+              zIndex: 8
+            }}>
             <td
               className="text-end fs-5 fw-bold"
               colSpan="10"
@@ -312,6 +344,12 @@ const TransactionReportsTable = ({
           status={'both'}
         />
       )}
+      <TooltipOverlay
+        content={tooltip.content}
+        targetRef={tooltip.target}
+        isVisible={tooltip.visible}
+        onClose={() => setTooltip({ ...tooltip, visible: false })}
+      />
     </>
   );
 };
