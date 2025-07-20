@@ -11,10 +11,11 @@ import { FORM_TEXTS } from '../../utils/formText';
 import TrialBalanceReportSchema from '../centralconfiguration/validation/trialBalanceValidationSchema';
 import AccDatePickerController from '../common/AccDatePickerController';
 import CommonInputFields from '../common/CommonInputFields';
+import { isEmptyObject } from '../../utils/commonFunc';
 
 const { GEN_REP, CLEAR } = FORM_TEXTS;
 
-const CreateTrialBalanceReport = ({ fields, setFields }) => {
+const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
   const { userData } = useUserContext();
 
   const [isDisable, setIsDisable] = useState(false);
@@ -48,6 +49,13 @@ const CreateTrialBalanceReport = ({ fields, setFields }) => {
       toDate: initialDate
     }
   });
+
+  useEffect(() => {
+    !isEmptyObject(filtering) &&
+      Object.entries(filtering).forEach(([key, value]) => {
+        setValue(key, value);
+      });
+  }, [filtering]);
 
   const _handleSubmit = (data) => {
     const filterFields = {
