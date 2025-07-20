@@ -16,7 +16,10 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import { convertToTitleCase } from '../../utilities/helperUtils';
-import { validateAmount, validateNumber } from '../../utilities/validationUtils';
+import {
+  validateAmount,
+  validateNumber
+} from '../../utilities/validationUtils';
 import SupplierAncillaryFields from '../components/AncillaryConfigFields.jsx/SupplierAncillaryFields';
 import TravelAncillaryFields from '../components/AncillaryConfigFields.jsx/TravelAncillaryFields';
 import TripAddAncillaryFields from '../components/AncillaryConfigFields.jsx/TripAddAncillaryFields';
@@ -65,13 +68,8 @@ const AncillaryService = () => {
     '/api/CommonDropdown/DropdownForCommonSuppliers'
   ]);
 
-  const { data: { data: insuranceTypes = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForInsuranceType'
-  ]);
-
-  // get all common supplier
-  const { data: { data: suppliers = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForSuppliers'
+  const { data: { data: pricingTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForPricingType'
   ]);
 
   //POST Add travel insurance
@@ -121,21 +119,31 @@ const AncillaryService = () => {
     }
   );
 
-  // common required schema 
+  // common required schema
   const required = ({ schema, name }) => schema.required(`${name} is required`);
 
   // helper for conditional field based on ancillaryServiceTypeId
   const whenAncillaryType = (typeIds, schema, name) =>
     yup.mixed().when('ancillaryServiceTypeId', {
-      is: (value) => Array.isArray(typeIds) ? typeIds.includes(value) : value === typeIds,
-      then: (s) => (name ? required({ schema: schema || s, name }) : (schema || s).required()),
+      is: (value) =>
+        Array.isArray(typeIds) ? typeIds.includes(value) : value === typeIds,
+      then: (s) =>
+        name
+          ? required({ schema: schema || s, name })
+          : (schema || s).required(),
       otherwise: (s) => (schema || s).notRequired()
     });
 
   const whenAncillaryForTripAdd = (typeIds, schema, name) =>
     yup.mixed().when(['ancillaryServiceTypeId', 'isForeignCurrency'], {
-      is: (ancillaryType, isForeignCurrency) => Array.isArray(typeIds) ? (typeIds.includes(ancillaryType) && isForeignCurrency) : ancillaryType === typeIds,
-      then: (s) => (name ? required({ schema: schema || s, name }) : (schema || s).required()),
+      is: (ancillaryType, isForeignCurrency) =>
+        Array.isArray(typeIds)
+          ? typeIds.includes(ancillaryType) && isForeignCurrency
+          : ancillaryType === typeIds,
+      then: (s) =>
+        name
+          ? required({ schema: schema || s, name })
+          : (schema || s).required(),
       otherwise: (s) => (schema || s).notRequired()
     });
 
@@ -191,10 +199,15 @@ const AncillaryService = () => {
       'Flight Type'
     ),
     // trip-add
-    Currency: whenAncillaryForTripAdd(
+    currency: whenAncillaryForTripAdd(
       [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
       yup.number(),
       'Currency'
+    ),
+    pricingType: whenAncillaryForTripAdd(
+      [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
+      yup.string().trim(),
+      'Pricing Type'
     ),
     conversionRate: whenAncillaryForTripAdd(
       [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
@@ -230,144 +243,122 @@ const AncillaryService = () => {
       ],
       yup.string().trim(),
       'Name'
-    ),
+    )
   });
 
-  //Travel Insurance create schema
-  const travelInsurance_schema = yup
-    .object()
-    .shape({
-      productModel: yup
-        .string()
-        .trim()
-        .max(200, "Product Model length can't be greater than 200 Characters")
-        .required('Product Model is required'),
-      commonSupplierId: yup
-        .number()
-        .typeError('Common Supplier is required')
-        .required('Common Supplier is required'),
-      flightTypeId: yup
-        .number()
-        .typeError('Fligth Type is required')
-        .required('Fligth Type is required'),
-      purchasePrice: yup.string().trim().required('Purchase Price is required'),
-      sellingPrice: yup.string().trim().required('Selling Price is required'),
-      insuranceType: validateNumber().required('Insurance Type is required'),
-      imageUrl: yup.lazy((value) => {
-        if (typeof value === 'object') {
-          return yup
-            .mixed()
-            .test('fileSize', 'Maximum file size 2MB', (value) => {
-              return value?.size <= 2 * 1024 * 1024;
-            })
-            .required('Image is required');
-        } else {
-          return yup.string().trim().required('Image is required');
-        }
-      }),
-      mobileImageUrl: yup.lazy((value) => {
-        if (typeof value === 'object') {
-          return yup
-            .mixed()
-            .test('fileSize', 'Maximum file size 2MB', (value) => {
-              return value?.size <= 2 * 1024 * 1024;
-            })
-            .required('Mobile Image is required');
-        } else {
-          return yup.string().trim().required('Mobile Image is required');
-        }
-      })
-    })
-    .required();
-
-  //Travel Insurance update schema
-  const travelInsurance_update_schema = yup
-    .object()
-    .shape({
-      name: yup.string().trim().required('Travel Insurance name is required'),
-      productModel: yup
-        .string()
-        .trim()
-        .max(200, "Product Model length can't be greater than 200 Characters")
-        .required('Product Model is required'),
-      commonSupplierId: yup
-        .number()
-        .typeError('Common Supplier is required')
-        .required('Common Supplier is required'),
-      flightTypeId: yup
-        .number()
-        .typeError('Fligth Type is required')
-        .required('Fligth Type is required'),
-      purchasePrice: yup.string().trim().required('Purchase Price is required'),
-      sellingPrice: yup.string().trim().required('Selling Price is required'),
-      insuranceType: validateNumber().required('Insurance Type is required'),
-      imageUrl: yup.lazy((value) => {
-        if (typeof value === 'object') {
-          return yup
-            .mixed()
-            .test('fileSize', 'Maximum file size 2MB', (value) => {
-              return value?.size <= 2 * 1024 * 1024;
-            })
-            .required('Mobile Image is required');
-        } else {
-          return yup.string().trim().notRequired();
-        }
-      }),
-      mobileImageUrl: yup.lazy((value) => {
-        if (typeof value === 'object') {
-          return yup
-            .mixed()
-            .test('fileSize', 'Maximum file size 2MB', (value) => {
-              return value?.size <= 2 * 1024 * 1024;
-            })
-            .required('Mobile Image is required');
-        } else {
-          return yup.string().trim().notRequired();
-        }
-      })
-    })
-    .required();
-
   // hook form
-  const { handleSubmit, setValue, setFocus, control, reset, watch, formState : { errors } } =
-    useForm({
-      mode: 'onChange',
-      resolver: yupResolver(
-        ancillaryServiceConfigSchema),
-      // resolver: yupResolver(
-      //   ancillaryServiceConfigurationId ? travelInsurance_update_schema : travelInsurance_schema
-      // ),
-      defaultValues: {
-        currency: 1,
-        imageUrl: null,
-        mobileImageUrl: null,
-        bundledPurchasePriceBDT: 0,
-        bundledSellingPriceBDT: 0,
-        purchasePriceBDT: 0,
-        sellingPriceBDT: 0,
-        IsForeignCurrency: true
-      },
-      values: {
-        currency: 1,
-        isBundledPrice: false
-      }
-    });
+  const { handleSubmit, setValue, control, reset, watch } = useForm({
+    mode: 'onChange',
+    resolver: yupResolver(ancillaryServiceConfigSchema),
+    defaultValues: {
+      currency: 1,
+      imageUrl: null,
+      mobileImageUrl: null,
+      bundledPurchasePriceBDT: 0,
+      bundledSellingPriceBDT: 0,
+      purchasePriceBDT: 0,
+      sellingPriceBDT: 0,
+      isForeignCurrency: true,
+      isActive: true
+    },
+    values: {
+      currency: 1,
+      isBundledPrice: false
+    }
+  });
 
   const onSubmit = (data) => {
-    const payload = {
-      ...(selectedAncillaryTypeId === SUPPLIER_ADDONS_ANCILLARY_TYPE
-        ? {
-          ...data,
-            isActive: data?.isActive,
-            purchasePriceBDT: data?.amount,
-            sellingPriceBDT: data?.amount
-          }
-        : data),
+    let payload = {};
+
+    const commonFields = {
+      ancillaryServiceTypeId: data?.ancillaryServiceTypeId,
+      ancillaryServiceCoverageTypeId: data?.ancillaryServiceCoverageTypeId,
+      commonSupplierId: data?.commonSupplierId,
+      purchasePriceBDT: data?.purchasePriceBDT,
+      sellingPriceBDT: data?.sellingPriceBDT,
+      IsActive: data?.isActive
+    };
+
+    const commonImageFields = {
       webImageUrl:
         typeof data.webImageUrl === 'object' ? data.webImageUrl : null,
       mobileImageUrl:
         typeof data.mobileImageUrl === 'object' ? data.mobileImageUrl : null
     };
+
+    if (selectedAncillaryTypeId === SUPPLIER_ADDONS_ANCILLARY_TYPE) {
+      payload = {
+        ...commonFields,
+        code: data?.code,
+        fullDescription: data?.fullDescription,
+        shortDescription: data?.shortDescription,
+        purchasePriceBDT: data?.amount,
+        sellingPriceBDT: data?.amount,
+        // fields not required for supplier add-ons ancillary
+        name: null,
+        productModel: null,
+        flightTypeId: null,
+
+        currency: null,
+        pricingType: null,
+        bundledPurchasePriceBDT: null,
+        bundledSellingPriceBDT: null,
+        conversionRate: null,
+        purchasePriceForeign: null,
+        sellingPriceForeign: null,
+        bundledPurchasePriceForeign: null,
+        bundledSellingPriceForeign: null
+      };
+    } else if (selectedAncillaryTypeId === TRAVEL_INSURANCE__ANCILLARY_TYPE) {
+      payload = {
+        ...commonFields,
+        ...commonImageFields,
+        name: data?.name,
+        productModel: data?.productModel,
+        flightTypeId: data?.flightTypeId,
+        // fields not required for travel insurance ancillary
+        code: null,
+        fullDescription: null,
+        shortDescription: null,
+
+        currency: null,
+        pricingType: null,
+        conversionRate: null,
+        purchasePriceForeign: null,
+        sellingPriceForeign: null,
+        bundledPurchasePriceForeign: null,
+        bundledSellingPriceForeign: null
+      };
+    } else if (
+      selectedAncillaryTypeId === MOBILE_CATEGORY_ANCILLARY_TYPE ||
+      selectedAncillaryTypeId === NOTIFICATION_ANCILLARY_TYPE
+    ) {
+      payload = {
+        ...commonFields,
+        ...commonImageFields,
+        isForeignCurrency: data?.isForeignCurrency,
+        currency: data?.currency,
+        name: data?.name,
+        pricingType: data?.pricingType,
+        bundledPurchasePriceBDT: data?.bundledPurchasePriceBDT,
+        bundledSellingPriceBDT: data?.bundledSellingPriceBDT,
+        conversionRate: data?.conversionRate,
+        purchasePriceForeign: data?.purchasePriceForeign,
+        sellingPriceForeign: data?.sellingPriceForeign,
+        bundledPurchasePriceForeign: data?.bundledPurchasePriceForeign,
+        bundledSellingPriceForeign: data?.bundledSellingPriceForeign,
+        isBundledPrice: false,
+        // fields not required for trip add ancillary
+        code: null,
+        fullDescription: null,
+        shortDescription: null,
+
+        productModel: null,
+        flightTypeId: null
+      };
+    } else {
+      payload = data;
+    }
 
     if (ancillaryServiceConfigurationId) {
       payload.id = ancillaryServiceConfigurationId;
@@ -379,6 +370,7 @@ const AncillaryService = () => {
 
   const setFormValues = (data) => {
     reset();
+
     formInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });
@@ -397,10 +389,11 @@ const AncillaryService = () => {
     setValue('mobileImageUrl', data['mobileImageFileName'] || null);
     setValue('webImageUrl', data['webImageFileName'] || null);
 
-    setValue('amount', data['purchasePriceBDT']);
-    setValue('amount', data['sellingPriceBDT']);
+    setValue(
+      'amount',
+      (data['purchasePriceBDT'] ?? data['sellingPriceBDT']) || null
+    );
 
-    setFocus('airlineId');
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop - 100
@@ -486,6 +479,23 @@ const AncillaryService = () => {
 
   const travelAncillaryFormInputs = [
     {
+      name: 'flightTypeId',
+      label: 'Flight Type',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: [
+          { id: 1, name: 'Domestic' },
+          { id: 2, name: 'International' }
+        ]
+      }
+    },
+    {
+      inputProps: {
+        type: 'hidden'
+      }
+    },
+    {
       name: 'name',
       label: 'Name',
       required: true
@@ -534,18 +544,6 @@ const AncillaryService = () => {
           TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
         recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
       }
-    },
-    {
-      name: 'flightTypeId',
-      label: 'Flight Type',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: [
-          { id: 1, name: 'Domestic' },
-          { id: 2, name: 'International' }
-        ]
-      }
     }
   ];
 
@@ -584,35 +582,17 @@ const AncillaryService = () => {
 
   const TripAddAncillaryFormInputs = [
     {
-      name: 'webImageUrl',
-      label: 'Web Image',
-      required: true,
-      controller: ImageInputController,
-      inputProps: {
-        width: TravelInsuranceImageUrlWidth,
-        height: TravelInsuranceImageUrlHeight,
-        aspectRatio:
-          TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
-        recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
-      }
-    },
-    {
-      name: 'mobileImageUrl',
-      label: 'Mobile Image',
-      required: true,
-      controller: ImageInputController,
-      inputProps: {
-        width: TravelInsuranceImageUrlWidth,
-        height: TravelInsuranceImageUrlHeight,
-        aspectRatio:
-          TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
-        recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
-      }
-    },
-    {
       name: 'name',
       label: 'Name',
       required: true
+    },
+    {
+      name: 'pricingType',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: pricingTypes
+      }
     },
     {
       name: 'isForeignCurrency',
@@ -622,6 +602,9 @@ const AncillaryService = () => {
         activeText: 'Enabled',
         inactiveText: 'Disabled'
       }
+    },
+    {
+      inputProps: { type: 'hidden' }
     },
     {
       name: 'currency',
@@ -715,6 +698,32 @@ const AncillaryService = () => {
         readOnly: true,
         type: 'number'
       }
+    },
+    {
+      name: 'webImageUrl',
+      label: 'Web Image',
+      required: true,
+      controller: ImageInputController,
+      inputProps: {
+        width: TravelInsuranceImageUrlWidth,
+        height: TravelInsuranceImageUrlHeight,
+        aspectRatio:
+          TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
+        recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
+      }
+    },
+    {
+      name: 'mobileImageUrl',
+      label: 'Mobile Image',
+      required: true,
+      controller: ImageInputController,
+      inputProps: {
+        width: TravelInsuranceImageUrlWidth,
+        height: TravelInsuranceImageUrlHeight,
+        aspectRatio:
+          TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
+        recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
+      }
     }
   ];
 
@@ -788,7 +797,10 @@ const AncillaryService = () => {
       field: 'currencyName'
     },
     {
-      field: 'PurchasePriceBDT'
+      field: 'pricingTypeName'
+    },
+    {
+      field: 'purchasePriceBDT'
     },
     {
       field: 'sellingPriceBDT'
@@ -897,7 +909,7 @@ const AncillaryService = () => {
                 <div className="form-validation">
                   <form
                     encType="multipart/form-data"
-                    className="form-valide"
+                    className="form-validate"
                     onSubmit={handleSubmit(onSubmit)}>
                     <SimpleFormBuilder
                       control={control}
@@ -978,7 +990,3 @@ const AncillaryService = () => {
 };
 
 export default AncillaryService;
-
-
-
-
