@@ -118,18 +118,18 @@ export const CustomTable = ({
         id: 'updatedBy',
         header: 'Updated By',
         cell: ({ row }) => {
-          const { updatedBy, updatedDate } = row.original;
+          const { modifiedBy, modifiedDate } = row.original;
 
-          if (!updatedBy && !updatedDate) {
+          if (!modifiedBy && !modifiedDate) {
             return <p className="d-flex fw-bold justify-content-center align-items-center pt-3">N/A</p>;
           }
 
           return (
             <div className="audit-info">
-              <div className="fw-medium">{updatedBy || 'N/A'}</div>
-              {updatedDate && (
+              <div className="fw-medium">{modifiedBy || 'N/A'}</div>
+              {modifiedDate && (
                 <small className="text-muted d-block">
-                  {formatDateTimeWithShortMonthYear(updatedDate)}
+                  {formatDateTimeWithShortMonthYear(modifiedDate)}
                 </small>
               )}
             </div>
