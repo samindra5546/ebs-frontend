@@ -103,15 +103,7 @@ const OrderForTicketIssue = ({
                 <p>Loyalty</p>
               )}
 
-              {!!orderDetailsInfo?.totalPerkCouponAmount && <p>Smart Delay</p>}
-
-              {!!orderDetailsInfo?.totalPerkCouponAmount && <p>Flight Alert</p>}
-
-              {!!orderDetailsInfo?.totalPerkCouponAmount && (
-                <p>Weather Update</p>
-              )}
-
-              {!!orderDetailsInfo?.totalPerkCouponAmount && <p>E-Sim</p>}
+              {!!orderDetailsInfo?.totalAncillaryAmount && <p>Ancilary</p>}
 
               {!!orderDetailsInfo?.totalEMIFeesAmount && (
                 <p>
@@ -145,20 +137,6 @@ const OrderForTicketIssue = ({
                   )}
                 </p>
               )}
-              {!!orderDetailsInfo?.totalPerkCouponAmount && (
-                <p>{orderDetailsInfo?.smartDelay?.toLocaleString('en-IN')}</p>
-              )}
-              {!!orderDetailsInfo?.totalPerkCouponAmount && (
-                <p>{orderDetailsInfo?.flightAlert?.toLocaleString('en-IN')}</p>
-              )}
-              {!!orderDetailsInfo?.totalPerkCouponAmount && (
-                <p>
-                  {orderDetailsInfo?.weatherUpdate?.toLocaleString('en-IN')}
-                </p>
-              )}
-              {!!orderDetailsInfo?.totalPerkCouponAmount && (
-                <p>{orderDetailsInfo?.eSim?.toLocaleString('en-IN')}</p>
-              )}
               {!!orderDetailsInfo?.totalSpecialCouponAmount && (
                 <p>
                   {orderDetailsInfo?.totalSpecialCouponAmount?.toLocaleString(
@@ -169,6 +147,14 @@ const OrderForTicketIssue = ({
               {!!orderDetailsInfo?.totalLoyaltyRedemptionAmount && (
                 <p>
                   {orderDetailsInfo?.totalLoyaltyRedemptionAmount?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
+
+              {!!orderDetailsInfo?.totalAncillaryAmount && (
+                <p>
+                  {orderDetailsInfo?.totalAncillaryAmount?.toLocaleString(
                     'en-IN'
                   )}
                 </p>
