@@ -23,6 +23,7 @@ import { FaList, FaRegListAlt } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { gl_summary_report_path } from '../../utilities/pathName';
 import formatDate from '../../utils/formatDate';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -727,43 +728,61 @@ const TrialBalanceReportPreview = ({ params }) => {
   //   }
   // ];
 
-  const pathMap = {
-    Vendor: '/supplier-wise-summary-report',
-    Customer: '/customer-wise-summary-report',
-    Bank: '/bank-account-wise-summary-report'
-  };
+  const pathMap = new Map([
+    [
+      1,
+      {
+        routePath: '/supplier-wise-summary-report',
+        dropDownListEndPoint: API.SUPPLIER_DD
+      }
+    ],
+    [
+      2,
+      {
+        routePath: '/customer-wise-summary-report',
+        dropDownListEndPoint: API.CUSTOMER_DD
+      }
+    ]
+    // [
+    //   3,
+    //   {
+    //     routePath: '/bank-account-wise-summary-report',
+    //     dropDownListEndPoint: API.DROPDOWN_ACCOUNT
+    //   }
+    // ]
+  ]);
 
-  const handleSummaryNavigation = (item) => {
-    console.log(item);
+  const handleSummaryNavigation = async (item) => {
+    const response = await accountingAxiosInstance.get(
+      `${pathMap.get(item?.reconGLType)?.dropDownListEndPoint}?indicatorId=${item?.glIndicatorId}`
+    );
+    const allAccIds = response?.data?.data?.map((item) => item.id) || [];
 
     const indicatorWiseReportFilter = {
-      accountIds: [item?.accountId],
+      accountIds: allAccIds,
       indicatorId: item?.glIndicatorId,
       reconGLFor: item?.reconGLType,
       fromDate: formatDate(queryParams?.fromDate),
       toDate: formatDate(queryParams?.toDate),
       pageNumber: 1,
-      pageSize: 20
+      pageSize: 20,
+      isIgnoreZero: true,
+      statementType: item?.statementType,
+      coaName: item?.accountName,
+      coaNumber: item?.accountNo
     };
 
-    navigate(
-      item?.reconGLType === 1
-        ? pathMap.Vendor
-        : item?.reconGLType === 2
-          ? pathMap.Customer
-          : null,
-      {
-        state: {
-          allFilters: {
-            ...allFilters,
-            indicatorWiseReportFilter: indicatorWiseReportFilter,
-            trialBalanceReportPageFilter: queryParams
-          },
-          stepCounter: stepCounter + 1,
-          goBackRoute: [...goBackRoute, location.pathname]
-        }
+    navigate(pathMap.get(item?.reconGLType)?.routePath, {
+      state: {
+        allFilters: {
+          ...allFilters,
+          indicatorWiseReportFilter: indicatorWiseReportFilter,
+          trialBalanceReportPageFilter: queryParams
+        },
+        stepCounter: stepCounter + 1,
+        goBackRoute: [...goBackRoute, location.pathname]
       }
-    );
+    });
   };
 
   const actionIcons = [

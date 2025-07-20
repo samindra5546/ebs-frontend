@@ -40,7 +40,8 @@ const CreateLedgerSummaryReport = ({
       isReconGL: obj?.isReconGL,
       reconGLType: obj?.reconGLType,
       reconGLFor: obj?.reconGLFor,
-      glIndicatorId: obj?.glIndicatorId
+      glIndicatorId: obj?.glIndicatorId,
+      statementType: obj?.statementType === 2 ? 'BS' : 'IS'
     });
   };
 
@@ -132,7 +133,8 @@ const CreateLedgerSummaryReport = ({
       isReconGL: obj?.isReconGL,
       reconGLType: obj?.reconGLType,
       reconGLFor: obj?.reconGLFor,
-      glIndicatorId: obj?.glIndicatorId
+      glIndicatorId: obj?.glIndicatorId,
+      statementType: obj?.statementType === 2 ? 'BS' : 'IS'
     });
   };
 
