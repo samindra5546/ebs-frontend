@@ -7,7 +7,8 @@ const PaymentFormTable = ({
   watch,
   paymentMethodTypeData = [],
   paymentMethodBankBinInfo = [],
-  setValue
+  setValue,
+  couponType
 }) => {
   const { fields, append, remove } = useFieldArray({
     control,
@@ -52,6 +53,7 @@ const PaymentFormTable = ({
             paymentMethodTypeData={paymentMethodTypeData}
             paymentMethodBankBinInfo={paymentMethodBankBinInfo}
             setValue={setValue}
+            couponType={couponType}
           />
         ))}
       </tbody>

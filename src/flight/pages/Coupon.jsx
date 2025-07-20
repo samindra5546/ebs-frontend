@@ -261,29 +261,38 @@ const Coupon = () => {
       }),
     couponPaymentMethods: yup
       .array()
-      .of(
-        yup.object().shape({
-          paymentMethodId: validateNumber().required(
-            'Must select a payment method'
-          ),
-          isBank: yup
-            .bool()
-            .transform((_, o) => Boolean(o))
-            .notRequired(),
-          couponBankBinInfos: yup
-            .array()
-            .when('isBank', ([isBank], schema) => {
-              return isBank
-                ? schema.min(1, ' Please select at least one bin to proceed')
-                : schema.notRequired();
+      .when('couponType', {
+        is: (couponType) => couponType === GENERIC,
+        then: (schema) =>
+          schema.of(
+            yup.object().shape({
+              paymentMethodId: validateNumber().required(
+                'Must select a payment method'
+              ),
+              isBank: yup
+                .bool()
+                .transform((_, o) => Boolean(o))
+                .notRequired(),
+              couponBankBinInfos: yup
+                .array()
+                .when('isBank', ([isBank], schema) => {
+                  return isBank
+                    ? schema.min(
+                        1,
+                        ' Please select at least one bin to proceed'
+                      )
+                    : schema.notRequired();
+                })
+                .of(
+                  yup.object().shape({
+                    id: validateNumber()
+                  })
+                )
             })
-            .of(
-              yup.object().shape({
-                id: validateNumber()
-              })
-            )
-        })
-      )
+          ),
+        otherwise: (schema) => schema.notRequired()
+      })
+
       .test(
         'noDuplicatePaymentMethods',
         'Cannot add duplicate payment methods',
@@ -404,6 +413,7 @@ const Coupon = () => {
   useEffect(() => {
     watch('couponType') && trigger('couponMobileOperators');
     watch('couponType') && trigger('minimumSalesAmount');
+    watch('couponType') && trigger('couponPaymentMethods');
   }, [watch('couponType')]);
 
   useEffect(() => {
@@ -430,7 +440,9 @@ const Coupon = () => {
       ...data,
       discountRate: watch('isDynamicConfigurationEnabled')
         ? 0
-        : data?.discountRate
+        : data?.discountRate,
+      couponPaymentMethods:
+        watch('couponType') === GENERIC ? data?.couponPaymentMethods : []
     };
 
     if (!couponId) {
@@ -854,6 +866,7 @@ const Coupon = () => {
                           paymentMethodTypeData={paymentMethodOptions}
                           paymentMethodBankBinInfo={paymentMethodBankInfo}
                           setValue={setValue}
+                          couponType={watch('couponType')}
                         />
                         {!!errors?.couponPaymentMethods?.root && (
                           <p className="text-danger mb-4 mx-2">

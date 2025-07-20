@@ -4,6 +4,8 @@ import { useWatch } from 'react-hook-form';
 import ReactSelectAllInputController from '../../../../common/components/FormComponents/ReactSelectAllInputController';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 
+const GENERIC = 1;
+
 const PaymentFormTableRows = ({
   index,
   item,
@@ -12,7 +14,8 @@ const PaymentFormTableRows = ({
   remove,
   paymentMethodTypeData = [],
   paymentMethodBankBinInfo = [],
-  setValue
+  setValue,
+  couponType
 }) => {
   const paymentMethodId = useWatch({
     control,
@@ -57,6 +60,7 @@ const PaymentFormTableRows = ({
           defaultValue={''}
           options={paymentMethodTypeData}
           name={`couponPaymentMethods.${index}.paymentMethodId`}
+          readOnly={couponType !== GENERIC}
         />
       </td>
 
