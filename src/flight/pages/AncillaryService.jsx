@@ -707,7 +707,6 @@ const AncillaryService = () => {
     {
       name: 'webImageUrl',
       label: 'Web Image',
-      required: true,
       controller: ImageInputController,
       inputProps: {
         width: TravelInsuranceImageUrlWidth,
@@ -720,7 +719,6 @@ const AncillaryService = () => {
     {
       name: 'mobileImageUrl',
       label: 'Mobile Image',
-      required: true,
       controller: ImageInputController,
       inputProps: {
         width: TravelInsuranceImageUrlWidth,
