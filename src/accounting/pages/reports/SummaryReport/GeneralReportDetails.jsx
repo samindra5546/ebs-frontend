@@ -322,14 +322,18 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       documentTypeIds: [],
       indicatorIds: [params?.indicatorId],
       fromDate: params?.fromDate,
-      toDate: params?.toDate
+      toDate: params?.toDate,
+
+      filteringAccountType: postingKeyType
     };
 
-    navigate(generalType?.[postingKeyType]?.forwardPath, {
+    navigate('/general-ledger-report', {
+      // navigate(generalType?.[postingKeyType]?.forwardPath, {
       state: {
         allFilters: {
           ...allFilters,
-          [generalType?.[postingKeyType]?.filterKey]: formData,
+          generalLedgerReportFilter: formData,
+          // [generalType?.[postingKeyType]?.filterKey]: formData,
           indicatorWiseReportFilter: params
         },
         stepCounter: stepCounter + 1,

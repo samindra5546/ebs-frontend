@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import {
   Accordion,
@@ -29,13 +29,12 @@ const LedgerReportGeneral = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-
-  const filteringParams = location.state?.filteringParams;
-  const summaryPageFilter = location.state?.summaryPageFilter;
-  const trialBalanceReportPageFilter =
-    location.state?.trialBalanceReportPageFilter;
-  const hostFilterParams = location.state?.hostFilterParams;
-  const goBackRoute = location.state?.goBackRoute || null;
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
+  const filteringParams = allFilters?.generalLedgerReportFilter;
+  console.log(locationState);
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -136,12 +135,12 @@ const LedgerReportGeneral = () => {
     expand: 12,
     fields: [
       {
-        //   label: 'Document Type',
+        //  label: 'Document Type',
         name: 'filteringAccountType',
         type: 'radioGroup',
         options: documentTypesList,
         required: true,
-        //   floatingLabel: true
+        // floatingLabel: true
         // noBottomMargin: true,
         // isClearable: true
         dataLabel: 'label',
@@ -384,8 +383,21 @@ const LedgerReportGeneral = () => {
         )
       };
       setParams(transformedFilteringParams);
+      setSelectedAccountType(transformedFilteringParams?.filteringAccountType);
     }
-  }, [filteringParams]);
+  }, [filteringParams, transactionTypeList?.length > 0]);
+
+  const documentListAvailable = documentTypesList?.length > 0;
+  const transactionListAvailable = transactionTypeList?.length > 0;
+
+  const shouldPassParams =
+    (filteringParams?.filteringAccountType === postingKeyTypes.GL &&
+      documentListAvailable) ||
+    (filteringParams?.filteringAccountType !== postingKeyTypes.GL &&
+      documentListAvailable &&
+      transactionListAvailable);
+
+  const conditionalFilteringParams = shouldPassParams ? filteringParams : {};
 
   return (
     <div>
@@ -393,17 +405,18 @@ const LedgerReportGeneral = () => {
         activeMenu={LEDGER_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={LEDGER_TXT}
-        // {...(!isEmptyObject(hostFilterParams) && {
-        //   isBack: !!goBackRoute,
-        //   isBackCallback: () =>
-        //     navigate(goBackRoute, {
-        //       state: {
-        //         hostFilterParams,
-        //         summaryPageFilter,
-        //         trialBalanceReportPageFilter
-        //       }
-        //     })
-        // })}
+        {...(stepCounter > 0
+          ? {
+              isBackCallback: () =>
+                navigate(goBackRoute?.[stepCounter - 1], {
+                  state: {
+                    allFilters,
+                    stepCounter: stepCounter - 1,
+                    goBackRoute: goBackRoute?.slice(0, -1)
+                  }
+                })
+            }
+          : {})}
       />
 
       <div className="row">
@@ -418,7 +431,7 @@ const LedgerReportGeneral = () => {
                   <GeneralFilters
                     sections={dynamicFilterSection}
                     setFields={setParams}
-                    filteringParams={filteringParams}
+                    filteringParams={conditionalFilteringParams}
                     onFormValueChange={(val) => {
                       // console.log(val);
                       setSelectedAccountType(parseInt(val));
