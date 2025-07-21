@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -418,11 +418,7 @@ const AncillaryService = () => {
   };
 
   // other depended api-calling
-  const selectedAncillaryTypeId = useWatch({
-    control,
-    name: 'ancillaryServiceTypeId'
-  });
-
+  const selectedAncillaryTypeId = watch('ancillaryServiceTypeId');
   const isForeignCurrencyEnabled = watch('isForeignCurrency');
   const conversionRate = watch('conversionRate');
   const purchasePriceForeign = watch('purchasePriceForeign');
@@ -582,6 +578,13 @@ const AncillaryService = () => {
     }
   ];
 
+  const requiredLabelForeignCurrencyFields = () => {
+    return {
+      isRequired: isForeignCurrencyEnabled ?  true : false,
+      label: isForeignCurrencyEnabled ? ' USD' : ''
+    } 
+  }
+
   const TripAddAncillaryFormInputs = [
     {
       name: 'name',
@@ -619,7 +622,7 @@ const AncillaryService = () => {
     },
     {
       name: 'conversionRate',
-      required: true,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
         readOnly: !isForeignCurrencyEnabled,
         type: 'number'
@@ -627,17 +630,17 @@ const AncillaryService = () => {
     },
     {
       name: 'purchasePriceForeign',
-      label: `Purchase Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
-      required: true,
+      label: `Purchase Price${requiredLabelForeignCurrencyFields()?.label}`,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
-        placeholder: `Enter Purchase Price in${isForeignCurrencyEnabled ? ' USD' : ''}`,
+        placeholder: `Enter Purchase Price in${requiredLabelForeignCurrencyFields()?.label}`,
         readOnly: !isForeignCurrencyEnabled,
         type: 'number'
       }
     },
     {
       name: 'purchasePriceBDT',
-      required: true,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
         placeholder: '',
         readOnly: true,
@@ -646,17 +649,17 @@ const AncillaryService = () => {
     },
     {
       name: 'sellingPriceForeign',
-      label: `Selling Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
-      required: true,
+      label: `Selling Price${requiredLabelForeignCurrencyFields()?.label}`,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
-        placeholder: `Enter Selling Price in${isForeignCurrencyEnabled ? ' USD' : ''}`,
+        placeholder: `Enter Selling Price in${requiredLabelForeignCurrencyFields()?.label}`,
         readOnly: !isForeignCurrencyEnabled,
         type: 'number'
       }
     },
     {
       name: 'sellingPriceBDT',
-      required: true,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
         placeholder: '',
         readOnly: true,
@@ -665,17 +668,17 @@ const AncillaryService = () => {
     },
     {
       name: 'bundledPurchasePriceForeign',
-      label: `Bundled Purchase Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
-      required: true,
+      label: `Bundled Purchase Price${requiredLabelForeignCurrencyFields()?.label}`,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
-        placeholder: `Enter Bundled Purchase Price in${isForeignCurrencyEnabled ? ' USD' : ''}`,
+        placeholder: `Enter Bundled Purchase Price in${requiredLabelForeignCurrencyFields()?.label}`,
         readOnly: !isForeignCurrencyEnabled,
         type: 'number'
       }
     },
     {
       name: 'bundledPurchasePriceBDT',
-      required: true,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
         placeholder: '',
         readOnly: true,
@@ -684,17 +687,17 @@ const AncillaryService = () => {
     },
     {
       name: 'bundledSellingPriceForeign',
-      label: `Bundled Selling Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
-      required: true,
+      label: `Bundled Selling Price${requiredLabelForeignCurrencyFields()?.label}`,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
-        placeholder: `Enter Bundled Selling Price in${isForeignCurrencyEnabled ? ' USD' : ''}`,
+        placeholder: `Enter Bundled Selling Price in${requiredLabelForeignCurrencyFields()?.label}`,
         readOnly: !isForeignCurrencyEnabled,
         type: 'number'
       }
     },
     {
       name: 'bundledSellingPriceBDT',
-      required: true,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
         placeholder: '',
         readOnly: true,
@@ -887,6 +890,20 @@ const AncillaryService = () => {
     bundledPurchasePriceForeign,
     bundledSellingPriceForeign
   ]);
+
+  useEffect(() => {
+    if ((selectedAncillaryTypeId === MOBILE_CATEGORY_ANCILLARY_TYPE || selectedAncillaryTypeId === NOTIFICATION_ANCILLARY_TYPE) && !isForeignCurrencyEnabled) {
+      setValue('conversionRate', null);
+      setValue('purchasePriceForeign', null);
+      setValue('purchasePriceBDT', null);
+      setValue('sellingPriceForeign', null);
+      setValue('sellingPriceBDT', null);
+      setValue('bundledPurchasePriceForeign', null);
+      setValue('bundledPurchasePriceBDT', null);
+      setValue('bundledSellingPriceForeign', null);
+      setValue('bundledSellingPriceBDT', null);
+    }
+  }, [isForeignCurrencyEnabled, selectedAncillaryTypeId]);
 
   return (
     <div>
