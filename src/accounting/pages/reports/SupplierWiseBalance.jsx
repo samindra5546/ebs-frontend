@@ -370,7 +370,8 @@ const SupplierWiseBalance = () => {
     // return formattedAmount?.amount;
 
     const formattedAmount = amountFormatter(Math.abs(amount));
-    return formattedAmount;
+    // return formattedAmount;
+    return amount > 0 ? `${formattedAmount} Dr.` : `${formattedAmount} Cr.`;
   };
 
   useEffect(() => {
