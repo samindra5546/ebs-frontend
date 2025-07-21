@@ -175,17 +175,21 @@ const CustomerWiseBalance = () => {
       customerId: item?.accountId,
       customerName: item?.accountName,
       customerNumber: item?.accountNumber,
+      accountNumber: item?.accountNumber,
       documentTypeIds: [],
       indicatorIds: indicatorID,
       fromDate: params?.fromDate,
-      toDate: params?.toDate
+      toDate: params?.toDate,
+      filteringAccountType: 2
     };
 
-    navigate('/customer-ledger', {
+    navigate('/general-ledger-report', {
+    // navigate('/customer-ledger', {
       state: {
         allFilters: {
           ...allFilters,
-          customerLedgerFilter: formData,
+          generalLedgerReportFilter: formData,
+          // customerLedgerFilter: formData,
           customerWiseBalanceFilter: params
         },
         stepCounter: stepCounter + 1,

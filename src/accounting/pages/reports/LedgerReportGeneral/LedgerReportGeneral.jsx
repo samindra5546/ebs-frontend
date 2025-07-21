@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import {
   Accordion,
@@ -383,8 +383,21 @@ const LedgerReportGeneral = () => {
         )
       };
       setParams(transformedFilteringParams);
+      setSelectedAccountType(transformedFilteringParams?.filteringAccountType);
     }
-  }, [filteringParams]);
+  }, [filteringParams, transactionTypeList?.length > 0]);
+
+  const documentListAvailable = documentTypesList?.length > 0;
+  const transactionListAvailable = transactionTypeList?.length > 0;
+
+  const shouldPassParams =
+    (filteringParams?.filteringAccountType === postingKeyTypes.GL &&
+      documentListAvailable) ||
+    (filteringParams?.filteringAccountType !== postingKeyTypes.GL &&
+      documentListAvailable &&
+      transactionListAvailable);
+
+  const conditionalFilteringParams = shouldPassParams ? filteringParams : {};
 
   return (
     <div>
@@ -418,7 +431,7 @@ const LedgerReportGeneral = () => {
                   <GeneralFilters
                     sections={dynamicFilterSection}
                     setFields={setParams}
-                    filteringParams={filteringParams}
+                    filteringParams={conditionalFilteringParams}
                     onFormValueChange={(val) => {
                       // console.log(val);
                       setSelectedAccountType(parseInt(val));
