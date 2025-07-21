@@ -184,7 +184,7 @@ const CustomerWiseBalance = () => {
     };
 
     navigate('/general-ledger-report', {
-    // navigate('/customer-ledger', {
+      // navigate('/customer-ledger', {
       state: {
         allFilters: {
           ...allFilters,
@@ -358,7 +358,8 @@ const CustomerWiseBalance = () => {
     // return formattedAmount?.amount;
 
     const formattedAmount = amountFormatter(Math.abs(amount));
-    return formattedAmount;
+    // return formattedAmount;
+    return amount > 0 ? `${formattedAmount} Dr.` : `${formattedAmount} Cr.`;
   };
 
   useEffect(() => {
