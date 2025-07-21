@@ -896,7 +896,7 @@ const AncillaryService = () => {
         <FormPermissionWrapper
           addComponentCode={FlightComponentCode?.Add}
           updateComponentCode={FlightComponentCode?.Update}
-          // isUpdating={!!ancillaryServiceConfigurationId}
+          isUpdating={!!ancillaryServiceConfigurationId}
         >
           <div className="col-lg-12">
             <div ref={inputFormRef} />
