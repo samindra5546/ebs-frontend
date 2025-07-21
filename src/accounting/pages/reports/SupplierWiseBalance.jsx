@@ -172,17 +172,21 @@ const SupplierWiseBalance = () => {
       supplierId: item?.accountId,
       supplierName: item?.accountName,
       supplierNumber: item?.accountNumber,
+      accountNumber: item?.accountNumber,
       documentTypeIds: [],
       indicatorIds: indicatorID,
       fromDate: params?.fromDate,
-      toDate: params?.toDate
+      toDate: params?.toDate,
+      filteringAccountType: 1
     };
 
-    navigate('/supplier-ledger', {
+    navigate('/general-ledger-report', {
+      // navigate('/supplier-ledger', {
       state: {
         allFilters: {
           ...allFilters,
-          supplierLedgerFilter: formData,
+          generalLedgerReportFilter: formData,
+          // supplierLedgerFilter: formData,
           supplierWiseBalanceFilter: params
         },
         stepCounter: stepCounter + 1,
