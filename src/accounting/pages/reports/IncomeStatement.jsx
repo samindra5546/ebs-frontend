@@ -685,7 +685,7 @@ const displayAmount = (amount) => {
   }
   const formattedAmount = amountFormatter(Math.abs(amount));
 
-  return amount > 0 ? formattedAmount : `(${formattedAmount})`;
+  return amount > 0 ? `${formattedAmount} Dr.` : `${formattedAmount} Cr.`;
 };
 
 const getCommonTableDataStyle = (item, col, isLastRow) => {

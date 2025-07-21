@@ -270,8 +270,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     const transformProperties = (obj) => {
       const { transactionType, amount } = formatTransaction(
         obj?.['accTypeId'],
-        obj?.runningBalance
+        obj?.transactionAmount
       );
+      const { transactionType: runningTranType, amount: runningAmount } =
+        formatTransaction(obj?.['accTypeId'], obj?.runningBalance);
 
       return {
         'Document Date': obj?.valueDate ? dateFormatter(obj?.valueDate) : '',
@@ -292,7 +294,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
             : // ? amountFormatter(Math.abs(obj?.transactionAmount))
               0,
         // Balance: amountFormatter(obj?.runningBalance),
-        Balance: amount,
+        'Current Balance': amount,
+        '': transactionType,
+        'Cumulative Balance': runningAmount,
+        '': runningTranType,
         Currency: obj?.currency ?? '',
         Narration: obj?.narration ?? ''
       };
