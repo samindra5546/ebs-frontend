@@ -602,7 +602,7 @@ const Supplier = () => {
           name: 'chequeName',
           type: 'text',
           placeholder: 'Enter Cheque Name',
-          required: true
+          // required: true
         },
         {
           label: 'Designation',
