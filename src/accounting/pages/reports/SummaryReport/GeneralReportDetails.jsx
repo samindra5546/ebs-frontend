@@ -98,8 +98,15 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       key: 'openingBalance',
       value: '',
       className: 'text-end',
-      render: (value, row) =>
-        formatTransaction(row?.accTypeId, value).amount || '0.00'
+      render: (value, row) => {
+        const { amount, transactionType } = formatTransaction(
+          row?.accTypeId,
+          value
+        );
+        return `${amount || '0.00'} ${transactionType}`;
+
+        // formatTransaction(row?.accTypeId, value).amount || '0.00'
+      }
     },
     {
       label: 'Dr. Amount',
@@ -120,8 +127,15 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       key: 'closingBalance',
       value: '',
       className: 'text-end',
-      render: (value, row) =>
-        formatTransaction(row?.accTypeId, value).amount || '0.00'
+      render: (value, row) => {
+        const { amount, transactionType } = formatTransaction(
+          row?.accTypeId,
+          value
+        );
+        return `${amount || '0.00'} ${transactionType}`;
+
+        // formatTransaction(row?.accTypeId, value).amount || '0.00'
+      }
     }
   ];
 
@@ -410,14 +424,16 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     } = row;
 
     const format = (value) => formatTransaction(accTypeId, value).amount;
+    const tnsType = (value) =>
+      formatTransaction(accTypeId, value).transactionType;
 
     return {
       accountNumber,
       accountName: `${accountName} (${code})`,
       debitAmount: amountFormatter(debitAmount) || '0.00',
       creditAmount: amountFormatter(creditAmount) || '0.00',
-      closingBalance: format(closingBalance) || '0.00',
-      openingBalance: format(openingBalance) || '0.00'
+      closingBalance: `${format(closingBalance) || '0.00'} ${tnsType(closingBalance)}`,
+      openingBalance: `${format(openingBalance) || '0.00'} ${tnsType(openingBalance)}`
     };
   });
 
@@ -432,10 +448,17 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     ...tableColumns.slice(2).map(({ key }) => ({
       text:
         key === 'openingBalance' || key === 'closingBalance'
-          ? formatTransaction(
-              tableRows[dataKey]?.accTypeId,
-              tableRows[dataKey][key]
-            ).amount
+          ? `${
+              formatTransaction(
+                tableRows[dataKey]?.accTypeId,
+                tableRows[dataKey][key]
+              ).amount
+            } ${
+              formatTransaction(
+                tableRows[dataKey]?.accTypeId,
+                tableRows[dataKey][key]
+              ).transactionType
+            }`
           : amountFormatter(Math.abs(tableRows[dataKey][key])),
       alignment: 'right',
       bold: true
@@ -546,7 +569,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
         {tableColumns.slice(2, 6).map(({ key }) => (
           <td key={key} className="text-end" style={{ background: '#d9d9d9' }}>
             {key === 'openingBalance' || key === 'closingBalance'
-              ? formatTransaction(balance?.accTypeId, balance[key]).amount
+              ? `${formatTransaction(balance?.accTypeId, balance[key]).amount} ${formatTransaction(balance?.accTypeId, balance[key]).transactionType}`
               : amountFormatter(Math.abs(balance[key]))}
           </td>
         ))}
