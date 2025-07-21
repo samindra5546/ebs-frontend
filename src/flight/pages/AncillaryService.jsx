@@ -147,6 +147,27 @@ const AncillaryService = () => {
       otherwise: (s) => (schema || s).notRequired()
     });
 
+    const commonImageSchemaValidation = (value, label) => {
+  const fileSchema = yup
+    .mixed()
+    .test('fileSize', `Maximum file size 2MB`, (v) => v?.size <= 2 * 1024 * 1024)
+    .required(`${label} is required`);
+
+  const stringSchema = yup.string().trim();
+
+  if (selectedAncillaryTypeId === TRAVEL_INSURANCE__ANCILLARY_TYPE) {
+    if (typeof value === 'object') {
+      return fileSchema;
+    } else {
+      return ancillaryServiceConfigurationId
+        ? stringSchema.notRequired()
+        : stringSchema.required(`${label} is required`);
+    }
+  }
+
+  return yup.mixed().notRequired();
+};
+
   const ancillaryServiceConfigSchema = yup.object().shape({
     ancillaryServiceTypeId: yup
       .number()
@@ -255,62 +276,8 @@ const AncillaryService = () => {
       yup.string().trim(),
       'Name'
     ),
-    mobileImageUrl: yup.lazy((value) => {
-      if (selectedAncillaryTypeId === TRAVEL_INSURANCE__ANCILLARY_TYPE) {
-        if (ancillaryServiceConfigurationId) {
-          if (typeof value === 'object') {
-            return yup
-              .mixed()
-              .test('fileSize', 'Maximum file size 2MB', (value) => {
-                return value?.size <= 2 * 1024 * 1024;
-              })
-              .required('Mobile Image is required');
-          } else {
-            return yup.string().trim().notRequired();
-          }
-        } else {
-          if (typeof value === 'object') {
-            return yup
-              .mixed()
-              .test('fileSize', 'Maximum file size 2MB', (value) => {
-                return value?.size <= 2 * 1024 * 1024;
-              })
-              .required('Mobile Image is required');
-          } else {
-            return yup.string().trim().required('Mobile Image is required');
-          }
-        }
-      }
-      return yup.mixed().notRequired();
-    }),
-    webImageUrl: yup.lazy((value) => {
-      if (selectedAncillaryTypeId === TRAVEL_INSURANCE__ANCILLARY_TYPE) {
-        if (ancillaryServiceConfigurationId) {
-          if (typeof value === 'object') {
-            return yup
-              .mixed()
-              .test('fileSize', 'Maximum file size 2MB', (value) => {
-                return value?.size <= 2 * 1024 * 1024;
-              })
-              .required('Web Image is required');
-          } else {
-            return yup.string().trim().notRequired();
-          }
-        } else {
-          if (typeof value === 'object') {
-            return yup
-              .mixed()
-              .test('fileSize', 'Maximum file size 2MB', (value) => {
-                return value?.size <= 2 * 1024 * 1024;
-              })
-              .required('Web Image is required');
-          } else {
-            return yup.string().trim().required('Web Image is required');
-          }
-        }
-      }
-      return yup.mixed().notRequired();
-    })
+    mobileImageUrl: yup.lazy((value) => commonImageSchemaValidation(value, "Mobile Image url")),
+    webImageUrl: yup.lazy((value) => commonImageSchemaValidation(value, "Web Image url"))
   });
 
   // hook form
@@ -978,6 +945,11 @@ const AncillaryService = () => {
     }
   }, [isForeignCurrencyEnabled, selectedAncillaryTypeId]);
 
+  // useEffect(() => {
+  //   if (ancillaryServiceConfigurationId)
+  //     setValue('ancillaryServiceCoverageTypeId', null);
+  // }, [selectedAncillaryTypeId]);
+
   return (
     <div>
       <PageTitle activeMenu="Ancillary Service" motherMenu="Add Ons" />
@@ -1081,3 +1053,4 @@ const AncillaryService = () => {
 };
 
 export default AncillaryService;
+
