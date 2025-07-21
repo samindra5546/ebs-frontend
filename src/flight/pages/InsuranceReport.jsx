@@ -150,7 +150,7 @@ const InsuranceRequest = () => {
 
   return (
     <>
-      <PageTitle activeMenu="Insurance Request" motherMenu="Action Center" />
+      <PageTitle activeMenu="Insurance Report" motherMenu="Action Center" />
 
       <div className="card">
         <div className="card-header d-block">

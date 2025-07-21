@@ -90,6 +90,7 @@ const OrderForTicketIssue = ({
                   </strong>
                 </p>
               )}
+
               {!!orderDetailsInfo?.totalSpecialCouponAmount && (
                 <p>
                   Special Coupon{' '}
@@ -101,6 +102,8 @@ const OrderForTicketIssue = ({
               {!!orderDetailsInfo?.totalLoyaltyRedemptionAmount && (
                 <p>Loyalty</p>
               )}
+
+              {!!orderDetailsInfo?.totalAncillaryAmount && <p>Ancilary</p>}
 
               {!!orderDetailsInfo?.totalEMIFeesAmount && (
                 <p>
@@ -144,6 +147,14 @@ const OrderForTicketIssue = ({
               {!!orderDetailsInfo?.totalLoyaltyRedemptionAmount && (
                 <p>
                   {orderDetailsInfo?.totalLoyaltyRedemptionAmount?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
+
+              {!!orderDetailsInfo?.totalAncillaryAmount && (
+                <p>
+                  {orderDetailsInfo?.totalAncillaryAmount?.toLocaleString(
                     'en-IN'
                   )}
                 </p>
