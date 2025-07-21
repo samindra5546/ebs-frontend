@@ -198,6 +198,17 @@ const AncillaryService = () => {
       validateNumber(),
       'Flight Type'
     ),
+
+    purchasePriceBDT: whenAncillaryType(
+      TRAVEL_INSURANCE__ANCILLARY_TYPE,
+      validateAmount(),
+      'Purchase Price BDT'
+    ),
+    sellingPriceBDT: whenAncillaryType(
+      TRAVEL_INSURANCE__ANCILLARY_TYPE,
+      validateAmount(),
+      'Selling Price BDT'
+    ),
     // trip-add
     currency: whenAncillaryForTripAdd(
       [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
@@ -243,7 +254,63 @@ const AncillaryService = () => {
       ],
       yup.string().trim(),
       'Name'
-    )
+    ),
+    mobileImageUrl: yup.lazy((value) => {
+      if (selectedAncillaryTypeId === TRAVEL_INSURANCE__ANCILLARY_TYPE) {
+        if (ancillaryServiceConfigurationId) {
+          if (typeof value === 'object') {
+            return yup
+              .mixed()
+              .test('fileSize', 'Maximum file size 2MB', (value) => {
+                return value?.size <= 2 * 1024 * 1024;
+              })
+              .required('Mobile Image is required');
+          } else {
+            return yup.string().trim().notRequired();
+          }
+        } else {
+          if (typeof value === 'object') {
+            return yup
+              .mixed()
+              .test('fileSize', 'Maximum file size 2MB', (value) => {
+                return value?.size <= 2 * 1024 * 1024;
+              })
+              .required('Mobile Image is required');
+          } else {
+            return yup.string().trim().required('Mobile Image is required');
+          }
+        }
+      }
+      return yup.mixed().notRequired();
+    }),
+    webImageUrl: yup.lazy((value) => {
+      if (selectedAncillaryTypeId === TRAVEL_INSURANCE__ANCILLARY_TYPE) {
+        if (ancillaryServiceConfigurationId) {
+          if (typeof value === 'object') {
+            return yup
+              .mixed()
+              .test('fileSize', 'Maximum file size 2MB', (value) => {
+                return value?.size <= 2 * 1024 * 1024;
+              })
+              .required('Web Image is required');
+          } else {
+            return yup.string().trim().notRequired();
+          }
+        } else {
+          if (typeof value === 'object') {
+            return yup
+              .mixed()
+              .test('fileSize', 'Maximum file size 2MB', (value) => {
+                return value?.size <= 2 * 1024 * 1024;
+              })
+              .required('Web Image is required');
+          } else {
+            return yup.string().trim().required('Web Image is required');
+          }
+        }
+      }
+      return yup.mixed().notRequired();
+    })
   });
 
   // hook form
@@ -580,10 +647,10 @@ const AncillaryService = () => {
 
   const requiredLabelForeignCurrencyFields = () => {
     return {
-      isRequired: isForeignCurrencyEnabled ?  true : false,
+      isRequired: isForeignCurrencyEnabled ? true : false,
       label: isForeignCurrencyEnabled ? ' USD' : ''
-    } 
-  }
+    };
+  };
 
   const TripAddAncillaryFormInputs = [
     {
@@ -868,7 +935,11 @@ const AncillaryService = () => {
   ];
 
   useEffect(() => {
-    if (selectedAncillaryTypeId) {
+    if (
+      selectedAncillaryTypeId &&
+      (selectedAncillaryTypeId === MOBILE_CATEGORY_ANCILLARY_TYPE ||
+        selectedAncillaryTypeId === NOTIFICATION_ANCILLARY_TYPE)
+    ) {
       const convertedPurchasedBDT = conversionRate * purchasePriceForeign || '';
       const convertedSellingBDT = conversionRate * sellingPriceForeign || '';
       const convertedBundledPurchasedBDT =
@@ -890,7 +961,11 @@ const AncillaryService = () => {
   ]);
 
   useEffect(() => {
-    if ((selectedAncillaryTypeId === MOBILE_CATEGORY_ANCILLARY_TYPE || selectedAncillaryTypeId === NOTIFICATION_ANCILLARY_TYPE) && !isForeignCurrencyEnabled) {
+    if (
+      (selectedAncillaryTypeId === MOBILE_CATEGORY_ANCILLARY_TYPE ||
+        selectedAncillaryTypeId === NOTIFICATION_ANCILLARY_TYPE) &&
+      !isForeignCurrencyEnabled
+    ) {
       setValue('conversionRate', null);
       setValue('purchasePriceForeign', null);
       setValue('purchasePriceBDT', null);
@@ -911,8 +986,7 @@ const AncillaryService = () => {
         <FormPermissionWrapper
           addComponentCode={FlightComponentCode?.Add}
           updateComponentCode={FlightComponentCode?.Update}
-          isUpdating={!!ancillaryServiceConfigurationId}
-        >
+          isUpdating={!!ancillaryServiceConfigurationId}>
           <div className="col-lg-12">
             <div ref={inputFormRef} />
             <div className="card">
