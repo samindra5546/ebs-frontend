@@ -126,8 +126,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           dateFilter: '',
           voucherCategoryId: null
         },
-        accountNameKey: 'chartOfAccountName',
-        accountNumberKey: 'chartOfAccountNumber'
+        accountNameKey: 'accountName',
+        accountNumberKey: 'accountNumber'
       }
     ],
     [
@@ -201,7 +201,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     {
       label: 'Document No',
       className: 'w-auto',
-      key: 'documentNumber'
+      key:
+        selectedAccountType === postingKeyTypes.GL
+          ? 'transNo'
+          : 'documentNumber'
     },
     {
       label: 'SPGL',
@@ -260,7 +263,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
       return {
         'Document Date': obj?.valueDate ? dateFormatter(obj?.valueDate) : '',
-        'Document No': obj?.documentNumber ?? '',
+        'Document No':
+          (selectedAccountType === postingKeyTypes.GL
+            ? obj?.transNo
+            : obj?.documentNumber) ?? '',
         SPGL: obj?.spgl ?? '',
         'Document Type': obj?.docTypeName ?? '',
         'Dr. Amount':
@@ -377,14 +383,15 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
   const tableRows = dataArr?.map(
     ({
       valueDate,
-      documentNumber,
+      documentNumber = '',
       spgl,
       docTypeName,
       transactionAmount,
       runningBalance,
       accTypeId,
       currency,
-      narration
+      narration,
+      transNo = ''
     }) => {
       const { transactionType, amount } = formatTransaction(
         accTypeId,
@@ -392,7 +399,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       );
       return {
         valueDate: dateFormatter(valueDate) || '',
-        documentNumber: documentNumber || '',
+        documentNumber:
+          (selectedAccountType === postingKeyTypes.GL
+            ? transNo
+            : documentNumber) || '',
         docTypeName: docTypeName || '',
         spgl: spgl || '',
         drAmount:
@@ -600,13 +610,13 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       icon: <FaList color="white" size={14} />,
       handler: (item) => {
         // console.log({ ...item, ...queryParams });
-        setDocumentId(item?.documentId);
+        setDocumentId(item?.documentId || item?.moduleWiseTransactionId);
         setShow(true);
       },
       bgColor: 'btn-primary',
       tooltip: 'Details',
       isShow: (item) => {
-        if (Number(item?.documentId)) {
+        if (Number(item?.documentId) || Number(item?.moduleWiseTransactionId)) {
           return true;
         }
         return false;

@@ -552,7 +552,8 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
           item?.month - 1
         );
         if (item?.monthName !== 'Opening Balance') {
-          navigate('/ledger-report', {
+          navigate('/general-ledger-report', {
+            // navigate('/ledger-report', {
             state: {
               allFilters: {
                 // dateFilter: queryParams?.dateFilter,
@@ -560,15 +561,21 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
                 // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
 
                 ...allFilters,
-                ledgerReportPageFilter: {
+                generalLedgerReportFilter: {
+                  // ledgerReportPageFilter: {
                   accountNumber: queryParams?.accountNumber,
                   accTypeId: queryParams?.accTypeId,
                   accountName: queryParams?.accountName,
+                  chartOfAccountName: queryParams?.accountName,
                   chartOfAccountId: queryParams?.chartOfAccountId,
 
                   fromDate: formatDate(firstDay),
                   toDate: formatDate(lastDay),
-                  glType: 'c'
+                  glType: 'c',
+
+                  filteringAccountType: 4,
+                  dateFilter: null,
+                  voucherCategoryId: null
                 },
                 glSummaryReportPageFilter: queryParams
               },
