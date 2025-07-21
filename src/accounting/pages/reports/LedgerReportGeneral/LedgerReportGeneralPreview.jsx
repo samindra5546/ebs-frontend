@@ -704,6 +704,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
               size={0}
               checkPermission={true}
               actionIcons={actionIcons}
+              enableSearch={true}
               isActionSticky>
               {dataArr?.length > 0 && (
                 <tr>

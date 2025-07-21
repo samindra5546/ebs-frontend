@@ -46,7 +46,8 @@ const CommonTable = ({
   isActionSticky = false,
   checkPermission = false,
   hasScrollAnimation = true,
-  showTopRow = null
+  showTopRow = null,
+  enableSearch = false
 }) => {
   const stickyCSS = {
     position: 'sticky',
@@ -87,22 +88,24 @@ const CommonTable = ({
 
   return (
     <Fragment>
-      <div className="d-flex justify-content-end m-3">
-        <div className="d-flex gap-2 w-auto align-items-center">
-          <input
-            type="text"
-            className="form-control"
-            value={inputValue}
-            placeholder="Search In Table"
-            onChange={(e) => setInputValue(e.target.value)}
-          />
-          <button
-            className="btn btn-primary"
-            onClick={() => setSearchTerm(inputValue)}>
-            Search
-          </button>
+      {enableSearch && (
+        <div className="d-flex justify-content-end m-3">
+          <div className="d-flex gap-2 w-auto align-items-center">
+            <input
+              type="text"
+              className="form-control"
+              value={inputValue}
+              placeholder="Search In Table"
+              onChange={(e) => setInputValue(e.target.value)}
+            />
+            <button
+              className="btn btn-primary"
+              onClick={() => setSearchTerm(inputValue)}>
+              Search
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <Table
         responsive
