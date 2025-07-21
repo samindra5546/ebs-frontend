@@ -126,8 +126,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           dateFilter: '',
           voucherCategoryId: null
         },
-        accountNameKey: 'accountName',
-        accountNumberKey: 'accountNumber'
+        accountNameKey: 'chartOfAccountName',
+        accountNumberKey: 'chartOfAccountNumber'
       }
     ],
     [
@@ -230,7 +230,19 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       render: (value) => (value < 0 ? amountFormatter(Math.abs(value)) : 0)
     },
     {
-      label: 'Balance',
+      label: 'Current Balance',
+      className: 'w-auto text-end',
+      key: 'transactionAmount',
+      render: (value, item) => {
+        const { amount, transactionType } = formatTransaction(
+          item?.['accTypeId'],
+          value
+        );
+        return `${amount} ${transactionType}`;
+      }
+    },
+    {
+      label: 'Cumulative Balance',
       className: 'w-auto text-end',
       key: 'runningBalance',
       render: (value, item) => {
@@ -258,8 +270,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     const transformProperties = (obj) => {
       const { transactionType, amount } = formatTransaction(
         obj?.['accTypeId'],
-        obj?.runningBalance
+        obj?.transactionAmount
       );
+      const { transactionType: runningTranType, amount: runningAmount } =
+        formatTransaction(obj?.['accTypeId'], obj?.runningBalance);
 
       return {
         'Document Date': obj?.valueDate ? dateFormatter(obj?.valueDate) : '',
@@ -280,7 +294,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
             : // ? amountFormatter(Math.abs(obj?.transactionAmount))
               0,
         // Balance: amountFormatter(obj?.runningBalance),
-        Balance: amount,
+        'Current Balance': amount,
+        '': transactionType,
+        'Cumulative Balance': runningAmount,
+        '': runningTranType,
         Currency: obj?.currency ?? '',
         Narration: obj?.narration ?? ''
       };
@@ -355,7 +372,15 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Balance',
+      text: 'Current Balance',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Cumulative Balance',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -395,8 +420,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     }) => {
       const { transactionType, amount } = formatTransaction(
         accTypeId,
-        runningBalance
+        transactionAmount
       );
+      const { transactionType: runBalTransactionType, amount: runBalAmount } =
+        formatTransaction(accTypeId, runningBalance);
       return {
         valueDate: dateFormatter(valueDate) || '',
         documentNumber:
@@ -411,7 +438,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           transactionAmount < 0
             ? amountFormatter(Math.abs(transactionAmount))
             : 0,
-        runningBalance: amount ? `${amount} ${transactionType}` : '',
+        curBalance: amount ? `${amount} ${transactionType}` : '',
+        runningBalance: amount
+          ? `${runBalAmount} ${runBalTransactionType}`
+          : '',
         // runningBalance: amount || '',
         currency: currency || '',
         narration: narration || ''
@@ -447,6 +477,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         alignment: 'right'
       },
       {
+        text: `${item['curBalance']}`,
+        alignment: 'right'
+      },
+      {
         text: `${item['runningBalance']}`,
         alignment: 'right'
       },
@@ -478,6 +512,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         alignment: 'right',
         bold: true
       },
+      {},
       {},
       {},
       {}
@@ -582,7 +617,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: [50, 70, 20, 100, 70, 70, 70, 40, '*'],
+            widths: [50, 60, 20, 100, 70, 70, 70, 70, 40, '*'],
             body: tableBody
           },
           layout: {

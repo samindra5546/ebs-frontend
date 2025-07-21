@@ -189,11 +189,11 @@ const FinancialReportPreview = ({ params = {} }) => {
           //   : `(${amountFormatter(Math.abs(obj?.parentAccountBalance))})`,
 
           (() => {
-            const { amount } = formatTransaction(
+            const { amount, transactionType } = formatTransaction(
               obj?.accTypeId,
               obj?.parentAccountBalance
             );
-            return `${amount}`;
+            return `${amount} ${transactionType}`;
           })(),
         [`Amount ${previousYearDateRange}`]:
           // obj?.preParentAccountBalance
@@ -203,11 +203,11 @@ const FinancialReportPreview = ({ params = {} }) => {
           //   : `(${amountFormatter(Math.abs(obj?.preParentAccountBalance))})`
 
           (() => {
-            const { amount } = formatTransaction(
+            const { amount, transactionType } = formatTransaction(
               obj?.accTypeId,
               obj?.preParentAccountBalance
             );
-            return `${amount}`;
+            return `${amount} ${transactionType}`;
           })()
       };
     };
@@ -317,11 +317,11 @@ const FinancialReportPreview = ({ params = {} }) => {
               //   : `(${amountFormatter(Math.abs(parentAccountBalance))})`,
 
               (() => {
-                const { amount } = formatTransaction(
+                const { amount, transactionType } = formatTransaction(
                   accTypeId,
                   parentAccountBalance
                 );
-                return `${amount}`;
+                return `${amount} ${transactionType}`;
               })(),
 
             bold: isParent.toUpperCase() === 'P' ? true : false,
@@ -334,11 +334,11 @@ const FinancialReportPreview = ({ params = {} }) => {
               //   ? amountFormatter(preParentAccountBalance)
               //   : `(${amountFormatter(Math.abs(preParentAccountBalance))})`,
               (() => {
-                const { amount } = formatTransaction(
+                const { amount, transactionType } = formatTransaction(
                   accTypeId,
                   preParentAccountBalance
                 );
-                return `${amount}`;
+                return `${amount} ${transactionType}`;
               })(),
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
@@ -376,10 +376,10 @@ const FinancialReportPreview = ({ params = {} }) => {
       {
         text: `${
           data?.data?.presentDifference >= 0
-            ? amountFormatter(data?.data?.presentDifference ?? 0)
-            : `(${amountFormatter(
+            ? `${amountFormatter(data?.data?.presentDifference ?? 0)} Dr.`
+            : `${amountFormatter(
                 Math.abs(data?.data?.presentDifference ?? 0)
-              )})`
+              )} Cr.`
         }`,
         alignment: 'right',
         bold: true
@@ -387,8 +387,8 @@ const FinancialReportPreview = ({ params = {} }) => {
       {
         text: `${
           data?.data?.pastDifference >= 0
-            ? amountFormatter(data?.data?.pastDifference ?? 0)
-            : `(${amountFormatter(Math.abs(data?.data?.pastDifference) ?? 0)})`
+            ? `${amountFormatter(data?.data?.pastDifference ?? 0)} Dr.`
+            : `${amountFormatter(Math.abs(data?.data?.pastDifference) ?? 0)} Cr.`
         }`,
         alignment: 'right',
         bold: true
@@ -483,8 +483,11 @@ const FinancialReportPreview = ({ params = {} }) => {
       header: () => `Amount(${currentYearDateRange})`,
       cell: (info) => {
         const { accTypeId, parentAccountBalance } = info.row.original;
-        const { amount } = formatTransaction(accTypeId, parentAccountBalance);
-        return `${amount}`;
+        const { amount, transactionType } = formatTransaction(
+          accTypeId,
+          parentAccountBalance
+        );
+        return `${amount} ${transactionType}`;
       }
       // info.getValue() > 0
       //   ? amountFormatter(info.getValue())
@@ -496,11 +499,11 @@ const FinancialReportPreview = ({ params = {} }) => {
       header: () => `Amount(${previousYearDateRange})`,
       cell: (info) => {
         const { accTypeId, preParentAccountBalance } = info.row.original;
-        const { amount } = formatTransaction(
+        const { amount, transactionType } = formatTransaction(
           accTypeId,
           preParentAccountBalance
         );
-        return `${amount}`;
+        return `${amount} ${transactionType}`;
       }
       // info.getValue() > 0
       //   ? amountFormatter(info.getValue())
@@ -671,19 +674,19 @@ const FinancialReportPreview = ({ params = {} }) => {
                 queryParams?.reportType === 'BS'
                   ? ''
                   : data?.data?.presentDifference >= 0
-                    ? amountFormatter(data?.data?.presentDifference ?? 0)
-                    : `(${amountFormatter(
+                    ? `${amountFormatter(data?.data?.presentDifference ?? 0)} Dr.`
+                    : `${amountFormatter(
                         Math.abs(data?.data?.presentDifference ?? 0)
-                      )})`
+                      )} Cr.`
               }
               totalCr={
                 queryParams?.reportType === 'BS'
                   ? ''
                   : data?.data?.pastDifference >= 0
-                    ? amountFormatter(data?.data?.pastDifference ?? 0)
-                    : `(${amountFormatter(
+                    ? `${amountFormatter(data?.data?.pastDifference ?? 0)} Dr.`
+                    : `${amountFormatter(
                         Math.abs(data?.data?.pastDifference) ?? 0
-                      )})`
+                      )} Cr.`
               }
               isLoading={financialDataLoading}
               actionIcons={actionIcons}

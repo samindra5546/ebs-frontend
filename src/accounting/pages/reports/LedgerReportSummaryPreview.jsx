@@ -566,6 +566,8 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
                   accountNumber: queryParams?.accountNumber,
                   accTypeId: queryParams?.accTypeId,
                   accountName: queryParams?.accountName,
+
+                  chartOfAccountNumber: queryParams?.accountNumber,
                   chartOfAccountName: queryParams?.accountName,
                   chartOfAccountId: queryParams?.chartOfAccountId,
 
