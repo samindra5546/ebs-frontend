@@ -246,19 +246,10 @@ const Coupon = () => {
       ),
     minimumSalesAmount: yup
       .number()
+      .typeError('The field cannot be left blank.')
       .transform((v, o) => (o === '' ? undefined : v))
-      .when('couponType', {
-        is: (couponType) => couponType !== PERKS,
-        then: (schema) =>
-          schema
-            .typeError('The field cannot be left blank.')
-            .required('The field cannot be left blank.')
-            .min(
-              0,
-              'Minimum Base Price must be greater than or equal to Zero(0).'
-            ),
-        otherwise: (schema) => schema.notRequired()
-      }),
+      .required('The field cannot be left blank.')
+      .min(1, 'Minimum Base Price must be greater Zero(0).'),
     couponPaymentMethods: yup
       .array()
       .when('couponType', {
@@ -301,15 +292,6 @@ const Coupon = () => {
           return paymentMethodIds.length === new Set(paymentMethodIds).size;
         }
       ),
-    // .test(
-    //   'defaultRequired',
-    //   'At least one method should match the Default Payment Method',
-    //   (value, schema) => {
-    //     return value?.some(
-    //       (e) => e?.paymentMethodId === schema?.parent?.defaultPaymentMethodId
-    //     );
-    //   }
-    // ),
     resourcePath: yup
       .string()
       .max(2000, 'Blog Resource Path should be less than 2000 characters')
@@ -412,7 +394,6 @@ const Coupon = () => {
 
   useEffect(() => {
     watch('couponType') && trigger('couponMobileOperators');
-    watch('couponType') && trigger('minimumSalesAmount');
     watch('couponType') && trigger('couponPaymentMethods');
   }, [watch('couponType')]);
 
@@ -589,8 +570,7 @@ const Coupon = () => {
       required: !(watch('couponType') === PERKS),
       inputProps: {
         type: 'number',
-        placeholder: 'Enter Minimum Base Price',
-        readOnly: watch('couponType') === PERKS
+        placeholder: 'Enter Minimum Base Price'
       }
     },
     {
