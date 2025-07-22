@@ -498,6 +498,7 @@ const HotelPendingManualRefundList = () => {
         columns={columnData}
         data={bookingData || []}
         title="Pending Manual Refund List"
+        hasAuditInfo
       />
 
       {!!selectedBookingId && (
