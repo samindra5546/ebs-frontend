@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import CustomLoading from '../../shared/components/CustomLoading';
 import PageTitle from '../../shared/components/Pagetitle';
 // import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
@@ -20,6 +20,8 @@ import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 const CouponReport = () => {
   const [apiUrl, setApiUrl] = useState('');
+  const { page, size, setPagination } = useUrlPagination();
+  const [searchCriteria, setSearchCriteria] = useState(null);
 
   const { mutate: cpCreateMutate } = usePostFileMutation(
     '/couponReport/exportReport',
@@ -35,8 +37,15 @@ const CouponReport = () => {
     mutate: postCouponReport,
     isLoading: allDataLoading,
     data: allData
-  } = usePostMutation(`/couponReport`);
-  const { setPage } = useUrlPagination();
+  } = usePostMutation(`/couponReport?pageNumber=${page}&pageSize=${size}`, {
+    onSuccess: (res) => {
+      const { content, ...rest } = res.data;
+      setAllDataContent(content);
+      setPagination(rest);
+    }
+  });
+
+  const [allDataContent, setAllDataContent] = useState(null);
 
   const columnsData = [
     {
@@ -82,6 +91,18 @@ const CouponReport = () => {
         }
       )
   });
+  const fetchSearchResults = () => {
+    if (searchCriteria) {
+      postCouponReport(searchCriteria);
+    }
+  };
+
+  useEffect(() => {
+    if (page && size && searchCriteria) {
+      fetchSearchResults();
+    }
+  }, [page, size]);
+
   const onFormSubmit = (data, e) => {
     const submitter = e?.nativeEvent?.submitter;
     let newData = {
@@ -99,8 +120,9 @@ const CouponReport = () => {
       return;
     }
 
+    setSearchCriteria(newData);
     setApiUrl(data);
-    setPage(1);
+    setPagination({ pageNumber: 1, pageSize: size });
     postCouponReport(newData);
   };
 
@@ -112,6 +134,8 @@ const CouponReport = () => {
   const onFormReset = () => {
     reset(defaultValues);
     setApiUrl('');
+    setSearchCriteria(null);
+    setAllDataContent(null);
   };
 
   return (
@@ -212,9 +236,10 @@ const CouponReport = () => {
               {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}
               {allData?.data && apiUrl && (
                 <CustomTable
+                  serverPagination
                   isLoading={allDataLoading}
                   columns={columnData}
-                  data={allData?.data?.content}
+                  data={allDataContent || []}
                   title="Coupon Report List"
                 />
               )}
