@@ -490,6 +490,7 @@ const HotelRefundedList = () => {
         columns={columnData}
         data={bookingData || []}
         title="Refunded List"
+        hasAuditInfo
       />
 
       {!!selectedBookingId && (

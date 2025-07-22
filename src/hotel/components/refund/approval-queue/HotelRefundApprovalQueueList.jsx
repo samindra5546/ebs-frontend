@@ -487,6 +487,7 @@ const HotelRefundApprovalQueueList = () => {
         columns={columnData}
         data={bookingData || []}
         title="Refund Approval Queue List"
+        hasAuditInfo
       />
 
       {!!selectedBookingId && (

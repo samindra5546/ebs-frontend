@@ -306,23 +306,6 @@ const VisaSalesReport = () => {
         ]
       }),
       columnHelper.group({
-        header: 'Traveler information',
-        columns: [
-          columnHelper.accessor('travelerNames', {
-            header: 'Traveler Name',
-            cell: (props) => renderArrayAsLines(props.getValue())
-          }),
-          columnHelper.accessor('travelerDOBs', {
-            header: 'Traveler DoB',
-            cell: (props) => renderArrayAsLines(props.getValue())
-          }),
-          columnHelper.accessor('travelerPassportNumbers', {
-            header: 'Passport Number',
-            cell: (props) => renderArrayAsLines(props.getValue())
-          })
-        ]
-      }),
-      columnHelper.group({
         header: 'Travel Information',
         columns: [
           columnHelper.accessor('visaCountry', {
