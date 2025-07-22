@@ -1,42 +1,76 @@
+import React, { useState, useEffect } from 'react';
+import { format } from 'date-fns';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
 import * as yup from 'yup';
-import DatePickerController from './DatePickerController';
-// import DatePickerController from '../../../../accounting/components/common/AccDatePickerController';
-import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
-import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
-import useValidatedForm from '../../../../common/hooks/useValidatedForm';
 
-const DatabaseAuditLogSearch = ({
-  handleSearchSubmit = () => {},
-  isLoading = false
-}) => {
+import CommonInputFields from '../../../components/common/CommonInputFields';
+import detectFormChange from '../../../utils/detectFormChange';
+
+const DatabaseAuditLogSearch = ({ handleSearchSubmit = () => {}, isLoading = false }) => {
 
   const { data: { data: userOptions } = {}, isLoading: isUserOptionsLoading } =
     useQuery(['/api/User/DropdownForUsers']);
 
-    const { data: { data: dataSources } = {}, isLoading: isDataSourceOptionsLoading } =
-    useQuery(['api/CommonDropdown/GetDropdownForDataSources']);  
+  const { data: { data: dataSources } = {}, isLoading: isDataSourceOptionsLoading } =
+    useQuery(['api/CommonDropdown/GetDropdownForDataSources']);
+
+  const { data: { data: actionTypes } = {}, isLoading: isActionTypeOptionsLoading } =
+    useQuery(['/api/CommonDropdown/GetDropdownForActionTypes']);
 
     const searchSchema = yup.object().shape({
-      TableName: yup.string().trim().notRequired(),
-      TablePrimaryKey: yup
+      FromDate: yup
+        .date()
+        .typeError('From Date is required')
+        .required('From Date is required'),
+      ToDate: yup
+        .date()
+        .typeError('To Date is required')
+        .required('To Date is required')
+        .min(yup.ref('FromDate'), 'To Date must be same or after From Date'),
+      AuditAction: yup
         .number()
-        .transform((p, o) => (o === '' ? null : p))
-        .positive('Must be greater than 0')
-        .notRequired()
+        .nullable()
+        .transform((v, o) => (o === '' ? null : v))
+        .notRequired(),
+      UserId: yup
+        .number()
+        .nullable()
+        .transform((v, o) => (o === '' ? null : v))
+        .notRequired(),
+      DataSource: yup
+        .number()
+        .nullable()
+        .transform((v, o) => (o === '' ? null : v))
+        .notRequired(),
     });
 
-  const { control, handleSubmit, watch, reset } =
-    useValidatedForm(searchSchema);
+  const { handleSubmit, reset, control, watch, formState: { errors } } =
+    useForm({
+      resolver: yupResolver(searchSchema)
+    });
+
+  const watchedValues = watch();
+  const [isFormChanged, setIsFormChanged] = useState(false);
+
+  useEffect(() => {
+    const isValueChanged = detectFormChange(watchedValues, {});
+    setIsFormChanged(isValueChanged);
+  }, [watchedValues]);
 
   const onFormSubmit = (data) => {
-    const searchQuery = Object.entries(data)
-      .filter((query = []) => Boolean(query[1]))
+    const formattedData = {
+      ...data,
+      FromDate: data.FromDate ? format(new Date(data.FromDate), 'yyyy-MM-dd') : null,
+      ToDate: data.ToDate ? format(new Date(data.ToDate), 'yyyy-MM-dd') : null,
+    };
+
+    const searchQuery = Object.entries(formattedData)
+      .filter(([_, value]) => Boolean(value))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
-     console.log(data);
+
     handleSearchSubmit(searchQuery);
   };
 
@@ -45,71 +79,105 @@ const DatabaseAuditLogSearch = ({
     handleSearchSubmit('');
   };
 
-  const formInputs = [
+  const fields = [
     {
       name: 'FromDate',
-      controller: DatePickerController,
-      inputProps: {
-        max: new Date()
-      }
+      label: 'From Date',
+      type: 'date',
+      required: false,
+      max: new Date()
     },
     {
       name: 'ToDate',
-      controller: DatePickerController,
-      inputProps: {
-        min: watch('FromDate', null),
-        max: new Date()
-      }
+      label: 'To Date',
+      type: 'date',
+      required: false,
+      min: watch('FromDate', null),
+      max: new Date()
     },
     {
       name: 'AuditAction',
-      controller: ReactSelectInputController,
-      inputProps: {
-        isClearable: true,
-        options: ['Insert', 'Update', 'Delete'].map((action) => ({
-          id: action,
-          name: action
-        }))
-      }
+      label: 'Audit Action',
+      type: 'searchableDropdown',
+      required: false,
+      options: actionTypes ?? [],
+      isLoading: isActionTypeOptionsLoading,
+      isClearable: true,
+      dataLabel: 'name',
+      dataValue: 'id'
     },
     {
       name: 'UserId',
       label: 'Audit User',
-      controller: ReactSelectInputController,
-      inputProps: {
-        isClearable: true,
-        options: userOptions?.map(user => ({
-          ...user,
-          name: `${user.code}`,
-        })) ?? [],
-        isLoading: isUserOptionsLoading,
-      }
+      type: 'searchableDropdown',
+      required: false,
+      options: userOptions?.map(user => ({
+        ...user,
+        name: `${user.code}`,
+      })) ?? [],
+      isLoading: isUserOptionsLoading,
+      isClearable: true,
+      dataLabel: 'name',
+      dataValue: 'id'
     },
     {
       name: 'DataSource',
       label: 'Data Source',
-      controller: ReactSelectInputController,
-      inputProps: {
-        isClearable: true,
-        options: dataSources ?? [],
-        isLoading: isDataSourceOptionsLoading,
-      }
+      type: 'searchableDropdown',
+      required: false,
+      options: dataSources ?? [],
+      isLoading: isDataSourceOptionsLoading,
+      isClearable: true,
+      dataLabel: 'name',
+      dataValue: 'id'
     }
   ];
 
   return (
     <form onSubmit={handleSubmit(onFormSubmit)}>
-      <SimpleFormBuilder
-        isSingleColumn
-        control={control}
-        formInputs={formInputs}
-      />
-      <SimpleFormActions
-        isSingleColumn
-        saveText="Search"
-        onFormReset={onFormReset}
-        isLoading={isLoading}
-      />
+      <div className="row">
+        {fields.map((field, index) => (
+          <div className="col-xl-6" key={index}>
+            <CommonInputFields
+              key={index}
+              label={field?.label}
+              name={field?.name}
+              type={field?.type}
+              required={field?.required}
+              placeholder={field?.placeholder}
+              control={control}
+              errors={errors}
+              isClearable={field?.isClearable}
+              isLoading={field?.isLoading}
+              options={field?.options}
+              labelKey={field?.dataLabel}
+              valueKey={field?.dataValue}
+              min={field?.min}
+              max={field?.max}
+            />
+          </div>
+        ))}
+
+        <div className="col-xl-6">
+          <div className="form-group mb-3 row gap-2">
+            <div className="col-lg-8 ms-auto d-flex gap-3">
+              <button
+                type="button"
+                onClick={onFormReset}
+                className="btn btn-danger"
+                disabled={!isFormChanged || isLoading}>
+                Reset
+              </button>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={!isFormChanged || isLoading}>
+                Search
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </form>
   );
 };
