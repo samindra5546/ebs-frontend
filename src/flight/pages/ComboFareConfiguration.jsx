@@ -5,11 +5,11 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
-import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import TimePickerController from '../../common/components/FormComponents/TimePickerController';
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
@@ -173,8 +173,12 @@ function ComboFareConfiguration() {
       required: true
     },
     {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
       inputProps: {
-        type: 'hidden'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     },
     {
@@ -216,19 +220,31 @@ function ComboFareConfiguration() {
       }
     },
     {
-      name: 'flightTimeStartOne',
-      controller: DatePickerController,
+      name: 'flightTimeStartOne.ticks',
+      controller: TimePickerController,
       inputProps: {
         timeOnly: true,
       }
     },
     {
-      name: 'isActive',
-      label: 'Status',
-      controller: SwitchInputController,
+      name: 'flightTimeEndOne.ticks',
+      controller: TimePickerController,
       inputProps: {
-        activeText: 'Active',
-        inactiveText: 'Inactive'
+        timeOnly: true,
+      }
+    },
+    {
+      name: 'flightTimeStartTwo.ticks',
+      controller: TimePickerController,
+      inputProps: {
+        timeOnly: true,
+      }
+    },
+    {
+      name: 'flightTimeEndTwo.ticks',
+      controller: TimePickerController,
+      inputProps: {
+        timeOnly: true,
       }
     }
   ];

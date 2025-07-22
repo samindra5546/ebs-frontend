@@ -1,4 +1,3 @@
-import React from 'react';
 import { Controller } from 'react-hook-form';
 import { DatePicker } from 'rsuite';
 
@@ -6,33 +5,30 @@ const TimePickerController = ({
   name = '',
   control,
   defaultValue = null,
-  min = null,
-  max = null,
+  placeholder = 'HH:mm:ss',
+  format = 'HH:mm:ss',
   readOnly = false
 }) => {
   return (
     <Controller
       name={name}
       control={control}
-      defaultValue={parseDefaultInputValue(defaultValue)}
+      defaultValue={defaultValue}
       render={({
         field: { value: fieldValue, onChange: fieldOnChange },
         fieldState: { error }
       }) => (
         <>
           <DatePicker
-            format="HH:mm"
-            placeholder="HH:MM"
-            hideHours={!readOnly}
-            hideMinutes={!readOnly}
+            format={format}
+            placeholder={placeholder}
             editable={false}
             disabled={readOnly}
             readOnly={readOnly}
             id={`input-${name}`}
             classPrefix="custom-time-picker"
-            shouldDisableHour={(hour, date) => handleHourDisable(min, max, hour, date)}
-            shouldDisableMinute={(minute, date) => handleMinuteDisable(min, max, minute, date)}
             value={getInputValue(fieldValue)}
+            ranges={[]}
             onChange={(value) => fieldOnChange(handleInputValueChange(value))}
           />
 
@@ -43,57 +39,28 @@ const TimePickerController = ({
   );
 };
 
-//#region Helpers
-
 const getInputValue = (fieldValue) => {
   if (!fieldValue) return null;
-  if (fieldValue instanceof Date) return fieldValue;
 
-  const date = new Date(fieldValue);
-  return isNaN(date.getTime()) ? null : date;
+  const [hours, minutes, seconds] = fieldValue.split(':').map(Number);
+  const date = new Date();
+  date.setHours(hours);
+  date.setMinutes(minutes);
+  date.setSeconds(seconds);
+  date.setMilliseconds(0);
+
+  return date;
 };
 
-const parseDefaultInputValue = (fieldValue) => {
-  if (!fieldValue) return null;
-  const date = fieldValue instanceof Date ? fieldValue : new Date(fieldValue);
-  return isNaN(date.getTime()) ? null : date.toISOString();
-};
 
 const handleInputValueChange = (value) => {
-  return value ? value.toISOString() : null;
+   if (!value) return null;
+
+  const hours = value.getHours().toString().padStart(2, '0');
+  const minutes = value.getMinutes().toString().padStart(2, '0');
+  const seconds = value.getSeconds().toString().padStart(2, '0');
+
+  return `${hours}:${minutes}:${seconds}`;
 };
-
-const isSameDay = (d1, d2) => d1.toDateString() === d2.toDateString();
-const isSameHour = (d1, d2) => isSameDay(d1, d2) && d1.getHours() === d2.getHours();
-
-const handleHourDisable = (min, max, hour, date) => {
-  const selectedDate = new Date(date);
-  const minDate = min ? new Date(min) : null;
-  const maxDate = max ? new Date(max) : null;
-
-  if (minDate && isSameDay(selectedDate, minDate) && hour < minDate.getHours()) {
-    return true;
-  }
-  if (maxDate && isSameDay(selectedDate, maxDate) && hour > maxDate.getHours()) {
-    return true;
-  }
-  return false;
-};
-
-const handleMinuteDisable = (min, max, minute, date) => {
-  const selectedDate = new Date(date);
-  const minDate = min ? new Date(min) : null;
-  const maxDate = max ? new Date(max) : null;
-
-  if (minDate && isSameHour(selectedDate, minDate) && minute < minDate.getMinutes()) {
-    return true;
-  }
-  if (maxDate && isSameHour(selectedDate, maxDate) && minute > maxDate.getMinutes()) {
-    return true;
-  }
-  return false;
-};
-
-//#endregion
 
 export default TimePickerController;
