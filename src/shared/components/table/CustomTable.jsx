@@ -96,18 +96,16 @@ export const CustomTable = ({
         id: 'createdBy',
         header: 'Created By',
         cell: ({ row }) => {
-          const { createdBy, createdDate } = row.original;
-
-          if (!createdBy && !createdDate) {
+          if (!row?.original?.createdBy && !row?.original?.createdDate) {
             return <p className="d-flex fw-bold justify-content-center align-items-center pt-3">N/A</p>;
           }
 
           return (
             <div className="audit-info">
-              <div className="fw-medium">{createdBy || 'N/A'}</div>
-              {createdDate && (
+              <div className="fw-medium">{row?.original?.createdBy || 'N/A'}</div>
+              {row?.original?.createdDate && (
                 <small className="text-muted d-block">
-                  {formatDateTimeWithShortMonthYear(createdDate)}
+                  {formatDateTimeWithShortMonthYear(row?.original?.createdDate)}
                 </small>
               )}
             </div>
@@ -118,18 +116,16 @@ export const CustomTable = ({
         id: 'updatedBy',
         header: 'Updated By',
         cell: ({ row }) => {
-          const { modifiedBy, modifiedDate } = row.original;
-
-          if (!modifiedBy && !modifiedDate) {
+          if (!row?.original?.modifiedBy && !row?.original?.modifiedDate) {
             return <p className="d-flex fw-bold justify-content-center align-items-center pt-3">N/A</p>;
           }
 
           return (
             <div className="audit-info">
-              <div className="fw-medium">{modifiedBy || 'N/A'}</div>
-              {modifiedDate && (
+              <div className="fw-medium">{row?.original?.modifiedBy || 'N/A'}</div>
+              {row?.original?.modifiedDate && (
                 <small className="text-muted d-block">
-                  {formatDateTimeWithShortMonthYear(modifiedDate)}
+                  {formatDateTimeWithShortMonthYear(row?.original?.modifiedDate)}
                 </small>
               )}
             </div>
