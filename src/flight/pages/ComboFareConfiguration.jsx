@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
@@ -24,7 +25,8 @@ import useFlightDelete from '../hooks/useFlightDelete';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
 function ComboFareConfiguration() {
-  const [comboFareConfigurationId, setComboFareConfigurationId] = useState(null);
+  const [comboFareConfigurationId, setComboFareConfigurationId] =
+    useState(null);
 
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
@@ -32,19 +34,37 @@ function ComboFareConfiguration() {
 
   // form default values
   const formDefaultValues = {
-    marketingAirlineId: '',
-    operatingAirlineId: '',
+    comboCode: '',
+    supplierOneCode: '',
+    supplierTwoCode: '',
+    airlineOneCode: '',
+    airlineTwoCode: '',
     isActive: true
   };
 
   const { handleSubmit, setFocus, control, reset, refetch } = useForm({
     resolver: yupResolver(
       yup.object().shape({
-        marketingAirlineId: yup
+        supplierOneCode: yup
+          .string()
+          .trim()
+          .required('Marketing Airline Is Required'),
+        supplierTwoCode: yup
+          .string()
+          .trim()
+          .required('Operating Airline Is Required')
+          .test(
+            'not-same-airline',
+            'Operating Airline must be different from Marketing Airline',
+            function (value, context) {
+              return value !== context.parent.marketingAirlineId;
+            }
+          ),
+        airlineOneCode: yup
           .number()
           .transform((value) => (isNaN(value) ? undefined : value))
           .required('Marketing Airline Is Required'),
-        operatingAirlineId: yup
+        airlineTwoCode: yup
           .number()
           .transform((value) => (isNaN(value) ? undefined : value))
           .required('Operating Airline Is Required')
@@ -55,7 +75,7 @@ function ComboFareConfiguration() {
               return value !== context.parent.marketingAirlineId;
             }
           )
-      })
+      }),
     ),
     defaultValues: formDefaultValues
   });
@@ -132,9 +152,8 @@ function ComboFareConfiguration() {
   );
 
   //.........getting single  data.........//
-  const { data: { data: singleComboFareConfigurationData = {} } = {} } = useQuery(
-    [`/api/ComboFareConfiguration/Get/${comboFareConfigurationId}`],
-    {
+  const { data: { data: singleComboFareConfigurationData = {} } = {} } =
+    useQuery([`/api/ComboFareConfiguration/Get/${comboFareConfigurationId}`], {
       enabled: !!comboFareConfigurationId,
       cacheTime: 0,
       onSuccess: ({ data }) => {
@@ -144,19 +163,18 @@ function ComboFareConfiguration() {
         setComboFareConfigurationId(null);
         handleOnErrorValidationMessage(response);
       }
-    }
-  );
+    });
 
   // form input components
   const formInputs = [
     {
       name: 'comboCode',
       label: 'Combo Fare Code',
-      required: true,
+      required: true
     },
     {
       inputProps: {
-        type: 'hidden',
+        type: 'hidden'
       }
     },
     {
@@ -198,6 +216,13 @@ function ComboFareConfiguration() {
       }
     },
     {
+      name: 'flightTimeStartOne',
+      controller: DatePickerController,
+      inputProps: {
+        timeOnly: true,
+      }
+    },
+    {
       name: 'isActive',
       label: 'Status',
       controller: SwitchInputController,
@@ -231,129 +256,132 @@ function ComboFareConfiguration() {
   };
 
   const handleDelete = async (id) => {
-      if (!id) return;
-  
-      const { isConfirmed } = await deleteConfirmation();
-      if (!isConfirmed) return;
-  
-      deleteMutation(id);
-      handleFormReset();
-    };
+    if (!id) return;
 
-    const tableColumns = [
-        {
-          field: 'id',
-          headerName: 'SL',
-          headerClasses: 'w-5 text-center sticky-col-left',
-          bodyClasses: 'text-center fw-bold sticky-col-left',
-          renderCell: ({ index }) => (page - 1) * size + (index + 1)
-        },
-        {
-          field: 'ancillaryServiceTypeName',
-          headerName: 'Service Type'
-        },
-        {
-          field: 'ancillaryServiceCoverageTypeName',
-          headerName: 'Insurance Type',
-          renderCell: ({ value }) => convertToTitleCase(value)
-        },
-        {
-          field: 'name'
-        },
-        {
-          field: 'code'
-        },
-        {
-          field: 'commonSupplierName',
-          headerName: 'Common Supplier',
-          renderCell: ({ value }) => convertToTitleCase(value)
-        },
-        {
-          field: 'flightTypeName',
-          headerName: 'Flight Type'
-        },
-        {
-          field: 'productModel',
-          renderCell: ({ value }) => (
-            <p title={value?.toString() || ''}>
-              {`${value?.toString()?.length > 50 ? `${value?.slice(0, 50)}...` : value || ''}`}
-            </p>
-          )
-        },
-        {
-          field: 'currencyName'
-        },
-        {
-          field: 'pricingTypeName'
-        },
-        {
-          field: 'purchasePriceBDT'
-        },
-        {
-          field: 'sellingPriceBDT'
-        },
-        {
-          field: 'purchasePriceForeign'
-        },
-        {
-          field: 'sellingPriceForeign'
-        },
-        {
-          field: 'bundledPurchasePriceBDT'
-        },
-        {
-          field: 'bundledPurchasePriceForeign'
-        },
-        {
-          field: 'bundledSellingPriceBDT'
-        },
-        {
-          field: 'bundledSellingPriceForeign'
-        },
-        {
-          field: 'shortDescription'
-        },
-        {
-          field: 'fullDescription'
-        },
-        {
-          field: 'isActive',
-          headerName: 'Status',
-          renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
-        },
-        {
-          field: 'actions',
-          headerClasses: 'text-center sticky-col-right w-5',
-          bodyClasses: 'text-center sticky-col-right',
-          renderCell: ({ row }) => {
-            return (
-              <div className="d-flex gap-1 justify-content-center">
-                <PermissionWrapper componentCode={FlightComponentCode.Update}>
-                  <button
-                    className="btn btn-primary shadow btn-xs sharp me-1"
-                    title="Edit"
-                    disabled={comboFareConfigurationId === row?.id}
-                    onClick={() => setComboFareConfigurationId(row?.id)}>
-                    <i className="fas fa-edit"></i>
-                  </button>
-                </PermissionWrapper>
-                <PermissionWrapper componentCode={FlightComponentCode.Delete}>
-                  <button
-                    onClick={() => handleDelete(row?.id)}
-                    className="btn btn-danger shadow btn-xs sharp"
-                    title="Delete">
-                    <i className="fas fa-trash"></i>
-                  </button>
-                </PermissionWrapper>
-              </div>
-            );
-          }
-        }
-      ];
+    const { isConfirmed } = await deleteConfirmation();
+    if (!isConfirmed) return;
+
+    deleteMutation(id);
+    handleFormReset();
+  };
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center sticky-col-left',
+      bodyClasses: 'text-center fw-bold sticky-col-left',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'ancillaryServiceTypeName',
+      headerName: 'Service Type'
+    },
+    {
+      field: 'ancillaryServiceCoverageTypeName',
+      headerName: 'Insurance Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'name'
+    },
+    {
+      field: 'code'
+    },
+    {
+      field: 'commonSupplierName',
+      headerName: 'Common Supplier',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'flightTypeName',
+      headerName: 'Flight Type'
+    },
+    {
+      field: 'productModel',
+      renderCell: ({ value }) => (
+        <p title={value?.toString() || ''}>
+          {`${value?.toString()?.length > 50 ? `${value?.slice(0, 50)}...` : value || ''}`}
+        </p>
+      )
+    },
+    {
+      field: 'currencyName'
+    },
+    {
+      field: 'pricingTypeName'
+    },
+    {
+      field: 'purchasePriceBDT'
+    },
+    {
+      field: 'sellingPriceBDT'
+    },
+    {
+      field: 'purchasePriceForeign'
+    },
+    {
+      field: 'sellingPriceForeign'
+    },
+    {
+      field: 'bundledPurchasePriceBDT'
+    },
+    {
+      field: 'bundledPurchasePriceForeign'
+    },
+    {
+      field: 'bundledSellingPriceBDT'
+    },
+    {
+      field: 'bundledSellingPriceForeign'
+    },
+    {
+      field: 'shortDescription'
+    },
+    {
+      field: 'fullDescription'
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
+    },
+    {
+      field: 'actions',
+      headerClasses: 'text-center sticky-col-right w-5',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            <PermissionWrapper componentCode={FlightComponentCode.Update}>
+              <button
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                title="Edit"
+                disabled={comboFareConfigurationId === row?.id}
+                onClick={() => setComboFareConfigurationId(row?.id)}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+            <PermissionWrapper componentCode={FlightComponentCode.Delete}>
+              <button
+                onClick={() => handleDelete(row?.id)}
+                className="btn btn-danger shadow btn-xs sharp"
+                title="Delete">
+                <i className="fas fa-trash"></i>
+              </button>
+            </PermissionWrapper>
+          </div>
+        );
+      }
+    }
+  ];
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Combo Fare Configuration" motherMenu="General Setup" />
+      <PageTitle
+        activeMenu="Combo Fare Configuration"
+        motherMenu="General Setup"
+      />
 
       <div className="row">
         <FormPermissionWrapper
@@ -365,7 +393,8 @@ function ComboFareConfiguration() {
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {comboFareConfigurationId ? 'Update' : 'Create'} Combo Fare Configuration
+                  {comboFareConfigurationId ? 'Update' : 'Create'} Combo Fare
+                  Configuration
                 </h4>
               </div>
               <div className="card-body">
@@ -412,7 +441,9 @@ function ComboFareConfiguration() {
 
                 <TablePagination
                   totalPages={allComboFareConfigurationData?.data?.totalPages}
-                  totalRecords={allComboFareConfigurationData?.data?.totalRecords}
+                  totalRecords={
+                    allComboFareConfigurationData?.data?.totalRecords
+                  }
                 />
               </div>
             </div>
