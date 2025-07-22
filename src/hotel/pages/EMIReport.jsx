@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import CustomLoading from '../../shared/components/CustomLoading';
 import PageTitle from '../../shared/components/Pagetitle';
 
@@ -22,6 +22,8 @@ import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 const EMIReport = () => {
   const [apiUrl, setApiUrl] = useState('');
+  const { page, size, setPagination } = useUrlPagination();
+  const [searchCriteria, setSearchCriteria] = useState(null);
 
   const { mutate: cpCreateMutate } = usePostFileMutation('/emi/report/', {});
   //download exel/CSV file handler
@@ -38,9 +40,15 @@ const EMIReport = () => {
     mutate: postEMIReport,
     isLoading: allDataLoading,
     data: allData
-  } = usePostMutation(`/emi/report/data`);
+  } = usePostMutation(`/emi/report/data?pageNumber=${page}&pageSize=${size}`, {
+    onSuccess: (res) => {
+      const { content, ...rest } = res.data;
+      setAllDataContent(content);
+      setPagination(rest);
+    }
+  });
 
-  const { setPage } = useUrlPagination();
+  const [allDataContent, setAllDataContent] = useState(null);
 
   const columnsData = [
     {
@@ -88,14 +96,28 @@ const EMIReport = () => {
     bankInfoId: ''
   };
 
+  const fetchSearchResults = () => {
+    if (searchCriteria) {
+      postEMIReport(searchCriteria);
+    }
+  };
+
+  useEffect(() => {
+    if (page && size && searchCriteria) {
+      fetchSearchResults();
+    }
+  }, [page, size]);
+
   const onFormSubmit = (data, e) => {
     const submitter = e?.nativeEvent?.submitter;
 
     let newData = {
       ...data,
       fromDate: moment(data?.fromDate).format('YYYY-MM-DDTHH:mm'),
-      toDate: moment(data?.toDate).format('YYYY-MM-DDTHH:mm')
+      toDate: moment(data?.toDate).format('YYYY-MM-DDTHH:mm'),
+      bankInfoId: Number(data.bankInfoId)
     };
+
     if (submitter?.name === 'excel') {
       reportDownloadHandler('excel', newData);
       return;
@@ -106,8 +128,9 @@ const EMIReport = () => {
       return;
     }
 
+    setSearchCriteria(newData);
     setApiUrl(data);
-    setPage(1);
+    setPagination({ pageNumber: 1, pageSize: size });
     postEMIReport(newData);
   };
   const schema = yup.object({
@@ -141,6 +164,8 @@ const EMIReport = () => {
   const onFormReset = () => {
     reset(defaultValues);
     setApiUrl('');
+    setSearchCriteria(null);
+    setAllDataContent(null);
   };
 
   return (
@@ -244,9 +269,10 @@ const EMIReport = () => {
               {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}
               {allData?.data && apiUrl && (
                 <CustomTable
+                  serverPagination
                   isLoading={allDataLoading}
                   columns={columnData}
-                  data={allData?.data}
+                  data={allDataContent || []}
                   title="EMI Report List"
                 />
               )}
