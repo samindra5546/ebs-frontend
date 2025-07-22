@@ -83,14 +83,14 @@ const DatabaseAuditLogSearch = ({ handleSearchSubmit = () => {}, isLoading = fal
     {
       name: 'FromDate',
       label: 'From Date',
-      type: 'date',
+      type: 'datePicker',
       required: false,
       max: new Date()
     },
     {
       name: 'ToDate',
       label: 'To Date',
-      type: 'date',
+      type: 'datePicker',
       required: false,
       min: watch('FromDate', null),
       max: new Date()
