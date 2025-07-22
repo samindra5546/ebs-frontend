@@ -6,6 +6,7 @@ import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import DatabaseAuditLogSearch from './AccountTransactionLogs/DatabaseAuditLogSearch'
 import DatabaseAuditLogViewer from './AccountTransactionLogs/DatabaseAuditLogViewer';
+import { FiChevronsDown, FiChevronsUp } from 'react-icons/fi';
 
 const AccTransactionLogs = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -52,26 +53,33 @@ const AccTransactionLogs = () => {
           <div className="card-header">
             <h4 className="card-title">
               Audit Logs{' '}
-              {!!auditLogs?.data?.length && `(${auditLogs?.data?.length})`}
+              {!!auditLogs?.data?.length && `(${auditLogs?.totalRecords})`}
             </h4>
 
             {!!searchQuery && !!auditLogs?.data?.length && (
               <div className="d-flex justify-content-end gap-3">
                 <button
+                  type="button"
                   className="btn btn-primary"
                   onClick={() => {
                     setActiveAccordionTabs(
                       auditLogs?.data?.map((_, idx) => idx + 1)
                     );
-                  }}>
-                  Expand All
+                  }}
+                  title="Expand All"
+                >
+                  <FiChevronsDown size={20} />
                 </button>
+
                 <button
+                  type="button"
                   className="btn btn-primary"
                   onClick={() => {
                     setActiveAccordionTabs([]);
-                  }}>
-                  Collapse All
+                  }}
+                  title="Collapse All"
+                >
+                  <FiChevronsUp size={20} />
                 </button>
               </div>
             )}
@@ -92,7 +100,7 @@ const AccTransactionLogs = () => {
             ) : (
               <div className="alert alert-info" role="alert">
                 <p className="m-0 fs-5">
-                  Search with Table name to view the Audit Log.
+                  Search with dates to view the Audit Log.
                 </p>
               </div>
             )}

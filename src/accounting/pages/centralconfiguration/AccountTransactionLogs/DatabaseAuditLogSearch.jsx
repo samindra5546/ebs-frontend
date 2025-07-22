@@ -62,6 +62,7 @@ const DatabaseAuditLogSearch = ({ handleSearchSubmit = () => {}, isLoading = fal
   const onFormSubmit = (data) => {
     const formattedData = {
       ...data,
+      // Email: data.code,
       FromDate: data.FromDate ? format(new Date(data.FromDate), 'yyyy-MM-dd') : null,
       ToDate: data.ToDate ? format(new Date(data.ToDate), 'yyyy-MM-dd') : null,
     };
@@ -83,21 +84,21 @@ const DatabaseAuditLogSearch = ({ handleSearchSubmit = () => {}, isLoading = fal
     {
       name: 'FromDate',
       label: 'From Date',
-      type: 'date',
+      type: 'datePicker',
       required: false,
       max: new Date()
     },
     {
       name: 'ToDate',
       label: 'To Date',
-      type: 'date',
+      type: 'datePicker',
       required: false,
       min: watch('FromDate', null),
       max: new Date()
     },
     {
-      name: 'AuditAction',
-      label: 'Audit Action',
+      name: 'ActionType',
+      label: 'Action Type',
       type: 'searchableDropdown',
       required: false,
       options: actionTypes ?? [],
@@ -107,18 +108,15 @@ const DatabaseAuditLogSearch = ({ handleSearchSubmit = () => {}, isLoading = fal
       dataValue: 'id'
     },
     {
-      name: 'UserId',
-      label: 'Audit User',
+      name: 'Email',
+      label: 'User',
       type: 'searchableDropdown',
       required: false,
-      options: userOptions?.map(user => ({
-        ...user,
-        name: `${user.code}`,
-      })) ?? [],
+      options: userOptions,
       isLoading: isUserOptionsLoading,
       isClearable: true,
       dataLabel: 'name',
-      dataValue: 'id'
+      dataValue: 'code'
     },
     {
       name: 'DataSource',
@@ -147,26 +145,31 @@ const DatabaseAuditLogSearch = ({ handleSearchSubmit = () => {}, isLoading = fal
               placeholder={field?.placeholder}
               control={control}
               errors={errors}
-              isClearable={field?.isClearable}
               isLoading={field?.isLoading}
-              options={field?.options}
-              labelKey={field?.dataLabel}
-              valueKey={field?.dataValue}
-              min={field?.min}
-              max={field?.max}
+              {...(field?.type === 'searchableDropdown' && {
+                isClearable: field?.isClearable,
+                options:field?.options,
+                labelKey:field?.dataLabel,
+                valueKey: field?.dataValue
+              })}
+              {...(field?.type === 'datePicker' && {
+                canEdit: true,
+                min:field?.min,
+                max:field?.max
+              })}
             />
           </div>
         ))}
 
-        <div className="col-xl-6">
+        <div className="col-xl-12">
           <div className="form-group mb-3 row gap-2">
-            <div className="col-lg-8 ms-auto d-flex gap-3">
+            <div className="col-lg-7 ms-auto d-flex gap-3">
               <button
                 type="button"
                 onClick={onFormReset}
                 className="btn btn-danger"
                 disabled={!isFormChanged || isLoading}>
-                Reset
+                Clear
               </button>
               <button
                 type="submit"
