@@ -145,11 +145,13 @@ const DatabaseAuditLogSearch = ({ handleSearchSubmit = () => {}, isLoading = fal
               placeholder={field?.placeholder}
               control={control}
               errors={errors}
-              isClearable={field?.isClearable}
               isLoading={field?.isLoading}
-              options={field?.options}
-              labelKey={field?.dataLabel}
-              valueKey={field?.dataValue}
+              {...(field?.type === 'searchableDropdown' && {
+                isClearable: field?.isClearable,
+                options:field?.options,
+                labelKey:field?.dataLabel,
+                valueKey: field?.dataValue
+              })}
               {...(field?.type === 'datePicker' && {
                 canEdit: true,
                 min:field?.min,
