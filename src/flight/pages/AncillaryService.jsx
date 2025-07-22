@@ -147,26 +147,30 @@ const AncillaryService = () => {
       otherwise: (s) => (schema || s).notRequired()
     });
 
-    const commonImageSchemaValidation = (value, label) => {
-  const fileSchema = yup
-    .mixed()
-    .test('fileSize', `Maximum file size 2MB`, (v) => v?.size <= 2 * 1024 * 1024)
-    .required(`${label} is required`);
+  const commonImageSchemaValidation = (value, label) => {
+    const fileSchema = yup
+      .mixed()
+      .test(
+        'fileSize',
+        `Maximum file size 2MB`,
+        (v) => v?.size <= 2 * 1024 * 1024
+      )
+      .required(`${label} is required`);
 
-  const stringSchema = yup.string().trim();
+    const stringSchema = yup.string().trim();
 
-  if (selectedAncillaryTypeId === TRAVEL_INSURANCE__ANCILLARY_TYPE) {
-    if (typeof value === 'object') {
-      return fileSchema;
-    } else {
-      return ancillaryServiceConfigurationId
-        ? stringSchema.notRequired()
-        : stringSchema.required(`${label} is required`);
+    if (selectedAncillaryTypeId === TRAVEL_INSURANCE__ANCILLARY_TYPE) {
+      if (typeof value === 'object') {
+        return fileSchema;
+      } else {
+        return ancillaryServiceConfigurationId
+          ? stringSchema.notRequired()
+          : stringSchema.required(`${label} is required`);
+      }
     }
-  }
 
-  return yup.mixed().notRequired();
-};
+    return yup.mixed().notRequired();
+  };
 
   const ancillaryServiceConfigSchema = yup.object().shape({
     ancillaryServiceTypeId: yup
@@ -276,8 +280,12 @@ const AncillaryService = () => {
       yup.string().trim(),
       'Name'
     ),
-    mobileImageUrl: yup.lazy((value) => commonImageSchemaValidation(value, "Mobile Image url")),
-    webImageUrl: yup.lazy((value) => commonImageSchemaValidation(value, "Web Image url"))
+    mobileImageUrl: yup.lazy((value) =>
+      commonImageSchemaValidation(value, 'Mobile Image url')
+    ),
+    webImageUrl: yup.lazy((value) =>
+      commonImageSchemaValidation(value, 'Web Image url')
+    )
   });
 
   // hook form
@@ -907,12 +915,12 @@ const AncillaryService = () => {
       (selectedAncillaryTypeId === MOBILE_CATEGORY_ANCILLARY_TYPE ||
         selectedAncillaryTypeId === NOTIFICATION_ANCILLARY_TYPE)
     ) {
-      const convertedPurchasedBDT = conversionRate * purchasePriceForeign || '';
-      const convertedSellingBDT = conversionRate * sellingPriceForeign || '';
+      const convertedPurchasedBDT = conversionRate * purchasePriceForeign;
+      const convertedSellingBDT = conversionRate * sellingPriceForeign;
       const convertedBundledPurchasedBDT =
-        conversionRate * bundledPurchasePriceForeign || '';
+        conversionRate * bundledPurchasePriceForeign;
       const convertedBundledSellingBDT =
-        conversionRate * bundledSellingPriceForeign || '';
+        conversionRate * bundledSellingPriceForeign;
 
       setValue('purchasePriceBDT', convertedPurchasedBDT);
       setValue('sellingPriceBDT', convertedSellingBDT);
@@ -945,10 +953,19 @@ const AncillaryService = () => {
     }
   }, [isForeignCurrencyEnabled, selectedAncillaryTypeId]);
 
-  // useEffect(() => {
-  //   if (ancillaryServiceConfigurationId)
-  //     setValue('ancillaryServiceCoverageTypeId', null);
-  // }, [selectedAncillaryTypeId]);
+  useEffect(() => {
+    if (
+      ancillaryServiceConfigurationId &&
+      singleData?.ancillaryServiceTypeId !== selectedAncillaryTypeId
+    ) {
+      setValue('ancillaryServiceCoverageTypeId', null);
+    } else {
+      setValue(
+        'ancillaryServiceCoverageTypeId',
+        singleData?.ancillaryServiceCoverageTypeId || null
+      );
+    }
+  }, [selectedAncillaryTypeId]);
 
   return (
     <div>
