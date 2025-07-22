@@ -70,7 +70,6 @@ const {
 } = BREADCRUMB_TEXT;
 const JOURNAL = 'Journal';
 const INVOICE_LIST = 'Invoice List';
-const PAY_LIST = 'Payment List';
 
 const postingKeyConfig = {
   [supplier_invoice_list__path]: {
@@ -90,9 +89,9 @@ const postingKeyConfig = {
   [bank_payment_list__path]: {
     type: postingKeyTypes?.Bank,
     createPath: bank_payment_create__path,
-    excelFileName: `${MOTHER_MENU} ${PAY_LIST}`,
+    excelFileName: `${MOTHER_MENU} ${INVOICE_LIST}`,
     parentMenu: MOTHER_MENU,
-    activeMenu: `${MOTHER_MENU} ${PAY_LIST}`
+    activeMenu: `${MOTHER_MENU} ${INVOICE_LIST}`
   },
   [journal_invoice_list__path]: {
     type: postingKeyTypes?.GL,
@@ -118,55 +117,55 @@ const postingKeyConfig = {
 };
 
 export default function InvoiceList() {
-  const {
-    accReceivable: { TITLE_TEXT: CUST_MODULE },
-    accPayable: { TITLE_TEXT: SUP_MODULE }
-  } = BREADCRUMB_TEXT;
+  // const {
+  //   accReceivable: { TITLE_TEXT: CUST_MODULE },
+  //   accPayable: { TITLE_TEXT: SUP_MODULE }
+  // } = BREADCRUMB_TEXT;
 
-  const postingKeyCategoryTypesMap = new Map([
-    [supplier_invoice_list__path, postingKeyTypes?.Vendor],
-    [customer_invoice_list__path, postingKeyTypes?.Customer],
-    [bank_payment_list__path, postingKeyTypes?.Bank],
-    [journal_invoice_list__path, postingKeyTypes?.GL]
-  ]);
+  // const postingKeyCategoryTypesMap = new Map([
+  //   [supplier_invoice_list__path, postingKeyTypes?.Vendor],
+  //   [customer_invoice_list__path, postingKeyTypes?.Customer],
+  //   [bank_payment_list__path, postingKeyTypes?.Bank],
+  //   [journal_invoice_list__path, postingKeyTypes?.GL]
+  // ]);
 
-  const postingKeyInvoiceCreateMap = new Map([
-    [postingKeyTypes?.Vendor, supplier_journal_create__path],
-    [postingKeyTypes?.Customer, customer_journal_create__path],
-    [postingKeyTypes?.Bank, bank_payment_create__path],
-    [postingKeyTypes?.GL, gl_journal_create__path],
-    ['voucher', voucher_entry_route__path]
-  ]);
+  // const postingKeyInvoiceCreateMap = new Map([
+  //   [postingKeyTypes?.Vendor, supplier_journal_create__path],
+  //   [postingKeyTypes?.Customer, customer_journal_create__path],
+  //   [postingKeyTypes?.Bank, bank_payment_create__path],
+  //   [postingKeyTypes?.GL, gl_journal_create__path],
+  //   ['voucher', voucher_entry_route__path]
+  // ]);
 
-  const parentNActiveMenuTitleMap = new Map([
-    [
-      supplier_invoice_list__path,
-      { parentMenu: SUP_MODULE, activeMenu: 'Supplier Invoice List' }
-    ],
-    [
-      customer_invoice_list__path,
-      { parentMenu: CUST_MODULE, activeMenu: 'Customer Invoice List' }
-    ],
-    [
-      bank_payment_list__path,
-      { parentMenu: 'Bank', activeMenu: 'Bank Payment List' }
-    ],
-    [
-      journal_invoice_list__path,
-      { parentMenu: 'Gl Module', activeMenu: 'Journal Invoice List' }
-    ],
-    [
-      voucher_list_route__path,
-      { parentMenu: 'Voucher', activeMenu: 'Voucher List' }
-    ]
-  ]);
+  // const parentNActiveMenuTitleMap = new Map([
+  //   [
+  //     supplier_invoice_list__path,
+  //     { parentMenu: SUP_MODULE, activeMenu: 'Supplier Invoice List' }
+  //   ],
+  //   [
+  //     customer_invoice_list__path,
+  //     { parentMenu: CUST_MODULE, activeMenu: 'Customer Invoice List' }
+  //   ],
+  //   [
+  //     bank_payment_list__path,
+  //     { parentMenu: 'Bank', activeMenu: 'Bank Payment List' }
+  //   ],
+  //   [
+  //     journal_invoice_list__path,
+  //     { parentMenu: 'Gl Module', activeMenu: 'Journal Invoice List' }
+  //   ],
+  //   [
+  //     voucher_list_route__path,
+  //     { parentMenu: 'Voucher', activeMenu: 'Voucher List' }
+  //   ]
+  // ]);
 
-  const postingKeyWiseExcelFileNameMap = new Map([
-    [postingKeyTypes?.GL, 'Journal Invoice List'],
-    [postingKeyTypes?.Vendor, 'Supplier Invoice List'],
-    [postingKeyTypes?.Customer, 'Customer Invoice List'],
-    [postingKeyTypes?.Bank, 'Bank Invoice List']
-  ]);
+  // const postingKeyWiseExcelFileNameMap = new Map([
+  //   [postingKeyTypes?.GL, 'Journal Invoice List'],
+  //   [postingKeyTypes?.Vendor, 'Supplier Invoice List'],
+  //   [postingKeyTypes?.Customer, 'Customer Invoice List'],
+  //   [postingKeyTypes?.Bank, 'Bank Invoice List']
+  // ]);
 
   const location = useLocation();
   const { pathname } = location || {};
