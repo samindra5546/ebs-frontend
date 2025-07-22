@@ -121,6 +121,15 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
   // console.log(dataArr[0]?.branchCode );
 
+  const getCurrentBalance = (entry) => {
+    const dr = parseFloat(entry?.totalDrAmount);
+    const cr = parseFloat(entry?.totalCrAmount);
+
+    if (dr !== 0) return dr;
+    if (cr !== 0) return cr;
+    return 0.0;
+  };
+
   const headingsLedgerReports = [
     {
       label: 'Particular',
@@ -141,7 +150,21 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       render: (value) => (value < 0 ? amountFormatter(Math.abs(value)) : 0)
     },
     {
-      label: 'Balance',
+      label: 'Current Balance',
+      className: 'w-auto text-end',
+      key: 'runningBalance',
+      render: (value, item) => {
+        const balance = getCurrentBalance(item);
+
+        const { amount, transactionType } = formatTransaction(
+          queryParams?.['accTypeId'],
+          balance
+        );
+        return `${amount} ${transactionType}`;
+      }
+    },
+    {
+      label: 'Cumulative Balance',
       className: 'w-auto text-end',
       key: 'runningBalance',
       render: (value) => {
@@ -171,10 +194,14 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
+      const { transactionType: currentType, amount: currentAmount } =
+        formatTransaction(queryParams?.['accTypeId'], getCurrentBalance(obj));
+
       const { transactionType, amount } = formatTransaction(
         queryParams?.['accTypeId'],
         obj?.runningBalance
       );
+
       return {
         // 'TXN Date': dateFormatter(obj?.transactionDate),
         // 'Clearing Date': dateFormatter(obj?.valueDate),
@@ -183,9 +210,11 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
         Particular: obj?.monthName,
         'Dr. Amount': obj?.totalDrAmount,
         'Cr. Amount': obj?.totalCrAmount,
-        Balance: obj?.runningBalance,
+        'Current Balance': `${currentAmount} ${currentType}`,
+        // '': currentType,
+        'Cumulative Balance': `${amount} ${transactionType}`
         // Balance: amount,
-        '': transactionType
+        // '': transactionType
       };
     };
 
@@ -263,7 +292,15 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Balance',
+      text: 'Current Balance',
+      bold: true,
+      alignment: 'right',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Cumulative Balance',
       bold: true,
       alignment: 'right',
       color: '#fff',
@@ -292,17 +329,24 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
   const tableRows = dataArr?.map(
     ({ monthName, runningBalance, totalCrAmount, totalDrAmount }) => {
+      const { transactionType: currentType, amount: currentAmount } =
+        formatTransaction(
+          queryParams?.['accTypeId'],
+          getCurrentBalance({ totalCrAmount, totalDrAmount })
+        );
+
       const { transactionType, amount } = formatTransaction(
         queryParams?.['accTypeId'],
         runningBalance
       );
+
       return {
         monthName: monthName || '',
         drAmount: totalDrAmount > 0 ? amountFormatter(totalDrAmount) : 0,
         crAmount:
           totalCrAmount < 0 ? amountFormatter(Math.abs(totalCrAmount)) : 0,
-        runningBalance: amount || '',
-        transactionType
+        currentBalance: currentAmount ? `${currentAmount} ${currentType}` : '',
+        runningBalance: amount ? `${amount} ${transactionType}` : ''
       };
     }
   );
@@ -325,7 +369,11 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
         alignment: 'right'
       },
       {
-        text: `${item['runningBalance']} ${item['transactionType']}`,
+        text: `${item['currentBalance']}`,
+        alignment: 'right'
+      },
+      {
+        text: `${item['runningBalance']}`,
         alignment: 'right'
       }
     ]),
@@ -345,6 +393,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
         alignment: 'right',
         bold: true
       },
+      {},
       {}
     ]
   ];
@@ -412,7 +461,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
         fontSize: 8,
         table: {
           headerRows: 1,
-          widths: ['*', '*', '*', '*'],
+          widths: ['*', '*', '*', '*', '*'],
           body: tableBody
         },
         layout: {
