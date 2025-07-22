@@ -96,16 +96,18 @@ export const CustomTable = ({
         id: 'createdBy',
         header: 'Created By',
         cell: ({ row }) => {
-          if (!row?.original?.createdBy && !row?.original?.createdDate) {
+          const { createdBy, createdDate } = row.original;
+
+          if (!createdBy && !createdDate) {
             return <p className="d-flex fw-bold justify-content-center align-items-center pt-3">N/A</p>;
           }
 
           return (
             <div className="audit-info">
-              <div className="fw-medium">{row?.original?.createdBy || 'N/A'}</div>
-              {row?.original?.createdDate && (
+              <div className="fw-medium">{createdBy || 'N/A'}</div>
+              {createdDate && (
                 <small className="text-muted d-block">
-                  {formatDateTimeWithShortMonthYear(row?.original?.createdDate)}
+                  {formatDateTimeWithShortMonthYear(createdDate)}
                 </small>
               )}
             </div>
@@ -116,16 +118,18 @@ export const CustomTable = ({
         id: 'updatedBy',
         header: 'Updated By',
         cell: ({ row }) => {
-          if (!row.original?.modifiedBy && !row.original?.modifiedDate) {
+          const { modifiedBy, modifiedDate } = row.original;
+
+          if (!modifiedBy && !modifiedDate) {
             return <p className="d-flex fw-bold justify-content-center align-items-center pt-3">N/A</p>;
           }
 
           return (
             <div className="audit-info">
-              <div className="fw-medium">{row.original?.modifiedBy || 'N/A'}</div>
-              {row.original?.modifiedDate && (
+              <div className="fw-medium">{modifiedBy || 'N/A'}</div>
+              {modifiedDate && (
                 <small className="text-muted d-block">
-                  {formatDateTimeWithShortMonthYear(row.original?.modifiedDate)}
+                  {formatDateTimeWithShortMonthYear(modifiedDate)}
                 </small>
               )}
             </div>
@@ -140,11 +144,9 @@ export const CustomTable = ({
     if (!columns || columns.length === 0) return [];
     if (!hasAuditInfo) return columns;
 
-    // Insert audit columns before the last column
-    const beforeLast = columns.slice(0, -1);
-    const lastColumn = columns.slice(-1);
-
-    return [...beforeLast, ...auditColumns, ...lastColumn];
+    const mutatedColumn = [...columns];
+    mutatedColumn.splice(mutatedColumn.length - 1, 0, ...auditColumns);
+    return mutatedColumn;
   }, [columns, auditColumns, hasAuditInfo]);
 
   const tableInstance = useReactTable({
