@@ -967,6 +967,19 @@ const AncillaryService = () => {
     }
   }, [selectedAncillaryTypeId]);
 
+   useEffect(() => {
+     if (
+       ancillaryServiceConfigurationId &&
+       singleData?.ancillaryServiceTypeId !== selectedAncillaryTypeId
+     ) {
+       setValue('mobileImageUrl', null);
+       setValue('webImageUrl', null);
+     } else {
+       setValue('mobileImageUrl', singleData?.mobileImageFileName || null);
+       setValue('webImageUrl', singleData?.webImageFileName || null);
+     }
+   }, [selectedAncillaryTypeId]);
+
   return (
     <div>
       <PageTitle activeMenu="Ancillary Service" motherMenu="Add Ons" />
@@ -1070,4 +1083,3 @@ const AncillaryService = () => {
 };
 
 export default AncillaryService;
-
