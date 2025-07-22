@@ -124,7 +124,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           toDate: '',
           chartOfAccountId: null,
           dateFilter: '',
-          voucherCategoryId: null
+          voucherCategoryId: null,
+          referenceCode: null
         },
         accountNameKey: 'chartOfAccountName',
         accountNumberKey: 'chartOfAccountNumber'
@@ -216,7 +217,11 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       className: 'w-auto',
       key: 'docTypeName'
     },
-
+    {
+      label: 'Reference Number',
+      className: 'w-auto',
+      key: 'referenceCode'
+    },
     {
       label: 'Dr. Amount',
       className: 'w-auto text-end',
@@ -283,6 +288,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
             : obj?.documentNumber) ?? '',
         SPGL: obj?.spgl ?? '',
         'Document Type': obj?.docTypeName ?? '',
+        'Reference Number': obj?.referenceCode ?? '',
         'Dr. Amount':
           obj?.transactionAmount > 0
             ? amountFormatter(obj?.transactionAmount)
@@ -356,6 +362,14 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       border: [false, false, false, false]
     },
     {
+      text: 'Reference Number',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
       text: 'Dr Amount',
       bold: true,
       alignment: 'center',
@@ -409,6 +423,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     ({
       valueDate,
       documentNumber = '',
+      referenceCode = '',
       spgl,
       docTypeName,
       transactionAmount,
@@ -431,6 +446,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
             ? transNo
             : documentNumber) || '',
         docTypeName: docTypeName || '',
+        referenceCode: referenceCode || '',
         spgl: spgl || '',
         drAmount:
           transactionAmount > 0 ? amountFormatter(transactionAmount) : 0,
@@ -469,6 +485,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         alignment: ''
       },
       {
+        text: item['referenceCode'],
+        alignment: ''
+      },
+      {
         text: item['drAmount'],
         alignment: 'right'
       },
@@ -494,6 +514,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       }
     ]),
     [
+      {},
       {},
       {},
       {},
@@ -617,7 +638,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: [50, 60, 20, 100, 70, 70, 70, 70, 40, '*'],
+            widths: [50, 50, 20, 100, 40, 70, 70, 70, 70, 40, 80],
             body: tableBody
           },
           layout: {

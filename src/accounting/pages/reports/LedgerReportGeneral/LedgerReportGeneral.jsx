@@ -169,7 +169,7 @@ const LedgerReportGeneral = () => {
 
   const dateRangeSection = {
     name: 'dateRange',
-    title: 'Date Range',
+    title: 'Date Range & Reference',
     showLegend: true,
     fields: [
       {
@@ -185,6 +185,14 @@ const LedgerReportGeneral = () => {
         name: 'toDate',
         type: 'datePicker',
         required: true,
+        floatingLabel: true
+        // noBottomMargin: true
+      },
+      {
+        label: 'Reference Number',
+        name: 'referenceCode',
+        type: 'text',
+        required: false,
         floatingLabel: true
         // noBottomMargin: true
       }
@@ -345,7 +353,7 @@ const LedgerReportGeneral = () => {
 
     switch (accountType) {
       case postingKeyTypes.GL:
-        return [...commonFilters, glSection, documentTypeSection];
+        return [...commonFilters, glSection];
       case postingKeyTypes.Vendor:
         return [...commonFilters, supplerSection, documentTypeSection];
       case postingKeyTypes.Customer:
@@ -353,7 +361,7 @@ const LedgerReportGeneral = () => {
       case postingKeyTypes.Bank:
         return [...commonFilters, bankAccountSection, documentTypeSection];
       default:
-        return [...commonFilters, documentTypeSection];
+        return [...commonFilters];
     }
   };
 
