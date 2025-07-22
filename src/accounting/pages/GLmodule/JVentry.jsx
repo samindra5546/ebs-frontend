@@ -17,10 +17,10 @@ const JVentry = () => {
   } = BREADCRUMB_TEXT;
 
   const locationMenuMap = new Map([
-    ['/jv-entry', 'JV Entry'],
+    ['/jv-entry', 'JV Invoice'],
     ['/customer-invoice', `${CUSTOMER_TITLE_TEXT} Invoice`],
     ['/supplier-invoice', `${SUPPLIER_TITLE_TEXT} Invoice`],
-    ['/bank-payment', 'Bank Payment'],
+    ['/bank-payment', 'Bank Invoice'],
     ['/voucher-entry', VOUCHER_ENTRY_TXT]
   ]);
 
