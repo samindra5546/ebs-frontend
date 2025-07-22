@@ -69,7 +69,6 @@ const ReservationListAdmin = () => {
   const [selectedBookingId, setSelectedBookingId] = useState(null);
   const [referenceBookingId, setReferenceBookingId] = useState(null);
   const [isShowFollowUpModal, setIsShowFollowUpModal] = useState(null);
-  const [merchantReferParam, setMerchantReferParam] = useState(null);
   const [updatingMerchantForBookingId, setUpdatingMerchantForBookingId] = useState(null);
   const [singleReservationDetailsForEdit, setSingleReservationDetailsForEdit] =
     useState(null);
@@ -154,12 +153,41 @@ const ReservationListAdmin = () => {
     setSelectedBookingId(id);
   };
 
+
+  // Updated Merchant ID mutation with proper state management
+  const { mutate: updateMerchantReferId, isLoading: updatingMerchantLoading } = usePostMutation(
+    `payment/getMerchantReferenceNumber`,
+    {
+      onSuccess: (res) => {
+        const merchantId = res?.data?.data ?? "";
+        if (merchantId && updatingMerchantForBookingId) {
+          // Update the specific booking's merchant reference ID in the table data
+          setBookingData((prevData) => {
+            if (!prevData) return [];
+
+            return prevData.map((booking) =>
+              booking.id === updatingMerchantForBookingId
+                ? {
+                  ...booking,
+                  merchantReferenceId: merchantId,
+                  showUpdateMerchantReferenceAction: false
+                }
+                : booking
+            );
+          });
+        }
+        setUpdatingMerchantForBookingId(null);
+      }
+
+    }
+  );
+
+  //Handle MarchantRefernceAction
   const handleMerchantReferenceAction = (data) => {
     setUpdatingMerchantForBookingId(data?.id);
-    setMerchantReferParam({
+    updateMerchantReferId({
       paymentOrderId: data?.paymentGatewayTrackingId,
-      trackingId: data?.trackingId,
-      bookingId: data?.id
+      trackingId: data?.trackingId
     });
   };
 
@@ -252,49 +280,6 @@ const ReservationListAdmin = () => {
       </div>
     );
   };
-
-  // Updated Merchant ID mutation with proper state management
-  const { mutate: updateMerchant, isLoading: updatingMerchantLoading } = usePostMutation(
-    `payment/getMerchantReferenceNumber`,
-    {
-      onSuccess: (res) => {
-        const merchantId = res?.data?.data;
-        const bookingId = merchantReferParam?.bookingId;
-
-        if (merchantId && bookingId) {
-
-          // Update the specific booking's merchant reference ID in the table data
-          setBookingData((prevData) => {
-            if (!prevData) return [];
-
-            return prevData.map((booking) =>
-              booking.id === bookingId
-                ? {
-                  ...booking,
-                  merchantReferenceId: merchantId,
-                  showUpdateMerchantReferenceAction: false
-                }
-                : booking
-            );
-          });
-        }
-
-        // Reset states
-        setMerchantReferParam(null);
-        setUpdatingMerchantForBookingId(null);
-      }
-
-    }
-  );
-
-  useEffect(() => {
-    if (merchantReferParam) {
-      updateMerchant({
-        paymentOrderId: merchantReferParam.paymentOrderId,
-        trackingId: merchantReferParam.trackingId
-      });
-    }
-  }, [merchantReferParam, updateMerchant]);
 
   const { mutate: SearchMutation, isLoading: searchLoading } = usePostMutation(
     `/bookings/search?pageNumber=${page}&pageSize=${size}`,
