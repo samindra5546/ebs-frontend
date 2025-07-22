@@ -240,7 +240,7 @@ const AncillaryService = () => {
       yup.number(),
       'Currency'
     ),
-    pricingType: whenAncillaryForTripAdd(
+    pricingType: whenAncillaryType(
       [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
       yup.string().trim(),
       'Pricing Type'
