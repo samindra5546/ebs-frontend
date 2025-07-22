@@ -55,6 +55,9 @@ const RefundedTickets = () => {
       field: 'brandedFare'
     },
     {
+      field: 'comboFare'
+    },
+    {
       field: 'supplierName'
     },
     {

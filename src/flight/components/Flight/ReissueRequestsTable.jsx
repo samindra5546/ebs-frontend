@@ -48,6 +48,9 @@ const ReissueRequestsTable = ({
       field: 'brandedFare'
     },
     {
+      field: 'comboFare'
+    },
+    {
       field: 'supplierName'
     },
     {
