@@ -7,7 +7,8 @@ const TimePickerController = ({
   defaultValue = null,
   placeholder = 'HH:mm:ss',
   format = 'HH:mm:ss',
-  readOnly = false
+  readOnly = false,
+  ranges = []
 }) => {
   return (
     <Controller
@@ -28,7 +29,7 @@ const TimePickerController = ({
             id={`input-${name}`}
             classPrefix="custom-time-picker"
             value={getInputValue(fieldValue)}
-            ranges={[]}
+            ranges={ranges && ranges.length > 0 ? ranges : []}
             onChange={(value) => fieldOnChange(handleInputValueChange(value))}
           />
 
