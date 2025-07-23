@@ -113,9 +113,9 @@ const comboFareConfigurationValidationSchema = yup.object().shape({
     )
   ),
 
-  flightTimeStartOne: requiredString('Flight-1 Start Time  One is Required'),
+  flightTimeStartOne: requiredString('Flight-1 Start Time is Required'),
 
-  flightTimeEndOne: requiredString('Flight-1 End Time One is Required').concat(
+  flightTimeEndOne: requiredString('Flight-1 End Time is Required').concat(
     isTimeBefore(
       'flightTimeStartOne',
       'flightTimeEndOne',
@@ -193,7 +193,7 @@ const { handleSubmit, setFocus, setValue, control, reset } = useForm({
 
   // supplier dropdown
   const { data: { data: supplierList = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForCommonSupplierWithCode'
+    '/api/CommonDropdown/DropdownForSuppliersWithCode'
   ]);
 
   // getting all combo fare configuration data
