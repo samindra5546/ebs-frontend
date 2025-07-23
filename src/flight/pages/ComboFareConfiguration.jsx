@@ -13,7 +13,6 @@ import TimePickerController from '../../common/components/FormComponents/TimePic
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
-import { convertToTitleCase } from '../../utilities/helperUtils';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
@@ -39,46 +38,75 @@ function ComboFareConfiguration() {
     supplierTwoCode: '',
     airlineOneCode: '',
     airlineTwoCode: '',
+    flightTimeStartOne: null,
+    flightTimeEndOne: null,
+    flightTimeStartTwo: null,
+    flightTimeEndTwo: null,
     isActive: true
   };
 
-  const { handleSubmit, setFocus, control, reset, refetch } = useForm({
-    resolver: yupResolver(
-      yup.object().shape({
-        supplierOneCode: yup
-          .string()
-          .trim()
-          .required('Marketing Airline Is Required'),
-        supplierTwoCode: yup
-          .string()
-          .trim()
-          .required('Operating Airline Is Required')
-          .test(
-            'not-same-airline',
-            'Operating Airline must be different from Marketing Airline',
-            function (value, context) {
-              return value !== context.parent.marketingAirlineId;
-            }
-          ),
-        airlineOneCode: yup
-          .number()
-          .transform((value) => (isNaN(value) ? undefined : value))
-          .required('Marketing Airline Is Required'),
-        airlineTwoCode: yup
-          .number()
-          .transform((value) => (isNaN(value) ? undefined : value))
-          .required('Operating Airline Is Required')
-          .test(
-            'not-same-airline',
-            'Operating Airline must be different from Marketing Airline',
-            function (value, context) {
-              return value !== context.parent.marketingAirlineId;
-            }
-          )
-      }),
-    ),
-    defaultValues: formDefaultValues
+const requiredString = (msg) =>
+  yup
+    .string()
+    .transform((value) => (value === null ? '' : value))
+    .trim()
+    .required(msg);
+
+const notSameAsField = (fieldName, msg) =>
+  yup.string().test('not-same', msg, function (value) {
+    return value !== this.parent[fieldName];
   });
+
+const isTimeBefore = (startField, endField, msg) =>
+  yup.string().test('is-before', msg, function (_, context) {
+    const start = context.parent[startField];
+    const end = context.parent[endField];
+    if (!start || !end) return true;
+    const [sh, sm, ss] = start.split(':').map(Number);
+    const [eh, em, es] = end.split(':').map(Number);
+
+    const startDate = new Date(0, 0, 0, sh, sm, ss || 0);
+    const endDate = new Date(0, 0, 0, eh, em, es || 0);
+
+    return startDate < endDate;
+  });
+
+const comboFareConfigurationValidationSchema = yup.object().shape({
+  comboCode: requiredString('Combo Fare Code is Required'),
+
+  isActive: yup.boolean(),
+
+  supplierOneCode: requiredString('Supplier One Code is Required'),
+
+  supplierTwoCode: requiredString('Supplier Two Code is Required').concat(
+    notSameAsField('supplierOneCode', 'Supplier Two Code must be different from Supplier Code One')
+  ),
+
+  airlineOneCode: requiredString('Airline One Code is Required'),
+
+  airlineTwoCode: requiredString('Airline Two Code is Required').concat(
+    notSameAsField('airlineOneCode', 'Airline Two Code must be different from Airline Code One')
+  ),
+
+  flightTimeStartOne: requiredString('Flight-1 Start Time  One is Required'),
+
+  flightTimeEndOne: requiredString('Flight-1 End Time One is Required').concat(
+    isTimeBefore('flightTimeStartOne', 'flightTimeEndOne', 'Flight-1 End Time cannot be before or same with Flight-1 Start Time')
+  ),
+
+  flightTimeStartTwo: requiredString('Flight-2 Start Time is Required'),
+
+  flightTimeEndTwo: requiredString('Flight-2 End Time is Required').concat(
+    isTimeBefore('flightTimeStartTwo', 'flightTimeEndTwo', 'Flight-2 End Time cannot be before or same with Flight-2 Start Time')
+  ),
+});
+
+const { handleSubmit, setFocus, setValue, control, reset } = useForm({
+  resolver: yupResolver(comboFareConfigurationValidationSchema),
+  defaultValues: formDefaultValues,
+});
+
+
 
   // form submit handler
   const onSubmit = (data) => {
@@ -121,18 +149,18 @@ function ComboFareConfiguration() {
   const { mutate: deleteMutation } = useFlightDelete({
     endpoint: '/api/ComboFareConfiguration/Delete',
     onSuccess: () => {
-      refetch();
+      allComboFareConfigurationDataRefetch();
     }
   });
 
   // airline dropdown
   const { data: { data: airportList = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForAirlines'
+    '/api/CommonDropdown/DropdownForAirlinesWithCode'
   ]);
 
   // supplier dropdown
   const { data: { data: supplierList = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForSuppliersWithCode'
+    '/api/CommonDropdown/DropdownForCommonSupplierWithCode'
   ]);
 
   // getting all combo fare configuration data
@@ -183,6 +211,7 @@ function ComboFareConfiguration() {
     },
     {
       name: 'supplierOneCode',
+      label: 'Supplier-1 Code',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -193,6 +222,7 @@ function ComboFareConfiguration() {
     },
     {
       name: 'supplierTwoCode',
+      label: 'Supplier-2 Code',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -203,45 +233,57 @@ function ComboFareConfiguration() {
     },
     {
       name: 'airlineOneCode',
+      label: 'Airline-1 Code',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
+        valueKey: 'code',
         options: airportList,
         isClearable: true
       }
     },
     {
       name: 'airlineTwoCode',
+      label: 'Airline-2 Code',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
+        valueKey: 'code',
         options: airportList,
         isClearable: true
       }
     },
     {
-      name: 'flightTimeStartOne.ticks',
+      name: 'flightTimeStartOne',
+      label: 'Flight-1 Start Time',
+      required: true,
       controller: TimePickerController,
       inputProps: {
         timeOnly: true,
       }
     },
     {
-      name: 'flightTimeEndOne.ticks',
+      name: 'flightTimeEndOne',
+      label: 'Flight-1 End Time',
+      required: true,
       controller: TimePickerController,
       inputProps: {
         timeOnly: true,
       }
     },
     {
-      name: 'flightTimeStartTwo.ticks',
+      name: 'flightTimeStartTwo',
+      label: 'Flight-2 Start Time',
+      required: true,
       controller: TimePickerController,
       inputProps: {
         timeOnly: true,
       }
     },
     {
-      name: 'flightTimeEndTwo.ticks',
+      name: 'flightTimeEndTwo',
+      label: 'Flight-2 End Time',
+      required: true,
       controller: TimePickerController,
       inputProps: {
         timeOnly: true,
@@ -251,15 +293,13 @@ function ComboFareConfiguration() {
 
   // setting value for update
   const setFormValues = (data) => {
-    const payload = {
-      marketingAirlineId: data?.marketingAirlineId,
-      operatingAirlineId: data?.operatingAirlineId,
-      isActive: data?.isActive
-    };
+    reset();
 
-    reset(payload);
+    formInputs.forEach((el) => {
+      setValue(el.name, data?.[el.name])
+    })
 
-    setFocus('marketingAirlineId');
+    setFocus('comboCode');
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop || 0
@@ -290,72 +330,31 @@ function ComboFareConfiguration() {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'ancillaryServiceTypeName',
-      headerName: 'Service Type'
+      field: 'comboCode'
     },
     {
-      field: 'ancillaryServiceCoverageTypeName',
-      headerName: 'Insurance Type',
-      renderCell: ({ value }) => convertToTitleCase(value)
+      field: 'supplierOneName'
     },
     {
-      field: 'name'
+      field: 'supplierTwoName'
     },
     {
-      field: 'code'
+      field: 'airlineOneCode'
     },
     {
-      field: 'commonSupplierName',
-      headerName: 'Common Supplier',
-      renderCell: ({ value }) => convertToTitleCase(value)
+      field: 'airlineTwoCode'
     },
     {
-      field: 'flightTypeName',
-      headerName: 'Flight Type'
+      field: 'flightTimeStartOne'
     },
     {
-      field: 'productModel',
-      renderCell: ({ value }) => (
-        <p title={value?.toString() || ''}>
-          {`${value?.toString()?.length > 50 ? `${value?.slice(0, 50)}...` : value || ''}`}
-        </p>
-      )
+      field: 'flightTimeEndOne'
     },
     {
-      field: 'currencyName'
+      field: 'flightTimeStartTwo'
     },
     {
-      field: 'pricingTypeName'
-    },
-    {
-      field: 'purchasePriceBDT'
-    },
-    {
-      field: 'sellingPriceBDT'
-    },
-    {
-      field: 'purchasePriceForeign'
-    },
-    {
-      field: 'sellingPriceForeign'
-    },
-    {
-      field: 'bundledPurchasePriceBDT'
-    },
-    {
-      field: 'bundledPurchasePriceForeign'
-    },
-    {
-      field: 'bundledSellingPriceBDT'
-    },
-    {
-      field: 'bundledSellingPriceForeign'
-    },
-    {
-      field: 'shortDescription'
-    },
-    {
-      field: 'fullDescription'
+      field: 'flightTimeEndTwo'
     },
     {
       field: 'isActive',
@@ -451,7 +450,7 @@ function ComboFareConfiguration() {
               <div className="card-body">
                 <SimpleTableBuilder
                   columns={tableColumns}
-                  data={allComboFareConfigurationData?.data?.data || []}
+                  data={allComboFareConfigurationData?.data || []}
                   tableLoading={isAllComboFareConfigurationDataLoading}
                 />
 
@@ -471,3 +470,4 @@ function ComboFareConfiguration() {
 }
 
 export default ComboFareConfiguration;
+
