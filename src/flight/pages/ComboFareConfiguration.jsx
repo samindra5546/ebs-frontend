@@ -45,6 +45,22 @@ function ComboFareConfiguration() {
     isActive: true
   };
 
+function getTimePeriod(timeStr) {
+  if (!timeStr) return 'Invalid Time';
+
+  const [hourStr] = timeStr.split(':');
+  const hour = parseInt(hourStr, 10);
+
+  if (hour >= 4 && hour < 7) return 'Early Morning';
+  if (hour >= 7 && hour < 12) return 'Morning';
+  if (hour >= 12 && hour < 17) return 'Afternoon';
+  if (hour >= 17 && hour < 20) return 'Evening';
+  if (hour >= 20 && hour <= 23) return 'Night';
+  if (hour >= 0 && hour < 4) return 'Late Night';
+
+  return 'Unknown';
+}
+
 const requiredString = (msg) =>
   yup
     .string()
@@ -345,16 +361,32 @@ const { handleSubmit, setFocus, setValue, control, reset } = useForm({
       field: 'airlineTwoCode'
     },
     {
-      field: 'flightTimeStartOne'
+      field: 'flightTimeStartOne',
+      headerName: 'Flight-1 Time Range',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex flex-column gap-2">
+            <span>{getTimePeriod(row?.flightTimeStartOne)}</span>
+            <span>
+              {row.flightTimeStartOne} - {row.flightTimeEndOne}
+            </span>
+          </div>
+        );
+      }
     },
     {
-      field: 'flightTimeEndOne'
-    },
-    {
-      field: 'flightTimeStartTwo'
-    },
-    {
-      field: 'flightTimeEndTwo'
+      field: 'flightTimeStartTwo',
+      headerName: 'Flight-2 Time Range',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex flex-column gap-2">
+            <span>{getTimePeriod(row?.flightTimeStartTwo)}</span>
+            <span>
+              {row.flightTimeStartTwo} - {row.flightTimeEndTwo}
+            </span>
+          </div>
+        );
+      }
     },
     {
       field: 'isActive',
@@ -470,4 +502,3 @@ const { handleSubmit, setFocus, setValue, control, reset } = useForm({
 }
 
 export default ComboFareConfiguration;
-
