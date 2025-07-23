@@ -39,6 +39,10 @@ const AncillaryReportTable = ({ data, dataLoading, page, size }) => {
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
+      field: 'ancillaryCoverageType',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
       field: 'uniquePassengerName',
       headerName: 'Passenger Name'
     },
