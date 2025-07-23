@@ -249,7 +249,7 @@ const globalFlightTimeRange = [
     },
     {
       name: 'supplierOneCode',
-      label: 'Supplier-1 Code',
+      label: '1st Supplier Code',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -260,7 +260,7 @@ const globalFlightTimeRange = [
     },
     {
       name: 'supplierTwoCode',
-      label: 'Supplier-2 Code',
+      label: '2nd Supplier Code',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -271,7 +271,7 @@ const globalFlightTimeRange = [
     },
     {
       name: 'airlineOneCode',
-      label: 'Airline-1 Code',
+      label: '1st Airline Code',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -282,7 +282,7 @@ const globalFlightTimeRange = [
     },
     {
       name: 'airlineTwoCode',
-      label: 'Airline-2 Code',
+      label: '2nd Airline Code',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -293,7 +293,7 @@ const globalFlightTimeRange = [
     },
     {
       name: 'flightTimeStartOne',
-      label: 'Flight-1 Start Time',
+      label: '1st Flight Start Time',
       required: true,
       controller: TimePickerController,
       inputProps: {
@@ -303,7 +303,7 @@ const globalFlightTimeRange = [
     },
     {
       name: 'flightTimeEndOne',
-      label: 'Flight-1 End Time',
+      label: '1st Flight End Time',
       required: true,
       controller: TimePickerController,
       inputProps: {
@@ -313,7 +313,7 @@ const globalFlightTimeRange = [
     },
     {
       name: 'flightTimeStartTwo',
-      label: 'Flight-2 Start Time',
+      label: '2nd Flight Start Time',
       required: true,
       controller: TimePickerController,
       inputProps: {
@@ -323,7 +323,7 @@ const globalFlightTimeRange = [
     },
     {
       name: 'flightTimeEndTwo',
-      label: 'Flight-2 End Time',
+      label: '2nd Flight End Time',
       required: true,
       controller: TimePickerController,
       inputProps: {
