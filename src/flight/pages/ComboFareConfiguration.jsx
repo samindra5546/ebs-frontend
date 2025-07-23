@@ -88,33 +88,50 @@ const isTimeBefore = (startField, endField, msg) =>
   });
 
 const comboFareConfigurationValidationSchema = yup.object().shape({
-  comboCode: requiredString('Combo Fare Code is Required'),
+  comboCode: requiredString('Combo Fare Code is Required').max(
+    50,
+    'Combo Fare Code must be at most 50 characters'
+  ),
 
   isActive: yup.boolean(),
 
   supplierOneCode: requiredString('Supplier One Code is Required'),
 
   supplierTwoCode: requiredString('Supplier Two Code is Required').concat(
-    notSameAsField('supplierOneCode', 'Supplier Two Code must be different from Supplier Code One')
+    notSameAsField(
+      'supplierOneCode',
+      'Supplier Two Code must be different from Supplier Code One'
+    )
   ),
 
   airlineOneCode: requiredString('Airline One Code is Required'),
 
   airlineTwoCode: requiredString('Airline Two Code is Required').concat(
-    notSameAsField('airlineOneCode', 'Airline Two Code must be different from Airline Code One')
+    notSameAsField(
+      'airlineOneCode',
+      'Airline Two Code must be different from Airline Code One'
+    )
   ),
 
   flightTimeStartOne: requiredString('Flight-1 Start Time  One is Required'),
 
   flightTimeEndOne: requiredString('Flight-1 End Time One is Required').concat(
-    isTimeBefore('flightTimeStartOne', 'flightTimeEndOne', 'Flight-1 End Time cannot be before or same with Flight-1 Start Time')
+    isTimeBefore(
+      'flightTimeStartOne',
+      'flightTimeEndOne',
+      'Flight-1 End Time cannot be before or same with Flight-1 Start Time'
+    )
   ),
 
   flightTimeStartTwo: requiredString('Flight-2 Start Time is Required'),
 
   flightTimeEndTwo: requiredString('Flight-2 End Time is Required').concat(
-    isTimeBefore('flightTimeStartTwo', 'flightTimeEndTwo', 'Flight-2 End Time cannot be before or same with Flight-2 Start Time')
-  ),
+    isTimeBefore(
+      'flightTimeStartTwo',
+      'flightTimeEndTwo',
+      'Flight-2 End Time cannot be before or same with Flight-2 Start Time'
+    )
+  )
 });
 
 const { handleSubmit, setFocus, setValue, control, reset } = useForm({
@@ -209,6 +226,11 @@ const { handleSubmit, setFocus, setValue, control, reset } = useForm({
       }
     });
 
+const globalFlightTimeRange = [
+  { label: 'Morning Flight', value: new Date(0, 0, 0, 8, 0, 0) },
+  { label: 'Evening Flight', value: new Date(0, 0, 0, 18, 0, 0) }
+];
+
   // form input components
   const formInputs = [
     {
@@ -276,6 +298,7 @@ const { handleSubmit, setFocus, setValue, control, reset } = useForm({
       controller: TimePickerController,
       inputProps: {
         timeOnly: true,
+        ranges: globalFlightTimeRange
       }
     },
     {
@@ -285,6 +308,7 @@ const { handleSubmit, setFocus, setValue, control, reset } = useForm({
       controller: TimePickerController,
       inputProps: {
         timeOnly: true,
+        ranges: globalFlightTimeRange
       }
     },
     {
@@ -294,6 +318,7 @@ const { handleSubmit, setFocus, setValue, control, reset } = useForm({
       controller: TimePickerController,
       inputProps: {
         timeOnly: true,
+        ranges: globalFlightTimeRange
       }
     },
     {
@@ -303,6 +328,7 @@ const { handleSubmit, setFocus, setValue, control, reset } = useForm({
       controller: TimePickerController,
       inputProps: {
         timeOnly: true,
+        ranges: globalFlightTimeRange
       }
     }
   ];
@@ -502,3 +528,6 @@ const { handleSubmit, setFocus, setValue, control, reset } = useForm({
 }
 
 export default ComboFareConfiguration;
+
+
+
