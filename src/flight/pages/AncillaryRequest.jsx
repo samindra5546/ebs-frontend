@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
@@ -18,14 +19,23 @@ const AncillaryRequest = () => {
 
   const [searchQueryFilters, setSearchQueryFilter] = useState('');
 
+  const { control, handleSubmit, reset, watch, setValue } = useForm();
+
+  const serviceTypeId = watch('ancillaryService');
+
   //.........getting Transaction Posting Status Data.........//
   const { data: { data: transactionPostingStatusData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForInsuranceRequestStatus'
   ]);
 
-  const { data: { data: serviceCoverageTypes = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForAncillaryServiceCoverageTypes'
-  ]);
+  const { data: { data: serviceCoverageTypes = [] } = {} } = useQuery(
+    [
+      `/api/CommonDropdown/DropdownForAncillaryServiceCoverageTypes?Id=${serviceTypeId}`
+    ],
+    {
+      enabled: !!serviceTypeId
+    }
+  );
 
   const { data: { data: serviceTypes = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForAncillaryServiceTypes'
@@ -37,18 +47,18 @@ const AncillaryRequest = () => {
 
   const searchFields = [
     {
-      name: 'ancillaryService',
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: serviceTypes,
-        isClearable: true
-      }
-    },
-    {
       name: 'requestType',
       controller: ReactSelectInputController,
       inputProps: {
         options: requestTypes,
+        isClearable: true
+      }
+    },
+    {
+      name: 'ancillaryService',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: serviceTypes,
         isClearable: true
       }
     },
@@ -179,6 +189,10 @@ const AncillaryRequest = () => {
   );
 
   useEffect(() => {
+    !serviceTypeId && setValue('ancillaryServiceCoverage', null);
+  }, [serviceTypeId]);
+
+  useEffect(() => {
     mutate();
   }, [searchQueryFilters, page, size]);
 
@@ -191,10 +205,14 @@ const AncillaryRequest = () => {
           <div className="card-header d-block">
             <h4 className="card-title">Ancillary Request List</h4>
             <FilterFormBuilder
+              control={control}
+              handleSubmit={handleSubmit}
+              reset={reset}
               show
               setQueryFilters={setSearchQueryFilter}
               searchFields={searchFields}
               filterButtonText="Search"
+              z
               submitActionButtons={submitActionButtons}
               mutate={mutate}
               disableButtons={ancillaryRequestLoading}

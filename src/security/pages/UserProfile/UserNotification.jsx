@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import adminPanelAPI from '../../../adminPanel/helpers/adminPanelAPI';
 import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
@@ -21,6 +22,8 @@ const UserNotification = () => {
   const { page, size, searchParam } = useUrlPagination();
   const [queryFilters, setQueryFilters] = useState('');
   const [show, setShow] = useState(false);
+
+  const { control, handleSubmit, reset } = useForm();
 
   const {
     data: { data: notificationsData = {} } = {},
@@ -129,6 +132,9 @@ const UserNotification = () => {
         </div>
 
         <FilterFormBuilder
+          control={control}
+          handleSubmit={handleSubmit}
+          reset={reset}
           show={show}
           searchFields={searchFields}
           setQueryFilters={setQueryFilters}

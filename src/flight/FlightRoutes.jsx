@@ -72,6 +72,9 @@ const PaymentReversal = lazy(() => import('./pages/PaymentReversal.jsx'));
 const RefundedTickets = lazy(() => import('./pages/RefundedTickets.jsx'));
 const CancelledTickets = lazy(() => import('./pages/CancelledTickets.jsx'));
 const InvalidTickets = lazy(() => import('./pages/InvalidTickets.jsx'));
+const BusinessClassTickets = lazy(
+  () => import('./pages/BusinessClassTickets.jsx')
+);
 const ReIssuedTickets = lazy(() => import('./pages/ReIssuedTickets.jsx'));
 const AutoIssuedTickets = lazy(() => import('./pages/AutoIssuedTickets.jsx'));
 const DynamicMarkup = lazy(() => import('./pages/DynamicMarkup.jsx'));
@@ -269,6 +272,10 @@ const FlightRoutes = [
   {
     path: 'invalid-tickets',
     element: <InvalidTickets />
+  },
+  {
+    path: 'business-class-tickets',
+    element: <BusinessClassTickets />
   },
   {
     path: 'refunded-tickets',
