@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -15,6 +16,8 @@ const Notifications = () => {
   const [show, setShow] = useState(false);
   const [queryFilters, setQueryFilters] = useState('');
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+
+  const { control, handleSubmit, reset } = useForm();
 
   const {
     isLoading: allPushNotificationsLoading,
@@ -196,6 +199,9 @@ const Notifications = () => {
             </div>
 
             <FilterFormBuilder
+              control={control}
+              handleSubmit={handleSubmit}
+              reset={reset}
               show={show}
               searchFields={searchFields}
               setQueryFilters={setQueryFilters}
