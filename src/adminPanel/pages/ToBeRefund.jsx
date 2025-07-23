@@ -1,6 +1,8 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
@@ -46,7 +48,8 @@ const ToBeRefund = () => {
   ]);
 
   //download excel/CSV file handler
-  const { isDownloadingReport, reportDownloaderFn } = useAdminPanelReportDownloader();
+  const { isDownloadingReport, reportDownloaderFn } =
+    useAdminPanelReportDownloader();
 
   const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
@@ -86,6 +89,10 @@ const ToBeRefund = () => {
       .number()
       .typeError('This field is required')
       .required('This field is required')
+  });
+
+  const { control, handleSubmit, reset } = useForm({
+    resolver: yupResolver(toBeRefundSearchSchema)
   });
 
   const defaultValues = {
@@ -254,9 +261,11 @@ const ToBeRefund = () => {
         <div className="card-header d-block border-0">
           <h4 className="card-title">To be Refund List</h4>
           <FilterFormBuilder
+            control={control}
+            handleSubmit={handleSubmit}
+            reset={reset}
             show
             defaultValues={defaultValues}
-            validationSchema={toBeRefundSearchSchema}
             setQueryFilters={setSearchQueryFilter}
             searchFields={searchFields}
             filterButtonText="Search"
