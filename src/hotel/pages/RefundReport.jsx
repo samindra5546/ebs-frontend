@@ -411,7 +411,7 @@ const RefundReport = () => {
         header: 'Profit/Loss',
         columns: [
           columnHelper.accessor('grossProfitOrLoss', {
-            header: 'Gross Profit/Loss'
+            header: 'Net Profit/Loss'
           })
         ]
       }),
