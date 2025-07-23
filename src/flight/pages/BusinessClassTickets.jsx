@@ -18,7 +18,7 @@ import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
-const BusinessClassTickets = () => {
+const InvalidBusinessTickets = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
   const { pathname } = useLocation();
   // advance filter helper state
@@ -36,7 +36,7 @@ const BusinessClassTickets = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/InvalidTicket/BusinessTicketGetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/InvalidTicket/GetAllBusiness?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onSuccess: ({ data = {} }) => {
@@ -295,13 +295,13 @@ const BusinessClassTickets = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu={'Business Class Tickets'}
+        activeMenu={'Invalid Business Tickets'}
         motherMenu={'Action Center'}
       />
       <div className="col-lg-12">
         <div className="card">
           <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-            <h4 className="card-title">Business Class Tickets</h4>
+            <h4 className="card-title">Invalid Business Tickets</h4>
             <div className="d-flex gap-2 align-items-center">
               <AdvanceFilterIcon
                 show={show}
@@ -333,4 +333,4 @@ const BusinessClassTickets = () => {
   );
 };
 
-export default BusinessClassTickets;
+export default InvalidBusinessTickets;

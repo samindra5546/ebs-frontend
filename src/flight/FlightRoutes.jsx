@@ -274,7 +274,7 @@ const FlightRoutes = [
     element: <InvalidTickets />
   },
   {
-    path: 'business-class-tickets',
+    path: 'invalid-business-tickets',
     element: <BusinessClassTickets />
   },
   {
