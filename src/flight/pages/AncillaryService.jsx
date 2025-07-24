@@ -782,15 +782,17 @@ const AncillaryService = () => {
     },
     {
       field: 'ancillaryServiceTypeName',
-      headerName: 'Service Type'
-    },
-    {
-      field: 'ancillaryServiceCoverageTypeName',
-      headerName: 'Insurance Type',
+      headerName: 'Ancillary Type',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'name'
+      field: 'ancillaryServiceCoverageTypeName',
+      headerName: 'Coverage Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'name',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'code'
@@ -909,6 +911,10 @@ const AncillaryService = () => {
     }
   ];
 
+  function formatDecimal(value) {
+  return parseFloat(value).toFixed(2).replace(/\.?0+$/, '');
+}
+
   useEffect(() => {
     if (
       selectedAncillaryTypeId &&
@@ -922,10 +928,10 @@ const AncillaryService = () => {
       const convertedBundledSellingBDT =
         conversionRate * bundledSellingPriceForeign;
 
-      setValue('purchasePriceBDT', convertedPurchasedBDT);
-      setValue('sellingPriceBDT', convertedSellingBDT);
-      setValue('bundledPurchasePriceBDT', convertedBundledPurchasedBDT);
-      setValue('bundledSellingPriceBDT', convertedBundledSellingBDT);
+      setValue('purchasePriceBDT', formatDecimal(convertedPurchasedBDT));
+      setValue('sellingPriceBDT', formatDecimal(convertedSellingBDT));
+      setValue('bundledPurchasePriceBDT', formatDecimal(convertedBundledPurchasedBDT));
+      setValue('bundledSellingPriceBDT', formatDecimal(convertedBundledSellingBDT));
     }
   }, [
     conversionRate,
@@ -967,18 +973,18 @@ const AncillaryService = () => {
     }
   }, [selectedAncillaryTypeId]);
 
-   useEffect(() => {
-     if (
-       ancillaryServiceConfigurationId &&
-       singleData?.ancillaryServiceTypeId !== selectedAncillaryTypeId
-     ) {
-       setValue('mobileImageUrl', null);
-       setValue('webImageUrl', null);
-     } else {
-       setValue('mobileImageUrl', singleData?.mobileImageFileName || null);
-       setValue('webImageUrl', singleData?.webImageFileName || null);
-     }
-   }, [selectedAncillaryTypeId]);
+  useEffect(() => {
+    if (
+      ancillaryServiceConfigurationId &&
+      singleData?.ancillaryServiceTypeId !== selectedAncillaryTypeId
+    ) {
+      setValue('mobileImageUrl', null);
+      setValue('webImageUrl', null);
+    } else {
+      setValue('mobileImageUrl', singleData?.mobileImageFileName || null);
+      setValue('webImageUrl', singleData?.webImageFileName || null);
+    }
+  }, [selectedAncillaryTypeId]);
 
   return (
     <div>
