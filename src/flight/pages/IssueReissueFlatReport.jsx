@@ -494,7 +494,9 @@ function IssueReissueFlatReport() {
                                   {/* flight info */}
                                   <td>{ticket?.routeDetails}</td>
                                   <td>{ticket?.category}</td>
-                                  <td>{ticket?.stopsover}</td>
+                                  <td className="text-end">
+                                    {ticket?.stopsover}
+                                  </td>
                                   <td>{commaDate(ticket?.departureDate)}</td>
                                   <td>{commaTime(ticket?.departureDate)}</td>
 
@@ -505,7 +507,9 @@ function IssueReissueFlatReport() {
                                   <td>{ticket?.cabinClass}</td>
                                   <td>{ticket?.bookingClass}</td>
                                   <td>{ticket?.ticketStatus}</td>
-                                  <td>{ticket?.ticketCount}</td>
+                                  <td className="text-end">
+                                    {ticket?.ticketCount}
+                                  </td>
                                   <td className="text-end">
                                     {ticket?.segmentCount}
                                   </td>
