@@ -270,7 +270,9 @@ const SupplierWiseBalance = () => {
     //     : 'totalBalance';
 
     const getKeyForIndicator = (item) =>
-      item?.glIndicatorId > 0 ? `${item?.indicator}Balance` : 'totalBalance';
+      item?.glIndicatorId > 0
+        ? `${item?.indicator}Balance`
+        : item?.indicator?.substring(0, 7);
 
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
@@ -284,7 +286,9 @@ const SupplierWiseBalance = () => {
       label:
         item?.glIndicatorId > 0
           ? getLabelByCode(item?.indicator)
-          : 'Total Receivable',
+          : item?.indicator?.substring(0, 7) === 'TotalCr'
+            ? 'Total Cr'
+            : 'Total Dr',
       key: getKeyForIndicator(item),
       value: item?.balance,
       className: 'text-end',
@@ -318,9 +322,11 @@ const SupplierWiseBalance = () => {
         label:
           key === 'balance'
             ? 'Balance'
-            : key === 'totalBalance'
-              ? 'Total Payable'
-              : `SPGL ${key.replace('Balance', '')} Balance`,
+            : key === 'TotalCr'
+              ? 'Total Cr'
+              : key === 'TotalDr'
+                ? 'Total Dr'
+                : `SPGL ${key.replace('Balance', '')} Balance`,
         key,
         value: pageWiseMap.get(key) || '',
         className: 'text-end'
@@ -341,7 +347,10 @@ const SupplierWiseBalance = () => {
 
         if (item?.indicatorWiseBalances?.length > 0) {
           item?.indicatorWiseBalances?.forEach((itemBalance) => {
-            const balanceValue = displayAmount(itemBalance?.balance);
+            const balanceValue =
+              itemBalance?.glIndicatorId > 0
+                ? displayAmount(itemBalance?.balance)
+                : amountFormatter(Math.abs(itemBalance?.balance));
             temp[getKeyForIndicator(itemBalance)] = balanceValue;
           });
         }
@@ -428,7 +437,11 @@ const SupplierWiseBalance = () => {
     const pageTotals = matchingKeys.map((key) => {
       const foundItem = totalsArr.find((item) => item.key === key);
       return {
-        text: foundItem ? displayAmount(foundItem.value) : '',
+        text: foundItem
+          ? foundItem?.key === 'TotalCr' || foundItem?.key === 'TotalDr'
+            ? amountFormatter(Math.abs(foundItem.value))
+            : displayAmount(foundItem.value)
+          : '',
         alignment: 'right'
       };
     });
@@ -436,7 +449,11 @@ const SupplierWiseBalance = () => {
     const grandTotals = matchingKeys.map((key) => {
       const foundItem = columnsArr.find((item) => item.key === key);
       return {
-        text: foundItem ? displayAmount(foundItem.value) : '',
+        text: foundItem
+          ? foundItem?.key === 'TotalCr' || foundItem?.key === 'TotalDr'
+            ? amountFormatter(Math.abs(foundItem.value))
+            : displayAmount(foundItem.value)
+          : '',
         alignment: 'right',
         bold: true
       };
@@ -486,7 +503,8 @@ const SupplierWiseBalance = () => {
     const tempPDFrow = tableRows?.data?.map((row) => {
       const eachRow = tempPDFcol?.map((col) => ({
         text: row[col?.key],
-        alignment: /^.*balance.*$/i.test(col?.key) ? 'right' : 'left'
+        // alignment: /^.*balance.*$/i.test(col?.key) ? 'right' : 'left'
+        alignment: /balance|total/i.test(col?.key) ? 'right' : 'left'
       }));
       return eachRow;
     });
@@ -546,7 +564,7 @@ const SupplierWiseBalance = () => {
             headerRows: 1,
             widths: Array.from({ length: pdfColumn?.length }, (_, index) =>
               // index === 0 ? '*' : 60
-              index > 2 ? 80 : '*'
+              index > 2 ? 70 : '*'
             ),
             body: [pdfColumn, ...pdfRow, ...pdfTotal]
           },
@@ -656,7 +674,12 @@ const SupplierWiseBalance = () => {
                                   className="text-end"
                                   style={{ background: '#d9d9d9' }}>
                                   <strong>
-                                    {displayAmount(heading?.value)}
+                                    {heading?.key === 'TotalCr' ||
+                                    heading?.key === 'TotalDr'
+                                      ? amountFormatter(
+                                          Math.abs(heading?.value)
+                                        )
+                                      : displayAmount(heading?.value)}
                                   </strong>
                                 </td>
                               ) : null
@@ -678,7 +701,10 @@ const SupplierWiseBalance = () => {
                                 key={colIndex}
                                 className="text-end"
                                 style={{ background: '#d9d9d9' }}>
-                                {displayAmount(heading?.value)}
+                                {heading?.key === 'TotalCr' ||
+                                heading?.key === 'TotalDr'
+                                  ? amountFormatter(Math.abs(heading?.value))
+                                  : displayAmount(heading?.value)}
                               </td>
                             ) : null
                           )}

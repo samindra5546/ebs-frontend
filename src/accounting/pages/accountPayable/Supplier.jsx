@@ -601,7 +601,7 @@ const Supplier = () => {
           label: 'Cheque Name',
           name: 'chequeName',
           type: 'text',
-          placeholder: 'Enter Cheque Name',
+          placeholder: 'Enter Cheque Name'
           // required: true
         },
         {
@@ -875,7 +875,7 @@ const Supplier = () => {
     }
   ];
 
-  const operatingSuppliers = 'Operating Suppliers';
+  const operatingSuppliers = 'Airline Suppliers';
   const otherSuppliers = 'Other Suppliers';
   const myTable = (
     <CommonTable

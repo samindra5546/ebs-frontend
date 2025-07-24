@@ -218,6 +218,13 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       key: 'docTypeName'
     },
     {
+      label: 'Particular',
+      className: 'w-auto',
+      key: 'accName',
+      render: (value, item) =>
+        `${value} ${item?.accountNo ? `(${item.accountNo})` : ''}`
+    },
+    {
       label: 'Reference Number',
       className: 'w-auto',
       key: 'referenceCode'
@@ -288,6 +295,9 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
             : obj?.documentNumber) ?? '',
         SPGL: obj?.spgl ?? '',
         'Document Type': obj?.docTypeName ?? '',
+        Particular: obj?.accName
+          ? `${obj.accName} ${obj.accountNo ? `(${obj.accountNo})` : ''}`
+          : '',
         'Reference Number': obj?.referenceCode ?? '',
         'Dr. Amount':
           obj?.transactionAmount > 0
@@ -300,14 +310,15 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
             : // ? amountFormatter(Math.abs(obj?.transactionAmount))
               0,
         // Balance: amountFormatter(obj?.runningBalance),
-        'Current Balance': amount,
-        '': transactionType,
-        'Cumulative Balance': runningAmount,
-        '': runningTranType,
+        'Current Balance': `${amount} ${transactionType}`,
+        'Cumulative Balance': `${runningAmount} ${runningTranType}`,
         Currency: obj?.currency ?? '',
         Narration: obj?.narration ?? ''
       };
     };
+
+    const { transactionType: currentTotType, amount: currentTotAmt } =
+      formatTransaction(0, totalDr + totalCr);
 
     const grandTotal = {
       'Document Date': '',
@@ -315,7 +326,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       SPGL: '',
       'Document Type': 'Total',
       'Dr. Amount': amountFormatter(Math.abs(totalDr)),
-      'Cr. Amount': amountFormatter(Math.abs(totalCr))
+      'Cr. Amount': amountFormatter(Math.abs(totalCr)),
+      'Current Balance': `${currentTotAmt} ${currentTotType}`
     };
 
     exportToExcel(
@@ -355,6 +367,14 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     },
     {
       text: 'Document Type',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Particular',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -431,7 +451,9 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       accTypeId,
       currency,
       narration,
-      transNo = ''
+      transNo = '',
+      accName = '',
+      accountNo = ''
     }) => {
       const { transactionType, amount } = formatTransaction(
         accTypeId,
@@ -446,6 +468,9 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
             ? transNo
             : documentNumber) || '',
         docTypeName: docTypeName || '',
+        particular: accName
+          ? `${accName} ${accountNo ? '(' + accountNo + ')' : ''}`
+          : '',
         referenceCode: referenceCode || '',
         spgl: spgl || '',
         drAmount:
@@ -485,6 +510,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         alignment: ''
       },
       {
+        text: item['particular'],
+        alignment: ''
+      },
+      {
         text: item['referenceCode'],
         alignment: ''
       },
@@ -518,6 +547,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       {},
       {},
       {},
+      {},
       {
         text: 'Total',
         alignment: '',
@@ -533,7 +563,11 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         alignment: 'right',
         bold: true
       },
-      {},
+      {
+        text: `${formatTransaction(0, totalCr + totalDr)?.amount} ${formatTransaction(0, totalCr + totalDr)?.transactionType}`,
+        alignment: 'right',
+        bold: true
+      },
       {},
       {},
       {}
@@ -638,7 +672,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: [50, 50, 20, 100, 40, 70, 70, 70, 70, 40, 80],
+            widths: [50, 50, 20, 50, 50, 40, 70, 70, 70, 70, 40, 80],
             body: tableBody
           },
           layout: {
@@ -774,7 +808,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
               isActionSticky>
               {dataArr?.length > 0 && (
                 <tr>
-                  <td colSpan={5} className="text-end">
+                  <td colSpan={7} className="text-end">
                     <strong>Total</strong>
                   </td>
                   <td className="text-end">
@@ -782,6 +816,15 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
                   </td>
                   <td className="text-end">
                     <strong>{amountFormatter(Math.abs(totalCr))}</strong>
+                  </td>
+                  <td className="text-end">
+                    <strong>
+                      {(() => {
+                        const { amount, transactionType } =
+                          formatTransaction(0, totalDr + totalCr) || {};
+                        return `${amount} ${transactionType}`;
+                      })()}
+                    </strong>
                   </td>
                 </tr>
               )}
