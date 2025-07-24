@@ -270,7 +270,7 @@ const EMIReport = () => {
                   serverPagination
                   isLoading={allDataLoading}
                   columns={columnData}
-                  data={allData.data.content || []}
+                  data={allData.data?.content || []}
                   title="EMI Report List"
                 />
               )}
