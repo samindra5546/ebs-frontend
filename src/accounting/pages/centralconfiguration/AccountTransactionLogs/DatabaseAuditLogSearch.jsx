@@ -7,17 +7,18 @@ import * as yup from 'yup';
 
 import CommonInputFields from '../../../components/common/CommonInputFields';
 import detectFormChange from '../../../utils/detectFormChange';
+import useGET from '../../../hooks/use-get.hook';
 
 const DatabaseAuditLogSearch = ({ handleSearchSubmit = () => {}, isLoading = false }) => {
 
   const { data: { data: userOptions } = {}, isLoading: isUserOptionsLoading } =
-    useQuery(['/api/User/DropdownForUsers']);
+    useGET('/api/User/DropdownForUsers');
 
   const { data: { data: dataSources } = {}, isLoading: isDataSourceOptionsLoading } =
-    useQuery(['api/CommonDropdown/GetDropdownForDataSources']);
+    useGET('api/CommonDropdown/GetDropdownForDataSources');
 
   const { data: { data: actionTypes } = {}, isLoading: isActionTypeOptionsLoading } =
-    useQuery(['/api/CommonDropdown/GetDropdownForActionTypes']);
+    useGET('/api/CommonDropdown/GetDropdownForActionTypes');
 
     const searchSchema = yup.object().shape({
       FromDate: yup

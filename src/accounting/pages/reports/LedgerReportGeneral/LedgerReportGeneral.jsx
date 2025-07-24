@@ -193,7 +193,8 @@ const LedgerReportGeneral = () => {
         name: 'referenceCode',
         type: 'text',
         required: false,
-        floatingLabel: true
+        floatingLabel: true,
+        placeholder: 'Enter reference number'
         // noBottomMargin: true
       }
     ]
