@@ -912,8 +912,10 @@ const AncillaryService = () => {
   ];
 
   function formatDecimal(value) {
-  return parseFloat(value).toFixed(2).replace(/\.?0+$/, '');
-}
+    return parseFloat(value)
+      .toFixed(2)
+      .replace(/\.?0+$/, '');
+  }
 
   useEffect(() => {
     if (
@@ -930,8 +932,14 @@ const AncillaryService = () => {
 
       setValue('purchasePriceBDT', formatDecimal(convertedPurchasedBDT));
       setValue('sellingPriceBDT', formatDecimal(convertedSellingBDT));
-      setValue('bundledPurchasePriceBDT', formatDecimal(convertedBundledPurchasedBDT));
-      setValue('bundledSellingPriceBDT', formatDecimal(convertedBundledSellingBDT));
+      setValue(
+        'bundledPurchasePriceBDT',
+        formatDecimal(convertedBundledPurchasedBDT)
+      );
+      setValue(
+        'bundledSellingPriceBDT',
+        formatDecimal(convertedBundledSellingBDT)
+      );
     }
   }, [
     conversionRate,
