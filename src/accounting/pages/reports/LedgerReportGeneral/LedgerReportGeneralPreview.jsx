@@ -213,16 +213,16 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       key: 'spgl'
     },
     {
-      label: 'Document Type',
-      className: 'w-auto',
-      key: 'docTypeName'
-    },
-    {
       label: 'Particular',
       className: 'w-auto',
       key: 'accName',
       render: (value, item) =>
         `${value} ${item?.accountNo ? `(${item.accountNo})` : ''}`
+    },
+    {
+      label: 'Document Type',
+      className: 'w-auto',
+      key: 'docTypeName'
     },
     {
       label: 'Reference Number',
@@ -267,14 +267,25 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       // render: (value) => amountFormatter(value)
     },
     {
-      label: 'Currency',
+      label: 'Curr',
       className: 'w-auto',
       key: 'currency'
     },
     {
       label: 'Narration',
       className: 'w-auto',
-      key: 'narration'
+      key: 'narration',
+      render: (value) => {
+        return (
+          <>
+            {value?.length > 30 ? (
+              <div title={value}>{value?.substring(0, 30) + '. . .'}</div>
+            ) : (
+              value
+            )}
+          </>
+        );
+      }
     }
   ];
 
@@ -294,10 +305,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
             ? obj?.transNo
             : obj?.documentNumber) ?? '',
         SPGL: obj?.spgl ?? '',
-        'Document Type': obj?.docTypeName ?? '',
         Particular: obj?.accName
           ? `${obj.accName} ${obj.accountNo ? `(${obj.accountNo})` : ''}`
           : '',
+        'Document Type': obj?.docTypeName ?? '',
         'Reference Number': obj?.referenceCode ?? '',
         'Dr. Amount':
           obj?.transactionAmount > 0
@@ -312,7 +323,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         // Balance: amountFormatter(obj?.runningBalance),
         'Current Balance': `${amount} ${transactionType}`,
         'Cumulative Balance': `${runningAmount} ${runningTranType}`,
-        Currency: obj?.currency ?? '',
+        Curr: obj?.currency ?? '',
         Narration: obj?.narration ?? ''
       };
     };
@@ -366,14 +377,6 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Document Type',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
       text: 'Particular',
       bold: true,
       alignment: 'center',
@@ -381,6 +384,15 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       fillColor: '#9568ff',
       border: [false, false, false, false]
     },
+    {
+      text: 'Document Type',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+
     {
       text: 'Reference Number',
       bold: true,
@@ -422,7 +434,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Currency',
+      text: 'Curr',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -506,11 +518,11 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         alignment: ''
       },
       {
-        text: item['docTypeName'],
+        text: item['particular'],
         alignment: ''
       },
       {
-        text: item['particular'],
+        text: item['docTypeName'],
         alignment: ''
       },
       {
