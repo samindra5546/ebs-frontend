@@ -156,6 +156,9 @@ const CouponTable = ({
       )
     },
     {
+      field: 'comboFare'
+    },
+    {
       field: 'isActive',
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
