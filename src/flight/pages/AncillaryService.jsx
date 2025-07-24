@@ -782,15 +782,17 @@ const AncillaryService = () => {
     },
     {
       field: 'ancillaryServiceTypeName',
-      headerName: 'Service Type'
-    },
-    {
-      field: 'ancillaryServiceCoverageTypeName',
-      headerName: 'Insurance Type',
+      headerName: 'Ancillary Type',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'name'
+      field: 'ancillaryServiceCoverageTypeName',
+      headerName: 'Coverage Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'name',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'code'
@@ -967,18 +969,18 @@ const AncillaryService = () => {
     }
   }, [selectedAncillaryTypeId]);
 
-   useEffect(() => {
-     if (
-       ancillaryServiceConfigurationId &&
-       singleData?.ancillaryServiceTypeId !== selectedAncillaryTypeId
-     ) {
-       setValue('mobileImageUrl', null);
-       setValue('webImageUrl', null);
-     } else {
-       setValue('mobileImageUrl', singleData?.mobileImageFileName || null);
-       setValue('webImageUrl', singleData?.webImageFileName || null);
-     }
-   }, [selectedAncillaryTypeId]);
+  useEffect(() => {
+    if (
+      ancillaryServiceConfigurationId &&
+      singleData?.ancillaryServiceTypeId !== selectedAncillaryTypeId
+    ) {
+      setValue('mobileImageUrl', null);
+      setValue('webImageUrl', null);
+    } else {
+      setValue('mobileImageUrl', singleData?.mobileImageFileName || null);
+      setValue('webImageUrl', singleData?.webImageFileName || null);
+    }
+  }, [selectedAncillaryTypeId]);
 
   return (
     <div>
