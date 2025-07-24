@@ -102,9 +102,30 @@ const FareDetails = ({ ticket = {} }) => {
           </tr>
           <tr className="">
             <td colSpan={6}></td>
-            <td>Ancillary Amount</td>
+            <td>Smart Delay</td>
             <td className="text-end">
-              {ticket?.totalAncillaryAmount?.toLocaleString('en-IN') ?? 0}
+              {ticket?.totalFlightDelayAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
+            <td>Travel eSIM</td>
+            <td className="text-end">
+              {ticket?.totalEsimAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
+            <td>Flight Alerts</td>
+            <td className="text-end">
+              {ticket?.totalFlightNotifyAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
+            <td>Weather Updates</td>
+            <td className="text-end">
+              {ticket?.totalWeatherUpdateAmount?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">
