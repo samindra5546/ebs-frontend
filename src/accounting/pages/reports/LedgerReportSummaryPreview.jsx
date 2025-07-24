@@ -218,10 +218,14 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       };
     };
 
+    const { transactionType: currentTotType, amount: currentTotAmt } =
+      formatTransaction(0, totalDr + totalCr);
+
     const grandTotal = {
       Particular: 'Total',
       'Dr. Amount': amountFormatter(totalDr),
-      'Cr. Amount': amountFormatter(totalCr)
+      'Cr. Amount': amountFormatter(Math.abs(totalCr)),
+      'Current Balance': `${currentTotAmt} ${currentTotType}`
     };
 
     exportToExcel(
@@ -389,11 +393,15 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
         bold: true
       },
       {
-        text: amountFormatter(totalCr),
+        text: amountFormatter(Math.abs(totalCr)),
         alignment: 'right',
         bold: true
       },
-      {},
+      {
+        text: `${formatTransaction(0, totalCr + totalDr)?.amount} ${formatTransaction(0, totalCr + totalDr)?.transactionType}`,
+        alignment: 'right',
+        bold: true
+      },
       {}
     ]
   ];
@@ -665,7 +673,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
     return {
       totalDr,
-      totalCr // Adding '-' to totalCr
+      totalCr: -totalCr
     };
   };
 
@@ -774,6 +782,15 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
                   </td>
                   <td className="text-end">
                     <strong>{amountFormatter(Math.abs(totalCr))}</strong>
+                  </td>
+                  <td className="text-end">
+                    <strong>
+                      {(() => {
+                        const { amount, transactionType } =
+                          formatTransaction(0, totalDr + totalCr) || {};
+                        return `${amount} ${transactionType}`;
+                      })()}
+                    </strong>
                   </td>
                 </tr>
               )}
