@@ -16,7 +16,9 @@ import formatDate from '../../utils/formatDate';
 import './__datepicker__adjust.css';
 import AccDatePickerController from './AccDatePickerController';
 import styles from './CommonInputFields.module.css';
-import AccReactSelectInputController from './FormController/AccReactSelectInputController';
+import AccReactSelectInputController, {
+  AccCreatableSelectInputController
+} from './FormController/AccReactSelectInputController';
 import Loading from './Loading';
 import { MultiSelect } from 'react-multi-select-component';
 
@@ -140,6 +142,15 @@ function CommonInputFields({
     ),
     searchableDropdown: (
       <AccReactSelectInputController
+        control={control}
+        name={name}
+        hideErrorMessage={true}
+        placeholder={placeholder}
+        {...rest}
+      />
+    ),
+    creatableSearchableDropdown: (
+      <AccCreatableSelectInputController
         control={control}
         name={name}
         hideErrorMessage={true}
