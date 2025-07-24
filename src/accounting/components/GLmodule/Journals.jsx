@@ -970,6 +970,7 @@ const Journals = ({
         ? (formattedPayload = payload)
         : (formattedPayload = rest);
 
+      // console.log(formattedPayload);
       if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
       else return journalSubmitMutation(formattedPayload);
     }
@@ -1036,6 +1037,16 @@ const Journals = ({
 
   // -------------------- Page Configuration --------------------
   //#region
+
+  const { data: allRefList } = useGET(API.REF_DD);
+  const allRefOptions =
+    allRefList?.data?.map((item) => ({
+      label: `${item?.name}`,
+      value: `${item?.name}`
+    })) || [];
+
+  const [refOptions, setRefOptions] = useState(allRefOptions);
+
   const generalSection = [
     {
       id: 1,
@@ -1111,10 +1122,9 @@ const Journals = ({
         {
           label: 'Reference Number',
           name: 'referenceCode',
-          type: 'text',
-          placeholder: 'Enter Payment Ref.',
-          // required: true,
-          disabled: false,
+          type: 'creatableSearchableDropdown',
+
+          required: true,
           floatingLabel: true
         },
         {
@@ -2197,6 +2207,25 @@ const Journals = ({
                                   options: field?.options,
                                   onChangeHandler: (data) =>
                                     handleVoucherCategoryChange(data, field)
+                                })}
+                                {...(field?.type ===
+                                  'creatableSearchableDropdown' && {
+                                  options: refOptions,
+                                  // onChangeHandler: (data) => {
+                                  //   console.log(data);
+                                  // },
+                                  onCreateOption: (data) => {
+                                    const newOption = {
+                                      value: data,
+                                      label: data
+                                    };
+                                    setRefOptions((prev) => [
+                                      ...prev,
+                                      newOption
+                                    ]);
+                                    // console.log(data);
+                                    setValue(field?.name, data);
+                                  }
                                 })}
                               />
                             </Col>
