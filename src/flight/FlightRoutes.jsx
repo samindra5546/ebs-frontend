@@ -40,6 +40,7 @@ const SplitTicket = lazy(() => import('./pages/SplitTicket.jsx'));
 const CancelledBookings = lazy(() => import('./pages/CancelledBookings.jsx'));
 const ChargeManagement = lazy(() => import('./pages/ChargeManagement.jsx'));
 const CodeShareBlock = lazy(() => import('./pages/CodeShareBlock.jsx'));
+const ComboFareConfiguration = lazy(() => import('./pages/ComboFareConfiguration.jsx'));
 const EscalatedTickets = lazy(() => import('./pages/EscalatedTickets.jsx'));
 const FailedPayments = lazy(() => import('./pages/FailedPayments.jsx'));
 const ManuallyIssuedTickets = lazy(
@@ -230,6 +231,10 @@ const FlightRoutes = [
   {
     path: 'code-share-block',
     element: <CodeShareBlock />
+  },
+  {
+    path: 'combo-fare-configuration',
+    element: <ComboFareConfiguration />
   },
   {
     path: 'all-tickets',
