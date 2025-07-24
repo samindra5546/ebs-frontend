@@ -1,6 +1,8 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import * as yup from 'yup';
@@ -31,10 +33,6 @@ const AncillaryReport = () => {
     '/api/CommonDropdown/DropdownForAncillaryServiceTypes'
   ]);
 
-  const { data: { data: ancillaryServiceConverageTypes = [] } = {} } = useQuery(
-    ['/api/CommonDropdown/DropdownForAncillaryServiceCoverageTypes']
-  );
-
   const schema = yup
     .object()
     .shape({
@@ -47,6 +45,24 @@ const AncillaryReport = () => {
     fromDate: moment().format('YYYY-MM-DDT00:00:00').concat('Z'),
     toDate: moment().format('YYYY-MM-DDT23:59:59').concat('Z')
   };
+  const { control, handleSubmit, reset, watch, setValue } = useForm({
+    resolver: yupResolver(schema)
+  });
+
+  const serviceTypeId = watch('ancillaryServiceType');
+
+  const { data: { data: ancillaryServiceConverageTypes = [] } = {} } = useQuery(
+    [
+      `/api/CommonDropdown/DropdownForAncillaryServiceCoverageTypes?Id=${serviceTypeId}`
+    ],
+    {
+      enabled: !!serviceTypeId
+    }
+  );
+
+  useEffect(() => {
+    !serviceTypeId && setValue('ancillaryServiceCoverageType', null);
+  }, [serviceTypeId]);
 
   const searchFields = [
     {
@@ -60,8 +76,7 @@ const AncillaryReport = () => {
       controller: DatePickerController
     },
     {
-      name: 'supplier',
-      required: true,
+      name: 'commonSupplierId',
       controller: ReactSelectInputController,
       inputProps: {
         options: commonSuppliers,
@@ -166,6 +181,9 @@ const AncillaryReport = () => {
         <div className="card-header d-block">
           <h4 className="card-title">Ancillary Report</h4>
           <FilterFormBuilder
+            control={control}
+            handleSubmit={handleSubmit}
+            reset={reset}
             show
             setQueryFilters={setSearchQueryFilter}
             searchFields={searchFields}

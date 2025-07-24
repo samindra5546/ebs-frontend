@@ -1,19 +1,19 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import useUrlPagination from '../../hooks/useUrlPagination';
 import PermissionWrapper from '../AuthorizationComponents/PermissionWrapper';
 import TextInputController from './TextInputController';
 
 const FilterFormBuilder = ({
+  control = {},
+  handleSubmit = () => {},
+  reset = () => {},
   show = false,
   searchFields = [],
   setQueryFilters = () => {},
   defaultValues = {},
   filterButtonText = 'Filter',
   disableButtons = false,
-  validationSchema = null,
   reportDownloadHandler,
   submitActionButtons = [
     {
@@ -24,9 +24,6 @@ const FilterFormBuilder = ({
   mutate
 }) => {
   const { setPage } = useUrlPagination();
-  const { control, handleSubmit, reset } = useForm({
-    resolver: validationSchema ? yupResolver(validationSchema) : null
-  });
 
   const defaultFormValues =
     typeof defaultValues === 'object' ? defaultValues : {};

@@ -58,7 +58,9 @@ const PendingManualRefund = lazy(
 const RefundApprovalQueue = lazy(
   () => import('./pages/RefundApprovalQueue.jsx')
 );
-const IssueReissueReport = lazy(() => import('./pages/IssueReissueReport.jsx'));
+const IssueReissueReport = lazy(
+  () => import('./pages/IssueReissueFlatReport.jsx')
+);
 const TicketRefundReport = lazy(() => import('./pages/TicketRefundReport.jsx'));
 const PaymentReversalReport = lazy(
   () => import('./pages/PaymentReversalReport.jsx')
@@ -73,6 +75,9 @@ const PaymentReversal = lazy(() => import('./pages/PaymentReversal.jsx'));
 const RefundedTickets = lazy(() => import('./pages/RefundedTickets.jsx'));
 const CancelledTickets = lazy(() => import('./pages/CancelledTickets.jsx'));
 const InvalidTickets = lazy(() => import('./pages/InvalidTickets.jsx'));
+const BusinessClassTickets = lazy(
+  () => import('./pages/BusinessClassTickets.jsx')
+);
 const ReIssuedTickets = lazy(() => import('./pages/ReIssuedTickets.jsx'));
 const AutoIssuedTickets = lazy(() => import('./pages/AutoIssuedTickets.jsx'));
 const DynamicMarkup = lazy(() => import('./pages/DynamicMarkup.jsx'));
@@ -274,6 +279,10 @@ const FlightRoutes = [
   {
     path: 'invalid-tickets',
     element: <InvalidTickets />
+  },
+  {
+    path: 'invalid-business-tickets',
+    element: <BusinessClassTickets />
   },
   {
     path: 'refunded-tickets',

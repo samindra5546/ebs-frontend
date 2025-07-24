@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -147,6 +147,31 @@ const AncillaryService = () => {
       otherwise: (s) => (schema || s).notRequired()
     });
 
+  const commonImageSchemaValidation = (value, label) => {
+    const fileSchema = yup
+      .mixed()
+      .test(
+        'fileSize',
+        `Maximum file size 2MB`,
+        (v) => v?.size <= 2 * 1024 * 1024
+      )
+      .required(`${label} is required`);
+
+    const stringSchema = yup.string().trim();
+
+    if (selectedAncillaryTypeId === TRAVEL_INSURANCE__ANCILLARY_TYPE) {
+      if (typeof value === 'object') {
+        return fileSchema;
+      } else {
+        return ancillaryServiceConfigurationId
+          ? stringSchema.notRequired()
+          : stringSchema.required(`${label} is required`);
+      }
+    }
+
+    return yup.mixed().notRequired();
+  };
+
   const ancillaryServiceConfigSchema = yup.object().shape({
     ancillaryServiceTypeId: yup
       .number()
@@ -198,13 +223,24 @@ const AncillaryService = () => {
       validateNumber(),
       'Flight Type'
     ),
+
+    purchasePriceBDT: whenAncillaryType(
+      TRAVEL_INSURANCE__ANCILLARY_TYPE,
+      validateAmount(),
+      'Purchase Price BDT'
+    ),
+    sellingPriceBDT: whenAncillaryType(
+      TRAVEL_INSURANCE__ANCILLARY_TYPE,
+      validateAmount(),
+      'Selling Price BDT'
+    ),
     // trip-add
     currency: whenAncillaryForTripAdd(
       [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
       yup.number(),
       'Currency'
     ),
-    pricingType: whenAncillaryForTripAdd(
+    pricingType: whenAncillaryType(
       [NOTIFICATION_ANCILLARY_TYPE, MOBILE_CATEGORY_ANCILLARY_TYPE],
       yup.string().trim(),
       'Pricing Type'
@@ -243,6 +279,12 @@ const AncillaryService = () => {
       ],
       yup.string().trim(),
       'Name'
+    ),
+    mobileImageUrl: yup.lazy((value) =>
+      commonImageSchemaValidation(value, 'Mobile Image url')
+    ),
+    webImageUrl: yup.lazy((value) =>
+      commonImageSchemaValidation(value, 'Web Image url')
     )
   });
 
@@ -418,11 +460,7 @@ const AncillaryService = () => {
   };
 
   // other depended api-calling
-  const selectedAncillaryTypeId = useWatch({
-    control,
-    name: 'ancillaryServiceTypeId'
-  });
-
+  const selectedAncillaryTypeId = watch('ancillaryServiceTypeId');
   const isForeignCurrencyEnabled = watch('isForeignCurrency');
   const conversionRate = watch('conversionRate');
   const purchasePriceForeign = watch('purchasePriceForeign');
@@ -582,6 +620,13 @@ const AncillaryService = () => {
     }
   ];
 
+  const requiredLabelForeignCurrencyFields = () => {
+    return {
+      isRequired: isForeignCurrencyEnabled ? true : false,
+      label: isForeignCurrencyEnabled ? ' USD' : ''
+    };
+  };
+
   const TripAddAncillaryFormInputs = [
     {
       name: 'name',
@@ -619,7 +664,7 @@ const AncillaryService = () => {
     },
     {
       name: 'conversionRate',
-      required: true,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
         readOnly: !isForeignCurrencyEnabled,
         type: 'number'
@@ -627,17 +672,17 @@ const AncillaryService = () => {
     },
     {
       name: 'purchasePriceForeign',
-      label: `Purchase Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
-      required: true,
+      label: `Purchase Price${requiredLabelForeignCurrencyFields()?.label}`,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
-        placeholder: `Enter Purchase Price in${isForeignCurrencyEnabled ? ' USD' : ''}`,
+        placeholder: `Enter Purchase Price in${requiredLabelForeignCurrencyFields()?.label}`,
         readOnly: !isForeignCurrencyEnabled,
         type: 'number'
       }
     },
     {
       name: 'purchasePriceBDT',
-      required: true,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
         placeholder: '',
         readOnly: true,
@@ -646,17 +691,17 @@ const AncillaryService = () => {
     },
     {
       name: 'sellingPriceForeign',
-      label: `Selling Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
-      required: true,
+      label: `Selling Price${requiredLabelForeignCurrencyFields()?.label}`,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
-        placeholder: `Enter Selling Price in${isForeignCurrencyEnabled ? ' USD' : ''}`,
+        placeholder: `Enter Selling Price in${requiredLabelForeignCurrencyFields()?.label}`,
         readOnly: !isForeignCurrencyEnabled,
         type: 'number'
       }
     },
     {
       name: 'sellingPriceBDT',
-      required: true,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
         placeholder: '',
         readOnly: true,
@@ -665,17 +710,17 @@ const AncillaryService = () => {
     },
     {
       name: 'bundledPurchasePriceForeign',
-      label: `Bundled Purchase Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
-      required: true,
+      label: `Bundled Purchase Price${requiredLabelForeignCurrencyFields()?.label}`,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
-        placeholder: `Enter Bundled Purchase Price in${isForeignCurrencyEnabled ? ' USD' : ''}`,
+        placeholder: `Enter Bundled Purchase Price in${requiredLabelForeignCurrencyFields()?.label}`,
         readOnly: !isForeignCurrencyEnabled,
         type: 'number'
       }
     },
     {
       name: 'bundledPurchasePriceBDT',
-      required: true,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
         placeholder: '',
         readOnly: true,
@@ -684,17 +729,17 @@ const AncillaryService = () => {
     },
     {
       name: 'bundledSellingPriceForeign',
-      label: `Bundled Selling Price${isForeignCurrencyEnabled ? ' USD' : ''}`,
-      required: true,
+      label: `Bundled Selling Price${requiredLabelForeignCurrencyFields()?.label}`,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
-        placeholder: `Enter Bundled Selling Price in${isForeignCurrencyEnabled ? ' USD' : ''}`,
+        placeholder: `Enter Bundled Selling Price in${requiredLabelForeignCurrencyFields()?.label}`,
         readOnly: !isForeignCurrencyEnabled,
         type: 'number'
       }
     },
     {
       name: 'bundledSellingPriceBDT',
-      required: true,
+      required: requiredLabelForeignCurrencyFields()?.isRequired,
       inputProps: {
         placeholder: '',
         readOnly: true,
@@ -704,7 +749,6 @@ const AncillaryService = () => {
     {
       name: 'webImageUrl',
       label: 'Web Image',
-      required: true,
       controller: ImageInputController,
       inputProps: {
         width: TravelInsuranceImageUrlWidth,
@@ -717,7 +761,6 @@ const AncillaryService = () => {
     {
       name: 'mobileImageUrl',
       label: 'Mobile Image',
-      required: true,
       controller: ImageInputController,
       inputProps: {
         width: TravelInsuranceImageUrlWidth,
@@ -867,13 +910,17 @@ const AncillaryService = () => {
   ];
 
   useEffect(() => {
-    if (selectedAncillaryTypeId) {
-      const convertedPurchasedBDT = conversionRate * purchasePriceForeign || '';
-      const convertedSellingBDT = conversionRate * sellingPriceForeign || '';
+    if (
+      selectedAncillaryTypeId &&
+      (selectedAncillaryTypeId === MOBILE_CATEGORY_ANCILLARY_TYPE ||
+        selectedAncillaryTypeId === NOTIFICATION_ANCILLARY_TYPE)
+    ) {
+      const convertedPurchasedBDT = conversionRate * purchasePriceForeign;
+      const convertedSellingBDT = conversionRate * sellingPriceForeign;
       const convertedBundledPurchasedBDT =
-        conversionRate * bundledPurchasePriceForeign || '';
+        conversionRate * bundledPurchasePriceForeign;
       const convertedBundledSellingBDT =
-        conversionRate * bundledSellingPriceForeign || '';
+        conversionRate * bundledSellingPriceForeign;
 
       setValue('purchasePriceBDT', convertedPurchasedBDT);
       setValue('sellingPriceBDT', convertedSellingBDT);
@@ -888,6 +935,51 @@ const AncillaryService = () => {
     bundledSellingPriceForeign
   ]);
 
+  useEffect(() => {
+    if (
+      (selectedAncillaryTypeId === MOBILE_CATEGORY_ANCILLARY_TYPE ||
+        selectedAncillaryTypeId === NOTIFICATION_ANCILLARY_TYPE) &&
+      !isForeignCurrencyEnabled
+    ) {
+      setValue('conversionRate', null);
+      setValue('purchasePriceForeign', null);
+      setValue('purchasePriceBDT', null);
+      setValue('sellingPriceForeign', null);
+      setValue('sellingPriceBDT', null);
+      setValue('bundledPurchasePriceForeign', null);
+      setValue('bundledPurchasePriceBDT', null);
+      setValue('bundledSellingPriceForeign', null);
+      setValue('bundledSellingPriceBDT', null);
+    }
+  }, [isForeignCurrencyEnabled, selectedAncillaryTypeId]);
+
+  useEffect(() => {
+    if (
+      ancillaryServiceConfigurationId &&
+      singleData?.ancillaryServiceTypeId !== selectedAncillaryTypeId
+    ) {
+      setValue('ancillaryServiceCoverageTypeId', null);
+    } else {
+      setValue(
+        'ancillaryServiceCoverageTypeId',
+        singleData?.ancillaryServiceCoverageTypeId || null
+      );
+    }
+  }, [selectedAncillaryTypeId]);
+
+   useEffect(() => {
+     if (
+       ancillaryServiceConfigurationId &&
+       singleData?.ancillaryServiceTypeId !== selectedAncillaryTypeId
+     ) {
+       setValue('mobileImageUrl', null);
+       setValue('webImageUrl', null);
+     } else {
+       setValue('mobileImageUrl', singleData?.mobileImageFileName || null);
+       setValue('webImageUrl', singleData?.webImageFileName || null);
+     }
+   }, [selectedAncillaryTypeId]);
+
   return (
     <div>
       <PageTitle activeMenu="Ancillary Service" motherMenu="Add Ons" />
@@ -896,8 +988,7 @@ const AncillaryService = () => {
         <FormPermissionWrapper
           addComponentCode={FlightComponentCode?.Add}
           updateComponentCode={FlightComponentCode?.Update}
-          // isUpdating={!!ancillaryServiceConfigurationId}
-        >
+          isUpdating={!!ancillaryServiceConfigurationId}>
           <div className="col-lg-12">
             <div ref={inputFormRef} />
             <div className="card">
