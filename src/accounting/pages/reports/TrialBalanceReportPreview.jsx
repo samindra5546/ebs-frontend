@@ -95,20 +95,20 @@ const TrialBalanceReportPreview = ({ params }) => {
         'Account No': obj?.accountNo,
         'Account Name': obj?.accountName,
         'Opening Balance': (() => {
-          const { amount } = formatTransaction(
+          const { amount, transactionType } = formatTransaction(
             obj?.accTypeId,
             obj?.openingBalance
           );
-          return `${amount}`;
+          return `${amount} ${transactionType}`;
         })(),
         'Total Dr.': amountFormatter(Math.abs(obj?.totalDrAmount)),
         'Total Cr.': amountFormatter(Math.abs(obj?.totalCrAmount)),
         'Closing Balance': (() => {
-          const { amount } = formatTransaction(
+          const { amount, transactionType } = formatTransaction(
             obj?.accTypeId,
             obj?.closingBalance
           );
-          return `${amount}`;
+          return `${amount} ${transactionType}`;
         })()
       };
     };
@@ -410,8 +410,8 @@ const TrialBalanceReportPreview = ({ params }) => {
   };
 
   const formatOpeningClosingBalance = (type, amt) => {
-    const { amount } = formatTransaction(type, amt);
-    return amount;
+    const { amount, transactionType } = formatTransaction(type, amt);
+    return `${amount} ${transactionType}`;
   };
 
   const tableBody = [
