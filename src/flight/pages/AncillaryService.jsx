@@ -911,6 +911,10 @@ const AncillaryService = () => {
     }
   ];
 
+  function formatDecimal(value) {
+  return parseFloat(value).toFixed(2).replace(/\.?0+$/, '');
+}
+
   useEffect(() => {
     if (
       selectedAncillaryTypeId &&
@@ -924,10 +928,10 @@ const AncillaryService = () => {
       const convertedBundledSellingBDT =
         conversionRate * bundledSellingPriceForeign;
 
-      setValue('purchasePriceBDT', convertedPurchasedBDT);
-      setValue('sellingPriceBDT', convertedSellingBDT);
-      setValue('bundledPurchasePriceBDT', convertedBundledPurchasedBDT);
-      setValue('bundledSellingPriceBDT', convertedBundledSellingBDT);
+      setValue('purchasePriceBDT', formatDecimal(convertedPurchasedBDT));
+      setValue('sellingPriceBDT', formatDecimal(convertedSellingBDT));
+      setValue('bundledPurchasePriceBDT', formatDecimal(convertedBundledPurchasedBDT));
+      setValue('bundledSellingPriceBDT', formatDecimal(convertedBundledSellingBDT));
     }
   }, [
     conversionRate,
