@@ -45,101 +45,94 @@ function ComboFareConfiguration() {
     isActive: true
   };
 
-function getTimePeriod(timeStr) {
-  if (!timeStr) return 'Invalid Time';
+  function getTimePeriod(timeStr) {
+    if (!timeStr) return 'Invalid Time';
 
-  const [hourStr] = timeStr.split(':');
-  const hour = parseInt(hourStr, 10);
+    const [hourStr] = timeStr.split(':');
+    const hour = parseInt(hourStr, 10);
 
-  if (hour >= 4 && hour < 7) return 'Early Morning';
-  if (hour >= 7 && hour < 12) return 'Morning';
-  if (hour >= 12 && hour < 17) return 'Afternoon';
-  if (hour >= 17 && hour < 20) return 'Evening';
-  if (hour >= 20 && hour <= 23) return 'Night';
-  if (hour >= 0 && hour < 4) return 'Late Night';
+    if (hour >= 4 && hour < 7) return 'Early Morning';
+    if (hour >= 7 && hour < 12) return 'Morning';
+    if (hour >= 12 && hour < 17) return 'Afternoon';
+    if (hour >= 17 && hour < 20) return 'Evening';
+    if (hour >= 20 && hour <= 23) return 'Night';
+    if (hour >= 0 && hour < 4) return 'Late Night';
 
-  return 'Unknown';
-}
+    return 'Unknown';
+  }
 
-const requiredString = (msg) =>
-  yup
-    .string()
-    .transform((value) => (value === null ? '' : value))
-    .trim()
-    .required(msg);
+  const requiredString = (msg) =>
+    yup
+      .string()
+      .transform((value) => (value === null ? '' : value))
+      .trim()
+      .required(msg);
 
-const notSameAsField = (fieldName, msg) =>
-  yup.string().test('not-same', msg, function (value) {
-    return value !== this.parent[fieldName];
+  const notSameAsField = (fieldName, msg) =>
+    yup.string().test('not-same', msg, function (value) {
+      return value !== this.parent[fieldName];
+    });
+
+  const isTimeBefore = (startField, endField, msg) =>
+    yup.string().test('is-before', msg, function (_, context) {
+      const start = context.parent[startField];
+      const end = context.parent[endField];
+      if (!start || !end) return true;
+      const [sh, sm, ss] = start.split(':').map(Number);
+      const [eh, em, es] = end.split(':').map(Number);
+
+      const startDate = new Date(0, 0, 0, sh, sm, ss || 0);
+      const endDate = new Date(0, 0, 0, eh, em, es || 0);
+
+      return startDate < endDate;
+    });
+
+  const comboFareConfigurationValidationSchema = yup.object().shape({
+    comboCode: requiredString('Combo Fare Code is Required').max(
+      50,
+      'Combo Fare Code must be at most 50 characters'
+    ),
+
+    isActive: yup.boolean(),
+
+    supplierOneCode: requiredString('Supplier One Code is Required'),
+
+    supplierTwoCode: requiredString('Supplier Two Code is Required'),
+
+    airlineOneCode: requiredString('Airline One Code is Required'),
+
+    airlineTwoCode: requiredString('Airline Two Code is Required').concat(
+      notSameAsField(
+        'airlineOneCode',
+        'Airline Two Code must be different from Airline Code One'
+      )
+    ),
+
+    flightTimeStartOne: requiredString('Flight-1 Start Time is Required'),
+
+    flightTimeEndOne: requiredString('Flight-1 End Time is Required').concat(
+      isTimeBefore(
+        'flightTimeStartOne',
+        'flightTimeEndOne',
+        'Flight-1 End Time cannot be before or same with Flight-1 Start Time'
+      )
+    ),
+
+    flightTimeStartTwo: requiredString('Flight-2 Start Time is Required'),
+
+    flightTimeEndTwo: requiredString('Flight-2 End Time is Required').concat(
+      isTimeBefore(
+        'flightTimeStartTwo',
+        'flightTimeEndTwo',
+        'Flight-2 End Time cannot be before or same with Flight-2 Start Time'
+      )
+    )
   });
 
-const isTimeBefore = (startField, endField, msg) =>
-  yup.string().test('is-before', msg, function (_, context) {
-    const start = context.parent[startField];
-    const end = context.parent[endField];
-    if (!start || !end) return true;
-    const [sh, sm, ss] = start.split(':').map(Number);
-    const [eh, em, es] = end.split(':').map(Number);
-
-    const startDate = new Date(0, 0, 0, sh, sm, ss || 0);
-    const endDate = new Date(0, 0, 0, eh, em, es || 0);
-
-    return startDate < endDate;
+  const { handleSubmit, setFocus, setValue, control, reset } = useForm({
+    resolver: yupResolver(comboFareConfigurationValidationSchema),
+    defaultValues: formDefaultValues
   });
-
-const comboFareConfigurationValidationSchema = yup.object().shape({
-  comboCode: requiredString('Combo Fare Code is Required').max(
-    50,
-    'Combo Fare Code must be at most 50 characters'
-  ),
-
-  isActive: yup.boolean(),
-
-  supplierOneCode: requiredString('Supplier One Code is Required'),
-
-  supplierTwoCode: requiredString('Supplier Two Code is Required').concat(
-    notSameAsField(
-      'supplierOneCode',
-      'Supplier Two Code must be different from Supplier Code One'
-    )
-  ),
-
-  airlineOneCode: requiredString('Airline One Code is Required'),
-
-  airlineTwoCode: requiredString('Airline Two Code is Required').concat(
-    notSameAsField(
-      'airlineOneCode',
-      'Airline Two Code must be different from Airline Code One'
-    )
-  ),
-
-  flightTimeStartOne: requiredString('Flight-1 Start Time is Required'),
-
-  flightTimeEndOne: requiredString('Flight-1 End Time is Required').concat(
-    isTimeBefore(
-      'flightTimeStartOne',
-      'flightTimeEndOne',
-      'Flight-1 End Time cannot be before or same with Flight-1 Start Time'
-    )
-  ),
-
-  flightTimeStartTwo: requiredString('Flight-2 Start Time is Required'),
-
-  flightTimeEndTwo: requiredString('Flight-2 End Time is Required').concat(
-    isTimeBefore(
-      'flightTimeStartTwo',
-      'flightTimeEndTwo',
-      'Flight-2 End Time cannot be before or same with Flight-2 Start Time'
-    )
-  )
-});
-
-const { handleSubmit, setFocus, setValue, control, reset } = useForm({
-  resolver: yupResolver(comboFareConfigurationValidationSchema),
-  defaultValues: formDefaultValues,
-});
-
-
 
   // form submit handler
   const onSubmit = (data) => {
@@ -226,10 +219,10 @@ const { handleSubmit, setFocus, setValue, control, reset } = useForm({
       }
     });
 
-const globalFlightTimeRange = [
-  { label: 'Morning Flight', value: new Date(0, 0, 0, 8, 0, 0) },
-  { label: 'Evening Flight', value: new Date(0, 0, 0, 18, 0, 0) }
-];
+  const globalFlightTimeRange = [
+    { label: 'Morning Flight', value: new Date(0, 0, 0, 8, 0, 0) },
+    { label: 'Evening Flight', value: new Date(0, 0, 0, 18, 0, 0) }
+  ];
 
   // form input components
   const formInputs = [
@@ -338,8 +331,8 @@ const globalFlightTimeRange = [
     reset();
 
     formInputs.forEach((el) => {
-      setValue(el.name, data?.[el.name])
-    })
+      setValue(el.name, data?.[el.name]);
+    });
 
     setFocus('comboCode');
     window.scrollTo({
@@ -528,6 +521,3 @@ const globalFlightTimeRange = [
 }
 
 export default ComboFareConfiguration;
-
-
-
