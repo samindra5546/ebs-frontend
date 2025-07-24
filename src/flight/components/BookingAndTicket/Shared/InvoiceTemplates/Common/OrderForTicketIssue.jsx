@@ -103,7 +103,14 @@ const OrderForTicketIssue = ({
                 <p>Loyalty</p>
               )}
 
-              {!!orderDetailsInfo?.totalAncillaryAmount && <p>Ancilary</p>}
+              {!!orderDetailsInfo?.totalFlightDelayAmount && <p>Smart Delay</p>}
+              {!!orderDetailsInfo?.totalEsimAmount && <p>Travel eSIM</p>}
+              {!!orderDetailsInfo?.totalFlightNotifyAmount && (
+                <p>Flight Alerts</p>
+              )}
+              {!!orderDetailsInfo?.totalWeatherUpdateAmount && (
+                <p>Weather Updates</p>
+              )}
 
               {!!orderDetailsInfo?.totalEMIFeesAmount && (
                 <p>
@@ -152,9 +159,28 @@ const OrderForTicketIssue = ({
                 </p>
               )}
 
-              {!!orderDetailsInfo?.totalAncillaryAmount && (
+              {!!orderDetailsInfo?.totalFlightDelayAmount && (
                 <p>
-                  {orderDetailsInfo?.totalAncillaryAmount?.toLocaleString(
+                  {orderDetailsInfo?.totalFlightDelayAmount?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
+              {!!orderDetailsInfo?.totalEsimAmount && (
+                <p>
+                  {orderDetailsInfo?.totalEsimAmount?.toLocaleString('en-IN')}
+                </p>
+              )}
+              {!!orderDetailsInfo?.totalFlightNotifyAmount && (
+                <p>
+                  {orderDetailsInfo?.totalFlightNotifyAmount?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
+              {!!orderDetailsInfo?.totalWeatherUpdateAmount && (
+                <p>
+                  {orderDetailsInfo?.totalWeatherUpdateAmount?.toLocaleString(
                     'en-IN'
                   )}
                 </p>
