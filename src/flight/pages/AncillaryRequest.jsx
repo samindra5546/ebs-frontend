@@ -125,7 +125,9 @@ const AncillaryRequest = () => {
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'requestType'
+      field: 'requestTypeName',
+      headerName: 'Request Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'requestBody',
