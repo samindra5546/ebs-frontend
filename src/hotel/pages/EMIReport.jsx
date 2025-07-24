@@ -27,10 +27,10 @@ const EMIReport = () => {
 
   const { mutate: cpCreateMutate } = usePostFileMutation('/emi/report/', {});
   //download exel/CSV file handler
-  const reportDownloadHandler = (downloadType, searchQuery) => {
+  const reportDownloadHandler = (searchQuery) => {
     const newSearchParam = {
       ...searchQuery,
-      bankInfoId: Number(searchQuery.bankInfoId)
+      bankInfoId: searchQuery.bankInfoId
     };
     cpCreateMutate(newSearchParam);
   };
@@ -43,12 +43,9 @@ const EMIReport = () => {
   } = usePostMutation(`/emi/report/data?pageNumber=${page}&pageSize=${size}`, {
     onSuccess: (res) => {
       const { content, ...rest } = res.data;
-      setAllDataContent(content);
       setPagination(rest);
     }
   });
-
-  const [allDataContent, setAllDataContent] = useState(null);
 
   const columnsData = [
     {
@@ -119,20 +116,22 @@ const EMIReport = () => {
     };
 
     if (submitter?.name === 'excel') {
-      reportDownloadHandler('excel', newData);
+      reportDownloadHandler(newData);
       return;
     }
 
-    if (submitter?.name === 'csv') {
-      reportDownloadHandler('csv', newData);
-      return;
-    }
+    // uncomment if you want to enable csv download
+    // if (submitter?.name === 'csv') {
+    //   reportDownloadHandler(newData);
+    //   return;
+    // }
 
     setSearchCriteria(newData);
     setApiUrl(data);
     setPagination({ pageNumber: 1, pageSize: size });
     postEMIReport(newData);
   };
+
   const schema = yup.object({
     fromDate: yup
       .string()
@@ -165,7 +164,6 @@ const EMIReport = () => {
     reset(defaultValues);
     setApiUrl('');
     setSearchCriteria(null);
-    setAllDataContent(null);
   };
 
   return (
@@ -272,7 +270,7 @@ const EMIReport = () => {
                   serverPagination
                   isLoading={allDataLoading}
                   columns={columnData}
-                  data={allDataContent || []}
+                  data={allData.data.content || []}
                   title="EMI Report List"
                 />
               )}
