@@ -29,7 +29,7 @@ const CouponReport = () => {
   );
 
   //download exel/CSV file handler
-  const reportDownloadHandler = (downloadType, searchQuery) => {
+  const reportDownloadHandler = (searchQuery) => {
     cpCreateMutate(searchQuery);
   };
 
@@ -40,12 +40,9 @@ const CouponReport = () => {
   } = usePostMutation(`/couponReport?pageNumber=${page}&pageSize=${size}`, {
     onSuccess: (res) => {
       const { content, ...rest } = res.data;
-      setAllDataContent(content);
       setPagination(rest);
     }
   });
-
-  const [allDataContent, setAllDataContent] = useState(null);
 
   const columnsData = [
     {
@@ -65,11 +62,14 @@ const CouponReport = () => {
       header: () => <span>Coupon Discount Amount</span>
     }
   ];
+
   const { columnData } = useTableColumn({ columnsData });
+  
   const defaultValues = {
     fromDate: moment().subtract(1, 'days').format('YYYY-MM-DDTHH:mm'),
     toDate: moment().format('YYYY-MM-DDTHH:mm')
   };
+
   const schema = yup.object({
     fromDate: yup
       .string()
@@ -110,15 +110,17 @@ const CouponReport = () => {
       fromDate: moment(data?.fromDate).format('YYYY-MM-DDTHH:mm'),
       toDate: moment(data?.toDate).format('YYYY-MM-DDTHH:mm')
     };
+
     if (submitter?.name === 'excel') {
-      reportDownloadHandler('excel', newData);
+      reportDownloadHandler(newData);
       return;
     }
 
-    if (submitter?.name === 'csv') {
-      reportDownloadHandler('csv', newData);
-      return;
-    }
+    // uncomment if you want to enable CSV download
+    // if (submitter?.name === 'csv') {
+    //   reportDownloadHandler(newData);
+    //   return;
+    // }
 
     setSearchCriteria(newData);
     setApiUrl(data);
@@ -135,7 +137,6 @@ const CouponReport = () => {
     reset(defaultValues);
     setApiUrl('');
     setSearchCriteria(null);
-    setAllDataContent(null);
   };
 
   return (
@@ -239,7 +240,7 @@ const CouponReport = () => {
                   serverPagination
                   isLoading={allDataLoading}
                   columns={columnData}
-                  data={allDataContent || []}
+                  data={allData.data?.content || []}
                   title="Coupon Report List"
                 />
               )}
