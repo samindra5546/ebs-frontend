@@ -125,9 +125,11 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     const dr = parseFloat(entry?.totalDrAmount);
     const cr = parseFloat(entry?.totalCrAmount);
 
-    if (dr !== 0) return dr;
-    if (cr !== 0) return cr;
-    return 0.0;
+    // if (dr !== 0) return dr;
+    // if (cr !== 0) return cr;
+    // return 0.0;
+
+    return dr + cr;
   };
 
   const headingsLedgerReports = [
@@ -208,8 +210,8 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
         // 'TXN No.': obj?.transNo,
         // 'Account No.': obj?.accountNo,
         Particular: obj?.monthName,
-        'Dr. Amount': obj?.totalDrAmount,
-        'Cr. Amount': obj?.totalCrAmount,
+        'Dr. Amount': amountFormatter(Math.abs(obj?.totalDrAmount)),
+        'Cr. Amount': amountFormatter(Math.abs(obj?.totalCrAmount)),
         'Current Balance': `${currentAmount} ${currentType}`,
         // '': currentType,
         'Cumulative Balance': `${amount} ${transactionType}`

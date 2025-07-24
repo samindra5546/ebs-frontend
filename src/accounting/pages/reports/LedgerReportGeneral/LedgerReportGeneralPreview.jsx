@@ -274,7 +274,18 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     {
       label: 'Narration',
       className: 'w-auto',
-      key: 'narration'
+      key: 'narration',
+      render: (value) => {
+        return (
+          <>
+            {value?.length > 30 ? (
+              <div title={value}>{value?.substring(0, 30) + '. . .'}</div>
+            ) : (
+              value
+            )}
+          </>
+        );
+      }
     }
   ];
 
