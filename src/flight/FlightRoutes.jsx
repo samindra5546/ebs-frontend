@@ -57,7 +57,9 @@ const PendingManualRefund = lazy(
 const RefundApprovalQueue = lazy(
   () => import('./pages/RefundApprovalQueue.jsx')
 );
-const IssueReissueReport = lazy(() => import('./pages/IssueReissueReport.jsx'));
+const IssueReissueReport = lazy(
+  () => import('./pages/IssueReissueFlatReport.jsx')
+);
 const TicketRefundReport = lazy(() => import('./pages/TicketRefundReport.jsx'));
 const PaymentReversalReport = lazy(
   () => import('./pages/PaymentReversalReport.jsx')
