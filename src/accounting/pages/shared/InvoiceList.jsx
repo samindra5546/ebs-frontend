@@ -57,6 +57,7 @@ import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler'
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import TransactionReportFilterV1 from '../../components/reports/TransactionFilter/TransactionReportFilterV1';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -403,11 +404,21 @@ export default function InvoiceList() {
 
   useEffect(() => {
     if (!isInitialized.current && voucherIdList?.length > 0) {
-      const initialReqURL = `${baseURL}?fromDate=${getLastWeekDate()}&toDate=${getCurrentDate()}`;
-      setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
+      const initialReqURL = `${baseURL}`;
+      setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
       isInitialized.current = true;
     }
   }, [voucherIdList]);
+
+  useEffect(() => {
+    if (key === postedTab) {
+      const initialReqURL = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
+      setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
+    } else {
+      const initialReqURL = `${baseURL}`;
+      setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
+    }
+  }, [key]);
 
   // const { data: { data: usersData = [] } = {} } = useQuery([
   //   '/api/User/DropdownForUsers'
@@ -826,7 +837,11 @@ export default function InvoiceList() {
               //   refetch={refetch}
               // />
               <div className="card-body">
-                <TransactionReportFilter setQuery={getSearchValues} />
+                {/* <TransactionReportFilter setQuery={getSearchValues} /> */}
+                <TransactionReportFilterV1
+                  currentTab={key}
+                  getSearchValues={getSearchValues}
+                />
               </div>
             )}
 
