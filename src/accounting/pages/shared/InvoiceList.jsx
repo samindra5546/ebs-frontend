@@ -830,7 +830,9 @@ export default function InvoiceList() {
               {hasViewPermission ? (
                 <div>
                   {/* {hasPostingPermission && ( */}
-                  <div className="position-relative d-flex justify-content-end gap-3">
+                  <div
+                    className="position-relative d-flex justify-content-end"
+                    style={{ gap: '10rem' }}>
                     {key === unPostedTab && hasBulkDeletePermission && (
                       <Button
                         disabled={!isUserAllowedToDelete()}

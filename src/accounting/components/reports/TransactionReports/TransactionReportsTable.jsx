@@ -47,8 +47,10 @@ const TransactionReportsTable = ({
       },
       {
         header: 'Particular',
-        accessorKey: 'particular',
-        enableSorting: true
+        accessorKey: 'accName',
+        enableSorting: true,
+        cell: ({ getValue, row }) =>
+          `${getValue()} (${row?.original?.accountNo})`
       },
       // {
       //   header: 'Narration',

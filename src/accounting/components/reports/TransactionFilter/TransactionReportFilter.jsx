@@ -82,7 +82,8 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   }, [voucherTypesData, voucherTypeDropDown]);
 
   const initialValues = {
-    fromDate: getLastWeekDate(),
+    // fromDate: getLastWeekDate(),
+    fromDate: getCurrentDate(),
     toDate: getCurrentDate(),
     isPosted: null,
     postingStatus: null,
