@@ -146,7 +146,7 @@ const CommonTable = ({
           <TableLoaderSkeleton rowCount={10} />
         ) : (
           <tbody>
-            {filteredData === 0 ? (
+            {filteredData === 0 || filteredData?.length === 0 ? (
               <TableNoDataFound colSpan={headings?.length + 2} />
             ) : (
               <>
