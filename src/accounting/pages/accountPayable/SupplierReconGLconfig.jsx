@@ -339,15 +339,6 @@ const SupplierReconGLconfig = () => {
       type: 'text',
       disabled: true
     },
-    {
-      label: 'Indicator',
-      name: 'indicatorId',
-      type: 'dropdown',
-      placeholder: 'Select One',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: SPGLdataList
-    }
   ];
 
   const handleSelection = (data) => {
