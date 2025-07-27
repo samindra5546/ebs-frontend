@@ -106,16 +106,6 @@ const Supplier = () => {
 
   const SPGLdataList = SPGLdata?.data.map(item=> ({label: item.name, value: item.id}));
 
-  const initialIndicatorIds = SPGLdataList?.reduce((acc, item, index) => {
-    if (item?.value) {
-      acc[`true-${index}`] = { id: item?.id, value: item?.value };
-      return acc;
-    }
-
-    acc[`false-${index}`] = { id: item?.id, value: item?.value };
-    return acc;
-  }, {});
-
   const initialValues = {
     groupId: '',
     name: '',
