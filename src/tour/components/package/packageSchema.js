@@ -490,7 +490,7 @@ const stepFourSchema = ({ defaultMarkup, isDefaultMarkupInPercentage }) =>
       currentMarkUp: yup
         .number()
         .transform((val, orig) => (orig === '' ? undefined : val))
-        .min(0.0, 'Current Markup must be greater than 0')
+        .min(0.01, 'Current Markup must be greater than 0')
         .max(
           configs.MAX_INPUT_DIGIT,
           `Current markup cannot be more than ${configs.MAX_INPUT_DIGIT}`
