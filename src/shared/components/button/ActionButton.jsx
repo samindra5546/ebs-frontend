@@ -91,6 +91,11 @@ const ACTION_BTN_INIT_DATA = {
     label: 'Follow Up',
     iconClass: 'fas fa-calendar-check',
     btnClass: 'btn-secondary'
+  },
+  'update-merchant-reference': {
+    label: 'Update Merchant Reference',
+    iconClass: 'far fa-money-bill-alt',
+    btnClass: 'btn-primary'
   }
 };
 
@@ -138,9 +143,8 @@ const ActionButton = ({
         }>
         <button
           disabled={disabled}
-          className={`btn  shadow btn-xs sharp me-1 ${
-            btnClass || data?.btnClass
-          }`}>
+          className={`btn  shadow btn-xs sharp me-1 ${btnClass || data?.btnClass
+            }`}>
           <i className={iconClass || data?.iconClass}></i>
         </button>
       </OverlayTrigger>
