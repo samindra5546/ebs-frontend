@@ -531,12 +531,17 @@ export default function InvoiceList() {
       setVoucherDetails(
         response?.data?.data?.moduleWiseTransactionDetails?.map((item) => ({
           ...item,
-          accNo:
-            item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo],
-          accName:
-            item[
-              accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName
-            ],
+          indicator: `${
+            item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName]
+          } (${item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo]})`,
+
+          accNo: item?.chartOfAccountNo,
+          // item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo],
+          accName: item?.chartofAccountName,
+          // item[
+          //   accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName
+          // ],
+
           drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
           crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
         }))
@@ -830,7 +835,7 @@ export default function InvoiceList() {
               {hasViewPermission ? (
                 <div>
                   {/* {hasPostingPermission && ( */}
-                  <div className="position-relative d-flex justify-content-between">
+                  <div className="position-relative d-flex justify-content-between mb-3">
                     {key === unPostedTab && hasBulkDeletePermission && (
                       <Button
                         disabled={!isUserAllowedToDelete()}
