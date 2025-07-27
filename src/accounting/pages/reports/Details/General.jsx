@@ -42,12 +42,15 @@ const General = ({ show, handleClose, id }) => {
 
   const voucherDetails = sortedTransactionTableData?.map((details) => ({
     ...details,
-    accNo:
-      details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo],
-    accName:
-      details[
-        accountNameNumberMapOnView?.get(details?.postingKeyType)?.accName
-      ],
+    indicator: `${
+      details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accName]
+    } (${details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo]})`,
+    accNo: details?.chartOfAccountNo,
+    // details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo],
+    accName: details?.chartofAccountName,
+    // details[
+    //   accountNameNumberMapOnView?.get(details?.postingKeyType)?.accName
+    // ],
     drAmount: details?.drCrAmount > 0 ? details?.drCrAmount : 0,
     crAmount: details?.drCrAmount < 0 ? Math.abs(details?.drCrAmount) : 0
   }));

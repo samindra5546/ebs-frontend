@@ -49,13 +49,15 @@ const PageTitle = ({
                 </li>
               ))}
           </ol>
-          <div>
+          <div
+            className="d-flex align-items-center text-primary"
+            style={{ gap: '8px', fontSize: '20px', cursor: 'pointer' }}
+            onClick={handleNavigateBack}>
             {(!!isBack || !!isBackCallback) && (
-              <IoMdArrowRoundBack
-                className="text-primary cursor-pointer"
-                style={{ fontSize: '26px', cursor: 'pointer' }}
-                onClick={handleNavigateBack}
-              />
+              <>
+                <IoMdArrowRoundBack style={{ fontSize: '26px' }} />
+                <span>Back</span>
+              </>
             )}
           </div>
         </div>

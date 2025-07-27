@@ -36,19 +36,21 @@ const TransactionReportsTable = ({
         cell: ({ row }) => row.index + 1 + size * (page - 1),
         enableSorting: false
       },
-      // {
-      //   header: 'Document Number',
-      //   accessorKey: 'documentNumber',
-      //   enableSorting: true
-      // },
+      {
+        header: 'Document Number',
+        accessorKey: 'documentNumber',
+        enableSorting: true
+      },
       {
         header: 'Document Type',
         accessorKey: 'voucherCategoryName'
       },
       {
         header: 'Particular',
-        accessorKey: 'particular',
-        enableSorting: true
+        accessorKey: 'accName',
+        enableSorting: true,
+        cell: ({ getValue, row }) =>
+          `${getValue()} (${row?.original?.accountNo})`
       },
       // {
       //   header: 'Narration',
@@ -296,7 +298,7 @@ const TransactionReportsTable = ({
             }}>
             <td
               className="text-end fw-bold"
-              colSpan="8"
+              colSpan="9"
               style={{ background: '#d9d9d9' }}>
               Sub Total :
             </td>
@@ -320,7 +322,7 @@ const TransactionReportsTable = ({
             }}>
             <td
               className="text-end fs-5 fw-bold"
-              colSpan="8"
+              colSpan="9"
               style={{ background: '#d9d9d9' }}>
               Grand Total :
             </td>

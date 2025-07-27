@@ -66,7 +66,8 @@ const transactionPDFMaker = ({
       border: [false, false, false, false]
     },
     {
-      text: 'SPGL',
+      text: 'S / C / B',
+      // text: 'SPGL',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -245,7 +246,7 @@ const transactionPDFMaker = ({
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: [20, '*', 60, '*', 20, 65, 65, '*'],
+            widths: [20, 80, 60, 80, 100, 65, 65, '*'],
             body: tableBody
           },
           layout: {
