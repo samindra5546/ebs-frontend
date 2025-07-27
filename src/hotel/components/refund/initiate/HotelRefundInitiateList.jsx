@@ -511,6 +511,7 @@ const HotelRefundInitiateList = () => {
         columns={columnData}
         data={bookingData || []}
         title="Refund Initiate List"
+        hasAuditInfo
       />
 
       {!!selectedBookingId && (

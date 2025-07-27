@@ -1,5 +1,5 @@
 import { createColumnHelper } from '@tanstack/react-table';
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { OverlayTrigger, Tab, Tabs, Tooltip } from 'react-bootstrap';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -227,8 +227,8 @@ const BookedPackageListComponent = () => {
     return bookedPackageDeclineLoading ? (
       <Loader roleDeleteLoading />
     ) : Object.keys(actionableStatusMapping)?.includes(
-        row.original?.bookingStatus
-      ) ? (
+      row.original?.bookingStatus
+    ) ? (
       <>
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
@@ -410,9 +410,9 @@ const BookedPackageListComponent = () => {
             <span>
               {row.original.packageMode === 'NIGHT_STAY' &&
                 row.original.noOfNights +
-                  ' nights, ' +
-                  row.original.noOfDays +
-                  ' days'}
+                ' nights, ' +
+                row.original.noOfDays +
+                ' days'}
             </span>
           </div>
         );
@@ -636,6 +636,7 @@ const BookedPackageListComponent = () => {
           title="Booked Package List"
           isPrimarySearch
           setIsDateSelected={setIsDateSelected}
+          hasAuditInfo
         />
       </div>
 
