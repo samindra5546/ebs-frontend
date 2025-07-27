@@ -228,7 +228,11 @@ export default function InvoiceList() {
       render: (value) => formatDatewithMonth(value)
     },
     { label: 'Reference No', key: 'referenceCode' },
-
+    {
+      label: 'Particular',
+      key: 'accName',
+      render: (value, row) => `${value} (${row?.accountNo})`
+    },
     {
       label: 'Amount',
       key: 'total',
@@ -299,8 +303,12 @@ export default function InvoiceList() {
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
     },
+    {
+      label: 'Particular',
+      key: 'accName',
+      render: (value, row) => `${value} (${row?.accountNo})`
+    },
     { label: 'Reference No', key: 'referenceCode' },
-
     {
       label: 'Amount',
       className: 'w-25',

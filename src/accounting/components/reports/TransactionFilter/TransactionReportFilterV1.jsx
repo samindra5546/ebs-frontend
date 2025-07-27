@@ -75,14 +75,14 @@ function TransactionReportFilterV1({
       //   dataValue: 'id',
       options: voucherTypeDropDown
     },
-    {
-      type: 'searchableDropdown',
-      name: 'postingStatus',
-      label: 'Posting Status',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: isPostedOptions
-    },
+    // {
+    //   type: 'searchableDropdown',
+    //   name: 'postingStatus',
+    //   label: 'Posting Status',
+    //   dataLabel: 'name',
+    //   dataValue: 'id',
+    //   options: isPostedOptions
+    // },
     {
       type: 'searchableDropdown',
       name: 'userId',
