@@ -119,7 +119,7 @@ const InvoiceCommonDetails = ({
               Account Name
             </th>
             <th scope="col" className="fs-6 fw-normal py-1">
-              SPGL
+              S / C / B
             </th>
             <th scope="col" className="fs-6 fw-normal py-1 text-end">
               Dr. Amount
@@ -145,27 +145,44 @@ const InvoiceCommonDetails = ({
                       <td>{index + 1}</td>
                       <td className="">{item?.postingKeyName ?? ''}</td>
                       <td className="">
-                        {getAccountNameNumberByPostingKey({
+                        {/* {getAccountNameNumberByPostingKey({
                           currentPostingKeyType: postingKeyTypesMap?.get(
                             item?.postingKeyType
                           ),
                           transaction: item,
                           type: 'number'
-                        })}
+                        })} */}
+                        {item?.chartOfAccountNo ?? ''}
                       </td>
 
                       <td className="">
-                        {getAccountNameNumberByPostingKey({
+                        {/* {getAccountNameNumberByPostingKey({
                           currentPostingKeyType: postingKeyTypesMap?.get(
                             item?.postingKeyType
                           ),
                           transaction: item,
                           type: 'name'
-                        })}
+                        })} */}
+                        {item?.chartofAccountName ?? ''}
                       </td>
 
                       <td className="">
-                        {item?.indicator ? `${item?.indicator}` : ''}
+                        {/* {item?.indicator ? `${item?.indicator}` : ''} */}
+                        {item?.postingKeyType === 4
+                          ? ''
+                          : `${getAccountNameNumberByPostingKey({
+                              currentPostingKeyType: postingKeyTypesMap?.get(
+                                item?.postingKeyType
+                              ),
+                              transaction: item,
+                              type: 'name'
+                            })} (${getAccountNameNumberByPostingKey({
+                              currentPostingKeyType: postingKeyTypesMap?.get(
+                                item?.postingKeyType
+                              ),
+                              transaction: item,
+                              type: 'number'
+                            })})`}
                       </td>
 
                       <td

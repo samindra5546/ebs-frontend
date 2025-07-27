@@ -29,7 +29,10 @@ import usePost from '../../hooks/use-post.hook';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { isEmptyObject } from '../../utils/commonFunc';
 import { parseToIntOrNull } from '../../utils/other-text';
-import { postingKeyTypes } from '../../utils/constants';
+import {
+  accountNameNumberMapOnView,
+  postingKeyTypes
+} from '../../utils/constants';
 // import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import InvoiceCommonDetails from '../../components/invoice/InvoiceCommonDetails';
 import transactionPDFMaker from '../../components/pdf/transactionPDFMaker';
@@ -859,7 +862,15 @@ const VoucherTypeParticularMapCreate = () => {
 
   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
     ...initialInvoiceProps,
-    voucherDetails: mappedCModuleWiseTransactionDetails,
+    voucherDetails:
+      mappedCModuleWiseTransactionDetails?.map((item) => ({
+        ...item,
+        accName: item?.chartofAccountName,
+        accNo: item?.chartOfAccountNo,
+        indicator: `${
+          item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName]
+        } (${item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo]})`
+      })) || [],
     genParticular: previewNarration || initialInvoiceProps.genParticularValue,
     postingBy: initialInvoiceProps.postingUser,
     voucherCategory: initialInvoiceProps.voucherCategoryName

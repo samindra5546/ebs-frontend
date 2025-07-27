@@ -134,7 +134,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
   const headingsLedgerReports = [
     {
-      label: 'Particular',
+      label: 'Document Date',
       className: 'w-auto',
       key: 'monthName'
     },
@@ -209,7 +209,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
         // 'Clearing Date': dateFormatter(obj?.valueDate),
         // 'TXN No.': obj?.transNo,
         // 'Account No.': obj?.accountNo,
-        Particular: obj?.monthName,
+        'Document Date': obj?.monthName,
         'Dr. Amount': amountFormatter(Math.abs(obj?.totalDrAmount)),
         'Cr. Amount': amountFormatter(Math.abs(obj?.totalCrAmount)),
         'Current Balance': `${currentAmount} ${currentType}`,
@@ -224,7 +224,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       formatTransaction(0, totalDr + totalCr);
 
     const grandTotal = {
-      Particular: 'Total',
+      'Document Date': 'Total',
       'Dr. Amount': amountFormatter(totalDr),
       'Cr. Amount': amountFormatter(Math.abs(totalCr)),
       'Current Balance': `${currentTotAmt} ${currentTotType}`
@@ -274,7 +274,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     //   border: [false, false, false, false]
     // },
     {
-      text: 'Particular',
+      text: 'Document Date',
       bold: true,
       alignment: 'center',
       color: '#fff',
