@@ -235,7 +235,7 @@ const PaymentReversal = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/Reservation/PaymentReversalGetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=8&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onError: ({ response }) => {

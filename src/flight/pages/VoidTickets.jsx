@@ -235,7 +235,7 @@ const VoidTickets = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/VoidTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=7&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onError: ({ response }) => {
