@@ -90,6 +90,17 @@ export const ViewBookingCycleAction = ({ onCLick, label, disabled }) => {
   );
 };
 
+export const UpdateMerchantReferenceAction = ({ onClick, label, disabled = false }) => {
+  return (
+    <ActionButton
+      type="update-merchant-reference"
+      label={label}
+      onCLick={onClick}
+      disabled={disabled}
+    />
+  );
+}
+
 export const FetchAction = ({ onCLick, label, disabled }) => {
   return (
     <ActionButton
