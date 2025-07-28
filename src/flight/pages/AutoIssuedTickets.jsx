@@ -209,7 +209,7 @@ const AutoIssuedTickets = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/AutoIssuedTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=2&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onError: ({ response }) => {

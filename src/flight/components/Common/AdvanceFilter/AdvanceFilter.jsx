@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
@@ -97,7 +96,7 @@ const AdvanceFilter = ({
       }
     },
     {
-      name: 'FilterTypeId',
+      name: 'ReservationFilterTypeId',
       label: 'Ticket Status',
       controller: ReactSelectInputController,
       inputProps: {
@@ -169,7 +168,10 @@ const AdvanceFilter = ({
         isClearable: true,
         options: specialFareTypeDropdown
       },
-      isShow: (location?.pathname === '/ticket-moderation' || location?.pathname === '/all-tickets' ) && show
+      isShow:
+        (location?.pathname === '/ticket-moderation' ||
+          location?.pathname === '/all-tickets') &&
+        show
     }
   ];
 

@@ -40,7 +40,9 @@ const SplitTicket = lazy(() => import('./pages/SplitTicket.jsx'));
 const CancelledBookings = lazy(() => import('./pages/CancelledBookings.jsx'));
 const ChargeManagement = lazy(() => import('./pages/ChargeManagement.jsx'));
 const CodeShareBlock = lazy(() => import('./pages/CodeShareBlock.jsx'));
-const ComboFareConfiguration = lazy(() => import('./pages/ComboFareConfiguration.jsx'));
+const ComboFareConfiguration = lazy(
+  () => import('./pages/ComboFareConfiguration.jsx')
+);
 const EscalatedTickets = lazy(() => import('./pages/EscalatedTickets.jsx'));
 const FailedPayments = lazy(() => import('./pages/FailedPayments.jsx'));
 const ManuallyIssuedTickets = lazy(
@@ -76,7 +78,7 @@ const RefundedTickets = lazy(() => import('./pages/RefundedTickets.jsx'));
 const CancelledTickets = lazy(() => import('./pages/CancelledTickets.jsx'));
 const InvalidTickets = lazy(() => import('./pages/InvalidTickets.jsx'));
 const BusinessClassTickets = lazy(
-  () => import('./pages/BusinessClassTickets.jsx')
+  () => import('./pages/InvalidBusinessTickets.jsx')
 );
 const ReIssuedTickets = lazy(() => import('./pages/ReIssuedTickets.jsx'));
 const AutoIssuedTickets = lazy(() => import('./pages/AutoIssuedTickets.jsx'));
