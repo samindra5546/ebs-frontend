@@ -137,6 +137,9 @@ const InvalidTickets = () => {
       field: 'brandedFare'
     },
     {
+      field: 'comboFare'
+    },
+    {
       field: 'supplierName'
     },
     {

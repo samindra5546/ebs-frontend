@@ -42,6 +42,9 @@ const EscalatedTicketsTable = ({
       field: 'brandedFare'
     },
     {
+      field: 'comboFare'
+    },
+    {
       field: 'supplierPNR',
       headerName: (
         <span>
