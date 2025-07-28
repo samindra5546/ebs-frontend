@@ -36,7 +36,7 @@ const AllTickets = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/AllTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=1&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onError: ({ response }) => {
