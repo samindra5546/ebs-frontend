@@ -36,7 +36,7 @@ const InvalidBusinessTickets = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/InvalidTicket/GetAllBusiness?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=16&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onSuccess: ({ data = {} }) => {

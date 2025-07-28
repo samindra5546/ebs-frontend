@@ -21,6 +21,7 @@ import { notifyError, notifySuccess } from '../../../SharedLayouts/Toaster';
 import EditCustomInvoice from './AllTicketInvoice/EditCustomInvoice';
 import EditReIssuedInvoice from './AllTicketInvoice/EditReIssuedInvoice';
 import EditRefundedInvoice from './AllTicketInvoice/EditRefundedInvoice';
+import AttachmentModal from './Popups/AttcahmentModal';
 import DownloadInvoice from './Popups/DownloadInvoice';
 import InvoicePreview from './Popups/InvoicePreview';
 import SendInvoiceEmail from './Popups/SendInvoiceEmail';
@@ -101,6 +102,9 @@ const InvoiceRegistryTable = ({
   const [invoiceId, setInvoiceId] = useState(null);
   const { parentMenu = '' } = useParams();
   const { pathname } = useLocation();
+  const [attcahmentModalShow, setAttachmentModalShow] = useState(false);
+  const [attachmentUrl, setAttachmentUrl] = useState('');
+  const onHide = () => setAttachmentModalShow(false);
 
   const actionEnabled =
     [
@@ -257,6 +261,25 @@ const InvoiceRegistryTable = ({
       )
     },
     {
+      field: 'attachmentPath',
+      headerName: 'Attachment',
+      renderCell: ({ value }) => {
+        return value ? (
+          <button
+            title="Click to see Attachment"
+            className="d-flex gap-2 align-items-center bg-transparent"
+            onClick={() => {
+              setAttachmentModalShow(true);
+              setAttachmentUrl(value);
+            }}>
+            <u>Click to Show</u>
+          </button>
+        ) : (
+          <span>N/A</span>
+        );
+      }
+    },
+    {
       field: 'actions',
       headerClasses: 'w-5 text-center sticky-col-right',
       bodyClasses: 'sticky-col-right',
@@ -354,6 +377,12 @@ const InvoiceRegistryTable = ({
         columns={columns}
         data={allInvoices}
         tableLoading={allInvoicesLoading}
+      />
+
+      <AttachmentModal
+        modalShow={attcahmentModalShow}
+        onHide={onHide}
+        fileUrl={attachmentUrl}
       />
 
       {/* Preview Invoice  Modal */}

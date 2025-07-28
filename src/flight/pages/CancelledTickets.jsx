@@ -212,7 +212,7 @@ const CancelledTickets = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/CancelledTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=4&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onError: ({ response }) => {
