@@ -54,6 +54,9 @@ const ReIssuedTickets = () => {
       field: 'brandedFare'
     },
     {
+      field: 'comboFare'
+    },
+    {
       field: 'supplierName'
     },
     {
