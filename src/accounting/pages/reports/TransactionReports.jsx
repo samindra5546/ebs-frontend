@@ -34,6 +34,7 @@ import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import { orderTransactionDataWithSorting } from '../ota-integration/VoucherTypeParticularMapCreate';
 import { getFormattedFileName } from '../../utils/commonFunc';
+import TransactionReportFilter_Latest from '../../components/reports/TransactionFilter/TransactionReportFilter_Latest';
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   function totalDrCrAmountInWords(totalDrCrAmount) {
@@ -466,9 +467,9 @@ const TransactionReports = () => {
     setQuery(newQuery);
   };
 
-  const handleSetIsTransactionReportEnabled = (newState) => {
-    setIsTransactionReportEnabled(newState);
-  };
+  // const handleSetIsTransactionReportEnabled = (newState) => {
+  //   setIsTransactionReportEnabled(newState);
+  // };
 
   const { page, size, setPage, setSize, rollbackPageByRecords } =
     useAccUrlPagination();
@@ -535,10 +536,13 @@ const TransactionReports = () => {
                   </span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <TransactionReportFilter
+                  {/* <TransactionReportFilter
                     setQuery={handleSetQuery}
                     isEnabled={handleSetIsTransactionReportEnabled}
-                  />{' '}
+                  />{' '} */}
+                  <TransactionReportFilter_Latest
+                    getSearchValues={handleSetQuery}
+                  />
                 </AccordionBody>
               </AccordionItem>
             </Accordion>
