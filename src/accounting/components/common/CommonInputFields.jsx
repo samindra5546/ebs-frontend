@@ -763,6 +763,7 @@ export const AutoComplete = ({
   options,
   onChange,
   dataLabel,
+  accName = 'accName',
   asyncOptionsUrl,
   dataValue,
   getSelectedValue,
@@ -826,9 +827,8 @@ export const AutoComplete = ({
         const _options = optionList?.map((option) => ({
           label: option[dataLabel] ?? '',
           value: option[dataValue] ?? '',
-          accName: option['accName'] ?? ''
+          accName: option[accName] ?? ''
         }));
-
         // onClick edit account info set to func getSelectedValue
         useMemo(() => {
           if (!onFocus && data?.data?.length === 1 && value) {
