@@ -42,6 +42,9 @@ const PendingManualRefundTable = ({
       field: 'brandedFare'
     },
     {
+      field: 'comboFare'
+    },
+    {
       field: 'supplierName'
     },
     {
