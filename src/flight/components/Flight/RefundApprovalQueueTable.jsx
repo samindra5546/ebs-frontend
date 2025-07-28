@@ -42,6 +42,9 @@ const RefundApprovalQueueTable = ({
       field: 'brandedFare'
     },
     {
+      field: 'comboFare'
+    },
+    {
       field: 'supplierName'
     },
     {
