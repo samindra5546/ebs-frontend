@@ -18,7 +18,7 @@ function TransactionReportFilterV1({
   getSearchValues = () => null
 }) {
   const postedTab = 'postedTab';
-  const { GEN_REP, RESET } = FORM_TEXTS;
+  const { SUBMIT, CLEAR } = FORM_TEXTS;
 
   const { data: { data: voucherTypesData = [] } = {} } = useGET(
     API.DOCUMENT_TYPES_DD
@@ -28,19 +28,6 @@ function TransactionReportFilterV1({
       label: `${item?.name}`,
       value: item?.id
     })) || [];
-
-  const isPostedOptions = [
-    {
-      id: 'true',
-      name: 'Posted Voucher',
-      value: true
-    },
-    {
-      id: 'false',
-      name: 'Unposted Voucher',
-      value: false
-    }
-  ];
 
   const { data: { data: usersData = [] } = {} } = useGET(
     API.GetDropdownForUsers
@@ -75,14 +62,7 @@ function TransactionReportFilterV1({
       //   dataValue: 'id',
       options: voucherTypeDropDown
     },
-    // {
-    //   type: 'searchableDropdown',
-    //   name: 'postingStatus',
-    //   label: 'Posting Status',
-    //   dataLabel: 'name',
-    //   dataValue: 'id',
-    //   options: isPostedOptions
-    // },
+
     {
       type: 'searchableDropdown',
       name: 'userId',
@@ -296,7 +276,7 @@ function TransactionReportFilterV1({
               onClick={handleReset}
               // disabled={!isDirty}
             >
-              {RESET}
+              {CLEAR}
             </button>
 
             <button
@@ -304,7 +284,7 @@ function TransactionReportFilterV1({
               className="btn btn-primary px-3"
               // disabled={!isDirty}
             >
-              {GEN_REP}
+              {SUBMIT}
             </button>
           </div>
         </div>
