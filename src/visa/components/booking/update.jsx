@@ -290,18 +290,18 @@ const VisaBookingUpdate = () => {
 
     const supplier = parseFloat(totalSupplierCost) || 0;
 
-    const total = visaFee + serviceCharge + convenience + courier + other;
-    let netAmount = total;
-
+    // total selling price without convenience fee
+    const total = visaFee + serviceCharge + courier + other;
     setValue('totalSellingPriceWithoutDiscBooking', total);
-    if (discount) {
-      netAmount = total - discount;
-      setValue('netServiceAmountAfterDiscBooking', netAmount);
-      setValue('totalDue', netAmount - (defaultState?.totalPaid ?? 0));
-    } else {
-      setValue('netServiceAmountAfterDiscBooking', netAmount);
-      setValue('totalDue', netAmount - (defaultState?.totalPaid ?? 0));
-    }
+
+    // apply discount first
+    let netAmount = total - discount;
+
+    // add convenience fee after discount
+    netAmount = netAmount + convenience;
+
+    setValue('netServiceAmountAfterDiscBooking', netAmount);
+    setValue('totalDue', netAmount - (defaultState?.totalPaid ?? 0));
     setValue('grossMargin', netAmount - supplier);
     trigger('grossMargin');
   };
@@ -669,13 +669,6 @@ const VisaBookingUpdate = () => {
                           placeholder="__"
                           isRequired
                         />
-                        <CustomAmountInput
-                          control={control}
-                          name="convinienceFeeBooking"
-                          placeholder="__"
-                          label="Convenience Fee  :"
-                          conditions={{ step: 'any' }}
-                        />
                         {isDeliveryModeCourier && (
                           <CustomAmountInput
                             control={control}
@@ -708,6 +701,13 @@ const VisaBookingUpdate = () => {
                           name="discountInAmount"
                           placeholder="__"
                           label="Discount in Amount  :"
+                          conditions={{ step: 'any' }}
+                        />
+                        <CustomAmountInput
+                          control={control}
+                          name="convinienceFeeBooking"
+                          placeholder="__"
+                          label="Convenience Fee  :"
                           conditions={{ step: 'any' }}
                         />
                         <CustomAmountInput

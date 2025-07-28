@@ -12,6 +12,7 @@ import {
   RefundAction,
   ReTrySalesTransactionAction,
   TableCellLargeText,
+  UpdateMerchantReferenceAction,
   ViewAction,
   ViewBookingCycleAction,
   VoidAction
@@ -55,9 +56,9 @@ import {
   showHotelInvoiceDownloadAction,
   showHotelSalesTransactionAction
 } from '../../../utils';
+import { FollowUpActionComponent } from './FollowUpActionComponent';
 import { HotelBookingDetailsModal } from './HotelBookingDetailsModal';
 import { ReservationModal } from './ReservationModal';
-import { FollowUpActionComponent } from './FollowUpActionComponent';
 
 const ReservationListAdmin = () => {
   const [bookingData, setBookingData] = useState(null);
@@ -68,7 +69,7 @@ const ReservationListAdmin = () => {
   const [selectedBookingId, setSelectedBookingId] = useState(null);
   const [referenceBookingId, setReferenceBookingId] = useState(null);
   const [isShowFollowUpModal, setIsShowFollowUpModal] = useState(null);
-
+  const [updatingMerchantForBookingId, setUpdatingMerchantForBookingId] = useState(null);
   const [singleReservationDetailsForEdit, setSingleReservationDetailsForEdit] =
     useState(null);
 
@@ -152,6 +153,44 @@ const ReservationListAdmin = () => {
     setSelectedBookingId(id);
   };
 
+
+  // Updated Merchant ID mutation with proper state management
+  const { mutate: updateMerchantReferId, isLoading: updatingMerchantLoading } = usePostMutation(
+    `payment/getMerchantReferenceNumber`,
+    {
+      onSuccess: (res) => {
+        const merchantId = res?.data?.data ?? "";
+        if (merchantId && updatingMerchantForBookingId) {
+          // Update the specific booking's merchant reference ID in the table data
+          setBookingData((prevData) => {
+            if (!prevData) return [];
+
+            return prevData.map((booking) =>
+              booking.id === updatingMerchantForBookingId
+                ? {
+                  ...booking,
+                  merchantReferenceId: merchantId,
+                  showUpdateMerchantReferenceAction: false
+                }
+                : booking
+            );
+          });
+        }
+        setUpdatingMerchantForBookingId(null);
+      }
+
+    }
+  );
+
+  //Handle MarchantRefernceAction
+  const handleMerchantReferenceAction = (data) => {
+    setUpdatingMerchantForBookingId(data?.id);
+    updateMerchantReferId({
+      paymentOrderId: data?.paymentGatewayTrackingId,
+      trackingId: data?.trackingId
+    });
+  };
+
   const bookingListAction = (row) => {
     const {
       bookingStatus,
@@ -159,7 +198,8 @@ const ReservationListAdmin = () => {
       paymentStatus,
       isAccountingPosted,
       showRefundAction,
-      showVoidAction
+      showVoidAction,
+      showUpdateMerchantReferenceAction
     } = row.original;
 
     const showDownloadAction = showHotelInvoiceDownloadAction({
@@ -232,6 +272,12 @@ const ReservationListAdmin = () => {
         <ViewBookingCycleAction
           onCLick={() => handleBookingIdForLog(row.original.id)}
         />
+        {showUpdateMerchantReferenceAction && (
+          <UpdateMerchantReferenceAction
+            onClick={() => handleMerchantReferenceAction(row.original)}
+            disabled={updatingMerchantLoading && updatingMerchantForBookingId === row.original.id}
+          />
+        )}
       </div>
     );
   };
@@ -577,7 +623,22 @@ const ReservationListAdmin = () => {
         </span>
       ),
       cell: (props) => {
-        return <span>{props.getValue() ?? 'N/A'}</span>;
+        const merchantId = props.getValue();
+        const bookingId = props.row.original.id;
+        const isUpdating = updatingMerchantLoading && updatingMerchantForBookingId === bookingId;
+
+        return (
+          <div className="d-flex align-items-center justify-content-center gap-1">
+            {isUpdating ? (
+              <Spinner
+                animation="border"
+                size="sm"
+                variant="primary"
+                title="Updating merchant reference..."
+              />
+            ) : <span>{merchantId ?? 'N/A'}</span>}
+          </div>
+        );
       }
     },
     {
@@ -641,6 +702,15 @@ const ReservationListAdmin = () => {
         const value = props.getValue();
 
         return <p className="m-0 lh-base">{value ? value : 'N/A'}</p>;
+      }
+    },
+    {
+      key: 'followUpRemarks',
+      header: () => <span>Follow Up Remarks</span>,
+      cell: (props) => {
+        const value = props.getValue();
+
+        return <TableCellLargeText cellValue={value} />;
       }
     },
     {
@@ -829,6 +899,7 @@ const ReservationListAdmin = () => {
       <FollowUpActionComponent
         handleCloseModal={handleCloseFollowUpModal}
         bookingId={isShowFollowUpModal}
+        refetchList={fetchSearchResults}
       />
 
       {!!selectedBookingId && (
