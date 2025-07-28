@@ -34,7 +34,7 @@ const RefundRequestsTable = ({
       field: 'platformType'
     },
     {
-      field: 'requestDate',
+      field: 'refundRequestDate',
       renderCell: ({ value }) => {
         return value ? prettyDateTime(value, true) : 'N/A';
       }
