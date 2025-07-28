@@ -48,6 +48,9 @@ const ReissueRequestsTable = ({
       field: 'brandedFare'
     },
     {
+      field: 'comboFare'
+    },
+    {
       field: 'supplierName'
     },
     {
@@ -131,6 +134,18 @@ const ReissueRequestsTable = ({
     {
       field: 'emiAddOns',
       headerName: 'EMI'
+    },
+    {
+      field: 'flightDelayProtection'
+    },
+    {
+      field: 'flightNotification'
+    },
+    {
+      field: 'weatherNotification'
+    },
+    {
+      field: 'esim'
     },
     {
       field: 'customerStatus',

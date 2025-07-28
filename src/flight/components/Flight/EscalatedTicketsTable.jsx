@@ -42,6 +42,9 @@ const EscalatedTicketsTable = ({
       field: 'brandedFare'
     },
     {
+      field: 'comboFare'
+    },
+    {
       field: 'supplierPNR',
       headerName: (
         <span>
@@ -150,6 +153,18 @@ const EscalatedTicketsTable = ({
     {
       field: 'emiAddOns',
       headerName: 'EMI'
+    },
+    {
+      field: 'flightDelayProtection'
+    },
+    {
+      field: 'flightNotification'
+    },
+    {
+      field: 'weatherNotification'
+    },
+    {
+      field: 'esim'
     },
     {
       field: 'customerStatus',

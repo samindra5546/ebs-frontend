@@ -36,7 +36,7 @@ const AllTickets = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/AllTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=1&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onError: ({ response }) => {
@@ -79,6 +79,9 @@ const AllTickets = () => {
     },
     {
       field: 'brandedFare'
+    },
+    {
+      field: 'comboFare'
     },
     {
       field: 'supplierName'
@@ -174,6 +177,18 @@ const AllTickets = () => {
     {
       field: 'emiAddOns',
       headerName: 'EMI'
+    },
+    {
+      field: 'flightDelayProtection'
+    },
+    {
+      field: 'flightNotification'
+    },
+    {
+      field: 'weatherNotification'
+    },
+    {
+      field: 'esim'
     },
     {
       field: 'customerStatus',

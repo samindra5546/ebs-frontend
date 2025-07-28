@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Fragment, useEffect, useState } from 'react';
 import { AiFillEye } from 'react-icons/ai';
-import { FaMoneyBillAlt } from "react-icons/fa";
+import { FaMoneyBillAlt } from 'react-icons/fa';
 import { Link, useLocation } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -32,11 +32,11 @@ const InvalidTickets = () => {
   const {
     mutate,
     data: { data: allTickets = {} } = {},
-    isLoading: allTicketsLoading,
+    isLoading: allTicketsLoading
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/InvalidTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=15&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onSuccess: ({ data = {} }) => {
@@ -65,13 +65,14 @@ const InvalidTickets = () => {
     }
   });
 
-  const { mutateAsync: bookingSentToFailedAutoTicketMutation } = useFlightUpdate({
-    endpoint: `/api/Booking/RevalidateBookingPaymentStatus/${invalidBookingId}`,
-    idempotencyKey: invalidBookingId,
-    onSuccess: () => {
-      mutate();
-    }
-  });
+  const { mutateAsync: bookingSentToFailedAutoTicketMutation } =
+    useFlightUpdate({
+      endpoint: `/api/Booking/RevalidateBookingPaymentStatus/${invalidBookingId}`,
+      idempotencyKey: invalidBookingId,
+      onSuccess: () => {
+        mutate();
+      }
+    });
 
   const handleBookingCancel = async (id) => {
     if (!id) return;
@@ -135,6 +136,9 @@ const InvalidTickets = () => {
     },
     {
       field: 'brandedFare'
+    },
+    {
+      field: 'comboFare'
     },
     {
       field: 'supplierName'
@@ -222,6 +226,18 @@ const InvalidTickets = () => {
       headerName: 'EMI'
     },
     {
+      field: 'flightDelayProtection'
+    },
+    {
+      field: 'flightNotification'
+    },
+    {
+      field: 'weatherNotification'
+    },
+    {
+      field: 'esim'
+    },
+    {
       field: 'customerStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
@@ -282,7 +298,7 @@ const InvalidTickets = () => {
                 title="Revalidate Payment Status"
                 // disabled={!row?.hasUpdateAction}
                 onClick={() => handleSentToFailedAutoTicket(row?.id)}>
-                <FaMoneyBillAlt/>
+                <FaMoneyBillAlt />
               </button>
             </PermissionWrapper>
           </div>

@@ -67,6 +67,8 @@ const ReIssueInvoiceV2 = ({
       setFormValues({
         remarks: invoiceData?.remarks ?? '',
         passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
+          bookingInvoicePassengerDetailId:
+            passenger.bookingInvoicePassengerDetailId,
           bookingPassengerId: passenger.bookingPassengerId,
           isChecked: passenger?.isChecked ?? false,
           increasedBasePurchasePrice:
@@ -226,9 +228,8 @@ const ReIssueInvoiceV2 = ({
       (passenger, index) => ({
         ...passenger,
         bookingPassengerId: parseFloat(passenger.bookingPassengerId),
-        bookingInvoicePassengerDetailId: parseFloat(
-          passenger.bookingInvoicePassengerDetailId
-        ),
+        bookingInvoicePassengerDetailId:
+          parseFloat(passenger.bookingInvoicePassengerDetailId) || 0,
         increasedBasePurchasePrice: passenger.increasedBasePurchasePrice || 0,
         increasedTaxPurchasePrice: passenger.increasedTaxPurchasePrice || 0,
         exemptAITTax: passenger.exemptAITTax || 0,

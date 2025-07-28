@@ -11,6 +11,7 @@ import CustomTable from '../../Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 
 const GENERIC = 1;
+const PERKS = 4;
 
 const CouponTable = ({
   data,
@@ -155,6 +156,9 @@ const CouponTable = ({
       )
     },
     {
+      field: 'comboFare'
+    },
+    {
       field: 'isActive',
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
@@ -177,6 +181,7 @@ const CouponTable = ({
                 onClick={() => navigate(`/coupon/${row?.id}/phone-number`)}
                 disabled={
                   row?.couponType === GENERIC ||
+                  row?.couponType === PERKS ||
                   (!isPhoneOrMailExist && isOnlyEmail)
                 }>
                 <BsFillTelephonePlusFill />
@@ -190,6 +195,7 @@ const CouponTable = ({
                 onClick={() => navigate(`/coupon/${row?.id}/email`)}
                 disabled={
                   row?.couponType === GENERIC ||
+                  row?.couponType === PERKS ||
                   (!isPhoneOrMailExist && isOnlyPhone)
                 }>
                 <BsEnvelopePlusFill />

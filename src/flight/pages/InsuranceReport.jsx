@@ -1,6 +1,8 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import * as yup from 'yup';
@@ -41,6 +43,10 @@ const InsuranceRequest = () => {
       insuranceType: validateNumber().required('Insurance Type is required')
     })
     .required();
+
+  const { control, handleSubmit, reset } = useForm({
+    resolver: yupResolver(schema)
+  });
 
   const defaultValues = {
     fromDate: moment().format('YYYY-MM-DDT00:00:00').concat('Z'),
@@ -150,12 +156,15 @@ const InsuranceRequest = () => {
 
   return (
     <>
-      <PageTitle activeMenu="Insurance Request" motherMenu="Action Center" />
+      <PageTitle activeMenu="Insurance Report" motherMenu="Action Center" />
 
       <div className="card">
         <div className="card-header d-block">
           <h4 className="card-title">Insurance Report</h4>
           <FilterFormBuilder
+            control={control}
+            handleSubmit={handleSubmit}
+            reset={reset}
             show
             setQueryFilters={setSearchQueryFilter}
             searchFields={searchFields}

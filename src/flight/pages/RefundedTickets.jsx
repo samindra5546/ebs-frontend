@@ -55,6 +55,9 @@ const RefundedTickets = () => {
       field: 'brandedFare'
     },
     {
+      field: 'comboFare'
+    },
+    {
       field: 'supplierName'
     },
     {
@@ -144,6 +147,18 @@ const RefundedTickets = () => {
       headerName: 'EMI'
     },
     {
+      field: 'flightDelayProtection'
+    },
+    {
+      field: 'flightNotification'
+    },
+    {
+      field: 'weatherNotification'
+    },
+    {
+      field: 'esim'
+    },
+    {
       field: 'customerStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
@@ -162,32 +177,6 @@ const RefundedTickets = () => {
     {
       field: 'refundStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
-    },
-    {
-      field: 'paymentMethodName',
-      headerName: 'Payment Method'
-    },
-    {
-      field: 'transactionReferenceNumber',
-      headerName: 'Trasanction Ref. No.'
-    },
-    {
-      field: 'attachmentPath',
-      headerName: 'Attachment',
-      renderCell: ({ value }) => {
-        return value ? (
-          <a
-            href={value}
-            target="_blank"
-            className="d-flex gap-2 align-items-center"
-            rel="noreferrer">
-            View Attachment{' '}
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
-          </a>
-        ) : (
-          <span>N/A</span>
-        );
-      }
     },
     {
       field: 'reissueStatus',
@@ -223,7 +212,7 @@ const RefundedTickets = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/RefundedTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=6&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onError: ({ response }) => {

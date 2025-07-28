@@ -17,7 +17,6 @@ const FareDetails = ({ ticket = {} }) => {
     (a, b) => a?.id - b?.id
   );
 
-  const currBookingId = ticket?.bookingId;
   const linkStyle = {
     textDecoration: 'underline',
     textUnderlineOffset: '2px'
@@ -68,16 +67,16 @@ const FareDetails = ({ ticket = {} }) => {
           </tr>
           <tr className="">
             <td colSpan={6}></td>
-            <td>Coupon Discount (-)</td>
+            <td>Discount (-)</td>
             <td className="text-end">
-              {ticket?.totalCouponAmount?.toLocaleString('en-IN') ?? 0}
+              {ticket?.totalDiscountAmount?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">
             <td colSpan={6}></td>
-            <td>Discount (-)</td>
+            <td>Coupon Discount (-)</td>
             <td className="text-end">
-              {ticket?.totalDiscountAmount?.toLocaleString('en-IN') ?? 0}
+              {ticket?.totalCouponAmount?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">
@@ -89,9 +88,44 @@ const FareDetails = ({ ticket = {} }) => {
           </tr>
           <tr className="">
             <td colSpan={6}></td>
+            <td>Perks Discount (-)</td>
+            <td className="text-end">
+              {ticket?.totalPerkCouponAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
             <td>Travel Insurance</td>
             <td className="text-end">
               {ticket?.totalInsuranceAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
+            <td>Smart Delay</td>
+            <td className="text-end">
+              {ticket?.totalFlightDelayAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
+            <td>Travel eSIM</td>
+            <td className="text-end">
+              {ticket?.totalEsimAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
+            <td>Flight Alerts</td>
+            <td className="text-end">
+              {ticket?.totalFlightNotifyAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
+          </tr>
+          <tr className="">
+            <td colSpan={6}></td>
+            <td>Weather Updates</td>
+            <td className="text-end">
+              {ticket?.totalWeatherUpdateAmount?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">

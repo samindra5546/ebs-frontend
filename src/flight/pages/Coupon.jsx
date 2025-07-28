@@ -30,6 +30,7 @@ import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const GENERIC = 1;
 const SPECIAL = 2;
+const PERKS = 4;
 
 const ALL_USERS = 1;
 
@@ -54,6 +55,9 @@ const Coupon = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
+      },
+      onError: (response) => {
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -79,8 +83,8 @@ const Coupon = () => {
     '/api/CommonDropdown/DropdownForPaymentMethods'
   ]);
 
-  //.........getting fligh types  data.........//
-  const { data: { data: flighTypes = [] } = {} } = useQuery([
+  //.........getting flight types  data.........//
+  const { data: { data: flightTypes = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFlightTypes'
   ]);
 
@@ -116,8 +120,6 @@ const Coupon = () => {
     '/api/LoyaltyCategory/DropdownForLoyaltyCategory'
   ]);
 
-  let flighTypesId = flighTypes?.map((item = {}) => item?.id);
-
   //coupon create validation schema
   const couponSchema = yup.object().shape({
     code: yup
@@ -129,7 +131,10 @@ const Coupon = () => {
       .when('couponType', {
         is: SPECIAL,
         then: (schema) =>
-          schema.matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric')
+          schema.matches(
+            /^[a-zA-Z0-9]*$/,
+            'Coupon Code must be alphanumeric for Special Coupon'
+          )
       }),
     promotionTitle: yup
       .string()
@@ -223,11 +228,7 @@ const Coupon = () => {
       .trim()
       .required('Description is required')
       .max(500, 'Description should be less than 500 characters'),
-    flightType: yup
-      .number()
-      .typeError('Must be a number type')
-      .required('The field cannot be left blank.')
-      .oneOf(flighTypesId ?? [], 'Must choose one option'),
+    flightType: yup.number().nullable().notRequired(),
     maximumDiscountAmount: yup
       .string()
       .trim()
@@ -245,33 +246,43 @@ const Coupon = () => {
     minimumSalesAmount: yup
       .number()
       .typeError('The field cannot be left blank.')
+      .transform((v, o) => (o === '' ? undefined : v))
       .required('The field cannot be left blank.')
-      .min(0, 'Minimum Base Price must be greater than or equal to Zero(0).'),
+      .min(1, 'Minimum Base Price must be greater Zero(0).'),
     couponPaymentMethods: yup
       .array()
-      .of(
-        yup.object().shape({
-          paymentMethodId: validateNumber().required(
-            'Must select a payment method'
-          ),
-          isBank: yup
-            .bool()
-            .transform((_, o) => Boolean(o))
-            .notRequired(),
-          couponBankBinInfos: yup
-            .array()
-            .when('isBank', ([isBank], schema) => {
-              return isBank
-                ? schema.min(1, ' Please select at least one bin to proceed')
-                : schema.notRequired();
+      .when('couponType', {
+        is: (couponType) => couponType === GENERIC,
+        then: (schema) =>
+          schema.of(
+            yup.object().shape({
+              paymentMethodId: validateNumber().required(
+                'Must select a payment method'
+              ),
+              isBank: yup
+                .bool()
+                .transform((_, o) => Boolean(o))
+                .notRequired(),
+              couponBankBinInfos: yup
+                .array()
+                .when('isBank', ([isBank], schema) => {
+                  return isBank
+                    ? schema.min(
+                        1,
+                        ' Please select at least one bin to proceed'
+                      )
+                    : schema.notRequired();
+                })
+                .of(
+                  yup.object().shape({
+                    id: validateNumber()
+                  })
+                )
             })
-            .of(
-              yup.object().shape({
-                id: validateNumber()
-              })
-            )
-        })
-      )
+          ),
+        otherwise: (schema) => schema.notRequired()
+      })
+
       .test(
         'noDuplicatePaymentMethods',
         'Cannot add duplicate payment methods',
@@ -280,15 +291,6 @@ const Coupon = () => {
           return paymentMethodIds.length === new Set(paymentMethodIds).size;
         }
       ),
-    // .test(
-    //   'defaultRequired',
-    //   'At least one method should match the Default Payment Method',
-    //   (value, schema) => {
-    //     return value?.some(
-    //       (e) => e?.paymentMethodId === schema?.parent?.defaultPaymentMethodId
-    //     );
-    //   }
-    // ),
     resourcePath: yup
       .string()
       .max(2000, 'Blog Resource Path should be less than 2000 characters')
@@ -304,7 +306,19 @@ const Coupon = () => {
     totalUsageLimit: validateNumber()
       .notRequired()
       .max(1000000, 'Maximum length not more than 1000000')
-      .integer('Total Usage Limit should be an integer')
+      .integer('Total Usage Limit should be an integer'),
+    couponMobileOperators: yup.array().when('couponType', {
+      is: (couponType) => couponType === PERKS,
+      then: (schema) =>
+        schema
+          .of(
+            yup.object().shape({
+              id: validateNumber().required('Mobile Operator is required')
+            })
+          )
+          .min(1, 'Mobile Operator is required'),
+      otherwise: (schema) => schema.notRequired()
+    })
   });
 
   const couponSchemaWithDate = validAndActivationValidationSchemaInject(
@@ -336,11 +350,13 @@ const Coupon = () => {
     isDynamicConfigurationEnabled: false,
     isPushNotificationSent: false,
     isActive: true,
+    isAllowWithCoupon: false,
+    isForComboFare: false,
     description: '',
     couponPlatforms: [],
     couponOtherPlatforms: [],
     couponMobileOperators: [],
-    couponPaymentMethods: [{}] // Assuming at least one default empty object
+    couponPaymentMethods: [{}]
   };
 
   // coupon submit form
@@ -365,8 +381,20 @@ const Coupon = () => {
   }, [watch('couponType')]);
 
   useEffect(() => {
+    const couponType = watch('couponType');
+    if (couponType !== 2) {
+      setValue('isAllowWithCoupon', false);
+    }
+  }, [watch('couponType')]);
+
+  useEffect(() => {
     trigger('discountValue');
   }, [watch('maximumDiscountAmount'), watch('minimumSalesAmount')]);
+
+  useEffect(() => {
+    watch('couponType') && trigger('couponMobileOperators');
+    watch('couponType') && trigger('couponPaymentMethods');
+  }, [watch('couponType')]);
 
   useEffect(() => {
     if (watch('discountType')) {
@@ -392,7 +420,9 @@ const Coupon = () => {
       ...data,
       discountRate: watch('isDynamicConfigurationEnabled')
         ? 0
-        : data?.discountRate
+        : data?.discountRate,
+      couponPaymentMethods:
+        watch('couponType') === GENERIC ? data?.couponPaymentMethods : []
     };
 
     if (!couponId) {
@@ -432,6 +462,14 @@ const Coupon = () => {
       setValue('couponOtherPlatforms', []);
       setValue('couponMobileOperators', []);
     }
+    if (watch('couponType') === PERKS) {
+      setValue('targetedUser', ALL_USERS);
+      setValue('couponSpenderCategories', []);
+      setValue('couponLoyaltyCategories', []);
+      setValue('perUserUsageLimit', null);
+      setValue('totalUsageLimit', null);
+      setValue('couponPlatforms', []);
+    }
   }, [watch('couponType')]);
 
   const formInputs = [
@@ -458,7 +496,8 @@ const Coupon = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: targetedUsers,
-        readOnly: watch('couponType') === GENERIC
+        readOnly:
+          watch('couponType') === GENERIC || watch('couponType') === PERKS
       }
     },
     {
@@ -468,7 +507,8 @@ const Coupon = () => {
       inputProps: {
         isMulti: true,
         options: spenderCategories,
-        readOnly: watch('couponType') === GENERIC
+        readOnly:
+          watch('couponType') === GENERIC || watch('couponType') === PERKS
       }
     },
     {
@@ -478,16 +518,16 @@ const Coupon = () => {
       inputProps: {
         isMulti: true,
         options: loyaltyCategories,
-        readOnly: watch('couponType') === GENERIC
+        readOnly:
+          watch('couponType') === GENERIC || watch('couponType') === PERKS
       }
     },
     {
       name: 'flightType',
-      required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: flighTypes,
-        readOnly: !!couponId
+        isClearable: true,
+        options: flightTypes
       }
     },
     {
@@ -526,7 +566,7 @@ const Coupon = () => {
     {
       name: 'minimumSalesAmount',
       label: 'Min Base Price',
-      required: true,
+      required: !(watch('couponType') === PERKS),
       inputProps: {
         type: 'number',
         placeholder: 'Enter Minimum Base Price'
@@ -594,18 +634,24 @@ const Coupon = () => {
     },
     {
       name: 'perUserUsageLimit',
-      inputProps: { type: 'number' }
+      inputProps: { type: 'number', readOnly: watch('couponType') === PERKS }
     },
     {
       name: 'totalUsageLimit',
-      inputProps: { type: 'number' }
+      inputProps: { type: 'number', readOnly: watch('couponType') === PERKS }
     },
     {
       name: 'resourcePath',
-      label: 'Blog Resource Path'
+      label: 'Blog Resource Path',
+      inputProps: {
+        readOnly: watch('couponType') === PERKS
+      }
     },
     {
-      name: 'externalLink'
+      name: 'externalLink',
+      inputProps: {
+        readOnly: watch('couponType') === PERKS
+      }
     },
     {
       name: 'isDynamicConfigurationEnabled',
@@ -635,11 +681,31 @@ const Coupon = () => {
       }
     },
     {
+      name: 'isAllowWithCoupon',
+      label: 'Offer Allow',
+      controller: SwitchInputController,
+      inputProps: {
+        readOnly: watch('couponType') !== SPECIAL,
+        activeText: 'Yes',
+        inactiveText: 'No'
+      }
+    },
+    {
+      name: 'isForComboFare',
+      label: 'Combo Fare',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Enable',
+        inactiveText: 'Disable'
+      }
+    },
+    {
       name: 'couponPlatforms',
       controller: ReactSelectInputController,
       inputProps: {
         isMulti: true,
-        options: platformTypes
+        options: platformTypes,
+        readOnly: watch('couponType') === PERKS
       }
     },
     {
@@ -656,6 +722,7 @@ const Coupon = () => {
     {
       name: 'couponMobileOperators',
       label: 'Mobile Operators',
+      required: watch('couponType') === PERKS,
       controller: ReactSelectInputController,
       inputProps: {
         isMulti: true,
@@ -721,6 +788,8 @@ const Coupon = () => {
       isDynamicConfigurationEnabled: data?.isDynamicConfigurationEnabled,
       isPushNotificationSent: data?.isPushNotificationSent,
       isActive: data?.isActive,
+      isAllowWithCoupon: data?.isAllowWithCoupon,
+      isForComboFare: data?.isForComboFare,
       description: data?.description,
       couponPlatforms: data?.couponPlatforms,
       couponOtherPlatforms: data?.couponOtherPlatforms,
@@ -776,6 +845,7 @@ const Coupon = () => {
                           paymentMethodTypeData={paymentMethodOptions}
                           paymentMethodBankBinInfo={paymentMethodBankInfo}
                           setValue={setValue}
+                          couponType={watch('couponType')}
                         />
                         {!!errors?.couponPaymentMethods?.root && (
                           <p className="text-danger mb-4 mx-2">
