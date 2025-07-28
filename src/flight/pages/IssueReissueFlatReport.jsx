@@ -436,7 +436,7 @@ function IssueReissueFlatReport() {
                                   <td>
                                     {ticket?.isBrandedFare ? 'Yes' : 'No'}
                                   </td>
-                                  <td>{ticket?.isComoboFare ? 'Yes' : 'No'}</td>
+                                  <td>{ticket?.isComboFare ? 'Yes' : 'No'}</td>
                                   <td>{ticket?.platformType}</td>
                                   <td>{ticket?.supplierName}</td>
                                   <td>{ticket?.supplierType}</td>
