@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import Swal from 'sweetalert2';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
@@ -13,6 +14,8 @@ import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTable
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import flightAPI from '../helpers/flightAPI';
+import { defaultConfirmation } from '../helpers/swalConfirmations';
+import useFlightCreate from '../hooks/useFlightCreate';
 
 const AncillaryRequest = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -22,6 +25,7 @@ const AncillaryRequest = () => {
   const { control, handleSubmit, reset, watch, setValue } = useForm();
 
   const serviceTypeId = watch('ancillaryService');
+  const [ancillaryRequestId, setAncillaryRequestId] = useState(null);
 
   //.........getting Transaction Posting Status Data.........//
   const { data: { data: transactionPostingStatusData = [] } = {} } = useQuery([
@@ -171,6 +175,24 @@ const AncillaryRequest = () => {
           </div>
         );
       }
+    },
+    {
+      field: 'actions',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => (
+        <div className="d-flex gap-1 justify-content-center">
+          <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+            <button
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              title="Retry request"
+              disabled={row?.isSuccess}
+              onClick={() => ancillaryRequestRetryHandler(row?.id)}>
+              <i className="fa-solid fa-rotate-right"></i>
+            </button>
+          </PermissionWrapper>
+        </div>
+      )
     }
   ];
 
@@ -197,6 +219,38 @@ const AncillaryRequest = () => {
   useEffect(() => {
     mutate();
   }, [searchQueryFilters, page, size]);
+
+  const { mutate: ancillaryRequestRetryMutate } = useFlightCreate({
+    endpoint: `/api/AncillaryRequest/Retry/${ancillaryRequestId}`,
+    idempotencyKey: ancillaryRequestId,
+    onSuccess: () => {
+      Swal.fire({
+        title: 'Successful!',
+        text: 'This ancillary request has been submitteAncillaryRequest/Retryd.',
+        icon: 'success'
+      });
+    },
+    onSettled: () => {
+      setAncillaryRequestId(null);
+      mutate();
+    }
+  });
+
+  const ancillaryRequestRetryHandler = (requestId) => {
+    if (requestId) {
+      setAncillaryRequestId(requestId);
+      defaultConfirmation(
+        'Do you want to retry this request',
+        'Yes, retry!'
+      ).then((result) => {
+        if (result.isConfirmed) {
+          ancillaryRequestRetryMutate();
+        } else {
+          setAncillaryRequestId(null);
+        }
+      });
+    }
+  };
 
   return (
     <>
