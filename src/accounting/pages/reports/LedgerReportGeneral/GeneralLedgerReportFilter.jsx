@@ -119,7 +119,8 @@ const GeneralLedgerReportFilter = ({
           )
         : [],
     fromDate: initialFiltering?.fromDate ?? '',
-    toDate: initialFiltering?.toDate ?? ''
+    toDate: initialFiltering?.toDate ?? '',
+    incomingType
   };
 
   const accountTypeMap = new Map([
@@ -363,7 +364,6 @@ const GeneralLedgerReportFilter = ({
         style={{ fontSize: '15px', padding: '0' }}
         className="mb-3"
         onSelect={(selectedTab) => {
-          //   console.log(initialFiltering);
           if (!isEmptyObject(initialFiltering)) return;
           setCurrentType(parseInt(selectedTab));
         }}>
