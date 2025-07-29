@@ -22,9 +22,7 @@ const LedgerReportGeneral = () => {
   } = BREADCRUMB_TEXT;
 
   const [params, setParams] = useState({});
-  // const [selectedAccountType, setSelectedAccountType] = useState(
-  //   postingKeyTypes.GL
-  // );
+  
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
