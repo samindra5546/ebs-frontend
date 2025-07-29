@@ -123,13 +123,26 @@ const IncomeStatement = () => {
         .object({
           reportType: yup.string().trim().required('Report Type is required'),
           fromDate: yup.string().trim().required('From Date is required'),
-          toDate: yup.string().trim().required('To Date is required')
+          toDate: yup.string().trim().required('To Date is required'),
+          previousFromDate: yup.string().trim().nullable(),
+          previousToDate: yup.string().trim().nullable()
         })
         .required()
         .test(
           'dateValidation',
           '"From Date" is greater than "To Date"',
           (values) => !(new Date(values.fromDate) > new Date(values.toDate))
+        )
+        .test(
+          'previousDateValidation',
+          '"Comparative Year From Date" is greater than "To Date"',
+          (values) => {
+            const { previousFromDate, previousToDate } = values;
+            if (previousFromDate && previousToDate) {
+              return !(new Date(previousFromDate) > new Date(previousToDate));
+            }
+            return true;
+          }
         )
     ),
     defaultValues: {

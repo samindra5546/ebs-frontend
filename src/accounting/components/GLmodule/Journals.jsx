@@ -1123,8 +1123,7 @@ const Journals = ({
           label: 'Reference Number',
           name: 'referenceCode',
           type: 'creatableSearchableDropdown',
-
-          required: true,
+          required: false,
           floatingLabel: true
         },
         {
