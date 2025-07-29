@@ -2813,6 +2813,7 @@ const Journals = ({
                               errors={errors}
                               type={'textarea'}
                               name={`amountInWords`}
+                              style={{ maxHeight: '3.5rem' }}
                               control={control}
                               disabled={true}
                               placeholder={'Amount in Words'}

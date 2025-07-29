@@ -1,33 +1,20 @@
-import React, { useEffect, useRef, useState } from 'react';
-import useGET from '../../../hooks/use-get.hook';
-import { API } from '../../../api/endpoints';
+import React, { useEffect, useRef } from 'react';
 import { FORM_TEXTS } from '../../../utils/formText';
 import { Col, Row } from 'react-bootstrap';
 import CommonInputFields from '../../common/CommonInputFields';
+import useGET from '../../../hooks/use-get.hook';
+import { API } from '../../../api/endpoints';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import formatDate from '../../../utils/formatDate';
 import {
   getCurrentDate,
   getLastWeekDate
 } from '../../../../utilities/dateFormatter';
-import formatDate from '../../../utils/formatDate';
 
-function TransactionReportFilterV1({
-  currentTab,
-  getSearchValues = () => null
-}) {
-  const postedTab = 'postedTab';
-  const { GEN_REP, RESET } = FORM_TEXTS;
-
-  const { data: { data: voucherTypesData = [] } = {} } = useGET(
-    API.DOCUMENT_TYPES_DD
-  );
-  const voucherTypeDropDown =
-    voucherTypesData?.map((item) => ({
-      label: `${item?.name}`,
-      value: item?.id
-    })) || [];
+const TransactionReportFilter_Latest = ({ getSearchValues }) => {
+  const { GEN_REP, CLEAR } = FORM_TEXTS;
 
   const isPostedOptions = [
     {
@@ -41,6 +28,15 @@ function TransactionReportFilterV1({
       value: false
     }
   ];
+
+  const { data: { data: voucherTypesData = [] } = {} } = useGET(
+    API.DOCUMENT_TYPES_DD
+  );
+  const voucherTypeDropDown =
+    voucherTypesData?.map((item) => ({
+      label: `${item?.name}`,
+      value: item?.id
+    })) || [];
 
   const { data: { data: usersData = [] } = {} } = useGET(
     API.GetDropdownForUsers
@@ -69,20 +65,20 @@ function TransactionReportFilterV1({
     },
     {
       type: 'searchableMultiselectDropdown',
-      name: 'voucherCategoryIds', //VoucherCategoryIds
+      name: 'voucherCategoryIds',
       label: 'Document Type',
       //   dataLabel: 'name',
       //   dataValue: 'id',
       options: voucherTypeDropDown
     },
-    // {
-    //   type: 'searchableDropdown',
-    //   name: 'postingStatus',
-    //   label: 'Posting Status',
-    //   dataLabel: 'name',
-    //   dataValue: 'id',
-    //   options: isPostedOptions
-    // },
+    {
+      type: 'searchableDropdown',
+      name: 'postingStatus',
+      label: 'Posting Status',
+      dataLabel: 'name',
+      dataValue: 'id',
+      options: isPostedOptions
+    },
     {
       type: 'searchableDropdown',
       name: 'userId',
@@ -138,7 +134,6 @@ function TransactionReportFilterV1({
   const initialValues = {
     fromDate: null,
     toDate: null,
-    isPosted: null,
     postingStatus: null,
     voucherCategoryIds: [],
     userId: null,
@@ -218,27 +213,11 @@ function TransactionReportFilterV1({
 
   const hasInitialized = useRef(false);
   useEffect(() => {
-    if (currentTab === postedTab) {
-      reset({
-        ...getValues(),
-        voucherCategoryIds: voucherTypeDropDown,
-        fromDate: getCurrentDate(),
-        toDate: getCurrentDate()
-      });
-    } else {
-      reset({
-        ...getValues(),
-        fromDate: '',
-        toDate: '',
-        voucherCategoryIds: voucherTypeDropDown
-      });
-    }
-  }, [currentTab]);
-
-  useEffect(() => {
     if (voucherTypeDropDown?.length > 0 && !hasInitialized.current) {
       hasInitialized.current = true;
       setValue('voucherCategoryIds', voucherTypeDropDown);
+      setValue('fromDate', getCurrentDate());
+      setValue('toDate', getCurrentDate());
     }
   }, [voucherTypeDropDown]);
 
@@ -296,7 +275,7 @@ function TransactionReportFilterV1({
               onClick={handleReset}
               // disabled={!isDirty}
             >
-              {RESET}
+              {CLEAR}
             </button>
 
             <button
@@ -311,7 +290,7 @@ function TransactionReportFilterV1({
       </form>
     </div>
   );
-}
+};
 
-export default TransactionReportFilterV1;
+export default TransactionReportFilter_Latest;
 
