@@ -2460,7 +2460,7 @@ const Journals = ({
                             <td style={{padding: "2px"}}>
                               <CommonInputFields
                                 control={control}
-                                type={'dropdown'}
+                                type={'searchableDropdown'}
                                 name={`transactionDetailsGlobals.${index}.reconGlId`}
                                 errors={errors}
                                 placeholder={'Any'}
