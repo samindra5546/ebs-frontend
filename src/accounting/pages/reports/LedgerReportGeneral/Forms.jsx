@@ -86,8 +86,10 @@ const Forms = ({
   });
 
   useEffect(() => {
-    if (!isEmptyObject(initialFormValue)) {
-      // console.log(initialFormValue);
+    if (
+      !isEmptyObject(initialFormValue) &&
+      parseInt(initialFormValue?.incomingType) > 0
+    ) {
       reset(initialFormValue);
       clearErrors();
     }
