@@ -27,7 +27,9 @@ const GeneralLedgerReportFilter = ({
 
   // ---------- Indicators ----------
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${currentType}&purpose=1&statementType=2`
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${currentType}&purpose=1&statementType=2`,
+    {},
+    !!currentType
   );
   const transactionTypeList =
     spglDropDown?.data?.length > 0
@@ -361,7 +363,7 @@ const GeneralLedgerReportFilter = ({
         style={{ fontSize: '15px', padding: '0' }}
         className="mb-3"
         onSelect={(selectedTab) => {
-        //   console.log(initialFiltering);
+          //   console.log(initialFiltering);
           if (!isEmptyObject(initialFiltering)) return;
           setCurrentType(parseInt(selectedTab));
         }}>
