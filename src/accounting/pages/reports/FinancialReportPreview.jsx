@@ -66,8 +66,28 @@ const FinancialReportPreview = ({ params = {} }) => {
     Boolean(Object.values(queryParams).length)
   );
 
-  const currentYearDateRange = `${formatDatewithMonth(queryParams?.currentFromDate)} to ${formatDatewithMonth(queryParams?.currentToDate)}`;
-  const previousYearDateRange = `${formatDatewithMonth(queryParams?.previousFromDate)} to ${formatDatewithMonth(queryParams?.previousToDate)}`;
+  const formatRange = (fromDate, toDate) => {
+    if (fromDate && toDate) {
+      return `${formatDatewithMonth(fromDate)} to ${formatDatewithMonth(toDate)}`;
+    } else if (fromDate) {
+      return `As on ${formatDatewithMonth(fromDate)}`;
+    } else if (toDate) {
+      return `As on ${formatDatewithMonth(toDate)}`;
+    }
+    return '';
+  };
+
+  const currentYearDateRange = formatRange(
+    queryParams?.currentFromDate,
+    queryParams?.currentToDate
+  );
+  const previousYearDateRange = formatRange(
+    queryParams?.previousFromDate,
+    queryParams?.previousToDate
+  );
+
+  // const currentYearDateRange = `${formatDatewithMonth(queryParams?.currentFromDate)} to ${formatDatewithMonth(queryParams?.currentToDate)}`;
+  // const previousYearDateRange = `${formatDatewithMonth(queryParams?.previousFromDate)} to ${formatDatewithMonth(queryParams?.previousToDate)}`;
 
   // const transactionDate = formatDatewithMonth(
   //   data?.data?.chartofAccountTree[0]?.transactionDate
@@ -410,8 +430,8 @@ const FinancialReportPreview = ({ params = {} }) => {
                 {
                   text: `${
                     (queryParams?.reportType === 'BS'
-                      ? 'Statement of Financial Position As on '
-                      : 'Statement of Profit or Loss and Other Comprehensive Income for the period ended ') +
+                      ? 'Statement of Financial Position '
+                      : 'Statement of Profit or Loss and Other Comprehensive Income for the period from ') +
                     currentYearDateRange
                   }`,
                   colSpan: 3,
@@ -599,8 +619,8 @@ const FinancialReportPreview = ({ params = {} }) => {
               <tr className="fs-4 fw-bold text-center">
                 <td colSpan={3} className="text-center">
                   {(queryParams?.reportType === 'BS'
-                    ? 'Statement of Financial Position As on '
-                    : 'Statement of Profit or Loss and Other Comprehensive Income for the period ended ') +
+                    ? 'Statement of Financial Position '
+                    : 'Statement of Profit or Loss and Other Comprehensive Income for the period from ') +
                     transactionDate}
                 </td>
               </tr>
@@ -656,8 +676,8 @@ const FinancialReportPreview = ({ params = {} }) => {
                 <tr className="fs-4 fw-bold text-center">
                   <td className="text-center">
                     {(queryParams?.reportType === 'BS'
-                      ? 'Statement of Financial Position As on '
-                      : 'Statement of Profit or Loss and Other Comprehensive Income for the period ended ') +
+                      ? 'Statement of Financial Position '
+                      : 'Statement of Profit or Loss and Other Comprehensive Income for the period from ') +
                       currentYearDateRange}
                   </td>
                 </tr>
