@@ -382,58 +382,56 @@ const GeneralLedgerReportFilter = ({
         <Tab
           eventKey={postingKeyTypes?.Vendor}
           title={accountTypeMap?.get(postingKeyTypes?.Vendor)?.tabTitle}>
-          {canRender && (
-            <Forms
-              sections={[dateRangeSection, supplerSection, documentTypeSection]}
-              setFields={setFields}
-              currentType={currentType}
-              initialFormValue={
-                canRender
-                  ? accountTypeMap?.get(postingKeyTypes?.Vendor)?.reqModel
-                  : {}
-              }
-            />
-          )}
+          <Forms
+            sections={[
+              dateRangeSection,
+              supplerSection,
+              ...(canRender ? [documentTypeSection] : [])
+            ]}
+            setFields={setFields}
+            currentType={currentType}
+            initialFormValue={
+              canRender
+                ? accountTypeMap?.get(postingKeyTypes?.Vendor)?.reqModel
+                : {}
+            }
+          />
         </Tab>
         <Tab
           eventKey={postingKeyTypes?.Customer}
           title={accountTypeMap?.get(postingKeyTypes?.Customer)?.tabTitle}>
-          {canRender && (
-            <Forms
-              sections={[
-                dateRangeSection,
-                customerSection,
-                documentTypeSection
-              ]}
-              setFields={setFields}
-              currentType={currentType}
-              initialFormValue={
-                canRender
-                  ? accountTypeMap?.get(postingKeyTypes?.Customer)?.reqModel
-                  : {}
-              }
-            />
-          )}
+          <Forms
+            sections={[
+              dateRangeSection,
+              customerSection,
+              ...(canRender ? [documentTypeSection] : [])
+            ]}
+            setFields={setFields}
+            currentType={currentType}
+            initialFormValue={
+              canRender
+                ? accountTypeMap?.get(postingKeyTypes?.Customer)?.reqModel
+                : {}
+            }
+          />
         </Tab>
         <Tab
           eventKey={postingKeyTypes?.Bank}
           title={accountTypeMap?.get(postingKeyTypes?.Bank)?.tabTitle}>
-          {canRender && (
-            <Forms
-              sections={[
-                dateRangeSection,
-                bankAccountSection,
-                documentTypeSection
-              ]}
-              setFields={setFields}
-              currentType={currentType}
-              initialFormValue={
-                canRender
-                  ? accountTypeMap?.get(postingKeyTypes?.Bank)?.reqModel
-                  : {}
-              }
-            />
-          )}
+          <Forms
+            sections={[
+              dateRangeSection,
+              bankAccountSection,
+              ...(canRender ? [documentTypeSection] : [])
+            ]}
+            setFields={setFields}
+            currentType={currentType}
+            initialFormValue={
+              canRender
+                ? accountTypeMap?.get(postingKeyTypes?.Bank)?.reqModel
+                : {}
+            }
+          />
         </Tab>
       </Tabs>
     </div>
