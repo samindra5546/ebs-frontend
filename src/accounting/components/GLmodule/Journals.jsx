@@ -2392,7 +2392,7 @@ const Journals = ({
                               ) : (
                                 // ----- Customers / Suppliers / Bank Accounts information -----}
                                 <>
-                                  {/* <CommonInputFields
+                                  <CommonInputFields
                                     control={control}
                                     type={'searchableDropdown'}
                                     name={`transactionDetailsGlobals.${index}.chartofAccountId`}
@@ -2411,9 +2411,9 @@ const Journals = ({
                                     onChangeHandler={(data) =>
                                       handleAccountNumber(data, index)
                                     }
-                                  /> */}
+                                  />
 
-                                  <CommonInputFields
+                                  {/*<CommonInputFields
                                     type="autocomplete"
                                     control={control}
                                     name={`transactionDetailsGlobals.${index}.chartofAccountId`}
@@ -2421,11 +2421,10 @@ const Journals = ({
                                     dataLabel="code"      // field to display as label
                                     dataValue="code"        // field to use as value in form
                                     accName="name"
-                                    //getSelectedValue={(selectedObj) => handleAccountNumber(selectedObj, index)}
                                     onPasteAutoFill
                                     noBottomMargin
                                     nestedData
-                                  />
+                                  />*/}
 
                                   {/* {errors?.transactionDetailsGlobals && (
                                   <div
@@ -2480,6 +2479,9 @@ const Journals = ({
                                 dataLabel="name"
                                 dataValue="id"
                                 customMinWidth="5rem"
+                                disabled={watch(
+                                  `transactionDetailsGlobals.${index}.type`
+                                ) === postingKeyCategoryTypes.GL}
                                 nestedData
                                 noBottomMargin
                                 getSelectedValue={(data) => {
