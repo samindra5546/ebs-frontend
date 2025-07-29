@@ -57,7 +57,7 @@ import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler'
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import TransactionReportFilterV1 from '../../components/reports/TransactionFilter/TransactionReportFilterV1';
+import InvoiceListFilters from '../../components/reports/TransactionFilter/InvoiceListFilters';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -846,7 +846,7 @@ export default function InvoiceList() {
               // />
               <div className="card-body">
                 {/* <TransactionReportFilter setQuery={getSearchValues} /> */}
-                <TransactionReportFilterV1
+                <InvoiceListFilters
                   currentTab={key}
                   getSearchValues={getSearchValues}
                 />

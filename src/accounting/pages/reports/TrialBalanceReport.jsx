@@ -111,7 +111,7 @@ const fields = [
       },
       {
         value: 'c',
-        label: 'Subsidiary GL'
+        label: 'General Ledger'
       },
       {
         value: '',
