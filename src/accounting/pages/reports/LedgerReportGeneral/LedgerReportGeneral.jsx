@@ -56,7 +56,9 @@ const LedgerReportGeneral = () => {
       : [];
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${selectedAccountType}&purpose=1&statementType=2`
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${selectedAccountType}&purpose=1&statementType=2`,
+    {},
+    !!selectedAccountType
   );
   const transactionTypeList =
     spglDropDown?.data?.length > 0
