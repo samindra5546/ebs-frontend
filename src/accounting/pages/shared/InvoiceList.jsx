@@ -576,8 +576,9 @@ export default function InvoiceList() {
         transDate: response?.data?.data?.transDate,
         clearingDate: response?.data?.data?.clearingDate,
         voucherCategory: response?.data?.data?.voucherCategoryName,
-        prePostingTransactionId: response?.data?.data?.prePostingTrnsactionId,
-        transactionMasterId: response?.data?.data?.transactionMasterId,
+        postingStatus: response?.data?.data?.postingStatus,
+        // prePostingTransactionId: response?.data?.data?.prePostingTrnsactionId,
+        // transactionMasterId: response?.data?.data?.transactionMasterId,
         genParticular: response?.data?.data?.genParticular,
         totalDrCrAmount: response?.data?.data?.total,
         postedVoucherId: response?.data?.data?.id

@@ -18,8 +18,8 @@ const General = ({ show, handleClose, id }) => {
   let {
     documentNumber,
     // clearingDate,
-    transactionMasterId,
-    prePostingTrnsactionId,
+    // transactionMasterId,
+    // prePostingTrnsactionId,
     genParticular,
     moduleWiseTransactionDetails,
     transDate,
@@ -27,7 +27,7 @@ const General = ({ show, handleClose, id }) => {
     // branchName,
     // transactionDetails,
     // genAdditionalInfo,
-    // postingStatus,
+    postingStatus,
     entryBy,
     postingBy,
     entryDate,
@@ -65,8 +65,9 @@ const General = ({ show, handleClose, id }) => {
     entryDate,
     postingBy,
     postingDate: postedDate,
-    prePostingTransactionId: prePostingTrnsactionId,
-    transactionMasterId,
+    // prePostingTransactionId: prePostingTrnsactionId,
+    // transactionMasterId,
+    postingStatus,
     voucherCategory: voucherCategoryName
   });
 
@@ -118,9 +119,10 @@ const General = ({ show, handleClose, id }) => {
               isReport={true}
               transNo={documentNumber}
               transDate={transDate}
-              prePostingTransactionId={prePostingTrnsactionId}
-              transactionMasterId={transactionMasterId}
+              // prePostingTransactionId={prePostingTrnsactionId}
+              // transactionMasterId={transactionMasterId}
               cModuleWiseTransactionDetails={sortedTransactionTableData}
+              postingStatus={postingStatus}
               totalDrCrAmount={total}
               entryUser={entryBy}
               entryDate={entryDate}
