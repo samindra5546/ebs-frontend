@@ -8,6 +8,7 @@ import transactionPDFMaker from '../../../components/pdf/transactionPDFMaker';
 import useGET from '../../../hooks/use-get.hook';
 import { accountNameNumberMapOnView } from '../../../utils/constants';
 import { orderTransactionDataWithSorting } from '../../ota-integration/VoucherTypeParticularMapCreate';
+import PreviewInvoiceAttachments from '../../../components/invoice/PreviewInvoiceAttachments';
 
 const General = ({ show, handleClose, id }) => {
   const reportRef = useRef();
@@ -131,6 +132,13 @@ const General = ({ show, handleClose, id }) => {
               genParticularValue={genParticular}
               voucherCategoryName={voucherCategoryName}
             />
+
+            {transactionReportDetailsData?.voucherAttachments?.length > 0 && (
+              <PreviewInvoiceAttachments
+                hideDeleteBtn={true}
+                files={transactionReportDetailsData?.voucherAttachments}
+              />
+            )}
           </Modal.Body>
         </Fragment>
       )}
