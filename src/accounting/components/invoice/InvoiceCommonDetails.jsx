@@ -9,10 +9,11 @@ import { orderTransactionDataWithSorting } from '../../pages/ota-integration/Vou
 
 const InvoiceCommonDetails = ({
   isReport = false,
+  postingStatus = false,
   transNo,
   transDate,
-  prePostingTransactionId,
-  transactionMasterId,
+  // prePostingTransactionId,
+  // transactionMasterId,
   cModuleWiseTransactionDetails,
   totalDrCrAmount,
   entryUser,
@@ -75,12 +76,6 @@ const InvoiceCommonDetails = ({
             <td className="p-2  text-end">
               <span className="fw-bolder">Document Date: </span>
               {transDate ? dateFormatterUTC(transDate) : ''}
-              {/* <span className="fw-bolder">Posting Status:</span>
-              {prePostingTransactionId > 0
-                ? ' Unposted'
-                : transactionMasterId > 0
-                  ? ' Posted'
-                  : ''} */}
             </td>
           </tr>
           <tr>
@@ -90,14 +85,8 @@ const InvoiceCommonDetails = ({
             </td>
 
             <td className="p-2  text-end">
-              {/* <span className="fw-bolder">Document Date: </span>
-              {transDate ? dateFormatterUTC(transDate) : ''} &emsp; */}
               <span className="fw-bolder">Posting Status:</span>
-              {prePostingTransactionId > 0
-                ? ' Unposted'
-                : transactionMasterId > 0
-                  ? ' Posted'
-                  : ''}
+              {postingStatus ? ' Posted' : ' Unposted'}
             </td>
           </tr>
         </thead>
