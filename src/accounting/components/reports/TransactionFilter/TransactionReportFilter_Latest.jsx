@@ -73,7 +73,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     },
     {
       type: 'searchableDropdown',
-      name: 'postingStatus',
+      name: 'isPosted',
       label: 'Posting Status',
       dataLabel: 'name',
       dataValue: 'id',
@@ -134,7 +134,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   const initialValues = {
     fromDate: null,
     toDate: null,
-    postingStatus: null,
+    isPosted: null,
     voucherCategoryIds: [],
     userId: null,
     transactionNo: null,
