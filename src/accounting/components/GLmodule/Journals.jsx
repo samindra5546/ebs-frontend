@@ -1582,7 +1582,6 @@ const Journals = ({
       selectedAccount?.reconGlDropdown?.length > 0
         ? selectedAccount?.reconGlDropdown
         : [];
-        console.log("dynamicSPGLlist-->",dynamicSPGLlist);
     setValue(
       `transactionDetailsGlobals.${index}.reconGlDropdown`,
       dynamicSPGLlist || [],
@@ -1591,7 +1590,6 @@ const Journals = ({
   };
 
   const handlePostingKey = async (data = {}, index) => {
-    console.log("data-->", data);
 
     setValue(`transactionDetailsGlobals.${index}.accountDropDown`, [], {
       shouldDirty: true
@@ -1599,7 +1597,9 @@ const Journals = ({
     setValue(`transactionDetailsGlobals.${index}.spglDropDown`, [], {
       shouldDirty: true
     });
-
+    setValue(`transactionDetailsGlobals.${index}.reconGlDropdown`, [], {
+      shouldDirty: true
+    });
     setValue(`transactionDetailsGlobals.${index}.type`, data?.type || '', {
       shouldDirty: true
     });
