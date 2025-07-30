@@ -48,7 +48,7 @@ const VoucherTypeParticularMapCreate = () => {
     isReport: true,
     transNo: 'XXXX-XXXX',
     transDate: new Date(),
-    transactionMasterId: null,
+    // transactionMasterId: null,
     cModuleWiseTransactionDetails: [],
     totalDrCrAmount: 0,
     entryUser: 'XXXX XXXX',
@@ -57,7 +57,8 @@ const VoucherTypeParticularMapCreate = () => {
     postingDate: new Date(),
     genParticularValue: 'XXXX XXXXX XXXXX XX XXXXXXXX',
     voucherCategoryName: 'XXXX',
-    prePostingTransactionId: 1
+    // prePostingTransactionId: 1
+    postingStatus: false
   };
 
   // const navigate = useNavigate();

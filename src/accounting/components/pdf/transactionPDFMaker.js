@@ -18,8 +18,9 @@ const transactionPDFMaker = ({
   entryDate = '',
   postingBy = '',
   postingDate = '',
-  prePostingTransactionId = '',
-  transactionMasterId = '',
+  postingStatus = false,
+  // prePostingTransactionId = '',
+  // transactionMasterId = '',
   voucherCategory = '',
   voucherDetails = [],
   totalDrCrAmount = ''
@@ -216,13 +217,7 @@ const transactionPDFMaker = ({
                   alignment: 'left'
                 },
                 {
-                  text: `Posting Status: ${
-                    prePostingTransactionId > 0
-                      ? ' Unposted'
-                      : transactionMasterId > 0
-                        ? ' Posted'
-                        : ''
-                  }`,
+                  text: `Posting Status: ${postingStatus ? ' Posted' : ' Unposted'}`,
                   alignment: 'right'
                 }
               ]

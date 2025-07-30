@@ -113,13 +113,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                   {},
                   {},
                   {
-                    text: `Posting Status: ${
-                      master?.prePostingTrnsactionId > 0
-                        ? ' Unposted'
-                        : master?.transactionMasterId > 0
-                          ? ' Posted'
-                          : ''
-                    }`,
+                    text: `Posting Status: ${master?.postingStatus ? ' Posted' : ' Unposted'}`,
                     alignment: 'right',
                     colSpan: 4
                   },
