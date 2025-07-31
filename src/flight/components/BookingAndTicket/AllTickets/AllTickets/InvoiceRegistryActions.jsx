@@ -1,7 +1,7 @@
 import { lazy } from '@loadable/component';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toFormData } from 'multipart-object';
-import React, { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -9,6 +9,7 @@ import { FlightComponentCode } from '../../../../../constants/PermissionComponen
 import { exportPdfToBase64Async } from '../../../../../utilities/exportPdfUtils';
 import useFlightCreate from '../../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../../hooks/useFlightUpdate';
+import BusinessETicketModal from './Popups/BusinessETicketModal';
 import DownloadETicket from './Popups/DownloadETicket';
 import EditETicket from './Popups/EditETicket';
 import FlightLogHistoryTimeline from './Popups/FlightLogHistoryTimeline';
@@ -31,6 +32,7 @@ const InvoiceRegistryActions = ({
   const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
   const [eTicketLogModal, setETicketLogModal] = useState(false);
+  const [businessETicketModal, setBusinessETicketModal] = useState(false);
   const { parentMenu = '', bookingId = '' } = useParams();
   const printRef = useRef();
   const queryClient = useQueryClient();
@@ -69,6 +71,13 @@ const InvoiceRegistryActions = ({
       navigate(-1);
     }
   });
+
+  const {
+    data: { data: businessWithReprice = {} } = {},
+    error: businessWithRepriceError = {},
+    refetch: businessWithRepriceRefetch
+  } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`]);
+
 
   const handleTicketApprove = async () => {
     if (emailError?.response?.data?.message) {
@@ -137,6 +146,23 @@ const InvoiceRegistryActions = ({
     }
   };
 
+  const handleBusinessDetails = async () => {
+    const { isConfirmed } = await Swal.fire({
+      title: 'Are you sure?',
+      text: 'Do you want to view the business details of this ticket with reprice?',
+      showCancelButton: true,
+      confirmButtonText: 'Yes'
+    });
+
+    if (!isConfirmed) {
+      setBusinessETicketModal(true);
+    } else {
+      // calling reprice mutation()//
+      alert('with reprice');
+      setBusinessETicketModal(true);
+    }
+  };
+
   const ticketActionsButtons = [
     {
       title: 'LOGS OF',
@@ -192,6 +218,12 @@ const InvoiceRegistryActions = ({
         ['refund-requests', 'reissue-requests', 'all-tickets'].includes(
           parentMenu
         ) && !NotEditableStatuses.includes(ticketData?.bookingFinalStatus)
+    },
+    {
+      title: 'BUSINESS',
+      // componentCode: FlightComponentCode.businessETicket,
+      action: () => handleBusinessDetails(),
+      enabled: ['invalid-business-tickets'].includes(parentMenu)
     }
   ];
 
@@ -265,6 +297,14 @@ const InvoiceRegistryActions = ({
           <FlightLogHistoryTimeline
             open={!!eTicketLogModal}
             handleClose={() => setETicketLogModal(false)}
+          />
+        )}
+
+        {/* Business Modal */}
+        {!!businessETicketModal && (
+          <BusinessETicketModal
+            open={!!businessETicketModal}
+            handleClose={() => setBusinessETicketModal(false)}
           />
         )}
       </div>
