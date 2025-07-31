@@ -100,6 +100,15 @@ const CreateFinancialReport = ({
     }
 
     if (
+      preparedData?.reportType === 'BS' &&
+      new Date(preparedData?.previousToDate) >=
+        new Date(preparedData?.currentToDate)
+    ) {
+      notifyError('Comparative Year as on date must be less than current year');
+      return;
+    }
+
+    if (
       preparedData?.reportType === 'IS' &&
       new Date(preparedData?.currentFromDate) >
         new Date(preparedData?.currentToDate)
