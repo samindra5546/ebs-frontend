@@ -127,10 +127,23 @@ const CreateFinancialReport = ({
     }
 
     if (
+      (preparedData?.reportType === 'IS' &&
+        new Date(preparedData?.previousFromDate) >=
+          new Date(preparedData?.currentFromDate)) ||
+      new Date(preparedData?.previousToDate) >=
+        new Date(preparedData?.currentFromDate)
+    ) {
+      notifyError(
+        '"Comparative Year Dates" must be less than Current Year "From Date"'
+      );
+      return;
+    }
+
+    if (
       preparedData?.reportType === 'IS' &&
       (!preparedData?.currentToDate || !preparedData?.currentFromDate)
     ) {
-      notifyError('Current year date is required');
+      notifyError('Current year dates are required');
       return;
     }
     setFields(preparedData);

@@ -144,6 +144,20 @@ const IncomeStatement = () => {
             return true;
           }
         )
+        .test(
+          'comparativeDatesBeforeMainFromDate',
+          '"Comparative Year Dates" must be less than Current Year "From Date"',
+          (values) => {
+            const { previousFromDate, previousToDate, fromDate } = values;
+            const from = new Date(fromDate);
+            if (previousFromDate && previousToDate) {
+              const prevFrom = new Date(previousFromDate);
+              const prevTo = new Date(previousToDate);
+              return prevFrom < from && prevTo < from;
+            }
+            return true;
+          }
+        )
     ),
     defaultValues: {
       reportType: ReportType.Income,
