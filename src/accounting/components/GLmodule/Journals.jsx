@@ -2095,27 +2095,29 @@ const Journals = ({
               key={section?.name}
               className="border rounded"
               style={{
-                padding: '0.825rem',
-                marginBottom: '0.825rem'
+                padding: '0.25rem',
+                marginBottom: '0.25rem'
               }}>
-              {section?.showLegend && (
+              {/*{section?.showLegend && (
                 <legend className="float-none w-auto fs-4 fw-bold">
                   {section?.title}
                 </legend>
-              )}
+              )}*/}
 
               {section?.name === 'generalInfo' && (
-                <Accordion defaultActiveKey={['0']} alwaysOpen>
-                  <AccordionItem eventKey="0">
-                    <AccordionHeader>
-                      <span className="fs-5">
-                        Collapse or Expand this section
-                      </span>
-                    </AccordionHeader>
-                    <AccordionBody>
+                // <Accordion defaultActiveKey={['0']} alwaysOpen>
+                //   <AccordionItem eventKey="0">
+                //     <AccordionHeader>
+                //       <span className="fs-5">
+                //         Collapse or Expand this section
+                //       </span>
+                //     </AccordionHeader>
+                    // <AccordionBody>
                       <Row>
                         {section?.fields
                           ?.filter((field) => {
+                            if(field.name === "periodIdName") return false;
+                            if(field.name === "currencyInformationId") return false;
                             if (selectedDocumentType === 'KZ') {
                               // Show paymentMode, referenceCode, and common fields for KZ
                               return (
@@ -2207,13 +2209,13 @@ const Journals = ({
                             </Col>
                           ))}
                       </Row>
-                    </AccordionBody>
-                  </AccordionItem>
-                </Accordion>
+                //     </AccordionBody>
+                //   </AccordionItem>
+                // </Accordion>
               )}
 
               {section?.name === 'templateSelection' && (
-                <Row>
+                <div className='d-flex p-0'>
                   {section?.fields?.map((field) => (
                     <Col
                       key={field?.name}
@@ -2242,7 +2244,7 @@ const Journals = ({
                       />
                     </Col>
                   ))}
-                </Row>
+                </div>
               )}
               {/* ${watch('voucherCategoryId') ? styles['blur'] : ''} */}
               {section?.name === 'journalDetails' && (
@@ -2784,7 +2786,7 @@ const Journals = ({
                             }}>
                             <CommonInputFields
                               errors={errors}
-                              type={'textarea'}
+                              type={'htmlTextarea'}
                               name={`amountInWords`}
                               control={control}
                               disabled={true}
@@ -2812,12 +2814,12 @@ const Journals = ({
                             <CommonInputFields
                               required={true}
                               errors={errors}
-                              type={'textarea'}
-                              name={`genParticular`}
+                              type="htmlTextarea"
+                              name="genParticular"
                               control={control}
-                              placeholder={'Narration'}
+                              placeholder="Narration"
                               noBottomMargin
-                            />
+                           />
                           </div>
                         </td>
                       </tr>
