@@ -199,7 +199,7 @@ const CouponDynamicConfiguration = () => {
       .test('isValue', 'Please select discount type', (_, context) => {
         return !!context.parent.discountType;
       })
-      .when('discoun-type', (_, schema, context) => {
+      .when('discount-type', (_, schema, context) => {
         if (context.parent.discountType === 'P') {
           return schema
             .required('The field cannot be left blank.')
