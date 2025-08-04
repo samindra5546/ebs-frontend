@@ -425,7 +425,6 @@ const VoucherTypeParticularMapCreate = () => {
 
   const handleChange = async (data, field, index = null) => {
     // reset empty values //
-    console.log("data--> , field--> ", data, field, index);
 
     const selectedPostingKey = postingKeyList?.data?.find(
       (item) =>
@@ -789,11 +788,11 @@ const VoucherTypeParticularMapCreate = () => {
     },
 
     {
-      label: 'SPGL',
+      label: 'ReconGL',
       className: '',
-      key: 'glIndicatorName',
+      key: 'reconGlName',
       render: (value, item) => {
-        return value ? `${value} (${item?.indicator})` : '';
+        return value ? `${item?.reconGlName}(${item?.reconGlAccNo})` : '';
       }
     },
     {
