@@ -70,3 +70,11 @@ td,
   }
 }
 
+.table-cell-wrap {
+  word-wrap: break-word;
+  word-break: break-word;
+  white-space: normal !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}

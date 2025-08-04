@@ -18,6 +18,11 @@ const DataTable = ({ data, columns }) => {
   const table = useReactTable({
     data: dataList,
     columns: columnsList,
+    defaultColumn: {
+      minSize: 50,
+      // size: 150, // optional default size
+      maxSize: 300
+    },
     columnResizeMode: 'onChange',
     columnResizeDirection: 'ltr',
     getCoreRowModel: getCoreRowModel(),
@@ -56,8 +61,10 @@ const DataTable = ({ data, columns }) => {
                     key={header.id}
                     colSpan={header.colSpan}
                     style={{
-                      width: header.getSize()
+                      width: header.getSize(),
+                      minWidth: header.column.columnDef.minSize ?? 40
                     }}
+                    className="table-cell-wrap"
                     // {...{
                     //   key: header.id,
                     //   colSpan: header.colSpan,
@@ -107,8 +114,11 @@ const DataTable = ({ data, columns }) => {
               {row.getVisibleCells().map((cell) => (
                 <td
                   key={cell.id}
+                  className="table-cell-wrap"
                   style={{
-                    width: cell.column.getSize()
+                    width: cell.column.getSize(),
+                    minWidth: cell.column.columnDef.minSize ?? 40,
+                    textAlign: cell.column.columnDef.meta?.align ?? 'left' // render value based on meta alignment
                   }}
                   // {...{
                   //   key: cell.id,

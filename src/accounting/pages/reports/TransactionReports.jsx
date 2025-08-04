@@ -654,8 +654,8 @@ const TransactionReports = () => {
 
 const defaultData = [
   {
-    firstName: 'tanner',
-    lastName: 'linsley',
+    firstName: 'Hello Mir Abdullah',
+    lastName: 'Hello Mir Abdullah LastName',
     age: 24,
     visits: 100,
     status: 'In Relationship',
@@ -804,7 +804,10 @@ const defaultColumns = [
       {
         accessorKey: 'age',
         header: () => 'Age',
-        footer: (props) => props.column.id
+        footer: (props) => props.column.id,
+        cell: (info) => (
+          <div style={{ textAlign: 'right' }}>{info.getValue()}</div> // amount on the right
+        )
       },
       {
         header: 'More Info',
@@ -812,17 +815,28 @@ const defaultColumns = [
           {
             accessorKey: 'visits',
             header: () => <span>Visits</span>,
-            footer: (props) => props.column.id
+            footer: (props) => props.column.id,
+            meta: { align: 'center' } // text center
           },
           {
             accessorKey: 'status',
-            header: 'Current Relationship Status',
+            header: 'Current Relationship Status', // multiline header,
+            maxSize: 600,
+            minSize: 100,
+            // header: () => (
+            //   <>
+            //     Current Relationship
+            //     <br />
+            //     Status
+            //   </>
+            // ),
             footer: (props) => props.column.id
           },
           {
             accessorKey: 'progress',
             header: 'Profile Progress',
-            footer: (props) => props.column.id
+            footer: (props) => props.column.id,
+            meta: { align: 'right' } // text right
           }
         ]
       }
