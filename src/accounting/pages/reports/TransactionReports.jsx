@@ -6,7 +6,7 @@ import TransactionReportsTable from '../../components/reports/TransactionReports
 import useAccUrlPagination from '../../hooks/useAccUrlPagination';
 // import { useQuery } from '@tanstack/react-query';
 import CommonTooltip from '../../components/common/CommonTooltip';
-import { BsFiletypePdf } from 'react-icons/bs';
+import { BsChevronDown, BsChevronRight, BsFiletypePdf } from 'react-icons/bs';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import { toast } from 'react-toastify';
@@ -36,6 +36,7 @@ import { orderTransactionDataWithSorting } from '../ota-integration/VoucherTypeP
 import { getFormattedFileName } from '../../utils/commonFunc';
 import TransactionReportFilter_Latest from '../../components/reports/TransactionFilter/TransactionReportFilter_Latest';
 import DataTable from '../../components/common/DataTable/DataTable';
+import { sampleData } from '../../components/common/DataTable/sampleData';
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   function totalDrCrAmountInWords(totalDrCrAmount) {
@@ -639,7 +640,11 @@ const TransactionReports = () => {
                         maxHeight: '300px',
                         border: '1px solid red'
                       }}>
-                      <DataTable data={defaultData} columns={defaultColumns} />
+                      <DataTable
+                        data={sampleData}
+                        columns={expandableColumns}
+                      />
+                      {/* <DataTable data={defaultData} columns={defaultColumns} /> */}
                     </div>
                   </div>
                 </AccordionBody>
@@ -814,7 +819,7 @@ const defaultColumns = [
         columns: [
           {
             accessorKey: 'visits',
-            header: () => <span>Visits</span>,
+            header: 'Visits',
             footer: (props) => props.column.id,
             meta: { align: 'center' } // text center
           },
@@ -844,5 +849,87 @@ const defaultColumns = [
   }
 ];
 
+const expandableColumns = [
+  {
+    header: 'Chart of Account Information',
+    footer: (props) => props.column.id,
+
+    columns: [
+      {
+        id: 'expander',
+        header: 'SL',
+        size: 50,
+        cell: ({ row }) => {
+          return row.getCanExpand() ? (
+            <button
+              {...{
+                onClick: row.getToggleExpandedHandler(),
+                style: { cursor: 'pointer' }
+              }}>
+              {row.getIsExpanded() ? <BsChevronDown /> : <BsChevronRight />}
+            </button>
+          ) : (
+            '🔵'
+          );
+        }
+      },
+      {
+        accessorKey: 'accountNo',
+        header: 'Acc No',
+        cell: ({ row, getValue }) => (
+          <div
+            style={{
+              // Since rows are flattened by default,
+              // we can use the row.depth property
+              // and paddingLeft to visually indicate the depth
+              // of the row
+              paddingLeft: `${row.depth * 2}rem`
+            }}>
+            {getValue()}
+          </div>
+        ),
+        footer: (props) => props.column.id
+      },
+      {
+        accessorFn: (row) => row.accName,
+        id: 'accName',
+        cell: (info) => info.getValue(),
+        header: () => <span>Account Name</span>,
+        footer: (props) => props.column.id
+      }
+    ]
+  },
+  {
+    header: 'Details Information',
+    footer: (props) => props.column.id,
+    columns: [
+      {
+        accessorKey: 'accTypeName',
+        header: () => 'Type',
+        footer: (props) => props.column.id
+      },
+      {
+        header: 'More Info',
+        columns: [
+          {
+            accessorKey: 'isParent',
+            header: () => <span>Parent</span>,
+            footer: (props) => props.column.id
+          },
+          {
+            accessorKey: 'currentBalance',
+            header: 'Balance',
+            footer: (props) => props.column.id
+          },
+          {
+            accessorKey: 'currencyCode',
+            header: 'Currency',
+            footer: (props) => props.column.id
+          }
+        ]
+      }
+    ]
+  }
+];
 export default TransactionReports;
 

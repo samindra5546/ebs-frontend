@@ -78,3 +78,26 @@ td,
   text-overflow: ellipsis;
   line-height: 1.2;
 }
+
+.column-toggle-wrapper {
+  display: inline-block;
+}
+
+.column-toggle-panel {
+  position: absolute;
+  top: 110%;
+  left: 0;
+  z-index: 100;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 0.75rem;
+  padding: 0.5rem;
+  min-width: 150px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  display: none;
+}
+
+.column-toggle-panel.show {
+  display: block;
+}
+
