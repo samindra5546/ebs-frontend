@@ -35,6 +35,7 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import { orderTransactionDataWithSorting } from '../ota-integration/VoucherTypeParticularMapCreate';
 import { getFormattedFileName } from '../../utils/commonFunc';
 import TransactionReportFilter_Latest from '../../components/reports/TransactionFilter/TransactionReportFilter_Latest';
+import DataTable from '../../components/common/DataTable/DataTable';
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   function totalDrCrAmountInWords(totalDrCrAmount) {
@@ -629,6 +630,18 @@ const TransactionReports = () => {
                       setSize={setSize}
                     />
                   </div>
+
+                  <div className="card">
+                    <div
+                      className="mt-3"
+                      style={{
+                        overflow: 'auto',
+                        maxHeight: '300px',
+                        border: '1px solid red'
+                      }}>
+                      <DataTable data={defaultData} columns={defaultColumns} />
+                    </div>
+                  </div>
                 </AccordionBody>
               </AccordionItem>
             </Accordion>
@@ -638,6 +651,184 @@ const TransactionReports = () => {
     </>
   );
 };
+
+const defaultData = [
+  {
+    firstName: 'tanner',
+    lastName: 'linsley',
+    age: 24,
+    visits: 100,
+    status: 'In Relationship',
+    progress: 50
+  },
+  {
+    firstName: 'tandy',
+    lastName: 'miller',
+    age: 40,
+    visits: 40,
+    status: 'Single',
+    progress: 80
+  },
+  {
+    firstName: 'joe',
+    lastName: 'dirte',
+    age: 45,
+    visits: 20,
+    status: 'Complicated',
+    progress: 10
+  },
+  {
+    firstName: 'tanner',
+    lastName: 'linsley',
+    age: 24,
+    visits: 100,
+    status: 'In Relationship',
+    progress: 50
+  },
+  {
+    firstName: 'tandy',
+    lastName: 'miller',
+    age: 40,
+    visits: 40,
+    status: 'Single',
+    progress: 80
+  },
+  {
+    firstName: 'joe',
+    lastName: 'dirte',
+    age: 45,
+    visits: 20,
+    status: 'Complicated',
+    progress: 10
+  },
+  {
+    firstName: 'tanner',
+    lastName: 'linsley',
+    age: 24,
+    visits: 100,
+    status: 'In Relationship',
+    progress: 50
+  },
+  {
+    firstName: 'tandy',
+    lastName: 'miller',
+    age: 40,
+    visits: 40,
+    status: 'Single',
+    progress: 80
+  },
+  {
+    firstName: 'joe',
+    lastName: 'dirte',
+    age: 45,
+    visits: 20,
+    status: 'Complicated',
+    progress: 10
+  },
+  {
+    firstName: 'tanner',
+    lastName: 'linsley',
+    age: 24,
+    visits: 100,
+    status: 'In Relationship',
+    progress: 50
+  },
+  {
+    firstName: 'tandy',
+    lastName: 'miller',
+    age: 40,
+    visits: 40,
+    status: 'Single',
+    progress: 80
+  },
+  {
+    firstName: 'joe',
+    lastName: 'dirte',
+    age: 45,
+    visits: 20,
+    status: 'Complicated',
+    progress: 10
+  },
+  {
+    firstName: 'tanner',
+    lastName: 'linsley',
+    age: 24,
+    visits: 100,
+    status: 'In Relationship',
+    progress: 50
+  },
+  {
+    firstName: 'tandy',
+    lastName: 'miller',
+    age: 40,
+    visits: 40,
+    status: 'Single',
+    progress: 80
+  },
+  {
+    firstName: 'joe',
+    lastName: 'dirte',
+    age: 45,
+    visits: 20,
+    status: 'Complicated',
+    progress: 10
+  }
+];
+
+const defaultColumns = [
+  {
+    header: 'Name',
+    footer: (props) => props.column.id,
+    meta: { disableHeaderGroupRendering: true },
+    columns: [
+      {
+        accessorKey: 'firstName',
+        header: () => null,
+        cell: (info) => info.getValue(),
+        footer: (props) => props.column.id
+      },
+      {
+        accessorFn: (row) => row.lastName,
+        id: 'lastName',
+        cell: (info) => info.getValue(),
+        header: () => <span>Last Name</span>,
+        footer: (props) => props.column.id
+      }
+    ]
+  },
+  {
+    header: 'Info',
+    footer: (props) => props.column.id,
+    meta: { disableHeaderGroupRendering: true },
+    columns: [
+      {
+        accessorKey: 'age',
+        header: () => 'Age',
+        footer: (props) => props.column.id
+      },
+      {
+        header: 'More Info',
+        columns: [
+          {
+            accessorKey: 'visits',
+            header: () => <span>Visits</span>,
+            footer: (props) => props.column.id
+          },
+          {
+            accessorKey: 'status',
+            header: 'Current Relationship Status',
+            footer: (props) => props.column.id
+          },
+          {
+            accessorKey: 'progress',
+            header: 'Profile Progress',
+            footer: (props) => props.column.id
+          }
+        ]
+      }
+    ]
+  }
+];
 
 export default TransactionReports;
 
