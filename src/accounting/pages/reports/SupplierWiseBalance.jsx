@@ -88,14 +88,14 @@ const SupplierWiseBalance = () => {
   }, [SuppliersList]);
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Vendor}&purpose=1`
+    `${API.SP_CODE_DD}?reconGlFor=1`,
   );
   const TransactionTypeDropDown = useMemo(() => {
     return (
       spglDropDown?.data?.map((item) => ({
-        label: `${item?.name} (${item?.indicator})`,
+        label: `${item?.name} (${item?.code})`,
         value: item?.id,
-        code: item?.indicator
+        code: item?.code
       })) ?? []
     );
   }, [spglDropDown]);
@@ -109,8 +109,8 @@ const SupplierWiseBalance = () => {
       fields: [
         {
           type: 'searchableMultiselectDropdown',
-          name: 'indicatorIds',
-          label: 'GL Indicator',
+          name: 'reconGlIds',
+          label: 'ReconGL',
           required: true,
           options: TransactionTypeDropDown,
           floatingLabel: true
@@ -258,8 +258,8 @@ const SupplierWiseBalance = () => {
     const filteredGrandTotal =
       apiData?.grandTotalBalance?.filter(
         (item) =>
-          params?.indicatorIds?.find((id) => id === item?.glIndicatorId) ||
-          item?.indicator?.toLowerCase()?.startsWith('total')
+          params?.reconGlIds?.find((id) => id === item?.reconGlId) ||
+          item?.reconGlName?.toLowerCase()?.startsWith('total')
       ) || [];
 
     // const getKeyForIndicator = (item) =>
@@ -270,13 +270,15 @@ const SupplierWiseBalance = () => {
     //     : 'totalBalance';
 
     const getKeyForIndicator = (item) =>
-      item?.glIndicatorId > 0
-        ? `${item?.indicator}Balance`
-        : item?.indicator?.substring(0, 7);
+      item?.reconGlId > 0
+        ? `${item?.reconGlName}Balance`
+        : item?.reconGlName?.substring(0, 7);
 
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
-    const createColumn = (item) => ({
+    const createColumn = (item) => {
+      console.log("item here", item);
+      return {
       // label:
       //   item?.glIndicatorId > 0
       //     ? item?.isSpGl
@@ -284,9 +286,9 @@ const SupplierWiseBalance = () => {
       //       : 'Balance'
       //     : 'Total',
       label:
-        item?.glIndicatorId > 0
-          ? getLabelByCode(item?.indicator)
-          : item?.indicator?.substring(0, 7) === 'TotalCr'
+        item?.reconGlId > 0
+          ? getLabelByCode(item?.reconGlNo)
+          : item?.reconGlName?.substring(0, 7) === 'TotalCr'
             ? 'Total Cr'
             : 'Total Dr',
       key: getKeyForIndicator(item),
@@ -294,14 +296,14 @@ const SupplierWiseBalance = () => {
       className: 'text-end',
       render: (value, row) => {
         const isBS =
-          row?.indicatorWiseBalances?.filter(
+          row?.reconGlWiseBalances?.filter(
             (rowItem) =>
-              parseInt(rowItem?.glIndicatorId) === parseInt(item?.glIndicatorId)
+              parseInt(rowItem?.reconGlId) === parseInt(item?.reconGlId)
           )[0]?.statementType === 'BS';
 
         return <HoverButton value={value} row={row} item={item} isBS={isBS} />;
       }
-    });
+    }};
 
     const sortedDynamicColumns = filteredGrandTotal
       ?.map(createColumn)
@@ -408,7 +410,7 @@ const SupplierWiseBalance = () => {
       toDate = '',
       fromDate = '',
       accountIds = [],
-      indicatorIds = [],
+      reconGlIds = [],
       isIgnoreZero = true
     } = searchParam;
 
@@ -416,7 +418,7 @@ const SupplierWiseBalance = () => {
       toDate: formatDate(toDate),
       fromDate: formatDate(fromDate),
       accountIds: accountIds?.map((item) => item.value),
-      indicatorIds: indicatorIds?.map((item) => item.value),
+      reconGlIds: reconGlIds?.map((item) => item.value),
       isIgnoreZero,
       pageSize: 20,
       pageNumber: 1
