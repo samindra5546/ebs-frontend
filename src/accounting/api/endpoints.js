@@ -217,7 +217,7 @@ export const API = {
 
   //Supplier balance
   GetSupplierWiseBalance: `${ApiPrefix}/Report/SupplierWiseBalance`,
-  IndicatorWiseBalance: `${ApiPrefix}/Report/IndicatorWiseBalance`,
+  ReconGlWiseBalance: `${ApiPrefix}/Report/ReconGlWiseBalance`,
 
   //-------------------------------- Periodical Process --------------------------------
   GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get

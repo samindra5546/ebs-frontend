@@ -23,6 +23,7 @@ import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 
 const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
+  console.log(postingKeyType);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -154,7 +155,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   }, [GeneralTypeListRawData]);
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?reconGlFor=2`
+    `${API.SP_CODE_DD}?reconGlFor=${postingKeyType}`
   );
   const TransactionTypeDropDown = useMemo(() => {
     return (
@@ -265,7 +266,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   };
 
   const { mutate: filterPageWith, isLoading: dataLoading } = usePost(
-    API.IndicatorWiseBalance,
+    API.ReconGlWiseBalance,
     onSuccess
   );
 
@@ -285,7 +286,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       fromDate = '',
       toDate = '',
       accountIds = [],
-      indicatorId = '',
+      reconGlId = '',
       statementType = '',
       isIgnoreZero = true,
       coaName = '',
@@ -296,7 +297,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       fromDate: formatDate(fromDate),
       toDate: formatDate(toDate),
       accountIds: accountIds?.map((item) => item.value),
-      indicatorId: Number(indicatorId),
+      reconGlId: Number(reconGlId),
       pageSize: 20,
       pageNumber: 1,
       reconGLFor: postingKeyType,
