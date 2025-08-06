@@ -10,7 +10,7 @@ export const formatDateWithTime12H = (date) => {
   return moment.utc(date).format('DD MMM YYYY hh:mm A');
 };
 
-export const formatDateWithMonth = (date) => {
+export const formatDateWithMonth = (date) => { //old name -> formatDatewithMonth
   if (!date) return '';
   return moment(date).format('DD MMM YYYY');
 };
