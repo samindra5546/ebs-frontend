@@ -1,0 +1,17 @@
+import moment from 'moment';
+
+export const dateFormatter = (date) => {
+  return !!date && moment.utc(date).format('DD MMM YYYY');
+};
+
+export const formatDateWithTime12H = (date) => {
+  if (!date) return '';
+
+  return moment.utc(date).format('DD MMM YYYY hh:mm A');
+};
+
+export const formatDateWithMonth = (date) => {
+  if (!date) return '';
+  return moment(date).format('DD MMM YYYY');
+};
+
