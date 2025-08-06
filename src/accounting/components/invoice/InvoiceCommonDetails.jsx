@@ -1,11 +1,12 @@
 import React, { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
-import { dateFormatterUTC } from '../../../utilities/dateFormatter';
+// import { dateFormatterUTC } from '../../../utilities/dateFormatter';
 import { postingKeyTypesMap } from '../../utils/constants';
 import toWords from '../../utils/numberToWordsBD';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import TableNoDataFound from '../common/TableNoDataFound';
 import { orderTransactionDataWithSorting } from '../../pages/ota-integration/VoucherTypeParticularMapCreate';
+import { dateFormatter } from '../../utilities/acc_dateFormatter';
 
 const InvoiceCommonDetails = ({
   isReport = false,
@@ -75,7 +76,7 @@ const InvoiceCommonDetails = ({
 
             <td className="p-2  text-end">
               <span className="fw-bolder">Document Date: </span>
-              {transDate ? dateFormatterUTC(transDate) : ''}
+              {transDate ? dateFormatter(transDate) : ''}
             </td>
           </tr>
           <tr>
@@ -284,10 +285,10 @@ const InvoiceCommonDetails = ({
           </tr>
           <tr>
             <td className="p-2" colSpan={2}>
-              Entry Date : {entryDate ? dateFormatterUTC(entryDate) : ''}
+              Entry Date : {entryDate ? dateFormatter(entryDate) : ''}
             </td>
             <td className="p-2" colSpan={2}>
-              Posting Date : {postingDate ? dateFormatterUTC(postingDate) : ''}
+              Posting Date : {postingDate ? dateFormatter(postingDate) : ''}
             </td>
           </tr>
         </thead>

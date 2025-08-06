@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
+// import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
 import TransactionReportsTable from '../../components/reports/TransactionReports/TransactionReportsTable';
 import useAccUrlPagination from '../../hooks/useAccUrlPagination';
 // import { useQuery } from '@tanstack/react-query';
@@ -11,11 +11,6 @@ import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import { toast } from 'react-toastify';
 
-import {
-  dateFormatterUTC,
-  getCurrentDate,
-  getLastWeekDate
-} from '../../../utilities/dateFormatter';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import toWords from '../../utils/numberToWordsBD';
 import {
@@ -35,6 +30,10 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import { orderTransactionDataWithSorting } from '../ota-integration/VoucherTypeParticularMapCreate';
 import { getFormattedFileName } from '../../utils/commonFunc';
 import TransactionReportFilter_Latest from '../../components/reports/TransactionFilter/TransactionReportFilter_Latest';
+import {
+  dateFormatter,
+  getCurrentDate
+} from '../../utilities/acc_dateFormatter';
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   function totalDrCrAmountInWords(totalDrCrAmount) {
@@ -96,7 +95,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                   {},
                   {},
                   {
-                    text: `Document Date: ${dateFormatterUTC(master?.transDate) || ''} `,
+                    text: `Document Date: ${dateFormatter(master?.transDate) || ''} `,
                     alignment: 'right',
                     colSpan: 4
                   },
@@ -349,13 +348,13 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 ],
                 [
                   {
-                    text: `Entry Date: ${master?.entryDate ? dateFormatterUTC(master?.entryDate) : ''}`,
+                    text: `Entry Date: ${master?.entryDate ? dateFormatter(master?.entryDate) : ''}`,
                     colSpan: 3
                   },
                   {},
                   {},
                   {
-                    text: `Posting Date: ${master?.postedDate ? dateFormatterUTC(master?.postedDate) : ''}`,
+                    text: `Posting Date: ${master?.postedDate ? dateFormatter(master?.postedDate) : ''}`,
                     colSpan: 3
                   },
                   {},
@@ -367,9 +366,9 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 //   `Posting User: ${postingBy ?? ''}`
                 // ],
                 // [
-                //   `Print Date: ${dateFormatterUTC(new Date())}`,
-                //   `Entry Date : ${dateFormatterUTC(entryDate)}`,
-                //   `Posting Date : ${dateFormatterUTC(postedDate)}`
+                //   `Print Date: ${dateFormatter(new Date())}`,
+                //   `Entry Date : ${dateFormatter(entryDate)}`,
+                //   `Posting Date : ${dateFormatter(postedDate)}`
                 // ]
               ]
             },
