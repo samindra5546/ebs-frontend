@@ -1,7 +1,7 @@
 import moment from 'moment';
 
 export const dateFormatter = (date) => {
-  //old name -> dateFormatterUTC
+  //old name -> dateFormatterUTC/ dateFormatter
   return !!date && moment.utc(date).format('DD MMM YYYY');
 };
 
