@@ -140,7 +140,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   ];
 
   const { data: GeneralTypeListRawData } = useGET(
-    `${generalType?.[postingKeyType]?.dropDownListEndPoint}?indicatorId=${selectedGLindicator}`,
+    `${generalType?.[postingKeyType]?.dropDownListEndPoint}?reconGlId=${selectedGLindicator}`,
     null,
     !!selectedGLindicator
   );
@@ -154,13 +154,13 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   }, [GeneralTypeListRawData]);
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyType}&purpose=1`
+    `${API.SP_CODE_DD}?reconGlFor=2`
   );
   const TransactionTypeDropDown = useMemo(() => {
     return (
       spglDropDown?.data?.map((item) => ({
         ...item,
-        label: `${item?.name} (${item?.indicator})`,
+        label: `${item?.name} (${item?.code}`,
         value: item?.id,
         statementType: item?.statementType
       })) ?? []
@@ -176,8 +176,8 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       fields: [
         {
           type: 'searchableDropdown',
-          name: 'indicatorId',
-          label: 'GL Indicator',
+          name: 'reconGlId',
+          label: 'ReconGL',
           required: true,
           options: TransactionTypeDropDown,
           floatingLabel: true,
@@ -594,8 +594,10 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
                   {...(!isEmptyObject(indicatorWiseReportFilter) && {
                     filteringParams: { ...indicatorWiseReportFilter }
                   })}
-                  onFormValueChange={(data) =>
+                  onFormValueChange={(data) =>{
+                    console.log("data-->", data);
                     setSelectedGLindicator(data?.value)
+                  }
                   }
                   resetFormKeys={['accountIds']}
                 />
