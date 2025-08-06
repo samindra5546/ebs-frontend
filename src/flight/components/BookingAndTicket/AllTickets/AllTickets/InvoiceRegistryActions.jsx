@@ -9,7 +9,7 @@ import { FlightComponentCode } from '../../../../../constants/PermissionComponen
 import { exportPdfToBase64Async } from '../../../../../utilities/exportPdfUtils';
 import useFlightCreate from '../../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../../hooks/useFlightUpdate';
-import BusinessETicketModal from './Popups/BusinessETicketModal';
+import RepriceETicketModal from './Popups/RepriceETicketModal';
 import DownloadETicket from './Popups/DownloadETicket';
 import EditETicket from './Popups/EditETicket';
 import FlightLogHistoryTimeline from './Popups/FlightLogHistoryTimeline';
@@ -32,7 +32,7 @@ const InvoiceRegistryActions = ({
   const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
   const [eTicketLogModal, setETicketLogModal] = useState(false);
-  const [businessETicketModal, setBusinessETicketModal] = useState(false);
+  const [repriceETicketModal, setRepriceETicketModal] = useState(false);
   const { parentMenu = '', bookingId = '' } = useParams();
   const printRef = useRef();
   const queryClient = useQueryClient();
@@ -76,7 +76,7 @@ const InvoiceRegistryActions = ({
     data: { data: businessWithReprice = {} } = {},
     error: businessWithRepriceError = {},
     refetch: businessWithRepriceRefetch
-  } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`]);
+  } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`], {});
 
 
   const handleTicketApprove = async () => {
@@ -146,21 +146,8 @@ const InvoiceRegistryActions = ({
     }
   };
 
-  const handleBusinessDetails = async () => {
-    const { isConfirmed } = await Swal.fire({
-      title: 'Are you sure?',
-      text: 'Do you want to view the business details of this ticket with reprice?',
-      showCancelButton: true,
-      confirmButtonText: 'Yes'
-    });
-
-    if (!isConfirmed) {
-      setBusinessETicketModal(true);
-    } else {
-      // calling reprice mutation()//
-      alert('with reprice');
-      setBusinessETicketModal(true);
-    }
+  const handleRepriceTicketDetails = async () => {
+    setRepriceETicketModal(true);
   };
 
   const ticketActionsButtons = [
@@ -220,9 +207,9 @@ const InvoiceRegistryActions = ({
         ) && !NotEditableStatuses.includes(ticketData?.bookingFinalStatus)
     },
     {
-      title: 'BUSINESS',
+      title: 'REPRICE',
       // componentCode: FlightComponentCode.businessETicket,
-      action: () => handleBusinessDetails(),
+      action: () => handleRepriceTicketDetails(),
       enabled: ['invalid-business-tickets'].includes(parentMenu)
     }
   ];
@@ -300,11 +287,12 @@ const InvoiceRegistryActions = ({
           />
         )}
 
-        {/* Business Modal */}
-        {!!businessETicketModal && (
-          <BusinessETicketModal
-            open={!!businessETicketModal}
-            handleClose={() => setBusinessETicketModal(false)}
+        {/* reprice Modal */}
+        {!!repriceETicketModal && (
+          <RepriceETicketModal
+            isLoading={false}
+            open={!!repriceETicketModal}
+            handleClose={() => setRepriceETicketModal(false)}
           />
         )}
       </div>
