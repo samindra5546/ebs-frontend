@@ -637,12 +637,15 @@ const TransactionReports = () => {
                       className="mt-3"
                       style={{
                         overflow: 'auto',
-                        maxHeight: '300px',
+                        // maxHeight: '300px',
                         border: '1px solid red'
                       }}>
                       <DataTable
                         data={sampleData}
-                        columns={expandableColumns}
+                        columns={flatColumns}
+                        // columns={expandableColumns}
+                        isTree={true}
+                        childrenKey={'chartOfAccountTrees'}
                       />
                       {/* <DataTable data={defaultData} columns={defaultColumns} /> */}
                     </div>
@@ -849,45 +852,31 @@ const defaultColumns = [
   }
 ];
 
-const expandableColumns = [
+const expandableColumns_backup = [
   {
     header: 'Chart of Account Information',
     footer: (props) => props.column.id,
-
     columns: [
       {
-        id: 'expander',
+        id: 'sl',
         header: 'SL',
-        size: 50,
-        cell: ({ row }) => {
-          return row.getCanExpand() ? (
-            <button
-              {...{
-                onClick: row.getToggleExpandedHandler(),
-                style: { cursor: 'pointer' }
-              }}>
-              {row.getIsExpanded() ? <BsChevronDown /> : <BsChevronRight />}
-            </button>
-          ) : (
-            '🔵'
-          );
-        }
+        size: 50 //<- important to initially load reduced size
       },
       {
         accessorKey: 'accountNo',
         header: 'Acc No',
-        cell: ({ row, getValue }) => (
-          <div
-            style={{
-              // Since rows are flattened by default,
-              // we can use the row.depth property
-              // and paddingLeft to visually indicate the depth
-              // of the row
-              paddingLeft: `${row.depth * 2}rem`
-            }}>
-            {getValue()}
-          </div>
-        ),
+        // cell: ({ row, getValue }) => (
+        //   <div
+        //     style={{
+        //       // Since rows are flattened by default,
+        //       // we can use the row.depth property
+        //       // and paddingLeft to visually indicate the depth
+        //       // of the row
+        //       paddingLeft: `${row.depth * 0.5}rem`
+        //     }}>
+        //     {getValue()}
+        //   </div>
+        // ),
         footer: (props) => props.column.id
       },
       {
@@ -895,7 +884,8 @@ const expandableColumns = [
         id: 'accName',
         cell: (info) => info.getValue(),
         header: () => <span>Account Name</span>,
-        footer: (props) => props.column.id
+        footer: (props) => props.column.id,
+        size: 300
       }
     ]
   },
@@ -906,6 +896,7 @@ const expandableColumns = [
       {
         accessorKey: 'accTypeName',
         header: () => 'Type',
+        meta: { align: 'center' },
         footer: (props) => props.column.id
       },
       {
@@ -914,21 +905,131 @@ const expandableColumns = [
           {
             accessorKey: 'isParent',
             header: () => <span>Parent</span>,
+            size: 70,
             footer: (props) => props.column.id
           },
           {
             accessorKey: 'currentBalance',
             header: 'Balance',
+            meta: { align: 'right' },
             footer: (props) => props.column.id
           },
           {
             accessorKey: 'currencyCode',
             header: 'Currency',
+            size: 90,
             footer: (props) => props.column.id
           }
         ]
       }
     ]
+  }
+];
+
+const expandableColumns = [
+  {
+    header: 'Chart of Account Information',
+    footer: (props) => props.column.id,
+    columns: [
+      {
+        id: 'sl',
+        header: 'SL',
+        size: 50
+      },
+      {
+        accessorKey: 'accountNo',
+        header: 'Acc No',
+        footer: (props) => props.column.id
+      },
+      {
+        accessorFn: (row) => row.accName,
+        id: 'accName',
+        cell: (info) => info.getValue(),
+        header: () => <span>Account Name</span>,
+        footer: (props) => props.column.id,
+        size: 300
+      },
+      {
+        header: 'More Info',
+        columns: [
+          {
+            accessorKey: 'isParent',
+            header: () => <span>Parent</span>,
+            size: 70,
+            footer: (props) => props.column.id
+          },
+          {
+            accessorKey: 'currentBalance',
+            header: 'Balance',
+            meta: { align: 'right' },
+            footer: (props) => props.column.id
+          },
+          {
+            accessorKey: 'currencyCode',
+            header: 'Currency',
+            size: 90,
+            footer: (props) => props.column.id
+          }
+        ]
+      }
+    ]
+  },
+  {
+    header: 'Other Info',
+    footer: (props) => props.column.id,
+    columns: [
+      {
+        accessorKey: 'accTypeName',
+        header: () => 'Type',
+        meta: { align: 'center' },
+        footer: (props) => props.column.id
+      }
+    ]
+  }
+];
+
+const flatColumns = [
+  {
+    id: 'sl',
+    header: 'SL',
+    size: 50
+  },
+  {
+    accessorKey: 'accountNo',
+    header: 'Acc No',
+    footer: (props) => props.column.id
+  },
+  {
+    accessorFn: (row) => row.accName,
+    id: 'accName',
+    cell: (info) => info.getValue(),
+    header: () => <span>Account Name</span>,
+    footer: (props) => props.column.id,
+    size: 300
+  },
+  {
+    accessorKey: 'isParent',
+    header: () => <span>Parent</span>,
+    size: 70,
+    footer: (props) => props.column.id
+  },
+  {
+    accessorKey: 'currentBalance',
+    header: 'Balance',
+    meta: { align: 'right' },
+    footer: (props) => props.column.id
+  },
+  {
+    accessorKey: 'currencyCode',
+    header: 'Currency',
+    size: 90,
+    footer: (props) => props.column.id
+  },
+  {
+    accessorKey: 'accTypeName',
+    header: () => 'Type',
+    meta: { align: 'center' },
+    footer: (props) => props.column.id
   }
 ];
 export default TransactionReports;

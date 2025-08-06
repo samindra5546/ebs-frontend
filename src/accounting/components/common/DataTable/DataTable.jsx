@@ -7,15 +7,110 @@ import {
   flexRender
   //   ColumnResizeDirection,
 } from '@tanstack/react-table';
-import React, { Fragment, useMemo, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import './DataTable.css';
 
 import { Table as BTable, Button } from 'react-bootstrap';
 import { AiOutlineColumnWidth } from 'react-icons/ai';
+import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 
-const DataTable = ({ data, columns, isColVisibility = true }) => {
+const DataTable = ({
+  data = [],
+  columns = [],
+  isColVisibility = true,
+  isRenderSubComponent = false,
+
+  isTree = false, //***** for tree data 'childrenKey' is required *****
+  childrenKey = '',
+  renderFirstColumHeaderName = false //***** Removing 1st column header for tree by default *****
+}) => {
   const dataList = useMemo(() => data, [data]);
-  const columnsList = useMemo(() => columns, [columns]);
+
+  const columnsList = useMemo(() => {
+    if (!columns?.length) return [];
+
+    let found = false;
+
+    const injectExpandArrowToFirstLeaf = (cols) =>
+      cols.map((col) => {
+        // Check if this is a group
+        if (col.columns) {
+          return {
+            ...col,
+            columns: injectExpandArrowToFirstLeaf(col.columns)
+          };
+        }
+
+        // Leaf column
+        if (!found && isTree) {
+          found = true; // only modify the first one
+          return {
+            ...col,
+            header: ({ table }) => (
+              <div
+                className="d-flex gap-2"
+                style={{
+                  cursor: 'pointer'
+                }}
+                onClick={table.getToggleAllRowsExpandedHandler()}>
+                <button
+                  style={{
+                    cursor: 'pointer',
+                    border: 'none',
+                    background: 'none'
+                    // marginRight: '0.25rem'
+                  }}>
+                  {table.getIsAllRowsExpanded() ? (
+                    <BsChevronDown />
+                  ) : (
+                    <BsChevronRight />
+                  )}
+                </button>
+
+                {renderFirstColumHeaderName && (
+                  <span>
+                    {typeof col.header === 'function'
+                      ? col.header({ table })
+                      : col.header || col.id}
+                  </span>
+                )}
+              </div>
+            ),
+            cell: ({ row, getValue }) => {
+              const isLeaf = !row.getCanExpand?.() || row.subRows.length === 0;
+
+              return (
+                <div style={{ paddingLeft: `${row.depth * 1}rem` }}>
+                  {!isLeaf && row.getCanExpand() ? (
+                    <button
+                      onClick={row.getToggleExpandedHandler()}
+                      style={{
+                        cursor: 'pointer',
+                        border: 'none',
+                        background: 'none'
+                      }}>
+                      {row.getIsExpanded() ? (
+                        <BsChevronDown />
+                      ) : (
+                        <BsChevronRight />
+                      )}
+                    </button>
+                  ) : (
+                    '🔵'
+                  )}
+                  {getValue()}
+                </div>
+              );
+            }
+          };
+        }
+
+        return col;
+      });
+
+    return injectExpandArrowToFirstLeaf(columns);
+  }, [columns, isTree]);
+
   const [columnVisibility, setColumnVisibility] = useState({});
   const [showOptions, setShowOptions] = useState(false);
 
@@ -24,8 +119,8 @@ const DataTable = ({ data, columns, isColVisibility = true }) => {
     columns: columnsList,
     defaultColumn: {
       minSize: 50,
-      // size: 150, // optional default size
-      maxSize: 300
+      // size: 150, ***** optional default size *****
+      maxSize: 400
     },
     state: {
       columnVisibility
@@ -33,7 +128,7 @@ const DataTable = ({ data, columns, isColVisibility = true }) => {
     onColumnVisibilityChange: setColumnVisibility,
     columnResizeMode: 'onChange',
     columnResizeDirection: 'ltr',
-    getSubRows: (row) => row.chartOfAccountTrees,
+    getSubRows: (row) => (isTree && childrenKey ? row?.[childrenKey] : null),
     getRowCanExpand: () => true,
     getCoreRowModel: getCoreRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
@@ -48,9 +143,9 @@ const DataTable = ({ data, columns, isColVisibility = true }) => {
     // If it's a function (e.g. header: () => "Name"), try to call it safely
     if (typeof header === 'function') {
       try {
-        return header(); // just call it — usually safe for static header
+        return header(); // safe for static header
       } catch {
-        return column?.id ?? 'Unknown'; // fallback
+        return column?.id?.toUpperCase() ?? 'Unknown'; // fallback
       }
     }
 
@@ -95,14 +190,34 @@ const DataTable = ({ data, columns, isColVisibility = true }) => {
     );
   };
 
-  const expandAll = () => {
-    table?.toggleAllRowsExpanded(true);
-  };
+  // const expandAll = () => {
+  //   table?.toggleAllRowsExpanded(true);
+  // };
+
+  const toggleWrapperRef = useRef(null);
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        toggleWrapperRef.current &&
+        !toggleWrapperRef.current.contains(event.target)
+      ) {
+        setShowOptions(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   return (
     <div>
+      {/*  ************* column visibility ************* */}
       {isColVisibility && (
-        <div className="column-toggle-wrapper position-relative">
+        <div
+          ref={toggleWrapperRef}
+          className="column-toggle-wrapper position-relative">
           <button
             onClick={() => setShowOptions((prev) => !prev)}
             className="btn btn-success shadow sharp me-1">
@@ -111,26 +226,25 @@ const DataTable = ({ data, columns, isColVisibility = true }) => {
 
           <div className={`column-toggle-panel ${showOptions ? 'show' : ''}`}>
             <div className="px-1 border-bottom border-black">
-              <label>
+              <label className="d-flex align-items-center gap-2">
                 <input
                   type="checkbox"
                   className="form-check-input"
                   checked={table.getIsAllColumnsVisible()}
                   onChange={table.getToggleAllColumnsVisibilityHandler()}
-                />{' '}
+                />
                 Toggle All
               </label>
             </div>
             {table.getAllLeafColumns().map((column) => (
               <div key={column.id} className="px-1">
-                <label>
+                <label className="d-flex align-items-center gap-2">
                   <input
                     type="checkbox"
                     className="form-check-input"
                     checked={column.getIsVisible()}
                     onChange={column.getToggleVisibilityHandler()}
-                  />{' '}
-                  {/* {column.id} */}
+                  />
                   {column.getContext
                     ? flexRender(column.columnDef.header, column.getContext())
                     : getColumnLabel(column)}
@@ -140,14 +254,7 @@ const DataTable = ({ data, columns, isColVisibility = true }) => {
           </div>
         </div>
       )}
-
-      <Button
-        type="button"
-        variant="primary"
-        className="my-2"
-        onClick={expandAll}>
-        Expand All
-      </Button>
+      {/*  ************* column visibility ************* */}
 
       <BTable
         // striped
@@ -252,15 +359,15 @@ const DataTable = ({ data, columns, isColVisibility = true }) => {
                     </td>
                   ))}
                 </tr>
-
-                {row.getIsExpanded() && (
+                {/*-------------- 2nd row is a custom component -------------- */}
+                {row.getIsExpanded() && isRenderSubComponent && (
                   <tr>
-                    {/* 2nd row is a custom 1 cell row */}
                     <td colSpan={row.getVisibleCells().length}>
                       {renderSubComponent({ row })}
                     </td>
                   </tr>
                 )}
+                {/*-------------- 2nd row is a custom component -------------- */}
               </Fragment>
             );
           })}
