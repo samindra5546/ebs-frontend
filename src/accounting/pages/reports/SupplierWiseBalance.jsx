@@ -359,8 +359,8 @@ const SupplierWiseBalance = () => {
           agencyCode: item?.code
         };
 
-        if (item?.indicatorWiseBalances?.length > 0) {
-          item?.indicatorWiseBalances?.forEach((itemBalance) => {
+        if (item?.reconGlWiseBalances?.length > 0) {
+          item?.reconGlWiseBalances?.forEach((itemBalance) => {
             const balanceValue =
               itemBalance?.glIndicatorId > 0
                 ? displayAmount(itemBalance?.balance)
