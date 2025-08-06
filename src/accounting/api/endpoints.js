@@ -435,6 +435,7 @@ export const API = {
   DATA_SOURCES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForDataSources`,
   API_CONSUMER_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForApiConsumers`,
   PURPOSE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPurpose`,
+  REF_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForVoucherReferenceNumber`,
 
   //-------------------------------- Generic Entry --------------------------------
   TAB_DD: `${ApiPrefix}/GenericEntity/GetDropdownForEntities`,

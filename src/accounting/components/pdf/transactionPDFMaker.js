@@ -18,8 +18,9 @@ const transactionPDFMaker = ({
   entryDate = '',
   postingBy = '',
   postingDate = '',
-  prePostingTransactionId = '',
-  transactionMasterId = '',
+  postingStatus = false,
+  // prePostingTransactionId = '',
+  // transactionMasterId = '',
   voucherCategory = '',
   voucherDetails = [],
   totalDrCrAmount = ''
@@ -66,7 +67,8 @@ const transactionPDFMaker = ({
       border: [false, false, false, false]
     },
     {
-      text: 'SPGL',
+      text: 'S / C / B',
+      // text: 'SPGL',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -215,13 +217,7 @@ const transactionPDFMaker = ({
                   alignment: 'left'
                 },
                 {
-                  text: `Posting Status: ${
-                    prePostingTransactionId > 0
-                      ? ' Unposted'
-                      : transactionMasterId > 0
-                        ? ' Posted'
-                        : ''
-                  }`,
+                  text: `Posting Status: ${postingStatus ? ' Posted' : ' Unposted'}`,
                   alignment: 'right'
                 }
               ]
@@ -245,7 +241,7 @@ const transactionPDFMaker = ({
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: [20, '*', 60, '*', 20, 65, 65, '*'],
+            widths: [20, 80, 60, 80, 100, 65, 65, '*'],
             body: tableBody
           },
           layout: {

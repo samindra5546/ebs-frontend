@@ -627,6 +627,16 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
                   )}
                 </div>
                 <div className="card">
+                  <div className="d-flex mx-1 my-3 justify-content-between">
+                    <div>{`GL Indicator: ${
+                      TransactionTypeDropDown?.find(
+                        (item) =>
+                          Number(item?.value) ===
+                          Number(params?.['indicatorId'])
+                      )?.label || ''
+                    }`}</div>
+                    <div>{`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}</div>
+                  </div>
                   <CommonTable
                     headings={tableColumns}
                     data={tableRows}
@@ -637,11 +647,16 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
                     setPage={handlePageChange}
                     size={size}
                     setSize={handlePageSizeChange}
-                    showTopRow={renderSummaryRowForTable(
+                    // showTopRow={renderSummaryRowForTable(
+                    //   'Grand Total',
+                    //   'grandTotalBalance'
+                    // )}
+                  >
+                    {renderSummaryRowForTable('Sub Total', 'pageWiseBalance')}
+                    {renderSummaryRowForTable(
                       'Grand Total',
                       'grandTotalBalance'
-                    )}>
-                    {renderSummaryRowForTable('Sub Total', 'pageWiseBalance')}
+                    )}
                   </CommonTable>
                 </div>
               </AccordionBody>

@@ -57,6 +57,7 @@ import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler'
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import InvoiceListFilters from '../../components/reports/TransactionFilter/InvoiceListFilters';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -227,7 +228,11 @@ export default function InvoiceList() {
       render: (value) => formatDatewithMonth(value)
     },
     { label: 'Reference No', key: 'referenceCode' },
-
+    {
+      label: 'Particular',
+      key: 'accName',
+      render: (value, row) => `${value} (${row?.accountNo})`
+    },
     {
       label: 'Amount',
       key: 'total',
@@ -298,8 +303,12 @@ export default function InvoiceList() {
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
     },
+    {
+      label: 'Particular',
+      key: 'accName',
+      render: (value, row) => `${value} (${row?.accountNo})`
+    },
     { label: 'Reference No', key: 'referenceCode' },
-
     {
       label: 'Amount',
       className: 'w-25',
@@ -403,11 +412,21 @@ export default function InvoiceList() {
 
   useEffect(() => {
     if (!isInitialized.current && voucherIdList?.length > 0) {
-      const initialReqURL = `${baseURL}?fromDate=${getLastWeekDate()}&toDate=${getCurrentDate()}`;
-      setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
+      const initialReqURL = `${baseURL}`;
+      setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
       isInitialized.current = true;
     }
   }, [voucherIdList]);
+
+  useEffect(() => {
+    if (key === postedTab) {
+      const initialReqURL = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
+      setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
+    } else {
+      const initialReqURL = `${baseURL}`;
+      setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
+    }
+  }, [key]);
 
   // const { data: { data: usersData = [] } = {} } = useQuery([
   //   '/api/User/DropdownForUsers'
@@ -531,12 +550,17 @@ export default function InvoiceList() {
       setVoucherDetails(
         response?.data?.data?.moduleWiseTransactionDetails?.map((item) => ({
           ...item,
-          accNo:
-            item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo],
-          accName:
-            item[
-              accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName
-            ],
+          indicator: `${
+            item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName]
+          } (${item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo]})`,
+
+          accNo: item?.chartOfAccountNo,
+          // item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo],
+          accName: item?.chartofAccountName,
+          // item[
+          //   accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName
+          // ],
+
           drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
           crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
         }))
@@ -552,8 +576,9 @@ export default function InvoiceList() {
         transDate: response?.data?.data?.transDate,
         clearingDate: response?.data?.data?.clearingDate,
         voucherCategory: response?.data?.data?.voucherCategoryName,
-        prePostingTransactionId: response?.data?.data?.prePostingTrnsactionId,
-        transactionMasterId: response?.data?.data?.transactionMasterId,
+        postingStatus: response?.data?.data?.postingStatus,
+        // prePostingTransactionId: response?.data?.data?.prePostingTrnsactionId,
+        // transactionMasterId: response?.data?.data?.transactionMasterId,
         genParticular: response?.data?.data?.genParticular,
         totalDrCrAmount: response?.data?.data?.total,
         postedVoucherId: response?.data?.data?.id
@@ -821,7 +846,11 @@ export default function InvoiceList() {
               //   refetch={refetch}
               // />
               <div className="card-body">
-                <TransactionReportFilter setQuery={getSearchValues} />
+                {/* <TransactionReportFilter setQuery={getSearchValues} /> */}
+                <InvoiceListFilters
+                  currentTab={key}
+                  getSearchValues={getSearchValues}
+                />
               </div>
             )}
 
@@ -830,13 +859,13 @@ export default function InvoiceList() {
               {hasViewPermission ? (
                 <div>
                   {/* {hasPostingPermission && ( */}
-                  <div className="position-relative d-flex justify-content-end gap-3">
+                  <div className="position-relative d-flex justify-content-between mb-3">
                     {key === unPostedTab && hasBulkDeletePermission && (
                       <Button
                         disabled={!isUserAllowedToDelete()}
                         // disabled={invoicePostLoading}
                         variant="danger"
-                        // className={'position-absolute'}
+                        className={'ms-2'}
                         // style={{ right: '5rem', top: -3 }}
                         onClick={handleBulkDeleteTransaction}>
                         Delete

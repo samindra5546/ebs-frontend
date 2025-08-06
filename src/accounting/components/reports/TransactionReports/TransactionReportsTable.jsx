@@ -42,42 +42,49 @@ const TransactionReportsTable = ({
         enableSorting: true
       },
       {
-        header: 'Narration',
-        accessorKey: 'genParticular',
-        enableSorting: true,
-        cell: ({ getValue }) => {
-          const value = getValue();
-          const targetRef = useRef(null);
-
-          return (
-            <>
-              {value?.length > 30 ? (
-                <div
-                  ref={targetRef}
-                  className={`${st['change-opacity']}`}
-                  onMouseEnter={() =>
-                    setTooltip({
-                      content: value,
-                      target: targetRef,
-                      visible: true
-                    })
-                  }
-                  onMouseLeave={() =>
-                    setTooltip({ ...tooltip, visible: false })
-                  }>
-                  {value?.substring(0, 30) + '. . .'}
-                </div>
-              ) : (
-                value
-              )}
-            </>
-          );
-        }
-      },
-      {
         header: 'Document Type',
         accessorKey: 'voucherCategoryName'
       },
+      {
+        header: 'Particular',
+        accessorKey: 'accName',
+        enableSorting: true,
+        cell: ({ getValue, row }) =>
+          `${getValue()} (${row?.original?.accountNo})`
+      },
+      // {
+      //   header: 'Narration',
+      //   accessorKey: 'genParticular',
+      //   enableSorting: true,
+      //   cell: ({ getValue }) => {
+      //     const value = getValue();
+      //     const targetRef = useRef(null);
+
+      //     return (
+      //       <>
+      //         {value?.length > 30 ? (
+      //           <div
+      //             ref={targetRef}
+      //             className={`${st['change-opacity']}`}
+      //             onMouseEnter={() =>
+      //               setTooltip({
+      //                 content: value,
+      //                 target: targetRef,
+      //                 visible: true
+      //               })
+      //             }
+      //             onMouseLeave={() =>
+      //               setTooltip({ ...tooltip, visible: false })
+      //             }>
+      //             {value?.substring(0, 30) + '. . .'}
+      //           </div>
+      //         ) : (
+      //           value
+      //         )}
+      //       </>
+      //     );
+      //   }
+      // },
       {
         header: 'Booking Code',
         accessorKey: 'bookingCode',
@@ -88,11 +95,11 @@ const TransactionReportsTable = ({
         accessorKey: 'referenceCode',
         enableSorting: true
       },
-      {
-        header: 'Gateway Tracking ID',
-        accessorKey: 'paymentGatewayTrackingId',
-        enableSorting: true
-      },
+      // {
+      //   header: 'Gateway Tracking ID',
+      //   accessorKey: 'paymentGatewayTrackingId',
+      //   enableSorting: true
+      // },
       {
         header: 'Entry Date',
         accessorKey: 'entryDate',
@@ -117,7 +124,7 @@ const TransactionReportsTable = ({
       //   enableSorting: true
       // },
       {
-        header: 'Debit Amount',
+        header: 'Transaction Amount',
         id: 'debitAmount',
         accessorKey: 'total',
         cell: ({ getValue }) => amountFormatter(getValue() || ''),
@@ -126,16 +133,16 @@ const TransactionReportsTable = ({
           className: 'text-end'
         }
       },
-      {
-        header: 'Credit Amount',
-        id: 'creditAmount',
-        accessorKey: 'total',
-        cell: ({ getValue }) => amountFormatter(getValue() || ''),
-        enableSorting: false,
-        meta: {
-          className: 'text-end'
-        }
-      },
+      // {
+      //   header: 'Credit Amount',
+      //   id: 'creditAmount',
+      //   accessorKey: 'total',
+      //   cell: ({ getValue }) => amountFormatter(getValue() || ''),
+      //   enableSorting: false,
+      //   meta: {
+      //     className: 'text-end'
+      //   }
+      // },
       {
         header: 'Data Source',
         accessorKey: 'dataSourceName',
@@ -291,16 +298,16 @@ const TransactionReportsTable = ({
             }}>
             <td
               className="text-end fw-bold"
-              colSpan="10"
+              colSpan="9"
               style={{ background: '#d9d9d9' }}>
               Sub Total :
             </td>
             <td className="text-end fw-bold" style={{ background: '#d9d9d9' }}>
               {amountFormatter(data?.subTotal || '')}
             </td>
-            <td className="text-end fw-bold" style={{ background: '#d9d9d9' }}>
+            {/* <td className="text-end fw-bold" style={{ background: '#d9d9d9' }}>
               {amountFormatter(data?.subTotal || '')}
-            </td>
+            </td> */}
             <td
               className="text-end fs-5 fw-bold"
               style={{ background: '#d9d9d9' }}
@@ -315,7 +322,7 @@ const TransactionReportsTable = ({
             }}>
             <td
               className="text-end fs-5 fw-bold"
-              colSpan="10"
+              colSpan="9"
               style={{ background: '#d9d9d9' }}>
               Grand Total :
             </td>
@@ -324,11 +331,11 @@ const TransactionReportsTable = ({
               style={{ background: '#d9d9d9' }}>
               {amountFormatter(data?.grandTotal || '')}
             </td>
-            <td
+            {/* <td
               className="text-end fs-5 fw-bold"
               style={{ background: '#d9d9d9' }}>
               {amountFormatter(data?.grandTotal || '')}
-            </td>
+            </td> */}
             <td
               className="text-end fs-5 fw-bold"
               style={{ background: '#d9d9d9' }}

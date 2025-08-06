@@ -304,8 +304,14 @@ const SupplierWiseBalance = () => {
     });
 
     const sortedDynamicColumns = filteredGrandTotal
-      .map(createColumn)
-      .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
+      ?.map(createColumn)
+      // .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
+      ?.sort((a, b) => {
+        if (a.key === 'TotalCr' && b.key === 'TotalDr') return 1;
+        if (a.key === 'TotalDr' && b.key === 'TotalCr') return -1;
+
+        return 0;
+      });
 
     setTableColumn([...fixedColumns, ...sortedDynamicColumns]);
 
@@ -331,7 +337,13 @@ const SupplierWiseBalance = () => {
         value: pageWiseMap.get(key) || '',
         className: 'text-end'
       }))
-      .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
+      // .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
+      ?.sort((a, b) => {
+        if (a.key === 'TotalCr' && b.key === 'TotalDr') return 1;
+        if (a.key === 'TotalDr' && b.key === 'TotalCr') return -1;
+
+        return 0;
+      });
 
     setPageTotal(sortedPageTotal);
 
@@ -650,6 +662,7 @@ const SupplierWiseBalance = () => {
                   </div>
 
                   <div className="card">
+                    <div className="my-3 text-end pe-1">{`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}</div>
                     <CommonTable
                       headings={tableColumn}
                       data={tableRows}
@@ -658,35 +671,36 @@ const SupplierWiseBalance = () => {
                       setPage={handlePageChange}
                       size={size}
                       setSize={handlePageSizeChange}
-                      showTopRow={
-                        tableRows?.data?.length > 0 && (
-                          <tr>
-                            <td
-                              className="text-end"
-                              colSpan="4"
-                              style={{ background: '#d9d9d9' }}>
-                              <strong>Grand Total :</strong>
-                            </td>
-                            {tableColumn?.map((heading, colIndex) =>
-                              heading?.className === 'text-end' ? (
-                                <td
-                                  key={colIndex}
-                                  className="text-end"
-                                  style={{ background: '#d9d9d9' }}>
-                                  <strong>
-                                    {heading?.key === 'TotalCr' ||
-                                    heading?.key === 'TotalDr'
-                                      ? amountFormatter(
-                                          Math.abs(heading?.value)
-                                        )
-                                      : displayAmount(heading?.value)}
-                                  </strong>
-                                </td>
-                              ) : null
-                            )}
-                          </tr>
-                        )
-                      }>
+                      // showTopRow={
+                      //   tableRows?.data?.length > 0 && (
+                      //     <tr>
+                      //       <td
+                      //         className="text-end"
+                      //         colSpan="4"
+                      //         style={{ background: '#d9d9d9' }}>
+                      //         <strong>Grand Total :</strong>
+                      //       </td>
+                      //       {tableColumn?.map((heading, colIndex) =>
+                      //         heading?.className === 'text-end' ? (
+                      //           <td
+                      //             key={colIndex}
+                      //             className="text-end"
+                      //             style={{ background: '#d9d9d9' }}>
+                      //             <strong>
+                      //               {heading?.key === 'TotalCr' ||
+                      //               heading?.key === 'TotalDr'
+                      //                 ? amountFormatter(
+                      //                     Math.abs(heading?.value)
+                      //                   )
+                      //                 : displayAmount(heading?.value)}
+                      //             </strong>
+                      //           </td>
+                      //         ) : null
+                      //       )}
+                      //     </tr>
+                      //   )
+                      // }
+                    >
                       {tableRows?.data?.length > 0 && (
                         <tr>
                           <td
@@ -705,6 +719,31 @@ const SupplierWiseBalance = () => {
                                 heading?.key === 'TotalDr'
                                   ? amountFormatter(Math.abs(heading?.value))
                                   : displayAmount(heading?.value)}
+                              </td>
+                            ) : null
+                          )}
+                        </tr>
+                      )}
+                      {tableRows?.data?.length > 0 && (
+                        <tr>
+                          <td
+                            className="text-end"
+                            colSpan="4"
+                            style={{ background: '#d9d9d9' }}>
+                            <strong>Grand Total :</strong>
+                          </td>
+                          {tableColumn?.map((heading, colIndex) =>
+                            heading?.className === 'text-end' ? (
+                              <td
+                                key={colIndex}
+                                className="text-end"
+                                style={{ background: '#d9d9d9' }}>
+                                <strong>
+                                  {heading?.key === 'TotalCr' ||
+                                  heading?.key === 'TotalDr'
+                                    ? amountFormatter(Math.abs(heading?.value))
+                                    : displayAmount(heading?.value)}
+                                </strong>
                               </td>
                             ) : null
                           )}

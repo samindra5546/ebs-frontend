@@ -125,14 +125,16 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     const dr = parseFloat(entry?.totalDrAmount);
     const cr = parseFloat(entry?.totalCrAmount);
 
-    if (dr !== 0) return dr;
-    if (cr !== 0) return cr;
-    return 0.0;
+    // if (dr !== 0) return dr;
+    // if (cr !== 0) return cr;
+    // return 0.0;
+
+    return dr + cr;
   };
 
   const headingsLedgerReports = [
     {
-      label: 'Particular',
+      label: 'Document Date',
       className: 'w-auto',
       key: 'monthName'
     },
@@ -207,9 +209,9 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
         // 'Clearing Date': dateFormatter(obj?.valueDate),
         // 'TXN No.': obj?.transNo,
         // 'Account No.': obj?.accountNo,
-        Particular: obj?.monthName,
-        'Dr. Amount': obj?.totalDrAmount,
-        'Cr. Amount': obj?.totalCrAmount,
+        'Document Date': obj?.monthName,
+        'Dr. Amount': amountFormatter(Math.abs(obj?.totalDrAmount)),
+        'Cr. Amount': amountFormatter(Math.abs(obj?.totalCrAmount)),
         'Current Balance': `${currentAmount} ${currentType}`,
         // '': currentType,
         'Cumulative Balance': `${amount} ${transactionType}`
@@ -218,10 +220,14 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       };
     };
 
+    const { transactionType: currentTotType, amount: currentTotAmt } =
+      formatTransaction(0, totalDr + totalCr);
+
     const grandTotal = {
-      Particular: 'Total',
+      'Document Date': 'Total',
       'Dr. Amount': amountFormatter(totalDr),
-      'Cr. Amount': amountFormatter(totalCr)
+      'Cr. Amount': amountFormatter(Math.abs(totalCr)),
+      'Current Balance': `${currentTotAmt} ${currentTotType}`
     };
 
     exportToExcel(
@@ -268,7 +274,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     //   border: [false, false, false, false]
     // },
     {
-      text: 'Particular',
+      text: 'Document Date',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -389,11 +395,15 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
         bold: true
       },
       {
-        text: amountFormatter(totalCr),
+        text: amountFormatter(Math.abs(totalCr)),
         alignment: 'right',
         bold: true
       },
-      {},
+      {
+        text: `${formatTransaction(0, totalCr + totalDr)?.amount} ${formatTransaction(0, totalCr + totalDr)?.transactionType}`,
+        alignment: 'right',
+        bold: true
+      },
       {}
     ]
   ];
@@ -665,7 +675,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
     return {
       totalDr,
-      totalCr // Adding '-' to totalCr
+      totalCr: -totalCr
     };
   };
 
@@ -774,6 +784,15 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
                   </td>
                   <td className="text-end">
                     <strong>{amountFormatter(Math.abs(totalCr))}</strong>
+                  </td>
+                  <td className="text-end">
+                    <strong>
+                      {(() => {
+                        const { amount, transactionType } =
+                          formatTransaction(0, totalDr + totalCr) || {};
+                        return `${amount} ${transactionType}`;
+                      })()}
+                    </strong>
                   </td>
                 </tr>
               )}

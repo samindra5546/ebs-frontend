@@ -126,6 +126,16 @@ const BalanceSheet = () => {
           toDate: yup.string().trim().required('To Date is required')
         })
         .required()
+        .test(
+          'dateValidation',
+          'Comparative Year as on date must be less than current year',
+          (values) => {
+            if (!values?.previousToDate) return true;
+            const toDate = new Date(values.toDate);
+            const previousToDate = new Date(values.previousToDate);
+            return previousToDate < toDate;
+          }
+        )
     ),
     defaultValues: {
       reportType: ReportType.Balance,
@@ -514,6 +524,12 @@ const BalanceSheet = () => {
                           </Col>
                         ))}
                       </Row>
+
+                      {errors?.['']?.message && (
+                        <p className="text-danger m-0 ps-2 text-center">
+                          {errors?.['']?.message}
+                        </p>
+                      )}
 
                       {/* action button  */}
                       <div className="col-xl-12 form-group mb-3">

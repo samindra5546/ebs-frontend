@@ -75,7 +75,7 @@ const LedgerReportSummary = () => {
             <Accordion activeKey={isAccordion0Open ? '0' : null}>
               <AccordionItem eventKey="0">
                 <AccordionHeader onClick={handleAccordion0Toggle}>
-                  <span className="fs-5 fw-bold">GL Summary Filters</span>
+                  <span className="fs-5 fw-bold">General Ledger Summary Filters</span>
                 </AccordionHeader>
                 <AccordionBody>
                   <CreateLedgerSummaryReport
@@ -95,7 +95,7 @@ const LedgerReportSummary = () => {
             <Accordion activeKey={isAccordion1Open ? '1' : null}>
               <AccordionItem eventKey="1">
                 <AccordionHeader onClick={handleAccordion1Toggle}>
-                  <span className="fs-5 fw-bold">GL Summary Preview</span>
+                  <span className="fs-5 fw-bold">General Ledger Summary Preview</span>
                 </AccordionHeader>
                 <AccordionBody>
                   <LedgerReportSummaryPreview

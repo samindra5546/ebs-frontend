@@ -8,6 +8,7 @@ import CommonTooltip from './CommonTooltip';
 import TableNoDataFound from './TableNoDataFound';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { format } from 'date-fns';
+import { BsX } from 'react-icons/bs';
 
 function CActionButton({ action, index, item, hasScrollAnimation = true }) {
   return (
@@ -91,13 +92,25 @@ const CommonTable = ({
       {enableSearch && (
         <div className="d-flex justify-content-end m-3">
           <div className="d-flex gap-2 w-auto align-items-center">
-            <input
-              type="text"
-              className="form-control"
-              value={inputValue}
-              placeholder="Search In Table"
-              onChange={(e) => setInputValue(e.target.value)}
-            />
+            <div className="position-relative">
+              <input
+                type="text"
+                className="form-control pe-5"
+                value={inputValue}
+                placeholder="Search In Table"
+                onChange={(e) => setInputValue(e.target.value)}
+              />
+
+              {inputValue && (
+                <button
+                  type="button"
+                  className="btn btn-sm position-absolute end-0 top-50 translate-middle-y me-2 p-0 border-0 bg-transparent"
+                  onClick={() => setInputValue('')}
+                  style={{ zIndex: 2 }}>
+                  <BsX size={20} />
+                </button>
+              )}
+            </div>
             <button
               className="btn btn-primary"
               onClick={() => setSearchTerm(inputValue)}>
@@ -146,7 +159,7 @@ const CommonTable = ({
           <TableLoaderSkeleton rowCount={10} />
         ) : (
           <tbody>
-            {filteredData === 0 ? (
+            {filteredData === 0 || filteredData?.length === 0 ? (
               <TableNoDataFound colSpan={headings?.length + 2} />
             ) : (
               <>
