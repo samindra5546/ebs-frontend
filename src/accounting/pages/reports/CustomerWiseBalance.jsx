@@ -91,14 +91,14 @@ const CustomerWiseBalance = () => {
   }, [CustomersList]);
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}&purpose=1`
+    `${API.SP_CODE_DD}?reconGlFor=2`
   );
   const TransactionTypeDropDown = useMemo(() => {
     return (
       spglDropDown?.data?.map((item) => ({
-        label: `${item?.name} (${item?.indicator})`,
+        label: `${item?.name} (${item?.code})`,
         value: item?.id,
-        code: item?.indicator
+        code: item?.code
       })) ?? []
     );
   }, [spglDropDown]);
@@ -112,8 +112,8 @@ const CustomerWiseBalance = () => {
       fields: [
         {
           type: 'searchableMultiselectDropdown',
-          name: 'indicatorIds',
-          label: 'GL Indicator',
+          name: 'reconGlIds',
+          label: 'ReconGL',
           required: true,
           options: TransactionTypeDropDown,
           floatingLabel: true
@@ -246,8 +246,8 @@ const CustomerWiseBalance = () => {
     const filteredGrandTotal =
       apiData?.grandTotalBalance?.filter(
         (item) =>
-          params?.indicatorIds?.find((id) => id === item?.glIndicatorId) ||
-          item?.indicator?.toLowerCase()?.startsWith('total')
+          params?.reconGlIds?.find((id) => id === item?.reconGlId) ||
+          item?.reconGlName?.toLowerCase()?.startsWith('total')
       ) || [];
 
     // const getKeyForIndicator = (item) =>
@@ -258,9 +258,9 @@ const CustomerWiseBalance = () => {
     //     : 'totalBalance';
 
     const getKeyForIndicator = (item) =>
-      item?.glIndicatorId > 0
-        ? `${item?.indicator}Balance`
-        : item?.indicator?.substring(0, 7);
+      item?.reconGlId > 0
+        ? `${item?.reconGlName}Balance`
+        : item?.reconGlName?.substring(0, 7);
 
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
@@ -272,19 +272,20 @@ const CustomerWiseBalance = () => {
       //       : 'Balance'
       //     : 'Total',
       label:
-        item?.glIndicatorId > 0
-          ? getLabelByCode(item?.indicator)
-          : item?.indicator?.substring(0, 7) === 'TotalCr'
+        item?.reconGlId > 0
+          ? getLabelByCode(item?.reconGlNo)
+          : item?.reconGlName?.substring(0, 7) === 'TotalCr'
             ? 'Total Cr'
             : 'Total Dr',
       key: getKeyForIndicator(item),
       value: item?.balance,
       className: 'text-end',
       render: (value, row) => {
+        console.log("item-->", item);
         const isBS =
-          row?.indicatorWiseBalances?.filter(
+          row?.reconGlWiseBalances?.filter(
             (rowItem) =>
-              parseInt(rowItem?.glIndicatorId) === parseInt(item?.glIndicatorId)
+              parseInt(rowItem?.reconGlId) === parseInt(item?.reconGlId)
           )[0]?.statementType === 'BS';
 
         return <HoverButton value={value} row={row} item={item} isBS={isBS} />;
@@ -296,6 +297,7 @@ const CustomerWiseBalance = () => {
       .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
 
     setTableColumn([...fixedColumns, ...sortedDynamicColumns]);
+    console.log("sortedDynamicColumns-->", sortedDynamicColumns);
 
     //------------------------------ page total calculation ------------------------------
     const pageWiseMap = new Map(
@@ -333,10 +335,10 @@ const CustomerWiseBalance = () => {
           agencyCode: item?.code
         };
 
-        if (item?.indicatorWiseBalances?.length > 0) {
-          item?.indicatorWiseBalances?.forEach((itemBalance) => {
+        if (item?.reconGlWiseBalances?.length > 0) {
+          item?.reconGlWiseBalances.forEach((itemBalance) => {
             const balanceValue =
-              itemBalance?.glIndicatorId > 0
+              itemBalance?.reconGlId > 0
                 ? displayAmount(itemBalance?.balance)
                 : amountFormatter(Math.abs(itemBalance?.balance));
             temp[getKeyForIndicator(itemBalance)] = balanceValue;
@@ -393,7 +395,7 @@ const CustomerWiseBalance = () => {
       toDate = '',
       fromDate = '',
       accountIds = [],
-      indicatorIds = [],
+      reconGlIds = [],
       isIgnoreZero = true
     } = searchParam;
 
@@ -401,7 +403,7 @@ const CustomerWiseBalance = () => {
       toDate: formatDate(toDate),
       fromDate: formatDate(fromDate),
       accountIds: accountIds?.map((item) => item.value),
-      indicatorIds: indicatorIds?.map((item) => item.value),
+      reconGlIds: reconGlIds?.map((item) => item.value),
       isIgnoreZero,
       pageSize: 20,
       pageNumber: 1
