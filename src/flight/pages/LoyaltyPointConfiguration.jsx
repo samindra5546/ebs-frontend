@@ -29,7 +29,7 @@ const LoyaltyPointConfiguration = () => {
       loyaltyPoint: validateNumber()
         .required('Loyalty Point is required')
         .min(0, 'Loyalty Point is should be greater than or equal 0')
-        .max(99, 'Loyalty Point is should be less than or equal 99')
+        .max(500, 'Loyalty point must be less than or equal to 500.')
         .integer('Loyalty Point should be an integer'),
       minimumSpendAmount: validateNumber()
         .required('Total Spend Amount (From) is required')
