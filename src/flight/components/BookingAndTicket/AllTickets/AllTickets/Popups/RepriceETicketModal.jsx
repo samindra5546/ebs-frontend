@@ -1,33 +1,26 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import { validateNumber } from '../../../../../../utilities/validationUtils';
-import { getPassengerType } from '../../../../../helpers/utilities';
+import { handleNumberInput } from '../../../../../helpers/utilities';
+import useFlightCreate from '../../../../../hooks/useFlightCreate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
-const BusinessETicketModal = ({
+const RepriceETicketModal = ({
+  refetch = () => {},
+  error = false,
   open = false,
   handleClose = console.log,
-  isLoading = false,
-  ticket = {}
+  ticket = {},
+  bookingId = ''
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedInvoiceTypeId, setSelectedInvoiceTypeId] = useState(null);
   const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
-  const [isUpdating, setIsUpdating] = useState(false);
-
-  const segregateChildType =
-    ticket?.eTicketHistoryFareDetails?.some((pax) => pax.type === 'CHD') &&
-    ticket?.eTicketHistoryFareDetails?.some((pax) => pax.type === 'CNN');
-
-  const totalAdjustmentAmountsLength = ticket?.totalAdjustmentAmounts?.length;
-
-  const totalAdjustmentAmounts = ticket?.totalAdjustmentAmounts?.sort(
-    (a, b) => a?.id - b?.id
-  );
+  const [isUpdate, setIsUpdate] = useState(false);
 
   const linkStyle = {
     textDecoration: 'underline',
@@ -46,39 +39,116 @@ const BusinessETicketModal = ({
       .required('Payment Method is required.')
   });
 
+  const schema = yup.object({
+    modifiedPaxPrices: yup.array().of(
+      yup.object({
+        basePurchasePrice: yup
+          .number()
+          .min(1, '')
+          .typeError('Base price must be a number')
+          .required('Base price is required'),
+        taxPurchasePrice: yup
+          .number()
+          .min(1)
+          .typeError('Tax must be a number')
+          .required('Tax is required'),
+        exemptAITTax: yup
+          .number()
+          .min(0)
+          .typeError('AIT must be a number')
+          .required('AIT tax is required')
+      })
+    )
+  });
+
   // hook form
-  const { handleSubmit, formState: {errors}, register, control, reset, watch } = useForm({
+  const { handleSubmit, formState: {errors}, register, setValue, control, reset, watch, clearErrors } = useForm({ 
     mode: 'onChange',
-    resolver: yupResolver(
-      isUpdating ? price_updating_schema : price_saving_schema
-    ),
+    resolver: yupResolver(schema),
     defaultValues: {
       basePurchasePrice: '',
       taxPurchasePrice: '',
       exemptAITTax: '',
       paymentMethodId: ''
-    },
-    values: {
-      basePurchasePrice: 54,
-      taxPurchasePrice: 55,
-      exemptAITTax: 2
     }
   });
+
+  const handleGrandTotalCalculation = () => {
+
+  }
 
   const handleOnSubmit = (data) => {
     console.log('data');
   };
 
-  const commonInputFieldStyles = {
-    width: 'fit-content',
-    minWidth: 'min-content'
-  };
+
+  const resetFormValue = (data = []) => {
+    if (data?.length > 0) {
+      for (let index = 0; index < data.length; index++) {
+        const reprice = data[index];
+
+        setValue(
+          `modifiedPaxPrices.${index}.basePurchasePrice`,
+          reprice?.basePurchasePrice
+        );
+        setValue(
+          `modifiedPaxPrices.${index}.taxPurchasePrice`,
+          reprice?.taxPurchasePrice
+        );
+        setValue(
+          `modifiedPaxPrices.${index}.exemptAITTax`,
+          reprice?.exemptAITTax
+        );
+        setValue(
+          `modifiedPaxPrices.${index}.passengerTypeId`,
+          reprice?.passengerTypeId
+        );
+      }
+      clearErrors()
+    }
+  }
+
+    
+    const { mutateAsync: repriceETicketMutation, isLoading: isRepriceETicketLoading, data: { data: {data : repriceETicketData = {}} = {} } = {}, error: repriceETicketError = {},  } = useFlightCreate({
+    endpoint: `/api/AllTicket/GetRepriceInfoFromSupplierGateway`,
+    idempotencyKey: `reprice-${bookingId}`,
+    onSuccess: ({data}) => {
+      resetFormValue(data?.data?.paxTypeWisePrices);
+      console.log('data', data?.data);
+    }
+  });
+
+    // const {
+    //   mutate,
+    //   isLoading: allDataLoading,
+    //   data: { data: allData } = {}
+    // } = useMutation(
+    //   () =>
+    //     flightAPI.post(`/api/Report/GetBankEMIReport`, {
+    //       pageNumber: page,
+    //       pageSize: size,
+    //       ...payload
+    //     }),
+    //   {
+    //     onError: ({ response }) => {
+    //       if (response.data.message) {
+    //         notifyError(response.data.message);
+    //       }
+    //     }
+    //   }
+    // );
+
+  useEffect(() => {
+    if (bookingId) {
+      repriceETicketMutation({ bookingId });
+    }
+  }, []);
 
   return (
     <Modal
       show={open}
       onHide={handleClose}
-      aria-labelledby="edit-eticker-preview-modal"
+      aria-labelledby="reprice-eticker-preview-modal"
       centered
       backdrop="static"
       size="xl">
@@ -87,18 +157,20 @@ const BusinessETicketModal = ({
           id="edit-eticker-preview-modal"
           className="d-flex justify-content-between w-100 align-items-center me-5 gap-3">
           <span>Fare Details (Pax Type Wise)</span>
-          <button
-            className={`btn btn-sm ${!isUpdating ? 'btn-secondary' : 'btn-dark'}`}
+          {!isRepriceETicketLoading && <button
+            className={`btn btn-sm ${!isUpdate ? 'btn-secondary' : 'btn-dark'}`}
             type="button"
+            disabled={isUpdate}
             onClick={() => {
-              setIsUpdating((prevState) => !prevState);
+              setIsUpdate(true);
             }}>
             Modify Purchase
-          </button>
+          </button>}
         </Modal.Title>
       </Modal.Header>
+
       <Modal.Body className="m-0 p-0 passenger-info-edit">
-        {isLoading ? (
+        {isRepriceETicketLoading ? (
           <CustomLoading />
         ) : (
           <form onSubmit={handleSubmit(handleOnSubmit)}>
@@ -127,96 +199,85 @@ const BusinessETicketModal = ({
                       </td>
                     </tr>
 
-                    {/* only test purpose */}
-                    <tr className="">
-                      <td>{1}</td>
-                      <td>adult</td>
-                      <td>{1}</td>
+                    {repriceETicketData?.paxTypeWisePrices?.map((reprice, index) => {
+                      return <tr className="" key={index + 1}>
+                      <td>{index + 1}</td>
                       <td>
-                        <input
-                          className="form-control text-end sm-table-cell-h"
-                          placeholder={'Enter Purchase Base Price'}
-                          readOnly={!isUpdating}
-                          {...register('basePurchasePrice')}
-                          name="basePurchasePrice"
-                          type="number"
-                        />
+                        {reprice?.passengerTypeDetailed}
                       </td>
-                      <td>
-                        <input
-                          className="form-control text-end sm-table-cell-h"
+                      <td>{reprice?.passengerCount || 1}</td>
+                      <td className='text-end '>
+                        {!isUpdate && (reprice?.basePurchasePrice?.toLocaleString('en-IN') || 0) }
+                        {isUpdate && <input
+                          type="text"
+                          onKeyDown={handleNumberInput}
+                          className="form-control text-end sm-table-cell-h px-1"
                           placeholder={'Enter Purchase Base Price'}
-                          readOnly={!isUpdating}
-                          {...register('taxPurchasePrice')}
-                          name="basePurchasePrice"
-                          type="number"
-                        />
+                          {...register(`modifiedPaxPrices.${index}.basePurchasePrice`, {
+                            valueAsNumber: true
+                          })}
+                        />}
+                        {isUpdate && <span className='text-danger '>
+                        {errors?.modifiedPaxPrices?.[index]?.basePurchasePrice?.message || ''}
+                        </span>}
                       </td>
-                      <td>
-                        <input
-                          className="form-control text-end sm-table-cell-h"
+                      <td className='text-end'>
+                      {!isUpdate && (reprice?.taxPurchasePrice?.toLocaleString('en-IN') || 0) }
+                        {isUpdate && <input
+                          name="taxPurchasePrice"
+                          type="text"
+                          onKeyDown={handleNumberInput}
+                          className="form-control text-end sm-table-cell-h px-1"
                           placeholder={'Enter Purchase Base Price'}
-                          readOnly={!isUpdating}
-                          {...register('taxPurchasePrice')}
-                          name="basePurchasePrice"
-                          type="number"
-                        />
+                          {...register(`modifiedPaxPrices.${index}.taxPurchasePrice`, {
+                            valueAsNumber: true,
+                            required: "This field is required."
+                          })}
+                        />}
+
+                         {isUpdate && <span className='text-danger '>
+                        {errors?.modifiedPaxPrices?.[index]?.taxPurchasePrice?.message || ''}
+                        </span>}
+                      </td>
+
+                      <td className='text-end'>
+                      {!isUpdate && (reprice?.exemptAITTax?.toLocaleString('en-IN') || 0) }
+                        {isUpdate && <input
+                          name="exemptAITTax"
+                          type="text"
+                          onKeyDown={handleNumberInput}
+                          className="form-control text-end sm-table-cell-h px-1"
+                          placeholder={'Enter Purchase Base Price'}
+                          {...register(`modifiedPaxPrices.${index}.exemptAITTax`, {
+                            valueAsNumber: true
+                          })}
+                        />}
+                         {isUpdate && <span className='text-danger '>
+                        {errors?.modifiedPaxPrices?.[index]?.exemptAITTax?.message || ''}
+                        </span>}
                       </td>
                       <td className="text-end">
-                        {100?.toLocaleString('en-IN') ?? 0}
+                        {reprice?.baseSellingPrice?.toLocaleString('en-IN') || 0}
                       </td>
                       <td className="text-end">
-                        {100?.toLocaleString('en-IN') ?? 0}
+                        {reprice?.taxSellingPrice?.toLocaleString('en-IN') || 0}
                       </td>
                       <td className="text-end">
-                        {10?.toLocaleString('en-IN') ?? 0} &nbsp;
+                        {reprice?.aitSellingPrice?.toLocaleString('en-IN') || 0} &nbsp;
                       </td>
                       <td className="text-end" colSpan={2}>
-                        {30?.toLocaleString('en-IN') ?? 0}
+                        {reprice?.totalGrossSellingPrice?.toLocaleString('en-IN') || 0}
                       </td>
                     </tr>
-
-                    {ticket?.eTicketHistoryFareDetails?.map((fare, index) => {
-                      return (
-                        <tr className="" key={index + 1}>
-                          <td>{index + 1}</td>
-                          <td>
-                            {getPassengerType(fare?.type, segregateChildType)}
-                          </td>
-                          <td>{fare?.count || 1}</td>
-                          <td className="text-end">
-                            {fare?.baseSellingPrice?.toLocaleString('en-IN') ??
-                              0}
-                          </td>
-                          <td className="text-end">
-                            {fare?.baseSellingPrice?.toLocaleString('en-IN') ??
-                              0}
-                          </td>
-                          <td className="text-end">
-                            {fare?.baseSellingPrice?.toLocaleString('en-IN') ??
-                              0}
-                          </td>
-                          <td className="text-end">
-                            {fare?.taxSellingPrice?.toLocaleString('en-IN') ??
-                              0}
-                          </td>
-                          <td className="text-end">
-                            {fare?.ait?.toLocaleString('en-IN') ?? 0} &nbsp;
-                          </td>
-                          <td className="text-end" colSpan={2}>
-                            {fare?.totalAmount?.toLocaleString('en-IN') ?? 0}
-                          </td>
-                        </tr>
-                      );
                     })}
 
                     <tr className="">
                       <td colSpan={9}></td>
                       <td className="title">Air Fare</td>
                       <td className="title text-end">
-                        {ticket?.totalGrossSellingPrice?.toLocaleString(
+                        {repriceETicketData?.airFareSubTotal?.toLocaleString(
                           'en-IN'
-                        ) ?? 1500}
+                        ) || 0}
                       </td>
                     </tr>
 
@@ -224,7 +285,7 @@ const BusinessETicketModal = ({
                       <td colSpan={9}></td>
                       <td>Discount (-)</td>
                       <td className="text-end">
-                        {ticket?.totalDiscountAmount?.toLocaleString('en-IN') ??
+                        {repriceETicketData?.totalAllDiscountAmount?.toLocaleString('en-IN') ||
                           0}
                       </td>
                     </tr>
@@ -232,7 +293,7 @@ const BusinessETicketModal = ({
                       <td colSpan={9}></td>
                       <td>Addons Charge</td>
                       <td className="text-end">
-                        {ticket?.totalCouponAmount?.toLocaleString('en-IN') ??
+                        {repriceETicketData?.totalAddonsAmount?.toLocaleString('en-IN') ||
                           0}
                       </td>
                     </tr>
@@ -240,23 +301,22 @@ const BusinessETicketModal = ({
                       <td colSpan={9}></td>
                       <td>Ancillary Charge</td>
                       <td className="text-end">
-                        {ticket?.totalSpecialCouponAmount?.toLocaleString(
+                        {repriceETicketData?.totalAncillaryAmount?.toLocaleString(
                           'en-IN'
-                        ) ?? 0}
+                        ) || 0}
                       </td>
                     </tr>
                     <tr className="">
                       <td colSpan={9}></td>
                       <td>Insurance</td>
                       <td className="text-end">
-                        {ticket?.totalPerkCouponAmount?.toLocaleString(
+                        {repriceETicketData?.totalInsuranceAmount?.toLocaleString(
                           'en-IN'
-                        ) ?? 0}
+                        ) || 0}
                       </td>
                     </tr>
                     <tr className="">
-                      <td colSpan={4}></td>
-                      <td colSpan={4}>
+                      <td colSpan={5}>
                         <div className="d-flex w-auto gap-3 sm-table-cell-h align-items-center">
                           <FormInputLabel
                             inputName="paymentMethodId"
@@ -267,7 +327,7 @@ const BusinessETicketModal = ({
                             {...register('paymentMethodId')}
                             className="form-select sm-table-cell-h">
                             <option selected value="">
-                              --- Select Payment Method ---
+                              -- Select Payment Method --
                             </option>
                             <option value={0}>Bank - 5%</option>
                             <option value={1}>Bkash - 15%</option>
@@ -278,7 +338,7 @@ const BusinessETicketModal = ({
                           </p>
                         </div>
                       </td>
-                      <td></td>
+                      <td colSpan={4}></td>
                       <td>Convenience Fees</td>
                       <td className="text-end">
                         {ticket?.totalPlatformFeesAmount?.toLocaleString(
@@ -296,9 +356,8 @@ const BusinessETicketModal = ({
                       </td>
                     </tr>
 
-                    {totalAdjustmentAmountsLength > 0 &&
-                      totalAdjustmentAmounts?.map((totalAdjustment, index) => (
-                        <tr key={index}>
+                   
+                        {/* <tr>
                           <td colSpan={9}></td>
                           <td>
                             <button
@@ -322,8 +381,7 @@ const BusinessETicketModal = ({
                               'en-IN'
                             ) ?? 0}
                           </td>
-                        </tr>
-                      ))}
+                        </tr> */}
                   </tbody>
                 </table>
 
@@ -331,7 +389,7 @@ const BusinessETicketModal = ({
                   {/* <div className="d-flex gap-3 align-items-center justify-content-start">
                     <h5>
                       Payment Method:{' '}
-                      {isUpdating && <span className="text-danger">*</span>}
+                      {isUpdate && <span className="text-danger">*</span>}
                     </h5>
                     <ReactSelectInputController
                       control={control}
@@ -341,23 +399,23 @@ const BusinessETicketModal = ({
                   </div> */}
 
                   <div className="d-flex gap-2">
-                    {isUpdating && (
+                    {isUpdate && (
                       <button
-                        type="reset"
+                        type="button"
                         className="btn btn-info btn-sm"
-                        onClick={() => reset()}>
+                        onClick={() => resetFormValue(repriceETicketData?.paxTypeWisePrices)}>
                         Reset
                       </button>
                     )}
                     <button
-                      disabled={!isUpdating}
+                      disabled={!isUpdate}
                       type="button"
-                      onClick={() => setIsUpdating(false)}
+                      onClick={() => setIsUpdate(false)}
                       className="btn btn-danger btn-sm">
                       Cancel
                     </button>
                     <button type="submit" className="btn btn-primary btn-sm">
-                      {!isUpdating ? 'Save' : 'Update Calculated Price'}
+                      {!isUpdate ? 'Save' : 'Update Calculated Price'}
                     </button>
                   </div>
                 </div>
@@ -370,7 +428,4 @@ const BusinessETicketModal = ({
   );
 };
 
-export default BusinessETicketModal;
-
-
-
+export default RepriceETicketModal;
