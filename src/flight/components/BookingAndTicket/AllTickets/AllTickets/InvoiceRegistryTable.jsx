@@ -7,7 +7,9 @@ import {
   AiFillPrinter
 } from 'react-icons/ai';
 import { BiSolidTrashAlt } from 'react-icons/bi';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { FaMoneyBillAlt } from 'react-icons/fa';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import Swal from 'sweetalert2';
 import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../../../../constants/PermissionComponentCode';
 import {
@@ -16,6 +18,7 @@ import {
 } from '../../../../../utilities/dateFormatter';
 import flightAPI from '../../../../helpers/flightAPI';
 import { deleteConfirmation } from '../../../../helpers/swalConfirmations';
+import useFlightUpdate from '../../../../hooks/useFlightUpdate';
 import CustomTable from '../../../Common/TableComponents/SimpleTableBuilder';
 import { notifyError, notifySuccess } from '../../../SharedLayouts/Toaster';
 import EditCustomInvoice from './AllTicketInvoice/EditCustomInvoice';
@@ -100,11 +103,12 @@ const InvoiceRegistryTable = ({
   const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
   const [invoiceTypeId, setInvoiceTypeId] = useState(null);
   const [invoiceId, setInvoiceId] = useState(null);
-  const { parentMenu = '' } = useParams();
+  const { bookingId = '', parentMenu = '' } = useParams();
   const { pathname } = useLocation();
   const [attcahmentModalShow, setAttachmentModalShow] = useState(false);
   const [attachmentUrl, setAttachmentUrl] = useState('');
   const onHide = () => setAttachmentModalShow(false);
+  const navigate = useNavigate();
 
   const actionEnabled =
     [
@@ -115,6 +119,12 @@ const InvoiceRegistryTable = ({
       'all-tickets'
     ].includes(parentMenu) &&
     !NotEditableStatuses.includes(ticketData?.bookingFinalStatus);
+
+  const actionEnabledForPaymentStatus = [
+    'reissue-requests',
+    'invalid-tickets',
+    'invalid-business-tickets'
+  ].includes(parentMenu);
 
   const { mutate: deleteMutation } = useMutation(
     (id) =>
@@ -132,6 +142,18 @@ const InvoiceRegistryTable = ({
     }
   );
 
+  const { mutate: revalidateInvoicePaymentStatusMutation } = useFlightUpdate({
+    endpoint: `/api/Booking/RevalidateInvoicePaymentStatus`,
+    idempotencyKey: bookingId,
+    onSuccess: () => {
+      if (parentMenu === 'reissue-requests') {
+        refetchAllInvoices();
+      } else {
+        navigate(`/${parentMenu}`);
+      }
+    }
+  });
+
   const handleDelete = async (id) => {
     if (!id) return;
 
@@ -139,6 +161,24 @@ const InvoiceRegistryTable = ({
     if (!isConfirmed) return;
 
     deleteMutation(id);
+  };
+
+  const handleRevalidateInvoicePaymentStatus = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await Swal.fire({
+      title: 'Do you want to sent this Booking to Failed Auto Ticket?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
+
+    if (isConfirmed) {
+      revalidateInvoicePaymentStatusMutation({
+        invoiceId: id
+      });
+    }
   };
 
   const columns = [
@@ -363,6 +403,24 @@ const InvoiceRegistryTable = ({
                   handleDelete(row?.id);
                 }}>
                 <BiSolidTrashAlt className="cusotom-icon" />
+              </button>
+            </PermissionWrapper>
+          )}
+
+          {actionEnabledForPaymentStatus && (
+            <PermissionWrapper
+              componentCode={
+                FlightComponentCode?.RevalidateInvoicePaymentStatus
+              }>
+              <button
+                className="btn p-0"
+                title="Revalidate Payment Status"
+                disabled={
+                  row?.paymentStatus === 'Paid' &&
+                  (row?.invoiceTypeId === 1 || row?.invoiceTypeId === 2)
+                }
+                onClick={() => handleRevalidateInvoicePaymentStatus(row?.id)}>
+                <FaMoneyBillAlt className="cusotom-icon" />
               </button>
             </PermissionWrapper>
           )}
