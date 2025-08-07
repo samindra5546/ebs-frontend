@@ -562,7 +562,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     const whoAmI = postingKeyTypes[specialParams?.reconGLFor];
 
     const response = await accountingAxiosInstance.get(
-      `${pathMap.get(whoAmI)?.dropDownListEndPoint}?indicatorId=${specialParams?.glIndicatorId}`
+      `${pathMap.get(whoAmI)?.dropDownListEndPoint}?reconGlId=${specialParams?.reconGlId}`
     );
     const allAccIds = response?.data?.data?.map((item) => item.id) || [];
 
@@ -576,7 +576,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       coaName: queryParams?.accountName,
       coaNumber: queryParams?.accountNumber,
       accountIds: allAccIds,
-      indicatorId: specialParams?.glIndicatorId,
+      reconGlId: specialParams?.reconGlId,
       reconGLFor: whoAmI,
       fromDate: formatDate(firstDay),
       toDate: formatDate(lastDay),

@@ -161,7 +161,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     return (
       spglDropDown?.data?.map((item) => ({
         ...item,
-        label: `${item?.name} (${item?.code}`,
+        label: `${item?.name} (${item?.code})`,
         value: item?.id,
         statementType: item?.statementType
       })) ?? []
@@ -277,7 +277,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   useEffect(() => {
     if (!isEmptyObject(indicatorWiseReportFilter)) {
       setParams(indicatorWiseReportFilter);
-      setSelectedGLindicator(indicatorWiseReportFilter?.indicatorId);
+      setSelectedGLindicator(indicatorWiseReportFilter?.reconGlId);
     }
   }, [indicatorWiseReportFilter]);
 
@@ -364,7 +364,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       toDate: params?.toDate,
       fromDate: params?.fromDate,
       accountIds: [item?.accountId],
-      indicatorIds: [params?.indicatorId],
+      reconGlIds: [params?.reconGlId],
       isIgnoreZero: params?.isIgnoreZero || true,
       statementType: params?.statementType,
       coaName: params?.coaName,
@@ -501,10 +501,10 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
               ],
               [
                 {
-                  text: `GL Indicator: ${
+                  text: `Recon GL: ${
                     TransactionTypeDropDown?.find(
                       (item) =>
-                        Number(item?.value) === Number(params?.['indicatorId'])
+                        Number(item?.value) === Number(params?.['reconGlId'])
                     )?.label || ''
                   }`,
                   alignment: 'left',
@@ -631,11 +631,11 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
                 </div>
                 <div className="card">
                   <div className="d-flex mx-1 my-3 justify-content-between">
-                    <div>{`GL Indicator: ${
+                    <div>{`Recon GL: ${
                       TransactionTypeDropDown?.find(
                         (item) =>
                           Number(item?.value) ===
-                          Number(params?.['indicatorId'])
+                          Number(params?.['reconGlId'])
                       )?.label || ''
                     }`}</div>
                     <div>{`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}</div>
