@@ -388,7 +388,7 @@ const LedgerReportGeneral = () => {
       const transformedFilteringParams = {
         ...filteringParams,
         documentTypeIds: documentTypesList,
-        indicatorIds: transactionTypeList?.filter(
+        reconGlIds: transactionTypeList?.filter(
           (item) => filteringParams?.indicatorIds?.includes(item?.value)
           //  item?.value === filteringParams?.indicatorIds[0]
         )

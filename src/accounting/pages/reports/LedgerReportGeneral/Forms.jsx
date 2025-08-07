@@ -105,7 +105,7 @@ const Forms = ({
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
       // documentTypeIds: data?.documentTypeIds?.map((item) => item?.value),
-      // indicatorIds: data?.indicatorIds?.map((item) => item?.value),
+      // reconGlIds: data?.reconGlIds?.map((item) => item?.value),
       filteringAccountType: currentType
     };
     setFields(filterFields);
