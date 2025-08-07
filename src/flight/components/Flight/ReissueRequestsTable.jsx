@@ -41,6 +41,12 @@ const ReissueRequestsTable = ({
       }
     },
     {
+      field: 'expectedFlightDate',
+      renderCell: ({ value }) => {
+        return value ? prettyDateTime(value, true) : 'N/A';
+      }
+    },
+    {
       field: 'fareType',
       headerName: 'Special Fare Type'
     },
@@ -170,6 +176,15 @@ const ReissueRequestsTable = ({
     {
       field: 'reissueStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'reissueRemarks',
+      headerName: <>Remarks</>,
+       renderCell: ({ value }) => (
+        <span title={value?.toString() || ''}>
+          {`${value?.toString()?.length > 50 ? `${value?.slice(0, 50)}...` : value || ''}`}
+        </span>
+      )
     },
     {
       field: 'actions',
