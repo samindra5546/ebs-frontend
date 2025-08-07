@@ -92,25 +92,25 @@ const InvalidBusinessTickets = () => {
     }
   };
 
-  const handleSentToFailedAutoTicket = async (id) => {
-    if (!id) return;
+  // const handleSentToFailedAutoTicket = async (id) => {
+  //   if (!id) return;
 
-    const { isConfirmed } = await Swal.fire({
-      title: 'Do you want to sent this Booking to Failed Auto Ticket?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Yes',
-      cancelButtonText: 'No'
-    });
+  //   const { isConfirmed } = await Swal.fire({
+  //     title: 'Do you want to sent this Booking to Failed Auto Ticket?',
+  //     icon: 'warning',
+  //     showCancelButton: true,
+  //     confirmButtonText: 'Yes',
+  //     cancelButtonText: 'No'
+  //   });
 
-    setBookingId(id);
+  //   setBookingId(id);
 
-    if (isConfirmed) {
-      await bookingSentToFailedAutoTicketMutation({
-        bookingId: id
-      });
-    }
-  };
+  //   if (isConfirmed) {
+  //     await bookingSentToFailedAutoTicketMutation({
+  //       bookingId: id
+  //     });
+  //   }
+  // };
 
   const columns = [
     {
@@ -279,7 +279,7 @@ const InvalidBusinessTickets = () => {
               </button>
             </PermissionWrapper>
 
-            <PermissionWrapper
+            {/* <PermissionWrapper
               componentCode={FlightComponentCode?.SentToFailedAutoTicket}>
               <button
                 className="btn btn-primary shadow btn-xs p-0 sharp"
@@ -288,7 +288,7 @@ const InvalidBusinessTickets = () => {
                 onClick={() => handleSentToFailedAutoTicket(row?.id)}>
                 <FaMoneyBillAlt />
               </button>
-            </PermissionWrapper>
+            </PermissionWrapper> */}
           </div>
         );
       }
