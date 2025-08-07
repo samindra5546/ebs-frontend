@@ -8,7 +8,7 @@ import {
 } from 'react-icons/ai';
 import { BiSolidTrashAlt } from 'react-icons/bi';
 import { FaMoneyBillAlt } from 'react-icons/fa';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../../../../constants/PermissionComponentCode';
@@ -103,11 +103,12 @@ const InvoiceRegistryTable = ({
   const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
   const [invoiceTypeId, setInvoiceTypeId] = useState(null);
   const [invoiceId, setInvoiceId] = useState(null);
-  const { parentMenu = '' } = useParams();
+  const { bookingId = '', parentMenu = '' } = useParams();
   const { pathname } = useLocation();
   const [attcahmentModalShow, setAttachmentModalShow] = useState(false);
   const [attachmentUrl, setAttachmentUrl] = useState('');
   const onHide = () => setAttachmentModalShow(false);
+  const navigate = useNavigate();
 
   const actionEnabled =
     [
@@ -119,7 +120,11 @@ const InvoiceRegistryTable = ({
     ].includes(parentMenu) &&
     !NotEditableStatuses.includes(ticketData?.bookingFinalStatus);
 
-    const actionEnabledForPaymentStatus = ['reissue-requests', 'invalid-tickets', 'invalid-business-tickets'].includes(parentMenu)
+  const actionEnabledForPaymentStatus = [
+    'reissue-requests',
+    'invalid-tickets',
+    'invalid-business-tickets'
+  ].includes(parentMenu);
 
   const { mutate: deleteMutation } = useMutation(
     (id) =>
@@ -137,11 +142,17 @@ const InvoiceRegistryTable = ({
     }
   );
 
-   const { mutateAsync: bookingSentToFailedAutoTicketMutation } =
-    useFlightUpdate({
-      endpoint: `/api/Booking/RevalidateBookingPaymentStatus/${invoiceTypeId}`,
-      idempotencyKey: invoiceTypeId,
-    });
+  const { mutate: revalidateInvoicePaymentStatusMutation } = useFlightUpdate({
+    endpoint: `/api/Booking/RevalidateInvoicePaymentStatus`,
+    idempotencyKey: bookingId,
+    onSuccess: () => {
+      if (parentMenu === 'reissue-requests') {
+        refetchAllInvoices();
+      } else {
+        navigate(`/${parentMenu}`);
+      }
+    }
+  });
 
   const handleDelete = async (id) => {
     if (!id) return;
@@ -152,7 +163,7 @@ const InvoiceRegistryTable = ({
     deleteMutation(id);
   };
 
-    const handleSentToFailedAutoTicket = async (id) => {
+  const handleRevalidateInvoicePaymentStatus = async (id) => {
     if (!id) return;
 
     const { isConfirmed } = await Swal.fire({
@@ -164,8 +175,8 @@ const InvoiceRegistryTable = ({
     });
 
     if (isConfirmed) {
-      await bookingSentToFailedAutoTicketMutation({
-        bookingId: id
+      revalidateInvoicePaymentStatusMutation({
+        invoiceId: id
       });
     }
   };
@@ -398,18 +409,17 @@ const InvoiceRegistryTable = ({
 
           {actionEnabledForPaymentStatus && (
             <PermissionWrapper
-              componentCode={FlightComponentCode?.SentToFailedAutoTicket}>
+              componentCode={
+                FlightComponentCode?.RevalidateInvoicePaymentStatus
+              }>
               <button
                 className="btn p-0"
                 title="Revalidate Payment Status"
                 disabled={
-                  !(
-                    row?.paymentStatus === 'Paid' &&
-                    (row?.invoiceTypeId === 1 || row?.invoiceTypeId === 2)
-                  )
+                  row?.paymentStatus === 'Paid' &&
+                  (row?.invoiceTypeId === 1 || row?.invoiceTypeId === 2)
                 }
-                onClick={() => handleSentToFailedAutoTicket(row?.id)}
-              >
+                onClick={() => handleRevalidateInvoicePaymentStatus(row?.id)}>
                 <FaMoneyBillAlt className="cusotom-icon" />
               </button>
             </PermissionWrapper>

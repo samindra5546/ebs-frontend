@@ -68,7 +68,7 @@ export class FlightComponentCode extends CommonComponentCode {
   static MarkAsRejected = '1027';
   static MarkAsApproved = '1028';
 
-  static SentToFailedAutoTicket = '1047';
+  static RevalidateInvoicePaymentStatus = '1047';
 
   static ViewInvoice = '1029';
   static DeleteInvoice = '1030';
