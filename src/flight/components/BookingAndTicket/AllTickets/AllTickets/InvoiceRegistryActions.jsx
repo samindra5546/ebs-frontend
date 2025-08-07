@@ -9,10 +9,10 @@ import { FlightComponentCode } from '../../../../../constants/PermissionComponen
 import { exportPdfToBase64Async } from '../../../../../utilities/exportPdfUtils';
 import useFlightCreate from '../../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../../hooks/useFlightUpdate';
-import RepriceETicketModal from './Popups/RepriceETicketModal';
 import DownloadETicket from './Popups/DownloadETicket';
 import EditETicket from './Popups/EditETicket';
 import FlightLogHistoryTimeline from './Popups/FlightLogHistoryTimeline';
+import RepriceETicketModal from './Popups/RepriceETicketModal';
 import SendETicketEmail from './Popups/SendETicketEmail';
 
 const TicketIssueInvoiceTemplate = lazy(
@@ -71,13 +71,6 @@ const InvoiceRegistryActions = ({
       navigate(-1);
     }
   });
-
-  const {
-    data: { data: businessWithReprice = {} } = {},
-    error: businessWithRepriceError = {},
-    refetch: businessWithRepriceRefetch
-  } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`], {});
-
 
   const handleTicketApprove = async () => {
     if (emailError?.response?.data?.message) {
@@ -146,9 +139,7 @@ const InvoiceRegistryActions = ({
     }
   };
 
-  const handleRepriceTicketDetails = async () => {
-    setRepriceETicketModal(true);
-  };
+  const handleRepriceTicketDetails = () => setRepriceETicketModal(true);
 
   const ticketActionsButtons = [
     {
@@ -208,7 +199,7 @@ const InvoiceRegistryActions = ({
     },
     {
       title: 'REPRICE',
-      // componentCode: FlightComponentCode.businessETicket,
+      componentCode: FlightComponentCode.RepriceETicket,
       action: () => handleRepriceTicketDetails(),
       enabled: ['invalid-business-tickets'].includes(parentMenu)
     }
@@ -290,7 +281,7 @@ const InvoiceRegistryActions = ({
         {/* reprice Modal */}
         {!!repriceETicketModal && (
           <RepriceETicketModal
-            isLoading={false}
+            bookingId={bookingId}
             open={!!repriceETicketModal}
             handleClose={() => setRepriceETicketModal(false)}
           />
