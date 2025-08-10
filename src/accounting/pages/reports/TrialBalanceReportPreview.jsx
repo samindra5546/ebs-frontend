@@ -818,6 +818,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     {
       icon: <FaRegListAlt color="white" size={14} />,
       handler: handleSummaryNavigation,
+      // isPopOver: true,
       bgColor: 'btn-primary',
       tooltip: 'Summary',
       isShow: (item) =>
