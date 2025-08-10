@@ -10,9 +10,7 @@ import {
   Row
 } from 'react-bootstrap';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import CommonInputFields, {
-  Label
-} from '../../components/common/CommonInputFields';
+import CommonInputFields from '../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
 import formatDate from '../../utils/formatDate';
 import { API } from '../../api/endpoints';
@@ -20,11 +18,12 @@ import useGET from '../../hooks/use-get.hook';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import CommonTooltip from '../../components/common/CommonTooltip';
-import { SiMicrosoftexcel } from 'react-icons/si';
+// import { SiMicrosoftexcel } from 'react-icons/si';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { Fragment } from 'react';
 import amountFormatter from '../../utils/other-text';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+
+import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 import { ReportType } from '../../utils/constants';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import { FORM_TEXTS } from '../../utils/formText';
@@ -216,11 +215,11 @@ const IncomeStatement = () => {
   const getDateRange = () => {
     const currentYearDateRange =
       searchParam?.fromDate && searchParam?.toDate
-        ? `${formatDatewithMonth(searchParam?.fromDate)} to ${formatDatewithMonth(searchParam?.toDate)}`
+        ? `${formatDateWithMonth(searchParam?.fromDate)} to ${formatDateWithMonth(searchParam?.toDate)}`
         : '';
     const previousYearDateRange =
       searchParam?.previousFromDate && searchParam?.previousToDate
-        ? `${formatDatewithMonth(searchParam?.previousFromDate)} to ${formatDatewithMonth(searchParam?.previousToDate)}`
+        ? `${formatDateWithMonth(searchParam?.previousFromDate)} to ${formatDateWithMonth(searchParam?.previousToDate)}`
         : '';
     return {
       currentYearDateRange,

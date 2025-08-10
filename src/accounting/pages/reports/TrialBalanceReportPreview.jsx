@@ -3,7 +3,7 @@ import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { dateFormatter } from '../../utilities/acc_dateFormatter';
 // import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
@@ -13,7 +13,7 @@ import { exportToExcel } from '../../utils/exportToExcel';
 import amountFormatter from '../../utils/other-text';
 import formatTransaction from './transactionHelper';
 import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
-import ReportCustomTreeTableV2 from '../../../requisition/pages/ReportCustomTreeTableV2';
+// import ReportCustomTreeTableV2 from '../../../requisition/pages/ReportCustomTreeTableV2';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
@@ -818,6 +818,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     {
       icon: <FaRegListAlt color="white" size={14} />,
       handler: handleSummaryNavigation,
+      // isPopOver: true,
       bgColor: 'btn-primary',
       tooltip: 'Summary',
       isShow: (item) =>
