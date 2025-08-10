@@ -216,6 +216,7 @@ const ActivityReportFilter = ({
       );
       setValue('indicatorIds', commonSPGL);
       let commonAccountIds = [];
+
       if (isSupplier) {
         commonAccountIds = SuppliersDropDown?.filter((item) =>
           filteringParams?.accountIds?.includes(item?.value)
@@ -225,7 +226,6 @@ const ActivityReportFilter = ({
           filteringParams?.accountIds?.includes(item?.value)
         );
       }
-
       setValue('accountIds', commonAccountIds);
       setValue('isIgnoreZero', filteringParams?.isIgnoreZero);
       setValue('fromDate', filteringParams?.fromDate);
@@ -239,7 +239,7 @@ const ActivityReportFilter = ({
         clearErrors(multiSelectDropdownFields[i]?.name);
       }
     }
-  }, [SuppliersDropDown, TransactionTypeDropDown]);
+  }, [SuppliersDropDown, TransactionTypeDropDown, CustomersDropDown]);
 
   const handleFormReset = () => {
     reset({ ...initialValues });
