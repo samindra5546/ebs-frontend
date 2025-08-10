@@ -3,7 +3,7 @@ import General from '../Details/General';
 import { API } from '../../../api/endpoints';
 import usePost from '../../../hooks/use-post.hook';
 import { getFormattedFileName, isEmptyObject } from '../../../utils/commonFunc';
-import { dateFormatter } from '../../../../utilities/dateFormatter';
+import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
 import { exportToExcel } from '../../../utils/exportToExcel';

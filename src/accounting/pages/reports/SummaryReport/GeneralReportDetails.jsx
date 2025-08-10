@@ -20,7 +20,7 @@ import formatTransaction from '../transactionHelper';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
-import { dateFormatter } from '../../../../utilities/dateFormatter';
+import { dateFormatter } from '../../../utilities/acc_dateFormatter'; 
 
 const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const navigate = useNavigate();

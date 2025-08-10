@@ -20,6 +20,7 @@ import {
   getCurrentDate,
   getLastWeekDate
 } from '../../../utilities/dateFormatter';
+import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 // import CommonFilterFields from '../../components/common/CommonFilterFields';
@@ -27,7 +28,7 @@ import CommonModal from '../../components/common/CommonModal';
 import CommonTable from '../../components/common/CommonTable';
 import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
-import useDelete from '../../hooks/use-delete';
+// import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
@@ -51,7 +52,7 @@ import {
   postingKeyTypes
 } from '../../utils/constants';
 // import formatDate from '../../utils/formatDate';
-import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
+// import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
 import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 import { toast } from 'react-toastify';
@@ -225,7 +226,7 @@ export default function InvoiceList() {
     {
       label: 'Document Date',
       key: 'transDate',
-      render: (value) => formatDatewithMonth(value)
+      render: (value) => formatDateWithMonth(value)
     },
     { label: 'Reference No', key: 'referenceCode' },
     {
@@ -301,7 +302,7 @@ export default function InvoiceList() {
       label: 'Document Date',
       className: 'w-25',
       key: 'transDate',
-      render: (value) => formatDatewithMonth(value)
+      render: (value) => formatDateWithMonth(value)
     },
     {
       label: 'Particular',
