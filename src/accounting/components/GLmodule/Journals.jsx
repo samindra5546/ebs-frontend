@@ -1534,7 +1534,7 @@ const Journals = ({
         ? respData.map((item) => {
             if (__TYPE === postingKeyCategoryTypes?.Vendor) {
               return {
-                code: `${item?.supplierNumber} ${item?.supplierName}`,
+                code: `(${item?.supplierNumber}) ${item?.supplierName}`,
                 name: `${item?.supplierName}`,
                 id: item?.id,
                 indicatorDropdown: item?.indicatorDropdown,
@@ -1544,7 +1544,7 @@ const Journals = ({
 
             if (__TYPE === postingKeyCategoryTypes?.Customer) {
               return {
-                code: `${item?.customerNumber} ${item?.customerName}`,
+                code: `(${item?.customerNumber}) ${item?.customerName}`,
                 name: `${item?.customerName}`,
                 id: item?.id,
                 indicatorDropdown: item?.indicatorDropdown,
@@ -1554,7 +1554,7 @@ const Journals = ({
 
             if (__TYPE === postingKeyCategoryTypes?.Bank) {
               return {
-                code: `${item?.code} ${item?.name}`,
+                code: `(${item?.code}) ${item?.name}`,
                 name: `${item?.name}`,
                 id: item?.id,
                 indicatorDropdown: [],
@@ -1564,7 +1564,7 @@ const Journals = ({
 
             if (__TYPE === postingKeyCategoryTypes?.Gateway) {
               return {
-                code: `${item?.code} ${item?.name}`,
+                code: `(${item?.code}) ${item?.name}`,
                 name: `${item?.name}`,
                 id: item?.id,
                 indicatorDropdown: [],
