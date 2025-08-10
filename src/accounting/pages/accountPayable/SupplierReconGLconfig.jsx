@@ -282,7 +282,7 @@ const SupplierReconGLconfig = () => {
     {
       id: 2,
       name: 'glInfo',
-      title: 'GL Information',
+      title: 'Recon GL',
       fields: [
         {
           label: 'Recon GL',
@@ -412,7 +412,7 @@ const SupplierReconGLconfig = () => {
                                     <CommonInputFields
                                       type={field?.type}
                                       name={field?.name}
-                                      label={field?.label}
+                                      //label={field?.label}
                                       placeholder={field?.placeholder}
                                       disabled={field?.disabled}
                                       //   required={field?.required}
@@ -487,7 +487,7 @@ const SupplierReconGLconfig = () => {
                           paddingRight: '2%'
                         }}>
                         <legend className="float-none w-auto fs-4 fw-bold">
-                          Supplier GL
+                          Supplier
                         </legend>
                         <MultiSelect
                           // isOpen={true}
