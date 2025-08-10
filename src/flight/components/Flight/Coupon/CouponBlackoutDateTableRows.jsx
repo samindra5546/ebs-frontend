@@ -11,10 +11,8 @@ const CouponBlackoutDateTableRows = ({
   setValue
 }) => {
   useEffect(() => {
-    if (item.blackOutFrom && item.blackOutTo) {
-      setValue(`blackOutDates.${index}.blackOutFrom`, item.blackOutFrom);
-      setValue(`blackOutDates.${index}.blackOutTo`, item.blackOutTo);
-    }
+    setValue(`blackOutDates.${index}.blackOutFrom`, item.blackOutFrom);
+    setValue(`blackOutDates.${index}.blackOutTo`, item.blackOutTo);
   }, [item, index]);
 
   return (
@@ -42,7 +40,7 @@ const CouponBlackoutDateTableRows = ({
         />
       </td>
 
-      <td className="text-center">
+      <td className="text-center align-top">
         <button
           type="button"
           className="btn btn-danger"
