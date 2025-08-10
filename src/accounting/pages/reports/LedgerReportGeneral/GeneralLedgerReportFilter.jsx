@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Tab, Tabs } from 'react-bootstrap';
+import { Tab, Tabs } from 'react-bootstrap';
 import { postingKeyTypes } from '../../../utils/constants';
 import Forms from './Forms';
 import useGET from '../../../hooks/use-get.hook';
@@ -16,7 +16,11 @@ const GeneralLedgerReportFilter = ({
   );
 
   // ---------- Document Types ----------
-  const { data: documentTypes } = useGET(API.DOCUMENT_TYPES_DD);
+  const { data: documentTypes } = useGET(
+    `${API.DOCUMENT_TYPES_DD}?typeId=${currentType}`,
+    null,
+    parseInt(currentType) > 0
+  );
   const documentTypesList =
     documentTypes?.data?.length > 0
       ? documentTypes?.data?.map((item) => ({
