@@ -16,7 +16,11 @@ const GeneralLedgerReportFilter = ({
   );
 
   // ---------- Document Types ----------
-  const { data: documentTypes } = useGET(API.DOCUMENT_TYPES_DD);
+  const { data: documentTypes } = useGET(
+    `${API.DOCUMENT_TYPES_DD}?typeId=${currentType}`,
+    null,
+    parseInt(currentType) > 0
+  );
   const documentTypesList =
     documentTypes?.data?.length > 0
       ? documentTypes?.data?.map((item) => ({

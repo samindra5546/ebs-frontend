@@ -12,7 +12,7 @@ import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import CommonTable from '../../components/common/CommonTable';
-import GeneralFilters from './FilterComponents/GeneralFilters';
+// import GeneralFilters from './FilterComponents/GeneralFilters';
 import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
 import formatDate from '../../utils/formatDate';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -25,6 +25,7 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 // import formatTransaction from './transactionHelper';
 import amountFormatter from '../../utils/other-text';
+import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
 
 const SupplierWiseBalance = () => {
   const navigate = useNavigate();
@@ -77,16 +78,6 @@ const SupplierWiseBalance = () => {
     setIsAccordion1Open(!isAccordion1Open);
   };
 
-  const { data: SuppliersList } = useGET(API.SUPPLIER_DD);
-  const SuppliersDropDown = useMemo(() => {
-    return (
-      SuppliersList?.data?.map((item) => ({
-        label: `${item?.name} (${item?.code})`,
-        value: item?.id
-      })) ?? []
-    );
-  }, [SuppliersList]);
-
   const { data: spglDropDown } = useGET(
     `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Vendor}&purpose=1`
   );
@@ -99,62 +90,6 @@ const SupplierWiseBalance = () => {
       })) ?? []
     );
   }, [spglDropDown]);
-
-  const filterSection = [
-    {
-      id: 1,
-      name: 'generalInfo',
-      title: 'General Selection',
-      showLegend: true,
-      fields: [
-        {
-          type: 'searchableMultiselectDropdown',
-          name: 'indicatorIds',
-          label: 'GL Indicator',
-          required: true,
-          options: TransactionTypeDropDown,
-          floatingLabel: true
-        },
-        {
-          type: 'searchableMultiselectDropdown',
-          name: 'accountIds',
-          label: 'Suppliers',
-          options: SuppliersDropDown,
-          required: true,
-          floatingLabel: true
-        },
-        {
-          type: 'checkbox',
-          name: 'isIgnoreZero',
-          text: 'Ignore Zero Balance'
-          // required: true,
-          // floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 3,
-      name: 'generalInfo3',
-      title: 'Date Range',
-      showLegend: true,
-      fields: [
-        {
-          label: 'From Date',
-          name: 'fromDate',
-          type: 'datePicker',
-          required: true,
-          floatingLabel: true
-        },
-        {
-          label: 'To Date',
-          name: 'toDate',
-          type: 'datePicker',
-          required: true,
-          floatingLabel: true
-        }
-      ]
-    }
-  ];
 
   const handleAmountButtonClick = (item, indicator) => {
     let indicatorID = [];
@@ -624,9 +559,9 @@ const SupplierWiseBalance = () => {
                   <span className="fs-5 fw-bold">{titleText} Filters</span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <GeneralFilters
-                    sections={filterSection}
+                  <ActivityReportFilter
                     setFields={setQuery}
+                    TransactionTypeDropDown={TransactionTypeDropDown}
                     {...(!isEmptyObject(hostFilterParams) && {
                       filteringParams: {
                         ...hostFilterParams,
