@@ -34,7 +34,6 @@ const LedgerReportGeneral = () => {
   const goBackRoute = locationState.current?.goBackRoute ?? [];
   const filteringParams = allFilters?.generalLedgerReportFilter;
   const selectedAccountType = filteringParams?.filteringAccountType;
-  console.log(locationState);
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -61,7 +60,7 @@ const LedgerReportGeneral = () => {
   const transactionTypeList =
     spglDropDown?.data?.length > 0
       ? spglDropDown?.data?.map((item) => ({
-          label: `${item?.name} (${item?.indicator})`,
+          label: `${item?.name} (${item?.code})`,
           value: item?.id
         }))
       : [];
@@ -389,7 +388,7 @@ const LedgerReportGeneral = () => {
         ...filteringParams,
         documentTypeIds: documentTypesList,
         reconGlIds: transactionTypeList?.filter(
-          (item) => filteringParams?.indicatorIds?.includes(item?.value)
+          (item) => filteringParams?.reconGlIds?.includes(item?.value)
           //  item?.value === filteringParams?.indicatorIds[0]
         )
       };

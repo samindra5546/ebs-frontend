@@ -36,7 +36,6 @@ const CustomerWiseBalance = () => {
   const stepCounter = locationState.current?.stepCounter ?? 0;
   const goBackRoute = locationState.current?.goBackRoute ?? [];
   const hostFilterParams = allFilters?.customerWiseBalanceFilter;
-  console.log(locationState);
 
   const {
     report: { CUSTOMER_BAL_TXT },
@@ -159,16 +158,16 @@ const CustomerWiseBalance = () => {
     }
   ];
 
-  const handleAmountButtonClick = (item, indicator) => {
-    let indicatorID = [];
-    if (indicator?.toLowerCase()?.startsWith('total')) {
-      const match = indicator?.match(/\[(.*?)\]/);
-      indicatorID = match ? match[1].split(',').map(Number) : [];
+  const handleAmountButtonClick = (item, reconGlName) => {
+    let reconGlId = [];
+    if (reconGlName?.toLowerCase()?.startsWith('total')) {
+      const match = reconGlName?.match(/\[(.*?)\]/);
+      reconGlId = match ? match[1].split(',').map(Number) : [];
     } else {
-      const foundIndicator = item?.indicatorWiseBalances?.find(
-        (item) => item?.indicator === indicator
-      )?.glIndicatorId;
-      indicatorID = foundIndicator !== undefined ? [foundIndicator] : [];
+      const foundIndicator = item?.reconGlWiseBalances?.find(
+        (item) => item?.reconGlName === reconGlName
+      )?.reconGlId;
+      reconGlId = foundIndicator !== undefined ? [foundIndicator] : [];
     }
 
     const formData = {
@@ -177,7 +176,7 @@ const CustomerWiseBalance = () => {
       customerNumber: item?.accountNumber,
       accountNumber: item?.accountNumber,
       documentTypeIds: [],
-      indicatorIds: indicatorID,
+      reconGlIds: reconGlId,
       fromDate: params?.fromDate,
       toDate: params?.toDate,
       filteringAccountType: 2
@@ -209,7 +208,7 @@ const CustomerWiseBalance = () => {
           cursor: 'pointer',
           color: '#0056b3'
         }}
-        onClick={() => handleAmountButtonClick(row, `${item?.indicator}`)}>
+        onClick={() => handleAmountButtonClick(row, `${item?.reconGlName}`)}>
         {value}
       </button>
     ) : (
@@ -281,7 +280,6 @@ const CustomerWiseBalance = () => {
       value: item?.balance,
       className: 'text-end',
       render: (value, row) => {
-        console.log("item-->", item);
         const isBS =
           row?.reconGlWiseBalances?.filter(
             (rowItem) =>
@@ -303,7 +301,6 @@ const CustomerWiseBalance = () => {
       });
 
     setTableColumn([...fixedColumns, ...sortedDynamicColumns]);
-    console.log("sortedDynamicColumns-->", sortedDynamicColumns);
 
     //------------------------------ page total calculation ------------------------------
     const pageWiseMap = new Map(

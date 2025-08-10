@@ -156,25 +156,25 @@ const SupplierWiseBalance = () => {
     }
   ];
 
-  const handleAmountButtonClick = (item, indicator) => {
-    let indicatorID = [];
-    if (indicator?.toLowerCase()?.startsWith('total')) {
-      const match = indicator?.match(/\[(.*?)\]/);
-      indicatorID = match ? match[1].split(',').map(Number) : [];
+  const handleAmountButtonClick = (item, reconGlName) => {
+    let reconGlId = [];
+    if (reconGlName?.toLowerCase()?.startsWith('total')) {
+      const match = reconGlName?.match(/\[(.*?)\]/);
+      reconGlId = match ? match[1].split(',').map(Number) : [];
     } else {
-      const foundIndicator = item?.indicatorWiseBalances?.find(
-        (item) => item?.indicator === indicator
-      )?.glIndicatorId;
-      indicatorID = foundIndicator !== undefined ? [foundIndicator] : [];
+      const foundIndicator = item?.reconGlWiseBalances?.find(
+        (item) => item?.reconGlName === reconGlName
+      )?.reconGlId;
+      reconGlId = foundIndicator !== undefined ? [foundIndicator] : [];
     }
-
+    //console.log("item", item, "indicator", reconGlName);
     const formData = {
       supplierId: item?.accountId,
       supplierName: item?.accountName,
       supplierNumber: item?.accountNumber,
       accountNumber: item?.accountNumber,
       documentTypeIds: [],
-      indicatorIds: indicatorID,
+      reconGlIds: reconGlId,
       fromDate: params?.fromDate,
       toDate: params?.toDate,
       filteringAccountType: 1
@@ -232,7 +232,7 @@ const SupplierWiseBalance = () => {
         //   e.target.style.textDecoration = 'none';
         //   e.target.style.color = '#000';
         // }}
-        onClick={() => handleAmountButtonClick(row, `${item?.indicator}`)}>
+        onClick={() => handleAmountButtonClick(row, `${item?.reconGlName}`)}>
         {value}
       </button>
     ) : (
@@ -764,4 +764,3 @@ const SupplierWiseBalance = () => {
 };
 
 export default SupplierWiseBalance;
-

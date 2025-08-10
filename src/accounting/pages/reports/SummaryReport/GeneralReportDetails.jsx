@@ -335,7 +335,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       customerNumber: item?.accountNumber,
 
       documentTypeIds: [],
-      indicatorIds: [params?.indicatorId],
+      reconGlIds: [params?.reconGlId],
       fromDate: params?.fromDate,
       toDate: params?.toDate,
 
@@ -390,7 +390,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       handler: handleButtonClick,
       bgColor: 'btn-primary',
       tooltip: 'Ledger',
-      isShow: (item) => params?.statementType === 'BS'
+      isShow: ()=> true
     },
     {
       icon: <FaRegListAlt color="white" size={14} />,
