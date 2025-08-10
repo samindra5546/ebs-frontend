@@ -18,7 +18,7 @@ import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
-import { dateFormatter } from '../../utilities/acc_dateFormatter';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
@@ -26,7 +26,6 @@ import { vfs_fonts } from '../../utilities/vfs_fonts';
 import formatTransaction from './transactionHelper';
 import { toast } from 'react-toastify';
 import amountFormatter from '../../utils/other-text';
-import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
 
 const CustomerWiseBalance = () => {
   const navigate = useNavigate();
@@ -78,6 +77,17 @@ const CustomerWiseBalance = () => {
     if (dataLoading) return;
     setIsAccordion1Open(!isAccordion1Open);
   };
+
+  const { data: CustomersList } = useGET(API.CUSTOMER_DD);
+  const CustomersDropDown = useMemo(() => {
+    return (
+      CustomersList?.data?.map((item) => ({
+        // CustomersList?.data?.slice(0, 10)?.map((item) => ({
+        label: `${item?.name} (${item?.code})`,
+        value: item?.id
+      })) ?? []
+    );
+  }, [CustomersList]);
 
   const { data: spglDropDown } = useGET(
     `${API.SP_CODE_DD}?reconGlFor=2`
@@ -532,7 +542,7 @@ const CustomerWiseBalance = () => {
               ],
               [
                 {
-                  text: `Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`,
+                  text: `From date: ${dateFormatter(params?.fromDate) || ''} To date: ${dateFormatter(params?.toDate) || ''}`,
                   colSpan: 3,
                   alignment: 'right'
                 },
@@ -607,10 +617,9 @@ const CustomerWiseBalance = () => {
                   <span className="fs-5 fw-bold">{titleText} Filters</span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <ActivityReportFilter
+                  <GeneralFilters
+                    sections={filterSection}
                     setFields={setQuery}
-                    isSupplier={false}
-                    TransactionTypeDropDown={TransactionTypeDropDown}
                     {...(!isEmptyObject(hostFilterParams) && {
                       filteringParams: {
                         ...hostFilterParams,
