@@ -13,7 +13,7 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import formatDate from '../../../utils/formatDate';
-import { isEmptyObject } from '../../../utils/commonFunc';
+// import { isEmptyObject } from '../../../utils/commonFunc';
 
 const Forms = ({
   sections,
