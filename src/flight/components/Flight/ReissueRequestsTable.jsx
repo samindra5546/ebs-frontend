@@ -233,4 +233,3 @@ const ReissueRequestsTable = ({
 };
 
 export default ReissueRequestsTable;
-
