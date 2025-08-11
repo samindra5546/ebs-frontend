@@ -4,7 +4,8 @@ import {
   //   ColumnResizeMode,
   getCoreRowModel,
   //   ColumnDef,
-  flexRender
+  flexRender,
+  getSortedRowModel
   //   ColumnResizeDirection,
 } from '@tanstack/react-table';
 import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -12,7 +13,13 @@ import './DataTable.css';
 
 import { Table as BTable, Button } from 'react-bootstrap';
 import { AiOutlineColumnWidth } from 'react-icons/ai';
-import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
+import {
+  BsChevronDown,
+  BsChevronRight,
+  BsArrowDown,
+  BsArrowUp,
+  BsArrowDownUp
+} from 'react-icons/bs';
 
 const DataTable = ({
   data = [],
@@ -132,6 +139,7 @@ const DataTable = ({
     getRowCanExpand: () => true,
     getCoreRowModel: getCoreRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
+    getSortedRowModel: getSortedRowModel(),
     debugTable: true,
     debugHeaders: true,
     debugColumns: true
@@ -210,6 +218,14 @@ const DataTable = ({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+
+  const SortingIconRenderer = ({ icon }) => {
+    return (
+      <span style={{ cursor: 'pointer' }} className="ms-2">
+        {icon}
+      </span>
+    );
+  };
 
   return (
     <div>
@@ -296,12 +312,40 @@ const DataTable = ({
                     //   },
                     // }}
                   >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
+                    {header.isPlaceholder ? null : (
+                      // flexRender(
+                      //     header.column.columnDef.header,
+                      //     header.getContext()
+                      //   )
+
+                      <div
+                        // className={
+                        //   header.column.getCanSort()
+                        //     ? 'cursor-pointer select-none'
+                        //     : ''
+                        // }
+                        onClick={header.column.getToggleSortingHandler()}
+                        title={
+                          header.column.getCanSort()
+                            ? header.column.getNextSortingOrder() === 'asc'
+                              ? 'Sort ascending'
+                              : header.column.getNextSortingOrder() === 'desc'
+                                ? 'Sort descending'
+                                : 'Clear sort'
+                            : undefined
+                        }>
+                        {flexRender(
                           header.column.columnDef.header,
                           header.getContext()
                         )}
+                        {{
+                          asc: <SortingIconRenderer icon={<BsArrowUp />} />,
+                          desc: <SortingIconRenderer icon={<BsArrowDown />} />
+                        }[header.column.getIsSorted()] ?? (
+                          <SortingIconRenderer icon={<BsArrowDownUp />} />
+                        )}
+                      </div>
+                    )}
                     <div
                       {...{
                         onDoubleClick: () => header.column.resetSize(),

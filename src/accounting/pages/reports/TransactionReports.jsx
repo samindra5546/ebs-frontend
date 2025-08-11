@@ -36,7 +36,7 @@ import { orderTransactionDataWithSorting } from '../ota-integration/VoucherTypeP
 import { getFormattedFileName } from '../../utils/commonFunc';
 import TransactionReportFilter_Latest from '../../components/reports/TransactionFilter/TransactionReportFilter_Latest';
 import DataTable from '../../components/common/DataTable/DataTable';
-import { sampleData } from '../../components/common/DataTable/sampleData';
+import { sampleData as TreeData } from '../../components/common/DataTable/sampleData';
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   function totalDrCrAmountInWords(totalDrCrAmount) {
@@ -641,9 +641,9 @@ const TransactionReports = () => {
                         border: '1px solid red'
                       }}>
                       <DataTable
-                        data={sampleData}
+                        data={TreeData}
                         columns={flatColumns}
-                        // columns={expandableColumns}
+                        // columns={treeMultiLevelColumn}
                         isTree={true}
                         childrenKey={'chartOfAccountTrees'}
                       />
@@ -926,7 +926,7 @@ const expandableColumns_backup = [
   }
 ];
 
-const expandableColumns = [
+const treeMultiLevelColumn = [
   {
     header: 'Chart of Account Information',
     footer: (props) => props.column.id,
@@ -992,7 +992,8 @@ const flatColumns = [
   {
     id: 'sl',
     header: 'SL',
-    size: 50
+    size: 50,
+    enableSorting: false
   },
   {
     accessorKey: 'accountNo',
