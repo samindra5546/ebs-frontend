@@ -74,6 +74,18 @@ function CommonInputFields({
         {...rest}
       />
     ),
+     htmlTextarea: (
+        <CustomTextarea
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          rules={{ required: true }}
+          rows={1}
+          className="w-100 px-2 py-1 rounded-1 border"
+          {...rest}
+          // onChangeCustom={(e) => console.log(e.target.value)}
+        />
+     ),
     status: (
       <CustomStatusCheckbox
         type={'checkbox'}
@@ -213,6 +225,49 @@ export const CustomInput = ({
     />
   );
 };
+
+export const CustomTextarea = ({
+  name,
+  control,
+  rules,
+  disabled,
+  onChangeCustom,
+  rows = 1,
+  ...props
+}) => {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      rules={rules}
+      render={({ field: { value, ...rest } }) => (
+        <textarea
+          value={value ?? ''}
+          rows={rows}
+          {...props}
+          {...rest}
+          disabled={disabled}
+          autoComplete="off"
+          onChange={(e) => {
+            onChangeCustom && onChangeCustom(e);
+            rest.onChange(e);
+            control.setError(name, null); // optional: clear error manually
+          }}
+          style={{
+            resize: 'vertical',           //
+            width: '100%',                //
+            padding: '0.5em',
+            borderRadius: '4px',
+            border: '1px solid #ced4da',
+            boxSizing: 'border-box',
+            ...props?.style               // allow style override
+          }}
+        />
+      )}
+    />
+  );
+};
+
 
 export const ColorPickerController = ({
   control,
@@ -774,6 +829,7 @@ export const AutoComplete = ({
   options,
   onChange,
   dataLabel,
+  accName = 'accName',
   asyncOptionsUrl,
   dataValue,
   getSelectedValue,
@@ -837,9 +893,8 @@ export const AutoComplete = ({
         const _options = optionList?.map((option) => ({
           label: option[dataLabel] ?? '',
           value: option[dataValue] ?? '',
-          accName: option['accName'] ?? ''
+          accName: option[accName] ?? ''
         }));
-
         // onClick edit account info set to func getSelectedValue
         useMemo(() => {
           if (!onFocus && data?.data?.length === 1 && value) {
