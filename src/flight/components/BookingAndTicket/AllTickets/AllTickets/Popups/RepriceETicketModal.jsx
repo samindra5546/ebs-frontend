@@ -1,12 +1,15 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import { useNavigate, useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import flightAPI from '../../../../../helpers/flightAPI';
 import { handleNumberInput } from '../../../../../helpers/utilities';
 import useFlightCreate from "../../../../../hooks/useFlightCreate";
+import useFlightUpdate from "../../../../../hooks/useFlightUpdate";
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 const RepriceETicketModal = ({
@@ -17,11 +20,14 @@ const RepriceETicketModal = ({
   const [isUpdate, setIsUpdate] = useState(false);
   const [modifiedPaxPrices, setModifiedPaxPrices] = useState([]);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState({});
+  const { parentMenu = '' } = useParams();
+  const navigate = useNavigate();
 
   const {
     data: { data: { data: repriceETicketData = {} } = {} } = {},
     isLoading: isRepriceETicketLoading,
-    error: repriceETicketError
+    error: repriceETicketError,
+    refetch
   } = useQuery({
     queryKey: ['repriceETicket', bookingId],
     queryFn: () =>
@@ -31,12 +37,24 @@ const RepriceETicketModal = ({
       }),
     enabled: !!bookingId,
     onSuccess: ({ data }) => {
-      resetFormValue(data?.data?.paxTypeWisePrices);
+      const paxTypeWisePricesData = data?.data?.paxTypeWisePrices
+      resetFormValue(paxTypeWisePricesData);
+      setModifiedPaxPrices(paxTypeWisePricesData?.modifiedPaxPrices)
     }
   });
 
-  const {mutate: repriceSaveMutate, isLoading: isRepriceLoading } = useFlightCreate({
+  const {mutate: repriceSaveMutate, isLoading: isRepriceMutationLoading } = useFlightCreate({
     endpoint: '/api/AllTicket/GetRepriceInfoFromSupplierGateway',
+    onSuccess: () => {
+      refetch();
+    }
+  });
+  
+  const {mutate: repriceUpdateMutate, isLoading: isRepriceUpdateMutationLoading } = useFlightUpdate({
+    endpoint: '/api/AllTicket/UpdateBookingPricesAfterReprice',
+    onSuccess: () => {
+      navigate(`${parentMenu}`)
+    }
   });
 
   const {
@@ -49,12 +67,12 @@ const RepriceETicketModal = ({
       yup.object({
         basePurchasePrice: yup
           .number()
-          .min(1, '')
+          .min(1, 'Greater than 0')
           .typeError('Base price must be a number')
           .required('Base price is required'),
         taxPurchasePrice: yup
           .number()
-          .min(1)
+          .min(1, 'Greater than 0')
           .typeError('Tax must be a number')
           .required('Tax is required'),
         exemptAITTax: yup
@@ -76,7 +94,7 @@ const RepriceETicketModal = ({
   const convenienceFee = selectedPaymentMethod?.id
     ? Math.ceil(
         repriceETicketData?.grandTotalWithoutConvenience *
-          (selectedPaymentMethod?.chargeRate / 100)
+          (selectedPaymentMethod?.convenienceChargeRate / 100)
       )
     : 0;
   const grandTotal =
@@ -91,18 +109,22 @@ const RepriceETicketModal = ({
     clearErrors
   } = useForm({
     mode: 'onChange',
-    // resolver: yupResolver(schema),
-    defaultValues: {
-      paymentMethodId: ''
-    }
+    resolver: yupResolver(schema)
   });
 
   const handleOnSubmit = (data) => {
-    let payload = {};
-    payload = {...data, convenienceFee, grandTotal}
-    console.log('submit data', payload);
+    const bId = parseInt(bookingId);
+    let payload = { ...data, bookingId: bId, paymentMethodId: selectedPaymentMethod?.id, grandTotalAmount: grandTotal };
 
-    repriceSaveMutate(payload)
+    if (isUpdate) {
+      console.log('payload', payload);
+
+      repriceUpdateMutate(payload);
+    } else {
+      console.log('payload', payload);
+
+      repriceUpdateMutate(payload);
+    }
   };
 
   const resetFormValue = (data = []) => {
@@ -173,14 +195,9 @@ const RepriceETicketModal = ({
               <div className="py-2 px-3">
                 <div className=" table-responsive">
                   {!repriceETicketData?.isRepriceSuccess && (
-                    <p className="text-info fs-14">
-                      {repriceETicketData?.repriceSupplierMessage}
-                    </p>
-                  )}
-                  {repriceETicketData?.isPriceChanged && (
-                    <p className="text-info fs-14">
-                      Price already updated.
-                    </p>
+                    <div className="alert alert-info text-black fs-14">
+                      <span>{repriceETicketData?.repriceSupplierMessage}</span>
+                    </div>
                   )}
                   <table className="table table-borderless table-information">
                     <tbody>
@@ -232,12 +249,6 @@ const RepriceETicketModal = ({
                                     )}
                                   />
                                 )}
-                                {isUpdate && (
-                                  <span className="text-danger ">
-                                    {errors?.modifiedPaxPrices?.[index]
-                                      ?.basePurchasePrice?.message || ''}
-                                  </span>
-                                )}
                               </td>
                               <td className="text-end">
                                 {!isUpdate &&
@@ -261,13 +272,6 @@ const RepriceETicketModal = ({
                                     )}
                                   />
                                 )}
-
-                                {isUpdate && (
-                                  <span className="text-danger ">
-                                    {errors?.modifiedPaxPrices?.[index]
-                                      ?.taxPurchasePrice?.message || ''}
-                                  </span>
-                                )}
                               </td>
 
                               <td className="text-end">
@@ -290,12 +294,6 @@ const RepriceETicketModal = ({
                                       }
                                     )}
                                   />
-                                )}
-                                {isUpdate && (
-                                  <span className="text-danger ">
-                                    {errors?.modifiedPaxPrices?.[index]
-                                      ?.exemptAITTax?.message || ''}
-                                  </span>
                                 )}
                               </td>
                               <td className="text-end">
@@ -322,6 +320,37 @@ const RepriceETicketModal = ({
                             </tr>
                           );
                         }
+                      )}
+
+                      {/* error messages */}
+                      {isUpdate && (
+                        <tr>
+                          {console.log(errors?.modifiedPaxPrices)}
+                          <td colSpan={11}>
+                            {errors?.modifiedPaxPrices &&
+                              errors?.modifiedPaxPrices?.map((er, index) => (
+                                <Fragment key={index}>
+                                  <div className="text-danger d-flex flex-column">
+                                    <span>
+                                      {er?.basePurchasePrice &&
+                                        `* ${er?.basePurchasePrice?.message} . (${index + 1})`}
+                                    </span>
+
+                                    <span>
+                                      {er?.taxPurchasePrice &&
+                                        `* ${er?.taxPurchasePrice?.message} . (${index + 1})`}
+                                    </span>
+
+                                    <span>
+                                      {er?.exemptAITTax &&
+                                        `* ${er?.exemptAITTax?.message} . (${index + 1})`}
+                                    </span>
+                                  </div>
+                                  <hr />
+                                </Fragment>
+                              ))}
+                          </td>
+                        </tr>
                       )}
 
                       <tr className="">
@@ -370,6 +399,7 @@ const RepriceETicketModal = ({
                           ) || 0}
                         </td>
                       </tr>
+
                       <tr className="">
                         <td colSpan={5}>
                           <div className="d-flex w-auto gap-3 sm-table-cell-h align-items-center">
@@ -379,7 +409,12 @@ const RepriceETicketModal = ({
                               required={true}
                             />
                             <select
-                              disabled={isPaymentMethodLoading}
+                              disabled={
+                                isPaymentMethodLoading ||
+                                isRepriceUpdateMutationLoading ||
+                                isRepriceMutationLoading ||
+                                isUpdate
+                              }
                               onChange={(e) =>
                                 handlePaymentMethodSelection(e?.target?.value)
                               }
@@ -389,7 +424,7 @@ const RepriceETicketModal = ({
                               </option>
                               {paymentMethodsData?.map((pm) => (
                                 <option key={pm?.id} value={pm?.id}>
-                                  {pm?.name} - {pm?.chargeRate}%
+                                  {pm?.name} - {pm?.convenienceChargeRate}%
                                 </option>
                               ))}
                             </select>
@@ -428,16 +463,20 @@ const RepriceETicketModal = ({
                           Reset
                         </button>
                       )}
-                      <button
+                      {isUpdate && <button
                         disabled={!isUpdate}
                         type="button"
                         onClick={() => setIsUpdate(false)}
                         className="btn btn-danger btn-sm">
                         Cancel
-                      </button>
+                      </button>}
 
                       <button
-                        disabled={!selectedPaymentMethod?.id}
+                        disabled={
+                          (!isUpdate && !selectedPaymentMethod?.id) ||
+                          isRepriceMutationLoading ||
+                          isRepriceUpdateMutationLoading
+                        }
                         type="submit"
                         className="btn btn-primary btn-sm">
                         {!isUpdate ? 'Save' : 'Update Calculated Price'}
