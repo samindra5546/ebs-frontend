@@ -338,12 +338,13 @@ const DataTable = ({
                           header.column.columnDef.header,
                           header.getContext()
                         )}
-                        {{
-                          asc: <SortingIconRenderer icon={<BsArrowUp />} />,
-                          desc: <SortingIconRenderer icon={<BsArrowDown />} />
-                        }[header.column.getIsSorted()] ?? (
-                          <SortingIconRenderer icon={<BsArrowDownUp />} />
-                        )}
+                        {header.column.getCanSort() &&
+                          ({
+                            asc: <SortingIconRenderer icon={<BsArrowUp />} />,
+                            desc: <SortingIconRenderer icon={<BsArrowDown />} />
+                          }[header.column.getIsSorted()] ?? (
+                            <SortingIconRenderer icon={<BsArrowDownUp />} />
+                          ))}
                       </div>
                     )}
                     <div

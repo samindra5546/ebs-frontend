@@ -1012,7 +1012,8 @@ const flatColumns = [
     accessorKey: 'isParent',
     header: () => <span>Parent</span>,
     size: 70,
-    footer: (props) => props.column.id
+    footer: (props) => props.column.id,
+    enableSorting: false
   },
   {
     accessorKey: 'currentBalance',
@@ -1024,7 +1025,8 @@ const flatColumns = [
     accessorKey: 'currencyCode',
     header: 'Currency',
     size: 90,
-    footer: (props) => props.column.id
+    footer: (props) => props.column.id,
+    enableSorting: false
   },
   {
     accessorKey: 'accTypeName',
