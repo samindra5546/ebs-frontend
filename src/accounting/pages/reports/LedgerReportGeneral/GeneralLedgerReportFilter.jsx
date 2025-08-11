@@ -31,14 +31,14 @@ const GeneralLedgerReportFilter = ({
 
   // ---------- Indicators ----------
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${currentType}&purpose=1&statementType=2`,
+    `${API.SP_CODE_DD}?reconGlFor=${currentType}`,
     {},
     !!currentType
   );
   const transactionTypeList =
     spglDropDown?.data?.length > 0
       ? spglDropDown?.data?.map((item) => ({
-          label: `${item?.name} (${item?.indicator})`,
+          label: `${item?.name} (${item?.code})`,
           value: item?.id
         }))
       : [];
@@ -116,10 +116,10 @@ const GeneralLedgerReportFilter = ({
             initialFiltering?.documentTypeIds?.includes(item?.value)
           )
         : [],
-    indicatorIds:
-      initialFiltering?.indicatorIds?.length > 0
+    reconGlIds:
+      initialFiltering?.reconGlIds?.length > 0
         ? transactionTypeList?.filter((item) =>
-            initialFiltering?.indicatorIds?.includes(item?.value)
+            initialFiltering?.reconGlIds?.includes(item?.value)
           )
         : [],
     fromDate: initialFiltering?.fromDate ?? '',
@@ -267,6 +267,17 @@ const GeneralLedgerReportFilter = ({
         disabled: true,
         floatingLabel: true
         // noBottomMargin: true
+      },
+      {
+        label: 'Recon GL',
+        name: 'reconGlIds',
+        type: 'searchableMultiselectDropdown',
+        options: transactionTypeList,
+        required: true,
+        floatingLabel: true
+        // placeholder: 'All',
+        // dataLabel: 'name',
+        // dataValue: 'id',
       }
     ]
   };
@@ -297,6 +308,17 @@ const GeneralLedgerReportFilter = ({
         disabled: true,
         floatingLabel: true
         // noBottomMargin: true
+      },
+      {
+        label: 'Recon GL',
+        name: 'reconGlIds',
+        type: 'searchableMultiselectDropdown',
+        options: transactionTypeList,
+        required: true,
+        floatingLabel: true
+        // placeholder: 'All',
+        // dataLabel: 'name',
+        // dataValue: 'id',
       }
     ]
   };
@@ -327,6 +349,17 @@ const GeneralLedgerReportFilter = ({
         disabled: true,
         floatingLabel: true
         // noBottomMargin: true
+      },
+      {
+        label: 'Recon GL',
+        name: 'reconGlIds',
+        type: 'searchableMultiselectDropdown',
+        options: transactionTypeList,
+        required: true,
+        floatingLabel: true
+        // placeholder: 'All',
+        // dataLabel: 'name',
+        // dataValue: 'id',
       }
     ]
   };
@@ -335,21 +368,13 @@ const GeneralLedgerReportFilter = ({
     name: 'generalInfo',
     title: 'General Selection',
     showLegend: true,
-    isAccordion: true,
+    isAccordion: false,
     fields: [
       {
         label: 'Document Type',
         name: 'documentTypeIds',
         type: 'searchableMultiselectDropdown',
         options: documentTypesList,
-        required: true,
-        floatingLabel: true
-      },
-      {
-        label: 'GL Indicator',
-        name: 'indicatorIds',
-        type: 'searchableMultiselectDropdown',
-        options: transactionTypeList,
         required: true,
         floatingLabel: true
       }
@@ -359,7 +384,8 @@ const GeneralLedgerReportFilter = ({
   const documentListAvailable = documentTypesList?.length > 0;
   const transactionListAvailable = transactionTypeList?.length > 0;
 
-  const canRender = documentListAvailable & transactionListAvailable;
+  const canRender = documentListAvailable && transactionListAvailable;
+  //console.log("is it true", canRender);
 
   return (
     <div className="mt-3">

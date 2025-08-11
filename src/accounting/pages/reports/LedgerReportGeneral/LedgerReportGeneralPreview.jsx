@@ -90,7 +90,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           pageSize: 20,
           bankAccountId: null,
           documentTypeIds: [],
-          indicatorIds: [],
+          reconGlIds: [],
           fromDate: '',
           toDate: ''
         },
@@ -107,7 +107,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           pageSize: 20,
           customerId: null,
           documentTypeIds: [],
-          indicatorIds: [],
+          reconGlIds: [],
           fromDate: '',
           toDate: ''
         },
@@ -140,7 +140,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           pageSize: 20,
           supplierId: null,
           documentTypeIds: [],
-          indicatorIds: [],
+          reconGlIds: [],
           fromDate: '',
           toDate: ''
         },
@@ -162,7 +162,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         documentTypeIds: queryParams?.documentTypeIds?.map(
           (item) => item?.value
         ),
-        indicatorIds: queryParams?.indicatorIds?.map((item) => item?.value)
+        reconGlIds: queryParams?.reconGlIds?.map((item) => item?.value)
       };
 
       const modelMappedData = mapFormToModel(
@@ -208,16 +208,19 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           : 'documentNumber'
     },
     {
-      label: 'SPGL',
+      label: 'Recon GL',
       className: 'w-auto',
-      key: 'spgl'
+      key: 'reconGlName'
     },
     {
       label: 'Particular',
       className: 'w-auto',
       key: 'accName',
-      render: (value, item) =>
-        `${value} ${item?.accountNo ? `(${item.accountNo})` : ''}`
+      render: (value, item) => {
+        const displayValue = value ?? '';
+        const accountNo = item?.accountNo ? `(${item.accountNo})` : '';
+        return `${displayValue} ${accountNo}`;
+      }
     },
     {
       label: 'Document Type',

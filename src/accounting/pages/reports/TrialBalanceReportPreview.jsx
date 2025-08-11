@@ -753,14 +753,15 @@ const TrialBalanceReportPreview = ({ params }) => {
   ]);
 
   const handleSummaryNavigation = async (item) => {
+    console.log("item", item);
     const response = await accountingAxiosInstance.get(
-      `${pathMap.get(item?.reconGLType)?.dropDownListEndPoint}?indicatorId=${item?.glIndicatorId}`
+      `${pathMap.get(item?.reconGLType)?.dropDownListEndPoint}?reconGlId=${item?.accountId}`
     );
     const allAccIds = response?.data?.data?.map((item) => item.id) || [];
 
-    const indicatorWiseReportFilter = {
+    const reconGlWiseReportFilter = {
       accountIds: allAccIds,
-      indicatorId: item?.glIndicatorId,
+      reconGlId: item?.accountId,
       reconGLFor: item?.reconGLType,
       fromDate: formatDate(queryParams?.fromDate),
       toDate: formatDate(queryParams?.toDate),
@@ -776,7 +777,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       state: {
         allFilters: {
           ...allFilters,
-          indicatorWiseReportFilter: indicatorWiseReportFilter,
+          indicatorWiseReportFilter: reconGlWiseReportFilter,
           trialBalanceReportPageFilter: queryParams
         },
         stepCounter: stepCounter + 1,
