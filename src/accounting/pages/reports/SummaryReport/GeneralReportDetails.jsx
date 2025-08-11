@@ -178,7 +178,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
         {
           type: 'searchableDropdown',
           name: 'reconGlId',
-          label: 'ReconGL',
+          label: 'Recon GL',
           required: true,
           options: TransactionTypeDropDown,
           floatingLabel: true,

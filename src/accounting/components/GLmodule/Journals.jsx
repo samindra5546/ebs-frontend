@@ -2296,7 +2296,7 @@ const Journals = ({
                           Account Name
                         </th>
                         <th className="text-center" style={{ width: '10%' }}>
-                          ReconGL
+                          Recon GL
                         </th>
                         <th className="text-center d-none">CPC</th>
                         <th className="text-center" style={{ width: '10%' }}>
