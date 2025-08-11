@@ -640,14 +640,14 @@ const TransactionReports = () => {
                         // maxHeight: '300px',
                         border: '1px solid red'
                       }}>
-                      {/* <DataTable
+                      <DataTable
                         data={TreeData}
                         columns={flatColumns}
                         // columns={treeMultiLevelColumn}
                         isTree={true}
                         childrenKey={'chartOfAccountTrees'}
-                      /> */}
-                      <DataTable data={defaultData} columns={defaultColumns} />
+                      />
+                      {/* <DataTable data={defaultData} columns={defaultColumns} /> */}
                     </div>
                   </div>
                 </AccordionBody>

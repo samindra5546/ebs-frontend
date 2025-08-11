@@ -13,7 +13,11 @@ import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import './DataTable.css';
 
 import { Table as BTable, Button } from 'react-bootstrap';
-import { AiOutlineClose, AiOutlineSetting } from 'react-icons/ai';
+import {
+  AiOutlineClose,
+  AiOutlineFilter,
+  AiOutlineSetting
+} from 'react-icons/ai';
 import {
   BsChevronDown,
   BsChevronRight,
@@ -21,10 +25,12 @@ import {
   BsArrowUp,
   BsArrowDownUp
 } from 'react-icons/bs';
+import TableLoaderSkeleton from './TableLoaderSkeleton';
 
 const DataTable = ({
   data = [],
   columns = [],
+  isLoading = false,
   isColVisibility = true,
   isRenderSubComponent = false,
 
@@ -125,6 +131,7 @@ const DataTable = ({
 
   const [columnFilters, setColumnFilters] = useState([]);
   const [globalFilter, setGlobalFilter] = useState('');
+  const [isColFilter, setIsColFilter] = useState(false);
 
   const table = useReactTable({
     data: dataList,
@@ -155,6 +162,8 @@ const DataTable = ({
     globalFilterFn: (row, columnId, filterValue) => {
       return searchValueExists(row?.original, filterValue);
     },
+
+    enableColumnFilters: isColFilter,
     columnResizeMode: 'onChange',
     columnResizeDirection: 'ltr',
     debugTable: true,
@@ -349,7 +358,7 @@ const DataTable = ({
 
     useEffect(() => {
       const handler = setTimeout(() => {
-        setGlobalFilter(searchTerm); // ✅ calls parent state setter
+        setGlobalFilter(searchTerm);
         setExpanded(true);
       }, 500);
       return () => clearTimeout(handler);
@@ -386,7 +395,7 @@ const DataTable = ({
 
   return (
     <div>
-      <div className="d-flex w-25 mb-1 gap-1">
+      <div className="d-flex w-25 mb-1 gap-2">
         {/*  ************* column visibility ************* */}
         {isColVisibility && (
           <div
@@ -394,7 +403,7 @@ const DataTable = ({
             className="column-toggle-wrapper position-relative">
             <button
               onClick={() => setShowOptions((prev) => !prev)}
-              className="btn btn-success shadow sharp me-1">
+              className="btn btn-success shadow sharp">
               <AiOutlineSetting className="fs-3" />
             </button>
 
@@ -435,6 +444,22 @@ const DataTable = ({
           setGlobalFilter={setGlobalFilter}
           setExpanded={setExpanded}
         />
+
+        <>
+          {isColFilter ? (
+            <button
+              onClick={() => setIsColFilter(false)}
+              className="btn btn-danger shadow sharp">
+              <AiOutlineClose className="fs-3" />
+            </button>
+          ) : (
+            <button
+              onClick={() => setIsColFilter(true)}
+              className="btn btn-success shadow sharp">
+              <AiOutlineFilter className="fs-3" />
+            </button>
+          )}
+        </>
       </div>
 
       <BTable
@@ -541,58 +566,63 @@ const DataTable = ({
             );
           })}
         </thead>
-        <tbody>
-          {table.getRowModel().rows.map((row) => {
-            return (
-              <Fragment key={row.id}>
-                <tr key={row.id}>
-                  {row.getVisibleCells().map((cell) => (
-                    <td
-                      key={cell.id}
-                      className="table-cell-wrap"
-                      style={{
-                        width: cell.column.getSize(),
-                        minWidth: cell.column.columnDef.minSize ?? 40,
-                        textAlign: cell.column.columnDef.meta?.align ?? 'left' // render value based on meta alignment
-                      }}
-                      // {...{
-                      //   key: cell.id,
-                      //   style: {
-                      //     width: cell.column.getSize(),
-                      //   },
-                      // }}
-                    >
-                      {/* {flexRender(
+
+        {isLoading ? (
+          <TableLoaderSkeleton rowCount={10} />
+        ) : (
+          <tbody>
+            {table.getRowModel().rows.map((row) => {
+              return (
+                <Fragment key={row.id}>
+                  <tr key={row.id}>
+                    {row.getVisibleCells().map((cell) => (
+                      <td
+                        key={cell.id}
+                        className="table-cell-wrap"
+                        style={{
+                          width: cell.column.getSize(),
+                          minWidth: cell.column.columnDef.minSize ?? 40,
+                          textAlign: cell.column.columnDef.meta?.align ?? 'left' // render value based on meta alignment
+                        }}
+                        // {...{
+                        //   key: cell.id,
+                        //   style: {
+                        //     width: cell.column.getSize(),
+                        //   },
+                        // }}
+                      >
+                        {/* {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext()
                       )} */}
 
-                      <span
-                        className={`d-inline-block`}
-                        style={fnSelectedRowStyle({
-                          cellValue: cell.getValue(cell.column.id)
-                        })}>
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext()
-                        )}
-                      </span>
-                    </td>
-                  ))}
-                </tr>
-                {/*-------------- 2nd row is a custom component -------------- */}
-                {row.getIsExpanded() && isRenderSubComponent && (
-                  <tr>
-                    <td colSpan={row.getVisibleCells().length}>
-                      {renderSubComponent({ row })}
-                    </td>
+                        <span
+                          className={`d-inline-block`}
+                          style={fnSelectedRowStyle({
+                            cellValue: cell.getValue(cell.column.id)
+                          })}>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext()
+                          )}
+                        </span>
+                      </td>
+                    ))}
                   </tr>
-                )}
-                {/*-------------- 2nd row is a custom component -------------- */}
-              </Fragment>
-            );
-          })}
-        </tbody>
+                  {/*-------------- 2nd row is a custom component -------------- */}
+                  {row.getIsExpanded() && isRenderSubComponent && (
+                    <tr>
+                      <td colSpan={row.getVisibleCells().length}>
+                        {renderSubComponent({ row })}
+                      </td>
+                    </tr>
+                  )}
+                  {/*-------------- 2nd row is a custom component -------------- */}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        )}
       </BTable>
     </div>
   );
