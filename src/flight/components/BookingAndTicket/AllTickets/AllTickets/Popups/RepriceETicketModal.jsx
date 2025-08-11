@@ -53,7 +53,7 @@ const RepriceETicketModal = ({
   const {mutate: repriceUpdateMutate, isLoading: isRepriceUpdateMutationLoading } = useFlightUpdate({
     endpoint: '/api/AllTicket/UpdateBookingPricesAfterReprice',
     onSuccess: () => {
-      navigate(`${parentMenu}`)
+      navigate(-1)
     }
   });
 
