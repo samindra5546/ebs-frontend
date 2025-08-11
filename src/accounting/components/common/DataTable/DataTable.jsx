@@ -13,7 +13,7 @@ import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import './DataTable.css';
 
 import { Table as BTable, Button } from 'react-bootstrap';
-import { AiOutlineClose, AiOutlineColumnWidth } from 'react-icons/ai';
+import { AiOutlineClose, AiOutlineSetting } from 'react-icons/ai';
 import {
   BsChevronDown,
   BsChevronRight,
@@ -395,7 +395,7 @@ const DataTable = ({
             <button
               onClick={() => setShowOptions((prev) => !prev)}
               className="btn btn-success shadow sharp me-1">
-              <AiOutlineColumnWidth className="fs-3" />
+              <AiOutlineSetting className="fs-3" />
             </button>
 
             <div className={`column-toggle-panel ${showOptions ? 'show' : ''}`}>
