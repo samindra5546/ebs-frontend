@@ -30,6 +30,7 @@ import TableLoaderSkeleton from './TableLoaderSkeleton';
 const DataTable = ({
   data = [],
   columns = [],
+  debounceTime = 500,
   isLoading = false,
   isColVisibility = true,
   isRenderSubComponent = false,
@@ -360,7 +361,8 @@ const DataTable = ({
       const handler = setTimeout(() => {
         setGlobalFilter(searchTerm);
         setExpanded(true);
-      }, 500);
+      }, debounceTime);
+
       return () => clearTimeout(handler);
     }, [searchTerm, setGlobalFilter, setExpanded]);
 
@@ -392,6 +394,50 @@ const DataTable = ({
       </div>
     );
   });
+
+  const ColumnSearch = ({ column, setExpanded }) => {
+    const [rawInput, setRawInput] = useState(column.getFilterValue() ?? '');
+    // const columnFilterValue = column.getFilterValue();
+
+    // useEffect(() => {
+    //   setRawInput(columnFilterValue || '');
+    // }, [columnFilterValue]);
+
+    const handleClear = () => {
+      setRawInput('');
+      column.setFilterValue('');
+      // setExpanded(true);
+    };
+
+    return (
+      <div
+        style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+        <input
+          style={{ color: 'black', paddingRight: '25px' }}
+          type="text"
+          value={rawInput}
+          onChange={(e) => {
+            console.log(e.target.value);
+            // setExpanded(true);
+            setRawInput(e.target.value);
+            // column.setFilterValue(e.target.value.trim() || '');
+          }}
+          placeholder="Search..."
+          className="form-control"
+        />
+        {rawInput && (
+          <AiOutlineClose
+            onClick={handleClear}
+            style={{
+              position: 'absolute',
+              right: '8px',
+              cursor: 'pointer'
+            }}
+          />
+        )}
+      </div>
+    );
+  };
 
   return (
     <div>
@@ -439,12 +485,6 @@ const DataTable = ({
         )}
         {/*  ************* column visibility ************* */}
 
-        <GlobalSearch
-          globalFilter={globalFilter}
-          setGlobalFilter={setGlobalFilter}
-          setExpanded={setExpanded}
-        />
-
         <>
           {isColFilter ? (
             <button
@@ -460,6 +500,14 @@ const DataTable = ({
             </button>
           )}
         </>
+
+        {!isColFilter && (
+          <GlobalSearch
+            globalFilter={globalFilter}
+            setGlobalFilter={setGlobalFilter}
+            setExpanded={setExpanded}
+          />
+        )}
       </div>
 
       <BTable
@@ -507,35 +555,44 @@ const DataTable = ({
                       //     header.column.columnDef.header,
                       //     header.getContext()
                       //   )
-
-                      <div
-                        // className={
-                        //   header.column.getCanSort()
-                        //     ? 'cursor-pointer select-none'
-                        //     : ''
-                        // }
-                        onClick={header.column.getToggleSortingHandler()}
-                        title={
-                          header.column.getCanSort()
-                            ? header.column.getNextSortingOrder() === 'asc'
-                              ? 'Sort ascending'
-                              : header.column.getNextSortingOrder() === 'desc'
-                                ? 'Sort descending'
-                                : 'Clear sort'
-                            : undefined
-                        }>
-                        {flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
-                        {header.column.getCanSort() &&
-                          ({
-                            asc: <SortingIconRenderer icon={<BsArrowUp />} />,
-                            desc: <SortingIconRenderer icon={<BsArrowDown />} />
-                          }[header.column.getIsSorted()] ?? (
-                            <SortingIconRenderer icon={<BsArrowDownUp />} />
-                          ))}
-                      </div>
+                      <>
+                        <div
+                          // className={
+                          //   header.column.getCanSort()
+                          //     ? 'cursor-pointer select-none'
+                          //     : ''
+                          // }
+                          onClick={header.column.getToggleSortingHandler()}
+                          title={
+                            header.column.getCanSort()
+                              ? header.column.getNextSortingOrder() === 'asc'
+                                ? 'Sort ascending'
+                                : header.column.getNextSortingOrder() === 'desc'
+                                  ? 'Sort descending'
+                                  : 'Clear sort'
+                              : undefined
+                          }>
+                          {flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
+                          {header.column.getCanSort() &&
+                            ({
+                              asc: <SortingIconRenderer icon={<BsArrowUp />} />,
+                              desc: (
+                                <SortingIconRenderer icon={<BsArrowDown />} />
+                              )
+                            }[header.column.getIsSorted()] ?? (
+                              <SortingIconRenderer icon={<BsArrowDownUp />} />
+                            ))}
+                        </div>
+                        {header.column.getCanFilter() ? (
+                          <ColumnSearch
+                            column={header.column}
+                            setExpanded={setExpanded}
+                          />
+                        ) : null}
+                      </>
                     )}
                     <div
                       {...{

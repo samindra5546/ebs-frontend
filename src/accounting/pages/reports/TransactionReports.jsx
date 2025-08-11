@@ -1002,7 +1002,8 @@ const flatColumns = [
     header: 'SL',
     size: 50,
     enableSorting: false,
-    enableGlobalFilter: false
+    enableGlobalFilter: false,
+    enableColumnFilter: false
   },
   {
     accessorKey: 'accountNo',
@@ -1022,7 +1023,9 @@ const flatColumns = [
     header: () => <span>Parent</span>,
     size: 70,
     footer: (props) => props.column.id,
-    enableSorting: false
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false
   },
   {
     accessorKey: 'currentBalance',
