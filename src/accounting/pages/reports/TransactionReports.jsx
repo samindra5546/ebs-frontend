@@ -640,14 +640,14 @@ const TransactionReports = () => {
                         // maxHeight: '300px',
                         border: '1px solid red'
                       }}>
-                      <DataTable
+                      {/* <DataTable
                         data={TreeData}
                         columns={flatColumns}
                         // columns={treeMultiLevelColumn}
                         isTree={true}
                         childrenKey={'chartOfAccountTrees'}
-                      />
-                      {/* <DataTable data={defaultData} columns={defaultColumns} /> */}
+                      /> */}
+                      <DataTable data={defaultData} columns={defaultColumns} />
                     </div>
                   </div>
                 </AccordionBody>
@@ -789,6 +789,14 @@ const defaultColumns = [
     footer: (props) => props.column.id,
     meta: { disableHeaderGroupRendering: true },
     columns: [
+      {
+        id: 'sl',
+        header: 'SL',
+        size: 50,
+        enableSorting: false,
+        enableGlobalFilter: false,
+        cell: ({ row }) => row.index + 1
+      },
       {
         accessorKey: 'firstName',
         header: () => null,
@@ -993,7 +1001,8 @@ const flatColumns = [
     id: 'sl',
     header: 'SL',
     size: 50,
-    enableSorting: false
+    enableSorting: false,
+    enableGlobalFilter: false
   },
   {
     accessorKey: 'accountNo',

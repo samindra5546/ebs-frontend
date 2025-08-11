@@ -1,18 +1,19 @@
 import {
   getExpandedRowModel,
   useReactTable,
-  //   ColumnResizeMode,
   getCoreRowModel,
-  //   ColumnDef,
   flexRender,
-  getSortedRowModel
+  getSortedRowModel,
+  getFilteredRowModel
+  //   ColumnDef,
+  //   ColumnResizeMode,
   //   ColumnResizeDirection,
 } from '@tanstack/react-table';
 import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import './DataTable.css';
 
 import { Table as BTable, Button } from 'react-bootstrap';
-import { AiOutlineColumnWidth } from 'react-icons/ai';
+import { AiOutlineClose, AiOutlineColumnWidth } from 'react-icons/ai';
 import {
   BsChevronDown,
   BsChevronRight,
@@ -120,6 +121,10 @@ const DataTable = ({
 
   const [columnVisibility, setColumnVisibility] = useState({});
   const [showOptions, setShowOptions] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+
+  const [columnFilters, setColumnFilters] = useState([]);
+  const [globalFilter, setGlobalFilter] = useState('');
 
   const table = useReactTable({
     data: dataList,
@@ -130,20 +135,54 @@ const DataTable = ({
       maxSize: 400
     },
     state: {
-      columnVisibility
+      expanded,
+      columnVisibility,
+      columnFilters,
+      globalFilter
     },
+    onExpandedChange: setExpanded,
+    onGlobalFilterChange: setGlobalFilter,
+    onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
-    columnResizeMode: 'onChange',
-    columnResizeDirection: 'ltr',
+
     getSubRows: (row) => (isTree && childrenKey ? row?.[childrenKey] : null),
-    getRowCanExpand: () => true,
+    // getRowCanExpand: () => true,
     getCoreRowModel: getCoreRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+
+    globalFilterFn: (row, columnId, filterValue) => {
+      return searchValueExists(row?.original, filterValue);
+    },
+    columnResizeMode: 'onChange',
+    columnResizeDirection: 'ltr',
     debugTable: true,
     debugHeaders: true,
     debugColumns: true
   });
+
+  const searchValueExists = (obj, value) => {
+    for (const key in obj) {
+      if (typeof obj[key] === 'object' && obj[key] !== null) {
+        if (searchValueExists(obj[key], value)) {
+          return true;
+        }
+      } else if (Array.isArray(obj[key])) {
+        for (const item of obj[key]) {
+          if (searchValueExists(item, value)) {
+            return true;
+          }
+        }
+      } else if (
+        obj[key] &&
+        obj[key].toString().toLowerCase().includes(value.toLowerCase())
+      ) {
+        return true;
+      }
+    }
+    return false;
+  };
 
   const getColumnLabel = (column) => {
     const header = column?.columnDef?.header ?? column?.header;
@@ -227,50 +266,176 @@ const DataTable = ({
     );
   };
 
+  // const fnSelectedRowStyle = ({ cellValue }) => {
+  //   const DEFAULT_BG = { background: 'none', color: 'black' };
+  //   const SELECTED_BG = {
+  //     background: 'rgba(244, 244, 20, 0.4)',
+  //     color: 'black'
+  //   };
+
+  //   const filteredColumnsArray = table
+  //     .getFilteredRowModel()
+  //     ?.rows?.map((row) => row.original);
+  //   console.log(filteredColumnsArray);
+
+  //   // const filteredColumnsArray = columnFilters?.map((item) => item.value);
+
+  //   let formattedCellValue = '';
+
+  //   if (cellValue || cellValue === false) {
+  //     formattedCellValue = cellValue.toString().toLowerCase();
+  //   }
+
+  //   // set background colors on filtered values
+  //   if (formattedCellValue?.length !== 0) {
+  //     if (globalFilter) {
+  //       if (formattedCellValue?.includes(globalFilter)) {
+  //         return SELECTED_BG;
+  //       } else {
+  //         return DEFAULT_BG;
+  //       }
+  //     } else if (filteredColumnsArray?.length > 0) {
+  //       for (let i = 0; i <= filteredColumnsArray?.length; i++) {
+  //         if (formattedCellValue?.includes(filteredColumnsArray[i])) {
+  //           return SELECTED_BG;
+  //         }
+  //       }
+  //     } else {
+  //       return DEFAULT_BG;
+  //     }
+  //   } else {
+  //     return DEFAULT_BG;
+  //   }
+  // };
+
+  const fnSelectedRowStyle = ({ cellValue }) => {
+    const DEFAULT_BG = { background: 'none', color: 'black' };
+    const SELECTED_BG = {
+      background: 'rgba(244, 244, 20, 0.4)',
+      color: 'black'
+    };
+
+    if (cellValue === null || cellValue === undefined) return DEFAULT_BG;
+
+    const formattedCellValue = cellValue.toString().toLowerCase();
+
+    // Highlight if global search matches
+    if (globalFilter?.trim()) {
+      return formattedCellValue.includes(globalFilter.toLowerCase())
+        ? SELECTED_BG
+        : DEFAULT_BG;
+    }
+
+    // Highlight if column filters match this cell
+    if (columnFilters?.length > 0) {
+      for (const filter of columnFilters) {
+        const filterVal = filter.value?.toString().toLowerCase();
+        if (filterVal && formattedCellValue.includes(filterVal)) {
+          return SELECTED_BG;
+        }
+      }
+    }
+
+    return DEFAULT_BG;
+  };
+
+  const GlobalSearch = React.memo(function GlobalSearch({
+    globalFilter,
+    setGlobalFilter,
+    setExpanded
+  }) {
+    const [searchTerm, setSearchTerm] = useState(globalFilter ?? '');
+    const inputRef = useRef(null);
+
+    useEffect(() => {
+      const handler = setTimeout(() => {
+        setGlobalFilter(searchTerm); // ✅ calls parent state setter
+        setExpanded(true);
+      }, 500);
+      return () => clearTimeout(handler);
+    }, [searchTerm, setGlobalFilter, setExpanded]);
+
+    useEffect(() => {
+      inputRef.current?.focus();
+    }, []);
+
+    return (
+      <div
+        style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+        <input
+          ref={inputRef}
+          style={{ color: 'black', paddingRight: '25px' }}
+          type="text"
+          value={searchTerm}
+          placeholder="Search all columns..."
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="form-control"
+        />
+        {searchTerm && (
+          <AiOutlineClose
+            onClick={() => {
+              setSearchTerm('');
+              setGlobalFilter('');
+            }}
+            style={{ position: 'absolute', right: '8px', cursor: 'pointer' }}
+          />
+        )}
+      </div>
+    );
+  });
+
   return (
     <div>
-      {/*  ************* column visibility ************* */}
-      {isColVisibility && (
-        <div
-          ref={toggleWrapperRef}
-          className="column-toggle-wrapper position-relative">
-          <button
-            onClick={() => setShowOptions((prev) => !prev)}
-            className="btn btn-success shadow sharp me-1">
-            <AiOutlineColumnWidth className="fs-3" />
-          </button>
+      <div className="d-flex w-25 mb-1 gap-1">
+        {/*  ************* column visibility ************* */}
+        {isColVisibility && (
+          <div
+            ref={toggleWrapperRef}
+            className="column-toggle-wrapper position-relative">
+            <button
+              onClick={() => setShowOptions((prev) => !prev)}
+              className="btn btn-success shadow sharp me-1">
+              <AiOutlineColumnWidth className="fs-3" />
+            </button>
 
-          <div className={`column-toggle-panel ${showOptions ? 'show' : ''}`}>
-            <div className="px-1 border-bottom border-black">
-              <label className="d-flex align-items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="form-check-input"
-                  checked={table.getIsAllColumnsVisible()}
-                  onChange={table.getToggleAllColumnsVisibilityHandler()}
-                />
-                Toggle All
-              </label>
-            </div>
-            {table.getAllLeafColumns().map((column) => (
-              <div key={column.id} className="px-1">
+            <div className={`column-toggle-panel ${showOptions ? 'show' : ''}`}>
+              <div className="px-1 border-bottom border-black">
                 <label className="d-flex align-items-center gap-2">
                   <input
                     type="checkbox"
                     className="form-check-input"
-                    checked={column.getIsVisible()}
-                    onChange={column.getToggleVisibilityHandler()}
+                    checked={table.getIsAllColumnsVisible()}
+                    onChange={table.getToggleAllColumnsVisibilityHandler()}
                   />
-                  {column.getContext
-                    ? flexRender(column.columnDef.header, column.getContext())
-                    : getColumnLabel(column)}
+                  Toggle All
                 </label>
               </div>
-            ))}
+              {table.getAllLeafColumns().map((column) => (
+                <div key={column.id} className="px-1">
+                  <label className="d-flex align-items-center gap-2">
+                    <input
+                      type="checkbox"
+                      className="form-check-input"
+                      checked={column.getIsVisible()}
+                      onChange={column.getToggleVisibilityHandler()}
+                    />
+                    {column.getContext
+                      ? flexRender(column.columnDef.header, column.getContext())
+                      : getColumnLabel(column)}
+                  </label>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      )}
-      {/*  ************* column visibility ************* */}
+        )}
+        {/*  ************* column visibility ************* */}
+
+        <GlobalSearch
+          globalFilter={globalFilter}
+          setGlobalFilter={setGlobalFilter}
+          setExpanded={setExpanded}
+        />
+      </div>
 
       <BTable
         // striped
@@ -397,10 +562,21 @@ const DataTable = ({
                       //   },
                       // }}
                     >
-                      {flexRender(
+                      {/* {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext()
-                      )}
+                      )} */}
+
+                      <span
+                        className={`d-inline-block`}
+                        style={fnSelectedRowStyle({
+                          cellValue: cell.getValue(cell.column.id)
+                        })}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
+                      </span>
                     </td>
                   ))}
                 </tr>
