@@ -18,7 +18,7 @@ import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
-import { dateFormatter } from '../../utilities/acc_dateFormatter';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
@@ -26,7 +26,6 @@ import { vfs_fonts } from '../../utilities/vfs_fonts';
 import formatTransaction from './transactionHelper';
 import { toast } from 'react-toastify';
 import amountFormatter from '../../utils/other-text';
-import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
 
 const CustomerWiseBalance = () => {
   const navigate = useNavigate();
@@ -37,7 +36,6 @@ const CustomerWiseBalance = () => {
   const stepCounter = locationState.current?.stepCounter ?? 0;
   const goBackRoute = locationState.current?.goBackRoute ?? [];
   const hostFilterParams = allFilters?.customerWiseBalanceFilter;
-  console.log(locationState);
 
   const {
     report: { CUSTOMER_BAL_TXT },
@@ -80,29 +78,96 @@ const CustomerWiseBalance = () => {
     setIsAccordion1Open(!isAccordion1Open);
   };
 
+  const { data: CustomersList } = useGET(API.CUSTOMER_DD);
+  const CustomersDropDown = useMemo(() => {
+    return (
+      CustomersList?.data?.map((item) => ({
+        // CustomersList?.data?.slice(0, 10)?.map((item) => ({
+        label: `${item?.name} (${item?.code})`,
+        value: item?.id
+      })) ?? []
+    );
+  }, [CustomersList]);
+
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}&purpose=1`
+    `${API.SP_CODE_DD}?reconGlFor=2`
   );
   const TransactionTypeDropDown = useMemo(() => {
     return (
       spglDropDown?.data?.map((item) => ({
-        label: `${item?.name} (${item?.indicator})`,
+        label: `${item?.name} (${item?.code})`,
         value: item?.id,
-        code: item?.indicator
+        code: item?.code
       })) ?? []
     );
   }, [spglDropDown]);
 
-  const handleAmountButtonClick = (item, indicator) => {
-    let indicatorID = [];
-    if (indicator?.toLowerCase()?.startsWith('total')) {
-      const match = indicator?.match(/\[(.*?)\]/);
-      indicatorID = match ? match[1].split(',').map(Number) : [];
+  const filterSection = [
+    {
+      id: 1,
+      name: 'generalInfo',
+      title: 'General Selection',
+      showLegend: true,
+      fields: [
+        {
+          type: 'searchableMultiselectDropdown',
+          name: 'reconGlIds',
+          label: 'ReconGL',
+          required: true,
+          options: TransactionTypeDropDown,
+          floatingLabel: true
+        },
+        {
+          type: 'searchableMultiselectDropdown',
+          name: 'accountIds',
+          label: 'Customers',
+          options: CustomersDropDown,
+          required: true,
+          floatingLabel: true
+        },
+        {
+          type: 'checkbox',
+          name: 'isIgnoreZero',
+          text: 'Ignore Zero Balance'
+          // required: true,
+          // floatingLabel: true
+        }
+      ]
+    },
+    {
+      id: 2,
+      name: 'generalInfo2',
+      title: 'Date Range',
+      showLegend: true,
+      fields: [
+        {
+          label: 'From Date',
+          name: 'fromDate',
+          type: 'datePicker',
+          required: true,
+          floatingLabel: true
+        },
+        {
+          label: 'To Date',
+          name: 'toDate',
+          type: 'datePicker',
+          required: true,
+          floatingLabel: true
+        }
+      ]
+    }
+  ];
+
+  const handleAmountButtonClick = (item, reconGlName) => {
+    let reconGlId = [];
+    if (reconGlName?.toLowerCase()?.startsWith('total')) {
+      const match = reconGlName?.match(/\[(.*?)\]/);
+      reconGlId = match ? match[1].split(',').map(Number) : [];
     } else {
-      const foundIndicator = item?.indicatorWiseBalances?.find(
-        (item) => item?.indicator === indicator
-      )?.glIndicatorId;
-      indicatorID = foundIndicator !== undefined ? [foundIndicator] : [];
+      const foundIndicator = item?.reconGlWiseBalances?.find(
+        (item) => item?.reconGlName === reconGlName
+      )?.reconGlId;
+      reconGlId = foundIndicator !== undefined ? [foundIndicator] : [];
     }
 
     const formData = {
@@ -111,7 +176,7 @@ const CustomerWiseBalance = () => {
       customerNumber: item?.accountNumber,
       accountNumber: item?.accountNumber,
       documentTypeIds: [],
-      indicatorIds: indicatorID,
+      reconGlIds: reconGlId,
       fromDate: params?.fromDate,
       toDate: params?.toDate,
       filteringAccountType: 2
@@ -143,7 +208,7 @@ const CustomerWiseBalance = () => {
           cursor: 'pointer',
           color: '#0056b3'
         }}
-        onClick={() => handleAmountButtonClick(row, `${item?.indicator}`)}>
+        onClick={() => handleAmountButtonClick(row, `${item?.reconGlName}`)}>
         {value}
       </button>
     ) : (
@@ -180,8 +245,8 @@ const CustomerWiseBalance = () => {
     const filteredGrandTotal =
       apiData?.grandTotalBalance?.filter(
         (item) =>
-          params?.indicatorIds?.find((id) => id === item?.glIndicatorId) ||
-          item?.indicator?.toLowerCase()?.startsWith('total')
+          params?.reconGlIds?.find((id) => id === item?.reconGlId) ||
+          item?.reconGlName?.toLowerCase()?.startsWith('total')
       ) || [];
 
     // const getKeyForIndicator = (item) =>
@@ -192,9 +257,9 @@ const CustomerWiseBalance = () => {
     //     : 'totalBalance';
 
     const getKeyForIndicator = (item) =>
-      item?.glIndicatorId > 0
-        ? `${item?.indicator}Balance`
-        : item?.indicator?.substring(0, 7);
+      item?.reconGlId > 0
+        ? `${item?.reconGlName}Balance`
+        : item?.reconGlName?.substring(0, 7);
 
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
@@ -206,9 +271,9 @@ const CustomerWiseBalance = () => {
       //       : 'Balance'
       //     : 'Total',
       label:
-        item?.glIndicatorId > 0
-          ? getLabelByCode(item?.indicator)
-          : item?.indicator?.substring(0, 7) === 'TotalCr'
+        item?.reconGlId > 0
+          ? getLabelByCode(item?.reconGlNo)
+          : item?.reconGlName?.substring(0, 7) === 'TotalCr'
             ? 'Total Cr'
             : 'Total Dr',
       key: getKeyForIndicator(item),
@@ -216,9 +281,9 @@ const CustomerWiseBalance = () => {
       className: 'text-end',
       render: (value, row) => {
         const isBS =
-          row?.indicatorWiseBalances?.filter(
+          row?.reconGlWiseBalances?.filter(
             (rowItem) =>
-              parseInt(rowItem?.glIndicatorId) === parseInt(item?.glIndicatorId)
+              parseInt(rowItem?.reconGlId) === parseInt(item?.reconGlId)
           )[0]?.statementType === 'BS';
 
         return <HoverButton value={value} row={row} item={item} isBS={isBS} />;
@@ -279,10 +344,10 @@ const CustomerWiseBalance = () => {
           agencyCode: item?.code
         };
 
-        if (item?.indicatorWiseBalances?.length > 0) {
-          item?.indicatorWiseBalances?.forEach((itemBalance) => {
+        if (item?.reconGlWiseBalances?.length > 0) {
+          item?.reconGlWiseBalances.forEach((itemBalance) => {
             const balanceValue =
-              itemBalance?.glIndicatorId > 0
+              itemBalance?.reconGlId > 0
                 ? displayAmount(itemBalance?.balance)
                 : amountFormatter(Math.abs(itemBalance?.balance));
             temp[getKeyForIndicator(itemBalance)] = balanceValue;
@@ -339,7 +404,7 @@ const CustomerWiseBalance = () => {
       toDate = '',
       fromDate = '',
       accountIds = [],
-      indicatorIds = [],
+      reconGlIds = [],
       isIgnoreZero = true
     } = searchParam;
 
@@ -347,7 +412,7 @@ const CustomerWiseBalance = () => {
       toDate: formatDate(toDate),
       fromDate: formatDate(fromDate),
       accountIds: accountIds?.map((item) => item.value),
-      indicatorIds: indicatorIds?.map((item) => item.value),
+      reconGlIds: reconGlIds?.map((item) => item.value),
       isIgnoreZero,
       pageSize: 20,
       pageNumber: 1
@@ -477,7 +542,7 @@ const CustomerWiseBalance = () => {
               ],
               [
                 {
-                  text: `Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`,
+                  text: `From date: ${dateFormatter(params?.fromDate) || ''} To date: ${dateFormatter(params?.toDate) || ''}`,
                   colSpan: 3,
                   alignment: 'right'
                 },
@@ -552,10 +617,9 @@ const CustomerWiseBalance = () => {
                   <span className="fs-5 fw-bold">{titleText} Filters</span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <ActivityReportFilter
+                  <GeneralFilters
+                    sections={filterSection}
                     setFields={setQuery}
-                    isSupplier={false}
-                    TransactionTypeDropDown={TransactionTypeDropDown}
                     {...(!isEmptyObject(hostFilterParams) && {
                       filteringParams: {
                         ...hostFilterParams,
