@@ -792,7 +792,7 @@ const VoucherTypeParticularMapCreate = () => {
     },
 
     {
-      label: 'ReconGL',
+      label: 'Recon GL',
       className: '',
       key: 'reconGlName',
       render: (value, item) => {
@@ -1017,7 +1017,7 @@ const VoucherTypeParticularMapCreate = () => {
                           <th className="text-wrap">SL</th>
                           <th className="text-wrap">Posting Key</th>
                           <th className="text-wrap">Particular</th>
-                          <th className="text-wrap">ReconGL</th>
+                          <th className="text-wrap">Recon GL</th>
                           <th className="text-wrap">From Payload</th>
                           <th className="text-wrap">Is Default</th>
                           <th className="text-wrap">Default Value</th>
