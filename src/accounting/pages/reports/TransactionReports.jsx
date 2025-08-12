@@ -621,7 +621,7 @@ const TransactionReports = () => {
                     </select>
                   </div>
 
-                  <div className="card">
+                  {/* <div className="card">
                     <TransactionReportsTable
                       data={transactionReportsData?.data}
                       dataLoading={transactionReportsLoading}
@@ -630,7 +630,7 @@ const TransactionReports = () => {
                       size={size}
                       setSize={setSize}
                     />
-                  </div>
+                  </div> */}
 
                   <div className="card">
                     <div

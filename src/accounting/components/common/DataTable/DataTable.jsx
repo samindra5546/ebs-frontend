@@ -163,7 +163,9 @@ const DataTable = ({
     globalFilterFn: (row, columnId, filterValue) => {
       return searchValueExists(row?.original, filterValue);
     },
+    filterFns: 'includesString',
 
+    enableGlobalFilter: !isColFilter,
     enableColumnFilters: isColFilter,
     columnResizeMode: 'onChange',
     columnResizeDirection: 'ltr',
@@ -419,6 +421,7 @@ const DataTable = ({
           type="text"
           value={rawInput}
           onChange={(e) => {
+            console.log(column);
             console.log(e.target.value);
             // setExpanded(true);
             setRawInput(e.target.value);
