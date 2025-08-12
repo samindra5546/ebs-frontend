@@ -357,10 +357,12 @@ const DataTable = ({
     const [searchTerm, setSearchTerm] = useState(globalFilter ?? '');
     const inputRef = useRef(null);
 
+    const hasRendered = useRef(false);
     useEffect(() => {
       const handler = setTimeout(() => {
         setGlobalFilter(searchTerm);
-        setExpanded(true);
+        if (hasRendered?.current) setExpanded(true);
+        hasRendered.current = true;
       }, debounceTime);
 
       return () => clearTimeout(handler);
