@@ -44,8 +44,10 @@ const RepriceETicketModal = ({
 
   const {mutate: repriceSaveMutate, isLoading: isRepriceMutationLoading } = useFlightCreate({
     endpoint: '/api/AllTicket/GetRepriceInfoFromSupplierGateway',
-    onSuccess: () => {
+    onSuccess: ({data}) => {
+      setIsUpdate(false);
       refetch();
+      resetFormValue(data?.data?.paxTypeWisePrices)      
     }
   });
   
@@ -113,9 +115,18 @@ const RepriceETicketModal = ({
 
   const handleOnSubmit = (data) => {
     const bId = parseInt(bookingId);
-    let payload = { ...data, bookingId: bId, paymentMethodId: selectedPaymentMethod?.id, grandTotalAmount: grandTotal };
+    let payload = {
+      ...data,
+      bookingId: bId
+    };
 
-    repriceUpdateMutate(payload);
+    if (isUpdate) {
+      repriceSaveMutate(payload);
+    } else {
+      (payload.paymentMethodId = selectedPaymentMethod?.id),
+        (payload.grandTotalAmount = grandTotal);
+      repriceUpdateMutate(payload);
+    }
   };
 
   const resetFormValue = (data = []) => {
@@ -186,8 +197,11 @@ const RepriceETicketModal = ({
               <div className="py-2 px-3">
                 <div className=" table-responsive">
                   {!repriceETicketData?.isRepriceSuccess && (
-                    <div className="alert w-500 alert-danger text-black fs-14">
-                      <span>Supplier Message: {repriceETicketData?.repriceSupplierMessage}</span>
+                    <div className="alert w-500 alert-warning text-black fs-14">
+                      <span>
+                        Supplier Message:{' '}
+                        {repriceETicketData?.repriceSupplierMessage}
+                      </span>
                     </div>
                   )}
                   <table className="table table-borderless table-information">
@@ -395,14 +409,14 @@ const RepriceETicketModal = ({
                           <div className="d-flex w-auto gap-3 sm-table-cell-h align-items-center">
                             <FormInputLabel
                               inputName="paymentMethodId"
-                              label="Payment Method"
-                              required={true}
+                              label="Payment Method:"
+                              required={!isUpdate}
                             />
                             <select
                               disabled={
                                 isPaymentMethodLoading ||
                                 isRepriceUpdateMutationLoading ||
-                                isRepriceMutationLoading
+                                isRepriceMutationLoading || isUpdate
                               }
                               onChange={(e) =>
                                 handlePaymentMethodSelection(e?.target?.value)
@@ -417,9 +431,6 @@ const RepriceETicketModal = ({
                                 </option>
                               ))}
                             </select>
-                            <p className="text-danger m-0">
-                              {errors && errors?.['paymentMethodId']?.message}
-                            </p>
                           </div>
                         </td>
                         <td colSpan={4}></td>
@@ -444,21 +455,23 @@ const RepriceETicketModal = ({
                         <button
                           type="button"
                           className="btn btn-info btn-sm"
-                          onClick={() =>
+                          onClick={() => {
                             resetFormValue(
                               repriceETicketData?.paxTypeWisePrices
-                            )
-                          }>
+                            );
+                          }}>
                           Reset
                         </button>
                       )}
-                      {isUpdate && <button
-                        disabled={!isUpdate}
-                        type="button"
-                        onClick={() => setIsUpdate(false)}
-                        className="btn btn-danger btn-sm">
-                        Cancel
-                      </button>}
+                      {isUpdate && (
+                        <button
+                          disabled={!isUpdate}
+                          type="button"
+                          onClick={() => setIsUpdate(false)}
+                          className="btn btn-danger btn-sm">
+                          Cancel
+                        </button>
+                      )}
 
                       <button
                         disabled={
