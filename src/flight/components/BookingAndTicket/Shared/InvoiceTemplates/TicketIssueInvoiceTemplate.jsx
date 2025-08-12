@@ -1,9 +1,9 @@
-import { forwardRef, useMemo } from 'react';
+import React, { forwardRef, useMemo } from 'react';
 import Barcode from 'react-barcode';
 import FirstTripLogoRed from '../../../../../images/logo/logo-new.svg';
 import { invoiceDateFormatter } from '../../../../../utilities/dateFormatter';
 import AddOns from './Common/AddOns';
-import BaggageAllowance from './Common/BaggageAllowance';
+import BaggageAllowence from './Common/BaggageAllowence';
 import ContactUser from './Common/ContactUser';
 import FlightItinenary from './Common/FlightItinenary';
 import NoticeForTravellers from './Common/NoticeForTravellers';
@@ -118,7 +118,7 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
 
         {/* Baggage Allowance */}
         {!!ticketData?.itineraries?.length && (
-          <BaggageAllowance flightSegmentData={ticketData?.itineraries} />
+          <BaggageAllowence flightSegmentData={ticketData?.itineraries} />
         )}
 
         {/* Add-ons section */}

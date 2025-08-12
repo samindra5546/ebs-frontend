@@ -1,13 +1,14 @@
+import React from 'react';
 import { Table } from 'react-bootstrap';
 import FlightIcon from '../../../../../../images/report/flight_icon.png';
 
-const BaggageAllowance = ({ flightSegmentData = [] }) => {
+const BaggageAllowence = ({ flightSegmentData = [] }) => {
   return (
     <div className="break-avoid baggage-details-container table-first-cell-dashed-border mt-5">
       <p className="ps-4 py-2 font-w600 text-secondary">Baggage Allowance</p>
       {flightSegmentData?.map((segment, idx) => {
         return (
-          <BaggageAllowanceTable
+          <BaggageAllowenceTable
             key={`${segment?.departureAirportCode}-${idx}`}
             segmentData={segment?.itinerarySegments}
           />
@@ -16,8 +17,8 @@ const BaggageAllowance = ({ flightSegmentData = [] }) => {
     </div>
   );
 };
- 
-const BaggageAllowanceTable = ({ segmentData = [] }) => {
+
+const BaggageAllowenceTable = ({ segmentData = [] }) => {
   if (!segmentData?.length) return null;
 
   return (
@@ -82,7 +83,7 @@ const BaggageAllowanceTable = ({ segmentData = [] }) => {
                   </p>
                   <p className="lh-sm mt-1">
                     <small className="font-w600 text-dark">
-                      Carry-on • 0 Kilograms
+                      Carry-on • 7 Kilograms
                     </small>
                   </p>
                   <p className="lh-sm mt-1">
@@ -101,4 +102,4 @@ const BaggageAllowanceTable = ({ segmentData = [] }) => {
   );
 };
 
-export default BaggageAllowance;
+export default BaggageAllowence;
