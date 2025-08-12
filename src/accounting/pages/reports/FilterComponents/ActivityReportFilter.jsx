@@ -69,8 +69,8 @@ const ActivityReportFilter = ({
       fields: [
         {
           type: 'searchableMultiselectDropdown',
-          name: 'indicatorIds',
-          label: 'GL Indicator',
+          name: 'reconGlIds',
+          label: 'Recon GL',
           required: true,
           options: TransactionTypeDropDown,
           floatingLabel: true
@@ -212,9 +212,9 @@ const ActivityReportFilter = ({
 
     if (!isEmptyObject(filteringParams)) {
       const commonSPGL = TransactionTypeDropDown?.filter((item) =>
-        filteringParams?.indicatorIds?.includes(item?.value)
+        filteringParams?.reconGlIds?.includes(item?.value)
       );
-      setValue('indicatorIds', commonSPGL);
+      setValue('reconGlIds', commonSPGL);
       let commonAccountIds = [];
 
       if (isSupplier) {
