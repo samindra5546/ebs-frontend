@@ -1,6 +1,6 @@
 // NB: Do not remove commented code
 
-import React, { forwardRef, useMemo } from 'react';
+import { forwardRef, useMemo } from 'react';
 import Barcode from 'react-barcode';
 import FirstTripLogoRed from '../../../../../images/logo/logo-new.svg';
 import { invoiceDateFormatter } from '../../../../../utilities/dateFormatter';
@@ -117,7 +117,7 @@ const TicketRefundInvoiceTemplate = ({ ticketData = {} }, ref) => {
 
         {/* Baggage Allowance */}
         {/* {!!ticketData?.itineraries?.length && (
-          <BaggageAllowence flightSegmentData={ticketData?.itineraries} />
+          <BaggageAllowance flightSegmentData={ticketData?.itineraries} />
         )} */}
 
         {/* Order Details */}
