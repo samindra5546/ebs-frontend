@@ -6,7 +6,7 @@ import { FaList, FaRegListAlt } from 'react-icons/fa';
 
 import { useLocation, useNavigate } from 'react-router-dom';
 // import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { dateFormatter } from '../../utilities/acc_dateFormatter';
 // import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import amountFormatter from '../../utils/other-text';
 import { API } from '../../api/endpoints';

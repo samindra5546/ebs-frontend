@@ -80,6 +80,7 @@ const Forms = ({
     reset,
     setValue,
     clearErrors,
+    getValues,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(validationSchema)
@@ -87,13 +88,64 @@ const Forms = ({
 
   useEffect(() => {
     if (
-      !isEmptyObject(initialFormValue) &&
-      parseInt(initialFormValue?.incomingType) > 0
+      // !isEmptyObject(initialFormValue) &&
+      initialFormValue?.fromDate &&
+      parseInt(currentType) > 0
+      // parseInt(initialFormValue?.incomingType) > 0
     ) {
-      reset(initialFormValue);
+      const allDocumentTypes = sections
+        ?.filter((sec) => sec?.name === 'generalInfo')?.[0]
+        ?.fields?.filter(
+          (field) => field?.name === 'documentTypeIds'
+        )?.[0]?.options;
+
+      const allIndicatorTypes = sections
+        ?.filter((sec) => sec?.name === 'generalInfo')?.[0]
+        ?.fields?.filter(
+          (field) => field?.name === 'indicatorIds'
+        )?.[0]?.options;
+
+      const initialFormValues = {
+        ...initialFormValue,
+        ...(allDocumentTypes?.length > 0
+          ? { documentTypeIds: allDocumentTypes }
+          : {}),
+        ...(allIndicatorTypes?.length > 0 &&
+        !(initialFormValue?.indicatorIds?.length > 0)
+          ? { indicatorIds: allIndicatorTypes }
+          : {})
+      };
+
+      reset(initialFormValues);
       clearErrors();
+    } else {
+      if (getValues()?.fromDate) return;
+
+      const allDocumentTypes = sections
+        ?.filter((sec) => sec?.name === 'generalInfo')?.[0]
+        ?.fields?.filter(
+          (field) => field?.name === 'documentTypeIds'
+        )?.[0]?.options;
+
+      const allIndicatorTypes = sections
+        ?.filter((sec) => sec?.name === 'generalInfo')?.[0]
+        ?.fields?.filter(
+          (field) => field?.name === 'indicatorIds'
+        )?.[0]?.options;
+
+      const initialFormValues = {
+        ...initialFormValue,
+        ...(allDocumentTypes?.length > 0
+          ? { documentTypeIds: allDocumentTypes }
+          : {}),
+        ...(allIndicatorTypes?.length > 0
+          ? { indicatorIds: allIndicatorTypes }
+          : {})
+      };
+
+      reset(initialFormValues);
     }
-  }, [initialFormValue, reset, clearErrors]);
+  }, [initialFormValue]);
 
   const handleFormReset = () => {
     reset();

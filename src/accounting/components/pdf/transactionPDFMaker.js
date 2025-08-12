@@ -1,7 +1,7 @@
-import {
-  dateFormatterUTC,
-  formatDatewithMonth
-} from '../../../utilities/dateFormatter';
+// import {
+//   dateFormatterUTC,
+//   formatDatewithMonth
+// } from '../../../utilities/dateFormatter';
 import toWords from '../../utils/numberToWordsBD';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
@@ -9,6 +9,10 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { getFormattedFileName } from '../../utils/commonFunc';
+import {
+  dateFormatter,
+  formatDateWithMonth
+} from '../../utilities/acc_dateFormatter';
 
 const transactionPDFMaker = ({
   transNo = '',
@@ -206,7 +210,7 @@ const transactionPDFMaker = ({
                 },
 
                 {
-                  text: `Document Date: ${formatDatewithMonth(transDate) || ''}`,
+                  text: `Document Date: ${formatDateWithMonth(transDate) || ''}`,
                   alignment: 'right'
                   // color: '#fff'
                 }
@@ -279,10 +283,10 @@ const transactionPDFMaker = ({
               ],
               [
                 {
-                  text: `Entry Date: ${entryDate ? dateFormatterUTC(entryDate) : ''}`
+                  text: `Entry Date: ${entryDate ? dateFormatter(entryDate) : ''}`
                 },
                 {
-                  text: `Posting Date: ${postingDate ? dateFormatterUTC(postingDate) : ''}`
+                  text: `Posting Date: ${postingDate ? dateFormatter(postingDate) : ''}`
                 }
               ]
             ]
