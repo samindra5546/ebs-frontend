@@ -309,7 +309,7 @@ const CustomerReconGLconfig = () => {
     {
       id: 2,
       name: 'glInfo',
-      title: 'GL Information',
+      title: 'Recon GL',
       fields: [
         // {
         //   label: 'Recon GL Code',
@@ -414,7 +414,7 @@ const CustomerReconGLconfig = () => {
                                     <CommonInputFields
                                       type={field?.type}
                                       name={field?.name}
-                                      label={field?.label}
+                                      ///label={field?.label}
                                       placeholder={field?.placeholder}
                                       disabled={field?.disabled}
                                       //   required={field?.required}
@@ -488,7 +488,7 @@ const CustomerReconGLconfig = () => {
                           paddingRight: '2%'
                         }}>
                         <legend className="float-none w-auto fs-4 fw-bold">
-                          Customer GL
+                          Customer
                         </legend>
                         <MultiSelect
                           options={
