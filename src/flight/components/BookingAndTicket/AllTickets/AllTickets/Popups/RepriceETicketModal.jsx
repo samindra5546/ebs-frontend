@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import flightAPI from '../../../../../helpers/flightAPI';
@@ -20,7 +20,6 @@ const RepriceETicketModal = ({
   const [isUpdate, setIsUpdate] = useState(false);
   const [modifiedPaxPrices, setModifiedPaxPrices] = useState([]);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState({});
-  const { parentMenu = '' } = useParams();
   const navigate = useNavigate();
 
   const {
@@ -116,15 +115,7 @@ const RepriceETicketModal = ({
     const bId = parseInt(bookingId);
     let payload = { ...data, bookingId: bId, paymentMethodId: selectedPaymentMethod?.id, grandTotalAmount: grandTotal };
 
-    if (isUpdate) {
-      console.log('payload', payload);
-
-      repriceUpdateMutate(payload);
-    } else {
-      console.log('payload', payload);
-
-      repriceUpdateMutate(payload);
-    }
+    repriceUpdateMutate(payload);
   };
 
   const resetFormValue = (data = []) => {
@@ -195,8 +186,8 @@ const RepriceETicketModal = ({
               <div className="py-2 px-3">
                 <div className=" table-responsive">
                   {!repriceETicketData?.isRepriceSuccess && (
-                    <div className="alert alert-info text-black fs-14">
-                      <span>{repriceETicketData?.repriceSupplierMessage}</span>
+                    <div className="alert w-500 alert-danger text-black fs-14">
+                      <span>Supplier Message: {repriceETicketData?.repriceSupplierMessage}</span>
                     </div>
                   )}
                   <table className="table table-borderless table-information">
@@ -325,7 +316,6 @@ const RepriceETicketModal = ({
                       {/* error messages */}
                       {isUpdate && (
                         <tr>
-                          {console.log(errors?.modifiedPaxPrices)}
                           <td colSpan={11}>
                             {errors?.modifiedPaxPrices &&
                               errors?.modifiedPaxPrices?.map((er, index) => (
@@ -412,8 +402,7 @@ const RepriceETicketModal = ({
                               disabled={
                                 isPaymentMethodLoading ||
                                 isRepriceUpdateMutationLoading ||
-                                isRepriceMutationLoading ||
-                                isUpdate
+                                isRepriceMutationLoading
                               }
                               onChange={(e) =>
                                 handlePaymentMethodSelection(e?.target?.value)
