@@ -204,7 +204,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     {
       id: 2,
       name: 'coaInfo',
-      title: 'Chart of Account Information',
+      title: 'Chart of Accounts Information',
       showLegend: true,
       fields: [
         {
