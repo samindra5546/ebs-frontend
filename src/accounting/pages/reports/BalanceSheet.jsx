@@ -126,6 +126,16 @@ const BalanceSheet = () => {
           toDate: yup.string().trim().required('To Date is required')
         })
         .required()
+        .test(
+          'dateValidation',
+          'Comparative Year as on date must be less than current year',
+          (values) => {
+            if (!values?.previousToDate) return true;
+            const toDate = new Date(values.toDate);
+            const previousToDate = new Date(values.previousToDate);
+            return previousToDate < toDate;
+          }
+        )
     ),
     defaultValues: {
       reportType: ReportType.Balance,
@@ -515,6 +525,12 @@ const BalanceSheet = () => {
                         ))}
                       </Row>
 
+                      {errors?.['']?.message && (
+                        <p className="text-danger m-0 ps-2 text-center">
+                          {errors?.['']?.message}
+                        </p>
+                      )}
+
                       {/* action button  */}
                       <div className="col-xl-12 form-group mb-3">
                         <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center mt-3">
@@ -681,7 +697,7 @@ const displayAmount = (amount) => {
   }
   const formattedAmount = amountFormatter(Math.abs(amount));
 
-  return amount > 0 ? formattedAmount : `(${formattedAmount})`;
+  return amount > 0 ? `${formattedAmount} Dr.` : `${formattedAmount} Cr.`;
 };
 
 const getCommonTableDataStyle = (item, col, isLastRow) => {

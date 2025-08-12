@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { postingKeyTypes } from '../../../utils/constants';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import GeneralReportDetails from './GeneralReportDetails';
@@ -14,11 +14,10 @@ const AccountWiseSummaryReport = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const filteringData = location.state?.filtering;
-  const financialReportPageFilter = location.state?.financialReportPageFilter;
-  const summaryPageFilter = location.state?.summaryPageFilter;
-  const trialBalanceReportPageFilter =
-    location.state?.trialBalanceReportPageFilter;
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
 
   return (
     <>
@@ -26,14 +25,14 @@ const AccountWiseSummaryReport = () => {
         activeMenu={BANK_ACC_SUM_REP}
         motherMenu={MOTHER_MENU}
         pageContent={BANK_ACC_SUM_REP}
-        {...(summaryPageFilter
+        {...(stepCounter > 0
           ? {
               isBackCallback: () =>
-                navigate('/ledger-report-summary', {
+                navigate(goBackRoute?.[stepCounter - 1], {
                   state: {
-                    summaryPageFilter,
-                    financialReportPageFilter,
-                    trialBalanceReportPageFilter
+                    allFilters,
+                    stepCounter: stepCounter - 1,
+                    goBackRoute: goBackRoute?.slice(0, -1)
                   }
                 })
             }
@@ -43,7 +42,6 @@ const AccountWiseSummaryReport = () => {
       <GeneralReportDetails
         titleText={BANK_ACC_SUM_REP}
         postingKeyType={postingKeyTypes.Bank}
-        filtering={filteringData}
       />
     </>
   );

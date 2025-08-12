@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -22,12 +22,12 @@ const {
 const BankLedgerReport = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const filteringParams = location.state?.filteringParams;
-  const hostFilterParams = location.state?.hostFilterParams;
-  const goBackRoute = location.state?.goBackRoute || null;
-  const summaryPageFilter = location.state?.summaryPageFilter;
-  const trialBalanceReportPageFilter =
-    location.state?.trialBalanceReportPageFilter;
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
+  const filteringParams = allFilters?.bankLedgerFilter;
+  console.log(locationState);
 
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
@@ -133,17 +133,18 @@ const BankLedgerReport = () => {
         activeMenu={BANK_LEDGER_TXT}
         motherMenu={MOTHER_MENU}
         pageContent={BANK_LEDGER_TXT}
-        {...(!isEmptyObject(hostFilterParams) && {
-          isBack: !!goBackRoute,
-          isBackCallback: () =>
-            navigate(goBackRoute, {
-              state: {
-                hostFilterParams,
-                summaryPageFilter,
-                trialBalanceReportPageFilter
-              }
-            })
-        })}
+        {...(stepCounter > 0
+          ? {
+              isBackCallback: () =>
+                navigate(goBackRoute?.[stepCounter - 1], {
+                  state: {
+                    allFilters,
+                    stepCounter: stepCounter - 1,
+                    goBackRoute: goBackRoute?.slice(0, -1)
+                  }
+                })
+            }
+          : {})}
       />
 
       <div className="row">

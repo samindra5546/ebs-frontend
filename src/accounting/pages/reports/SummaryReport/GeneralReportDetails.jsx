@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -17,22 +17,22 @@ import usePost from '../../../hooks/use-post.hook';
 import CommonTable from '../../../components/common/CommonTable';
 import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
-import { FaList } from 'react-icons/fa';
+import { FaList, FaRegListAlt } from 'react-icons/fa';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 
-const GeneralReportDetails = ({
-  titleText = '',
-  postingKeyType = 1,
-  filtering
-}) => {
+const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const hostFilterParams = location.state?.hostFilterParams || filtering;
-  const summaryPageFilter = location.state?.summaryPageFilter;
-  const trialBalanceReportPageFilter =
-    location.state?.trialBalanceReportPageFilter;
+
+  const locationState = useRef(location.state ?? {});
+  console.log(locationState);
+
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
+  const indicatorWiseReportFilter = allFilters?.indicatorWiseReportFilter;
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -62,20 +62,27 @@ const GeneralReportDetails = ({
     1: {
       dropDownListEndPoint: API.SUPPLIER_DD,
       forwardPath: '/supplier-ledger',
+      balancePath: '/supplier-wise-balance',
       tableLabel: 'Supplier Name & Code',
-      filterSelectionLabel: 'Suppliers'
+      filterSelectionLabel: 'Suppliers',
+      filterKey: 'supplierLedgerFilter',
+      balanceFilterKey: 'supplierWiseBalanceFilter'
     },
     2: {
       dropDownListEndPoint: API.CUSTOMER_DD,
       forwardPath: '/customer-ledger',
+      balancePath: '/customer-wise-balance',
       tableLabel: 'Customer Name & Code',
-      filterSelectionLabel: 'Customers'
+      filterSelectionLabel: 'Customers',
+      filterKey: 'customerLedgerFilter',
+      balanceFilterKey: 'customerWiseBalanceFilter'
     },
     3: {
       dropDownListEndPoint: API.DROPDOWN_ACCOUNT,
       forwardPath: '/bank-ledger',
       tableLabel: 'Account Name',
-      filterSelectionLabel: 'Account'
+      filterSelectionLabel: 'Account',
+      filterKey: 'bankLedgerFilter'
     }
   };
 
@@ -91,8 +98,15 @@ const GeneralReportDetails = ({
       key: 'openingBalance',
       value: '',
       className: 'text-end',
-      render: (value, row) =>
-        formatTransaction(row?.accTypeId, value).amount || '0.00'
+      render: (value, row) => {
+        const { amount, transactionType } = formatTransaction(
+          row?.accTypeId,
+          value
+        );
+        return `${amount || '0.00'} ${transactionType}`;
+
+        // formatTransaction(row?.accTypeId, value).amount || '0.00'
+      }
     },
     {
       label: 'Dr. Amount',
@@ -113,8 +127,15 @@ const GeneralReportDetails = ({
       key: 'closingBalance',
       value: '',
       className: 'text-end',
-      render: (value, row) =>
-        formatTransaction(row?.accTypeId, value).amount || '0.00'
+      render: (value, row) => {
+        const { amount, transactionType } = formatTransaction(
+          row?.accTypeId,
+          value
+        );
+        return `${amount || '0.00'} ${transactionType}`;
+
+        // formatTransaction(row?.accTypeId, value).amount || '0.00'
+      }
     }
   ];
 
@@ -138,9 +159,10 @@ const GeneralReportDetails = ({
   const TransactionTypeDropDown = useMemo(() => {
     return (
       spglDropDown?.data?.map((item) => ({
+        ...item,
         label: `${item?.name} (${item?.indicator})`,
         value: item?.id,
-        code: item?.indicator
+        statementType: item?.statementType
       })) ?? []
     );
   }, [spglDropDown]);
@@ -180,7 +202,33 @@ const GeneralReportDetails = ({
     },
     {
       id: 2,
-      name: 'generalInfo2',
+      name: 'coaInfo',
+      title: 'Chart of Account Information',
+      showLegend: true,
+      fields: [
+        {
+          type: 'text',
+          name: 'coaName',
+          label: 'Account Name',
+          required: false,
+          disabled: true,
+          floatingLabel: true,
+          placeholder: 'Select GL Indicator'
+        },
+        {
+          type: 'text',
+          name: 'coaNumber',
+          label: 'Account Number',
+          required: false,
+          disabled: true,
+          floatingLabel: true,
+          placeholder: 'Select GL Indicator'
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: 'generalInfo3',
       title: 'Date Range',
       showLegend: true,
       fields: [
@@ -226,8 +274,11 @@ const GeneralReportDetails = ({
   }, [params]);
 
   useEffect(() => {
-    if (!isEmptyObject(hostFilterParams)) setParams(hostFilterParams);
-  }, [hostFilterParams]);
+    if (!isEmptyObject(indicatorWiseReportFilter)) {
+      setParams(indicatorWiseReportFilter);
+      setSelectedGLindicator(indicatorWiseReportFilter?.indicatorId);
+    }
+  }, [indicatorWiseReportFilter]);
 
   const setQuery = (searchParam) => {
     const {
@@ -235,7 +286,10 @@ const GeneralReportDetails = ({
       toDate = '',
       accountIds = [],
       indicatorId = '',
-      isIgnoreZero = true
+      statementType = '',
+      isIgnoreZero = true,
+      coaName = '',
+      coaNumber = ''
     } = searchParam;
 
     const formData = {
@@ -246,6 +300,9 @@ const GeneralReportDetails = ({
       pageSize: 20,
       pageNumber: 1,
       reconGLFor: postingKeyType,
+      statementType,
+      coaName,
+      coaNumber,
       isIgnoreZero
     };
 
@@ -264,7 +321,7 @@ const GeneralReportDetails = ({
     setSize(pageSize);
   };
 
-  const handleAmountButtonClick = (item) => {
+  const handleButtonClick = (item) => {
     const formData = {
       supplierId: item?.accountId,
       supplierName: item?.accountName,
@@ -279,16 +336,49 @@ const GeneralReportDetails = ({
       documentTypeIds: [],
       indicatorIds: [params?.indicatorId],
       fromDate: params?.fromDate,
-      toDate: params?.toDate
+      toDate: params?.toDate,
+
+      filteringAccountType: postingKeyType
     };
 
-    navigate(generalType?.[postingKeyType]?.forwardPath, {
+    navigate('/general-ledger-report', {
+      // navigate(generalType?.[postingKeyType]?.forwardPath, {
       state: {
-        filteringParams: formData,
-        hostFilterParams: params,
-        goBackRoute: location.pathname,
-        summaryPageFilter,
-        trialBalanceReportPageFilter
+        allFilters: {
+          ...allFilters,
+          generalLedgerReportFilter: formData,
+          // [generalType?.[postingKeyType]?.filterKey]: formData,
+          indicatorWiseReportFilter: params
+        },
+        stepCounter: stepCounter + 1,
+        goBackRoute: [...goBackRoute, location.pathname]
+      }
+    });
+  };
+
+  const handleActivityPageNavigation = (item) => {
+    const formData = {
+      pageNumber: 1,
+      pageSize: 20,
+      toDate: params?.toDate,
+      fromDate: params?.fromDate,
+      accountIds: [item?.accountId],
+      indicatorIds: [params?.indicatorId],
+      isIgnoreZero: params?.isIgnoreZero || true,
+      statementType: params?.statementType,
+      coaName: params?.coaName,
+      coaNumber: params?.coaNumber
+    };
+
+    navigate(generalType?.[postingKeyType]?.balancePath, {
+      state: {
+        allFilters: {
+          ...allFilters,
+          [generalType?.[postingKeyType]?.balanceFilterKey]: formData,
+          indicatorWiseReportFilter: params
+        },
+        stepCounter: stepCounter + 1,
+        goBackRoute: [...goBackRoute, location.pathname]
       }
     });
   };
@@ -296,14 +386,18 @@ const GeneralReportDetails = ({
   const actionIcons = [
     {
       icon: <FaList color="white" size={14} />,
-      handler: handleAmountButtonClick,
+      handler: handleButtonClick,
       bgColor: 'btn-primary',
-      tooltip: 'Details',
+      tooltip: 'Ledger',
+      isShow: (item) => params?.statementType === 'BS'
+    },
+    {
+      icon: <FaRegListAlt color="white" size={14} />,
+      handler: handleActivityPageNavigation,
+      bgColor: 'btn-primary',
+      tooltip: 'Activity',
       isShow: (item) => {
-        // if (Number(item?.documentId)) {
-        return true;
-        // }
-        // return false;
+        return parseInt(postingKeyType) === 1 || parseInt(postingKeyType) === 2;
       }
     }
   ];
@@ -330,14 +424,16 @@ const GeneralReportDetails = ({
     } = row;
 
     const format = (value) => formatTransaction(accTypeId, value).amount;
+    const tnsType = (value) =>
+      formatTransaction(accTypeId, value).transactionType;
 
     return {
       accountNumber,
       accountName: `${accountName} (${code})`,
       debitAmount: amountFormatter(debitAmount) || '0.00',
       creditAmount: amountFormatter(creditAmount) || '0.00',
-      closingBalance: format(closingBalance) || '0.00',
-      openingBalance: format(openingBalance) || '0.00'
+      closingBalance: `${format(closingBalance) || '0.00'} ${tnsType(closingBalance)}`,
+      openingBalance: `${format(openingBalance) || '0.00'} ${tnsType(openingBalance)}`
     };
   });
 
@@ -352,10 +448,17 @@ const GeneralReportDetails = ({
     ...tableColumns.slice(2).map(({ key }) => ({
       text:
         key === 'openingBalance' || key === 'closingBalance'
-          ? formatTransaction(
-              tableRows[dataKey]?.accTypeId,
-              tableRows[dataKey][key]
-            ).amount
+          ? `${
+              formatTransaction(
+                tableRows[dataKey]?.accTypeId,
+                tableRows[dataKey][key]
+              ).amount
+            } ${
+              formatTransaction(
+                tableRows[dataKey]?.accTypeId,
+                tableRows[dataKey][key]
+              ).transactionType
+            }`
           : amountFormatter(Math.abs(tableRows[dataKey][key])),
       alignment: 'right',
       bold: true
@@ -466,7 +569,7 @@ const GeneralReportDetails = ({
         {tableColumns.slice(2, 6).map(({ key }) => (
           <td key={key} className="text-end" style={{ background: '#d9d9d9' }}>
             {key === 'openingBalance' || key === 'closingBalance'
-              ? formatTransaction(balance?.accTypeId, balance[key]).amount
+              ? `${formatTransaction(balance?.accTypeId, balance[key]).amount} ${formatTransaction(balance?.accTypeId, balance[key]).transactionType}`
               : amountFormatter(Math.abs(balance[key]))}
           </td>
         ))}
@@ -488,11 +591,8 @@ const GeneralReportDetails = ({
                 <GeneralFilters
                   sections={filterSection}
                   setFields={setQuery}
-                  {...(!isEmptyObject(hostFilterParams) && {
-                    filteringParams: {
-                      ...hostFilterParams
-                      // tillDate: hostFilterParams?.toDate || ''
-                    }
+                  {...(!isEmptyObject(indicatorWiseReportFilter) && {
+                    filteringParams: { ...indicatorWiseReportFilter }
                   })}
                   onFormValueChange={(data) =>
                     setSelectedGLindicator(data?.value)
@@ -527,20 +627,36 @@ const GeneralReportDetails = ({
                   )}
                 </div>
                 <div className="card">
+                  <div className="d-flex mx-1 my-3 justify-content-between">
+                    <div>{`GL Indicator: ${
+                      TransactionTypeDropDown?.find(
+                        (item) =>
+                          Number(item?.value) ===
+                          Number(params?.['indicatorId'])
+                      )?.label || ''
+                    }`}</div>
+                    <div>{`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}</div>
+                  </div>
                   <CommonTable
                     headings={tableColumns}
                     data={tableRows}
                     isLoading={dataLoading}
                     actionIcons={actionIcons}
+                    checkPermission={true}
                     page={page}
                     setPage={handlePageChange}
                     size={size}
                     setSize={handlePageSizeChange}
-                    showTopRow={renderSummaryRowForTable(
+                    // showTopRow={renderSummaryRowForTable(
+                    //   'Grand Total',
+                    //   'grandTotalBalance'
+                    // )}
+                  >
+                    {renderSummaryRowForTable('Sub Total', 'pageWiseBalance')}
+                    {renderSummaryRowForTable(
                       'Grand Total',
                       'grandTotalBalance'
-                    )}>
-                    {renderSummaryRowForTable('Sub Total', 'pageWiseBalance')}
+                    )}
                   </CommonTable>
                 </div>
               </AccordionBody>

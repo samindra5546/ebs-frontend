@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 // import { API } from '../../api/endpoints';
 import CreateTrialBalanceReport from '../../components/reports/create-trial-balance-report';
@@ -20,9 +20,9 @@ const TrialBalanceReport = () => {
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
   const location = useLocation();
-
-  const trialBalanceReportPageFilter =
-    location.state?.trialBalanceReportPageFilter;
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const trialBalanceReportPageFilter = allFilters?.trialBalanceReportPageFilter;
 
   useEffect(() => {
     if (trialBalanceReportPageFilter) {
@@ -55,9 +55,6 @@ const TrialBalanceReport = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          {/* <div className="card">
-            <div className="card-header fs-3">Trial Balance Report</div>
-            <CreateTrialBalanceReport fields={fields} /> */}
           <div className="card p-2 mb-3">
             <Accordion activeKey={isAccordion0Open ? '0' : null}>
               <AccordionItem eventKey="0">
@@ -70,6 +67,7 @@ const TrialBalanceReport = () => {
                   <CreateTrialBalanceReport
                     fields={fields}
                     setFields={setParams}
+                    filtering={trialBalanceReportPageFilter}
                   />
                 </AccordionBody>
               </AccordionItem>
@@ -113,7 +111,7 @@ const fields = [
       },
       {
         value: 'c',
-        label: 'Subsidiary GL'
+        label: 'General Ledger'
       },
       {
         value: '',

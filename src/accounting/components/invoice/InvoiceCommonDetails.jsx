@@ -9,10 +9,11 @@ import { orderTransactionDataWithSorting } from '../../pages/ota-integration/Vou
 
 const InvoiceCommonDetails = ({
   isReport = false,
+  postingStatus = false,
   transNo,
   transDate,
-  prePostingTransactionId,
-  transactionMasterId,
+  // prePostingTransactionId,
+  // transactionMasterId,
   cModuleWiseTransactionDetails,
   totalDrCrAmount,
   entryUser,
@@ -75,12 +76,6 @@ const InvoiceCommonDetails = ({
             <td className="p-2  text-end">
               <span className="fw-bolder">Document Date: </span>
               {transDate ? dateFormatterUTC(transDate) : ''}
-              {/* <span className="fw-bolder">Posting Status:</span>
-              {prePostingTransactionId > 0
-                ? ' Unposted'
-                : transactionMasterId > 0
-                  ? ' Posted'
-                  : ''} */}
             </td>
           </tr>
           <tr>
@@ -90,14 +85,8 @@ const InvoiceCommonDetails = ({
             </td>
 
             <td className="p-2  text-end">
-              {/* <span className="fw-bolder">Document Date: </span>
-              {transDate ? dateFormatterUTC(transDate) : ''} &emsp; */}
               <span className="fw-bolder">Posting Status:</span>
-              {prePostingTransactionId > 0
-                ? ' Unposted'
-                : transactionMasterId > 0
-                  ? ' Posted'
-                  : ''}
+              {postingStatus ? ' Posted' : ' Unposted'}
             </td>
           </tr>
         </thead>
@@ -119,7 +108,7 @@ const InvoiceCommonDetails = ({
               Account Name
             </th>
             <th scope="col" className="fs-6 fw-normal py-1">
-              SPGL
+              S / C / B
             </th>
             <th scope="col" className="fs-6 fw-normal py-1 text-end">
               Dr. Amount
@@ -145,27 +134,44 @@ const InvoiceCommonDetails = ({
                       <td>{index + 1}</td>
                       <td className="">{item?.postingKeyName ?? ''}</td>
                       <td className="">
-                        {getAccountNameNumberByPostingKey({
+                        {/* {getAccountNameNumberByPostingKey({
                           currentPostingKeyType: postingKeyTypesMap?.get(
                             item?.postingKeyType
                           ),
                           transaction: item,
                           type: 'number'
-                        })}
+                        })} */}
+                        {item?.chartOfAccountNo ?? ''}
                       </td>
 
                       <td className="">
-                        {getAccountNameNumberByPostingKey({
+                        {/* {getAccountNameNumberByPostingKey({
                           currentPostingKeyType: postingKeyTypesMap?.get(
                             item?.postingKeyType
                           ),
                           transaction: item,
                           type: 'name'
-                        })}
+                        })} */}
+                        {item?.chartofAccountName ?? ''}
                       </td>
 
                       <td className="">
-                        {item?.indicator ? `${item?.indicator}` : ''}
+                        {/* {item?.indicator ? `${item?.indicator}` : ''} */}
+                        {item?.postingKeyType === 4
+                          ? ''
+                          : `${getAccountNameNumberByPostingKey({
+                              currentPostingKeyType: postingKeyTypesMap?.get(
+                                item?.postingKeyType
+                              ),
+                              transaction: item,
+                              type: 'name'
+                            })} (${getAccountNameNumberByPostingKey({
+                              currentPostingKeyType: postingKeyTypesMap?.get(
+                                item?.postingKeyType
+                              ),
+                              transaction: item,
+                              type: 'number'
+                            })})`}
                       </td>
 
                       <td

@@ -1,10 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import General from '../../../pages/reports/Details/General';
 import { dateFormatterUTC } from '../../../../utilities/dateFormatter';
 import { FaEye } from 'react-icons/fa';
 
 import amountFormatter from '../../../utils/other-text';
 import SortingCommonTable from '../../common/SortingCommonTable';
+import TooltipOverlay from '../../common/TooltipOverlay';
+
 import st from './TransactionReportsTable.module.css';
 
 const TransactionReportsTable = ({
@@ -16,9 +18,13 @@ const TransactionReportsTable = ({
   setPage
 }) => {
   const [transactionId, setTransactionId] = useState('');
-
   const [status, setStatus] = useState('');
   const [show, setShow] = useState(false);
+  const [tooltip, setTooltip] = useState({
+    content: '',
+    target: null,
+    visible: false
+  });
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
 
@@ -36,28 +42,49 @@ const TransactionReportsTable = ({
         enableSorting: true
       },
       {
-        header: 'Narration',
-        accessorKey: 'genParticular',
-        enableSorting: true,
-        cell: ({ getValue }) => (
-          <>
-            {getValue()?.length > 30 ? (
-              <div className={`${st['change-opacity']}`}>
-                {getValue()?.substring(0, 30) + '. . .'}
-                <div className={`${st['subject-tooltip']}`}>
-                  <span>{getValue()}</span>
-                </div>
-              </div>
-            ) : (
-              getValue()
-            )}
-          </>
-        )
-      },
-      {
         header: 'Document Type',
         accessorKey: 'voucherCategoryName'
       },
+      {
+        header: 'Particular',
+        accessorKey: 'accName',
+        enableSorting: true,
+        cell: ({ getValue, row }) =>
+          `${getValue()} (${row?.original?.accountNo})`
+      },
+      // {
+      //   header: 'Narration',
+      //   accessorKey: 'genParticular',
+      //   enableSorting: true,
+      //   cell: ({ getValue }) => {
+      //     const value = getValue();
+      //     const targetRef = useRef(null);
+
+      //     return (
+      //       <>
+      //         {value?.length > 30 ? (
+      //           <div
+      //             ref={targetRef}
+      //             className={`${st['change-opacity']}`}
+      //             onMouseEnter={() =>
+      //               setTooltip({
+      //                 content: value,
+      //                 target: targetRef,
+      //                 visible: true
+      //               })
+      //             }
+      //             onMouseLeave={() =>
+      //               setTooltip({ ...tooltip, visible: false })
+      //             }>
+      //             {value?.substring(0, 30) + '. . .'}
+      //           </div>
+      //         ) : (
+      //           value
+      //         )}
+      //       </>
+      //     );
+      //   }
+      // },
       {
         header: 'Booking Code',
         accessorKey: 'bookingCode',
@@ -68,11 +95,11 @@ const TransactionReportsTable = ({
         accessorKey: 'referenceCode',
         enableSorting: true
       },
-      {
-        header: 'Gateway Tracking ID',
-        accessorKey: 'paymentGatewayTrackingId',
-        enableSorting: true
-      },
+      // {
+      //   header: 'Gateway Tracking ID',
+      //   accessorKey: 'paymentGatewayTrackingId',
+      //   enableSorting: true
+      // },
       {
         header: 'Entry Date',
         accessorKey: 'entryDate',
@@ -97,7 +124,7 @@ const TransactionReportsTable = ({
       //   enableSorting: true
       // },
       {
-        header: 'Debit Amount',
+        header: 'Transaction Amount',
         id: 'debitAmount',
         accessorKey: 'total',
         cell: ({ getValue }) => amountFormatter(getValue() || ''),
@@ -106,16 +133,16 @@ const TransactionReportsTable = ({
           className: 'text-end'
         }
       },
-      {
-        header: 'Credit Amount',
-        id: 'creditAmount',
-        accessorKey: 'total',
-        cell: ({ getValue }) => amountFormatter(getValue() || ''),
-        enableSorting: false,
-        meta: {
-          className: 'text-end'
-        }
-      },
+      // {
+      //   header: 'Credit Amount',
+      //   id: 'creditAmount',
+      //   accessorKey: 'total',
+      //   cell: ({ getValue }) => amountFormatter(getValue() || ''),
+      //   enableSorting: false,
+      //   meta: {
+      //     className: 'text-end'
+      //   }
+      // },
       {
         header: 'Data Source',
         accessorKey: 'dataSourceName',
@@ -262,28 +289,40 @@ const TransactionReportsTable = ({
           setSize={setSize}
           totalPages={data?.totalPages}
           isLoading={dataLoading}>
-          <tr>
+          <tr
+            style={{
+              position: 'sticky',
+              bottom: 36,
+              background: '#d9d9d9',
+              zIndex: 8
+            }}>
             <td
               className="text-end fw-bold"
-              colSpan="10"
+              colSpan="9"
               style={{ background: '#d9d9d9' }}>
               Sub Total :
             </td>
             <td className="text-end fw-bold" style={{ background: '#d9d9d9' }}>
               {amountFormatter(data?.subTotal || '')}
             </td>
-            <td className="text-end fw-bold" style={{ background: '#d9d9d9' }}>
+            {/* <td className="text-end fw-bold" style={{ background: '#d9d9d9' }}>
               {amountFormatter(data?.subTotal || '')}
-            </td>
+            </td> */}
             <td
               className="text-end fs-5 fw-bold"
               style={{ background: '#d9d9d9' }}
               colSpan="2"></td>
           </tr>
-          <tr>
+          <tr
+            style={{
+              position: 'sticky',
+              bottom: -5,
+              background: '#d9d9d9',
+              zIndex: 8
+            }}>
             <td
               className="text-end fs-5 fw-bold"
-              colSpan="10"
+              colSpan="9"
               style={{ background: '#d9d9d9' }}>
               Grand Total :
             </td>
@@ -292,11 +331,11 @@ const TransactionReportsTable = ({
               style={{ background: '#d9d9d9' }}>
               {amountFormatter(data?.grandTotal || '')}
             </td>
-            <td
+            {/* <td
               className="text-end fs-5 fw-bold"
               style={{ background: '#d9d9d9' }}>
               {amountFormatter(data?.grandTotal || '')}
-            </td>
+            </td> */}
             <td
               className="text-end fs-5 fw-bold"
               style={{ background: '#d9d9d9' }}
@@ -312,6 +351,12 @@ const TransactionReportsTable = ({
           status={'both'}
         />
       )}
+      <TooltipOverlay
+        content={tooltip.content}
+        targetRef={tooltip.target}
+        isVisible={tooltip.visible}
+        onClose={() => setTooltip({ ...tooltip, visible: false })}
+      />
     </>
   );
 };

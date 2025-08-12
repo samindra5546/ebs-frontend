@@ -100,11 +100,42 @@ const CreateFinancialReport = ({
     }
 
     if (
+      preparedData?.reportType === 'BS' &&
+      new Date(preparedData?.previousToDate) >=
+        new Date(preparedData?.currentToDate)
+    ) {
+      notifyError('Comparative Year as on date must be less than current year');
+      return;
+    }
+
+    if (
       preparedData?.reportType === 'IS' &&
       new Date(preparedData?.currentFromDate) >
         new Date(preparedData?.currentToDate)
     ) {
-      notifyError('"From Date" is greater than "To Date"');
+      notifyError('Current Year "From Date" is greater than "To Date"');
+      return;
+    }
+
+    if (
+      preparedData?.reportType === 'IS' &&
+      new Date(preparedData?.previousFromDate) >
+        new Date(preparedData?.previousToDate)
+    ) {
+      notifyError('Comparative Year "From Date" is greater than "To Date"');
+      return;
+    }
+
+    if (
+      (preparedData?.reportType === 'IS' &&
+        new Date(preparedData?.previousFromDate) >=
+          new Date(preparedData?.currentFromDate)) ||
+      new Date(preparedData?.previousToDate) >=
+        new Date(preparedData?.currentFromDate)
+    ) {
+      notifyError(
+        '"Comparative Year Dates" must be less than Current Year "From Date"'
+      );
       return;
     }
 
@@ -112,7 +143,7 @@ const CreateFinancialReport = ({
       preparedData?.reportType === 'IS' &&
       (!preparedData?.currentToDate || !preparedData?.currentFromDate)
     ) {
-      notifyError('Current year date is required');
+      notifyError('Current year dates are required');
       return;
     }
     setFields(preparedData);

@@ -30,7 +30,13 @@ import amountFormatter from '../../utils/other-text';
 const CustomerWiseBalance = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const hostFilterParams = location.state?.hostFilterParams;
+
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
+  const hostFilterParams = allFilters?.customerWiseBalanceFilter;
+  console.log(locationState);
 
   const {
     report: { CUSTOMER_BAL_TXT },
@@ -102,7 +108,7 @@ const CustomerWiseBalance = () => {
       id: 1,
       name: 'generalInfo',
       title: 'General Selection',
-      showLegend: false,
+      showLegend: true,
       fields: [
         {
           type: 'searchableMultiselectDropdown',
@@ -111,30 +117,7 @@ const CustomerWiseBalance = () => {
           required: true,
           options: TransactionTypeDropDown,
           floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 2,
-      name: 'generalInfo2',
-      title: 'General Selection',
-      showLegend: false,
-      fields: [
-        {
-          label: 'As On Date',
-          name: 'tillDate',
-          type: 'datePicker',
-          required: true,
-          floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 3,
-      name: 'generalInfo3',
-      title: 'General Selection',
-      showLegend: false,
-      fields: [
+        },
         {
           type: 'searchableMultiselectDropdown',
           name: 'accountIds',
@@ -142,21 +125,35 @@ const CustomerWiseBalance = () => {
           options: CustomersDropDown,
           required: true,
           floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 4,
-      name: 'generalInfo4',
-      title: 'General Selection',
-      showLegend: false,
-      fields: [
+        },
         {
           type: 'checkbox',
           name: 'isIgnoreZero',
           text: 'Ignore Zero Balance'
           // required: true,
           // floatingLabel: true
+        }
+      ]
+    },
+    {
+      id: 2,
+      name: 'generalInfo2',
+      title: 'Date Range',
+      showLegend: true,
+      fields: [
+        {
+          label: 'From Date',
+          name: 'fromDate',
+          type: 'datePicker',
+          required: true,
+          floatingLabel: true
+        },
+        {
+          label: 'To Date',
+          name: 'toDate',
+          type: 'datePicker',
+          required: true,
+          floatingLabel: true
         }
       ]
     }
@@ -178,17 +175,25 @@ const CustomerWiseBalance = () => {
       customerId: item?.accountId,
       customerName: item?.accountName,
       customerNumber: item?.accountNumber,
+      accountNumber: item?.accountNumber,
       documentTypeIds: [],
       indicatorIds: indicatorID,
-      fromDate: formatDate(fromDate.current),
-      toDate: params?.toDate
+      fromDate: params?.fromDate,
+      toDate: params?.toDate,
+      filteringAccountType: 2
     };
 
-    navigate('/customer-ledger', {
+    navigate('/general-ledger-report', {
+      // navigate('/customer-ledger', {
       state: {
-        filteringParams: formData,
-        hostFilterParams: params,
-        goBackRoute: location.pathname
+        allFilters: {
+          ...allFilters,
+          generalLedgerReportFilter: formData,
+          // customerLedgerFilter: formData,
+          customerWiseBalanceFilter: params
+        },
+        stepCounter: stepCounter + 1,
+        goBackRoute: [...goBackRoute, location.pathname]
       }
     });
   };
@@ -222,11 +227,9 @@ const CustomerWiseBalance = () => {
     notifyError(errors.response?.data?.message || 'Error occurred');
   };
 
-  const fromDate = useRef(null);
   const onSuccess = (message, data) => {
     toast.dismiss('export-toast');
     const apiData = data?.data;
-    fromDate.current = data?.data?.fromDate || '';
 
     //------------------------------ Creating columns ------------------------------
     const fixedColumns = [
@@ -255,7 +258,9 @@ const CustomerWiseBalance = () => {
     //     : 'totalBalance';
 
     const getKeyForIndicator = (item) =>
-      item?.glIndicatorId > 0 ? `${item?.indicator}Balance` : 'totalBalance';
+      item?.glIndicatorId > 0
+        ? `${item?.indicator}Balance`
+        : item?.indicator?.substring(0, 7);
 
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
@@ -267,7 +272,11 @@ const CustomerWiseBalance = () => {
       //       : 'Balance'
       //     : 'Total',
       label:
-        item?.glIndicatorId > 0 ? getLabelByCode(item?.indicator) : 'Total',
+        item?.glIndicatorId > 0
+          ? getLabelByCode(item?.indicator)
+          : item?.indicator?.substring(0, 7) === 'TotalCr'
+            ? 'Total Cr'
+            : 'Total Dr',
       key: getKeyForIndicator(item),
       value: item?.balance,
       className: 'text-end',
@@ -284,7 +293,13 @@ const CustomerWiseBalance = () => {
 
     const sortedDynamicColumns = filteredGrandTotal
       .map(createColumn)
-      .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
+      // .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
+      ?.sort((a, b) => {
+        if (a.key === 'TotalCr' && b.key === 'TotalDr') return 1;
+        if (a.key === 'TotalDr' && b.key === 'TotalCr') return -1;
+
+        return 0;
+      });
 
     setTableColumn([...fixedColumns, ...sortedDynamicColumns]);
 
@@ -301,14 +316,22 @@ const CustomerWiseBalance = () => {
         label:
           key === 'balance'
             ? 'Balance'
-            : key === 'totalBalance'
-              ? 'Total Receivable'
-              : `SPGL ${key.replace('Balance', '')} Balance`,
+            : key === 'TotalCr'
+              ? 'Total Cr'
+              : key === 'TotalDr'
+                ? 'Total Dr'
+                : `SPGL ${key.replace('Balance', '')} Balance`,
         key,
         value: pageWiseMap.get(key) || '',
         className: 'text-end'
       }))
-      .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
+      // .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
+      ?.sort((a, b) => {
+        if (a.key === 'TotalCr' && b.key === 'TotalDr') return 1;
+        if (a.key === 'TotalDr' && b.key === 'TotalCr') return -1;
+
+        return 0;
+      });
 
     setPageTotal(sortedPageTotal);
 
@@ -324,7 +347,10 @@ const CustomerWiseBalance = () => {
 
         if (item?.indicatorWiseBalances?.length > 0) {
           item?.indicatorWiseBalances?.forEach((itemBalance) => {
-            const balanceValue = displayAmount(itemBalance?.balance);
+            const balanceValue =
+              itemBalance?.glIndicatorId > 0
+                ? displayAmount(itemBalance?.balance)
+                : amountFormatter(Math.abs(itemBalance?.balance));
             temp[getKeyForIndicator(itemBalance)] = balanceValue;
           });
         }
@@ -355,7 +381,8 @@ const CustomerWiseBalance = () => {
     // return formattedAmount?.amount;
 
     const formattedAmount = amountFormatter(Math.abs(amount));
-    return formattedAmount;
+    // return formattedAmount;
+    return amount > 0 ? `${formattedAmount} Dr.` : `${formattedAmount} Cr.`;
   };
 
   useEffect(() => {
@@ -375,14 +402,16 @@ const CustomerWiseBalance = () => {
 
   const setQuery = (searchParam) => {
     const {
-      tillDate = '',
+      toDate = '',
+      fromDate = '',
       accountIds = [],
       indicatorIds = [],
       isIgnoreZero = true
     } = searchParam;
 
     const formData = {
-      toDate: formatDate(tillDate),
+      toDate: formatDate(toDate),
+      fromDate: formatDate(fromDate),
       accountIds: accountIds?.map((item) => item.value),
       indicatorIds: indicatorIds?.map((item) => item.value),
       isIgnoreZero,
@@ -417,7 +446,11 @@ const CustomerWiseBalance = () => {
     const pageTotals = matchingKeys.map((key) => {
       const foundItem = totalsArr.find((item) => item.key === key);
       return {
-        text: foundItem ? displayAmount(foundItem.value) : '',
+        text: foundItem
+          ? foundItem?.key === 'TotalCr' || foundItem?.key === 'TotalDr'
+            ? amountFormatter(Math.abs(foundItem.value))
+            : displayAmount(foundItem.value)
+          : '',
         alignment: 'right'
       };
     });
@@ -425,7 +458,11 @@ const CustomerWiseBalance = () => {
     const grandTotals = matchingKeys.map((key) => {
       const foundItem = columnsArr.find((item) => item.key === key);
       return {
-        text: foundItem ? displayAmount(foundItem.value) : '',
+        text: foundItem
+          ? foundItem?.key === 'TotalCr' || foundItem?.key === 'TotalDr'
+            ? amountFormatter(Math.abs(foundItem.value))
+            : displayAmount(foundItem.value)
+          : '',
         alignment: 'right',
         bold: true
       };
@@ -474,7 +511,8 @@ const CustomerWiseBalance = () => {
     const tempPDFrow = tableRows?.data?.map((row) => {
       const eachRow = tempPDFcol?.map((col) => ({
         text: row[col?.key],
-        alignment: /^.*balance.*$/i.test(col?.key) ? 'right' : 'left'
+        // alignment: /^.*balance.*$/i.test(col?.key) ? 'right' : 'left'
+        alignment: /balance|total/i.test(col?.key) ? 'right' : 'left'
       }));
       return eachRow;
     });
@@ -505,7 +543,7 @@ const CustomerWiseBalance = () => {
               ],
               [
                 {
-                  text: `As on date: ${dateFormatter(params?.toDate) || ''}`,
+                  text: `From date: ${dateFormatter(params?.fromDate) || ''} To date: ${dateFormatter(params?.toDate) || ''}`,
                   colSpan: 3,
                   alignment: 'right'
                 },
@@ -558,6 +596,18 @@ const CustomerWiseBalance = () => {
         activeMenu={CUSTOMER_BAL_TXT}
         motherMenu={TITLE_TEXT}
         pageContent={CUSTOMER_BAL_TXT}
+        {...(stepCounter > 0
+          ? {
+              isBackCallback: () =>
+                navigate(goBackRoute?.[stepCounter - 1], {
+                  state: {
+                    allFilters,
+                    stepCounter: stepCounter - 1,
+                    goBackRoute: goBackRoute?.slice(0, -1)
+                  }
+                })
+            }
+          : {})}
       />
       <div className="row">
         <div className="col-lg-12">
@@ -574,7 +624,8 @@ const CustomerWiseBalance = () => {
                     {...(!isEmptyObject(hostFilterParams) && {
                       filteringParams: {
                         ...hostFilterParams,
-                        tillDate: hostFilterParams?.toDate || ''
+                        fromDate: hostFilterParams?.fromDate || '',
+                        toDate: hostFilterParams?.toDate || ''
                       }
                     })}
                   />
@@ -605,6 +656,7 @@ const CustomerWiseBalance = () => {
                   </div>
 
                   <div className="card">
+                    <div className="my-3 text-end pe-1">{`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}</div>
                     <CommonTable
                       headings={tableColumn}
                       data={tableRows}
@@ -613,30 +665,36 @@ const CustomerWiseBalance = () => {
                       setPage={handlePageChange}
                       size={size}
                       setSize={handlePageSizeChange}
-                      showTopRow={
-                        tableRows?.data?.length > 0 && (
-                          <tr>
-                            <td
-                              className="text-end"
-                              colSpan="4"
-                              style={{ background: '#d9d9d9' }}>
-                              <strong>Grand Total :</strong>
-                            </td>
-                            {tableColumn?.map((heading, colIndex) =>
-                              heading?.className === 'text-end' ? (
-                                <td
-                                  key={colIndex}
-                                  className="text-end"
-                                  style={{ background: '#d9d9d9' }}>
-                                  <strong>
-                                    {displayAmount(heading?.value)}
-                                  </strong>
-                                </td>
-                              ) : null
-                            )}
-                          </tr>
-                        )
-                      }>
+                      // showTopRow={
+                      //   tableRows?.data?.length > 0 && (
+                      //     <tr>
+                      //       <td
+                      //         className="text-end"
+                      //         colSpan="4"
+                      //         style={{ background: '#d9d9d9' }}>
+                      //         <strong>Grand Total :</strong>
+                      //       </td>
+                      //       {tableColumn?.map((heading, colIndex) =>
+                      //         heading?.className === 'text-end' ? (
+                      //           <td
+                      //             key={colIndex}
+                      //             className="text-end"
+                      //             style={{ background: '#d9d9d9' }}>
+                      //             <strong>
+                      //               {heading?.key === 'TotalCr' ||
+                      //               heading?.key === 'TotalDr'
+                      //                 ? amountFormatter(
+                      //                     Math.abs(heading?.value)
+                      //                   )
+                      //                 : displayAmount(heading?.value)}
+                      //             </strong>
+                      //           </td>
+                      //         ) : null
+                      //       )}
+                      //     </tr>
+                      //   )
+                      // }
+                    >
                       {tableRows?.data?.length > 0 && (
                         <tr>
                           <td
@@ -651,7 +709,35 @@ const CustomerWiseBalance = () => {
                                 key={colIndex}
                                 className="text-end"
                                 style={{ background: '#d9d9d9' }}>
-                                {displayAmount(heading?.value)}
+                                {heading?.key === 'TotalCr' ||
+                                heading?.key === 'TotalDr'
+                                  ? amountFormatter(Math.abs(heading?.value))
+                                  : displayAmount(heading?.value)}
+                              </td>
+                            ) : null
+                          )}
+                        </tr>
+                      )}
+                      {tableRows?.data?.length > 0 && (
+                        <tr>
+                          <td
+                            className="text-end"
+                            colSpan="4"
+                            style={{ background: '#d9d9d9' }}>
+                            <strong>Grand Total :</strong>
+                          </td>
+                          {tableColumn?.map((heading, colIndex) =>
+                            heading?.className === 'text-end' ? (
+                              <td
+                                key={colIndex}
+                                className="text-end"
+                                style={{ background: '#d9d9d9' }}>
+                                <strong>
+                                  {heading?.key === 'TotalCr' ||
+                                  heading?.key === 'TotalDr'
+                                    ? amountFormatter(Math.abs(heading?.value))
+                                    : displayAmount(heading?.value)}
+                                </strong>
                               </td>
                             ) : null
                           )}
