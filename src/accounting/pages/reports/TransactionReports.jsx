@@ -37,6 +37,7 @@ import { getFormattedFileName } from '../../utils/commonFunc';
 import TransactionReportFilter_Latest from '../../components/reports/TransactionFilter/TransactionReportFilter_Latest';
 import DataTable from '../../components/common/DataTable/DataTable';
 import { sampleData as TreeData } from '../../components/common/DataTable/sampleData';
+import MyTable from '../../components/common/DataTable/MyTable';
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   function totalDrCrAmountInWords(totalDrCrAmount) {
@@ -649,6 +650,17 @@ const TransactionReports = () => {
                       />
                       {/* <DataTable data={defaultData} columns={defaultColumns} /> */}
                     </div>
+                    <MyTable
+                      dataList={[
+                        { firstName: 'samindra', lastName: 'saha' },
+                        { firstName: 'hello', lastName: 'segeaha' },
+                        { firstName: 'samiz xzndra', lastName: 'sbbaha' },
+                        { firstName: 'samicbzxcbb  ad  ndra', lastName: 'rrr' },
+                        { firstName: 'samiVVndra', lastName: 'saha' },
+                        { firstName: 'samindra', lastName: 'savsvsvsfha' },
+                        { firstName: 'saminvavxzcvzcvdra', lastName: 'fsfsgs' }
+                      ]}
+                    />
                   </div>
                 </AccordionBody>
               </AccordionItem>
