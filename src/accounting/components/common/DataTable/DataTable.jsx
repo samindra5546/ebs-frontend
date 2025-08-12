@@ -630,56 +630,67 @@ const DataTable = ({
           <TableLoaderSkeleton rowCount={10} />
         ) : (
           <tbody>
-            {table.getRowModel().rows.map((row) => {
-              return (
-                <Fragment key={row.id}>
-                  <tr key={row.id}>
-                    {row.getVisibleCells().map((cell) => (
-                      <td
-                        key={cell.id}
-                        className="table-cell-wrap"
-                        style={{
-                          width: cell.column.getSize(),
-                          minWidth: cell.column.columnDef.minSize ?? 40,
-                          textAlign: cell.column.columnDef.meta?.align ?? 'left' // render value based on meta alignment
-                        }}
-                        // {...{
-                        //   key: cell.id,
-                        //   style: {
-                        //     width: cell.column.getSize(),
-                        //   },
-                        // }}
-                      >
-                        {/* {flexRender(
+            {table.getRowModel().rows.length > 0 ? (
+              table.getRowModel().rows.map((row) => {
+                return (
+                  <Fragment key={row.id}>
+                    <tr key={row.id}>
+                      {row.getVisibleCells().map((cell) => (
+                        <td
+                          key={cell.id}
+                          className="table-cell-wrap"
+                          style={{
+                            width: cell.column.getSize(),
+                            minWidth: cell.column.columnDef.minSize ?? 40,
+                            textAlign:
+                              cell.column.columnDef.meta?.align ?? 'left' // render value based on meta alignment
+                          }}
+                          // {...{
+                          //   key: cell.id,
+                          //   style: {
+                          //     width: cell.column.getSize(),
+                          //   },
+                          // }}
+                        >
+                          {/* {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext()
                       )} */}
 
-                        <span
-                          className={`d-inline-block`}
-                          style={fnSelectedRowStyle({
-                            cellValue: cell.getValue(cell.column.id)
-                          })}>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext()
-                          )}
-                        </span>
-                      </td>
-                    ))}
-                  </tr>
-                  {/*-------------- 2nd row is a custom component -------------- */}
-                  {row.getIsExpanded() && isRenderSubComponent && (
-                    <tr>
-                      <td colSpan={row.getVisibleCells().length}>
-                        {renderSubComponent({ row })}
-                      </td>
+                          <span
+                            className={`d-inline-block`}
+                            style={fnSelectedRowStyle({
+                              cellValue: cell.getValue(cell.column.id)
+                            })}>
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext()
+                            )}
+                          </span>
+                        </td>
+                      ))}
                     </tr>
-                  )}
-                  {/*-------------- 2nd row is a custom component -------------- */}
-                </Fragment>
-              );
-            })}
+                    {/*-------------- 2nd row is a custom component -------------- */}
+                    {row.getIsExpanded() && isRenderSubComponent && (
+                      <tr>
+                        <td colSpan={row.getVisibleCells().length}>
+                          {renderSubComponent({ row })}
+                        </td>
+                      </tr>
+                    )}
+                    {/*-------------- 2nd row is a custom component -------------- */}
+                  </Fragment>
+                );
+              })
+            ) : (
+              <tr className="text-center">
+                <td
+                  colSpan={columns.length}
+                  className="text-center text-danger">
+                  Sorry! No Data Found.
+                </td>
+              </tr>
+            )}
           </tbody>
         )}
       </BTable>
