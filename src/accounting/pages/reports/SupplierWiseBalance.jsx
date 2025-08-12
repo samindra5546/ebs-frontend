@@ -110,7 +110,7 @@ const SupplierWiseBalance = () => {
         {
           type: 'searchableMultiselectDropdown',
           name: 'reconGlIds',
-          label: 'ReconGL',
+          label: 'Recon GL',
           required: true,
           options: TransactionTypeDropDown,
           floatingLabel: true
