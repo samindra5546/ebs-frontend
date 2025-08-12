@@ -26,6 +26,7 @@ import { vfs_fonts } from '../../utilities/vfs_fonts';
 // import formatTransaction from './transactionHelper';
 import amountFormatter from '../../utils/other-text';
 import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
+import { SiMicrosoftexcel } from 'react-icons/si';
 
 const SupplierWiseBalance = () => {
   const navigate = useNavigate();
@@ -43,6 +44,7 @@ const SupplierWiseBalance = () => {
     accPayable: { TITLE_TEXT }
   } = BREADCRUMB_TEXT;
 
+  const [isLoading, setIsLoading] = useState(false);
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
@@ -78,9 +80,7 @@ const SupplierWiseBalance = () => {
     setIsAccordion1Open(!isAccordion1Open);
   };
 
-  const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?reconGlFor=1`,
-  );
+  const { data: spglDropDown } = useGET(`${API.SP_CODE_DD}?reconGlFor=1`);
   const TransactionTypeDropDown = useMemo(() => {
     return (
       spglDropDown?.data?.map((item) => ({
@@ -90,7 +90,6 @@ const SupplierWiseBalance = () => {
       })) ?? []
     );
   }, [spglDropDown]);
-
 
   const handleAmountButtonClick = (item, reconGlName) => {
     let reconGlId = [];
@@ -213,33 +212,35 @@ const SupplierWiseBalance = () => {
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
     const createColumn = (item) => {
-      console.log("item here", item);
       return {
-      // label:
-      //   item?.glIndicatorId > 0
-      //     ? item?.isSpGl
-      //       ? getLabelByCode(item?.indicator)
-      //       : 'Balance'
-      //     : 'Total',
-      label:
-        item?.reconGlId > 0
-          ? getLabelByCode(item?.reconGlNo)
-          : item?.reconGlName?.substring(0, 7) === 'TotalCr'
-            ? 'Total Cr'
-            : 'Total Dr',
-      key: getKeyForIndicator(item),
-      value: item?.balance,
-      className: 'text-end',
-      render: (value, row) => {
-        const isBS =
-          row?.reconGlWiseBalances?.filter(
-            (rowItem) =>
-              parseInt(rowItem?.reconGlId) === parseInt(item?.reconGlId)
-          )[0]?.statementType === 'BS';
+        // label:
+        //   item?.glIndicatorId > 0
+        //     ? item?.isSpGl
+        //       ? getLabelByCode(item?.indicator)
+        //       : 'Balance'
+        //     : 'Total',
+        label:
+          item?.reconGlId > 0
+            ? getLabelByCode(item?.reconGlNo)
+            : item?.reconGlName?.substring(0, 7) === 'TotalCr'
+              ? 'Total Cr'
+              : 'Total Dr',
+        key: getKeyForIndicator(item),
+        value: item?.balance,
+        className: 'text-end',
+        render: (value, row) => {
+          const isBS =
+            row?.reconGlWiseBalances?.filter(
+              (rowItem) =>
+                parseInt(rowItem?.reconGlId) === parseInt(item?.reconGlId)
+            )[0]?.statementType === 'BS';
 
-        return <HoverButton value={value} row={row} item={item} isBS={isBS} />;
-      }
-    }};
+          return (
+            <HoverButton value={value} row={row} item={item} isBS={isBS} />
+          );
+        }
+      };
+    };
 
     const sortedDynamicColumns = filteredGrandTotal
       ?.map(createColumn)
@@ -534,6 +535,66 @@ const SupplierWiseBalance = () => {
       .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
+  const handleExportExcel = () => {
+    console.log([pdfColumn, ...pdfRow, ...pdfTotal]);
+
+    // const transformProperties = (obj) => {
+    //   const { transactionType, amount } = formatTransaction(
+    //     queryParams?.['accTypeId'],
+    //     obj?.runningBalance
+    //   );
+    //   return {
+    //     'Document Date': dateFormatter(obj?.transactionDate)
+    //       ? dateFormatter(obj?.transactionDate)
+    //       : '',
+    //     // 'Clearing Date': dateFormatter(obj?.valueDate)
+    //     //   ? dateFormatter(obj?.valueDate)
+    //     //   : '',
+    //     'Document No.': obj?.transNo,
+    //     'Document Type': obj?.docTypeName,
+    //     // 'Account No.': obj?.accountNo,
+    //     // 'Account Name': obj?.accName,
+    //     'Dr. Amount':
+    //       obj?.transactionAmount > 0
+    //         ? amountFormatter(obj?.transactionAmount)
+    //         : // ? amountFormatter(obj?.transactionAmount)
+    //           0,
+    //     'Cr. Amount':
+    //       obj?.transactionAmount < 0
+    //         ? amountFormatter(Math.abs(obj?.transactionAmount))
+    //         : // ? amountFormatter(Math.abs(obj?.transactionAmount))
+    //           0,
+    //     Balance: amountFormatter(obj?.runningBalance),
+    //     // Balance: amount,
+    //     '': transactionType,
+    //     Currency: obj?.currency,
+    //     Narration: obj?.narration
+    //   };
+    // };
+
+    // const grandTotal = {
+    //   'Document Date': '',
+    //   // 'Clearing Date': '',
+    //   'Document No.': '',
+    //   'Document Type': 'Total',
+    //   // 'Account No.': '',
+    //   // 'Account Name': 'Total',
+    //   'Dr. Amount': amountFormatter(Math.abs(totalDr)),
+    //   'Cr. Amount': amountFormatter(Math.abs(totalCr)),
+    //   Currency: '',
+    //   Narration: ''
+    // };
+
+    // exportToExcel(
+    //   dataArr,
+    //   titleText,
+    //   setIsLoading,
+    //   transformProperties,
+    //   true,
+    //   grandTotal
+    // );
+  };
+
   return (
     <>
       <PageTitle
@@ -588,14 +649,25 @@ const SupplierWiseBalance = () => {
                 <AccordionBody>
                   <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
                     {!isEmptyObject(params) && (
-                      <CommonTooltip text={'PDF'}>
-                        <button
-                          onClick={() => printPDF(docDef, titleText)}
-                          className={`btn btn-success shadow sharp me-1`}
-                          disabled={dataLoading}>
-                          <BsFiletypePdf className="fs-3" />
-                        </button>
-                      </CommonTooltip>
+                      <>
+                        <CommonTooltip text={'PDF'}>
+                          <button
+                            onClick={() => printPDF(docDef, titleText)}
+                            className={`btn btn-success shadow sharp me-1`}
+                            disabled={dataLoading}>
+                            <BsFiletypePdf className="fs-3" />
+                          </button>
+                        </CommonTooltip>
+
+                        <CommonTooltip text={'Excel'}>
+                          <button
+                            onClick={handleExportExcel}
+                            className={`btn btn-info shadow sharp me-1`}
+                            disabled={dataLoading || isLoading}>
+                            <SiMicrosoftexcel className="fs-3" />
+                          </button>
+                        </CommonTooltip>
+                      </>
                     )}
                   </div>
 
@@ -700,3 +772,4 @@ const SupplierWiseBalance = () => {
 };
 
 export default SupplierWiseBalance;
+
