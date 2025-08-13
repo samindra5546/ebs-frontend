@@ -28,15 +28,18 @@ const InactivityWrapper = ({ children }) => {
   );
 
   const logoutHandler = () => {
-    console.log('Logging out due to inactivity...');
+    console.log('Logged out due to inactivity...');
+
+    if (!getAccessToken()) return;
+
     const tokenPayload = {
       refreshToken: getRefreshToken(),
       accessToken: getAccessToken()
     };
 
     logoutMutation(tokenPayload);
-
     clearLocalStorage();
+    sessionStorage.clear();
     removeFirebaseServiceWorker();
     queryClient.resetQueries();
     navigate('/login', { state: null });
@@ -46,7 +49,15 @@ const InactivityWrapper = ({ children }) => {
     timeout: 30 * 60 * 1000, // 30 minutes
     onIdle: logoutHandler,
     debounce: 500,
-    events: ['mousemove', 'keydown', 'wheel', 'touchstart']
+    events: [
+      'mousemove',
+      'mousedown',
+      'keydown',
+      'wheel',
+      'touchstart',
+      'touchmove',
+      'visibilitychange'
+    ]
   });
 
   return children;
