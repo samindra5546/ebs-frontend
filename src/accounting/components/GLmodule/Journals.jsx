@@ -36,7 +36,8 @@ import CommonModal from '../common/CommonModal';
 import SearchModal from '../common/SearchModal';
 import PreviewInvoiceAttachments from '../invoice/PreviewInvoiceAttachments';
 import styles from './Journals.module.css';
-import { postingKeyTypes as postingKeyCategoryTypes, reconGlTypes } from '../../utils/constants';
+import { ChartOfAccounts, postingKeyTypes as postingKeyCategoryTypes, postingKeyTypesMap, reconGlTypes } from '../../utils/constants';
+import { constant } from 'lodash';
 
 //add more props to reuse this component in other places like in customer, vendor etc
 const Journals = ({
@@ -90,7 +91,7 @@ const Journals = ({
     currentPostingKeyCategoryId === postingKeyCategoryTypes?.Bank;
 
   const journalDetailSingleRow = {
-    postingKeyId: '',
+    // postingKeyId: '',
     reconGlId: '',
     cpc: '',
     drAmount: '',
@@ -109,6 +110,7 @@ const Journals = ({
     customerNumber: '',
     customerName: '',
     customerId: '',
+    isReconGL: false,
 
     supplierCode: '',
     supplierName: '',
@@ -246,7 +248,6 @@ const Journals = ({
 
           transactionDetailsGlobals: yup.array().of(
             yup.object().shape({
-              postingKeyId: yup.string().required('Required Field'),
               accountNo: yup.string().when('type', {
                 is: (val) => parseInt(val) === postingKeyCategoryTypes?.GL,
                 then: (schema) => schema.required('Required Field'),
@@ -257,23 +258,31 @@ const Journals = ({
                 then: (schema) => schema.required('Required Field'),
                 otherwise: (schema) => schema.notRequired()
               }),
-              reconGlId: yup.string().when('isSPGL', {
-                is: (val) => Boolean(val),
+              reconGlId: yup.string().when('isReconGL', {
+                is: true,
                 then: (schema) => schema.required('Required field'),
                 otherwise: (schema) => schema.notRequired()
               }),
-              drAmount: yup.string().when('isDebit', {
-                is: (val) => Boolean(val),
-                then: (schema) => schema.required('Required field'),
-                otherwise: (schema) => schema.notRequired()
-              }),
-              crAmount: yup.string().when('isDebit', {
-                is: (val) => !val,
-                then: (schema) => schema.required('Required field'),
-                otherwise: (schema) => schema.notRequired()
-              })
+              // Keep fields nullable for test
+              drAmount: yup.string().nullable(),
+              crAmount: yup.string().nullable()
             })
-          )
+            .test(
+              'dr-or-cr',
+              'Either Dr Or Cr Amount is required',
+              function (row) {
+                const drFilled = !!(row.drAmount && row.drAmount.trim() !== '');
+                const crFilled = !!(row.crAmount && row.crAmount.trim() !== '');
+                if (!drFilled && !crFilled) {
+                  return this.createError({
+                    path: 'drAmount',
+                    message: 'One of Dr or Cr Amount is required'
+                  });
+                }
+                return true;
+              }
+            )
+          )       
         })
         .required()
     ),
@@ -300,7 +309,7 @@ const Journals = ({
 
               type: item?.postingKeyType || '',
               reconGlId: item?.reconGlId || '',
-              isSPGL: !!(item?.reconGlId && item?.indicator),
+              isReconGl: !!(item?.reconGlId && item?.reconGlName),
               // isSPGL: false,
 
               isDebit: postingKeyList?.data?.find(
@@ -651,13 +660,12 @@ const Journals = ({
       parseFloat(currentBalance || 0) +
       (parseFloat(currentDrAmount || 0) - parseFloat(currentCrAmount || 0));
 
-    const { amount } = formatTransaction(currAccTypeId, _currentBalance);
-
-    return amount.startsWith('(') ? (
-      <span className="text-danger">C.B. : {amount ?? 0}</span>
-    ) : (
-      <span>C.B. : {amount ?? 0}</span>
-    );
+    const { amount, transactionType } = formatTransaction(currAccTypeId, _currentBalance);
+     if(((currAccTypeId === ChartOfAccounts.Asset || currAccTypeId === ChartOfAccounts.Income) && transactionType === "Cr.")||
+     ((currAccTypeId === ChartOfAccounts.Liability || currAccTypeId === ChartOfAccounts.Equity || currAccTypeId === ChartOfAccounts.Expense) && transactionType === "Dr."))
+    return(<span className="text-danger">C.B. : {amount ?? 0} {transactionType}</span>
+    )  
+    return (<span>C.B. : {amount ?? 0}{transactionType}</span>);
   };
 
   const prepareData = (formData) => {
@@ -1241,7 +1249,7 @@ const Journals = ({
           dataValue: 'value',
           required: true,
           floatingLabel: true,
-          disabled: true
+          // disabled: true
           // noBottomMargin: true
         },
         {
@@ -1374,6 +1382,7 @@ const Journals = ({
       setValue(`${index}.chartofAccountId`, '', { shouldDirty: true });
       setValue(`${index}.currentBalance`, '', { shouldDirty: true });
       setValue(`${index}.currentAccTypeId`, '', { shouldDirty: true });
+      setValue(`${index}.isReconGL`, false, { shouldDirty: true });
       return;
     }
 
@@ -1384,6 +1393,7 @@ const Journals = ({
     setValue(`${index}.currentAccTypeId`, obj?.accTypeId || '', { shouldDirty: true });
 
     if (obj.isReconGL) {
+      setValue(`${index}.isReconGL`, true, { shouldDirty: true });
       let url = null;
       if (obj.reconGLType === reconGlTypes.Vendor) {
         url = `${API.SUPPLIER_DD}?reconGlId=${obj.id}&hasReconGL=false&active=true`;
@@ -2092,16 +2102,16 @@ const Journals = ({
   };
 
   const handleChequeBox = (ev) => {
-    if (!!ev?.target?.checked) {
-      setValue('checkDetailsForm', 'yes', { shouldDirty: true });
-      if (selectedDocumentType === 'KZ')
-        setValue('chequeType', 2, { shouldDirty: true });
-      if (selectedDocumentType === 'KB')
-        setValue('chequeType', 1, { shouldDirty: true });
-    } else {
-      setValue('checkDetailsForm', '', { shouldDirty: true });
-      resetChequeFromDataInformation();
-    }
+    // if (!!ev?.target?.checked) {
+    //   setValue('checkDetailsForm', 'yes', { shouldDirty: true });
+    //   if (selectedDocumentType === 'KZ')
+    //     setValue('chequeType', 2, { shouldDirty: true });
+    //   if (selectedDocumentType === 'KB')
+    //     setValue('chequeType', 1, { shouldDirty: true });
+    // } else {
+    //   setValue('checkDetailsForm', '', { shouldDirty: true });
+    //   resetChequeFromDataInformation();
+    // }
 
     setIncludeChequeInfo(ev?.target?.checked);
   };
@@ -2114,8 +2124,7 @@ const Journals = ({
         {commonSections
           ?.filter((field) => {
             if (
-              selectedDocumentType === 'KZ' ||
-              selectedDocumentType === 'KB'
+              selectedDocumentType === postingKeyTypesMap.get(3)
             ) {
               return field?.name === 'chequeInfo' || true;
             } else {
@@ -2150,7 +2159,7 @@ const Journals = ({
                           ?.filter((field) => {
                             if(field.name === "periodIdName") return false;
                             if(field.name === "currencyInformationId") return false;
-                            if (selectedDocumentType === 'KZ') {
+                            if (selectedDocumentType ===postingKeyTypesMap.get(3)) {
                               // Show paymentMode, referenceCode, and common fields for KZ
                               return (
                                 field?.name === 'paymentMode' ||
@@ -2158,8 +2167,8 @@ const Journals = ({
                                 !['purchaseOrderNumber'].includes(field?.name)
                               );
                             } else if (
-                              selectedDocumentType === 'KA' ||
-                              selectedDocumentType === 'KR'
+                              selectedDocumentType === postingKeyTypesMap.get(2) ||
+                              selectedDocumentType === postingKeyTypesMap.get(1)
                             ) {
                               // Show purchaseOrderNumber and common fields for KA or KR
                               return (
@@ -2479,9 +2488,10 @@ const Journals = ({
                                 dataLabel="name"
                                 dataValue="id"
                                 customMinWidth="5rem"
-                                readOnly={!watch(
-                                  `transactionDetailsGlobals.${index}.reconGlDropdown`
-                                )}
+                                readOnly={ !Array.isArray(
+                                  watch(`transactionDetailsGlobals.${index}.reconGlDropdown`)
+                                ) ||
+                                watch(`transactionDetailsGlobals.${index}.reconGlDropdown`).length === 0}
                                 nestedData
                                 noBottomMargin
                                 getSelectedValue={(data) => {
