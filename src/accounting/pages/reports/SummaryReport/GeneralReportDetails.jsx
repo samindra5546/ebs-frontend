@@ -21,9 +21,10 @@ import { FaList, FaRegListAlt } from 'react-icons/fa';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
+import useExcelDownload from '../../../hooks/use-download-excel';
+import { SiMicrosoftexcel } from 'react-icons/si';
 
 const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
-  console.log(postingKeyType);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -48,6 +49,8 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [params, setParams] = useState({});
+
+  const { downloadExcel, isLoading: isExcelDownloading } = useExcelDownload();
 
   const handleAccordion0Toggle = () => {
     if (dataLoading) return;
@@ -580,6 +583,10 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     );
   };
 
+  const handleExport = () => {
+    downloadExcel(API.ReconGlWiseBalanceExcel, params, titleText);
+  };
+
   return (
     <div className="row">
       <div className="col-lg-12">
@@ -596,11 +603,9 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
                   {...(!isEmptyObject(indicatorWiseReportFilter) && {
                     filteringParams: { ...indicatorWiseReportFilter }
                   })}
-                  onFormValueChange={(data) =>{
-                    console.log("data-->", data);
-                    setSelectedGLindicator(data?.value)
-                  }
-                  }
+                  onFormValueChange={(data) => {
+                    setSelectedGLindicator(data?.value);
+                  }}
                   resetFormKeys={['accountIds']}
                 />
               </AccordionBody>
@@ -618,16 +623,26 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
               <AccordionBody>
                 <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
                   {!isEmptyObject(params) && (
-                    <CommonTooltip text={'PDF'}>
-                      <button
-                        onClick={() => {
-                          printPDF(docDef, titleText);
-                        }}
-                        className={`btn btn-success shadow sharp me-1`}
-                        disabled={dataLoading}>
-                        <BsFiletypePdf className="fs-3" />
-                      </button>
-                    </CommonTooltip>
+                    <>
+                      <CommonTooltip text={'PDF'}>
+                        <button
+                          onClick={() => {
+                            printPDF(docDef, titleText);
+                          }}
+                          className={`btn btn-success shadow sharp me-1`}
+                          disabled={dataLoading}>
+                          <BsFiletypePdf className="fs-3" />
+                        </button>
+                      </CommonTooltip>
+                      <CommonTooltip text={'Excel'}>
+                        <button
+                          onClick={handleExport}
+                          className={`btn btn-info shadow sharp me-1`}
+                          disabled={dataLoading || isExcelDownloading}>
+                          <SiMicrosoftexcel className="fs-3" />
+                        </button>
+                      </CommonTooltip>
+                    </>
                   )}
                 </div>
                 <div className="card">
@@ -635,8 +650,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
                     <div>{`Recon GL: ${
                       TransactionTypeDropDown?.find(
                         (item) =>
-                          Number(item?.value) ===
-                          Number(params?.['reconGlId'])
+                          Number(item?.value) === Number(params?.['reconGlId'])
                       )?.label || ''
                     }`}</div>
                     <div>{`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}</div>
