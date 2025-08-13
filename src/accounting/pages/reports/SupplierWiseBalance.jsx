@@ -27,6 +27,7 @@ import { vfs_fonts } from '../../utilities/vfs_fonts';
 import amountFormatter from '../../utils/other-text';
 import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
 import { SiMicrosoftexcel } from 'react-icons/si';
+import { directExcelExport } from '../../utils/exportToExcel';
 
 const SupplierWiseBalance = () => {
   const navigate = useNavigate();
@@ -44,7 +45,6 @@ const SupplierWiseBalance = () => {
     accPayable: { TITLE_TEXT }
   } = BREADCRUMB_TEXT;
 
-  const [isLoading, setIsLoading] = useState(false);
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
@@ -536,63 +536,44 @@ const SupplierWiseBalance = () => {
   };
 
   const handleExportExcel = () => {
-    console.log([pdfColumn, ...pdfRow, ...pdfTotal]);
+    const dataArr = tableRows?.data;
+    const dataRows = dataArr?.map((row) => {
+      const obj = {};
+      tableColumn?.forEach((col) => {
+        obj[col?.label] = row[col?.key] ?? null;
+      });
+      return obj;
+    });
 
-    // const transformProperties = (obj) => {
-    //   const { transactionType, amount } = formatTransaction(
-    //     queryParams?.['accTypeId'],
-    //     obj?.runningBalance
-    //   );
-    //   return {
-    //     'Document Date': dateFormatter(obj?.transactionDate)
-    //       ? dateFormatter(obj?.transactionDate)
-    //       : '',
-    //     // 'Clearing Date': dateFormatter(obj?.valueDate)
-    //     //   ? dateFormatter(obj?.valueDate)
-    //     //   : '',
-    //     'Document No.': obj?.transNo,
-    //     'Document Type': obj?.docTypeName,
-    //     // 'Account No.': obj?.accountNo,
-    //     // 'Account Name': obj?.accName,
-    //     'Dr. Amount':
-    //       obj?.transactionAmount > 0
-    //         ? amountFormatter(obj?.transactionAmount)
-    //         : // ? amountFormatter(obj?.transactionAmount)
-    //           0,
-    //     'Cr. Amount':
-    //       obj?.transactionAmount < 0
-    //         ? amountFormatter(Math.abs(obj?.transactionAmount))
-    //         : // ? amountFormatter(Math.abs(obj?.transactionAmount))
-    //           0,
-    //     Balance: amountFormatter(obj?.runningBalance),
-    //     // Balance: amount,
-    //     '': transactionType,
-    //     Currency: obj?.currency,
-    //     Narration: obj?.narration
-    //   };
-    // };
+    const tempPageTotal = {};
+    tableColumn?.forEach((col) => {
+      const totalRow = pageTotal?.find((row) => row?.key === col?.key);
 
-    // const grandTotal = {
-    //   'Document Date': '',
-    //   // 'Clearing Date': '',
-    //   'Document No.': '',
-    //   'Document Type': 'Total',
-    //   // 'Account No.': '',
-    //   // 'Account Name': 'Total',
-    //   'Dr. Amount': amountFormatter(Math.abs(totalDr)),
-    //   'Cr. Amount': amountFormatter(Math.abs(totalCr)),
-    //   Currency: '',
-    //   Narration: ''
-    // };
+      if (totalRow) {
+        tempPageTotal[col?.label] =
+          col?.key === 'TotalCr' || col?.key === 'TotalDr'
+            ? amountFormatter(Math.abs(totalRow?.value))
+            : displayAmount(totalRow?.value);
+      } else {
+        tempPageTotal[col?.label] =
+          col?.key === 'agencyCode' ? 'Sub Total: ' : '';
+      }
+    });
 
-    // exportToExcel(
-    //   dataArr,
-    //   titleText,
-    //   setIsLoading,
-    //   transformProperties,
-    //   true,
-    //   grandTotal
-    // );
+    const tempGrandTotal = {};
+    tableColumn?.forEach((col) => {
+      if (col?.value && !isNaN(col?.value)) {
+        tempGrandTotal[col?.label] =
+          col?.key === 'TotalCr' || col?.key === 'TotalDr'
+            ? amountFormatter(Math.abs(col?.value))
+            : displayAmount(col?.value);
+      } else {
+        tempGrandTotal[col?.label] =
+          col?.key === 'agencyCode' ? 'Grand Total:' : '';
+      }
+    });
+
+    directExcelExport([...dataRows, tempPageTotal, tempGrandTotal], titleText);
   };
 
   return (

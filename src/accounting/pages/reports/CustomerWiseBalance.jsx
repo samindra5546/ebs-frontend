@@ -27,6 +27,8 @@ import formatTransaction from './transactionHelper';
 import { toast } from 'react-toastify';
 import amountFormatter from '../../utils/other-text';
 import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
+import { directExcelExport } from '../../utils/exportToExcel';
+import { SiMicrosoftexcel } from 'react-icons/si';
 
 const CustomerWiseBalance = () => {
   const navigate = useNavigate();
@@ -79,9 +81,7 @@ const CustomerWiseBalance = () => {
     setIsAccordion1Open(!isAccordion1Open);
   };
 
-  const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?reconGlFor=2`
-  );
+  const { data: spglDropDown } = useGET(`${API.SP_CODE_DD}?reconGlFor=2`);
   const TransactionTypeDropDown = useMemo(() => {
     return (
       spglDropDown?.data?.map((item) => ({
@@ -91,8 +91,6 @@ const CustomerWiseBalance = () => {
       })) ?? []
     );
   }, [spglDropDown]);
-
- 
 
   const handleAmountButtonClick = (item, reconGlName) => {
     let reconGlId = [];
@@ -525,6 +523,47 @@ const CustomerWiseBalance = () => {
       .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
+  const handleExportExcel = () => {
+    const dataArr = tableRows?.data;
+    const dataRows = dataArr?.map((row) => {
+      const obj = {};
+      tableColumn?.forEach((col) => {
+        obj[col?.label] = row[col?.key] ?? null;
+      });
+      return obj;
+    });
+
+    const tempPageTotal = {};
+    tableColumn?.forEach((col) => {
+      const totalRow = pageTotal?.find((row) => row?.key === col?.key);
+
+      if (totalRow) {
+        tempPageTotal[col?.label] =
+          col?.key === 'TotalCr' || col?.key === 'TotalDr'
+            ? amountFormatter(Math.abs(totalRow?.value))
+            : displayAmount(totalRow?.value);
+      } else {
+        tempPageTotal[col?.label] =
+          col?.key === 'agencyCode' ? 'Sub Total: ' : '';
+      }
+    });
+
+    const tempGrandTotal = {};
+    tableColumn?.forEach((col) => {
+      if (col?.value && !isNaN(col?.value)) {
+        tempGrandTotal[col?.label] =
+          col?.key === 'TotalCr' || col?.key === 'TotalDr'
+            ? amountFormatter(Math.abs(col?.value))
+            : displayAmount(col?.value);
+      } else {
+        tempGrandTotal[col?.label] =
+          col?.key === 'agencyCode' ? 'Grand Total:' : '';
+      }
+    });
+
+    directExcelExport([...dataRows, tempPageTotal, tempGrandTotal], titleText);
+  };
+
   return (
     <>
       <PageTitle
@@ -580,14 +619,25 @@ const CustomerWiseBalance = () => {
                 <AccordionBody>
                   <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
                     {!isEmptyObject(params) && (
-                      <CommonTooltip text={'PDF'}>
-                        <button
-                          onClick={() => printPDF(docDef, titleText)}
-                          className={`btn btn-success shadow sharp me-1`}
-                          disabled={dataLoading}>
-                          <BsFiletypePdf className="fs-3" />
-                        </button>
-                      </CommonTooltip>
+                      <>
+                        <CommonTooltip text={'PDF'}>
+                          <button
+                            onClick={() => printPDF(docDef, titleText)}
+                            className={`btn btn-success shadow sharp me-1`}
+                            disabled={dataLoading}>
+                            <BsFiletypePdf className="fs-3" />
+                          </button>
+                        </CommonTooltip>
+
+                        <CommonTooltip text={'Excel'}>
+                          <button
+                            onClick={handleExportExcel}
+                            className={`btn btn-info shadow sharp me-1`}
+                            disabled={dataLoading}>
+                            <SiMicrosoftexcel className="fs-3" />
+                          </button>
+                        </CommonTooltip>
+                      </>
                     )}
                   </div>
 
