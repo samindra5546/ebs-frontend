@@ -26,6 +26,8 @@ import { vfs_fonts } from '../../utilities/vfs_fonts';
 // import formatTransaction from './transactionHelper';
 import amountFormatter from '../../utils/other-text';
 import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
+import { SiMicrosoftexcel } from 'react-icons/si';
+import { directExcelExport } from '../../utils/exportToExcel';
 
 const SupplierWiseBalance = () => {
   const navigate = useNavigate();
@@ -78,9 +80,7 @@ const SupplierWiseBalance = () => {
     setIsAccordion1Open(!isAccordion1Open);
   };
 
-  const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?reconGlFor=1`,
-  );
+  const { data: spglDropDown } = useGET(`${API.SP_CODE_DD}?reconGlFor=1`);
   const TransactionTypeDropDown = useMemo(() => {
     return (
       spglDropDown?.data?.map((item) => ({
@@ -90,7 +90,6 @@ const SupplierWiseBalance = () => {
       })) ?? []
     );
   }, [spglDropDown]);
-
 
   const handleAmountButtonClick = (item, reconGlName) => {
     let reconGlId = [];
@@ -213,33 +212,35 @@ const SupplierWiseBalance = () => {
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
     const createColumn = (item) => {
-      console.log("item here", item);
       return {
-      // label:
-      //   item?.glIndicatorId > 0
-      //     ? item?.isSpGl
-      //       ? getLabelByCode(item?.indicator)
-      //       : 'Balance'
-      //     : 'Total',
-      label:
-        item?.reconGlId > 0
-          ? getLabelByCode(item?.reconGlNo)
-          : item?.reconGlName?.substring(0, 7) === 'TotalCr'
-            ? 'Total Cr'
-            : 'Total Dr',
-      key: getKeyForIndicator(item),
-      value: item?.balance,
-      className: 'text-end',
-      render: (value, row) => {
-        const isBS =
-          row?.reconGlWiseBalances?.filter(
-            (rowItem) =>
-              parseInt(rowItem?.reconGlId) === parseInt(item?.reconGlId)
-          )[0]?.statementType === 'BS';
+        // label:
+        //   item?.glIndicatorId > 0
+        //     ? item?.isSpGl
+        //       ? getLabelByCode(item?.indicator)
+        //       : 'Balance'
+        //     : 'Total',
+        label:
+          item?.reconGlId > 0
+            ? getLabelByCode(item?.reconGlNo)
+            : item?.reconGlName?.substring(0, 7) === 'TotalCr'
+              ? 'Total Cr'
+              : 'Total Dr',
+        key: getKeyForIndicator(item),
+        value: item?.balance,
+        className: 'text-end',
+        render: (value, row) => {
+          const isBS =
+            row?.reconGlWiseBalances?.filter(
+              (rowItem) =>
+                parseInt(rowItem?.reconGlId) === parseInt(item?.reconGlId)
+            )[0]?.statementType === 'BS';
 
-        return <HoverButton value={value} row={row} item={item} isBS={isBS} />;
-      }
-    }};
+          return (
+            <HoverButton value={value} row={row} item={item} isBS={isBS} />
+          );
+        }
+      };
+    };
 
     const sortedDynamicColumns = filteredGrandTotal
       ?.map(createColumn)
@@ -534,6 +535,47 @@ const SupplierWiseBalance = () => {
       .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
+  const handleExportExcel = () => {
+    const dataArr = tableRows?.data;
+    const dataRows = dataArr?.map((row) => {
+      const obj = {};
+      tableColumn?.forEach((col) => {
+        obj[col?.label] = row[col?.key] ?? null;
+      });
+      return obj;
+    });
+
+    const tempPageTotal = {};
+    tableColumn?.forEach((col) => {
+      const totalRow = pageTotal?.find((row) => row?.key === col?.key);
+
+      if (totalRow) {
+        tempPageTotal[col?.label] =
+          col?.key === 'TotalCr' || col?.key === 'TotalDr'
+            ? amountFormatter(Math.abs(totalRow?.value))
+            : displayAmount(totalRow?.value);
+      } else {
+        tempPageTotal[col?.label] =
+          col?.key === 'agencyCode' ? 'Sub Total: ' : '';
+      }
+    });
+
+    const tempGrandTotal = {};
+    tableColumn?.forEach((col) => {
+      if (col?.value && !isNaN(col?.value)) {
+        tempGrandTotal[col?.label] =
+          col?.key === 'TotalCr' || col?.key === 'TotalDr'
+            ? amountFormatter(Math.abs(col?.value))
+            : displayAmount(col?.value);
+      } else {
+        tempGrandTotal[col?.label] =
+          col?.key === 'agencyCode' ? 'Grand Total:' : '';
+      }
+    });
+
+    directExcelExport([...dataRows, tempPageTotal, tempGrandTotal], titleText);
+  };
+
   return (
     <>
       <PageTitle
@@ -588,14 +630,25 @@ const SupplierWiseBalance = () => {
                 <AccordionBody>
                   <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
                     {!isEmptyObject(params) && (
-                      <CommonTooltip text={'PDF'}>
-                        <button
-                          onClick={() => printPDF(docDef, titleText)}
-                          className={`btn btn-success shadow sharp me-1`}
-                          disabled={dataLoading}>
-                          <BsFiletypePdf className="fs-3" />
-                        </button>
-                      </CommonTooltip>
+                      <>
+                        <CommonTooltip text={'PDF'}>
+                          <button
+                            onClick={() => printPDF(docDef, titleText)}
+                            className={`btn btn-success shadow sharp me-1`}
+                            disabled={dataLoading}>
+                            <BsFiletypePdf className="fs-3" />
+                          </button>
+                        </CommonTooltip>
+
+                        <CommonTooltip text={'Excel'}>
+                          <button
+                            onClick={handleExportExcel}
+                            className={`btn btn-info shadow sharp me-1`}
+                            disabled={dataLoading || isLoading}>
+                            <SiMicrosoftexcel className="fs-3" />
+                          </button>
+                        </CommonTooltip>
+                      </>
                     )}
                   </div>
 
@@ -700,3 +753,4 @@ const SupplierWiseBalance = () => {
 };
 
 export default SupplierWiseBalance;
+
