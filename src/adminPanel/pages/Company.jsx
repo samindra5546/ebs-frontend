@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
@@ -167,7 +167,7 @@ const Company = () => {
       name: 'phone',
       required: true,
       inputProps: {
-        type: 'number'
+        type: 'tel'
       }
     },
     {
@@ -321,6 +321,8 @@ const Company = () => {
     },
     {
       field: 'Actions',
+      headerClasses: 'text-center sticky-col-right w-5',
+      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
