@@ -6,6 +6,11 @@ export const postingKeyTypes = {
   Gateway: 5
 };
 
+export const reconGlTypes = {
+  Vendor: 1,
+  Customer: 2
+}
+
 export const ParticularType = {
   Common: 1,
   Supplier: 2,
