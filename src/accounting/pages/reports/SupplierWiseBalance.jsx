@@ -644,7 +644,7 @@ const SupplierWiseBalance = () => {
                           <button
                             onClick={handleExportExcel}
                             className={`btn btn-info shadow sharp me-1`}
-                            disabled={dataLoading || isLoading}>
+                            disabled={dataLoading}>
                             <SiMicrosoftexcel className="fs-3" />
                           </button>
                         </CommonTooltip>
