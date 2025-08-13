@@ -650,17 +650,25 @@ const TransactionReports = () => {
                       />
                       {/* <DataTable data={defaultData} columns={defaultColumns} /> */}
                     </div>
-                    <MyTable
-                      dataList={[
-                        { firstName: 'samindra', lastName: 'saha' },
-                        { firstName: 'hello', lastName: 'segeaha' },
-                        { firstName: 'samiz xzndra', lastName: 'sbbaha' },
-                        { firstName: 'samicbzxcbb  ad  ndra', lastName: 'rrr' },
-                        { firstName: 'samiVVndra', lastName: 'saha' },
-                        { firstName: 'samindra', lastName: 'savsvsvsfha' },
-                        { firstName: 'saminvavxzcvzcvdra', lastName: 'fsfsgs' }
-                      ]}
-                    />
+                    <div className="mt-3">
+                      <MyTable
+                        dataList={[
+                          { firstName: 'samindra', lastName: 'saha' },
+                          { firstName: 'hello', lastName: 'segeaha' },
+                          { firstName: 'samiz xzndra', lastName: 'sbbaha' },
+                          {
+                            firstName: 'samicbzxcbb  ad  ndra',
+                            lastName: 'rrr'
+                          },
+                          { firstName: 'samiVVndra', lastName: 'saha' },
+                          { firstName: 'samindra', lastName: 'savsvsvsfha' },
+                          {
+                            firstName: 'saminvavxzcvzcvdra',
+                            lastName: 'fsfsgs'
+                          }
+                        ]}
+                      />
+                    </div>
                   </div>
                 </AccordionBody>
               </AccordionItem>
