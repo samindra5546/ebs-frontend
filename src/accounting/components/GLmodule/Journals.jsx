@@ -36,7 +36,7 @@ import CommonModal from '../common/CommonModal';
 import SearchModal from '../common/SearchModal';
 import PreviewInvoiceAttachments from '../invoice/PreviewInvoiceAttachments';
 import styles from './Journals.module.css';
-import { postingKeyTypes as postingKeyCategoryTypes } from '../../utils/constants';
+import { postingKeyTypes as postingKeyCategoryTypes, reconGlTypes } from '../../utils/constants';
 
 //add more props to reuse this component in other places like in customer, vendor etc
 const Journals = ({
@@ -123,7 +123,11 @@ const Journals = ({
   // const { data: transDate } = useGET(API.GetValidTransactionDate);
   //financial year info
   const { data: yearInfo } = useGET(API.FinancialDateTransaction);
-
+  const [reqUrl, setReqUrl] = useState(null);
+  const { data: { data: reconGlDropdownRaw } = {} } = useGET(reqUrl, null, !!reqUrl);
+  const reconGlDropdownRawMapped = reconGlDropdownRaw?.map(i=> ({name: `${i.name}(${i.code})`, code: i.code, id: i.id})); 
+  const reconGlDropdown = reqUrl ? reconGlDropdownRawMapped: [];
+  const [currentIndex, setCurrentIndex] = useState(null);
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
   const PostingKeyOptions = postingKeyList?.data?.map((item) => ({
     ...item,
@@ -334,6 +338,17 @@ const Journals = ({
     !!formatDate(watch('transDate'))
   );
 
+
+  useEffect(() => {
+    if (!reconGlDropdown) return;
+
+    const currentOptions = getValues(`${currentIndex}.reconGlDropdown`) || [];
+    // Only update if changed
+    if (JSON.stringify(currentOptions) !== JSON.stringify(reconGlDropdown)) {
+      setValue(`${currentIndex}.reconGlDropdown`, reconGlDropdown, { shouldDirty: true });
+    }
+  }, [reconGlDropdown, currentIndex, setValue, getValues]);
+
   // const { data: periodData } = useGET(
   //   `${API.GetPeriodID}?transactionDate=${formatDate(new Date(transDate?.data?.lastOpenDate))}`,
   //   null,
@@ -398,7 +413,7 @@ const Journals = ({
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
     useGET(
-      `${API.GlCode}?allowedTransaction=M&getAll=true&isActive=true&isReconGL=false`
+      `${API.GlCode}?getAll=true&isActive=true&isReconGL=`
     ) ?? {};
 
   useEffect(() => {
@@ -1355,7 +1370,6 @@ const Journals = ({
 
   const getSelectedValueGlName = (obj, index) => {
     if (!obj) {
-      // setValue(`${index}.accountNo`, null);
       setValue(`${index}.accName`, '', { shouldDirty: true });
       setValue(`${index}.chartofAccountId`, '', { shouldDirty: true });
       setValue(`${index}.currentBalance`, '', { shouldDirty: true });
@@ -1366,12 +1380,21 @@ const Journals = ({
     setValue(`${index}.accountNo`, obj?.accountNo || '', { shouldDirty: true });
     setValue(`${index}.accName`, obj?.accName || '', { shouldDirty: true });
     setValue(`${index}.chartofAccountId`, obj?.id || '', { shouldDirty: true });
-    setValue(`${index}.currentBalance`, obj?.currentBalance || '', {
-      shouldDirty: true
-    });
-    setValue(`${index}.currentAccTypeId`, obj?.accTypeId || '', {
-      shouldDirty: true
-    });
+    setValue(`${index}.currentBalance`, obj?.currentBalance || '', { shouldDirty: true });
+    setValue(`${index}.currentAccTypeId`, obj?.accTypeId || '', { shouldDirty: true });
+
+    if (obj.isReconGL) {
+      let url = null;
+      if (obj.reconGLType === reconGlTypes.Vendor) {
+        url = `${API.SUPPLIER_DD}?reconGlId=${obj.id}&hasReconGL=false&active=true`;
+      } else if (obj.reconGLType === reconGlTypes.Customer) {
+        url = `${API.CUSTOMER_DD}?reconGlId=${obj.id}&hasReconGL=false&active=true`;
+      }
+      setReqUrl(url);
+      setCurrentIndex(index);
+    } else {
+      setReqUrl(null);
+    }
   };
 
   const getItemFromParentGlTable = (item) => {
@@ -2286,17 +2309,17 @@ const Journals = ({
                         <th className="text-center" style={{ width: '2%' }}>
                           SL
                         </th>
-                        <th className="text-center" style={{ width: '15%' }}>
+                        {/* <th className="text-center" style={{ width: '15%' }}>
                           Posting Key
-                        </th>
-                        <th className="text-center" style={{ width: '15%' }}>
+                        </th> */}
+                        <th className="text-center" style={{ width: '20%' }}>
                           Account Number
                         </th>
-                        <th className="text-center" style={{ width: '15%' }}>
+                        <th className="text-center" style={{ width: '20%' }}>
                           Account Name
                         </th>
-                        <th className="text-center" style={{ width: '10%' }}>
-                          Recon GL
+                        <th className="text-center" style={{ width: '15%' }}>
+                          S/C/B
                         </th>
                         <th className="text-center d-none">CPC</th>
                         <th className="text-center" style={{ width: '10%' }}>
@@ -2327,7 +2350,7 @@ const Journals = ({
                             </td>
 
                             {/*------------- Posting Key -------------*/}
-                            <td style={{padding: "2px"}}>
+                            {/* <td style={{padding: "2px"}}>
                               <CommonInputFields
                                 control={control}
                                 type={'searchableDropdown'}
@@ -2341,7 +2364,7 @@ const Journals = ({
                                   handlePostingKey(data, index)
                                 }
                                 nestedData
-                              />
+                              /> */}
                               {/* {errors?.transactionDetailsGlobals && (
                               <div className="text-danger">
                                 {
@@ -2351,14 +2374,12 @@ const Journals = ({
                               </div>
                             )} */}
                               {/* </div> */}
-                            </td>
+                            {/* </td> */}
 
                             {/*------------- Account Number -------------*/}
                             <td style={{padding: "2px"}}>
                               {/*----- COA information -----*/}
-                              {watch(
-                                `transactionDetailsGlobals.${index}.type`
-                              ) === postingKeyCategoryTypes.GL ? (
+
                                 <>
                                   <div className="position-relative">
                                     <CommonInputFields
@@ -2419,58 +2440,7 @@ const Journals = ({
                                   </div>
                                 )} */}
                                 </>
-                              ) : (
-                                // ----- Customers / Suppliers / Bank Accounts information -----}
-                                <>
-                                  <CommonInputFields
-                                    control={control}
-                                    type={'searchableDropdown'}
-                                    name={`transactionDetailsGlobals.${index}.chartofAccountId`}
-                                    noBottomMargin
-                                    labelKey={'code'}
-                                    valueKey={'id'}
-                                    // options={getAccountNameDropdown({
-                                    //   fieldName: `transactionDetailsGlobals.${index}.type`,
-                                    //   index
-                                    // })}
-                                    errors={errors}
-                                    nestedData
-                                    options={getValues(
-                                      `transactionDetailsGlobals.${index}.accountDropDown`
-                                    )}
-                                    onChangeHandler={(data) =>
-                                      handleAccountNumber(data, index)
-                                    }
-                                  />
 
-                                  {/*<CommonInputFields
-                                    type="autocomplete"
-                                    control={control}
-                                    name={`transactionDetailsGlobals.${index}.chartofAccountId`}
-                                    options={getValues(`transactionDetailsGlobals.${index}.accountDropDown`)}
-                                    dataLabel="code"      // field to display as label
-                                    dataValue="code"        // field to use as value in form
-                                    accName="name"
-                                    onPasteAutoFill
-                                    noBottomMargin
-                                    nestedData
-                                  />*/}
-
-                                  {/* {errors?.transactionDetailsGlobals && (
-                                  <div
-                                    className="text-danger"
-                                    // style={{ marginTop: -15 }}
-                                  >
-                                    {
-                                      errors?.transactionDetailsGlobals?.[index]
-                                        ?.chartofAccountId?.message
-                                    }
-                                  </div>
-                                )} */}
-                                </>
-                              )}
-
-                              {/* </div> */}
                             </td>
 
                             {/*------------- Account Name -------------*/}
@@ -2509,9 +2479,9 @@ const Journals = ({
                                 dataLabel="name"
                                 dataValue="id"
                                 customMinWidth="5rem"
-                                disabled={watch(
-                                  `transactionDetailsGlobals.${index}.type`
-                                ) === postingKeyCategoryTypes.GL}
+                                readOnly={!watch(
+                                  `transactionDetailsGlobals.${index}.reconGlDropdown`
+                                )}
                                 nestedData
                                 noBottomMargin
                                 getSelectedValue={(data) => {
@@ -2556,8 +2526,8 @@ const Journals = ({
                                 style={{ textAlign: 'right' }}
                                 name={`transactionDetailsGlobals.${index}.drAmount`}
                                 disabled={
-                                  !watch(
-                                    `transactionDetailsGlobals.${index}.isDebit`
+                                  watch(
+                                    `transactionDetailsGlobals.${index}.crAmount`
                                   )
                                 }
                                 // placeholder={'Dr. amount'}
@@ -2615,7 +2585,7 @@ const Journals = ({
                                 style={{ textAlign: 'right' }}
                                 name={`transactionDetailsGlobals.${index}.crAmount`}
                                 disabled={watch(
-                                  `transactionDetailsGlobals.${index}.isDebit`
+                                  `transactionDetailsGlobals.${index}.drAmount`
                                 )}
                                 // placeholder={'Cr. amount'}
                                 control={control}
@@ -2704,7 +2674,7 @@ const Journals = ({
 
                       {/*------------- total amount -------------*/}
                       <tr>
-                        <td colSpan={5}>
+                        <td colSpan={4}>
                           <div className="text-end fs-4 fw-bold">
                             Total Amount:
                           </div>
@@ -2738,7 +2708,7 @@ const Journals = ({
 
                       {/*------------- remaining amount -------------*/}
                       <tr>
-                        <td colSpan={5}>
+                        <td colSpan={4}>
                           <div className="text-end fs-4 fw-bold">
                             Remaining Amount:
                           </div>
@@ -2807,7 +2777,7 @@ const Journals = ({
                             Amount In Words:
                           </div>
                         </td>
-                        <td colSpan={7}>
+                        <td colSpan={6}>
                           <div
                             style={{
                               overflow: 'hidden'
@@ -2835,7 +2805,7 @@ const Journals = ({
                             <span className="text-danger">&nbsp;*</span>
                           </div>
                         </td>
-                        <td colSpan={7}>
+                        <td colSpan={6}>
                           <div
                             style={{
                               overflow: 'hidden'
@@ -3091,8 +3061,7 @@ const Journals = ({
         getItemFromParentGlTable={getItemFromParentGlTable}
         status={true}
         hasScrollAnimation={false}
-        allowedTransaction="M"
-        customQuery="&isReconGL=false"
+        customQuery="&isReconGL="
       />
 
       <CommonModal
@@ -3140,11 +3109,3 @@ const Journals = ({
 };
 
 export default Journals;
-
-// const postingKeyCategoryTypes = {
-//   Vendor: 1,
-//   Customer: 2,
-//   Bank: 3,
-//   GL: 4
-// };
-
