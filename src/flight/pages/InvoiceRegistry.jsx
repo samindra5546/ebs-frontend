@@ -64,7 +64,7 @@ const InvoiceRegistry = () => {
             ) : (
               <InvoiceTicketHistory
                 bookingId={bookingId}
-                ticketHistory={data?.allTicketsHistory}
+                invoiceTicketData={data}
                 ticketHistoryLoading={dataLoading}
               />
             )}
