@@ -120,6 +120,34 @@ const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
             }}
           />
 
+          <Controller
+            control={control}
+            name="includeInvoice"
+            render={({ field: { value, onChange } }) => (
+              <div className="form-group mb-3 row">
+                <label
+                  className="col-lg-3 col-form-label"
+                  htmlFor="val-invoice">
+                  Include Invoice
+                </label>
+                <div className="col-lg-8 mt-1">
+                  <input
+                    id={`val-invoice`}
+                    className="form-check-input"
+                    type="checkbox"
+                    checked={value}
+                    onChange={onChange}
+                  />
+                  <label
+                    className="form-check-label ms-3 fw-normal"
+                    htmlFor={`val-invoice`}>
+                    Yes
+                  </label>
+                </div>
+              </div>
+            )}
+          />
+
           {/* email attachment input */}
           <Controller
             control={control}

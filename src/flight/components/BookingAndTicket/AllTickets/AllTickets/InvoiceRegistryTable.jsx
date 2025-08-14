@@ -92,7 +92,7 @@ const getInvoiceEditComponentCode = (typeId) => {
 };
 
 const InvoiceRegistryTable = ({
-  ticketData = {},
+  bookingStatuses = {},
   allInvoicesLoading = false,
   allInvoices = [],
   refetchAllInvoices,
@@ -118,7 +118,7 @@ const InvoiceRegistryTable = ({
       'reissue-requests',
       'all-tickets'
     ].includes(parentMenu) &&
-    !NotEditableStatuses.includes(ticketData?.bookingFinalStatus);
+    !NotEditableStatuses.includes(bookingStatuses?.finalStatus);
 
   const actionEnabledForPaymentStatus = [
     'reissue-requests',
