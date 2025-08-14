@@ -638,14 +638,15 @@ const TransactionReports = () => {
                       className="mt-3"
                       style={{
                         overflow: 'auto',
-                        // maxHeight: '300px',
+                        maxHeight: '400px',
                         border: '1px solid red'
                       }}>
                       <DataTable
                         data={TreeData}
-                        // columns={flatColumns}
-                        columns={treeMultiLevelColumn}
+                        columns={flatColumns}
+                        // columns={treeMultiLevelColumn}
                         isTree={true}
+                        isHeaderSticky={true}
                         childrenKey={'chartOfAccountTrees'}
                       />
                       {/* <DataTable data={defaultData} columns={defaultColumns} /> */}
@@ -807,7 +808,7 @@ const defaultColumns = [
   {
     header: 'Name',
     footer: (props) => props.column.id,
-    meta: { disableHeaderGroupRendering: true },
+    meta: { disableHeaderGroupRendering: false }, //-> for sticky header do not use disableHeaderGroupRendering: false always use true
     columns: [
       {
         id: 'sl',

@@ -46,6 +46,11 @@ import TableLoaderSkeleton from './TableLoaderSkeleton';
  * 2.file ./sampleData
  * 3.component ./MyTable
  *
+ *
+ * ----> REMEMBER <----
+ * in column definition
+ * meta: { disableHeaderGroupRendering: false }, -> for sticky header do not use disableHeaderGroupRendering: false always use true
+ * for sticky header comment out bootstrap table class responsive, as it overwrites sticky
  */
 
 const DataTable = ({
@@ -54,6 +59,7 @@ const DataTable = ({
   isLoading = false,
   isColVisibility = true,
   isRenderSubComponent = false,
+  isHeaderSticky = false,
 
   isTree = false, //***** for tree data 'childrenKey' is required *****
   childrenKey = '',
@@ -422,7 +428,7 @@ const DataTable = ({
         // striped
         bordered
         hover
-        responsive
+        responsive={!isHeaderSticky}
         size="sm"
         {...{
           style: {
@@ -430,8 +436,10 @@ const DataTable = ({
           }
         }}>
         <thead className="thead-primary">
-          {table.getHeaderGroups().map((headerGroup) => {
+          {table.getHeaderGroups().map((headerGroup, rowIndex) => {
             // ************* conditional header group render *************
+            const topOffset = rowIndex * 31;
+
             const allHidden = headerGroup.headers.every(
               (header) =>
                 header.column.columnDef?.meta?.disableHeaderGroupRendering
@@ -447,7 +455,15 @@ const DataTable = ({
                     colSpan={header.colSpan}
                     style={{
                       width: header.getSize(),
-                      minWidth: header.column.columnDef.minSize ?? 40
+                      minWidth: header.column.columnDef.minSize ?? 40,
+                      ...(isHeaderSticky
+                        ? {
+                            position: 'sticky',
+                            top: topOffset,
+                            zIndex:
+                              3 + (table.getHeaderGroups().length - rowIndex)
+                          }
+                        : {})
                     }}
                     className="table-cell-wrap">
                     {header.isPlaceholder ? null : (
