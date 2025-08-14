@@ -176,6 +176,7 @@ const InvoiceRegistryActions = ({ bookingStatuses = {} }) => {
             handleClose={() => setPreviewType('')}
             bookingId={bookingId}
             previewType={previewType}
+            invoiceTypeId={1}
           />
         )}
 
