@@ -72,25 +72,32 @@ const BookingIssueETicketReport = ({
     data: { data: emailConfigs = {} } = {},
     error: emailError = {},
     isLoading: emailConfigsLoading
-  } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`], {
-    onSuccess: ({ data: emailConfigs = {} }) => {
-      if (emailConfigs?.subject) {
-        reset({
-          to: emailConfigs?.to?.map((mail) => ({
-            value: mail,
-            label: mail
-          })),
-          cc: emailConfigs?.cc?.map((mail) => ({
-            value: mail,
-            label: mail
-          })),
-          subject: emailConfigs?.subject,
-          body: emailConfigs?.htmlBody,
-          includeInvoice: true
-        });
+  } = useQuery(
+    [
+      invoiceId
+        ? `/api/AllTicket/GetEmailReceiverInfoForInvoice/${invoiceId}`
+        : `/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`
+    ],
+    {
+      onSuccess: ({ data: emailConfigs = {} }) => {
+        if (emailConfigs?.subject) {
+          reset({
+            to: emailConfigs?.to?.map((mail) => ({
+              value: mail,
+              label: mail
+            })),
+            cc: emailConfigs?.cc?.map((mail) => ({
+              value: mail,
+              label: mail
+            })),
+            subject: emailConfigs?.subject,
+            body: emailConfigs?.htmlBody,
+            includeInvoice: true
+          });
+        }
       }
     }
-  });
+  );
 
   const { mutate: emailEticketMutation, isLoading: isMailSending } =
     useFlightCreate({
@@ -221,4 +228,3 @@ const BookingIssueETicketReport = ({
 };
 
 export default BookingIssueETicketReport;
-
