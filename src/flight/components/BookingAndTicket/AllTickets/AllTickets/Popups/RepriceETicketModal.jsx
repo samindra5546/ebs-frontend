@@ -8,8 +8,8 @@ import * as yup from 'yup';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import flightAPI from '../../../../../helpers/flightAPI';
 import { handleNumberInput } from '../../../../../helpers/utilities';
-import useFlightCreate from "../../../../../hooks/useFlightCreate";
-import useFlightUpdate from "../../../../../hooks/useFlightUpdate";
+import useFlightCreate from '../../../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 const RepriceETicketModal = ({
@@ -36,25 +36,29 @@ const RepriceETicketModal = ({
       }),
     enabled: !!bookingId,
     onSuccess: ({ data }) => {
-      const paxTypeWisePricesData = data?.data?.paxTypeWisePrices
+      const paxTypeWisePricesData = data?.data?.paxTypeWisePrices;
       resetFormValue(paxTypeWisePricesData);
-      setModifiedPaxPrices(paxTypeWisePricesData?.modifiedPaxPrices)
+      setModifiedPaxPrices(paxTypeWisePricesData?.modifiedPaxPrices);
     }
   });
 
-  const {mutate: repriceSaveMutate, isLoading: isRepriceMutationLoading } = useFlightCreate({
-    endpoint: '/api/AllTicket/GetRepriceInfoFromSupplierGateway',
-    onSuccess: ({data}) => {
-      setIsUpdate(false);
-      refetch();
-      resetFormValue(data?.data?.paxTypeWisePrices)      
-    }
-  });
-  
-  const {mutate: repriceUpdateMutate, isLoading: isRepriceUpdateMutationLoading } = useFlightUpdate({
+  const { mutate: repriceSaveMutate, isLoading: isRepriceMutationLoading } =
+    useFlightCreate({
+      endpoint: '/api/AllTicket/GetRepriceInfoFromSupplierGateway',
+      onSuccess: ({ data }) => {
+        setIsUpdate(false);
+        refetch();
+        resetFormValue(data?.data?.paxTypeWisePrices);
+      }
+    });
+
+  const {
+    mutate: repriceUpdateMutate,
+    isLoading: isRepriceUpdateMutationLoading
+  } = useFlightUpdate({
     endpoint: '/api/AllTicket/UpdateBookingPricesAfterReprice',
     onSuccess: () => {
-      navigate(-1)
+      navigate(-1);
     }
   });
 
@@ -188,8 +192,9 @@ const RepriceETicketModal = ({
         ) : repriceETicketError ? (
           <h5 className="text-danger text-center m-3">
             We&apos;re unable to process your request because we didn&apos;t
-            receive a response from backend service. Please contact the help
-            desk.
+            receive a response from backend service.
+            <br />
+            Please contact the help desk.
           </h5>
         ) : (
           <Fragment>
@@ -416,7 +421,8 @@ const RepriceETicketModal = ({
                               disabled={
                                 isPaymentMethodLoading ||
                                 isRepriceUpdateMutationLoading ||
-                                isRepriceMutationLoading || isUpdate
+                                isRepriceMutationLoading ||
+                                isUpdate
                               }
                               onChange={(e) =>
                                 handlePaymentMethodSelection(e?.target?.value)
