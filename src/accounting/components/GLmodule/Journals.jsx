@@ -267,21 +267,29 @@ const Journals = ({
               drAmount: yup.string().nullable(),
               crAmount: yup.string().nullable()
             })
-            .test(
-              'dr-or-cr',
-              'Either Dr Or Cr Amount is required',
-              function (row) {
-                const drFilled = !!(row.drAmount && row.drAmount.trim() !== '');
-                const crFilled = !!(row.crAmount && row.crAmount.trim() !== '');
-                if (!drFilled && !crFilled) {
-                  return this.createError({
-                    path: 'drAmount',
-                    message: 'One of Dr or Cr Amount is required'
-                  });
-                }
-                return true;
+            .test('dr-or-cr', function (row) {
+              const drFilled = !!(row.drAmount && row.drAmount.trim() !== '');
+              const crFilled = !!(row.crAmount && row.crAmount.trim() !== '');
+
+              // Trigger errors only if both are empty
+              if (!drFilled && !crFilled) {
+                return new yup.ValidationError(
+                  [
+                    this.createError({
+                      path: `${this.path}.drAmount`,
+                      message: 'One of Dr or Cr amount is required' // visible
+                    }),
+                    this.createError({
+                      path: `${this.path}.crAmount`,
+                      message: '\u200B' // invisible but triggers invalid state
+                    })
+                  ],
+                  null,
+                  this.path
+                );
               }
-            )
+              return true; // valid if either is filled
+            })
           )       
         })
         .required()
