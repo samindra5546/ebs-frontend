@@ -2,7 +2,12 @@ import { Controller } from 'react-hook-form';
 import CreatableSelect from 'react-select/creatable';
 import AppMarkDownEditor from '../../../../Common/FormComponents/AppMarkDownEditor';
 
-const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
+const EmailConfigurations = ({
+  control = {},
+  reset = () => {},
+  isLoading,
+  invoiceId
+}) => {
   return (
     <div className="form-validation m-4">
       {/* input form section */}
@@ -119,6 +124,36 @@ const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
               );
             }}
           />
+
+          {!invoiceId && (
+            <Controller
+              control={control}
+              name="includeInvoice"
+              render={({ field: { value, onChange } }) => (
+                <div className="form-group mb-3 row">
+                  <label
+                    className="col-lg-3 col-form-label"
+                    htmlFor="val-invoice">
+                    Include Invoice
+                  </label>
+                  <div className="col-lg-8 mt-1">
+                    <input
+                      id={`val-invoice`}
+                      className="form-check-input"
+                      type="checkbox"
+                      checked={value}
+                      onChange={onChange}
+                    />
+                    <label
+                      className="form-check-label ms-3 fw-normal"
+                      htmlFor={`val-invoice`}>
+                      Yes
+                    </label>
+                  </div>
+                </div>
+              )}
+            />
+          )}
 
           {/* email attachment input */}
           <Controller
