@@ -30,7 +30,6 @@ import TableLoaderSkeleton from './TableLoaderSkeleton';
 const DataTable = ({
   data = [],
   columns = [],
-  debounceTime = 500,
   isLoading = false,
   isColVisibility = true,
   isRenderSubComponent = false,
@@ -163,7 +162,7 @@ const DataTable = ({
     globalFilterFn: (row, columnId, filterValue) => {
       return searchValueExists(row?.original, filterValue);
     },
-    filterFns: 'includesString',
+    // filterFns: 'includesString',
 
     enableGlobalFilter: !isColFilter,
     enableColumnFilters: isColFilter,
@@ -351,99 +350,6 @@ const DataTable = ({
     return DEFAULT_BG;
   };
 
-  const GlobalSearch = React.memo(function GlobalSearch({
-    globalFilter,
-    setGlobalFilter,
-    setExpanded
-  }) {
-    const [searchTerm, setSearchTerm] = useState(globalFilter ?? '');
-    const inputRef = useRef(null);
-
-    const hasRendered = useRef(false);
-    useEffect(() => {
-      const handler = setTimeout(() => {
-        setGlobalFilter(searchTerm);
-        if (hasRendered?.current) setExpanded(true);
-        hasRendered.current = true;
-      }, debounceTime);
-
-      return () => clearTimeout(handler);
-    }, [searchTerm, setGlobalFilter, setExpanded]);
-
-    useEffect(() => {
-      inputRef.current?.focus();
-    }, []);
-
-    return (
-      <div
-        style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-        <input
-          ref={inputRef}
-          style={{ color: 'black', paddingRight: '25px' }}
-          type="text"
-          value={searchTerm}
-          placeholder="Search all columns..."
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="form-control"
-        />
-        {searchTerm && (
-          <AiOutlineClose
-            onClick={() => {
-              setSearchTerm('');
-              setGlobalFilter('');
-            }}
-            style={{ position: 'absolute', right: '8px', cursor: 'pointer' }}
-          />
-        )}
-      </div>
-    );
-  });
-
-  const ColumnSearch = ({ column, setExpanded }) => {
-    const [rawInput, setRawInput] = useState(column.getFilterValue() ?? '');
-    // const columnFilterValue = column.getFilterValue();
-
-    // useEffect(() => {
-    //   setRawInput(columnFilterValue || '');
-    // }, [columnFilterValue]);
-
-    const handleClear = () => {
-      setRawInput('');
-      column.setFilterValue('');
-      // setExpanded(true);
-    };
-
-    return (
-      <div
-        style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-        <input
-          style={{ color: 'black', paddingRight: '25px' }}
-          type="text"
-          value={rawInput}
-          onChange={(e) => {
-            console.log(column);
-            console.log(e.target.value);
-            // setExpanded(true);
-            setRawInput(e.target.value);
-            // column.setFilterValue(e.target.value.trim() || '');
-          }}
-          placeholder="Search..."
-          className="form-control"
-        />
-        {rawInput && (
-          <AiOutlineClose
-            onClick={handleClear}
-            style={{
-              position: 'absolute',
-              right: '8px',
-              cursor: 'pointer'
-            }}
-          />
-        )}
-      </div>
-    );
-  };
-
   return (
     <div>
       <div className="d-flex w-25 mb-1 gap-2">
@@ -507,10 +413,10 @@ const DataTable = ({
         </>
 
         {!isColFilter && (
-          <GlobalSearch
-            globalFilter={globalFilter}
-            setGlobalFilter={setGlobalFilter}
-            setExpanded={setExpanded}
+          <DebouncedInput
+            value={globalFilter ?? ''}
+            onChange={(value) => setGlobalFilter(value)}
+            placeholder="Search all columns..."
           />
         )}
       </div>
@@ -592,10 +498,9 @@ const DataTable = ({
                             ))}
                         </div>
                         {header.column.getCanFilter() ? (
-                          <ColumnSearch
-                            column={header.column}
-                            setExpanded={setExpanded}
-                          />
+                          <div className="mt-1">
+                            <Filter column={header.column} />
+                          </div>
                         ) : null}
                       </>
                     )}
@@ -700,6 +605,63 @@ const DataTable = ({
     </div>
   );
 };
+
+function Filter({ column }) {
+  const columnFilterValue = column.getFilterValue();
+
+  return (
+    <DebouncedInput
+      type="text"
+      value={columnFilterValue ?? ''}
+      onChange={(value) => column.setFilterValue(value)}
+      placeholder={`Search...`}
+    />
+  );
+}
+
+function DebouncedInput({
+  value: initialValue,
+  onChange,
+  debounce = 500,
+  ...props
+}) {
+  const [value, setValue] = useState(initialValue);
+
+  useEffect(() => {
+    setValue(initialValue);
+  }, [initialValue]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      onChange(value);
+    }, debounce);
+
+    return () => clearTimeout(timeout);
+  }, [value]);
+
+  return (
+    <div
+      style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <input
+        {...props}
+        className="form-control"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+      {value && (
+        <AiOutlineClose
+          onClick={(e) => setValue('')}
+          style={{
+            position: 'absolute',
+            right: '8px',
+            cursor: 'pointer',
+            color: '#000'
+          }}
+        />
+      )}
+    </div>
+  );
+}
 
 export default DataTable;
 

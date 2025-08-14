@@ -650,7 +650,7 @@ const TransactionReports = () => {
                       />
                       {/* <DataTable data={defaultData} columns={defaultColumns} /> */}
                     </div>
-                    <div className="mt-3">
+                    {/* <div className="mt-3">
                       <MyTable
                         dataList={[
                           { firstName: 'samindra', lastName: 'saha' },
@@ -668,7 +668,7 @@ const TransactionReports = () => {
                           }
                         ]}
                       />
-                    </div>
+                    </div> */}
                   </div>
                 </AccordionBody>
               </AccordionItem>
@@ -1028,7 +1028,9 @@ const flatColumns = [
   {
     accessorKey: 'accountNo',
     header: 'Acc No',
-    footer: (props) => props.column.id
+    footer: (props) => props.column.id,
+    filterFn: 'includesString'
+    // filterFn: 'customFilter'
   },
   {
     accessorFn: (row) => row.accName,
@@ -1036,7 +1038,8 @@ const flatColumns = [
     cell: (info) => info.getValue(),
     header: () => <span>Account Name</span>,
     footer: (props) => props.column.id,
-    size: 300
+    size: 300,
+    filterFn: 'includesString'
   },
   {
     accessorKey: 'isParent',
@@ -1051,20 +1054,24 @@ const flatColumns = [
     accessorKey: 'currentBalance',
     header: 'Balance',
     meta: { align: 'right' },
-    footer: (props) => props.column.id
+    footer: (props) => props.column.id,
+    enableGlobalFilter: false,
+    enableColumnFilter: false
   },
   {
     accessorKey: 'currencyCode',
     header: 'Currency',
     size: 90,
     footer: (props) => props.column.id,
-    enableSorting: false
+    enableSorting: false,
+    filterFn: 'customFilter'
   },
   {
     accessorKey: 'accTypeName',
     header: () => 'Type',
     meta: { align: 'center' },
-    footer: (props) => props.column.id
+    footer: (props) => props.column.id,
+    filterFn: 'customFilter'
   }
 ];
 export default TransactionReports;
