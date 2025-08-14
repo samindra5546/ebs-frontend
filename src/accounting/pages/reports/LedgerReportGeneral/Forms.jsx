@@ -100,10 +100,8 @@ const Forms = ({
         )?.[0]?.options;
 
       const allIndicatorTypes = sections
-        ?.filter((sec) => sec?.name === 'generalInfo')?.[0]
-        ?.fields?.filter(
-          (field) => field?.name === 'indicatorIds'
-        )?.[0]?.options;
+        ?.flatMap((sec) => [...sec?.fields])
+        ?.filter((field) => field?.name === 'reconGlIds')?.[0]?.options;
 
       const initialFormValues = {
         ...initialFormValue,
@@ -111,8 +109,8 @@ const Forms = ({
           ? { documentTypeIds: allDocumentTypes }
           : {}),
         ...(allIndicatorTypes?.length > 0 &&
-        !(initialFormValue?.indicatorIds?.length > 0)
-          ? { indicatorIds: allIndicatorTypes }
+        !(initialFormValue?.reconGlIds?.length > 0)
+          ? { reconGlIds: allIndicatorTypes }
           : {})
       };
 
@@ -128,10 +126,8 @@ const Forms = ({
         )?.[0]?.options;
 
       const allIndicatorTypes = sections
-        ?.filter((sec) => sec?.name === 'generalInfo')?.[0]
-        ?.fields?.filter(
-          (field) => field?.name === 'indicatorIds'
-        )?.[0]?.options;
+        ?.flatMap((sec) => [...sec?.fields])
+        ?.filter((field) => field?.name === 'reconGlIds')?.[0]?.options;
 
       const initialFormValues = {
         ...initialFormValue,
@@ -139,7 +135,7 @@ const Forms = ({
           ? { documentTypeIds: allDocumentTypes }
           : {}),
         ...(allIndicatorTypes?.length > 0
-          ? { indicatorIds: allIndicatorTypes }
+          ? { reconGlIds: allIndicatorTypes }
           : {})
       };
 

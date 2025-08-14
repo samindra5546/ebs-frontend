@@ -33,7 +33,7 @@ const GeneralLedgerReportFilter = ({
   const { data: spglDropDown } = useGET(
     `${API.SP_CODE_DD}?reconGlFor=${currentType}`,
     {},
-    !!currentType
+    currentType >= 1 && currentType <= 3
   );
   const transactionTypeList =
     spglDropDown?.data?.length > 0
@@ -383,9 +383,7 @@ const GeneralLedgerReportFilter = ({
 
   const documentListAvailable = documentTypesList?.length > 0;
   const transactionListAvailable = transactionTypeList?.length > 0;
-
   const canRender = documentListAvailable && transactionListAvailable;
-  //console.log("is it true", canRender);
 
   return (
     <div className="mt-3">

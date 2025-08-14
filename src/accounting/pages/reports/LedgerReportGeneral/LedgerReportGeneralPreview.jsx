@@ -169,7 +169,11 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         formData,
         selectedAccountMapping.get(selectedAccountType)?.reqModel
       );
-      filterPageWith(modelMappedData);
+
+      filterPageWith({
+        ...modelMappedData,
+        referenceCode: modelMappedData?.referenceCode?.toString()
+      });
     }
   }, [queryParams]);
 
