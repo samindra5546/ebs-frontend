@@ -27,6 +27,27 @@ import {
 } from 'react-icons/bs';
 import TableLoaderSkeleton from './TableLoaderSkeleton';
 
+//------------------ @to-do ------------------
+/**
+ *
+ * 1. renderSubComponent injecting child component from outside
+ * 2. row and column virtualization
+ * 3. Pagination
+ * 4. rows per page
+ * 5. fixed / sticky header and footer rendering for subtotal and grand total
+ * 6. column sticky for action button support
+ * 7. multi row selection
+ * 8. drill down return reference with row high-light
+ *
+ *
+ * ----> remove the following before merging for use <----
+ * 1.defaultData | defaultColumns | expandableColumns_backup | treeMultiLevelColumn |
+ *   flatColumns && other codes from TransactionReports.jsx
+ * 2.file ./sampleData
+ * 3.component ./MyTable
+ *
+ */
+
 const DataTable = ({
   data = [],
   columns = [],
@@ -297,48 +318,6 @@ const DataTable = ({
     );
   };
 
-  // const fnSelectedRowStyle = ({ cellValue }) => {
-  //   const DEFAULT_BG = { background: 'none', color: 'black' };
-  //   const SELECTED_BG = {
-  //     background: 'rgba(244, 244, 20, 0.4)',
-  //     color: 'black'
-  //   };
-
-  //   const filteredColumnsArray = table
-  //     .getFilteredRowModel()
-  //     ?.rows?.map((row) => row.original);
-  //   console.log(filteredColumnsArray);
-
-  //   // const filteredColumnsArray = columnFilters?.map((item) => item.value);
-
-  //   let formattedCellValue = '';
-
-  //   if (cellValue || cellValue === false) {
-  //     formattedCellValue = cellValue.toString().toLowerCase();
-  //   }
-
-  //   // set background colors on filtered values
-  //   if (formattedCellValue?.length !== 0) {
-  //     if (globalFilter) {
-  //       if (formattedCellValue?.includes(globalFilter)) {
-  //         return SELECTED_BG;
-  //       } else {
-  //         return DEFAULT_BG;
-  //       }
-  //     } else if (filteredColumnsArray?.length > 0) {
-  //       for (let i = 0; i <= filteredColumnsArray?.length; i++) {
-  //         if (formattedCellValue?.includes(filteredColumnsArray[i])) {
-  //           return SELECTED_BG;
-  //         }
-  //       }
-  //     } else {
-  //       return DEFAULT_BG;
-  //     }
-  //   } else {
-  //     return DEFAULT_BG;
-  //   }
-  // };
-
   const fnSelectedRowStyle = ({ cellValue }) => {
     const DEFAULT_BG = { background: 'none', color: 'black' };
     const SELECTED_BG = {
@@ -373,7 +352,6 @@ const DataTable = ({
   return (
     <div>
       <div className="d-flex w-25 mb-1 gap-2">
-        {/*  ************* column visibility ************* */}
         {isColVisibility && (
           <div
             ref={toggleWrapperRef}
@@ -414,7 +392,6 @@ const DataTable = ({
             </div>
           </div>
         )}
-        {/*  ************* column visibility ************* */}
 
         <>
           {isColFilter ? (
@@ -472,27 +449,10 @@ const DataTable = ({
                       width: header.getSize(),
                       minWidth: header.column.columnDef.minSize ?? 40
                     }}
-                    className="table-cell-wrap"
-                    // {...{
-                    //   key: header.id,
-                    //   colSpan: header.colSpan,
-                    //   style: {
-                    //     width: header.getSize(),
-                    //   },
-                    // }}
-                  >
+                    className="table-cell-wrap">
                     {header.isPlaceholder ? null : (
-                      // flexRender(
-                      //     header.column.columnDef.header,
-                      //     header.getContext()
-                      //   )
                       <>
                         <div
-                          // className={
-                          //   header.column.getCanSort()
-                          //     ? 'cursor-pointer select-none'
-                          //     : ''
-                          // }
                           onClick={header.column.getToggleSortingHandler()}
                           title={
                             header.column.getCanSort()
@@ -532,19 +492,6 @@ const DataTable = ({
                         className: `resizer ${
                           table.options.columnResizeDirection
                         } ${header.column.getIsResizing() ? 'isResizing' : ''}`
-                        //   style: {
-                        //     transform:
-                        //       columnResizeMode === "onEnd" &&
-                        //       header.column.getIsResizing()
-                        //         ? `translateX(${
-                        //             (table.options.columnResizeDirection === "rtl"
-                        //               ? -1
-                        //               : 1) *
-                        //             (table.getState().columnSizingInfo
-                        //               .deltaOffset ?? 0)
-                        //           }px)`
-                        //         : "",
-                        //   },
                       }}
                     />
                   </th>
@@ -572,19 +519,7 @@ const DataTable = ({
                             minWidth: cell.column.columnDef.minSize ?? 40,
                             textAlign:
                               cell.column.columnDef.meta?.align ?? 'left' // render value based on meta alignment
-                          }}
-                          // {...{
-                          //   key: cell.id,
-                          //   style: {
-                          //     width: cell.column.getSize(),
-                          //   },
-                          // }}
-                        >
-                          {/* {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )} */}
-
+                          }}>
                           <span
                             className={`d-inline-block`}
                             style={fnSelectedRowStyle({

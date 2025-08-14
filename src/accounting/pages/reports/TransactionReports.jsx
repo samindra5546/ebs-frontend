@@ -643,8 +643,8 @@ const TransactionReports = () => {
                       }}>
                       <DataTable
                         data={TreeData}
-                        columns={flatColumns}
-                        // columns={treeMultiLevelColumn}
+                        // columns={flatColumns}
+                        columns={treeMultiLevelColumn}
                         isTree={true}
                         childrenKey={'chartOfAccountTrees'}
                       />
@@ -962,12 +962,16 @@ const treeMultiLevelColumn = [
       {
         id: 'sl',
         header: 'SL',
-        size: 50
+        size: 50,
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
       },
       {
         accessorKey: 'accountNo',
         header: 'Acc No',
-        footer: (props) => props.column.id
+        footer: (props) => props.column.id,
+        filterFn: 'customFilter'
       },
       {
         accessorFn: (row) => row.accName,
@@ -975,7 +979,8 @@ const treeMultiLevelColumn = [
         cell: (info) => info.getValue(),
         header: () => <span>Account Name</span>,
         footer: (props) => props.column.id,
-        size: 300
+        size: 300,
+        filterFn: 'customFilter'
       },
       {
         header: 'More Info',
@@ -984,19 +989,26 @@ const treeMultiLevelColumn = [
             accessorKey: 'isParent',
             header: () => <span>Parent</span>,
             size: 70,
-            footer: (props) => props.column.id
+            footer: (props) => props.column.id,
+            enableSorting: false,
+            enableGlobalFilter: false,
+            enableColumnFilter: false
           },
           {
             accessorKey: 'currentBalance',
             header: 'Balance',
             meta: { align: 'right' },
-            footer: (props) => props.column.id
+            footer: (props) => props.column.id,
+            filterFn: 'customFilter'
           },
           {
             accessorKey: 'currencyCode',
             header: 'Currency',
             size: 90,
-            footer: (props) => props.column.id
+            footer: (props) => props.column.id,
+            enableSorting: false,
+            enableGlobalFilter: true,
+            enableColumnFilter: false
           }
         ]
       }
@@ -1010,7 +1022,10 @@ const treeMultiLevelColumn = [
         accessorKey: 'accTypeName',
         header: () => 'Type',
         meta: { align: 'center' },
-        footer: (props) => props.column.id
+        footer: (props) => props.column.id,
+        enableSorting: true,
+        enableGlobalFilter: true,
+        enableColumnFilter: false
       }
     ]
   }
