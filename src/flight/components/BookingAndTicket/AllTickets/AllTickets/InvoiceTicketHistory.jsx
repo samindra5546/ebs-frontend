@@ -12,7 +12,7 @@ const InvoiceTicketHistory = ({ bookingId = '', invoiceTicketData = {} }) => {
       defaultActiveKey={1}
       id="uncontrolled-tab-example"
       className="mb-3 custom-tab">
-      {orderedTicketHistory.length > 1 && (
+      {orderedTicketHistory?.length > 1 && (
         <Tab title={'Ticket History'} eventKey={0}>
           <TicketHistoryTreeView
             bookingTree={invoiceTicketData?.bookingHistoryTree}
