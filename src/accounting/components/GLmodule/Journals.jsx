@@ -97,6 +97,7 @@ const Journals = ({
     drAmount: '',
     crAmount: '',
     accParticular: '',
+    scbId: '',
 
     currentBalance: '',
     remainingCrAmount: 0,
@@ -111,6 +112,7 @@ const Journals = ({
     customerName: '',
     customerId: '',
     isReconGL: false,
+    reconGlFor: '',
 
     supplierCode: '',
     supplierName: '',
@@ -174,7 +176,7 @@ const Journals = ({
     getValues,
     clearErrors,
     formState: { errors, isDirty, dirtyFields },
-    trigger
+    trigger,
   } = useForm({
     resolver: yupResolver(
       yup
@@ -258,11 +260,12 @@ const Journals = ({
                 then: (schema) => schema.required('Required Field'),
                 otherwise: (schema) => schema.notRequired()
               }),
-              reconGlId: yup.string().when('isReconGL', {
-                is: true,
+              scbId: yup.string().when('isReconGL', {
+                is: (isReconGL) => Boolean(isReconGL),
                 then: (schema) => schema.required('Required field'),
                 otherwise: (schema) => schema.notRequired()
               }),
+              
               // Keep fields nullable for test
               drAmount: yup.string().nullable(),
               crAmount: yup.string().nullable()
@@ -308,7 +311,7 @@ const Journals = ({
                 item?.chartOfAccountNo ||
                 item?.customerCode ||
                 item?.supplierCode ||
-                item?.bankAccountNo,
+                item?.bankAccountNo || item?.reconGlNo,
               accName:
                 item?.chartofAccountName ||
                 item?.customerName ||
@@ -317,6 +320,7 @@ const Journals = ({
 
               type: item?.postingKeyType || '',
               reconGlId: item?.reconGlId || '',
+              scbId: item?.customerId|| item.supplierId || item.bankAccountId,
               isReconGl: !!(item?.reconGlId && item?.reconGlName),
               // isSPGL: false,
 
@@ -677,72 +681,38 @@ const Journals = ({
   };
 
   const prepareData = (formData) => {
-    let data = formData;
-    // here intentionally sending validationID for validation of account number and account name
+    const data = formData;
+      console.log(data);
     const detailsArr = data?.transactionDetailsGlobals?.map((row) => {
-      if (row?.type === postingKeyCategoryTypes.Vendor) {
-        return {
-          ...row,
-          supplierCode: row?.accountNo,
-          supplierName: row?.accName,
-          supplierId: row?.chartofAccountId,
-
-          validationID: row?.chartofAccountId,
-
-          accountNo: null,
-          accName: null,
-          chartofAccountId: null,
-
-          postingKeyId: parseInt(row?.postingKeyId),
-          reconGlId: parseInt(row?.reconGlId),
-          postingKeyTypeId: row?.type
+      if (row?.isReconGL) {
+        const scbID = row.scbId;
+        const updatedRow = { ...row, chartofAccountId: null};
+  
+        // directly use row.reconGLFor string
+        const fieldMap = {
+          Vendor: 'supplierId',
+          Customer: 'customerId',
+          Bank: 'bankAccountId',
         };
-      } else if (row?.type === postingKeyCategoryTypes.Customer) {
-        return {
-          ...row,
-          customerNumber: row?.accountNo,
-          customerName: row?.accName,
-          customerId: row?.chartofAccountId,
-
-          validationID: row?.chartofAccountId,
-
-          accountNo: null,
-          accName: null,
-          chartofAccountId: null,
-
-          postingKeyId: parseInt(row?.postingKeyId),
-          reconGlId: parseInt(row?.reconGlId),
-          postingKeyTypeId: row?.type
-        };
-      } else if (row?.type === postingKeyCategoryTypes.Bank) {
-        return {
-          ...row,
-          bankAccountCode: row?.accountNo,
-          bankAccountName: row?.accName,
-          bankAccountId: row?.chartofAccountId,
-
-          validationID: row?.chartofAccountId,
-
-          accountNo: null,
-          accName: null,
-          chartofAccountId: null,
-
-          postingKeyId: parseInt(row?.postingKeyId),
-          reconGlId: null,
-          postingKeyTypeId: row?.type
-        };
-      } else
-        return {
-          ...row,
-          validationID: row?.chartofAccountId,
-          postingKeyId: parseInt(row?.postingKeyId),
-          reconGlId: parseInt(row?.reconGlId),
-          postingKeyTypeId: row?.type
-        };
+  
+        const targetField = fieldMap[row.reconGlFor];
+        if (targetField) {
+          updatedRow[targetField] = scbID;
+        }
+  
+        return updatedRow;
+      }
+  
+      return {
+        ...row,
+        reconGlId: null,
+      };
     });
-
+  
     return { ...data, accountingTemplateDetails: detailsArr };
   };
+  
+  
 
   function checkCrDrAmount({ drAmount, crAmount }) {
     const _drAmount = parseFloat(drAmount);
@@ -921,9 +891,9 @@ const Journals = ({
   };
 
   const submitJournal = (data) => {
-    console.log("data-->", data);
+    
     function submitHandler(data) {
-      console.log("data-->",data);
+      
       if (!checkAccountNames(data)) return;
 
       const total = totalDrCrAmount();
@@ -950,29 +920,15 @@ const Journals = ({
         paymentMode: data?.paymentMode,
         referenceCode: data?.referenceCode,
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
-          (details) => ({
+          (details) => {
+            
+            console.log("details,", details);
+            return {
             serialNo: details?.serialNo,
-            postingKeyId: parseInt(details?.postingKeyId),
-            chartofAccountId: setActualId({
-              postKeyId: details?.type,
-              checkVal: postingKeyCategoryTypes?.GL,
-              actualId: details?.chartofAccountId
-            }),
-            customerId: setActualId({
-              postKeyId: details?.type,
-              checkVal: postingKeyCategoryTypes?.Customer,
-              actualId: details?.chartofAccountId
-            }),
-            supplierId: setActualId({
-              postKeyId: details?.type,
-              checkVal: postingKeyCategoryTypes?.Vendor,
-              actualId: details?.chartofAccountId
-            }),
-            bankAccountId: setActualId({
-              postKeyId: details?.type,
-              checkVal: postingKeyCategoryTypes?.Bank,
-              actualId: details?.chartofAccountId
-            }),
+            chartofAccountId: !details.isReconGL?details.chartofAccountId: null,
+            customerId: details.reconGlFor=== "Customer"? details.scbId: null,
+            supplierId: details.reconGlFor=== "Vendor"? details.scbId: null,
+            bankAccountId: details.reconGlFor==="Bank"? details.scbId:null,
             // reconGlId: null,
             reconGlId:
               details?.reconGlId &&
@@ -987,7 +943,7 @@ const Journals = ({
             }),
             accountParticular: details?.accParticular,
             conversionRate: 0
-          })
+          }}
         ),
         bankCheque: isBankPath
           ? {
@@ -1391,6 +1347,8 @@ const Journals = ({
       setValue(`${index}.currentBalance`, '', { shouldDirty: true });
       setValue(`${index}.currentAccTypeId`, '', { shouldDirty: true });
       setValue(`${index}.isReconGL`, false, { shouldDirty: true });
+      setValue(`${index}.reconGlFor`,'', {shouldDirty: true});
+      setValue(`${index}.scbId`,null, {shouldDirty: true})
       return;
     }
 
@@ -1399,9 +1357,12 @@ const Journals = ({
     setValue(`${index}.chartofAccountId`, obj?.id || '', { shouldDirty: true });
     setValue(`${index}.currentBalance`, obj?.currentBalance || '', { shouldDirty: true });
     setValue(`${index}.currentAccTypeId`, obj?.accTypeId || '', { shouldDirty: true });
-
+    console.log("obj", obj, index);
     if (obj.isReconGL) {
+
+      setValue(`${index}.reconGlId`, obj?.id || '', { shouldDirty: true });
       setValue(`${index}.isReconGL`, true, { shouldDirty: true });
+      setValue(`${index}.reconGlFor`, obj?.reconGLFor, {shouldDirty: true});
       let url = null;
       if (obj.reconGLType === reconGlTypes.Vendor) {
         url = `${API.SUPPLIER_DD}?reconGlId=${obj.id}&hasReconGL=false&active=true`;
@@ -1796,23 +1757,28 @@ const Journals = ({
       const transformAccountingTemplateDetails =
         savedTemplateData?.accountingTemplateDetails?.map((item, index) => {
           let accountNo, accName, chartofAccountId;
-
+             if(item.reconGlName && item.reconGlNo) {
+              accountNo = item.reconGlNo;
+              accName = item.reconGlName;
+              chartofAccountId = item.reconGlId;
+             } 
           // Conditional assignment based on postingKeyType
-          if (item?.postingKeyType === postingKeyCategoryTypes.Vendor) {
-            accountNo = item?.supplierCode;
-            accName = item?.supplierName;
-            chartofAccountId = item?.supplierId;
-          } else if (
-            item?.postingKeyType === postingKeyCategoryTypes.Customer
-          ) {
-            accountNo = item?.customerNumber;
-            accName = item?.customerName;
-            chartofAccountId = item?.customerId;
-          } else if (item?.postingKeyType === postingKeyCategoryTypes.Bank) {
-            accountNo = item?.bankAccountCode;
-            accName = item?.bankAccountName;
-            chartofAccountId = item?.bankAccountId;
-          } else {
+          // if (item?.postingKeyType === postingKeyCategoryTypes.Vendor) {
+          //   accountNo = item?.supplierCode;
+          //   accName = item?.supplierName;
+          //   chartofAccountId = item?.supplierId;
+          // } else if (
+          //   item?.postingKeyType === postingKeyCategoryTypes.Customer
+          // ) {
+          //   accountNo = item?.customerNumber;
+          //   accName = item?.customerName;
+          //   chartofAccountId = item?.customerId;
+          // } else if (item?.postingKeyType === postingKeyCategoryTypes.Bank) {
+          //   accountNo = item?.bankAccountCode;
+          //   accName = item?.bankAccountName;
+          //   chartofAccountId = item?.bankAccountId;
+          // } 
+          else {
             // Default values for other types
             accountNo = item?.accountNo;
             accName = item?.accName;
@@ -1925,7 +1891,9 @@ const Journals = ({
     usePut(API.UpdateAccountingTemplate, onTemplateAddSuccess);
 
   const handleTemplateValidation = async () => {
+    console.log("debug", getValues(`transactionDetailsGlobals.1.isReconGL`));
     const isValid = await trigger();
+    console.log("isValid", isValid, errors);
     if (!isValid) return;
     setSaveTempModal(true);
   };
@@ -2006,7 +1974,6 @@ const Journals = ({
               : null
       })
     );
-
     const formData = {
       templateName,
       genParticular,
@@ -2014,13 +1981,17 @@ const Journals = ({
       currencyInformationId: 1,
       accountingTemplateDetails: detailsArr
     };
-
     saveTemplate(formData);
   };
 
-  const handleTemplateUpdate = async () => {
+  const handleUpdateTemplate = async () => {
     const isValid = await trigger();
     if (!isValid) return;
+    setSaveTempModal(true);
+  };
+
+
+  const handleTemplateUpdate = async ()=> {
 
     let toSubmit = prepareData(getValues());
     toSubmit = {
@@ -2107,7 +2078,7 @@ const Journals = ({
     };
 
     updateTemplate(formData);
-  };
+  }
 
   const handleChequeBox = (ev) => {
     // if (!!ev?.target?.checked) {
@@ -2478,7 +2449,7 @@ const Journals = ({
                               <CommonInputFields
                                 control={control}
                                 type={'searchableDropdown'}
-                                name={`transactionDetailsGlobals.${index}.reconGlId`}
+                                name={`transactionDetailsGlobals.${index}.scbId`}
                                 errors={errors}
                                 placeholder={'Any'}
                                 showToolTip
@@ -3012,7 +2983,7 @@ const Journals = ({
             <button
               type="button"
               className="btn btn-secondary mt-2"
-              onClick={handleTemplateUpdate}
+              onClick={handleUpdateTemplate}
               disabled={
                 templateUpdateInProgress ||
                 journalSubmitLoading ||
@@ -3039,7 +3010,7 @@ const Journals = ({
             </button>
           )}
 
-          <button
+          {<button
             type="reset"
             className="btn btn-danger mt-2"
             onClick={resetForm}
@@ -3052,7 +3023,7 @@ const Journals = ({
               !isDirty
             }>
             {hasInvoiceId ? 'Reset' : 'Clear'}
-          </button>
+          </button>}
 
           <Button
             type="submit"
@@ -3097,6 +3068,7 @@ const Journals = ({
             id="val-templateName"
             name="val-templateName"
             placeholder="Enter Template Name"
+            value= {tempName}
             onChange={(e) => setTempName(e.target.value)}
           />
         </div>
@@ -3105,7 +3077,7 @@ const Journals = ({
             type="button"
             className="btn btn-danger mt-2"
             onClick={() => {
-              setTempName('');
+              if(!watch(`templateId`))setTempName('');
               setSaveTempModal(false);
             }}
             disabled={templateLoading}>
@@ -3116,7 +3088,7 @@ const Journals = ({
             type="button"
             variant="primary"
             className="mt-2"
-            onClick={handleTemplateAdd}
+            onClick={()=> {watch('templateId')? handleTemplateUpdate():handleTemplateAdd()}}
             disabled={templateLoading}>
             Save
           </Button>

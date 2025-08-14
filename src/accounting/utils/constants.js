@@ -8,7 +8,8 @@ export const postingKeyTypes = {
 
 export const reconGlTypes = {
   Vendor: 1,
-  Customer: 2
+  Customer: 2,
+  Bank: 3
 }
 
 export const ParticularType = {
