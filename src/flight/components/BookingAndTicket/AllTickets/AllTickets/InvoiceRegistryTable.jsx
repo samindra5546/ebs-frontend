@@ -25,9 +25,8 @@ import EditCustomInvoice from './AllTicketInvoice/EditCustomInvoice';
 import EditReIssuedInvoice from './AllTicketInvoice/EditReIssuedInvoice';
 import EditRefundedInvoice from './AllTicketInvoice/EditRefundedInvoice';
 import AttachmentModal from './Popups/AttcahmentModal';
-import DownloadInvoice from './Popups/DownloadInvoice';
+import BookingIssueETicketReport from './Popups/BookingIssueETicketReport';
 import InvoicePreview from './Popups/InvoicePreview';
-import SendInvoiceEmail from './Popups/SendInvoiceEmail';
 
 const TicketVoidStatus = 8;
 const TicketRefundedStatus = 10;
@@ -99,14 +98,13 @@ const InvoiceRegistryTable = ({
   ticketBookingId = null
 }) => {
   const [invoiceForPreviewId, setInvoiceForPreviewId] = useState(null);
-  const [invoiceForDownloadId, setInvoiceForDownloadId] = useState(null);
-  const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
   const [invoiceTypeId, setInvoiceTypeId] = useState(null);
   const [invoiceId, setInvoiceId] = useState(null);
   const { bookingId = '', parentMenu = '' } = useParams();
   const { pathname } = useLocation();
   const [attcahmentModalShow, setAttachmentModalShow] = useState(false);
   const [attachmentUrl, setAttachmentUrl] = useState('');
+  const [previewType, setPreviewType] = useState('');
   const onHide = () => setAttachmentModalShow(false);
   const navigate = useNavigate();
 
@@ -370,8 +368,9 @@ const InvoiceRegistryTable = ({
               className="btn p-0"
               title="Print Invoice"
               onClick={() => {
-                setInvoiceForDownloadId(row?.id);
+                setPreviewType('invoice');
                 setInvoiceTypeId(row?.invoiceTypeId);
+                setInvoiceId(row?.id);
               }}>
               <AiFillPrinter className="cusotom-icon" />
             </button>
@@ -383,8 +382,9 @@ const InvoiceRegistryTable = ({
               className="btn p-0"
               title="Mail Invoice"
               onClick={() => {
-                setInvoiceForEmailId(row?.id);
+                setPreviewType('mail');
                 setInvoiceTypeId(row?.invoiceTypeId);
+                setInvoiceId(row?.id);
               }}>
               <AiFillMail className="cusotom-icon" />
             </button>
@@ -453,30 +453,9 @@ const InvoiceRegistryTable = ({
         />
       )}
 
-      {/* Download Invoice Confirm Modal */}
-      {!!invoiceForDownloadId && (
-        <DownloadInvoice
-          open={!!invoiceForDownloadId}
-          handleClose={() => setInvoiceForDownloadId(null)}
-          bookingInvoiceId={invoiceForDownloadId}
-          invoiceTypeId={invoiceTypeId}
-          ticketBookingId={ticketBookingId}
-        />
-      )}
-      {/* Email Invoice Confirm Modal */}
-      {!!invoiceForEmailId && (
-        <SendInvoiceEmail
-          open={!!invoiceForEmailId}
-          handleClose={() => setInvoiceForEmailId(null)}
-          bookingInvoiceId={invoiceForEmailId}
-          ticketBookingId={ticketBookingId}
-          invoiceTypeId={invoiceTypeId}
-        />
-      )}
-
       {/* invoice Edit */}
       {/* re-issued invoice */}
-      {!!invoiceId && invoiceTypeId === InvoiceType.Reissue && (
+      {!!invoiceId && invoiceTypeId === InvoiceType.Reissue && !previewType && (
         <EditReIssuedInvoice
           open={!!invoiceId}
           modalClose={() => {
@@ -489,7 +468,7 @@ const InvoiceRegistryTable = ({
         />
       )}
       {/* re-fund invoice */}
-      {!!invoiceId && invoiceTypeId === InvoiceType.Refund && (
+      {!!invoiceId && invoiceTypeId === InvoiceType.Refund && !previewType && (
         <EditRefundedInvoice
           open={!!invoiceId}
           modalClose={() => {
@@ -501,6 +480,18 @@ const InvoiceRegistryTable = ({
           refetchAllInvoices={refetchAllInvoices}
         />
       )}
+
+      {!!previewType && (
+        <BookingIssueETicketReport
+          open={!!previewType}
+          handleClose={() => setPreviewType('')}
+          bookingId={ticketBookingId || bookingId}
+          previewType={previewType}
+          invoiceId={invoiceId}
+          invoiceTypeId={invoiceTypeId}
+        />
+      )}
+
       {/* custom invoice */}
       {!!invoiceId && invoiceTypeId === InvoiceType.Custom && (
         <EditCustomInvoice

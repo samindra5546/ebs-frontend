@@ -13,10 +13,7 @@ const TicketRefundedStatus = 10;
 
 const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
 
-const InvoiceRegistryActions = ({
-  bookingStatuses = {},
-  refetchTicketReportInfo
-}) => {
+const InvoiceRegistryActions = ({ bookingStatuses = {} }) => {
   const navigate = useNavigate();
   const [eTicketEditModal, setETicketEditModal] = useState(false);
   const [eTicketLogModal, setETicketLogModal] = useState(false);
@@ -24,9 +21,12 @@ const InvoiceRegistryActions = ({
 
   const [previewType, setPreviewType] = useState('');
 
-  const { mutateAsync: ticketApproveMutationAsync } = useFlightUpdate({
+  const { mutate: ticketApproveMutation } = useFlightUpdate({
     endpoint: `/api/TicketModeration/TicketStatusUpdateForApprove/${bookingId}`,
-    idempotencyKey: bookingId
+    idempotencyKey: bookingId,
+    onSuccess: () => {
+      navigate(-1);
+    }
   });
 
   const { mutate: ticketMutationEscalate } = useFlightUpdate({
@@ -46,10 +46,7 @@ const InvoiceRegistryActions = ({
     });
 
     if (isConfirmed) {
-      await ticketApproveMutationAsync({ id: bookingId });
-      await refetchTicketReportInfo();
-
-      navigate(-1);
+      ticketApproveMutation({ id: bookingId });
     }
   };
 

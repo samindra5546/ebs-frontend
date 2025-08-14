@@ -1,6 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { toFormData } from 'multipart-object';
+import { Fragment } from 'react';
 import { Modal, Nav, Tab } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -9,23 +10,47 @@ import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 import TicketPreviewBase64PDF from '../../../Shared/InvoiceTemplates/TicketPreviewBase64PDF';
 import EmailConfigurations from './EmailConfigurations';
 
+const getApiEndpointByType = (type, bookingInvoiceId, bookingId) => {
+  switch (type) {
+    case 1:
+      return `/api/CustomerReport/GetBookingIssueInfo?BookingId=${bookingId}`;
+
+    case 2:
+      return `/api/CustomerReport/GetBookingReIssueInfo?BookingId=${bookingId}&InvoiceId=${bookingInvoiceId}`;
+
+    case 3:
+      return `/api/CustomerReport/GetBookingRefundInfo?BookingId=${bookingId}&InvoiceId=${bookingInvoiceId}`;
+
+    case 4:
+      return `/api/AllTicket/GetCustomInvoiceInfoForReport/${bookingInvoiceId}`;
+
+    case 5:
+      return `/api/CustomerReport/GetBookingPaymentReversalInfo?BookingId=${bookingId}&InvoiceId=${bookingInvoiceId}`;
+
+    default:
+      return '';
+  }
+};
+
 const BookingIssueETicketReport = ({
   open,
   handleClose,
   previewType,
-  bookingId
+  bookingId,
+  invoiceId,
+  invoiceTypeId
 }) => {
   const {
     data: { data: eTicketData = {} } = {},
     isLoading: eTicketDataLoading
-  } = useQuery([`/api/CustomerReport/GetETicketInfo?BookingId=${bookingId}`]);
+  } = useQuery([`/api/CustomerReport/GetETicketInfo?BookingId=${bookingId}`], {
+    enabled: !invoiceId
+  });
 
   const {
     data: { data: invoiceData = {} } = {},
     isLoading: invoiceDataLoading
-  } = useQuery([
-    `/api/CustomerReport/GetBookingIssueInfo?BookingId=${bookingId}`
-  ]);
+  } = useQuery([getApiEndpointByType(invoiceTypeId, invoiceId, bookingId)]);
 
   // validation schema
   const validationSchema = yup
@@ -67,13 +92,14 @@ const BookingIssueETicketReport = ({
     }
   });
 
-  const { mutate: emailEticketMutation } = useFlightCreate({
-    endpoint: '/api/Email/SendEmail',
-    isMultiPart: true,
-    onSuccess: () => {
-      handleClose();
-    }
-  });
+  const { mutate: emailEticketMutation, isLoading: isMailSending } =
+    useFlightCreate({
+      endpoint: '/api/Email/SendEmail',
+      isMultiPart: true,
+      onSuccess: () => {
+        handleClose();
+      }
+    });
 
   const handleEmailSend = (data) => {
     const payload = {};
@@ -81,12 +107,18 @@ const BookingIssueETicketReport = ({
     payload['body'] = emailConfigs?.htmlBody;
     payload['to'] = emailConfigs?.to;
     payload['cc'] = emailConfigs?.cc;
-    payload['base64Data'] = eTicketData.reportFileBase64;
-    payload['base64FileName'] = eTicketData.reportFileName;
 
-    if (data.includeInvoice) {
-      payload['additionalBase64Data'] = invoiceData.reportFileBase64;
-      payload['additionalbase64FileName'] = eTicketData.reportFileName;
+    if (!invoiceId) {
+      payload['base64Data'] = eTicketData.reportFileBase64;
+      payload['base64FileName'] = eTicketData.reportFileName;
+
+      if (data.includeInvoice) {
+        payload['additionalBase64Data'] = invoiceData.reportFileBase64;
+        payload['additionalbase64FileName'] = invoiceData.reportFileName;
+      }
+    } else {
+      payload['base64Data'] = invoiceData.reportFileBase64;
+      payload['base64FileName'] = invoiceData.reportFileName;
     }
 
     emailEticketMutation(
@@ -108,12 +140,14 @@ const BookingIssueETicketReport = ({
       <Modal.Body className="m-0 p-0 custom-tab-1 modal-ticket-container-body">
         <Tab.Container defaultActiveKey={previewType}>
           <Nav as="ul" className="nav-tabs">
-            <Nav.Item as="li">
-              <Nav.Link eventKey={'ticket'}>
-                <i className="material-icons">airplane_ticket</i>
-                E-Ticket Preview
-              </Nav.Link>
-            </Nav.Item>
+            {!invoiceId && (
+              <Nav.Item as="li">
+                <Nav.Link eventKey={'ticket'}>
+                  <i className="material-icons">airplane_ticket</i>
+                  E-Ticket Preview
+                </Nav.Link>
+              </Nav.Item>
+            )}
             <Nav.Item as="li">
               <Nav.Link eventKey={'invoice'}>
                 <i className="material-icons">confirmation_number</i>Invoice
@@ -128,12 +162,16 @@ const BookingIssueETicketReport = ({
           </Nav>
           <Tab.Content>
             <Tab.Pane eventKey={'ticket'}>
-              {eTicketDataLoading ? (
-                <CustomLoading />
-              ) : (
-                <TicketPreviewBase64PDF
-                  reportFileBase64={eTicketData?.reportFileBase64}
-                />
+              {!invoiceId && (
+                <Fragment>
+                  {eTicketDataLoading ? (
+                    <CustomLoading />
+                  ) : (
+                    <TicketPreviewBase64PDF
+                      reportFileBase64={eTicketData?.reportFileBase64}
+                    />
+                  )}
+                </Fragment>
               )}
             </Tab.Pane>
             <Tab.Pane eventKey={'invoice'}>
@@ -146,7 +184,7 @@ const BookingIssueETicketReport = ({
               )}
             </Tab.Pane>
             <Tab.Pane eventKey={'mail'}>
-              {eTicketDataLoading ||
+              {(!invoiceId && eTicketDataLoading) ||
               invoiceDataLoading ||
               emailConfigsLoading ? (
                 <CustomLoading />
@@ -159,7 +197,8 @@ const BookingIssueETicketReport = ({
                       <EmailConfigurations
                         reset={reset}
                         control={control}
-                        // isLoading={isMailSending}
+                        isLoading={isMailSending}
+                        invoiceId={invoiceId}
                       />
                     </form>
                   ) : (
