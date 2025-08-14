@@ -94,12 +94,13 @@ const InvoiceRegistryTable = ({
   bookingStatuses = {},
   allInvoicesLoading = false,
   allInvoices = [],
-  refetchAllInvoices,
-  ticketBookingId = null
+  refetchAllInvoices
+  // ticketBookingId = null
 }) => {
   const [invoiceForPreviewId, setInvoiceForPreviewId] = useState(null);
   const [invoiceTypeId, setInvoiceTypeId] = useState(null);
   const [invoiceId, setInvoiceId] = useState(null);
+  const [invoiceBookingId, setInvoiceBookingId] = useState(null);
   const { bookingId = '', parentMenu = '' } = useParams();
   const { pathname } = useLocation();
   const [attcahmentModalShow, setAttachmentModalShow] = useState(false);
@@ -369,8 +370,9 @@ const InvoiceRegistryTable = ({
               title="Print Invoice"
               onClick={() => {
                 setPreviewType('invoice');
-                setInvoiceTypeId(row?.invoiceTypeId);
                 setInvoiceId(row?.id);
+                setInvoiceTypeId(row?.invoiceTypeId);
+                setInvoiceBookingId(row?.bookingId);
               }}>
               <AiFillPrinter className="cusotom-icon" />
             </button>
@@ -447,7 +449,12 @@ const InvoiceRegistryTable = ({
       {!!invoiceForPreviewId && (
         <InvoicePreview
           open={!!invoiceForPreviewId}
-          handleClose={() => setInvoiceForPreviewId(null)}
+          handleClose={() => {
+            setInvoiceForPreviewId(null);
+            setInvoiceId(null);
+            setInvoiceTypeId(null);
+            setInvoiceBookingId(null);
+          }}
           bookingInvoiceId={invoiceForPreviewId}
           invoiceTypeId={invoiceTypeId}
         />
@@ -461,6 +468,7 @@ const InvoiceRegistryTable = ({
           modalClose={() => {
             setInvoiceId(null);
             setInvoiceTypeId(null);
+            setInvoiceBookingId(null);
           }}
           bookingInvoiceId={invoiceId}
           setInvoiceId={setInvoiceId}
@@ -474,6 +482,7 @@ const InvoiceRegistryTable = ({
           modalClose={() => {
             setInvoiceId(null);
             setInvoiceTypeId(null);
+            setInvoiceBookingId(null);
           }}
           bookingInvoiceId={invoiceId}
           setInvoiceId={setInvoiceId}
@@ -484,8 +493,13 @@ const InvoiceRegistryTable = ({
       {!!previewType && (
         <BookingIssueETicketReport
           open={!!previewType}
-          handleClose={() => setPreviewType('')}
-          bookingId={ticketBookingId || bookingId}
+          handleClose={() => {
+            setPreviewType('');
+            setInvoiceId(null);
+            setInvoiceTypeId(null);
+            setInvoiceBookingId(null);
+          }}
+          bookingId={invoiceBookingId || bookingId}
           previewType={previewType}
           invoiceId={invoiceId}
           invoiceTypeId={invoiceTypeId}
@@ -499,6 +513,7 @@ const InvoiceRegistryTable = ({
           modalClose={() => {
             setInvoiceId(null);
             setInvoiceTypeId(null);
+            setInvoiceBookingId(null);
           }}
           bookingInvoiceId={invoiceId}
           setInvoiceId={setInvoiceId}
