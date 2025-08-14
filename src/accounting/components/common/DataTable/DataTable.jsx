@@ -133,6 +133,24 @@ const DataTable = ({
   const [globalFilter, setGlobalFilter] = useState('');
   const [isColFilter, setIsColFilter] = useState(false);
 
+  const treeIncludesString = (row, columnId, filterValue) => {
+    const value = row.getValue(columnId);
+
+    // Match at current row level
+    if (value?.toString().toLowerCase().includes(filterValue.toLowerCase())) {
+      return true;
+    }
+
+    // Check children recursively
+    if (row.subRows?.length) {
+      return row.subRows.some((child) =>
+        treeIncludesString(child, columnId, filterValue)
+      );
+    }
+
+    return false;
+  };
+
   const table = useReactTable({
     data: dataList,
     columns: columnsList,
@@ -163,7 +181,9 @@ const DataTable = ({
       return searchValueExists(row?.original, filterValue);
     },
     // filterFns: 'includesString',
-
+    filterFns: {
+      customFilter: treeIncludesString
+    },
     enableGlobalFilter: !isColFilter,
     enableColumnFilters: isColFilter,
     columnResizeMode: 'onChange',

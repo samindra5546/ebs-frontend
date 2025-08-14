@@ -1029,8 +1029,8 @@ const flatColumns = [
     accessorKey: 'accountNo',
     header: 'Acc No',
     footer: (props) => props.column.id,
-    filterFn: 'includesString'
-    // filterFn: 'customFilter'
+    // filterFn: 'includesString'
+    filterFn: 'customFilter'
   },
   {
     accessorFn: (row) => row.accName,
@@ -1039,7 +1039,8 @@ const flatColumns = [
     header: () => <span>Account Name</span>,
     footer: (props) => props.column.id,
     size: 300,
-    filterFn: 'includesString'
+    // filterFn: 'includesString'
+    filterFn: 'customFilter'
   },
   {
     accessorKey: 'isParent',
@@ -1055,23 +1056,24 @@ const flatColumns = [
     header: 'Balance',
     meta: { align: 'right' },
     footer: (props) => props.column.id,
-    enableGlobalFilter: false,
-    enableColumnFilter: false
+    filterFn: 'customFilter'
+    // enableGlobalFilter: false,
+    // enableColumnFilter: false
   },
   {
     accessorKey: 'currencyCode',
     header: 'Currency',
     size: 90,
     footer: (props) => props.column.id,
-    enableSorting: false,
-    filterFn: 'customFilter'
+    enableSorting: false
+    // filterFn: 'includesString',
   },
   {
     accessorKey: 'accTypeName',
     header: () => 'Type',
     meta: { align: 'center' },
     footer: (props) => props.column.id,
-    filterFn: 'customFilter'
+    filterFn: 'includesString'
   }
 ];
 export default TransactionReports;

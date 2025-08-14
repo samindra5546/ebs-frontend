@@ -91,7 +91,7 @@ export const sampleData = [
                 isParent: 'P',
                 accStatus: true,
                 accountCategoryId: null,
-                currentBalance: '0.00',
+                currentBalance: '15.24',
                 branchId: null,
                 branchName: null,
                 branchCode: null,
@@ -169,7 +169,7 @@ export const sampleData = [
                     isParent: 'C',
                     accStatus: true,
                     accountCategoryId: null,
-                    currentBalance: '0.00',
+                    currentBalance: '11.29',
                     branchId: null,
                     branchName: null,
                     branchCode: null,
@@ -221,7 +221,7 @@ export const sampleData = [
                     isParent: 'C',
                     accStatus: true,
                     accountCategoryId: null,
-                    currentBalance: '0.00',
+                    currentBalance: '1100.00',
                     branchId: null,
                     branchName: null,
                     branchCode: null,
@@ -10182,3 +10182,4 @@ export const sampleData = [
     ]
   }
 ];
+
