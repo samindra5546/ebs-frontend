@@ -15,7 +15,7 @@ stages:
 build_stage:
   stage: build_stage
   script:
-    - cp -a $CONFIG_FILES_STAGE .
+   # - cp -a $CONFIG_FILES_STAGE .
     - docker build -t $IMAGE_NAME .
     - docker push $IMAGE_NAME
     - docker rmi $IMAGE_NAME || true
