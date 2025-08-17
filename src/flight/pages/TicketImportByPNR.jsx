@@ -114,7 +114,7 @@ const TicketImportByPNR = () => {
         eTicketNumber: yup
           .string()
           .trim()
-          .max(50, "E-Ticket Number can't be longer than 50")
+          .max(50, "E-Ticket Number can't be longer than 50 characters")
           .required('E-Ticket Number is required'),
         importBasePurchasePrice: yup
           .number()
