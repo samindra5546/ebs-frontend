@@ -38,6 +38,7 @@ import TransactionReportFilter_Latest from '../../components/reports/Transaction
 import DataTable from '../../components/common/DataTable/DataTable';
 import { sampleData as TreeData } from '../../components/common/DataTable/sampleData';
 import MyTable from '../../components/common/DataTable/MyTable';
+import { FaEye } from 'react-icons/fa';
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   function totalDrCrAmountInWords(totalDrCrAmount) {
@@ -638,15 +639,16 @@ const TransactionReports = () => {
                       className="mt-3"
                       style={{
                         overflow: 'auto',
-                        maxHeight: '400px',
+                        maxHeight: '500px',
                         border: '1px solid red'
                       }}>
                       <DataTable
                         data={TreeData}
                         columns={flatColumnsWithCustomFooter}
+                        actionIcons={tableActionIcons}
                         isTree={true}
-                        // isHeaderSticky={true}
-                        // isFooterSticky={true}
+                        isHeaderSticky={true}
+                        isFooterSticky={true}
                         childrenKey={'chartOfAccountTrees'}
                         footerRows={footerRows}
                       />
@@ -689,6 +691,34 @@ const TransactionReports = () => {
     </>
   );
 };
+
+const tableActionIcons = [
+  {
+    icon: <FaEye color="white" size={16} />,
+    handler: (item) => {
+      console.log(item);
+      // setTransactionId(item?.id);
+      // setStatus(item?.postingStatus ? 'pv' : 'uv');
+      // handleShow();
+    },
+    bgColor: 'btn-primary',
+    tooltip: 'View',
+    isShow: (item) => {
+      return item?.original?.isParent?.toLowerCase() === 'c';
+    }
+  },
+  {
+    icon: <BsFiletypePdf color="white" size={14} />,
+    handler: (item) => {
+      console.log(item);
+      // setTransactionId(item?.id);
+      // setStatus(item?.postingStatus ? 'pv' : 'uv');
+      // handleShow();
+    },
+    bgColor: 'btn-primary',
+    tooltip: 'PDF'
+  }
+];
 
 const defaultData = [
   {

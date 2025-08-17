@@ -10,9 +10,12 @@ import {
   //   ColumnResizeDirection,
 } from '@tanstack/react-table';
 import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import './DataTable.css';
-
-import { Table as BTable, Button } from 'react-bootstrap';
+import {
+  Table as BTable,
+  Button,
+  OverlayTrigger,
+  Tooltip
+} from 'react-bootstrap';
 import {
   AiOutlineClose,
   AiOutlineFilter,
@@ -26,6 +29,7 @@ import {
   BsArrowDownUp
 } from 'react-icons/bs';
 import TableLoaderSkeleton from './TableLoaderSkeleton';
+import './DataTable.css';
 
 //------------------ @to-do ------------------
 /**
@@ -34,8 +38,8 @@ import TableLoaderSkeleton from './TableLoaderSkeleton';
  * 2. row and column virtualization
  * 3. Pagination
  * 4. rows per page
- * 5. fixed / sticky header and footer rendering for subtotal and grand total
- * 6. column sticky for action button support
+ * 5. fixed / sticky header and footer rendering for subtotal and grand total --> done
+ * 6. column sticky for action button support --> done
  * 7. multi row selection
  * 8. drill down return reference with row high-light
  *
@@ -57,12 +61,14 @@ const DataTable = ({
   data = [],
   columns = [],
   footerRows = [],
+  actionIcons = [],
 
   isLoading = false,
-  isColVisibility = true,
+  showColVisibilitySetting = true,
   isRenderSubComponent = false,
   isHeaderSticky = false,
   isFooterSticky = false,
+  isActionSticky = true,
 
   isTree = false, //***** for tree data 'childrenKey' is required *****
   childrenKey = '',
@@ -361,7 +367,8 @@ const DataTable = ({
   return (
     <div>
       <div className="d-flex w-25 mb-1 gap-2">
-        {isColVisibility && (
+        {/* ************* column visibility settings ************* */}
+        {showColVisibilitySetting && (
           <div
             ref={toggleWrapperRef}
             className="column-toggle-wrapper position-relative">
@@ -402,6 +409,7 @@ const DataTable = ({
           </div>
         )}
 
+        {/* ************* column filtering toggler ************* */}
         <>
           {isColFilter ? (
             <button
@@ -418,6 +426,7 @@ const DataTable = ({
           )}
         </>
 
+        {/* ************* global search ************* */}
         {!isColFilter && (
           <DebouncedInput
             value={globalFilter ?? ''}
@@ -524,6 +533,19 @@ const DataTable = ({
                     />
                   </th>
                 ))}
+
+                {actionIcons?.length > 0 && (
+                  <th
+                    scope="col"
+                    className="text-center"
+                    style={{
+                      ...(isActionSticky ? stickyColumn : {}),
+                      background: 'var(--primary)',
+                      color: '#FFF'
+                    }}>
+                    {columnsList?.length > 0 ? 'Action' : null}
+                  </th>
+                )}
               </tr>
             );
           })}
@@ -560,7 +582,30 @@ const DataTable = ({
                           </span>
                         </td>
                       ))}
+
+                      {actionIcons?.length > 0 && (
+                        <td
+                          className="table-cell-wrap"
+                          style={{
+                            ...(isActionSticky ? stickyColumn : {}),
+                            background: '#fff'
+                          }}>
+                          <div className="d-flex gap-1 justify-content-center">
+                            {actionIcons?.map((action, index) =>
+                              action?.isShow && action?.isShow(row) ? (
+                                <ActionButton
+                                  key={index}
+                                  action={action}
+                                  index={index}
+                                  item={row.original}
+                                />
+                              ) : null
+                            )}
+                          </div>
+                        </td>
+                      )}
                     </tr>
+
                     {/*-------------- 2nd row is a custom component -------------- */}
                     {row.getIsExpanded() && isRenderSubComponent && (
                       <tr>
@@ -608,11 +653,11 @@ const DataTable = ({
                       minWidth: col.columnDef.minSize ?? 40,
                       textAlign: footerRow?.alignment ?? 'left'
                     }}
-                    // className="table-cell-wrap"
-                  >
+                    className="table-cell-wrap">
                     {footerRow[col.id] ?? ''}
                   </td>
                 ))}
+                {actionIcons?.length > 0 && <td></td>}
               </tr>
             ))}
           </tfoot>
@@ -652,6 +697,36 @@ const DataTable = ({
     </div>
   );
 };
+
+const stickyColumn = {
+  position: 'sticky',
+  right: 0
+};
+
+function ActionButton({ action, index, item }) {
+  return (
+    <OverlayTrigger
+      overlay={
+        <Tooltip id={index} className="custom-tooltip-style">
+          {action?.tooltip}
+        </Tooltip>
+      }>
+      <button
+        key={index}
+        onClick={() => {
+          action?.handler(item);
+          // scrollToTopOnAction();
+        }}
+        className={`btn shadow btn-xs sharp me-1 ${action?.bgColor}`}
+        style={{
+          backgroundColor: action?.bgColor
+        }}
+        disabled={action?.disableHandler && action?.disableHandler(item)}>
+        {action?.icon}
+      </button>
+    </OverlayTrigger>
+  );
+}
 
 function Filter({ column }) {
   const columnFilterValue = column.getFilterValue();

@@ -101,3 +101,19 @@ td,
   display: block;
 }
 
+.custom-tooltip-style .tooltip-inner {
+  background-color: var(--primary);
+  color: #ffffff;
+  border-radius: 0.45rem;
+  border: 0.5px solid #ddd;
+}
+
+/* .custom-tooltip-style .tooltip-arrow::before {
+  border-top-color: var(--primary) !important;
+} */
+
+/* .custom-tooltip-style .tooltip-arrow::before,
+.bs-tooltip-auto[data-popper-placement^='top'] .tooltip-arrow::before {
+  border-top-color: #0062a2 !important;
+} */
+
