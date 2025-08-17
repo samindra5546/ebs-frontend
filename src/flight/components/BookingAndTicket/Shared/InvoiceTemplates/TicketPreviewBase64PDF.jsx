@@ -1,5 +1,8 @@
 const TicketPreviewBase64PDF = ({ reportFileBase64 = '' }) => {
-  if (!reportFileBase64) return null;
+  if (!reportFileBase64) {
+    return <div className="ticket-invoice-empty" />;
+  }
+
   return (
     <div>
       <iframe
