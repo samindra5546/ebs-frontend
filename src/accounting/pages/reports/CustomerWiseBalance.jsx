@@ -54,7 +54,6 @@ const CustomerWiseBalance = () => {
   const [params, setParams] = useState({});
 
   const [tableColumn, setTableColumn] = useState([
-    { label: 'Customer Number', key: 'customerNumber', value: '' },
     { label: 'Customer Name', key: 'customerName', value: '' },
     { label: 'Agency Code', key: 'agencyCode', value: '' }
   ]);
@@ -166,7 +165,6 @@ const CustomerWiseBalance = () => {
 
     //------------------------------ Creating columns ------------------------------
     const fixedColumns = [
-      { label: 'Customer Number', key: 'customerNumber', value: '' },
       { label: 'Customer Name', key: 'customerName', value: '' },
       { label: 'Agency Code', key: 'agencyCode', value: '' }
     ];

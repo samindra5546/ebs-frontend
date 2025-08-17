@@ -60,11 +60,6 @@ const Customer = () => {
       label: 'Group',
       key: 'customerGroupName'
     },
-    {
-      label: 'Customer Number',
-      className: 'text-center',
-      key: 'customerNumber'
-    },
     { label: 'Customer Name', className: '', key: 'customerName' },
     { label: 'Agency Code', className: 'text-center', key: 'agencyCode' },
     { label: 'Mobile', className: '', key: 'mobileNumber' },
@@ -121,7 +116,6 @@ const Customer = () => {
 
   const detailsKeyValueMap = new Map([
     ['Group', 'customerGroupName'],
-    ['Customer Number', 'customerNumber'],
     ['Name', 'customerName'],
     ['Manager Name', 'accountManager'],
     ['Agency Code', 'agencyCode'],
@@ -408,13 +402,6 @@ const Customer = () => {
           required: true
         },
         {
-          label: 'Customer Number',
-          name: 'customerNumber',
-          type: 'text',
-          placeholder: 'Auto generated',
-          disabled: true
-        },
-        {
           label: 'Name',
           name: 'customerName',
           type: 'text',
@@ -564,12 +551,6 @@ const Customer = () => {
       dataCode: 'id',
       options: customerGroupOptions?.data || [],
       placeholder: 'Select Group'
-    },
-    {
-      label: 'Customer Number',
-      name: 'customerNumber',
-      type: 'text',
-      placeholder: 'Enter Number'
     },
     {
       label: 'Customer Name',
