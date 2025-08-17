@@ -568,7 +568,8 @@ const DataTable = ({
                     style={{
                       ...(isActionSticky ? stickyColumn : {}),
                       background: 'var(--primary)',
-                      color: '#FFF'
+                      color: '#FFF',
+                      width: `${actionIcons?.length * 10}px`
                     }}>
                     {columnsList?.length > 0 ? 'Action' : null}
                   </th>
