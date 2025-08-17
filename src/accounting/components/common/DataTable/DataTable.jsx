@@ -56,10 +56,13 @@ import TableLoaderSkeleton from './TableLoaderSkeleton';
 const DataTable = ({
   data = [],
   columns = [],
+  footerRows = [],
+
   isLoading = false,
   isColVisibility = true,
   isRenderSubComponent = false,
   isHeaderSticky = false,
+  isFooterSticky = false,
 
   isTree = false, //***** for tree data 'childrenKey' is required *****
   childrenKey = '',
@@ -427,18 +430,27 @@ const DataTable = ({
       <BTable
         // striped
         bordered
-        hover
-        responsive={!isHeaderSticky}
+        // hover
+        responsive={!isHeaderSticky || !isFooterSticky}
         size="sm"
         {...{
           style: {
             width: table.getCenterTotalSize()
           }
         }}>
-        <thead className="thead-primary">
+        <thead
+          style={{
+            ...(isHeaderSticky
+              ? { position: 'sticky', top: 0, zIndex: 5 }
+              : {}),
+            background: 'var(--primary)',
+            color: '#FFF'
+          }}
+          // className="thead-primary"
+        >
           {table.getHeaderGroups().map((headerGroup, rowIndex) => {
             // ************* conditional header group render *************
-            const topOffset = rowIndex * 31;
+            // const topOffset = rowIndex * 31;
 
             const allHidden = headerGroup.headers.every(
               (header) =>
@@ -455,15 +467,15 @@ const DataTable = ({
                     colSpan={header.colSpan}
                     style={{
                       width: header.getSize(),
-                      minWidth: header.column.columnDef.minSize ?? 40,
-                      ...(isHeaderSticky
-                        ? {
-                            position: 'sticky',
-                            top: topOffset,
-                            zIndex:
-                              3 + (table.getHeaderGroups().length - rowIndex)
-                          }
-                        : {})
+                      minWidth: header.column.columnDef.minSize ?? 40
+                      // ...(isHeaderSticky
+                      //   ? {
+                      //       position: 'sticky',
+                      //       top: topOffset,
+                      //       zIndex:
+                      //         3 + (table.getHeaderGroups().length - rowIndex)
+                      //     }
+                      //   : {})
                     }}
                     className="table-cell-wrap">
                     {header.isPlaceholder ? null : (
@@ -572,6 +584,70 @@ const DataTable = ({
             )}
           </tbody>
         )}
+
+        {/*-------------- custom footer -------------- */}
+        {footerRows.length > 0 && (
+          <tfoot
+            style={{
+              ...(isFooterSticky
+                ? { position: 'sticky', bottom: 0, zIndex: 5 }
+                : {}),
+              background: 'var(--primary)',
+              color: '#FFF'
+            }}>
+            {footerRows.map((footerRow, fIdx) => (
+              <tr
+                key={`footer-${fIdx}`}
+                // className="bg-gray-100 font-semibold"
+              >
+                {table.getAllLeafColumns().map((col) => (
+                  <td
+                    key={col.id}
+                    style={{
+                      width: col.getSize(),
+                      minWidth: col.columnDef.minSize ?? 40,
+                      textAlign: footerRow?.alignment ?? 'left'
+                    }}
+                    // className="table-cell-wrap"
+                  >
+                    {footerRow[col.id] ?? ''}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tfoot>
+        )}
+        {/*-------------- custom footer -------------- */}
+
+        {/* 
+        {table.getFooterGroups().length > 0 && (
+          <tfoot>
+            {table.getFooterGroups().map((footerGroup) => (
+              <tr key={footerGroup.id}>
+                {footerGroup.headers.map((header) => (
+                  <th
+                    key={header.id}
+                    colSpan={header.colSpan}
+                    style={{
+                      position: 'sticky',
+                      bottom: 0,
+                      background: 'var(--primary)',
+                      fontWeight: 'bold',
+                      textAlign: 'right',
+                      color: '#FFF'
+                    }}>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.footer,
+                          header.getContext()
+                        )}
+                  </th>
+                ))}
+              </tr>
+            ))}
+          </tfoot>
+        )} */}
       </BTable>
     </div>
   );

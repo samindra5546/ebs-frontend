@@ -643,12 +643,21 @@ const TransactionReports = () => {
                       }}>
                       <DataTable
                         data={TreeData}
+                        columns={flatColumnsWithCustomFooter}
+                        isTree={true}
+                        // isHeaderSticky={true}
+                        // isFooterSticky={true}
+                        childrenKey={'chartOfAccountTrees'}
+                        footerRows={footerRows}
+                      />
+                      {/* <DataTable
+                        data={TreeData}
                         columns={flatColumns}
                         // columns={treeMultiLevelColumn}
                         isTree={true}
                         isHeaderSticky={true}
                         childrenKey={'chartOfAccountTrees'}
-                      />
+                      /> */}
                       {/* <DataTable data={defaultData} columns={defaultColumns} /> */}
                     </div>
                     {/* <div className="mt-3">
@@ -1044,7 +1053,7 @@ const flatColumns = [
   {
     accessorKey: 'accountNo',
     header: 'Acc No',
-    footer: (props) => props.column.id,
+    // footer: (props) => props.column.id,
     // filterFn: 'includesString'
     filterFn: 'customFilter'
   },
@@ -1053,25 +1062,25 @@ const flatColumns = [
     id: 'accName',
     cell: (info) => info.getValue(),
     header: () => <span>Account Name</span>,
-    footer: (props) => props.column.id,
+    footer: (props) => <span> Sub Total: </span>,
     size: 300,
     // filterFn: 'includesString'
     filterFn: 'customFilter'
   },
-  {
-    accessorKey: 'isParent',
-    header: () => <span>Parent</span>,
-    size: 70,
-    footer: (props) => props.column.id,
-    enableSorting: false,
-    enableGlobalFilter: false,
-    enableColumnFilter: false
-  },
+  // {
+  //   accessorKey: 'isParent',
+  //   header: () => <span>Parent</span>,
+  //   size: 70,
+  //   // footer: (props) => props.column.id,
+  //   enableSorting: false,
+  //   enableGlobalFilter: false,
+  //   enableColumnFilter: false
+  // },
   {
     accessorKey: 'currentBalance',
     header: 'Balance',
     meta: { align: 'right' },
-    footer: (props) => props.column.id,
+    footer: (props) => <span> 100 </span>,
     filterFn: 'customFilter'
     // enableGlobalFilter: false,
     // enableColumnFilter: false
@@ -1080,7 +1089,7 @@ const flatColumns = [
     accessorKey: 'currencyCode',
     header: 'Currency',
     size: 90,
-    footer: (props) => props.column.id,
+    // footer: (props) => props.column.id,
     enableSorting: false
     // filterFn: 'includesString',
   },
@@ -1088,8 +1097,79 @@ const flatColumns = [
     accessorKey: 'accTypeName',
     header: () => 'Type',
     meta: { align: 'center' },
-    footer: (props) => props.column.id,
+    // footer: (props) => props.column.id,
     filterFn: 'includesString'
+  }
+];
+
+const flatColumnsWithCustomFooter = [
+  {
+    id: 'sl',
+    header: 'SL',
+    size: 50,
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false
+  },
+  {
+    accessorKey: 'accountNo',
+    header: 'Acc No',
+    filterFn: 'customFilter'
+  },
+  {
+    accessorFn: (row) => row.accName,
+    id: 'accName',
+    cell: (info) => info.getValue(),
+    header: () => <span>Account Name</span>,
+    size: 300,
+    filterFn: 'customFilter'
+  },
+  // {
+  //   accessorKey: 'isParent',
+  //   header: () => <span>Parent</span>,
+  //   size: 70,
+  //   // footer: (props) => props.column.id,
+  //   enableSorting: false,
+  //   enableGlobalFilter: false,
+  //   enableColumnFilter: false
+  // },
+  {
+    accessorKey: 'currentBalance',
+    header: 'Balance',
+    meta: { align: 'right' },
+    filterFn: 'customFilter'
+  },
+  {
+    accessorKey: 'currencyCode',
+    header: 'Currency',
+    size: 90,
+    enableSorting: false,
+    enableColumnFilter: false
+  },
+  {
+    accessorKey: 'accTypeName',
+    header: () => 'Type',
+    meta: { align: 'center' },
+    enableColumnFilter: false
+  }
+];
+
+const footerRows = [
+  {
+    accountNo: '',
+    accName: 'Sub Total: ',
+    currentBalance: '15,124.25',
+    currencyCode: '',
+    accTypeName: '',
+    alignment: 'right'
+  },
+  {
+    accountNo: '',
+    accName: 'Grand Total: ',
+    currentBalance: '25,124.25',
+    currencyCode: '',
+    accTypeName: '',
+    alignment: 'right'
   }
 ];
 export default TransactionReports;
