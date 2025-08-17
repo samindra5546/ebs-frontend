@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -114,6 +114,7 @@ const TicketImportByPNR = () => {
         eTicketNumber: yup
           .string()
           .trim()
+          .max(50, "E-Ticket Number can't be longer than 50")
           .required('E-Ticket Number is required'),
         importBasePurchasePrice: yup
           .number()
