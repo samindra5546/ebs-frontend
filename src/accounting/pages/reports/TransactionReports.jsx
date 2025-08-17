@@ -643,7 +643,7 @@ const TransactionReports = () => {
                       //   border: '1px solid red'
                       // }}
                     >
-                      {/* <DataTable
+                      <DataTable
                         data={TreeData}
                         columns={flatColumnsWithCustomFooter}
                         actionIcons={tableActionIcons}
@@ -653,15 +653,15 @@ const TransactionReports = () => {
                         childrenKey={'chartOfAccountTrees'}
                         footerRows={footerRows}
                         maxHeight={'500px'}
-                      /> */}
-                      <DataTable
+                      />
+                      {/* <DataTable
                         data={TreeData}
                         columns={flatColumns}
                         // columns={treeMultiLevelColumn}
                         isTree={true}
                         isHeaderSticky={true}
                         childrenKey={'chartOfAccountTrees'}
-                      />
+                      /> */}
                       {/* <DataTable data={defaultData} columns={defaultColumns} /> */}
                     </div>
                     {/* <div className="mt-3">

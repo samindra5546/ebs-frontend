@@ -468,7 +468,10 @@ const DataTable = ({
         size="sm"
         {...{
           style: {
-            width: table.getCenterTotalSize()
+            width: '100%',
+            minWidth: table.getCenterTotalSize()
+            // tableLayout: 'fixed'
+            // width: table.getCenterTotalSize()
           }
         }}>
         <thead
