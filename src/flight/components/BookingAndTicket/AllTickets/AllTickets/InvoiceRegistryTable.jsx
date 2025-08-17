@@ -25,9 +25,8 @@ import EditCustomInvoice from './AllTicketInvoice/EditCustomInvoice';
 import EditReIssuedInvoice from './AllTicketInvoice/EditReIssuedInvoice';
 import EditRefundedInvoice from './AllTicketInvoice/EditRefundedInvoice';
 import AttachmentModal from './Popups/AttcahmentModal';
-import DownloadInvoice from './Popups/DownloadInvoice';
+import BookingIssueETicketReport from './Popups/BookingIssueETicketReport';
 import InvoicePreview from './Popups/InvoicePreview';
-import SendInvoiceEmail from './Popups/SendInvoiceEmail';
 
 const TicketVoidStatus = 8;
 const TicketRefundedStatus = 10;
@@ -92,21 +91,21 @@ const getInvoiceEditComponentCode = (typeId) => {
 };
 
 const InvoiceRegistryTable = ({
-  ticketData = {},
+  bookingStatuses = {},
   allInvoicesLoading = false,
   allInvoices = [],
-  refetchAllInvoices,
-  ticketBookingId = null
+  refetchAllInvoices
+  // ticketBookingId = null
 }) => {
   const [invoiceForPreviewId, setInvoiceForPreviewId] = useState(null);
-  const [invoiceForDownloadId, setInvoiceForDownloadId] = useState(null);
-  const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
   const [invoiceTypeId, setInvoiceTypeId] = useState(null);
   const [invoiceId, setInvoiceId] = useState(null);
+  const [invoiceBookingId, setInvoiceBookingId] = useState(null);
   const { bookingId = '', parentMenu = '' } = useParams();
   const { pathname } = useLocation();
   const [attcahmentModalShow, setAttachmentModalShow] = useState(false);
   const [attachmentUrl, setAttachmentUrl] = useState('');
+  const [previewType, setPreviewType] = useState('');
   const onHide = () => setAttachmentModalShow(false);
   const navigate = useNavigate();
 
@@ -118,7 +117,7 @@ const InvoiceRegistryTable = ({
       'reissue-requests',
       'all-tickets'
     ].includes(parentMenu) &&
-    !NotEditableStatuses.includes(ticketData?.bookingFinalStatus);
+    !NotEditableStatuses.includes(bookingStatuses?.finalStatus);
 
   const actionEnabledForPaymentStatus = [
     'reissue-requests',
@@ -370,8 +369,10 @@ const InvoiceRegistryTable = ({
               className="btn p-0"
               title="Print Invoice"
               onClick={() => {
-                setInvoiceForDownloadId(row?.id);
+                setPreviewType('invoice');
+                setInvoiceId(row?.id);
                 setInvoiceTypeId(row?.invoiceTypeId);
+                setInvoiceBookingId(row?.bookingId);
               }}>
               <AiFillPrinter className="cusotom-icon" />
             </button>
@@ -383,8 +384,9 @@ const InvoiceRegistryTable = ({
               className="btn p-0"
               title="Mail Invoice"
               onClick={() => {
-                setInvoiceForEmailId(row?.id);
+                setPreviewType('mail');
                 setInvoiceTypeId(row?.invoiceTypeId);
+                setInvoiceId(row?.id);
               }}>
               <AiFillMail className="cusotom-icon" />
             </button>
@@ -447,41 +449,26 @@ const InvoiceRegistryTable = ({
       {!!invoiceForPreviewId && (
         <InvoicePreview
           open={!!invoiceForPreviewId}
-          handleClose={() => setInvoiceForPreviewId(null)}
+          handleClose={() => {
+            setInvoiceForPreviewId(null);
+            setInvoiceId(null);
+            setInvoiceTypeId(null);
+            setInvoiceBookingId(null);
+          }}
           bookingInvoiceId={invoiceForPreviewId}
-          invoiceTypeId={invoiceTypeId}
-        />
-      )}
-
-      {/* Download Invoice Confirm Modal */}
-      {!!invoiceForDownloadId && (
-        <DownloadInvoice
-          open={!!invoiceForDownloadId}
-          handleClose={() => setInvoiceForDownloadId(null)}
-          bookingInvoiceId={invoiceForDownloadId}
-          invoiceTypeId={invoiceTypeId}
-          ticketBookingId={ticketBookingId}
-        />
-      )}
-      {/* Email Invoice Confirm Modal */}
-      {!!invoiceForEmailId && (
-        <SendInvoiceEmail
-          open={!!invoiceForEmailId}
-          handleClose={() => setInvoiceForEmailId(null)}
-          bookingInvoiceId={invoiceForEmailId}
-          ticketBookingId={ticketBookingId}
           invoiceTypeId={invoiceTypeId}
         />
       )}
 
       {/* invoice Edit */}
       {/* re-issued invoice */}
-      {!!invoiceId && invoiceTypeId === InvoiceType.Reissue && (
+      {!!invoiceId && invoiceTypeId === InvoiceType.Reissue && !previewType && (
         <EditReIssuedInvoice
           open={!!invoiceId}
           modalClose={() => {
             setInvoiceId(null);
             setInvoiceTypeId(null);
+            setInvoiceBookingId(null);
           }}
           bookingInvoiceId={invoiceId}
           setInvoiceId={setInvoiceId}
@@ -489,18 +476,36 @@ const InvoiceRegistryTable = ({
         />
       )}
       {/* re-fund invoice */}
-      {!!invoiceId && invoiceTypeId === InvoiceType.Refund && (
+      {!!invoiceId && invoiceTypeId === InvoiceType.Refund && !previewType && (
         <EditRefundedInvoice
           open={!!invoiceId}
           modalClose={() => {
             setInvoiceId(null);
             setInvoiceTypeId(null);
+            setInvoiceBookingId(null);
           }}
           bookingInvoiceId={invoiceId}
           setInvoiceId={setInvoiceId}
           refetchAllInvoices={refetchAllInvoices}
         />
       )}
+
+      {!!previewType && (
+        <BookingIssueETicketReport
+          open={!!previewType}
+          handleClose={() => {
+            setPreviewType('');
+            setInvoiceId(null);
+            setInvoiceTypeId(null);
+            setInvoiceBookingId(null);
+          }}
+          bookingId={invoiceBookingId || bookingId}
+          previewType={previewType}
+          invoiceId={invoiceId}
+          invoiceTypeId={invoiceTypeId}
+        />
+      )}
+
       {/* custom invoice */}
       {!!invoiceId && invoiceTypeId === InvoiceType.Custom && (
         <EditCustomInvoice
@@ -508,6 +513,7 @@ const InvoiceRegistryTable = ({
           modalClose={() => {
             setInvoiceId(null);
             setInvoiceTypeId(null);
+            setInvoiceBookingId(null);
           }}
           bookingInvoiceId={invoiceId}
           setInvoiceId={setInvoiceId}
