@@ -299,7 +299,7 @@ const SupplierWiseBalance = () => {
         if (item?.reconGlWiseBalances?.length > 0) {
           item?.reconGlWiseBalances?.forEach((itemBalance) => {
             const balanceValue =
-              itemBalance?.glIndicatorId > 0
+              itemBalance?.reconGlId > 0
                 ? displayAmount(itemBalance?.balance)
                 : amountFormatter(Math.abs(itemBalance?.balance));
             temp[getKeyForIndicator(itemBalance)] = balanceValue;

@@ -462,15 +462,6 @@ const TransactionReports = () => {
     return formData;
   }
 
-  const handleExport = () => {
-    const fileName = 'Transaction Report';
-    downloadExcel(
-      API.TransactionReport,
-      mapQueryStringToFormData(query),
-      fileName
-    );
-  };
-
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
   };
@@ -490,6 +481,15 @@ const TransactionReports = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
     useAccUrlPagination();
 
+  const handleExport = () => {
+    const fileName = 'Transaction Report';
+    downloadExcel(
+      API.TransactionReport,
+      { ...mapQueryStringToFormData(query), pageNumber: page, pageSize: size },
+      fileName
+    );
+  };
+
   // getting summary table data
   const {
     data: transactionReportsData = {},
@@ -502,9 +502,11 @@ const TransactionReports = () => {
   // get transaction data
   const { data, isLoading: transactionDataLoading } = useGET(
     `${API.GetTransactionReport}?${query}`,
-    null,
+    { pageNumber: page, pageSize: size },
     isTransactionReportEnabled
   );
+
+  const recordLength = data?.data?.data?.length ?? 0;
 
   useEffect(() => {
     rollbackPageByRecords(transactionReportsData?.totalRecords);
@@ -586,21 +588,21 @@ const TransactionReports = () => {
                       <button
                         onClick={
                           () => {
-                            if (data?.data?.length > 100) {
-                              toast.info(
-                                `Maximum 100 records printable, found ${data?.data?.length}`
-                              );
-                              return;
-                            }
+                            // if (recordLength > 100) {
+                            //   toast.info(
+                            //     `Maximum 100 records printable, found ${recordLength}`
+                            //   );
+                            //   return;
+                            // }
                             generateTransactionMasterDetailsReport(
-                              data?.data,
+                              data?.data?.data,
                               showInSinglePage
                             );
                           }
                           // printPDF(docDef, LEDGER_TXT)
                         }
                         className={`btn btn-success shadow sharp me-1`}
-                        disabled={!data?.data?.length > 0}>
+                        disabled={!recordLength > 0}>
                         <BsFiletypePdf className="fs-3" />
                       </button>
                     </CommonTooltip>
@@ -612,7 +614,7 @@ const TransactionReports = () => {
                       name="is-all-content-in-single-page"
                       onChange={(e) => setShowInSinglePage(e?.target?.value)}
                       value={showInSinglePage}
-                      disabled={!data?.data?.length > 0}>
+                      disabled={!recordLength > 0}>
                       <option value={'yes'}>One report per page</option>
                       <option value={'no'}>Multiple report per page</option>
                     </select>
