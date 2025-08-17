@@ -87,8 +87,6 @@ const Journals = ({
     MapToCheck: postingKeyCategoryTypesMap
   });
 
-  const isBankPath =
-    currentPostingKeyCategoryId === postingKeyCategoryTypes?.Bank;
 
   const journalDetailSingleRow = {
     // postingKeyId: '',
@@ -128,9 +126,10 @@ const Journals = ({
   //financial year info
   const { data: yearInfo } = useGET(API.FinancialDateTransaction);
   const [reqUrl, setReqUrl] = useState(null);
-  const { data: { data: reconGlDropdownRaw } = {} } = useGET(reqUrl, null, !!reqUrl);
-  const reconGlDropdownRawMapped = reconGlDropdownRaw?.map(i=> ({name: `${i.name}(${i.code})`, code: i.code, id: i.id})); 
-  const reconGlDropdown = reqUrl ? reconGlDropdownRawMapped: [];
+
+  const { data: { data: scbDropdownRaw } = {} } = useGET(reqUrl, null, !!reqUrl);
+  const scbDropdownRawMapped = scbDropdownRaw?.map(i=> ({name: `${i.name}(${i.code})`, code: i.code, id: i.id})); 
+  const scbDropdown = reqUrl ? scbDropdownRawMapped: [];
   const [currentIndex, setCurrentIndex] = useState(null);
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
   const PostingKeyOptions = postingKeyList?.data?.map((item) => ({
@@ -361,14 +360,14 @@ const Journals = ({
 
 
   useEffect(() => {
-    if (!reconGlDropdown) return;
+    if (!scbDropdown) return;
 
-    const currentOptions = getValues(`${currentIndex}.reconGlDropdown`) || [];
+    const currentOptions = getValues(`${currentIndex}.scbDropdown`) || [];
     // Only update if changed
-    if (JSON.stringify(currentOptions) !== JSON.stringify(reconGlDropdown)) {
-      setValue(`${currentIndex}.reconGlDropdown`, reconGlDropdown, { shouldDirty: true });
+    if (JSON.stringify(currentOptions) !== JSON.stringify(scbDropdown)) {
+      setValue(`${currentIndex}.scbDropdown`, scbDropdown, { shouldDirty: true });
     }
-  }, [reconGlDropdown, currentIndex, setValue, getValues]);
+  }, [scbDropdown, currentIndex, setValue, getValues]);
 
   // const { data: periodData } = useGET(
   //   `${API.GetPeriodID}?transactionDate=${formatDate(new Date(transDate?.data?.lastOpenDate))}`,
@@ -376,35 +375,6 @@ const Journals = ({
   //   !!formatDate(new Date(transDate?.data?.lastOpenDate))
   // );
 
-  const fetchAccountDetails = async (invoiceEditData) => {
-    if (invoiceEditData?.moduleWiseTransactionDetails?.length) {
-      const promises = invoiceEditData.moduleWiseTransactionDetails.map(
-        async (item, index) => {
-          if (
-            item?.postingKeyId &&
-            item?.postingKeyType !== postingKeyCategoryTypes.GL
-          ) {
-            // if (item?.postingKeyId) {
-
-            await getAccountsBasedOnPostingKey(item?.postingKeyId, index);
-
-            const selectedAccountId =
-              item?.customerId || item?.supplierId || item?.bankAccountId;
-            const allAccounts = getValues(
-              `transactionDetailsGlobals.${index}.accountDropDown`
-            );
-            const selectedAccount =
-              allAccounts?.length > 0 &&
-              allAccounts?.find((item) => item?.id === selectedAccountId);
-
-            await getSPGLbasedOnPostingKey(selectedAccount, index);
-          }
-        }
-      );
-
-      await Promise.all(promises);
-    }
-  };
 
   useEffect(() => {
     if (!hasInvoiceId) return;
@@ -422,7 +392,8 @@ const Journals = ({
   const {
     fields: transactionRow,
     append,
-    remove
+    remove,
+    replace
   } = useFieldArray({
     control,
     name: 'transactionDetailsGlobals'
@@ -430,6 +401,8 @@ const Journals = ({
 
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
   const selectedDocumentType = watch('voucherCategoryCode');
+
+  console.log("selected document type: ",selectedDocumentType);
 
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
@@ -457,6 +430,7 @@ const Journals = ({
   //   name: `${item?.name}`,
   //   id: item?.id
   // }));
+  const isBankPath = selectedDocumentType === postingKeyTypesMap.get(3) && includeChequeInfo;
 
   const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
 
@@ -1357,7 +1331,6 @@ const Journals = ({
     setValue(`${index}.chartofAccountId`, obj?.id || '', { shouldDirty: true });
     setValue(`${index}.currentBalance`, obj?.currentBalance || '', { shouldDirty: true });
     setValue(`${index}.currentAccTypeId`, obj?.accTypeId || '', { shouldDirty: true });
-    console.log("obj", obj, index);
     if (obj.isReconGL) {
 
       setValue(`${index}.reconGlId`, obj?.id || '', { shouldDirty: true });
@@ -1366,8 +1339,10 @@ const Journals = ({
       let url = null;
       if (obj.reconGLType === reconGlTypes.Vendor) {
         url = `${API.SUPPLIER_DD}?reconGlId=${obj.id}&hasReconGL=false&active=true`;
-      } else if (obj.reconGLType === reconGlTypes.Customer) {
+       } else if (obj.reconGLType === reconGlTypes.Customer) {
         url = `${API.CUSTOMER_DD}?reconGlId=${obj.id}&hasReconGL=false&active=true`;
+       } else if(obj.reconGLType === reconGlTypes.Bank) {
+        url = `${API.DROPDOWN_BANK}?reconGlId=${obj.id}&hasReconGL=false&active=true`;
       }
       setReqUrl(url);
       setCurrentIndex(index);
@@ -1589,12 +1564,13 @@ const Journals = ({
   };
 
   const getSPGLbasedOnPostingKey = async (selectedAccount, index) => {
+    console.log("Selected Account", selectedAccount);
     const dynamicSPGLlist =
       selectedAccount?.reconGlDropdown?.length > 0
         ? selectedAccount?.reconGlDropdown
         : [];
     setValue(
-      `transactionDetailsGlobals.${index}.reconGlDropdown`,
+      `transactionDetailsGlobals.${index}.scbDropdown`,
       dynamicSPGLlist || [],
       { shouldDirty: true }
     );
@@ -1608,7 +1584,7 @@ const Journals = ({
     setValue(`transactionDetailsGlobals.${index}.spglDropDown`, [], {
       shouldDirty: true
     });
-    setValue(`transactionDetailsGlobals.${index}.reconGlDropdown`, [], {
+    setValue(`transactionDetailsGlobals.${index}.scbDropdown`, [], {
       shouldDirty: true
     });
     setValue(`transactionDetailsGlobals.${index}.type`, data?.type || '', {
@@ -1748,90 +1724,113 @@ const Journals = ({
 
   const fetchTemplateData = async (id) => {
     if (!id) return;
+
     try {
       const response = await accountingAxiosInstance.get(
-        API.GetAccountingTemplateById + `Id=${id}`
+        `${API.GetAccountingTemplateById}Id=${id}`
       );
       const savedTemplateData = response?.data?.data;
 
-      const transformAccountingTemplateDetails =
-        savedTemplateData?.accountingTemplateDetails?.map((item, index) => {
-          let accountNo, accName, chartofAccountId;
-             if(item.reconGlName && item.reconGlNo) {
-              accountNo = item.reconGlNo;
-              accName = item.reconGlName;
-              chartofAccountId = item.reconGlId;
-             } 
-          // Conditional assignment based on postingKeyType
-          // if (item?.postingKeyType === postingKeyCategoryTypes.Vendor) {
-          //   accountNo = item?.supplierCode;
-          //   accName = item?.supplierName;
-          //   chartofAccountId = item?.supplierId;
-          // } else if (
-          //   item?.postingKeyType === postingKeyCategoryTypes.Customer
-          // ) {
-          //   accountNo = item?.customerNumber;
-          //   accName = item?.customerName;
-          //   chartofAccountId = item?.customerId;
-          // } else if (item?.postingKeyType === postingKeyCategoryTypes.Bank) {
-          //   accountNo = item?.bankAccountCode;
-          //   accName = item?.bankAccountName;
-          //   chartofAccountId = item?.bankAccountId;
-          // } 
-          else {
-            // Default values for other types
-            accountNo = item?.accountNo;
-            accName = item?.accName;
-            chartofAccountId = item?.chartofAccountId;
-          }
+      const rawDetails = savedTemplateData?.accountingTemplateDetails || [];
+      const cache = new Map();
 
-          return {
-            ...item,
-            type: item?.postingKeyType,
-            serialNo: index + 1,
+      // Transform template details with basic fields (SCB dropdown will be fetched separately)
+      const transformDetails = rawDetails.map((item, index) => {
+        const amount = parseFloat(item?.drCrAmount) || 0;
+        const accountNo = item.reconGlName && item.reconGlNo ? item.reconGlNo : item?.accountNo;
+        const accName = item.reconGlName && item.reconGlNo ? item.reconGlName : item?.accName;
+        const chartofAccountId = item.reconGlName && item.reconGlNo ? item?.reconGlId : item?.chartofAccountId;
+        const scbId = item?.supplierId ?? item?.customerId ?? item?.bankAccountId ?? null;
 
-            accountNo,
-            accName,
-            chartofAccountId,
+        return {
+          ...item,
+          type: item?.postingKeyType,
+          serialNo: index + 1,
+          accountNo,
+          accName,
+          chartofAccountId,
+          scbId,
+          scbDropdown: [],
+          postingKeyId: item?.postingKeyId,
+          reconGlId: item?.reconGlId,
+          cpc: item?.cpc,
+          accParticular: item?.accParticular,
+          currentAccTypeId: item?.currentAccTypeId,
+          isSPGL: item?.isSPGL,
+          isDebit: item?.isDebit,
+          drAmount: amount > 0 ? amount : '',
+          crAmount: amount < 0 ? Math.abs(amount) : ''
+        };
+      });
 
-            postingKeyId: item?.postingKeyId,
-            reconGlId: item?.reconGlId,
-            cpc: item?.cpc,
-            accParticular: item?.accParticular,
-            currentAccTypeId: item?.currentAccTypeId,
-            isSPGL: item?.isSPGL,
-            isDebit: item?.isDebit,
-            drAmount:
-              parseFloat(item?.drCrAmount) > 0
-                ? parseFloat(item?.drCrAmount)
-                : '',
-            crAmount:
-              parseFloat(item?.drCrAmount) < 0
-                ? parseFloat(Math.abs(item?.drCrAmount))
-                : ''
-          };
-        });
+      // Ensure transactionDetailsGlobals has enough rows
+      const currentLength = getValues('transactionDetailsGlobals')?.length || 0;
+      for (let i = currentLength; i < transformDetails.length; i++) {
+        append({ ...journalDetailSingleRow, serialNo: i + 1 });
+      }
 
-      const invoiceData = {
-        moduleWiseTransactionDetails: transformAccountingTemplateDetails
-      };
+      // Update each row individually to avoid disappearing values
+      transformDetails.forEach((item, index) => {
+        setValue(
+          `transactionDetailsGlobals.${index}`,
+          { ...getValues(`transactionDetailsGlobals.${index}`), ...item },
+          { shouldDirty: true }
+        );
+      });
 
+      // Set top-level fields
       setValue('templateId', id, { shouldDirty: true });
       setValue('currencyInformationId', 1, { shouldDirty: true });
-      setValue('genParticular', savedTemplateData?.genParticular || '', {
-        shouldDirty: true
-      });
-      setValue(
-        'transactionDetailsGlobals',
-        transformAccountingTemplateDetails || [],
-        { shouldDirty: true }
-      );
+      setValue('genParticular', savedTemplateData?.genParticular || '', { shouldDirty: true });
 
-      await fetchAccountDetails(invoiceData);
+      // Fetch and populate SCB dropdowns for each row
+      await fetchAccountDetails({ moduleWiseTransactionDetails: getValues('transactionDetailsGlobals') });
     } catch (error) {
+      console.error('Error fetching template data from API', error);
       throw new Error('Error fetching template data from API');
     }
   };
+
+  const fetchAccountDetails = async (invoiceEditData) => {
+    if (!invoiceEditData?.moduleWiseTransactionDetails?.length) return;
+
+    const cache = new Map();
+
+    for (const [index, item] of invoiceEditData.moduleWiseTransactionDetails.entries()) {
+      if (item?.reconGlName && item?.reconGlNo) {
+        let url = null;
+
+        if (item.supplierId) {
+          url = `${API.SUPPLIER_DD}?reconGlId=${item.id}&hasReconGL=false&active=true`;
+        } else if (item.customerId) {
+          url = `${API.CUSTOMER_DD}?reconGlId=${item.id}&hasReconGL=false&active=true`;
+        }
+
+        if (!url) continue;
+
+        let savedSCBDropdown = [];
+        if (cache.has(url)) {
+          savedSCBDropdown = cache.get(url);
+        } else {
+          try {
+            const response = await accountingAxiosInstance.get(url);
+            savedSCBDropdown = response?.data?.data ?? [];
+            cache.set(url, savedSCBDropdown);
+          } catch (err) {
+            console.error(`Failed to fetch SCB dropdown for ${url}`, err);
+          }
+        }
+
+        // Set SCB dropdown for the specific row without replacing the whole array
+        setValue(
+          `transactionDetailsGlobals.${index}.scbDropdown`,
+          savedSCBDropdown,
+          { shouldDirty: true }
+        );
+      }
+    }
+  };
+
 
   const handleTemplateChange = async (data) => {
     await fetchTemplateData(data?.id);
@@ -2462,15 +2461,15 @@ const Journals = ({
                                 //     )
                                 // )}
                                 options={getValues(
-                                  `transactionDetailsGlobals.${index}.reconGlDropdown`
+                                  `transactionDetailsGlobals.${index}.scbDropdown`
                                 )}
                                 dataLabel="name"
                                 dataValue="id"
                                 customMinWidth="5rem"
                                 readOnly={ !Array.isArray(
-                                  watch(`transactionDetailsGlobals.${index}.reconGlDropdown`)
+                                  watch(`transactionDetailsGlobals.${index}.scbDropdown`)
                                 ) ||
-                                watch(`transactionDetailsGlobals.${index}.reconGlDropdown`).length === 0}
+                                watch(`transactionDetailsGlobals.${index}.scbDropdown`).length === 0}
                                 nestedData
                                 noBottomMargin
                                 getSelectedValue={(data) => {
