@@ -30,6 +30,8 @@ import {
 } from 'react-icons/bs';
 import TableLoaderSkeleton from './TableLoaderSkeleton';
 import './DataTable.css';
+import ReactPaginate from 'react-paginate';
+import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 
 //------------------ @to-do ------------------
 /**
@@ -65,14 +67,23 @@ const DataTable = ({
 
   isLoading = false,
   showColVisibilitySetting = true,
-  isRenderSubComponent = false,
+  canPaginate = true,
+  canRenderSubComponent = false,
+
+  maxHeight = null, //***** required for sticky behavior *****
   isHeaderSticky = false,
   isFooterSticky = false,
   isActionSticky = true,
 
   isTree = false, //***** for tree data 'childrenKey' is required *****
   childrenKey = '',
-  renderFirstColumHeaderName = false //***** Removing 1st column header for tree by default *****
+  renderFirstColumHeaderName = false, //***** Removing 1st column header for tree by default *****
+
+  page,
+  setPage,
+  size,
+  setSize,
+  totalPages
 }) => {
   const dataList = useMemo(() => data, [data]);
 
@@ -365,74 +376,87 @@ const DataTable = ({
   };
 
   return (
-    <div>
-      <div className="d-flex w-25 mb-1 gap-2">
-        {/* ************* column visibility settings ************* */}
-        {showColVisibilitySetting && (
-          <div
-            ref={toggleWrapperRef}
-            className="column-toggle-wrapper position-relative">
-            <button
-              onClick={() => setShowOptions((prev) => !prev)}
-              className="btn btn-success shadow sharp">
-              <AiOutlineSetting className="fs-3" />
-            </button>
+    <div
+      style={{
+        overflow: 'auto',
+        ...(maxHeight ? { maxHeight } : {})
+        // border: '1px solid red'
+      }}>
+      <div className="d-flex mb-3 justify-content-between">
+        <div className="d-flex gap-3">
+          {/* ************* column visibility settings ************* */}
+          {showColVisibilitySetting && (
+            <div
+              ref={toggleWrapperRef}
+              className="column-toggle-wrapper position-relative">
+              <button
+                onClick={() => setShowOptions((prev) => !prev)}
+                className="btn btn-success shadow sharp">
+                <AiOutlineSetting className="fs-3" />
+              </button>
 
-            <div className={`column-toggle-panel ${showOptions ? 'show' : ''}`}>
-              <div className="px-1 border-bottom border-black">
-                <label className="d-flex align-items-center gap-2">
-                  <input
-                    type="checkbox"
-                    className="form-check-input"
-                    checked={table.getIsAllColumnsVisible()}
-                    onChange={table.getToggleAllColumnsVisibilityHandler()}
-                  />
-                  Toggle All
-                </label>
-              </div>
-              {table.getAllLeafColumns().map((column) => (
-                <div key={column.id} className="px-1">
+              <div
+                className={`column-toggle-panel ${showOptions ? 'show' : ''}`}>
+                <div className="px-1 border-bottom border-black">
                   <label className="d-flex align-items-center gap-2">
                     <input
                       type="checkbox"
                       className="form-check-input"
-                      checked={column.getIsVisible()}
-                      onChange={column.getToggleVisibilityHandler()}
+                      checked={table.getIsAllColumnsVisible()}
+                      onChange={table.getToggleAllColumnsVisibilityHandler()}
                     />
-                    {column.getContext
-                      ? flexRender(column.columnDef.header, column.getContext())
-                      : getColumnLabel(column)}
+                    Toggle All
                   </label>
                 </div>
-              ))}
+                {table.getAllLeafColumns().map((column) => (
+                  <div key={column.id} className="px-1">
+                    <label className="d-flex align-items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className="form-check-input"
+                        checked={column.getIsVisible()}
+                        onChange={column.getToggleVisibilityHandler()}
+                      />
+                      {column.getContext
+                        ? flexRender(
+                            column.columnDef.header,
+                            column.getContext()
+                          )
+                        : getColumnLabel(column)}
+                    </label>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
-
-        {/* ************* column filtering toggler ************* */}
-        <>
-          {isColFilter ? (
-            <button
-              onClick={() => setIsColFilter(false)}
-              className="btn btn-danger shadow sharp">
-              <AiOutlineClose className="fs-3" />
-            </button>
-          ) : (
-            <button
-              onClick={() => setIsColFilter(true)}
-              className="btn btn-success shadow sharp">
-              <AiOutlineFilter className="fs-3" />
-            </button>
           )}
-        </>
+
+          {/* ************* column filtering toggler ************* */}
+          <>
+            {isColFilter ? (
+              <button
+                onClick={() => setIsColFilter(false)}
+                className="btn btn-danger shadow sharp">
+                <AiOutlineClose className="fs-3" />
+              </button>
+            ) : (
+              <button
+                onClick={() => setIsColFilter(true)}
+                className="btn btn-success shadow sharp">
+                <AiOutlineFilter className="fs-3" />
+              </button>
+            )}
+          </>
+        </div>
 
         {/* ************* global search ************* */}
         {!isColFilter && (
-          <DebouncedInput
-            value={globalFilter ?? ''}
-            onChange={(value) => setGlobalFilter(value)}
-            placeholder="Search all columns..."
-          />
+          <div className="pe-3">
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={(value) => setGlobalFilter(value)}
+              placeholder="Search all columns..."
+            />
+          </div>
         )}
       </div>
 
@@ -607,7 +631,7 @@ const DataTable = ({
                     </tr>
 
                     {/*-------------- 2nd row is a custom component -------------- */}
-                    {row.getIsExpanded() && isRenderSubComponent && (
+                    {row.getIsExpanded() && canRenderSubComponent && (
                       <tr>
                         <td colSpan={row.getVisibleCells().length}>
                           {renderSubComponent({ row })}
@@ -694,6 +718,38 @@ const DataTable = ({
           </tfoot>
         )} */}
       </BTable>
+
+      {canPaginate && dataList?.length > 0 && (
+        <div
+          className="d-flex gap-2 justify-content-between align-items-center"
+          // style={{ border: '1px solid red' }}
+        >
+          <div>
+            <select
+              name="page"
+              id="page"
+              className="form-select"
+              value={size}
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}>
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+              <option value={500}>500</option>
+              <option value={1000}>1000</option>
+            </select>
+          </div>
+
+          <ReactPagination
+            currentPage={page || 1}
+            setCurrentPage={setPage}
+            totalPages={totalPages || 1}
+          />
+        </div>
+      )}
     </div>
   );
 };
@@ -784,6 +840,31 @@ function DebouncedInput({
     </div>
   );
 }
+
+const ReactPagination = ({ currentPage, setCurrentPage, totalPages }) => {
+  return (
+    <div className="react__pagination">
+      <ReactPaginate
+        forcePage={currentPage - 1}
+        activeClassName={'item active-pagination '}
+        breakClassName={'item break-me'}
+        breakLabel="..."
+        containerClassName={'pagination'}
+        disabledClassName={'disabled-page'}
+        marginPagesDisplayed={2}
+        nextClassName={'item next '}
+        nextLabel={<MdNavigateNext size={25} />}
+        previousClassName={'item previous'}
+        previousLabel={<MdNavigateBefore size={25} />}
+        onPageChange={(e) => setCurrentPage(e.selected + 1)}
+        pageClassName={'item pagination-page '}
+        pageRangeDisplayed={1}
+        pageCount={totalPages ?? 0}
+        renderOnZeroPageCount={null}
+      />
+    </div>
+  );
+};
 
 export default DataTable;
 

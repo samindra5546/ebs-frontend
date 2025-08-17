@@ -637,12 +637,13 @@ const TransactionReports = () => {
                   <div className="card">
                     <div
                       className="mt-3"
-                      style={{
-                        overflow: 'auto',
-                        maxHeight: '500px',
-                        border: '1px solid red'
-                      }}>
-                      <DataTable
+                      // style={{
+                      //   overflow: 'auto',
+                      //   maxHeight: '500px',
+                      //   border: '1px solid red'
+                      // }}
+                    >
+                      {/* <DataTable
                         data={TreeData}
                         columns={flatColumnsWithCustomFooter}
                         actionIcons={tableActionIcons}
@@ -651,15 +652,16 @@ const TransactionReports = () => {
                         isFooterSticky={true}
                         childrenKey={'chartOfAccountTrees'}
                         footerRows={footerRows}
-                      />
-                      {/* <DataTable
+                        maxHeight={'500px'}
+                      /> */}
+                      <DataTable
                         data={TreeData}
                         columns={flatColumns}
                         // columns={treeMultiLevelColumn}
                         isTree={true}
                         isHeaderSticky={true}
                         childrenKey={'chartOfAccountTrees'}
-                      /> */}
+                      />
                       {/* <DataTable data={defaultData} columns={defaultColumns} /> */}
                     </div>
                     {/* <div className="mt-3">
