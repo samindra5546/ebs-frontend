@@ -61,7 +61,6 @@ const Supplier = () => {
 
   const headings = [
     { label: 'Group', className: '', key: 'groupName' },
-    { label: 'Supplier Number', className: '', key: 'supplierNumber' },
     { label: 'Supplier Name', className: '', key: 'name' },
     { label: 'Supplier Code', className: '', key: 'supplierCode' },
     { label: 'Mobile', className: '', key: 'mobileNumber' },
@@ -456,7 +455,6 @@ const Supplier = () => {
 
   const detailsKeyValueMap = new Map([
     ['Group', 'groupName'],
-    ['Supplier Number', 'supplierNumber'],
     ['Name', 'name'],
     ['Cheque Name', 'chequeName'],
     ['Designation', 'designation'],
@@ -554,14 +552,6 @@ const Supplier = () => {
           dataLabel: 'name',
           dataValue: 'id',
           required: true
-        },
-        {
-          label: 'Supplier Number',
-          name: 'supplierNumber',
-          type: 'text',
-          placeholder: 'Auto generated',
-          required: false,
-          disabled: true
         },
         {
           label: 'Name',
@@ -809,12 +799,6 @@ const Supplier = () => {
       dataCode: 'id',
       placeholder: 'Select Group',
       options: groupDropDown?.data || []
-    },
-    {
-      label: 'Supplier Number',
-      name: 'supplierNumber',
-      type: 'text',
-      placeholder: 'Enter Supplier Number'
     },
     {
       label: 'Supplier Name',
