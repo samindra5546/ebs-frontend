@@ -67,7 +67,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       dropDownListEndPoint: API.SUPPLIER_DD,
       forwardPath: '/supplier-ledger',
       balancePath: '/supplier-wise-balance',
-      tableLabel: 'Supplier Name & Code',
+      tableLabel: 'Supplier Name',
       filterSelectionLabel: 'Suppliers',
       filterKey: 'supplierLedgerFilter',
       balanceFilterKey: 'supplierWiseBalanceFilter'
@@ -76,7 +76,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       dropDownListEndPoint: API.CUSTOMER_DD,
       forwardPath: '/customer-ledger',
       balancePath: '/customer-wise-balance',
-      tableLabel: 'Customer Name & Code',
+      tableLabel: 'Customer Name',
       filterSelectionLabel: 'Customers',
       filterKey: 'customerLedgerFilter',
       balanceFilterKey: 'customerWiseBalanceFilter'
@@ -91,11 +91,11 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   };
 
   const tableColumns = [
-    { label: 'Account Number', key: 'accountNumber', value: '' },
+    { label: 'Code', key: 'accountNumber', value: '' },
     {
       label: generalType?.[postingKeyType]?.tableLabel,
       key: 'accountName',
-      render: (val, row) => <span>{`${val} (${row?.code})`}</span>
+      render: (val, row) => <span>{`${val}`}</span>
     },
     {
       label: 'Opening Balance',
@@ -434,7 +434,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
 
     return {
       accountNumber,
-      accountName: `${accountName} (${code})`,
+      accountName: `${accountName}`,
       debitAmount: amountFormatter(debitAmount) || '0.00',
       creditAmount: amountFormatter(creditAmount) || '0.00',
       closingBalance: `${format(closingBalance) || '0.00'} ${tnsType(closingBalance)}`,

@@ -70,6 +70,7 @@ const AccReactSelectInputController = ({
               // onInputChange={(option) => onInputChange(option)}
               onInputChange={onInputChange}
               classNamePrefix="select"
+
               placeholder={
                 placeholder
                   ? placeholder
@@ -155,7 +156,7 @@ export const AccCreatableSelectInputController = ({
             <CreatableSelect
               isClearable={isClearable}
               options={options}
-              placeholder={'Select one or create'}
+              placeholder={'Select or create'}
               classNamePrefix="select"
               value={selectedOption}
               onChange={handleSelectChange}

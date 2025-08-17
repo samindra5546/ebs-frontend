@@ -443,7 +443,7 @@ const GeneralLedgerReportFilter = ({
             }
           />
         </Tab>
-        <Tab
+        {/* <Tab
           eventKey={postingKeyTypes?.Bank}
           title={accountTypeMap?.get(postingKeyTypes?.Bank)?.tabTitle}>
           <Forms
@@ -460,7 +460,7 @@ const GeneralLedgerReportFilter = ({
                 : {}
             }
           />
-        </Tab>
+        </Tab> */}
       </Tabs>
     </div>
   );

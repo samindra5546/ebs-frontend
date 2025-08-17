@@ -53,7 +53,6 @@ const SupplierWiseBalance = () => {
   const [params, setParams] = useState({});
 
   const [tableColumn, setTableColumn] = useState([
-    { label: 'Supplier Number', key: 'supplierNumber', value: '' },
     { label: 'Supplier Name', key: 'supplierName', value: '' },
     { label: 'Agency Code', key: 'agencyCode', value: '' }
   ]);
@@ -185,7 +184,6 @@ const SupplierWiseBalance = () => {
 
     //------------------------------ Creating columns ------------------------------
     const fixedColumns = [
-      { label: 'Supplier Number', key: 'supplierNumber', value: '' },
       { label: 'Supplier Name', key: 'supplierName', value: '' },
       { label: 'Agency Code', key: 'agencyCode', value: '' }
     ];

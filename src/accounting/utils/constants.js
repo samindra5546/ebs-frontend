@@ -6,6 +6,12 @@ export const postingKeyTypes = {
   Gateway: 5
 };
 
+export const reconGlTypes = {
+  Vendor: 1,
+  Customer: 2,
+  Bank: 3
+}
+
 export const ParticularType = {
   Common: 1,
   Supplier: 2,
@@ -25,6 +31,14 @@ export const postingKeyTypesMap = new Map([
   [4, 'GL'],
   [5, 'Gateway']
 ]);
+
+export const ChartOfAccounts ={
+  Asset: 1,
+  Liability: 2,
+  Equity: 3,
+  Income: 4,
+  Expense: 5
+}
 
 export const accountNameNumberMapOnView = new Map([
   [
