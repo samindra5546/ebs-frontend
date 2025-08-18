@@ -171,6 +171,7 @@ const transactionPDFMaker = ({
     ]
   ];
 
+
   const docDef = createDocDef(
     {
       pageOrientation: 'landscape',
