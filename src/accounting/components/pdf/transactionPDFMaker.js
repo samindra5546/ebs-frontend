@@ -47,14 +47,6 @@ const transactionPDFMaker = ({
       border: [false, false, false, false]
     },
     {
-      text: 'Posting Key',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
       text: 'Account No',
       bold: true,
       alignment: 'center',
@@ -116,7 +108,6 @@ const transactionPDFMaker = ({
       indicator
     }) => {
       return {
-        postingKeyName: postingKeyName || '',
         accNo: accNo || '',
         accName: accName || '',
         indicator: indicator || '',
@@ -132,10 +123,6 @@ const transactionPDFMaker = ({
     ...(tableRows || []).map((item, index) => [
       {
         text: index + 1,
-        alignment: ''
-      },
-      {
-        text: item['postingKeyName'],
         alignment: ''
       },
       {
@@ -169,7 +156,6 @@ const transactionPDFMaker = ({
         colSpan: 5,
         alignment: 'right'
       },
-      {},
       {},
       {},
       {},
@@ -245,7 +231,7 @@ const transactionPDFMaker = ({
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: [20, 80, 60, 80, 100, 65, 65, '*'],
+            widths: [20, 80, 100, 100, 65, 65, '*'],
             body: tableBody
           },
           layout: {
