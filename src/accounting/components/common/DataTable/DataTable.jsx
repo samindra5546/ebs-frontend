@@ -434,13 +434,19 @@ const DataTable = ({
           <>
             {isColFilter ? (
               <button
-                onClick={() => setIsColFilter(false)}
+                onClick={() => {
+                  setIsColFilter(false);
+                  setColumnFilters([]);
+                }}
                 className="btn btn-danger shadow sharp">
                 <AiOutlineClose className="fs-3" />
               </button>
             ) : (
               <button
-                onClick={() => setIsColFilter(true)}
+                onClick={() => {
+                  setIsColFilter(true);
+                  setGlobalFilter('');
+                }}
                 className="btn btn-success shadow sharp">
                 <AiOutlineFilter className="fs-3" />
               </button>
@@ -635,13 +641,13 @@ const DataTable = ({
                     </tr>
 
                     {/*-------------- 2nd row is a custom component -------------- */}
-                    {row.getIsExpanded() && canRenderSubComponent && (
+                    {/* {row.getIsExpanded() && canRenderSubComponent && (
                       <tr>
                         <td colSpan={row.getVisibleCells().length}>
                           {renderSubComponent({ row })}
                         </td>
                       </tr>
-                    )}
+                    )} */}
                     {/*-------------- 2nd row is a custom component -------------- */}
                   </Fragment>
                 );
@@ -673,19 +679,22 @@ const DataTable = ({
                 key={`footer-${fIdx}`}
                 // className="bg-gray-100 font-semibold"
               >
-                {table.getAllLeafColumns().map((col) => (
-                  <td
-                    key={col.id}
-                    style={{
-                      width: col.getSize(),
-                      minWidth: col.columnDef.minSize ?? 40,
-                      textAlign: footerRow?.alignment ?? 'left',
-                      fontWeight: 'bold'
-                    }}
-                    className="table-cell-wrap">
-                    {footerRow[col.id] ?? ''}
-                  </td>
-                ))}
+                {table
+                  .getAllLeafColumns()
+                  ?.filter((col) => col.getIsVisible())
+                  ?.map((col) => (
+                    <td
+                      key={col.id}
+                      style={{
+                        width: col.getSize(),
+                        minWidth: col.columnDef.minSize ?? 40,
+                        textAlign: footerRow?.alignment ?? 'left',
+                        fontWeight: 'bold'
+                      }}
+                      className="table-cell-wrap">
+                      {footerRow[col.id] ?? ''}
+                    </td>
+                  ))}
                 {actionIcons?.length > 0 && <td></td>}
               </tr>
             ))}
