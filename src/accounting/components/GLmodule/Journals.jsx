@@ -1797,7 +1797,7 @@ const Journals = ({
     const cache = new Map();
 
     for (const [index, item] of invoiceEditData.moduleWiseTransactionDetails.entries()) {
-      if (item?.reconGlName && item?.reconGlNo) {
+      if (item?.reconGlId) {
         let url = null;
 
         if (item.supplierId) {
