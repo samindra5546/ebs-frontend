@@ -679,7 +679,8 @@ const DataTable = ({
                     style={{
                       width: col.getSize(),
                       minWidth: col.columnDef.minSize ?? 40,
-                      textAlign: footerRow?.alignment ?? 'left'
+                      textAlign: footerRow?.alignment ?? 'left',
+                      fontWeight: 'bold'
                     }}
                     className="table-cell-wrap">
                     {footerRow[col.id] ?? ''}
@@ -723,6 +724,7 @@ const DataTable = ({
         )} */}
       </BTable>
 
+      {/* ************* pagination ************* */}
       {canPaginate && dataList?.length > 0 && (
         <div
           className="d-flex gap-2 justify-content-between align-items-center"
