@@ -1338,11 +1338,11 @@ const Journals = ({
       setValue(`${index}.reconGlFor`, obj?.reconGLFor, {shouldDirty: true});
       let url = null;
       if (obj.reconGLType === reconGlTypes.Vendor) {
-        url = `${API.SUPPLIER_DD}?reconGlId=${obj.id}&hasReconGL=false&active=true`;
+        url = `${API.SUPPLIER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
        } else if (obj.reconGLType === reconGlTypes.Customer) {
-        url = `${API.CUSTOMER_DD}?reconGlId=${obj.id}&hasReconGL=false&active=true`;
+        url = `${API.CUSTOMER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
        } else if(obj.reconGLType === reconGlTypes.Bank) {
-        url = `${API.DROPDOWN_BANK}?reconGlId=${obj.id}&hasReconGL=false&active=true`;
+        url = `${API.DROPDOWN_BANK}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
       }
       setReqUrl(url);
       setCurrentIndex(index);
@@ -1801,9 +1801,11 @@ const Journals = ({
         let url = null;
 
         if (item.supplierId) {
-          url = `${API.SUPPLIER_DD}?reconGlId=${item.id}&hasReconGL=false&active=true`;
+          url = `${API.SUPPLIER_DD}?reconGlId=${item.id}&hasReconGL=true&active=true`;
         } else if (item.customerId) {
-          url = `${API.CUSTOMER_DD}?reconGlId=${item.id}&hasReconGL=false&active=true`;
+          url = `${API.CUSTOMER_DD}?reconGlId=${item.id}&hasReconGL=true&active=true`;
+        } else if(item.bankAccountId) {
+            url = `${API.DROPDOWN_BANK}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
         }
 
         if (!url) continue;
