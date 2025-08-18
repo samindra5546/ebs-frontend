@@ -653,6 +653,8 @@ const TransactionReports = () => {
                         childrenKey={'chartOfAccountTrees'}
                         footerRows={footerRows}
                         maxHeight={'500px'}
+                        highlightRow={'11501009'}
+                        highlightKey="accountNo"
                       />
                       {/* <DataTable
                         data={TreeData}
@@ -662,7 +664,11 @@ const TransactionReports = () => {
                         isHeaderSticky={true}
                         childrenKey={'chartOfAccountTrees'}
                       /> */}
-                      {/* <DataTable data={defaultData} columns={defaultColumns} /> */}
+                      {/* <DataTable
+                        data={defaultData}
+                        columns={defaultColumns}
+                        maxHeight="300px"
+                      /> */}
                     </div>
                     {/* <div className="mt-3">
                       <MyTable
@@ -724,6 +730,7 @@ const tableActionIcons = [
 
 const defaultData = [
   {
+    id: 1,
     firstName: 'Hello Mir Abdullah',
     lastName: 'Hello Mir Abdullah LastName',
     age: 24,
@@ -732,6 +739,7 @@ const defaultData = [
     progress: 50
   },
   {
+    id: 2,
     firstName: 'tandy',
     lastName: 'miller',
     age: 40,
@@ -740,6 +748,7 @@ const defaultData = [
     progress: 80
   },
   {
+    id: 3,
     firstName: 'joe',
     lastName: 'dirte',
     age: 45,
@@ -748,6 +757,7 @@ const defaultData = [
     progress: 10
   },
   {
+    id: 4,
     firstName: 'tanner',
     lastName: 'linsley',
     age: 24,
@@ -756,6 +766,7 @@ const defaultData = [
     progress: 50
   },
   {
+    id: 5,
     firstName: 'tandy',
     lastName: 'miller',
     age: 40,
@@ -764,6 +775,7 @@ const defaultData = [
     progress: 80
   },
   {
+    id: 6,
     firstName: 'joe',
     lastName: 'dirte',
     age: 45,
@@ -772,6 +784,7 @@ const defaultData = [
     progress: 10
   },
   {
+    id: 7,
     firstName: 'tanner',
     lastName: 'linsley',
     age: 24,
@@ -780,6 +793,7 @@ const defaultData = [
     progress: 50
   },
   {
+    id: 8,
     firstName: 'tandy',
     lastName: 'miller',
     age: 40,
@@ -788,6 +802,7 @@ const defaultData = [
     progress: 80
   },
   {
+    id: 9,
     firstName: 'joe',
     lastName: 'dirte',
     age: 45,
@@ -796,6 +811,7 @@ const defaultData = [
     progress: 10
   },
   {
+    id: 10,
     firstName: 'tanner',
     lastName: 'linsley',
     age: 24,
@@ -804,6 +820,7 @@ const defaultData = [
     progress: 50
   },
   {
+    id: 11,
     firstName: 'tandy',
     lastName: 'miller',
     age: 40,
@@ -812,6 +829,7 @@ const defaultData = [
     progress: 80
   },
   {
+    id: 12,
     firstName: 'joe',
     lastName: 'dirte',
     age: 45,
@@ -820,6 +838,7 @@ const defaultData = [
     progress: 10
   },
   {
+    id: 13,
     firstName: 'tanner',
     lastName: 'linsley',
     age: 24,
@@ -828,6 +847,7 @@ const defaultData = [
     progress: 50
   },
   {
+    id: 14,
     firstName: 'tandy',
     lastName: 'miller',
     age: 40,
@@ -836,12 +856,22 @@ const defaultData = [
     progress: 80
   },
   {
+    id: 16,
     firstName: 'joe',
     lastName: 'dirte',
     age: 45,
     visits: 20,
     status: 'Complicated',
     progress: 10
+  },
+  {
+    id: 16,
+    firstName: 'Samindra',
+    lastName: 'saha',
+    age: 145,
+    visits: 11,
+    status: 'Complicated',
+    progress: 75
   }
 ];
 

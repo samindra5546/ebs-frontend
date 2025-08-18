@@ -117,3 +117,19 @@ td,
   border-top-color: #0062a2 !important;
 } */
 
+.highlight-row {
+  animation: pulseHighlight 2s infinite;
+}
+
+@keyframes pulseHighlight {
+  0% {
+    background-color: #fff3e0;
+  }
+  50% {
+    background-color: #f7ff02;
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+

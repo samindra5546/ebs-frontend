@@ -70,7 +70,7 @@ const DataTable = ({
   canPaginate = true,
   canRenderSubComponent = false,
 
-  maxHeight = null, //***** required for sticky behavior *****
+  maxHeight = '500px', //***** required for sticky behavior *****
   isHeaderSticky = false,
   isFooterSticky = false,
   isActionSticky = true,
@@ -83,7 +83,10 @@ const DataTable = ({
   setPage = () => null,
   size = 1,
   setSize = () => null,
-  totalPages = 1
+  totalPages = 1,
+
+  highlightRow = null,
+  highlightKey = 'id'
 }) => {
   const dataList = useMemo(() => data, [data]);
 
@@ -375,11 +378,52 @@ const DataTable = ({
     return DEFAULT_BG;
   };
 
+  const highlightRef = useRef(null);
+
+  useEffect(() => {
+    if (!highlightRow) return;
+    if (highlightRef.current) return;
+
+    const timeout = setTimeout(() => {
+      setExpanded(true);
+    }, 200);
+    return () => clearTimeout(timeout);
+  }, []);
+
+  useEffect(() => {
+    if (!highlightRow) return;
+    if (highlightRef.current) return;
+
+    const timeout = setTimeout(() => {
+      const targetRow = table
+        .getRowModel()
+        .rows.find((row) => row.original?.[highlightKey] === highlightRow);
+
+      if (!targetRow) return; // row not loaded/visible yet
+
+      const el = document.getElementById(`row-${targetRow.original.id}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('highlight-row');
+        highlightRef.current = true;
+        const timeout = setTimeout(() => {
+          el.classList.remove('highlight-row');
+        }, 5500);
+
+        return () => clearTimeout(timeout);
+      }
+    }, 800);
+
+    return () => clearTimeout(timeout);
+  }, [highlightRow, table.getRowModel().rows.length]);
+
   return (
     <div
+      id="table-container"
       style={{
         overflow: 'auto',
-        ...(maxHeight ? { maxHeight } : {})
+        height: maxHeight
+        // ...(maxHeight ? { maxHeight } : {})
         // border: '1px solid red'
       }}>
       <div className="d-flex mb-3 justify-content-between">
@@ -593,7 +637,7 @@ const DataTable = ({
               table.getRowModel().rows.map((row) => {
                 return (
                   <Fragment key={row.id}>
-                    <tr key={row.id}>
+                    <tr key={row.id} id={`row-${row.original.id}`}>
                       {row.getVisibleCells().map((cell) => (
                         <td
                           key={cell.id}
