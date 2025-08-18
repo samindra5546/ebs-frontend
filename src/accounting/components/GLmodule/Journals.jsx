@@ -402,8 +402,6 @@ const Journals = ({
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
   const selectedDocumentType = watch('voucherCategoryCode');
 
-  console.log("selected document type: ",selectedDocumentType);
-
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
     useGET(
@@ -1793,7 +1791,6 @@ const Journals = ({
 
   const fetchAccountDetails = async (invoiceEditData) => {
     if (!invoiceEditData?.moduleWiseTransactionDetails?.length) return;
-
     const cache = new Map();
 
     for (const [index, item] of invoiceEditData.moduleWiseTransactionDetails.entries()) {
@@ -1801,11 +1798,11 @@ const Journals = ({
         let url = null;
 
         if (item.supplierId) {
-          url = `${API.SUPPLIER_DD}?reconGlId=${item.id}&hasReconGL=true&active=true`;
+          url = `${API.SUPPLIER_DD}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
         } else if (item.customerId) {
-          url = `${API.CUSTOMER_DD}?reconGlId=${item.id}&hasReconGL=true&active=true`;
+          url = `${API.CUSTOMER_DD}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
         } else if(item.bankAccountId) {
-            url = `${API.DROPDOWN_BANK}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
+            url = `${API.DROPDOWN_BANK}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
         }
 
         if (!url) continue;
