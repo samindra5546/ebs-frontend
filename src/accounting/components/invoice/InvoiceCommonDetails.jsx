@@ -100,9 +100,6 @@ const InvoiceCommonDetails = ({
               SL
             </th>
             <th scope="col" className="fs-6 fw-normal py-1">
-              Posting Key
-            </th>
-            <th scope="col" className="fs-6 fw-normal py-1">
               Account Number
             </th>
             <th scope="col" className="fs-6 fw-normal py-1">
@@ -133,7 +130,6 @@ const InvoiceCommonDetails = ({
                   <Fragment key={index}>
                     <tr key={item.id}>
                       <td>{index + 1}</td>
-                      <td className="">{item?.postingKeyName ?? ''}</td>
                       <td className="">
                         {/* {getAccountNameNumberByPostingKey({
                           currentPostingKeyType: postingKeyTypesMap?.get(

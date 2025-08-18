@@ -2112,10 +2112,9 @@ const Journals = ({
           ?.map((section) => (
             <fieldset
               key={section?.name}
-              className="border rounded"
               style={{
                 padding: '0.25rem',
-                marginBottom: '0.25rem'
+                marginBottom: '0.25rem',
               }}>
               {/*{section?.showLegend && (
                 <legend className="float-none w-auto fs-4 fw-bold">
