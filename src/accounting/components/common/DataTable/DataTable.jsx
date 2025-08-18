@@ -36,10 +36,10 @@ import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 //------------------ @to-do ------------------
 /**
  *
- * 1. renderSubComponent injecting child component from outside
- * 2. row and column virtualization
- * 3. Pagination
- * 4. rows per page
+ * 1. renderSubComponent injecting child component from outside --> experimental upon request
+ * 2. row and column virtualization --> done in sam_test_virtualization
+ * 3. Pagination --> done
+ * 4. rows per page --> done
  * 5. fixed / sticky header and footer rendering for subtotal and grand total --> done
  * 6. column sticky for action button support --> done
  * 7. multi row selection
@@ -79,11 +79,11 @@ const DataTable = ({
   childrenKey = '',
   renderFirstColumHeaderName = false, //***** Removing 1st column header for tree by default *****
 
-  page,
-  setPage,
-  size,
-  setSize,
-  totalPages
+  page = 1,
+  setPage = () => null,
+  size = 1,
+  setSize = () => null,
+  totalPages = 1
 }) => {
   const dataList = useMemo(() => data, [data]);
 
