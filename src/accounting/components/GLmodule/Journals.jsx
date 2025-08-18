@@ -402,8 +402,6 @@ const Journals = ({
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
   const selectedDocumentType = watch('voucherCategoryCode');
 
-  console.log("selected document type: ",selectedDocumentType);
-
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
     useGET(
@@ -1338,11 +1336,11 @@ const Journals = ({
       setValue(`${index}.reconGlFor`, obj?.reconGLFor, {shouldDirty: true});
       let url = null;
       if (obj.reconGLType === reconGlTypes.Vendor) {
-        url = `${API.SUPPLIER_DD}?reconGlId=${obj.id}&hasReconGL=false&active=true`;
+        url = `${API.SUPPLIER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
        } else if (obj.reconGLType === reconGlTypes.Customer) {
-        url = `${API.CUSTOMER_DD}?reconGlId=${obj.id}&hasReconGL=false&active=true`;
+        url = `${API.CUSTOMER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
        } else if(obj.reconGLType === reconGlTypes.Bank) {
-        url = `${API.DROPDOWN_BANK}?reconGlId=${obj.id}&hasReconGL=false&active=true`;
+        url = `${API.DROPDOWN_BANK}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
       }
       setReqUrl(url);
       setCurrentIndex(index);
@@ -1793,17 +1791,18 @@ const Journals = ({
 
   const fetchAccountDetails = async (invoiceEditData) => {
     if (!invoiceEditData?.moduleWiseTransactionDetails?.length) return;
-
     const cache = new Map();
 
     for (const [index, item] of invoiceEditData.moduleWiseTransactionDetails.entries()) {
-      if (item?.reconGlName && item?.reconGlNo) {
+      if (item?.reconGlId) {
         let url = null;
 
         if (item.supplierId) {
-          url = `${API.SUPPLIER_DD}?reconGlId=${item.id}&hasReconGL=false&active=true`;
+          url = `${API.SUPPLIER_DD}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
         } else if (item.customerId) {
-          url = `${API.CUSTOMER_DD}?reconGlId=${item.id}&hasReconGL=false&active=true`;
+          url = `${API.CUSTOMER_DD}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
+        } else if(item.bankAccountId) {
+            url = `${API.DROPDOWN_BANK}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
         }
 
         if (!url) continue;
@@ -2112,10 +2111,9 @@ const Journals = ({
           ?.map((section) => (
             <fieldset
               key={section?.name}
-              className="border rounded"
               style={{
                 padding: '0.25rem',
-                marginBottom: '0.25rem'
+                marginBottom: '0.25rem',
               }}>
               {/*{section?.showLegend && (
                 <legend className="float-none w-auto fs-4 fw-bold">

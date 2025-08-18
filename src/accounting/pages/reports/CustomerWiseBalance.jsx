@@ -683,7 +683,9 @@ const CustomerWiseBalance = () => {
                         <tr>
                           <td
                             className="text-end"
-                            colSpan="4"
+                            colSpan={
+                              tableColumn.length - pageTotal.length +1// or number of fixed (non-balance) cols
+                            }
                             style={{ background: '#d9d9d9' }}>
                             Sub Total :
                           </td>
@@ -706,7 +708,9 @@ const CustomerWiseBalance = () => {
                         <tr>
                           <td
                             className="text-end"
-                            colSpan="4"
+                            colSpan={
+                              tableColumn.length - pageTotal.length +1// or number of fixed (non-balance) cols
+                            }
                             style={{ background: '#d9d9d9' }}>
                             <strong>Grand Total :</strong>
                           </td>
