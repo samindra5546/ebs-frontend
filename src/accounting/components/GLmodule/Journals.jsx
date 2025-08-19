@@ -1343,10 +1343,10 @@ const Journals = ({
         url = `${API.DROPDOWN_BANK}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
       }
       setReqUrl(url);
-      setCurrentIndex(index);
     } else {
       setReqUrl(null);
     }
+    setCurrentIndex(index);
   };
 
   const getItemFromParentGlTable = (item) => {
