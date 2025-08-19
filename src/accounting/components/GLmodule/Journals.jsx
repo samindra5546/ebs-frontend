@@ -128,7 +128,7 @@ const Journals = ({
   const [reqUrl, setReqUrl] = useState(null);
 
   const { data: { data: scbDropdownRaw } = {} } = useGET(reqUrl, null, !!reqUrl);
-  const scbDropdownRawMapped = scbDropdownRaw?.map(i=> ({name: `${i.name}(${i.code})`, code: i.code, id: i.id})); 
+  const scbDropdownRawMapped = scbDropdownRaw?.map(i=> ({name: `${i.name}${i.code ? ` (${i.code})` : ''}`, code: i.code, id: i.id})); 
   const scbDropdown = reqUrl ? scbDropdownRawMapped: [];
   const [currentIndex, setCurrentIndex] = useState(null);
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
@@ -1343,10 +1343,10 @@ const Journals = ({
         url = `${API.DROPDOWN_BANK}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
       }
       setReqUrl(url);
-      setCurrentIndex(index);
     } else {
       setReqUrl(null);
     }
+    setCurrentIndex(index);
   };
 
   const getItemFromParentGlTable = (item) => {
