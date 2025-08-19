@@ -6,7 +6,7 @@ const ContactInfo = ({ contactInfo = {} }) => {
       <table className="table table-borderless table-information">
         <tbody>
           <tr className="title">
-            <th>Booking Id</th>
+            <th>User Id</th>
             <th>Name</th>
             <th>Gender</th>
             <th>Date of Birth</th>
