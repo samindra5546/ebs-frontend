@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import AddonDetails from '../../Shared/AddonDetails';
+import ContactInfo from '../../Shared/ContactInfo';
 import FareDetails from '../../Shared/FareDetails';
 import FlightSegmentDetails from '../../Shared/FlightSegmentDetails';
 import PassengerDetails from '../../Shared/PassengerDetails';
@@ -18,6 +19,9 @@ const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
 
       <TicketDetailsHeader text="Ticket Status" />
       <TicketStatus bookingInfo={ticket} />
+
+      <TicketDetailsHeader text="Contact Info" />
+      <ContactInfo contactInfo={ticket} />
 
       <TicketDetailsHeader text="Passenger Details" />
       <PassengerDetails passengers={ticket?.eTicketHistoryPassengerInfo} />
