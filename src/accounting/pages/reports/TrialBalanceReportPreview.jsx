@@ -297,7 +297,8 @@ const TrialBalanceReportPreview = ({ params }) => {
       ({
         accountName,
         accountNo,
-        parentAccountBalance,
+        drBalance,
+        crBalance,
         isParent,
         subTrees
       }) => {
@@ -310,19 +311,13 @@ const TrialBalanceReportPreview = ({ params }) => {
             margin: [level * 7 + (level === 0 ? 0 : level * 5), 0, 0, 0]
           },
           {
-            text:
-              parentAccountBalance > 0
-                ? amountFormatter(Math.abs(parentAccountBalance))
-                : 0,
+            text: amountFormatter(Math.abs(drBalance)) || 0,
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
           },
           {
-            text:
-              parentAccountBalance < 0
-                ? amountFormatter(Math.abs(parentAccountBalance))
-                : 0,
+            text: amountFormatter(Math.abs(crBalance)) || 0,
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
@@ -565,21 +560,14 @@ const TrialBalanceReportPreview = ({ params }) => {
       }
     },
     {
-      id: 'drAmount',
-      accessorKey: 'parentAccountBalance',
+      accessorKey: 'drBalance',
       header: () => 'Dr. Amount',
-      // enableColumnFilter: true
-      // filterFn: filterByColumn
-      cell: (info) =>
-        info.getValue() > 0 ? amountFormatter(info.getValue()) : 0
+      cell: (info) => amountFormatter(Math.abs(info.getValue()))
     },
     {
-      id: 'crAmount',
-      accessorKey: 'parentAccountBalance',
+      accessorKey: 'crBalance',
       header: () => 'Cr. Amount',
-      // filterFn: filterByColumn
-      cell: (info) =>
-        info.getValue() < 0 ? amountFormatter(Math.abs(info.getValue())) : 0
+      cell: (info) => amountFormatter(Math.abs(info.getValue()))
     }
   ];
 
