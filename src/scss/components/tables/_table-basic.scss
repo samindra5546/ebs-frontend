@@ -782,6 +782,14 @@ table.dataTable.display tbody td {
   }
 }
 
+// some custom height width for table cell
+.sm-table-cell-h {
+  padding: 0 .125rem;
+  height: 1.875rem !important;
+  max-height: 1.875rem !important;
+}
+
+
 .custom-tour-table-container.no-sticky {
   .table {
     thead tr th:last-child,

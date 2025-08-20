@@ -7,6 +7,7 @@ import useFlightUpdate from '../../../../hooks/useFlightUpdate';
 import BookingIssueETicketReport from './Popups/BookingIssueETicketReport';
 import EditETicket from './Popups/EditETicket';
 import FlightLogHistoryTimeline from './Popups/FlightLogHistoryTimeline';
+import RepriceETicketModal from './Popups/RepriceETicketModal';
 
 const TicketVoidStatus = 8;
 const TicketRefundedStatus = 10;
@@ -17,6 +18,7 @@ const InvoiceRegistryActions = ({ bookingStatuses = {} }) => {
   const navigate = useNavigate();
   const [eTicketEditModal, setETicketEditModal] = useState(false);
   const [eTicketLogModal, setETicketLogModal] = useState(false);
+  const [repriceETicketModal, setRepriceETicketModal] = useState(false);
   const { parentMenu = '', bookingId = '' } = useParams();
 
   const [previewType, setPreviewType] = useState('');
@@ -75,6 +77,8 @@ const InvoiceRegistryActions = ({ bookingStatuses = {} }) => {
     }
   };
 
+  const handleRepriceTicketDetails = () => setRepriceETicketModal(true);
+
   const ticketActionsButtons = [
     {
       title: 'LOGS OF',
@@ -129,6 +133,12 @@ const InvoiceRegistryActions = ({ bookingStatuses = {} }) => {
         ['refund-requests', 'reissue-requests', 'all-tickets'].includes(
           parentMenu
         ) && !NotEditableStatuses.includes(bookingStatuses?.finalStatus)
+    },
+    {
+      title: 'REPRICE',
+      componentCode: FlightComponentCode.RepriceETicket,
+      action: () => handleRepriceTicketDetails(),
+      enabled: ['invalid-business-tickets'].includes(parentMenu)
     }
   ];
 
@@ -184,6 +194,15 @@ const InvoiceRegistryActions = ({ bookingStatuses = {} }) => {
           <FlightLogHistoryTimeline
             open={!!eTicketLogModal}
             handleClose={() => setETicketLogModal(false)}
+          />
+        )}
+
+        {/* reprice Modal */}
+        {!!repriceETicketModal && (
+          <RepriceETicketModal
+            bookingId={bookingId}
+            open={!!repriceETicketModal}
+            handleClose={() => setRepriceETicketModal(false)}
           />
         )}
       </div>
