@@ -8,7 +8,6 @@ import * as yup from 'yup';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import flightAPI from '../../../../../helpers/flightAPI';
 import { handleNumberInput } from '../../../../../helpers/utilities';
-import useFlightCreate from '../../../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
@@ -25,32 +24,20 @@ const RepriceETicketModal = ({
   const {
     data: { data: { data: repriceETicketData = {} } = {} } = {},
     isLoading: isRepriceETicketLoading,
-    error: repriceETicketError,
-    refetch
+    error: repriceETicketError
   } = useQuery({
-    queryKey: ['repriceETicket', bookingId],
+    queryKey: ['repriceETicket', bookingId, modifiedPaxPrices],
     queryFn: () =>
       flightAPI.post(`/api/AllTicket/GetRepriceInfoFromSupplierGateway`, {
-        bookingId,
-        modifiedPaxPrices
+        bookingId: bookingId,
+        modifiedPaxPrices: modifiedPaxPrices
       }),
     enabled: !!bookingId,
     onSuccess: ({ data }) => {
       const paxTypeWisePricesData = data?.data?.paxTypeWisePrices;
       resetFormValue(paxTypeWisePricesData);
-      setModifiedPaxPrices(paxTypeWisePricesData?.modifiedPaxPrices);
     }
   });
-
-  const { mutate: repriceSaveMutate, isLoading: isRepriceMutationLoading } =
-    useFlightCreate({
-      endpoint: '/api/AllTicket/GetRepriceInfoFromSupplierGateway',
-      onSuccess: ({ data }) => {
-        setIsUpdate(false);
-        refetch();
-        resetFormValue(data?.data?.paxTypeWisePrices);
-      }
-    });
 
   const {
     mutate: repriceUpdateMutate,
@@ -125,7 +112,8 @@ const RepriceETicketModal = ({
     };
 
     if (isUpdate) {
-      repriceSaveMutate(payload);
+      setModifiedPaxPrices(data?.modifiedPaxPrices);
+      setIsUpdate(false);
     } else {
       (payload.paymentMethodId = selectedPaymentMethod?.id),
         (payload.grandTotalAmount = grandTotal);
@@ -207,6 +195,11 @@ const RepriceETicketModal = ({
                         Supplier Message:{' '}
                         {repriceETicketData?.repriceSupplierMessage}
                       </span>
+                    </div>
+                  )}
+                  {repriceETicketData?.isPriceChanged && (
+                    <div className="alert w-500 alert-primary text-primary fs-16">
+                      Price has been changed.
                     </div>
                   )}
                   <table className="table table-borderless table-information">
@@ -421,7 +414,6 @@ const RepriceETicketModal = ({
                               disabled={
                                 isPaymentMethodLoading ||
                                 isRepriceUpdateMutationLoading ||
-                                isRepriceMutationLoading ||
                                 isUpdate
                               }
                               onChange={(e) =>
@@ -482,7 +474,6 @@ const RepriceETicketModal = ({
                       <button
                         disabled={
                           (!isUpdate && !selectedPaymentMethod?.id) ||
-                          isRepriceMutationLoading ||
                           isRepriceUpdateMutationLoading
                         }
                         type="submit"
