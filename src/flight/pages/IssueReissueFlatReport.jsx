@@ -133,6 +133,9 @@ function IssueReissueFlatReport() {
       name: 'userId'
     },
     {
+      name: 'couponCode'
+    },
+    {
       name: 'supplier',
       controller: ReactSelectInputController,
       inputProps: {
