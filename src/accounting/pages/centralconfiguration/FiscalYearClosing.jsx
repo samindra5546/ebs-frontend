@@ -267,7 +267,7 @@ function FiscalYearClosing() {
   ]);
 
   useEffect(() => {
-    setDisableFiscalYearBtn(fiscalYearData?.data?.isProcessCompleted);
+    setDisableFiscalYearBtn(!fiscalYearData?.data || fiscalYearData?.data?.isProcessCompleted);
     setFiscalYearId(fiscalYearData?.data?.id);
     setFiscalYearInfo({
       id: fiscalYearData?.data?.id,
