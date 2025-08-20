@@ -28,7 +28,13 @@ import {
   BsArrowUp,
   BsArrowDownUp
 } from 'react-icons/bs';
-import TableLoaderSkeleton from './TableLoaderSkeleton';
+import TableLoaderSkeleton, {
+  ActionButton,
+  DebouncedInput,
+  Filter,
+  ReactPagination,
+  stickyColumn
+} from './TableHelpers';
 import './DataTable.css';
 import ReactPaginate from 'react-paginate';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
@@ -887,118 +893,6 @@ const DataTable = ({
           />
         </div>
       )}
-    </div>
-  );
-};
-
-const stickyColumn = {
-  position: 'sticky',
-  right: 0
-};
-
-function ActionButton({ action, index, item }) {
-  return (
-    <OverlayTrigger
-      overlay={
-        <Tooltip id={index} className="custom-tooltip-style">
-          {action?.tooltip}
-        </Tooltip>
-      }>
-      <button
-        key={index}
-        onClick={() => {
-          action?.handler(item);
-          // scrollToTopOnAction();
-        }}
-        className={`btn shadow btn-xs sharp me-1 ${action?.bgColor}`}
-        style={{
-          backgroundColor: action?.bgColor
-        }}
-        disabled={action?.disableHandler && action?.disableHandler(item)}>
-        {action?.icon}
-      </button>
-    </OverlayTrigger>
-  );
-}
-
-function Filter({ column }) {
-  const columnFilterValue = column.getFilterValue();
-
-  return (
-    <DebouncedInput
-      type="text"
-      value={columnFilterValue ?? ''}
-      onChange={(value) => column.setFilterValue(value)}
-      placeholder={`Search...`}
-    />
-  );
-}
-
-function DebouncedInput({
-  value: initialValue,
-  onChange,
-  debounce = 500,
-  ...props
-}) {
-  const [value, setValue] = useState(initialValue);
-
-  useEffect(() => {
-    setValue(initialValue);
-  }, [initialValue]);
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      onChange(value);
-    }, debounce);
-
-    return () => clearTimeout(timeout);
-  }, [value]);
-
-  return (
-    <div
-      style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-      <input
-        {...props}
-        className="form-control"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-      />
-      {value && (
-        <AiOutlineClose
-          onClick={(e) => setValue('')}
-          style={{
-            position: 'absolute',
-            right: '8px',
-            cursor: 'pointer',
-            color: '#000'
-          }}
-        />
-      )}
-    </div>
-  );
-}
-
-const ReactPagination = ({ currentPage, setCurrentPage, totalPages }) => {
-  return (
-    <div className="react__pagination">
-      <ReactPaginate
-        forcePage={currentPage - 1}
-        activeClassName={'item active-pagination '}
-        breakClassName={'item break-me'}
-        breakLabel="..."
-        containerClassName={'pagination'}
-        disabledClassName={'disabled-page'}
-        marginPagesDisplayed={2}
-        nextClassName={'item next '}
-        nextLabel={<MdNavigateNext size={25} />}
-        previousClassName={'item previous'}
-        previousLabel={<MdNavigateBefore size={25} />}
-        onPageChange={(e) => setCurrentPage(e.selected + 1)}
-        pageClassName={'item pagination-page '}
-        pageRangeDisplayed={1}
-        pageCount={totalPages ?? 0}
-        renderOnZeroPageCount={null}
-      />
     </div>
   );
 };
