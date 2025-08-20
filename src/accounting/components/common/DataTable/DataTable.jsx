@@ -32,6 +32,7 @@ import TableLoaderSkeleton from './TableLoaderSkeleton';
 import './DataTable.css';
 import ReactPaginate from 'react-paginate';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
+import moment from 'moment';
 
 //------------------ @to-do ------------------
 /**
@@ -43,7 +44,9 @@ import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
  * 5. fixed / sticky header and footer rendering for subtotal and grand total --> done
  * 6. column sticky for action button support --> done
  * 7. multi row selection
- * 8. drill down return reference with row high-light
+ * 8. drill down return reference with row high-light --> done
+ * 9. support of date search and selector for status in column search
+ * 10. Hover Effect in tooltip on a particular cell value
  *
  *
  * ----> remove the following before merging for use <----
@@ -68,8 +71,10 @@ const DataTable = ({
   isLoading = false,
   showColVisibilitySetting = true,
   canPaginate = true,
-  canRenderSubComponent = false,
+  canRenderSubComponent = false, //***** experimental *****
 
+  allColMinSize = 50,
+  allColMaxSize = 400,
   maxHeight = '500px', //***** required for sticky behavior *****
   isHeaderSticky = false,
   isFooterSticky = false,
@@ -201,13 +206,21 @@ const DataTable = ({
     return false;
   };
 
+  const dateFilterFn = (row, columnId, filterValue) => {
+    const rawDate = row.getValue(columnId);
+    if (!rawDate) return false;
+
+    const formatted = moment.utc(rawDate).format('DD MMM YYYY').toLowerCase();
+    return formatted.includes(filterValue.toLowerCase());
+  };
+
   const table = useReactTable({
     data: dataList,
     columns: columnsList,
     defaultColumn: {
-      minSize: 50,
+      minSize: allColMinSize,
       // size: 150, ***** optional default size *****
-      maxSize: 400
+      maxSize: allColMaxSize
     },
     state: {
       expanded,
@@ -232,36 +245,81 @@ const DataTable = ({
     },
     // filterFns: 'includesString',
     filterFns: {
-      customFilter: treeIncludesString
+      customFilter: treeIncludesString,
+      dateFilter: dateFilterFn
     },
     enableGlobalFilter: !isColFilter,
     enableColumnFilters: isColFilter,
     columnResizeMode: 'onChange',
-    columnResizeDirection: 'ltr',
-    debugTable: true,
-    debugHeaders: true,
-    debugColumns: true
+    columnResizeDirection: 'ltr'
+    // debugTable: true,
+    // debugHeaders: true,
+    // debugColumns: true
   });
 
+  // const searchValueExists = (obj, value) => {
+  //   for (const key in obj) {
+  //     if (typeof obj[key] === 'object' && obj[key] !== null) {
+  //       if (searchValueExists(obj[key], value)) {
+  //         return true;
+  //       }
+  //     } else if (Array.isArray(obj[key])) {
+  //       for (const item of obj[key]) {
+  //         if (searchValueExists(item, value)) {
+  //           return true;
+  //         }
+  //       }
+  //     } else if (
+  //       obj[key] &&
+  //       obj[key].toString().toLowerCase().includes(value.toLowerCase())
+  //     ) {
+  //       return true;
+  //     }
+  //   }
+  //   return false;
+  // };
+
   const searchValueExists = (obj, value) => {
+    if (!obj) return false;
+    const lowerValue = value.toLowerCase();
+
     for (const key in obj) {
-      if (typeof obj[key] === 'object' && obj[key] !== null) {
-        if (searchValueExists(obj[key], value)) {
+      const field = obj[key];
+
+      // Handle nested objects
+      if (
+        typeof field === 'object' &&
+        field !== null &&
+        !Array.isArray(field)
+      ) {
+        if (searchValueExists(field, value)) return true;
+      }
+
+      // Handle arrays
+      else if (Array.isArray(field)) {
+        for (const item of field) {
+          if (searchValueExists(item, value)) return true;
+        }
+      }
+
+      // Handle primitives (string, number, date, etc.)
+      else if (field) {
+        let strVal = field.toString().toLowerCase();
+
+        // 👇 Special-case: treat ISO dates / keys with "date" differently
+        if (
+          key.toLowerCase().includes('date') || // heuristic by key
+          moment(field, moment.ISO_8601, true).isValid() // heuristic by value
+        ) {
+          strVal = moment.utc(field).format('DD MMM YYYY').toLowerCase();
+        }
+
+        if (strVal.includes(lowerValue)) {
           return true;
         }
-      } else if (Array.isArray(obj[key])) {
-        for (const item of obj[key]) {
-          if (searchValueExists(item, value)) {
-            return true;
-          }
-        }
-      } else if (
-        obj[key] &&
-        obj[key].toString().toLowerCase().includes(value.toLowerCase())
-      ) {
-        return true;
       }
     }
+
     return false;
   };
 
@@ -318,10 +376,6 @@ const DataTable = ({
     );
   };
 
-  // const expandAll = () => {
-  //   table?.toggleAllRowsExpanded(true);
-  // };
-
   const toggleWrapperRef = useRef(null);
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -347,7 +401,7 @@ const DataTable = ({
     );
   };
 
-  const fnSelectedRowStyle = ({ cellValue }) => {
+  const fnSelectedRowStyle = ({ cellValue, columnId }) => {
     const DEFAULT_BG = { background: 'none', color: 'black' };
     const SELECTED_BG = {
       background: 'rgba(244, 244, 20, 0.4)',
@@ -356,7 +410,18 @@ const DataTable = ({
 
     if (cellValue === null || cellValue === undefined) return DEFAULT_BG;
 
-    const formattedCellValue = cellValue.toString().toLowerCase();
+    let formattedCellValue = cellValue.toString().toLowerCase();
+
+    // Special case for date-like columns/values
+    if (
+      columnId.toLowerCase().includes('date') ||
+      moment(cellValue, moment.ISO_8601, true).isValid()
+    ) {
+      formattedCellValue = moment
+        .utc(cellValue)
+        .format('DD MMM YYYY')
+        .toLowerCase();
+    }
 
     // Highlight if global search matches
     if (globalFilter?.trim()) {
@@ -422,102 +487,108 @@ const DataTable = ({
       id="table-container"
       style={{
         overflow: 'auto',
-        height: maxHeight
-        // ...(maxHeight ? { maxHeight } : {})
-        // border: '1px solid red'
+        // height: maxHeight
+        ...(dataList?.length > 0 ? { height: maxHeight } : {})
       }}>
-      <div className="d-flex mb-3 justify-content-between">
-        <div className="d-flex gap-3">
-          {/* ************* column visibility settings ************* */}
-          {showColVisibilitySetting && (
-            <div
-              ref={toggleWrapperRef}
-              className="column-toggle-wrapper position-relative">
-              <button
-                onClick={() => setShowOptions((prev) => !prev)}
-                className="btn btn-success shadow sharp">
-                <AiOutlineSetting className="fs-3" />
-              </button>
-
+      {dataList?.length > 0 && (
+        <div
+          className="d-flex mb-3 justify-content-between"
+          // style={{ width: tableWidth }}
+          style={{ minWidth: table.getTotalSize() }}>
+          <div className="d-flex gap-3">
+            {/* ************* column visibility settings ************* */}
+            {showColVisibilitySetting && (
               <div
-                className={`column-toggle-panel ${showOptions ? 'show' : ''}`}>
-                <div className="px-1 border-bottom border-black">
-                  <label className="d-flex align-items-center gap-2">
-                    <input
-                      type="checkbox"
-                      className="form-check-input"
-                      checked={table.getIsAllColumnsVisible()}
-                      onChange={table.getToggleAllColumnsVisibilityHandler()}
-                    />
-                    Toggle All
-                  </label>
-                </div>
-                {table.getAllLeafColumns().map((column) => (
-                  <div key={column.id} className="px-1">
+                ref={toggleWrapperRef}
+                className="column-toggle-wrapper position-relative">
+                <button
+                  onClick={() => setShowOptions((prev) => !prev)}
+                  className="btn btn-success shadow sharp">
+                  <AiOutlineSetting className="fs-3" />
+                </button>
+
+                <div
+                  className={`column-toggle-panel ${showOptions ? 'show' : ''}`}>
+                  <div className="px-1 border-bottom border-black">
                     <label className="d-flex align-items-center gap-2">
                       <input
                         type="checkbox"
                         className="form-check-input"
-                        checked={column.getIsVisible()}
-                        onChange={column.getToggleVisibilityHandler()}
+                        checked={table.getIsAllColumnsVisible()}
+                        onChange={table.getToggleAllColumnsVisibilityHandler()}
                       />
-                      {column.getContext
-                        ? flexRender(
-                            column.columnDef.header,
-                            column.getContext()
-                          )
-                        : getColumnLabel(column)}
+                      Toggle All
                     </label>
                   </div>
-                ))}
+                  {table.getAllLeafColumns().map((column) => (
+                    <div key={column.id} className="px-1">
+                      <label className="d-flex align-items-center gap-2">
+                        <input
+                          type="checkbox"
+                          className="form-check-input"
+                          checked={column.getIsVisible()}
+                          onChange={column.getToggleVisibilityHandler()}
+                        />
+                        {column.getContext
+                          ? flexRender(
+                              column.columnDef.header,
+                              column.getContext()
+                            )
+                          : getColumnLabel(column)}
+                      </label>
+                    </div>
+                  ))}
+                </div>
               </div>
+            )}
+
+            {/* ************* column filtering toggler ************* */}
+            <>
+              {isColFilter ? (
+                <button
+                  onClick={() => {
+                    setIsColFilter(false);
+                    setColumnFilters([]);
+                  }}
+                  className="btn btn-danger shadow sharp">
+                  <AiOutlineClose className="fs-3" />
+                </button>
+              ) : (
+                <button
+                  onClick={() => {
+                    setIsColFilter(true);
+                    setGlobalFilter('');
+                  }}
+                  className="btn btn-success shadow sharp">
+                  <AiOutlineFilter className="fs-3" />
+                </button>
+              )}
+            </>
+          </div>
+
+          {/* ************* global search ************* */}
+          {!isColFilter && (
+            <div className="pe-3">
+              <DebouncedInput
+                value={globalFilter ?? ''}
+                onChange={(value) => setGlobalFilter(value)}
+                placeholder="Search all columns..."
+              />
             </div>
           )}
-
-          {/* ************* column filtering toggler ************* */}
-          <>
-            {isColFilter ? (
-              <button
-                onClick={() => {
-                  setIsColFilter(false);
-                  setColumnFilters([]);
-                }}
-                className="btn btn-danger shadow sharp">
-                <AiOutlineClose className="fs-3" />
-              </button>
-            ) : (
-              <button
-                onClick={() => {
-                  setIsColFilter(true);
-                  setGlobalFilter('');
-                }}
-                className="btn btn-success shadow sharp">
-                <AiOutlineFilter className="fs-3" />
-              </button>
-            )}
-          </>
         </div>
-
-        {/* ************* global search ************* */}
-        {!isColFilter && (
-          <div className="pe-3">
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={(value) => setGlobalFilter(value)}
-              placeholder="Search all columns..."
-            />
-          </div>
-        )}
-      </div>
+      )}
 
       <BTable
+        // ref={tableRef}
         // striped
         bordered
         // hover
-        responsive={!isHeaderSticky || !isFooterSticky}
+        responsive={!isHeaderSticky && !isFooterSticky}
         size="sm"
         {...{
           style: {
+            // border: '1px solid red',
             width: '100%',
             minWidth: table.getCenterTotalSize()
             // tableLayout: 'fixed'
@@ -651,7 +722,8 @@ const DataTable = ({
                           <span
                             className={`d-inline-block`}
                             style={fnSelectedRowStyle({
-                              cellValue: cell.getValue(cell.column.id)
+                              cellValue: cell.getValue(cell.column.id),
+                              columnId: cell.column.id
                             })}>
                             {flexRender(
                               cell.column.columnDef.cell,
@@ -709,13 +781,14 @@ const DataTable = ({
         )}
 
         {/*-------------- custom footer -------------- */}
-        {footerRows.length > 0 && (
+        {footerRows.length > 0 && dataList?.length > 0 && (
           <tfoot
             style={{
               ...(isFooterSticky
                 ? { position: 'sticky', bottom: 0, zIndex: 5 }
                 : {}),
-              background: 'var(--primary)',
+              background: '#d9d9d9',
+              // background: 'var(--primary)',
               color: '#FFF'
             }}>
             {footerRows.map((footerRow, fIdx) => (
@@ -732,8 +805,9 @@ const DataTable = ({
                       style={{
                         width: col.getSize(),
                         minWidth: col.columnDef.minSize ?? 40,
-                        textAlign: footerRow?.alignment ?? 'left',
-                        fontWeight: 'bold'
+                        textAlign: footerRow?.alignment ?? 'right',
+                        fontWeight: 'bold',
+                        color: '#000'
                       }}
                       className="table-cell-wrap">
                       {footerRow[col.id] ?? ''}
@@ -781,8 +855,7 @@ const DataTable = ({
       {canPaginate && dataList?.length > 0 && (
         <div
           className="d-flex gap-2 justify-content-between align-items-center"
-          // style={{ border: '1px solid red' }}
-        >
+          style={{ minWidth: table.getTotalSize() }}>
           <div>
             <select
               name="page"

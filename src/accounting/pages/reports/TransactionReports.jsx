@@ -38,6 +38,7 @@ import {
   dateFormatter,
   getCurrentDate
 } from '../../utilities/acc_dateFormatter';
+import General from './Details/General';
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   function totalDrCrAmountInWords(totalDrCrAmount) {
@@ -418,6 +419,11 @@ const TransactionReports = () => {
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
+  const [transactionId, setTransactionId] = useState('');
+  const [show, setShow] = useState(false);
+  const handleClose = () => setShow(false);
+  const handleShow = () => setShow(true);
+
   function mapQueryStringToFormData(queryString) {
     const params = new URLSearchParams(queryString);
 
@@ -513,7 +519,7 @@ const TransactionReports = () => {
   const recordLength = data?.data?.data?.length ?? 0;
 
   useEffect(() => {
-    rollbackPageByRecords(transactionReportsData?.totalRecords);
+    rollbackPageByRecords(transactionReportsData?.data?.totalRecords);
   }, [isSuccess]);
 
   // const {
@@ -539,6 +545,124 @@ const TransactionReports = () => {
       setIsAccordion1Open(true);
     }
   }, [isTransactionReportEnabled]);
+
+  const transactionColumns = [
+    {
+      id: 'sl',
+      header: 'SL',
+      size: 50,
+      enableSorting: false,
+      enableGlobalFilter: false,
+      cell: ({ row }) => row.index + 1 + size * (page - 1)
+    },
+    {
+      header: 'Document Number',
+      accessorKey: 'documentNumber'
+    },
+    {
+      header: 'Document Type',
+      accessorKey: 'voucherCategoryName'
+    },
+    {
+      header: 'Particular',
+      accessorKey: 'accName',
+      cell: ({ getValue, row }) => `${getValue()} (${row?.original?.accountNo})`
+    },
+    // {
+    //   header: 'Narration',
+    //   accessorKey: 'genParticular',
+    //   enableSorting: true,
+    //   cell: ({ getValue }) => {
+    //     const value = getValue();
+    //     const targetRef = useRef(null);
+
+    //     return (
+    //       <>
+    //         {value?.length > 30 ? (
+    //           <div
+    //             ref={targetRef}
+    //             className={`${st['change-opacity']}`}
+    //             onMouseEnter={() =>
+    //               setTooltip({
+    //                 content: value,
+    //                 target: targetRef,
+    //                 visible: true
+    //               })
+    //             }
+    //             onMouseLeave={() =>
+    //               setTooltip({ ...tooltip, visible: false })
+    //             }>
+    //             {value?.substring(0, 30) + '. . .'}
+    //           </div>
+    //         ) : (
+    //           value
+    //         )}
+    //       </>
+    //     );
+    //   }
+    // },
+    {
+      header: 'Booking Code',
+      accessorKey: 'bookingCode'
+    },
+    {
+      header: 'Reference Code',
+      accessorKey: 'referenceCode'
+    },
+    // {
+    //   header: 'Gateway Tracking ID',
+    //   accessorKey: 'paymentGatewayTrackingId',
+    //   enableSorting: true
+    // },
+    {
+      header: 'Entry Date',
+      accessorKey: 'entryDate',
+      cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
+      filterFn: 'dateFilter'
+    },
+    {
+      header: 'Posting Date',
+      accessorKey: 'postedDate',
+      cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
+      filterFn: 'dateFilter'
+    },
+    {
+      header: 'Document Date',
+      accessorKey: 'transDate',
+      cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
+      filterFn: 'dateFilter'
+    },
+    // {
+    //   header: 'TXN No',
+    //   accessorKey: 'transactionNo',
+    //   enableSorting: true
+    // },
+    {
+      header: 'Transaction Amount',
+      id: 'debitAmount',
+      accessorKey: 'total',
+      cell: ({ getValue }) => amountFormatter(getValue() || ''),
+      enableSorting: false,
+      meta: {
+        align: 'right'
+      }
+    },
+    // {
+    //   header: 'Credit Amount',
+    //   id: 'creditAmount',
+    //   accessorKey: 'total',
+    //   cell: ({ getValue }) => amountFormatter(getValue() || ''),
+    //   enableSorting: false,
+    //   meta: {
+    //     className: 'text-end'
+    //   }
+    // },
+    {
+      header: 'Data Source',
+      accessorKey: 'dataSourceName',
+      size: 70
+    }
+  ];
 
   return (
     <>
@@ -636,15 +760,65 @@ const TransactionReports = () => {
                   </div> */}
 
                   <div className="card">
-                    <div
-                      className="mt-3"
-                      // style={{
-                      //   overflow: 'auto',
-                      //   maxHeight: '500px',
-                      //   border: '1px solid red'
-                      // }}
-                    >
-                      <DataTable
+                    <DataTable
+                      columns={transactionColumns}
+                      data={transactionReportsData?.data?.data ?? []}
+                      page={page}
+                      size={size}
+                      setPage={setPage}
+                      setSize={setSize}
+                      totalPages={transactionReportsData?.data?.totalPages}
+                      footerRows={[
+                        {
+                          sl: '',
+                          documentNumber: '',
+                          voucherCategoryName: '',
+                          accName: '',
+                          bookingCode: '',
+                          referenceCode: '',
+                          entryDate: '',
+                          postedDate: '',
+                          transDate: 'Sub Total:',
+                          debitAmount:
+                            amountFormatter(
+                              transactionReportsData?.data?.subTotal
+                            ) ?? '',
+                          dataSourceName: ''
+                        },
+                        {
+                          sl: '',
+                          documentNumber: '',
+                          voucherCategoryName: '',
+                          accName: '',
+                          bookingCode: '',
+                          referenceCode: '',
+                          entryDate: '',
+                          postedDate: '',
+                          transDate: 'Grand Total:',
+                          debitAmount:
+                            amountFormatter(
+                              transactionReportsData?.data?.grandTotal
+                            ) ?? '',
+                          dataSourceName: ''
+                        }
+                      ]}
+                      actionIcons={[
+                        {
+                          icon: <FaEye color="white" size={16} />,
+                          handler: (item) => {
+                            setTransactionId(item?.id);
+                            handleShow();
+                          },
+                          isShow: () => true,
+                          bgColor: 'btn-primary',
+                          tooltip: 'View'
+                        }
+                      ]}
+                      isHeaderSticky={true}
+                      isFooterSticky={true}
+                    />
+
+                    {/* <DataTable
                         data={TreeData}
                         columns={flatColumnsWithCustomFooter}
                         actionIcons={tableActionIcons}
@@ -656,8 +830,8 @@ const TransactionReports = () => {
                         maxHeight={'500px'}
                         highlightRow={'11501009'}
                         highlightKey="accountNo"
-                      />
-                      {/* <DataTable
+                      /> */}
+                    {/* <DataTable
                         data={TreeData}
                         columns={flatColumns}
                         // columns={treeMultiLevelColumn}
@@ -665,32 +839,21 @@ const TransactionReports = () => {
                         isHeaderSticky={true}
                         childrenKey={'chartOfAccountTrees'}
                       /> */}
-                      {/* <DataTable
+                    {/* <DataTable
                         data={defaultData}
                         columns={defaultColumns}
                         maxHeight="300px"
                       /> */}
-                    </div>
-                    {/* <div className="mt-3">
-                      <MyTable
-                        dataList={[
-                          { firstName: 'samindra', lastName: 'saha' },
-                          { firstName: 'hello', lastName: 'segeaha' },
-                          { firstName: 'samiz xzndra', lastName: 'sbbaha' },
-                          {
-                            firstName: 'samicbzxcbb  ad  ndra',
-                            lastName: 'rrr'
-                          },
-                          { firstName: 'samiVVndra', lastName: 'saha' },
-                          { firstName: 'samindra', lastName: 'savsvsvsfha' },
-                          {
-                            firstName: 'saminvavxzcvzcvdra',
-                            lastName: 'fsfsgs'
-                          }
-                        ]}
-                      />
-                    </div> */}
                   </div>
+
+                  {!!transactionId && (
+                    <General
+                      show={show}
+                      handleClose={handleClose}
+                      id={transactionId}
+                      status={'both'}
+                    />
+                  )}
                 </AccordionBody>
               </AccordionItem>
             </Accordion>
@@ -706,9 +869,6 @@ const tableActionIcons = [
     icon: <FaEye color="white" size={16} />,
     handler: (item) => {
       console.log(item);
-      // setTransactionId(item?.id);
-      // setStatus(item?.postingStatus ? 'pv' : 'uv');
-      // handleShow();
     },
     bgColor: 'btn-primary',
     tooltip: 'View',
@@ -720,9 +880,6 @@ const tableActionIcons = [
     icon: <BsFiletypePdf color="white" size={14} />,
     handler: (item) => {
       console.log(item);
-      // setTransactionId(item?.id);
-      // setStatus(item?.postingStatus ? 'pv' : 'uv');
-      // handleShow();
     },
     bgColor: 'btn-primary',
     tooltip: 'PDF'
