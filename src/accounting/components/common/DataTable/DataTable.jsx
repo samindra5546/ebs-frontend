@@ -192,7 +192,12 @@ const DataTable = ({
     const value = row.getValue(columnId);
 
     // Match at current row level
-    if (value?.toString().toLowerCase().includes(filterValue.toLowerCase())) {
+    if (
+      value
+        ?.toString()
+        .toLowerCase()
+        .includes(filterValue?.trim()?.toLowerCase())
+    ) {
       return true;
     }
 
@@ -211,7 +216,7 @@ const DataTable = ({
     if (!rawDate) return false;
 
     const formatted = moment.utc(rawDate).format('DD MMM YYYY').toLowerCase();
-    return formatted.includes(filterValue.toLowerCase());
+    return formatted.includes(filterValue?.trim()?.toLowerCase());
   };
 
   const table = useReactTable({
@@ -281,7 +286,7 @@ const DataTable = ({
 
   const searchValueExists = (obj, value) => {
     if (!obj) return false;
-    const lowerValue = value.toLowerCase();
+    const lowerValue = value?.trim()?.toLowerCase();
 
     for (const key in obj) {
       const field = obj[key];
@@ -425,7 +430,7 @@ const DataTable = ({
 
     // Highlight if global search matches
     if (globalFilter?.trim()) {
-      return formattedCellValue.includes(globalFilter.toLowerCase())
+      return formattedCellValue.includes(globalFilter?.trim()?.toLowerCase())
         ? SELECTED_BG
         : DEFAULT_BG;
     }
@@ -433,7 +438,7 @@ const DataTable = ({
     // Highlight if column filters match this cell
     if (columnFilters?.length > 0) {
       for (const filter of columnFilters) {
-        const filterVal = filter.value?.toString().toLowerCase();
+        const filterVal = filter.value?.toString()?.trim()?.toLowerCase();
         if (filterVal && formattedCellValue.includes(filterVal)) {
           return SELECTED_BG;
         }
@@ -568,7 +573,7 @@ const DataTable = ({
 
           {/* ************* global search ************* */}
           {!isColFilter && (
-            <div className="pe-3">
+            <div className="pe-1">
               <DebouncedInput
                 value={globalFilter ?? ''}
                 onChange={(value) => setGlobalFilter(value)}

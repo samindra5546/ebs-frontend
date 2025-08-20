@@ -557,7 +557,8 @@ const TransactionReports = () => {
     },
     {
       header: 'Document Number',
-      accessorKey: 'documentNumber'
+      accessorKey: 'documentNumber',
+      filterFn: 'customFilter'
     },
     {
       header: 'Document Type',
@@ -618,19 +619,22 @@ const TransactionReports = () => {
       header: 'Entry Date',
       accessorKey: 'entryDate',
       cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
-      filterFn: 'dateFilter'
+      filterFn: 'dateFilter',
+      size: 100
     },
     {
       header: 'Posting Date',
       accessorKey: 'postedDate',
       cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
-      filterFn: 'dateFilter'
+      filterFn: 'dateFilter',
+      size: 100
     },
     {
       header: 'Document Date',
       accessorKey: 'transDate',
       cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
-      filterFn: 'dateFilter'
+      filterFn: 'dateFilter',
+      size: 120
     },
     // {
     //   header: 'TXN No',
@@ -660,7 +664,7 @@ const TransactionReports = () => {
     {
       header: 'Data Source',
       accessorKey: 'dataSourceName',
-      size: 70
+      size: 80
     }
   ];
 
