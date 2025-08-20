@@ -39,6 +39,7 @@ import {
   getCurrentDate
 } from '../../utilities/acc_dateFormatter';
 import General from './Details/General';
+// import { CustomOverlay } from '../../components/common/DataTable/TableHelpers';
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   function totalDrCrAmountInWords(totalDrCrAmount) {
@@ -572,35 +573,11 @@ const TransactionReports = () => {
     // {
     //   header: 'Narration',
     //   accessorKey: 'genParticular',
-    //   enableSorting: true,
-    //   cell: ({ getValue }) => {
-    //     const value = getValue();
-    //     const targetRef = useRef(null);
-
-    //     return (
-    //       <>
-    //         {value?.length > 30 ? (
-    //           <div
-    //             ref={targetRef}
-    //             className={`${st['change-opacity']}`}
-    //             onMouseEnter={() =>
-    //               setTooltip({
-    //                 content: value,
-    //                 target: targetRef,
-    //                 visible: true
-    //               })
-    //             }
-    //             onMouseLeave={() =>
-    //               setTooltip({ ...tooltip, visible: false })
-    //             }>
-    //             {value?.substring(0, 30) + '. . .'}
-    //           </div>
-    //         ) : (
-    //           value
-    //         )}
-    //       </>
-    //     );
-    //   }
+    //   cell: ({ getValue }) => (
+    //     <>
+    //       <CustomOverlay body={getValue()} />
+    //     </>
+    //   )
     // },
     {
       header: 'Booking Code',
@@ -646,7 +623,7 @@ const TransactionReports = () => {
       id: 'debitAmount',
       accessorKey: 'total',
       cell: ({ getValue }) => amountFormatter(getValue() || ''),
-      enableSorting: false,
+      // enableSorting: false,
       meta: {
         align: 'right'
       }

@@ -10,12 +10,8 @@ import {
   //   ColumnResizeDirection,
 } from '@tanstack/react-table';
 import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Table as BTable,
-  Button,
-  OverlayTrigger,
-  Tooltip
-} from 'react-bootstrap';
+import { Table as BTable } from 'react-bootstrap';
+import moment from 'moment';
 import {
   AiOutlineClose,
   AiOutlineFilter,
@@ -36,9 +32,6 @@ import TableLoaderSkeleton, {
   stickyColumn
 } from './TableHelpers';
 import './DataTable.css';
-import ReactPaginate from 'react-paginate';
-import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
-import moment from 'moment';
 
 //------------------ @to-do ------------------
 /**
@@ -52,7 +45,7 @@ import moment from 'moment';
  * 7. multi row selection
  * 8. drill down return reference with row high-light --> done
  * 9. support of date search and selector for status in column search
- * 10. Hover Effect in tooltip on a particular cell value
+ * 10. Hover Effect in tooltip on a particular cell value --> done
  *
  *
  * ----> remove the following before merging for use <----

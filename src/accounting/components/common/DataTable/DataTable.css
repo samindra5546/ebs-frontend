@@ -108,6 +108,16 @@ td,
   border: 0.5px solid #ddd;
 }
 
+.custom-overlay-style .tooltip-inner {
+  background-color: rgb(93, 109, 126);
+  /* background-color: var(--primary); */
+  color: #ffffff;
+  border-radius: 0.45rem;
+  border: 1px solid #ddd;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
 /* .custom-tooltip-style .tooltip-arrow::before {
   border-top-color: var(--primary) !important;
 } */

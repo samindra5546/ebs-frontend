@@ -34,6 +34,26 @@ export function ActionButton({ action, index, item }) {
   );
 }
 
+export function CustomOverlay({ body = '', maxLength = 50 }) {
+  if (!body) return null;
+
+  if (body.length <= maxLength) {
+    return <span>{body}</span>;
+  }
+
+  return (
+    <OverlayTrigger
+      placement="top"
+      overlay={<Tooltip className="custom-overlay-style">{body}</Tooltip>}>
+      <span
+        className="d-inline-block text-truncate"
+        style={{ maxWidth: '200px' }}>
+        {body}
+      </span>
+    </OverlayTrigger>
+  );
+}
+
 export function Filter({ column }) {
   const columnFilterValue = column.getFilterValue();
 
