@@ -153,7 +153,7 @@ const transactionPDFMaker = ({
     [
       {
         text: 'Total Amount:',
-        colSpan: 5,
+        colSpan: 4,
         alignment: 'right'
       },
       {},

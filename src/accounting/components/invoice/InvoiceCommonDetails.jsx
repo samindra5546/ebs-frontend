@@ -218,7 +218,7 @@ const InvoiceCommonDetails = ({
             )
           )}
           <tr>
-            <td colSpan="4"></td>
+            <td colSpan="3"></td>
             <td className="text-end">Total Amount :</td>
             <td className="text-end">
               {amountFormatter(totalDrCrAmount) || ''}
