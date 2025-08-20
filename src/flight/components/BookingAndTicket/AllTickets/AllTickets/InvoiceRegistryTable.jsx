@@ -230,6 +230,9 @@ const InvoiceRegistryTable = ({
                 Payment <br /> Method
               </th>
               <th>
+                Payment <br /> Amount
+              </th>
+              <th>
                 Gateway <br /> Channel
               </th>
               <th>
@@ -291,6 +294,11 @@ const InvoiceRegistryTable = ({
                         </td>
                         <td>{paymentDetails?.trxId || ''}</td>
                         <td>{paymentDetails?.paymentMethod || ''}</td>
+                        <td>
+                          {paymentDetails?.paymentAmount?.toLocaleString(
+                            'en-IN'
+                          ) || 0}
+                        </td>
                         <td>{paymentDetails?.paymentGatewayName || ''}</td>
                         <td>{paymentDetails?.issuingBankName || ''}</td>
                         <td>{paymentDetails?.bankBinNumber || ''}</td>
@@ -314,8 +322,7 @@ const InvoiceRegistryTable = ({
                         </td>
 
                         {paymentDetailsHistoryIndex === 0 && (
-                          <td
-                            rowSpan={paymentDetailsHistoryLength?.[index] + 1}>
+                          <td>
                             <div className="d-flex gap-1 justify-content-center">
                               <PermissionWrapper
                                 componentCode={FlightComponentCode.ViewInvoice}>
