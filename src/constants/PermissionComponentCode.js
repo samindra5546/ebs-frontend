@@ -92,7 +92,8 @@ export class FlightComponentCode extends CommonComponentCode {
   static CouponEmailAdd = '1045';
   static CouponEmailDelete = '1046';
 
-  static RepriceETicket = '1048'
+  static RepriceETicket = '1048';
+  static SupplierBookingCancel = '1049';
 }
 
 export class GroupFareComponentCode extends CommonComponentCode {
