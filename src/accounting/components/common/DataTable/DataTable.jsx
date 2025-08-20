@@ -60,14 +60,6 @@ import './DataTable.css';
  * 20. Drill down return row scroll to and highlight --> done
  * 21. Drag columns for reordering --> not now
  *
- *
- * ----> remove the following before merging for use <----
- * 1.defaultData | defaultColumns | expandableColumns_backup | treeMultiLevelColumn |
- *   flatColumns && other codes from TransactionReports.jsx
- * 2.file ./sampleData
- * 3.component ./MyTable
- *
- *
  * ----> REMEMBER <----
  * in column definition
  * meta: { disableHeaderGroupRendering: false }, -> for sticky header do not use disableHeaderGroupRendering: false always use true
@@ -870,7 +862,7 @@ const DataTable = ({
       </BTable>
 
       {/* ************* pagination ************* */}
-      {canPaginate && dataList?.length > 0 && (
+      {canPaginate && (
         <div
           className="d-flex gap-2 justify-content-between align-items-center"
           style={{ minWidth: table.getTotalSize() }}>

@@ -1,15 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-// import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
-import TransactionReportsTable from '../../components/reports/TransactionReports/TransactionReportsTable';
+
 import useAccUrlPagination from '../../hooks/useAccUrlPagination';
-// import { useQuery } from '@tanstack/react-query';
+
 import CommonTooltip from '../../components/common/CommonTooltip';
-import { BsChevronDown, BsChevronRight, BsFiletypePdf } from 'react-icons/bs';
+import { BsFiletypePdf } from 'react-icons/bs';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
-import { toast } from 'react-toastify';
 
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import toWords from '../../utils/numberToWordsBD';
@@ -31,8 +29,6 @@ import { orderTransactionDataWithSorting } from '../ota-integration/VoucherTypeP
 import { getFormattedFileName } from '../../utils/commonFunc';
 import TransactionReportFilter_Latest from '../../components/reports/TransactionFilter/TransactionReportFilter_Latest';
 import DataTable from '../../components/common/DataTable/DataTable';
-import { sampleData as TreeData } from '../../components/common/DataTable/sampleData';
-import MyTable from '../../components/common/DataTable/MyTable';
 import { FaEye } from 'react-icons/fa';
 import {
   dateFormatter,
@@ -523,23 +519,6 @@ const TransactionReports = () => {
     rollbackPageByRecords(transactionReportsData?.data?.totalRecords);
   }, [isSuccess]);
 
-  // const {
-  //   isLoading: transactionReportsLoading,
-  //   data: transactionReportsData = {}
-  // } = useQuery(
-  //   [
-  //     `/api/Report/TransactionSummary?PageNumber=${page}&PageSize=${size}&${query}`,
-  //     query
-  //   ],
-
-  //   {
-  //     cacheTime: 0,
-  //     onSuccess: ({ data = {} }) => {
-  //       rollbackPageByRecords(data?.totalRecords);
-  //     }
-  //   }
-  // );
-
   useEffect(() => {
     if (isTransactionReportEnabled) {
       setIsAccordion0Open(false);
@@ -663,10 +642,6 @@ const TransactionReports = () => {
                   </span>
                 </AccordionHeader>
                 <AccordionBody>
-                  {/* <TransactionReportFilter
-                    setQuery={handleSetQuery}
-                    isEnabled={handleSetIsTransactionReportEnabled}
-                  />{' '} */}
                   <TransactionReportFilter_Latest
                     getSearchValues={handleSetQuery}
                   />
@@ -695,21 +670,12 @@ const TransactionReports = () => {
 
                     <CommonTooltip text={'All'}>
                       <button
-                        onClick={
-                          () => {
-                            // if (recordLength > 100) {
-                            //   toast.info(
-                            //     `Maximum 100 records printable, found ${recordLength}`
-                            //   );
-                            //   return;
-                            // }
-                            generateTransactionMasterDetailsReport(
-                              data?.data?.data,
-                              showInSinglePage
-                            );
-                          }
-                          // printPDF(docDef, LEDGER_TXT)
-                        }
+                        onClick={() => {
+                          generateTransactionMasterDetailsReport(
+                            data?.data?.data,
+                            showInSinglePage
+                          );
+                        }}
                         className={`btn btn-success shadow sharp me-1`}
                         disabled={!recordLength > 0}>
                         <BsFiletypePdf className="fs-3" />
@@ -728,17 +694,6 @@ const TransactionReports = () => {
                       <option value={'no'}>Multiple report per page</option>
                     </select>
                   </div>
-
-                  {/* <div className="card">
-                    <TransactionReportsTable
-                      data={transactionReportsData?.data}
-                      dataLoading={transactionReportsLoading}
-                      page={page}
-                      setPage={setPage}
-                      size={size}
-                      setSize={setSize}
-                    />
-                  </div> */}
 
                   <div className="card">
                     <DataTable
@@ -800,33 +755,6 @@ const TransactionReports = () => {
                       isHeaderSticky={true}
                       isFooterSticky={true}
                     />
-
-                    {/* <DataTable
-                        data={TreeData}
-                        columns={flatColumnsWithCustomFooter}
-                        actionIcons={tableActionIcons}
-                        isTree={true}
-                        isHeaderSticky={true}
-                        isFooterSticky={true}
-                        childrenKey={'chartOfAccountTrees'}
-                        footerRows={footerRows}
-                        maxHeight={'500px'}
-                        highlightRow={'11501009'}
-                        highlightKey="accountNo"
-                      /> */}
-                    {/* <DataTable
-                        data={TreeData}
-                        columns={flatColumns}
-                        // columns={treeMultiLevelColumn}
-                        isTree={true}
-                        isHeaderSticky={true}
-                        childrenKey={'chartOfAccountTrees'}
-                      /> */}
-                    {/* <DataTable
-                        data={defaultData}
-                        columns={defaultColumns}
-                        maxHeight="300px"
-                      /> */}
                   </div>
 
                   {!!transactionId && (
@@ -847,533 +775,5 @@ const TransactionReports = () => {
   );
 };
 
-const tableActionIcons = [
-  {
-    icon: <FaEye color="white" size={16} />,
-    handler: (item) => {
-      console.log(item);
-    },
-    bgColor: 'btn-primary',
-    tooltip: 'View',
-    isShow: (item) => {
-      return item?.original?.isParent?.toLowerCase() === 'c';
-    }
-  },
-  {
-    icon: <BsFiletypePdf color="white" size={14} />,
-    handler: (item) => {
-      console.log(item);
-    },
-    bgColor: 'btn-primary',
-    tooltip: 'PDF'
-  }
-];
-
-const defaultData = [
-  {
-    id: 1,
-    firstName: 'Hello Mir Abdullah',
-    lastName: 'Hello Mir Abdullah LastName',
-    age: 24,
-    visits: 100,
-    status: 'In Relationship',
-    progress: 50
-  },
-  {
-    id: 2,
-    firstName: 'tandy',
-    lastName: 'miller',
-    age: 40,
-    visits: 40,
-    status: 'Single',
-    progress: 80
-  },
-  {
-    id: 3,
-    firstName: 'joe',
-    lastName: 'dirte',
-    age: 45,
-    visits: 20,
-    status: 'Complicated',
-    progress: 10
-  },
-  {
-    id: 4,
-    firstName: 'tanner',
-    lastName: 'linsley',
-    age: 24,
-    visits: 100,
-    status: 'In Relationship',
-    progress: 50
-  },
-  {
-    id: 5,
-    firstName: 'tandy',
-    lastName: 'miller',
-    age: 40,
-    visits: 40,
-    status: 'Single',
-    progress: 80
-  },
-  {
-    id: 6,
-    firstName: 'joe',
-    lastName: 'dirte',
-    age: 45,
-    visits: 20,
-    status: 'Complicated',
-    progress: 10
-  },
-  {
-    id: 7,
-    firstName: 'tanner',
-    lastName: 'linsley',
-    age: 24,
-    visits: 100,
-    status: 'In Relationship',
-    progress: 50
-  },
-  {
-    id: 8,
-    firstName: 'tandy',
-    lastName: 'miller',
-    age: 40,
-    visits: 40,
-    status: 'Single',
-    progress: 80
-  },
-  {
-    id: 9,
-    firstName: 'joe',
-    lastName: 'dirte',
-    age: 45,
-    visits: 20,
-    status: 'Complicated',
-    progress: 10
-  },
-  {
-    id: 10,
-    firstName: 'tanner',
-    lastName: 'linsley',
-    age: 24,
-    visits: 100,
-    status: 'In Relationship',
-    progress: 50
-  },
-  {
-    id: 11,
-    firstName: 'tandy',
-    lastName: 'miller',
-    age: 40,
-    visits: 40,
-    status: 'Single',
-    progress: 80
-  },
-  {
-    id: 12,
-    firstName: 'joe',
-    lastName: 'dirte',
-    age: 45,
-    visits: 20,
-    status: 'Complicated',
-    progress: 10
-  },
-  {
-    id: 13,
-    firstName: 'tanner',
-    lastName: 'linsley',
-    age: 24,
-    visits: 100,
-    status: 'In Relationship',
-    progress: 50
-  },
-  {
-    id: 14,
-    firstName: 'tandy',
-    lastName: 'miller',
-    age: 40,
-    visits: 40,
-    status: 'Single',
-    progress: 80
-  },
-  {
-    id: 16,
-    firstName: 'joe',
-    lastName: 'dirte',
-    age: 45,
-    visits: 20,
-    status: 'Complicated',
-    progress: 10
-  },
-  {
-    id: 16,
-    firstName: 'Samindra',
-    lastName: 'saha',
-    age: 145,
-    visits: 11,
-    status: 'Complicated',
-    progress: 75
-  }
-];
-
-const defaultColumns = [
-  {
-    header: 'Name',
-    footer: (props) => props.column.id,
-    meta: { disableHeaderGroupRendering: false }, //-> for sticky header do not use disableHeaderGroupRendering: false always use true
-    columns: [
-      {
-        id: 'sl',
-        header: 'SL',
-        size: 50,
-        enableSorting: false,
-        enableGlobalFilter: false,
-        cell: ({ row }) => row.index + 1
-      },
-      {
-        accessorKey: 'firstName',
-        header: () => null,
-        cell: (info) => info.getValue(),
-        footer: (props) => props.column.id
-      },
-      {
-        accessorFn: (row) => row.lastName,
-        id: 'lastName',
-        cell: (info) => info.getValue(),
-        header: () => <span>Last Name</span>,
-        footer: (props) => props.column.id
-      }
-    ]
-  },
-  {
-    header: 'Info',
-    footer: (props) => props.column.id,
-    meta: { disableHeaderGroupRendering: true },
-    columns: [
-      {
-        accessorKey: 'age',
-        header: () => 'Age',
-        footer: (props) => props.column.id,
-        cell: (info) => (
-          <div style={{ textAlign: 'right' }}>{info.getValue()}</div> // amount on the right
-        )
-      },
-      {
-        header: 'More Info',
-        columns: [
-          {
-            accessorKey: 'visits',
-            header: 'Visits',
-            footer: (props) => props.column.id,
-            meta: { align: 'center' } // text center
-          },
-          {
-            accessorKey: 'status',
-            header: 'Current Relationship Status', // multiline header,
-            maxSize: 600,
-            minSize: 100,
-            // header: () => (
-            //   <>
-            //     Current Relationship
-            //     <br />
-            //     Status
-            //   </>
-            // ),
-            footer: (props) => props.column.id
-          },
-          {
-            accessorKey: 'progress',
-            header: 'Profile Progress',
-            footer: (props) => props.column.id,
-            meta: { align: 'right' } // text right
-          }
-        ]
-      }
-    ]
-  }
-];
-
-const expandableColumns_backup = [
-  {
-    header: 'Chart of Account Information',
-    footer: (props) => props.column.id,
-    columns: [
-      {
-        id: 'sl',
-        header: 'SL',
-        size: 50 //<- important to initially load reduced size
-      },
-      {
-        accessorKey: 'accountNo',
-        header: 'Acc No',
-        // cell: ({ row, getValue }) => (
-        //   <div
-        //     style={{
-        //       // Since rows are flattened by default,
-        //       // we can use the row.depth property
-        //       // and paddingLeft to visually indicate the depth
-        //       // of the row
-        //       paddingLeft: `${row.depth * 0.5}rem`
-        //     }}>
-        //     {getValue()}
-        //   </div>
-        // ),
-        footer: (props) => props.column.id
-      },
-      {
-        accessorFn: (row) => row.accName,
-        id: 'accName',
-        cell: (info) => info.getValue(),
-        header: () => <span>Account Name</span>,
-        footer: (props) => props.column.id,
-        size: 300
-      }
-    ]
-  },
-  {
-    header: 'Details Information',
-    footer: (props) => props.column.id,
-    columns: [
-      {
-        accessorKey: 'accTypeName',
-        header: () => 'Type',
-        meta: { align: 'center' },
-        footer: (props) => props.column.id
-      },
-      {
-        header: 'More Info',
-        columns: [
-          {
-            accessorKey: 'isParent',
-            header: () => <span>Parent</span>,
-            size: 70,
-            footer: (props) => props.column.id
-          },
-          {
-            accessorKey: 'currentBalance',
-            header: 'Balance',
-            meta: { align: 'right' },
-            footer: (props) => props.column.id
-          },
-          {
-            accessorKey: 'currencyCode',
-            header: 'Currency',
-            size: 90,
-            footer: (props) => props.column.id
-          }
-        ]
-      }
-    ]
-  }
-];
-
-const treeMultiLevelColumn = [
-  {
-    header: 'Chart of Account Information',
-    footer: (props) => props.column.id,
-    columns: [
-      {
-        id: 'sl',
-        header: 'SL',
-        size: 50,
-        enableSorting: false,
-        enableGlobalFilter: false,
-        enableColumnFilter: false
-      },
-      {
-        accessorKey: 'accountNo',
-        header: 'Acc No',
-        footer: (props) => props.column.id,
-        filterFn: 'customFilter'
-      },
-      {
-        accessorFn: (row) => row.accName,
-        id: 'accName',
-        cell: (info) => info.getValue(),
-        header: () => <span>Account Name</span>,
-        footer: (props) => props.column.id,
-        size: 300,
-        filterFn: 'customFilter'
-      },
-      {
-        header: 'More Info',
-        columns: [
-          {
-            accessorKey: 'isParent',
-            header: () => <span>Parent</span>,
-            size: 70,
-            footer: (props) => props.column.id,
-            enableSorting: false,
-            enableGlobalFilter: false,
-            enableColumnFilter: false
-          },
-          {
-            accessorKey: 'currentBalance',
-            header: 'Balance',
-            meta: { align: 'right' },
-            footer: (props) => props.column.id,
-            filterFn: 'customFilter'
-          },
-          {
-            accessorKey: 'currencyCode',
-            header: 'Currency',
-            size: 90,
-            footer: (props) => props.column.id,
-            enableSorting: false,
-            enableGlobalFilter: true,
-            enableColumnFilter: false
-          }
-        ]
-      }
-    ]
-  },
-  {
-    header: 'Other Info',
-    footer: (props) => props.column.id,
-    columns: [
-      {
-        accessorKey: 'accTypeName',
-        header: () => 'Type',
-        meta: { align: 'center' },
-        footer: (props) => props.column.id,
-        enableSorting: true,
-        enableGlobalFilter: true,
-        enableColumnFilter: false
-      }
-    ]
-  }
-];
-
-const flatColumns = [
-  {
-    id: 'sl',
-    header: 'SL',
-    size: 50,
-    enableSorting: false,
-    enableGlobalFilter: false,
-    enableColumnFilter: false
-  },
-  {
-    accessorKey: 'accountNo',
-    header: 'Acc No',
-    // footer: (props) => props.column.id,
-    // filterFn: 'includesString'
-    filterFn: 'customFilter'
-  },
-  {
-    accessorFn: (row) => row.accName,
-    id: 'accName',
-    cell: (info) => info.getValue(),
-    header: () => <span>Account Name</span>,
-    footer: (props) => <span> Sub Total: </span>,
-    size: 300,
-    // filterFn: 'includesString'
-    filterFn: 'customFilter'
-  },
-  // {
-  //   accessorKey: 'isParent',
-  //   header: () => <span>Parent</span>,
-  //   size: 70,
-  //   // footer: (props) => props.column.id,
-  //   enableSorting: false,
-  //   enableGlobalFilter: false,
-  //   enableColumnFilter: false
-  // },
-  {
-    accessorKey: 'currentBalance',
-    header: 'Balance',
-    meta: { align: 'right' },
-    footer: (props) => <span> 100 </span>,
-    filterFn: 'customFilter'
-    // enableGlobalFilter: false,
-    // enableColumnFilter: false
-  },
-  {
-    accessorKey: 'currencyCode',
-    header: 'Currency',
-    size: 90,
-    // footer: (props) => props.column.id,
-    enableSorting: false
-    // filterFn: 'includesString',
-  },
-  {
-    accessorKey: 'accTypeName',
-    header: () => 'Type',
-    meta: { align: 'center' },
-    // footer: (props) => props.column.id,
-    filterFn: 'includesString'
-  }
-];
-
-const flatColumnsWithCustomFooter = [
-  {
-    id: 'sl',
-    header: 'SL',
-    size: 50,
-    enableSorting: false,
-    enableGlobalFilter: false,
-    enableColumnFilter: false
-  },
-  {
-    accessorKey: 'accountNo',
-    header: 'Acc No',
-    filterFn: 'customFilter'
-  },
-  {
-    accessorFn: (row) => row.accName,
-    id: 'accName',
-    cell: (info) => info.getValue(),
-    header: () => <span>Account Name</span>,
-    size: 300,
-    filterFn: 'customFilter'
-  },
-  // {
-  //   accessorKey: 'isParent',
-  //   header: () => <span>Parent</span>,
-  //   size: 70,
-  //   // footer: (props) => props.column.id,
-  //   enableSorting: false,
-  //   enableGlobalFilter: false,
-  //   enableColumnFilter: false
-  // },
-  {
-    accessorKey: 'currentBalance',
-    header: 'Balance',
-    meta: { align: 'right' },
-    filterFn: 'customFilter'
-  },
-  {
-    accessorKey: 'currencyCode',
-    header: 'Currency',
-    size: 90,
-    enableSorting: false,
-    enableColumnFilter: false
-  },
-  {
-    accessorKey: 'accTypeName',
-    header: () => 'Type',
-    meta: { align: 'center' },
-    enableColumnFilter: false
-  }
-];
-
-const footerRows = [
-  {
-    accountNo: '',
-    accName: 'Sub Total: ',
-    currentBalance: '15,124.25',
-    currencyCode: '',
-    accTypeName: '',
-    alignment: 'right'
-  },
-  {
-    accountNo: '',
-    accName: 'Grand Total: ',
-    currentBalance: '25,124.25',
-    currencyCode: '',
-    accTypeName: '',
-    alignment: 'right'
-  }
-];
 export default TransactionReports;
 
