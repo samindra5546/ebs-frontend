@@ -748,7 +748,9 @@ const TransactionReports = () => {
                       size={size}
                       setPage={setPage}
                       setSize={setSize}
+                      isLoading={transactionReportsLoading}
                       totalPages={transactionReportsData?.data?.totalPages}
+                      totalRecords={transactionReportsData?.data?.totalRecords}
                       footerRows={[
                         {
                           sl: '',

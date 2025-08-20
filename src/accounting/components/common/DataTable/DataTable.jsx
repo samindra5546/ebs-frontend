@@ -28,6 +28,7 @@ import TableLoaderSkeleton, {
   ActionButton,
   DebouncedInput,
   Filter,
+  PageStatus,
   ReactPagination,
   stickyColumn
 } from './TableHelpers';
@@ -100,6 +101,7 @@ const DataTable = ({
   size = 1,
   setSize = () => null,
   totalPages = 1,
+  totalRecords = 1,
 
   highlightRow = null,
   highlightKey = 'id'
@@ -890,6 +892,8 @@ const DataTable = ({
               <option value={1000}>1000</option>
             </select>
           </div>
+
+          <PageStatus page={page} size={size} totalRecords={totalRecords} />
 
           <ReactPagination
             currentPage={page || 1}

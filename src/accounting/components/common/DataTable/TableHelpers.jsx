@@ -111,6 +111,17 @@ export function DebouncedInput({
   );
 }
 
+export function PageStatus({ page, size, totalRecords }) {
+  const start = (page - 1) * size + 1;
+  const end = Math.min(page * size, totalRecords);
+
+  return (
+    <div>
+      Showing {start} - {end} of {totalRecords}
+    </div>
+  );
+}
+
 export const ReactPagination = ({
   currentPage,
   setCurrentPage,
