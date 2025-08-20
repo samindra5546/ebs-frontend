@@ -28,8 +28,9 @@ update_argocd_repo:
   stage: update_argocd_repo
   script:
     - cd /home/gitlab-runner/firsttrip-k8s-cluster/Manifest-File/FT-Admin-Frontend
-    - git pull
+    - git fetch origin
     - git checkout deployment-dev
+    - git reset --hard origin/deployment-dev
     - git config user.email "shayok.islam@technonext.com"
     - git config user.name "shayok.islam"
     - sed -i "s|image *:.*|${MAIN_IMAGE}|g" ${DEPLOYMENT_FILE}
