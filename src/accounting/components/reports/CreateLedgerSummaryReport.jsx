@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 // import { useUserContext } from '../../../context/UserProvider';
@@ -123,7 +123,6 @@ const CreateLedgerSummaryReport = ({
 
   const getSelectedValueParentGlName = (obj) => {
     if (isEmptyObject(obj)) return;
-
     setValue('accountName', obj?.accName || '', { shouldDirty: true });
     setValue('accTypeId', obj?.accTypeId || '', { shouldDirty: true });
     setValue('chartOfAccountId', obj?.id || '', { shouldDirty: true });
@@ -133,7 +132,7 @@ const CreateLedgerSummaryReport = ({
       isReconGL: obj?.isReconGL,
       reconGLType: obj?.reconGLType,
       reconGLFor: obj?.reconGLFor,
-      glIndicatorId: obj?.glIndicatorId,
+      reconGlId: obj?.id,
       statementType: obj?.statementType === 2 ? 'BS' : 'IS'
     });
   };

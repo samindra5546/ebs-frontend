@@ -12,19 +12,22 @@ import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import CommonTable from '../../components/common/CommonTable';
-import GeneralFilters from './FilterComponents/GeneralFilters';
+// import GeneralFilters from './FilterComponents/GeneralFilters';
 import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
 import formatDate from '../../utils/formatDate';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { dateFormatter } from '../../utilities/acc_dateFormatter';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
-import formatTransaction from './transactionHelper';
+// import formatTransaction from './transactionHelper';
 import amountFormatter from '../../utils/other-text';
+import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
+import { SiMicrosoftexcel } from 'react-icons/si';
+import { directExcelExport } from '../../utils/exportToExcel';
 
 const SupplierWiseBalance = () => {
   const navigate = useNavigate();
@@ -50,7 +53,6 @@ const SupplierWiseBalance = () => {
   const [params, setParams] = useState({});
 
   const [tableColumn, setTableColumn] = useState([
-    { label: 'Supplier Number', key: 'supplierNumber', value: '' },
     { label: 'Supplier Name', key: 'supplierName', value: '' },
     { label: 'Agency Code', key: 'agencyCode', value: '' }
   ]);
@@ -77,104 +79,36 @@ const SupplierWiseBalance = () => {
     setIsAccordion1Open(!isAccordion1Open);
   };
 
-  const { data: SuppliersList } = useGET(API.SUPPLIER_DD);
-  const SuppliersDropDown = useMemo(() => {
-    return (
-      SuppliersList?.data?.map((item) => ({
-        label: `${item?.name} (${item?.code})`,
-        value: item?.id
-      })) ?? []
-    );
-  }, [SuppliersList]);
-
-  const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Vendor}&purpose=1`
-  );
+  const { data: spglDropDown } = useGET(`${API.SP_CODE_DD}?reconGlFor=1`);
   const TransactionTypeDropDown = useMemo(() => {
     return (
       spglDropDown?.data?.map((item) => ({
-        label: `${item?.name} (${item?.indicator})`,
+        label: `${item?.name} (${item?.code})`,
         value: item?.id,
-        code: item?.indicator
+        code: item?.code
       })) ?? []
     );
   }, [spglDropDown]);
 
-  const filterSection = [
-    {
-      id: 1,
-      name: 'generalInfo',
-      title: 'General Selection',
-      showLegend: true,
-      fields: [
-        {
-          type: 'searchableMultiselectDropdown',
-          name: 'indicatorIds',
-          label: 'GL Indicator',
-          required: true,
-          options: TransactionTypeDropDown,
-          floatingLabel: true
-        },
-        {
-          type: 'searchableMultiselectDropdown',
-          name: 'accountIds',
-          label: 'Suppliers',
-          options: SuppliersDropDown,
-          required: true,
-          floatingLabel: true
-        },
-        {
-          type: 'checkbox',
-          name: 'isIgnoreZero',
-          text: 'Ignore Zero Balance'
-          // required: true,
-          // floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 3,
-      name: 'generalInfo3',
-      title: 'Date Range',
-      showLegend: true,
-      fields: [
-        {
-          label: 'From Date',
-          name: 'fromDate',
-          type: 'datePicker',
-          required: true,
-          floatingLabel: true
-        },
-        {
-          label: 'To Date',
-          name: 'toDate',
-          type: 'datePicker',
-          required: true,
-          floatingLabel: true
-        }
-      ]
-    }
-  ];
-
-  const handleAmountButtonClick = (item, indicator) => {
-    let indicatorID = [];
-    if (indicator?.toLowerCase()?.startsWith('total')) {
-      const match = indicator?.match(/\[(.*?)\]/);
-      indicatorID = match ? match[1].split(',').map(Number) : [];
+  const handleAmountButtonClick = (item, reconGlName) => {
+    let reconGlId = [];
+    if (reconGlName?.toLowerCase()?.startsWith('total')) {
+      const match = reconGlName?.match(/\[(.*?)\]/);
+      reconGlId = match ? match[1].split(',').map(Number) : [];
     } else {
-      const foundIndicator = item?.indicatorWiseBalances?.find(
-        (item) => item?.indicator === indicator
-      )?.glIndicatorId;
-      indicatorID = foundIndicator !== undefined ? [foundIndicator] : [];
+      const foundIndicator = item?.reconGlWiseBalances?.find(
+        (item) => item?.reconGlName === reconGlName
+      )?.reconGlId;
+      reconGlId = foundIndicator !== undefined ? [foundIndicator] : [];
     }
-
+    //console.log("item", item, "indicator", reconGlName);
     const formData = {
       supplierId: item?.accountId,
       supplierName: item?.accountName,
       supplierNumber: item?.accountNumber,
       accountNumber: item?.accountNumber,
       documentTypeIds: [],
-      indicatorIds: indicatorID,
+      reconGlIds: reconGlId,
       fromDate: params?.fromDate,
       toDate: params?.toDate,
       filteringAccountType: 1
@@ -232,7 +166,7 @@ const SupplierWiseBalance = () => {
         //   e.target.style.textDecoration = 'none';
         //   e.target.style.color = '#000';
         // }}
-        onClick={() => handleAmountButtonClick(row, `${item?.indicator}`)}>
+        onClick={() => handleAmountButtonClick(row, `${item?.reconGlName}`)}>
         {value}
       </button>
     ) : (
@@ -250,7 +184,6 @@ const SupplierWiseBalance = () => {
 
     //------------------------------ Creating columns ------------------------------
     const fixedColumns = [
-      { label: 'Supplier Number', key: 'supplierNumber', value: '' },
       { label: 'Supplier Name', key: 'supplierName', value: '' },
       { label: 'Agency Code', key: 'agencyCode', value: '' }
     ];
@@ -258,8 +191,8 @@ const SupplierWiseBalance = () => {
     const filteredGrandTotal =
       apiData?.grandTotalBalance?.filter(
         (item) =>
-          params?.indicatorIds?.find((id) => id === item?.glIndicatorId) ||
-          item?.indicator?.toLowerCase()?.startsWith('total')
+          params?.reconGlIds?.find((id) => id === item?.reconGlId) ||
+          item?.reconGlName?.toLowerCase()?.startsWith('total')
       ) || [];
 
     // const getKeyForIndicator = (item) =>
@@ -270,38 +203,42 @@ const SupplierWiseBalance = () => {
     //     : 'totalBalance';
 
     const getKeyForIndicator = (item) =>
-      item?.glIndicatorId > 0
-        ? `${item?.indicator}Balance`
-        : item?.indicator?.substring(0, 7);
+      item?.reconGlId > 0
+        ? `${item?.reconGlName}Balance`
+        : item?.reconGlName?.substring(0, 7);
 
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
-    const createColumn = (item) => ({
-      // label:
-      //   item?.glIndicatorId > 0
-      //     ? item?.isSpGl
-      //       ? getLabelByCode(item?.indicator)
-      //       : 'Balance'
-      //     : 'Total',
-      label:
-        item?.glIndicatorId > 0
-          ? getLabelByCode(item?.indicator)
-          : item?.indicator?.substring(0, 7) === 'TotalCr'
-            ? 'Total Cr'
-            : 'Total Dr',
-      key: getKeyForIndicator(item),
-      value: item?.balance,
-      className: 'text-end',
-      render: (value, row) => {
-        const isBS =
-          row?.indicatorWiseBalances?.filter(
-            (rowItem) =>
-              parseInt(rowItem?.glIndicatorId) === parseInt(item?.glIndicatorId)
-          )[0]?.statementType === 'BS';
+    const createColumn = (item) => {
+      return {
+        // label:
+        //   item?.glIndicatorId > 0
+        //     ? item?.isSpGl
+        //       ? getLabelByCode(item?.indicator)
+        //       : 'Balance'
+        //     : 'Total',
+        label:
+          item?.reconGlId > 0
+            ? getLabelByCode(item?.reconGlNo)
+            : item?.reconGlName?.substring(0, 7) === 'TotalCr'
+              ? 'Total Cr'
+              : 'Total Dr',
+        key: getKeyForIndicator(item),
+        value: item?.balance,
+        className: 'text-end',
+        render: (value, row) => {
+          const isBS =
+            row?.reconGlWiseBalances?.filter(
+              (rowItem) =>
+                parseInt(rowItem?.reconGlId) === parseInt(item?.reconGlId)
+            )[0]?.statementType === 'BS';
 
-        return <HoverButton value={value} row={row} item={item} isBS={isBS} />;
-      }
-    });
+          return (
+            <HoverButton value={value} row={row} item={item} isBS={isBS} />
+          );
+        }
+      };
+    };
 
     const sortedDynamicColumns = filteredGrandTotal
       ?.map(createColumn)
@@ -357,10 +294,10 @@ const SupplierWiseBalance = () => {
           agencyCode: item?.code
         };
 
-        if (item?.indicatorWiseBalances?.length > 0) {
-          item?.indicatorWiseBalances?.forEach((itemBalance) => {
+        if (item?.reconGlWiseBalances?.length > 0) {
+          item?.reconGlWiseBalances?.forEach((itemBalance) => {
             const balanceValue =
-              itemBalance?.glIndicatorId > 0
+              itemBalance?.reconGlId > 0
                 ? displayAmount(itemBalance?.balance)
                 : amountFormatter(Math.abs(itemBalance?.balance));
             temp[getKeyForIndicator(itemBalance)] = balanceValue;
@@ -408,7 +345,7 @@ const SupplierWiseBalance = () => {
       toDate = '',
       fromDate = '',
       accountIds = [],
-      indicatorIds = [],
+      reconGlIds = [],
       isIgnoreZero = true
     } = searchParam;
 
@@ -416,7 +353,7 @@ const SupplierWiseBalance = () => {
       toDate: formatDate(toDate),
       fromDate: formatDate(fromDate),
       accountIds: accountIds?.map((item) => item.value),
-      indicatorIds: indicatorIds?.map((item) => item.value),
+      reconGlIds: reconGlIds?.map((item) => item.value),
       isIgnoreZero,
       pageSize: 20,
       pageNumber: 1
@@ -549,7 +486,7 @@ const SupplierWiseBalance = () => {
               ],
               [
                 {
-                  text: `From date: ${dateFormatter(params?.fromDate) || ''} To date: ${dateFormatter(params?.toDate) || ''}`,
+                  text: `Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`,
                   colSpan: 3,
                   alignment: 'right'
                 },
@@ -596,6 +533,47 @@ const SupplierWiseBalance = () => {
       .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
+  const handleExportExcel = () => {
+    const dataArr = tableRows?.data;
+    const dataRows = dataArr?.map((row) => {
+      const obj = {};
+      tableColumn?.forEach((col) => {
+        obj[col?.label] = row[col?.key] ?? null;
+      });
+      return obj;
+    });
+
+    const tempPageTotal = {};
+    tableColumn?.forEach((col) => {
+      const totalRow = pageTotal?.find((row) => row?.key === col?.key);
+
+      if (totalRow) {
+        tempPageTotal[col?.label] =
+          col?.key === 'TotalCr' || col?.key === 'TotalDr'
+            ? amountFormatter(Math.abs(totalRow?.value))
+            : displayAmount(totalRow?.value);
+      } else {
+        tempPageTotal[col?.label] =
+          col?.key === 'agencyCode' ? 'Sub Total: ' : '';
+      }
+    });
+
+    const tempGrandTotal = {};
+    tableColumn?.forEach((col) => {
+      if (col?.value && !isNaN(col?.value)) {
+        tempGrandTotal[col?.label] =
+          col?.key === 'TotalCr' || col?.key === 'TotalDr'
+            ? amountFormatter(Math.abs(col?.value))
+            : displayAmount(col?.value);
+      } else {
+        tempGrandTotal[col?.label] =
+          col?.key === 'agencyCode' ? 'Grand Total:' : '';
+      }
+    });
+
+    directExcelExport([...dataRows, tempPageTotal, tempGrandTotal], titleText);
+  };
+
   return (
     <>
       <PageTitle
@@ -624,9 +602,9 @@ const SupplierWiseBalance = () => {
                   <span className="fs-5 fw-bold">{titleText} Filters</span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <GeneralFilters
-                    sections={filterSection}
+                  <ActivityReportFilter
                     setFields={setQuery}
+                    TransactionTypeDropDown={TransactionTypeDropDown}
                     {...(!isEmptyObject(hostFilterParams) && {
                       filteringParams: {
                         ...hostFilterParams,
@@ -650,14 +628,25 @@ const SupplierWiseBalance = () => {
                 <AccordionBody>
                   <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
                     {!isEmptyObject(params) && (
-                      <CommonTooltip text={'PDF'}>
-                        <button
-                          onClick={() => printPDF(docDef, titleText)}
-                          className={`btn btn-success shadow sharp me-1`}
-                          disabled={dataLoading}>
-                          <BsFiletypePdf className="fs-3" />
-                        </button>
-                      </CommonTooltip>
+                      <>
+                        <CommonTooltip text={'PDF'}>
+                          <button
+                            onClick={() => printPDF(docDef, titleText)}
+                            className={`btn btn-success shadow sharp me-1`}
+                            disabled={dataLoading}>
+                            <BsFiletypePdf className="fs-3" />
+                          </button>
+                        </CommonTooltip>
+
+                        <CommonTooltip text={'Excel'}>
+                          <button
+                            onClick={handleExportExcel}
+                            className={`btn btn-info shadow sharp me-1`}
+                            disabled={dataLoading}>
+                            <SiMicrosoftexcel className="fs-3" />
+                          </button>
+                        </CommonTooltip>
+                      </>
                     )}
                   </div>
 
@@ -705,7 +694,9 @@ const SupplierWiseBalance = () => {
                         <tr>
                           <td
                             className="text-end"
-                            colSpan="4"
+                            colSpan={
+                              tableColumn.length - pageTotal.length +1// or number of fixed (non-balance) cols
+                            }
                             style={{ background: '#d9d9d9' }}>
                             Sub Total :
                           </td>
@@ -728,7 +719,9 @@ const SupplierWiseBalance = () => {
                         <tr>
                           <td
                             className="text-end"
-                            colSpan="4"
+                            colSpan={
+                              tableColumn.length - pageTotal.length+1 // or number of fixed (non-balance) cols
+                            }
                             style={{ background: '#d9d9d9' }}>
                             <strong>Grand Total :</strong>
                           </td>

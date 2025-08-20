@@ -6,7 +6,7 @@ import { FaList, FaRegListAlt } from 'react-icons/fa';
 
 import { useLocation, useNavigate } from 'react-router-dom';
 // import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { dateFormatter } from '../../utilities/acc_dateFormatter';
 // import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import amountFormatter from '../../utils/other-text';
 import { API } from '../../api/endpoints';
@@ -562,7 +562,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     const whoAmI = postingKeyTypes[specialParams?.reconGLFor];
 
     const response = await accountingAxiosInstance.get(
-      `${pathMap.get(whoAmI)?.dropDownListEndPoint}?indicatorId=${specialParams?.glIndicatorId}`
+      `${pathMap.get(whoAmI)?.dropDownListEndPoint}?reconGlId=${specialParams?.reconGlId}`
     );
     const allAccIds = response?.data?.data?.map((item) => item.id) || [];
 
@@ -576,7 +576,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       coaName: queryParams?.accountName,
       coaNumber: queryParams?.accountNumber,
       accountIds: allAccIds,
-      indicatorId: specialParams?.glIndicatorId,
+      reconGlId: specialParams?.reconGlId,
       reconGLFor: whoAmI,
       fromDate: formatDate(firstDay),
       toDate: formatDate(lastDay),

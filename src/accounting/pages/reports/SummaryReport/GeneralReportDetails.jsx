@@ -20,7 +20,9 @@ import formatTransaction from '../transactionHelper';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
-import { dateFormatter } from '../../../../utilities/dateFormatter';
+import { dateFormatter } from '../../../utilities/acc_dateFormatter';
+import useExcelDownload from '../../../hooks/use-download-excel';
+import { SiMicrosoftexcel } from 'react-icons/si';
 
 const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const navigate = useNavigate();
@@ -48,6 +50,8 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const [size, setSize] = useState(20);
   const [params, setParams] = useState({});
 
+  const { downloadExcel, isLoading: isExcelDownloading } = useExcelDownload();
+
   const handleAccordion0Toggle = () => {
     if (dataLoading) return;
     setIsAccordion0Open(!isAccordion0Open);
@@ -63,7 +67,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       dropDownListEndPoint: API.SUPPLIER_DD,
       forwardPath: '/supplier-ledger',
       balancePath: '/supplier-wise-balance',
-      tableLabel: 'Supplier Name & Code',
+      tableLabel: 'Supplier Name',
       filterSelectionLabel: 'Suppliers',
       filterKey: 'supplierLedgerFilter',
       balanceFilterKey: 'supplierWiseBalanceFilter'
@@ -72,7 +76,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       dropDownListEndPoint: API.CUSTOMER_DD,
       forwardPath: '/customer-ledger',
       balancePath: '/customer-wise-balance',
-      tableLabel: 'Customer Name & Code',
+      tableLabel: 'Customer Name',
       filterSelectionLabel: 'Customers',
       filterKey: 'customerLedgerFilter',
       balanceFilterKey: 'customerWiseBalanceFilter'
@@ -87,11 +91,11 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   };
 
   const tableColumns = [
-    { label: 'Account Number', key: 'accountNumber', value: '' },
+    { label: 'Code', key: 'accountNumber', value: '' },
     {
       label: generalType?.[postingKeyType]?.tableLabel,
       key: 'accountName',
-      render: (val, row) => <span>{`${val} (${row?.code})`}</span>
+      render: (val, row) => <span>{`${val}`}</span>
     },
     {
       label: 'Opening Balance',
@@ -140,7 +144,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   ];
 
   const { data: GeneralTypeListRawData } = useGET(
-    `${generalType?.[postingKeyType]?.dropDownListEndPoint}?indicatorId=${selectedGLindicator}`,
+    `${generalType?.[postingKeyType]?.dropDownListEndPoint}?reconGlId=${selectedGLindicator}`,
     null,
     !!selectedGLindicator
   );
@@ -154,13 +158,13 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   }, [GeneralTypeListRawData]);
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyType}&purpose=1`
+    `${API.SP_CODE_DD}?reconGlFor=${postingKeyType}`
   );
   const TransactionTypeDropDown = useMemo(() => {
     return (
       spglDropDown?.data?.map((item) => ({
         ...item,
-        label: `${item?.name} (${item?.indicator})`,
+        label: `${item?.name} (${item?.code})`,
         value: item?.id,
         statementType: item?.statementType
       })) ?? []
@@ -176,8 +180,8 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       fields: [
         {
           type: 'searchableDropdown',
-          name: 'indicatorId',
-          label: 'GL Indicator',
+          name: 'reconGlId',
+          label: 'Recon GL',
           required: true,
           options: TransactionTypeDropDown,
           floatingLabel: true,
@@ -203,7 +207,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     {
       id: 2,
       name: 'coaInfo',
-      title: 'Chart of Account Information',
+      title: 'Chart of Accounts Information',
       showLegend: true,
       fields: [
         {
@@ -265,7 +269,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   };
 
   const { mutate: filterPageWith, isLoading: dataLoading } = usePost(
-    API.IndicatorWiseBalance,
+    API.ReconGlWiseBalance,
     onSuccess
   );
 
@@ -276,7 +280,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   useEffect(() => {
     if (!isEmptyObject(indicatorWiseReportFilter)) {
       setParams(indicatorWiseReportFilter);
-      setSelectedGLindicator(indicatorWiseReportFilter?.indicatorId);
+      setSelectedGLindicator(indicatorWiseReportFilter?.reconGlId);
     }
   }, [indicatorWiseReportFilter]);
 
@@ -285,7 +289,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       fromDate = '',
       toDate = '',
       accountIds = [],
-      indicatorId = '',
+      reconGlId = '',
       statementType = '',
       isIgnoreZero = true,
       coaName = '',
@@ -296,7 +300,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       fromDate: formatDate(fromDate),
       toDate: formatDate(toDate),
       accountIds: accountIds?.map((item) => item.value),
-      indicatorId: Number(indicatorId),
+      reconGlId: Number(reconGlId),
       pageSize: 20,
       pageNumber: 1,
       reconGLFor: postingKeyType,
@@ -334,7 +338,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       customerNumber: item?.accountNumber,
 
       documentTypeIds: [],
-      indicatorIds: [params?.indicatorId],
+      reconGlIds: [params?.reconGlId],
       fromDate: params?.fromDate,
       toDate: params?.toDate,
 
@@ -363,7 +367,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       toDate: params?.toDate,
       fromDate: params?.fromDate,
       accountIds: [item?.accountId],
-      indicatorIds: [params?.indicatorId],
+      reconGlIds: [params?.reconGlId],
       isIgnoreZero: params?.isIgnoreZero || true,
       statementType: params?.statementType,
       coaName: params?.coaName,
@@ -389,7 +393,8 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       handler: handleButtonClick,
       bgColor: 'btn-primary',
       tooltip: 'Ledger',
-      isShow: (item) => params?.statementType === 'BS'
+      isShow: (item) => true
+      // isShow: (item) => params?.statementType === 'BS'
     },
     {
       icon: <FaRegListAlt color="white" size={14} />,
@@ -429,7 +434,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
 
     return {
       accountNumber,
-      accountName: `${accountName} (${code})`,
+      accountName: `${accountName}`,
       debitAmount: amountFormatter(debitAmount) || '0.00',
       creditAmount: amountFormatter(creditAmount) || '0.00',
       closingBalance: `${format(closingBalance) || '0.00'} ${tnsType(closingBalance)}`,
@@ -500,10 +505,10 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
               ],
               [
                 {
-                  text: `GL Indicator: ${
+                  text: `Recon GL: ${
                     TransactionTypeDropDown?.find(
                       (item) =>
-                        Number(item?.value) === Number(params?.['indicatorId'])
+                        Number(item?.value) === Number(params?.['reconGlId'])
                     )?.label || ''
                   }`,
                   alignment: 'left',
@@ -578,6 +583,10 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     );
   };
 
+  const handleExport = () => {
+    downloadExcel(API.ReconGlWiseBalanceExcel, params, titleText);
+  };
+
   return (
     <div className="row">
       <div className="col-lg-12">
@@ -594,9 +603,9 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
                   {...(!isEmptyObject(indicatorWiseReportFilter) && {
                     filteringParams: { ...indicatorWiseReportFilter }
                   })}
-                  onFormValueChange={(data) =>
-                    setSelectedGLindicator(data?.value)
-                  }
+                  onFormValueChange={(data) => {
+                    setSelectedGLindicator(data?.value);
+                  }}
                   resetFormKeys={['accountIds']}
                 />
               </AccordionBody>
@@ -614,25 +623,34 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
               <AccordionBody>
                 <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
                   {!isEmptyObject(params) && (
-                    <CommonTooltip text={'PDF'}>
-                      <button
-                        onClick={() => {
-                          printPDF(docDef, titleText);
-                        }}
-                        className={`btn btn-success shadow sharp me-1`}
-                        disabled={dataLoading}>
-                        <BsFiletypePdf className="fs-3" />
-                      </button>
-                    </CommonTooltip>
+                    <>
+                      <CommonTooltip text={'PDF'}>
+                        <button
+                          onClick={() => {
+                            printPDF(docDef, titleText);
+                          }}
+                          className={`btn btn-success shadow sharp me-1`}
+                          disabled={dataLoading}>
+                          <BsFiletypePdf className="fs-3" />
+                        </button>
+                      </CommonTooltip>
+                      <CommonTooltip text={'Excel'}>
+                        <button
+                          onClick={handleExport}
+                          className={`btn btn-info shadow sharp me-1`}
+                          disabled={dataLoading || isExcelDownloading}>
+                          <SiMicrosoftexcel className="fs-3" />
+                        </button>
+                      </CommonTooltip>
+                    </>
                   )}
                 </div>
                 <div className="card">
                   <div className="d-flex mx-1 my-3 justify-content-between">
-                    <div>{`GL Indicator: ${
+                    <div>{`Recon GL: ${
                       TransactionTypeDropDown?.find(
                         (item) =>
-                          Number(item?.value) ===
-                          Number(params?.['indicatorId'])
+                          Number(item?.value) === Number(params?.['reconGlId'])
                       )?.label || ''
                     }`}</div>
                     <div>{`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}</div>

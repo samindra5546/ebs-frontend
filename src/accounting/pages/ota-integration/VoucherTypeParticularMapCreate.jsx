@@ -83,7 +83,7 @@ const VoucherTypeParticularMapCreate = () => {
         .string()
         .trim()
         .required('Select a voucher particular'),
-      glIndicatorId: yup
+      reconGlId: yup
         .string()
         .trim()
         .when('isSPGL', {
@@ -154,11 +154,11 @@ const VoucherTypeParticularMapCreate = () => {
     //   voucherParticularListDtos: [
     //     {
     //       voucherParticularId: '',
-    //       glIndicatorId: '',
+    //       reconGlId: '',
     //       postingKeyId: '',
     //       spglTypeId: '',
     //       isSPGL: false,
-    //       spglOptions: [],
+    //       reconGlOptions: [],
     //       particularOptions: [],
     //       defaultValueOptions: [],
     //       isReceivedFromPayload: false,
@@ -172,11 +172,11 @@ const VoucherTypeParticularMapCreate = () => {
   const handleNewRow = () => {
     append({
       voucherParticularId: '',
-      glIndicatorId: '',
+      reconGlId: '',
       postingKeyId: '',
       spglTypeId: '',
       isSPGL: false,
-      spglOptions: [],
+      reconGlOptions: [],
       particularOptions: [],
       defaultValueOptions: [],
       isReceivedFromPayload: false,
@@ -327,7 +327,7 @@ const VoucherTypeParticularMapCreate = () => {
   //     voucherParticularListDtos: formData.voucherParticularListDtos.map(
   //       (item) => ({
   //         voucherParticularId: parseToIntOrNull(item.voucherParticularId),
-  //         glIndicatorId: parseToIntOrNull(item.glIndicatorId),
+  //         reconGlId: parseToIntOrNull(item.reconGlId),
   //         postingKeyId: parseToIntOrNull(item.postingKeyId),
   //         isReceivedFromPayload: item.isReceivedFromPayload,
   //         isUsingDefault: item.isUsingDefault,
@@ -340,7 +340,7 @@ const VoucherTypeParticularMapCreate = () => {
 
   const sanitizeParticularItem = (item) => ({
     voucherParticularId: parseToIntOrNull(item?.voucherParticularId),
-    glIndicatorId: parseToIntOrNull(item?.glIndicatorId),
+    reconGlId: parseToIntOrNull(item?.reconGlId),
     postingKeyId: parseToIntOrNull(item?.postingKeyId),
     isReceivedFromPayload: item?.isReceivedFromPayload,
     isUsingDefault: item?.isUsingDefault,
@@ -408,7 +408,7 @@ const VoucherTypeParticularMapCreate = () => {
       // options: ParticularTypeOptions
     },
     {
-      name: 'glIndicatorId',
+      name: 'reconGlId',
       type: 'searchableDropdown'
       // options: SPGLoptions
     },
@@ -429,15 +429,21 @@ const VoucherTypeParticularMapCreate = () => {
 
   const handleChange = async (data, field, index = null) => {
     // reset empty values //
+
+    const selectedPostingKey = postingKeyList?.data?.find(
+      (item) =>
+        parseInt(item?.id) ===
+        parseInt(getValues(`voucherParticularListDtos[${index}].postingKeyId`))
+    );
     const fieldsToReset = {
       voucherTypeId: `voucherTypeId`,
       operationId: `operationId`,
       voucherParticularId: `voucherParticularListDtos[${index}].voucherParticularId`,
-      glIndicatorId: `voucherParticularListDtos[${index}].glIndicatorId`,
+      reconGlId: `voucherParticularListDtos[${index}].reconGlId`,
       postingKeyId: `voucherParticularListDtos[${index}].postingKeyId`,
       spglTypeId: `voucherParticularListDtos[${index}].spglTypeId`,
       isSPGL: `voucherParticularListDtos[${index}].isSPGL`,
-      spglOptions: `voucherParticularListDtos[${index}].spglOptions`,
+      reconGlOptions: `voucherParticularListDtos[${index}].reconGlOptions`,
       particularOptions: `voucherParticularListDtos[${index}].particularOptions`,
       defaultValueOptions: `voucherParticularListDtos[${index}].defaultValueOptions`,
       isReceivedFromPayload: `voucherParticularListDtos[${index}].isReceivedFromPayload`,
@@ -452,14 +458,14 @@ const VoucherTypeParticularMapCreate = () => {
         if (
           fieldName === 'postingKeyId' ||
           fieldName === 'isSPGL' ||
-          fieldName === 'spglOptions' ||
+          fieldName === 'reconGlOptions' ||
           fieldName === 'particularOptions' ||
           fieldName === 'spglTypeId'
         ) {
           setValue('postingKeyId', '', { shouldDirty: true });
           setValue('isSPGL', false, { shouldDirty: true });
           setValue('spglTypeId', '', { shouldDirty: true });
-          setValue('spglOptions', [], { shouldDirty: true });
+          setValue('reconGlOptions', [], { shouldDirty: true });
           setValue('particularOptions', [], { shouldDirty: true });
           return;
         } else {
@@ -480,7 +486,7 @@ const VoucherTypeParticularMapCreate = () => {
     }
 
     if (field?.name === 'voucherParticularId') {
-      setValue(`voucherParticularListDtos[${index}].glIndicatorId`, '', {
+      setValue(`voucherParticularListDtos[${index}].reconGlId`, '', {
         shouldDirty: true
       });
       // setValue(`voucherParticularListDtos[${index}].postingKeyId`, '', {
@@ -493,7 +499,7 @@ const VoucherTypeParticularMapCreate = () => {
         shouldDirty: true
       });
 
-      setValue(`voucherParticularListDtos[${index}].glIndicatorId`, '', {
+      setValue(`voucherParticularListDtos[${index}].reconGlId`, '', {
         shouldDirty: true
       });
       setValue(
@@ -542,29 +548,29 @@ const VoucherTypeParticularMapCreate = () => {
         }
       );
       // ============== Particular Lists ==============
-
-      if (data?.isSPGL) {
-        const spglDropdownResp = await accountingAxiosInstance.get(
-          `${API.SP_CODE_DD}?spglTypeId=${data?.type}`
+      console.log("data-->", data);
+     // if (data?.isSPGL) {
+        const reconDropDownResp = await accountingAxiosInstance.get(
+          `${API.SP_CODE_DD}?reconGLFor=${selectedPostingKey?.type}`
         );
-        const SPGLlist = spglDropdownResp?.data ?? '';
+        const SPGLlist = reconDropDownResp?.data ?? '';
 
         const SPGLoptions =
           SPGLlist?.data?.map((item) => ({
             id: item.id,
-            name: `${item.indicator} - (${item?.name})`
+            name: `${item.code} - (${item?.name})`
           })) ?? [];
 
         setValue(
-          `voucherParticularListDtos[${index}].spglOptions`,
+          `voucherParticularListDtos[${index}].reconGlOptions`,
           SPGLoptions || [],
           { shouldDirty: true }
         );
-      } else {
-        setValue(`voucherParticularListDtos[${index}].spglOptions`, [], {
-          shouldDirty: true
-        });
-      }
+      //} else {
+      //  setValue(`voucherParticularListDtos[${index}].reconGlOptions`, [], {
+      //    shouldDirty: true
+      //  });
+     // }
     }
   };
 
@@ -786,11 +792,11 @@ const VoucherTypeParticularMapCreate = () => {
     },
 
     {
-      label: 'SPGL',
+      label: 'Recon GL',
       className: '',
-      key: 'glIndicatorName',
+      key: 'reconGlName',
       render: (value, item) => {
-        return value ? `${value} (${item?.indicator})` : '';
+        return value ? `${item?.reconGlName}(${item?.reconGlAccNo})` : '';
       }
     },
     {
@@ -1011,7 +1017,7 @@ const VoucherTypeParticularMapCreate = () => {
                           <th className="text-wrap">SL</th>
                           <th className="text-wrap">Posting Key</th>
                           <th className="text-wrap">Particular</th>
-                          <th className="text-wrap">SPGL</th>
+                          <th className="text-wrap">Recon GL</th>
                           <th className="text-wrap">From Payload</th>
                           <th className="text-wrap">Is Default</th>
                           <th className="text-wrap">Default Value</th>
@@ -1042,9 +1048,9 @@ const VoucherTypeParticularMapCreate = () => {
                                     {...(field?.type === 'searchableDropdown'
                                       ? {
                                           options:
-                                            field?.name === 'glIndicatorId'
+                                            field?.name === 'reconGlId'
                                               ? watch(
-                                                  `voucherParticularListDtos[${index}].spglOptions`
+                                                  `voucherParticularListDtos[${index}].reconGlOptions`
                                                 )
                                               : field?.name ===
                                                   'voucherParticularId'
@@ -1062,13 +1068,6 @@ const VoucherTypeParticularMapCreate = () => {
                                           valueKey: 'id',
                                           isClearable: true,
                                           optionMaxWidth: '400px',
-                                          ...(field?.name === 'glIndicatorId'
-                                            ? {
-                                                readOnly: !watch(
-                                                  `voucherParticularListDtos[${index}].isSPGL`
-                                                )
-                                              }
-                                            : {}),
                                           ...(field?.name === 'defaultValue'
                                             ? {
                                                 readOnly: !watch(

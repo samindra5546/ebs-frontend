@@ -3,7 +3,7 @@ import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { dateFormatter } from '../../utilities/acc_dateFormatter';
 // import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
@@ -13,7 +13,7 @@ import { exportToExcel } from '../../utils/exportToExcel';
 import amountFormatter from '../../utils/other-text';
 import formatTransaction from './transactionHelper';
 import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
-import ReportCustomTreeTableV2 from '../../../requisition/pages/ReportCustomTreeTableV2';
+// import ReportCustomTreeTableV2 from '../../../requisition/pages/ReportCustomTreeTableV2';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
@@ -297,7 +297,8 @@ const TrialBalanceReportPreview = ({ params }) => {
       ({
         accountName,
         accountNo,
-        parentAccountBalance,
+        drBalance,
+        crBalance,
         isParent,
         subTrees
       }) => {
@@ -310,19 +311,13 @@ const TrialBalanceReportPreview = ({ params }) => {
             margin: [level * 7 + (level === 0 ? 0 : level * 5), 0, 0, 0]
           },
           {
-            text:
-              parentAccountBalance > 0
-                ? amountFormatter(Math.abs(parentAccountBalance))
-                : 0,
+            text: amountFormatter(Math.abs(drBalance)) || 0,
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
           },
           {
-            text:
-              parentAccountBalance < 0
-                ? amountFormatter(Math.abs(parentAccountBalance))
-                : 0,
+            text: amountFormatter(Math.abs(crBalance)) || 0,
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
@@ -565,21 +560,14 @@ const TrialBalanceReportPreview = ({ params }) => {
       }
     },
     {
-      id: 'drAmount',
-      accessorKey: 'parentAccountBalance',
+      accessorKey: 'drBalance',
       header: () => 'Dr. Amount',
-      // enableColumnFilter: true
-      // filterFn: filterByColumn
-      cell: (info) =>
-        info.getValue() > 0 ? amountFormatter(info.getValue()) : 0
+      cell: (info) => amountFormatter(Math.abs(info.getValue()))
     },
     {
-      id: 'crAmount',
-      accessorKey: 'parentAccountBalance',
+      accessorKey: 'crBalance',
       header: () => 'Cr. Amount',
-      // filterFn: filterByColumn
-      cell: (info) =>
-        info.getValue() < 0 ? amountFormatter(Math.abs(info.getValue())) : 0
+      cell: (info) => amountFormatter(Math.abs(info.getValue()))
     }
   ];
 
@@ -753,14 +741,15 @@ const TrialBalanceReportPreview = ({ params }) => {
   ]);
 
   const handleSummaryNavigation = async (item) => {
+    console.log("item", item);
     const response = await accountingAxiosInstance.get(
-      `${pathMap.get(item?.reconGLType)?.dropDownListEndPoint}?indicatorId=${item?.glIndicatorId}`
+      `${pathMap.get(item?.reconGLType)?.dropDownListEndPoint}?reconGlId=${item?.accountId}`
     );
     const allAccIds = response?.data?.data?.map((item) => item.id) || [];
 
-    const indicatorWiseReportFilter = {
+    const reconGlWiseReportFilter = {
       accountIds: allAccIds,
-      indicatorId: item?.glIndicatorId,
+      reconGlId: item?.accountId,
       reconGLFor: item?.reconGLType,
       fromDate: formatDate(queryParams?.fromDate),
       toDate: formatDate(queryParams?.toDate),
@@ -776,7 +765,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       state: {
         allFilters: {
           ...allFilters,
-          indicatorWiseReportFilter: indicatorWiseReportFilter,
+          indicatorWiseReportFilter: reconGlWiseReportFilter,
           trialBalanceReportPageFilter: queryParams
         },
         stepCounter: stepCounter + 1,
@@ -818,6 +807,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     {
       icon: <FaRegListAlt color="white" size={14} />,
       handler: handleSummaryNavigation,
+      // isPopOver: true,
       bgColor: 'btn-primary',
       tooltip: 'Summary',
       isShow: (item) =>

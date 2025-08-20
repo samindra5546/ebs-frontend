@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
+// import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
 import TransactionReportsTable from '../../components/reports/TransactionReports/TransactionReportsTable';
 import useAccUrlPagination from '../../hooks/useAccUrlPagination';
 // import { useQuery } from '@tanstack/react-query';
@@ -11,11 +11,6 @@ import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import { toast } from 'react-toastify';
 
-import {
-  dateFormatterUTC,
-  getCurrentDate,
-  getLastWeekDate
-} from '../../../utilities/dateFormatter';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import toWords from '../../utils/numberToWordsBD';
 import {
@@ -39,6 +34,10 @@ import DataTable from '../../components/common/DataTable/DataTable';
 import { sampleData as TreeData } from '../../components/common/DataTable/sampleData';
 import MyTable from '../../components/common/DataTable/MyTable';
 import { FaEye } from 'react-icons/fa';
+import {
+  dateFormatter,
+  getCurrentDate
+} from '../../utilities/acc_dateFormatter';
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   function totalDrCrAmountInWords(totalDrCrAmount) {
@@ -100,7 +99,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                   {},
                   {},
                   {
-                    text: `Document Date: ${dateFormatterUTC(master?.transDate) || ''} `,
+                    text: `Document Date: ${dateFormatter(master?.transDate) || ''} `,
                     alignment: 'right',
                     colSpan: 4
                   },
@@ -353,13 +352,13 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 ],
                 [
                   {
-                    text: `Entry Date: ${master?.entryDate ? dateFormatterUTC(master?.entryDate) : ''}`,
+                    text: `Entry Date: ${master?.entryDate ? dateFormatter(master?.entryDate) : ''}`,
                     colSpan: 3
                   },
                   {},
                   {},
                   {
-                    text: `Posting Date: ${master?.postedDate ? dateFormatterUTC(master?.postedDate) : ''}`,
+                    text: `Posting Date: ${master?.postedDate ? dateFormatter(master?.postedDate) : ''}`,
                     colSpan: 3
                   },
                   {},
@@ -371,9 +370,9 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 //   `Posting User: ${postingBy ?? ''}`
                 // ],
                 // [
-                //   `Print Date: ${dateFormatterUTC(new Date())}`,
-                //   `Entry Date : ${dateFormatterUTC(entryDate)}`,
-                //   `Posting Date : ${dateFormatterUTC(postedDate)}`
+                //   `Print Date: ${dateFormatter(new Date())}`,
+                //   `Entry Date : ${dateFormatter(entryDate)}`,
+                //   `Posting Date : ${dateFormatter(postedDate)}`
                 // ]
               ]
             },
@@ -467,15 +466,6 @@ const TransactionReports = () => {
     return formData;
   }
 
-  const handleExport = () => {
-    const fileName = 'Transaction Report';
-    downloadExcel(
-      API.TransactionReport,
-      mapQueryStringToFormData(query),
-      fileName
-    );
-  };
-
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
   };
@@ -495,6 +485,15 @@ const TransactionReports = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
     useAccUrlPagination();
 
+  const handleExport = () => {
+    const fileName = 'Transaction Report';
+    downloadExcel(
+      API.TransactionReport,
+      { ...mapQueryStringToFormData(query), pageNumber: page, pageSize: size },
+      fileName
+    );
+  };
+
   // getting summary table data
   const {
     data: transactionReportsData = {},
@@ -507,9 +506,11 @@ const TransactionReports = () => {
   // get transaction data
   const { data, isLoading: transactionDataLoading } = useGET(
     `${API.GetTransactionReport}?${query}`,
-    null,
+    { pageNumber: page, pageSize: size },
     isTransactionReportEnabled
   );
+
+  const recordLength = data?.data?.data?.length ?? 0;
 
   useEffect(() => {
     rollbackPageByRecords(transactionReportsData?.totalRecords);
@@ -591,21 +592,21 @@ const TransactionReports = () => {
                       <button
                         onClick={
                           () => {
-                            if (data?.data?.length > 100) {
-                              toast.info(
-                                `Maximum 100 records printable, found ${data?.data?.length}`
-                              );
-                              return;
-                            }
+                            // if (recordLength > 100) {
+                            //   toast.info(
+                            //     `Maximum 100 records printable, found ${recordLength}`
+                            //   );
+                            //   return;
+                            // }
                             generateTransactionMasterDetailsReport(
-                              data?.data,
+                              data?.data?.data,
                               showInSinglePage
                             );
                           }
                           // printPDF(docDef, LEDGER_TXT)
                         }
                         className={`btn btn-success shadow sharp me-1`}
-                        disabled={!data?.data?.length > 0}>
+                        disabled={!recordLength > 0}>
                         <BsFiletypePdf className="fs-3" />
                       </button>
                     </CommonTooltip>
@@ -617,7 +618,7 @@ const TransactionReports = () => {
                       name="is-all-content-in-single-page"
                       onChange={(e) => setShowInSinglePage(e?.target?.value)}
                       value={showInSinglePage}
-                      disabled={!data?.data?.length > 0}>
+                      disabled={!recordLength > 0}>
                       <option value={'yes'}>One report per page</option>
                       <option value={'no'}>Multiple report per page</option>
                     </select>

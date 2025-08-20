@@ -4,7 +4,6 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useNavigate, useLocation } from 'react-router-dom';
 
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
 // import TableDataLoader from '../../components/common/TableDataLoader';
@@ -32,6 +31,7 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { getFormattedFileName } from '../../utils/commonFunc';
 import { gl_summary_report_path } from '../../utilities/pathName';
+import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 
 // const { REPORT_TITLE_TXT, FINANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
@@ -68,11 +68,11 @@ const FinancialReportPreview = ({ params = {} }) => {
 
   const formatRange = (fromDate, toDate) => {
     if (fromDate && toDate) {
-      return `${formatDatewithMonth(fromDate)} to ${formatDatewithMonth(toDate)}`;
+      return `${formatDateWithMonth(fromDate)} to ${formatDateWithMonth(toDate)}`;
     } else if (fromDate) {
-      return `As on ${formatDatewithMonth(fromDate)}`;
+      return `As on ${formatDateWithMonth(fromDate)}`;
     } else if (toDate) {
-      return `As on ${formatDatewithMonth(toDate)}`;
+      return `As on ${formatDateWithMonth(toDate)}`;
     }
     return '';
   };
@@ -86,14 +86,14 @@ const FinancialReportPreview = ({ params = {} }) => {
     queryParams?.previousToDate
   );
 
-  // const currentYearDateRange = `${formatDatewithMonth(queryParams?.currentFromDate)} to ${formatDatewithMonth(queryParams?.currentToDate)}`;
-  // const previousYearDateRange = `${formatDatewithMonth(queryParams?.previousFromDate)} to ${formatDatewithMonth(queryParams?.previousToDate)}`;
+  // const currentYearDateRange = `${formatDateWithMonth(queryParams?.currentFromDate)} to ${formatDateWithMonth(queryParams?.currentToDate)}`;
+  // const previousYearDateRange = `${formatDateWithMonth(queryParams?.previousFromDate)} to ${formatDateWithMonth(queryParams?.previousToDate)}`;
 
-  // const transactionDate = formatDatewithMonth(
+  // const transactionDate = formatDateWithMonth(
   //   data?.data?.chartofAccountTree[0]?.transactionDate
   // );
 
-  // const lastYearDate = formatDatewithMonth(
+  // const lastYearDate = formatDateWithMonth(
   //   data?.data?.chartofAccountTree[0]?.lastYearDate
   // );
 

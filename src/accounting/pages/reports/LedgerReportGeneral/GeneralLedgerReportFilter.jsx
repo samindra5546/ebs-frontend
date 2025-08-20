@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Tab, Tabs } from 'react-bootstrap';
+import { Tab, Tabs } from 'react-bootstrap';
 import { postingKeyTypes } from '../../../utils/constants';
 import Forms from './Forms';
 import useGET from '../../../hooks/use-get.hook';
@@ -16,7 +16,12 @@ const GeneralLedgerReportFilter = ({
   );
 
   // ---------- Document Types ----------
-  const { data: documentTypes } = useGET(API.DOCUMENT_TYPES_DD);
+  const { data: documentTypes } = useGET(
+    `${API.DOCUMENT_TYPES_DD}`,
+    // `${API.DOCUMENT_TYPES_DD}?typeId=${currentType}`,
+    null,
+    parseInt(currentType) > 0
+  );
   const documentTypesList =
     documentTypes?.data?.length > 0
       ? documentTypes?.data?.map((item) => ({
@@ -27,14 +32,14 @@ const GeneralLedgerReportFilter = ({
 
   // ---------- Indicators ----------
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${currentType}&purpose=1&statementType=2`,
+    `${API.SP_CODE_DD}?reconGlFor=${currentType}`,
     {},
-    !!currentType
+    currentType >= 1 && currentType <= 3
   );
   const transactionTypeList =
     spglDropDown?.data?.length > 0
       ? spglDropDown?.data?.map((item) => ({
-          label: `${item?.name} (${item?.indicator})`,
+          label: `${item?.name} (${item?.code})`,
           value: item?.id
         }))
       : [];
@@ -112,10 +117,10 @@ const GeneralLedgerReportFilter = ({
             initialFiltering?.documentTypeIds?.includes(item?.value)
           )
         : [],
-    indicatorIds:
-      initialFiltering?.indicatorIds?.length > 0
+    reconGlIds:
+      initialFiltering?.reconGlIds?.length > 0
         ? transactionTypeList?.filter((item) =>
-            initialFiltering?.indicatorIds?.includes(item?.value)
+            initialFiltering?.reconGlIds?.includes(item?.value)
           )
         : [],
     fromDate: initialFiltering?.fromDate ?? '',
@@ -263,6 +268,17 @@ const GeneralLedgerReportFilter = ({
         disabled: true,
         floatingLabel: true
         // noBottomMargin: true
+      },
+      {
+        label: 'Recon GL',
+        name: 'reconGlIds',
+        type: 'searchableMultiselectDropdown',
+        options: transactionTypeList,
+        required: true,
+        floatingLabel: true
+        // placeholder: 'All',
+        // dataLabel: 'name',
+        // dataValue: 'id',
       }
     ]
   };
@@ -293,6 +309,17 @@ const GeneralLedgerReportFilter = ({
         disabled: true,
         floatingLabel: true
         // noBottomMargin: true
+      },
+      {
+        label: 'Recon GL',
+        name: 'reconGlIds',
+        type: 'searchableMultiselectDropdown',
+        options: transactionTypeList,
+        required: true,
+        floatingLabel: true
+        // placeholder: 'All',
+        // dataLabel: 'name',
+        // dataValue: 'id',
       }
     ]
   };
@@ -323,6 +350,17 @@ const GeneralLedgerReportFilter = ({
         disabled: true,
         floatingLabel: true
         // noBottomMargin: true
+      },
+      {
+        label: 'Recon GL',
+        name: 'reconGlIds',
+        type: 'searchableMultiselectDropdown',
+        options: transactionTypeList,
+        required: true,
+        floatingLabel: true
+        // placeholder: 'All',
+        // dataLabel: 'name',
+        // dataValue: 'id',
       }
     ]
   };
@@ -331,7 +369,7 @@ const GeneralLedgerReportFilter = ({
     name: 'generalInfo',
     title: 'General Selection',
     showLegend: true,
-    isAccordion: true,
+    isAccordion: false,
     fields: [
       {
         label: 'Document Type',
@@ -340,22 +378,13 @@ const GeneralLedgerReportFilter = ({
         options: documentTypesList,
         required: true,
         floatingLabel: true
-      },
-      {
-        label: 'GL Indicator',
-        name: 'indicatorIds',
-        type: 'searchableMultiselectDropdown',
-        options: transactionTypeList,
-        required: true,
-        floatingLabel: true
       }
     ]
   };
 
   const documentListAvailable = documentTypesList?.length > 0;
   const transactionListAvailable = transactionTypeList?.length > 0;
-
-  const canRender = documentListAvailable & transactionListAvailable;
+  const canRender = documentListAvailable && transactionListAvailable;
 
   return (
     <div className="mt-3">
@@ -415,7 +444,7 @@ const GeneralLedgerReportFilter = ({
             }
           />
         </Tab>
-        <Tab
+        {/* <Tab
           eventKey={postingKeyTypes?.Bank}
           title={accountTypeMap?.get(postingKeyTypes?.Bank)?.tabTitle}>
           <Forms
@@ -432,7 +461,7 @@ const GeneralLedgerReportFilter = ({
                 : {}
             }
           />
-        </Tab>
+        </Tab> */}
       </Tabs>
     </div>
   );

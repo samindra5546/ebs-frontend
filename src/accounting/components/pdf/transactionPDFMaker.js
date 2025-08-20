@@ -1,7 +1,7 @@
-import {
-  dateFormatterUTC,
-  formatDatewithMonth
-} from '../../../utilities/dateFormatter';
+// import {
+//   dateFormatterUTC,
+//   formatDatewithMonth
+// } from '../../../utilities/dateFormatter';
 import toWords from '../../utils/numberToWordsBD';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
@@ -9,6 +9,10 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { getFormattedFileName } from '../../utils/commonFunc';
+import {
+  dateFormatter,
+  formatDateWithMonth
+} from '../../utilities/acc_dateFormatter';
 
 const transactionPDFMaker = ({
   transNo = '',
@@ -36,14 +40,6 @@ const transactionPDFMaker = ({
   const tableColumns = [
     {
       text: 'SL',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Posting Key',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -112,7 +108,6 @@ const transactionPDFMaker = ({
       indicator
     }) => {
       return {
-        postingKeyName: postingKeyName || '',
         accNo: accNo || '',
         accName: accName || '',
         indicator: indicator || '',
@@ -128,10 +123,6 @@ const transactionPDFMaker = ({
     ...(tableRows || []).map((item, index) => [
       {
         text: index + 1,
-        alignment: ''
-      },
-      {
-        text: item['postingKeyName'],
         alignment: ''
       },
       {
@@ -168,7 +159,6 @@ const transactionPDFMaker = ({
       {},
       {},
       {},
-      {},
       {
         text: amountFormatter(totalDrCrAmount || 0),
         alignment: 'right'
@@ -180,6 +170,7 @@ const transactionPDFMaker = ({
       {}
     ]
   ];
+
 
   const docDef = createDocDef(
     {
@@ -206,7 +197,7 @@ const transactionPDFMaker = ({
                 },
 
                 {
-                  text: `Document Date: ${formatDatewithMonth(transDate) || ''}`,
+                  text: `Document Date: ${formatDateWithMonth(transDate) || ''}`,
                   alignment: 'right'
                   // color: '#fff'
                 }
@@ -241,7 +232,7 @@ const transactionPDFMaker = ({
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: [20, 80, 60, 80, 100, 65, 65, '*'],
+            widths: [20, 80, 100, 100, 65, 65, '*'],
             body: tableBody
           },
           layout: {
@@ -279,10 +270,10 @@ const transactionPDFMaker = ({
               ],
               [
                 {
-                  text: `Entry Date: ${entryDate ? dateFormatterUTC(entryDate) : ''}`
+                  text: `Entry Date: ${entryDate ? dateFormatter(entryDate) : ''}`
                 },
                 {
-                  text: `Posting Date: ${postingDate ? dateFormatterUTC(postingDate) : ''}`
+                  text: `Posting Date: ${postingDate ? dateFormatter(postingDate) : ''}`
                 }
               ]
             ]

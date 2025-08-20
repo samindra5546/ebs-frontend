@@ -49,16 +49,9 @@ const SupplierReconGLconfig = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
-    { label: 'Supplier Number', className: '', key: 'supplierNumber' },
     { label: 'Supplier Name', className: '', key: 'supplierName' },
     { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
     { label: 'Recon GL Name', className: '', key: 'reconGlName' },
-    {
-      label: 'Indicator',
-      className: '',
-      key: 'indicatorName',
-      render: (val, row) => <span>{`${val} (${row?.indicator})`}</span>
-    }
   ];
 
   const handleAddBtn = () => {
@@ -84,10 +77,7 @@ const SupplierReconGLconfig = () => {
   };
 
   const initialValues = {
-    glIndicatorId: '',
-    accountNo: '',
-    accName: '',
-    chartOfParentAccountId: ''
+    reconGlId: '',
   }
 
   const {
@@ -114,20 +104,20 @@ const SupplierReconGLconfig = () => {
     onSuccess
   );
 
-  const prepareFinalData = (initialArr, finalArr, indicatorId) => {
+  const prepareFinalData = (initialArr, finalArr, reconGlId) => {
     const initialMap = new Map(initialArr.map((item) => [item.value, item]));
     const finalMap = new Map(finalArr.map((item) => [item.value, item]));
 
     const addedItems = Array.from(finalMap.values())
       .filter((item) => !initialMap.has(item.value))
-      .map((item) => ({ supplierId: item?.value, indicatorId: indicatorId }));
+      .map((item) => ({ supplierId: item?.value, reconGlId: reconGlId }));
 
     const deletedItems = Array.from(initialMap.values())
       .filter((item) => !finalMap.has(item.value))
       .map((item) => ({
         supplierId: item?.value,
         id: item?.mapId,
-        indicatorId: indicatorId
+        reconGlId: reconGlId
       }));
 
     // console.log({ addedItems, deletedItems });
@@ -138,10 +128,6 @@ const SupplierReconGLconfig = () => {
   };
 
   const onSubmit = (data) => {
-    if (!data?.accName) {
-      notifyWarning('Provide GL Information');
-      return;
-    }
 
     if (selected?.length === 0) {
       notifyWarning('Empty Selection');
@@ -154,7 +140,7 @@ const SupplierReconGLconfig = () => {
     const formData = prepareFinalData(
       initialSelectedItems,
       selected,
-      parseInt(data?.glIndicatorId)
+      parseInt(data?.reconGlId)
     );
 
     if (
@@ -166,11 +152,8 @@ const SupplierReconGLconfig = () => {
     // console.log(formData);
   };
 
-  const handleRadioChange = (val, option) => {
-    setValue('accName', null);
-    setValue('accountNo', null);
-    setValue('chartOfParentAccountId', null);
-    // setValue('supplierGLlist', []);
+  const handleDropdownChange = (val) => {
+    setValue('reconGlId', val.id);
   };
 
   // const getSelectedValue = (data) => {
@@ -194,15 +177,14 @@ const SupplierReconGLconfig = () => {
   const { data: SPGLdata } = useGET(
     `${API.SP_CODE_DD}`,
     {
-      spglTypeId: postingKeyTypes?.Vendor,
-      withRegular: isAdd || searchLayout ? true : false
+      reconGLFor:1
     },
     isAdd || searchLayout ? true : false
   );
 
   const SPGLdataList = SPGLdata?.data?.map((data) => ({
     ...data,
-    name: `${data?.name} (${data?.indicator})`,
+    name: `${data?.name}`,
     code: data?.id
   }));
 
@@ -220,9 +202,9 @@ const SupplierReconGLconfig = () => {
     isLoading: supplierGlLoading,
     isSuccess
   } = useGET(
-    `${API.SUPPLIER_RECON_GL_MAP}?glIndicatorId=${watch('glIndicatorId')}`,
+    `${API.SUPPLIER_RECON_GL_MAP}?reconGlId=${watch('reconGlId')}`,
     null,
-    watch('glIndicatorId') ? true : false
+    watch('reconGlId') ? true : false
   );
 
   //transformed data
@@ -297,38 +279,16 @@ const SupplierReconGLconfig = () => {
 
   const sections = [
     {
-      id: 1,
-      name: 'specialGL',
-      title: 'SPGL Information',
-      fields: [
-        {
-          type: 'radioGroup',
-          name: 'glIndicatorId',
-          dataLabel: 'name',
-          dataValue: 'code',
-          options: SPGLdataList
-        }
-      ]
-    },
-    {
       id: 2,
       name: 'glInfo',
-      title: 'GL Information',
+      title: 'Recon GL',
       fields: [
         {
-          label: 'Recon GL Code',
-          type: 'text',
-          name: 'accountNo',
-          placeholder: 'Code',
-          disabled: true
+          label: 'Recon GL',
+          name: 'reconGlId',
+          type: 'searchableDropdown',
+          options: SPGLdataList,
         },
-        {
-          // label: 'Recon GL Name',
-          name: 'accName',
-          type: 'text',
-          placeholder: 'GL Name',
-          disabled: true
-        }
       ]
     }
     // {
@@ -348,12 +308,6 @@ const SupplierReconGLconfig = () => {
   ];
 
   const searchFields = [
-    {
-      label: 'Supplier Number',
-      name: 'supplierNumber',
-      type: 'text',
-      placeholder: 'Enter Number'
-    },
     {
       label: 'Supplier Name',
       name: 'supplierName',
@@ -378,15 +332,6 @@ const SupplierReconGLconfig = () => {
       type: 'text',
       disabled: true
     },
-    {
-      label: 'Indicator',
-      name: 'indicatorId',
-      type: 'dropdown',
-      placeholder: 'Select One',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: SPGLdataList
-    }
   ];
 
   const handleSelection = (data) => {
@@ -460,7 +405,7 @@ const SupplierReconGLconfig = () => {
                                     <CommonInputFields
                                       type={field?.type}
                                       name={field?.name}
-                                      label={field?.label}
+                                      //label={field?.label}
                                       placeholder={field?.placeholder}
                                       disabled={field?.disabled}
                                       //   required={field?.required}
@@ -471,6 +416,12 @@ const SupplierReconGLconfig = () => {
                                         dataValue: field?.dataValue,
                                         options: field?.options,
                                         onChangeCallback: handleRadioChange
+                                      })}
+                                      {...(field?.type === 'searchableDropdown' && {
+                                        dataLabel: field?.dataLabel,
+                                        dataValue: field?.dataValue,
+                                        options: field?.options,
+                                        onChangeHandler: handleDropdownChange
                                       })}
                                       // {...(field?.type === 'checkboxGroup' && {
                                       //   dataLabel: field?.dataLabel,
@@ -529,7 +480,7 @@ const SupplierReconGLconfig = () => {
                           paddingRight: '2%'
                         }}>
                         <legend className="float-none w-auto fs-4 fw-bold">
-                          Supplier GL
+                          Supplier
                         </legend>
                         <MultiSelect
                           // isOpen={true}

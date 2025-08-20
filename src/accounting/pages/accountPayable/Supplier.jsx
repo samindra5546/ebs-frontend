@@ -61,7 +61,6 @@ const Supplier = () => {
 
   const headings = [
     { label: 'Group', className: '', key: 'groupName' },
-    { label: 'Supplier Number', className: '', key: 'supplierNumber' },
     { label: 'Supplier Name', className: '', key: 'name' },
     { label: 'Supplier Code', className: '', key: 'supplierCode' },
     { label: 'Mobile', className: '', key: 'mobileNumber' },
@@ -97,39 +96,14 @@ const Supplier = () => {
   const { data: SPGLdata } = useGET(
     `${API.SP_CODE_DD}`,
     {
-      spglTypeId: postingKeyTypes?.Vendor,
-      withRegular: isAdd || searchLayout ? true : false
+      //spglTypeId: postingKeyTypes?.Vendor,
+      //withRegular: isAdd || searchLayout ? true : false
+      reconGLFor:1
     },
     isAdd || searchLayout ? true : false
   );
 
-  const SPGLdataList = SPGLdata?.data?.map((item) => {
-    const supplierMapItem = editableItem?.supplierMaps?.find(
-      (mapItem) => mapItem.indicatorId === item?.id
-    );
-
-    let option = {
-      value: Boolean(supplierMapItem !== undefined),
-      label: `${item?.name} (${item?.indicator})`,
-      title: `${item?.reconGlNo} - ${item?.reconGlName}`,
-      id: item?.id,
-      disabled: Boolean(
-        supplierMapItem !== undefined && supplierMapItem.isEditable === false
-      )
-    };
-
-    return option;
-  });
-
-  const initialIndicatorIds = SPGLdataList?.reduce((acc, item, index) => {
-    if (item?.value) {
-      acc[`true-${index}`] = { id: item?.id, value: item?.value };
-      return acc;
-    }
-
-    acc[`false-${index}`] = { id: item?.id, value: item?.value };
-    return acc;
-  }, {});
+  const SPGLdataList = SPGLdata?.data.map(item=> ({label: item.name, value: item.id}));
 
   const initialValues = {
     groupId: '',
@@ -144,7 +118,7 @@ const Supplier = () => {
     mobileNumber: '',
     emailAddress: '',
     contactPerson: '',
-    indicatorIds: initialIndicatorIds,
+    reconGlIds: [],
     tinNumber: '',
     routingNumber: '',
     bankId: '',
@@ -197,7 +171,7 @@ const Supplier = () => {
           bankAccountId: editableItem?.bankAccountId?.toString() ?? '',
           bankAccountName: editableItem?.bankAccountName ?? '',
 
-          indicatorIds: initialIndicatorIds,
+          reconGlIds: editableItem.supplierMaps.map(i=> ({label: i.reconGlName, value: i.reconGlId})),
 
           withHoldingTaxType:
             editableItem?.withHoldingTaxType?.toString() ?? '',
@@ -246,9 +220,7 @@ const Supplier = () => {
     }
 
     const formData = {
-      indicatorIds: Object.values(data?.indicatorIds)
-        ?.map((item) => (item?.value === true ? item?.id : null))
-        ?.filter((id) => id !== null),
+      reconGlIds: data?.reconGlIds.map(i=> i.value),
       name: data?.name ?? '',
       chequeName: data?.chequeName ?? '',
       groupId: parseInt(data?.groupId) > 0 ? parseInt(data?.groupId) : null,
@@ -483,7 +455,6 @@ const Supplier = () => {
 
   const detailsKeyValueMap = new Map([
     ['Group', 'groupName'],
-    ['Supplier Number', 'supplierNumber'],
     ['Name', 'name'],
     ['Cheque Name', 'chequeName'],
     ['Designation', 'designation'],
@@ -583,14 +554,6 @@ const Supplier = () => {
           required: true
         },
         {
-          label: 'Supplier Number',
-          name: 'supplierNumber',
-          type: 'text',
-          placeholder: 'Auto generated',
-          required: false,
-          disabled: true
-        },
-        {
           label: 'Name',
           name: 'name',
           type: 'text',
@@ -646,10 +609,10 @@ const Supplier = () => {
       title: 'Recon GL Map',
       fields: [
         {
-          type: 'checkboxGroup',
-          name: 'indicatorIds',
-          dataLabel: 'label',
-          dataValue: 'value',
+          type: 'searchableMultiselectDropdown',
+          name: 'reconGlIds',
+          dataLabel: 'name',
+          dataValue: 'id',
           options: SPGLdataList
         }
         // {
@@ -838,12 +801,6 @@ const Supplier = () => {
       options: groupDropDown?.data || []
     },
     {
-      label: 'Supplier Number',
-      name: 'supplierNumber',
-      type: 'text',
-      placeholder: 'Enter Supplier Number'
-    },
-    {
       label: 'Supplier Name',
       name: 'supplierName',
       type: 'text',
@@ -1008,6 +965,12 @@ const Supplier = () => {
                                           //     ? true
                                           //     : false
                                         })}
+                                        {...(field?.type ===
+                                          'searchableMultiselectDropdown' && {
+                                          dataLabel: field?.dataLabel,
+                                          dataValue: field?.dataValue,
+                                          options: field?.options,
+                                        })}
                                         {...(field?.type === 'dropdown' && {
                                           dataLabel: field?.dataLabel,
                                           dataValue: field?.dataValue,
@@ -1145,15 +1108,12 @@ const Supplier = () => {
                           ?.filter((f) => f?.name !== 'isReverseEntry')
                           ?.map((field, filedIndex) => (
                             <Fragment key={filedIndex}>
-                              {field?.type === 'checkboxGroup' ? (
+                              {field?.type === 'searchableMultiselectDropdown' ? (
                                 <table
                                   className="table table-responsive table-hover"
                                   style={{ marginBottom: '-2px' }}>
                                   <thead className="text-center thead-primary">
                                     <tr>
-                                      <th className="p-2 text-white text-wrap w-25">
-                                        Indicator
-                                      </th>
                                       <th className="p-2 text-white text-wrap w-25">
                                         Recon GL No
                                       </th>
@@ -1168,7 +1128,6 @@ const Supplier = () => {
                                       editableItem?.supplierMaps?.map(
                                         (item, index) => (
                                           <tr key={index}>
-                                            <td>{`${item?.indicatorName} (${item?.indicator})`}</td>
                                             <td>{`${item?.reconGlNo}`}</td>
                                             <td>{`${item?.reconGlName}`}</td>
                                           </tr>
