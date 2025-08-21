@@ -297,7 +297,7 @@ const InvoiceRegistryTable = ({
                   </tr>
 
                   {/* nested list */}
-                  {invoiceData?.paymentDetailsHistory?.map(
+                  {invoiceData?.paymentDetailsHistory?.length > 0 && invoiceData?.paymentDetailsHistory?.map(
                     (paymentDetails, paymentDetailsHistoryIndex) => (
                       <tr
                         key={paymentDetailsHistoryIndex + 1}
@@ -337,7 +337,7 @@ const InvoiceRegistryTable = ({
                         </td>
 
                         {paymentDetailsHistoryIndex === 0 && (
-                          <td>
+                          <td rowSpan={paymentDetailsHistoryLength[index]}>
                             <div className="d-flex gap-1 justify-content-center">
                               <PermissionWrapper
                                 componentCode={FlightComponentCode.ViewInvoice}>
