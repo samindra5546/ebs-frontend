@@ -24,7 +24,8 @@ const RepriceETicketModal = ({
   const {
     data: { data: { data: repriceETicketData = {} } = {} } = {},
     isLoading: isRepriceETicketLoading,
-    error: repriceETicketError
+    isError,
+    error
   } = useQuery({
     queryKey: ['repriceETicket', bookingId, modifiedPaxPrices],
     queryFn: () =>
@@ -160,7 +161,7 @@ const RepriceETicketModal = ({
           id="edit-eticker-preview-modal"
           className="d-flex justify-content-between w-100 align-items-center me-5 gap-3">
           <span>Fare Details (Pax Type Wise)</span>
-          {!isRepriceETicketLoading && !repriceETicketError && (
+          {!isRepriceETicketLoading && !isError && (
             <button
               className={`btn btn-sm ${!isUpdate ? 'btn-secondary' : 'btn-dark'}`}
               type="button"
@@ -177,13 +178,8 @@ const RepriceETicketModal = ({
       <Modal.Body className="m-0 p-0 passenger-info-edit">
         {isRepriceETicketLoading ? (
           <CustomLoading />
-        ) : repriceETicketError ? (
-          <h5 className="text-danger text-center m-3">
-            We&apos;re unable to process your request because we didn&apos;t
-            receive a response from backend service.
-            <br />
-            Please contact the help desk.
-          </h5>
+        ) : isError ? (
+          <RepriceErrorMessage message={error?.response?.data?.message} />
         ) : (
           <Fragment>
             <form onSubmit={handleSubmit(handleOnSubmit)}>
@@ -491,5 +487,26 @@ const RepriceETicketModal = ({
     </Modal>
   );
 };
+
+function RepriceErrorMessage({ message }) {
+  return (
+    <div
+      className="d-flex justify-content-center align-items-center"
+      style={{ minHeight: '250px' }}>
+      <h4 className="text-danger text-center m-3">
+        {message?.length > 0 ? (
+          message
+        ) : (
+          <span>
+            We&apos;re unable to process your request because we didn&apos;t
+            receive a response from backend service.
+            <br />
+            Please contact the help desk.
+          </span>
+        )}
+      </h4>
+    </div>
+  );
+}
 
 export default RepriceETicketModal;
