@@ -1340,7 +1340,7 @@ const Journals = ({
        } else if (obj.reconGLType === reconGlTypes.Customer) {
         url = `${API.CUSTOMER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
        } else if(obj.reconGLType === reconGlTypes.Bank) {
-        url = `${API.DROPDOWN_BANK}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
+        url = `${API.DROPDOWN_ACCOUNT}?reconGlId=${obj.id}`;
       }
       setReqUrl(url);
     } else {
@@ -1802,7 +1802,7 @@ const Journals = ({
         } else if (item.customerId) {
           url = `${API.CUSTOMER_DD}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
         } else if(item.bankAccountId) {
-            url = `${API.DROPDOWN_BANK}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
+            url = `${API.DROPDOWN_ACCOUNT}?reconGlId=${item.reconGlId}`;
         }
 
         if (!url) continue;
