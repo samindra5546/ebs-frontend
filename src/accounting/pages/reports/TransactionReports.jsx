@@ -503,13 +503,13 @@ const TransactionReports = () => {
     isLoading: transactionReportsLoading,
     isSuccess
   } = useGET(
-    `${API.ModuleWiseTransactionReport}?PageNumber=${page}&PageSize=${size}&${query}`
+    `${API.ModuleWiseTransactionReport}?PageNumber=${page}&PageSize=${size}&${query}&ignoreYearClose=false`
   );
 
   // get transaction data
   const { data, isLoading: transactionDataLoading } = useGET(
     `${API.GetTransactionReport}?${query}`,
-    { pageNumber: page, pageSize: size },
+    { pageNumber: page, pageSize: size, ignoreYearClose: false },
     isTransactionReportEnabled
   );
 
