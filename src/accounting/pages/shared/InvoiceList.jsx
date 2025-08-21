@@ -404,7 +404,8 @@ export default function InvoiceList() {
       // ...formatObjectParams(searchValues),
       pageNumber: page,
       pageSize: size,
-      isPosted
+      isPosted,
+      ignoreYearClose:true
     },
     // null,
     !!searchURL
