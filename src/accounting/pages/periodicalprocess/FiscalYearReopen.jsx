@@ -38,12 +38,20 @@ function FiscalYearReopen() {
     hasPermission: hasPermissionPrePostingForYearClosing
   } = useAccessPermission(AccountingComponentCode.PrePostingForYearClosing);
 
+  const {
+    data: fiscalYearData,
+    isLoading,
+    refetch: fiscalYearRefetch
+  } = useGET(GetReopenFinancialYear);
+
   const [isOpenVoucher, setIsOpenVoucher] = useState(false);
   const [apiResponse, setApiResponse] = useState({});
   const [voucherDetails, setVoucherDetails] = useState([]);
   const [fiscalYearId, setFiscalYearId] = useState(0);
   const [transactionID, setTransactionID] = useState(0);
   const [fiscalYearInfo, setFiscalYearInfo] = useState({});
+
+
 
   const [disableFiscalYearBtn, setDisableFiscalYearBtn] = useState(true);
   const [yearClosingMessage, setYearClosingMessage] = useState('');
@@ -56,11 +64,13 @@ function FiscalYearReopen() {
   });
 
   // get first active fiscal year
-  const {
-    data: fiscalYearData,
-    isLoading,
-    refetch: fiscalYearRefetch
-  } = useGET(GetReopenFinancialYear);
+
+  useEffect(() => {
+    if (fiscalYearData?.data?.moduleWiseTransactionId) {
+      setTransactionID(fiscalYearData.data.moduleWiseTransactionId);
+    }
+  }, [fiscalYearData]);
+
 
   const checkForConfirmation = async ({
     title = 'Are you sure!',
