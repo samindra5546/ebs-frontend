@@ -138,7 +138,7 @@ const InvoiceRegistryActions = ({ bookingStatuses = {} }) => {
       title: 'REPRICE',
       componentCode: FlightComponentCode.RepriceETicket,
       action: () => handleRepriceTicketDetails(),
-      enabled: ['invalid-business-tickets'].includes(parentMenu)
+      enabled: ['invalid-business-tickets'].includes(parentMenu) && bookingStatuses?.bookingStatuses === 2
     }
   ];
 
