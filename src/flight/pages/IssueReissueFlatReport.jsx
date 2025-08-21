@@ -114,7 +114,8 @@ function IssueReissueFlatReport() {
       controller: DatePickerController,
       required: true,
       inputProps: {
-        max: new Date().setHours(23, 59, 59, 999)
+        max: new Date().setHours(23, 59, 59, 999),
+        preserveTime: true,
       }
     },
     {
