@@ -80,7 +80,7 @@ const DataTable = ({
 
   allColMinSize = 50,
   allColMaxSize = 400,
-  maxHeight = '700px', //***** required for sticky behavior *****
+  maxHeight = '600px', //***** required for sticky behavior *****
   isHeaderSticky = false,
   isFooterSticky = false,
   isActionSticky = true,
@@ -499,17 +499,21 @@ const DataTable = ({
 
   return (
     <div
-      id="table-container"
-      style={{
-        overflow: 'auto',
-        // height: maxHeight
-        ...(dataList?.length > 0 ? { height: maxHeight } : {})
-      }}>
+      // id="table-container"
+      style={
+        {
+          // border: '1px solid red'
+          // overflow: 'auto',
+          // // height: maxHeight
+          // ...(dataList?.length > 0 ? { height: maxHeight } : {})
+        }
+      }>
       {dataList?.length > 0 && (
         <div
           className="d-flex mb-3 justify-content-between"
           // style={{ width: tableWidth }}
-          style={{ minWidth: table.getTotalSize() }}>
+          // style={{ minWidth: table.getTotalSize() }}
+        >
           <div className="d-flex gap-3">
             {/* ************* column visibility settings ************* */}
             {showColVisibilitySetting && (
@@ -596,250 +600,258 @@ const DataTable = ({
         </div>
       )}
 
-      <BTable
-        // ref={tableRef}
-        // striped
-        bordered
-        // hover
-        responsive={!isHeaderSticky && !isFooterSticky}
-        size="sm"
-        {...{
-          style: {
-            // border: '1px solid red',
-            width: '100%',
-            minWidth: table.getCenterTotalSize()
-            // tableLayout: 'fixed'
-            // width: table.getCenterTotalSize()
-          }
+      <div
+        style={{
+          overflow: 'auto',
+          ...(dataList?.length > 0 ? { height: maxHeight } : {})
         }}>
-        <thead
-          style={{
-            ...(isHeaderSticky
-              ? { position: 'sticky', top: 0, zIndex: 5 }
-              : {}),
-            background: 'var(--primary)',
-            color: '#FFF'
-          }}
-          // className="thead-primary"
-        >
-          {table.getHeaderGroups().map((headerGroup, rowIndex) => {
-            // ************* conditional header group render *************
-            // const topOffset = rowIndex * 31;
+        <BTable
+          // ref={tableRef}
+          // striped
+          bordered
+          // hover
+          responsive={!isHeaderSticky && !isFooterSticky}
+          size="sm"
+          {...{
+            style: {
+              // border: '1px solid red',
+              width: '100%',
+              minWidth: table.getCenterTotalSize()
+              // tableLayout: 'fixed'
+              // width: table.getCenterTotalSize()
+            }
+          }}>
+          <thead
+            style={{
+              ...(isHeaderSticky
+                ? { position: 'sticky', top: 0, zIndex: 5 }
+                : {}),
+              background: 'var(--primary)',
+              color: '#FFF'
+            }}
+            // className="thead-primary"
+          >
+            {table.getHeaderGroups().map((headerGroup, rowIndex) => {
+              // ************* conditional header group render *************
+              // const topOffset = rowIndex * 31;
 
-            const allHidden = headerGroup.headers.every(
-              (header) =>
-                header.column.columnDef?.meta?.disableHeaderGroupRendering
-            );
-            if (headerGroup.depth === 0 && allHidden) return null; // skip rendering group row
-            // ************* conditional header group render *************
+              const allHidden = headerGroup.headers.every(
+                (header) =>
+                  header.column.columnDef?.meta?.disableHeaderGroupRendering
+              );
+              if (headerGroup.depth === 0 && allHidden) return null; // skip rendering group row
+              // ************* conditional header group render *************
 
-            return (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <th
-                    key={header.id}
-                    colSpan={header.colSpan}
-                    style={{
-                      width: header.getSize(),
-                      minWidth: header.column.columnDef.minSize ?? 40
-                      // ...(isHeaderSticky
-                      //   ? {
-                      //       position: 'sticky',
-                      //       top: topOffset,
-                      //       zIndex:
-                      //         3 + (table.getHeaderGroups().length - rowIndex)
-                      //     }
-                      //   : {})
-                    }}
-                    className="table-cell-wrap">
-                    {header.isPlaceholder ? null : (
-                      <>
-                        <div
-                          onClick={header.column.getToggleSortingHandler()}
-                          title={
-                            header.column.getCanSort()
-                              ? header.column.getNextSortingOrder() === 'asc'
-                                ? 'Sort ascending'
-                                : header.column.getNextSortingOrder() === 'desc'
-                                  ? 'Sort descending'
-                                  : 'Clear sort'
-                              : undefined
-                          }>
-                          {flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
-                          {header.column.getCanSort() &&
-                            ({
-                              asc: <SortingIconRenderer icon={<BsArrowUp />} />,
-                              desc: (
-                                <SortingIconRenderer icon={<BsArrowDown />} />
-                              )
-                            }[header.column.getIsSorted()] ?? (
-                              <SortingIconRenderer icon={<BsArrowDownUp />} />
-                            ))}
-                        </div>
-                        {header.column.getCanFilter() ? (
-                          <div className="mt-1">
-                            <Filter column={header.column} />
-                          </div>
-                        ) : null}
-                      </>
-                    )}
-                    <div
-                      {...{
-                        onDoubleClick: () => header.column.resetSize(),
-                        onMouseDown: header.getResizeHandler(),
-                        onTouchStart: header.getResizeHandler(),
-                        className: `resizer ${
-                          table.options.columnResizeDirection
-                        } ${header.column.getIsResizing() ? 'isResizing' : ''}`
+              return (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => (
+                    <th
+                      key={header.id}
+                      colSpan={header.colSpan}
+                      style={{
+                        width: header.getSize(),
+                        minWidth: header.column.columnDef.minSize ?? 40
+                        // ...(isHeaderSticky
+                        //   ? {
+                        //       position: 'sticky',
+                        //       top: topOffset,
+                        //       zIndex:
+                        //         3 + (table.getHeaderGroups().length - rowIndex)
+                        //     }
+                        //   : {})
                       }}
-                    />
-                  </th>
-                ))}
-
-                {actionIcons?.length > 0 && (
-                  <th
-                    scope="col"
-                    className="text-center"
-                    style={{
-                      ...(isActionSticky ? stickyColumn : {}),
-                      background: 'var(--primary)',
-                      color: '#FFF',
-                      width: `${actionIcons?.length * 10}px`
-                    }}>
-                    {columnsList?.length > 0 ? 'Action' : null}
-                  </th>
-                )}
-              </tr>
-            );
-          })}
-        </thead>
-
-        {isLoading ? (
-          <TableLoaderSkeleton rowCount={10} />
-        ) : (
-          <tbody>
-            {table.getRowModel().rows.length > 0 ? (
-              table.getRowModel().rows.map((row) => {
-                return (
-                  <Fragment key={row.id}>
-                    <tr
-                      key={row.id}
-                      id={`row-${row?.original?.[highlightKey]}`}>
-                      {row.getVisibleCells().map((cell) => (
-                        <td
-                          key={cell.id}
-                          className="table-cell-wrap"
-                          style={{
-                            width: cell.column.getSize(),
-                            minWidth: cell.column.columnDef.minSize ?? 40,
-                            textAlign:
-                              cell.column.columnDef.meta?.align ?? 'left' // render value based on meta alignment
-                          }}>
-                          <span
-                            className={`d-inline-block`}
-                            style={fnSelectedRowStyle({
-                              cellValue: cell.getValue(cell.column.id),
-                              columnId: cell.column.id
-                            })}>
+                      className="table-cell-wrap">
+                      {header.isPlaceholder ? null : (
+                        <>
+                          <div
+                            onClick={header.column.getToggleSortingHandler()}
+                            title={
+                              header.column.getCanSort()
+                                ? header.column.getNextSortingOrder() === 'asc'
+                                  ? 'Sort ascending'
+                                  : header.column.getNextSortingOrder() ===
+                                      'desc'
+                                    ? 'Sort descending'
+                                    : 'Clear sort'
+                                : undefined
+                            }>
                             {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext()
+                              header.column.columnDef.header,
+                              header.getContext()
                             )}
-                          </span>
-                        </td>
-                      ))}
-
-                      {actionIcons?.length > 0 && (
-                        <td
-                          className="table-cell-wrap"
-                          style={{
-                            ...(isActionSticky ? stickyColumn : {}),
-                            background: '#fff'
-                          }}>
-                          <div className="d-flex gap-1 justify-content-center">
-                            {actionIcons?.map((action, index) =>
-                              action?.isShow && action?.isShow(row) ? (
-                                <ActionButton
-                                  key={index}
-                                  action={action}
-                                  index={index}
-                                  item={row.original}
-                                />
-                              ) : null
-                            )}
+                            {header.column.getCanSort() &&
+                              ({
+                                asc: (
+                                  <SortingIconRenderer icon={<BsArrowUp />} />
+                                ),
+                                desc: (
+                                  <SortingIconRenderer icon={<BsArrowDown />} />
+                                )
+                              }[header.column.getIsSorted()] ?? (
+                                <SortingIconRenderer icon={<BsArrowDownUp />} />
+                              ))}
                           </div>
-                        </td>
+                          {header.column.getCanFilter() ? (
+                            <div className="mt-1">
+                              <Filter column={header.column} />
+                            </div>
+                          ) : null}
+                        </>
                       )}
-                    </tr>
+                      <div
+                        {...{
+                          onDoubleClick: () => header.column.resetSize(),
+                          onMouseDown: header.getResizeHandler(),
+                          onTouchStart: header.getResizeHandler(),
+                          className: `resizer ${
+                            table.options.columnResizeDirection
+                          } ${header.column.getIsResizing() ? 'isResizing' : ''}`
+                        }}
+                      />
+                    </th>
+                  ))}
 
-                    {/*-------------- 2nd row is a custom component -------------- */}
-                    {/* {row.getIsExpanded() && canRenderSubComponent && (
+                  {actionIcons?.length > 0 && (
+                    <th
+                      scope="col"
+                      className="text-center"
+                      style={{
+                        ...(isActionSticky ? stickyColumn : {}),
+                        background: 'var(--primary)',
+                        color: '#FFF',
+                        width: `${actionIcons?.length * 10}px`
+                      }}>
+                      {columnsList?.length > 0 ? 'Action' : null}
+                    </th>
+                  )}
+                </tr>
+              );
+            })}
+          </thead>
+
+          {isLoading ? (
+            <TableLoaderSkeleton rowCount={10} />
+          ) : (
+            <tbody>
+              {table.getRowModel().rows.length > 0 ? (
+                table.getRowModel().rows.map((row) => {
+                  return (
+                    <Fragment key={row.id}>
+                      <tr
+                        key={row.id}
+                        id={`row-${row?.original?.[highlightKey]}`}>
+                        {row.getVisibleCells().map((cell) => (
+                          <td
+                            key={cell.id}
+                            className="table-cell-wrap"
+                            style={{
+                              width: cell.column.getSize(),
+                              minWidth: cell.column.columnDef.minSize ?? 40,
+                              textAlign:
+                                cell.column.columnDef.meta?.align ?? 'left' // render value based on meta alignment
+                            }}>
+                            <span
+                              className={`d-inline-block`}
+                              style={fnSelectedRowStyle({
+                                cellValue: cell.getValue(cell.column.id),
+                                columnId: cell.column.id
+                              })}>
+                              {flexRender(
+                                cell.column.columnDef.cell,
+                                cell.getContext()
+                              )}
+                            </span>
+                          </td>
+                        ))}
+
+                        {actionIcons?.length > 0 && (
+                          <td
+                            className="table-cell-wrap"
+                            style={{
+                              ...(isActionSticky ? stickyColumn : {}),
+                              background: '#fff'
+                            }}>
+                            <div className="d-flex gap-1 justify-content-center">
+                              {actionIcons?.map((action, index) =>
+                                action?.isShow && action?.isShow(row) ? (
+                                  <ActionButton
+                                    key={index}
+                                    action={action}
+                                    index={index}
+                                    item={row.original}
+                                  />
+                                ) : null
+                              )}
+                            </div>
+                          </td>
+                        )}
+                      </tr>
+
+                      {/*-------------- 2nd row is a custom component -------------- */}
+                      {/* {row.getIsExpanded() && canRenderSubComponent && (
                       <tr>
                         <td colSpan={row.getVisibleCells().length}>
                           {renderSubComponent({ row })}
                         </td>
                       </tr>
                     )} */}
-                    {/*-------------- 2nd row is a custom component -------------- */}
-                  </Fragment>
-                );
-              })
-            ) : (
-              <tr className="text-center">
-                <td
-                  colSpan={columns.length}
-                  className="text-center text-danger">
-                  Sorry! No Data Found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        )}
+                      {/*-------------- 2nd row is a custom component -------------- */}
+                    </Fragment>
+                  );
+                })
+              ) : (
+                <tr className="text-center">
+                  <td
+                    colSpan={columns.length}
+                    className="text-center text-danger">
+                    Sorry! No Data Found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          )}
 
-        {/*-------------- custom footer -------------- */}
-        {footerRows.length > 0 && dataList?.length > 0 && (
-          <tfoot
-            style={{
-              ...(isFooterSticky
-                ? { position: 'sticky', bottom: 0, zIndex: 5 }
-                : {}),
-              background: '#d9d9d9',
-              // background: 'var(--primary)',
-              color: '#FFF'
-            }}>
-            {footerRows.map((footerRow, fIdx) => (
-              <tr
-                key={`footer-${fIdx}`}
-                // className="bg-gray-100 font-semibold"
-              >
-                {table
-                  .getAllLeafColumns()
-                  ?.filter((col) => col.getIsVisible())
-                  ?.map((col) => (
-                    <td
-                      key={col.id}
-                      style={{
-                        width: col.getSize(),
-                        minWidth: col.columnDef.minSize ?? 40,
-                        textAlign: footerRow?.alignment ?? 'right',
-                        fontWeight: 'bold',
-                        color: '#000'
-                      }}
-                      className="table-cell-wrap">
-                      {footerRow[col.id] ?? ''}
-                    </td>
-                  ))}
-                {actionIcons?.length > 0 && <td></td>}
-              </tr>
-            ))}
-          </tfoot>
-        )}
-        {/*-------------- custom footer -------------- */}
+          {/*-------------- custom footer -------------- */}
+          {footerRows.length > 0 && dataList?.length > 0 && (
+            <tfoot
+              style={{
+                ...(isFooterSticky
+                  ? { position: 'sticky', bottom: 0, zIndex: 5 }
+                  : {}),
+                background: '#d9d9d9',
+                // background: 'var(--primary)',
+                color: '#FFF'
+              }}>
+              {footerRows.map((footerRow, fIdx) => (
+                <tr
+                  key={`footer-${fIdx}`}
+                  // className="bg-gray-100 font-semibold"
+                >
+                  {table
+                    .getAllLeafColumns()
+                    ?.filter((col) => col.getIsVisible())
+                    ?.map((col) => (
+                      <td
+                        key={col.id}
+                        style={{
+                          width: col.getSize(),
+                          minWidth: col.columnDef.minSize ?? 40,
+                          textAlign: footerRow?.alignment ?? 'right',
+                          fontWeight: 'bold',
+                          color: '#000'
+                        }}
+                        className="table-cell-wrap">
+                        {footerRow[col.id] ?? ''}
+                      </td>
+                    ))}
+                  {actionIcons?.length > 0 && <td></td>}
+                </tr>
+              ))}
+            </tfoot>
+          )}
+          {/*-------------- custom footer -------------- */}
 
-        {/* 
+          {/* 
         {table.getFooterGroups().length > 0 && (
           <tfoot>
             {table.getFooterGroups().map((footerGroup) => (
@@ -868,13 +880,15 @@ const DataTable = ({
             ))}
           </tfoot>
         )} */}
-      </BTable>
+        </BTable>
+      </div>
 
       {/* ************* pagination ************* */}
       {canPaginate && (
         <div
           className="d-flex gap-2 justify-content-between align-items-center"
-          style={{ minWidth: table.getTotalSize() }}>
+          // style={{ minWidth: table.getTotalSize() }}
+        >
           <div>
             <select
               name="page"
@@ -891,6 +905,7 @@ const DataTable = ({
               <option value={100}>100</option>
               <option value={500}>500</option>
               <option value={1000}>1000</option>
+              <option value={2000}>2000</option>
             </select>
           </div>
 
