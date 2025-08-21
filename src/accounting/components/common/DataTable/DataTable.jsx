@@ -82,18 +82,19 @@ const DataTable = ({
 
   isLoading = false,
   showColVisibilitySetting = true,
+  showColFilter = true,
   canPaginate = true,
   canRenderSubComponent = false, //***** experimental *****
 
   allColMinSize = 50,
   allColMaxSize = 400,
-  maxHeight = '500px', //***** required for sticky behavior *****
+  maxHeight = '700px', //***** required for sticky behavior *****
   isHeaderSticky = false,
   isFooterSticky = false,
   isActionSticky = true,
 
-  isTree = false, //***** for tree data 'childrenKey' is required *****
-  childrenKey = '',
+  isTree = false, //***** for tree data 'childKey' is required *****
+  childKey = '',
   renderFirstColumHeaderName = false, //***** Removing 1st column header for tree by default *****
 
   page = 1,
@@ -103,7 +104,7 @@ const DataTable = ({
   totalPages = 1,
   totalRecords = 1,
 
-  highlightRow = null,
+  highlightValue = null,
   highlightKey = 'id'
 }) => {
   const dataList = useMemo(() => data, [data]);
@@ -251,7 +252,7 @@ const DataTable = ({
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
 
-    getSubRows: (row) => (isTree && childrenKey ? row?.[childrenKey] : null),
+    getSubRows: (row) => (isTree && childKey ? row?.[childKey] : null),
     // getRowCanExpand: () => true,
     getCoreRowModel: getCoreRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
@@ -464,7 +465,7 @@ const DataTable = ({
   const highlightRef = useRef(null);
 
   useEffect(() => {
-    if (!highlightRow) return;
+    if (!highlightValue || !isTree) return;
     if (highlightRef.current) return;
 
     const timeout = setTimeout(() => {
@@ -474,17 +475,21 @@ const DataTable = ({
   }, []);
 
   useEffect(() => {
-    if (!highlightRow) return;
+    if (!highlightValue) return;
     if (highlightRef.current) return;
 
     const timeout = setTimeout(() => {
       const targetRow = table
         .getRowModel()
-        .rows.find((row) => row.original?.[highlightKey] === highlightRow);
-
+        .rows.find(
+          (row) =>
+            parseInt(row.original?.[highlightKey]) === parseInt(highlightValue)
+        );
       if (!targetRow) return; // row not loaded/visible yet
 
-      const el = document.getElementById(`row-${targetRow.original.id}`);
+      const el = document.getElementById(
+        `row-${targetRow.original?.[highlightKey]}`
+      );
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         el.classList.add('highlight-row');
@@ -498,7 +503,7 @@ const DataTable = ({
     }, 800);
 
     return () => clearTimeout(timeout);
-  }, [highlightRow, table.getRowModel().rows.length]);
+  }, [highlightValue, table.getRowModel().rows.length]);
 
   return (
     <div
@@ -561,27 +566,29 @@ const DataTable = ({
             )}
 
             {/* ************* column filtering toggler ************* */}
-            <>
-              {isColFilter ? (
-                <button
-                  onClick={() => {
-                    setIsColFilter(false);
-                    setColumnFilters([]);
-                  }}
-                  className="btn btn-danger shadow sharp">
-                  <AiOutlineClose className="fs-3" />
-                </button>
-              ) : (
-                <button
-                  onClick={() => {
-                    setIsColFilter(true);
-                    setGlobalFilter('');
-                  }}
-                  className="btn btn-success shadow sharp">
-                  <AiOutlineFilter className="fs-3" />
-                </button>
-              )}
-            </>
+            {showColFilter && (
+              <Fragment>
+                {isColFilter ? (
+                  <button
+                    onClick={() => {
+                      setIsColFilter(false);
+                      setColumnFilters([]);
+                    }}
+                    className="btn btn-danger shadow sharp">
+                    <AiOutlineClose className="fs-3" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setIsColFilter(true);
+                      setGlobalFilter('');
+                    }}
+                    className="btn btn-success shadow sharp">
+                    <AiOutlineFilter className="fs-3" />
+                  </button>
+                )}
+              </Fragment>
+            )}
           </div>
 
           {/* ************* global search ************* */}
@@ -726,7 +733,9 @@ const DataTable = ({
               table.getRowModel().rows.map((row) => {
                 return (
                   <Fragment key={row.id}>
-                    <tr key={row.id} id={`row-${row.original.id}`}>
+                    <tr
+                      key={row.id}
+                      id={`row-${row?.original?.[highlightKey]}`}>
                       {row.getVisibleCells().map((cell) => (
                         <td
                           key={cell.id}

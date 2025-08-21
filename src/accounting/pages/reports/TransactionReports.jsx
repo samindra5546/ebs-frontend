@@ -808,10 +808,10 @@ const TransactionReports = () => {
                         isTree={true}
                         isHeaderSticky={true}
                         isFooterSticky={true}
-                        childrenKey={'chartOfAccountTrees'}
+                        childKey={'chartOfAccountTrees'}
                         footerRows={footerRows}
                         maxHeight={'500px'}
-                        highlightRow={'11501009'}
+                        highlightValue={'11501009'}
                         highlightKey="accountNo"
                       /> */}
                     {/* <DataTable
@@ -820,7 +820,7 @@ const TransactionReports = () => {
                         // columns={treeMultiLevelColumn}
                         isTree={true}
                         isHeaderSticky={true}
-                        childrenKey={'chartOfAccountTrees'}
+                        childKey={'chartOfAccountTrees'}
                       /> */}
                     {/* <DataTable
                         data={defaultData}
