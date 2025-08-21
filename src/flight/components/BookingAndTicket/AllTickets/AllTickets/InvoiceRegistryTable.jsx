@@ -105,7 +105,7 @@ const InvoiceRegistryTable = ({
   const [invoiceBookingId, setInvoiceBookingId] = useState(null);
   const { bookingId = '', parentMenu = '' } = useParams();
   const { pathname } = useLocation();
-  const [attcahmentModalShow, setAttachmentModalShow] = useState(false);
+  const [attachmentModalShow, setAttachmentModalShow] = useState(false);
   const [attachmentUrl, setAttachmentUrl] = useState('');
   const [previewType, setPreviewType] = useState('');
   const onHide = () => setAttachmentModalShow(false);
@@ -279,6 +279,21 @@ const InvoiceRegistryTable = ({
                     <td rowSpan={paymentDetailsHistoryLength[index] + 1}>
                       {invoiceData?.paymentStatus || ''}
                     </td>
+
+                    {invoiceData?.paymentDetailsHistory?.length === 0 && (
+                      <>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                      </>
+                    )}
                   </tr>
 
                   {/* nested list */}
@@ -468,7 +483,7 @@ const InvoiceRegistryTable = ({
       )}
 
       <AttachmentModal
-        modalShow={attcahmentModalShow}
+        modalShow={attachmentModalShow}
         onHide={onHide}
         fileUrl={attachmentUrl}
       />
