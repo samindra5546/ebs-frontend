@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import { AiFillEdit } from 'react-icons/ai';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
@@ -90,8 +91,8 @@ const RepriceETicketModal = ({
           (selectedPaymentMethod?.convenienceChargeRate / 100)
       )
     : 0;
-  const grandTotal =
-    convenienceFee + repriceETicketData?.grandTotalWithoutConvenience;
+  const grandTotal = selectedPaymentMethod?.id ?
+    convenienceFee + repriceETicketData?.grandTotalWithoutConvenience : 0;
 
   // hook form
   const {
@@ -170,6 +171,7 @@ const RepriceETicketModal = ({
                 setIsUpdate(true);
               }}>
               Modify Purchase
+              <AiFillEdit className="fs-20 ms-2" />
             </button>
           )}
         </Modal.Title>
@@ -185,14 +187,16 @@ const RepriceETicketModal = ({
             <form onSubmit={handleSubmit(handleOnSubmit)}>
               <div className="py-2 px-3">
                 <div className=" table-responsive">
-                  {!repriceETicketData?.isRepriceSuccess && (
-                    <div className="alert w-500 alert-warning text-black fs-14">
-                      <span>
-                        Supplier Message:{' '}
-                        {repriceETicketData?.repriceSupplierMessage}
-                      </span>
-                    </div>
-                  )}
+                  {!repriceETicketData?.isRepriceSuccess &&
+                    repriceETicketData?.repriceSupplierMessage && (
+                      <div className="alert w-500 alert-warning text-black fs-14">
+                        <span>
+                          Supplier Message:{' '}
+                          {repriceETicketData?.repriceSupplierMessage}
+                        </span>
+                      </div>
+                    )}
+
                   {repriceETicketData?.isPriceChanged && (
                     <div className="alert w-500 alert-primary text-primary fs-16">
                       Price has been changed.
