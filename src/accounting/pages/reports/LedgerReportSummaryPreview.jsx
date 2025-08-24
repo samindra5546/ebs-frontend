@@ -5,12 +5,9 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
 
 import { useLocation, useNavigate } from 'react-router-dom';
-// import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter } from '../../utilities/acc_dateFormatter';
-// import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import amountFormatter from '../../utils/other-text';
 import { API } from '../../api/endpoints';
-import CommonTable from '../../components/common/CommonTable';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
@@ -39,6 +36,7 @@ import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { getFormattedFileName } from '../../utils/commonFunc';
 import { postingKeyTypes } from '../../utils/constants';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+import DataTable from '../../components/common/DataTable/DataTable';
 
 // pdfMake.vfs = vfs_fonts;
 // // eslint-disable-next-line no-import-assign
@@ -60,18 +58,13 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
   const allFilters = locationState.current?.allFilters;
   const stepCounter = locationState.current?.stepCounter ?? 0;
   const goBackRoute = locationState.current?.goBackRoute ?? [];
+  const comeBackIdentity = allFilters?.glSummaryReportPageFilter?.rowIdentity;
+
   console.log(locationState);
 
   const [isLoading, setIsLoading] = useState(false);
   const [totalCr, setTotalCr] = useState(0);
   const [totalDr, setTotalDr] = useState(0);
-
-  // Access search parameters from the location object
-  // const searchParams = new URLSearchParams(location.search);
-  // const queryParams = {};
-  // for (const [key, value] of searchParams.entries()) {
-  //   queryParams[key] = value;
-  // }
 
   const queryParams = params;
 
@@ -119,77 +112,74 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
         ]
       : [];
 
-  // console.log(dataArr[0]?.branchCode );
-
   const getCurrentBalance = (entry) => {
     const dr = parseFloat(entry?.totalDrAmount);
     const cr = parseFloat(entry?.totalCrAmount);
 
-    // if (dr !== 0) return dr;
-    // if (cr !== 0) return cr;
-    // return 0.0;
-
     return dr + cr;
   };
 
-  const headingsLedgerReports = [
+  const columns = [
     {
-      label: 'Document Date',
-      className: 'w-auto',
-      key: 'monthName'
+      header: 'SL',
+      accessorKey: 'sl',
+      size: 50,
+      cell: ({ row }) => row.index + 1,
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false
     },
-
+    { header: 'Document Date', accessorKey: 'monthName' },
     {
-      label: 'Dr Amount',
-      className: 'w-auto text-end',
-      key: 'totalDrAmount',
-      render: (value) => (value > 0 ? amountFormatter(value) : 0)
+      header: 'Dr Amount',
+      accessorKey: 'totalDrAmount',
+      cell: ({ getValue }) =>
+        parseInt(getValue()) > 0 ? amountFormatter(parseInt(getValue())) : 0,
+      meta: {
+        align: 'right'
+      }
     },
     {
-      label: 'Cr Amount',
-      className: 'w-auto text-end',
-      key: 'totalCrAmount',
-      render: (value) => (value < 0 ? amountFormatter(Math.abs(value)) : 0)
+      header: 'Dr Amount',
+      accessorKey: 'totalCrAmount',
+      cell: ({ getValue }) =>
+        parseInt(getValue()) > 0 ? amountFormatter(parseInt(getValue())) : 0,
+      meta: {
+        align: 'right'
+      }
     },
     {
-      label: 'Current Balance',
-      className: 'w-auto text-end',
-      key: 'runningBalance',
-      render: (value, item) => {
-        const balance = getCurrentBalance(item);
+      header: 'Current Balance',
+      accessorKey: 'runningBalance',
+      id: 'curBal',
+      cell: ({ row }) => {
+        const balance = getCurrentBalance(row?.original);
 
         const { amount, transactionType } = formatTransaction(
           queryParams?.['accTypeId'],
           balance
         );
         return `${amount} ${transactionType}`;
+      },
+      meta: {
+        align: 'right'
       }
     },
     {
-      label: 'Cumulative Balance',
-      className: 'w-auto text-end',
-      key: 'runningBalance',
-      render: (value) => {
+      header: 'Cumulative Balance',
+      accessorKey: 'runningBalance',
+      id: 'cumulativeBal',
+      render: ({ getValue }) => {
         const { amount, transactionType } = formatTransaction(
           queryParams?.['accTypeId'],
-          value
+          getValue()
         );
         return `${amount} ${transactionType}`;
+      },
+      meta: {
+        align: 'right'
       }
-      // render: (value) => amountFormatter(value)
     }
-    // {
-    //   label: 'TNX Type',
-    //   className: 'w-auto text-center',
-    //   key: 'accTypeId',
-    //   render: (value, row) => {
-    //     const { transactionType } = formatTransaction(
-    //       queryParams?.['accTypeId'],
-    //       row?.runningBalance
-    //     );
-    //     return transactionType;
-    //   }
-    // }
   ];
 
   const titleText = 'General Ledger Summary Report';
@@ -323,16 +313,6 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     // }
   ];
 
-  // {
-  //   previousAmount: '',
-  //   year: '',
-  //   month: '',
-  //   monthName: 'Opening Balance',
-  //   totalDrAmount: '',
-  //   totalCrAmount: '',
-  //   runningBalance: data?.data[0]?.previousAmount
-  // }
-
   const tableRows = dataArr?.map(
     ({ monthName, runningBalance, totalCrAmount, totalDrAmount }) => {
       const { transactionType: currentType, amount: currentAmount } =
@@ -356,8 +336,6 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       };
     }
   );
-
-  // console.log(tableRows);
 
   const tableBody = [
     tableColumns,
@@ -407,8 +385,6 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       {}
     ]
   ];
-
-  // console.log(tableBody);
 
   const docDef = createDocDef({
     content: [
@@ -526,14 +502,6 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     return { firstDay, lastDay };
   };
 
-  // // Usage
-  // const year = 2024;
-  // const month = 4; // May (month index starts from 0)
-  // const { firstDay, lastDay } = getFirstAndLastDayOfMonth(year, month);
-
-  // console.log(`First day: ${firstDay.toDateString()}`); // Output: "First day: Wed May 01 2024"
-  // console.log(`Last day: ${lastDay.toDateString()}`); // Output: "Last day: Fri May 31 2024"
-
   const pathMap = new Map([
     [
       1,
@@ -548,15 +516,60 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
         routePath: '/customer-wise-summary-report',
         dropDownListEndPoint: API.CUSTOMER_DD
       }
+    ],
+    [
+      3,
+      {
+        routePath: '/bank-account-wise-summary-report',
+        dropDownListEndPoint: API.DROPDOWN_ACCOUNT
+      }
     ]
-    // [
-    //   3,
-    //   {
-    //     routePath: '/bank-account-wise-summary-report',
-    //     dropDownListEndPoint: API.DROPDOWN_ACCOUNT
-    //   }
-    // ]
   ]);
+
+  const handleLedgerBtnClick = (item) => {
+    const { firstDay, lastDay } = getFirstAndLastDayOfMonth(
+      item?.year,
+      item?.month - 1
+    );
+    if (item?.monthName !== 'Opening Balance') {
+      navigate('/general-ledger-report', {
+        // navigate('/ledger-report', {
+        state: {
+          allFilters: {
+            // dateFilter: queryParams?.dateFilter,
+            // isIgnoreZero: queryParams?.isIgnoreZero,
+            // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
+
+            ...allFilters,
+            generalLedgerReportFilter: {
+              // ledgerReportPageFilter: {
+              accountNumber: queryParams?.accountNumber,
+              accTypeId: queryParams?.accTypeId,
+              accountName: queryParams?.accountName,
+
+              chartOfAccountNumber: queryParams?.accountNumber,
+              chartOfAccountName: queryParams?.accountName,
+              chartOfAccountId: queryParams?.chartOfAccountId,
+
+              fromDate: formatDate(firstDay),
+              toDate: formatDate(lastDay),
+              glType: 'c',
+
+              filteringAccountType: 4,
+              dateFilter: null,
+              voucherCategoryId: null
+            },
+            glSummaryReportPageFilter: {
+              ...queryParams,
+              rowIdentity: item?.month
+            }
+          },
+          stepCounter: stepCounter + 1,
+          goBackRoute: [...goBackRoute, location.pathname]
+        }
+      });
+    }
+  };
 
   const handleSummaryBtnClick = async (item) => {
     const whoAmI = postingKeyTypes[specialParams?.reconGLFor];
@@ -570,6 +583,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       item?.year,
       item?.month - 1
     );
+
     const indicatorWiseReportFilter = {
       isIgnoreZero: true,
       statementType: specialParams?.statementType,
@@ -593,7 +607,10 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
           ...allFilters,
           indicatorWiseReportFilter: indicatorWiseReportFilter,
-          glSummaryReportPageFilter: queryParams
+          glSummaryReportPageFilter: {
+            ...queryParams,
+            rowIdentity: item?.month
+          }
         },
         stepCounter: stepCounter + 1,
         goBackRoute: [...goBackRoute, location.pathname]
@@ -603,52 +620,11 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
   const actionIcons = [
     {
-      icon: <FaList color="white" size={14} />, // Edit icon
-      handler: (item) => {
-        // console.log({ ...item });
-        const { firstDay, lastDay } = getFirstAndLastDayOfMonth(
-          item?.year,
-          item?.month - 1
-        );
-        if (item?.monthName !== 'Opening Balance') {
-          navigate('/general-ledger-report', {
-            // navigate('/ledger-report', {
-            state: {
-              allFilters: {
-                // dateFilter: queryParams?.dateFilter,
-                // isIgnoreZero: queryParams?.isIgnoreZero,
-                // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
-
-                ...allFilters,
-                generalLedgerReportFilter: {
-                  // ledgerReportPageFilter: {
-                  accountNumber: queryParams?.accountNumber,
-                  accTypeId: queryParams?.accTypeId,
-                  accountName: queryParams?.accountName,
-
-                  chartOfAccountNumber: queryParams?.accountNumber,
-                  chartOfAccountName: queryParams?.accountName,
-                  chartOfAccountId: queryParams?.chartOfAccountId,
-
-                  fromDate: formatDate(firstDay),
-                  toDate: formatDate(lastDay),
-                  glType: 'c',
-
-                  filteringAccountType: 4,
-                  dateFilter: null,
-                  voucherCategoryId: null
-                },
-                glSummaryReportPageFilter: queryParams
-              },
-              stepCounter: stepCounter + 1,
-              goBackRoute: [...goBackRoute, location.pathname]
-            }
-          });
-        }
-      },
+      icon: <FaList color="white" size={14} />,
+      handler: handleLedgerBtnClick,
       bgColor: 'btn-primary',
       tooltip: 'Ledger',
-      isShow: (item) => {
+      isShow: ({ original: item = {} }) => {
         if (Number(item?.year)) {
           return true;
         }
@@ -660,7 +636,8 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       handler: handleSummaryBtnClick,
       bgColor: 'btn-primary',
       tooltip: 'Summary',
-      isShow: (item) => !!(specialParams?.isReconGL && Number(item?.year))
+      isShow: ({ original: item = {} }) =>
+        !!(specialParams?.isReconGL && Number(item?.year))
     }
   ];
 
@@ -687,12 +664,6 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
   return (
     <div>
-      {/* <PageTitle
-        activeMenu={LEDGER_PREVIEW_TXT}
-        motherMenu={REPORT_TITLE_TXT}
-        pageContent={LEDGER_PREVIEW_TXT}
-      /> */}
-
       {Object.values(queryParams).length > 0 ? (
         <div className="bg-white rounded">
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
@@ -707,10 +678,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
             <CommonTooltip text={'PDF'}>
               <button
-                onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, LEDGER_SUM_TXT)
-                  printPDF(docDef, LEDGER_SUM_TXT)
-                }
+                onClick={() => printPDF(docDef, LEDGER_SUM_TXT)}
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsFiletypePdf className="fs-3" />
@@ -737,16 +705,6 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
                   </td>
                 </tr>
 
-                {/* <tr className="  ">
-                  <td className="p-2  text-start">
-                    Branch Code: {dataArr[1]?.branchCode}
-                  </td>
-                  <td className="p-2  text-center ml-2">
-                    Branch Name: {dataArr[1]?.branchName}
-                  </td>
-                  <td className="p-2  text-end"></td>
-                </tr> */}
-
                 <tr className=" ">
                   <td className="p-2  text-start">
                     Account No: {queryParams?.['accountNumber']}{' '}
@@ -762,44 +720,35 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
               </thead>
             </Table>
 
-            {/* {dataArr?.length > 0 && (
-  <div> */}
-            <CommonTable
+            <DataTable
               isLoading={ledgerDataLoading}
-              headings={headingsLedgerReports}
-              data={dataArr}
-              page={0}
-              disablePagination={true}
-              checkPermission={true}
-              size={0}
+              columns={columns}
+              data={dataArr ?? []}
+              footerRows={[
+                {
+                  sl: '',
+                  monthName: 'Grand Total: ',
+                  totalDrAmount: amountFormatter(totalDr),
+                  totalCrAmount: amountFormatter(Math.abs(totalCr)),
+                  curBal: (() => {
+                    const { amount, transactionType } =
+                      formatTransaction(0, totalDr + totalCr) || {};
+                    return `${amount} ${transactionType}`;
+                  })(),
+                  cumulativeBal: ''
+                }
+              ]}
               actionIcons={actionIcons}
-              isActionSticky>
-              {dataArr?.length > 0 && (
-                <tr>
-                  <td colSpan={2} className="text-end">
-                    <strong>Total</strong>
-                  </td>
-                  <td className="text-end">
-                    <strong>{amountFormatter(totalDr)}</strong>
-                  </td>
-                  <td className="text-end">
-                    <strong>{amountFormatter(Math.abs(totalCr))}</strong>
-                  </td>
-                  <td className="text-end">
-                    <strong>
-                      {(() => {
-                        const { amount, transactionType } =
-                          formatTransaction(0, totalDr + totalCr) || {};
-                        return `${amount} ${transactionType}`;
-                      })()}
-                    </strong>
-                  </td>
-                </tr>
-              )}
-            </CommonTable>
-
-            {/* </div>
-)} */}
+              isHeaderSticky={true}
+              isFooterSticky={true}
+              canPaginate={false}
+              {...(comeBackIdentity
+                ? {
+                    highlightValue: comeBackIdentity,
+                    highlightKey: 'month'
+                  }
+                : null)}
+            />
           </div>
         </div>
       ) : (
