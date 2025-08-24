@@ -78,8 +78,8 @@ const CustomerReconGLconfig = () => {
   };
 
   const initialValues = {
-    reconGlId: '',
-  }
+    reconGlId: ''
+  };
 
   const {
     handleSubmit,
@@ -107,7 +107,6 @@ const CustomerReconGLconfig = () => {
   );
 
   const prepareFinalData = (initialArr, finalArr, reconGlId) => {
-
     const initialMap = new Map(initialArr.map((item) => [item.value, item]));
     const finalMap = new Map(finalArr.map((item) => [item.value, item]));
 
@@ -184,7 +183,7 @@ const CustomerReconGLconfig = () => {
   const { data: SPGLdata } = useGET(
     `${API.SP_CODE_DD}`,
     {
-      reconGLFor:2
+      reconGLFor: 2
     },
     isAdd || searchLayout ? true : false
   );
@@ -222,7 +221,6 @@ const CustomerReconGLconfig = () => {
   const [initialSelectedItems, setInitialSelectedItems] = useState([]);
 
   useEffect(() => {
-
     const selectedCustomers = CustomerReconData?.data?.customers
       ?.map((item) => ({
         label: item?.name,
@@ -295,7 +293,7 @@ const CustomerReconGLconfig = () => {
       name: 'reconGlName',
       type: 'text',
       disabled: true
-    },
+    }
   ];
 
   const sections = [
@@ -315,8 +313,8 @@ const CustomerReconGLconfig = () => {
           label: 'Recon GL',
           name: 'reconGlId',
           type: 'searchableDropdown',
-          options: SPGLdataList,
-        },
+          options: SPGLdataList
+        }
       ]
     }
     // {
@@ -366,7 +364,7 @@ const CustomerReconGLconfig = () => {
             {/*...................... Modal Form ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (
               <>
-                <CommonModal show={true} size={'xl'}>
+                <CommonModal show={true}>
                   <div className="form-validation">
                     <form
                       className="form-valide"
@@ -419,7 +417,8 @@ const CustomerReconGLconfig = () => {
                                         options: field?.options,
                                         onChangeCallback: handleRadioChange
                                       })}
-                                      {...(field?.type === 'searchableDropdown' && {
+                                      {...(field?.type ===
+                                        'searchableDropdown' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
                                         options: field?.options,
@@ -583,3 +582,4 @@ const CustomerReconGLconfig = () => {
 };
 
 export default CustomerReconGLconfig;
+
