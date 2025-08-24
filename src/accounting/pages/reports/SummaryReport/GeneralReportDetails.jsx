@@ -23,25 +23,28 @@ import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 import useExcelDownload from '../../../hooks/use-download-excel';
 import { SiMicrosoftexcel } from 'react-icons/si';
+import DataTable from '../../../components/common/DataTable/DataTable';
 
 const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
   const locationState = useRef(location.state ?? {});
-  console.log(locationState);
-
   const allFilters = locationState.current?.allFilters;
   const stepCounter = locationState.current?.stepCounter ?? 0;
   const goBackRoute = locationState.current?.goBackRoute ?? [];
   const indicatorWiseReportFilter = allFilters?.indicatorWiseReportFilter;
+  const comeBackIdentity = allFilters?.indicatorWiseReportFilter?.rowIdentity;
+
+  console.log(locationState);
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
   const [tableRows, setTableRows] = useState({
     totalPages: 1,
-    grandTotalBalance: [],
-    pageWiseBalance: [],
+    totalRecords: 1,
+    grandTotalBalance: {},
+    pageWiseBalance: {},
     data: []
   });
 
@@ -139,6 +142,67 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
         return `${amount || '0.00'} ${transactionType}`;
 
         // formatTransaction(row?.accTypeId, value).amount || '0.00'
+      }
+    }
+  ];
+
+  const columns = [
+    {
+      header: 'SL',
+      accessorKey: 'sl',
+      size: 50,
+      cell: ({ row }) => row.index + 1,
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false
+    },
+    { header: 'Code', accessorKey: 'accountNumber' },
+    {
+      header: generalType?.[postingKeyType]?.tableLabel,
+      accessorKey: 'accountName'
+    },
+    {
+      header: 'Opening Balance',
+      accessorKey: 'openingBalance',
+      cell: ({ getValue, row }) => {
+        const { amount, transactionType } = formatTransaction(
+          row?.original?.accTypeId,
+          getValue()
+        );
+        return `${amount || '0.00'} ${transactionType}`;
+      },
+      meta: {
+        align: 'right'
+      }
+    },
+    {
+      header: 'Dr. Amount',
+      accessorKey: 'debitAmount',
+      cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
+      meta: {
+        align: 'right'
+      }
+    },
+    {
+      header: 'Cr. Amount',
+      accessorKey: 'creditAmount',
+      cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
+      meta: {
+        align: 'right'
+      }
+    },
+    {
+      header: 'Closing Balance',
+      accessorKey: 'closingBalance',
+      cell: ({ getValue, row }) => {
+        const { amount, transactionType } = formatTransaction(
+          row?.original?.accTypeId,
+          getValue()
+        );
+        return `${amount || '0.00'} ${transactionType}`;
+      },
+      meta: {
+        align: 'right'
       }
     }
   ];
@@ -258,10 +322,11 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
 
   const onSuccess = (message, data) => {
     setTableRows({
-      grandTotalBalance: data?.data?.grandTotalBalance || [],
-      pageWiseBalance: data?.data?.pageWiseBalance || [],
+      grandTotalBalance: data?.data?.grandTotalBalance || {},
+      pageWiseBalance: data?.data?.pageWiseBalance || {},
       data: data?.data?.accountWiseBalanceDetails || [],
-      totalPages: data?.totalPages || 1
+      totalPages: data?.totalPages || 1,
+      totalRecords: data?.totalRecords || 1
     });
 
     setIsAccordion0Open(false);
@@ -280,6 +345,8 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   useEffect(() => {
     if (!isEmptyObject(indicatorWiseReportFilter)) {
       setParams(indicatorWiseReportFilter);
+      setPage(indicatorWiseReportFilter?.pageNumber);
+      setSize(indicatorWiseReportFilter?.pageSize);
       setSelectedGLindicator(indicatorWiseReportFilter?.reconGlId);
     }
   }, [indicatorWiseReportFilter]);
@@ -316,16 +383,18 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   };
 
   const handlePageChange = (pageNumber) => {
-    setParams((prev) => ({ ...prev, pageNumber: pageNumber }));
-    setPage(pageNumber);
+    const data = parseInt(pageNumber) ?? 1;
+    setParams((prev) => ({ ...prev, pageNumber: data }));
+    setPage(data);
   };
 
   const handlePageSizeChange = (pageSize) => {
-    setParams((prev) => ({ ...prev, pageSize: pageSize }));
-    setSize(pageSize);
+    const data = parseInt(pageSize) ?? 1;
+    setParams((prev) => ({ ...prev, pageSize: data }));
+    setSize(data);
   };
 
-  const handleButtonClick = (item) => {
+  const handleLedgerPageNavigation = (item) => {
     const formData = {
       supplierId: item?.accountId,
       supplierName: item?.accountName,
@@ -352,7 +421,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
           ...allFilters,
           generalLedgerReportFilter: formData,
           // [generalType?.[postingKeyType]?.filterKey]: formData,
-          indicatorWiseReportFilter: params
+          indicatorWiseReportFilter: { ...params, rowIdentity: item?.accountId }
         },
         stepCounter: stepCounter + 1,
         goBackRoute: [...goBackRoute, location.pathname]
@@ -379,7 +448,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
         allFilters: {
           ...allFilters,
           [generalType?.[postingKeyType]?.balanceFilterKey]: formData,
-          indicatorWiseReportFilter: params
+          indicatorWiseReportFilter: { ...params, rowIdentity: item?.accountId }
         },
         stepCounter: stepCounter + 1,
         goBackRoute: [...goBackRoute, location.pathname]
@@ -390,10 +459,10 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const actionIcons = [
     {
       icon: <FaList color="white" size={14} />,
-      handler: handleButtonClick,
+      handler: handleLedgerPageNavigation,
       bgColor: 'btn-primary',
       tooltip: 'Ledger',
-      isShow: (item) => true
+      isShow: () => true
       // isShow: (item) => params?.statementType === 'BS'
     },
     {
@@ -401,7 +470,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       handler: handleActivityPageNavigation,
       bgColor: 'btn-primary',
       tooltip: 'Activity',
-      isShow: (item) => {
+      isShow: () => {
         return parseInt(postingKeyType) === 1 || parseInt(postingKeyType) === 2;
       }
     }
@@ -561,27 +630,58 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
-  const renderSummaryRowForTable = (label, dataKey) => {
-    const balance = tableRows[dataKey];
+  // const renderSummaryRowForTable = (label, dataKey) => {
+  //   const balance = tableRows[dataKey];
 
-    if (!balance || Object.keys(balance).length === 0) return null;
+  //   if (!balance || Object.keys(balance).length === 0) return null;
 
-    return (
-      <tr>
-        <td className="text-end" colSpan="3" style={{ background: '#d9d9d9' }}>
-          <strong>{label} :</strong>
-        </td>
-        {tableColumns.slice(2, 6).map(({ key }) => (
-          <td key={key} className="text-end" style={{ background: '#d9d9d9' }}>
-            {key === 'openingBalance' || key === 'closingBalance'
-              ? `${formatTransaction(balance?.accTypeId, balance[key]).amount} ${formatTransaction(balance?.accTypeId, balance[key]).transactionType}`
-              : amountFormatter(Math.abs(balance[key]))}
-          </td>
-        ))}
-        <td className="text-end" style={{ background: '#d9d9d9' }}></td>
-      </tr>
-    );
+  //   return (
+  //     <tr>
+  //       <td className="text-end" colSpan="3" style={{ background: '#d9d9d9' }}>
+  //         <strong>{label} :</strong>
+  //       </td>
+  //       {tableColumns.slice(2, 6).map(({ key }) => (
+  //         <td key={key} className="text-end" style={{ background: '#d9d9d9' }}>
+  //           {key === 'openingBalance' || key === 'closingBalance'
+  //             ? `${formatTransaction(balance?.accTypeId, balance[key]).amount} ${formatTransaction(balance?.accTypeId, balance[key]).transactionType}`
+  //             : amountFormatter(Math.abs(balance[key]))}
+  //         </td>
+  //       ))}
+  //       <td className="text-end" style={{ background: '#d9d9d9' }}></td>
+  //     </tr>
+  //   );
+  // };
+
+  const buildFooterRow = (balance, label) => {
+    if (!balance) return {};
+
+    const {
+      accTypeId,
+      openingBalance,
+      debitAmount,
+      creditAmount,
+      closingBalance
+    } = balance;
+
+    const format = (val) => {
+      const { amount, transactionType } = formatTransaction(accTypeId, val);
+      return `${amount} ${transactionType}`;
+    };
+
+    return {
+      sl: '',
+      accountNumber: '',
+      accountName: label,
+      openingBalance: format(openingBalance),
+      debitAmount: amountFormatter(Math.abs(debitAmount)),
+      creditAmount: amountFormatter(Math.abs(creditAmount)),
+      closingBalance: format(closingBalance)
+    };
   };
+
+  // useEffect(() => {
+  //   console.log(tableRows);
+  // }, [tableRows]);
 
   const handleExport = () => {
     downloadExcel(API.ReconGlWiseBalanceExcel, params, titleText);
@@ -655,7 +755,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
                     }`}</div>
                     <div>{`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}</div>
                   </div>
-                  <CommonTable
+                  {/* <CommonTable
                     headings={tableColumns}
                     data={tableRows}
                     isLoading={dataLoading}
@@ -675,7 +775,35 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
                       'Grand Total',
                       'grandTotalBalance'
                     )}
-                  </CommonTable>
+                  </CommonTable> */}
+
+                  <DataTable
+                    isLoading={dataLoading}
+                    columns={columns}
+                    data={tableRows?.data?.length > 0 ? tableRows?.data : []}
+                    page={page}
+                    size={size}
+                    setPage={handlePageChange}
+                    setSize={handlePageSizeChange}
+                    totalPages={tableRows?.totalPages}
+                    totalRecords={tableRows?.totalRecords}
+                    footerRows={[
+                      buildFooterRow(tableRows.pageWiseBalance, 'Sub Total:'),
+                      buildFooterRow(
+                        tableRows.grandTotalBalance,
+                        'Grand Total:'
+                      )
+                    ]}
+                    actionIcons={actionIcons}
+                    isHeaderSticky={true}
+                    isFooterSticky={true}
+                    {...(comeBackIdentity
+                      ? {
+                          highlightValue: comeBackIdentity,
+                          highlightKey: 'accountId'
+                        }
+                      : null)}
+                  />
                 </div>
               </AccordionBody>
             </AccordionItem>
