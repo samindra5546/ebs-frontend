@@ -630,28 +630,6 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
-  // const renderSummaryRowForTable = (label, dataKey) => {
-  //   const balance = tableRows[dataKey];
-
-  //   if (!balance || Object.keys(balance).length === 0) return null;
-
-  //   return (
-  //     <tr>
-  //       <td className="text-end" colSpan="3" style={{ background: '#d9d9d9' }}>
-  //         <strong>{label} :</strong>
-  //       </td>
-  //       {tableColumns.slice(2, 6).map(({ key }) => (
-  //         <td key={key} className="text-end" style={{ background: '#d9d9d9' }}>
-  //           {key === 'openingBalance' || key === 'closingBalance'
-  //             ? `${formatTransaction(balance?.accTypeId, balance[key]).amount} ${formatTransaction(balance?.accTypeId, balance[key]).transactionType}`
-  //             : amountFormatter(Math.abs(balance[key]))}
-  //         </td>
-  //       ))}
-  //       <td className="text-end" style={{ background: '#d9d9d9' }}></td>
-  //     </tr>
-  //   );
-  // };
-
   const buildFooterRow = (balance, label) => {
     if (!balance) return {};
 
@@ -678,10 +656,6 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       closingBalance: format(closingBalance)
     };
   };
-
-  // useEffect(() => {
-  //   console.log(tableRows);
-  // }, [tableRows]);
 
   const handleExport = () => {
     downloadExcel(API.ReconGlWiseBalanceExcel, params, titleText);
@@ -755,27 +729,6 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
                     }`}</div>
                     <div>{`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}</div>
                   </div>
-                  {/* <CommonTable
-                    headings={tableColumns}
-                    data={tableRows}
-                    isLoading={dataLoading}
-                    actionIcons={actionIcons}
-                    checkPermission={true}
-                    page={page}
-                    setPage={handlePageChange}
-                    size={size}
-                    setSize={handlePageSizeChange}
-                    // showTopRow={renderSummaryRowForTable(
-                    //   'Grand Total',
-                    //   'grandTotalBalance'
-                    // )}
-                  >
-                    {renderSummaryRowForTable('Sub Total', 'pageWiseBalance')}
-                    {renderSummaryRowForTable(
-                      'Grand Total',
-                      'grandTotalBalance'
-                    )}
-                  </CommonTable> */}
 
                   <DataTable
                     isLoading={dataLoading}
