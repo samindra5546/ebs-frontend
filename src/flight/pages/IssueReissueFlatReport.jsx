@@ -115,7 +115,7 @@ function IssueReissueFlatReport() {
       required: true,
       inputProps: {
         max: new Date().setHours(23, 59, 59, 999),
-        preserveTime: true,
+        preserveTime: true
       }
     },
     {
@@ -242,7 +242,7 @@ function IssueReissueFlatReport() {
                         <td colSpan={10}>Flight Info</td>
                         <td colSpan={9}>Passenger Info</td>
                         <td colSpan={20}>Purchase Info</td>
-                        <td colSpan={22}>Selling Info</td>
+                        <td colSpan={23}>Selling Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
                         <th rowSpan={3}>Transaction Date</th>
@@ -317,6 +317,7 @@ function IssueReissueFlatReport() {
                         <th rowSpan={2}>Coupon Discount Amount</th>
                         <th rowSpan={2}>Special Coupon Amount</th>
                         <th rowSpan={2}>Perk Coupon Amount</th>
+                        <th rowSpan={2}>Loyalty Redemption Amount</th>
                         <th rowSpan={2}>Service Charge Amount (re-issue)</th>
                         <th rowSpan={2}>Other Charges</th>
                         <th rowSpan={2}>Convenience Fee</th>
@@ -691,6 +692,10 @@ function IssueReissueFlatReport() {
                                   {/* perk coupon amount */}
                                   <td className="text-end">
                                     {formatNum(ticket?.perkCouponAmount)}
+                                  </td>
+                                  {/* loyalty redemption amount */}
+                                  <td className="text-end">
+                                    {formatNum(ticket?.loyaltyRedemptionAmount)}
                                   </td>
                                   {/* service charge */}
                                   <td className="text-end">
