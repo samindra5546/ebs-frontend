@@ -42,13 +42,6 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
   const queryParams = params;
   const selectedAccountType = parseInt(queryParams?.filteringAccountType) || 0;
 
-  // const { data, isLoading: ledgerDataLoading } = useGET(
-  //   API.GetSupplierLedgerReport,
-  //   queryParams,
-  //   // Boolean(Object.values(queryParams).length)
-  //   false
-  // );
-
   const onSuccess = (message, data) => {
     const apiData = data?.length > 0 ? data : [];
 
@@ -229,7 +222,9 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       accessorKey: 'accName',
       cell: ({ getValue, row }) => {
         const displayValue = getValue() ?? '';
-        const accountNo = row?.accountNo ? `(${row.accountNo})` : '';
+        const accountNo = row?.original?.accountNo
+          ? `(${row?.original?.accountNo})`
+          : '';
         return `${displayValue} ${accountNo}`;
       }
     },
@@ -265,7 +260,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       accessorKey: 'transactionAmount',
       cell: ({ getValue, row }) => {
         const { amount, transactionType } = formatTransaction(
-          row?.['accTypeId'],
+          row?.original?.['accTypeId'],
           getValue()
         );
         return `${amount} ${transactionType}`;
@@ -279,7 +274,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       accessorKey: 'runningBalance',
       cell: ({ getValue, row }) => {
         const { amount, transactionType } = formatTransaction(
-          row?.['accTypeId'],
+          row?.original?.['accTypeId'],
           getValue()
         );
         return `${amount} ${transactionType}`;
@@ -786,21 +781,6 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
                   </td>
                 </tr>
 
-                {/* <tr className="  ">
-                  <td className="p-2  text-start">
-                    Branch Code: {dataArr[1]?.branchCode}
-                  </td>
-                  <td className="p-2  text-center ml-2">
-                    Branch Name: {dataArr[1]?.branchName}
-                  </td>{' '}
-                </tr> */}
-                {/* <td className="p-2  text-end">
-                    Previous Amount:{' '}
-                    {dataArr[0]?.previousAmount
-                      ? Math.abs(dataArr[0]?.previousAmount)
-                      : 0}
-                  </td> */}
-
                 <tr>
                   <td className="p-2 text-start" style={{ width: '33.33%' }}>
                     Account No:{' '}
@@ -823,41 +803,6 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
                 </tr>
               </thead>
             </Table>
-
-            {/* <CommonTable
-              isLoading={ledgerDataLoading}
-              headings={headingsLedgerReports}
-              data={dataArr}
-              page={0}
-              disablePagination={true}
-              size={0}
-              checkPermission={true}
-              actionIcons={actionIcons}
-              enableSearch={true}
-              isActionSticky>
-              {dataArr?.length > 0 && (
-                <tr>
-                  <td colSpan={7} className="text-end">
-                    <strong>Total</strong>
-                  </td>
-                  <td className="text-end">
-                    <strong>{amountFormatter(totalDr)}</strong>
-                  </td>
-                  <td className="text-end">
-                    <strong>{amountFormatter(Math.abs(totalCr))}</strong>
-                  </td>
-                  <td className="text-end">
-                    <strong>
-                      {(() => {
-                        const { amount, transactionType } =
-                          formatTransaction(0, totalDr + totalCr) || {};
-                        return `${amount} ${transactionType}`;
-                      })()}
-                    </strong>
-                  </td>
-                </tr>
-              )}
-            </CommonTable> */}
 
             <DataTable
               isLoading={ledgerDataLoading}
@@ -888,16 +833,6 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
               isHeaderSticky={true}
               isFooterSticky={true}
               canPaginate={false}
-
-              // showColFilter={false}
-              // {...(comeBackIdentity
-              //   ? {
-              //       highlightValue: comeBackIdentity,
-              //       highlightKey: 'accountId'
-              //     }
-              //   : null)}
-              // highlightValue={'2171'}
-              // highlightKey="accountId"
             />
           </div>
         </div>
