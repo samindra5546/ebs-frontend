@@ -12,7 +12,7 @@ import { exportToExcel } from '../../utils/exportToExcel';
 
 import amountFormatter from '../../utils/other-text';
 import formatTransaction from './transactionHelper';
-import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
+// import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
 // import ReportCustomTreeTableV2 from '../../../requisition/pages/ReportCustomTreeTableV2';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
@@ -949,8 +949,6 @@ const TrialBalanceReportPreview = ({ params }) => {
                     highlightKey: 'accountId'
                   }
                 : null)}
-              // highlightValue={'2171'}
-              // highlightKey="accountId"
             />
           </div>
         </div>

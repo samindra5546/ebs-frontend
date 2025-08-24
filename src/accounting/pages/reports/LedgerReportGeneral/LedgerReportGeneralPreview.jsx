@@ -7,7 +7,7 @@ import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
 import { exportToExcel } from '../../../utils/exportToExcel';
-import { FaList } from 'react-icons/fa';
+import { FaEye } from 'react-icons/fa';
 import CommonTooltip from '../../../components/common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
@@ -19,6 +19,8 @@ import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { Table } from 'react-bootstrap';
 import CommonTable from '../../../components/common/CommonTable';
 import { postingKeyTypes } from '../../../utils/constants';
+import DataTable from '../../../components/common/DataTable/DataTable';
+import { CustomOverlay } from '../../../components/common/DataTable/TableHelpers';
 
 const LedgerReportGeneralPreview = ({ params = {} }) => {
   const {
@@ -196,103 +198,112 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     };
   };
 
-  const headingsLedgerReports = [
+  const columns = [
     {
-      label: 'Document Date',
-      className: 'w-auto',
-      key: 'valueDate',
-      render: (value) => dateFormatter(value)
+      header: 'SL',
+      accessorKey: 'sl',
+      size: 50,
+      cell: ({ row }) => row.index + 1,
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false
     },
     {
-      label: 'Document No',
-      className: 'w-auto',
-      key:
+      header: 'Document Date',
+      accessorKey: 'valueDate',
+      size: 100,
+      cell: ({ getValue }) => `${dateFormatter(getValue())}`,
+      filterFn: 'dateFilter'
+    },
+    {
+      header: 'Document No.',
+      id: 'docNum',
+      accessorKey:
         selectedAccountType === postingKeyTypes.GL
           ? 'transNo'
           : 'documentNumber'
     },
+    { header: 'Recon GL', accessorKey: 'reconGlName' },
     {
-      label: 'Recon GL',
-      className: 'w-auto',
-      key: 'reconGlName'
-    },
-    {
-      label: 'Particular',
-      className: 'w-auto',
-      key: 'accName',
-      render: (value, item) => {
-        const displayValue = value ?? '';
-        const accountNo = item?.accountNo ? `(${item.accountNo})` : '';
+      header: 'Particular',
+      accessorKey: 'accName',
+      cell: ({ getValue, row }) => {
+        const displayValue = getValue() ?? '';
+        const accountNo = row?.accountNo ? `(${row.accountNo})` : '';
         return `${displayValue} ${accountNo}`;
       }
     },
+    { header: 'Document Type', accessorKey: 'docTypeName' },
+    { header: 'Reference Number', accessorKey: 'referenceCode' },
     {
-      label: 'Document Type',
-      className: 'w-auto',
-      key: 'docTypeName'
+      header: 'Dr. Amount',
+      id: 'drAmount',
+      accessorKey: 'transactionAmount',
+      cell: ({ getValue }) => {
+        const value = parseInt(getValue());
+        return value > 0 ? amountFormatter(value) : 0;
+      },
+      meta: {
+        align: 'right'
+      }
     },
     {
-      label: 'Reference Number',
-      className: 'w-auto',
-      key: 'referenceCode'
+      header: 'Cr. Amount',
+      id: 'crAmount',
+      accessorKey: 'transactionAmount',
+      cell: ({ getValue }) => {
+        const value = parseInt(getValue());
+        return value < 0 ? amountFormatter(Math.abs(value)) : 0;
+      },
+      meta: {
+        align: 'right'
+      }
     },
     {
-      label: 'Dr. Amount',
-      className: 'w-auto text-end',
-      key: 'transactionAmount',
-      render: (value) => (value > 0 ? amountFormatter(value) : 0)
-    },
-    {
-      label: 'Cr. Amount',
-      className: 'w-auto text-end',
-      key: 'transactionAmount',
-      render: (value) => (value < 0 ? amountFormatter(Math.abs(value)) : 0)
-    },
-    {
-      label: 'Current Balance',
-      className: 'w-auto text-end',
-      key: 'transactionAmount',
-      render: (value, item) => {
+      header: 'Current Balance',
+      id: 'currentBal',
+      accessorKey: 'transactionAmount',
+      cell: ({ getValue, row }) => {
         const { amount, transactionType } = formatTransaction(
-          item?.['accTypeId'],
-          value
+          row?.['accTypeId'],
+          getValue()
         );
         return `${amount} ${transactionType}`;
+      },
+      meta: {
+        align: 'right'
       }
     },
     {
-      label: 'Cumulative Balance',
-      className: 'w-auto text-end',
-      key: 'runningBalance',
-      render: (value, item) => {
+      header: 'Cumulative Balance',
+      accessorKey: 'runningBalance',
+      cell: ({ getValue, row }) => {
         const { amount, transactionType } = formatTransaction(
-          item?.['accTypeId'],
-          value
+          row?.['accTypeId'],
+          getValue()
         );
         return `${amount} ${transactionType}`;
+      },
+      meta: {
+        align: 'right'
       }
-      // render: (value) => amountFormatter(value)
     },
     {
-      label: 'Curr',
-      className: 'w-auto',
-      key: 'currency'
+      header: 'Curr',
+      accessorKey: 'currency',
+      size: 40,
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false
     },
     {
-      label: 'Narration',
-      className: 'w-auto',
-      key: 'narration',
-      render: (value) => {
-        return (
-          <>
-            {value?.length > 30 ? (
-              <div title={value}>{value?.substring(0, 30) + '. . .'}</div>
-            ) : (
-              value
-            )}
-          </>
-        );
-      }
+      header: 'Narration',
+      accessorKey: 'narration',
+      cell: ({ getValue }) => (
+        <>
+          <CustomOverlay body={getValue()} />
+        </>
+      )
     }
   ];
 
@@ -716,15 +727,14 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
   const actionIcons = [
     {
-      icon: <FaList color="white" size={14} />,
+      icon: <FaEye color="white" size={14} />,
       handler: (item) => {
-        // console.log({ ...item, ...queryParams });
         setDocumentId(item?.documentId || item?.moduleWiseTransactionId);
         setShow(true);
       },
       bgColor: 'btn-primary',
       tooltip: 'Details',
-      isShow: (item) => {
+      isShow: ({ original: item = {} }) => {
         if (Number(item?.documentId) || Number(item?.moduleWiseTransactionId)) {
           return true;
         }
@@ -814,7 +824,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
               </thead>
             </Table>
 
-            <CommonTable
+            {/* <CommonTable
               isLoading={ledgerDataLoading}
               headings={headingsLedgerReports}
               data={dataArr}
@@ -847,7 +857,48 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
                   </td>
                 </tr>
               )}
-            </CommonTable>
+            </CommonTable> */}
+
+            <DataTable
+              isLoading={ledgerDataLoading}
+              columns={columns}
+              data={dataArr ?? []}
+              footerRows={[
+                {
+                  sl: '',
+                  valueDate: '',
+                  docNum: '',
+                  reconGlName: '',
+                  accName: '',
+                  docTypeName: '',
+                  referenceCode: 'Grand Total: ',
+                  drAmount: amountFormatter(totalDr),
+                  crAmount: amountFormatter(Math.abs(totalCr)),
+                  currentBal: (() => {
+                    const { amount, transactionType } =
+                      formatTransaction(0, totalDr + totalCr) || {};
+                    return `${amount} ${transactionType}`;
+                  })(),
+                  runningBalance: '',
+                  currency: '',
+                  narration: ''
+                }
+              ]}
+              actionIcons={actionIcons}
+              isHeaderSticky={true}
+              isFooterSticky={true}
+              canPaginate={false}
+
+              // showColFilter={false}
+              // {...(comeBackIdentity
+              //   ? {
+              //       highlightValue: comeBackIdentity,
+              //       highlightKey: 'accountId'
+              //     }
+              //   : null)}
+              // highlightValue={'2171'}
+              // highlightKey="accountId"
+            />
           </div>
         </div>
       ) : (
