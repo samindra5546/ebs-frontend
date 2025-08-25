@@ -17,7 +17,6 @@ import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
-import CommonTable from '../../components/common/CommonTable';
 import SearchModal from '../../components/common/SearchModal';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
@@ -56,22 +55,6 @@ const Customer = () => {
 
   const isSearching = useIsSearching(searchValues);
 
-  // const headings = [
-  //   {
-  //     label: 'Group',
-  //     key: 'customerGroupName'
-  //   },
-  //   { label: 'Customer Name', className: '', key: 'customerName' },
-  //   { label: 'Agency Code', className: 'text-center', key: 'agencyCode' },
-  //   { label: 'Mobile', className: '', key: 'mobileNumber' },
-  //   {
-  //     label: 'Status',
-  //     className: 'text-center',
-  //     key: 'status',
-  //     render: (value) => <BooleanStatusFieldRender value={value} />
-  //   }
-  // ];
-
   const columns = [
     {
       header: 'SL',
@@ -105,7 +88,7 @@ const Customer = () => {
   };
 
   // Get all customer list
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.GET_LIST_CUSTOMER +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
@@ -201,16 +184,6 @@ const Customer = () => {
   const resetFormHandler = () => {
     reset();
   };
-
-  // const initialIndicatorIds = SPGLdataList?.reduce((acc, item, index) => {
-  //   if (item?.value) {
-  //     acc[`true-${index}`] = { id: item?.id, value: item?.value };
-  //     return acc;
-  //   }
-
-  //   acc[`false-${index}`] = { id: item?.id, value: item?.value };
-  //   return acc;
-  // }, {});
 
   const initialValues = {
     accName: '',
@@ -940,18 +913,6 @@ const Customer = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
-                // <CommonTable
-                //   headings={headings}
-                //   data={data?.data}
-                //   isLoading={isLoading}
-                //   actionIcons={actionIcons}
-                //   page={page}
-                //   setPage={setPage}
-                //   size={size}
-                //   setSize={setSize}
-                //   refetch={refetch}
-                // />
-
                 <DataTable
                   columns={columns}
                   data={data?.data?.data ?? []}

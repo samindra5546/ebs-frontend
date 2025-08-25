@@ -20,7 +20,6 @@ import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
-import CommonTable from '../../components/common/CommonTable';
 import SearchModal from '../../components/common/SearchModal';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
@@ -59,19 +58,6 @@ const Supplier = () => {
   const [isView, setIsView] = useState(false);
 
   const isSearching = useIsSearching(searchValues);
-
-  // const headings = [
-  //   { label: 'Group', className: '', key: 'groupName' },
-  //   { label: 'Supplier Name', className: '', key: 'name' },
-  //   { label: 'Supplier Code', className: '', key: 'supplierCode' },
-  //   { label: 'Mobile', className: '', key: 'mobileNumber' },
-  //   { label: 'Cheque Name', className: '', key: 'chequeName' },
-  //   {
-  //     label: 'Status',
-  //     key: 'status',
-  //     render: (val) => <BooleanStatusFieldRender value={val} />
-  //   }
-  // ];
 
   const columns = [
     {
@@ -541,10 +527,6 @@ const Supplier = () => {
     });
   }, [BranchDetails]);
 
-  // useEffect(() => {
-  //   setValue('bankAccountName', '');
-  // }, [watch('branchId')]);
-
   const actionIcons = [
     {
       icon: <FaEye color="white" size={16} />, // View icon
@@ -870,18 +852,6 @@ const Supplier = () => {
   const operatingSuppliers = 'Airline Suppliers';
   const otherSuppliers = 'Other Suppliers';
   const myTable = (
-    // <CommonTable
-    //   headings={headings}
-    //   data={data?.data}
-    //   isLoading={isLoading}
-    //   actionIcons={actionIcons}
-    //   page={page}
-    //   setPage={setPage}
-    //   size={size}
-    //   setSize={setSize}
-    //   refetch={refetch}
-    // />
-
     <DataTable
       columns={columns}
       data={data?.data?.data ?? []}
