@@ -234,10 +234,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       header: 'Dr. Amount',
       id: 'drAmount',
       accessorKey: 'transactionAmount',
-      cell: ({ getValue }) => {
-        const value = parseInt(getValue());
-        return value > 0 ? amountFormatter(value) : 0;
-      },
+      cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
       meta: {
         align: 'right'
       }
@@ -246,10 +243,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       header: 'Cr. Amount',
       id: 'crAmount',
       accessorKey: 'transactionAmount',
-      cell: ({ getValue }) => {
-        const value = parseInt(getValue());
-        return value < 0 ? amountFormatter(Math.abs(value)) : 0;
-      },
+      cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
       meta: {
         align: 'right'
       }

@@ -133,17 +133,15 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     {
       header: 'Dr Amount',
       accessorKey: 'totalDrAmount',
-      cell: ({ getValue }) =>
-        parseInt(getValue()) > 0 ? amountFormatter(parseInt(getValue())) : 0,
+      cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
       meta: {
         align: 'right'
       }
     },
     {
-      header: 'Dr Amount',
+      header: 'Cr Amount',
       accessorKey: 'totalCrAmount',
-      cell: ({ getValue }) =>
-        parseInt(getValue()) > 0 ? amountFormatter(parseInt(getValue())) : 0,
+      cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
       meta: {
         align: 'right'
       }
@@ -154,7 +152,6 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       id: 'curBal',
       cell: ({ row }) => {
         const balance = getCurrentBalance(row?.original);
-
         const { amount, transactionType } = formatTransaction(
           queryParams?.['accTypeId'],
           balance
@@ -169,7 +166,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       header: 'Cumulative Balance',
       accessorKey: 'runningBalance',
       id: 'cumulativeBal',
-      render: ({ getValue }) => {
+      cell: ({ getValue }) => {
         const { amount, transactionType } = formatTransaction(
           queryParams?.['accTypeId'],
           getValue()
