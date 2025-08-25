@@ -229,6 +229,12 @@ const InvalidBusinessTickets = () => {
       field: 'bookingRemarks'
     },
     {
+      field: 'lastTicketingTime',
+      renderCell: ({ value }) => {
+        return value ? prettyDateTime(value, true) : null;
+      }
+    },
+    {
       field: 'bookingStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
