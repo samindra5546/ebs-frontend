@@ -17,7 +17,6 @@ import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
-import CommonTable from '../../components/common/CommonTable';
 import SearchModal from '../../components/common/SearchModal';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
@@ -31,6 +30,7 @@ import { allowOnlyPhoneNumber, isEmptyObject } from '../../utils/commonFunc';
 import { booleanOptions, postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
+import DataTable from '../../components/common/DataTable/DataTable';
 
 const Customer = () => {
   const {
@@ -55,19 +55,27 @@ const Customer = () => {
 
   const isSearching = useIsSearching(searchValues);
 
-  const headings = [
+  const columns = [
     {
-      label: 'Group',
-      key: 'customerGroupName'
+      header: 'SL',
+      accessorKey: 'sl',
+      size: 50,
+      cell: ({ row }) => row.index + 1 + size * (page - 1),
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false
     },
-    { label: 'Customer Name', className: '', key: 'customerName' },
-    { label: 'Agency Code', className: 'text-center', key: 'agencyCode' },
-    { label: 'Mobile', className: '', key: 'mobileNumber' },
+    { header: 'Group', accessorKey: 'customerGroupName' },
+    { header: 'Supplier Name', accessorKey: 'customerName' },
+    { header: 'Agency Code', accessorKey: 'agencyCode' },
+    { header: 'Mobile', accessorKey: 'mobileNumber' },
     {
-      label: 'Status',
-      className: 'text-center',
-      key: 'status',
-      render: (value) => <BooleanStatusFieldRender value={value} />
+      header: 'Status',
+      accessorKey: 'status',
+      cell: ({ getValue }) => <BooleanStatusFieldRender value={getValue()} />,
+      meta: {
+        align: 'center'
+      }
     }
   ];
 
@@ -80,7 +88,7 @@ const Customer = () => {
   };
 
   // Get all customer list
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.GET_LIST_CUSTOMER +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
@@ -90,12 +98,15 @@ const Customer = () => {
   const { data: SPGLdata } = useGET(
     `${API.SP_CODE_DD}`,
     {
-      reconGLFor:2
+      reconGLFor: 2
     },
     isAdd || searchLayout ? true : false
   );
 
-  const SPGLdataList = SPGLdata?.data.map(item=> ({label: item.name, value: item.id}));
+  const SPGLdataList = SPGLdata?.data.map((item) => ({
+    label: item.name,
+    value: item.id
+  }));
 
   const handleView = (data) => {
     // console.log(data);
@@ -174,16 +185,6 @@ const Customer = () => {
     reset();
   };
 
-  const initialIndicatorIds = SPGLdataList?.reduce((acc, item, index) => {
-    if (item?.value) {
-      acc[`true-${index}`] = { id: item?.id, value: item?.value };
-      return acc;
-    }
-
-    acc[`false-${index}`] = { id: item?.id, value: item?.value };
-    return acc;
-  }, {});
-
   const initialValues = {
     accName: '',
     accountManager: '',
@@ -230,7 +231,10 @@ const Customer = () => {
           address: editableItem?.address ?? '',
           emailAddress: editableItem?.emailAddress || '',
           mobileNumber: editableItem?.mobileNumber || '',
-          reconGlIds: editableItem.customerMaps.map(i=> ({label: i.reconGlName, value: i.reconGlId})),
+          reconGlIds: editableItem.customerMaps.map((i) => ({
+            label: i.reconGlName,
+            value: i.reconGlId
+          })),
 
           chartOfParentAccountId: editableItem?.reconGlId || '',
           accName: editableItem?.reconGlName || '',
@@ -266,7 +270,7 @@ const Customer = () => {
 
   const onSubmit = (data) => {
     const formData = {
-      reconGlIds: data?.reconGlIds.map(i=> i.value),
+      reconGlIds: data?.reconGlIds.map((i) => i.value),
       customerName: data?.customerName ?? '',
       reconGlId:
         parseInt(data?.chartOfParentAccountId) > 0
@@ -363,25 +367,28 @@ const Customer = () => {
 
   const actionIcons = [
     {
-      icon: <FaEye color="white" size={16} />, // View icon
+      icon: <FaEye color="white" size={16} />,
       handler: handleView,
       bgColor: 'btn-primary',
       tooltip: 'View',
-      componentCode: AccountingComponentCode.View
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
     },
     {
-      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
-      componentCode: AccountingComponentCode.Update
+      componentCode: AccountingComponentCode.Update,
+      isShow: () => true
     },
     {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
+      icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
-      componentCode: AccountingComponentCode.Delete
+      componentCode: AccountingComponentCode.Delete,
+      isShow: () => true
     }
   ];
 
@@ -689,7 +696,7 @@ const Customer = () => {
                                         'searchableMultiselectDropdown' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
-                                        options: field?.options,
+                                        options: field?.options
                                       })}
                                       {...(field?.type === 'dropdown' && {
                                         dataLabel: field?.dataLabel,
@@ -829,7 +836,8 @@ const Customer = () => {
                           )
                           ?.map((field, ind) => (
                             <Fragment key={ind}>
-                              {field?.type === 'searchableMultiselectDropdown'? (
+                              {field?.type ===
+                              'searchableMultiselectDropdown' ? (
                                 <table
                                   className="table table-responsive table-hover"
                                   style={{ marginBottom: '-2px' }}>
@@ -905,16 +913,18 @@ const Customer = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
-                <CommonTable
-                  headings={headings}
-                  data={data?.data}
-                  isLoading={isLoading}
-                  actionIcons={actionIcons}
+                <DataTable
+                  columns={columns}
+                  data={data?.data?.data ?? []}
                   page={page}
-                  setPage={setPage}
                   size={size}
+                  setPage={setPage}
                   setSize={setSize}
-                  refetch={refetch}
+                  isLoading={isLoading}
+                  totalPages={data?.data?.totalPages}
+                  totalRecords={data?.data?.totalRecords}
+                  actionIcons={actionIcons}
+                  isHeaderSticky={true}
                 />
               ) : (
                 <UnauthorizedError />
@@ -928,3 +938,4 @@ const Customer = () => {
 };
 
 export default Customer;
+

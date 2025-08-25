@@ -68,13 +68,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
   const queryParams = params;
 
-  const {
-    data,
-    isLoading: ledgerDataLoading
-    // isError,
-    // error,
-    // refetch
-  } = useGET(
+  const { data, isLoading: ledgerDataLoading } = useGET(
     API.GetLedgerReportSummary,
     queryParams,
     Boolean(Object.values(queryParams).length)
@@ -84,20 +78,6 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     data?.data?.length > 0
       ? [
           ...[
-            // {
-            //   transNo: '',
-            //   transactionDate: '',
-            //   valueDate: '',
-            //   accountNo: '',
-            //   accName: 'Forwarded Balance',
-            //   branchCode: '',
-            //   branchName: '',
-            //   previousAmount: '',
-            //   transactionAmount: '',
-            //   runningBalance: data?.data[0]?.previousAmount
-            //   // ? Math.abs(data?.data[0]?.previousAmount)
-            //   // : 0
-            // }
             {
               previousAmount: '',
               year: '',
@@ -133,17 +113,15 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     {
       header: 'Dr Amount',
       accessorKey: 'totalDrAmount',
-      cell: ({ getValue }) =>
-        parseInt(getValue()) > 0 ? amountFormatter(parseInt(getValue())) : 0,
+      cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
       meta: {
         align: 'right'
       }
     },
     {
-      header: 'Dr Amount',
+      header: 'Cr Amount',
       accessorKey: 'totalCrAmount',
-      cell: ({ getValue }) =>
-        parseInt(getValue()) > 0 ? amountFormatter(parseInt(getValue())) : 0,
+      cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
       meta: {
         align: 'right'
       }
@@ -154,7 +132,6 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       id: 'curBal',
       cell: ({ row }) => {
         const balance = getCurrentBalance(row?.original);
-
         const { amount, transactionType } = formatTransaction(
           queryParams?.['accTypeId'],
           balance
@@ -169,7 +146,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       header: 'Cumulative Balance',
       accessorKey: 'runningBalance',
       id: 'cumulativeBal',
-      render: ({ getValue }) => {
+      cell: ({ getValue }) => {
         const { amount, transactionType } = formatTransaction(
           queryParams?.['accTypeId'],
           getValue()
@@ -195,18 +172,11 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       );
 
       return {
-        // 'TXN Date': dateFormatter(obj?.transactionDate),
-        // 'Clearing Date': dateFormatter(obj?.valueDate),
-        // 'TXN No.': obj?.transNo,
-        // 'Account No.': obj?.accountNo,
         'Document Date': obj?.monthName,
         'Dr. Amount': amountFormatter(Math.abs(obj?.totalDrAmount)),
         'Cr. Amount': amountFormatter(Math.abs(obj?.totalCrAmount)),
         'Current Balance': `${currentAmount} ${currentType}`,
-        // '': currentType,
         'Cumulative Balance': `${amount} ${transactionType}`
-        // Balance: amount,
-        // '': transactionType
       };
     };
 
@@ -231,38 +201,6 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
   };
 
   const tableColumns = [
-    // {
-    //   text: 'TNX Date',
-    //   bold: true,
-    //   alignment: 'center',
-    //   color: '#fff',
-    //   fillColor: '#9568ff',
-    //   border: [false, false, false, false]
-    // },
-    // {
-    //   text: 'Clearing Date',
-    //   bold: true,
-    //   alignment: 'center',
-    //   color: '#fff',
-    //   fillColor: '#9568ff',
-    //   border: [false, false, false, false]
-    // },
-    // {
-    //   text: 'TNX No',
-    //   bold: true,
-    //   alignment: 'center',
-    //   color: '#fff',
-    //   fillColor: '#9568ff',
-    //   border: [false, false, false, false]
-    // },
-    // {
-    //   text: 'Account No',
-    //   bold: true,
-    //   alignment: 'center',
-    //   color: '#fff',
-    //   fillColor: '#9568ff',
-    //   border: [false, false, false, false]
-    // },
     {
       text: 'Document Date',
       bold: true,

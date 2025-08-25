@@ -51,7 +51,7 @@ const SupplierReconGLconfig = () => {
   const headings = [
     { label: 'Supplier Name', className: '', key: 'supplierName' },
     { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
-    { label: 'Recon GL Name', className: '', key: 'reconGlName' },
+    { label: 'Recon GL Name', className: '', key: 'reconGlName' }
   ];
 
   const handleAddBtn = () => {
@@ -77,8 +77,8 @@ const SupplierReconGLconfig = () => {
   };
 
   const initialValues = {
-    reconGlId: '',
-  }
+    reconGlId: ''
+  };
 
   const {
     handleSubmit,
@@ -88,7 +88,7 @@ const SupplierReconGLconfig = () => {
     setValue,
     formState: { errors, isDirty }
   } = useForm({
-    defaultValues: initialValues,
+    defaultValues: initialValues
   });
 
   const onSuccess = (message) => {
@@ -128,7 +128,6 @@ const SupplierReconGLconfig = () => {
   };
 
   const onSubmit = (data) => {
-
     if (selected?.length === 0) {
       notifyWarning('Empty Selection');
       return;
@@ -177,7 +176,7 @@ const SupplierReconGLconfig = () => {
   const { data: SPGLdata } = useGET(
     `${API.SP_CODE_DD}`,
     {
-      reconGLFor:1
+      reconGLFor: 1
     },
     isAdd || searchLayout ? true : false
   );
@@ -287,8 +286,8 @@ const SupplierReconGLconfig = () => {
           label: 'Recon GL',
           name: 'reconGlId',
           type: 'searchableDropdown',
-          options: SPGLdataList,
-        },
+          options: SPGLdataList
+        }
       ]
     }
     // {
@@ -331,7 +330,7 @@ const SupplierReconGLconfig = () => {
       name: 'reconGlName',
       type: 'text',
       disabled: true
-    },
+    }
   ];
 
   const handleSelection = (data) => {
@@ -364,7 +363,7 @@ const SupplierReconGLconfig = () => {
             {/*...................... Modal Form ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (
               <>
-                <CommonModal show={true} size={'xl'}>
+                <CommonModal show={true}>
                   <div className="form-validation">
                     <form
                       className="form-valide"
@@ -417,7 +416,8 @@ const SupplierReconGLconfig = () => {
                                         options: field?.options,
                                         onChangeCallback: handleRadioChange
                                       })}
-                                      {...(field?.type === 'searchableDropdown' && {
+                                      {...(field?.type ===
+                                        'searchableDropdown' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
                                         options: field?.options,
@@ -582,3 +582,4 @@ const SupplierReconGLconfig = () => {
 };
 
 export default SupplierReconGLconfig;
+
