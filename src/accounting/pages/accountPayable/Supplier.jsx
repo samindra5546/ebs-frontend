@@ -20,7 +20,6 @@ import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
-import CommonTable from '../../components/common/CommonTable';
 import SearchModal from '../../components/common/SearchModal';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
@@ -34,6 +33,7 @@ import { allowOnlyPhoneNumber, isEmptyObject } from '../../utils/commonFunc';
 import { postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
+import DataTable from '../../components/common/DataTable/DataTable';
 
 const Supplier = () => {
   const {
@@ -59,16 +59,28 @@ const Supplier = () => {
 
   const isSearching = useIsSearching(searchValues);
 
-  const headings = [
-    { label: 'Group', className: '', key: 'groupName' },
-    { label: 'Supplier Name', className: '', key: 'name' },
-    { label: 'Supplier Code', className: '', key: 'supplierCode' },
-    { label: 'Mobile', className: '', key: 'mobileNumber' },
-    { label: 'Cheque Name', className: '', key: 'chequeName' },
+  const columns = [
     {
-      label: 'Status',
-      key: 'status',
-      render: (val) => <BooleanStatusFieldRender value={val} />
+      header: 'SL',
+      accessorKey: 'sl',
+      size: 50,
+      cell: ({ row }) => row.index + 1 + size * (page - 1),
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false
+    },
+    { header: 'Group', accessorKey: 'groupName' },
+    { header: 'Supplier Name', accessorKey: 'name' },
+    { header: 'Supplier Code', accessorKey: 'supplierCode' },
+    { header: 'Mobile', accessorKey: 'mobileNumber' },
+    { header: 'Cheque Name', accessorKey: 'chequeName' },
+    {
+      header: 'Status',
+      accessorKey: 'status',
+      cell: ({ getValue }) => <BooleanStatusFieldRender value={getValue()} />,
+      meta: {
+        align: 'center'
+      }
     }
   ];
 
@@ -98,12 +110,15 @@ const Supplier = () => {
     {
       //spglTypeId: postingKeyTypes?.Vendor,
       //withRegular: isAdd || searchLayout ? true : false
-      reconGLFor:1
+      reconGLFor: 1
     },
     isAdd || searchLayout ? true : false
   );
 
-  const SPGLdataList = SPGLdata?.data.map(item=> ({label: item.name, value: item.id}));
+  const SPGLdataList = SPGLdata?.data.map((item) => ({
+    label: item.name,
+    value: item.id
+  }));
 
   const initialValues = {
     groupId: '',
@@ -171,7 +186,10 @@ const Supplier = () => {
           bankAccountId: editableItem?.bankAccountId?.toString() ?? '',
           bankAccountName: editableItem?.bankAccountName ?? '',
 
-          reconGlIds: editableItem.supplierMaps.map(i=> ({label: i.reconGlName, value: i.reconGlId})),
+          reconGlIds: editableItem.supplierMaps.map((i) => ({
+            label: i.reconGlName,
+            value: i.reconGlId
+          })),
 
           withHoldingTaxType:
             editableItem?.withHoldingTaxType?.toString() ?? '',
@@ -220,7 +238,7 @@ const Supplier = () => {
     }
 
     const formData = {
-      reconGlIds: data?.reconGlIds.map(i=> i.value),
+      reconGlIds: data?.reconGlIds.map((i) => i.value),
       name: data?.name ?? '',
       chequeName: data?.chequeName ?? '',
       groupId: parseInt(data?.groupId) > 0 ? parseInt(data?.groupId) : null,
@@ -509,31 +527,30 @@ const Supplier = () => {
     });
   }, [BranchDetails]);
 
-  // useEffect(() => {
-  //   setValue('bankAccountName', '');
-  // }, [watch('branchId')]);
-
   const actionIcons = [
     {
       icon: <FaEye color="white" size={16} />, // View icon
       handler: handleView,
       bgColor: 'btn-primary',
       tooltip: 'View',
-      componentCode: AccountingComponentCode.View
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
     },
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
-      componentCode: AccountingComponentCode.Update
+      componentCode: AccountingComponentCode.Update,
+      isShow: () => true
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
-      componentCode: AccountingComponentCode.Delete
+      componentCode: AccountingComponentCode.Delete,
+      isShow: () => true
     }
   ];
 
@@ -835,16 +852,18 @@ const Supplier = () => {
   const operatingSuppliers = 'Airline Suppliers';
   const otherSuppliers = 'Other Suppliers';
   const myTable = (
-    <CommonTable
-      headings={headings}
-      data={data?.data}
-      isLoading={isLoading}
-      actionIcons={actionIcons}
+    <DataTable
+      columns={columns}
+      data={data?.data?.data ?? []}
       page={page}
-      setPage={setPage}
       size={size}
+      setPage={setPage}
       setSize={setSize}
-      refetch={refetch}
+      isLoading={isLoading}
+      totalPages={data?.data?.totalPages}
+      totalRecords={data?.data?.totalRecords}
+      actionIcons={actionIcons}
+      isHeaderSticky={true}
     />
   );
 
@@ -969,7 +988,7 @@ const Supplier = () => {
                                           'searchableMultiselectDropdown' && {
                                           dataLabel: field?.dataLabel,
                                           dataValue: field?.dataValue,
-                                          options: field?.options,
+                                          options: field?.options
                                         })}
                                         {...(field?.type === 'dropdown' && {
                                           dataLabel: field?.dataLabel,
@@ -1108,7 +1127,8 @@ const Supplier = () => {
                           ?.filter((f) => f?.name !== 'isReverseEntry')
                           ?.map((field, filedIndex) => (
                             <Fragment key={filedIndex}>
-                              {field?.type === 'searchableMultiselectDropdown' ? (
+                              {field?.type ===
+                              'searchableMultiselectDropdown' ? (
                                 <table
                                   className="table table-responsive table-hover"
                                   style={{ marginBottom: '-2px' }}>
