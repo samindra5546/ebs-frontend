@@ -80,7 +80,7 @@ const DataTable = ({
 
   allColMinSize = 50,
   allColMaxSize = 400,
-  maxHeight = '600px', //***** required for sticky behavior *****
+  maxHeight = 600, //***** required for sticky behavior *****
   isHeaderSticky = false,
   isFooterSticky = false,
   isActionSticky = true,
@@ -503,17 +503,54 @@ const DataTable = ({
     return () => clearTimeout(timeout);
   }, [highlightValue, table.getRowModel().rows.length]);
 
+  //***** Table dynamic height for sticky behavior *****
+  const containerRef = useRef(null);
+  const [dynamicHeight, setDynamicHeight] = useState(maxHeight);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    const rowEl = containerRef.current.querySelector('tbody tr');
+    const rowHeight = rowEl?.offsetHeight || 40;
+
+    const headerEl = containerRef.current.querySelector('thead');
+    const headerHeight = headerEl?.offsetHeight || 50;
+
+    const footerEl = containerRef.current.querySelector('tfoot');
+    const footerHeight = footerEl?.offsetHeight || 0;
+
+    const calculatedHeight =
+      headerHeight + footerHeight + (dataList?.length || 0) * rowHeight + 60;
+
+    let newHeight = calculatedHeight;
+
+    if (size && size > 1 && dataList?.length >= parseInt(size, 10)) {
+      // case: full page → cap at maxHeight
+      newHeight = Math.min(maxHeight, calculatedHeight);
+    } else if (!size || size <= 1) {
+      // case: no pagination / default size = 1 → cap at maxHeight
+      newHeight = Math.min(maxHeight, calculatedHeight);
+    } else {
+      // case: fewer rows than page size → cap at maxHeight
+      newHeight = Math.min(maxHeight, calculatedHeight);
+    }
+
+    setDynamicHeight(newHeight);
+  }, [dataList, size, maxHeight]);
+  //***** Table dynamic height for sticky behavior *****
+
   return (
     <div
-      // id="table-container"
-      style={
-        {
-          // border: '1px solid red'
-          // overflow: 'auto',
-          // // height: maxHeight
-          // ...(dataList?.length > 0 ? { height: maxHeight } : {})
-        }
-      }>
+    // id="table-container"
+    // style={
+    //   {
+    //     border: '1px solid red',
+    //     overflow: 'auto',
+    //     // height: maxHeight
+    //     ...(dataList?.length > 0 ? { height: maxHeight } : {})
+    //   }
+    // }
+    >
       {dataList?.length > 0 && (
         <div
           className="d-flex mb-3 justify-content-between"
@@ -606,11 +643,14 @@ const DataTable = ({
         </div>
       )}
 
-      <div
+      {/* --- uncomment if you do not want dynamic height --- <div
         style={{
           overflow: 'auto',
           ...(dataList?.length > 0 ? { height: maxHeight } : {})
-        }}>
+        }}> */}
+      <div
+        ref={containerRef}
+        style={{ overflow: 'auto', height: dynamicHeight }}>
         <BTable
           // ref={tableRef}
           // striped
