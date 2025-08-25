@@ -187,157 +187,95 @@ const InvoiceRegistryTable = ({
     setClickedRowIndex(index);
   };
 
-  const paymentDetailsHistoryLength =
-    allInvoices?.map(
-      (invoiceData) => invoiceData?.paymentDetailsHistory?.length
-    ) || 0;
-
   return (
     <>
-      {allInvoicesLoading ? (
-        <Table responsive primary-table-bordered table-bordered>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary text-center">
+          <tr className="text-white bg-primary">
+            <th>
+              Generated <br /> On
+            </th>
+            <th>
+              Generated <br /> by
+            </th>
+            <th>
+              Invoice <br /> Number
+            </th>
+            <th>
+              Cost <br /> Component
+            </th>
+            <th>Remarks</th>
+            <th>
+              Invoice <br /> Amount
+            </th>
+            <th>
+              Payment <br /> Status
+            </th>
+            {/* list of data */}
+            <th>
+              Paid <br /> on
+            </th>
+            <th>Trx ID</th>
+            <th>
+              Payment <br /> Method
+            </th>
+            <th>
+              Payment <br /> Amount
+            </th>
+            <th>
+              Gateway <br /> Channel
+            </th>
+            <th>
+              Issuing <br /> Bank
+            </th>
+            <th>
+              BIN <br /> Number
+            </th>
+            <th>
+              CARD /<br /> MFS Number
+            </th>
+            <th>Attachment</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        {allInvoicesLoading ? (
           <TableLoaderSkeleton rowCount={5} />
-        </Table>
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary text-center">
-            <tr className="text-white bg-primary">
-              <th>
-                Generated <br /> On
-              </th>
-              <th>
-                Generated <br /> by
-              </th>
-              <th>
-                Invoice <br /> Number
-              </th>
-              <th>
-                Cost <br /> Component
-              </th>
-              <th>Remarks</th>
-              <th>
-                Invoice <br /> Amount
-              </th>
-              <th>
-                Payment <br /> Status
-              </th>
-              {/* list of data */}
-              <th>
-                Paid <br /> on
-              </th>
-              <th>Trx ID</th>
-              <th>
-                Payment <br /> Method
-              </th>
-              <th>
-                Payment <br /> Amount
-              </th>
-              <th>
-                Gateway <br /> Channel
-              </th>
-              <th>
-                Issuing <br /> Bank
-              </th>
-              <th>
-                BIN <br /> Number
-              </th>
-              <th>
-                CARD /<br /> MFS Number
-              </th>
-              <th>Attachment</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-
-          {allInvoices?.length > 0 ? (
+        ) : (
+          <>
+            {allInvoices?.length === 0 && <TableEmptyMessage />}
             <tbody>
-              {allInvoices?.map((invoiceData, index) => (
-                <Fragment key={index + 1}>
-                  <tr
-                    onClick={() => handleTableRowClick(index)}
-                    className={`${clickedRowIndex === index ? 'selected-row' : ''} `}>
-                    <td rowSpan={paymentDetailsHistoryLength[index] + 1}>
-                      {invoiceData?.generatedOn &&
-                        `${dateFormatter(invoiceData?.generatedOn)} - 
-                  ${timeFormatter(invoiceData?.generatedOn)}`}
-                    </td>
-                    <td rowSpan={paymentDetailsHistoryLength[index] + 1}>
-                      {invoiceData?.generatedBy || ''}
-                    </td>
-                    <td rowSpan={paymentDetailsHistoryLength[index] + 1}>
-                      {invoiceData?.invoiceNumber || ''}
-                    </td>
-                    <td rowSpan={paymentDetailsHistoryLength[index] + 1}>
-                      {invoiceData?.costComponent || ''}
-                    </td>
-                    <td rowSpan={paymentDetailsHistoryLength[index] + 1}>
-                      {invoiceData?.remarks || ''}
-                    </td>
-                    <td rowSpan={paymentDetailsHistoryLength[index] + 1}>
-                      {invoiceData?.amount?.toLocaleString('en-IN') || 0}
-                    </td>
-                    <td rowSpan={paymentDetailsHistoryLength[index] + 1}>
-                      {invoiceData?.paymentStatus || ''}
-                    </td>
+              {allInvoices?.map((invoiceData, i) => {
+                const paymentDetails = invoiceData?.paymentDetailsHistory || [];
+                const rowSpan =
+                  paymentDetails.length > 0 ? paymentDetails.length : 1;
 
-                    {invoiceData?.paymentDetailsHistory?.length === 0 && (
-                      <>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                      </>
-                    )}
-                  </tr>
+                return (
+                  <Fragment key={i}>
+                    {/* First row (always shown, spans over payment rows) */}
+                    <tr
+                      onClick={() => handleTableRowClick(i)}
+                      className={`${clickedRowIndex === i ? 'selected-row' : ''}`}>
+                      <td rowSpan={rowSpan}>
+                        {invoiceData?.generatedOn &&
+                          `${dateFormatter(invoiceData?.generatedOn)} - ${timeFormatter(
+                            invoiceData?.generatedOn
+                          )}`}
+                      </td>
+                      <td rowSpan={rowSpan}>{invoiceData?.generatedBy}</td>
+                      <td rowSpan={rowSpan}>{invoiceData?.invoiceNumber}</td>
+                      <td rowSpan={rowSpan}>{invoiceData?.costComponent}</td>
+                      <td rowSpan={rowSpan}>{invoiceData?.remarks || 'N/A'}</td>
+                      <td rowSpan={rowSpan}>{invoiceData?.amount}</td>
+                      <td rowSpan={rowSpan}>{invoiceData?.paymentStatus}</td>
 
-                  {/* nested list */}
-                  {invoiceData?.paymentDetailsHistory?.length > 0 && invoiceData?.paymentDetailsHistory?.map(
-                    (paymentDetails, paymentDetailsHistoryIndex) => (
-                      <tr
-                        key={paymentDetailsHistoryIndex + 1}
-                        onClick={() => handleTableRowClick(index)}
-                        className={`${clickedRowIndex === index ? 'selected-row' : ''} `}>
-                        <td>
-                          {paymentDetails?.paidOn &&
-                            `${dateFormatter(paymentDetails?.paidOn || '')} - ${timeFormatter(paymentDetails?.paidOn || '')}`}
-                        </td>
-                        <td>{paymentDetails?.trxId || ''}</td>
-                        <td>{paymentDetails?.paymentMethod || ''}</td>
-                        <td>
-                          {paymentDetails?.paymentAmount?.toLocaleString(
-                            'en-IN'
-                          ) || 0}
-                        </td>
-                        <td>{paymentDetails?.paymentGatewayName || ''}</td>
-                        <td>{paymentDetails?.issuingBankName || ''}</td>
-                        <td>{paymentDetails?.bankBinNumber || ''}</td>
-                        <td>{paymentDetails?.cardNumber || ''}</td>
-                        <td>
-                          {paymentDetails?.attachmentPath ? (
-                            <button
-                              title="Click to see Attachment"
-                              className="d-flex gap-2 align-items-center bg-transparent"
-                              onClick={() => {
-                                setAttachmentModalShow(true);
-                                setAttachmentUrl(
-                                  paymentDetails?.attachmentPath
-                                );
-                              }}>
-                              <u>Click to Show</u>
-                            </button>
-                          ) : (
-                            <span>N/A</span>
-                          )}
-                        </td>
-
-                        {paymentDetailsHistoryIndex === 0 && (
-                          <td rowSpan={paymentDetailsHistoryLength[index]}>
+                      {/* If no payments, show N/A row */}
+                      {paymentDetails.length === 0 ? (
+                        <>
+                          <td colSpan={9} className="text-center">
+                            No Payment Data
+                          </td>
+                          <td rowSpan={rowSpan}>
+                            {' '}
                             <div className="d-flex gap-1 justify-content-center">
                               <PermissionWrapper
                                 componentCode={FlightComponentCode.ViewInvoice}>
@@ -469,18 +407,209 @@ const InvoiceRegistryTable = ({
                               )}
                             </div>
                           </td>
-                        )}
+                        </>
+                      ) : (
+                        <>
+                          <td>{dateFormatter(paymentDetails[0]?.paidOn)}</td>
+                          <td>{paymentDetails[0]?.trxId}</td>
+                          <td>{paymentDetails[0]?.paymentMethod}</td>
+                          <td>{paymentDetails[0]?.paymentAmount}</td>
+                          <td>{paymentDetails[0]?.paymentGatewayName}</td>
+                          <td>{paymentDetails[0]?.issuingBankName || 'N/A'}</td>
+                          <td>{paymentDetails[0]?.bankBinNumber || 'N/A'}</td>
+                          <td>{paymentDetails[0]?.cardNumber || 'N/A'}</td>
+                          <td>
+                            {paymentDetails[0]?.attachmentPath ? (
+                              <button
+                                title="Click to see Attachment"
+                                className="d-flex gap-2 align-items-center bg-transparent"
+                                onClick={() => {
+                                  setAttachmentModalShow(true);
+                                  setAttachmentUrl(
+                                    paymentDetails[0]?.attachmentPath
+                                  );
+                                }}>
+                                <u>Click to Show</u>
+                              </button>
+                            ) : (
+                              <span>N/A</span>
+                            )}
+                          </td>
+                          <td rowSpan={rowSpan}>
+                            {' '}
+                            <div className="d-flex gap-1 justify-content-center">
+                              <PermissionWrapper
+                                componentCode={FlightComponentCode.ViewInvoice}>
+                                <button
+                                  className="btn p-0"
+                                  title="View Invoice"
+                                  disabled={
+                                    !(
+                                      invoiceData?.invoiceTypeId === 2 ||
+                                      invoiceData?.invoiceTypeId === 3 ||
+                                      invoiceData?.invoiceTypeId === 5
+                                    )
+                                  }
+                                  onClick={() => {
+                                    setInvoiceForPreviewId(invoiceData?.id);
+                                    setInvoiceTypeId(
+                                      invoiceData?.invoiceTypeId
+                                    );
+                                  }}>
+                                  <AiFillEye className="cusotom-icon" />
+                                </button>
+                              </PermissionWrapper>
+                              {!!actionEnabled && (
+                                <PermissionWrapper
+                                  componentCode={getInvoiceEditComponentCode(
+                                    invoiceData?.invoiceTypeId
+                                  )}>
+                                  {invoiceData?.hasInvoiceEditable ? (
+                                    <Link
+                                      to={`/${pathname?.substring(1)}/update-invoice/${invoiceData?.id}?type=${invoiceData?.invoiceTypeId}`}>
+                                      <button
+                                        className="btn p-0"
+                                        title="Edit Invoice"
+                                        disabled={
+                                          !invoiceData?.hasInvoiceEditable
+                                        }>
+                                        <AiFillEdit className="cusotom-icon" />
+                                      </button>
+                                    </Link>
+                                  ) : (
+                                    <button
+                                      className="btn p-0"
+                                      title="Edit Invoice"
+                                      disabled>
+                                      <AiFillEdit className="cusotom-icon" />
+                                    </button>
+                                  )}
+                                </PermissionWrapper>
+                              )}
+
+                              <PermissionWrapper
+                                componentCode={getInvoicePrintComponentCode(
+                                  invoiceData?.invoiceTypeId
+                                )}>
+                                <button
+                                  className="btn p-0"
+                                  title="Print Invoice"
+                                  onClick={() => {
+                                    setPreviewType('invoice');
+                                    setInvoiceId(invoiceData?.id);
+                                    setInvoiceTypeId(
+                                      invoiceData?.invoiceTypeId
+                                    );
+                                    setInvoiceBookingId(invoiceData?.bookingId);
+                                  }}>
+                                  <AiFillPrinter className="cusotom-icon" />
+                                </button>
+                              </PermissionWrapper>
+
+                              <PermissionWrapper
+                                componentCode={getInvoiceMailComponentCode(
+                                  invoiceData?.invoiceTypeId
+                                )}>
+                                <button
+                                  className="btn p-0"
+                                  title="Mail Invoice"
+                                  onClick={() => {
+                                    setPreviewType('mail');
+                                    setInvoiceTypeId(
+                                      invoiceData?.invoiceTypeId
+                                    );
+                                    setInvoiceId(invoiceData?.id);
+                                  }}>
+                                  <AiFillMail className="cusotom-icon" />
+                                </button>
+                              </PermissionWrapper>
+
+                              {actionEnabled && (
+                                <PermissionWrapper
+                                  componentCode={
+                                    FlightComponentCode.DeleteInvoice
+                                  }>
+                                  <button
+                                    className="btn p-0"
+                                    title="Delete Invoice"
+                                    disabled={
+                                      invoiceData?.paymentStatus === 'Paid' ||
+                                      invoiceData?.invoiceTypeId === 1
+                                    }
+                                    onClick={() => {
+                                      handleDelete(invoiceData?.id);
+                                    }}>
+                                    <BiSolidTrashAlt className="cusotom-icon" />
+                                  </button>
+                                </PermissionWrapper>
+                              )}
+
+                              {actionEnabledForPaymentStatus && (
+                                <PermissionWrapper
+                                  componentCode={
+                                    FlightComponentCode?.RevalidateInvoicePaymentStatus
+                                  }>
+                                  <button
+                                    className="btn p-0"
+                                    title="Revalidate Payment Status"
+                                    disabled={
+                                      invoiceData?.paymentStatus === 'Paid' &&
+                                      (invoiceData?.invoiceTypeId === 1 ||
+                                        invoiceData?.invoiceTypeId === 2)
+                                    }
+                                    onClick={() =>
+                                      handleRevalidateInvoicePaymentStatus(
+                                        invoiceData?.id
+                                      )
+                                    }>
+                                    <FaMoneyBillAlt className="cusotom-icon" />
+                                  </button>
+                                </PermissionWrapper>
+                              )}
+                            </div>
+                          </td>
+                        </>
+                      )}
+                    </tr>
+
+                    {/* Remaining payment rows (if > 1) */}
+                    {paymentDetails.slice(1).map((payment, idx) => (
+                      <tr
+                        key={idx}
+                        onClick={() => handleTableRowClick(i)}
+                        className={`${clickedRowIndex === i ? 'selected-row' : ''}`}>
+                        <td>{dateFormatter(payment?.paidOn)}</td>
+                        <td>{payment?.trxId}</td>
+                        <td>{payment?.paymentMethod}</td>
+                        <td>{payment?.paymentAmount}</td>
+                        <td>{payment?.paymentGatewayName}</td>
+                        <td>{payment?.issuingBankName || 'N/A'}</td>
+                        <td>{payment?.bankBinNumber || 'N/A'}</td>
+                        <td>{payment?.cardNumber || 'N/A'}</td>
+                        <td>
+                          {payment?.attachmentPath ? (
+                            <button
+                              title="Click to see Attachment"
+                              className="d-flex gap-2 align-items-center bg-transparent"
+                              onClick={() => {
+                                setAttachmentModalShow(true);
+                                setAttachmentUrl(payment?.attachmentPath);
+                              }}>
+                              <u>Click to Show</u>
+                            </button>
+                          ) : (
+                            <span>N/A</span>
+                          )}
+                        </td>
                       </tr>
-                    )
-                  )}
-                </Fragment>
-              ))}
+                    ))}
+                  </Fragment>
+                );
+              })}
             </tbody>
-          ) : (
-            <TableEmptyMessage />
-          )}
-        </Table>
-      )}
+          </>
+        )}
+      </Table>
 
       <AttachmentModal
         modalShow={attachmentModalShow}
