@@ -56,6 +56,22 @@ export function CustomOverlay({ body = '', maxLength = 50 }) {
 
 export function Filter({ column }) {
   const columnFilterValue = column.getFilterValue();
+  const meta = column.columnDef.meta || {};
+
+  if (meta.filterType === 'select') {
+    return (
+      <select
+        style={{ height: '35px', color: 'black', borderRadius: '7px' }}
+        value={columnFilterValue ?? ''}
+        onChange={(e) => column.setFilterValue(e.target.value || '')}>
+        {meta.filterOptions?.map((opt) => (
+          <option key={String(opt.value)} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
+    );
+  }
 
   return (
     <DebouncedInput
