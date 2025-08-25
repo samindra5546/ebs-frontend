@@ -15,7 +15,6 @@ import {
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import SupplierValidationSchema from '../../components/centralconfiguration/validation/supplierValidationSchema';
-import { BooleanStatusFieldRender } from '../../components/common/CheapComponents';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
@@ -77,10 +76,21 @@ const Supplier = () => {
     {
       header: 'Status',
       accessorKey: 'status',
-      cell: ({ getValue }) => <BooleanStatusFieldRender value={getValue()} />,
+      cell: ({ getValue }) => {
+        const value = getValue();
+        return value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>;
+      },
       meta: {
-        align: 'center'
-      }
+        align: 'center',
+        filterType: 'select',
+        filterOptions: [
+          { value: '', label: '-- Select --' },
+          { value: true, label: 'Active' },
+          { value: false, label: 'Inactive' }
+        ]
+      },
+      filterFn: 'selectorFilter',
+      enableGlobalFilter: false
     }
   ];
 

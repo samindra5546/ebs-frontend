@@ -46,7 +46,7 @@ import './DataTable.css';
  * 6. column sticky for action button support --> done
  * 7. multi row selection --> not now
  * 8. drill down return reference with row high-light --> done
- * 9. support of date search and selector for status in column search --> done (pending boolean status)
+ * 9. support of date search and selector for status in column search --> done
  * 10. Hover Effect in tooltip on a particular cell value --> done
  * 11. Table global search across all columns --> done
  * 12. Handle table header and header group --> done
@@ -225,6 +225,11 @@ const DataTable = ({
     return formatted.includes(filterValue?.trim()?.toLowerCase());
   };
 
+  const selectorFilterFn = (row, columnId, filterValue) => {
+    if (filterValue === '') return true;
+    return String(row.getValue(columnId)) === String(filterValue);
+  };
+
   const table = useReactTable({
     data: dataList,
     columns: columnsList,
@@ -257,7 +262,8 @@ const DataTable = ({
     // filterFns: 'includesString',
     filterFns: {
       customFilter: treeIncludesString,
-      dateFilter: dateFilterFn
+      dateFilter: dateFilterFn,
+      selectorFilter: selectorFilterFn
     },
     enableGlobalFilter: !isColFilter,
     enableColumnFilters: isColFilter,
