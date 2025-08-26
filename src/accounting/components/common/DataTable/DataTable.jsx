@@ -520,7 +520,7 @@ const DataTable = ({
     const footerHeight = footerEl?.offsetHeight || 0;
 
     const calculatedHeight =
-      headerHeight + footerHeight + (dataList?.length || 0) * rowHeight + 60;
+      headerHeight + footerHeight + (dataList?.length || 0) * rowHeight + 100;
 
     let newHeight = calculatedHeight;
 
