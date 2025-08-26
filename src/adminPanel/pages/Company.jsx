@@ -90,6 +90,11 @@ const Company = () => {
         .trim()
         .required('Company name is required')
         .max(200, 'Company name should be less than 200 characters'),
+      registrationNumber: yup
+        .string()
+        .trim()
+        .notRequired()
+        .max(200, 'Registration Number should be less than 200 characters'),
       email: validateEmail()
         .required('Email is required')
         .max(100, 'Email should be less than 100 characters'),
@@ -164,6 +169,9 @@ const Company = () => {
       }
     },
     {
+      name: 'registrationNumber'
+    },
+    {
       name: 'phone',
       required: true,
       inputProps: {
@@ -173,6 +181,9 @@ const Company = () => {
     {
       name: 'email',
       required: true
+    },
+    {
+      name: 'websiteAddress'
     },
     {
       name: 'addressFirstLine',
@@ -200,9 +211,6 @@ const Company = () => {
         height: CompanyImageWidthHeight,
         aspectRatio: CompanyImageWidth / CompanyImageWidthHeight
       }
-    },
-    {
-      name: 'websiteAddress'
     }
   ];
 
@@ -287,6 +295,9 @@ const Company = () => {
     {
       field: 'name',
       headerName: 'Company Name'
+    },
+    {
+      field: 'registrationNumber'
     },
     {
       field: 'phone'
