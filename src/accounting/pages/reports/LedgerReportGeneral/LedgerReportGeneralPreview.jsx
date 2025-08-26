@@ -205,7 +205,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       header: 'Document Date',
       accessorKey: 'valueDate',
       size: 100,
-      cell: ({ getValue }) => `${dateFormatter(getValue())}`,
+      cell: ({ getValue }) => `${dateFormatter(getValue()) || ''}`,
       filterFn: 'dateFilter'
     },
     {
