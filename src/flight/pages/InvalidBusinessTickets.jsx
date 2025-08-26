@@ -229,7 +229,7 @@ const InvalidBusinessTickets = () => {
       field: 'bookingRemarks'
     },
     {
-      field: 'lastTicketingTime',
+      field: 'ticketingTimeLimit',
       renderCell: ({ value }) => {
         return value ? prettyDateTime(value, true) : null;
       }
