@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState, useMemo } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
@@ -6,13 +6,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
-// import TableDataLoader from '../../components/common/TableDataLoader';
-// import TableNoDataFound from '../../components/common/TableNoDataFound';
 import useGET from '../../hooks/use-get.hook';
 import { exportToExcel } from '../../utils/exportToExcel';
 import amountFormatter from '../../utils/other-text';
-
-import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
 import formatTransaction from './transactionHelper';
 import { FaList } from 'react-icons/fa';
 import formatDate from '../../utils/formatDate';
@@ -34,8 +30,6 @@ import { gl_summary_report_path } from '../../utilities/pathName';
 import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 import DataTable from '../../components/common/DataTable/DataTable';
 
-// const { REPORT_TITLE_TXT, FINANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
-
 const FinancialReportPreview = ({ params = {} }) => {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
@@ -49,19 +43,9 @@ const FinancialReportPreview = ({ params = {} }) => {
 
   console.log(locationState);
 
-  // const reportRef = useRef();
   const queryParams = params;
-  // for (const [key, value] of searchParams.entries()) {
-  //   queryParams[key] = value;
-  // }
 
-  const {
-    data,
-    isLoading: financialDataLoading
-    // isError,
-    // error,
-    // refetch
-  } = useGET(
+  const { data, isLoading: financialDataLoading } = useGET(
     queryParams?.reportType === 'BS'
       ? API.GetBalanceSheetReport
       : API.GetIncomeStatementReport,
@@ -88,17 +72,6 @@ const FinancialReportPreview = ({ params = {} }) => {
     queryParams?.previousFromDate,
     queryParams?.previousToDate
   );
-
-  // const currentYearDateRange = `${formatDateWithMonth(queryParams?.currentFromDate)} to ${formatDateWithMonth(queryParams?.currentToDate)}`;
-  // const previousYearDateRange = `${formatDateWithMonth(queryParams?.previousFromDate)} to ${formatDateWithMonth(queryParams?.previousToDate)}`;
-
-  // const transactionDate = formatDateWithMonth(
-  //   data?.data?.chartofAccountTree[0]?.transactionDate
-  // );
-
-  // const lastYearDate = formatDateWithMonth(
-  //   data?.data?.chartofAccountTree[0]?.lastYearDate
-  // );
 
   const renderRows = (items, level = 0) => {
     return (
@@ -167,20 +140,6 @@ const FinancialReportPreview = ({ params = {} }) => {
       })
     );
   };
-
-  // const filteredByParentGlList = useMemo(
-  //   () =>
-  //     data?.data?.chartofAccountTree?.filter(
-  //       (item) =>
-  //         item.isParent !== "C" &&
-  //         (!item.subTrees ||
-  //           item.subTrees.length === 0 ||
-  //           item.subTrees.every(
-  //             (subItem) => subItem.isParent !== "C",
-  //           )),
-  //     ),
-  //   [data?.data?.chartofAccountTree],
-  // );
 
   const filteredByParentGlList = useCallback((arr) => {
     return (
@@ -291,29 +250,6 @@ const FinancialReportPreview = ({ params = {} }) => {
 
   const dataArr = data?.data?.chartofAccountTree || [];
 
-  // const tableRows = dataArr
-  //   ?.filter((item) => item?.isParent.toUpperCase() !== 'C')
-  //   ?.map(
-  //     ({
-  //       accountName,
-  //       accountNo,
-  //       parentAccountBalance,
-  //       preParentAccountBalance
-  //     }) => ({
-  //       accountInfo: accountName ? `${accountName} (${accountNo})` : '',
-  //       pAmount:
-  //         parentAccountBalance > 0
-  //           ? amountFormatter(parentAccountBalance)
-  //           : `(${amountFormatter(Math.abs(parentAccountBalance))})`,
-  //       preAmount:
-  //         preParentAccountBalance > 0
-  //           ? amountFormatter(preParentAccountBalance)
-  //           : `(${amountFormatter(Math.abs(preParentAccountBalance))})`
-  //     })
-  //   );
-
-  // console.log(tableRows.map((item) => Object.values(item)));
-
   const pdfTableDataRows = (items, level) => {
     const dataRow = items?.map(
       ({
@@ -418,8 +354,6 @@ const FinancialReportPreview = ({ params = {} }) => {
       }
     ]);
   }
-
-  // console.log(tableBody);
 
   const docDef = createDocDef(
     {
@@ -613,11 +547,6 @@ const FinancialReportPreview = ({ params = {} }) => {
 
   return (
     <div>
-      {/* <PageTitle
-        activeMenu={FINANCE_PREVIEW_TXT}
-        motherMenu={REPORT_TITLE_TXT}
-        pageContent={FINANCE_PREVIEW_TXT}
-      /> */}
       {Object.values(queryParams).length > 0 ? (
         <div className="bg-white rounded">
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
@@ -655,64 +584,6 @@ const FinancialReportPreview = ({ params = {} }) => {
             </CommonTooltip>
           </div>
 
-          {/* <div ref={reportRef} className="bg-white rounded px-3 py-4">
-          <Table className=" table-hover table-responsive">
-            <thead className="thead-white "></thead>
-            <thead className="thead-primary">
-              <tr className="fs-4 fw-bold text-center">
-                <td colSpan={3} className="text-center">
-                  {(queryParams?.reportType === 'BS'
-                    ? 'Statement of Financial Position '
-                    : 'Statement of Profit or Loss and Other Comprehensive Income for the period from ') +
-                    transactionDate}
-                </td>
-              </tr>
-
-              <tr>
-                <th className="p-2">Account Information</th>
-
-                <th className="p-2 text-end">Amount ({transactionDate})</th>
-                <th className="p-2 text-end">Amount ({lastYearDate})</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {financialDataLoading && <TableDataLoader />}
-              {!financialDataLoading &&
-                renderRows(data?.data?.chartofAccountTree, 0)}
-
-              {data?.data?.chartofAccountTree &&
-                !data?.data?.chartofAccountTree.length && <TableNoDataFound />}
-
-              {!financialDataLoading && data?.data?.chartofAccountTree && (
-                <tr>
-                  <td className="text-end fw-bold" colSpan={1}>
-                    {queryParams?.reportType === 'BS'
-                      ? 'Equity :'
-                      : data?.data?.difference > 0
-                        ? 'Net Profit :'
-                        : 'Net Loss :'}
-                  </td>
-                  <td colSpan={1} className="p-2 text-end fw-bold">
-                    {data?.data?.presentDifference > 0
-                      ? amountFormatter(data?.data?.presentDifference ?? 0)
-                      : `(${amountFormatter(
-                          Math.abs(data?.data?.presentDifference ?? 0)
-                        )})`}
-                  </td>
-                  <td colSpan={2} className="p-2 text-end fw-bold">
-                    {data?.data?.pastDifference > 0
-                      ? amountFormatter(data?.data?.pastDifference ?? 0)
-                      : `(${amountFormatter(
-                          Math.abs(data?.data?.pastDifference) ?? 0
-                        )})`}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </Table>
-        </div> */}
-
           <div className="bg-white rounded px-3 py-4">
             <Table className="table-hover table-responsive">
               <thead className="thead-primary">
@@ -726,34 +597,6 @@ const FinancialReportPreview = ({ params = {} }) => {
                 </tr>
               </thead>
             </Table>
-
-            {/* <ReportCustomTreeTable
-              columns={columns}
-              data={dataArr}
-              summaryText={
-                queryParams?.reportType === 'BS' ? '' : 'Net Profit / Loss :'
-              }
-              totalDr={
-                queryParams?.reportType === 'BS'
-                  ? ''
-                  : data?.data?.presentDifference >= 0
-                    ? `${amountFormatter(data?.data?.presentDifference ?? 0)} Dr.`
-                    : `${amountFormatter(
-                        Math.abs(data?.data?.presentDifference ?? 0)
-                      )} Cr.`
-              }
-              totalCr={
-                queryParams?.reportType === 'BS'
-                  ? ''
-                  : data?.data?.pastDifference >= 0
-                    ? `${amountFormatter(data?.data?.pastDifference ?? 0)} Dr.`
-                    : `${amountFormatter(
-                        Math.abs(data?.data?.pastDifference) ?? 0
-                      )} Cr.`
-              }
-              isLoading={financialDataLoading}
-              actionIcons={actionIcons}
-            /> */}
 
             <DataTable
               isLoading={financialDataLoading}

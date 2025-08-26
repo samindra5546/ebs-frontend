@@ -508,7 +508,7 @@ const DataTable = ({
   const [dynamicHeight, setDynamicHeight] = useState(maxHeight);
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    if (!containerRef.current || isTree) return;
 
     const rowEl = containerRef.current.querySelector('tbody tr');
     const rowHeight = rowEl?.offsetHeight || 40;
@@ -670,7 +670,7 @@ const DataTable = ({
           <thead
             style={{
               ...(isHeaderSticky
-                ? { position: 'sticky', top: 0, zIndex: 5 }
+                ? { position: 'sticky', top: -2, zIndex: 5 }
                 : {}),
               background: 'var(--primary)',
               color: '#FFF'

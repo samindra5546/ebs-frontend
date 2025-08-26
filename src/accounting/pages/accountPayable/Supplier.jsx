@@ -1223,6 +1223,8 @@ const Supplier = () => {
                     selectedTab === operatingSuppliers
                       ? setIsOperatingSupplier(true)
                       : setIsOperatingSupplier(false);
+                    setPage(1);
+                    setSize(20);
                   }}>
                   <Tab eventKey={operatingSuppliers} title={operatingSuppliers}>
                     {myTable}

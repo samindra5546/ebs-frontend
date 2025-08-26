@@ -128,6 +128,10 @@ export function DebouncedInput({
 }
 
 export function PageStatus({ page, size, totalRecords }) {
+  if (!totalRecords) {
+    return <div>Showing 0 of 0</div>;
+  }
+
   const start = (page - 1) * size + 1;
   const end = Math.min(page * size, totalRecords);
 
@@ -143,10 +147,15 @@ export const ReactPagination = ({
   setCurrentPage,
   totalPages
 }) => {
+  const safeForcePage =
+    totalPages && totalPages > 0
+      ? Math.min(currentPage - 1, totalPages - 1)
+      : 0;
+
   return (
     <div className="react__pagination">
       <ReactPaginate
-        forcePage={currentPage - 1}
+        forcePage={safeForcePage}
         activeClassName={'item active-pagination '}
         breakClassName={'item break-me'}
         breakLabel="..."
@@ -160,7 +169,7 @@ export const ReactPagination = ({
         onPageChange={(e) => setCurrentPage(e.selected + 1)}
         pageClassName={'item pagination-page '}
         pageRangeDisplayed={1}
-        pageCount={totalPages ?? 0}
+        pageCount={totalPages ?? 1}
         renderOnZeroPageCount={null}
       />
     </div>
