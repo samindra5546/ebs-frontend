@@ -3,15 +3,17 @@ import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { AiOutlineClose } from 'react-icons/ai';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
+import { useTooltipContainer } from './DataTable';
 
 export const stickyColumn = {
   position: 'sticky',
   right: 0
 };
 
-export function ActionButton({ action, index, item }) {
+export function ActionButton({ action, index, item, containerRef }) {
   return (
     <OverlayTrigger
+      container={containerRef?.current}
       overlay={
         <Tooltip id={index} className="custom-tooltip-style">
           {action?.tooltip}
@@ -37,12 +39,15 @@ export function ActionButton({ action, index, item }) {
 export function CustomOverlay({ body = '', maxLength = 50 }) {
   if (!body) return null;
 
+  const containerRef = useTooltipContainer();
+
   if (body.length <= maxLength) {
     return <span>{body}</span>;
   }
 
   return (
     <OverlayTrigger
+      container={containerRef?.current}
       placement="top"
       overlay={<Tooltip className="custom-overlay-style">{body}</Tooltip>}>
       <span
