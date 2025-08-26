@@ -25,6 +25,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
+import DataTable from '../../components/common/DataTable/DataTable';
 
 const CustomerReconGLconfig = () => {
   const {
@@ -50,10 +51,24 @@ const CustomerReconGLconfig = () => {
 
   const isSearching = useIsSearching(searchValues);
 
-  const headings = [
-    { label: 'Customer Name', className: '', key: 'customerName' },
-    { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
-    { label: 'Recon GL Name', className: '', key: 'reconGlName' }
+  // const headings = [
+  //   { label: 'Customer Name', className: '', key: 'customerName' },
+  //   { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
+  //   { label: 'Recon GL Name', className: '', key: 'reconGlName' }
+  // ];
+
+  const columns = [
+    {
+      id: 'sl',
+      header: 'SL',
+      size: 50,
+      enableSorting: false,
+      enableGlobalFilter: false,
+      cell: ({ row }) => row.index + 1 + size * (page - 1)
+    },
+    { header: 'Customer Name', accessorKey: 'customerName' },
+    { header: 'Recon GL Number', accessorKey: 'reconGlNo' },
+    { header: 'Recon GL Name', accessorKey: 'reconGlName' }
   ];
 
   const handleAddBtn = () => {
@@ -78,8 +93,8 @@ const CustomerReconGLconfig = () => {
   };
 
   const initialValues = {
-    reconGlId: '',
-  }
+    reconGlId: ''
+  };
 
   const {
     handleSubmit,
@@ -107,7 +122,6 @@ const CustomerReconGLconfig = () => {
   );
 
   const prepareFinalData = (initialArr, finalArr, reconGlId) => {
-
     const initialMap = new Map(initialArr.map((item) => [item.value, item]));
     const finalMap = new Map(finalArr.map((item) => [item.value, item]));
 
@@ -184,7 +198,7 @@ const CustomerReconGLconfig = () => {
   const { data: SPGLdata } = useGET(
     `${API.SP_CODE_DD}`,
     {
-      reconGLFor:2
+      reconGLFor: 2
     },
     isAdd || searchLayout ? true : false
   );
@@ -222,7 +236,6 @@ const CustomerReconGLconfig = () => {
   const [initialSelectedItems, setInitialSelectedItems] = useState([]);
 
   useEffect(() => {
-
     const selectedCustomers = CustomerReconData?.data?.customers
       ?.map((item) => ({
         label: item?.name,
@@ -295,7 +308,7 @@ const CustomerReconGLconfig = () => {
       name: 'reconGlName',
       type: 'text',
       disabled: true
-    },
+    }
   ];
 
   const sections = [
@@ -315,8 +328,8 @@ const CustomerReconGLconfig = () => {
           label: 'Recon GL',
           name: 'reconGlId',
           type: 'searchableDropdown',
-          options: SPGLdataList,
-        },
+          options: SPGLdataList
+        }
       ]
     }
     // {
@@ -419,7 +432,8 @@ const CustomerReconGLconfig = () => {
                                         options: field?.options,
                                         onChangeCallback: handleRadioChange
                                       })}
-                                      {...(field?.type === 'searchableDropdown' && {
+                                      {...(field?.type ===
+                                        'searchableDropdown' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
                                         options: field?.options,
@@ -560,16 +574,29 @@ const CustomerReconGLconfig = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
-                <CommonTable
-                  headings={headings}
-                  data={data?.data}
-                  isLoading={isLoading}
-                  // actionIcons={actionIcons}
+                // <CommonTable
+                //   headings={headings}
+                //   data={data?.data}
+                //   isLoading={isLoading}
+                //   // actionIcons={actionIcons}
+                //   page={page}
+                //   setPage={setPage}
+                //   size={size}
+                //   setSize={setSize}
+                //   refetch={refetch}
+                // />
+
+                <DataTable
+                  columns={columns}
+                  data={data?.data?.data ?? []}
                   page={page}
-                  setPage={setPage}
                   size={size}
+                  setPage={setPage}
                   setSize={setSize}
-                  refetch={refetch}
+                  isLoading={isLoading}
+                  totalPages={data?.data?.totalPages}
+                  totalRecords={data?.data?.totalRecords}
+                  isHeaderSticky={true}
                 />
               ) : (
                 <UnauthorizedError />
@@ -583,3 +610,4 @@ const CustomerReconGLconfig = () => {
 };
 
 export default CustomerReconGLconfig;
+
