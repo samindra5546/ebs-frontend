@@ -726,7 +726,12 @@ function IssueReissueFlatReport() {
                                   {/* transaction date */}
                                   {index === 0 && (
                                     <td rowSpan={passengerLength?.[i] + 1}>
-                                      {prettyDateTime(data?.paymentDate, true)}
+                                      {data?.paymentDate
+                                        ?.split(',')
+                                        .map(
+                                          (date) => prettyDateTime(date, true)
+                                        )
+                                        ?.join(' | ')}
                                     </td>
                                   )}
                                   {/* gateway */}

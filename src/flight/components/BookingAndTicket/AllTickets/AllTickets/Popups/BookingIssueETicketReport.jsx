@@ -110,10 +110,10 @@ const BookingIssueETicketReport = ({
 
   const handleEmailSend = (data) => {
     const payload = {};
-    payload['subject'] = emailConfigs?.subject;
-    payload['body'] = emailConfigs?.htmlBody;
-    payload['to'] = emailConfigs?.to;
-    payload['cc'] = emailConfigs?.cc;
+    payload['subject'] = data?.subject;
+    payload['body'] = data?.body;
+    payload['to'] = data?.to?.map((e) => e?.value);
+    payload['cc'] = data?.cc?.map((e) => e?.value);
 
     if (!invoiceId) {
       payload['base64Data'] = eTicketData.reportFileBase64;
