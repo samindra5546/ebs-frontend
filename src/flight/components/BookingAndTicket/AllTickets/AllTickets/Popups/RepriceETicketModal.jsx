@@ -4,7 +4,7 @@ import { Fragment, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { AiFillEdit } from 'react-icons/ai';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import flightAPI from '../../../../../helpers/flightAPI';
@@ -21,6 +21,7 @@ const RepriceETicketModal = ({
   const [modifiedPaxPrices, setModifiedPaxPrices] = useState([]);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState({});
   const navigate = useNavigate();
+  const { parentMenu = "" } = useParams();
 
   const {
     data: { data: { data: repriceETicketData = {} } = {} } = {},
@@ -47,7 +48,7 @@ const RepriceETicketModal = ({
   } = useFlightUpdate({
     endpoint: '/api/AllTicket/UpdateBookingPricesAfterReprice',
     onSuccess: () => {
-      navigate(-1);
+      navigate(`/${parentMenu}`);
     }
   });
 
