@@ -16,19 +16,15 @@ import {
 } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import {
-  formatDatewithMonth,
-  getCurrentDate,
-  getLastWeekDate
-} from '../../../utilities/dateFormatter';
-import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
+  formatDateWithMonth,
+  getCurrentDate
+} from '../../utilities/acc_dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
-// import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonModal from '../../components/common/CommonModal';
-import CommonTable from '../../components/common/CommonTable';
 import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
-// import useDelete from '../../hooks/use-delete';
+
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
@@ -51,8 +47,6 @@ import {
   accountNameNumberMapOnView,
   postingKeyTypes
 } from '../../utils/constants';
-// import formatDate from '../../utils/formatDate';
-// import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
 import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 import { toast } from 'react-toastify';
@@ -120,56 +114,6 @@ const postingKeyConfig = {
 };
 
 export default function InvoiceList() {
-  // const {
-  //   accReceivable: { TITLE_TEXT: CUST_MODULE },
-  //   accPayable: { TITLE_TEXT: SUP_MODULE }
-  // } = BREADCRUMB_TEXT;
-
-  // const postingKeyCategoryTypesMap = new Map([
-  //   [supplier_invoice_list__path, postingKeyTypes?.Vendor],
-  //   [customer_invoice_list__path, postingKeyTypes?.Customer],
-  //   [bank_payment_list__path, postingKeyTypes?.Bank],
-  //   [journal_invoice_list__path, postingKeyTypes?.GL]
-  // ]);
-
-  // const postingKeyInvoiceCreateMap = new Map([
-  //   [postingKeyTypes?.Vendor, supplier_journal_create__path],
-  //   [postingKeyTypes?.Customer, customer_journal_create__path],
-  //   [postingKeyTypes?.Bank, bank_payment_create__path],
-  //   [postingKeyTypes?.GL, gl_journal_create__path],
-  //   ['voucher', voucher_entry_route__path]
-  // ]);
-
-  // const parentNActiveMenuTitleMap = new Map([
-  //   [
-  //     supplier_invoice_list__path,
-  //     { parentMenu: SUP_MODULE, activeMenu: 'Supplier Invoice List' }
-  //   ],
-  //   [
-  //     customer_invoice_list__path,
-  //     { parentMenu: CUST_MODULE, activeMenu: 'Customer Invoice List' }
-  //   ],
-  //   [
-  //     bank_payment_list__path,
-  //     { parentMenu: 'Bank', activeMenu: 'Bank Payment List' }
-  //   ],
-  //   [
-  //     journal_invoice_list__path,
-  //     { parentMenu: 'Gl Module', activeMenu: 'Journal Invoice List' }
-  //   ],
-  //   [
-  //     voucher_list_route__path,
-  //     { parentMenu: 'Voucher', activeMenu: 'Voucher List' }
-  //   ]
-  // ]);
-
-  // const postingKeyWiseExcelFileNameMap = new Map([
-  //   [postingKeyTypes?.GL, 'Journal Invoice List'],
-  //   [postingKeyTypes?.Vendor, 'Supplier Invoice List'],
-  //   [postingKeyTypes?.Customer, 'Customer Invoice List'],
-  //   [postingKeyTypes?.Bank, 'Bank Invoice List']
-  // ]);
-
   const location = useLocation();
   const { pathname } = location || {};
 
@@ -220,106 +164,6 @@ export default function InvoiceList() {
     setIsAllChecked(false);
     setPostDate([]);
   };
-
-  //table heading
-  const headings = [
-    { label: 'Document Number', key: 'documentNumber' },
-    {
-      label: 'Document Date',
-      key: 'transDate',
-      render: (value) => formatDateWithMonth(value)
-    },
-    { label: 'Reference No', key: 'referenceCode' },
-    {
-      label: 'Particular',
-      key: 'accName',
-      render: (value, row) => `${value} (${row?.accountNo})`
-    },
-    {
-      label: 'Amount',
-      key: 'total',
-      render: (value) => amountFormatter(value)
-    },
-    { label: 'Entry User', key: 'entryBy' },
-    { label: 'Data Source', key: 'dataSourceName' },
-    {
-      label: (
-        <Form.Check
-          label={'All'}
-          checked={isAllChecked} // Bind the checkbox's checked state
-          onChange={handleCheckboxChange} // Handle checkbox change
-          // onChange={(e) => {
-          //   if (e.target.checked) {
-          //     setPostDate(
-          //       data?.data?.data?.map((item) => ({
-          //         transNo: item?.documentNumber?.trim()
-          //       }))
-          //     );
-          //   } else {
-          //     setPostDate([]);
-          //   }
-          // }}
-        />
-      ),
-      key: 'id',
-      render: (value, item) => {
-        return (
-          <Form.Check
-            checked={postData.some(
-              (post) => post?.transNo === item?.documentNumber?.trim()
-            )}
-            onChange={(e) => {
-              if (e.target.checked) {
-                // push new array
-                if (
-                  !postData?.some(
-                    (post) => post?.transNo === item?.documentNumber
-                  )
-                ) {
-                  setPostDate((postData) => [
-                    ...postData,
-                    { transNo: item?.documentNumber?.trim() }
-                  ]);
-                }
-              } else {
-                // pop from new array
-                setPostDate((postData) => {
-                  const newPostData = [...postData];
-                  return newPostData?.filter(
-                    (post) => post?.transNo !== item?.documentNumber?.trim()
-                  );
-                });
-              }
-            }}
-          />
-        );
-      }
-    }
-  ];
-
-  const reviewHeadings = [
-    { label: 'Document Number', className: 'w-25', key: 'documentNumber' },
-    {
-      label: 'Document Date',
-      className: 'w-25',
-      key: 'transDate',
-      render: (value) => formatDateWithMonth(value)
-    },
-    {
-      label: 'Particular',
-      key: 'accName',
-      render: (value, row) => `${value} (${row?.accountNo})`
-    },
-    { label: 'Reference No', key: 'referenceCode' },
-    {
-      label: 'Amount',
-      className: 'w-25',
-      key: 'total',
-      render: (value) => amountFormatter(value)
-    },
-    { label: 'Entry User', className: 'w-25', key: 'entryBy' },
-    { label: 'Data Source', key: 'dataSourceName' }
-  ];
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
@@ -421,7 +265,7 @@ export default function InvoiceList() {
   const isInitialized = useRef(false);
 
   const [key, setKey] = useState(unPostedTab);
-  // const [isView, setIsView] = useState(false);
+
   const [isDownloadable, setIsDownloadable] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
@@ -442,12 +286,10 @@ export default function InvoiceList() {
   const { userData } = useUserContext();
   const [show, setShow] = useState(false);
   const [postalEditModal, setPostedEditModal] = useState(false);
-  // const [postedInfo, setPostedInfo] = useState(false);
+
   const handleClose = () => setShow(false);
   const handlePostalEditModalClose = () => setPostedEditModal(false);
-  // const handleShow = () => setShow(true);
 
-  // get all voucher-ids keys
   const { data: voucherIdsData } = useGET(API.DOCUMENT_TYPES_DD, {
     typeId: currentPostingKeyCategoryId
   });
@@ -469,45 +311,15 @@ export default function InvoiceList() {
     return '';
   }
 
-  // const { data: PostedUnPostedData } = useGET(API.DOCUMENT_TYPES_DD, {
-  //   typeId: currentPostingKeyCategoryId
-  // });
-
-  // const voucherIdListParams = () => {
-  //   if (!voucherIdList?.length > 0) return '';
-
-  //   let paramText = voucherIdList
-  //     ?.map((id) => `voucherCategoryIds=${id}`)
-  //     ?.join('&');
-  //   return `${paramText}`;
-  // };
-
-  // const formatObjectParams = (obj) => {
-  //   const filteredObj = Object.fromEntries(
-  //     Object.entries(obj).filter(([_, value]) => value != null && value !== '')
-  //   );
-
-  //   return Object.keys(filteredObj).length > 0 ? filteredObj : null;
-  // };
-
-  //search and get all URL
-  // const url =
-  //   Object.values(searchValues)?.length > 0
-  //     ? `${API.ModuleWiseTransactionReport}`
-  //     : `${API.ModuleWiseTransactionReport}?fromDate=${getLastWeekDate()}&toDate=${getCurrentDate()}${voucherIdListParams() ? `&${voucherIdListParams()}` : ''}`;
-
   const { data, isLoading, refetch } = useGET(
     searchURL,
     {
-      // ...formatObjectParams(searchValues),
       pageNumber: page,
       pageSize: size,
       isPosted,
-      ignoreYearClose:true
+      ignoreYearClose: true
     },
-    // null,
     !!searchURL
-    // !!voucherIdListParams() || Object.values(searchValues)?.length > 0
   );
 
   useEffect(() => {
@@ -528,40 +340,7 @@ export default function InvoiceList() {
     }
   }, [key]);
 
-  // const { data: { data: usersData = [] } = {} } = useQuery([
-  //   '/api/User/DropdownForUsers'
-  // ]);
-
-  // const searchFields = [
-  //   {
-  //     label: 'Document Number',
-  //     name: 'TransactionNo',
-  //     type: 'text',
-  //     placeholder: 'Enter Document Number'
-  //   },
-  //   {
-  //     label: 'Document Date',
-  //     name: 'TransactionDate',
-  //     type: 'date',
-  //     placeholder: 'Enter Document Date'
-  //   },
-  //   {
-  //     label: 'Transaction Date',
-  //     name: 'ClearingDate',
-  //     type: 'date',
-  //     placeholder: 'Enter Transaction Date'
-  //   },
-  //   {
-  //     label: 'Entry User',
-  //     name: 'UserId',
-  //     type: 'reactInputDropDown',
-  //     options: usersData
-  //   }
-  // ];
-
   const allTransaction = API.AllTransactionExport;
-  // const allReview = API.AllReviewExport;
-  // const postedExport = API.PostedVoucherExport;
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
@@ -580,7 +359,6 @@ export default function InvoiceList() {
   };
 
   const handleExport = () => {
-    // console.log(searchURL);
     const queryString = searchURL.split('?')[1] || '';
     const urlParams = new URLSearchParams(queryString);
 
@@ -604,21 +382,12 @@ export default function InvoiceList() {
         formData.voucherCategoryIds.push(Number(value));
       } else if (
         key === 'userId' ||
-        // key === 'transactionNo' ||
         key === 'moduleWiseTransactionId' ||
         key === 'financialyearId' ||
         key === 'dataSource'
       ) {
         formData[key] = Number(value);
-      }
-      // else if (
-      //   key.toLowerCase() === 'isposted' ||
-      //   key.toLowerCase() === 'postingstatus'
-      // ) {
-      //   formData.isPosted =
-      //     value === 'both' ? null : value.toLowerCase() === 'true';
-      // }
-      else if (key.toLowerCase() === 'fromdate') {
+      } else if (key.toLowerCase() === 'fromdate') {
         formData.fromDate = value;
       } else if (key.toLowerCase() === 'todate') {
         formData.toDate = value;
@@ -655,11 +424,7 @@ export default function InvoiceList() {
           } (${item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo]})`,
 
           accNo: item?.chartOfAccountNo,
-          // item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo],
           accName: item?.chartofAccountName,
-          // item[
-          //   accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName
-          // ],
 
           drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
           crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
@@ -677,8 +442,6 @@ export default function InvoiceList() {
         clearingDate: response?.data?.data?.clearingDate,
         voucherCategory: response?.data?.data?.voucherCategoryName,
         postingStatus: response?.data?.data?.postingStatus,
-        // prePostingTransactionId: response?.data?.data?.prePostingTrnsactionId,
-        // transactionMasterId: response?.data?.data?.transactionMasterId,
         genParticular: response?.data?.data?.genParticular,
         totalDrCrAmount: response?.data?.data?.total,
         postedVoucherId: response?.data?.data?.id
@@ -692,9 +455,6 @@ export default function InvoiceList() {
 
   function editHandler(item) {
     const path = postingKeyConfig[pathname]?.createPath;
-    // return navigate(`${path}/${item?.id}`);
-    // return;
-    // navigate()
     if (key === unPostedTab) {
       navigate(`${path}/${item?.id}`, {
         state: { id: item?.id, name: key }
@@ -731,10 +491,6 @@ export default function InvoiceList() {
       isShow: () => true
     },
     {
-      // icon:
-      //   key === 'postedTab' ? null : (
-      //     <MdModeEditOutline color="white" size={16} />
-      //   ),
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: (item) => editHandler(item),
       bgColor: 'btn-warning',
@@ -748,10 +504,6 @@ export default function InvoiceList() {
       componentCode: AccountingComponentCode.Update
     },
     {
-      // icon:
-      //   key === 'postedTab' ? null : (
-      //     <MdModeEditOutline color="white" size={16} />
-      //   ),
       icon: <MdDelete color="white" size={16} />,
       handler: (item) => handleDelete(item),
       bgColor: 'btn-danger',
@@ -824,74 +576,9 @@ export default function InvoiceList() {
     invoicePostMutate(postData);
   };
 
-  // const hasKeyVoucherCategoryIds = (queryString) => {
-  //   const urlParams = new URLSearchParams(queryString);
-  //   return urlParams.has('voucherCategoryIds');
-  // };
-
-  // function parseQueryString(queryString) {
-  //   if (!queryString) return;
-
-  //   let urlQueryString = queryString;
-  //   if (!hasKeyVoucherCategoryIds(queryString)) {
-  //     urlQueryString = `${urlQueryString}&${voucherIdListParams()}`;
-  //     // console.log(urlQueryString)
-  //   }
-
-  //   const params = urlQueryString.split('&');
-  //   const result = {};
-
-  //   params.forEach((param) => {
-  //     const [key, value] = param.split('=');
-  //     result[key] = value;
-  //   });
-  //   return result;
-  // }
-
-  // const hasOnlyInitialFromDateAndToDate = (queryString) => {
-  //   const urlParams = new URLSearchParams(queryString);
-  //   const allowedKeys = ['fromDate', 'toDate'];
-  //   const queryKeys = Array.from(urlParams.keys());
-  //   const queryValues = Array.from(urlParams.values());
-
-  //   console.log(queryValues);
-  //   console.log([getLastWeekDate(), getCurrentDate()]);
-  //   return (
-  //     queryKeys.length === 2 &&
-  //     queryKeys.every((key) => allowedKeys.includes(key))
-  //   );
-  // };
-
-  // const hasOnlyInitialFromDateAndToDate = (queryString) => {
-  //   const urlParams = new URLSearchParams(queryString);
-  //   const allowedKeys = ['fromDate', 'toDate'];
-  //   const queryKeys = Array.from(urlParams.keys());
-  //   const queryValues = Array.from(urlParams.values());
-
-  //   const lastWeekAndCurrentDates = [getLastWeekDate(), getCurrentDate()];
-
-  //   const areValuesEqual =
-  //     queryValues.length === lastWeekAndCurrentDates.length &&
-  //     queryValues.every(
-  //       (value, index) => value === lastWeekAndCurrentDates[index]
-  //     );
-
-  //   if (!areValuesEqual) {
-  //     return false;
-  //   }
-
-  //   return (
-  //     queryKeys.length === 2 &&
-  //     queryKeys.every((key) => allowedKeys.includes(key))
-  //   );
-  // };
-
   const getSearchValues = (queryString) => {
-    // console.log(`${baseURL}?${queryString}`);
     setSearchValues(queryString);
     setSearchURL(`${baseURL}?${queryString}`);
-    // if (hasOnlyInitialFromDateAndToDate(data)) setSearchValues({});
-    // else setSearchValues(parseQueryString(data) ?? {});
   };
 
   const downloadPermissionResolver = () => {
@@ -956,13 +643,7 @@ export default function InvoiceList() {
             />
 
             {searchLayout && hasViewPermission && (
-              // <CommonFilterFields
-              //   fields={searchFields}
-              //   getSearchFieldsValue={getSearchValues}
-              //   refetch={refetch}
-              // />
               <div className="card-body">
-                {/* <TransactionReportFilter setQuery={getSearchValues} /> */}
                 <InvoiceListFilters
                   currentTab={key}
                   getSearchValues={getSearchValues}
@@ -970,19 +651,15 @@ export default function InvoiceList() {
               </div>
             )}
 
-            {/* posted-unposted-review--list */}
             <div className="card-body">
               {hasViewPermission ? (
                 <div>
-                  {/* {hasPostingPermission && ( */}
                   <div className="position-relative d-flex justify-content-between mb-3">
                     {key === unPostedTab && hasBulkDeletePermission && (
                       <Button
                         disabled={!isUserAllowedToDelete()}
-                        // disabled={invoicePostLoading}
                         variant="danger"
                         className={'ms-2'}
-                        // style={{ right: '5rem', top: -3 }}
                         onClick={handleBulkDeleteTransaction}>
                         Delete
                       </Button>
@@ -992,14 +669,11 @@ export default function InvoiceList() {
                       <Button
                         disabled={invoicePostLoading}
                         variant="success"
-                        // className={'position-absolute'}
-                        // style={{ right: 2, top: -3 }}
                         onClick={_handlePostTransaction}>
                         Post
                       </Button>
                     )}
                   </div>
-                  {/*  )} */}
 
                   <Tabs
                     defaultActiveKey={unPostedTab}
@@ -1013,38 +687,11 @@ export default function InvoiceList() {
                       setVoucherDetails([]);
                       setPage(1);
                       setSize(20);
-                      // setIsView(false);
                     }}>
                     <Tab eventKey={unPostedTab} title="Unposted List">
-                      {/* <CommonTable
-                        headings={headings}
-                        customModal
-                        data={data?.data}
-                        isLoading={isLoading}
-                        actionIcons={actionIcons}
-                        page={page}
-                        setPage={setPage}
-                        size={size}
-                        setSize={setSize}
-                        refetch={refetch}
-                        checkPermission={true}
-                      /> */}
                       {myTable}
                     </Tab>
                     <Tab eventKey={postedTab} title="Posted List">
-                      {/* <CommonTable
-                        headings={reviewHeadings}
-                        data={data?.data}
-                        isLoading={isLoading}
-                        actionIcons={actionIcons}
-                        page={page}
-                        setPage={setPage}
-                        size={size}
-                        setSize={setSize}
-                        refetch={refetch}
-                        checkPermission={true}
-                        isPosted={true}
-                      /> */}
                       {myTable}
                     </Tab>
                   </Tabs>
