@@ -893,7 +893,7 @@ const DataTable = ({
               <tfoot
                 style={{
                   ...(isFooterSticky
-                    ? { position: 'sticky', bottom: 0, zIndex: 5 }
+                    ? { position: 'sticky', bottom: -2, zIndex: 5 }
                     : {}),
                   background: '#d9d9d9',
                   // background: 'var(--primary)',
