@@ -345,7 +345,8 @@ export default function InvoiceList() {
     {
       header: 'Particular',
       accessorKey: 'accName',
-      cell: ({ getValue, row }) => `${getValue()} (${row?.original?.accountNo})`,
+      cell: ({ getValue, row }) =>
+        `${getValue()} (${row?.original?.accountNo})`,
       size: 400
     },
     {
@@ -723,13 +724,20 @@ export default function InvoiceList() {
 
   const actionIcons = [
     {
+      icon: <BsEye color="white" size={16} />,
+      handler: ({ id }) => handleView(id),
+      bgColor: 'btn-primary',
+      tooltip: 'View',
+      isShow: () => true
+    },
+    {
       // icon:
       //   key === 'postedTab' ? null : (
       //     <MdModeEditOutline color="white" size={16} />
       //   ),
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: (item) => editHandler(item),
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
       isShow: ({ original: item }) => {
         if (userData?.id === item?.createdBy) {
@@ -746,7 +754,7 @@ export default function InvoiceList() {
       //   ),
       icon: <MdDelete color="white" size={16} />,
       handler: (item) => handleDelete(item),
-      bgColor: 'btn-primary',
+      bgColor: 'btn-danger',
       tooltip: 'Delete',
       isShow: ({ original: item }) => {
         if (key === unPostedTab && userData?.id === item?.createdBy) {
@@ -755,13 +763,6 @@ export default function InvoiceList() {
         return false;
       },
       componentCode: AccountingComponentCode.Delete
-    },
-    {
-      icon: <BsEye color="white" size={16} />,
-      handler: ({ id }) => handleView(id),
-      bgColor: 'btn-primary',
-      tooltip: 'View',
-      isShow: () => true
     }
   ];
 
