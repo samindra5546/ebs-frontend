@@ -7,13 +7,10 @@ import {
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import { postingKeyTypes } from '../../utils/constants';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import formatDate from '../../utils/formatDate';
-import CommonTable from '../../components/common/CommonTable';
 import usePost from '../../hooks/use-post.hook';
-import GeneralFilters from './FilterComponents/GeneralFilters';
 import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CommonTooltip from '../../components/common/CommonTooltip';
@@ -23,7 +20,6 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
-import formatTransaction from './transactionHelper';
 import { toast } from 'react-toastify';
 import amountFormatter from '../../utils/other-text';
 import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
@@ -47,7 +43,6 @@ const CustomerWiseBalance = () => {
     report: { CUSTOMER_BAL_TXT },
     accReceivable: { TITLE_TEXT }
   } = BREADCRUMB_TEXT;
-  // const { isLoading, startLoading, stopLoading } = useLoadingToast();
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -57,8 +52,6 @@ const CustomerWiseBalance = () => {
   const [params, setParams] = useState({});
 
   const fixedColumns = [
-    // { label: 'Customer Name', key: 'customerName', value: '' },
-    // { label: 'Agency Code', key: 'agencyCode', value: '' }
     {
       header: 'SL',
       accessorKey: 'sl',
@@ -190,13 +183,6 @@ const CustomerWiseBalance = () => {
           item?.reconGlName?.toLowerCase()?.startsWith('total')
       ) || [];
 
-    // const getKeyForIndicator = (item) =>
-    //   item?.glIndicatorId > 0
-    //     ? item?.isSpGl
-    //       ? `${item?.indicator}Balance`
-    //       : 'balance'
-    //     : 'totalBalance';
-
     const getKeyForIndicator = (item) =>
       item?.reconGlId > 0
         ? `${item?.reconGlName}Balance`
@@ -205,12 +191,6 @@ const CustomerWiseBalance = () => {
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
     const createColumn = (item) => ({
-      // label:
-      //   item?.glIndicatorId > 0
-      //     ? item?.isSpGl
-      //       ? getLabelByCode(item?.indicator)
-      //       : 'Balance'
-      //     : 'Total',
       header:
         item?.reconGlId > 0
           ? getLabelByCode(item?.reconGlNo)
@@ -327,11 +307,8 @@ const CustomerWiseBalance = () => {
     if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
       return '-';
     }
-    // const formattedAmount = formatTransaction(1, amount);
-    // return formattedAmount?.amount;
 
     const formattedAmount = amountFormatter(Math.abs(amount));
-    // return formattedAmount;
     return amount > 0 ? `${formattedAmount} Dr.` : `${formattedAmount} Cr.`;
   };
 
@@ -687,99 +664,9 @@ const CustomerWiseBalance = () => {
                   </div>
 
                   <div className="card">
-                    <div className="my-3 text-end pe-1">{`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}</div>
-                    {/* <CommonTable
-                      headings={tableColumn}
-                      data={tableRows}
-                      isLoading={dataLoading}
-                      page={page}
-                      setPage={handlePageChange}
-                      size={size}
-                      setSize={handlePageSizeChange}
-                      // showTopRow={
-                      //   tableRows?.data?.length > 0 && (
-                      //     <tr>
-                      //       <td
-                      //         className="text-end"
-                      //         colSpan="4"
-                      //         style={{ background: '#d9d9d9' }}>
-                      //         <strong>Grand Total :</strong>
-                      //       </td>
-                      //       {tableColumn?.map((heading, colIndex) =>
-                      //         heading?.className === 'text-end' ? (
-                      //           <td
-                      //             key={colIndex}
-                      //             className="text-end"
-                      //             style={{ background: '#d9d9d9' }}>
-                      //             <strong>
-                      //               {heading?.key === 'TotalCr' ||
-                      //               heading?.key === 'TotalDr'
-                      //                 ? amountFormatter(
-                      //                     Math.abs(heading?.value)
-                      //                   )
-                      //                 : displayAmount(heading?.value)}
-                      //             </strong>
-                      //           </td>
-                      //         ) : null
-                      //       )}
-                      //     </tr>
-                      //   )
-                      // }
-                    >
-                      {tableRows?.data?.length > 0 && (
-                        <tr>
-                          <td
-                            className="text-end"
-                            colSpan={
-                              tableColumn.length - pageTotal.length +1// or number of fixed (non-balance) cols
-                            }
-                            style={{ background: '#d9d9d9' }}>
-                            Sub Total :
-                          </td>
-                          {pageTotal?.map((heading, colIndex) =>
-                            heading?.className === 'text-end' ? (
-                              <td
-                                key={colIndex}
-                                className="text-end"
-                                style={{ background: '#d9d9d9' }}>
-                                {heading?.key === 'TotalCr' ||
-                                heading?.key === 'TotalDr'
-                                  ? amountFormatter(Math.abs(heading?.value))
-                                  : displayAmount(heading?.value)}
-                              </td>
-                            ) : null
-                          )}
-                        </tr>
-                      )}
-                      {tableRows?.data?.length > 0 && (
-                        <tr>
-                          <td
-                            className="text-end"
-                            colSpan={
-                              tableColumn.length - pageTotal.length +1// or number of fixed (non-balance) cols
-                            }
-                            style={{ background: '#d9d9d9' }}>
-                            <strong>Grand Total :</strong>
-                          </td>
-                          {tableColumn?.map((heading, colIndex) =>
-                            heading?.className === 'text-end' ? (
-                              <td
-                                key={colIndex}
-                                className="text-end"
-                                style={{ background: '#d9d9d9' }}>
-                                <strong>
-                                  {heading?.key === 'TotalCr' ||
-                                  heading?.key === 'TotalDr'
-                                    ? amountFormatter(Math.abs(heading?.value))
-                                    : displayAmount(heading?.value)}
-                                </strong>
-                              </td>
-                            ) : null
-                          )}
-                        </tr>
-                      )}
-                    </CommonTable> */}
-
+                    <div className="my-3 text-end pe-1">
+                      {`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}
+                    </div>
                     <DataTable
                       isLoading={dataLoading}
                       columns={tableColumn}

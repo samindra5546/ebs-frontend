@@ -7,12 +7,10 @@ import {
 } from 'react-bootstrap';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { postingKeyTypes } from '../../utils/constants';
+
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
-import CommonTable from '../../components/common/CommonTable';
-// import GeneralFilters from './FilterComponents/GeneralFilters';
 import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
 import formatDate from '../../utils/formatDate';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -23,7 +21,6 @@ import { dateFormatter } from '../../utilities/acc_dateFormatter';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
-// import formatTransaction from './transactionHelper';
 import amountFormatter from '../../utils/other-text';
 import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
 import { SiMicrosoftexcel } from 'react-icons/si';
@@ -55,8 +52,6 @@ const SupplierWiseBalance = () => {
   const [params, setParams] = useState({});
 
   const fixedColumns = [
-    // { label: 'Supplier Name', key: 'supplierName', value: '' },
-    // { label: 'Agency Code', key: 'agencyCode', value: '' }
     {
       header: 'SL',
       accessorKey: 'sl',
@@ -118,7 +113,7 @@ const SupplierWiseBalance = () => {
       )?.reconGlId;
       reconGlId = foundIndicator !== undefined ? [foundIndicator] : [];
     }
-    // console.log('item', item, 'indicator', reconGlName);
+
     const formData = {
       supplierId: item?.accountId,
       supplierName: item?.accountName,
@@ -144,25 +139,7 @@ const SupplierWiseBalance = () => {
         goBackRoute: [...goBackRoute, location.pathname]
       }
     });
-
-    // console.log(formData);
   };
-
-  // const HoverButton = ({ value, row, item }) => {
-  //   const [isHovered, setIsHovered] = useState(false);
-
-  //   return value !== '-' ? (
-  //     <button
-  //       className="btn btn-outline-primary"
-  //       onMouseEnter={() => setIsHovered(true)}
-  //       onMouseLeave={() => setIsHovered(false)}
-  //       onClick={() => handleAmountButtonClick(row, `${item?.indicator}`)}>
-  //       <span style={{ color: isHovered ? '#fff' : '#000' }}>{value}</span>
-  //     </button>
-  //   ) : (
-  //     <span>{value}</span>
-  //   );
-  // };
 
   const HoverButton = ({ value, row, item, isBS }) => {
     if (value === '-') return <span>{value}</span>;
@@ -208,13 +185,6 @@ const SupplierWiseBalance = () => {
           item?.reconGlName?.toLowerCase()?.startsWith('total')
       ) || [];
 
-    // const getKeyForIndicator = (item) =>
-    //   item?.glIndicatorId > 0
-    //     ? item?.isSpGl
-    //       ? `${item?.indicator}Balance`
-    //       : 'balance'
-    //     : 'totalBalance';
-
     const getKeyForIndicator = (item) =>
       item?.reconGlId > 0
         ? `${item?.reconGlName}Balance`
@@ -224,12 +194,6 @@ const SupplierWiseBalance = () => {
 
     const createColumn = (item) => {
       return {
-        // label:
-        //   item?.glIndicatorId > 0
-        //     ? item?.isSpGl
-        //       ? getLabelByCode(item?.indicator)
-        //       : 'Balance'
-        //     : 'Total',
         header:
           item?.reconGlId > 0
             ? getLabelByCode(item?.reconGlNo)
@@ -345,11 +309,8 @@ const SupplierWiseBalance = () => {
     if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
       return '-';
     }
-    // const formattedAmount = formatTransaction(2, amount);
-    // return formattedAmount?.amount;
 
     const formattedAmount = amountFormatter(Math.abs(amount));
-    // return formattedAmount;
     return amount > 0 ? `${formattedAmount} Dr.` : `${formattedAmount} Cr.`;
   };
 
@@ -698,99 +659,9 @@ const SupplierWiseBalance = () => {
                   </div>
 
                   <div className="card">
-                    <div className="my-3 text-end pe-1">{`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}</div>
-                    {/* <CommonTable
-                      headings={tableColumn}
-                      data={tableRows}
-                      isLoading={dataLoading}
-                      page={page}
-                      setPage={handlePageChange}
-                      size={size}
-                      setSize={handlePageSizeChange}
-                      // showTopRow={
-                      //   tableRows?.data?.length > 0 && (
-                      //     <tr>
-                      //       <td
-                      //         className="text-end"
-                      //         colSpan="4"
-                      //         style={{ background: '#d9d9d9' }}>
-                      //         <strong>Grand Total :</strong>
-                      //       </td>
-                      //       {tableColumn?.map((heading, colIndex) =>
-                      //         heading?.className === 'text-end' ? (
-                      //           <td
-                      //             key={colIndex}
-                      //             className="text-end"
-                      //             style={{ background: '#d9d9d9' }}>
-                      //             <strong>
-                      //               {heading?.key === 'TotalCr' ||
-                      //               heading?.key === 'TotalDr'
-                      //                 ? amountFormatter(
-                      //                     Math.abs(heading?.value)
-                      //                   )
-                      //                 : displayAmount(heading?.value)}
-                      //             </strong>
-                      //           </td>
-                      //         ) : null
-                      //       )}
-                      //     </tr>
-                      //   )
-                      // }
-                    >
-                      {tableRows?.data?.length > 0 && (
-                        <tr>
-                          <td
-                            className="text-end"
-                            colSpan={
-                              tableColumn.length - pageTotal.length + 1 // or number of fixed (non-balance) cols
-                            }
-                            style={{ background: '#d9d9d9' }}>
-                            Sub Total :
-                          </td>
-                          {pageTotal?.map((heading, colIndex) =>
-                            heading?.className === 'text-end' ? (
-                              <td
-                                key={colIndex}
-                                className="text-end"
-                                style={{ background: '#d9d9d9' }}>
-                                {heading?.key === 'TotalCr' ||
-                                heading?.key === 'TotalDr'
-                                  ? amountFormatter(Math.abs(heading?.value))
-                                  : displayAmount(heading?.value)}
-                              </td>
-                            ) : null
-                          )}
-                        </tr>
-                      )}
-                      {tableRows?.data?.length > 0 && (
-                        <tr>
-                          <td
-                            className="text-end"
-                            colSpan={
-                              tableColumn.length - pageTotal.length + 1 // or number of fixed (non-balance) cols
-                            }
-                            style={{ background: '#d9d9d9' }}>
-                            <strong>Grand Total :</strong>
-                          </td>
-                          {tableColumn?.map((heading, colIndex) =>
-                            heading?.className === 'text-end' ? (
-                              <td
-                                key={colIndex}
-                                className="text-end"
-                                style={{ background: '#d9d9d9' }}>
-                                <strong>
-                                  {heading?.key === 'TotalCr' ||
-                                  heading?.key === 'TotalDr'
-                                    ? amountFormatter(Math.abs(heading?.value))
-                                    : displayAmount(heading?.value)}
-                                </strong>
-                              </td>
-                            ) : null
-                          )}
-                        </tr>
-                      )}
-                    </CommonTable> */}
-
+                    <div className="my-3 text-end pe-1">
+                      {`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}
+                    </div>
                     <DataTable
                       isLoading={dataLoading}
                       columns={tableColumn}
