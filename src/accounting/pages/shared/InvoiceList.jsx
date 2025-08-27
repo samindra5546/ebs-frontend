@@ -59,6 +59,7 @@ import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import InvoiceListFilters from '../../components/reports/TransactionFilter/InvoiceListFilters';
+import DataTable from '../../components/common/DataTable/DataTable';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -319,6 +320,103 @@ export default function InvoiceList() {
     { label: 'Entry User', className: 'w-25', key: 'entryBy' },
     { label: 'Data Source', key: 'dataSourceName' }
   ];
+
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+
+  const postedColumns = [
+    {
+      header: 'SL',
+      accessorKey: 'sl',
+      size: 50,
+      cell: ({ row }) => row.index + 1 + size * (page - 1),
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false
+    },
+    { header: 'Document Number', accessorKey: 'documentNumber' },
+    {
+      header: 'Document Date',
+      accessorKey: 'transDate',
+      cell: ({ getValue }) => formatDateWithMonth(getValue()),
+      filterFn: 'dateFilter'
+    },
+    { header: 'Reference No', accessorKey: 'referenceCode' },
+    {
+      header: 'Particular',
+      accessorKey: 'accName',
+      cell: ({ getValue, row }) => `${getValue()} (${row?.original?.accountNo})`,
+      size: 400
+    },
+    {
+      header: 'Amount',
+      accessorKey: 'total',
+      cell: ({ getValue }) => amountFormatter(getValue()),
+      meta: {
+        align: 'right'
+      }
+    },
+    { header: 'Entry User', accessorKey: 'entryBy' },
+    { header: 'Data Source', accessorKey: 'dataSourceName' }
+  ];
+
+  const unPostedColumns = [
+    ...postedColumns,
+    {
+      header: () => (
+        <label className="d-flex align-items-center justify-content-center gap-2">
+          <input
+            type="checkbox"
+            className="form-check-input"
+            checked={isAllChecked}
+            onChange={handleCheckboxChange}
+          />
+          All
+        </label>
+      ),
+      accessorKey: 'id',
+      cell: ({ row }) => {
+        return (
+          <Form.Check
+            checked={postData.some(
+              (post) => post?.transNo === row?.original?.documentNumber?.trim()
+            )}
+            onChange={(e) => {
+              if (e.target.checked) {
+                if (
+                  !postData?.some(
+                    (post) => post?.transNo === row?.original?.documentNumber
+                  )
+                ) {
+                  setPostDate((postData) => [
+                    ...postData,
+                    { transNo: row?.original?.documentNumber?.trim() }
+                  ]);
+                }
+              } else {
+                setPostDate((postData) => {
+                  const newPostData = [...postData];
+                  return newPostData?.filter(
+                    (post) =>
+                      post?.transNo !== row?.original?.documentNumber?.trim()
+                  );
+                });
+              }
+            }}
+          />
+        );
+      },
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false,
+      size: 80,
+      meta: {
+        align: 'center',
+        hideInToggler: true
+      }
+    }
+  ];
+
   const isInitialized = useRef(false);
 
   const [key, setKey] = useState(unPostedTab);
@@ -331,8 +429,7 @@ export default function InvoiceList() {
   const [cModuleWiseTransactionDetails, setCModuleWiseTransactionDetails] =
     useState([]);
   const [voucherInfo, setVoucherInfo] = useState({});
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(20);
+
   const [createdById, setCreatedById] = useState('');
   const [attachmentFiles, setAttachmentFiles] = useState([]);
   const [isPosted, setIsPosted] = useState(false);
@@ -633,7 +730,7 @@ export default function InvoiceList() {
       handler: (item) => editHandler(item),
       bgColor: 'btn-primary',
       tooltip: 'Edit',
-      isShow: (item) => {
+      isShow: ({ original: item }) => {
         if (userData?.id === item?.createdBy) {
           return true;
         }
@@ -650,7 +747,7 @@ export default function InvoiceList() {
       handler: (item) => handleDelete(item),
       bgColor: 'btn-primary',
       tooltip: 'Delete',
-      isShow: (item) => {
+      isShow: ({ original: item }) => {
         if (key === unPostedTab && userData?.id === item?.createdBy) {
           return true;
         }
@@ -818,6 +915,22 @@ export default function InvoiceList() {
     }
   }, [invoicePostLoading]);
 
+  const myTable = (
+    <DataTable
+      columns={isPosted ? postedColumns : unPostedColumns}
+      data={data?.data?.data ?? []}
+      page={page}
+      size={size}
+      setPage={setPage}
+      setSize={setSize}
+      isLoading={isLoading}
+      totalPages={data?.data?.totalPages}
+      totalRecords={data?.data?.totalRecords}
+      actionIcons={actionIcons}
+      isHeaderSticky={true}
+    />
+  );
+
   return (
     <Fragment>
       <PageTitle
@@ -896,10 +1009,12 @@ export default function InvoiceList() {
                       setIsPosted(k !== unPostedTab);
                       setVoucherInfo({});
                       setVoucherDetails([]);
+                      setPage(1);
+                      setSize(20);
                       // setIsView(false);
                     }}>
                     <Tab eventKey={unPostedTab} title="Unposted List">
-                      <CommonTable
+                      {/* <CommonTable
                         headings={headings}
                         customModal
                         data={data?.data}
@@ -911,10 +1026,11 @@ export default function InvoiceList() {
                         setSize={setSize}
                         refetch={refetch}
                         checkPermission={true}
-                      />
+                      /> */}
+                      {myTable}
                     </Tab>
                     <Tab eventKey={postedTab} title="Posted List">
-                      <CommonTable
+                      {/* <CommonTable
                         headings={reviewHeadings}
                         data={data?.data}
                         isLoading={isLoading}
@@ -926,7 +1042,8 @@ export default function InvoiceList() {
                         refetch={refetch}
                         checkPermission={true}
                         isPosted={true}
-                      />
+                      /> */}
+                      {myTable}
                     </Tab>
                   </Tabs>
                 </div>

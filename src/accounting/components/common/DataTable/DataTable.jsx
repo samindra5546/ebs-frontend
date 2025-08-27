@@ -601,24 +601,27 @@ const DataTable = ({
                       Toggle All
                     </label>
                   </div>
-                  {table.getAllLeafColumns().map((column) => (
-                    <div key={column.id} className="px-1">
-                      <label className="d-flex align-items-center gap-2">
-                        <input
-                          type="checkbox"
-                          className="form-check-input"
-                          checked={column.getIsVisible()}
-                          onChange={column.getToggleVisibilityHandler()}
-                        />
-                        {column.getContext
-                          ? flexRender(
-                              column.columnDef.header,
-                              column.getContext()
-                            )
-                          : getColumnLabel(column)}
-                      </label>
-                    </div>
-                  ))}
+                  {table
+                    .getAllLeafColumns()
+                    ?.filter((column) => !column.columnDef?.meta?.hideInToggler)
+                    ?.map((column) => (
+                      <div key={column.id} className="px-1">
+                        <label className="d-flex align-items-center gap-2">
+                          <input
+                            type="checkbox"
+                            className="form-check-input"
+                            checked={column.getIsVisible()}
+                            onChange={column.getToggleVisibilityHandler()}
+                          />
+                          {column.getContext
+                            ? flexRender(
+                                column.columnDef.header,
+                                column.getContext()
+                              )
+                            : getColumnLabel(column)}
+                        </label>
+                      </div>
+                    ))}
                 </div>
               </div>
             )}
@@ -962,7 +965,7 @@ const DataTable = ({
       </div>
 
       {/* ************* pagination ************* */}
-      {canPaginate && dataList?.length > 0 && (
+      {canPaginate && totalRecords > 1 && (
         <div
           className="d-flex gap-2 justify-content-between align-items-center"
           // style={{ minWidth: table.getTotalSize() }}
