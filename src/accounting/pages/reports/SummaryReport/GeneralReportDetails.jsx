@@ -747,6 +747,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
                         'Grand Total:'
                       )
                     ]}
+                    showColFilter={false}
                     actionIcons={actionIcons}
                     isHeaderSticky={true}
                     isFooterSticky={true}

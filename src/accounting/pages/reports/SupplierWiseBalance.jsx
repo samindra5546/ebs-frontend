@@ -7,12 +7,10 @@ import {
 } from 'react-bootstrap';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { postingKeyTypes } from '../../utils/constants';
+
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
-import CommonTable from '../../components/common/CommonTable';
-// import GeneralFilters from './FilterComponents/GeneralFilters';
 import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
 import formatDate from '../../utils/formatDate';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -23,11 +21,11 @@ import { dateFormatter } from '../../utilities/acc_dateFormatter';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
-// import formatTransaction from './transactionHelper';
 import amountFormatter from '../../utils/other-text';
 import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { directExcelExport } from '../../utils/exportToExcel';
+import DataTable from '../../components/common/DataTable/DataTable';
 
 const SupplierWiseBalance = () => {
   const navigate = useNavigate();
@@ -38,6 +36,7 @@ const SupplierWiseBalance = () => {
   const stepCounter = locationState.current?.stepCounter ?? 0;
   const goBackRoute = locationState.current?.goBackRoute ?? [];
   const hostFilterParams = allFilters?.supplierWiseBalanceFilter;
+  const comeBackIdentity = allFilters?.supplierWiseBalanceFilter?.rowIdentity;
   console.log(locationState);
 
   const {
@@ -52,10 +51,22 @@ const SupplierWiseBalance = () => {
   const [size, setSize] = useState(20);
   const [params, setParams] = useState({});
 
-  const [tableColumn, setTableColumn] = useState([
-    { label: 'Supplier Name', key: 'supplierName', value: '' },
-    { label: 'Agency Code', key: 'agencyCode', value: '' }
-  ]);
+  const fixedColumns = [
+    {
+      header: 'SL',
+      accessorKey: 'sl',
+      size: 50,
+      cell: ({ row }) => row.index + 1,
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false
+    },
+    { header: 'Supplier Name', accessorKey: 'supplierName' },
+    { header: 'Agency Code', accessorKey: 'agencyCode' }
+  ];
+
+  const [tableColumn, setTableColumn] = useState(fixedColumns);
+  const [uiTabFooter, setUiTabFooter] = useState([]);
 
   const [pdfColumn, setPdfColumn] = useState([]);
   const [pdfRow, setPdfRow] = useState([]);
@@ -64,7 +75,8 @@ const SupplierWiseBalance = () => {
   const [pageTotal, setPageTotal] = useState([]);
   const [tableRows, setTableRows] = useState({
     data: [],
-    totalPages: 1
+    totalPages: 1,
+    totalRecords: 1
   });
 
   const titleText = 'Suppler Wise Activity';
@@ -101,7 +113,7 @@ const SupplierWiseBalance = () => {
       )?.reconGlId;
       reconGlId = foundIndicator !== undefined ? [foundIndicator] : [];
     }
-    //console.log("item", item, "indicator", reconGlName);
+
     const formData = {
       supplierId: item?.accountId,
       supplierName: item?.accountName,
@@ -121,31 +133,13 @@ const SupplierWiseBalance = () => {
           ...allFilters,
           generalLedgerReportFilter: formData,
           // supplierLedgerFilter: formData,
-          supplierWiseBalanceFilter: params
+          supplierWiseBalanceFilter: { ...params, rowIdentity: item?.accountId }
         },
         stepCounter: stepCounter + 1,
         goBackRoute: [...goBackRoute, location.pathname]
       }
     });
-
-    // console.log(formData);
   };
-
-  // const HoverButton = ({ value, row, item }) => {
-  //   const [isHovered, setIsHovered] = useState(false);
-
-  //   return value !== '-' ? (
-  //     <button
-  //       className="btn btn-outline-primary"
-  //       onMouseEnter={() => setIsHovered(true)}
-  //       onMouseLeave={() => setIsHovered(false)}
-  //       onClick={() => handleAmountButtonClick(row, `${item?.indicator}`)}>
-  //       <span style={{ color: isHovered ? '#fff' : '#000' }}>{value}</span>
-  //     </button>
-  //   ) : (
-  //     <span>{value}</span>
-  //   );
-  // };
 
   const HoverButton = ({ value, row, item, isBS }) => {
     if (value === '-') return <span>{value}</span>;
@@ -183,10 +177,6 @@ const SupplierWiseBalance = () => {
     const apiData = data?.data;
 
     //------------------------------ Creating columns ------------------------------
-    const fixedColumns = [
-      { label: 'Supplier Name', key: 'supplierName', value: '' },
-      { label: 'Agency Code', key: 'agencyCode', value: '' }
-    ];
 
     const filteredGrandTotal =
       apiData?.grandTotalBalance?.filter(
@@ -194,13 +184,6 @@ const SupplierWiseBalance = () => {
           params?.reconGlIds?.find((id) => id === item?.reconGlId) ||
           item?.reconGlName?.toLowerCase()?.startsWith('total')
       ) || [];
-
-    // const getKeyForIndicator = (item) =>
-    //   item?.glIndicatorId > 0
-    //     ? item?.isSpGl
-    //       ? `${item?.indicator}Balance`
-    //       : 'balance'
-    //     : 'totalBalance';
 
     const getKeyForIndicator = (item) =>
       item?.reconGlId > 0
@@ -211,30 +194,31 @@ const SupplierWiseBalance = () => {
 
     const createColumn = (item) => {
       return {
-        // label:
-        //   item?.glIndicatorId > 0
-        //     ? item?.isSpGl
-        //       ? getLabelByCode(item?.indicator)
-        //       : 'Balance'
-        //     : 'Total',
-        label:
+        header:
           item?.reconGlId > 0
             ? getLabelByCode(item?.reconGlNo)
             : item?.reconGlName?.substring(0, 7) === 'TotalCr'
               ? 'Total Cr'
               : 'Total Dr',
-        key: getKeyForIndicator(item),
+        accessorKey: getKeyForIndicator(item),
         value: item?.balance,
-        className: 'text-end',
-        render: (value, row) => {
+        meta: {
+          align: 'right'
+        },
+        cell: ({ getValue, row }) => {
           const isBS =
-            row?.reconGlWiseBalances?.filter(
+            row?.original?.reconGlWiseBalances?.filter(
               (rowItem) =>
                 parseInt(rowItem?.reconGlId) === parseInt(item?.reconGlId)
             )[0]?.statementType === 'BS';
 
           return (
-            <HoverButton value={value} row={row} item={item} isBS={isBS} />
+            <HoverButton
+              value={getValue()}
+              row={row?.original}
+              item={item}
+              isBS={isBS}
+            />
           );
         }
       };
@@ -308,7 +292,8 @@ const SupplierWiseBalance = () => {
 
     setTableRows({
       data: dynamicRows,
-      totalPages: data?.totalPages || 1
+      totalPages: data?.totalPages || 1,
+      totalRecords: data?.totalRecords || 1
     });
 
     setIsAccordion0Open(false);
@@ -324,11 +309,8 @@ const SupplierWiseBalance = () => {
     if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
       return '-';
     }
-    // const formattedAmount = formatTransaction(2, amount);
-    // return formattedAmount?.amount;
 
     const formattedAmount = amountFormatter(Math.abs(amount));
-    // return formattedAmount;
     return amount > 0 ? `${formattedAmount} Dr.` : `${formattedAmount} Cr.`;
   };
 
@@ -337,7 +319,11 @@ const SupplierWiseBalance = () => {
   }, [params]);
 
   useEffect(() => {
-    if (!isEmptyObject(hostFilterParams)) setParams(hostFilterParams);
+    if (!isEmptyObject(hostFilterParams)) {
+      setParams(hostFilterParams);
+      setPage(hostFilterParams?.pageNumber);
+      setSize(hostFilterParams?.pageSize);
+    }
   }, [hostFilterParams]);
 
   const setQuery = (searchParam) => {
@@ -375,8 +361,8 @@ const SupplierWiseBalance = () => {
   };
 
   const getTotalRows = (columnsArr, totalsArr) => {
-    const keys1 = columnsArr?.map((item) => item.key);
-    const keys2 = totalsArr?.map((item) => item.key);
+    const keys1 = columnsArr?.map((item) => item?.accessorKey);
+    const keys2 = totalsArr?.map((item) => item?.key);
 
     const matchingKeys = keys1?.filter((key) => keys2?.includes(key));
     const nonMatchingKeys = [...new Set([...keys1, ...keys2])]?.filter(
@@ -384,19 +370,7 @@ const SupplierWiseBalance = () => {
     );
 
     const pageTotals = matchingKeys.map((key) => {
-      const foundItem = totalsArr.find((item) => item.key === key);
-      return {
-        text: foundItem
-          ? foundItem?.key === 'TotalCr' || foundItem?.key === 'TotalDr'
-            ? amountFormatter(Math.abs(foundItem.value))
-            : displayAmount(foundItem.value)
-          : '',
-        alignment: 'right'
-      };
-    });
-
-    const grandTotals = matchingKeys.map((key) => {
-      const foundItem = columnsArr.find((item) => item.key === key);
+      const foundItem = totalsArr.find((item) => item?.key === key);
       return {
         text: foundItem
           ? foundItem?.key === 'TotalCr' || foundItem?.key === 'TotalDr'
@@ -404,7 +378,22 @@ const SupplierWiseBalance = () => {
             : displayAmount(foundItem.value)
           : '',
         alignment: 'right',
-        bold: true
+        accessorKey: key
+      };
+    });
+
+    const grandTotals = matchingKeys.map((key) => {
+      const foundItem = columnsArr.find((item) => item?.accessorKey === key);
+      return {
+        text: foundItem
+          ? foundItem?.accessorKey === 'TotalCr' ||
+            foundItem?.accessorKey === 'TotalDr'
+            ? amountFormatter(Math.abs(foundItem.value))
+            : displayAmount(foundItem.value)
+          : '',
+        alignment: 'right',
+        bold: true,
+        accessorKey: key
       };
     });
 
@@ -438,9 +427,13 @@ const SupplierWiseBalance = () => {
   };
 
   useEffect(() => {
-    const tempPDFcol = tableColumn?.map((item) => ({
-      text: item?.label,
-      key: item?.key,
+    const tableColumnWithoutSL = tableColumn?.filter(
+      (col) => col?.accessorKey !== 'sl'
+    );
+
+    const tempPDFcol = tableColumnWithoutSL?.map((item) => ({
+      text: item?.header,
+      key: item?.accessorKey,
       bold: true,
       alignment: 'center',
       // alignment: /^.*balance.*$/i.test(item?.label) ? 'right' : 'center',
@@ -458,12 +451,26 @@ const SupplierWiseBalance = () => {
       return eachRow;
     });
 
-    // console.log(getTotalRows(tableColumn, pageTotal));
-
+    const transformedFooter = getTotalRows(tableColumnWithoutSL, pageTotal);
     setPdfColumn(tempPDFcol);
     setPdfRow(tempPDFrow);
-    setPdfTotal(getTotalRows(tableColumn, pageTotal));
+    setPdfTotal(transformedFooter);
+    setUiTabFooter(prepareUItableFooter(transformedFooter));
   }, [tableColumn]);
+
+  const prepareUItableFooter = (dataArray) => {
+    return dataArray.map((rowArr) => {
+      const obj = {};
+      rowArr.forEach((cell, idx) => {
+        if (idx === 0 && cell?.text) {
+          obj.agencyCode = cell?.text;
+        } else if (cell?.accessorKey) {
+          obj[cell.accessorKey] = cell?.text;
+        }
+      });
+      return obj;
+    });
+  };
 
   const docDef = createDocDef(
     {
@@ -513,7 +520,7 @@ const SupplierWiseBalance = () => {
             headerRows: 1,
             widths: Array.from({ length: pdfColumn?.length }, (_, index) =>
               // index === 0 ? '*' : 60
-              index > 2 ? 70 : '*'
+              index > 1 ? 70 : '*'
             ),
             body: [pdfColumn, ...pdfRow, ...pdfTotal]
           },
@@ -535,39 +542,40 @@ const SupplierWiseBalance = () => {
 
   const handleExportExcel = () => {
     const dataArr = tableRows?.data;
-    const dataRows = dataArr?.map((row) => {
+    const dataRows = dataArr?.map((row, sl) => {
       const obj = {};
-      tableColumn?.forEach((col) => {
-        obj[col?.label] = row[col?.key] ?? null;
+      tableColumn?.forEach((col, index) => {
+        obj[col?.header] =
+          index === 0 ? sl + 1 : (row[col?.accessorKey] ?? null);
       });
       return obj;
     });
 
     const tempPageTotal = {};
     tableColumn?.forEach((col) => {
-      const totalRow = pageTotal?.find((row) => row?.key === col?.key);
+      const totalRow = pageTotal?.find((row) => row?.key === col?.accessorKey);
 
       if (totalRow) {
-        tempPageTotal[col?.label] =
-          col?.key === 'TotalCr' || col?.key === 'TotalDr'
+        tempPageTotal[col?.header] =
+          col?.accessorKey === 'TotalCr' || col?.accessorKey === 'TotalDr'
             ? amountFormatter(Math.abs(totalRow?.value))
             : displayAmount(totalRow?.value);
       } else {
-        tempPageTotal[col?.label] =
-          col?.key === 'agencyCode' ? 'Sub Total: ' : '';
+        tempPageTotal[col?.header] =
+          col?.accessorKey === 'agencyCode' ? 'Sub Total: ' : '';
       }
     });
 
     const tempGrandTotal = {};
     tableColumn?.forEach((col) => {
       if (col?.value && !isNaN(col?.value)) {
-        tempGrandTotal[col?.label] =
-          col?.key === 'TotalCr' || col?.key === 'TotalDr'
+        tempGrandTotal[col?.header] =
+          col?.accessorKey === 'TotalCr' || col?.accessorKey === 'TotalDr'
             ? amountFormatter(Math.abs(col?.value))
             : displayAmount(col?.value);
       } else {
-        tempGrandTotal[col?.label] =
-          col?.key === 'agencyCode' ? 'Grand Total:' : '';
+        tempGrandTotal[col?.header] =
+          col?.accessorKey === 'agencyCode' ? 'Grand Total:' : '';
       }
     });
 
@@ -651,98 +659,30 @@ const SupplierWiseBalance = () => {
                   </div>
 
                   <div className="card">
-                    <div className="my-3 text-end pe-1">{`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}</div>
-                    <CommonTable
-                      headings={tableColumn}
-                      data={tableRows}
+                    <div className="my-3 text-end pe-1">
+                      {`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}
+                    </div>
+                    <DataTable
                       isLoading={dataLoading}
+                      columns={tableColumn}
+                      data={tableRows?.data?.length > 0 ? tableRows?.data : []}
                       page={page}
-                      setPage={handlePageChange}
                       size={size}
+                      setPage={handlePageChange}
                       setSize={handlePageSizeChange}
-                      // showTopRow={
-                      //   tableRows?.data?.length > 0 && (
-                      //     <tr>
-                      //       <td
-                      //         className="text-end"
-                      //         colSpan="4"
-                      //         style={{ background: '#d9d9d9' }}>
-                      //         <strong>Grand Total :</strong>
-                      //       </td>
-                      //       {tableColumn?.map((heading, colIndex) =>
-                      //         heading?.className === 'text-end' ? (
-                      //           <td
-                      //             key={colIndex}
-                      //             className="text-end"
-                      //             style={{ background: '#d9d9d9' }}>
-                      //             <strong>
-                      //               {heading?.key === 'TotalCr' ||
-                      //               heading?.key === 'TotalDr'
-                      //                 ? amountFormatter(
-                      //                     Math.abs(heading?.value)
-                      //                   )
-                      //                 : displayAmount(heading?.value)}
-                      //             </strong>
-                      //           </td>
-                      //         ) : null
-                      //       )}
-                      //     </tr>
-                      //   )
-                      // }
-                    >
-                      {tableRows?.data?.length > 0 && (
-                        <tr>
-                          <td
-                            className="text-end"
-                            colSpan={
-                              tableColumn.length - pageTotal.length +1// or number of fixed (non-balance) cols
-                            }
-                            style={{ background: '#d9d9d9' }}>
-                            Sub Total :
-                          </td>
-                          {pageTotal?.map((heading, colIndex) =>
-                            heading?.className === 'text-end' ? (
-                              <td
-                                key={colIndex}
-                                className="text-end"
-                                style={{ background: '#d9d9d9' }}>
-                                {heading?.key === 'TotalCr' ||
-                                heading?.key === 'TotalDr'
-                                  ? amountFormatter(Math.abs(heading?.value))
-                                  : displayAmount(heading?.value)}
-                              </td>
-                            ) : null
-                          )}
-                        </tr>
-                      )}
-                      {tableRows?.data?.length > 0 && (
-                        <tr>
-                          <td
-                            className="text-end"
-                            colSpan={
-                              tableColumn.length - pageTotal.length+1 // or number of fixed (non-balance) cols
-                            }
-                            style={{ background: '#d9d9d9' }}>
-                            <strong>Grand Total :</strong>
-                          </td>
-                          {tableColumn?.map((heading, colIndex) =>
-                            heading?.className === 'text-end' ? (
-                              <td
-                                key={colIndex}
-                                className="text-end"
-                                style={{ background: '#d9d9d9' }}>
-                                <strong>
-                                  {heading?.key === 'TotalCr' ||
-                                  heading?.key === 'TotalDr'
-                                    ? amountFormatter(Math.abs(heading?.value))
-                                    : displayAmount(heading?.value)}
-                                </strong>
-                              </td>
-                            ) : null
-                          )}
-                        </tr>
-                      )}
-                    </CommonTable>
+                      totalPages={tableRows?.totalPages}
+                      totalRecords={tableRows?.totalRecords}
+                      footerRows={uiTabFooter?.length > 0 ? uiTabFooter : []}
+                      showColFilter={false}
+                      isHeaderSticky={true}
+                      isFooterSticky={true}
+                      {...(comeBackIdentity
+                        ? {
+                            highlightValue: comeBackIdentity,
+                            highlightKey: 'accountId'
+                          }
+                        : null)}
+                    />
                   </div>
                 </AccordionBody>
               </AccordionItem>
