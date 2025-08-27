@@ -97,7 +97,7 @@ const InvoiceRegistryActions = ({ bookingStatuses = {} }) => {
       title: 'DOWNLOAD',
       componentCode: FlightComponentCode.DownloadEticket,
       action: () => {
-        setPreviewType('ticket');
+        setPreviewType('invoice');
       },
       enabled: ['reissue-requests', 'all-tickets'].includes(parentMenu)
     },

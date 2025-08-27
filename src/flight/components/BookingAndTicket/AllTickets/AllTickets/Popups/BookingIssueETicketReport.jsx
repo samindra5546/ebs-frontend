@@ -1,7 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { toFormData } from 'multipart-object';
-import { Fragment } from 'react';
 import { Modal, Nav, Tab } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -40,13 +39,6 @@ const BookingIssueETicketReport = ({
   invoiceId,
   invoiceTypeId
 }) => {
-  const {
-    data: { data: eTicketData = {} } = {},
-    isLoading: eTicketDataLoading
-  } = useQuery([`/api/CustomerReport/GetETicketInfo?BookingId=${bookingId}`], {
-    enabled: !invoiceId
-  });
-
   const {
     data: { data: invoiceData = {} } = {},
     isLoading: invoiceDataLoading
@@ -91,8 +83,7 @@ const BookingIssueETicketReport = ({
               label: mail
             })),
             subject: emailConfigs?.subject,
-            body: emailConfigs?.htmlBody,
-            includeInvoice: true
+            body: emailConfigs?.htmlBody
           });
         }
       }
@@ -114,19 +105,10 @@ const BookingIssueETicketReport = ({
     payload['body'] = data?.body;
     payload['to'] = data?.to?.map((e) => e?.value);
     payload['cc'] = data?.cc?.map((e) => e?.value);
+    payload['attachmentFile'] = data?.attachmentFile;
 
-    if (!invoiceId) {
-      payload['base64Data'] = eTicketData.reportFileBase64;
-      payload['base64FileName'] = eTicketData.reportFileName;
-
-      if (data.includeInvoice) {
-        payload['additionalBase64Data'] = invoiceData.reportFileBase64;
-        payload['additionalbase64FileName'] = invoiceData.reportFileName;
-      }
-    } else {
-      payload['base64Data'] = invoiceData.reportFileBase64;
-      payload['base64FileName'] = invoiceData.reportFileName;
-    }
+    payload['base64Data'] = invoiceData.reportFileBase64;
+    payload['base64FileName'] = invoiceData.reportFileName;
 
     emailEticketMutation(
       toFormData(payload, {
@@ -147,20 +129,14 @@ const BookingIssueETicketReport = ({
       <Modal.Body className="m-0 p-0 custom-tab-1 modal-ticket-container-body">
         <Tab.Container defaultActiveKey={previewType}>
           <Nav as="ul" className="nav-tabs">
-            {!invoiceId && (
+            {
               <Nav.Item as="li">
-                <Nav.Link eventKey={'ticket'}>
-                  <i className="material-icons">airplane_ticket</i>
-                  E-Ticket Preview
+                <Nav.Link eventKey={'invoice'}>
+                  <i className="material-icons">confirmation_number</i>
+                  Invoice Preview
                 </Nav.Link>
               </Nav.Item>
-            )}
-            <Nav.Item as="li">
-              <Nav.Link eventKey={'invoice'}>
-                <i className="material-icons">confirmation_number</i>Invoice
-                Preview
-              </Nav.Link>
-            </Nav.Item>
+            }
             <Nav.Item as="li">
               <Nav.Link eventKey={'mail'}>
                 <i className="material-icons">mail</i>Send Email
@@ -168,19 +144,6 @@ const BookingIssueETicketReport = ({
             </Nav.Item>
           </Nav>
           <Tab.Content>
-            <Tab.Pane eventKey={'ticket'}>
-              {!invoiceId && (
-                <Fragment>
-                  {eTicketDataLoading ? (
-                    <CustomLoading />
-                  ) : (
-                    <TicketPreviewBase64PDF
-                      reportFileBase64={eTicketData?.reportFileBase64}
-                    />
-                  )}
-                </Fragment>
-              )}
-            </Tab.Pane>
             <Tab.Pane eventKey={'invoice'}>
               {invoiceDataLoading ? (
                 <CustomLoading />
@@ -191,9 +154,7 @@ const BookingIssueETicketReport = ({
               )}
             </Tab.Pane>
             <Tab.Pane eventKey={'mail'}>
-              {(!invoiceId && eTicketDataLoading) ||
-              invoiceDataLoading ||
-              emailConfigsLoading ? (
+              {invoiceDataLoading || emailConfigsLoading ? (
                 <CustomLoading />
               ) : (
                 <div>
@@ -205,7 +166,6 @@ const BookingIssueETicketReport = ({
                         reset={reset}
                         control={control}
                         isLoading={isMailSending}
-                        invoiceId={invoiceId}
                       />
                     </form>
                   ) : (
