@@ -430,13 +430,16 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   };
 
   const handleActivityPageNavigation = (item) => {
+    const allReconGls = TransactionTypeDropDown?.map((item) => item?.value);
+
     const formData = {
       pageNumber: 1,
       pageSize: 20,
       toDate: params?.toDate,
       fromDate: params?.fromDate,
       accountIds: [item?.accountId],
-      reconGlIds: [params?.reconGlId],
+      reconGlIds: allReconGls?.length > 0 ? allReconGls : [],
+      // reconGlIds: [params?.reconGlId],
       isIgnoreZero: params?.isIgnoreZero || true,
       statementType: params?.statementType,
       coaName: params?.coaName,
