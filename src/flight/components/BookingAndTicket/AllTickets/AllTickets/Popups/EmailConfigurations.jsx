@@ -1,13 +1,10 @@
+import { useRef } from 'react';
 import { Controller } from 'react-hook-form';
 import CreatableSelect from 'react-select/creatable';
 import AppMarkDownEditor from '../../../../Common/FormComponents/AppMarkDownEditor';
 
-const EmailConfigurations = ({
-  control = {},
-  reset = () => {},
-  isLoading,
-  invoiceId
-}) => {
+const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
+  const fileInputRef = useRef(null);
   return (
     <div className="form-validation m-4">
       {/* input form section */}
@@ -125,36 +122,6 @@ const EmailConfigurations = ({
             }}
           />
 
-          {!invoiceId && (
-            <Controller
-              control={control}
-              name="includeInvoice"
-              render={({ field: { value, onChange } }) => (
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-3 col-form-label"
-                    htmlFor="val-invoice">
-                    Include Invoice
-                  </label>
-                  <div className="col-lg-8 mt-1">
-                    <input
-                      id={`val-invoice`}
-                      className="form-check-input"
-                      type="checkbox"
-                      checked={value}
-                      onChange={onChange}
-                    />
-                    <label
-                      className="form-check-label ms-3 fw-normal"
-                      htmlFor={`val-invoice`}>
-                      Yes
-                    </label>
-                  </div>
-                </div>
-              )}
-            />
-          )}
-
           {/* email attachment input */}
           <Controller
             control={control}
@@ -172,8 +139,11 @@ const EmailConfigurations = ({
                       type="file"
                       className="form-control"
                       id="val-attachment"
+                      ref={fileInputRef}
                       placeholder="Enter email attachment"
-                      onChange={(e) => onChange(e.target.files[0])}
+                      onChange={(e) => {
+                        onChange(e.target.files?.[0] || null);
+                      }}
                     />
                   </div>
                 </div>
@@ -194,6 +164,8 @@ const EmailConfigurations = ({
                 type="button"
                 onClick={() => {
                   reset();
+                  const fileInput = document.getElementById('val-attachment');
+                  if (fileInput) fileInput.value = '';
                 }}
                 className="btn btn-danger">
                 Reset
