@@ -781,6 +781,15 @@ table.dataTable.display tbody td {
     background-color: var(--primary);
   }
 }
+
+// some custom height width for table cell
+.sm-table-cell-h {
+  padding: 0 .125rem;
+  height: 1.875rem !important;
+  max-height: 1.875rem !important;
+}
+
+
 .custom-tour-table-container.no-sticky {
   .table {
     thead tr th:last-child,
@@ -799,4 +808,3 @@ table.dataTable.display tbody td {
   padding-bottom: 0;
   background-color: #cccccc !important; /* lighter gray */
 }
-

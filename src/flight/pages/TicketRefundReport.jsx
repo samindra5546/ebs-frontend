@@ -107,6 +107,7 @@ function TicketRefundReport() {
       controller: DatePickerController,
       required: true,
       inputProps: {
+        preserveTime: true,
         max: new Date().setHours(23, 59, 59, 999)
       }
     },
@@ -216,7 +217,7 @@ function TicketRefundReport() {
                         <td colSpan={17}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
-                        <td colSpan={19}>Refund Info</td>
+                        <td colSpan={22}>Refund Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
                         <th rowSpan={3}>Transaction Date</th>
@@ -279,6 +280,9 @@ function TicketRefundReport() {
                         <th rowSpan={2}>Coupon Discount Amount</th>
                         <th rowSpan={2}>Special Coupon Code</th>
                         <th rowSpan={2}>Special Coupon Amount</th>
+                        <th rowSpan={2}>Perk Coupon Code</th>
+                        <th rowSpan={2}>Perk Coupon Amount</th>
+                        <th rowSpan={2}>Loyalty Redemption Amount</th>
                         <th rowSpan={2}>Total Discount</th>
                         <th rowSpan={2}>Service Charges</th>
                         <th rowSpan={2}>Convenience Fees</th>
@@ -497,6 +501,17 @@ function TicketRefundReport() {
                                     <td className="text-end">
                                       {formatNum(
                                         passenger?.specialCouponAmount
+                                      )}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(data?.perkCouponCode)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.perkCouponAmount)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.loyaltyRedemptionAmount
                                       )}
                                     </td>
                                     <td className="text-end">

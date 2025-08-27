@@ -238,7 +238,7 @@ function IssueReissueReport() {
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
                         <td colSpan={20}>Purchase Info</td>
-                        <td colSpan={22}>Selling Info</td>
+                        <td colSpan={23}>Selling Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
                         <th rowSpan={3}>Transaction Date</th>
@@ -312,6 +312,7 @@ function IssueReissueReport() {
                         <th rowSpan={2}>Coupon Discount Amount</th>
                         <th rowSpan={2}>Special Coupon Amount</th>
                         <th rowSpan={2}>Perk Coupon Amount</th>
+                        <th rowSpan={2}>Loyalty Redemption Amount</th>
                         <th rowSpan={2}>Service Charge Amount (re-issue)</th>
                         <th rowSpan={2}>Other Charges</th>
                         <th rowSpan={2}>Convenience Fee</th>
@@ -799,6 +800,12 @@ function IssueReissueReport() {
                                     {/* perk coupon amount */}
                                     <td className="text-end">
                                       {formatNum(passenger?.perkCouponAmount)}
+                                    </td>
+                                    {/* loyalty Redemption Amount */}
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.loyaltyRedemptionAmount
+                                      )}
                                     </td>
                                     {/* service charge */}
                                     <td className="text-end">
