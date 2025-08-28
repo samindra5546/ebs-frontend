@@ -56,7 +56,7 @@ const SupplierWiseBalance = () => {
       header: 'SL',
       accessorKey: 'sl',
       size: 50,
-      cell: ({ row }) => row.index + 1,
+      cell: ({ row }) => row.index + 1 + size * (page - 1),
       enableSorting: false,
       enableGlobalFilter: false,
       enableColumnFilter: false
