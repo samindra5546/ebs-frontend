@@ -176,11 +176,13 @@ function FiscalYearReopen() {
 
           if (noTransactionConfirmation) {
             const resp = await handleConfirmYearOpen();
-            Swal.fire({
-              title: 'Successful!',
-              text: `Financial Year : ${resp?.data?.data?.name} opening successfully.`,
-              icon: 'success'
-            });
+            // Swal.fire({
+            //   title: 'Successful!',
+            //   text: `Financial Year : ${resp?.data?.data?.name} opening successfully.`,
+            //   icon: 'success'
+            // });
+          }else {
+            resetFiscalYearState(); // reset page state if user cancels
           }
         }
       } catch (error) {
@@ -190,6 +192,13 @@ function FiscalYearReopen() {
         });
       }
     }
+  };
+
+  const resetFiscalYearState = () => {
+    setIsOpenVoucher(false);
+    setYearClosingMessage('');
+    setTransactionID(0);
+    setDisableFiscalYearBtn(!fiscalYearData?.data || fiscalYearData?.data?.isProcessCompleted);
   };
 
   const handleConfirmYearOpen = async () => {
@@ -219,6 +228,8 @@ function FiscalYearReopen() {
           icon: 'error'
         });
       }
+    } else {
+      resetFiscalYearState();
     }
   };
 
