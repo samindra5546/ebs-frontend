@@ -21,7 +21,7 @@ const RepriceETicketModal = ({
   const [modifiedPaxPrices, setModifiedPaxPrices] = useState([]);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState({});
   const navigate = useNavigate();
-  const { parentMenu = "" } = useParams();
+  const { parentMenu = '' } = useParams();
 
   const {
     data: { data: { data: repriceETicketData = {} } = {} } = {},
@@ -37,6 +37,9 @@ const RepriceETicketModal = ({
       }),
     enabled: !!bookingId,
     onSuccess: ({ data }) => {
+      data?.data?.paxTypeWisePrices?.sort(
+        (a, b) => a.passengerTypeId - b.passengerTypeId
+      );
       const paxTypeWisePricesData = data?.data?.paxTypeWisePrices;
       resetFormValue(paxTypeWisePricesData);
     }
@@ -92,8 +95,9 @@ const RepriceETicketModal = ({
           (selectedPaymentMethod?.convenienceChargeRate / 100)
       )
     : 0;
-  const grandTotal = selectedPaymentMethod?.id ?
-    convenienceFee + repriceETicketData?.grandTotalWithoutConvenience : 0;
+  const grandTotal = selectedPaymentMethod?.id
+    ? convenienceFee + repriceETicketData?.grandTotalWithoutConvenience
+    : 0;
 
   // hook form
   const {
