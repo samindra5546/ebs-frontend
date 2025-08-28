@@ -2297,13 +2297,13 @@ const Journals = ({
                         {/* <th className="text-center" style={{ width: '15%' }}>
                           Posting Key
                         </th> */}
-                        <th className="text-center" style={{ width: '20%' }}>
+                        <th className="text-center" style={{ width: '10%' }}>
                           Account Number
                         </th>
                         <th className="text-center" style={{ width: '20%' }}>
                           Account Name
                         </th>
-                        <th className="text-center" style={{ width: '15%' }}>
+                        <th className="text-center" style={{ width: '25%' }}>
                           S/C/B
                         </th>
                         <th className="text-center d-none">CPC</th>
