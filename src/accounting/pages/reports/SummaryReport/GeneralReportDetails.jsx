@@ -473,6 +473,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       handler: handleActivityPageNavigation,
       bgColor: 'btn-primary',
       tooltip: 'Activity',
+      isPopOver: true,
       isShow: () => {
         return parseInt(postingKeyType) === 1 || parseInt(postingKeyType) === 2;
       }

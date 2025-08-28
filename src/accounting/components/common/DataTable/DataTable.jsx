@@ -817,6 +817,7 @@ const DataTable = ({
                     return (
                       <Fragment key={row.id}>
                         <tr
+                          style={{ position: 'relative' }}
                           key={row.id}
                           id={`row-${row?.original?.[highlightKey]}`}>
                           {row.getVisibleCells().map((cell) => (
@@ -845,7 +846,7 @@ const DataTable = ({
 
                           {actionIcons?.length > 0 && (
                             <td
-                              className="table-cell-wrap"
+                              // className="table-cell-wrap"
                               style={{
                                 ...(isActionSticky ? stickyColumn : {}),
                                 background: '#fff'
