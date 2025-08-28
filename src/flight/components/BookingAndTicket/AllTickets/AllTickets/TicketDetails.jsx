@@ -30,13 +30,7 @@ const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
 
       <FlightSegmentDetails flights={ticket?.eTicketHistoryFlightDetails} />
 
-      {!!currentTicket && (
-        <TicketActions
-          ticketData={ticket}
-          bookingFinalStatus={ticket?.bookingFinalStatus}
-          bookingId={ticket?.bookingId}
-        />
-      )}
+      {!!currentTicket && <TicketActions ticketData={ticket} />}
 
       {ticket?.eTicketHistoryBookingAddons?.length > 0 && (
         <>
