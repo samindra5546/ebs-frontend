@@ -10,7 +10,7 @@ export const BREADCRUMB_TEXT = {
     CASHFLOW_LIST_TXT: 'Cash Flow Caption List',
     CASHFLOW_CREATE_TXT: 'Cash Flow Caption / Create',
 
-    CHARTOA_TXT: 'Chart of Account',
+    CHARTOA_TXT: 'Chart of Accounts',
 
     CURRENCY_TXT: 'Currency',
     CURRENCY_LIST_TXT: 'Currency List',
@@ -93,10 +93,10 @@ export const BREADCRUMB_TEXT = {
   voucher: {
     VOUCHER_TITLE_TXT: 'Voucher',
 
-    VOUCHER_ENTRY_TXT: 'Voucher Entry',
-    VOUCHER_ENTRY_LIST_TXT: 'Voucher Entry List',
+    VOUCHER_ENTRY_TXT: 'Voucher Invoice',
+    VOUCHER_ENTRY_LIST_TXT: 'Voucher Invoice List',
     VOUCHER_REVIEW_TXT: 'Voucher Posting List',
-    VOUCHER_LIST: 'Voucher List'
+    VOUCHER_LIST: 'Voucher Invoice List'
   },
 
   // reports
@@ -110,8 +110,8 @@ export const BREADCRUMB_TEXT = {
     FINANCE_PREVIEW_TXT: 'Financial Statement Report Preview',
 
     LEDGER_TXT: 'General Ledger Report',
-    LEDGER_SUM_TXT: 'GL Summary Report',
-    LEDGER_PREVIEW_TXT: 'GL Report Preview',
+    LEDGER_SUM_TXT: 'General Ledger Summary Report',
+    LEDGER_PREVIEW_TXT: 'General Ledger Report Preview',
 
     TRANSACTION_TXT: 'Transaction Report',
     TRANSACTION_PREVIEW_TXT: 'Transaction Report Preview',

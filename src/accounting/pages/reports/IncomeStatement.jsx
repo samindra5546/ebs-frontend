@@ -10,9 +10,7 @@ import {
   Row
 } from 'react-bootstrap';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import CommonInputFields, {
-  Label
-} from '../../components/common/CommonInputFields';
+import CommonInputFields from '../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
 import formatDate from '../../utils/formatDate';
 import { API } from '../../api/endpoints';
@@ -20,11 +18,12 @@ import useGET from '../../hooks/use-get.hook';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import CommonTooltip from '../../components/common/CommonTooltip';
-import { SiMicrosoftexcel } from 'react-icons/si';
+// import { SiMicrosoftexcel } from 'react-icons/si';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { Fragment } from 'react';
 import amountFormatter from '../../utils/other-text';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+
+import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 import { ReportType } from '../../utils/constants';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import { FORM_TEXTS } from '../../utils/formText';
@@ -123,13 +122,40 @@ const IncomeStatement = () => {
         .object({
           reportType: yup.string().trim().required('Report Type is required'),
           fromDate: yup.string().trim().required('From Date is required'),
-          toDate: yup.string().trim().required('To Date is required')
+          toDate: yup.string().trim().required('To Date is required'),
+          previousFromDate: yup.string().trim().nullable(),
+          previousToDate: yup.string().trim().nullable()
         })
         .required()
         .test(
           'dateValidation',
           '"From Date" is greater than "To Date"',
           (values) => !(new Date(values.fromDate) > new Date(values.toDate))
+        )
+        .test(
+          'previousDateValidation',
+          '"Comparative Year From Date" is greater than "To Date"',
+          (values) => {
+            const { previousFromDate, previousToDate } = values;
+            if (previousFromDate && previousToDate) {
+              return !(new Date(previousFromDate) > new Date(previousToDate));
+            }
+            return true;
+          }
+        )
+        .test(
+          'comparativeDatesBeforeMainFromDate',
+          '"Comparative Year Dates" must be less than Current Year "From Date"',
+          (values) => {
+            const { previousFromDate, previousToDate, fromDate } = values;
+            const from = new Date(fromDate);
+            if (previousFromDate && previousToDate) {
+              const prevFrom = new Date(previousFromDate);
+              const prevTo = new Date(previousToDate);
+              return prevFrom < from && prevTo < from;
+            }
+            return true;
+          }
         )
     ),
     defaultValues: {
@@ -189,11 +215,11 @@ const IncomeStatement = () => {
   const getDateRange = () => {
     const currentYearDateRange =
       searchParam?.fromDate && searchParam?.toDate
-        ? `${formatDatewithMonth(searchParam?.fromDate)} to ${formatDatewithMonth(searchParam?.toDate)}`
+        ? `${formatDateWithMonth(searchParam?.fromDate)} to ${formatDateWithMonth(searchParam?.toDate)}`
         : '';
     const previousYearDateRange =
       searchParam?.previousFromDate && searchParam?.previousToDate
-        ? `${formatDatewithMonth(searchParam?.previousFromDate)} to ${formatDatewithMonth(searchParam?.previousToDate)}`
+        ? `${formatDateWithMonth(searchParam?.previousFromDate)} to ${formatDateWithMonth(searchParam?.previousToDate)}`
         : '';
     return {
       currentYearDateRange,
@@ -685,7 +711,7 @@ const displayAmount = (amount) => {
   }
   const formattedAmount = amountFormatter(Math.abs(amount));
 
-  return amount > 0 ? formattedAmount : `(${formattedAmount})`;
+  return amount > 0 ? `${formattedAmount} Dr.` : `${formattedAmount} Cr.`;
 };
 
 const getCommonTableDataStyle = (item, col, isLastRow) => {

@@ -2,6 +2,7 @@ import React, { Fragment, useMemo } from 'react';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { FixedSizeList as List } from 'react-window';
+import CreatableSelect from 'react-select/creatable';
 
 const AccReactSelectInputController = ({
   control = {},
@@ -69,6 +70,7 @@ const AccReactSelectInputController = ({
               // onInputChange={(option) => onInputChange(option)}
               onInputChange={onInputChange}
               classNamePrefix="select"
+
               placeholder={
                 placeholder
                   ? placeholder
@@ -102,6 +104,64 @@ const AccReactSelectInputController = ({
                   {option[labelKey]}
                 </div>
               )}
+            />
+
+            {!hideErrorMessage && !!error && (
+              <p className="text-danger m-0">
+                {error?.message ?? 'This field is required'}
+              </p>
+            )}
+          </Fragment>
+        );
+      }}
+    />
+  );
+};
+
+export const AccCreatableSelectInputController = ({
+  control = {},
+  name = '',
+  options = [],
+  defaultValue = '',
+  hideErrorMessage = false,
+
+  isClearable = true,
+  onInputChange = () => {},
+  onChangeHandler = () => {},
+  onCreateOption = () => {}
+}) => {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      defaultValue={defaultValue}
+      render={({ field: { value, onChange, name }, fieldState: { error } }) => {
+        const selectedOption = useMemo(() => {
+          if (!value) return null;
+          return (
+            options.find((opt) => opt.value === value) || {
+              value,
+              label: value
+            }
+          );
+        }, [value, options]);
+
+        const handleSelectChange = (option) => {
+          onChange(option?.value ?? '');
+          onChangeHandler(option);
+        };
+
+        return (
+          <Fragment>
+            <CreatableSelect
+              isClearable={isClearable}
+              options={options}
+              placeholder={'Select or create'}
+              classNamePrefix="select"
+              value={selectedOption}
+              onChange={handleSelectChange}
+              onCreateOption={onCreateOption}
+              onInputChange={onInputChange}
             />
 
             {!hideErrorMessage && !!error && (

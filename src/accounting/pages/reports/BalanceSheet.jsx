@@ -10,9 +10,7 @@ import {
   Row
 } from 'react-bootstrap';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import CommonInputFields, {
-  Label
-} from '../../components/common/CommonInputFields';
+import CommonInputFields from '../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
 import formatDate from '../../utils/formatDate';
 import { API } from '../../api/endpoints';
@@ -20,11 +18,11 @@ import useGET from '../../hooks/use-get.hook';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import CommonTooltip from '../../components/common/CommonTooltip';
-import { SiMicrosoftexcel } from 'react-icons/si';
+// import { SiMicrosoftexcel } from 'react-icons/si';
+import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { Fragment } from 'react';
 import amountFormatter from '../../utils/other-text';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { ReportType } from '../../utils/constants';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import { FORM_TEXTS } from '../../utils/formText';
@@ -126,6 +124,16 @@ const BalanceSheet = () => {
           toDate: yup.string().trim().required('To Date is required')
         })
         .required()
+        .test(
+          'dateValidation',
+          'Comparative Year as on date must be less than current year',
+          (values) => {
+            if (!values?.previousToDate) return true;
+            const toDate = new Date(values.toDate);
+            const previousToDate = new Date(values.previousToDate);
+            return previousToDate < toDate;
+          }
+        )
     ),
     defaultValues: {
       reportType: ReportType.Balance,
@@ -183,10 +191,10 @@ const BalanceSheet = () => {
 
   const getDateRange = () => {
     const currentYearDateRange = searchParam?.toDate
-      ? `${formatDatewithMonth(searchParam?.toDate)}`
+      ? `${formatDateWithMonth(searchParam?.toDate)}`
       : '';
     const previousYearDateRange = searchParam?.previousToDate
-      ? `${formatDatewithMonth(searchParam?.previousToDate)}`
+      ? `${formatDateWithMonth(searchParam?.previousToDate)}`
       : '';
     return {
       currentYearDateRange,
@@ -515,6 +523,12 @@ const BalanceSheet = () => {
                         ))}
                       </Row>
 
+                      {errors?.['']?.message && (
+                        <p className="text-danger m-0 ps-2 text-center">
+                          {errors?.['']?.message}
+                        </p>
+                      )}
+
                       {/* action button  */}
                       <div className="col-xl-12 form-group mb-3">
                         <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center mt-3">
@@ -681,7 +695,7 @@ const displayAmount = (amount) => {
   }
   const formattedAmount = amountFormatter(Math.abs(amount));
 
-  return amount > 0 ? formattedAmount : `(${formattedAmount})`;
+  return amount > 0 ? `${formattedAmount} Dr.` : `${formattedAmount} Cr.`;
 };
 
 const getCommonTableDataStyle = (item, col, isLastRow) => {

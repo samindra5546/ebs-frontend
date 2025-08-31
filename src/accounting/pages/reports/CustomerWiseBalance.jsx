@@ -7,36 +7,42 @@ import {
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import { postingKeyTypes } from '../../utils/constants';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import formatDate from '../../utils/formatDate';
-import CommonTable from '../../components/common/CommonTable';
 import usePost from '../../hooks/use-post.hook';
-import GeneralFilters from './FilterComponents/GeneralFilters';
 import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { dateFormatter } from '../../utilities/acc_dateFormatter';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
-import formatTransaction from './transactionHelper';
 import { toast } from 'react-toastify';
 import amountFormatter from '../../utils/other-text';
+import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
+import { directExcelExport } from '../../utils/exportToExcel';
+import { SiMicrosoftexcel } from 'react-icons/si';
+import DataTable from '../../components/common/DataTable/DataTable';
 
 const CustomerWiseBalance = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const hostFilterParams = location.state?.hostFilterParams;
+
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
+  const hostFilterParams = allFilters?.customerWiseBalanceFilter;
+  const comeBackIdentity = allFilters?.customerWiseBalanceFilter?.rowIdentity;
+  console.log(locationState);
 
   const {
     report: { CUSTOMER_BAL_TXT },
     accReceivable: { TITLE_TEXT }
   } = BREADCRUMB_TEXT;
-  // const { isLoading, startLoading, stopLoading } = useLoadingToast();
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -45,11 +51,22 @@ const CustomerWiseBalance = () => {
   const [size, setSize] = useState(20);
   const [params, setParams] = useState({});
 
-  const [tableColumn, setTableColumn] = useState([
-    { label: 'Customer Number', key: 'customerNumber', value: '' },
-    { label: 'Customer Name', key: 'customerName', value: '' },
-    { label: 'Agency Code', key: 'agencyCode', value: '' }
-  ]);
+  const fixedColumns = [
+    {
+      header: 'SL',
+      accessorKey: 'sl',
+      size: 50,
+      cell: ({ row }) => row.index + 1 + size * (page - 1),
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false
+    },
+    { header: 'Customer Name', accessorKey: 'customerName' },
+    { header: 'Agency Code', accessorKey: 'agencyCode' }
+  ];
+
+  const [tableColumn, setTableColumn] = useState(fixedColumns);
+  const [uiTabFooter, setUiTabFooter] = useState([]);
 
   const [pdfColumn, setPdfColumn] = useState([]);
   const [pdfRow, setPdfRow] = useState([]);
@@ -58,7 +75,8 @@ const CustomerWiseBalance = () => {
   const [pageTotal, setPageTotal] = useState([]);
   const [tableRows, setTableRows] = useState({
     data: [],
-    totalPages: 1
+    totalPages: 1,
+    totalRecords: 1
   });
 
   const titleText = 'Customer Wise Activity';
@@ -73,122 +91,52 @@ const CustomerWiseBalance = () => {
     setIsAccordion1Open(!isAccordion1Open);
   };
 
-  const { data: CustomersList } = useGET(API.CUSTOMER_DD);
-  const CustomersDropDown = useMemo(() => {
-    return (
-      CustomersList?.data?.map((item) => ({
-        // CustomersList?.data?.slice(0, 10)?.map((item) => ({
-        label: `${item?.name} (${item?.code})`,
-        value: item?.id
-      })) ?? []
-    );
-  }, [CustomersList]);
-
-  const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Customer}&purpose=1`
-  );
+  const { data: spglDropDown } = useGET(`${API.SP_CODE_DD}?reconGlFor=2`);
   const TransactionTypeDropDown = useMemo(() => {
     return (
       spglDropDown?.data?.map((item) => ({
-        label: `${item?.name} (${item?.indicator})`,
+        label: `${item?.name} (${item?.code})`,
         value: item?.id,
-        code: item?.indicator
+        code: item?.code
       })) ?? []
     );
   }, [spglDropDown]);
 
-  const filterSection = [
-    {
-      id: 1,
-      name: 'generalInfo',
-      title: 'General Selection',
-      showLegend: false,
-      fields: [
-        {
-          type: 'searchableMultiselectDropdown',
-          name: 'indicatorIds',
-          label: 'GL Indicator',
-          required: true,
-          options: TransactionTypeDropDown,
-          floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 2,
-      name: 'generalInfo2',
-      title: 'General Selection',
-      showLegend: false,
-      fields: [
-        {
-          label: 'As On Date',
-          name: 'tillDate',
-          type: 'datePicker',
-          required: true,
-          floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 3,
-      name: 'generalInfo3',
-      title: 'General Selection',
-      showLegend: false,
-      fields: [
-        {
-          type: 'searchableMultiselectDropdown',
-          name: 'accountIds',
-          label: 'Customers',
-          options: CustomersDropDown,
-          required: true,
-          floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 4,
-      name: 'generalInfo4',
-      title: 'General Selection',
-      showLegend: false,
-      fields: [
-        {
-          type: 'checkbox',
-          name: 'isIgnoreZero',
-          text: 'Ignore Zero Balance'
-          // required: true,
-          // floatingLabel: true
-        }
-      ]
-    }
-  ];
-
-  const handleAmountButtonClick = (item, indicator) => {
-    let indicatorID = [];
-    if (indicator?.toLowerCase()?.startsWith('total')) {
-      const match = indicator?.match(/\[(.*?)\]/);
-      indicatorID = match ? match[1].split(',').map(Number) : [];
+  const handleAmountButtonClick = (item, reconGlName) => {
+    let reconGlId = [];
+    if (reconGlName?.toLowerCase()?.startsWith('total')) {
+      const match = reconGlName?.match(/\[(.*?)\]/);
+      reconGlId = match ? match[1].split(',').map(Number) : [];
     } else {
-      const foundIndicator = item?.indicatorWiseBalances?.find(
-        (item) => item?.indicator === indicator
-      )?.glIndicatorId;
-      indicatorID = foundIndicator !== undefined ? [foundIndicator] : [];
+      const foundIndicator = item?.reconGlWiseBalances?.find(
+        (item) => item?.reconGlName === reconGlName
+      )?.reconGlId;
+      reconGlId = foundIndicator !== undefined ? [foundIndicator] : [];
     }
 
     const formData = {
       customerId: item?.accountId,
       customerName: item?.accountName,
       customerNumber: item?.accountNumber,
+      accountNumber: item?.accountNumber,
       documentTypeIds: [],
-      indicatorIds: indicatorID,
-      fromDate: formatDate(fromDate.current),
-      toDate: params?.toDate
+      reconGlIds: reconGlId,
+      fromDate: params?.fromDate,
+      toDate: params?.toDate,
+      filteringAccountType: 2
     };
 
-    navigate('/customer-ledger', {
+    navigate('/general-ledger-report', {
+      // navigate('/customer-ledger', {
       state: {
-        filteringParams: formData,
-        hostFilterParams: params,
-        goBackRoute: location.pathname
+        allFilters: {
+          ...allFilters,
+          generalLedgerReportFilter: formData,
+          // customerLedgerFilter: formData,
+          customerWiseBalanceFilter: { ...params, rowIdentity: item?.accountId }
+        },
+        stepCounter: stepCounter + 1,
+        goBackRoute: [...goBackRoute, location.pathname]
       }
     });
   };
@@ -204,7 +152,7 @@ const CustomerWiseBalance = () => {
           cursor: 'pointer',
           color: '#0056b3'
         }}
-        onClick={() => handleAmountButtonClick(row, `${item?.indicator}`)}>
+        onClick={() => handleAmountButtonClick(row, `${item?.reconGlName}`)}>
         {value}
       </button>
     ) : (
@@ -222,69 +170,65 @@ const CustomerWiseBalance = () => {
     notifyError(errors.response?.data?.message || 'Error occurred');
   };
 
-  const fromDate = useRef(null);
   const onSuccess = (message, data) => {
     toast.dismiss('export-toast');
     const apiData = data?.data;
-    fromDate.current = data?.data?.fromDate || '';
 
     //------------------------------ Creating columns ------------------------------
-    const fixedColumns = [
-      { label: 'Customer Number', key: 'customerNumber', value: '' },
-      { label: 'Customer Name', key: 'customerName', value: '' },
-      { label: 'Agency Code', key: 'agencyCode', value: '' }
-    ];
-
-    // const filteredGrandTotal =
-    //   apiData?.grandTotalBalance?.filter(
-    //     (item) => Math.abs(parseFloat(item?.balance)) > 0
-    //   ) || [];
 
     const filteredGrandTotal =
       apiData?.grandTotalBalance?.filter(
         (item) =>
-          params?.indicatorIds?.find((id) => id === item?.glIndicatorId) ||
-          item?.indicator?.toLowerCase()?.startsWith('total')
+          params?.reconGlIds?.find((id) => id === item?.reconGlId) ||
+          item?.reconGlName?.toLowerCase()?.startsWith('total')
       ) || [];
 
-    // const getKeyForIndicator = (item) =>
-    //   item?.glIndicatorId > 0
-    //     ? item?.isSpGl
-    //       ? `${item?.indicator}Balance`
-    //       : 'balance'
-    //     : 'totalBalance';
-
     const getKeyForIndicator = (item) =>
-      item?.glIndicatorId > 0 ? `${item?.indicator}Balance` : 'totalBalance';
+      item?.reconGlId > 0
+        ? `${item?.reconGlName}Balance`
+        : item?.reconGlName?.substring(0, 7);
 
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
     const createColumn = (item) => ({
-      // label:
-      //   item?.glIndicatorId > 0
-      //     ? item?.isSpGl
-      //       ? getLabelByCode(item?.indicator)
-      //       : 'Balance'
-      //     : 'Total',
-      label:
-        item?.glIndicatorId > 0 ? getLabelByCode(item?.indicator) : 'Total',
-      key: getKeyForIndicator(item),
+      header:
+        item?.reconGlId > 0
+          ? getLabelByCode(item?.reconGlNo)
+          : item?.reconGlName?.substring(0, 7) === 'TotalCr'
+            ? 'Total Cr'
+            : 'Total Dr',
+      accessorKey: getKeyForIndicator(item),
       value: item?.balance,
-      className: 'text-end',
-      render: (value, row) => {
+      meta: {
+        align: 'right'
+      },
+      cell: ({ getValue, row }) => {
         const isBS =
-          row?.indicatorWiseBalances?.filter(
+          row?.original?.reconGlWiseBalances?.filter(
             (rowItem) =>
-              parseInt(rowItem?.glIndicatorId) === parseInt(item?.glIndicatorId)
+              parseInt(rowItem?.reconGlId) === parseInt(item?.reconGlId)
           )[0]?.statementType === 'BS';
 
-        return <HoverButton value={value} row={row} item={item} isBS={isBS} />;
+        return (
+          <HoverButton
+            value={getValue()}
+            row={row?.original}
+            item={item}
+            isBS={isBS}
+          />
+        );
       }
     });
 
     const sortedDynamicColumns = filteredGrandTotal
       .map(createColumn)
-      .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
+      // .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
+      ?.sort((a, b) => {
+        if (a.key === 'TotalCr' && b.key === 'TotalDr') return 1;
+        if (a.key === 'TotalDr' && b.key === 'TotalCr') return -1;
+
+        return 0;
+      });
 
     setTableColumn([...fixedColumns, ...sortedDynamicColumns]);
 
@@ -301,14 +245,22 @@ const CustomerWiseBalance = () => {
         label:
           key === 'balance'
             ? 'Balance'
-            : key === 'totalBalance'
-              ? 'Total Receivable'
-              : `SPGL ${key.replace('Balance', '')} Balance`,
+            : key === 'TotalCr'
+              ? 'Total Cr'
+              : key === 'TotalDr'
+                ? 'Total Dr'
+                : `SPGL ${key.replace('Balance', '')} Balance`,
         key,
         value: pageWiseMap.get(key) || '',
         className: 'text-end'
       }))
-      .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
+      // .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
+      ?.sort((a, b) => {
+        if (a.key === 'TotalCr' && b.key === 'TotalDr') return 1;
+        if (a.key === 'TotalDr' && b.key === 'TotalCr') return -1;
+
+        return 0;
+      });
 
     setPageTotal(sortedPageTotal);
 
@@ -322,9 +274,12 @@ const CustomerWiseBalance = () => {
           agencyCode: item?.code
         };
 
-        if (item?.indicatorWiseBalances?.length > 0) {
-          item?.indicatorWiseBalances?.forEach((itemBalance) => {
-            const balanceValue = displayAmount(itemBalance?.balance);
+        if (item?.reconGlWiseBalances?.length > 0) {
+          item?.reconGlWiseBalances.forEach((itemBalance) => {
+            const balanceValue =
+              itemBalance?.reconGlId > 0
+                ? displayAmount(itemBalance?.balance)
+                : amountFormatter(Math.abs(itemBalance?.balance));
             temp[getKeyForIndicator(itemBalance)] = balanceValue;
           });
         }
@@ -333,7 +288,8 @@ const CustomerWiseBalance = () => {
 
     setTableRows({
       data: dynamicRows,
-      totalPages: data?.totalPages || 1
+      totalPages: data?.totalPages || 1,
+      totalRecords: data?.totalRecords || 1
     });
 
     // stopLoading();
@@ -351,11 +307,9 @@ const CustomerWiseBalance = () => {
     if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
       return '-';
     }
-    // const formattedAmount = formatTransaction(1, amount);
-    // return formattedAmount?.amount;
 
     const formattedAmount = amountFormatter(Math.abs(amount));
-    return formattedAmount;
+    return amount > 0 ? `${formattedAmount} Dr.` : `${formattedAmount} Cr.`;
   };
 
   useEffect(() => {
@@ -370,21 +324,27 @@ const CustomerWiseBalance = () => {
   }, [params]);
 
   useEffect(() => {
-    if (!isEmptyObject(hostFilterParams)) setParams(hostFilterParams);
+    if (!isEmptyObject(hostFilterParams)) {
+      setParams(hostFilterParams);
+      setPage(hostFilterParams?.pageNumber);
+      setSize(hostFilterParams?.pageSize);
+    }
   }, [hostFilterParams]);
 
   const setQuery = (searchParam) => {
     const {
-      tillDate = '',
+      toDate = '',
+      fromDate = '',
       accountIds = [],
-      indicatorIds = [],
+      reconGlIds = [],
       isIgnoreZero = true
     } = searchParam;
 
     const formData = {
-      toDate: formatDate(tillDate),
+      toDate: formatDate(toDate),
+      fromDate: formatDate(fromDate),
       accountIds: accountIds?.map((item) => item.value),
-      indicatorIds: indicatorIds?.map((item) => item.value),
+      reconGlIds: reconGlIds?.map((item) => item.value),
       isIgnoreZero,
       pageSize: 20,
       pageNumber: 1
@@ -406,8 +366,8 @@ const CustomerWiseBalance = () => {
   };
 
   const getTotalRows = (columnsArr, totalsArr) => {
-    const keys1 = columnsArr?.map((item) => item.key);
-    const keys2 = totalsArr?.map((item) => item.key);
+    const keys1 = columnsArr?.map((item) => item?.accessorKey);
+    const keys2 = totalsArr?.map((item) => item?.key);
 
     const matchingKeys = keys1?.filter((key) => keys2?.includes(key));
     const nonMatchingKeys = [...new Set([...keys1, ...keys2])]?.filter(
@@ -415,19 +375,30 @@ const CustomerWiseBalance = () => {
     );
 
     const pageTotals = matchingKeys.map((key) => {
-      const foundItem = totalsArr.find((item) => item.key === key);
+      const foundItem = totalsArr.find((item) => item?.key === key);
       return {
-        text: foundItem ? displayAmount(foundItem.value) : '',
-        alignment: 'right'
+        text: foundItem
+          ? foundItem?.key === 'TotalCr' || foundItem?.key === 'TotalDr'
+            ? amountFormatter(Math.abs(foundItem.value))
+            : displayAmount(foundItem.value)
+          : '',
+        alignment: 'right',
+        accessorKey: key
       };
     });
 
     const grandTotals = matchingKeys.map((key) => {
-      const foundItem = columnsArr.find((item) => item.key === key);
+      const foundItem = columnsArr.find((item) => item?.accessorKey === key);
       return {
-        text: foundItem ? displayAmount(foundItem.value) : '',
+        text: foundItem
+          ? foundItem?.accessorKey === 'TotalCr' ||
+            foundItem?.accessorKey === 'TotalDr'
+            ? amountFormatter(Math.abs(foundItem.value))
+            : displayAmount(foundItem.value)
+          : '',
         alignment: 'right',
-        bold: true
+        bold: true,
+        accessorKey: key
       };
     });
 
@@ -461,9 +432,13 @@ const CustomerWiseBalance = () => {
   };
 
   useEffect(() => {
-    const tempPDFcol = tableColumn?.map((item) => ({
-      text: item?.label,
-      key: item?.key,
+    const tableColumnWithoutSL = tableColumn?.filter(
+      (col) => col?.accessorKey !== 'sl'
+    );
+
+    const tempPDFcol = tableColumnWithoutSL?.map((item) => ({
+      text: item?.header,
+      key: item?.accessorKey,
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -474,15 +449,32 @@ const CustomerWiseBalance = () => {
     const tempPDFrow = tableRows?.data?.map((row) => {
       const eachRow = tempPDFcol?.map((col) => ({
         text: row[col?.key],
-        alignment: /^.*balance.*$/i.test(col?.key) ? 'right' : 'left'
+        // alignment: /^.*balance.*$/i.test(col?.key) ? 'right' : 'left'
+        alignment: /balance|total/i.test(col?.key) ? 'right' : 'left'
       }));
       return eachRow;
     });
 
+    const transformedFooter = getTotalRows(tableColumnWithoutSL, pageTotal);
     setPdfColumn(tempPDFcol);
     setPdfRow(tempPDFrow);
-    setPdfTotal(getTotalRows(tableColumn, pageTotal));
+    setPdfTotal(transformedFooter);
+    setUiTabFooter(prepareUItableFooter(transformedFooter));
   }, [tableColumn]);
+
+  const prepareUItableFooter = (dataArray) => {
+    return dataArray.map((rowArr) => {
+      const obj = {};
+      rowArr.forEach((cell, idx) => {
+        if (idx === 0 && cell?.text) {
+          obj.agencyCode = cell?.text;
+        } else if (cell?.accessorKey) {
+          obj[cell.accessorKey] = cell?.text;
+        }
+      });
+      return obj;
+    });
+  };
 
   const docDef = createDocDef(
     {
@@ -505,7 +497,7 @@ const CustomerWiseBalance = () => {
               ],
               [
                 {
-                  text: `As on date: ${dateFormatter(params?.toDate) || ''}`,
+                  text: `Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`,
                   colSpan: 3,
                   alignment: 'right'
                 },
@@ -532,7 +524,7 @@ const CustomerWiseBalance = () => {
             headerRows: 1,
             widths: Array.from({ length: pdfColumn?.length }, (_, index) =>
               // index === 0 ? '*' : 60
-              index > 2 ? 80 : '*'
+              index > 1 ? 90 : '*'
             ),
             body: [pdfColumn, ...pdfRow, ...pdfTotal]
           },
@@ -552,12 +544,66 @@ const CustomerWiseBalance = () => {
       .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
+  const handleExportExcel = () => {
+    const dataArr = tableRows?.data;
+    const dataRows = dataArr?.map((row, sl) => {
+      const obj = {};
+      tableColumn?.forEach((col, index) => {
+        obj[col?.header] =
+          index === 0 ? sl + 1 : (row[col?.accessorKey] ?? null);
+      });
+      return obj;
+    });
+
+    const tempPageTotal = {};
+    tableColumn?.forEach((col) => {
+      const totalRow = pageTotal?.find((row) => row?.key === col?.accessorKey);
+
+      if (totalRow) {
+        tempPageTotal[col?.header] =
+          col?.accessorKey === 'TotalCr' || col?.accessorKey === 'TotalDr'
+            ? amountFormatter(Math.abs(totalRow?.value))
+            : displayAmount(totalRow?.value);
+      } else {
+        tempPageTotal[col?.header] =
+          col?.accessorKey === 'agencyCode' ? 'Sub Total: ' : '';
+      }
+    });
+
+    const tempGrandTotal = {};
+    tableColumn?.forEach((col) => {
+      if (col?.value && !isNaN(col?.value)) {
+        tempGrandTotal[col?.header] =
+          col?.accessorKey === 'TotalCr' || col?.accessorKey === 'TotalDr'
+            ? amountFormatter(Math.abs(col?.value))
+            : displayAmount(col?.value);
+      } else {
+        tempGrandTotal[col?.header] =
+          col?.accessorKey === 'agencyCode' ? 'Grand Total:' : '';
+      }
+    });
+
+    directExcelExport([...dataRows, tempPageTotal, tempGrandTotal], titleText);
+  };
+
   return (
     <>
       <PageTitle
         activeMenu={CUSTOMER_BAL_TXT}
         motherMenu={TITLE_TEXT}
         pageContent={CUSTOMER_BAL_TXT}
+        {...(stepCounter > 0
+          ? {
+              isBackCallback: () =>
+                navigate(goBackRoute?.[stepCounter - 1], {
+                  state: {
+                    allFilters,
+                    stepCounter: stepCounter - 1,
+                    goBackRoute: goBackRoute?.slice(0, -1)
+                  }
+                })
+            }
+          : {})}
       />
       <div className="row">
         <div className="col-lg-12">
@@ -568,13 +614,15 @@ const CustomerWiseBalance = () => {
                   <span className="fs-5 fw-bold">{titleText} Filters</span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <GeneralFilters
-                    sections={filterSection}
+                  <ActivityReportFilter
                     setFields={setQuery}
+                    isSupplier={false}
+                    TransactionTypeDropDown={TransactionTypeDropDown}
                     {...(!isEmptyObject(hostFilterParams) && {
                       filteringParams: {
                         ...hostFilterParams,
-                        tillDate: hostFilterParams?.toDate || ''
+                        fromDate: hostFilterParams?.fromDate || '',
+                        toDate: hostFilterParams?.toDate || ''
                       }
                     })}
                   />
@@ -593,71 +641,53 @@ const CustomerWiseBalance = () => {
                 <AccordionBody>
                   <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
                     {!isEmptyObject(params) && (
-                      <CommonTooltip text={'PDF'}>
-                        <button
-                          onClick={() => printPDF(docDef, titleText)}
-                          className={`btn btn-success shadow sharp me-1`}
-                          disabled={dataLoading}>
-                          <BsFiletypePdf className="fs-3" />
-                        </button>
-                      </CommonTooltip>
+                      <>
+                        <CommonTooltip text={'PDF'}>
+                          <button
+                            onClick={() => printPDF(docDef, titleText)}
+                            className={`btn btn-success shadow sharp me-1`}
+                            disabled={dataLoading}>
+                            <BsFiletypePdf className="fs-3" />
+                          </button>
+                        </CommonTooltip>
+
+                        <CommonTooltip text={'Excel'}>
+                          <button
+                            onClick={handleExportExcel}
+                            className={`btn btn-info shadow sharp me-1`}
+                            disabled={dataLoading}>
+                            <SiMicrosoftexcel className="fs-3" />
+                          </button>
+                        </CommonTooltip>
+                      </>
                     )}
                   </div>
 
                   <div className="card">
-                    <CommonTable
-                      headings={tableColumn}
-                      data={tableRows}
+                    <div className="my-3 text-end pe-1">
+                      {`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}
+                    </div>
+                    <DataTable
                       isLoading={dataLoading}
+                      columns={tableColumn}
+                      data={tableRows?.data?.length > 0 ? tableRows?.data : []}
                       page={page}
-                      setPage={handlePageChange}
                       size={size}
+                      setPage={handlePageChange}
                       setSize={handlePageSizeChange}
-                      showTopRow={
-                        tableRows?.data?.length > 0 && (
-                          <tr>
-                            <td
-                              className="text-end"
-                              colSpan="4"
-                              style={{ background: '#d9d9d9' }}>
-                              <strong>Grand Total :</strong>
-                            </td>
-                            {tableColumn?.map((heading, colIndex) =>
-                              heading?.className === 'text-end' ? (
-                                <td
-                                  key={colIndex}
-                                  className="text-end"
-                                  style={{ background: '#d9d9d9' }}>
-                                  <strong>
-                                    {displayAmount(heading?.value)}
-                                  </strong>
-                                </td>
-                              ) : null
-                            )}
-                          </tr>
-                        )
-                      }>
-                      {tableRows?.data?.length > 0 && (
-                        <tr>
-                          <td
-                            className="text-end"
-                            colSpan="4"
-                            style={{ background: '#d9d9d9' }}>
-                            Sub Total :
-                          </td>
-                          {pageTotal?.map((heading, colIndex) =>
-                            heading?.className === 'text-end' ? (
-                              <td
-                                key={colIndex}
-                                className="text-end"
-                                style={{ background: '#d9d9d9' }}>
-                                {displayAmount(heading?.value)}
-                              </td>
-                            ) : null
-                          )}
-                        </tr>
-                      )}
-                    </CommonTable>
+                      totalPages={tableRows?.totalPages}
+                      totalRecords={tableRows?.totalRecords}
+                      footerRows={uiTabFooter?.length > 0 ? uiTabFooter : []}
+                      showColFilter={false}
+                      isHeaderSticky={true}
+                      isFooterSticky={true}
+                      {...(comeBackIdentity
+                        ? {
+                            highlightValue: comeBackIdentity,
+                            highlightKey: 'accountId'
+                          }
+                        : null)}
+                    />
                   </div>
                 </AccordionBody>
               </AccordionItem>

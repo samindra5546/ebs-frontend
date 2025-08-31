@@ -3,6 +3,7 @@ import GeneralReportDetails from './GeneralReportDetails';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { postingKeyTypes } from '../../../utils/constants';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useRef } from 'react';
 
 const CustomerWiseSummaryReport = () => {
   const {
@@ -13,11 +14,10 @@ const CustomerWiseSummaryReport = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const filteringData = location.state?.filtering;
-  const financialReportPageFilter = location.state?.financialReportPageFilter;
-  const summaryPageFilter = location.state?.summaryPageFilter;
-  const trialBalanceReportPageFilter =
-    location.state?.trialBalanceReportPageFilter;
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
 
   return (
     <>
@@ -25,14 +25,14 @@ const CustomerWiseSummaryReport = () => {
         activeMenu={CUST_SUM_REP}
         motherMenu={TITLE_TEXT}
         pageContent={CUST_SUM_REP}
-        {...(summaryPageFilter
+        {...(stepCounter > 0
           ? {
               isBackCallback: () =>
-                navigate('/ledger-report-summary', {
+                navigate(goBackRoute?.[stepCounter - 1], {
                   state: {
-                    summaryPageFilter,
-                    financialReportPageFilter,
-                    trialBalanceReportPageFilter
+                    allFilters,
+                    stepCounter: stepCounter - 1,
+                    goBackRoute: goBackRoute?.slice(0, -1)
                   }
                 })
             }
@@ -42,7 +42,6 @@ const CustomerWiseSummaryReport = () => {
       <GeneralReportDetails
         titleText={CUST_SUM_REP}
         postingKeyType={postingKeyTypes.Customer}
-        filtering={filteringData}
       />
     </>
   );

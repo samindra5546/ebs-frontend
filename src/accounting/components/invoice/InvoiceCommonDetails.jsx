@@ -1,18 +1,20 @@
 import React, { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
-import { dateFormatterUTC } from '../../../utilities/dateFormatter';
+// import { dateFormatterUTC } from '../../../utilities/dateFormatter';
 import { postingKeyTypesMap } from '../../utils/constants';
 import toWords from '../../utils/numberToWordsBD';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import TableNoDataFound from '../common/TableNoDataFound';
 import { orderTransactionDataWithSorting } from '../../pages/ota-integration/VoucherTypeParticularMapCreate';
+import { dateFormatter } from '../../utilities/acc_dateFormatter';
 
 const InvoiceCommonDetails = ({
   isReport = false,
+  postingStatus = false,
   transNo,
   transDate,
-  prePostingTransactionId,
-  transactionMasterId,
+  // prePostingTransactionId,
+  // transactionMasterId,
   cModuleWiseTransactionDetails,
   totalDrCrAmount,
   entryUser,
@@ -74,13 +76,7 @@ const InvoiceCommonDetails = ({
 
             <td className="p-2  text-end">
               <span className="fw-bolder">Document Date: </span>
-              {transDate ? dateFormatterUTC(transDate) : ''}
-              {/* <span className="fw-bolder">Posting Status:</span>
-              {prePostingTransactionId > 0
-                ? ' Unposted'
-                : transactionMasterId > 0
-                  ? ' Posted'
-                  : ''} */}
+              {transDate ? dateFormatter(transDate) : ''}
             </td>
           </tr>
           <tr>
@@ -90,14 +86,8 @@ const InvoiceCommonDetails = ({
             </td>
 
             <td className="p-2  text-end">
-              {/* <span className="fw-bolder">Document Date: </span>
-              {transDate ? dateFormatterUTC(transDate) : ''} &emsp; */}
               <span className="fw-bolder">Posting Status:</span>
-              {prePostingTransactionId > 0
-                ? ' Unposted'
-                : transactionMasterId > 0
-                  ? ' Posted'
-                  : ''}
+              {postingStatus ? ' Posted' : ' Unposted'}
             </td>
           </tr>
         </thead>
@@ -110,16 +100,13 @@ const InvoiceCommonDetails = ({
               SL
             </th>
             <th scope="col" className="fs-6 fw-normal py-1">
-              Posting Key
-            </th>
-            <th scope="col" className="fs-6 fw-normal py-1">
               Account Number
             </th>
             <th scope="col" className="fs-6 fw-normal py-1">
               Account Name
             </th>
             <th scope="col" className="fs-6 fw-normal py-1">
-              SPGL
+              S / C / B
             </th>
             <th scope="col" className="fs-6 fw-normal py-1 text-end">
               Dr. Amount
@@ -143,29 +130,45 @@ const InvoiceCommonDetails = ({
                   <Fragment key={index}>
                     <tr key={item.id}>
                       <td>{index + 1}</td>
-                      <td className="">{item?.postingKeyName ?? ''}</td>
                       <td className="">
-                        {getAccountNameNumberByPostingKey({
+                        {/* {getAccountNameNumberByPostingKey({
                           currentPostingKeyType: postingKeyTypesMap?.get(
                             item?.postingKeyType
                           ),
                           transaction: item,
                           type: 'number'
-                        })}
+                        })} */}
+                        {item?.chartOfAccountNo ?? ''}
                       </td>
 
                       <td className="">
-                        {getAccountNameNumberByPostingKey({
+                        {/* {getAccountNameNumberByPostingKey({
                           currentPostingKeyType: postingKeyTypesMap?.get(
                             item?.postingKeyType
                           ),
                           transaction: item,
                           type: 'name'
-                        })}
+                        })} */}
+                        {item?.chartofAccountName ?? ''}
                       </td>
 
                       <td className="">
-                        {item?.indicator ? `${item?.indicator}` : ''}
+                        {/* {item?.indicator ? `${item?.indicator}` : ''} */}
+                        {item?.postingKeyType === 4
+                          ? ''
+                          : `${getAccountNameNumberByPostingKey({
+                              currentPostingKeyType: postingKeyTypesMap?.get(
+                                item?.postingKeyType
+                              ),
+                              transaction: item,
+                              type: 'name'
+                            })} (${getAccountNameNumberByPostingKey({
+                              currentPostingKeyType: postingKeyTypesMap?.get(
+                                item?.postingKeyType
+                              ),
+                              transaction: item,
+                              type: 'number'
+                            })})`}
                       </td>
 
                       <td
@@ -215,7 +218,7 @@ const InvoiceCommonDetails = ({
             )
           )}
           <tr>
-            <td colSpan="4"></td>
+            <td colSpan="3"></td>
             <td className="text-end">Total Amount :</td>
             <td className="text-end">
               {amountFormatter(totalDrCrAmount) || ''}
@@ -278,10 +281,10 @@ const InvoiceCommonDetails = ({
           </tr>
           <tr>
             <td className="p-2" colSpan={2}>
-              Entry Date : {entryDate ? dateFormatterUTC(entryDate) : ''}
+              Entry Date : {entryDate ? dateFormatter(entryDate) : ''}
             </td>
             <td className="p-2" colSpan={2}>
-              Posting Date : {postingDate ? dateFormatterUTC(postingDate) : ''}
+              Posting Date : {postingDate ? dateFormatter(postingDate) : ''}
             </td>
           </tr>
         </thead>

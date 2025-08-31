@@ -15,12 +15,10 @@ import {
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import SupplierValidationSchema from '../../components/centralconfiguration/validation/supplierValidationSchema';
-import { BooleanStatusFieldRender } from '../../components/common/CheapComponents';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
-import CommonTable from '../../components/common/CommonTable';
 import SearchModal from '../../components/common/SearchModal';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
@@ -34,6 +32,7 @@ import { allowOnlyPhoneNumber, isEmptyObject } from '../../utils/commonFunc';
 import { postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
+import DataTable from '../../components/common/DataTable/DataTable';
 
 const Supplier = () => {
   const {
@@ -59,17 +58,39 @@ const Supplier = () => {
 
   const isSearching = useIsSearching(searchValues);
 
-  const headings = [
-    { label: 'Group', className: '', key: 'groupName' },
-    { label: 'Supplier Number', className: '', key: 'supplierNumber' },
-    { label: 'Supplier Name', className: '', key: 'name' },
-    { label: 'Supplier Code', className: '', key: 'supplierCode' },
-    { label: 'Mobile', className: '', key: 'mobileNumber' },
-    { label: 'Cheque Name', className: '', key: 'chequeName' },
+  const columns = [
     {
-      label: 'Status',
-      key: 'status',
-      render: (val) => <BooleanStatusFieldRender value={val} />
+      header: 'SL',
+      accessorKey: 'sl',
+      size: 50,
+      cell: ({ row }) => row.index + 1 + size * (page - 1),
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false
+    },
+    { header: 'Group', accessorKey: 'groupName' },
+    { header: 'Supplier Name', accessorKey: 'name' },
+    { header: 'Supplier Code', accessorKey: 'supplierCode' },
+    { header: 'Mobile', accessorKey: 'mobileNumber' },
+    { header: 'Cheque Name', accessorKey: 'chequeName' },
+    {
+      header: 'Status',
+      accessorKey: 'status',
+      cell: ({ getValue }) => {
+        const value = getValue();
+        return value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>;
+      },
+      meta: {
+        align: 'center',
+        filterType: 'select',
+        filterOptions: [
+          { value: '', label: '-- Select --' },
+          { value: true, label: 'Active' },
+          { value: false, label: 'Inactive' }
+        ]
+      },
+      filterFn: 'selectorFilter',
+      enableGlobalFilter: false
     }
   ];
 
@@ -97,39 +118,17 @@ const Supplier = () => {
   const { data: SPGLdata } = useGET(
     `${API.SP_CODE_DD}`,
     {
-      spglTypeId: postingKeyTypes?.Vendor,
-      withRegular: isAdd || searchLayout ? true : false
+      //spglTypeId: postingKeyTypes?.Vendor,
+      //withRegular: isAdd || searchLayout ? true : false
+      reconGLFor: 1
     },
     isAdd || searchLayout ? true : false
   );
 
-  const SPGLdataList = SPGLdata?.data?.map((item) => {
-    const supplierMapItem = editableItem?.supplierMaps?.find(
-      (mapItem) => mapItem.indicatorId === item?.id
-    );
-
-    let option = {
-      value: Boolean(supplierMapItem !== undefined),
-      label: `${item?.name} (${item?.indicator})`,
-      title: `${item?.reconGlNo} - ${item?.reconGlName}`,
-      id: item?.id,
-      disabled: Boolean(
-        supplierMapItem !== undefined && supplierMapItem.isEditable === false
-      )
-    };
-
-    return option;
-  });
-
-  const initialIndicatorIds = SPGLdataList?.reduce((acc, item, index) => {
-    if (item?.value) {
-      acc[`true-${index}`] = { id: item?.id, value: item?.value };
-      return acc;
-    }
-
-    acc[`false-${index}`] = { id: item?.id, value: item?.value };
-    return acc;
-  }, {});
+  const SPGLdataList = SPGLdata?.data.map((item) => ({
+    label: item.name,
+    value: item.id
+  }));
 
   const initialValues = {
     groupId: '',
@@ -144,7 +143,7 @@ const Supplier = () => {
     mobileNumber: '',
     emailAddress: '',
     contactPerson: '',
-    indicatorIds: initialIndicatorIds,
+    reconGlIds: [],
     tinNumber: '',
     routingNumber: '',
     bankId: '',
@@ -197,7 +196,10 @@ const Supplier = () => {
           bankAccountId: editableItem?.bankAccountId?.toString() ?? '',
           bankAccountName: editableItem?.bankAccountName ?? '',
 
-          indicatorIds: initialIndicatorIds,
+          reconGlIds: editableItem.supplierMaps.map((i) => ({
+            label: i.reconGlName,
+            value: i.reconGlId
+          })),
 
           withHoldingTaxType:
             editableItem?.withHoldingTaxType?.toString() ?? '',
@@ -246,9 +248,7 @@ const Supplier = () => {
     }
 
     const formData = {
-      indicatorIds: Object.values(data?.indicatorIds)
-        ?.map((item) => (item?.value === true ? item?.id : null))
-        ?.filter((id) => id !== null),
+      reconGlIds: data?.reconGlIds.map((i) => i.value),
       name: data?.name ?? '',
       chequeName: data?.chequeName ?? '',
       groupId: parseInt(data?.groupId) > 0 ? parseInt(data?.groupId) : null,
@@ -483,7 +483,6 @@ const Supplier = () => {
 
   const detailsKeyValueMap = new Map([
     ['Group', 'groupName'],
-    ['Supplier Number', 'supplierNumber'],
     ['Name', 'name'],
     ['Cheque Name', 'chequeName'],
     ['Designation', 'designation'],
@@ -538,31 +537,30 @@ const Supplier = () => {
     });
   }, [BranchDetails]);
 
-  // useEffect(() => {
-  //   setValue('bankAccountName', '');
-  // }, [watch('branchId')]);
-
   const actionIcons = [
     {
       icon: <FaEye color="white" size={16} />, // View icon
       handler: handleView,
       bgColor: 'btn-primary',
       tooltip: 'View',
-      componentCode: AccountingComponentCode.View
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
     },
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
-      componentCode: AccountingComponentCode.Update
+      componentCode: AccountingComponentCode.Update,
+      isShow: () => true
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
-      componentCode: AccountingComponentCode.Delete
+      componentCode: AccountingComponentCode.Delete,
+      isShow: () => true
     }
   ];
 
@@ -583,14 +581,6 @@ const Supplier = () => {
           required: true
         },
         {
-          label: 'Supplier Number',
-          name: 'supplierNumber',
-          type: 'text',
-          placeholder: 'Auto generated',
-          required: false,
-          disabled: true
-        },
-        {
           label: 'Name',
           name: 'name',
           type: 'text',
@@ -601,8 +591,8 @@ const Supplier = () => {
           label: 'Cheque Name',
           name: 'chequeName',
           type: 'text',
-          placeholder: 'Enter Cheque Name',
-          required: true
+          placeholder: 'Enter Cheque Name'
+          // required: true
         },
         {
           label: 'Designation',
@@ -646,10 +636,10 @@ const Supplier = () => {
       title: 'Recon GL Map',
       fields: [
         {
-          type: 'checkboxGroup',
-          name: 'indicatorIds',
-          dataLabel: 'label',
-          dataValue: 'value',
+          type: 'searchableMultiselectDropdown',
+          name: 'reconGlIds',
+          dataLabel: 'name',
+          dataValue: 'id',
           options: SPGLdataList
         }
         // {
@@ -838,12 +828,6 @@ const Supplier = () => {
       options: groupDropDown?.data || []
     },
     {
-      label: 'Supplier Number',
-      name: 'supplierNumber',
-      type: 'text',
-      placeholder: 'Enter Supplier Number'
-    },
-    {
       label: 'Supplier Name',
       name: 'supplierName',
       type: 'text',
@@ -875,19 +859,21 @@ const Supplier = () => {
     }
   ];
 
-  const operatingSuppliers = 'Operating Suppliers';
+  const operatingSuppliers = 'Airline Suppliers';
   const otherSuppliers = 'Other Suppliers';
   const myTable = (
-    <CommonTable
-      headings={headings}
-      data={data?.data}
-      isLoading={isLoading}
-      actionIcons={actionIcons}
+    <DataTable
+      columns={columns}
+      data={data?.data?.data ?? []}
       page={page}
-      setPage={setPage}
       size={size}
+      setPage={setPage}
       setSize={setSize}
-      refetch={refetch}
+      isLoading={isLoading}
+      totalPages={data?.data?.totalPages}
+      totalRecords={data?.data?.totalRecords}
+      actionIcons={actionIcons}
+      isHeaderSticky={true}
     />
   );
 
@@ -1007,6 +993,12 @@ const Supplier = () => {
                                           //   !!watch('chartOfParentAccountId')
                                           //     ? true
                                           //     : false
+                                        })}
+                                        {...(field?.type ===
+                                          'searchableMultiselectDropdown' && {
+                                          dataLabel: field?.dataLabel,
+                                          dataValue: field?.dataValue,
+                                          options: field?.options
                                         })}
                                         {...(field?.type === 'dropdown' && {
                                           dataLabel: field?.dataLabel,
@@ -1145,15 +1137,13 @@ const Supplier = () => {
                           ?.filter((f) => f?.name !== 'isReverseEntry')
                           ?.map((field, filedIndex) => (
                             <Fragment key={filedIndex}>
-                              {field?.type === 'checkboxGroup' ? (
+                              {field?.type ===
+                              'searchableMultiselectDropdown' ? (
                                 <table
                                   className="table table-responsive table-hover"
                                   style={{ marginBottom: '-2px' }}>
                                   <thead className="text-center thead-primary">
                                     <tr>
-                                      <th className="p-2 text-white text-wrap w-25">
-                                        Indicator
-                                      </th>
                                       <th className="p-2 text-white text-wrap w-25">
                                         Recon GL No
                                       </th>
@@ -1168,7 +1158,6 @@ const Supplier = () => {
                                       editableItem?.supplierMaps?.map(
                                         (item, index) => (
                                           <tr key={index}>
-                                            <td>{`${item?.indicatorName} (${item?.indicator})`}</td>
                                             <td>{`${item?.reconGlNo}`}</td>
                                             <td>{`${item?.reconGlName}`}</td>
                                           </tr>
@@ -1234,6 +1223,8 @@ const Supplier = () => {
                     selectedTab === operatingSuppliers
                       ? setIsOperatingSupplier(true)
                       : setIsOperatingSupplier(false);
+                    setPage(1);
+                    setSize(20);
                   }}>
                   <Tab eventKey={operatingSuppliers} title={operatingSuppliers}>
                     {myTable}

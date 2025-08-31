@@ -36,7 +36,7 @@ const CreateFinancialReport = ({
       currentToDate: '',
       // dateFilter: 'vd',
       isIgnoreClosingYear: false,
-      isIgnoreZero: false,
+      isIgnoreZero: true,
       previousToDate: '',
       reportType: 'BS'
     }
@@ -55,7 +55,7 @@ const CreateFinancialReport = ({
       currentFromDate: '',
       // dateFilter: 'vd',
       isIgnoreClosingYear: false,
-      isIgnoreZero: false,
+      isIgnoreZero: true,
       previousToDate: '',
       previousFromDate: '',
       reportType: 'IS'
@@ -100,11 +100,42 @@ const CreateFinancialReport = ({
     }
 
     if (
+      preparedData?.reportType === 'BS' &&
+      new Date(preparedData?.previousToDate) >=
+        new Date(preparedData?.currentToDate)
+    ) {
+      notifyError('Comparative Year as on date must be less than current year');
+      return;
+    }
+
+    if (
       preparedData?.reportType === 'IS' &&
       new Date(preparedData?.currentFromDate) >
         new Date(preparedData?.currentToDate)
     ) {
-      notifyError('"From Date" is greater than "To Date"');
+      notifyError('Current Year "From Date" is greater than "To Date"');
+      return;
+    }
+
+    if (
+      preparedData?.reportType === 'IS' &&
+      new Date(preparedData?.previousFromDate) >
+        new Date(preparedData?.previousToDate)
+    ) {
+      notifyError('Comparative Year "From Date" is greater than "To Date"');
+      return;
+    }
+
+    if (
+      (preparedData?.reportType === 'IS' &&
+        new Date(preparedData?.previousFromDate) >=
+          new Date(preparedData?.currentFromDate)) ||
+      new Date(preparedData?.previousToDate) >=
+        new Date(preparedData?.currentFromDate)
+    ) {
+      notifyError(
+        '"Comparative Year Dates" must be less than Current Year "From Date"'
+      );
       return;
     }
 
@@ -112,7 +143,7 @@ const CreateFinancialReport = ({
       preparedData?.reportType === 'IS' &&
       (!preparedData?.currentToDate || !preparedData?.currentFromDate)
     ) {
-      notifyError('Current year date is required');
+      notifyError('Current year dates are required');
       return;
     }
     setFields(preparedData);
@@ -121,7 +152,7 @@ const CreateFinancialReport = ({
   const setISinitialValue = () => {
     // setValueIS('dateFilter', 'vd', { shouldDirty: true });
     setValueIS('reportType', 'IS', { shouldDirty: true });
-    setValueIS('isIgnoreZero', false, { shouldDirty: true });
+    setValueIS('isIgnoreZero', true, { shouldDirty: true });
     setValueIS('isIgnoreClosingYear', false, { shouldDirty: true });
     setValueIS('branchId', 2, { shouldDirty: true });
   };
@@ -129,7 +160,7 @@ const CreateFinancialReport = ({
   const setBSinitialValue = () => {
     // setValueBS('dateFilter', 'vd', { shouldDirty: true });
     setValueBS('reportType', 'BS', { shouldDirty: true });
-    setValueBS('isIgnoreZero', false, { shouldDirty: true });
+    setValueBS('isIgnoreZero', true, { shouldDirty: true });
     setValueBS('isIgnoreClosingYear', false, { shouldDirty: true });
     setValueBS('branchId', 2, { shouldDirty: true });
   };

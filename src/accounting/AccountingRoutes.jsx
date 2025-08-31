@@ -112,6 +112,10 @@ const GenericEntry = lazy(
 const GenericFunction = lazy(
   () => import('./pages/centralconfiguration/GenericFunction')
 );
+
+const AccTransactionLogs= lazy(
+  ()=> import('./pages/centralconfiguration/AccTransactionLogs')
+);
 //#endregion
 
 //--------------------  ota integration --------------------
@@ -396,6 +400,10 @@ const AccountingRoutes = [
   {
     path: 'generic-function',
     element: <GenericFunction />
+  },
+  {
+    path: 'acc-transaction-logs',
+    element: <AccTransactionLogs/>
   },
   //#endregion
 
