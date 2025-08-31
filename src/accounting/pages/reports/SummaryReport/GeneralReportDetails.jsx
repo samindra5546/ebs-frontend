@@ -12,7 +12,7 @@ import useGET from '../../../hooks/use-get.hook';
 import formatDate from '../../../utils/formatDate';
 import CommonTooltip from '../../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import usePost from '../../../hooks/use-post.hook';
 import CommonTable from '../../../components/common/CommonTable';
 import amountFormatter from '../../../utils/other-text';
@@ -351,6 +351,19 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     }
   }, [indicatorWiseReportFilter]);
 
+  const [queryParams] = useSearchParams();
+  useEffect(() => {
+    const encoded = queryParams.get('data');
+    const parsed = JSON.parse(decodeURIComponent(encoded));
+
+    if (!isEmptyObject(parsed)) {
+      setParams(parsed);
+      setPage(parsed?.pageNumber);
+      setSize(parsed?.pageSize);
+      setSelectedGLindicator(parsed?.reconGlId);
+    }
+  }, [queryParams]);
+
   const setQuery = (searchParam) => {
     const {
       fromDate = '',
@@ -429,9 +442,8 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     });
   };
 
-  const handleActivityPageNavigation = (item) => {
+  const activityQueryParamsGenerator = (item) => {
     const allReconGls = TransactionTypeDropDown?.map((item) => item?.value);
-
     const formData = {
       pageNumber: 1,
       pageSize: 20,
@@ -446,6 +458,12 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       coaNumber: params?.coaNumber
     };
 
+    return formData;
+  };
+
+  const handleActivityPageNavigation = (item) => {
+    const formData = activityQueryParamsGenerator(item);
+
     navigate(generalType?.[postingKeyType]?.balancePath, {
       state: {
         allFilters: {
@@ -457,6 +475,13 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
         goBackRoute: [...goBackRoute, location.pathname]
       }
     });
+  };
+
+  const handleRightClick = (item) => {
+    const formData = activityQueryParamsGenerator(item);
+    const encoded = encodeURIComponent(JSON.stringify(formData));
+    const targetURL = generalType?.[postingKeyType]?.balancePath;
+    window.open(`${targetURL}?data=${encoded}`, '_blank');
   };
 
   const actionIcons = [
@@ -471,9 +496,10 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     {
       icon: <FaRegListAlt color="white" size={14} />,
       handler: handleActivityPageNavigation,
+      canRightClick: true,
+      rightClickHandler: handleRightClick,
       bgColor: 'btn-primary',
       tooltip: 'Activity',
-      isPopOver: true,
       isShow: () => {
         return parseInt(postingKeyType) === 1 || parseInt(postingKeyType) === 2;
       }
@@ -706,6 +732,9 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
                   setFields={setQuery}
                   {...(!isEmptyObject(indicatorWiseReportFilter) && {
                     filteringParams: { ...indicatorWiseReportFilter }
+                  })}
+                  {...(!isEmptyObject(params) && {
+                    filteringParams: { ...params }
                   })}
                   onFormValueChange={(data) => {
                     setSelectedGLindicator(data?.value);
