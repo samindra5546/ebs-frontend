@@ -354,10 +354,11 @@ const InvoiceRegistryTable = ({
                                   title="Mail Invoice"
                                   onClick={() => {
                                     setPreviewType('mail');
+                                    setInvoiceId(invoiceData?.id);
                                     setInvoiceTypeId(
                                       invoiceData?.invoiceTypeId
                                     );
-                                    setInvoiceId(invoiceData?.id);
+                                    setInvoiceBookingId(invoiceData?.bookingId);
                                   }}>
                                   <AiFillMail className="cusotom-icon" />
                                 </button>
@@ -515,10 +516,11 @@ const InvoiceRegistryTable = ({
                                   title="Mail Invoice"
                                   onClick={() => {
                                     setPreviewType('mail');
+                                    setInvoiceId(invoiceData?.id);
                                     setInvoiceTypeId(
                                       invoiceData?.invoiceTypeId
                                     );
-                                    setInvoiceId(invoiceData?.id);
+                                    setInvoiceBookingId(invoiceData?.bookingId);
                                   }}>
                                   <AiFillMail className="cusotom-icon" />
                                 </button>
