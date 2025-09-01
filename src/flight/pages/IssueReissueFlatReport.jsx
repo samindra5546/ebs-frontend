@@ -81,6 +81,11 @@ function IssueReissueFlatReport() {
     '/api/CommonDropdown/DropdownForPlatformTypes'
   ]);
 
+  // getting cabin classes
+  const { data: { data: cabinClasses = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForCabinClasses'
+  ]);
+
   // getting supplier
   const { data: { data: suppliers = [] } = {} } = useQuery([
     '/api/Supplier/DropdownForSuppliers'
@@ -170,6 +175,15 @@ function IssueReissueFlatReport() {
             id: `${type?.id}`,
             name: type?.name
           })) || []
+      }
+    },
+    {
+      name: 'CabinClasses',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isMulti: true,
+        isClearable: true,
+        options: cabinClasses
       }
     }
   ];
