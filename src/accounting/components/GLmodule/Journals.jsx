@@ -249,11 +249,7 @@ const Journals = ({
 
           transactionDetailsGlobals: yup.array().of(
             yup.object().shape({
-              accountNo: yup.string().when('type', {
-                is: (val) => parseInt(val) === postingKeyCategoryTypes?.GL,
-                then: (schema) => schema.required('Required Field'),
-                otherwise: (schema) => schema.notRequired()
-              }),
+              accountNo: yup.string().required('Required Field'),
               chartofAccountId: yup.string().when('type', {
                 is: (val) => parseInt(val) !== postingKeyCategoryTypes?.GL,
                 then: (schema) => schema.required('Required Field'),
@@ -1889,9 +1885,7 @@ const Journals = ({
     usePut(API.UpdateAccountingTemplate, onTemplateAddSuccess);
 
   const handleTemplateValidation = async () => {
-    console.log("debug", getValues(`transactionDetailsGlobals.1.isReconGL`));
     const isValid = await trigger();
-    console.log("isValid", isValid, errors);
     if (!isValid) return;
     setSaveTempModal(true);
   };
@@ -2297,13 +2291,13 @@ const Journals = ({
                         {/* <th className="text-center" style={{ width: '15%' }}>
                           Posting Key
                         </th> */}
-                        <th className="text-center" style={{ width: '20%' }}>
+                        <th className="text-center" style={{ width: '10%' }}>
                           Account Number
                         </th>
                         <th className="text-center" style={{ width: '20%' }}>
                           Account Name
                         </th>
-                        <th className="text-center" style={{ width: '15%' }}>
+                        <th className="text-center" style={{ width: '25%' }}>
                           S/C/B
                         </th>
                         <th className="text-center d-none">CPC</th>
