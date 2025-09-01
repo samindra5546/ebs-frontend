@@ -233,40 +233,47 @@ export const CustomTextarea = ({
   disabled,
   onChangeCustom,
   rows = 1,
+  errors, // pass errors from parent
   ...props
 }) => {
   return (
-    <Controller
-      name={name}
-      control={control}
-      rules={rules}
-      render={({ field: { value, ...rest } }) => (
-        <textarea
-          value={value ?? ''}
-          rows={rows}
-          {...props}
-          {...rest}
-          disabled={disabled}
-          autoComplete="off"
-          onChange={(e) => {
-            onChangeCustom && onChangeCustom(e);
-            rest.onChange(e);
-            control.setError(name, null); // optional: clear error manually
-          }}
-          style={{
-            resize: 'vertical',           //
-            width: '100%',                //
-            padding: '0.5em',
-            borderRadius: '4px',
-            border: '1px solid #ced4da',
-            boxSizing: 'border-box',
-            ...props?.style               // allow style override
-          }}
-        />
+    <div>
+      <Controller
+        name={name}
+        control={control}
+        rules={rules}
+        render={({ field: { value, ...rest } }) => (
+          <textarea
+            value={value ?? ''}
+            rows={rows}
+            {...props}
+            {...rest}
+            disabled={disabled}
+            autoComplete="off"
+            onChange={(e) => {
+              onChangeCustom && onChangeCustom(e);
+              rest.onChange(e);
+              // Remove manual error clearing
+            }}
+            style={{
+              resize: 'vertical',
+              width: '100%',
+              padding: '0.5em',
+              borderRadius: '4px',
+              border: '1px solid #ced4da',
+              boxSizing: 'border-box',
+              ...props?.style
+            }}
+          />
+        )}
+      />
+      {errors?.[name] && (
+        <p className="text-danger mt-1">{errors[name]?.message}</p>
       )}
-    />
+    </div>
   );
 };
+
 
 
 export const ColorPickerController = ({

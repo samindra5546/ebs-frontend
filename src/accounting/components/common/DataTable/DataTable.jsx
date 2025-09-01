@@ -690,7 +690,7 @@ const DataTable = ({
             <thead
               style={{
                 ...(isHeaderSticky
-                  ? { position: 'sticky', top: 0, zIndex: 5 }
+                  ? { position: 'sticky', top: -2, zIndex: 5 }
                   : {}),
                 background: 'var(--primary)',
                 color: '#FFF'
@@ -809,6 +809,7 @@ const DataTable = ({
                     return (
                       <Fragment key={row.id}>
                         <tr
+                          style={{ position: 'relative' }}
                           key={row.id}
                           id={`row-${row?.original?.[highlightKey]}`}>
                           {row.getVisibleCells().map((cell) => (
@@ -837,7 +838,7 @@ const DataTable = ({
 
                           {actionIcons?.length > 0 && (
                             <td
-                              className="table-cell-wrap"
+                              // className="table-cell-wrap"
                               style={{
                                 ...(isActionSticky ? stickyColumn : {}),
                                 background: '#fff'
