@@ -759,7 +759,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     ]
   ]);
 
-  const handleSummaryNavigation = async (item) => {
+  const summaryQueryParamGenerator = async (item) => {
     const reconGLtypeID = parseInt(item?.reconGLType);
     const response = await accountingAxiosInstance.get(
       `${pathMap.get(reconGLtypeID)?.dropDownListEndPoint}?reconGlId=${item?.accountId}`
@@ -780,6 +780,13 @@ const TrialBalanceReportPreview = ({ params }) => {
       coaNumber: item?.accountNo
     };
 
+    return { reconGlWiseReportFilter, reconGLtypeID };
+  };
+
+  const handleSummaryNavigation = async (item) => {
+    const { reconGlWiseReportFilter, reconGLtypeID } =
+      await summaryQueryParamGenerator(item);
+
     navigate(pathMap.get(reconGLtypeID)?.routePath, {
       state: {
         allFilters: {
@@ -794,6 +801,14 @@ const TrialBalanceReportPreview = ({ params }) => {
         goBackRoute: [...goBackRoute, location.pathname]
       }
     });
+  };
+
+  const handleRightClick = async (item) => {
+    const { reconGlWiseReportFilter: formData, reconGLtypeID } =
+      await summaryQueryParamGenerator(item);
+    const encoded = encodeURIComponent(JSON.stringify(formData));
+    const targetURL = pathMap.get(reconGLtypeID)?.routePath;
+    window.open(`${targetURL}?data=${encoded}`, '_blank');
   };
 
   const actionIcons = [
@@ -832,6 +847,8 @@ const TrialBalanceReportPreview = ({ params }) => {
     {
       icon: <FaRegListAlt color="white" size={14} />,
       handler: handleSummaryNavigation,
+      canRightClick: true,
+      rightClickHandler: handleRightClick,
       bgColor: 'btn-primary',
       tooltip: 'Summary',
       isShow: (row) => {
