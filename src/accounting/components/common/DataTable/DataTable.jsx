@@ -690,7 +690,7 @@ const DataTable = ({
             <thead
               style={{
                 ...(isHeaderSticky
-                  ? { position: 'sticky', top: 0, zIndex: 5 }
+                  ? { position: 'sticky', top: -2, zIndex: 5 }
                   : {}),
                 background: 'var(--primary)',
                 color: '#FFF'
