@@ -12,7 +12,7 @@ import { API } from '../../api/endpoints';
 import formatDate from '../../utils/formatDate';
 import usePost from '../../hooks/use-post.hook';
 import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { dateFormatter } from '../../utilities/acc_dateFormatter';
@@ -331,6 +331,18 @@ const CustomerWiseBalance = () => {
     }
   }, [hostFilterParams]);
 
+  const [queryParams] = useSearchParams();
+  useEffect(() => {
+    const encoded = queryParams.get('data');
+    const parsed = JSON.parse(decodeURIComponent(encoded));
+
+    if (!isEmptyObject(parsed)) {
+      setParams(parsed);
+      setPage(parsed?.pageNumber);
+      setSize(parsed?.pageSize);
+    }
+  }, [queryParams]);
+
   const setQuery = (searchParam) => {
     const {
       toDate = '',
@@ -623,6 +635,13 @@ const CustomerWiseBalance = () => {
                         ...hostFilterParams,
                         fromDate: hostFilterParams?.fromDate || '',
                         toDate: hostFilterParams?.toDate || ''
+                      }
+                    })}
+                    {...(!isEmptyObject(params) && {
+                      filteringParams: {
+                        ...params,
+                        fromDate: params?.fromDate || '',
+                        toDate: params?.toDate || ''
                       }
                     })}
                   />
