@@ -1,26 +1,11 @@
-import { useState } from 'react';
 import { getPassengerType } from '../../../helpers/utilities';
-import InvoicePreview from '../AllTickets/AllTickets/Popups/InvoicePreview';
 
 const FareDetails = ({ ticket = {} }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [selectedInvoiceTypeId, setSelectedInvoiceTypeId] = useState(null);
-  const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
-
   const segregateChildType =
     ticket?.eTicketHistoryFareDetails?.some((pax) => pax.type === 'CHD') &&
     ticket?.eTicketHistoryFareDetails?.some((pax) => pax.type === 'CNN');
 
-  const totalAdjustmentAmountsLength = ticket?.totalAdjustmentAmounts?.length;
-
-  const totalAdjustmentAmounts = ticket?.totalAdjustmentAmounts?.sort(
-    (a, b) => a?.id - b?.id
-  );
-
-  const linkStyle = {
-    textDecoration: 'underline',
-    textUnderlineOffset: '2px'
-  };
+  const { totalReissueAmount } = ticket ?? {};
 
   return (
     <div className=" table-responsive">
@@ -97,7 +82,8 @@ const FareDetails = ({ ticket = {} }) => {
             <td colSpan={6}></td>
             <td>Loyalty Discount (-)</td>
             <td className="text-end">
-              {ticket?.totalLoyaltyRedemptionAmount?.toLocaleString('en-IN') || 0}
+              {ticket?.totalLoyaltyRedemptionAmount?.toLocaleString('en-IN') ||
+                0}
             </td>
           </tr>
           <tr className="">
@@ -160,54 +146,28 @@ const FareDetails = ({ ticket = {} }) => {
               {ticket?.totalCustomerReceivable?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
-          {totalAdjustmentAmountsLength > 0 &&
-            totalAdjustmentAmounts?.map((totalAdjustment, index) => (
-              <tr key={index}>
-                <td colSpan={6}></td>
-                <td>
-                  <button
-                    className="bg-transparent py-1"
-                    onClick={() => {
-                      setSelectedInvoiceId(totalAdjustment?.id);
-                      setSelectedInvoiceTypeId(totalAdjustment?.invoiceTypeId);
-                      setIsOpen(true);
-                    }}>
-                    {totalAdjustment?.invoiceType}{' '}
-                    <span className="" style={linkStyle}>
-                      {' '}
-                      ({totalAdjustment?.invoiceNumber})
-                    </span>
-                  </button>
-                </td>
-                <td className="text-end">
-                  {totalAdjustment?.totalAmount?.toLocaleString('en-IN') ?? 0}
-                </td>
-              </tr>
-            ))}
 
-          <InvoicePreview
-            open={isOpen}
-            handleClose={() => {
-              setSelectedInvoiceId(null);
-              setSelectedInvoiceTypeId(null);
-              setIsOpen(false);
-            }}
-            bookingInvoiceId={selectedInvoiceId}
-            invoiceTypeId={selectedInvoiceTypeId}
-          />
+          {totalReissueAmount > 0 && (
+            <tr>
+              <td colSpan={6}></td>
+              <td>Reissue Amount</td>
+              <td className="text-end">
+                {totalReissueAmount?.toLocaleString('en-IN') ?? 0}
+              </td>
+            </tr>
+          )}
 
-          {!!ticket?.totalUpdatedCustomerReceivable &&
-            totalAdjustmentAmountsLength > 0 && (
-              <tr className="">
-                <td colSpan={6}></td>
-                <td className="title">Grand Total (Adjusted)</td>
-                <td className="title text-end">
-                  {ticket?.totalUpdatedCustomerReceivable?.toLocaleString(
-                    'en-IN'
-                  ) ?? 0}
-                </td>
-              </tr>
-            )}
+          {totalReissueAmount > 0 && (
+            <tr>
+              <td colSpan={6}></td>
+              <td className="title">Grand Total (Adjusted)</td>
+              <td className="title text-end">
+                {ticket?.totalUpdatedCustomerReceivable?.toLocaleString(
+                  'en-IN'
+                ) ?? 0}
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     </div>
