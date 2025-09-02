@@ -77,64 +77,55 @@ const TrialBalanceReportPreview = ({ params }) => {
   // const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
 
   const handleExportExcel = () => {
-    const transformProperties = (obj) => {
-      return {
-        'Account No': obj?.accountNo,
-        'Account Name': obj?.accountName,
-        'Dr. Amount':
-          obj?.parentAccountBalance >= 0
-            ? amountFormatter(obj?.parentAccountBalance)
-            : // ? amountFormatter(obj?.parentAccountBalance)
-              amountFormatter(0),
-        'Cr. Amount':
-          obj?.parentAccountBalance < 0
-            ? amountFormatter(Math.abs(obj?.parentAccountBalance))
-            : // ? amountFormatter(Math.abs(obj?.parentAccountBalance))
-              amountFormatter(0)
-      };
-    };
+    // Transform function for normal Trial Balance
+    const transformProperties = (obj) => ({
+      'Account No': obj?.accountNo,
+      'Account Name': obj?.accountName,
+      'Dr. Amount': amountFormatter(Math.abs(obj?.drBalance || 0)),
+      'Cr. Amount': amountFormatter(Math.abs(obj?.crBalance || 0))
+    });
 
-    const transformDetailProperties = (obj) => {
-      return {
-        'Account No': obj?.accountNo,
-        'Account Name': obj?.accountName,
-        'Opening Balance': (() => {
-          const { amount, transactionType } = formatTransaction(
-            obj?.accTypeId,
-            obj?.openingBalance
-          );
-          return `${amount} ${transactionType}`;
-        })(),
-        'Total Dr.': amountFormatter(Math.abs(obj?.totalDrAmount)),
-        'Total Cr.': amountFormatter(Math.abs(obj?.totalCrAmount)),
-        'Closing Balance': (() => {
-          const { amount, transactionType } = formatTransaction(
-            obj?.accTypeId,
-            obj?.closingBalance
-          );
-          return `${amount} ${transactionType}`;
-        })()
-      };
-    };
+    // Transform function for Trial Balance Details
+    const transformDetailProperties = (obj) => ({
+      'Account No': obj?.accountNo,
+      'Account Name': obj?.accountName,
+      'Opening Balance': (() => {
+        const { amount, transactionType } = formatTransaction(
+          obj?.accTypeId,
+          obj?.openingBalance || 0
+        );
+        return `${amount} ${transactionType}`;
+      })(),
+      'Total Dr.': amountFormatter(Math.abs(obj?.totalDrAmount || 0)),
+      'Total Cr.': amountFormatter(Math.abs(obj?.totalCrAmount || 0)),
+      'Closing Balance': (() => {
+        const { amount, transactionType } = formatTransaction(
+          obj?.accTypeId,
+          obj?.closingBalance || 0
+        );
+        return `${amount} ${transactionType}`;
+      })()
+    });
 
+    // Grand total row for normal report
     const grantTotalRow = {
       'Account No': '',
       'Account Name': 'Grand Total:',
-      'Dr. Amount': amountFormatter(Math.abs(data?.data?.drAmmount)),
-      'Cr. Amount': amountFormatter(Math.abs(data?.data?.crAmmount))
+      'Dr. Amount': amountFormatter(Math.abs(totalDr || 0)),
+      'Cr. Amount': amountFormatter(Math.abs(totalCr || 0))
     };
 
+    // Grand total row for details report
     const detailsGrantTotalRow = {
       'Account No': '',
       'Account Name': 'Grand Total:',
-      'Opening Balance': amountFormatter(
-        Math.abs(data?.data?.gtOpeningBalance)
-      ),
-      'Total Dr.': amountFormatter(Math.abs(data?.data?.gtDrAmount)),
-      'Total Cr.': amountFormatter(Math.abs(data?.data?.gtCrAmount)),
-      'Closing Balance': amountFormatter(Math.abs(data?.data?.gtClosingBalance))
+      'Opening Balance': '', // optional, can use gtOpeningBalance if needed
+      'Total Dr.': amountFormatter(Math.abs(gtDrAmount || 0)),
+      'Total Cr.': amountFormatter(Math.abs(gtCrAmount || 0)),
+      'Closing Balance': '' // optional, can use gtClosingBalance if needed
     };
 
+    // Call the export utility
     exportToExcel(
       reportType === 'details' ? detailDataArr : dataArr,
       reportType === 'details'
