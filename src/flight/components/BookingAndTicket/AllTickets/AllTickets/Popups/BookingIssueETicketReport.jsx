@@ -5,6 +5,7 @@ import { Modal, Nav, Tab } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import useFlightCreate from '../../../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 import TicketPreviewBase64PDF from '../../../Shared/InvoiceTemplates/TicketPreviewBase64PDF';
 import EmailConfigurations from './EmailConfigurations';
@@ -99,6 +100,17 @@ const BookingIssueETicketReport = ({
       }
     });
 
+  const {
+    mutate: emailEticketMutationForReissue,
+    isLoading: isMailSendingReissueLoading
+  } = useFlightUpdate({
+    endpoint: '/api/Email/SendEmailForReissue',
+    isMultiPart: true,
+    onSuccess: () => {
+      handleClose();
+    }
+  });
+
   const handleEmailSend = (data) => {
     const payload = {};
     payload['subject'] = data?.subject;
@@ -109,6 +121,16 @@ const BookingIssueETicketReport = ({
 
     payload['base64Data'] = invoiceData.reportFileBase64;
     payload['base64FileName'] = invoiceData.reportFileName;
+
+    if (invoiceTypeId === 2) {
+      payload['invoiceId'] = invoiceId;
+      emailEticketMutationForReissue(
+        toFormData(payload, {
+          separator: 'bracket'
+        })
+      );
+      return;
+    }
 
     emailEticketMutation(
       toFormData(payload, {
@@ -165,7 +187,7 @@ const BookingIssueETicketReport = ({
                       <EmailConfigurations
                         reset={reset}
                         control={control}
-                        isLoading={isMailSending}
+                        isLoading={isMailSending || isMailSendingReissueLoading}
                       />
                     </form>
                   ) : (
