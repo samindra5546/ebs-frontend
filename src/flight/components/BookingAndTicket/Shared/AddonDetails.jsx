@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 export default function AddonDetails({ addonsData = [] }) {
   const addOnsInfoLength = addonsData?.map((info) => info?.addons?.length || 0);
@@ -40,7 +41,7 @@ export default function AddonDetails({ addonsData = [] }) {
                   addOnInfo?.addons?.map((addOn, addOnIndex) => (
                     <tr key={addOnIndex}>
                       <td className="align-top">
-                        {addOn?.addOnTypeName || 'N/A'}
+                        {convertToTitleCase(addOn?.addOnTypeName) || 'N/A'}
                       </td>
                       <td
                         className="align-top"
