@@ -67,6 +67,26 @@ const CouponTable = ({
       headerName: 'Coupon Type'
     },
     {
+      field: 'partnerName',
+      headerName: 'Partner'
+    },
+    {
+      field: 'couponMobileOperators',
+      headerName: 'Operator',
+      renderCell: ({ value }) =>
+        value?.map((operator, idx) => (
+          <span className="badge badge-pill badge-secondary m-1" key={idx}>
+            {operator?.name}
+          </span>
+        ))
+    },
+    {
+      field: 'numberOfCoupon'
+    },
+    {
+      field: 'totalReedemed'
+    },
+    {
       field: 'targetedUserName',
       headerName: 'Targeted User',
       renderCell: ({ value }) => convertToTitleCase(value)
