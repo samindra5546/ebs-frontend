@@ -382,7 +382,7 @@ const Coupon = () => {
 
   useEffect(() => {
     const couponType = watch('couponType');
-    if (couponType !== 2) {
+    if (couponType !== SPECIAL) {
       setValue('isAllowWithCoupon', false);
     }
   }, [watch('couponType')]);
@@ -469,6 +469,8 @@ const Coupon = () => {
       setValue('perUserUsageLimit', null);
       setValue('totalUsageLimit', null);
       setValue('couponPlatforms', []);
+      setValue('resourcePath', '');
+      setValue('externalLink', '');
     }
   }, [watch('couponType')]);
 
