@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { API } from '../../../api/endpoints';
 import {
   Accordion,
   AccordionBody,
@@ -10,6 +11,7 @@ import {
 } from 'react-bootstrap';
 import CommonInputFields from '../../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
+import useGET from '../../../hooks/use-get.hook';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import formatDate from '../../../utils/formatDate';
@@ -19,7 +21,8 @@ const Forms = ({
   sections,
   setFields = () => null,
   currentType = null,
-  initialFormValue = {}
+  initialFormValue = {},
+  accountTypeList = []
 }) => {
   const generateValidationSchema = (sections) => {
     const schemaFields = {};
@@ -77,14 +80,43 @@ const Forms = ({
   const {
     handleSubmit,
     control,
+    register,
     reset,
     setValue,
     clearErrors,
     getValues,
+    watch,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(validationSchema)
   });
+
+  const endpointMap = {
+    Vendor: `${API.SUPPLIER_DD}?hasReconGL=true&active=true`,
+    Customer: `${API.CUSTOMER_DD}?hasReconGL=true&active=true`,
+    Bank: `${API.DROPDOWN_ACCOUNT}`,
+    GL: `${API.GlCode}?isActive=true&getAll=true`
+  };
+  const accountType = watch("accountType");
+
+  const endpoint = accountType ? endpointMap[accountType] : null;
+
+  const { data: {data: oppositeAccounts=[]}={}} = useGET(endpoint, {}, !!endpoint);
+  const  oppositeAccountOptions = oppositeAccounts.map((acc) => {
+      if(accountType === "GL") {
+        return {
+          name: acc.accName,
+          id: acc.id
+        }
+      }
+      return acc;
+  })
+
+  useEffect(() => {
+    register("oppositeAccountId");
+    register("documentTypeIds");
+    // register("reconGlIds");
+  }, [register]);
 
   useEffect(() => {
     if (
@@ -149,11 +181,14 @@ const Forms = ({
 
   const submitForm = (data) => {
     const filterFields = {
+      ...initialFormValue,
       ...data,
+      accountType: accountTypeList.find((item)=> item.code === data.accountType).id,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
       // documentTypeIds: data?.documentTypeIds?.map((item) => item?.value),
       // reconGlIds: data?.reconGlIds?.map((item) => item?.value),
+      oppositeAccountId: data?.oppositeAccountId?.value ?? data?.oppositeAccountId,
       filteringAccountType: currentType
     };
     setFields(filterFields);
@@ -187,6 +222,12 @@ const Forms = ({
     }
   };
 
+  useEffect(() => {
+    if (accountType) {
+      setValue("oppositeAccountId", null); // reset selection
+    }
+  }, [accountType, setValue])
+
   return (
     <div className="p-3">
       <form onSubmit={handleSubmit(submitForm)}>
@@ -194,7 +235,11 @@ const Forms = ({
           {sections?.map((section) => {
             const dynamicInputFields = (
               <Row>
-                {section?.fields?.map((field) => (
+                {section.fields.map(field =>
+                    field.name === "oppositeAccountId"
+                  ? { ...field, options: oppositeAccountOptions }
+                        : field
+                    ).map((field) => (
                   <Col
                     key={field?.name}
                     xs={12}

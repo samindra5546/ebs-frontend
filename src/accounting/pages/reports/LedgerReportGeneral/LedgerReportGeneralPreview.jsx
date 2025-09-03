@@ -118,9 +118,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           fromDate: '',
           toDate: '',
           chartOfAccountId: null,
-          dateFilter: '',
-          voucherCategoryId: null,
-          referenceCode: null
+          referenceCode: null,
+          documentTypeIds: [],
+          oppositeAccountId: null,
+          accountType: null
         },
         accountNameKey: 'chartOfAccountName',
         accountNumberKey: 'chartOfAccountNumber'
