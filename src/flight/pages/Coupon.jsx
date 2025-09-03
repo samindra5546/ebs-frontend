@@ -121,7 +121,7 @@ const Coupon = () => {
   ]);
 
   const { data: { data: allPrtners = [] } = {} } = useQuery([
-    '/api/Partner/DropdownForPartner'
+    'api/CommonDropdown/DropdownForPartner'
   ]);
 
   //coupon create validation schema
