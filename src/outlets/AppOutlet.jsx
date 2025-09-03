@@ -2,7 +2,6 @@ import React, { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useUserContext } from '../context/UserProvider';
 import CustomLoading from '../flight/components/SharedLayouts/CustomLoading';
-// import InactivityWrapper from '../accounting/InactivityWrapper';
 
 const AppOutlets = () => {
   const { userLoading } = useUserContext();

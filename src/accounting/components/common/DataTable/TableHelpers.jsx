@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Overlay, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { AiOutlineClose } from 'react-icons/ai';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
 import { useTooltipContainer } from './DataTable';
+import { createPortal } from 'react-dom';
 
 export const stickyColumn = {
   position: 'sticky',
@@ -11,28 +12,118 @@ export const stickyColumn = {
 };
 
 export function ActionButton({ action, index, item, containerRef }) {
+  const [showPopover, setShowPopover] = useState(false);
+  const buttonRef = useRef(null);
+  const popoverRef = useRef(null);
+
+  const handleLeftClick = () => {
+    if (!showPopover) {
+      action?.handler(item);
+    }
+  };
+
+  const handleRightClick = (e) => {
+    e.preventDefault();
+    setShowPopover(true);
+  };
+
+  const handleOpenInNewTab = () => {
+    setShowPopover(false);
+    action?.rightClickHandler(item);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (
+        popoverRef.current &&
+        !popoverRef.current.contains(e.target) &&
+        !buttonRef.current.contains(e.target)
+      ) {
+        setShowPopover(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   return (
-    <OverlayTrigger
-      container={containerRef?.current}
-      overlay={
-        <Tooltip id={index} className="custom-tooltip-style">
-          {action?.tooltip}
-        </Tooltip>
-      }>
-      <button
-        key={index}
-        onClick={() => {
-          action?.handler(item);
-          // scrollToTopOnAction();
-        }}
-        className={`btn shadow btn-xs sharp me-1 ${action?.bgColor}`}
-        style={{
-          backgroundColor: action?.bgColor
-        }}
-        disabled={action?.disableHandler && action?.disableHandler(item)}>
-        {action?.icon}
-      </button>
-    </OverlayTrigger>
+    <>
+      <OverlayTrigger
+        container={containerRef?.current}
+        overlay={
+          <Tooltip id={index} className="custom-tooltip-style">
+            {action?.tooltip}
+          </Tooltip>
+        }>
+        <button
+          key={index}
+          // onClick={() => {
+          //   action?.handler(item);
+          //   // scrollToTopOnAction();
+          // }}
+          ref={buttonRef}
+          onClick={handleLeftClick}
+          onContextMenu={!!action?.canRightClick ? handleRightClick : null}
+          className={`btn shadow btn-xs sharp me-1 ${action?.bgColor}`}
+          style={{
+            backgroundColor: action?.bgColor
+          }}
+          disabled={action?.disableHandler && action?.disableHandler(item)}>
+          {action?.icon}
+        </button>
+      </OverlayTrigger>
+
+      {
+        showPopover &&
+          createPortal(
+            <div
+              ref={popoverRef}
+              className="customPopoverBox border rounded p-2 bg-white shadow"
+              style={{
+                position: 'absolute',
+                minWidth: '160px',
+                top:
+                  buttonRef.current?.getBoundingClientRect().top +
+                  window.scrollY +
+                  25,
+                left: buttonRef.current?.getBoundingClientRect().left - 120
+              }}>
+              <button className="btn btn-link p-0" onClick={handleOpenInNewTab}>
+                Open in New Tab
+              </button>
+            </div>,
+            document.body
+          )
+
+        // <Overlay
+        //   container={containerRef?.current}
+        //   target={buttonRef.current}
+        //   show={true}
+        //   placement="bottom">
+        //   {({
+        //     placement: _placement,
+        //     arrowProps: _arrowProps,
+        //     show: _show,
+        //     popper: _popper,
+        //     hasDoneInitialMeasure: _hasDoneInitialMeasure,
+        //     ...props
+        //   }) => (
+        //     <div
+        //       {...props}
+        //       style={{
+        //         position: 'absolute',
+        //         backgroundColor: 'rgba(255, 100, 100, 0.85)',
+        //         padding: '2px 10px',
+        //         color: 'white',
+        //         borderRadius: 3,
+        //         ...props.style
+        //       }}>
+        //       Simple tooltip
+        //     </div>
+        //   )}
+        // </Overlay>
+      }
+    </>
   );
 }
 
