@@ -49,7 +49,7 @@ const CouponTable = ({
   const handleDownloadCoupon = (id) => {
     if (id) {
       reportDownloaderFn({
-        apiEndpoint: `/api/Report/GetCouponBatchCodeExport?CouponId=${id}`,
+        apiEndpoint: `/api/Coupon/GetCouponBatchCodeExport?CouponId=${id}`,
         fallbackFileName: 'CouponBatch',
         requestType: 'GET'
       });
