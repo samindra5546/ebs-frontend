@@ -3080,7 +3080,7 @@ const Journals = ({
             variant="primary"
             className="mt-2"
             onClick={()=> {watch('templateId')? handleTemplateUpdate():handleTemplateAdd()}}
-            disabled={templateLoading}>
+            disabled={templateLoading || !tempName}>
             Save
           </Button>
         </div>
