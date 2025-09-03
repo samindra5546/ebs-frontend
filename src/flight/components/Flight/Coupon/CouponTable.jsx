@@ -1,4 +1,5 @@
 import { BsEnvelopePlusFill, BsFillTelephonePlusFill } from 'react-icons/bs';
+import { MdFileDownload } from 'react-icons/md';
 import { Link, useNavigate } from 'react-router-dom';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
@@ -7,6 +8,7 @@ import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import useFlightDelete from '../../../hooks/useFlightDelete';
+import useFlightReportDownloader from '../../../hooks/useFlightReportDownloader';
 import CustomTable from '../../Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 
@@ -23,6 +25,8 @@ const CouponTable = ({
   setCouponId: setCouponIdFromParent
 }) => {
   const navigate = useNavigate();
+  const { isDownloadingReport, reportDownloaderFn } =
+    useFlightReportDownloader();
 
   // coupon Delete mutation
   const { mutate: deleteMutate } = useFlightDelete({
@@ -38,6 +42,16 @@ const CouponTable = ({
         if (result.isConfirmed) {
           deleteMutate(id);
         }
+      });
+    }
+  };
+
+  const handleDownloadCoupon = (id) => {
+    if (id) {
+      reportDownloaderFn({
+        apiEndpoint: `/api/Report/GetCouponBatchCodeExport?CouponId=${id}`,
+        fallbackFileName: 'CouponBatch',
+        requestType: 'GET'
       });
     }
   };
@@ -65,6 +79,26 @@ const CouponTable = ({
     {
       field: 'couponTypeName',
       headerName: 'Coupon Type'
+    },
+    {
+      field: 'partnerName',
+      headerName: 'Partner'
+    },
+    {
+      field: 'couponMobileOperators',
+      headerName: 'Operator',
+      renderCell: ({ value }) =>
+        value?.map((operator, idx) => (
+          <span className="badge badge-pill badge-secondary m-1" key={idx}>
+            {operator?.name}
+          </span>
+        ))
+    },
+    {
+      field: 'numberOfCoupon'
+    },
+    {
+      field: 'totalReedemed'
     },
     {
       field: 'targetedUserName',
@@ -211,8 +245,20 @@ const CouponTable = ({
                 </button>
               </Link>
             </PermissionWrapper>
+            <PermissionWrapper
+              componentCode={FlightComponentCode?.DownloadFile}>
+              <button
+                title="Download Excel"
+                style={{ backgroundColor: 'green', color: 'white' }}
+                onClick={() => handleDownloadCoupon(row?.id)}
+                className="btn btn-green shadow btn-xs sharp me-1"
+                disabled={isDownloadingReport}>
+                <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
+              </button>
+            </PermissionWrapper>
             <PermissionWrapper componentCode={FlightComponentCode?.Update}>
               <button
+                title="Edit"
                 onClick={() => setCouponIdFromParent(row?.id)}
                 className="btn btn-primary shadow btn-xs sharp me-1"
                 disabled={couponIdFromParent === row?.id}>
@@ -222,6 +268,7 @@ const CouponTable = ({
 
             <PermissionWrapper componentCode={FlightComponentCode?.Delete}>
               <button
+                title="Delete"
                 className="btn btn-danger shadow btn-xs sharp"
                 onClick={() => {
                   deleteHandler(row?.id);
