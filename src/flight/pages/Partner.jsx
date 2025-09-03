@@ -44,6 +44,7 @@ const Partner = () => {
       code: yup
         .string()
         .trim()
+        .required('Code is required')
         .max(50, 'Code should be less than 50 characters'),
       description: yup
         .string()
