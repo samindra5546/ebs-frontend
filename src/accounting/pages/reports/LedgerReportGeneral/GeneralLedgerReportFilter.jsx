@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { postingKeyTypes } from '../../../utils/constants';
 import Forms from './Forms';
@@ -11,6 +11,7 @@ const GeneralLedgerReportFilter = ({
   incomingType = null,
   initialFiltering = {}
 }) => {
+
   const [currentType, setCurrentType] = useState(
     incomingType ?? postingKeyTypes?.GL
   );
@@ -127,6 +128,8 @@ const GeneralLedgerReportFilter = ({
     toDate: initialFiltering?.toDate ?? '',
     incomingType
   };
+
+  const {data: {data: accountTypeList=[]}={}} = useGET(`${API.RECON_GL_FOR_DD}`);
 
   const accountTypeMap = new Map([
     [
@@ -365,12 +368,8 @@ const GeneralLedgerReportFilter = ({
     ]
   };
 
-  const documentTypeSection = {
-    name: 'generalInfo',
-    title: 'General Selection',
-    showLegend: true,
-    isAccordion: false,
-    fields: [
+  const documentTypeSection = useMemo(() => {
+    const fields = [
       {
         label: 'Document Type',
         name: 'documentTypeIds',
@@ -379,8 +378,39 @@ const GeneralLedgerReportFilter = ({
         required: true,
         floatingLabel: true
       }
-    ]
-  };
+    ];
+
+    if (currentType === postingKeyTypes.GL) {
+      fields.push(
+        {
+          label: 'Account Type',
+          name: 'accountType',
+          type: 'searchableDropdown',
+          options: accountTypeList,
+          dataValue: 'code',
+          dataLabel: 'name',
+          required: true,
+          floatingLabel: true
+        },
+        {
+          label: 'Opposite GL/SubGL',
+          name: 'oppositeAccountId',
+          type: 'searchableDropdown',
+          // options: oppositeAccountOptions,
+          required: true,
+          floatingLabel: true
+        }
+      );
+    }
+
+    return {
+      name: 'generalInfo',
+      title: 'General Selection',
+      showLegend: true,
+      isAccordion: false,
+      fields
+    };
+  }, [documentTypesList, accountTypeList, currentType]);
 
   const documentListAvailable = documentTypesList?.length > 0;
   const transactionListAvailable = transactionTypeList?.length > 0;
@@ -400,9 +430,10 @@ const GeneralLedgerReportFilter = ({
           eventKey={postingKeyTypes?.GL}
           title={accountTypeMap?.get(postingKeyTypes?.GL)?.tabTitle}>
           <Forms
-            sections={[dateRangeSection, glSection]}
+            sections={[dateRangeSection, glSection, documentTypeSection]}
             setFields={setFields}
             currentType={currentType}
+            accountTypeList={accountTypeList}
             initialFormValue={
               accountTypeMap?.get(postingKeyTypes?.GL)?.reqModel
             }
