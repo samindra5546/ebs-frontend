@@ -105,11 +105,14 @@ const Forms = ({
   const  oppositeAccountOptions = oppositeAccounts.map((acc) => {
       if(accountType === "GL") {
         return {
-          name: acc.accName,
+          name: `${acc.accName}(${acc.accountNo})`,
           id: acc.id
         }
       }
-      return acc;
+      return {
+        name: `${acc.name}(${acc.code})`,
+        id: acc.id
+      };
   })
 
   useEffect(() => {
