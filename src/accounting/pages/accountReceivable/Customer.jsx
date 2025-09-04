@@ -64,10 +64,22 @@ const Customer = () => {
       enableGlobalFilter: false,
       enableColumnFilter: false
     },
-    { header: 'Group', accessorKey: 'customerGroupName' },
-    { header: 'Customer Name', accessorKey: 'customerName' },
-    { header: 'Agency Code', accessorKey: 'agencyCode' },
-    { header: 'Mobile', accessorKey: 'mobileNumber' },
+    {
+      header: 'Group',
+      accessorKey: 'customerGroupName',
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'Customer Name',
+      accessorKey: 'customerName',
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'Agency Code',
+      accessorKey: 'agencyCode',
+      filterFn: 'customFilter'
+    },
+    { header: 'Mobile', accessorKey: 'mobileNumber', filterFn: 'customFilter' },
     {
       header: 'Status',
       accessorKey: 'status',
