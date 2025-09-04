@@ -109,14 +109,15 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       enableGlobalFilter: false,
       enableColumnFilter: false
     },
-    { header: 'Document Date', accessorKey: 'monthName' },
+    { header: 'Document Date', accessorKey: 'monthName', enableSorting: false },
     {
       header: 'Dr Amount',
       accessorKey: 'totalDrAmount',
       cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
       meta: {
         align: 'right'
-      }
+      },
+      enableSorting: false
     },
     {
       header: 'Cr Amount',
@@ -124,7 +125,8 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
       meta: {
         align: 'right'
-      }
+      },
+      enableSorting: false
     },
     {
       header: 'Current Balance',
@@ -140,7 +142,8 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       },
       meta: {
         align: 'right'
-      }
+      },
+      enableSorting: false
     },
     {
       header: 'Cumulative Balance',
@@ -155,7 +158,8 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       },
       meta: {
         align: 'right'
-      }
+      },
+      enableSorting: false
     }
   ];
 
@@ -680,6 +684,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
               isHeaderSticky={true}
               isFooterSticky={true}
               canPaginate={false}
+              showColFilter={false}
               {...(comeBackIdentity
                 ? {
                     highlightValue: comeBackIdentity,
