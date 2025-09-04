@@ -65,7 +65,7 @@ const Customer = () => {
       enableColumnFilter: false
     },
     { header: 'Group', accessorKey: 'customerGroupName' },
-    { header: 'Supplier Name', accessorKey: 'customerName' },
+    { header: 'Customer Name', accessorKey: 'customerName' },
     { header: 'Agency Code', accessorKey: 'agencyCode' },
     { header: 'Mobile', accessorKey: 'mobileNumber' },
     {
