@@ -17,7 +17,7 @@ import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { Table } from 'react-bootstrap';
-import CommonTable from '../../../components/common/CommonTable';
+// import CommonTable from '../../../components/common/CommonTable';
 import { postingKeyTypes } from '../../../utils/constants';
 import DataTable from '../../../components/common/DataTable/DataTable';
 import { CustomOverlay } from '../../../components/common/DataTable/TableHelpers';
@@ -43,7 +43,18 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
   const selectedAccountType = parseInt(queryParams?.filteringAccountType) || 0;
 
   const onSuccess = (message, data) => {
-    const apiData = data?.length > 0 ? data : [];
+    const apiData =
+      data?.length > 0
+        ? data?.map(({ accName, accountNo, ...rest }) => {
+            const displayValue = accountNo
+              ? `${accName} (${accountNo})`
+              : accName;
+            return {
+              ...rest,
+              accName: displayValue
+            };
+          })
+        : [];
 
     const { totalDr, totalCr } = calculateTotals(apiData);
     setDataArr(apiData);
@@ -55,20 +66,17 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     const result = {};
 
     for (const key in reqModelTemplate) {
-      if (
-        formData.hasOwnProperty(key) &&
-        formData[key] !== undefined &&
-        formData[key] !== null
-      ) {
-        const defaultVal = reqModelTemplate[key];
+      const val = formData[key];
 
-        if (defaultVal === null && !isNaN(formData[key])) {
-          result[key] = parseInt(formData[key], 10);
-        } else {
-          result[key] = formData[key];
-        }
+      if (val === null || val === undefined || val === '') {
+        result[key] = reqModelTemplate[key]; // use default
+        continue;
+      }
+
+      if (!isNaN(val)) {
+        result[key] = parseInt(val, 10);
       } else {
-        result[key] = reqModelTemplate[key];
+        result[key] = val;
       }
     }
 
@@ -102,6 +110,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           pageSize: 20,
           customerId: null,
           documentTypeIds: [],
+          referenceCode: null,
           reconGlIds: [],
           fromDate: '',
           toDate: ''
@@ -118,9 +127,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           fromDate: '',
           toDate: '',
           chartOfAccountId: null,
-          dateFilter: '',
-          voucherCategoryId: null,
-          referenceCode: null
+          referenceCode: null,
+          documentTypeIds: [],
+          oppositeAccountId: null,
+          accountType: null
         },
         accountNameKey: 'chartOfAccountName',
         accountNumberKey: 'chartOfAccountNumber'
@@ -135,6 +145,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           pageSize: 20,
           supplierId: null,
           documentTypeIds: [],
+          referenceCode: null,
           reconGlIds: [],
           fromDate: '',
           toDate: ''
@@ -206,7 +217,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       accessorKey: 'valueDate',
       size: 100,
       cell: ({ getValue }) => `${dateFormatter(getValue()) || ''}`,
-      filterFn: 'dateFilter'
+      filterFn: 'dateFilter',
+      enableSorting: false
     },
     {
       header: 'Document No.',
@@ -214,45 +226,69 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       accessorKey:
         selectedAccountType === postingKeyTypes.GL
           ? 'transNo'
-          : 'documentNumber'
+          : 'documentNumber',
+      enableSorting: false,
+      filterFn: 'customFilter'
     },
-    { header: 'Recon GL', accessorKey: 'reconGlName' },
+    {
+      header: 'Recon GL',
+      accessorKey: 'reconGlName',
+      enableSorting: false,
+      filterFn: 'customFilter'
+    },
     {
       header: 'Particular',
       accessorKey: 'accName',
-      cell: ({ getValue, row }) => {
-        const displayValue = getValue() ?? '';
-        const accountNo = row?.original?.accountNo
-          ? `(${row?.original?.accountNo})`
-          : '';
-        return `${displayValue} ${accountNo}`;
-      }
+      enableSorting: false,
+      // cell: ({ getValue, row }) => {
+      //   const displayValue = getValue() ?? '';
+      //   const accountNo = row?.original?.accountNo
+      //     ? `(${row?.original?.accountNo})`
+      //     : '';
+      //   return `${displayValue} ${accountNo}`;
+      // }
+      filterFn: 'customFilter'
     },
-    { header: 'Document Type', accessorKey: 'docTypeName' },
-    { header: 'Reference Number', accessorKey: 'referenceCode' },
+    {
+      header: 'Document Type',
+      accessorKey: 'docTypeName',
+      enableSorting: false,
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'Reference Number',
+      accessorKey: 'referenceCode',
+      enableSorting: false,
+      filterFn: 'customFilter'
+    },
     {
       header: 'Dr. Amount',
       id: 'drAmount',
+      enableSorting: false,
       accessorKey: 'transactionAmount',
       cell: ({ getValue }) =>
         parseFloat(getValue()) > 0 ? amountFormatter(Math.abs(getValue())) : 0,
       meta: {
         align: 'right'
-      }
+      },
+      filterFn: 'customFilter'
     },
     {
       header: 'Cr. Amount',
       id: 'crAmount',
+      enableSorting: false,
       accessorKey: 'transactionAmount',
       cell: ({ getValue }) =>
         parseFloat(getValue()) < 0 ? amountFormatter(Math.abs(getValue())) : 0,
       meta: {
         align: 'right'
-      }
+      },
+      filterFn: 'customFilter'
     },
     {
       header: 'Current Balance',
       id: 'currentBal',
+      enableSorting: false,
       accessorKey: 'transactionAmount',
       cell: ({ getValue, row }) => {
         const { amount, transactionType } = formatTransaction(
@@ -263,11 +299,13 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       },
       meta: {
         align: 'right'
-      }
+      },
+      filterFn: 'customFilter'
     },
     {
       header: 'Cumulative Balance',
       accessorKey: 'runningBalance',
+      enableSorting: false,
       cell: ({ getValue, row }) => {
         const { amount, transactionType } = formatTransaction(
           row?.original?.['accTypeId'],
@@ -277,19 +315,22 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       },
       meta: {
         align: 'right'
-      }
+      },
+      filterFn: 'customFilter'
     },
     {
       header: 'Curr',
       accessorKey: 'currency',
       size: 40,
       enableSorting: false,
-      enableGlobalFilter: false,
+      filterFn: 'customFilter',
       enableColumnFilter: false
     },
     {
       header: 'Narration',
       accessorKey: 'narration',
+      enableSorting: false,
+      filterFn: 'customFilter',
       cell: ({ getValue }) => (
         <>
           <CustomOverlay body={getValue()} />

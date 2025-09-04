@@ -337,7 +337,7 @@ const DataTable = ({
         // 👇 Special-case: treat ISO dates / keys with "date" differently
         if (
           key.toLowerCase().includes('date') || // heuristic by key
-          moment(field, moment.ISO_8601, true).isValid() // heuristic by value
+          (isNaN(field) && moment(field, moment.ISO_8601, true).isValid()) // heuristic by value
         ) {
           strVal = moment.utc(field).format('DD MMM YYYY').toLowerCase();
         }
@@ -443,7 +443,7 @@ const DataTable = ({
     // Special case for date-like columns/values
     if (
       columnId.toLowerCase().includes('date') ||
-      moment(cellValue, moment.ISO_8601, true).isValid()
+      (isNaN(cellValue) && moment(cellValue, moment.ISO_8601, true).isValid())
     ) {
       formattedCellValue = moment
         .utc(cellValue)
