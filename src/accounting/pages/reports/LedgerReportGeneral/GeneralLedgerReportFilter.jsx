@@ -11,7 +11,6 @@ const GeneralLedgerReportFilter = ({
   incomingType = null,
   initialFiltering = {}
 }) => {
-
   const [currentType, setCurrentType] = useState(
     incomingType ?? postingKeyTypes?.GL
   );
@@ -129,7 +128,9 @@ const GeneralLedgerReportFilter = ({
     incomingType
   };
 
-  const {data: {data: accountTypeList=[]}={}} = useGET(`${API.RECON_GL_FOR_DD}`);
+  const { data: { data: accountTypeList = [] } = {} } = useGET(
+    `${API.RECON_GL_FOR_DD}`
+  );
 
   const accountTypeMap = new Map([
     [
@@ -327,46 +328,46 @@ const GeneralLedgerReportFilter = ({
     ]
   };
 
-  const bankAccountSection = {
-    name: 'bankAccountDetails',
-    title: 'Bank Account Details',
-    showLegend: true,
-    fields: [
-      {
-        label: 'Account Number',
-        name: 'bankAccountId',
-        type: 'searchableDropdown',
-        options: allBankAccountList,
-        required: true,
-        dataLabel: 'code',
-        dataValue: 'id',
-        floatingLabel: true,
-        // noBottomMargin: true,
-        isClearable: true
-      },
-      {
-        label: 'Account Name',
-        name: 'accName',
-        type: 'text',
-        placeholder: 'Select account to autofill',
-        required: true,
-        disabled: true,
-        floatingLabel: true
-        // noBottomMargin: true
-      },
-      {
-        label: 'Recon GL',
-        name: 'reconGlIds',
-        type: 'searchableMultiselectDropdown',
-        options: transactionTypeList,
-        required: true,
-        floatingLabel: true
-        // placeholder: 'All',
-        // dataLabel: 'name',
-        // dataValue: 'id',
-      }
-    ]
-  };
+  // const bankAccountSection = {
+  //   name: 'bankAccountDetails',
+  //   title: 'Bank Account Details',
+  //   showLegend: true,
+  //   fields: [
+  //     {
+  //       label: 'Account Number',
+  //       name: 'bankAccountId',
+  //       type: 'searchableDropdown',
+  //       options: allBankAccountList,
+  //       required: true,
+  //       dataLabel: 'code',
+  //       dataValue: 'id',
+  //       floatingLabel: true,
+  //       // noBottomMargin: true,
+  //       isClearable: true
+  //     },
+  //     {
+  //       label: 'Account Name',
+  //       name: 'accName',
+  //       type: 'text',
+  //       placeholder: 'Select account to autofill',
+  //       required: true,
+  //       disabled: true,
+  //       floatingLabel: true
+  //       // noBottomMargin: true
+  //     },
+  //     {
+  //       label: 'Recon GL',
+  //       name: 'reconGlIds',
+  //       type: 'searchableMultiselectDropdown',
+  //       options: transactionTypeList,
+  //       required: true,
+  //       floatingLabel: true
+  //       // placeholder: 'All',
+  //       // dataLabel: 'name',
+  //       // dataValue: 'id',
+  //     }
+  //   ]
+  // };
 
   const documentTypeSection = useMemo(() => {
     const fields = [
@@ -389,7 +390,7 @@ const GeneralLedgerReportFilter = ({
           options: accountTypeList,
           dataValue: 'code',
           dataLabel: 'name',
-          required: true,
+          // required: true,
           floatingLabel: true
         },
         {
@@ -397,7 +398,7 @@ const GeneralLedgerReportFilter = ({
           name: 'oppositeAccountId',
           type: 'searchableDropdown',
           // options: oppositeAccountOptions,
-          required: true,
+          // required: true,
           floatingLabel: true
         }
       );

@@ -51,9 +51,21 @@ const SupplierReconGLconfig = () => {
       enableGlobalFilter: false,
       cell: ({ row }) => row.index + 1 + size * (page - 1)
     },
-    { header: 'Supplier Name', accessorKey: 'supplierName' },
-    { header: 'Recon GL Number', accessorKey: 'reconGlNo' },
-    { header: 'Recon GL Name', accessorKey: 'reconGlName' }
+    {
+      header: 'Supplier Name',
+      accessorKey: 'supplierName',
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'Recon GL Number',
+      accessorKey: 'reconGlNo',
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'Recon GL Name',
+      accessorKey: 'reconGlName',
+      filterFn: 'customFilter'
+    }
   ];
 
   const handleAddBtn = () => {
