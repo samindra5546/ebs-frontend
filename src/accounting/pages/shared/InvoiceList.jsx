@@ -189,8 +189,9 @@ export default function InvoiceList() {
     {
       header: 'Particular',
       accessorKey: 'accName',
-      cell: ({ getValue, row }) =>
-        `${getValue()} (${row?.original?.accountNo})`,
+      filterFn: 'customFilter',
+      // cell: ({ getValue, row }) =>
+      //   `${getValue()} (${row?.original?.accountNo})`,
       size: 400
     },
     {
@@ -311,7 +312,11 @@ export default function InvoiceList() {
     return '';
   }
 
-  const { data, isLoading, refetch } = useGET(
+  const {
+    data: dataFromAPI,
+    isLoading,
+    refetch
+  } = useGET(
     searchURL,
     {
       pageNumber: page,
@@ -321,6 +326,22 @@ export default function InvoiceList() {
     },
     !!searchURL
   );
+
+  let data = {};
+  if (dataFromAPI?.data?.data?.length > 0) {
+    data = {
+      ...dataFromAPI,
+      data: {
+        ...dataFromAPI?.data,
+        data: dataFromAPI?.data?.data?.map(
+          ({ accName, accountNo, ...rest }) => ({
+            ...rest,
+            accName: `${accName} (${accountNo})`
+          })
+        )
+      }
+    };
+  }
 
   useEffect(() => {
     if (!isInitialized.current && voucherIdList?.length > 0) {
