@@ -55,20 +55,17 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     const result = {};
 
     for (const key in reqModelTemplate) {
-      if (
-        formData.hasOwnProperty(key) &&
-        formData[key] !== undefined &&
-        formData[key] !== null
-      ) {
-        const defaultVal = reqModelTemplate[key];
+      const val = formData[key];
 
-        if (defaultVal === null && !isNaN(formData[key])) {
-          result[key] = parseInt(formData[key], 10);
-        } else {
-          result[key] = formData[key];
-        }
+      if (val === null || val === undefined || val === "") {
+        result[key] = reqModelTemplate[key]; // use default
+        continue;
+      }
+
+      if (!isNaN(val)) {
+        result[key] = parseInt(val, 10);
       } else {
-        result[key] = reqModelTemplate[key];
+        result[key] = val;
       }
     }
 
@@ -102,6 +99,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           pageSize: 20,
           customerId: null,
           documentTypeIds: [],
+          referenceCode: null,
           reconGlIds: [],
           fromDate: '',
           toDate: ''
@@ -136,6 +134,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           pageSize: 20,
           supplierId: null,
           documentTypeIds: [],
+          referenceCode: null,
           reconGlIds: [],
           fromDate: '',
           toDate: ''

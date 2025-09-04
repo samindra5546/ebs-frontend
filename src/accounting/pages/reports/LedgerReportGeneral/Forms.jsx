@@ -186,7 +186,8 @@ const Forms = ({
     const filterFields = {
       ...initialFormValue,
       ...data,
-      accountType: accountTypeList.find((item)=> item.code === data.accountType).id,
+      referenceCode: data?.referenceCode || "",
+      accountType: accountTypeList.find((item)=> item.code === data.accountType)?.id,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
       // documentTypeIds: data?.documentTypeIds?.map((item) => item?.value),
