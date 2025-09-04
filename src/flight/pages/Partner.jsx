@@ -64,7 +64,8 @@ const Partner = () => {
       required: true
     },
     {
-      name: 'code'
+      name: 'code',
+      required: true
     },
     {
       name: 'description',
