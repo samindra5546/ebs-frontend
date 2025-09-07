@@ -72,8 +72,9 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         result[key] = reqModelTemplate[key]; // use default
         continue;
       }
-
-      if (!isNaN(val)) {
+      if (Array.isArray(val)) {
+        result[key] = val;
+      } else if (!isNaN(val)) {
         result[key] = parseInt(val, 10);
       } else {
         result[key] = val;
