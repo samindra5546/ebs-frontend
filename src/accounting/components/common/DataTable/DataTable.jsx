@@ -311,7 +311,13 @@ const DataTable = ({
     if (!obj) return false;
     const lowerValue = value?.trim()?.toLowerCase();
 
+    const searchableColumns = columnsList
+      ?.filter((col) => col?.enableGlobalFilter !== false && col?.accessorKey)
+      ?.map((col) => col?.accessorKey);
+
     for (const key in obj) {
+      if (!searchableColumns?.includes(key)) continue;
+
       const field = obj[key];
 
       // Handle nested objects
