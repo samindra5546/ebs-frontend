@@ -391,7 +391,8 @@ const GeneralLedgerReportFilter = ({
           dataValue: 'code',
           dataLabel: 'name',
           // required: true,
-          floatingLabel: true
+          floatingLabel: true,
+          isClearable: true
         },
         {
           label: 'Opposite GL/SubGL',
@@ -399,7 +400,8 @@ const GeneralLedgerReportFilter = ({
           type: 'searchableDropdown',
           // options: oppositeAccountOptions,
           // required: true,
-          floatingLabel: true
+          floatingLabel: true,
+          isClearable: true
         }
       );
     }
