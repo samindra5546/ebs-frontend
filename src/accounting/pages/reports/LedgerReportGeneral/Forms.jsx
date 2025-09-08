@@ -18,7 +18,6 @@ import formatDate from '../../../utils/formatDate';
 // import { isEmptyObject } from '../../../utils/commonFunc';
 
 const Forms = ({
-  fields,
   sections,
   setFields = () => null,
   currentType = null,
