@@ -545,21 +545,21 @@ const TrialBalanceReportPreview = ({ params }) => {
     {
       header: 'Account Information',
       accessorKey: 'accountName',
-      id: 'accountName',
-      filterFn: 'customFilter',
-      cell: (info) => {
-        const { accountName, accountNo, isParent } = info.row.original;
+      cell: ({ getValue, row }) => {
+        const { isParent } = row.original;
         return (
           <span
             style={
               isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
-            }>{`${accountName} (${accountNo})`}</span>
+            }>
+            {getValue()}
+          </span>
         );
       }
     },
     {
       accessorKey: 'drBalance',
-      header: () => 'Dr. Amount',
+      header: 'Dr. Amount',
       cell: (info) => {
         const { isParent } = info.row.original;
         return (
@@ -577,7 +577,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     },
     {
       accessorKey: 'crBalance',
-      header: () => 'Cr. Amount',
+      header: 'Cr. Amount',
       cell: (info) => {
         const { isParent } = info.row.original;
         return (
@@ -598,24 +598,22 @@ const TrialBalanceReportPreview = ({ params }) => {
   const detailsGeneralColumns = [
     {
       header: 'Particulars',
-      id: 'accountName',
       accessorKey: 'accountName',
-      filterFn: 'customFilter',
-      cell: (info) => {
-        const { accountName, accountNo, isParent } = info.row.original;
+      cell: ({ getValue, row }) => {
+        const { isParent } = row.original;
         return (
           <span
             style={
               isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
             }>
-            {`${accountName} (${accountNo})`}
+            {getValue()}
           </span>
         );
       }
     },
     {
       accessorKey: 'openingBalance',
-      header: () => 'Opening Balance',
+      header: 'Opening Balance',
       cell: (info) => {
         const { accTypeId, openingBalance, isParent } = info.row.original;
         return (
@@ -633,7 +631,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     },
     {
       accessorKey: 'totalDrAmount',
-      header: () => 'Total Dr.',
+      header: 'Total Dr.',
       cell: (info) => {
         const { isParent } = info.row.original;
         return (
@@ -651,7 +649,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     },
     {
       accessorKey: 'totalCrAmount',
-      header: () => 'Total Cr.',
+      header: 'Total Cr.',
       cell: (info) => {
         const { isParent } = info.row.original;
         return (
