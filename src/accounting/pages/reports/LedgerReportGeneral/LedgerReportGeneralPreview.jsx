@@ -232,17 +232,13 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     let totalCr = 0;
 
     data?.forEach((transaction) => {
-      const amt = Number(transaction.transactionAmount) ?? 0;
-      if (amt > 0) {
-        totalDr += amt;
-      } else if (amt < 0) {
-        totalCr += amt * -1;
-      }
+      totalDr += Number(transaction.drAmount) || 0;
+      totalCr += Number(transaction.crAmount) || 0;
     });
 
     return {
       totalDr,
-      totalCr: -totalCr
+      totalCr
     };
   };
 
@@ -462,149 +458,6 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       true
     );
   };
-
-  const tableColumns = [
-    {
-      text: 'Document Date',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Document No',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'SPGL',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Particular',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Document Type',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-
-    {
-      text: 'Reference Number',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Dr Amount',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Cr Amount',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Current Balance',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Cumulative Balance',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Curr',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Narration',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    }
-  ];
-
-  const tableRows = dataArr?.map(
-    ({
-      transactionDate,
-      documentNumber = '',
-      referenceCode = '',
-      spgl,
-      docTypeName,
-      transactionAmount,
-      runningBalance,
-      accTypeId,
-      currency,
-      narration,
-      transNo = '',
-      accName = '',
-      accountNo = ''
-    }) => {
-      const { transactionType, amount } = formatTransaction(accTypeId, transactionAmount);
-      const { transactionType: runBalTransactionType, amount: runBalAmount } =
-        formatTransaction(accTypeId, runningBalance);
-      return {
-        transactionDate: dateFormatter(transactionDate) || '',
-        documentNumber:
-          (selectedAccountType === postingKeyTypes.GL
-            ? transNo
-            : documentNumber) || '',
-        docTypeName: docTypeName || '',
-        particular: accName
-          ? `${accName} ${accountNo ? '(' + accountNo + ')' : ''}`
-          : '',
-        referenceCode: referenceCode || '',
-        spgl: spgl || '',
-        drAmount: transactionAmount > 0 ? amountFormatter(transactionAmount) : 0,
-        crAmount: transactionAmount < 0 ? amountFormatter(Math.abs(transactionAmount)) : 0,
-        curBalance: amount ? `${amount} ${transactionType}` : '',
-        runningBalance: amount
-          ? `${runBalAmount} ${runBalTransactionType}`
-          : '',
-        currency: currency || '',
-        narration: narration || ''
-      };
-    }
-  );
 
   const generatePDFTableBody = (dataArr, totalDr, totalCr) => {
     // Table header columns
