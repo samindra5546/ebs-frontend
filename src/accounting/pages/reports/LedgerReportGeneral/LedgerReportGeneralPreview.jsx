@@ -86,7 +86,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         referenceCode: 'Page SubTotal:',
         drAmount: pageTotal?.drAmount || '0.00',
         crAmount: pageTotal?.crAmount || '0.00',
-        runningBalance: pageTotal?.currentAmount || '0.00',
+        runningBalance: '',
         currentBal: formatDrCr(pageTotal?.drAmount, pageTotal?.crAmount),
         alignment: 'right'
       },
@@ -94,7 +94,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         referenceCode: 'Grand Total:',
         drAmount: grandTotal?.drAmount || '0.00',
         crAmount: grandTotal?.crAmount || '0.00',
-        runningBalance: grandTotal?.currentAmount || '0.00',
+        runningBalance: '',
         currentBal: formatDrCr(grandTotal?.drAmount, grandTotal?.crAmount),
         alignment: 'right'
       }
