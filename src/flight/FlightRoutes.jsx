@@ -6,6 +6,7 @@ import CouponEmail from './pages/CouponEmail.jsx';
  **/
 //#region Flight Components Lazy Imports
 const CouponPhone = lazy(() => import('./pages/CouponPhone.jsx'));
+const Partner = lazy(() => import('./pages/Partner.jsx'));
 const SpenderRuleConfiguration = lazy(
   () => import('./pages/SpenderRuleConfiguration.jsx')
 );
@@ -185,6 +186,10 @@ const FlightRoutes = [
   {
     path: 'loyalty-point-conversion',
     element: <LoyaltyPointConversion />
+  },
+  {
+    path: 'partner',
+    element: <Partner />
   },
   {
     path: 'coupon/:id/phone-number',
