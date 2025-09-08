@@ -316,6 +316,15 @@ const DataTable = ({
       ?.map((col) => col?.accessorKey);
 
     for (const key in obj) {
+      if (isTree && key === childKey && Array.isArray(obj[key])) {
+        for (const item of obj[key]) {
+          if (searchValueExists(item, value)) {
+            return true;
+          }
+        }
+        continue;
+      }
+
       if (!searchableColumns?.includes(key)) continue;
 
       const field = obj[key];
@@ -587,7 +596,11 @@ const DataTable = ({
                 </button>
 
                 <div
-                  className={`column-toggle-panel ${showOptions ? 'show' : ''}`}>
+                  className={`column-toggle-panel ${showOptions ? 'show' : ''}`}
+                  style={{
+                    height: '13rem',
+                    overflow: 'auto'
+                  }}>
                   <div className="px-1 border-bottom border-black">
                     <label className="d-flex align-items-center gap-2">
                       <input
