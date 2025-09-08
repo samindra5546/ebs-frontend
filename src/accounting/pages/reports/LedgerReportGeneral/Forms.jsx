@@ -86,6 +86,7 @@ const Forms = ({
     clearErrors,
     getValues,
     watch,
+    trigger,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(validationSchema)
@@ -98,6 +99,12 @@ const Forms = ({
     GL: `${API.GlCode}?isActive=true&getAll=true`
   };
   const accountType = watch("accountType");
+  const oppositeAccountId = watch("oppositeAccountId");
+
+  useEffect(() => {
+  // re-run validation on oppositeAccountId when accountType changes
+     trigger("oppositeAccountId");
+}, [accountType, trigger, oppositeAccountId]);
 
   const endpoint = accountType ? endpointMap[accountType] : null;
 
