@@ -40,7 +40,7 @@ const Partner = () => {
         .string()
         .trim()
         .required('Name required')
-        .max(200, 'Name should be less than 200 characters'),
+        .max(15, 'Name should be less than 15 characters'),
       code: yup
         .string()
         .trim()
@@ -49,7 +49,7 @@ const Partner = () => {
       description: yup
         .string()
         .trim()
-        .max(2000, 'Description should be less than 2000 characters')
+        .max(250, 'Description should be less than 250 characters')
     })
     .required();
 
@@ -65,7 +65,10 @@ const Partner = () => {
     },
     {
       name: 'code',
-      required: true
+      required: true,
+      inputProps: {
+        readOnly: !!partnerId
+      }
     },
     {
       name: 'description',

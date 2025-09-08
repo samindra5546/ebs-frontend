@@ -98,7 +98,8 @@ const CouponTable = ({
       field: 'numberOfCoupon'
     },
     {
-      field: 'totalReedemed'
+      field: 'totalReedemed',
+      headerName: 'Total Redeemed'
     },
     {
       field: 'targetedUserName',
