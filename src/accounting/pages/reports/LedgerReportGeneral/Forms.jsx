@@ -224,6 +224,12 @@ const Forms = ({
       setValue('accNumber', data?.number || '', { shouldDirty: true });
       clearErrors('accName');
     }
+
+    if(field?.name === "accountType") {
+      if(!data) {
+        setValue("oppositeAccountId", null);
+      }
+    }
   };
 
   useEffect(() => {
