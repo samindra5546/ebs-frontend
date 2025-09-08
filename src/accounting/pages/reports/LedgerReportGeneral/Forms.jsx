@@ -18,6 +18,7 @@ import formatDate from '../../../utils/formatDate';
 // import { isEmptyObject } from '../../../utils/commonFunc';
 
 const Forms = ({
+  fields,
   sections,
   setFields = () => null,
   currentType = null,
@@ -226,8 +227,13 @@ const Forms = ({
     }
 
     if(field?.name === "accountType") {
+      const section = sections.find(section=> section.name === "generalInfo");
       if(!data) {
         setValue("oppositeAccountId", null);
+        section.fields.find((field)=> field.name === "oppositeAccountId").required= false;
+      }
+      if(data) {
+         section.fields.find((field)=> field.name === "oppositeAccountId").required= true;
       }
     }
   };
