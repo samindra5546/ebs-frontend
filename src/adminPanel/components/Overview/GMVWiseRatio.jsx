@@ -45,7 +45,7 @@ const GMVWiseRatio = ({ data, isLoading }) => {
           <div>
             <span className="d-flex align-items-center">
               <GoDotFill className="fs-3" style={{ color: '#71bfc2' }} />
-              Domestic: {formatNum(data?.domesticNetAmount)?.split('.')[0]} (
+              Domestic: {formatNum(data?.domesticNetAmount)?.split('.')[0]}(
               {data?.domestic}%)
             </span>
             <span className="d-flex align-items-center">
