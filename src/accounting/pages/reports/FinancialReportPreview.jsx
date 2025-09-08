@@ -230,7 +230,6 @@ const FinancialReportPreview = ({ params = {} }) => {
     },
     {
       text: `Amount(${currentYearDateRange})`,
-      // text: `Amount(${transactionDate})`,
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -238,8 +237,9 @@ const FinancialReportPreview = ({ params = {} }) => {
       border: [false, false, false, false]
     },
     {
-      // text: `Amount(${lastYearDate})`,
-      text: `Amount(${previousYearDateRange})`,
+      text: previousYearDateRange
+        ? `Amount(${previousYearDateRange})`
+        : `Amount`,
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -435,22 +435,19 @@ const FinancialReportPreview = ({ params = {} }) => {
     {
       header: 'Account Information',
       accessorKey: 'accountName',
-      id: 'accountNo',
-      filterFn: 'customFilter',
       cell: ({ getValue, row }) => {
-        const { accountNo, isParent } = row?.original;
+        const { isParent } = row?.original;
         return (
           <span
             style={
               isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
             }>
-            {`${getValue()} (${accountNo})`}
+            {getValue()}
           </span>
         );
       }
     },
     {
-      id: 'parentAccountBalance',
       accessorKey: 'parentAccountBalance',
       header: () => `Amount(${currentYearDateRange})`,
       cell: (info) => {
@@ -470,16 +467,15 @@ const FinancialReportPreview = ({ params = {} }) => {
       },
       meta: {
         align: 'right'
-      },
-      filterFn: 'customFilter'
+      }
       // info.getValue() > 0
       //   ? amountFormatter(info.getValue())
       //   : `(${amountFormatter(Math.abs(info.getValue()))})`
     },
     {
-      id: 'preParentAccountBalance',
       accessorKey: 'preParentAccountBalance',
-      header: () => `Amount(${previousYearDateRange})`,
+      header: () =>
+        previousYearDateRange ? `Amount(${previousYearDateRange})` : `Amount`,
       cell: (info) => {
         const { accTypeId, preParentAccountBalance, isParent } =
           info.row.original;
@@ -498,8 +494,7 @@ const FinancialReportPreview = ({ params = {} }) => {
       },
       meta: {
         align: 'right'
-      },
-      filterFn: 'customFilter'
+      }
       // info.getValue() > 0
       //   ? amountFormatter(info.getValue())
       //   : `(${amountFormatter(Math.abs(info.getValue()))})`
@@ -629,6 +624,7 @@ const FinancialReportPreview = ({ params = {} }) => {
               actionIcons={actionIcons}
               isHeaderSticky={true}
               isFooterSticky={true}
+              showColFilter={false}
               canPaginate={false}
               {...(comeBackIdentity
                 ? {
