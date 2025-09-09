@@ -17,6 +17,7 @@ import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { Table } from 'react-bootstrap';
+import { toast } from 'react-toastify';
 // import CommonTable from '../../../components/common/CommonTable';
 import { postingKeyTypes } from '../../../utils/constants';
 import DataTable from '../../../components/common/DataTable/DataTable';
@@ -67,6 +68,11 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     setTotalCr(totalCr);
     setTotalDr(totalDr);
   };
+
+  const onError = (errors)=> {
+    setDataArr([]);
+    toast.error(errors.response.data.message);
+  }
 
   const footerRows = useMemo(() => {
     if (!apiData) return [];
@@ -200,7 +206,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
   const { mutate: filterPageWith, isLoading: ledgerDataLoading } = usePost(
     selectedAccountMapping.get(selectedAccountType)?.url,
-    onSuccess
+    onSuccess,
+    onError
   );
 
   useEffect(() => {
@@ -263,10 +270,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     {
       header: 'Document No.',
       id: 'docNum',
-      accessorKey:
-        selectedAccountType === postingKeyTypes.GL
-          ? 'transNo'
-          : 'documentNumber',
+      accessorKey:'transNo',
       enableSorting: false,
       filterFn: 'customFilter'
     },
@@ -394,10 +398,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
       return {
         'Document Date': obj.transactionDate ? dateFormatter(obj.transactionDate) : '',
-        'Document No':
-          (selectedAccountType === postingKeyTypes.GL
-            ? obj.transNo
-            : obj.documentNumber) || '',
+        'Document No': obj.transNo || '',
         SPGL: obj.spgl || '',
         Particular: obj.accName
           ? `${obj.accName} ${obj.accountNo ? `(${obj.accountNo})` : ''}`
@@ -488,7 +489,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       return [
         { text: dateFormatter(item.transactionDate) || '', alignment: 'center' },
         {
-          text: (item.transNo && item.transNo) || item.documentNumber || '',
+          text: (item.transNo && item.transNo) || '',
           alignment: 'center'
         },
         { text: item.spgl || '', alignment: 'center' },
@@ -707,7 +708,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
               <thead>
                 <tr className="fs-4 fw-bold text-center">
                   <td colSpan={3} className="text-center">
-                    General Ledger Report Details
+                    {selectedAccountType ===postingKeyTypes.GL? `General Ledger`: selectedAccountType === postingKeyTypes.Vendor? 'Supplier': 'Customer'} Report Details
                   </td>
                 </tr>
 
