@@ -654,13 +654,13 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     {
       icon: <FaEye color="white" size={14} />,
       handler: (item) => {
-        setDocumentId(item?.documentId || item?.moduleWiseTransactionId);
+        setDocumentId(item?.moduleWiseTransactionId);
         setShow(true);
       },
       bgColor: 'btn-primary',
       tooltip: 'Details',
       isShow: ({ original: item = {} }) => {
-        if (Number(item?.documentId) || Number(item?.moduleWiseTransactionId)) {
+        if ( Number(item?.moduleWiseTransactionId)) {
           return true;
         }
         return false;
