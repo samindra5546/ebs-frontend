@@ -81,8 +81,10 @@ const TrialBalanceReportPreview = ({ params }) => {
     const transformProperties = (obj) => ({
       'Account No': obj?.accountNo,
       'Account Name': obj?.accountName,
-      'Dr. Amount': amountFormatter(Math.abs(obj?.drBalance || 0)),
-      'Cr. Amount': amountFormatter(Math.abs(obj?.crBalance || 0))
+      // 'Dr. Amount': amountFormatter(Math.abs(obj?.drBalance || 0)),
+      // 'Cr. Amount': amountFormatter(Math.abs(obj?.crBalance || 0))
+      'Dr. Amount': Math.abs(obj?.drBalance || 0),
+      'Cr. Amount': Math.abs(obj?.crBalance || 0)
     });
 
     // Transform function for Trial Balance Details
@@ -111,8 +113,10 @@ const TrialBalanceReportPreview = ({ params }) => {
     const grantTotalRow = {
       'Account No': '',
       'Account Name': 'Grand Total:',
-      'Dr. Amount': amountFormatter(Math.abs(totalDr || 0)),
-      'Cr. Amount': amountFormatter(Math.abs(totalCr || 0))
+      // 'Dr. Amount': amountFormatter(Math.abs(totalDr || 0)),
+      // 'Cr. Amount': amountFormatter(Math.abs(totalCr || 0))
+      'Dr. Amount': Math.abs(totalDr || 0),
+      'Cr. Amount': Math.abs(totalCr || 0)
     };
 
     // Grand total row for details report
@@ -136,7 +140,8 @@ const TrialBalanceReportPreview = ({ params }) => {
         ? transformDetailProperties
         : transformProperties,
       false,
-      reportType === 'details' ? detailsGrantTotalRow : grantTotalRow
+      reportType === 'details' ? detailsGrantTotalRow : grantTotalRow,
+      ['Dr. Amount', 'Cr. Amount']
     );
   };
 
