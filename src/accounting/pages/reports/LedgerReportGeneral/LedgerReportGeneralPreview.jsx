@@ -40,7 +40,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
   const handleClose = () => setShow(false);
 
   const [pageNumber, setPageNumber] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(20);
 
   const reportRef = useRef();
 
@@ -68,6 +68,11 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     setTotalCr(totalCr);
     setTotalDr(totalDr);
   };
+
+  useEffect(()=> {
+    setPageNumber(1);
+    setPageSize(20);
+  }, [params]);
 
   const onError = (errors)=> {
     setDataArr([]);
