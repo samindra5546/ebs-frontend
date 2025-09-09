@@ -392,7 +392,7 @@ const GeneralLedgerReportFilter = ({
           dataLabel: 'name',
           // required: true,
           floatingLabel: true,
-          isClearable: true
+          isClearable: true,
         },
         {
           label: 'Opposite GL/SubGL',

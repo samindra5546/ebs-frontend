@@ -86,6 +86,7 @@ const Forms = ({
     clearErrors,
     getValues,
     watch,
+    trigger,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(validationSchema)
@@ -98,6 +99,12 @@ const Forms = ({
     GL: `${API.GlCode}?isActive=true&getAll=true`
   };
   const accountType = watch("accountType");
+  const oppositeAccountId = watch("oppositeAccountId");
+
+  useEffect(() => {
+  // re-run validation on oppositeAccountId when accountType changes
+     trigger("oppositeAccountId");
+}, [accountType, trigger, oppositeAccountId]);
 
   const endpoint = accountType ? endpointMap[accountType] : null;
 
@@ -223,6 +230,17 @@ const Forms = ({
       setValue('accName', data?.bankAccountName || '', { shouldDirty: true });
       setValue('accNumber', data?.number || '', { shouldDirty: true });
       clearErrors('accName');
+    }
+
+    if(field?.name === "accountType") {
+      const section = sections.find(section=> section.name === "generalInfo");
+      if(!data) {
+        setValue("oppositeAccountId", null);
+        section.fields.find((field)=> field.name === "oppositeAccountId").required= false;
+      }
+      if(data) {
+         section.fields.find((field)=> field.name === "oppositeAccountId").required= true;
+      }
     }
   };
 
