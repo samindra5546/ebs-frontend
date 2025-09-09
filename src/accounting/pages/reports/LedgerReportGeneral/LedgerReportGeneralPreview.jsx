@@ -419,7 +419,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     const subTotalRow = {
       'Document Date': '',
       'Document No': '',
-      Particular: '',
+       Particular: '',
       'Document Type': footerRows[0].referenceCode,
       'Reference Number': '',
       'Dr. Amount': amountFormatter(footerRows[0].drAmount),
@@ -433,7 +433,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     const grandTotalRow = {
       'Document Date': '',
       'Document No': '',
-      Particular: '',
+       Particular: '',
       'Document Type': footerRows[1].referenceCode,
       'Reference Number': '',
       'Dr. Amount': amountFormatter(footerRows[1].drAmount),
@@ -500,7 +500,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     });
 
     const subtotalRow = [
-      { text: footerRows[0].referenceCode, colSpan: 6, alignment: 'left', bold: true }, {}, {}, {}, {},
+      { text: footerRows[0].referenceCode, colSpan: 6, alignment: 'right', bold: true }, {}, {}, {}, {},
       { text: amountFormatter(footerRows[0].drAmount), alignment: 'right', bold: true },
       { text: amountFormatter(footerRows[0].crAmount), alignment: 'right', bold: true },
       { text: footerRows[0].currentBal, alignment: 'right', bold: true },
@@ -510,7 +510,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     ];
 
     const grandTotalRow = [
-      { text: footerRows[1].referenceCode, colSpan: 6, alignment: 'left', bold: true }, {}, {}, {}, {},
+      { text: footerRows[1].referenceCode, colSpan: 6, alignment: 'right', bold: true }, {}, {}, {}, {},
       { text: amountFormatter(footerRows[1].drAmount), alignment: 'right', bold: true },
       { text: amountFormatter(footerRows[1].crAmount), alignment: 'right', bold: true },
       { text: footerRows[1].currentBal, alignment: 'right', bold: true },
@@ -622,7 +622,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: [50, 50, 100, 70, 70, 60, 60, 70, 70, 40, 100],
+            widths: [50, 50, 30, 65, 70, 60, 60, 70, 70, 40, 100],
             body: tableBody
           },
           layout: {
