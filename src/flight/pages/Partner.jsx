@@ -40,12 +40,12 @@ const Partner = () => {
         .string()
         .trim()
         .required('Name required')
-        .max(15, 'Name should be less than 15 characters'),
+        .max(50, 'Name should be less than 50 characters'),
       code: yup
         .string()
         .trim()
         .required('Code is required')
-        .max(50, 'Code should be less than 50 characters'),
+        .max(15, 'Code should be less than 15 characters'),
       description: yup
         .string()
         .trim()
