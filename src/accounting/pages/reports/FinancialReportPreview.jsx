@@ -29,6 +29,7 @@ import { getFormattedFileName } from '../../utils/commonFunc';
 import { gl_summary_report_path } from '../../utilities/pathName';
 import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 import DataTable from '../../components/common/DataTable/DataTable';
+import { handleNewExcelExport } from '../../utils/excelTest';
 
 const FinancialReportPreview = ({ params = {} }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -569,9 +570,10 @@ const FinancialReportPreview = ({ params = {} }) => {
               </button>
             </CommonTooltip>
 
-            <CommonTooltip text={'Excel'}>
+            <CommonTooltip text={'Excel2'}>
               <button
-                onClick={handleExportExcel}
+                // onClick={handleExportExcel}
+                onClick={handleNewExcelExport}
                 className={`btn btn-info shadow sharp me-1`}
                 disabled={isLoading || financialDataLoading}>
                 <SiMicrosoftexcel className="fs-3" />
