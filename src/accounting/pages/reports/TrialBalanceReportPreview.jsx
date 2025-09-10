@@ -4,11 +4,9 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 
 import { dateFormatter } from '../../utilities/acc_dateFormatter';
-// import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
-import { exportToExcel } from '../../utils/exportToExcel';
 
 import amountFormatter from '../../utils/other-text';
 import formatTransaction from './transactionHelper';
@@ -25,6 +23,7 @@ import { gl_summary_report_path } from '../../utilities/pathName';
 import formatDate from '../../utils/formatDate';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import DataTable from '../../components/common/DataTable/DataTable';
+import { exportXL } from '../../utils/exportXL';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -77,72 +76,94 @@ const TrialBalanceReportPreview = ({ params }) => {
   // const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
 
   const handleExportExcel = () => {
-    // Transform function for normal Trial Balance
-    const transformProperties = (obj) => ({
-      'Account No': obj?.accountNo,
-      'Account Name': obj?.accountName,
-      // 'Dr. Amount': amountFormatter(Math.abs(obj?.drBalance || 0)),
-      // 'Cr. Amount': amountFormatter(Math.abs(obj?.crBalance || 0))
-      'Dr. Amount': Math.abs(obj?.drBalance || 0),
-      'Cr. Amount': Math.abs(obj?.crBalance || 0)
-    });
+    const detailsDecoration = [
+      { key: 'accountNo', label: 'Account No' },
+      { key: 'accountName', label: 'Account Name' },
+      {
+        key: 'openingBalance',
+        label: 'Opening Balance',
+        render: (row) => Math.abs(row?.openingBalance || 0),
+        format: '#,##0.00'
+      },
+      {
+        key: 'openingType',
+        label: '.',
+        render: (row) => {
+          const { transactionType } = formatTransaction(
+            row?.accTypeId,
+            row?.openingBalance || 0
+          );
+          return transactionType;
+        }
+      },
+      { key: 'drBalance', label: 'Dr. Amount', format: '#,##0.00' },
+      { key: 'crBalance', label: 'Cr. Amount', format: '#,##0.00' },
+      {
+        key: 'closingBalance',
+        label: 'Closing Balance',
+        render: (row) => Math.abs(row?.closingBalance || 0),
+        format: '#,##0.00'
+      },
+      {
+        key: 'closingType',
+        label: '.',
+        render: (row) => {
+          const { transactionType } = formatTransaction(
+            row?.accTypeId,
+            row?.closingBalance || 0
+          );
+          return transactionType;
+        }
+      }
+    ];
 
-    // Transform function for Trial Balance Details
-    const transformDetailProperties = (obj) => ({
-      'Account No': obj?.accountNo,
-      'Account Name': obj?.accountName,
-      'Opening Balance': (() => {
-        const { amount, transactionType } = formatTransaction(
-          obj?.accTypeId,
-          obj?.openingBalance || 0
-        );
-        return `${amount} ${transactionType}`;
-      })(),
-      'Total Dr.': amountFormatter(Math.abs(obj?.totalDrAmount || 0)),
-      'Total Cr.': amountFormatter(Math.abs(obj?.totalCrAmount || 0)),
-      'Closing Balance': (() => {
-        const { amount, transactionType } = formatTransaction(
-          obj?.accTypeId,
-          obj?.closingBalance || 0
-        );
-        return `${amount} ${transactionType}`;
-      })()
-    });
+    const detailsGrantTotalRow = [
+      {
+        // accountSequence: '', // only if showSequence === true
+        accountNo: '',
+        accountName: 'Grand Total:',
+        openingBalance: '',
+        drBalance: Math.abs(gtDrAmount || 0),
+        crBalance: Math.abs(gtCrAmount || 0),
+        closingBalance: ''
+      }
+    ];
 
-    // Grand total row for normal report
-    const grantTotalRow = {
-      'Account No': '',
-      'Account Name': 'Grand Total:',
-      // 'Dr. Amount': amountFormatter(Math.abs(totalDr || 0)),
-      // 'Cr. Amount': amountFormatter(Math.abs(totalCr || 0))
-      'Dr. Amount': Math.abs(totalDr || 0),
-      'Cr. Amount': Math.abs(totalCr || 0)
-    };
+    const decoration = [
+      { key: 'accountNo', label: 'Account No' },
+      { key: 'accountName', label: 'Account Name' },
+      { key: 'drBalance', label: 'Dr. Amount', format: '#,##0.00' },
+      { key: 'crBalance', label: 'Cr. Amount', format: '#,##0.00' }
+    ];
 
-    // Grand total row for details report
-    const detailsGrantTotalRow = {
-      'Account No': '',
-      'Account Name': 'Grand Total:',
-      'Opening Balance': '', // optional, can use gtOpeningBalance if needed
-      'Total Dr.': amountFormatter(Math.abs(gtDrAmount || 0)),
-      'Total Cr.': amountFormatter(Math.abs(gtCrAmount || 0)),
-      'Closing Balance': '' // optional, can use gtClosingBalance if needed
-    };
+    const grantTotalRow = [
+      {
+        // accountSequence: '', // only if showSequence === true
+        accountNo: '',
+        accountName: 'Grand Total:',
+        drBalance: Math.abs(totalDr || 0),
+        crBalance: Math.abs(totalCr || 0)
+      }
+    ];
 
-    // Call the export utility
-    exportToExcel(
-      reportType === 'details' ? detailDataArr : dataArr,
-      reportType === 'details'
-        ? 'Trial Balance Detail Report'
-        : 'Trial Balance Report',
-      setIsLoading,
-      reportType === 'details'
-        ? transformDetailProperties
-        : transformProperties,
-      false,
-      reportType === 'details' ? detailsGrantTotalRow : grantTotalRow,
-      ['Dr. Amount', 'Cr. Amount']
-    );
+    if (reportType === 'details')
+      exportXL(
+        detailDataArr,
+        getFormattedFileName('Trial Balance Detail Report'),
+        detailsDecoration,
+        true,
+        detailsGrantTotalRow,
+        setIsLoading
+      );
+    else
+      exportXL(
+        dataArr,
+        getFormattedFileName('Trial Balance Report'),
+        decoration,
+        true,
+        grantTotalRow,
+        setIsLoading
+      );
   };
 
   // const filteredBySubGlList = useMemo(
