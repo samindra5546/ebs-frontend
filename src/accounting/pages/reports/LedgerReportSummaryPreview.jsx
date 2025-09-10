@@ -76,20 +76,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
   const dataArr =
     data?.data?.length > 0
-      ? [
-          ...[
-            {
-              previousAmount: '',
-              year: '',
-              month: '',
-              monthName: 'Opening Balance',
-              totalDrAmount: '',
-              totalCrAmount: '',
-              runningBalance: data?.data[0]?.previousAmount
-            }
-          ],
-          ...data?.data
-        ]
+      ? data?.data
       : [];
 
   const getCurrentBalance = (entry) => {
