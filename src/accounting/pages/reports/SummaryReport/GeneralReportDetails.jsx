@@ -36,8 +36,6 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const indicatorWiseReportFilter = allFilters?.indicatorWiseReportFilter;
   const comeBackIdentity = allFilters?.indicatorWiseReportFilter?.rowIdentity;
 
-  console.log(locationState);
-
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
   const [tableRows, setTableRows] = useState({
@@ -97,8 +95,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     { label: 'Code', key: 'accountNumber', value: '' },
     {
       label: generalType?.[postingKeyType]?.tableLabel,
-      key: 'accountName',
-      render: (val, row) => <span>{`${val}`}</span>
+      key: 'accountName'
     },
     {
       label: 'Opening Balance',

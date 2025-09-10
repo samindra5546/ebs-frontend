@@ -499,12 +499,28 @@ const TransactionReports = () => {
 
   // getting summary table data
   const {
-    data: transactionReportsData = {},
+    data: transactionReportsDataFromAPI = {},
     isLoading: transactionReportsLoading,
     isSuccess
   } = useGET(
     `${API.ModuleWiseTransactionReport}?PageNumber=${page}&PageSize=${size}&${query}&ignoreYearClose=false`
   );
+
+  let transactionReportsData = {};
+  if (transactionReportsDataFromAPI?.data?.data?.length > 0) {
+    transactionReportsData = {
+      ...transactionReportsDataFromAPI,
+      data: {
+        ...transactionReportsDataFromAPI?.data,
+        data: transactionReportsDataFromAPI?.data?.data?.map(
+          ({ accName, accountNo, ...rest }) => ({
+            ...rest,
+            accName: `${accName} (${accountNo})`
+          })
+        )
+      }
+    };
+  }
 
   // get transaction data
   const { data, isLoading: transactionDataLoading } = useGET(
@@ -547,7 +563,8 @@ const TransactionReports = () => {
     {
       header: 'Particular',
       accessorKey: 'accName',
-      cell: ({ getValue, row }) => `${getValue()} (${row?.original?.accountNo})`
+      filterFn: 'customFilter'
+      // cell: ({ getValue, row }) => `${getValue()} (${row?.original?.accountNo})`
     },
     // {
     //   header: 'Narration',

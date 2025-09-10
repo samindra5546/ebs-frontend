@@ -29,7 +29,7 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { allowOnlyPhoneNumber, isEmptyObject } from '../../utils/commonFunc';
-import { postingKeyTypes } from '../../utils/constants';
+// import { postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 import DataTable from '../../components/common/DataTable/DataTable';
@@ -68,11 +68,19 @@ const Supplier = () => {
       enableGlobalFilter: false,
       enableColumnFilter: false
     },
-    { header: 'Group', accessorKey: 'groupName' },
-    { header: 'Supplier Name', accessorKey: 'name' },
-    { header: 'Supplier Code', accessorKey: 'supplierCode' },
-    { header: 'Mobile', accessorKey: 'mobileNumber' },
-    { header: 'Cheque Name', accessorKey: 'chequeName' },
+    { header: 'Group', accessorKey: 'groupName', filterFn: 'customFilter' },
+    { header: 'Supplier Name', accessorKey: 'name', filterFn: 'customFilter' },
+    {
+      header: 'Supplier Code',
+      accessorKey: 'supplierCode',
+      filterFn: 'customFilter'
+    },
+    { header: 'Mobile', accessorKey: 'mobileNumber', filterFn: 'customFilter' },
+    {
+      header: 'Cheque Name',
+      accessorKey: 'chequeName',
+      filterFn: 'customFilter'
+    },
     {
       header: 'Status',
       accessorKey: 'status',
