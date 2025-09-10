@@ -205,6 +205,7 @@ export function DebouncedInput({
       <input
         {...props}
         className="form-control"
+        style={{ paddingRight: '1.75rem' }}
         value={value}
         onChange={(e) => setValue(e.target.value)}
       />

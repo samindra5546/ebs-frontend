@@ -52,9 +52,21 @@ const CustomerReconGLconfig = () => {
       enableGlobalFilter: false,
       cell: ({ row }) => row.index + 1 + size * (page - 1)
     },
-    { header: 'Customer Name', accessorKey: 'customerName' },
-    { header: 'Recon GL Number', accessorKey: 'reconGlNo' },
-    { header: 'Recon GL Name', accessorKey: 'reconGlName' }
+    {
+      header: 'Customer Name',
+      accessorKey: 'customerName',
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'Recon GL Number',
+      accessorKey: 'reconGlNo',
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'Recon GL Name',
+      accessorKey: 'reconGlName',
+      filterFn: 'customFilter'
+    }
   ];
 
   const handleAddBtn = () => {

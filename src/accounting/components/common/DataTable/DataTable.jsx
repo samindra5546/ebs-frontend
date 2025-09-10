@@ -311,7 +311,22 @@ const DataTable = ({
     if (!obj) return false;
     const lowerValue = value?.trim()?.toLowerCase();
 
+    const searchableColumns = columnsList
+      ?.filter((col) => col?.enableGlobalFilter !== false && col?.accessorKey)
+      ?.map((col) => col?.accessorKey);
+
     for (const key in obj) {
+      if (isTree && key === childKey && Array.isArray(obj[key])) {
+        for (const item of obj[key]) {
+          if (searchValueExists(item, value)) {
+            return true;
+          }
+        }
+        continue;
+      }
+
+      if (!searchableColumns?.includes(key)) continue;
+
       const field = obj[key];
 
       // Handle nested objects
@@ -337,7 +352,7 @@ const DataTable = ({
         // 👇 Special-case: treat ISO dates / keys with "date" differently
         if (
           key.toLowerCase().includes('date') || // heuristic by key
-          moment(field, moment.ISO_8601, true).isValid() // heuristic by value
+          (isNaN(field) && moment(field, moment.ISO_8601, true).isValid()) // heuristic by value
         ) {
           strVal = moment.utc(field).format('DD MMM YYYY').toLowerCase();
         }
@@ -443,7 +458,7 @@ const DataTable = ({
     // Special case for date-like columns/values
     if (
       columnId.toLowerCase().includes('date') ||
-      moment(cellValue, moment.ISO_8601, true).isValid()
+      (isNaN(cellValue) && moment(cellValue, moment.ISO_8601, true).isValid())
     ) {
       formattedCellValue = moment
         .utc(cellValue)
@@ -581,7 +596,11 @@ const DataTable = ({
                 </button>
 
                 <div
-                  className={`column-toggle-panel ${showOptions ? 'show' : ''}`}>
+                  className={`column-toggle-panel ${showOptions ? 'show' : ''}`}
+                  style={{
+                    height: '13rem',
+                    overflow: 'auto'
+                  }}>
                   <div className="px-1 border-bottom border-black">
                     <label className="d-flex align-items-center gap-2">
                       <input
