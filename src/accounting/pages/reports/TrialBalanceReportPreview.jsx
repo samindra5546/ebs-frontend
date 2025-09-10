@@ -10,8 +10,6 @@ import useGET from '../../hooks/use-get.hook';
 
 import amountFormatter from '../../utils/other-text';
 import formatTransaction from './transactionHelper';
-// import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
-// import ReportCustomTreeTableV2 from '../../../requisition/pages/ReportCustomTreeTableV2';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
