@@ -55,21 +55,24 @@ const BankAccountList = () => {
 
   // Get all bank branch dropdown list
   const { data: bankBranchDropdown } = useGET(
-    API.DROPDOWN_BANK_BRANCH,
-    {
-      bankId: selectedBankId
-    },
+    selectedBankId ? `${API.DROPDOWN_BANK_BRANCH}?bankId=${selectedBankId}` : null,
+    {},
     !!selectedBankId
   );
-
   const onSuccess = (message) => {
     notifySuccess(message);
     refetch();
   };
 
   useEffect(() => {
-    setSearchValues(externalFilter ? { ...externalFilter } : {});
-    setSearchLayout(externalFilter ? true : false);
+    if (externalFilter) {
+      setSearchValues({ ...externalFilter });
+      setSearchLayout(true);
+
+      if (externalFilter.bankId) {
+        setSelectedBankId(externalFilter.bankId);
+      }
+    }
   }, [externalFilter]);
 
   const handleAddBtn = () => {
