@@ -43,25 +43,13 @@ const flattenNestedData = (data, transformProperties, disableSequence) => {
   return flattenedData;
 };
 
-const indexToColumn = (index) => {
-  let col = '';
-  let n = index + 1;
-  while (n > 0) {
-    const r = (n - 1) % 26;
-    col = String.fromCharCode(65 + r) + col;
-    n = Math.floor((n - 1) / 26);
-  }
-  return col;
-};
-
 export const exportToExcel = (
   data,
   filename,
   setIsLoadingCallback,
   transformProperties,
   disableSequence = false,
-  extraRow = null,
-  amountColumns = []
+  extraRow = null
 ) => {
   setIsLoadingCallback(true); // Set loading to true
 
@@ -76,32 +64,8 @@ export const exportToExcel = (
       flattenedData.push(extraRow);
     }
 
-    const headers = Object.keys(flattenedData[0]);
-
-    // Map desired keys to column letters
-    const amountColumnLetters = amountColumns
-      .map((key) => {
-        const index = headers.indexOf(key);
-        return index !== -1 ? indexToColumn(index) : null;
-      })
-      .filter(Boolean); // remove nulls
-
-    const ws = XLSX.utils.json_to_sheet(flattenedData);
-
-    // Apply number formatting (comma separator, 2 decimal places)
-    for (let cell in ws) {
-      if (cell[0] === '!') continue;
-      const col = cell.match(/^[A-Z]+/)[0];
-
-      // if (cell.match(/^B[0-9]+$/)) {
-      // if (/^B\d+$/.test(cell)) {
-      if (amountColumnLetters.includes(col)) {
-        ws[cell].t = 'n'; // force numeric
-        ws[cell].z = '#,##0.00'; // Excel number format
-      }
-    }
-
     const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(flattenedData);
 
     // Add the worksheet to the workbook
     XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
