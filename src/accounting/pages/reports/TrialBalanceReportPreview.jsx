@@ -94,8 +94,18 @@ const TrialBalanceReportPreview = ({ params }) => {
           return transactionType;
         }
       },
-      { key: 'drBalance', label: 'Dr. Amount', format: '#,##0.00' },
-      { key: 'crBalance', label: 'Cr. Amount', format: '#,##0.00' },
+      {
+        key: 'totalDrAmount',
+        label: accType === 'c' ? 'Total Dr.' : 'Dr. Amount',
+        render: (row) => Math.abs(row?.totalDrAmount || 0),
+        format: '#,##0.00'
+      },
+      {
+        key: 'totalCrAmount',
+        label: accType === 'c' ? 'Total Cr.' : 'Cr. Amount',
+        render: (row) => Math.abs(row?.totalCrAmount || 0),
+        format: '#,##0.00'
+      },
       {
         key: 'closingBalance',
         label: 'Closing Balance',
@@ -121,8 +131,8 @@ const TrialBalanceReportPreview = ({ params }) => {
         accountNo: '',
         accountName: 'Grand Total:',
         openingBalance: '',
-        drBalance: Math.abs(gtDrAmount || 0),
-        crBalance: Math.abs(gtCrAmount || 0),
+        totalDrAmount: Math.abs(gtDrAmount || 0),
+        totalCrAmount: Math.abs(gtCrAmount || 0),
         closingBalance: ''
       }
     ];
@@ -130,8 +140,18 @@ const TrialBalanceReportPreview = ({ params }) => {
     const decoration = [
       { key: 'accountNo', label: 'Account No' },
       { key: 'accountName', label: 'Account Name' },
-      { key: 'drBalance', label: 'Dr. Amount', format: '#,##0.00' },
-      { key: 'crBalance', label: 'Cr. Amount', format: '#,##0.00' }
+      {
+        key: 'drBalance',
+        label: accType === 'c' ? 'Total Dr.' : 'Dr. Amount',
+        render: (row) => Math.abs(row?.drBalance || 0),
+        format: '#,##0.00'
+      },
+      {
+        key: 'crBalance',
+        label: accType === 'c' ? 'Total Cr.' : 'Cr. Amount',
+        render: (row) => Math.abs(row?.crBalance || 0),
+        format: '#,##0.00'
+      }
     ];
 
     const grantTotalRow = [
@@ -149,7 +169,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         detailDataArr,
         getFormattedFileName('Trial Balance Detail Report'),
         detailsDecoration,
-        true,
+        accType !== 'c',
         detailsGrantTotalRow,
         setIsLoading
       );
@@ -158,7 +178,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         dataArr,
         getFormattedFileName('Trial Balance Report'),
         decoration,
-        true,
+        accType !== 'c',
         grantTotalRow,
         setIsLoading
       );
