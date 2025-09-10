@@ -13,7 +13,7 @@ const amountFormatter = (amt) => {
   // If validAmount is NaN, default to 0
   const formattedAmt = isNaN(validAmount) ? 0 : validAmount.toFixed(2);
 
-  return new Intl.NumberFormat('en-IN', {
+  return new Intl.NumberFormat('en-US', {
     style: 'decimal',
     maximumFractionDigits: 2,
     minimumFractionDigits: 2
