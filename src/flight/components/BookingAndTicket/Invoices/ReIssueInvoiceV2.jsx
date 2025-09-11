@@ -178,9 +178,9 @@ const ReIssueInvoiceV2 = ({
       return markup;
     } else if (apiData.markupType === 'F') {
       const markup = Math.ceil(
-        (apiData.currentMarkupAmount *
+        (apiData.originalMarkupAmount *
           (watchedPassenger.increasedBasePurchasePrice || 0)) /
-          apiData.currentBasePurchasePrice
+          apiData.originalBasePurchasePrice
       );
       return markup;
     } else {

@@ -217,7 +217,7 @@ function TicketRefundReport() {
                         <td colSpan={17}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
-                        <td colSpan={22}>Refund Info</td>
+                        <td colSpan={23}>Refund Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
                         <th rowSpan={3}>Transaction Date</th>
@@ -282,7 +282,8 @@ function TicketRefundReport() {
                         <th rowSpan={2}>Special Coupon Amount</th>
                         <th rowSpan={2}>Perk Coupon Code</th>
                         <th rowSpan={2}>Perk Coupon Amount</th>
-                        <th rowSpan={2}>Loyalty Redemption Amount</th>
+                        <th rowSpan={2}>FT Points</th>
+                        <th rowSpan={2}>FTP Redeem Amount</th>
                         <th rowSpan={2}>Total Discount</th>
                         <th rowSpan={2}>Service Charges</th>
                         <th rowSpan={2}>Convenience Fees</th>
@@ -508,6 +509,11 @@ function TicketRefundReport() {
                                     </td>
                                     <td className="text-end">
                                       {formatNum(passenger?.perkCouponAmount)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.redeemedLoyaltyPoints
+                                      )}
                                     </td>
                                     <td className="text-end">
                                       {formatNum(

@@ -252,7 +252,7 @@ function IssueReissueFlatReport() {
                         <td></td>
                         <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={33}>Booking Info</td>
+                        <td colSpan={34}>Booking Info</td>
                         <td colSpan={10}>Flight Info</td>
                         <td colSpan={9}>Passenger Info</td>
                         <td colSpan={20}>Purchase Info</td>
@@ -290,7 +290,7 @@ function IssueReissueFlatReport() {
                         <th rowSpan={2}>Supplier PNR</th>
                         <th rowSpan={2}>Airline PNR</th>
                         <th colSpan={7}>Charge Rates</th>
-                        <th colSpan={9}>Discount</th>
+                        <th colSpan={10}>Discount</th>
                         {/* flight info */}
                         <th rowSpan={2}>Route With Segments</th>
                         <th rowSpan={2}>Flight Type</th>
@@ -331,7 +331,7 @@ function IssueReissueFlatReport() {
                         <th rowSpan={2}>Coupon Discount Amount</th>
                         <th rowSpan={2}>Special Coupon Amount</th>
                         <th rowSpan={2}>Perk Coupon Amount</th>
-                        <th rowSpan={2}>Loyalty Redemption Amount</th>
+                        <th rowSpan={2}>FTP Redeem Amount</th>
                         <th rowSpan={2}>Service Charge Amount (re-issue)</th>
                         <th rowSpan={2}>Other Charges</th>
                         <th rowSpan={2}>Convenience Fee</th>
@@ -371,6 +371,7 @@ function IssueReissueFlatReport() {
                         <th>Special Coupon Rate</th>
                         <th>Perk Coupon Code</th>
                         <th>Perk Coupon Rate</th>
+                        <th>FT Points</th>
                         {/* All Departures Without segment */}
                         <th>Date</th>
                         <th>Time</th>
@@ -510,6 +511,9 @@ function IssueReissueFlatReport() {
                                   {/* perk coupon rate */}
                                   <td className="text-end">
                                     {ticket?.perkCouponDiscountRate}
+                                  </td>
+                                  <td className="text-end">
+                                    {ticket?.redeemedLoyaltyPoints}
                                   </td>
 
                                   {/* flight info */}
@@ -742,8 +746,8 @@ function IssueReissueFlatReport() {
                                     <td rowSpan={passengerLength?.[i] + 1}>
                                       {data?.paymentDate
                                         ?.split(',')
-                                        .map(
-                                          (date) => prettyDateTime(date, true)
+                                        .map((date) =>
+                                          prettyDateTime(date, true)
                                         )
                                         ?.join(' | ')}
                                     </td>
