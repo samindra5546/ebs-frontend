@@ -1,7 +1,8 @@
 import * as XLSX from 'xlsx';
+// import ExcelJS from "exceljs";
 
 /** helper: 0-based index -> Excel col (A, B, ..., Z, AA, AB, ...) */
-const indexToColumn = (index) => {
+export const indexToColumn = (index) => {
   let col = '';
   let n = index + 1;
   while (n > 0) {
@@ -18,7 +19,7 @@ const indexToColumn = (index) => {
  * - If col.format is provided, converts the source value into a Number
  * - When showSequence === true, writes the sequence under the key "accountSequence"
  */
-const flattenTree = (
+export const flattenTree = (
   data = [],
   decoration = [],
   showSequence = false,
@@ -209,3 +210,104 @@ export const exportXL = (
 //   }
 // ]);
 
+
+
+export const exportXL2 = async (
+  treeData = [],
+  filename = "Export",
+  decoration = [],
+  showSequence = false,
+  extraRow = [],
+  setIsLoading = null
+) => {
+  setIsLoading && setIsLoading(true);
+
+  try {
+    // 1) flatten your tree data + append extra rows (like grand total)
+    const flattened = [
+      ...flattenTree(treeData, decoration, showSequence),
+      ...extraRow
+    ];
+
+    const seqKey = "accountSequence";
+    const headerKeys = [];
+    const headerLabels = [];
+
+    if (showSequence) {
+      headerKeys.push(seqKey);
+      headerLabels.push("Account Sequence");
+    }
+
+    for (const col of decoration) {
+      headerKeys.push(col.key);
+      headerLabels.push(col.label);
+    }
+
+    // 2) create workbook + sheet
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet("Sheet1");
+
+    // 3) add header row
+    const headerRow = sheet.addRow(headerLabels);
+
+    // style the header row
+    headerRow.eachCell((cell) => {
+      cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+      cell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "4472C4" } // nice blue
+      };
+      cell.alignment = { horizontal: "center", vertical: "middle" };
+      cell.border = {
+        top: { style: "thin" },
+        left: { style: "thin" },
+        bottom: { style: "thin" },
+        right: { style: "thin" }
+      };
+    });
+
+    // 4) add data rows
+    flattened.forEach((rowObj) => {
+      const row = headerKeys.map((k) => rowObj[k]);
+      sheet.addRow(row);
+    });
+
+    // 5) format numeric columns
+    headerKeys.forEach((key, idx) => {
+      const colDef = decoration.find((d) => d.key === key);
+      if (colDef && colDef.format) {
+        const column = sheet.getColumn(idx + 1);
+        column.numFmt = colDef.format; // e.g. "#,##0.00"
+      }
+    });
+
+    // 6) style "Grand Total" row if exists
+    if (extraRow.length > 0) {
+      const lastRow = sheet.lastRow;
+      lastRow.eachCell((cell) => {
+        cell.font = { bold: true };
+        cell.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: "FFF2CC" } // light yellow
+        };
+      });
+    }
+
+    // 7) auto fit column widths
+    sheet.columns.forEach((col, i) => {
+      let maxLength = 0;
+      col.eachCell({ includeEmpty: true }, (cell) => {
+        const v = cell.value ? cell.value.toString() : "";
+        maxLength = Math.max(maxLength, v.length);
+      });
+      col.width = maxLength < 12 ? 12 : maxLength + 2;
+    });
+
+    // 8) write file
+    await workbook.xlsx.writeFile(`${filename}.xlsx`);
+  } finally {
+    setIsLoading && setIsLoading(false);
+  }
+};
