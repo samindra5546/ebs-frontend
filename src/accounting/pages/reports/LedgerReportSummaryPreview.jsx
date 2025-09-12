@@ -11,7 +11,7 @@ import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { exportXL } from '../../utils/exportXL';
+import { exportStyledXL } from '../../utils/exportXL';
 import formatTransaction from './transactionHelper';
 import formatDate from '../../utils/formatDate';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
@@ -146,10 +146,13 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
   ];
 
   const titleText = 'General Ledger Summary Report';
+  const subTitleAccNo = `Account No: ${queryParams?.['accountNumber'] || ''}`;
+  const subTitleAccName = `Account Name: ${queryParams?.['accountName'] || ''}`;
+  const subTitleDateRange = `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`;
 
   const handleExportExcel = () => {
     const decoration = [
-      { key: 'monthName', label: 'Document Date' },
+      { key: 'monthName', label: 'Document Date', width: 50 },
       {
         key: 'totalDrAmount',
         label: 'Dr. Amount',
@@ -170,14 +173,15 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       },
       {
         key: 'currentType',
-        label: '.',
+        label: ' ',
         render: (row) => {
           const { transactionType } = formatTransaction(
             queryParams?.['accTypeId'],
             getCurrentBalance(row)
           );
           return transactionType;
-        }
+        },
+        align: 'center'
       },
       {
         key: 'runningBalance',
@@ -187,14 +191,15 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       },
       {
         key: 'cumulativeType',
-        label: '.',
+        label: ' ',
         render: (row) => {
           const { transactionType } = formatTransaction(
             queryParams?.['accTypeId'],
             row?.runningBalance
           );
           return transactionType;
-        }
+        },
+        align: 'center'
       }
     ];
 
@@ -203,26 +208,59 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       totalDr + totalCr
     );
 
-    console.log(formatTransaction(0, totalDr + totalCr));
-
     const grandTotalRow = [
       {
         monthName: 'Grand Total:',
         totalDrAmount: Math.abs(totalDr || 0),
         totalCrAmount: Math.abs(totalCr || 0),
         currentBal: Math.abs(totalDr + totalCr || 0),
-        currentType: currentTotType
+        currentType: currentTotType,
+        runningBalance: '',
+        cumulativeType: ''
       }
     ];
 
-    exportXL(
-      dataArr,
-      getFormattedFileName(titleText),
-      decoration,
-      false,
-      grandTotalRow,
+    const topHeaders = [
+      [
+        {
+          title: titleText,
+          colspan: 7,
+          align: 'center',
+          fontSize: 11,
+          bold: true
+        }
+      ],
+      [
+        {
+          title: subTitleAccNo,
+          colspan: 1,
+          align: 'left',
+          fontSize: 10
+        },
+        {
+          title: subTitleAccName,
+          colspan: 3,
+          fontSize: 10,
+          align: 'center'
+        },
+        {
+          title: subTitleDateRange,
+          colspan: 3,
+          align: 'right',
+          fontSize: 10
+        }
+      ],
+      []
+    ];
+
+    exportStyledXL({
+      topHeaders: topHeaders,
+      treeData: dataArr || [],
+      filename: getFormattedFileName(titleText) || '',
+      decoration: decoration,
+      extraRow: grandTotalRow,
       setIsLoading
-    );
+    });
   };
 
   const tableColumns = [
@@ -373,20 +411,20 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
             ],
             [
               {
-                text: `Account No: ${queryParams?.['accountNumber'] || ''}`,
+                text: subTitleAccNo,
                 alignment: 'left',
                 colSpan: 2
               },
               {},
               {
-                text: `Account Name: ${queryParams?.['accountName'] || ''}`,
+                text: subTitleAccName,
                 alignment: 'center',
                 colSpan: 3
               },
               {},
               {},
               {
-                text: `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`,
+                text: subTitleDateRange,
                 alignment: 'right',
                 colSpan: 3
               },
