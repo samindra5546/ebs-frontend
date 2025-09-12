@@ -47,6 +47,9 @@ const TrialBalanceReportPreview = ({ params }) => {
 
   console.log(locationState);
 
+  const titleText = 'Trial Balance Report';
+  const detailsTitleText = 'Trial Balance Detail Report';
+
   // const reportRef = useRef();
 
   // const queryParams = {};
@@ -167,7 +170,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     if (reportType === 'details')
       exportXL(
         detailDataArr,
-        getFormattedFileName('Trial Balance Detail Report'),
+        getFormattedFileName(detailsTitleText),
         detailsDecoration,
         accType !== 'c',
         detailsGrantTotalRow,
@@ -176,7 +179,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     else
       exportXL(
         dataArr,
-        getFormattedFileName('Trial Balance Report'),
+        getFormattedFileName(titleText),
         decoration,
         accType !== 'c',
         grantTotalRow,
@@ -209,7 +212,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -217,7 +220,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -225,7 +228,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     }
   ];
@@ -236,7 +239,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -244,7 +247,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -252,7 +255,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -260,7 +263,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -268,7 +271,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     }
   ];
@@ -507,10 +510,7 @@ const TrialBalanceReportPreview = ({ params }) => {
             body: [
               [
                 {
-                  text:
-                    reportType === 'details'
-                      ? 'Trial Balance Details Report'
-                      : 'Trial Balance Report',
+                  text: reportType === 'details' ? detailsTitleText : titleText,
                   colSpan: 3,
                   alignment: 'center',
                   style: 'header'
@@ -556,7 +556,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         }
       ]
     },
-    'Trial Balance Report'
+    reportType === 'details' ? detailsTitleText : titleText
   );
 
   const printPDFprint = (content) => {
@@ -906,7 +906,7 @@ const TrialBalanceReportPreview = ({ params }) => {
               <button
                 onClick={() =>
                   // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
-                  printPDFprint(docDef, 'Trial Balance Report')
+                  printPDFprint(docDef)
                 }
                 className={`btn btn-primary shadow sharp me-1`}
                 disabled={isLoading || trialBalanceDataLoading}>
@@ -918,7 +918,10 @@ const TrialBalanceReportPreview = ({ params }) => {
               <button
                 onClick={() =>
                   // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
-                  printPDF(docDef, 'Trial Balance Report')
+                  printPDF(
+                    docDef,
+                    reportType === 'details' ? detailsTitleText : titleText
+                  )
                 }
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || trialBalanceDataLoading}>
