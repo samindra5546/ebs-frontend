@@ -178,10 +178,7 @@ export const exportStyledXL = async ({
   setIsLoading && setIsLoading(true);
 
   try {
-    const flattened = [
-      ...flattenTree(treeData, decoration, showSequence),
-      ...extraRow
-    ];
+    const flattened = flattenTree(treeData, decoration, showSequence);
 
     const seqKey = 'accountSequence';
     const headerKeys = [];
@@ -245,7 +242,7 @@ export const exportStyledXL = async ({
           // font & alignment & fill
           const font = {
             name: 'Poppins',
-            size: cellSpec?.fontSize || 11,
+            size: cellSpec?.fontSize || 12,
             bold: cellSpec?.bold ?? false,
             color: cellSpec?.fontColor
               ? { argb: toARGB(cellSpec.fontColor) }
@@ -280,7 +277,7 @@ export const exportStyledXL = async ({
       const colDef = decoration[colNumber - 1] || {};
       cell.font = {
         name: 'Poppins',
-        size: colDef.headerFontSize || 11,
+        size: colDef.headerFontSize || 10,
         bold: true,
         color: colDef.fontColor
           ? { argb: toARGB(colDef.fontColor) }
@@ -317,21 +314,16 @@ export const exportStyledXL = async ({
 
       newRow.eachCell((cell, colNumber) => {
         const colDef = decoration[colNumber - 1] || {};
-        cell.font = { name: 'Poppins', size: colDef.fontSize || 11 };
+        cell.font = { name: 'Poppins', size: colDef.fontSize || 9 };
 
         cell.alignment = {
           horizontal: colDef.align || (colDef.format ? 'right' : 'left'),
           vertical: colDef.vAlign || 'middle'
         };
 
-        if (colDef?.format) {
-          // default format: '#,##0.00'
-          cell.numFmt = colDef.format;
-        }
-
-        if (colDef?.width) {
-          sheet.getColumn(colNumber).width = colDef.width;
-        }
+        // default format: '#,##0.00'
+        if (colDef?.format) cell.numFmt = colDef.format;
+        if (colDef?.width) sheet.getColumn(colNumber).width = colDef.width;
       });
     });
 
@@ -349,41 +341,60 @@ export const exportStyledXL = async ({
     //   if (colDef?.width) column.width = colDef.width;
     // });
 
-    // style extra rows (subtotals / grand total) — style each cell using its column decoration
+    // Extra rows (like totals / grand totals)
     if (extraRow?.length > 0) {
-      const totalRowCount = extraRow.length;
-      const startRowIndex = sheet.rowCount - totalRowCount + 1;
-      for (let r = startRowIndex; r <= sheet.rowCount; r++) {
-        const row = sheet.getRow(r);
-        row.eachCell((cell, colNumber) => {
+      extraRow.forEach((rowObj) => {
+        const values = headerKeys.map((k) => {
+          const value = rowObj?.[k];
+          return value === null || value === undefined ? '' : value;
+        });
+        const newRow = sheet.addRow(values);
+
+        newRow.eachCell((cell, colNumber) => {
           const colDef = decoration[colNumber - 1] || {};
+          const extraDef = colDef.extra || {}; // <-- separate control for totals
+
           cell.font = {
             name: 'Poppins',
-            size: colDef.totalFontSize || 11,
-            bold: colDef.totalBold ?? true,
-            color: colDef.totalFontColor
-              ? { argb: toARGB(colDef.totalFontColor) }
+            size: extraDef.fontSize || 10,
+            bold: extraDef.bold ?? true,
+            color: extraDef.fontColor
+              ? { argb: toARGB(extraDef.fontColor) }
               : undefined
           };
+
           cell.alignment = {
-            horizontal: colDef.align || (colDef.format ? 'right' : 'center'),
-            vertical: colDef.vAlign || 'middle'
+            horizontal: extraDef.align || (colDef.format ? 'right' : 'left'),
+            vertical: extraDef.vAlign || colDef.vAlign || 'middle'
           };
-          cell.fill = {
-            type: 'pattern',
-            pattern: 'solid',
-            fgColor: {
-              argb: toARGB(colDef.totalBgColor || colDef.bgColor || 'D9D9D9')
-            }
-          };
-          cell.border = {
-            top: { style: 'thin', color: { argb: 'FF000000' } },
-            left: { style: 'thin', color: { argb: 'FF000000' } },
-            bottom: { style: 'thin', color: { argb: 'FF000000' } },
-            right: { style: 'thin', color: { argb: 'FF000000' } }
-          };
+
+          if (extraDef?.bgColor) {
+            cell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: toARGB(extraDef.bgColor) }
+            };
+          } else
+            cell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: 'FFD9D9D9' }
+            };
+
+          if (extraDef?.border) {
+            cell.border = extraDef.border;
+          } else {
+            cell.border = {
+              top: { style: 'thin', color: { argb: 'FF000000' } },
+              left: { style: 'thin', color: { argb: 'FF000000' } },
+              bottom: { style: 'thin', color: { argb: 'FF000000' } },
+              right: { style: 'thin', color: { argb: 'FF000000' } }
+            };
+          }
+
+          if (colDef?.format) cell.numFmt = colDef.format;
         });
-      }
+      });
     }
 
     // autofit-ish columns (simple) for full screen

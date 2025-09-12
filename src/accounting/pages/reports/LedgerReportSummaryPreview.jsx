@@ -151,8 +151,50 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
   const subTitleDateRange = `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`;
 
   const handleExportExcel = () => {
+    const topHeaders = [
+      [
+        {
+          title: titleText,
+          colspan: 7,
+          align: 'center',
+          fontSize: 12,
+          bold: true
+        }
+      ],
+      [
+        {
+          title: subTitleAccNo,
+          colspan: 1,
+          align: 'left',
+          fontSize: 10
+        },
+        {
+          title: subTitleAccName,
+          colspan: 3,
+          fontSize: 10,
+          align: 'center'
+        },
+        {
+          title: subTitleDateRange,
+          colspan: 3,
+          align: 'right',
+          fontSize: 10
+        }
+      ],
+      []
+    ];
+
     const decoration = [
-      { key: 'monthName', label: 'Document Date', width: 50 },
+      {
+        key: 'monthName',
+        label: 'Document Date',
+        width: 50,
+        extra: {
+          bold: true,
+          fontSize: 10,
+          align: 'right'
+        }
+      },
       {
         key: 'totalDrAmount',
         label: 'Dr. Amount',
@@ -180,8 +222,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
             getCurrentBalance(row)
           );
           return transactionType;
-        },
-        align: 'center'
+        }
       },
       {
         key: 'runningBalance',
@@ -198,59 +239,20 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
             row?.runningBalance
           );
           return transactionType;
-        },
-        align: 'center'
+        }
       }
     ];
-
-    const { transactionType: currentTotType } = formatTransaction(
-      0,
-      totalDr + totalCr
-    );
 
     const grandTotalRow = [
       {
-        monthName: 'Grand Total:',
+        monthName: 'Grand Total: ',
         totalDrAmount: Math.abs(totalDr || 0),
         totalCrAmount: Math.abs(totalCr || 0),
         currentBal: Math.abs(totalDr + totalCr || 0),
-        currentType: currentTotType,
+        currentType: formatTransaction(0, totalDr + totalCr).transactionType,
         runningBalance: '',
         cumulativeType: ''
       }
-    ];
-
-    const topHeaders = [
-      [
-        {
-          title: titleText,
-          colspan: 7,
-          align: 'center',
-          fontSize: 11,
-          bold: true
-        }
-      ],
-      [
-        {
-          title: subTitleAccNo,
-          colspan: 1,
-          align: 'left',
-          fontSize: 10
-        },
-        {
-          title: subTitleAccName,
-          colspan: 3,
-          fontSize: 10,
-          align: 'center'
-        },
-        {
-          title: subTitleDateRange,
-          colspan: 3,
-          align: 'right',
-          fontSize: 10
-        }
-      ],
-      []
     ];
 
     exportStyledXL({
@@ -269,7 +271,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -277,7 +279,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       bold: true,
       alignment: 'right',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -285,7 +287,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       bold: true,
       alignment: 'right',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -293,7 +295,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       bold: true,
       alignment: 'right',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -301,17 +303,9 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       bold: true,
       alignment: 'right',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     }
-    // {
-    //   text: 'TNX Type',
-    //   bold: true,
-    //   alignment: 'center',
-    //   color: '#fff',
-    //   fillColor: '#9568ff',
-    //   border: [false, false, false, false]
-    // }
   ];
 
   const tableRows = dataArr?.map(
