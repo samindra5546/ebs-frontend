@@ -129,24 +129,24 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
     const formatDrCr = (dr, cr) => {
       const balance = parseFloat(dr || 0) - parseFloat(cr || 0);
-      if (balance > 0) return `${balance.toFixed(2)} Dr.`;
-      if (balance < 0) return `${Math.abs(balance).toFixed(2)} Cr.`;
+      if (balance > 0) return `${amountFormatter(balance.toFixed(2))} Dr.`;
+      if (balance < 0) return `${amountFormatter(Math.abs(balance).toFixed(2))} Cr.`;
       return '0.00';
     };
 
     return [
       {
         referenceCode: 'Page SubTotal:',
-        drAmount: pageTotal?.drAmount || '0.00',
-        crAmount: pageTotal?.crAmount || '0.00',
+        drAmount: amountFormatter(pageTotal?.drAmount) || '0.00',
+        crAmount: amountFormatter(pageTotal?.crAmount) || '0.00',
         runningBalance: '',
         currentBal: formatDrCr(pageTotal?.drAmount, pageTotal?.crAmount),
         alignment: 'right'
       },
       {
         referenceCode: 'Grand Total:',
-        drAmount: grandTotal?.drAmount || '0.00',
-        crAmount: grandTotal?.crAmount || '0.00',
+        drAmount: amountFormatter(grandTotal?.drAmount) || '0.00',
+        crAmount: amountFormatter(grandTotal?.crAmount) || '0.00',
         runningBalance: '',
         currentBal: formatDrCr(grandTotal?.drAmount, grandTotal?.crAmount),
         alignment: 'right'
@@ -361,7 +361,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       meta: {
         align: 'right'
       },
-      filterFn: 'customFilter'
+      filterFn: 'customFilter',
+      cell: ({ getValue }) => amountFormatter(getValue()),
     },
     {
       header: 'Cr. Amount',
@@ -371,7 +372,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       meta: {
         align: 'right'
       },
-      filterFn: 'customFilter'
+      filterFn: 'customFilter',
+      cell: ({ getValue }) => amountFormatter(getValue()),
     },
     {
       header: 'Current Balance',
@@ -510,37 +512,34 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
    }
   };
 
-  const generatePDFTableBody = (dataArr, totalDr, totalCr) => {
-    // Table header columns
+  const generatePDFTableBody = (dataArr, footerRows) => {
+    // Table header
     const tableColumns = [
-      { text: 'Document Date', bold: true, alignment: 'center', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Document No', bold: true, alignment: 'center', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Particular', bold: true, alignment: 'left', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Document Type', bold: true, alignment: 'center', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Reference Number', bold: true, alignment: 'center', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Dr Amount', bold: true, alignment: 'right', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Cr Amount', bold: true, alignment: 'right', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Current Balance', bold: true, alignment: 'right', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Cumulative Balance', bold: true, alignment: 'right', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Curr', bold: true, alignment: 'center', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Narration', bold: true, alignment: 'left', fillColor: '#9568ff', color: '#fff' }
+      { text: 'Document Date', bold: true, alignment: 'center', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Document No', bold: true, alignment: 'center', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Particular', bold: true, alignment: 'left', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Document Type', bold: true, alignment: 'center', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Reference Number', bold: true, alignment: 'center', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Dr Amount', bold: true, alignment: 'right', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Cr Amount', bold: true, alignment: 'right', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Current Balance', bold: true, alignment: 'right', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Cumulative Balance', bold: true, alignment: 'right', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Curr', bold: true, alignment: 'center', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Narration', bold: true, alignment: 'center', fillColor: '#14A5AB', color: '#fff' }
     ];
-
-    // Map rows
-    const tableRows = dataArr.map((item) => {
+  
+    // Data rows
+    const tableRows = dataArr.map(item => {
       const dr = Number(item.drAmount) || 0;
       const cr = Number(item.crAmount) || 0;
       const currentBalanceValue = dr - cr;
-
+  
       const { amount: formattedAmount, transactionType } = formatTransaction(item.accTypeId, currentBalanceValue);
       const { transactionType: runType, amount: runAmount } = formatTransaction(item.accTypeId, item.runningBalance);
-
+  
       return [
         { text: dateFormatter(item.transactionDate) || '', alignment: 'center' },
-        {
-          text: item.documentNumber || '',
-          alignment: 'center'
-        },
+        { text: item.documentNumber || '', alignment: 'center' },
         { text: item.accName || '', alignment: 'left' },
         { text: item.docTypeName || '', alignment: 'center' },
         { text: item.referenceCode || '', alignment: 'center' },
@@ -552,30 +551,32 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         { text: item.narration || '', alignment: 'left' }
       ];
     });
-
+  
+    // Subtotal row
     const subtotalRow = [
-      { text: footerRows[0].referenceCode, colSpan: 6, alignment: 'right', bold: true }, {}, {}, {}, {},
-      { text: amountFormatter(footerRows[0].drAmount), alignment: 'right', bold: true },
-      { text: amountFormatter(footerRows[0].crAmount), alignment: 'right', bold: true },
+      { text: footerRows[0].referenceCode, colSpan: 5, alignment: 'right', bold: true }, {}, {}, {}, {},
+      { text: footerRows[0].drAmount, alignment: 'right', bold: true },
+      { text: footerRows[0].crAmount, alignment: 'right', bold: true },
       { text: footerRows[0].currentBal, alignment: 'right', bold: true },
       { text: '', alignment: 'right' },
       { text: '', alignment: 'center' },
       { text: '', alignment: 'left' }
     ];
-
+  
+    // Grand total row
     const grandTotalRow = [
-      { text: footerRows[1].referenceCode, colSpan: 6, alignment: 'right', bold: true }, {}, {}, {}, {},
-      { text: amountFormatter(footerRows[1].drAmount), alignment: 'right', bold: true },
-      { text: amountFormatter(footerRows[1].crAmount), alignment: 'right', bold: true },
+      { text: footerRows[1].referenceCode, colSpan: 5, alignment: 'right', bold: true }, {}, {}, {}, {},
+      { text: footerRows[1].drAmount, alignment: 'right', bold: true },
+      { text: footerRows[1].crAmount, alignment: 'right', bold: true },
       { text: footerRows[1].currentBal, alignment: 'right', bold: true },
       { text: '', alignment: 'right' },
       { text: '', alignment: 'center' },
       { text: '', alignment: 'left' }
     ];
-
+  
     return [tableColumns, ...tableRows, subtotalRow, grandTotalRow];
   };
-
+  
   const handlePrintPDF = async (print=false) => {
     setIsLoading(true);
     try {
@@ -602,7 +603,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         }
       ];
 
-      const tableBody = generatePDFTableBody(allData, totalDr, totalCr, fullFooterRows);
+      const tableBody = generatePDFTableBody(allData, footerRows);
 
       const docDef = createDocDef(
         {
@@ -672,7 +673,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       );
 
       if(print) printPDFprint(docDef);
-      else printPDF(docDef , LEDGER_TXT) // open print dialog
+      else printPDF(docDef , LEDGER_TXT); // open print dialog
     } catch (err) {
       toast.error(err?.message || 'Failed to print PDF');
     } finally {
