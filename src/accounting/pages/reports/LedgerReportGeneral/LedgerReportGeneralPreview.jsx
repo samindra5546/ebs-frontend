@@ -22,6 +22,7 @@ import { toast } from 'react-toastify';
 import { postingKeyTypes } from '../../../utils/constants';
 import DataTable from '../../../components/common/DataTable/DataTable';
 import { CustomOverlay } from '../../../components/common/DataTable/TableHelpers';
+import accountingAxiosInstance from '../../../../accounting/utils/accountingAxiosInstance';
 
 const LedgerReportGeneralPreview = ({ params = {} }) => {
   const {
@@ -78,6 +79,47 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     setDataArr([]);
     toast.error(errors.response.data.message);
   }
+
+
+
+  const fetchAllDataForExport = async () => {
+    if (isEmptyObject(queryParams)) return { allData: [], data: {} };
+
+    const formData = {
+      ...queryParams,
+      documentTypeIds: queryParams?.documentTypeIds?.map((item) => item?.value),
+      reconGlIds: queryParams?.reconGlIds?.map((item) => item?.value),
+      pageNumber: 1,
+      pageSize: apiData?.totalRecords || 1000,
+    };
+
+    const modelMappedData = mapFormToModel(
+      formData,
+      selectedAccountMapping.get(selectedAccountType)?.reqModel
+    );
+
+    try {
+      const response = await accountingAxiosInstance.post(
+        selectedAccountMapping.get(selectedAccountType)?.url,
+        {
+          ...modelMappedData,
+          referenceCode: modelMappedData?.referenceCode?.toString(),
+        }
+      );
+
+      const data = response?.data?.data;
+
+      const allData =
+        data?.details?.map(({ accName, accountNo, ...rest }) => {
+          const displayValue = accountNo ? `${accName} (${accountNo})` : accName;
+          return { ...rest, accName: displayValue };
+        }) || [];
+
+      return { allData, data };
+    } catch (err) {
+      throw err;
+    }
+  };
 
   const footerRows = useMemo(() => {
     if (!apiData) return [];
@@ -392,7 +434,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     }
   ];
 
-  const handleExportExcel = () => {
+  const handleExportExcel =async () => {
+    setIsLoading(true);
+    try{
+      const { allData, data } = await fetchAllDataForExport();
     const transformProperties = (obj) => {
       const dr = Number(obj.drAmount) || 0;
       const cr = Number(obj.crAmount) || 0;
@@ -415,10 +460,9 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         Narration: obj.narration || ''
       };
     };
-    
 
     // Transform main data
-    const excelData = dataArr.map(transformProperties);
+    const excelData = allData.map(transformProperties);
 
     // Transform subtotal and grandtotal
     const subTotalRow = {
@@ -459,6 +503,11 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       (row) => row, // data is already transformed
       true
     );
+     } catch(err) {
+     toast.error("Failed to excport Excel");
+    } finally {
+     setIsLoading(false);
+   }
   };
 
   const generatePDFTableBody = (dataArr, totalDr, totalCr) => {
@@ -527,118 +576,109 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     return [tableColumns, ...tableRows, subtotalRow, grandTotalRow];
   };
 
-  const tableBody = generatePDFTableBody(dataArr, totalDr, totalCr);
+  const handlePrintPDF = async (print=false) => {
+    setIsLoading(true);
+    try {
+      const { allData, data } = await fetchAllDataForExport();
 
-  const docDef = createDocDef(
-    {
-      pageOrientation: 'landscape',
-      content: [
+      const totalDr = allData.reduce((sum, t) => sum + (Number(t.drAmount) || 0), 0);
+      const totalCr = allData.reduce((sum, t) => sum + (Number(t.crAmount) || 0), 0);
+
+      const formatDrCr = (dr, cr) => {
+        const balance = parseFloat(dr || 0) - parseFloat(cr || 0);
+        if (balance > 0) return `${balance.toFixed(2)} Dr.`;
+        if (balance < 0) return `${Math.abs(balance).toFixed(2)} Cr.`;
+        return '0.00';
+      };
+
+      const fullFooterRows = [
         {
-          fontSize: 8,
-          table: {
-            widths: [70, 70, '*', '*', '*', 60, 60, 60],
-            body: [
-              [
-                {
-                  text: 'General Ledger Report Details',
-                  colSpan: 8,
-                  alignment: 'center',
-                  style: 'header'
-                },
-                {},
-                {},
-                {},
-                {},
-                {},
-                {},
-                {}
-              ],
-              // [
-              //   {
-              //     text: `Branch Code: ${dataArr[1]?.branchCode || ''}`,
-              //     alignment: 'left',
-              //     colSpan: 2
-              //   },
-              //   {},
-              //   {
-              //     text: `Branch Name: ${dataArr[1]?.branchName || ''}`,
-              //     alignment: 'center',
-              //     colSpan: 3
-              //   },
-              //   {},
-              //   {},
-              //   {
-              //     text: `Previous Amount: ${dataArr[0]?.previousAmount || ''}`,
-              //     alignment: 'right',
-              //     colSpan: 3,
-              //     color: '#fff'
-              //   },
-              //   {},
-              //   {}
-              // ],
-              [
-                {
-                  text: `Account No: ${
-                    queryParams?.[
-                      selectedAccountMapping.get(selectedAccountType)
-                        ?.accountNumberKey
-                    ] || ''
-                  }`,
-                  alignment: 'left',
-                  colSpan: 2
-                },
-                {},
-                {
-                  text: `Account Name: ${
-                    queryParams?.[
-                      selectedAccountMapping.get(selectedAccountType)
-                        ?.accountNameKey
-                    ] || ''
-                  }`,
-                  alignment: 'center',
-                  colSpan: 3
-                },
-                {},
-                {},
-                {
-                  text: `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`,
-                  alignment: 'right',
-                  colSpan: 3
-                },
-                {},
-                {}
-              ]
-            ]
-          },
-          layout: {
-            hLineColor: function (i, node) {
-              return i === 0 || i === node.table.body.length ? 'black' : 'gray';
-            },
-            vLineColor: function (i, node) {
-              return i === 0 || i === node.table.widths.length
-                ? 'black'
-                : 'gray';
-            }
-          }
-        },
-        { text: '.', color: '#fff' },
-        {
-          // layout: 'lightHorizontalLines', // optional
-          fontSize: 8,
-          table: {
-            headerRows: 1,
-            widths: [50, 50, 30, 65, 70, 60, 60, 70, 70, 40, 100],
-            body: tableBody
-          },
-          layout: {
-            hLineColor: 'gray',
-            vLineColor: 'gray'
-          }
+          referenceCode: 'Grand Total:',
+          drAmount: totalDr,
+          crAmount: totalCr,
+          runningBalance: '',
+          currentBal: formatDrCr(totalDr, totalCr),
+          alignment: 'right'
         }
-      ]
-    },
-    LEDGER_TXT
-  );
+      ];
+
+      const tableBody = generatePDFTableBody(allData, totalDr, totalCr, fullFooterRows);
+
+      const docDef = createDocDef(
+        {
+          pageOrientation: 'landscape',
+          content: [
+            {
+              fontSize: 8,
+              table: {
+                widths: [70, 70, '*', '*', '*', 60, 60, 60],
+                body: [
+                  [
+                    { text: 'General Ledger Report Details', colSpan: 8, alignment: 'center', style: 'header' },
+                    {}, {}, {}, {}, {}, {}, {}
+                  ],
+                  [
+                    {
+                      text: `Account No: ${
+                        queryParams?.[
+                          selectedAccountMapping.get(selectedAccountType)?.accountNumberKey
+                        ] || ''
+                      }`,
+                      alignment: 'left',
+                      colSpan: 2
+                    },
+                    {},
+                    {
+                      text: `Account Name: ${
+                        queryParams?.[
+                          selectedAccountMapping.get(selectedAccountType)?.accountNameKey
+                        ] || ''
+                      }`,
+                      alignment: 'center',
+                      colSpan: 3
+                    },
+                    {},
+                    {},
+                    {
+                      text: `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`,
+                      alignment: 'right',
+                      colSpan: 3
+                    },
+                    {},
+                    {}
+                  ]
+                ]
+              },
+              layout: {
+                hLineColor: (i, node) =>
+                  i === 0 || i === node.table.body.length ? 'black' : 'gray',
+                vLineColor: (i, node) =>
+                  i === 0 || i === node.table.widths.length ? 'black' : 'gray'
+              }
+            },
+            { text: '.', color: '#fff' },
+            {
+              fontSize: 8,
+              table: {
+                headerRows: 1,
+                widths: [50, 50, 30, 65, 70, 60, 60, 70, 70, 40, 100],
+                body: tableBody
+              },
+              layout: { hLineColor: 'gray', vLineColor: 'gray' }
+            }
+          ]
+        },
+        LEDGER_TXT
+      );
+
+      if(print) printPDFprint(docDef);
+      else printPDF(docDef , LEDGER_TXT) // open print dialog
+    } catch (err) {
+      toast.error(err?.message || 'Failed to print PDF');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const printPDFprint = (content) => {
     pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
@@ -675,7 +715,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
             <CommonTooltip text={'Print'}>
               <button
-                onClick={() => printPDFprint(docDef, LEDGER_TXT)}
+                onClick={() => handlePrintPDF(true)}
                 className={`btn btn-primary shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsPrinter className="fs-3" />
@@ -684,7 +724,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
             <CommonTooltip text={'PDF'}>
               <button
-                onClick={() => printPDF(docDef, LEDGER_TXT)}
+                onClick={() => handlePrintPDF()}
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsFiletypePdf className="fs-3" />
