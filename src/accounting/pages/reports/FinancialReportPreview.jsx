@@ -199,14 +199,14 @@ const FinancialReportPreview = ({ params = {} }) => {
       'Account Name': 'Net Profit / Loss :',
       [`Amount ${currentYearDateRange}`]:
         data?.data?.presentDifference >= 0
-          ? amountFormatter(data?.data?.presentDifference ?? 0)
-          : `(${amountFormatter(
+          ? `${amountFormatter(data?.data?.presentDifference ?? 0)} Dr.`
+          : `${amountFormatter(
               Math.abs(data?.data?.presentDifference ?? 0)
-            )})`,
+            )} Cr.`,
       [`Amount ${previousYearDateRange}`]:
         data?.data?.pastDifference >= 0
-          ? amountFormatter(data?.data?.pastDifference ?? 0)
-          : `(${amountFormatter(Math.abs(data?.data?.pastDifference) ?? 0)})`
+          ? `${amountFormatter(data?.data?.pastDifference ?? 0)} Dr.`
+          : `${amountFormatter(Math.abs(data?.data?.pastDifference) ?? 0)} Cr.`
     };
 
     exportToExcel(
@@ -328,7 +328,6 @@ const FinancialReportPreview = ({ params = {} }) => {
     tableBody.push([
       {
         text: `Net Profit / Loss :`,
-        // text: `${data?.data?.difference > 0 ? 'Net Profit :' : 'Net Loss :'}`,
         alignment: 'right',
         bold: true
       },
@@ -603,7 +602,7 @@ const FinancialReportPreview = ({ params = {} }) => {
                   : [
                       {
                         sl: '',
-                        accountNo: 'Net Profit / Loss :',
+                        accountName: 'Net Profit / Loss :',
                         parentAccountBalance:
                           data?.data?.presentDifference >= 0
                             ? `${amountFormatter(data?.data?.presentDifference ?? 0)} Dr.`
