@@ -21,7 +21,7 @@ import { gl_summary_report_path } from '../../utilities/pathName';
 import formatDate from '../../utils/formatDate';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import DataTable from '../../components/common/DataTable/DataTable';
-import { exportXL } from '../../utils/exportXL';
+import { exportStyledXL } from '../../utils/exportXL';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -46,9 +46,6 @@ const TrialBalanceReportPreview = ({ params }) => {
     allFilters?.trialBalanceReportPageFilter?.rowIdentity;
 
   console.log(locationState);
-
-  const titleText = 'Trial Balance Report';
-  const detailsTitleText = 'Trial Balance Detail Report';
 
   // const reportRef = useRef();
 
@@ -75,6 +72,10 @@ const TrialBalanceReportPreview = ({ params }) => {
   const gtCrAmount = data?.data?.gtCrAmount || null;
   // const gtClosingBalance = data?.data?.gtClosingBalance || null;
   // const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
+
+  const titleText = 'Trial Balance Report';
+  const detailsTitleText = 'Trial Balance Detail Report';
+  const subTitleDateRange = `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`;
 
   const handleExportExcel = () => {
     const detailsDecoration = [
@@ -168,43 +169,24 @@ const TrialBalanceReportPreview = ({ params }) => {
     ];
 
     if (reportType === 'details')
-      exportXL(
-        detailDataArr,
-        getFormattedFileName(detailsTitleText),
-        detailsDecoration,
-        accType !== 'c',
-        detailsGrantTotalRow,
+      exportStyledXL({
+        treeData: detailDataArr,
+        filename: getFormattedFileName(detailsTitleText),
+        decoration: detailsDecoration,
+        showSequence: accType !== 'c',
+        extraRow: detailsGrantTotalRow,
         setIsLoading
-      );
+      });
     else
-      exportXL(
-        dataArr,
-        getFormattedFileName(titleText),
-        decoration,
-        accType !== 'c',
-        grantTotalRow,
+      exportStyledXL({
+        treeData: dataArr,
+        filename: getFormattedFileName(titleText),
+        decoration: decoration,
+        showSequence: accType !== 'c',
+        extraRow: grantTotalRow,
         setIsLoading
-      );
+      });
   };
-
-  // const filteredBySubGlList = useMemo(
-  //   () =>
-  //     data?.data?.chartofAccountTree?.reduce((acc, curr) => {
-  //       if (curr.isParent === 'C') {
-  //         acc.push(curr);
-  //       }
-
-  //       if (curr.subTrees && curr.subTrees.length) {
-  //         const childArray = curr.subTrees.filter(
-  //           (child) => child.isParent === 'C'
-  //         );
-  //         acc.push(...childArray);
-  //       }
-
-  //       return acc;
-  //     }, []),
-  //   [data?.data?.chartofAccountTree]
-  // );
 
   const tableColumns = [
     {
@@ -275,60 +257,6 @@ const TrialBalanceReportPreview = ({ params }) => {
       border: [false, false, false, false]
     }
   ];
-
-  // const tableRows = dataArr?.map(
-  //   ({ accountName, accountNo, parentAccountBalance }) => ({
-  //     accountInfo: accountName ? `${accountName} (${accountNo})` : '',
-  //     drAmount:
-  //       parentAccountBalance > 0 ? amountFormatter(parentAccountBalance) : 0,
-  //     crAmount:
-  //       parentAccountBalance < 0
-  //         ? amountFormatter(Math.abs(parentAccountBalance))
-  //         : 0
-  //   })
-  // );
-
-  // const pdfTableDataRows = (items, level) => {
-  //   const dataRow = items?.map(
-  //     ({
-  //       accountName,
-  //       accountNo,
-  //       parentAccountBalance,
-  //       isParent,
-  //       subTrees
-  //     }) => [
-  //       {
-  //         text: accountName ? `${accountName} (${accountNo})` : '',
-  //         bold: isParent.toUpperCase() === 'P' ? true : false,
-  //         alignment: '',
-  //         fillColor: level === 0 ? '#e1e1e3' : ''
-  //       },
-  //       {
-  //         text:
-  //           parentAccountBalance > 0
-  //             ? amountFormatter(parentAccountBalance)
-  //             : 0,
-  //         bold: isParent.toUpperCase() === 'P' ? true : false,
-  //         alignment: 'right',
-  //         fillColor: level === 0 ? '#e1e1e3' : ''
-  //       },
-  //       {
-  //         text:
-  //           parentAccountBalance < 0
-  //             ? amountFormatter(Math.abs(parentAccountBalance))
-  //             : 0,
-  //         bold: isParent.toUpperCase() === 'P' ? true : false,
-  //         alignment: 'right',
-  //         fillColor: level === 0 ? '#e1e1e3' : ''
-  //       }
-  //     ]
-  //   );
-  //   return dataRow;
-  // };
-
-  // if (subTrees?.length > 0) {
-  //   pdfTableDataRows(subTrees, level + 1);
-  // }
 
   const pdfTableDataRows = (items = [], level) => {
     if (!Array.isArray(items)) {
@@ -520,7 +448,7 @@ const TrialBalanceReportPreview = ({ params }) => {
               ],
               [
                 {
-                  text: `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`,
+                  text: subTitleDateRange,
                   colSpan: 3,
                   alignment: 'center'
                 },
