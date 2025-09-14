@@ -188,7 +188,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       {
         key: 'monthName',
         label: 'Document Date',
-        width: 50,
+        width: 40,
         extra: {
           bold: true,
           fontSize: 10,
@@ -259,7 +259,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       topHeaders: topHeaders,
       treeData: dataArr || [],
       filename: getFormattedFileName(titleText) || '',
-      decoration: decoration,
+      decorationStyle: decoration,
       extraRow: grandTotalRow,
       setIsLoading
     });

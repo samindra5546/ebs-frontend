@@ -33,6 +33,8 @@ export const flattenTree = (
 
     // use decoration[].key as the actual object keys
     for (const col of decoration) {
+      if (showSequence && col.key === seqKey) continue;
+
       let value;
       if (typeof col?.render === 'function') value = col?.render(item);
       else value = item[col?.key];
@@ -169,7 +171,7 @@ const toARGB = (hex) => {
 export const exportStyledXL = async ({
   treeData = [],
   filename = 'Export',
-  decoration = [],
+  decorationStyle = [],
   showSequence = false,
   extraRow = [],
   topHeaders = [],
@@ -178,21 +180,26 @@ export const exportStyledXL = async ({
   setIsLoading && setIsLoading(true);
 
   try {
-    const flattened = flattenTree(treeData, decoration, showSequence);
-
     const seqKey = 'accountSequence';
-    const headerKeys = [];
-    const headerLabels = [];
+    let decoration = decorationStyle;
 
     if (showSequence) {
-      headerKeys.push(seqKey);
-      headerLabels.push('Account Sequence');
+      decoration = [
+        {
+          key: seqKey,
+          label: 'Account Sequence',
+          width: 40,
+          align: 'left',
+          bgColor: 'D9D9D9'
+        },
+        ...decorationStyle
+      ];
     }
 
-    for (const col of decoration) {
-      headerKeys.push(col.key);
-      headerLabels.push(col.label);
-    }
+    const headerKeys = decoration.map((col) => col.key);
+    const headerLabels = decoration.map((col) => col.label);
+
+    const flattened = flattenTree(treeData, decoration, showSequence);
 
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet('Sheet1', {
@@ -287,12 +294,12 @@ export const exportStyledXL = async ({
         type: 'pattern',
         pattern: 'solid',
         fgColor: {
-          argb: toARGB(colDef.headerBgColor || colDef.bgColor || '14A5AB')
+          argb: toARGB(colDef.headerBgColor || '14A5AB')
         }
       };
 
       cell.alignment = {
-        horizontal: colDef.headerAlign || colDef.align || 'center',
+        horizontal: colDef.headerAlign || 'center',
         vertical: colDef.vAlign || 'middle'
       };
 
@@ -320,6 +327,14 @@ export const exportStyledXL = async ({
           horizontal: colDef.align || (colDef.format ? 'right' : 'left'),
           vertical: colDef.vAlign || 'middle'
         };
+
+        if (colDef?.bgColor) {
+          cell.fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: toARGB(colDef.bgColor) }
+          };
+        }
 
         // default format: '#,##0.00'
         if (colDef?.format) cell.numFmt = colDef.format;

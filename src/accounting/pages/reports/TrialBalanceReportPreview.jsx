@@ -78,9 +78,38 @@ const TrialBalanceReportPreview = ({ params }) => {
   const subTitleDateRange = `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`;
 
   const handleExportExcel = () => {
+    const topHeaders = [
+      [
+        {
+          title: reportType === 'details' ? detailsTitleText : titleText,
+          colspan: reportType === 'details' ? 9 : 7,
+          align: 'center',
+          fontSize: 12,
+          bold: true
+        }
+      ],
+      [
+        {
+          title: subTitleDateRange,
+          colspan: reportType === 'details' ? 9 : 7,
+          align: 'center',
+          fontSize: 10
+        }
+      ],
+      []
+    ];
+
     const detailsDecoration = [
       { key: 'accountNo', label: 'Account No' },
-      { key: 'accountName', label: 'Account Name' },
+      {
+        key: 'accountName',
+        label: 'Account Name',
+        extra: {
+          bold: true,
+          fontSize: 10,
+          align: 'right'
+        }
+      },
       {
         key: 'openingBalance',
         label: 'Opening Balance',
@@ -89,7 +118,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       },
       {
         key: 'openingType',
-        label: '.',
+        label: ' ',
         render: (row) => {
           const { transactionType } = formatTransaction(
             row?.accTypeId,
@@ -118,7 +147,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       },
       {
         key: 'closingType',
-        label: '.',
+        label: ' ',
         render: (row) => {
           const { transactionType } = formatTransaction(
             row?.accTypeId,
@@ -131,19 +160,23 @@ const TrialBalanceReportPreview = ({ params }) => {
 
     const detailsGrantTotalRow = [
       {
-        // accountSequence: '', // only if showSequence === true
-        accountNo: '',
-        accountName: 'Grand Total:',
-        openingBalance: '',
+        accountName: 'Grand Total: ',
         totalDrAmount: Math.abs(gtDrAmount || 0),
-        totalCrAmount: Math.abs(gtCrAmount || 0),
-        closingBalance: ''
+        totalCrAmount: Math.abs(gtCrAmount || 0)
       }
     ];
 
     const decoration = [
       { key: 'accountNo', label: 'Account No' },
-      { key: 'accountName', label: 'Account Name' },
+      {
+        key: 'accountName',
+        label: 'Account Name',
+        extra: {
+          bold: true,
+          fontSize: 10,
+          align: 'right'
+        }
+      },
       {
         key: 'drBalance',
         label: accType === 'c' ? 'Total Dr.' : 'Dr. Amount',
@@ -160,9 +193,7 @@ const TrialBalanceReportPreview = ({ params }) => {
 
     const grantTotalRow = [
       {
-        // accountSequence: '', // only if showSequence === true
-        accountNo: '',
-        accountName: 'Grand Total:',
+        accountName: 'Grand Total: ',
         drBalance: Math.abs(totalDr || 0),
         crBalance: Math.abs(totalCr || 0)
       }
@@ -170,18 +201,20 @@ const TrialBalanceReportPreview = ({ params }) => {
 
     if (reportType === 'details')
       exportStyledXL({
+        topHeaders: topHeaders,
         treeData: detailDataArr,
         filename: getFormattedFileName(detailsTitleText),
-        decoration: detailsDecoration,
+        decorationStyle: detailsDecoration,
         showSequence: accType !== 'c',
         extraRow: detailsGrantTotalRow,
         setIsLoading
       });
     else
       exportStyledXL({
+        topHeaders: topHeaders,
         treeData: dataArr,
         filename: getFormattedFileName(titleText),
-        decoration: decoration,
+        decorationStyle: decoration,
         showSequence: accType !== 'c',
         extraRow: grantTotalRow,
         setIsLoading
@@ -264,17 +297,10 @@ const TrialBalanceReportPreview = ({ params }) => {
       return [];
     }
     const dataRow = items?.map(
-      ({
-        accountName,
-        accountNo,
-        drBalance,
-        crBalance,
-        isParent,
-        subTrees
-      }) => {
+      ({ accountName, drBalance, crBalance, isParent, subTrees }) => {
         const currentRow = [
           {
-            text: accountName ? `${accountName} (${accountNo})` : '',
+            text: accountName ? `${accountName}` : '',
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: '',
             fillColor: level === 0 ? '#e1e1e3' : '',
@@ -316,7 +342,6 @@ const TrialBalanceReportPreview = ({ params }) => {
     const dataRow = items?.map(
       ({
         accountName,
-        accountNo,
         totalDrAmount,
         totalCrAmount,
         closingBalance,
@@ -327,7 +352,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       }) => {
         const currentRow = [
           {
-            text: accountName ? `${accountName} (${accountNo})` : '',
+            text: accountName ? `${accountName}` : '',
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: '',
             fillColor: level === 0 ? '#e1e1e3' : '',
@@ -383,7 +408,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     tableColumns,
     ...pdfTableDataRows(dataArr, 0),
     [
-      { text: `Grand Total`, alignment: 'right', bold: true },
+      { text: `Grand Total: `, alignment: 'right', bold: true },
       {
         text: `${amountFormatter(Math.abs(totalDr)) || ''}`,
         alignment: 'right',
@@ -401,7 +426,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     detailTableColumns,
     ...pdfTableDetailDataRows(detailDataArr, 0),
     [
-      { text: `Grand Total`, alignment: 'right', bold: true },
+      { text: `Grand Total: `, alignment: 'right', bold: true },
       {
         text: ``,
         // text: `${amountFormatter(Math.abs(gtOpeningBalance)) || ''}`,
