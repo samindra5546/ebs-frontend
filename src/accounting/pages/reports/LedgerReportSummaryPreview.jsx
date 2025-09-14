@@ -78,7 +78,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     const dr = parseFloat(entry?.totalDrAmount);
     const cr = parseFloat(entry?.totalCrAmount);
 
-    return dr + cr;
+    return dr - cr;
   };
 
   const columns = [
@@ -210,7 +210,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       {
         key: 'currentBal',
         label: 'Current Balance',
-        render: (row) => getCurrentBalance(row),
+        render: (row) => Math.abs(getCurrentBalance(row) || 0),
         format: '#,##0.00'
       },
       {
