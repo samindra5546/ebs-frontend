@@ -515,17 +515,17 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
   const generatePDFTableBody = (dataArr, footerRows) => {
     // Table header
     const tableColumns = [
-      { text: 'Document Date', bold: true, alignment: 'center', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Document No', bold: true, alignment: 'center', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Particular', bold: true, alignment: 'left', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Document Type', bold: true, alignment: 'center', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Reference Number', bold: true, alignment: 'center', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Dr Amount', bold: true, alignment: 'right', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Cr Amount', bold: true, alignment: 'right', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Current Balance', bold: true, alignment: 'right', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Cumulative Balance', bold: true, alignment: 'right', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Curr', bold: true, alignment: 'center', fillColor: '#9568ff', color: '#fff' },
-      { text: 'Narration', bold: true, alignment: 'left', fillColor: '#9568ff', color: '#fff' }
+      { text: 'Document Date', bold: true, alignment: 'center', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Document No', bold: true, alignment: 'center', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Particular', bold: true, alignment: 'left', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Document Type', bold: true, alignment: 'center', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Reference Number', bold: true, alignment: 'center', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Dr Amount', bold: true, alignment: 'right', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Cr Amount', bold: true, alignment: 'right', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Current Balance', bold: true, alignment: 'right', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Cumulative Balance', bold: true, alignment: 'right', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Curr', bold: true, alignment: 'center', fillColor: '#14A5AB', color: '#fff' },
+      { text: 'Narration', bold: true, alignment: 'center', fillColor: '#14A5AB', color: '#fff' }
     ];
   
     // Data rows
