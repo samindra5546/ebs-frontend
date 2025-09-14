@@ -576,7 +576,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     return [tableColumns, ...tableRows, subtotalRow, grandTotalRow];
   };
 
-  const handlePrintPDF = async () => {
+  const handlePrintPDF = async (print=false) => {
     setIsLoading(true);
     try {
       const { allData, data } = await fetchAllDataForExport();
@@ -671,112 +671,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         LEDGER_TXT
       );
 
-      printPDFprint(docDef); // open print dialog
+      if(print) printPDFprint(docDef);
+      else printPDF(docDef , LEDGER_TXT) // open print dialog
     } catch (err) {
       toast.error(err?.message || 'Failed to print PDF');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleDownloadPDF = async () => {
-    setIsLoading(true);
-    try {
-      const { allData, data } = await fetchAllDataForExport();
-
-      const totalDr = allData.reduce((sum, t) => sum + (Number(t.drAmount) || 0), 0);
-      const totalCr = allData.reduce((sum, t) => sum + (Number(t.crAmount) || 0), 0);
-
-      const formatDrCr = (dr, cr) => {
-        const balance = parseFloat(dr || 0) - parseFloat(cr || 0);
-        if (balance > 0) return `${balance.toFixed(2)} Dr.`;
-        if (balance < 0) return `${Math.abs(balance).toFixed(2)} Cr.`;
-        return '0.00';
-      };
-
-      const fullFooterRows = [
-        {
-          referenceCode: 'Grand Total:',
-          drAmount: totalDr,
-          crAmount: totalCr,
-          runningBalance: '',
-          currentBal: formatDrCr(totalDr, totalCr),
-          alignment: 'right'
-        }
-      ];
-
-      const tableBody = generatePDFTableBody(allData, totalDr, totalCr, fullFooterRows);
-
-      const docDef = createDocDef(
-        {
-          pageOrientation: 'landscape',
-          content: [
-            {
-              fontSize: 8,
-              table: {
-                widths: [70, 70, '*', '*', '*', 60, 60, 60],
-                body: [
-                  [
-                    { text: 'General Ledger Report Details', colSpan: 8, alignment: 'center', style: 'header' },
-                    {}, {}, {}, {}, {}, {}, {}
-                  ],
-                  [
-                    {
-                      text: `Account No: ${
-                        queryParams?.[
-                          selectedAccountMapping.get(selectedAccountType)?.accountNumberKey
-                        ] || ''
-                      }`,
-                      alignment: 'left',
-                      colSpan: 2
-                    },
-                    {},
-                    {
-                      text: `Account Name: ${
-                        queryParams?.[
-                          selectedAccountMapping.get(selectedAccountType)?.accountNameKey
-                        ] || ''
-                      }`,
-                      alignment: 'center',
-                      colSpan: 3
-                    },
-                    {},
-                    {},
-                    {
-                      text: `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`,
-                      alignment: 'right',
-                      colSpan: 3
-                    },
-                    {},
-                    {}
-                  ]
-                ]
-              },
-              layout: {
-                hLineColor: (i, node) =>
-                  i === 0 || i === node.table.body.length ? 'black' : 'gray',
-                vLineColor: (i, node) =>
-                  i === 0 || i === node.table.widths.length ? 'black' : 'gray'
-              }
-            },
-            { text: '.', color: '#fff' },
-            {
-              fontSize: 8,
-              table: {
-                headerRows: 1,
-                widths: [50, 50, 30, 65, 70, 60, 60, 70, 70, 40, 100],
-                body: tableBody
-              },
-              layout: { hLineColor: 'gray', vLineColor: 'gray' }
-            }
-          ]
-        },
-        LEDGER_TXT
-      );
-
-      printPDF(docDef, LEDGER_TXT); // download PDF
-    } catch (err) {
-      toast.error(err?.message || 'Failed to generate PDF');
     } finally {
       setIsLoading(false);
     }
@@ -817,7 +715,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
             <CommonTooltip text={'Print'}>
               <button
-                onClick={() => handlePrintPDF()}
+                onClick={() => handlePrintPDF(true)}
                 className={`btn btn-primary shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsPrinter className="fs-3" />
@@ -826,7 +724,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
             <CommonTooltip text={'PDF'}>
               <button
-                onClick={() => handleDownloadPDF()}
+                onClick={() => handlePrintPDF()}
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsFiletypePdf className="fs-3" />
