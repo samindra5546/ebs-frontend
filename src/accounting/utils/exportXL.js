@@ -29,6 +29,8 @@ export const flattenTree = (
       row[seqKey] = parentSeq
         ? `${parentSeq} > ${item.accountNo}`
         : item.accountNo;
+      row['isParent'] = item?.isParent;
+      row['level'] = row[seqKey].split('>').length - 1;
     }
 
     // use decoration[].key as the actual object keys
@@ -321,18 +323,55 @@ export const exportStyledXL = async ({
 
       newRow.eachCell((cell, colNumber) => {
         const colDef = decoration[colNumber - 1] || {};
-        cell.font = { name: 'Poppins', size: colDef.fontSize || 9 };
 
-        cell.alignment = {
-          horizontal: colDef.align || (colDef.format ? 'right' : 'left'),
-          vertical: colDef.vAlign || 'middle'
+        const fontSize =
+          typeof colDef.fontSize === 'function'
+            ? colDef.fontSize(rowObj)
+            : colDef.fontSize || 9;
+
+        const isBold =
+          typeof colDef.bold === 'function'
+            ? colDef.bold(rowObj)
+            : colDef.bold || false;
+
+        const horizontal =
+          typeof colDef.align === 'function'
+            ? colDef.align(rowObj)
+            : colDef.align || (colDef.format ? 'right' : 'left');
+
+        const vertical =
+          typeof colDef.vAlign === 'function'
+            ? colDef.vAlign(rowObj)
+            : colDef.vAlign || 'middle';
+
+        const bgColor =
+          typeof colDef.bgColor === 'function'
+            ? colDef.bgColor(rowObj)
+            : colDef.bgColor || null;
+
+        cell.font = {
+          name: 'Poppins',
+          size: fontSize,
+          bold: isBold
         };
 
-        if (colDef?.bgColor) {
+        cell.alignment = {
+          horizontal,
+          vertical
+        };
+
+        if (bgColor) {
           cell.fill = {
             type: 'pattern',
             pattern: 'solid',
-            fgColor: { argb: toARGB(colDef.bgColor) }
+            fgColor: { argb: toARGB(bgColor) }
+          };
+
+          cell.border = {
+            top: { style: 'thin', color: { argb: 'FF000000' } },
+            left: { style: 'thin', color: { argb: 'FF000000' } },
+            bottom: { style: 'thin', color: { argb: 'FF000000' } },
+            right: { style: 'thin', color: { argb: 'FF000000' } }
           };
         }
 

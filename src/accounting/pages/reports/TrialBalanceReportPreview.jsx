@@ -100,10 +100,19 @@ const TrialBalanceReportPreview = ({ params }) => {
     ];
 
     const detailsDecoration = [
-      { key: 'accountNo', label: 'Account No' },
+      {
+        key: 'accountNo',
+        label: 'Account No',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
+      },
       {
         key: 'accountName',
         label: 'Account Name',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
         extra: {
           bold: true,
           fontSize: 10,
@@ -114,7 +123,10 @@ const TrialBalanceReportPreview = ({ params }) => {
         key: 'openingBalance',
         label: 'Opening Balance',
         render: (row) => Math.abs(row?.openingBalance || 0),
-        format: '#,##0.00'
+        format: '#,##0.00',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
       },
       {
         key: 'openingType',
@@ -125,25 +137,37 @@ const TrialBalanceReportPreview = ({ params }) => {
             row?.openingBalance || 0
           );
           return transactionType;
-        }
+        },
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
       },
       {
         key: 'totalDrAmount',
         label: accType === 'c' ? 'Total Dr.' : 'Dr. Amount',
         render: (row) => Math.abs(row?.totalDrAmount || 0),
-        format: '#,##0.00'
+        format: '#,##0.00',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
       },
       {
         key: 'totalCrAmount',
         label: accType === 'c' ? 'Total Cr.' : 'Cr. Amount',
         render: (row) => Math.abs(row?.totalCrAmount || 0),
-        format: '#,##0.00'
+        format: '#,##0.00',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
       },
       {
         key: 'closingBalance',
         label: 'Closing Balance',
         render: (row) => Math.abs(row?.closingBalance || 0),
-        format: '#,##0.00'
+        format: '#,##0.00',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
       },
       {
         key: 'closingType',
@@ -154,7 +178,10 @@ const TrialBalanceReportPreview = ({ params }) => {
             row?.closingBalance || 0
           );
           return transactionType;
-        }
+        },
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
       }
     ];
 
@@ -167,10 +194,19 @@ const TrialBalanceReportPreview = ({ params }) => {
     ];
 
     const decoration = [
-      { key: 'accountNo', label: 'Account No' },
+      {
+        key: 'accountNo',
+        label: 'Account No',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
+      },
       {
         key: 'accountName',
         label: 'Account Name',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
         extra: {
           bold: true,
           fontSize: 10,
@@ -181,13 +217,19 @@ const TrialBalanceReportPreview = ({ params }) => {
         key: 'drBalance',
         label: accType === 'c' ? 'Total Dr.' : 'Dr. Amount',
         render: (row) => Math.abs(row?.drBalance || 0),
-        format: '#,##0.00'
+        format: '#,##0.00',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
       },
       {
         key: 'crBalance',
         label: accType === 'c' ? 'Total Cr.' : 'Cr. Amount',
         render: (row) => Math.abs(row?.crBalance || 0),
-        format: '#,##0.00'
+        format: '#,##0.00',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
       }
     ];
 
