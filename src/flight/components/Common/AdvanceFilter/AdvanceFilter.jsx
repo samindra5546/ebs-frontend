@@ -45,14 +45,18 @@ const AdvanceFilter = ({
   ]);
 
   const filter_schema = yup.object().shape({
+    SupplierPNR: yup.string().trim().notRequired(),
+    AirlinePNR: yup.string().trim().notRequired(),
+    TicketNumber: yup.string().trim().notRequired(),
+    BookingCode: yup.string().trim().notRequired(),
+    ReservationFilterTypeId: yup.string().trim().notRequired(),
     BookingStartDate: yup.string().trim().notRequired(),
     BookingEndDate: yup.string().trim().notRequired(),
-    AirlinePNR: yup.string().trim().notRequired(),
-    SupplierPNR: yup.string().trim().notRequired(),
     SupplierId: yup.string().trim().notRequired(),
     FlightTypeId: yup.string().trim().notRequired(),
     PlatformTypeId: yup.string().trim().notRequired(),
     BookingStatus: yup.string().trim().notRequired(),
+    AddOnFilter: yup.string().trim().notRequired(),
     FareTypeId: yup.string().trim().notRequired()
   });
 
@@ -68,7 +72,6 @@ const AdvanceFilter = ({
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
-
     setAdvanceSearchQuery(searchQuery);
     setPage(1);
     mutate();
