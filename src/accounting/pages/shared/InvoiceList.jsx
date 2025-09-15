@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Button, Form, Tab, Tabs } from 'react-bootstrap';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { MdDelete, MdLocalPostOffice, MdModeEditOutline } from 'react-icons/md';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
 import Modal from 'react-bootstrap/Modal';
@@ -150,19 +150,19 @@ export default function InvoiceList() {
     setIsAllChecked(isChecked);
 
     if (isChecked) {
-      setPostDate(
+      setPostData(
         data?.data?.data?.map((item) => ({
           transNo: item?.documentNumber?.trim()
         }))
       );
     } else {
-      setPostDate([]);
+      setPostData([]);
     }
   };
 
   const uncheckCheckbox = () => {
     setIsAllChecked(false);
-    setPostDate([]);
+    setPostData([]);
   };
 
   const [page, setPage] = useState(1);
@@ -234,13 +234,13 @@ export default function InvoiceList() {
                     (post) => post?.transNo === row?.original?.documentNumber
                   )
                 ) {
-                  setPostDate((postData) => [
+                  setPostData((postData) => [
                     ...postData,
                     { transNo: row?.original?.documentNumber?.trim() }
                   ]);
                 }
               } else {
-                setPostDate((postData) => {
+                setPostData((postData) => {
                   const newPostData = [...postData];
                   return newPostData?.filter(
                     (post) =>
@@ -270,7 +270,7 @@ export default function InvoiceList() {
   const [isDownloadable, setIsDownloadable] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
-  const [postData, setPostDate] = useState([]);
+  const [postData, setPostData] = useState([]);
   const [voucherDetails, setVoucherDetails] = useState([]);
   const [cModuleWiseTransactionDetails, setCModuleWiseTransactionDetails] =
     useState([]);
@@ -543,7 +543,7 @@ export default function InvoiceList() {
     API.PostTransaction,
     (msg) => {
       notifySuccess(msg);
-      // setPostDate([]);
+      // setPostData([]);
       uncheckCheckbox();
       refetch();
     },
@@ -555,7 +555,7 @@ export default function InvoiceList() {
     API.BulkDelete,
     (msg) => {
       notifySuccess(msg);
-      // setPostDate([]);
+      // setPostData([]);
       uncheckCheckbox();
       refetch();
     },
@@ -656,7 +656,7 @@ export default function InvoiceList() {
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               handleExport={handleExport}
-              enableExport={isDownloadable}
+              enableExport={isDownloadable && !searchLayout}
               excelIsLoading={excelLoading}
               handleAdd={handleAddBtn}
               disabledFilter={!hasViewPermission}
@@ -664,7 +664,7 @@ export default function InvoiceList() {
             />
 
             {searchLayout && hasViewPermission && (
-              <div className="card-body">
+              <div className="px-4 pt-3">
                 <InvoiceListFilters
                   currentTab={key}
                   getSearchValues={getSearchValues}
@@ -672,26 +672,45 @@ export default function InvoiceList() {
               </div>
             )}
 
-            <div className="card-body">
+            <div className="p-3">
               {hasViewPermission ? (
                 <div>
-                  <div className="position-relative d-flex justify-content-between mb-3">
+                  <div
+                    className="d-flex justify-content-end"
+                    style={{
+                      // border: '1px solid red',
+                      gap: '5rem',
+                      marginBottom: '-12px'
+                    }}>
                     {key === unPostedTab && hasBulkDeletePermission && (
                       <Button
                         disabled={!isUserAllowedToDelete()}
+                        size="lg"
                         variant="danger"
-                        className={'ms-2'}
+                        className="d-flex align-items-center justify-content-center gap-1"
                         onClick={handleBulkDeleteTransaction}>
-                        Delete
+                        <strong>Delete</strong>
+                        <MdDelete color="white" />
+                        <strong style={{ fontSize: '0.825rem' }}>
+                          {postData?.length > 0 ? `[${postData?.length}]` : ''}
+                        </strong>
                       </Button>
                     )}
 
                     {key === unPostedTab && hasBulkPostingPermission && (
                       <Button
                         disabled={invoicePostLoading}
+                        size="lg"
                         variant="success"
+                        className={
+                          'd-flex align-items-center justify-content-center gap-1'
+                        }
                         onClick={_handlePostTransaction}>
-                        Post
+                        <strong>Post</strong>
+                        <MdLocalPostOffice color="white" />
+                        <strong style={{ fontSize: '0.825rem' }}>
+                          {postData?.length > 0 ? `[${postData?.length}]` : ''}
+                        </strong>
                       </Button>
                     )}
                   </div>
