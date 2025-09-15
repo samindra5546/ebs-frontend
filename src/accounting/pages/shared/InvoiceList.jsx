@@ -268,7 +268,7 @@ export default function InvoiceList() {
   const [key, setKey] = useState(unPostedTab);
 
   const [isDownloadable, setIsDownloadable] = useState(false);
-  const [searchValues, setSearchValues] = useState({});
+  const [searchValues, setSearchValues] = useState('');
   const [searchLayout, setSearchLayout] = useState(false);
   const [postData, setPostData] = useState([]);
   const [voucherDetails, setVoucherDetails] = useState([]);
@@ -352,12 +352,22 @@ export default function InvoiceList() {
   }, [voucherIdList]);
 
   useEffect(() => {
-    if (key === postedTab) {
-      const initialReqURL = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
-      setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
+    if (searchValues) {
+      if (key === postedTab) {
+        const initialReqURL = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
+        setSearchURL(`${initialReqURL}&${searchValues}`);
+      } else {
+        const initialReqURL = `${baseURL}`;
+        setSearchURL(`${initialReqURL}?${searchValues}`);
+      }
     } else {
-      const initialReqURL = `${baseURL}`;
-      setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
+      if (key === postedTab) {
+        const initialReqURL = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
+        setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
+      } else {
+        const initialReqURL = `${baseURL}`;
+        setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
+      }
     }
   }, [key]);
 
@@ -490,7 +500,9 @@ export default function InvoiceList() {
   const handleDelete = (item) => {
     let id = item?.id;
     if (id) {
-      deleteConfirmation().then((result) => {
+      deleteConfirmation({
+        text: 'You want to permanently delete this voucher? This action cannot be undone'
+      }).then((result) => {
         if (result.isConfirmed) {
           handleBulkDelete([id]);
         }
@@ -575,7 +587,10 @@ export default function InvoiceList() {
       .map((item) => item.id);
     // console.log(formData);
 
-    const confirmation = await checkForConfirmation();
+    const confirmation = await checkForConfirmation({
+      msg: 'You want to permanently delete these vouchers? This action cannot be undone',
+      isWarning: true
+    });
     if (confirmation) handleBulkDelete(formData);
     else return;
 
@@ -725,6 +740,7 @@ export default function InvoiceList() {
                       setIsPosted(k !== unPostedTab);
                       setVoucherInfo({});
                       setVoucherDetails([]);
+                      setPostData([]);
                       setPage(1);
                       setSize(20);
                     }}>
