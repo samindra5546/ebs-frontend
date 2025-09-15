@@ -25,7 +25,6 @@ import CommonModal from '../../components/common/CommonModal';
 import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 
-import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
@@ -54,6 +53,8 @@ import 'react-toastify/dist/ReactToastify.css';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import InvoiceListFilters from '../../components/reports/TransactionFilter/InvoiceListFilters';
 import DataTable from '../../components/common/DataTable/DataTable';
+import { getFormattedFileName } from '../../utils/commonFunc';
+import { exportStyledXL } from '../../utils/exportXL';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -67,6 +68,9 @@ const {
 } = BREADCRUMB_TEXT;
 const JOURNAL = 'Journal';
 const INVOICE_LIST = 'Invoice List';
+
+const postedTitle = `Voucher Posted ${INVOICE_LIST}`;
+const unPostedTitle = `Voucher Un-Posted ${INVOICE_LIST}`;
 
 const postingKeyConfig = {
   [supplier_invoice_list__path]: {
@@ -268,6 +272,7 @@ export default function InvoiceList() {
   const [key, setKey] = useState(unPostedTab);
 
   const [isDownloadable, setIsDownloadable] = useState(false);
+  const [excelLoading, setExcelLoading] = useState(false);
   const [searchValues, setSearchValues] = useState('');
   const [searchLayout, setSearchLayout] = useState(false);
   const [postData, setPostData] = useState([]);
@@ -371,27 +376,52 @@ export default function InvoiceList() {
     }
   }, [key]);
 
-  const allTransaction = API.AllTransactionExport;
-
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-
-  const fileName = () => {
-    const baseFileNameArray =
-      postingKeyConfig[pathname]?.excelFileName?.split(' ');
-
-    baseFileNameArray?.splice(
-      1,
-      0,
-      key === unPostedTab ? 'Unposted' : 'Posted'
-    );
-
-    const finalName = baseFileNameArray?.join(' ');
-    return finalName;
-  };
-
   const handleExport = () => {
-    const apiData = data?.data?.data || [];
-    console.log(apiData);
+    const dataArr = data?.data?.data || [];
+
+    const topHeaders = [
+      [
+        {
+          title: key === postedTab ? postedTitle : unPostedTitle,
+          colspan: 7,
+          align: 'center',
+          fontSize: 12,
+          bold: true
+        }
+      ],
+      []
+    ];
+
+    const decoration = [
+      { key: 'documentNumber', label: 'Document Number', width: 15 },
+      {
+        key: 'transDate',
+        label: 'Document Date',
+        render: (row) => formatDateWithMonth(row?.transDate),
+        width: 15
+      },
+      { key: 'referenceCode', label: 'Reference No', width: 15 },
+      { key: 'accName', label: 'Particular', width: 35 },
+      {
+        key: 'total',
+        label: 'Amount',
+        render: (row) => Math.abs(row?.total || 0),
+        format: '#,##0.00',
+        width: 30
+      },
+      { label: 'Entry User', key: 'entryBy', width: 30 },
+      { label: 'Data Source', key: 'dataSourceName', width: 10 }
+    ];
+
+    exportStyledXL({
+      topHeaders: topHeaders,
+      treeData: dataArr || [],
+      filename:
+        getFormattedFileName(key === postedTab ? postedTitle : unPostedTitle) ||
+        '',
+      decorationStyle: decoration,
+      setIsLoading: setExcelLoading
+    });
   };
 
   function handleAddBtn() {
