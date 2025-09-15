@@ -69,6 +69,7 @@ const CouponTable = ({
     },
     {
       field: 'couponPaymentMethods',
+      headerName: 'Payment Method',
       renderCell: ({ value }) =>
         value?.map((m_type, idx) => (
           <span className="badge badge-pill badge-primary m-1" key={idx + 1}>
