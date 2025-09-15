@@ -137,7 +137,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
     return [
       {
-        referenceCode: 'Page SubTotal:',
+        referenceCode: 'Page Sub Total:',
         drAmount: amountFormatter(pageTotal?.drAmount) || '0.00',
         crAmount: amountFormatter(pageTotal?.crAmount) || '0.00',
         runningBalance: '',
@@ -441,7 +441,6 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     setIsLoading(true);
     try {
       const { allData } = await fetchAllDataForExport();
-
       const transformProperties = (obj) => {
         const dr = Number(obj.drAmount) || 0;
         const cr = Number(obj.crAmount) || 0;
@@ -560,7 +559,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
             align: 'center',
             fontSize: 10
           }
-        ]
+        ],
+        []
       ];
 
       await exportStyledXL({
