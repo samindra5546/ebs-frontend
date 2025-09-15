@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Button, Form, Tab, Tabs } from 'react-bootstrap';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { MdDelete, MdLocalPostOffice, MdModeEditOutline } from 'react-icons/md';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
 import Modal from 'react-bootstrap/Modal';
@@ -25,7 +25,6 @@ import CommonModal from '../../components/common/CommonModal';
 import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 
-import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
@@ -54,6 +53,8 @@ import 'react-toastify/dist/ReactToastify.css';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import InvoiceListFilters from '../../components/reports/TransactionFilter/InvoiceListFilters';
 import DataTable from '../../components/common/DataTable/DataTable';
+import { getFormattedFileName } from '../../utils/commonFunc';
+import { exportStyledXL } from '../../utils/exportXL';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -67,6 +68,9 @@ const {
 } = BREADCRUMB_TEXT;
 const JOURNAL = 'Journal';
 const INVOICE_LIST = 'Invoice List';
+
+const postedTitle = `Voucher Posted ${INVOICE_LIST}`;
+const unPostedTitle = `Voucher Un-Posted ${INVOICE_LIST}`;
 
 const postingKeyConfig = {
   [supplier_invoice_list__path]: {
@@ -150,19 +154,19 @@ export default function InvoiceList() {
     setIsAllChecked(isChecked);
 
     if (isChecked) {
-      setPostDate(
+      setPostData(
         data?.data?.data?.map((item) => ({
           transNo: item?.documentNumber?.trim()
         }))
       );
     } else {
-      setPostDate([]);
+      setPostData([]);
     }
   };
 
   const uncheckCheckbox = () => {
     setIsAllChecked(false);
-    setPostDate([]);
+    setPostData([]);
   };
 
   const [page, setPage] = useState(1);
@@ -234,13 +238,13 @@ export default function InvoiceList() {
                     (post) => post?.transNo === row?.original?.documentNumber
                   )
                 ) {
-                  setPostDate((postData) => [
+                  setPostData((postData) => [
                     ...postData,
                     { transNo: row?.original?.documentNumber?.trim() }
                   ]);
                 }
               } else {
-                setPostDate((postData) => {
+                setPostData((postData) => {
                   const newPostData = [...postData];
                   return newPostData?.filter(
                     (post) =>
@@ -268,9 +272,10 @@ export default function InvoiceList() {
   const [key, setKey] = useState(unPostedTab);
 
   const [isDownloadable, setIsDownloadable] = useState(false);
-  const [searchValues, setSearchValues] = useState({});
+  const [excelLoading, setExcelLoading] = useState(false);
+  const [searchValues, setSearchValues] = useState('');
   const [searchLayout, setSearchLayout] = useState(false);
-  const [postData, setPostDate] = useState([]);
+  const [postData, setPostData] = useState([]);
   const [voucherDetails, setVoucherDetails] = useState([]);
   const [cModuleWiseTransactionDetails, setCModuleWiseTransactionDetails] =
     useState([]);
@@ -352,74 +357,71 @@ export default function InvoiceList() {
   }, [voucherIdList]);
 
   useEffect(() => {
-    if (key === postedTab) {
-      const initialReqURL = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
-      setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
+    if (searchValues) {
+      if (key === postedTab) {
+        const initialReqURL = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
+        setSearchURL(`${initialReqURL}&${searchValues}`);
+      } else {
+        const initialReqURL = `${baseURL}`;
+        setSearchURL(`${initialReqURL}?${searchValues}`);
+      }
     } else {
-      const initialReqURL = `${baseURL}`;
-      setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
+      if (key === postedTab) {
+        const initialReqURL = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
+        setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
+      } else {
+        const initialReqURL = `${baseURL}`;
+        setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
+      }
     }
   }, [key]);
 
-  const allTransaction = API.AllTransactionExport;
-
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-
-  const fileName = () => {
-    const baseFileNameArray =
-      postingKeyConfig[pathname]?.excelFileName?.split(' ');
-
-    baseFileNameArray?.splice(
-      1,
-      0,
-      key === unPostedTab ? 'Unposted' : 'Posted'
-    );
-
-    const finalName = baseFileNameArray?.join(' ');
-    return finalName;
-  };
-
   const handleExport = () => {
-    const queryString = searchURL.split('?')[1] || '';
-    const urlParams = new URLSearchParams(queryString);
+    const dataArr = data?.data?.data || [];
 
-    let formData = {
-      pageNumber: page,
-      pageSize: size,
-      isPosted: isPosted,
-      isProcessCompletedYear: null,
-      voucherCategoryIds: [],
-      transactionNo: null,
-      moduleWiseTransactionId: null,
-      userId: null,
-      fromDate: null,
-      toDate: null,
-      dataSource: null,
-      referenceCode: null
-    };
+    const topHeaders = [
+      [
+        {
+          title: key === postedTab ? postedTitle : unPostedTitle,
+          colspan: 7,
+          align: 'center',
+          fontSize: 12,
+          bold: true
+        }
+      ],
+      []
+    ];
 
-    urlParams.forEach((value, key) => {
-      if (key === 'voucherCategoryIds') {
-        formData.voucherCategoryIds.push(Number(value));
-      } else if (
-        key === 'userId' ||
-        key === 'moduleWiseTransactionId' ||
-        key === 'financialyearId' ||
-        key === 'dataSource'
-      ) {
-        formData[key] = Number(value);
-      } else if (key.toLowerCase() === 'fromdate') {
-        formData.fromDate = value;
-      } else if (key.toLowerCase() === 'todate') {
-        formData.toDate = value;
-      } else {
-        formData[key] = value;
-      }
+    const decoration = [
+      { key: 'documentNumber', label: 'Document Number', width: 15 },
+      {
+        key: 'transDate',
+        label: 'Document Date',
+        render: (row) => formatDateWithMonth(row?.transDate),
+        width: 15
+      },
+      { key: 'referenceCode', label: 'Reference No', width: 15 },
+      { key: 'accName', label: 'Particular', width: 35 },
+      {
+        key: 'total',
+        label: 'Amount',
+        render: (row) => Math.abs(row?.total || 0),
+        format: '#,##0.00',
+        width: 30
+      },
+      { label: 'Entry User', key: 'entryBy', width: 30 },
+      { label: 'Data Source', key: 'dataSourceName', width: 10 }
+    ];
+
+    exportStyledXL({
+      topHeaders: topHeaders,
+      treeData: dataArr || [],
+      filename:
+        getFormattedFileName(key === postedTab ? postedTitle : unPostedTitle) ||
+        '',
+      decorationStyle: decoration,
+      setIsLoading: setExcelLoading
     });
-
-    // console.log(formData);
-    downloadExcel(allTransaction, formData, fileName());
-    return;
   };
 
   function handleAddBtn() {
@@ -490,7 +492,9 @@ export default function InvoiceList() {
   const handleDelete = (item) => {
     let id = item?.id;
     if (id) {
-      deleteConfirmation().then((result) => {
+      deleteConfirmation({
+        text: 'You want to permanently delete this voucher? This action cannot be undone'
+      }).then((result) => {
         if (result.isConfirmed) {
           handleBulkDelete([id]);
         }
@@ -543,7 +547,7 @@ export default function InvoiceList() {
     API.PostTransaction,
     (msg) => {
       notifySuccess(msg);
-      // setPostDate([]);
+      // setPostData([]);
       uncheckCheckbox();
       refetch();
     },
@@ -555,7 +559,7 @@ export default function InvoiceList() {
     API.BulkDelete,
     (msg) => {
       notifySuccess(msg);
-      // setPostDate([]);
+      // setPostData([]);
       uncheckCheckbox();
       refetch();
     },
@@ -575,7 +579,10 @@ export default function InvoiceList() {
       .map((item) => item.id);
     // console.log(formData);
 
-    const confirmation = await checkForConfirmation();
+    const confirmation = await checkForConfirmation({
+      msg: 'You want to permanently delete these vouchers? This action cannot be undone',
+      isWarning: true
+    });
     if (confirmation) handleBulkDelete(formData);
     else return;
 
@@ -656,7 +663,7 @@ export default function InvoiceList() {
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               handleExport={handleExport}
-              enableExport={isDownloadable}
+              enableExport={isDownloadable && !searchLayout}
               excelIsLoading={excelLoading}
               handleAdd={handleAddBtn}
               disabledFilter={!hasViewPermission}
@@ -664,7 +671,7 @@ export default function InvoiceList() {
             />
 
             {searchLayout && hasViewPermission && (
-              <div className="card-body">
+              <div className="px-4 pt-3">
                 <InvoiceListFilters
                   currentTab={key}
                   getSearchValues={getSearchValues}
@@ -672,26 +679,45 @@ export default function InvoiceList() {
               </div>
             )}
 
-            <div className="card-body">
+            <div className="p-3">
               {hasViewPermission ? (
                 <div>
-                  <div className="position-relative d-flex justify-content-between mb-3">
+                  <div
+                    className="d-flex justify-content-end"
+                    style={{
+                      // border: '1px solid red',
+                      gap: '5rem',
+                      marginBottom: '-12px'
+                    }}>
                     {key === unPostedTab && hasBulkDeletePermission && (
                       <Button
                         disabled={!isUserAllowedToDelete()}
+                        size="lg"
                         variant="danger"
-                        className={'ms-2'}
+                        className="d-flex align-items-center justify-content-center gap-1"
                         onClick={handleBulkDeleteTransaction}>
-                        Delete
+                        <strong>Delete</strong>
+                        <MdDelete color="white" />
+                        <strong style={{ fontSize: '0.825rem' }}>
+                          {postData?.length > 0 ? `[${postData?.length}]` : ''}
+                        </strong>
                       </Button>
                     )}
 
                     {key === unPostedTab && hasBulkPostingPermission && (
                       <Button
                         disabled={invoicePostLoading}
+                        size="lg"
                         variant="success"
+                        className={
+                          'd-flex align-items-center justify-content-center gap-1'
+                        }
                         onClick={_handlePostTransaction}>
-                        Post
+                        <strong>Post</strong>
+                        <MdLocalPostOffice color="white" />
+                        <strong style={{ fontSize: '0.825rem' }}>
+                          {postData?.length > 0 ? `[${postData?.length}]` : ''}
+                        </strong>
                       </Button>
                     )}
                   </div>
@@ -706,6 +732,7 @@ export default function InvoiceList() {
                       setIsPosted(k !== unPostedTab);
                       setVoucherInfo({});
                       setVoucherDetails([]);
+                      setPostData([]);
                       setPage(1);
                       setSize(20);
                     }}>
