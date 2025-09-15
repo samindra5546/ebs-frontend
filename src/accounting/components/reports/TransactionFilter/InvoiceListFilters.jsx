@@ -268,8 +268,8 @@ function InvoiceListFilters({
         )}
 
         {/* action button  */}
-        <div className="col-xl-12 form-group mb-3">
-          <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center mt-3">
+        <div className="col-xl-12 form-group">
+          <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center">
             <button
               type="reset"
               className="btn btn-danger px-3"
