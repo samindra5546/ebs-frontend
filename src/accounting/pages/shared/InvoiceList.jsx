@@ -380,46 +380,8 @@ export default function InvoiceList() {
   };
 
   const handleExport = () => {
-    const queryString = searchURL.split('?')[1] || '';
-    const urlParams = new URLSearchParams(queryString);
-
-    let formData = {
-      pageNumber: page,
-      pageSize: size,
-      isPosted: isPosted,
-      isProcessCompletedYear: null,
-      voucherCategoryIds: [],
-      transactionNo: null,
-      moduleWiseTransactionId: null,
-      userId: null,
-      fromDate: null,
-      toDate: null,
-      dataSource: null,
-      referenceCode: null
-    };
-
-    urlParams.forEach((value, key) => {
-      if (key === 'voucherCategoryIds') {
-        formData.voucherCategoryIds.push(Number(value));
-      } else if (
-        key === 'userId' ||
-        key === 'moduleWiseTransactionId' ||
-        key === 'financialyearId' ||
-        key === 'dataSource'
-      ) {
-        formData[key] = Number(value);
-      } else if (key.toLowerCase() === 'fromdate') {
-        formData.fromDate = value;
-      } else if (key.toLowerCase() === 'todate') {
-        formData.toDate = value;
-      } else {
-        formData[key] = value;
-      }
-    });
-
-    // console.log(formData);
-    downloadExcel(allTransaction, formData, fileName());
-    return;
+    const apiData = data?.data?.data || [];
+    console.log(apiData);
   };
 
   function handleAddBtn() {
