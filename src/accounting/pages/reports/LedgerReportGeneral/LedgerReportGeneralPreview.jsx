@@ -23,6 +23,7 @@ import { postingKeyTypes } from '../../../utils/constants';
 import DataTable from '../../../components/common/DataTable/DataTable';
 import { CustomOverlay } from '../../../components/common/DataTable/TableHelpers';
 import accountingAxiosInstance from '../../../../accounting/utils/accountingAxiosInstance';
+import { exportStyledXL } from '../../..//utils/exportXL';
 
 const LedgerReportGeneralPreview = ({ params = {} }) => {
   const {
@@ -136,7 +137,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
     return [
       {
-        referenceCode: 'Page SubTotal:',
+        referenceCode: 'Page Sub Total:',
         drAmount: amountFormatter(pageTotal?.drAmount) || '0.00',
         crAmount: amountFormatter(pageTotal?.crAmount) || '0.00',
         runningBalance: '',
@@ -436,80 +437,145 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     }
   ];
 
-  const handleExportExcel =async () => {
+  const handleExportExcel = async () => {
     setIsLoading(true);
-    try{
-      const { allData, data } = await fetchAllDataForExport();
-    const transformProperties = (obj) => {
-      const dr = Number(obj.drAmount) || 0;
-      const cr = Number(obj.crAmount) || 0;
-      const currentBalanceValue = dr - cr;
-    
-      const { amount: currentAmt, transactionType: currentType } = formatTransaction(obj.accTypeId, currentBalanceValue);
-      const { amount: runAmt, transactionType: runType } = formatTransaction(obj.accTypeId, obj.runningBalance);
-    
-      return {
-        'Document Date': obj.transactionDate ? dateFormatter(obj.transactionDate) : '',
-        'Document No': obj.documentNumber || '',
-         Particular: obj.accName,
-        'Document Type': obj.docTypeName || '',
-        'Reference Number': obj.referenceCode || '',
-        'Dr. Amount': dr ? amountFormatter(dr) : '0.00',
-        'Cr. Amount': cr ? amountFormatter(cr) : '0.00',
-        'Current Balance': `${currentAmt} ${currentType}`,
-        'Cumulative Balance': `${runAmt} ${runType}`,
-        Curr: obj.currency || '',
-        Narration: obj.narration || ''
+    try {
+      const { allData } = await fetchAllDataForExport();
+      const transformProperties = (obj) => {
+        const dr = Number(obj.drAmount) || 0;
+        const cr = Number(obj.crAmount) || 0;
+        const currentBalanceValue = dr - cr;
+
+        const { amount: currentAmt, transactionType: currentType } = formatTransaction(
+          obj.accTypeId,
+          currentBalanceValue
+        );
+        const { amount: runAmt, transactionType: runType } = formatTransaction(
+          obj.accTypeId,
+          obj.runningBalance
+        );
+
+        return {
+          transactionDate: obj.transactionDate ? dateFormatter(obj.transactionDate) : '',
+          documentNumber: obj.documentNumber || '',
+          accName: obj.accName || '',
+          docTypeName: obj.docTypeName || '',
+          referenceCode: obj.referenceCode || '',
+          drAmount: dr,
+          crAmount: cr,
+          currentBal: currentAmt,
+          currentType,
+          runningBalance: runAmt,
+          cumulativeType: runType,
+          currency: obj.currency || '',
+          narration: obj.narration || ''
+        };
       };
-    };
 
-    // Transform main data
-    const excelData = allData.map(transformProperties);
+      // Transform main data
+      const excelData = allData.map(transformProperties);
 
-    // Transform subtotal and grandtotal
-    const subTotalRow = {
-      'Document Date': '',
-      'Document No': '',
-       Particular: '',
-      'Document Type': footerRows[0].referenceCode,
-      'Reference Number': '',
-      'Dr. Amount': amountFormatter(footerRows[0].drAmount),
-      'Cr. Amount': amountFormatter(footerRows[0].crAmount),
-      'Current Balance': footerRows[0].currentBal,
-      'Cumulative Balance': '',
-      Curr: '',
-      Narration: ''
-    };
+      // Subtotal & Grand total rows (footerRows assumed available in scope)
+      const subTotalRow = {
+        transactionDate: '',
+        documentNumber: '',
+        accName: '',
+        docTypeName: '',
+        referenceCode: footerRows[0].referenceCode,
+        drAmount: footerRows[0].drAmount,
+        crAmount: footerRows[0].crAmount,
+        currentBal: footerRows[0].currentBal,
+        currentType: '',
+        runningBalance: '',
+        cumulativeType: '',
+        currency: '',
+        narration: ''
+      };
 
-    const grandTotalRow = {
-      'Document Date': '',
-      'Document No': '',
-       Particular: '',
-      'Document Type': footerRows[1].referenceCode,
-      'Reference Number': '',
-      'Dr. Amount': amountFormatter(footerRows[1].drAmount),
-      'Cr. Amount': amountFormatter(footerRows[1].crAmount),
-      'Current Balance': footerRows[1].currentBal,
-      'Cumulative Balance': '',
-      Curr: '',
-      Narration: ''
-    };
+      const grandTotalRow = {
+        transactionDate: '',
+        documentNumber: '',
+        accName: '',
+        docTypeName: '',
+        referenceCode: footerRows[1].referenceCode,
+        drAmount: footerRows[1].drAmount,
+        crAmount: footerRows[1].crAmount,
+        currentBal: footerRows[1].currentBal,
+        currentType: '',
+        runningBalance: '',
+        cumulativeType: '',
+        currency: '',
+        narration: ''
+      };
 
-    // Combine all rows
-    const finalExcelData = [...excelData, subTotalRow, grandTotalRow];
+      // Column definitions for Excel export
+      const decoration = [
+        { key: 'transactionDate', label: 'Document Date', width: 20, format: 'dd-mmm-yyyy' },
+        { key: 'documentNumber', label: 'Document No', width: 20 },
+        { key: 'accName', label: 'Particular', width: 20 },
+        { key: 'docTypeName', label: 'Document Type', width: 20 },
+        { key: 'referenceCode', label: 'Reference Number', width: 20 },
+        { key: 'drAmount', label: 'Dr. Amount', width: 20, format: '#,##0.00', align: 'right' },
+        { key: 'crAmount', label: 'Cr. Amount', width: 20, format: '#,##0.00', align: 'right' },
+        {
+          key: 'currentBal',
+          label: 'Current Balance',
+          width: 20,
+          format: '#,##0.00',
+          align: 'right'
+        },
+        { key: 'currentType', label: ' ', width: 20 },
+        {
+          key: 'runningBalance',
+          label: 'Cumulative Balance',
+          width: 20,
+          format: '#,##0.00',
+          align: 'right'
+        },
+        { key: 'cumulativeType', label: ' ', width: 20 },
+        { key: 'currency', label: 'Curr', width: 20 },
+        { key: 'narration', label: 'Narration', width: 100 }
+      ];
 
-    exportToExcel(
-      finalExcelData,
-      LEDGER_TXT,
-      setIsLoading,
-      (row) => row, // data is already transformed
-      true
-    );
-     } catch(err) {
-     toast.error("Failed to excport Excel");
+      const accountNumber = queryParams?.[selectedAccountMapping.get(selectedAccountType)?.accountNumberKey] || '';
+      const accountName = queryParams?.[selectedAccountMapping.get(selectedAccountType)?.accountNameKey] || '';
+      const dateRangeText = `${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`;
+
+      // Top headers (optional – adjust text as needed)
+      const topHeaders = [
+        [
+          {
+            title: LEDGER_TXT,
+            colspan: decoration.length,
+            align: 'center',
+            fontSize: 14,
+            bold: true
+          }
+        ],
+        [
+          {
+            title: `Account Number: ${accountNumber || ''}    |    Account Name: ${accountName || ''}    |    Date Range: ${dateRangeText || ''}`,
+            colspan: decoration.length,
+            align: 'center',
+            fontSize: 10
+          }
+        ],
+        []
+      ];
+
+      await exportStyledXL({
+        topHeaders,
+        treeData: excelData,
+        filename: getFormattedFileName(LEDGER_TXT),
+        decorationStyle: decoration,
+        extraRow: [subTotalRow, grandTotalRow],
+        setIsLoading
+      });
+    } catch (err) {
+      toast.error('Failed to export Excel');
     } finally {
-     setIsLoading(false);
-   }
+      setIsLoading(false);
+    }
   };
 
   const generatePDFTableBody = (dataArr, footerRows) => {
