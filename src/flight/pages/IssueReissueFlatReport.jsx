@@ -106,7 +106,7 @@ function IssueReissueFlatReport() {
   const searchFields = [
     {
       name: 'fromDate',
-      label: 'From Date (Ticket Issue)',
+      label: 'From Date (Ticket Issue/Reissue)',
       controller: DatePickerController,
       required: true,
       inputProps: {
@@ -115,7 +115,7 @@ function IssueReissueFlatReport() {
     },
     {
       name: 'toDate',
-      label: 'To Date (Ticket Issue)',
+      label: 'To Date (Ticket Issue/Reissue)',
       controller: DatePickerController,
       required: true,
       inputProps: {
