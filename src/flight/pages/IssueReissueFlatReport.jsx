@@ -81,6 +81,10 @@ function IssueReissueFlatReport() {
     '/api/CommonDropdown/DropdownForPlatformTypes'
   ]);
 
+  const { data: { data: otherPlatformTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForOtherPlatformTypes'
+  ]);
+
   // getting cabin classes
   const { data: { data: cabinClasses = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForCabinClasses'
@@ -106,7 +110,7 @@ function IssueReissueFlatReport() {
   const searchFields = [
     {
       name: 'fromDate',
-      label: 'From Date (Ticket Issue)',
+      label: 'From Date (Ticket Issue/Reissue)',
       controller: DatePickerController,
       required: true,
       inputProps: {
@@ -115,7 +119,7 @@ function IssueReissueFlatReport() {
     },
     {
       name: 'toDate',
-      label: 'To Date (Ticket Issue)',
+      label: 'To Date (Ticket Issue/Reissue)',
       controller: DatePickerController,
       required: true,
       inputProps: {
@@ -163,6 +167,14 @@ function IssueReissueFlatReport() {
       inputProps: {
         isClearable: true,
         options: platformType
+      }
+    },
+    {
+      name: 'otherPlatformType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: otherPlatformTypes
       }
     },
     {
@@ -252,7 +264,7 @@ function IssueReissueFlatReport() {
                         <td></td>
                         <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={34}>Booking Info</td>
+                        <td colSpan={35}>Booking Info</td>
                         <td colSpan={10}>Flight Info</td>
                         <td colSpan={9}>Passenger Info</td>
                         <td colSpan={20}>Purchase Info</td>
@@ -286,6 +298,7 @@ function IssueReissueFlatReport() {
                         <th rowSpan={2}>Branded Fare</th>
                         <th rowSpan={2}>Combo Fare</th>
                         <th rowSpan={2}>Platform Type</th>
+                        <th rowSpan={2}>Other Platform Type</th>
                         <th colSpan={2}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
                         <th rowSpan={2}>Airline PNR</th>
@@ -458,6 +471,7 @@ function IssueReissueFlatReport() {
                                   </td>
                                   <td>{ticket?.isComboFare ? 'Yes' : 'No'}</td>
                                   <td>{ticket?.platformType}</td>
+                                  <td>{ticket?.otherPlatformType}</td>
                                   <td>{ticket?.supplierName}</td>
                                   <td>{ticket?.supplierType}</td>
                                   <td>{ticket?.supplierPnr}</td>

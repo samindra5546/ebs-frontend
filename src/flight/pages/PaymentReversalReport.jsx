@@ -421,7 +421,7 @@ function PaymentReversalReport() {
                                     <td>{passenger?.passengerEmail}</td>
                                     <td>{passenger?.passengerPassport}</td>
                                     <td className="text-end">
-                                      {formatNum(passenger?.receivedAmount)}
+                                      {formatNum(passenger?.customerReceivable)}
                                     </td>
                                     <td className="text-end">
                                       {formatNum(passenger?.serviceCharge)}
