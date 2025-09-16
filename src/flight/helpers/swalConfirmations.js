@@ -22,6 +22,7 @@ export const deleteConfirmation = ({
     title: 'Are you sure?',
     text,
     icon: 'warning',
+    iconColor: '#d33',
     showCancelButton: true,
     confirmButtonText: 'Yes, delete it!'
   });

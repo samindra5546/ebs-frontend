@@ -37,6 +37,7 @@ export const checkForConfirmation = async ({
     title: title,
     text: msg,
     icon: isWarning ? 'warning' : 'question',
+    iconColor: isWarning ? '#d33' : undefined,
     showCancelButton: true,
     confirmButtonColor: '#3085d6',
     cancelButtonColor: '#d33',
