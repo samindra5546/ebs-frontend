@@ -35,6 +35,9 @@ const ManuallyIssuedTicketsTable = ({
       field: 'platformType'
     },
     {
+      field: 'otherPlatformType'
+    },
+    {
       field: 'fareType',
       headerName: 'Special Fare Type'
     },

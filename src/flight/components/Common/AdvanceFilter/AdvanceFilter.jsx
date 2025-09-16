@@ -31,6 +31,9 @@ const AdvanceFilter = ({
   const { data: { data: platFormTypesData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForPlatformTypes'
   ]);
+  const { data: { data: otherPlatFormTypesData = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForOtherPlatformTypes'
+  ]);
   const { data: { data: bookingStatusData = [] } = {} } = useQuery([
     '/api/CommonDropdown/GetDropdownForBookingStatus'
   ]);
@@ -55,6 +58,7 @@ const AdvanceFilter = ({
     SupplierId: yup.string().trim().notRequired(),
     FlightTypeId: yup.string().trim().notRequired(),
     PlatformTypeId: yup.string().trim().notRequired(),
+    OtherPlatformTypeId: yup.string().trim().notRequired(),
     BookingStatus: yup.string().trim().notRequired(),
     AddOnFilter: yup.string().trim().notRequired(),
     FareTypeId: yup.string().trim().notRequired()
@@ -141,6 +145,16 @@ const AdvanceFilter = ({
       inputProps: {
         isClearable: true,
         options: platFormTypesData
+      },
+      isShow: show
+    },
+    {
+      name: 'OtherPlatformTypeId',
+      label: 'Other Platform Type',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: otherPlatFormTypesData
       },
       isShow: show
     },

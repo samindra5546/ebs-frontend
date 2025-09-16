@@ -130,6 +130,9 @@ const HotDealsTable = ({ data, dataLoading, refetch, setId, size, id }) => {
             Platform Type
           </th>
           <th scope="col" className="">
+            Other Platform Type
+          </th>
+          <th scope="col" className="">
             Description
           </th>
           <th scope="col" className="">
