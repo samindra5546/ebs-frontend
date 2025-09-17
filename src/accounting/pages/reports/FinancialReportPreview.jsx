@@ -7,7 +7,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
-import { exportToExcel } from '../../utils/exportToExcel';
 import amountFormatter from '../../utils/other-text';
 import formatTransaction from './transactionHelper';
 import { FaList } from 'react-icons/fa';
