@@ -199,19 +199,22 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
         key: 'totalDrAmount',
         label: 'Dr. Amount',
         render: (row) => Math.abs(row?.totalDrAmount || 0),
-        format: '#,##0.00'
+        format: '#,##0.00',
+        width: 30
       },
       {
         key: 'totalCrAmount',
         label: 'Cr. Amount',
         render: (row) => Math.abs(row?.totalCrAmount || 0),
-        format: '#,##0.00'
+        format: '#,##0.00',
+        width: 30
       },
       {
         key: 'currentBal',
         label: 'Current Balance',
         render: (row) => Math.abs(getCurrentBalance(row) || 0),
-        format: '#,##0.00'
+        format: '#,##0.00',
+        width: 30
       },
       {
         key: 'currentType',
@@ -228,7 +231,8 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
         key: 'runningBalance',
         label: 'Cumulative Balance',
         render: (row) => Math.abs(row?.runningBalance || 0),
-        format: '#,##0.00'
+        format: '#,##0.00',
+        width: 30
       },
       {
         key: 'cumulativeType',

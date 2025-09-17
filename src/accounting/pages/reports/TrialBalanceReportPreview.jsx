@@ -105,7 +105,8 @@ const TrialBalanceReportPreview = ({ params }) => {
         label: 'Account No',
         bold: (row) => row.isParent?.toUpperCase() === 'P',
         fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 15
       },
       {
         key: 'accountName',
@@ -113,6 +114,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         bold: (row) => row.isParent?.toUpperCase() === 'P',
         fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
         bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 40,
         extra: {
           bold: true,
           fontSize: 10,
@@ -126,7 +128,8 @@ const TrialBalanceReportPreview = ({ params }) => {
         format: '#,##0.00',
         bold: (row) => row.isParent?.toUpperCase() === 'P',
         fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 30
       },
       {
         key: 'openingType',
@@ -149,7 +152,8 @@ const TrialBalanceReportPreview = ({ params }) => {
         format: '#,##0.00',
         bold: (row) => row.isParent?.toUpperCase() === 'P',
         fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 30
       },
       {
         key: 'totalCrAmount',
@@ -158,7 +162,8 @@ const TrialBalanceReportPreview = ({ params }) => {
         format: '#,##0.00',
         bold: (row) => row.isParent?.toUpperCase() === 'P',
         fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 30
       },
       {
         key: 'closingBalance',
@@ -167,7 +172,8 @@ const TrialBalanceReportPreview = ({ params }) => {
         format: '#,##0.00',
         bold: (row) => row.isParent?.toUpperCase() === 'P',
         fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 30
       },
       {
         key: 'closingType',
@@ -199,7 +205,8 @@ const TrialBalanceReportPreview = ({ params }) => {
         label: 'Account No',
         bold: (row) => row.isParent?.toUpperCase() === 'P',
         fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 15
       },
       {
         key: 'accountName',
@@ -207,6 +214,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         bold: (row) => row.isParent?.toUpperCase() === 'P',
         fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
         bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 40,
         extra: {
           bold: true,
           fontSize: 10,
@@ -220,7 +228,8 @@ const TrialBalanceReportPreview = ({ params }) => {
         format: '#,##0.00',
         bold: (row) => row.isParent?.toUpperCase() === 'P',
         fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 30
       },
       {
         key: 'crBalance',
@@ -229,7 +238,8 @@ const TrialBalanceReportPreview = ({ params }) => {
         format: '#,##0.00',
         bold: (row) => row.isParent?.toUpperCase() === 'P',
         fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 30
       }
     ];
 
