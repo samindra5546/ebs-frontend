@@ -513,43 +513,43 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
       // Column definitions for Excel export
       const decoration = [
-        { key: 'transactionDate', label: 'Document Date', width: 20 },
+        { key: 'transactionDate', label: 'Document Date', width: 15 },
         { key: 'documentNumber', label: 'Document No', width: 20 },
-        { key: 'accName', label: 'Particular', width: 20 },
+        { key: 'accName', label: 'Particular', width: 30 },
         { key: 'docTypeName', label: 'Document Type', width: 20 },
         { key: 'referenceCode', label: 'Reference Number', width: 20 },
         {
           key: 'drAmount',
           label: 'Dr. Amount',
-          width: 20,
+          width: 30,
           format: '#,##0.00',
           align: 'right'
         },
         {
           key: 'crAmount',
           label: 'Cr. Amount',
-          width: 20,
+          width: 30,
           format: '#,##0.00',
           align: 'right'
         },
         {
           key: 'currentBal',
           label: 'Current Balance',
-          width: 20,
+          width: 30,
           format: '#,##0.00',
           align: 'right'
         },
-        { key: 'currentType', label: ' ', width: 20 },
+        { key: 'currentType', label: ' ' },
         {
           key: 'runningBalance',
           label: 'Cumulative Balance',
-          width: 20,
+          width: 30,
           format: '#,##0.00',
           align: 'right'
         },
-        { key: 'cumulativeType', label: ' ', width: 20 },
-        { key: 'currency', label: 'Curr', width: 20 },
-        { key: 'narration', label: 'Narration', width: 100 }
+        { key: 'cumulativeType', label: ' ' },
+        { key: 'currency', label: 'Curr' },
+        { key: 'narration', label: 'Narration', width: 150 }
       ];
 
       const accountNumber =
