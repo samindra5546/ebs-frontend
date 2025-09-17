@@ -34,6 +34,7 @@ const TicketBookingInfo = ({ bookingInfo = {} }) => {
             <th>Special Fare Type</th>
             <th>Branded Fare</th>
             <th>Combo Fare</th>
+            <th>Combo Reference Fare</th>
             <th>Platform Type</th>
             <th>Other Platform Type</th>
           </tr>
@@ -42,6 +43,7 @@ const TicketBookingInfo = ({ bookingInfo = {} }) => {
             <td>{bookingInfo?.fareTypeName || 'N/A'}</td>
             <td>{bookingInfo?.brandedFare || 'N/A'}</td>
             <td>{bookingInfo?.comboFare || 'N/A'}</td>
+            <td>{bookingInfo?.comboReferenceCode || 'N/A'}</td>
             <td>{bookingInfo?.platformTypeName || 'N/A'}</td>
             <td>{bookingInfo?.otherPlatformTypeName || 'N/A'}</td>
           </tr>
