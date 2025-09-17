@@ -203,7 +203,7 @@ const FinancialReportPreview = ({ params = {} }) => {
         bold: (row) => row.isParent?.toUpperCase() === 'P',
         fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
         bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
-        width: 20,
+        width: 30,
         extra: {
           bold: true,
           fontSize: 10,
@@ -238,7 +238,7 @@ const FinancialReportPreview = ({ params = {} }) => {
         bold: (row) => row.isParent?.toUpperCase() === 'P',
         fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
         bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
-        width: 20,
+        width: 30,
         extra: {
           bold: true,
           fontSize: 10,
