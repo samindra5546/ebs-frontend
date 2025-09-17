@@ -177,7 +177,8 @@ export const exportStyledXL = async ({
   showSequence = false,
   extraRow = [],
   topHeaders = [],
-  setIsLoading = null
+  setIsLoading = null,
+  frozenHeader = true
 }) => {
   setIsLoading && setIsLoading(true);
 
@@ -313,6 +314,13 @@ export const exportStyledXL = async ({
       };
     });
 
+    if (frozenHeader) {
+      sheet.views = [
+        { state: 'frozen', ySplit: parseInt(topHeaders.length + 1) } // freeze header/ ySplit -> row / xSplit -> column
+        // { state: 'frozen', ySplit: parseInt(topHeaders.length + 1), xSplit: 2 } // use in the same object
+      ];
+    }
+
     // add data rows
     flattened.forEach((rowObj) => {
       const values = headerKeys.map((k) => {
@@ -375,7 +383,7 @@ export const exportStyledXL = async ({
           };
         }
 
-        // default format: '#,##0.00'
+        // for amount format pass: '#,##0.00'
         if (colDef?.format) cell.numFmt = colDef.format;
         if (colDef?.width) sheet.getColumn(colNumber).width = colDef.width;
       });

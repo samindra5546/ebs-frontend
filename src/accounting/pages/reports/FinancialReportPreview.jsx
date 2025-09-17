@@ -330,7 +330,7 @@ const FinancialReportPreview = ({ params = {} }) => {
       }) => {
         const currentRow = [
           {
-            text: accountName ? `${accountName} (${accountNo})` : '',
+            text: accountName ? `${accountName}` : '',
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: '',
             fillColor: level === 0 ? '#e1e1e3' : '',

@@ -14,16 +14,16 @@ import CommonTooltip from '../../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import usePost from '../../../hooks/use-post.hook';
-import CommonTable from '../../../components/common/CommonTable';
 import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
-import useExcelDownload from '../../../hooks/use-download-excel';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import DataTable from '../../../components/common/DataTable/DataTable';
+import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
+import { exportStyledXL } from '../../../utils/exportXL';
 
 const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const navigate = useNavigate();
@@ -37,6 +37,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const comeBackIdentity = allFilters?.indicatorWiseReportFilter?.rowIdentity;
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
+  const [isExcelDownloading, setIsExcelDownloading] = useState(false);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
   const [tableRows, setTableRows] = useState({
     totalPages: 1,
@@ -50,8 +51,6 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [params, setParams] = useState({});
-
-  const { downloadExcel, isLoading: isExcelDownloading } = useExcelDownload();
 
   const handleAccordion0Toggle = () => {
     if (dataLoading) return;
@@ -209,6 +208,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     null,
     !!selectedGLindicator
   );
+
   const GeneralTypeDropDown = useMemo(() => {
     return (
       GeneralTypeListRawData?.data?.map((item) => ({
@@ -508,7 +508,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     bold: true,
     alignment: 'center',
     color: '#fff',
-    fillColor: '#9568ff',
+    fillColor: '#14A5AB',
     border: [false, false, false, false]
   }));
 
@@ -684,8 +684,157 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     };
   };
 
-  const handleExport = () => {
-    downloadExcel(API.ReconGlWiseBalanceExcel, params, titleText);
+  const handleExport = async () => {
+    const allData = await getAllData();
+
+    const topHeaders = [
+      [
+        {
+          title: titleText,
+          colspan: 8,
+          align: 'center',
+          fontSize: 12,
+          bold: true
+        }
+      ],
+      [
+        {
+          title: `Recon GL: ${
+            TransactionTypeDropDown?.find(
+              (item) => Number(item?.value) === Number(params?.['reconGlId'])
+            )?.label || ''
+          }`,
+          colspan: 4,
+          align: 'left',
+          fontSize: 10
+        },
+        {
+          title: `Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`,
+          colspan: 4,
+          fontSize: 10,
+          align: 'right'
+        }
+      ],
+      []
+    ];
+
+    const decoration = [
+      {
+        key: 'accountNumber',
+        label: 'Code',
+        width: 10
+      },
+      {
+        key: 'accountName',
+        label: generalType?.[postingKeyType]?.tableLabel,
+        width: 30,
+        extra: {
+          bold: true,
+          fontSize: 10,
+          align: 'right'
+        }
+      },
+      {
+        key: 'openingBalance',
+        label: 'Opening Balance',
+        render: (row) => Math.abs(row?.openingBalance || 0),
+        format: '#,##0.00',
+        width: 20
+      },
+      {
+        key: 'openingType',
+        label: ' ',
+        render: (row) => {
+          const { transactionType } = formatTransaction(
+            row?.accTypeId,
+            row?.openingBalance
+          );
+          return transactionType;
+        }
+      },
+      {
+        key: 'debitAmount',
+        label: 'Dr. Amount',
+        render: (row) => Math.abs(row?.debitAmount || 0),
+        format: '#,##0.00',
+        width: 20
+      },
+      {
+        key: 'creditAmount',
+        label: 'Cr. Amount',
+        render: (row) => Math.abs(row?.creditAmount || 0),
+        format: '#,##0.00',
+        width: 20
+      },
+      {
+        key: 'closingBalance',
+        label: 'Closing Balance',
+        render: (row) => Math.abs(row?.closingBalance || 0),
+        format: '#,##0.00',
+        width: 20
+      },
+      {
+        key: 'closingType',
+        label: ' ',
+        render: (row) => {
+          const { transactionType } = formatTransaction(
+            row?.accTypeId,
+            row?.closingBalance
+          );
+          return transactionType;
+        }
+      }
+    ];
+
+    const grandTotalRow = [
+      {
+        accountName: 'Grand Total: ',
+        openingBalance: Math.abs(allData?.grandTotal?.openingBalance || 0),
+        openingType:
+          parseFloat(allData?.grandTotal?.openingBalance) >= 0 ? 'Dr.' : 'Cr.',
+        debitAmount: Math.abs(allData?.grandTotal?.debitAmount || 0),
+        creditAmount: Math.abs(allData?.grandTotal?.creditAmount || 0),
+        closingBalance: Math.abs(allData?.grandTotal?.closingBalance || 0),
+        closingType:
+          parseFloat(allData?.grandTotal?.closingBalance) >= 0 ? 'Dr.' : 'Cr.'
+      }
+    ];
+
+    exportStyledXL({
+      topHeaders: topHeaders,
+      treeData: allData?.records || [],
+      filename: getFormattedFileName(titleText) || '',
+      decorationStyle: decoration,
+      extraRow: grandTotalRow,
+      setIsExcelDownloading
+    });
+  };
+
+  const getAllData = async () => {
+    if (isEmptyObject(params)) return [];
+    const { data = [], totalRecords = 1, grandTotalBalance = {} } = tableRows;
+
+    if (totalRecords <= params?.pageSize) {
+      return { records: data, grandTotal: grandTotalBalance };
+    }
+
+    try {
+      const fullResponse = await accountingAxiosInstance.post(
+        API.ReconGlWiseBalance,
+        {
+          ...params,
+          pageNumber: 1,
+          pageSize: totalRecords
+        }
+      );
+      return {
+        records:
+          fullResponse?.data?.data?.data?.accountWiseBalanceDetails || [],
+        grandTotal: fullResponse?.data?.data?.data?.grandTotalBalance || {}
+      };
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
