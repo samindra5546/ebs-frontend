@@ -527,9 +527,7 @@ function TicketRefundReport() {
                                       {formatNum(passenger?.perkCouponAmount)}
                                     </td>
                                     <td className="text-end">
-                                      {formatNum(
-                                        passenger?.redeemedLoyaltyPoints
-                                      )}
+                                      {formatNum(data?.redeemedLoyaltyPoints)}
                                     </td>
                                     <td className="text-end">
                                       {formatNum(
