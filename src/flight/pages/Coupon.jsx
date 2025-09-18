@@ -432,7 +432,6 @@ const Coupon = () => {
       setValue('externalLink', '');
     }
     if (couponType === SPECIAL) {
-      setValue('couponOtherPlatforms', []);
       setValue('couponMobileOperators', []);
     }
   }, [couponType]);
@@ -839,7 +838,7 @@ const Coupon = () => {
       inputProps: {
         isMulti: true,
         options: otherPlatformTypes,
-        readOnly: couponType === SPECIAL || couponType === PERKS
+        readOnly: couponType === PERKS
       }
     },
     {
