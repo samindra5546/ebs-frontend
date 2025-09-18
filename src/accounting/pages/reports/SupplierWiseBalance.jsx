@@ -26,6 +26,8 @@ import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { directExcelExport } from '../../utils/exportToExcel';
 import DataTable from '../../components/common/DataTable/DataTable';
+import { exportStyledXL } from '../../utils/exportXL';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
 const SupplierWiseBalance = () => {
   const navigate = useNavigate();
@@ -50,6 +52,7 @@ const SupplierWiseBalance = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [params, setParams] = useState({});
+  const [isExcelDownloading, setIsExcelDownloading] = useState(false);
 
   const fixedColumns = [
     {
@@ -79,7 +82,8 @@ const SupplierWiseBalance = () => {
     totalRecords: 1
   });
 
-  const titleText = 'Suppler Wise Activity';
+  const titleText = 'Suppler Wise Activity Report';
+  const subTitleDateRange = `Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`;
 
   const handleAccordion0Toggle = () => {
     if (dataLoading) return;
@@ -173,6 +177,11 @@ const SupplierWiseBalance = () => {
     return item ? item?.label : null;
   };
 
+  const getKeyForIndicator = (item) =>
+    item?.reconGlId > 0
+      ? `${item?.reconGlName}Balance`
+      : item?.reconGlName?.substring(0, 7);
+
   const onSuccess = (message, data) => {
     const apiData = data?.data;
 
@@ -184,11 +193,6 @@ const SupplierWiseBalance = () => {
           params?.reconGlIds?.find((id) => id === item?.reconGlId) ||
           item?.reconGlName?.toLowerCase()?.startsWith('total')
       ) || [];
-
-    const getKeyForIndicator = (item) =>
-      item?.reconGlId > 0
-        ? `${item?.reconGlName}Balance`
-        : item?.reconGlName?.substring(0, 7);
 
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
@@ -202,6 +206,7 @@ const SupplierWiseBalance = () => {
               : 'Total Dr',
         accessorKey: getKeyForIndicator(item),
         value: item?.balance,
+        glID: item?.reconGlId,
         meta: {
           align: 'right'
         },
@@ -495,7 +500,7 @@ const SupplierWiseBalance = () => {
             body: [
               [
                 {
-                  text: `${titleText} Report`,
+                  text: `${titleText}`,
                   colSpan: 3,
                   alignment: 'center',
                   style: 'header'
@@ -505,7 +510,7 @@ const SupplierWiseBalance = () => {
               ],
               [
                 {
-                  text: `Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`,
+                  text: subTitleDateRange,
                   colSpan: 3,
                   alignment: 'right'
                 },
@@ -552,46 +557,128 @@ const SupplierWiseBalance = () => {
       .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
-  const handleExportExcel = () => {
-    const dataArr = tableRows?.data;
-    const dataRows = dataArr?.map((row, sl) => {
-      const obj = {};
-      tableColumn?.forEach((col, index) => {
-        obj[col?.header] =
-          index === 0 ? sl + 1 : (row[col?.accessorKey] ?? null);
-      });
-      return obj;
+  const getAllData = async () => {
+    if (isEmptyObject(params)) return [];
+    const { data = [], totalRecords = 1 } = tableRows;
+
+    if (totalRecords <= params?.pageSize) {
+      return { records: data };
+    }
+
+    try {
+      const fullResponse = await accountingAxiosInstance.post(
+        API.GetSupplierWiseBalance,
+        {
+          ...params,
+          pageNumber: 1,
+          pageSize: totalRecords
+        }
+      );
+      return {
+        records: fullResponse?.data?.data?.data?.accountWiseBalanceDetails || []
+      };
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleExportExcel = async () => {
+    const allData = await getAllData();
+
+    const dynamicColumnDecoration =
+      tableColumn
+        ?.filter((dt) => dt?.accessorKey !== 'sl')
+        ?.flatMap((item) => {
+          let temp = [];
+          if (item?.glID) {
+            temp = [
+              {
+                key: item?.accessorKey,
+                label: item?.header,
+                grandTotal: Math.abs(parseFloat(item?.value)),
+                format: '#,##0.00'
+                // width: 30
+              },
+              {
+                key: `${item?.accessorKey}Type`,
+                label: '',
+                grandTotal: parseFloat(item?.value) >= 0 ? 'Dr.' : 'Cr.'
+              }
+            ];
+          } else {
+            temp = [
+              {
+                key: item?.accessorKey,
+                label: item?.header,
+                grandTotal: Math.abs(parseFloat(item?.value)),
+                format:
+                  item?.accessorKey === 'TotalDr' ||
+                  item?.accessorKey === 'TotalCr'
+                    ? '#,##0.00'
+                    : undefined
+                // width: 30
+              }
+            ];
+          }
+          return temp;
+        }) || [];
+
+    const dynamicXLrows =
+      allData?.records?.map((item) => {
+        const temp = {
+          supplierName: item?.accountName,
+          agencyCode: item?.code
+        };
+
+        if (item?.reconGlWiseBalances?.length > 0) {
+          item?.reconGlWiseBalances?.forEach((itemBalance) => {
+            const balance = parseFloat(itemBalance?.balance);
+            temp[getKeyForIndicator(itemBalance)] = Math.abs(balance);
+
+            if (!itemBalance?.reconGlId) return;
+            if (balance >= 0)
+              temp[`${getKeyForIndicator(itemBalance)}Type`] = 'Dr.';
+            else temp[`${getKeyForIndicator(itemBalance)}Type`] = 'Cr.';
+          });
+        }
+        return temp;
+      }) || [];
+
+    const grandTotalObj = dynamicColumnDecoration?.reduce((acc, item) => {
+      acc[item?.key] = item?.grandTotal || '';
+      return acc;
+    }, {});
+    const grandTotalRow = [{ ...grandTotalObj, agencyCode: 'Grand Total: ' }];
+
+    const topHeaders = [
+      [
+        {
+          title: titleText,
+          colspan: dynamicColumnDecoration?.length,
+          align: 'center',
+          fontSize: 12,
+          bold: true
+        }
+      ],
+      [
+        {
+          title: subTitleDateRange,
+          colspan: dynamicColumnDecoration?.length,
+          fontSize: 10,
+          align: 'right'
+        }
+      ],
+      []
+    ];
+
+    exportStyledXL({
+      topHeaders: topHeaders,
+      treeData: dynamicXLrows || [],
+      filename: getFormattedFileName(titleText) || '',
+      decorationStyle: dynamicColumnDecoration,
+      extraRow: grandTotalRow,
+      setIsExcelDownloading
     });
-
-    const tempPageTotal = {};
-    tableColumn?.forEach((col) => {
-      const totalRow = pageTotal?.find((row) => row?.key === col?.accessorKey);
-
-      if (totalRow) {
-        tempPageTotal[col?.header] =
-          col?.accessorKey === 'TotalCr' || col?.accessorKey === 'TotalDr'
-            ? amountFormatter(Math.abs(totalRow?.value))
-            : displayAmount(totalRow?.value);
-      } else {
-        tempPageTotal[col?.header] =
-          col?.accessorKey === 'agencyCode' ? 'Sub Total: ' : '';
-      }
-    });
-
-    const tempGrandTotal = {};
-    tableColumn?.forEach((col) => {
-      if (col?.value && !isNaN(col?.value)) {
-        tempGrandTotal[col?.header] =
-          col?.accessorKey === 'TotalCr' || col?.accessorKey === 'TotalDr'
-            ? amountFormatter(Math.abs(col?.value))
-            : displayAmount(col?.value);
-      } else {
-        tempGrandTotal[col?.header] =
-          col?.accessorKey === 'agencyCode' ? 'Grand Total:' : '';
-      }
-    });
-
-    directExcelExport([...dataRows, tempPageTotal, tempGrandTotal], titleText);
   };
 
   return (
@@ -650,7 +737,7 @@ const SupplierWiseBalance = () => {
             <Accordion activeKey={isAccordion1Open ? '0' : null}>
               <AccordionItem eventKey="0">
                 <AccordionHeader onClick={handleAccordion1Toggle}>
-                  <span className="fs-5 fw-bold">{titleText} Report</span>
+                  <span className="fs-5 fw-bold">{titleText} </span>
                 </AccordionHeader>
                 <AccordionBody>
                   <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
@@ -669,7 +756,7 @@ const SupplierWiseBalance = () => {
                           <button
                             onClick={handleExportExcel}
                             className={`btn btn-info shadow sharp me-1`}
-                            disabled={dataLoading}>
+                            disabled={dataLoading || isExcelDownloading}>
                             <SiMicrosoftexcel className="fs-3" />
                           </button>
                         </CommonTooltip>
@@ -678,9 +765,7 @@ const SupplierWiseBalance = () => {
                   </div>
 
                   <div className="card">
-                    <div className="my-3 text-end pe-1">
-                      {`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}
-                    </div>
+                    <div className="my-3 text-end pe-1">{}</div>
                     <DataTable
                       isLoading={dataLoading}
                       columns={tableColumn}
