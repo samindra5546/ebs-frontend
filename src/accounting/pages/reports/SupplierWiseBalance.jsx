@@ -534,9 +534,10 @@ const SupplierWiseBalance = () => {
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: Array.from({ length: pdfColumn?.length }, (_, index) =>
-              // index === 0 ? '*' : 60
-              index > 1 ? 70 : '*'
+            widths: Array.from(
+              { length: pdfColumn?.length },
+              (_, index) => (index === 0 ? '*' : 60)
+              // index > 1 ? 70 : '*'
             ),
             body: [pdfColumn, ...pdfRow, ...pdfTotal]
           },
