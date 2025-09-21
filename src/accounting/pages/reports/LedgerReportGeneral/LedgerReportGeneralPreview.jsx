@@ -6,7 +6,6 @@ import { getFormattedFileName, isEmptyObject } from '../../../utils/commonFunc';
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
-import { exportToExcel } from '../../../utils/exportToExcel';
 import { FaEye } from 'react-icons/fa';
 import CommonTooltip from '../../../components/common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
