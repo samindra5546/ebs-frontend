@@ -281,7 +281,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     {
       text: 'Dr Amount',
       bold: true,
-      alignment: 'right',
+      alignment: 'center',
       color: '#fff',
       fillColor: '#14A5AB',
       border: [false, false, false, false]
@@ -289,7 +289,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     {
       text: 'Cr Amount',
       bold: true,
-      alignment: 'right',
+      alignment: 'center',
       color: '#fff',
       fillColor: '#14A5AB',
       border: [false, false, false, false]
@@ -297,7 +297,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     {
       text: 'Current Balance',
       bold: true,
-      alignment: 'right',
+      alignment: 'center',
       color: '#fff',
       fillColor: '#14A5AB',
       border: [false, false, false, false]
@@ -305,7 +305,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     {
       text: 'Cumulative Balance',
       bold: true,
-      alignment: 'right',
+      alignment: 'center',
       color: '#fff',
       fillColor: '#14A5AB',
       border: [false, false, false, false]
@@ -362,8 +362,8 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     ]),
     [
       {
-        text: 'Total',
-        alignment: '',
+        text: 'Grand Total: ',
+        alignment: 'right',
         bold: true
       },
       {

@@ -574,8 +574,8 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
         alignment: index < 2 ? '' : 'right'
       }))
     ),
-    renderSummaryRow('Sub Total', 'pageWiseBalance'),
-    renderSummaryRow('Grand Total', 'grandTotalBalance')
+    renderSummaryRow('Sub Total: ', 'pageWiseBalance'),
+    renderSummaryRow('Grand Total: ', 'grandTotalBalance')
   ];
 
   const docDef = createDocDef(
