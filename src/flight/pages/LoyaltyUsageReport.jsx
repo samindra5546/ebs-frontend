@@ -101,6 +101,70 @@ const LoyaltyUsageReport = () => {
     toDate: moment().format('YYYY-MM-DDT23:59:59').concat('Z')
   };
 
+  const { isDownloadingReport, reportDownloaderFn } =
+    useFlightReportDownloader();
+
+  const reportDownloadHandler = (downloadType, searchQuery) => {
+    reportDownloaderFn({
+      apiEndpoint: `/api/Report/GetLoyaltyUsagesReportExport?Type=${downloadType}&${searchQuery}`,
+      fallbackFileName: 'LoyaltyUsageReport',
+      fileType: downloadType,
+      requestType: 'GET'
+    });
+  };
+
+  const submitActionButtons = [
+    {
+      id: 1,
+      title: ' View',
+      name: 'view',
+      className: 'btn btn-primary px-3',
+      icon: <FaEye style={{ fontSize: '17px', marginTop: -3 }} />,
+      permissionCode: FlightComponentCode.View
+    },
+    {
+      id: 2,
+      title: ' Excel',
+      name: 'excel',
+      icon: <MdFileDownload style={{ fontSize: '17px', marginTop: -3 }} />,
+      className: 'btn btn-success px-3',
+      permissionCode: FlightComponentCode.DownloadFile
+    },
+    {
+      id: 3,
+      title: ' CSV',
+      name: 'csv',
+      icon: <MdFileDownload style={{ fontSize: '17px', marginTop: -3 }} />,
+      className: 'btn btn-success px-3',
+      permissionCode: FlightComponentCode.DownloadFile
+    }
+  ];
+
+  const {
+    mutate,
+    data: { data: { data: data = {} } = {} } = {},
+    isLoading: dataLoading
+  } = useMutation(
+    () =>
+      flightAPI.get(
+        `/api/Report/GetLoyaltyUsagesReport?PageNumber=${page}&PageSize=${size}&${searchQueryFilters}`
+      ),
+    {
+      onSuccess: ({ response = {} }) => {
+        rollbackPageByRecords(response?.totalRecords);
+      },
+      onError: (error) => {
+        handleOnErrorValidationMessage(error);
+      }
+    }
+  );
+
+  useEffect(() => {
+    !!searchQueryFilters && mutate();
+  }, [page, size, mutate]);
+
+  const totalData = data?.data?.length;
+
   const searchFields = [
     {
       name: 'fromDate',
@@ -116,14 +180,12 @@ const LoyaltyUsageReport = () => {
       name: 'dateOfBirthMonth',
       controller: ReactSelectInputController,
       inputProps: {
-        options: months
+        options: months,
+        isClearable: true
       }
     },
     {
-      name: 'email',
-      inputProps: {
-        type: 'email'
-      }
+      name: 'email'
     },
     {
       name: 'phone',
@@ -136,6 +198,7 @@ const LoyaltyUsageReport = () => {
     },
     {
       name: 'loyaltyCategoryId',
+      label: 'Loyalty Category',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -144,6 +207,7 @@ const LoyaltyUsageReport = () => {
       }
     }
   ];
+
   const columns = [
     {
       field: 'id',
@@ -226,7 +290,7 @@ const LoyaltyUsageReport = () => {
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper componentCode={FlightComponentCode?.View}>
-            <Link to={`/${row?.id}`} title="View Points Ledger">
+            <Link to={`${row?.id}`} title="View Points Ledger">
               <AiFillEye className="text-primary fs-3" />
             </Link>
           </PermissionWrapper>
@@ -237,70 +301,13 @@ const LoyaltyUsageReport = () => {
           </PermissionWrapper>
         </div>
       )
-    }
-  ];
-
-  const { isDownloadingReport, reportDownloaderFn } =
-    useFlightReportDownloader();
-
-  const reportDownloadHandler = (downloadType, searchQuery) => {
-    reportDownloaderFn({
-      apiEndpoint: `/api/Report/GetLoyaltyUsagesReportExport?Type=${downloadType}&${searchQuery}`,
-      fallbackFileName: 'LoyaltyUsageReport',
-      fileType: downloadType,
-      requestType: 'GET'
-    });
-  };
-
-  const submitActionButtons = [
-    {
-      id: 1,
-      title: ' View',
-      name: 'view',
-      className: 'btn btn-primary px-3',
-      icon: <FaEye style={{ fontSize: '17px', marginTop: -3 }} />,
-      permissionCode: FlightComponentCode.View
     },
     {
-      id: 2,
-      title: ' Excel',
-      name: 'excel',
-      icon: <MdFileDownload style={{ fontSize: '17px', marginTop: -3 }} />,
-      className: 'btn btn-success px-3',
-      permissionCode: FlightComponentCode.DownloadFile
-    },
-    {
-      id: 3,
-      title: ' CSV',
-      name: 'csv',
-      icon: <MdFileDownload style={{ fontSize: '17px', marginTop: -3 }} />,
-      className: 'btn btn-success px-3',
-      permissionCode: FlightComponentCode.DownloadFile
+      field: 'all',
+      rowSpan: totalData,
+      renderCell: () => <div>All</div>
     }
   ];
-
-  const {
-    mutate,
-    data: { data: { data: data = {} } = {} } = {},
-    isLoading: dataLoading
-  } = useMutation(
-    () =>
-      flightAPI.get(
-        `/api/Report/GetLoyaltyUsagesReport?PageNumber=${page}&PageSize=${size}&${searchQueryFilters}`
-      ),
-    {
-      onSuccess: ({ response = {} }) => {
-        rollbackPageByRecords(response?.totalRecords);
-      },
-      onError: (error) => {
-        handleOnErrorValidationMessage(error);
-      }
-    }
-  );
-
-  useEffect(() => {
-    !!searchQueryFilters && mutate();
-  }, [page, size, mutate]);
 
   return (
     <>
