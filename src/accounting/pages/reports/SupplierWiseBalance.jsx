@@ -24,7 +24,6 @@ import { vfs_fonts } from '../../utilities/vfs_fonts';
 import amountFormatter from '../../utils/other-text';
 import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import { directExcelExport } from '../../utils/exportToExcel';
 import DataTable from '../../components/common/DataTable/DataTable';
 import { exportStyledXL } from '../../utils/exportXL';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
@@ -39,7 +38,7 @@ const SupplierWiseBalance = () => {
   const goBackRoute = locationState.current?.goBackRoute ?? [];
   const hostFilterParams = allFilters?.supplierWiseBalanceFilter;
   const comeBackIdentity = allFilters?.supplierWiseBalanceFilter?.rowIdentity;
-  console.log(locationState);
+  // console.log(locationState);
 
   const {
     report: { SUPPLIER_BAL_TXT },
@@ -578,11 +577,13 @@ const SupplierWiseBalance = () => {
         records: fullResponse?.data?.data?.data?.accountWiseBalanceDetails || []
       };
     } catch (error) {
+      setIsExcelDownloading(false);
       console.error(error);
     }
   };
 
   const handleExportExcel = async () => {
+    setIsExcelDownloading(true);
     const allData = await getAllData();
 
     const dynamicColumnDecoration =
@@ -671,6 +672,7 @@ const SupplierWiseBalance = () => {
       []
     ];
 
+    setIsExcelDownloading(false);
     exportStyledXL({
       topHeaders: topHeaders,
       treeData: dynamicXLrows || [],
@@ -747,7 +749,7 @@ const SupplierWiseBalance = () => {
                           <button
                             onClick={() => printPDF(docDef, titleText)}
                             className={`btn btn-success shadow sharp me-1`}
-                            disabled={dataLoading}>
+                            disabled={dataLoading || isExcelDownloading}>
                             <BsFiletypePdf className="fs-3" />
                           </button>
                         </CommonTooltip>
@@ -765,7 +767,9 @@ const SupplierWiseBalance = () => {
                   </div>
 
                   <div className="card">
-                    <div className="my-3 text-end pe-1">{}</div>
+                    <div className="my-3 text-end pe-1">
+                      {subTitleDateRange}
+                    </div>
                     <DataTable
                       isLoading={dataLoading}
                       columns={tableColumn}
