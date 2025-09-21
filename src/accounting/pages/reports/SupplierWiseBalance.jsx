@@ -645,7 +645,7 @@ const SupplierWiseBalance = () => {
       }) || [];
 
     const grandTotalObj = dynamicColumnDecoration?.reduce((acc, item) => {
-      acc[item?.key] = item?.grandTotal || '';
+      acc[item?.key] = item?.grandTotal === 0 ? '0.00' : item?.grandTotal || '';
       return acc;
     }, {});
     const grandTotalRow = [{ ...grandTotalObj, agencyCode: 'Grand Total: ' }];
