@@ -199,7 +199,6 @@ const LoyaltyUsageReport = () => {
     {
       name: 'loyaltyCategoryId',
       label: 'Loyalty Category',
-      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: loyaltyCategory,
@@ -285,12 +284,10 @@ const LoyaltyUsageReport = () => {
     },
     {
       field: 'actions',
-      headerClasses: 'text-center sticky-col-right',
-      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper componentCode={FlightComponentCode?.View}>
-            <Link to={`${row?.id}`} title="View Points Ledger">
+            <Link to={`points-ledger/${row?.id}`} title="View Points Ledger">
               <AiFillEye className="text-primary fs-3" />
             </Link>
           </PermissionWrapper>
@@ -304,6 +301,8 @@ const LoyaltyUsageReport = () => {
     },
     {
       field: 'all',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right align-top',
       rowSpan: totalData,
       renderCell: () => <div>All</div>
     }

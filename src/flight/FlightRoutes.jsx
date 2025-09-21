@@ -4,6 +4,7 @@ import { lazy } from '@loadable/component';
  Always convert imports to lazy imports
  **/
 //#region Flight Components Lazy Imports
+const PointsLedger = lazy(() => import('./pages/PointsLedger.jsx'));
 const LoyaltyUsageReport = lazy(() => import('./pages/LoyaltyUsageReport.jsx'));
 const CouponPhone = lazy(() => import('./pages/CouponPhone.jsx'));
 const CouponEmail = lazy(() => import('./pages/CouponEmail.jsx'));
@@ -427,6 +428,10 @@ const FlightRoutes = [
   {
     path: 'loyalty-usage-report',
     element: <LoyaltyUsageReport />
+  },
+  {
+    path: 'loyalty-usage-report/points-ledger/:id',
+    element: <PointsLedger />
   },
   {
     path: 'supplier-add-on',
