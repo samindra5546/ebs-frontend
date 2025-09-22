@@ -137,7 +137,16 @@ const InvalidBusinessTickets = () => {
       field: 'brandedFare'
     },
     {
-      field: 'comboFare'
+      field: 'comboReferenceCode',
+      headerName: 'Combo Fare',
+      renderCell: ({ value }) =>
+        value ? (
+          <div>
+            Yes<span className='' style={{ fontSize: '10px'}}>({value})</span>
+          </div>
+        ) : (
+          'No'
+        )
     },
     {
       field: 'supplierName'

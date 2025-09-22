@@ -7,7 +7,6 @@ import ReactSelectInputController from '../../common/components/FormComponents/R
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import {
-  prettyDateTime,
   reportDateFormatter,
   timeFormatter
 } from '../../utilities/dateFormatter';
@@ -758,12 +757,7 @@ function IssueReissueFlatReport() {
                                   {/* transaction date */}
                                   {index === 0 && (
                                     <td rowSpan={passengerLength?.[i] + 1}>
-                                      {data?.paymentDate
-                                        ?.split(',')
-                                        .map((date) =>
-                                          prettyDateTime(date, true)
-                                        )
-                                        ?.join(' | ')}
+                                      {data?.paymentDate}
                                     </td>
                                   )}
                                   {/* gateway */}
