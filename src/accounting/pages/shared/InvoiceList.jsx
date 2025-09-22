@@ -584,9 +584,6 @@ export default function InvoiceList() {
       isWarning: true
     });
     if (confirmation) handleBulkDelete(formData);
-    else return;
-
-    // handleBulkDelete(formData);
   };
 
   function isUserAllowedToDelete() {
@@ -603,11 +600,10 @@ export default function InvoiceList() {
 
     const confirmation = await checkForConfirmation({
       msg: 'Do you really want to post the selected Vouchers?',
-      isWarning: false
+      isWarning: true
     });
 
     if (confirmation) invoicePostMutate(postData);
-    else return;
   };
 
   const getSearchValues = (queryString) => {
