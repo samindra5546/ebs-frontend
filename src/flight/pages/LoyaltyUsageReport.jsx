@@ -78,7 +78,9 @@ const months = [
 const LoyaltyUsageReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
 
-  const [searchQueryFilters, setSearchQueryFilter] = useState('');
+  const [searchQueryFilters, setSearchQueryFilter] = useState(
+    'fromDate=2025-09-22T00:00:00Z&toDate=2025-09-22T23:59:59Z'
+  );
 
   const { data: { data: loyaltyCategory = [] } = {} } = useQuery([
     '/api/LoyaltyCategory/DropdownForLoyaltyCategory'
@@ -160,8 +162,14 @@ const LoyaltyUsageReport = () => {
   );
 
   useEffect(() => {
-    !!searchQueryFilters && mutate();
-  }, [page, size, mutate]);
+    mutate();
+  }, [page, size, mutate, searchQueryFilters]);
+
+  useEffect(() => {
+    searchQueryFilters && data?.data?.length > 0
+      ? localStorage.setItem('__ly_egasu__', searchQueryFilters)
+      : localStorage.removeItem('__ly_egasu__');
+  }, [searchQueryFilters, data?.data]);
 
   const totalData = data?.data?.length;
 
@@ -292,7 +300,7 @@ const LoyaltyUsageReport = () => {
             </Link>
           </PermissionWrapper>
           <PermissionWrapper componentCode={FlightComponentCode?.View}>
-            <Link to={`/${row?.id}`} title="Send Mail or SMS">
+            <Link to={`send-mail-sms/${row?.id}`} title="Send Mail or SMS">
               <IoIosSend className="text-primary fs-3" />
             </Link>
           </PermissionWrapper>
@@ -302,11 +310,24 @@ const LoyaltyUsageReport = () => {
     {
       field: 'all',
       headerClasses: 'text-center sticky-col-right',
-      bodyClasses: 'text-center sticky-col-right align-top',
+      bodyClasses: 'text-center sticky-col-right',
       rowSpan: totalData,
-      renderCell: () => <div>All</div>
+      renderCell: () => (
+        <div>
+          <Link to="send-mail-sms">
+            <button className="btn btn-success btn-sm px-2 py-0">
+              Send All <IoIosSend className="text-white fs-3" />
+            </button>
+          </Link>
+        </div>
+      )
     }
   ];
+
+  const hadleFilterReset = () => {
+    reset({ ...defaultValues });
+    localStorage.removeItem('__ly_egasu__');
+  };
 
   return (
     <>
@@ -318,7 +339,7 @@ const LoyaltyUsageReport = () => {
           <FilterFormBuilder
             control={control}
             handleSubmit={handleSubmit}
-            reset={reset}
+            reset={hadleFilterReset}
             show
             setQueryFilters={setSearchQueryFilter}
             searchFields={searchFields}

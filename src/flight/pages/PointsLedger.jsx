@@ -35,19 +35,14 @@ const PointsLedger = () => {
   const {
     data: { data: customersDetailsData = {} } = {},
     isLoading: customersDetailsLoading
-  } = useQuery(
-    [`/api/Loyalty/GetCustomerDetails?UserId=${id}`, id],
-    {
-      enabled: !!id
-    },
-    {
-      onError: ({ response }) => {
-        if (response.data.message) {
-          notifyError(response.data.message);
-        }
+  } = useQuery([`/api/Loyalty/GetCustomerDetails?UserId=${id}`, id], {
+    enabled: !!id,
+    onError: ({ response }) => {
+      if (response.data.message) {
+        notifyError(response.data.message);
       }
     }
-  );
+  });
 
   function conditionalIconClassNameRendering(item) {
     switch (item?.status) {
@@ -542,4 +537,3 @@ const PointsLedger = () => {
 };
 
 export default PointsLedger;
-

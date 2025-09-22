@@ -5,6 +5,7 @@ import { lazy } from '@loadable/component';
  **/
 //#region Flight Components Lazy Imports
 const PointsLedger = lazy(() => import('./pages/PointsLedger.jsx'));
+const SendMailSms = lazy(() => import('./pages/SendMailSms.jsx'));
 const LoyaltyUsageReport = lazy(() => import('./pages/LoyaltyUsageReport.jsx'));
 const CouponPhone = lazy(() => import('./pages/CouponPhone.jsx'));
 const CouponEmail = lazy(() => import('./pages/CouponEmail.jsx'));
@@ -432,6 +433,14 @@ const FlightRoutes = [
   {
     path: 'loyalty-usage-report/points-ledger/:id',
     element: <PointsLedger />
+  },
+  {
+    path: 'loyalty-usage-report/send-mail-sms/:id',
+    element: <SendMailSms />
+  },
+  {
+    path: 'loyalty-usage-report/send-mail-sms',
+    element: <SendMailSms />
   },
   {
     path: 'supplier-add-on',
