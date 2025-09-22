@@ -222,7 +222,7 @@ const GeneralLedgerReportFilter = ({
     showLegend: true,
     fields: [
       {
-        label: 'Account Number',
+        label: 'Account Number & Name',
         name: 'chartOfAccountId',
         type: 'searchableDropdown',
         options: allGlList,
@@ -232,17 +232,17 @@ const GeneralLedgerReportFilter = ({
         floatingLabel: true,
         // noBottomMargin: true,
         isClearable: true
-      },
-      {
-        label: 'Account Name',
-        name: 'chartOfAccountName',
-        type: 'text',
-        placeholder: 'Select GL to autofill',
-        required: true,
-        disabled: true,
-        floatingLabel: true
-        // noBottomMargin: true
       }
+      // {
+      //   label: 'Account Name',
+      //   name: 'chartOfAccountName',
+      //   type: 'text',
+      //   placeholder: 'Select GL to autofill',
+      //   required: true,
+      //   disabled: true,
+      //   floatingLabel: true
+      //   // noBottomMargin: true
+      // }
     ]
   };
 
@@ -252,7 +252,7 @@ const GeneralLedgerReportFilter = ({
     showLegend: true,
     fields: [
       {
-        label: 'Supplier Code',
+        label: 'Supplier Code & Name',
         name: 'supplierId',
         type: 'searchableDropdown',
         options: allSuppliersList,
@@ -263,16 +263,16 @@ const GeneralLedgerReportFilter = ({
         // noBottomMargin: true,
         isClearable: true
       },
-      {
-        label: 'Supplier Name',
-        name: 'supplierName',
-        type: 'text',
-        placeholder: 'Select code to autofill',
-        required: true,
-        disabled: true,
-        floatingLabel: true
-        // noBottomMargin: true
-      },
+      // {
+      //   label: 'Supplier Name',
+      //   name: 'supplierName',
+      //   type: 'text',
+      //   placeholder: 'Select code to autofill',
+      //   required: true,
+      //   disabled: true,
+      //   floatingLabel: true
+      //   // noBottomMargin: true
+      // },
       {
         label: 'Recon GL',
         name: 'reconGlIds',
@@ -293,7 +293,7 @@ const GeneralLedgerReportFilter = ({
     showLegend: true,
     fields: [
       {
-        label: 'Customer Code',
+        label: 'Customer Code & Name',
         name: 'customerId',
         type: 'searchableDropdown',
         options: allCustomersList,
@@ -304,16 +304,16 @@ const GeneralLedgerReportFilter = ({
         // noBottomMargin: true,
         isClearable: true
       },
-      {
-        label: 'Customer Name',
-        name: 'customerName',
-        type: 'text',
-        placeholder: 'Select code to autofill',
-        required: true,
-        disabled: true,
-        floatingLabel: true
-        // noBottomMargin: true
-      },
+      // {
+      //   label: 'Customer Name',
+      //   name: 'customerName',
+      //   type: 'text',
+      //   placeholder: 'Select code to autofill',
+      //   required: true,
+      //   disabled: true,
+      //   floatingLabel: true
+      //   // noBottomMargin: true
+      // },
       {
         label: 'Recon GL',
         name: 'reconGlIds',
@@ -392,10 +392,10 @@ const GeneralLedgerReportFilter = ({
           dataLabel: 'name',
           // required: true,
           floatingLabel: true,
-          isClearable: true,
+          isClearable: true
         },
         {
-          label: 'Opposite GL/SubGL',
+          label: 'Opposite GL / Sub GL',
           name: 'oppositeAccountId',
           type: 'searchableDropdown',
           // options: oppositeAccountOptions,

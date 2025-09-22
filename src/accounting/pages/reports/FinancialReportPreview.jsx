@@ -7,7 +7,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
-import { exportToExcel } from '../../utils/exportToExcel';
 import amountFormatter from '../../utils/other-text';
 import formatTransaction from './transactionHelper';
 import { FaList } from 'react-icons/fa';
@@ -203,7 +202,7 @@ const FinancialReportPreview = ({ params = {} }) => {
         bold: (row) => row.isParent?.toUpperCase() === 'P',
         fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
         bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
-        width: 20,
+        width: 30,
         extra: {
           bold: true,
           fontSize: 10,
@@ -238,7 +237,7 @@ const FinancialReportPreview = ({ params = {} }) => {
         bold: (row) => row.isParent?.toUpperCase() === 'P',
         fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
         bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
-        width: 20,
+        width: 30,
         extra: {
           bold: true,
           fontSize: 10,
