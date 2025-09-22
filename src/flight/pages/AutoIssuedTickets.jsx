@@ -48,6 +48,9 @@ const AutoIssuedTickets = () => {
       field: 'platformType'
     },
     {
+      field: 'otherPlatformType'
+    },
+    {
       field: 'fareType',
       headerName: 'Special Fare Type'
     },
@@ -60,7 +63,10 @@ const AutoIssuedTickets = () => {
       renderCell: ({ value }) =>
         value ? (
           <div>
-            Yes<span className='' style={{ fontSize: '10px'}}>({value})</span>
+            Yes
+            <span className="" style={{ fontSize: '10px' }}>
+              ({value})
+            </span>
           </div>
         ) : (
           'No'
