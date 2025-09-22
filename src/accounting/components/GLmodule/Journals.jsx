@@ -890,7 +890,7 @@ const Journals = ({
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => {
             
-            console.log("details,", details);
+            // console.log("details,", details);
             return {
             serialNo: details?.serialNo,
             chartofAccountId: !details.isReconGL?details.chartofAccountId: null,

@@ -6,13 +6,13 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
 import { Fragment } from 'react';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import { saveConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import CommonTooltip from '../common/CommonTooltip';
 import transactionPDFMaker from '../pdf/transactionPDFMaker';
 import InvoiceCommonDetails from './InvoiceCommonDetails';
 import PreviewInvoiceAttachments from './PreviewInvoiceAttachments';
+import { checkForConfirmation } from '../../utils/other-text';
 
 export default function ViewPostedUnPostedInvoiceDetails({
   closebtn = () => {},
@@ -51,7 +51,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
     closebtn();
   };
   const { mutate } = usePost(API.PostTransaction, onSuccess);
-  const { mutate: reviewMutate } = usePost(API.AddVoucherReview, onSuccess);
+  // const { mutate: reviewMutate } = usePost(API.AddVoucherReview, onSuccess);
   const { mutate: updatePostedVoucher } = usePost(
     API.UpdatePostedTransaction,
     onSuccess
@@ -75,21 +75,12 @@ export default function ViewPostedUnPostedInvoiceDetails({
       return;
     }
 
-    saveConfirmation()?.then((output) => {
-      if (output?.isConfirmed) {
-        mutate([{ transNo: transNo?.trim()?.toString() }]);
-      }
+    const confirmation = await checkForConfirmation({
+      msg: 'Do you really want to post this Voucher?',
+      isWarning: true
     });
-  };
 
-  const _handleSubmit = (data) => {
-    const payload = {
-      ...data,
-      prePostingTransactionId: prePostingTrnsactionId,
-      transactionNo: transNo?.trim()
-    };
-
-    reviewMutate(payload);
+    if (confirmation) mutate([{ transNo: transNo?.trim()?.toString() }]);
   };
 
   const onSubmit = (data) => {

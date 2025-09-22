@@ -584,9 +584,6 @@ export default function InvoiceList() {
       isWarning: true
     });
     if (confirmation) handleBulkDelete(formData);
-    else return;
-
-    // handleBulkDelete(formData);
   };
 
   function isUserAllowedToDelete() {
@@ -595,13 +592,18 @@ export default function InvoiceList() {
     return userData?.id === Number(userId);
   }
 
-  const _handlePostTransaction = async () => {
+  const handleBulkPosting = async () => {
     if (!postData?.length) {
       notifyError('At least one transaction must be selected!');
       return;
     }
 
-    invoicePostMutate(postData);
+    const confirmation = await checkForConfirmation({
+      msg: 'Do you really want to post the selected Vouchers?',
+      isWarning: true
+    });
+
+    if (confirmation) invoicePostMutate(postData);
   };
 
   const getSearchValues = (queryString) => {
@@ -712,7 +714,7 @@ export default function InvoiceList() {
                         className={
                           'd-flex align-items-center justify-content-center gap-1'
                         }
-                        onClick={_handlePostTransaction}>
+                        onClick={handleBulkPosting}>
                         <strong>Post</strong>
                         <MdLocalPostOffice color="white" />
                         <strong style={{ fontSize: '0.825rem' }}>
