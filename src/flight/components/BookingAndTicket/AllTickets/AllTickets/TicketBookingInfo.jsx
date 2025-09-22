@@ -34,7 +34,7 @@ const TicketBookingInfo = ({ bookingInfo = {} }) => {
             <th>Special Fare Type</th>
             <th>Branded Fare</th>
             <th>Combo Fare</th>
-            <th>Combo Reference Fare</th>
+            <th>Combo Reference Code</th>
             <th>Platform Type</th>
             <th>Other Platform Type</th>
           </tr>
