@@ -381,7 +381,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       enableColumnFilter: false
     },
     {
-      header: 'Narration',
+      header: 'Remakes / Note',
       accessorKey: 'narration',
       enableSorting: false,
       filterFn: 'customFilter',
@@ -507,7 +507,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         },
         { key: 'cumulativeType', label: ' ' },
         { key: 'currency', label: 'Curr' },
-        { key: 'narration', label: 'Narration', width: 150 }
+        { key: 'narration', label: 'Remakes / Note', width: 150 }
       ];
 
       const topHeaders = [
@@ -627,7 +627,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         color: '#fff'
       },
       {
-        text: 'Narration',
+        text: 'Remakes / Note',
         bold: true,
         alignment: 'center',
         fillColor: '#14A5AB',
