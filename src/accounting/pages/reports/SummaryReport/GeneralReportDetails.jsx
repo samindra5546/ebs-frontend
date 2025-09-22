@@ -487,8 +487,9 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       handler: handleLedgerPageNavigation,
       bgColor: 'btn-primary',
       tooltip: 'Ledger',
-      isShow: () => true
-      // isShow: (item) => params?.statementType === 'BS'
+      isShow: () => {
+        return parseInt(postingKeyType) === 1 || parseInt(postingKeyType) === 2;
+      }
     },
     {
       icon: <FaRegListAlt color="white" size={14} />,

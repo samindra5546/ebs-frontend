@@ -196,7 +196,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           chartOfAccountId: null,
           referenceCode: null,
           documentTypeIds: [],
-          oppositeAccountId: null,
+          oppositeAccountIds: null,
           accountType: null
         },
         accountNameKey: 'chartOfAccountName',
@@ -237,6 +237,9 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           (item) => item?.value
         ),
         reconGlIds: queryParams?.reconGlIds?.map((item) => item?.value),
+        ...(queryParams?.oppositeAccountIds && {
+          oppositeAccountIds: queryParams.oppositeAccountIds.map((item) => item?.value),
+        }),
         pageNumber,
         pageSize
       };

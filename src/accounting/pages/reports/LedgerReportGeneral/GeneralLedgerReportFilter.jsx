@@ -396,8 +396,8 @@ const GeneralLedgerReportFilter = ({
         },
         {
           label: 'Opposite GL / Sub GL',
-          name: 'oppositeAccountId',
-          type: 'searchableDropdown',
+          name: 'oppositeAccountIds',
+          type: 'searchableMultiselectDropdown',
           // options: oppositeAccountOptions,
           // required: true,
           floatingLabel: true,

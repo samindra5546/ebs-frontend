@@ -99,12 +99,12 @@ const Forms = ({
     GL: `${API.GlCode}?isActive=true&getAll=true`
   };
   const accountType = watch("accountType");
-  const oppositeAccountId = watch("oppositeAccountId");
+  const oppositeAccountIds = watch("oppositeAccountIds");
 
   useEffect(() => {
   // re-run validation on oppositeAccountId when accountType changes
-     trigger("oppositeAccountId");
-}, [accountType, trigger, oppositeAccountId]);
+     trigger("oppositeAccountIds");
+}, [accountType, trigger, oppositeAccountIds]);
 
   const endpoint = accountType ? endpointMap[accountType] : null;
 
@@ -120,10 +120,13 @@ const Forms = ({
         name: `${acc.name}(${acc.code})`,
         id: acc.id
       };
-  })
+    }).map((i)=> ({
+    label: i.name,
+    value: i.id
+  }));
 
   useEffect(() => {
-    register("oppositeAccountId");
+    register("oppositeAccountIds");
     register("documentTypeIds");
     // register("reconGlIds");
   }, [register]);
@@ -235,18 +238,18 @@ const Forms = ({
     if(field?.name === "accountType") {
       const section = sections.find(section=> section.name === "generalInfo");
       if(!data) {
-        setValue("oppositeAccountId", null);
-        section.fields.find((field)=> field.name === "oppositeAccountId").required= false;
+        setValue("oppositeAccountIds", null);
+        section.fields.find((field)=> field.name === "oppositeAccountIds").required= false;
       }
       if(data) {
-         section.fields.find((field)=> field.name === "oppositeAccountId").required= true;
+         section.fields.find((field)=> field.name === "oppositeAccountIds").required= true;
       }
     }
   };
 
   useEffect(() => {
     if (accountType) {
-      setValue("oppositeAccountId", null); // reset selection
+      setValue("oppositeAccountIds", null); // reset selection
     }
   }, [accountType, setValue])
 
@@ -258,7 +261,7 @@ const Forms = ({
             const dynamicInputFields = (
               <Row>
                 {section.fields.map(field =>
-                    field.name === "oppositeAccountId"
+                    field.name === "oppositeAccountIds"
                   ? { ...field, options: oppositeAccountOptions }
                         : field
                     ).map((field) => (
