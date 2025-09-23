@@ -10,7 +10,9 @@ import { MdFileDownload } from 'react-icons/md';
 import { Link } from 'react-router-dom';
 import * as yup from 'yup';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import CheckBoxInputController from '../../common/components/FormComponents/CheckBoxInputController';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import EmptyAreaController from '../../common/components/FormComponents/EmptyAreaController';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -77,10 +79,9 @@ const months = [
 
 const LoyaltyUsageReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
+  const [isMonth, setIsMonth] = useState(false);
 
-  const [searchQueryFilters, setSearchQueryFilter] = useState(
-    'fromDate=2025-09-22T00:00:00Z&toDate=2025-09-22T23:59:59Z'
-  );
+  const [searchQueryFilters, setSearchQueryFilter] = useState('');
 
   const { data: { data: loyaltyCategory = [] } = {} } = useQuery([
     '/api/LoyaltyCategory/DropdownForLoyaltyCategory'
@@ -89,18 +90,59 @@ const LoyaltyUsageReport = () => {
   const schema = yup
     .object()
     .shape({
-      fromDate: yup.string().trim().required('From date is required'),
-      toDate: yup.string().trim().required('To date is required')
+      fromDate: !isMonth
+        ? yup.string().trim().required('From date is required')
+        : yup.string().nullable(),
+      toDate: !isMonth
+        ? yup.string().trim().required('To date is required')
+        : yup.string().nullable(),
+      dateOfBirthMonth: isMonth
+        ? yup
+            .number()
+            .typeError('Date of birth month is required') // if not a number
+            .transform((value, originalValue) =>
+              originalValue === '' ? undefined : value
+            )
+            .required('Date of birth month is required')
+        : yup
+            .number()
+            .transform((value, originalValue) =>
+              originalValue === '' ? undefined : value
+            )
+            .nullable()
     })
     .required();
 
-  const { control, handleSubmit, reset } = useForm({
+  const {
+    control,
+    handleSubmit,
+    reset,
+    watch,
+    setValue,
+    formState: { errors }
+  } = useForm({
     resolver: yupResolver(schema)
   });
+  console.log(isMonth, errors);
+  useEffect(() => {
+    setIsMonth(watch('isMonth'));
+  }, [watch('isMonth')]);
+
+  useEffect(() => {
+    if (isMonth) {
+      setValue('isMonth', true);
+    } else {
+      setValue('isMonth', false);
+      setValue('dateOfBirthMonth', '');
+    }
+  }, [isMonth, setValue]);
 
   const defaultValues = {
-    fromDate: moment().format('YYYY-MM-DDT00:00:00').concat('Z'),
-    toDate: moment().format('YYYY-MM-DDT23:59:59').concat('Z')
+    fromDate: !isMonth
+      ? moment().format('YYYY-MM-DDT00:00:00').concat('Z')
+      : '',
+    toDate: !isMonth ? moment().format('YYYY-MM-DDT23:59:59').concat('Z') : '',
+    isMonth: false
   };
 
   const { isDownloadingReport, reportDownloaderFn } =
@@ -162,11 +204,8 @@ const LoyaltyUsageReport = () => {
   );
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      mutate();
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [page, size, searchQueryFilters]);
+    !!searchQueryFilters && mutate();
+  }, [page, size, mutate]);
 
   useEffect(() => {
     searchQueryFilters && data?.data?.length > 0
@@ -178,22 +217,41 @@ const LoyaltyUsageReport = () => {
 
   const searchFields = [
     {
+      name: 'isMonth',
+      controller: CheckBoxInputController,
+      inputProps: {
+        activeText: 'Filter by Date of Birth Month',
+        inactiveText: 'Filter by From & To Date'
+      }
+    },
+    {
       name: 'fromDate',
       required: true,
-      controller: DatePickerController
+      controller: DatePickerController,
+      hidden: isMonth
     },
     {
       name: 'toDate',
       required: true,
-      controller: DatePickerController
+      controller: DatePickerController,
+      hidden: isMonth
     },
     {
       name: 'dateOfBirthMonth',
+      required: true,
       controller: ReactSelectInputController,
+      hidden: !isMonth,
       inputProps: {
         options: months,
         isClearable: true
       }
+    },
+    {
+      controller: EmptyAreaController
+    },
+    {
+      controller: EmptyAreaController,
+      hidden: !isMonth
     },
     {
       name: 'email'
@@ -217,6 +275,8 @@ const LoyaltyUsageReport = () => {
       }
     }
   ];
+
+  const filteredSearchFields = searchFields.filter((field) => !field.hidden);
 
   const columns = [
     {
@@ -345,7 +405,7 @@ const LoyaltyUsageReport = () => {
             reset={hadleFilterReset}
             show
             setQueryFilters={setSearchQueryFilter}
-            searchFields={searchFields}
+            searchFields={filteredSearchFields}
             defaultValues={defaultValues}
             filterButtonText="Search"
             submitActionButtons={submitActionButtons}
