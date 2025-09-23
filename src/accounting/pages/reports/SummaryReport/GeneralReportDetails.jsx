@@ -579,6 +579,14 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     renderSummaryRow('Grand Total: ', 'grandTotalBalance')
   ];
 
+  const subTitleReconGL = `Recon GL: ${
+    TransactionTypeDropDown?.find(
+      (item) => Number(item?.value) === Number(params?.['reconGlId'])
+    )?.label || ''
+  }`;
+
+  const subTitleDateRange = `Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`;
+
   const docDef = createDocDef(
     {
       pageOrientation: 'landscape',
@@ -602,18 +610,13 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
               ],
               [
                 {
-                  text: `Recon GL: ${
-                    TransactionTypeDropDown?.find(
-                      (item) =>
-                        Number(item?.value) === Number(params?.['reconGlId'])
-                    )?.label || ''
-                  }`,
+                  text: subTitleReconGL,
                   alignment: 'left',
                   colSpan: 2
                 },
                 {},
                 {
-                  text: `Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`,
+                  text: subTitleDateRange,
                   alignment: 'right',
                   colSpan: 3
                 },
@@ -700,17 +703,13 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       ],
       [
         {
-          title: `Recon GL: ${
-            TransactionTypeDropDown?.find(
-              (item) => Number(item?.value) === Number(params?.['reconGlId'])
-            )?.label || ''
-          }`,
+          title: subTitleReconGL,
           colspan: 4,
           align: 'left',
           fontSize: 10
         },
         {
-          title: `Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`,
+          title: subTitleDateRange,
           colspan: 4,
           fontSize: 10,
           align: 'right'
@@ -899,46 +898,37 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
                     </>
                   )}
                 </div>
-                <div className="card">
-                  <div className="d-flex mx-1 my-3 justify-content-between">
-                    <div>{`Recon GL: ${
-                      TransactionTypeDropDown?.find(
-                        (item) =>
-                          Number(item?.value) === Number(params?.['reconGlId'])
-                      )?.label || ''
-                    }`}</div>
-                    <div>{`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}</div>
-                  </div>
 
-                  <DataTable
-                    isLoading={dataLoading}
-                    columns={columns}
-                    data={tableRows?.data?.length > 0 ? tableRows?.data : []}
-                    page={page}
-                    size={size}
-                    setPage={handlePageChange}
-                    setSize={handlePageSizeChange}
-                    totalPages={tableRows?.totalPages}
-                    totalRecords={tableRows?.totalRecords}
-                    footerRows={[
-                      buildFooterRow(tableRows.pageWiseBalance, 'Sub Total:'),
-                      buildFooterRow(
-                        tableRows.grandTotalBalance,
-                        'Grand Total:'
-                      )
-                    ]}
-                    showColFilter={false}
-                    actionIcons={actionIcons}
-                    isHeaderSticky={true}
-                    isFooterSticky={true}
-                    {...(comeBackIdentity
-                      ? {
-                          highlightValue: comeBackIdentity,
-                          highlightKey: 'accountId'
-                        }
-                      : null)}
-                  />
+                <div className="d-flex mx-1 my-3 justify-content-between">
+                  <div>{subTitleReconGL}</div>
+                  <div>{subTitleDateRange}</div>
                 </div>
+
+                <DataTable
+                  isLoading={dataLoading}
+                  columns={columns}
+                  data={tableRows?.data?.length > 0 ? tableRows?.data : []}
+                  page={page}
+                  size={size}
+                  setPage={handlePageChange}
+                  setSize={handlePageSizeChange}
+                  totalPages={tableRows?.totalPages}
+                  totalRecords={tableRows?.totalRecords}
+                  footerRows={[
+                    buildFooterRow(tableRows.pageWiseBalance, 'Sub Total:'),
+                    buildFooterRow(tableRows.grandTotalBalance, 'Grand Total:')
+                  ]}
+                  showColFilter={false}
+                  actionIcons={actionIcons}
+                  isHeaderSticky={true}
+                  isFooterSticky={true}
+                  {...(comeBackIdentity
+                    ? {
+                        highlightValue: comeBackIdentity,
+                        highlightKey: 'accountId'
+                      }
+                    : null)}
+                />
               </AccordionBody>
             </AccordionItem>
           </Accordion>

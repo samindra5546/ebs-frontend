@@ -712,67 +712,65 @@ const TransactionReports = () => {
                     </select>
                   </div>
 
-                  <div className="card">
-                    <DataTable
-                      columns={transactionColumns}
-                      data={transactionReportsData?.data?.data ?? []}
-                      page={page}
-                      size={size}
-                      setPage={setPage}
-                      setSize={setSize}
-                      isLoading={transactionReportsLoading}
-                      totalPages={transactionReportsData?.data?.totalPages}
-                      totalRecords={transactionReportsData?.data?.totalRecords}
-                      footerRows={[
-                        {
-                          sl: '',
-                          documentNumber: '',
-                          voucherCategoryName: '',
-                          accName: '',
-                          bookingCode: '',
-                          referenceCode: '',
-                          entryDate: '',
-                          postedDate: '',
-                          transDate: 'Sub Total:',
-                          debitAmount:
-                            amountFormatter(
-                              transactionReportsData?.data?.subTotal
-                            ) ?? '',
-                          dataSourceName: ''
+                  <DataTable
+                    columns={transactionColumns}
+                    data={transactionReportsData?.data?.data ?? []}
+                    page={page}
+                    size={size}
+                    setPage={setPage}
+                    setSize={setSize}
+                    isLoading={transactionReportsLoading}
+                    totalPages={transactionReportsData?.data?.totalPages}
+                    totalRecords={transactionReportsData?.data?.totalRecords}
+                    footerRows={[
+                      {
+                        sl: '',
+                        documentNumber: '',
+                        voucherCategoryName: '',
+                        accName: '',
+                        bookingCode: '',
+                        referenceCode: '',
+                        entryDate: '',
+                        postedDate: '',
+                        transDate: 'Sub Total:',
+                        debitAmount:
+                          amountFormatter(
+                            transactionReportsData?.data?.subTotal
+                          ) ?? '',
+                        dataSourceName: ''
+                      },
+                      {
+                        sl: '',
+                        documentNumber: '',
+                        voucherCategoryName: '',
+                        accName: '',
+                        bookingCode: '',
+                        referenceCode: '',
+                        entryDate: '',
+                        postedDate: '',
+                        transDate: 'Grand Total:',
+                        debitAmount:
+                          amountFormatter(
+                            transactionReportsData?.data?.grandTotal
+                          ) ?? '',
+                        dataSourceName: ''
+                      }
+                    ]}
+                    actionIcons={[
+                      {
+                        icon: <FaEye color="white" size={16} />,
+                        handler: (item) => {
+                          setTransactionId(item?.id);
+                          handleShow();
                         },
-                        {
-                          sl: '',
-                          documentNumber: '',
-                          voucherCategoryName: '',
-                          accName: '',
-                          bookingCode: '',
-                          referenceCode: '',
-                          entryDate: '',
-                          postedDate: '',
-                          transDate: 'Grand Total:',
-                          debitAmount:
-                            amountFormatter(
-                              transactionReportsData?.data?.grandTotal
-                            ) ?? '',
-                          dataSourceName: ''
-                        }
-                      ]}
-                      actionIcons={[
-                        {
-                          icon: <FaEye color="white" size={16} />,
-                          handler: (item) => {
-                            setTransactionId(item?.id);
-                            handleShow();
-                          },
-                          isShow: () => true,
-                          bgColor: 'btn-primary',
-                          tooltip: 'View'
-                        }
-                      ]}
-                      isHeaderSticky={true}
-                      isFooterSticky={true}
-                    />
-                  </div>
+                        isShow: () => true,
+                        bgColor: 'btn-primary',
+                        tooltip: 'View'
+                      }
+                    ]}
+                    isHeaderSticky={true}
+                    isFooterSticky={true}
+                  />
 
                   {!!transactionId && (
                     <General
