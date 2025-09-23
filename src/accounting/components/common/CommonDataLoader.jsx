@@ -10,9 +10,10 @@ const CommonDataLoader = () => {
         justifyContent: 'center',
         alignItems: 'center'
       }}>
-      <img src={DataLoader} alt="" width="100px" height="100px" />
+      <img src={DataLoader} alt="Loading..." />
     </div>
   );
 };
 
 export default CommonDataLoader;
+
