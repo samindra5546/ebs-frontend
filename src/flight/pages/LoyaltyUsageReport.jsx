@@ -162,8 +162,11 @@ const LoyaltyUsageReport = () => {
   );
 
   useEffect(() => {
-    mutate();
-  }, [page, size, mutate, searchQueryFilters]);
+    const timer = setTimeout(() => {
+      mutate();
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [page, size, searchQueryFilters]);
 
   useEffect(() => {
     searchQueryFilters && data?.data?.length > 0
@@ -292,6 +295,8 @@ const LoyaltyUsageReport = () => {
     },
     {
       field: 'actions',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper componentCode={FlightComponentCode?.View}>
@@ -309,8 +314,6 @@ const LoyaltyUsageReport = () => {
     },
     {
       field: 'all',
-      headerClasses: 'text-center sticky-col-right',
-      bodyClasses: 'text-center sticky-col-right',
       rowSpan: totalData,
       renderCell: () => (
         <div>
