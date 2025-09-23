@@ -81,7 +81,9 @@ const LoyaltyUsageReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
   const [isMonth, setIsMonth] = useState(false);
 
-  const [searchQueryFilters, setSearchQueryFilter] = useState('');
+  const [searchQueryFilters, setSearchQueryFilter] = useState(
+    'fromDate=2025-09-23T00:00:00Z&toDate=2025-09-23T23:59:59Z'
+  );
 
   const { data: { data: loyaltyCategory = [] } = {} } = useQuery([
     '/api/LoyaltyCategory/DropdownForLoyaltyCategory'
@@ -109,21 +111,15 @@ const LoyaltyUsageReport = () => {
             .transform((value, originalValue) =>
               originalValue === '' ? undefined : value
             )
-            .nullable()
+            .nullable(),
+      isMonth: yup.boolean()
     })
     .required();
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    watch,
-    setValue,
-    formState: { errors }
-  } = useForm({
+  const { control, handleSubmit, reset, watch, setValue } = useForm({
     resolver: yupResolver(schema)
   });
-  console.log(isMonth, errors);
+
   useEffect(() => {
     setIsMonth(watch('isMonth'));
   }, [watch('isMonth')]);
@@ -131,17 +127,19 @@ const LoyaltyUsageReport = () => {
   useEffect(() => {
     if (isMonth) {
       setValue('isMonth', true);
+      setValue('fromDate', '');
+      setValue('toDate', '');
     } else {
       setValue('isMonth', false);
       setValue('dateOfBirthMonth', '');
+      setValue('fromDate', defaultValues.fromDate);
+      setValue('toDate', defaultValues.toDate);
     }
-  }, [isMonth, setValue]);
+  }, [isMonth, setValue, setSearchQueryFilter]);
 
   const defaultValues = {
-    fromDate: !isMonth
-      ? moment().format('YYYY-MM-DDT00:00:00').concat('Z')
-      : '',
-    toDate: !isMonth ? moment().format('YYYY-MM-DDT23:59:59').concat('Z') : '',
+    fromDate: moment().format('YYYY-MM-DDT00:00:00').concat('Z'),
+    toDate: moment().format('YYYY-MM-DDT23:59:59').concat('Z'),
     isMonth: false
   };
 
@@ -204,7 +202,12 @@ const LoyaltyUsageReport = () => {
   );
 
   useEffect(() => {
-    !!searchQueryFilters && mutate();
+    if (searchQueryFilters) {
+      const timer = setTimeout(() => {
+        mutate();
+      }, 200);
+      return () => clearTimeout(timer);
+    }
   }, [page, size, mutate]);
 
   useEffect(() => {
