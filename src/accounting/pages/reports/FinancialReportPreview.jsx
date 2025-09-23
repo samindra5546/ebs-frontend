@@ -7,7 +7,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
-import { exportToExcel } from '../../utils/exportToExcel';
 import amountFormatter from '../../utils/other-text';
 import formatTransaction from './transactionHelper';
 import { FaList } from 'react-icons/fa';
@@ -29,6 +28,7 @@ import { getFormattedFileName } from '../../utils/commonFunc';
 import { gl_summary_report_path } from '../../utilities/pathName';
 import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 import DataTable from '../../components/common/DataTable/DataTable';
+import { exportStyledXL } from '../../utils/exportXL';
 
 const FinancialReportPreview = ({ params = {} }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -157,66 +157,134 @@ const FinancialReportPreview = ({ params = {} }) => {
   }, []);
 
   const titleText = 'Financial Report';
+  const dataArr = data?.data?.chartofAccountTree || [];
 
   const handleExportExcel = () => {
-    const transformProperties = (obj) => {
-      return {
-        'Account No': obj?.accountNo,
-        'Account Name': obj?.accountName,
-        [`Amount ${currentYearDateRange}`]:
-          // obj?.parentAccountBalance,
+    const topHeaders = [
+      [
+        {
+          title: `${
+            (queryParams?.reportType === 'BS'
+              ? 'Statement of Financial Position '
+              : 'Statement of Profit or Loss and Other Comprehensive Income for the period from ') +
+            currentYearDateRange
+          }`,
+          colspan: 6,
+          align: 'center',
+          fontSize: 12,
+          bold: true
+        }
+      ],
+      []
+    ];
 
-          // obj?.parentAccountBalance > 0
-          //   ? amountFormatter(obj?.parentAccountBalance)
-          //   : `(${amountFormatter(Math.abs(obj?.parentAccountBalance))})`,
+    const decoration = [
+      {
+        key: 'accountName',
+        label: 'Account Name',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 40,
+        extra: {
+          bold: true,
+          fontSize: 10,
+          align: 'right'
+        }
+      },
+      {
+        key: 'parentAccountBalance',
+        label: currentYearDateRange
+          ? `Amount (${currentYearDateRange})`
+          : 'Amount',
+        render: (row) => Math.abs(row?.parentAccountBalance || 0),
+        format: '#,##0.00',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 30,
+        extra: {
+          bold: true,
+          fontSize: 10,
+          align: 'right'
+        }
+      },
+      {
+        key: 'currentYearTransactionType',
+        label: ` `,
+        render: (row) => {
+          const { transactionType } = formatTransaction(
+            row?.accTypeId,
+            row?.parentAccountBalance
+          );
+          return `${transactionType}`;
+        },
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        extra: {
+          bold: true,
+          fontSize: 10
+        }
+      },
+      {
+        key: 'preParentAccountBalance',
+        label: previousYearDateRange
+          ? `Amount (${previousYearDateRange})`
+          : 'Amount',
+        render: (row) => Math.abs(row?.preParentAccountBalance || 0),
+        format: '#,##0.00',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 30,
+        extra: {
+          bold: true,
+          fontSize: 10,
+          align: 'right'
+        }
+      },
+      {
+        key: 'comparisonYearTransactionType',
+        label: ` `,
+        render: (row) => {
+          const { transactionType } = formatTransaction(
+            row?.accTypeId,
+            row?.preParentAccountBalance
+          );
+          return `${transactionType}`;
+        },
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        extra: {
+          bold: true,
+          fontSize: 10
+        }
+      }
+    ];
 
-          (() => {
-            const { amount, transactionType } = formatTransaction(
-              obj?.accTypeId,
-              obj?.parentAccountBalance
-            );
-            return `${amount} ${transactionType}`;
-          })(),
-        [`Amount ${previousYearDateRange}`]:
-          // obj?.preParentAccountBalance
+    const grantTotalRow = [
+      {
+        accountName: 'Net Profit / Loss : ',
+        parentAccountBalance: Math.abs(data?.data?.presentDifference || 0),
+        currentYearTransactionType:
+          data?.data?.presentDifference >= 0 ? `Dr.` : `Cr.`,
+        preParentAccountBalance: Math.abs(data?.data?.pastDifference || 0),
+        comparisonYearTransactionType:
+          data?.data?.pastDifference >= 0 ? `Dr.` : `Cr.`
+      }
+    ];
 
-          // obj?.preParentAccountBalance > 0
-          //   ? amountFormatter(obj?.preParentAccountBalance)
-          //   : `(${amountFormatter(Math.abs(obj?.preParentAccountBalance))})`
-
-          (() => {
-            const { amount, transactionType } = formatTransaction(
-              obj?.accTypeId,
-              obj?.preParentAccountBalance
-            );
-            return `${amount} ${transactionType}`;
-          })()
-      };
-    };
-
-    const grantTotalRow = {
-      'Account No': '',
-      'Account Name': 'Net Profit / Loss :',
-      [`Amount ${currentYearDateRange}`]:
-        data?.data?.presentDifference >= 0
-          ? amountFormatter(data?.data?.presentDifference ?? 0)
-          : `(${amountFormatter(
-              Math.abs(data?.data?.presentDifference ?? 0)
-            )})`,
-      [`Amount ${previousYearDateRange}`]:
-        data?.data?.pastDifference >= 0
-          ? amountFormatter(data?.data?.pastDifference ?? 0)
-          : `(${amountFormatter(Math.abs(data?.data?.pastDifference) ?? 0)})`
-    };
-
-    exportToExcel(
-      data?.data?.chartofAccountTree,
-      titleText,
-      setIsLoading,
-      transformProperties,
-      false,
-      queryParams?.reportType === 'IS' ? grantTotalRow : null
-    );
+    exportStyledXL({
+      topHeaders: topHeaders,
+      treeData: dataArr,
+      filename: getFormattedFileName(titleText),
+      decorationStyle: decoration,
+      showSequence: true,
+      extraRow: queryParams?.reportType === 'IS' ? grantTotalRow : [],
+      setIsLoading
+    });
   };
 
   const tableColumns = [
@@ -225,7 +293,7 @@ const FinancialReportPreview = ({ params = {} }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -233,7 +301,7 @@ const FinancialReportPreview = ({ params = {} }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -243,12 +311,10 @@ const FinancialReportPreview = ({ params = {} }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     }
   ];
-
-  const dataArr = data?.data?.chartofAccountTree || [];
 
   const pdfTableDataRows = (items, level) => {
     const dataRow = items?.map(
@@ -263,7 +329,7 @@ const FinancialReportPreview = ({ params = {} }) => {
       }) => {
         const currentRow = [
           {
-            text: accountName ? `${accountName} (${accountNo})` : '',
+            text: accountName ? `${accountName}` : '',
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: '',
             fillColor: level === 0 ? '#e1e1e3' : '',
@@ -328,7 +394,6 @@ const FinancialReportPreview = ({ params = {} }) => {
     tableBody.push([
       {
         text: `Net Profit / Loss :`,
-        // text: `${data?.data?.difference > 0 ? 'Net Profit :' : 'Net Loss :'}`,
         alignment: 'right',
         bold: true
       },
@@ -603,7 +668,7 @@ const FinancialReportPreview = ({ params = {} }) => {
                   : [
                       {
                         sl: '',
-                        accountNo: 'Net Profit / Loss :',
+                        accountName: 'Net Profit / Loss :',
                         parentAccountBalance:
                           data?.data?.presentDifference >= 0
                             ? `${amountFormatter(data?.data?.presentDifference ?? 0)} Dr.`

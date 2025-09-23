@@ -1,7 +1,7 @@
 import * as XLSX from 'xlsx';
+import ExcelJS from 'exceljs';
 
-/** helper: 0-based index -> Excel col (A, B, ..., Z, AA, AB, ...) */
-const indexToColumn = (index) => {
+export const indexToColumn = (index) => {
   let col = '';
   let n = index + 1;
   while (n > 0) {
@@ -12,13 +12,7 @@ const indexToColumn = (index) => {
   return col;
 };
 
-/**
- * Flatten tree into rows.
- * - Uses decoration[].key as the row property names (stable keys)
- * - If col.format is provided, converts the source value into a Number
- * - When showSequence === true, writes the sequence under the key "accountSequence"
- */
-const flattenTree = (
+export const flattenTree = (
   data = [],
   decoration = [],
   showSequence = false,
@@ -35,10 +29,14 @@ const flattenTree = (
       row[seqKey] = parentSeq
         ? `${parentSeq} > ${item.accountNo}`
         : item.accountNo;
+      row['isParent'] = item?.isParent;
+      row['level'] = row[seqKey].split('>').length - 1;
     }
 
     // use decoration[].key as the actual object keys
     for (const col of decoration) {
+      if (showSequence && col.key === seqKey) continue;
+
       let value;
       if (typeof col?.render === 'function') value = col?.render(item);
       else value = item[col?.key];
@@ -156,56 +154,342 @@ export const exportXL = (
   }
 };
 
-//--------------- Test use case for TB ---------------
+const toARGB = (hex) => {
+  if (!hex) return undefined;
+  const h = String(hex).replace('#', '').toUpperCase();
+  if (h.length === 8) return h;
+  if (h.length === 6) return 'FF' + h;
+  if (h.length === 3)
+    return (
+      'FF' +
+      h
+        .split('')
+        .map((c) => c + c)
+        .join('')
+    );
+  return 'FF' + h;
+};
 
-// const detailsDecoration = [
-//   { key: 'accountNo', label: 'Account No' },
-//   { key: 'accountName', label: 'Account Name' },
-//   {
-//     key: 'openingBalance',
-//     label: 'Opening Balance',
-//     render: (row) => Math.abs(row?.openingBalance || 0),
-//     format: '#,##0.00'
-//   },
-//   {
-//     key: 'openingType',
-//     label: '.',
-//     render: (row) => {
-//       const { transactionType } = formatTransaction(
-//         row?.accTypeId,
-//         row?.openingBalance || 0
-//       );
-//       return transactionType;
-//     }
-//   },
-//   { key: 'drBalance', label: 'Dr. Amount', format: '#,##0.00' },
-//   { key: 'crBalance', label: 'Cr. Amount', format: '#,##0.00' },
-//   {
-//     key: 'closingBalance',
-//     label: 'Closing Balance',
-//     render: (row) => Math.abs(row?.closingBalance || 0),
-//     format: '#,##0.00'
-//   },
-//   {
-//     key: 'closingType',
-//     label: '.',
-//     render: (row) => {
-//       const { transactionType } = formatTransaction(
-//         row?.accTypeId,
-//         row?.closingBalance || 0
-//       );
-//       return transactionType;
-//     }
-//   }
-// ];
+export const exportStyledXL = async ({
+  treeData = [],
+  filename = 'Export',
+  decorationStyle = [],
+  showSequence = false,
+  extraRow = [],
+  topHeaders = [],
+  setIsLoading = null,
+  frozenHeader = true
+}) => {
+  setIsLoading && setIsLoading(true);
 
-// exportXL(dataArr, 'Report', detailsDecoration, true, [
-//   {
-//     // accountSequence: '', // only if showSequence === true but not mandatory
-//     accountNo: '',
-//     accountName: 'Grand Total:',
-//     drBalance: Math.abs(totalDr || 0),
-//     crBalance: Math.abs(totalCr || 0)
-//   }
-// ]);
+  try {
+    const seqKey = 'accountSequence';
+    let decoration = decorationStyle;
+
+    if (showSequence) {
+      decoration = [
+        {
+          key: seqKey,
+          label: 'Account Sequence',
+          width: 40,
+          align: 'left',
+          bgColor: 'D9D9D9'
+        },
+        ...decorationStyle
+      ];
+    }
+
+    const headerKeys = decoration.map((col) => col.key);
+    const headerLabels = decoration.map((col) => col.label);
+
+    const flattened = flattenTree(treeData, decoration, showSequence);
+
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('Sheet1', {
+      properties: { defaultRowHeight: 18 }
+    });
+
+    // topHeaders: supports two shapes:
+    // 1) topHeaders = [ { title: 'A', colspan: 7, ... }, {}, {...} ]  (legacy single-cell rows)
+    // 2) topHeaders = [ [ {title:'A', colspan:2}, {title:'B', colspan:5} ], [...] ]
+
+    // top headers
+    if (Array.isArray(topHeaders) && topHeaders.length) {
+      for (const rowDef of topHeaders) {
+        // blank row
+        if (
+          !rowDef ||
+          (Array.isArray(rowDef) && rowDef.length === 0) ||
+          (typeof rowDef === 'object' &&
+            !Array.isArray(rowDef) &&
+            Object.keys(rowDef).length === 0)
+        ) {
+          sheet.addRow([]);
+          continue;
+        }
+
+        // normalize to array of cells
+        const cells = Array.isArray(rowDef) ? rowDef : [rowDef];
+
+        // push a row with placeholder cells
+        const placeholder = new Array(headerKeys.length).fill(null);
+        const row = sheet.addRow(placeholder);
+        const rowNumber = row.number;
+
+        let colCursor = 1;
+        for (const cellSpec of cells) {
+          const span = Math.max(1, Number(cellSpec?.colspan || 1));
+          const from = colCursor;
+          const to = Math.min(headerKeys.length, colCursor + span - 1);
+
+          // set value in the left-most cell, merge others
+          const cell = sheet.getCell(rowNumber, from);
+          cell.value = cellSpec?.title ?? '';
+
+          // merge if span > 1
+          if (to > from) sheet.mergeCells(rowNumber, from, rowNumber, to);
+
+          // font & alignment & fill
+          const font = {
+            name: 'Poppins',
+            size: cellSpec?.fontSize || 12,
+            bold: cellSpec?.bold ?? false,
+            color: cellSpec?.fontColor
+              ? { argb: toARGB(cellSpec.fontColor) }
+              : undefined
+          };
+          const alignment = {
+            horizontal: cellSpec?.align || 'left',
+            vertical: cellSpec?.vAlign || 'middle'
+          };
+          const fill = cellSpec?.bgColor
+            ? {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: toARGB(cellSpec.bgColor) }
+              }
+            : undefined;
+
+          cell.font = font;
+          cell.alignment = alignment;
+          if (fill) cell.fill = fill;
+
+          // advance cursor
+          colCursor += span;
+          if (colCursor > headerKeys.length) break;
+        }
+      }
+    }
+
+    // add header row (column labels)
+    const headerRow = sheet.addRow(headerLabels);
+    headerRow.eachCell((cell, colNumber) => {
+      const colDef = decoration[colNumber - 1] || {};
+      cell.font = {
+        name: 'Poppins',
+        size: colDef.headerFontSize || 10,
+        bold: true,
+        color: colDef.fontColor
+          ? { argb: toARGB(colDef.fontColor) }
+          : { argb: 'FFFFFFFF' }
+      };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: {
+          argb: toARGB(colDef.headerBgColor || '14A5AB')
+        }
+      };
+
+      cell.alignment = {
+        horizontal: colDef.headerAlign || 'center',
+        vertical: colDef.vAlign || 'middle'
+      };
+
+      cell.border = {
+        top: { style: 'thin' },
+        left: { style: 'thin' },
+        bottom: { style: 'thin' },
+        right: { style: 'thin' }
+      };
+    });
+
+    if (frozenHeader) {
+      sheet.views = [
+        { state: 'frozen', ySplit: parseInt(topHeaders.length + 1) } // freeze header/ ySplit -> row / xSplit -> column
+        // { state: 'frozen', ySplit: parseInt(topHeaders.length + 1), xSplit: 2 } // use in the same object
+      ];
+    }
+
+    // add data rows
+    flattened.forEach((rowObj) => {
+      const values = headerKeys.map((k) => {
+        const value = rowObj?.[k];
+        return value === null || value === undefined ? '' : value;
+      });
+      const newRow = sheet.addRow(values);
+
+      newRow.eachCell((cell, colNumber) => {
+        const colDef = decoration[colNumber - 1] || {};
+
+        const fontSize =
+          typeof colDef.fontSize === 'function'
+            ? colDef.fontSize(rowObj)
+            : colDef.fontSize || 9;
+
+        const isBold =
+          typeof colDef.bold === 'function'
+            ? colDef.bold(rowObj)
+            : colDef.bold || false;
+
+        const horizontal =
+          typeof colDef.align === 'function'
+            ? colDef.align(rowObj)
+            : colDef.align || (colDef.format ? 'right' : 'left');
+
+        const vertical =
+          typeof colDef.vAlign === 'function'
+            ? colDef.vAlign(rowObj)
+            : colDef.vAlign || 'middle';
+
+        const bgColor =
+          typeof colDef.bgColor === 'function'
+            ? colDef.bgColor(rowObj)
+            : colDef.bgColor || null;
+
+        cell.font = {
+          name: 'Poppins',
+          size: fontSize,
+          bold: isBold
+        };
+
+        cell.alignment = {
+          horizontal,
+          vertical
+        };
+
+        if (bgColor) {
+          cell.fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: toARGB(bgColor) }
+          };
+
+          cell.border = {
+            top: { style: 'thin', color: { argb: 'FF000000' } },
+            left: { style: 'thin', color: { argb: 'FF000000' } },
+            bottom: { style: 'thin', color: { argb: 'FF000000' } },
+            right: { style: 'thin', color: { argb: 'FF000000' } }
+          };
+        }
+
+        // for amount format pass: '#,##0.00'
+        if (colDef?.format) cell.numFmt = colDef.format;
+        if (colDef?.width) sheet.getColumn(colNumber).width = colDef.width;
+      });
+    });
+
+    // numeric formatting + column alignment + optional widths
+    // headerKeys.forEach((key, idx) => {
+    //   const colDef = decoration[idx] || {};
+    //   const colIndex = idx + 1;
+    //   const column = sheet.getColumn(colIndex);
+
+    //   if (colDef?.format) column.numFmt = colDef.format;
+    //   column.alignment = {
+    //     horizontal: colDef.align || (colDef.format ? 'right' : 'left'),
+    //     vertical: colDef.vAlign || 'middle'
+    //   };
+    //   if (colDef?.width) column.width = colDef.width;
+    // });
+
+    // Extra rows (like totals / grand totals)
+    if (extraRow?.length > 0) {
+      extraRow.forEach((rowObj) => {
+        const values = headerKeys.map((k) => {
+          const value = rowObj?.[k];
+          return value === null || value === undefined ? '' : value;
+        });
+        const newRow = sheet.addRow(values);
+
+        newRow.eachCell((cell, colNumber) => {
+          const colDef = decoration[colNumber - 1] || {};
+          const extraDef = colDef.extra || {}; // <-- separate control for totals
+
+          cell.font = {
+            name: 'Poppins',
+            size: extraDef.fontSize || 10,
+            bold: extraDef.bold ?? true,
+            color: extraDef.fontColor
+              ? { argb: toARGB(extraDef.fontColor) }
+              : undefined
+          };
+
+          cell.alignment = {
+            horizontal: extraDef.align || (colDef.format ? 'right' : 'left'),
+            vertical: extraDef.vAlign || colDef.vAlign || 'middle'
+          };
+
+          if (extraDef?.bgColor) {
+            cell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: toARGB(extraDef.bgColor) }
+            };
+          } else
+            cell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: 'FFD9D9D9' }
+            };
+
+          if (extraDef?.border) {
+            cell.border = extraDef.border;
+          } else {
+            cell.border = {
+              top: { style: 'thin', color: { argb: 'FF000000' } },
+              left: { style: 'thin', color: { argb: 'FF000000' } },
+              bottom: { style: 'thin', color: { argb: 'FF000000' } },
+              right: { style: 'thin', color: { argb: 'FF000000' } }
+            };
+          }
+
+          if (colDef?.format) cell.numFmt = colDef.format;
+        });
+      });
+    }
+
+    // autofit-ish columns (simple) for full screen
+    // sheet.columns.forEach((col) => {
+    //   let maxLength = 0;
+    //   col.eachCell({ includeEmpty: true }, (cell) => {
+    //     const v =
+    //       cell.value === null || cell.value === undefined
+    //         ? ''
+    //         : String(cell.value);
+    //     maxLength = Math.max(maxLength, v.length);
+    //   });
+    //   col.width = col.width || (maxLength < 12 ? 12 : maxLength + 2);
+    // });
+
+    // browser download
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${filename}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+  } finally {
+    setIsLoading && setIsLoading(false);
+  }
+};
+
+// horizontal: 'left' | 'center' | 'right' | 'fill' | 'justify' | 'centerContinuous' | 'distributed';
+// vertical: 'top' | 'middle' | 'bottom' | 'distributed' | 'justify';
 
