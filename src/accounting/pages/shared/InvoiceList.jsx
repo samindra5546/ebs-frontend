@@ -710,7 +710,7 @@ export default function InvoiceList() {
                       <Button
                         disabled={invoicePostLoading}
                         size="lg"
-                        variant="success"
+                        variant="primary"
                         className={
                           'd-flex align-items-center justify-content-center gap-1'
                         }

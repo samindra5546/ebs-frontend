@@ -157,7 +157,7 @@ const IntegratedDataList = lazy(
 
 //#region
 const VoucherEntry = lazy(() => import('./pages/voucher/VoucherEntry'));
-const VoucherEntryList = lazy(() => import('./pages/voucher/VoucherEntryList'));
+// const VoucherEntryList = lazy(() => import('./pages/voucher/VoucherEntryList'));
 // const VoucherReview = lazy(() => import('./pages/voucher/VoucherReview'));
 //#endregion
 
