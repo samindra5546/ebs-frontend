@@ -11,12 +11,14 @@ import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { exportToExcel } from '../../utils/exportToExcel';
-
+import { exportStyledXL } from '../../utils/exportXL';
 import formatTransaction from './transactionHelper';
 import formatDate from '../../utils/formatDate';
-
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
+import { getFormattedFileName } from '../../utils/commonFunc';
+import { postingKeyTypes } from '../../utils/constants';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+import DataTable from '../../components/common/DataTable/DataTable';
 
 //pdfMake
 //importing pdfmake to generate our PDF file
@@ -33,10 +35,6 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
-import { getFormattedFileName } from '../../utils/commonFunc';
-import { postingKeyTypes } from '../../utils/constants';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import DataTable from '../../components/common/DataTable/DataTable';
 
 // pdfMake.vfs = vfs_fonts;
 // // eslint-disable-next-line no-import-assign
@@ -74,16 +72,13 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     Boolean(Object.values(queryParams).length)
   );
 
-  const dataArr =
-    data?.data?.length > 0
-      ? data?.data
-      : [];
+  const dataArr = data?.data?.length > 0 ? data?.data : [];
 
   const getCurrentBalance = (entry) => {
     const dr = parseFloat(entry?.totalDrAmount);
     const cr = parseFloat(entry?.totalCrAmount);
 
-    return dr + cr;
+    return dr - cr;
   };
 
   const columns = [
@@ -151,44 +146,127 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
   ];
 
   const titleText = 'General Ledger Summary Report';
+  const subTitleAccNo = `Account No: ${queryParams?.['accountNumber'] || ''}`;
+  const subTitleAccName = `Account Name: ${queryParams?.['accountName'] || ''}`;
+  const subTitleDateRange = `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`;
 
   const handleExportExcel = () => {
-    const transformProperties = (obj) => {
-      const { transactionType: currentType, amount: currentAmount } =
-        formatTransaction(queryParams?.['accTypeId'], getCurrentBalance(obj));
+    const topHeaders = [
+      [
+        {
+          title: titleText,
+          colspan: 7,
+          align: 'center',
+          fontSize: 12,
+          bold: true
+        }
+      ],
+      [
+        {
+          title: subTitleAccNo,
+          colspan: 1,
+          align: 'left',
+          fontSize: 10
+        },
+        {
+          title: subTitleAccName,
+          colspan: 3,
+          fontSize: 10,
+          align: 'center'
+        },
+        {
+          title: subTitleDateRange,
+          colspan: 3,
+          align: 'right',
+          fontSize: 10
+        }
+      ],
+      []
+    ];
 
-      const { transactionType, amount } = formatTransaction(
-        queryParams?.['accTypeId'],
-        obj?.runningBalance
-      );
+    const decoration = [
+      {
+        key: 'monthName',
+        label: 'Document Date',
+        width: 40,
+        extra: {
+          bold: true,
+          fontSize: 10,
+          align: 'right'
+        }
+      },
+      {
+        key: 'totalDrAmount',
+        label: 'Dr. Amount',
+        render: (row) => Math.abs(row?.totalDrAmount || 0),
+        format: '#,##0.00',
+        width: 30
+      },
+      {
+        key: 'totalCrAmount',
+        label: 'Cr. Amount',
+        render: (row) => Math.abs(row?.totalCrAmount || 0),
+        format: '#,##0.00',
+        width: 30
+      },
+      {
+        key: 'currentBal',
+        label: 'Current Balance',
+        render: (row) => Math.abs(getCurrentBalance(row) || 0),
+        format: '#,##0.00',
+        width: 30
+      },
+      {
+        key: 'currentType',
+        label: ' ',
+        render: (row) => {
+          const { transactionType } = formatTransaction(
+            queryParams?.['accTypeId'],
+            getCurrentBalance(row)
+          );
+          return transactionType;
+        }
+      },
+      {
+        key: 'runningBalance',
+        label: 'Cumulative Balance',
+        render: (row) => Math.abs(row?.runningBalance || 0),
+        format: '#,##0.00',
+        width: 30
+      },
+      {
+        key: 'cumulativeType',
+        label: ' ',
+        render: (row) => {
+          const { transactionType } = formatTransaction(
+            queryParams?.['accTypeId'],
+            row?.runningBalance
+          );
+          return transactionType;
+        }
+      }
+    ];
 
-      return {
-        'Document Date': obj?.monthName,
-        'Dr. Amount': amountFormatter(Math.abs(obj?.totalDrAmount)),
-        'Cr. Amount': amountFormatter(Math.abs(obj?.totalCrAmount)),
-        'Current Balance': `${currentAmount} ${currentType}`,
-        'Cumulative Balance': `${amount} ${transactionType}`
-      };
-    };
+    const grandTotalRow = [
+      {
+        monthName: 'Grand Total: ',
+        totalDrAmount: Math.abs(totalDr || 0),
+        totalCrAmount: Math.abs(totalCr || 0),
+        currentBal: Math.abs(totalDr + totalCr || 0),
+        currentType: formatTransaction(0, totalDr + totalCr).transactionType,
+        runningBalance: '',
+        cumulativeType: ''
+      }
+    ];
 
-    const { transactionType: currentTotType, amount: currentTotAmt } =
-      formatTransaction(0, totalDr + totalCr);
-
-    const grandTotal = {
-      'Document Date': 'Total',
-      'Dr. Amount': amountFormatter(totalDr),
-      'Cr. Amount': amountFormatter(Math.abs(totalCr)),
-      'Current Balance': `${currentTotAmt} ${currentTotType}`
-    };
-
-    exportToExcel(
-      dataArr,
-      titleText,
-      setIsLoading,
-      transformProperties,
-      true,
-      grandTotal
-    );
+    exportStyledXL({
+      topHeaders: topHeaders,
+      treeData: dataArr || [],
+      filename: getFormattedFileName(titleText) || '',
+      decorationStyle: decoration,
+      extraRow: grandTotalRow,
+      setIsLoading
+    });
   };
 
   const tableColumns = [
@@ -197,49 +275,41 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
       text: 'Dr Amount',
       bold: true,
-      alignment: 'right',
+      alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
       text: 'Cr Amount',
       bold: true,
-      alignment: 'right',
+      alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
       text: 'Current Balance',
       bold: true,
-      alignment: 'right',
+      alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
       text: 'Cumulative Balance',
       bold: true,
-      alignment: 'right',
+      alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     }
-    // {
-    //   text: 'TNX Type',
-    //   bold: true,
-    //   alignment: 'center',
-    //   color: '#fff',
-    //   fillColor: '#9568ff',
-    //   border: [false, false, false, false]
-    // }
   ];
 
   const tableRows = dataArr?.map(
@@ -292,8 +362,8 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     ]),
     [
       {
-        text: 'Total',
-        alignment: '',
+        text: 'Grand Total: ',
+        alignment: 'right',
         bold: true
       },
       {
@@ -339,20 +409,20 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
             ],
             [
               {
-                text: `Account No: ${queryParams?.['accountNumber'] || ''}`,
+                text: subTitleAccNo,
                 alignment: 'left',
                 colSpan: 2
               },
               {},
               {
-                text: `Account Name: ${queryParams?.['accountName'] || ''}`,
+                text: subTitleAccName,
                 alignment: 'center',
                 colSpan: 3
               },
               {},
               {},
               {
-                text: `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`,
+                text: subTitleDateRange,
                 alignment: 'right',
                 colSpan: 3
               },

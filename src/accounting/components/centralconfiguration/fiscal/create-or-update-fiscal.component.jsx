@@ -1,18 +1,18 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { API } from '../../../api/endpoints';
+import useGET from '../../../hooks/use-get.hook';
+import usePost from '../../../hooks/use-post.hook';
+import usePut from '../../../hooks/use-put.hook';
+
 import FiscalValidationSchema from '../validation/fiscal-validation-schema';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 import { Button, Col, Row } from 'react-bootstrap';
 import { BiSearch } from 'react-icons/bi';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 
-import useGET from '../../../hooks/use-get.hook';
-import usePost from '../../../hooks/use-post.hook';
-import usePut from '../../../hooks/use-put.hook';
-import CommonDataLoader from '../../common/CommonDataLoader';
 import CommonInputFields, {
   AutoComplete
 } from '../../common/CommonInputFields';
@@ -204,13 +204,6 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     ? usePut(apiEndpoint, onSuccess)
     : usePost(apiEndpoint, onSuccess);
 
-  if (financialLoading)
-    return (
-      <div>
-        <CommonDataLoader />
-      </div>
-    );
-
   const _handleSubmit = (formData) => {
     const payload = {
       fromDate: formatDate(formData.fromDate),
@@ -349,15 +342,18 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
             </div>
           </div>
 
-          <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <div
-              className="btn btn-danger mt-2 align-items-center d-flex"
-              onClick={() => handleClear()}>
+          <div className="d-flex justify-content-center pt-5 gap-3">
+            <Button
+              type="button"
+              variant="danger"
+              onClick={() => handleClear()}
+              disabled={financialLoading}>
               Clear
-            </div>
-            <button type="submit" className="btn btn-primary mt-2">
+            </Button>
+
+            <Button type="submit" variant="primary" disabled={financialLoading}>
               {id ? 'Update' : 'Submit'}
-            </button>
+            </Button>
           </div>
         </form>
 

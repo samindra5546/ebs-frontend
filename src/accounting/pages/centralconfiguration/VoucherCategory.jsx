@@ -55,14 +55,14 @@ const VoucherCategory = () => {
   } = useAccessPermission();
 
   const headings = [
-    { label: 'Voucher Category Code', className: '', key: 'code' },
-    { label: 'Voucher Category Name', className: '', key: 'name' },
-    {
-      label: 'Voucher Category Type',
-      className: '',
-      key: 'type',
-      render: (value) => `${postingKeyTypesMap?.get(value)} - (${value})`
-    },
+    { label: 'Document Type Code', className: '', key: 'code' },
+    { label: 'Document Type Name', className: '', key: 'name' },
+    // {
+    //   label: 'Document Type',
+    //   className: '',
+    //   key: 'type',
+    //   render: (value) => `${postingKeyTypesMap?.get(value)} - (${value})`
+    // },
     { label: 'From Range', className: '', key: 'fromRange' },
     { label: 'To Range', className: '', key: 'toRange' }
   ];
@@ -86,25 +86,25 @@ const VoucherCategory = () => {
 
   const searchFields = [
     {
-      label: 'Voucher Category Code',
+      label: 'Document Type Code',
       name: 'code',
       type: 'text',
-      placeholder: 'Enter Voucher Category Code'
+      placeholder: 'Enter Document Type Code'
     },
     {
-      label: 'Voucher Category Name',
+      label: 'Document Type Name',
       name: 'name',
       type: 'text',
-      placeholder: 'Enter Voucher Category Name'
+      placeholder: 'Enter Document Type Name'
     },
     {
-      label: 'Voucher Category Type',
+      label: 'Document Type',
       name: 'type',
       type: 'dropdown',
       options: postingKeyTypeOptions,
       dataLabel: 'name',
       dataValue: 'code',
-      placeholder: 'Select Voucher Category Type'
+      placeholder: 'Select Document Type'
     }
   ];
 
@@ -120,17 +120,17 @@ const VoucherCategory = () => {
       yup.object().shape({
         code: yup
           .string()
-          .required('Voucher Category Code is required.')
+          .required('Document Type Code is required.')
           .test(
             'max-length-two',
             'Category Code length cannot be greater than 2',
             (value) => value?.length <= 2
           ),
-        name: yup.string().required('Voucher Category Name is required.'),
+        name: yup.string().required('Document Type Name is required.'),
         type: yup
           .number()
           .transform((value) => (isNaN(value) ? undefined : value))
-          .required('Voucher Category Type is required'),
+          .required('Document Type is required'),
         fromRange: yup
           .number()
           .positive("Can't be negative")
@@ -154,7 +154,7 @@ const VoucherCategory = () => {
     defaultValues: {
       name: '',
       code: '',
-      type: 1,
+      type: 4,
       fromRange: '',
       toRange: ''
     },
@@ -171,7 +171,7 @@ const VoucherCategory = () => {
           code: '',
           fromRange: '',
           toRange: '',
-          type: 1
+          type: 4
         }
   });
 
@@ -274,16 +274,13 @@ const VoucherCategory = () => {
 
   return (
     <>
-      <PageTitle
-        motherMenu={CONFIG_TITLE_TXT}
-        activeMenu={'Voucher Category'}
-      />
+      <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={'Document Type'} />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Voucher Category'}
+              title={'Document Type'}
               handleAdd={handleAddBtn}
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
@@ -299,9 +296,7 @@ const VoucherCategory = () => {
               <CommonModal show={true}>
                 <>
                   <div className="d-flex justify-content-between">
-                    <h3>
-                      {isUpdating ? 'Update' : 'Add'} Voucher Category Info
-                    </h3>
+                    <h3>{isUpdating ? 'Update' : 'Add'} Document Type Info</h3>
                     <div onClick={modalClose}>
                       <MdClose style={{ cursor: 'pointer' }} size={16} />
                     </div>
@@ -314,7 +309,7 @@ const VoucherCategory = () => {
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-name">
-                          Voucher Category Name
+                          Document Type Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
@@ -322,7 +317,7 @@ const VoucherCategory = () => {
                             control={control}
                             name={'name'}
                             type={'text'}
-                            placeholder={'Enter Voucher Category Name'}
+                            placeholder={'Enter Document Type Name'}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -337,7 +332,7 @@ const VoucherCategory = () => {
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-code">
-                          Voucher Category Code
+                          Document Type Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
@@ -345,7 +340,7 @@ const VoucherCategory = () => {
                             control={control}
                             name={'code'}
                             type={'text'}
-                            placeholder={'Enter Voucher Category Code'}
+                            placeholder={'Enter Document Type Code'}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -360,7 +355,7 @@ const VoucherCategory = () => {
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="type">
-                          Voucher Category Type
+                          Document Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
