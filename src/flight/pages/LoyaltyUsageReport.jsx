@@ -376,15 +376,17 @@ const LoyaltyUsageReport = () => {
       )
     },
     {
-      field: 'all',
+      field: 'sendToAll',
       rowSpan: totalData,
       renderCell: () => (
         <div>
-          <Link to="send-mail-sms">
-            <button className="btn btn-success btn-sm px-2 py-0">
-              Send All <IoIosSend className="text-white fs-3" />
-            </button>
-          </Link>
+          <PermissionWrapper componentCode={FlightComponentCode?.SendEmail}>
+            <Link to="send-mail-sms">
+              <button className="btn btn-success btn-sm px-2 py-0">
+                Send All <IoIosSend className="text-white fs-3" />
+              </button>
+            </Link>
+          </PermissionWrapper>
         </div>
       )
     }
