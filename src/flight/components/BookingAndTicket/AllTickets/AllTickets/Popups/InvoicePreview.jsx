@@ -47,7 +47,9 @@ const InvoicePreview = ({
     )
   };
 
-  filteredReissueInvoiceData?.passengersInfo?.sort((a, b) => a?.passengerTypeId - b?.passengerTypeId);
+  filteredReissueInvoiceData?.passengersInfo?.sort(
+    (a, b) => a?.passengerTypeId - b?.passengerTypeId
+  );
 
   // Refund
   const {
@@ -274,6 +276,9 @@ const InvoicePreview = ({
             Total = Increase Base + Increase Tax + Increase Markup + Reissue
             Penalty + Service Charge <br />
             Grand Total = Sub Total + Convenience Fee
+            <br />
+            Increase Markup will be calculated based on Booking Original Base
+            Price
           </p>
         </div>
       );
