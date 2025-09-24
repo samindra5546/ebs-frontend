@@ -1,17 +1,21 @@
 import { prettyDateTime } from '../../../../../utilities/dateFormatter';
 
 const TicketBookingInfo = ({ bookingInfo = {} }) => {
+  const w16 = {
+    width: '16.5%'
+  };
+
   return (
     <div className="table-responsive">
       <table className="table table-borderless table-information">
         <tbody>
           <tr className="title">
-            <th>Booking Id</th>
-            <th>Unique Transaction Id</th>
-            <th>Supplier</th>
-            <th>Supplier PNR</th>
-            <th>Airline PNR</th>
-            <th>Booking Date</th>
+            <th style={w16}>Booking Id</th>
+            <th style={w16}>Unique Transaction Id</th>
+            <th style={w16}>Supplier</th>
+            <th style={w16}>Supplier PNR</th>
+            <th style={w16}>Airline PNR</th>
+            <th style={w16}>Booking Date</th>
           </tr>
 
           <tr className="data">
@@ -31,12 +35,12 @@ const TicketBookingInfo = ({ bookingInfo = {} }) => {
       <table className="table table-borderless table-information">
         <tbody>
           <tr className="title">
-            <th>Special Fare Type</th>
-            <th>Branded Fare</th>
-            <th>Combo Fare</th>
-            <th>Combo Reference Code</th>
-            <th>Platform Type</th>
-            <th>Other Platform Type</th>
+            <th style={w16}>Special Fare Type</th>
+            <th style={w16}>Branded Fare</th>
+            <th style={w16}>Combo Fare</th>
+            <th style={w16}>Combo Reference</th>
+            <th style={w16}>Platform Type</th>
+            <th style={w16}>Other Platform Type</th>
           </tr>
 
           <tr className="data">
