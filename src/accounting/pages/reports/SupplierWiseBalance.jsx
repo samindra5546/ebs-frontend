@@ -767,32 +767,29 @@ const SupplierWiseBalance = () => {
                     )}
                   </div>
 
-                  <div className="card">
-                    <div className="my-3 text-end pe-1">
-                      {subTitleDateRange}
-                    </div>
-                    <DataTable
-                      isLoading={dataLoading}
-                      columns={tableColumn}
-                      data={tableRows?.data?.length > 0 ? tableRows?.data : []}
-                      page={page}
-                      size={size}
-                      setPage={handlePageChange}
-                      setSize={handlePageSizeChange}
-                      totalPages={tableRows?.totalPages}
-                      totalRecords={tableRows?.totalRecords}
-                      footerRows={uiTabFooter?.length > 0 ? uiTabFooter : []}
-                      showColFilter={false}
-                      isHeaderSticky={true}
-                      isFooterSticky={true}
-                      {...(comeBackIdentity
-                        ? {
-                            highlightValue: comeBackIdentity,
-                            highlightKey: 'accountId'
-                          }
-                        : null)}
-                    />
-                  </div>
+                  <div className="my-3 text-end pe-1">{subTitleDateRange}</div>
+
+                  <DataTable
+                    isLoading={dataLoading}
+                    columns={tableColumn}
+                    data={tableRows?.data?.length > 0 ? tableRows?.data : []}
+                    page={page}
+                    size={size}
+                    setPage={handlePageChange}
+                    setSize={handlePageSizeChange}
+                    totalPages={tableRows?.totalPages}
+                    totalRecords={tableRows?.totalRecords}
+                    footerRows={uiTabFooter?.length > 0 ? uiTabFooter : []}
+                    showColFilter={false}
+                    isHeaderSticky={true}
+                    isFooterSticky={true}
+                    {...(comeBackIdentity
+                      ? {
+                          highlightValue: comeBackIdentity,
+                          highlightKey: 'accountId'
+                        }
+                      : null)}
+                  />
                 </AccordionBody>
               </AccordionItem>
             </Accordion>
