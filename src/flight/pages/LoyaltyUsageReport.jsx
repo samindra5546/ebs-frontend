@@ -81,9 +81,13 @@ const LoyaltyUsageReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
   const [isMonth, setIsMonth] = useState(false);
 
-  const [searchQueryFilters, setSearchQueryFilter] = useState(
-    'fromDate=2025-09-23T00:00:00Z&toDate=2025-09-23T23:59:59Z'
-  );
+  const [searchQueryFilters, setSearchQueryFilter] = useState('');
+
+  const defaultValues = {
+    fromDate: moment().format('YYYY-MM-DDT00:00:00').concat('Z'),
+    toDate: moment().format('YYYY-MM-DDT23:59:59').concat('Z'),
+    isMonth: false
+  };
 
   const { data: { data: loyaltyCategory = [] } = {} } = useQuery([
     '/api/LoyaltyCategory/DropdownForLoyaltyCategory'
@@ -135,13 +139,7 @@ const LoyaltyUsageReport = () => {
       setValue('fromDate', defaultValues.fromDate);
       setValue('toDate', defaultValues.toDate);
     }
-  }, [isMonth, setValue, setSearchQueryFilter]);
-
-  const defaultValues = {
-    fromDate: moment().format('YYYY-MM-DDT00:00:00').concat('Z'),
-    toDate: moment().format('YYYY-MM-DDT23:59:59').concat('Z'),
-    isMonth: false
-  };
+  }, [isMonth, setValue]);
 
   const { isDownloadingReport, reportDownloaderFn } =
     useFlightReportDownloader();
@@ -200,15 +198,6 @@ const LoyaltyUsageReport = () => {
       }
     }
   );
-
-  useEffect(() => {
-    if (searchQueryFilters) {
-      const timer = setTimeout(() => {
-        mutate();
-      }, 200);
-      return () => clearTimeout(timer);
-    }
-  }, [page, size, mutate]);
 
   useEffect(() => {
     searchQueryFilters && data?.data?.length > 0
@@ -392,9 +381,13 @@ const LoyaltyUsageReport = () => {
     }
   ];
 
+  useEffect(() => {
+    !!searchQueryFilters && mutate();
+  }, [page, size, mutate, searchQueryFilters]);
+
   const hadleFilterReset = () => {
     reset({ ...defaultValues });
-    mutate();
+    setSearchQueryFilter('');
     localStorage.removeItem('__ly_egasu__');
   };
 
@@ -422,7 +415,7 @@ const LoyaltyUsageReport = () => {
           />
         </div>
         <PermissionWrapper componentCode={FlightComponentCode?.View}>
-          {dataLoading && <CustomLoading />}
+          {dataLoading && searchQueryFilters && <CustomLoading />}
           {searchQueryFilters && data?.data && (
             <div className="card-body table-container">
               <div className="table-container">
