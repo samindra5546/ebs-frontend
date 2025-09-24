@@ -392,6 +392,7 @@ const LoyaltyUsageReport = () => {
 
   const hadleFilterReset = () => {
     reset({ ...defaultValues });
+    mutate();
     localStorage.removeItem('__ly_egasu__');
   };
 
