@@ -168,8 +168,14 @@ const SendMailSms = () => {
                       clearErrors();
                       if (e.target.value === 'sms') {
                         setType('sms');
+                        setValue('body', '');
+                        setValue('subject', '');
+                        setValue('cc', '');
                       } else if (e.target.value === 'mail') {
                         setType('mail');
+                        setValue('subject', '');
+                        setValue('cc', '');
+                        setValue('body', '');
                       } else {
                         setType('');
                       }
@@ -460,4 +466,3 @@ const SendMailSms = () => {
 };
 
 export default SendMailSms;
-
