@@ -14,7 +14,8 @@ const ReactSelectInput = ({
   labelKey = 'name',
   valueKey = 'id',
   onChange = () => {},
-  value = ''
+  value = '',
+  placeholder = null
 }) => {
   const getOptionLabel = useMemo(
     () => (option) => convertToTitleCase(option?.[labelKey]),
@@ -24,10 +25,12 @@ const ReactSelectInput = ({
     () => (option) => option?.[valueKey],
     [valueKey]
   );
-  const placeholder = useMemo(
-    () => (isMulti ? 'Select one or more' : '--- Select ---'),
-    [isMulti]
-  );
+  const placeholderText =
+    placeholder ??
+    useMemo(
+      () => (isMulti ? 'Select one or more' : '--- Select ---'),
+      [isMulti]
+    );
 
   const selectedOption = useMemo(() => {
     const selected = options.find((o) => o?.[valueKey] === value);
@@ -45,7 +48,7 @@ const ReactSelectInput = ({
       inputId={id ? `${id}` : null}
       classNamePrefix="select"
       className={className}
-      placeholder={placeholder}
+      placeholder={placeholderText}
       isClearable={isClearable}
       isLoading={isLoading}
       isDisabled={readOnly}
