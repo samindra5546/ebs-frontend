@@ -6,6 +6,7 @@ import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import ReactSelectInput from '../../common/components/CustomInputComponents/ReactSelectInput';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
@@ -17,6 +18,7 @@ import TableSearchBar from '../components/Common/TableComponents/TableSearchBar'
 import CouponBlackoutDateTable from '../components/Flight/Coupon/CouponBlackoutDateTable';
 import CouponDynamicConfigurationTable from '../components/Flight/Coupon/CouponDynamicConfigurationTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { notifyError } from '../components/SharedLayouts/Toaster';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
@@ -25,6 +27,7 @@ const CouponDynamicConfiguration = () => {
   // coupon id setup
   const [dynamicConfigId, setDynamicConfigId] = useState(null);
   const [isDomestic, setIsDomestic] = useState(null);
+  const [couponId, setCouponId] = useState(null);
 
   // page and size for pagination
   const { id } = useParams();
@@ -104,6 +107,10 @@ const CouponDynamicConfiguration = () => {
 
   const { data: { data: discountTypes = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForDiscountTypes'
+  ]);
+
+  const { data: { data: coupons = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForCoupon'
   ]);
 
   const blackoutDateSchema = yup
@@ -301,6 +308,18 @@ const CouponDynamicConfiguration = () => {
       }
     });
 
+  // Import Mutation
+  const { mutate: importMutation, isLoading: importMutationLoading } =
+    useFlightCreate({
+      endpoint: '/api/Coupon/CouponDynamicConfigurationImport',
+      onSuccess: () => {
+        refetch();
+        reset(defaultValues);
+        setDynamicConfigId(null);
+        setCouponId(null);
+      }
+    });
+
   const formInputs = [
     {
       name: 'suppliers',
@@ -431,6 +450,20 @@ const CouponDynamicConfiguration = () => {
     reset(defaultValues);
   };
 
+  const handleImportConfiguration = () => {
+    if (!couponId) {
+      notifyError('Please select a coupon to import configuration.');
+      return;
+    }
+
+    const payload = {
+      couponId: id,
+      importCouponId: couponId
+    };
+
+    importMutation(payload);
+  };
+
   return (
     <Fragment>
       <PageTitle
@@ -449,11 +482,31 @@ const CouponDynamicConfiguration = () => {
           <div className="col-lg-12">
             <div ref={inputFormRef} />
             <div className="card">
-              <div className="card-header">
+              <div className="card-header d-flex justify-content-between">
                 <h4 className="card-title">
                   {dynamicConfigId ? 'Update' : 'Create'} Coupon Dynamic
                   Configuration
                 </h4>
+                <div className="d-flex gap-2">
+                  <div style={{ width: '300px' }}>
+                    <ReactSelectInput
+                      placeholder="-- Select a Coupon --"
+                      options={coupons}
+                      onChange={(e) => setCouponId(e)}
+                      className="w-full"
+                      value={couponId}
+                      isClearable
+                      readOnly={allCouponsData?.data?.length > 0}
+                    />
+                  </div>
+                  <button
+                    disabled={!couponId || importMutationLoading}
+                    style={{ width: '140px' }}
+                    className="btn btn-primary"
+                    onClick={() => handleImportConfiguration()}>
+                    {importMutationLoading ? 'Importing...' : 'Import'}
+                  </button>
+                </div>
               </div>
               <div className="card-body">
                 <div className="form-validation">
