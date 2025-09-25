@@ -9,6 +9,7 @@ import ReactSelectInputController from '../../common/components/FormComponents/R
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import SimpleTableBuilder from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
@@ -152,7 +153,7 @@ const BaggageSetup = () => {
     deleteMutation(id);
     reset({ ...defaultValues });
   };
-  
+
   const inputFields = [
     {
       name: 'slugId',
@@ -238,16 +239,7 @@ const BaggageSetup = () => {
       field: 'isActive',
       headerName: 'Status',
       bodyClasses: 'text-center',
-      renderCell: ({ value }) =>
-        value ? (
-          <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-success me-1"></i> Active
-          </div>
-        ) : (
-          <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-danger me-1"></i> Inactive
-          </div>
-        )
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'actions',
@@ -261,7 +253,7 @@ const BaggageSetup = () => {
               className="btn btn-primary shadow btn-xs sharp me-1">
               <i className="fas fa-edit"></i>
             </button>
-          </PermissionWrapper>{' '}
+          </PermissionWrapper>
           <PermissionWrapper componentCode={AdminComponentCode.Delete}>
             <button
               onClick={() => handleDelete(row?.id)}
