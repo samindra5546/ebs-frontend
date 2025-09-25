@@ -35,6 +35,9 @@ const Company = lazy(() => import('./pages/Company.jsx'));
 const Branch = lazy(() => import('./pages/Branch.jsx'));
 const Country = lazy(() => import('./pages/Country.jsx'));
 const Blogs = lazy(() => import('./pages/Blogs.jsx'));
+const SlugSetup = lazy(() => import('./pages/SlugSetup.jsx'));
+const TitleSummary = lazy(() => import('./pages/TitleSummary.jsx'));
+const FlightSetup = lazy(() => import('./pages/FlightSetup.jsx'));
 const B2CService = lazy(() => import('./pages/B2CService.jsx'));
 const PaymentTransaction = lazy(() => import('./pages/PaymentTransaction.jsx'));
 const PaymentReceived = lazy(() => import('./pages/PaymentReceived.jsx'));
@@ -179,6 +182,18 @@ const AdminPanelRoutes = [
   {
     path: 'blogs',
     element: <Blogs />
+  },
+  {
+    path: 'slug-setup',
+    element: <SlugSetup />
+  },
+  {
+    path: 'title-summary',
+    element: <TitleSummary />
+  },
+  {
+    path: 'flight-setup',
+    element: <FlightSetup />
   },
   {
     path: 'payment-received',
