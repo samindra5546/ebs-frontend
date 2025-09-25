@@ -628,8 +628,8 @@ const ReIssueInvoiceV2 = ({
           Total = Increase Base + Increase Tax + Increase Markup + Reissue
           Penalty + Service Charge <br />
           Grand Total = Sub Total + Convenience Fee <br />
-          Increase Markup will be calculated based on Booking Original Base
-          Price
+          Increased Markup will be calculated based on &quot;Booking Original
+          Base Price&quot; and &quot;Original Markup&quot;
         </p>
       </form>
     );
