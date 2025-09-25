@@ -24,8 +24,7 @@ const BaggageSetup = () => {
   const [baggageId, setBaggageId] = useState('');
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
-  //airport create schema
-  const airport_schema = yup
+  const schema = yup
     .object()
     .shape({
       cabinBaggageUnit: yup
@@ -49,13 +48,11 @@ const BaggageSetup = () => {
     })
     .required();
 
-  // airport submit form
   const { control, handleSubmit, setValue, setFocus, reset } = useForm({
     mode: 'onChange',
-    resolver: yupResolver(airport_schema)
+    resolver: yupResolver(schema)
   });
 
-  // airport List Query
   const {
     data: { data: allBaggages = {} } = {},
     isLoading: allBaggagesLoading,
@@ -71,7 +68,6 @@ const BaggageSetup = () => {
     }
   );
 
-  // get single airport
   const { refetch: singleRefetch } = useQuery(
     [`/api/Baggages/Get/${baggageId}`, baggageId],
     {
@@ -86,7 +82,6 @@ const BaggageSetup = () => {
     }
   );
 
-  // get all countries
   const { data: { data: slugs = [] } = {} } = useQuery([
     '/api/Slugs/GetDropdownForSlugs'
   ]);
@@ -126,10 +121,10 @@ const BaggageSetup = () => {
     }
   };
 
-  const setFormValue = (airport) => {
+  const setFormValue = (data) => {
     reset();
     inputFields.forEach(({ name }) => {
-      setValue(name, airport[name]);
+      setValue(name, data[name]);
     });
 
     setFocus(inputFields[0].name);
