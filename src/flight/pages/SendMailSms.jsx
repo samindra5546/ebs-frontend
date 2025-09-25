@@ -30,7 +30,14 @@ const SendMailSms = () => {
           1,
           `Select at least one ${type === 'sms' ? 'number' : type === 'mail' ? 'email' : 'number or email'}`
         ),
-      cc: yup.array().notRequired(),
+      cc:
+        type === 'mail'
+          ? yup
+              .array()
+              .nullable()
+              .transform((val) => (val === '' ? [] : val))
+          : yup.mixed().notRequired(),
+
       subject:
         type === 'mail'
           ? yup.string().trim().required('Subject is required')
@@ -106,27 +113,42 @@ const SendMailSms = () => {
   });
 
   const formSubmitHandler = (data) => {
-    const payload = {};
+    let payload = {};
 
     if (type === 'sms') {
-      payload.to = data?.to.map((d) => d?.value);
-      payload.body = data?.body;
-      payload.userId = id
-        ? [id.toString()]
-        : userData
-            ?.filter((d) => d?.phone && d?.phone?.trim() !== '')
-            ?.map((d) => d?.userId?.toString());
+      payload = {
+        to: userData
+          ?.filter((u) => u?.phone && u?.phone.trim() !== '')
+          ?.filter((u) =>
+            data?.to?.some(
+              (d) => d?.value === u?.phone || d?.value === u?.email
+            )
+          )
+          ?.map((u) => ({
+            phoneNumber: u.phone,
+            userId: u.userId.toString()
+          })),
+        body: data?.body
+      };
     }
+
     if (type === 'mail') {
-      payload.to = data?.to?.map((d) => d?.value);
-      payload.cc = data?.cc?.map((d) => d?.value);
-      payload.subject = data?.subject;
-      payload.body = data?.body;
-      payload.userId = id
-        ? [id.toString()]
-        : userData
-            ?.filter((d) => d?.email && d?.email?.trim() !== '')
-            ?.map((d) => d?.userId?.toString());
+      payload = {
+        to: userData
+          ?.filter((u) => u?.email && u?.email.trim() !== '')
+          ?.filter((u) =>
+            data?.to?.some(
+              (d) => d?.value === u?.email || d?.value === u?.phone
+            )
+          )
+          ?.map((u) => ({
+            email: u.email,
+            userId: u.userId.toString()
+          })),
+        cc: data?.cc?.map((d) => d?.value) || [],
+        subject: data?.subject,
+        body: data?.body
+      };
     }
 
     if (type === 'sms') {
