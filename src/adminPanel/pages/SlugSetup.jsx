@@ -49,7 +49,7 @@ const SlugSetup = () => {
 
   // airport dropdown
   const { data: { data: { data: airportList = [] } = {} } = {} } = useQuery(
-    ['other-platforms'],
+    ['flight-airport-dropdown'],
     () => flightAPI.get('/api/CommonDropdown/DropdownForAirports'),
   );
 
@@ -177,10 +177,12 @@ const SlugSetup = () => {
     .shape({
       departureAirportId: yup
         .number()
+        .typeError('Departure Airport is required')
         .transform((value) => (isNaN(value) ? undefined : value))
         .required('Departure Airport Is Required'),
       arrivalAirportId: yup
         .number()
+        .typeError('Arrival Airport is required')
         .transform((value) => (isNaN(value) ? undefined : value))
         .required('Arrival Airport Is Required')
         .test(
@@ -265,6 +267,7 @@ const SlugSetup = () => {
     },
     {
       name: 'isActive',
+      label: 'Status',
       switchLabel: 'Is Active',
       controller: SwitchInputController,
       inputProps: {
@@ -346,6 +349,3 @@ const SlugSetup = () => {
 };
 
 export default SlugSetup;
-
-
-
