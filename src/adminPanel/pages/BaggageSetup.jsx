@@ -14,15 +14,21 @@ import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import SimpleTableBuilder from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const BaggageSetup = () => {
   const [baggageId, setBaggageId] = useState('');
-  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
+
+  const defaultValues = {
+    isActive: true
+  };
 
   const schema = yup
     .object()
@@ -57,16 +63,11 @@ const BaggageSetup = () => {
     data: { data: allBaggages = {} } = {},
     isLoading: allBaggagesLoading,
     refetch
-  } = useQuery(
-    [
-      `/api/Baggages/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`
-    ],
-    {
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
-      }
+  } = useQuery([`/api/Baggages/GetAll?PageNumber=${page}&PageSize=${size}`], {
+    onSuccess: ({ data = {} }) => {
+      rollbackPageByRecords(data?.totalRecords);
     }
-  );
+  });
 
   const { refetch: singleRefetch } = useQuery(
     [`/api/Baggages/Get/${baggageId}`, baggageId],
@@ -90,13 +91,17 @@ const BaggageSetup = () => {
     '/api/Airline/DropdownForAirlines'
   ]);
 
+  const { data: { data: units = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForUnits'
+  ]);
+
   // Post Mutation
   const { mutate: createMutation, isLoading: createLoading } =
     useAdminPanelCreate({
       endpoint: '/api/Baggages/Add',
       onSuccess: () => {
         refetch();
-        reset();
+        reset({ ...defaultValues });
       }
     });
 
@@ -107,9 +112,16 @@ const BaggageSetup = () => {
       onSuccess: () => {
         setBaggageId();
         refetch();
-        reset();
+        reset({ ...defaultValues });
       }
     });
+
+  const { mutate: deleteMutation } = useAdminPanelDelete({
+    endpoint: '/api/Baggages/Delete',
+    onSuccess: () => {
+      refetch();
+    }
+  });
 
   // Form submit handler
   const handleFormSubmit = (data) => {
@@ -131,6 +143,16 @@ const BaggageSetup = () => {
     scrollToForm();
   };
 
+  const handleDelete = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await deleteConfirmation();
+    if (!isConfirmed) return;
+
+    deleteMutation(id);
+    reset({ ...defaultValues });
+  };
+  
   const inputFields = [
     {
       name: 'slugId',
@@ -166,10 +188,7 @@ const BaggageSetup = () => {
       controller: ReactSelectInputController,
       inputProps: {
         isClearable: true,
-        options: [
-          { name: 'Kg', id: 'Kg' },
-          { name: 'Pc', id: 'Pc' }
-        ]
+        options: units
       }
     },
     {
@@ -242,9 +261,15 @@ const BaggageSetup = () => {
               className="btn btn-primary shadow btn-xs sharp me-1">
               <i className="fas fa-edit"></i>
             </button>
+          </PermissionWrapper>{' '}
+          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+            <button
+              onClick={() => handleDelete(row?.id)}
+              className="btn btn-danger shadow btn-xs sharp"
+              title="Delete">
+              <i className="fas fa-trash"></i>
+            </button>
           </PermissionWrapper>
-          <PermissionWrapper
-            componentCode={AdminComponentCode.Delete}></PermissionWrapper>
         </div>
       )
     }
@@ -283,7 +308,7 @@ const BaggageSetup = () => {
                       saveText={'Save'}
                       isLoading={createLoading || updateLoading}
                       onFormReset={() => {
-                        reset();
+                        reset({ ...defaultValues });
                         setBaggageId(null);
                       }}
                       onUpdateReset={() => singleRefetch()}

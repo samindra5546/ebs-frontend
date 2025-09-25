@@ -56,6 +56,7 @@ const BankInfo = lazy(() => import('./pages/BankInfo.jsx'));
 const BankBinInfo = lazy(() => import('./pages/BankBinInfo.jsx'));
 const SupplierType = lazy(() => import('./pages/SupplierTypes.jsx'));
 const BaggageSetup = lazy(() => import('./pages/BaggageSetup.jsx'));
+const MonthlyPrice = lazy(() => import('./pages/MonthlyPrice.jsx'));
 const PaymentGatewayRequestLog = lazy(
   () => import('./pages/PaymentGatewayRequestLog.jsx')
 );
@@ -236,6 +237,10 @@ const AdminPanelRoutes = [
   {
     path: 'baggage-setup',
     element: <BaggageSetup />
+  },
+  {
+    path: 'monthly-price',
+    element: <MonthlyPrice />
   },
   {
     path: '/b2c-user-list',
