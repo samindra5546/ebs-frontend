@@ -134,6 +134,9 @@ const WeatherSetup = () => {
       field: 'unit'
     },
     {
+      field: 'notes'
+    },
+    {
       field: 'isActive',
       renderCell: ({ value }) => (
         <ActiveStatusTableCell
@@ -183,6 +186,7 @@ const WeatherSetup = () => {
       title: yup.string().required('Title is Required'),
       location: yup.string().required('Location is Required'),
       unit: yup.string().required('Unit is Required'),
+      notes: yup.string().required('Notes is Required'),
       isActive: yup.boolean().required('Status is required')
     })
     .required();
@@ -196,6 +200,7 @@ const WeatherSetup = () => {
       title: '',
       location: '',
       unit: '',
+      notes: '',
       isActive: true
     }
   });
@@ -221,6 +226,7 @@ const WeatherSetup = () => {
     setValue('title', data?.title);
     setValue('location', data?.location);
     setValue('unit', data?.unit);
+    setValue('notes', data?.notes);
     setValue('isActive', data?.isActive);
 
     setFocus('slugId');
@@ -250,9 +256,16 @@ const WeatherSetup = () => {
     },
     {
       name: 'unit',
+      controller: ReactSelectInputController,
       inputProps: {
-        placeholder: 'In Celsius'
-      },
+        options: [
+          { id: 'C', name: 'C' },
+          { id: 'F', name: 'F' }
+        ]
+      }
+    },
+    {
+      name: 'notes',
       required: true
     },
     {
@@ -341,3 +354,4 @@ const WeatherSetup = () => {
 };
 
 export default WeatherSetup;
+
