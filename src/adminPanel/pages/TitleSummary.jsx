@@ -43,7 +43,7 @@ const TitleAndSummary = () => {
     data: { data: titleSummaryAllData = {} } = {}
   } = useQuery(
     [
-      `/api/Basics/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/Basics/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {

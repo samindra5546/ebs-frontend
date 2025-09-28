@@ -38,7 +38,7 @@ const SlugSetup = () => {
     data: { data: slugsData = {} } = {}
   } = useQuery(
     [
-      `/api/Slugs/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/Slugs/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {

@@ -41,7 +41,7 @@ const RealTimeFareSetup = () => {
     data: { data: titleSummaryAllData = {} } = {}
   } = useQuery(
     [
-      `/api/RealTimeFares/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/RealTimeFares/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
