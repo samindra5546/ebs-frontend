@@ -41,6 +41,7 @@ const FlightSetup = lazy(() => import('./pages/FlightSetup.jsx'));
 const BaggageSetup = lazy(() => import('./pages/BaggageSetup.jsx'));
 const MonthlyPrice = lazy(() => import('./pages/MonthlyPrice.jsx'));
 const RealTimeFareSetup = lazy(() => import('./pages/RealTimeFareSetup.jsx'));
+const WeatherSetup = lazy(() => import('./pages/WeatherSetup.jsx'));
 const B2CService = lazy(() => import('./pages/B2CService.jsx'));
 const PaymentTransaction = lazy(() => import('./pages/PaymentTransaction.jsx'));
 const PaymentReceived = lazy(() => import('./pages/PaymentReceived.jsx'));
@@ -265,6 +266,10 @@ const AdminPanelRoutes = [
   {
     path: 'real-time-fare-setup',
     element: <RealTimeFareSetup />
+  },
+  {
+    path: 'weather-setup',
+    element: <WeatherSetup />
   },
   {
     path: '/b2c-user-list',
