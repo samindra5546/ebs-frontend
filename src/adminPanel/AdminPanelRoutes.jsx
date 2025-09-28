@@ -58,6 +58,9 @@ const Banner = lazy(() => import('./pages/Banner.jsx'));
 const BankInfo = lazy(() => import('./pages/BankInfo.jsx'));
 const BankBinInfo = lazy(() => import('./pages/BankBinInfo.jsx'));
 const SupplierType = lazy(() => import('./pages/SupplierTypes.jsx'));
+const FlightSetup = lazy(() => import('./pages/FlightSetup.jsx'));
+const BaggageSetup = lazy(() => import('./pages/BaggageSetup.jsx'));
+const MonthlyPrice = lazy(() => import('./pages/MonthlyPrice.jsx'));
 const PaymentGatewayRequestLog = lazy(
   () => import('./pages/PaymentGatewayRequestLog.jsx')
 );
@@ -246,6 +249,18 @@ const AdminPanelRoutes = [
   {
     path: 'payment-gateway-request-log',
     element: <PaymentGatewayRequestLog />
+  },
+  {
+    path: 'flight-setup',
+    element: <FlightSetup />
+  },
+  {
+    path: 'baggage-setup',
+    element: <BaggageSetup />
+  },
+  {
+    path: 'monthly-price',
+    element: <MonthlyPrice />
   },
   {
     path: '/b2c-user-list',
