@@ -63,6 +63,8 @@ const BranchSetup = lazy(
 const CurrencySetup = lazy(
   () => import('./pages/centralconfiguration/CurrencySetup')
 );
+const ProfitCenter = lazy(()=> import('./pages/centralconfiguration/centerSetup/profitCenter'));
+const FinancialCenter = lazy(()=> import('./pages/centralconfiguration/centerSetup/financialCenter'));
 const CurrencyRate = lazy(
   () => import('./pages/centralconfiguration/CurrencyRate')
 );
@@ -336,6 +338,14 @@ const AccountingRoutes = [
   {
     path: 'currency-rate',
     element: <CurrencyRate />
+  },
+  {
+    path: 'profit-center',
+    element: <ProfitCenter />
+  },
+  {
+     path: 'financial-center',
+     element: <FinancialCenter />
   },
   {
     path: 'policy',

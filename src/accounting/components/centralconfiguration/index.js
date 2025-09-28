@@ -5,3 +5,5 @@ export { UpdateHoliday } from './holidaysetup/update-holiday.component';
 export { CreateorUpdateCurrency } from './currency/create-or-update-currency.component';
 export { CreateorUpdateCurrencyRate } from './currencyrate/create-or-update-currencyrate.component';
 export { CreateOrUpdatePolicy } from './policy/create-or-update-policy.component';
+export { CreateorUpdateProfitCenter } from './profitCenter/create-or-update-profit-center.component';
+export { CreateorUpdateFinancialCenter} from './financialCenter/create-or-update-financial-center.component';

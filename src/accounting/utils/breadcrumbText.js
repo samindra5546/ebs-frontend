@@ -60,7 +60,12 @@ export const BREADCRUMB_TEXT = {
     GEN_MENU_LIST: 'Table List',
 
     GEN_FUNC_MENU: 'Generic Function',
-    GEN_MENU_FUNC_LIST: 'Function List'
+    GEN_MENU_FUNC_LIST: 'Function List',
+
+    PROFIT_CENTER_TXT: 'Profit Center',
+    PROFIT_CENTER_LIST_TXT: 'Profit Center List',
+    PROFIT_CENTER_CREATE_TXT: 'Profit Center / Create',
+    PROFIT_CENTER_UPDATE_TXT: 'Profit Center / Update'
   },
 
   // ota integration
