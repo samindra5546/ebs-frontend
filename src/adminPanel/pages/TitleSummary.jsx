@@ -84,16 +84,18 @@ const TitleAndSummary = () => {
     });
 
   // Update Mutation
-  const { mutate: updateTitleSummaryMutation, isLoading: updateTitleSummaryLoading } =
-    useAdminPanelUpdate({
-      endpoint: '/api/Basics/Update',
-      isMultiPart: true,
-      onSuccess: () => {
-        setTitleSummaryId(null);
-        refetch();
-        reset();
-      }
-    });
+  const {
+    mutate: updateTitleSummaryMutation,
+    isLoading: updateTitleSummaryLoading
+  } = useAdminPanelUpdate({
+    endpoint: '/api/Basics/Update',
+    isMultiPart: true,
+    onSuccess: () => {
+      setTitleSummaryId(null);
+      refetch();
+      reset();
+    }
+  });
 
   // service Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } =
@@ -139,15 +141,16 @@ const TitleAndSummary = () => {
       field: 'contentDescription'
     },
     {
-      field: 'heroImageUrl',
+      field: 'heroImageURL',
+      bodyClasses: 'mx-auto text-center',
       renderCell: ({ row }) =>
-        row?.HeroImageURL ? (
+        row?.heroImageURL ? (
           <img
-            src={row?.HeroImageURL}
+            src={row?.heroImageURL}
             alt="hero-banner"
-            className="rounded d-block img-fluid table-image-view"
+            className="rounded table-image-view"
             width={'100px'}
-            height={'40px'}
+            height={'50px'}
           />
         ) : (
           <span>N/A</span>
@@ -269,23 +272,20 @@ const TitleAndSummary = () => {
     .required();
 
   // Module submit form
-  const { control, handleSubmit, setValue, formState, setFocus, reset } =
-    useForm({
-      mode: 'onChange',
-      resolver: yupResolver(
-        titleSummaryId ? titleSummaryUpdateSchema : titleSummaryAddSchema
-      ),
-      defaultValues: {
-        slugId: null,
-        headline: '',
-        landingDescription: '',
-        contentDescription: '',
-        heroImage: null,
-        isActive: true
-      }
-    });
-
-    console.log('error', formState.errors);
+  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
+    mode: 'onChange',
+    resolver: yupResolver(
+      titleSummaryId ? titleSummaryUpdateSchema : titleSummaryAddSchema
+    ),
+    defaultValues: {
+      slugId: null,
+      headline: '',
+      landingDescription: '',
+      contentDescription: '',
+      heroImage: null,
+      isActive: true
+    }
+  });
 
   const formSubmitHandler = (data) => {
     const playLoad = {
@@ -310,7 +310,7 @@ const TitleAndSummary = () => {
     setValue('landingDescription', data?.landingDescription);
     setValue('contentDescription', data?.contentDescription);
     setValue('isActive', data?.isActive);
-    setValue('heroImage', data?.heroImageUrl || null);
+    setValue('heroImage', data?.heroImageURL || null);
 
     setFocus('slugId');
     window.scrollTo({
@@ -392,7 +392,9 @@ const TitleAndSummary = () => {
 
                     <SimpleFormActions
                       saveText={'Save'}
-                      isLoading={addTitleSummaryLoading || updateTitleSummaryLoading}
+                      isLoading={
+                        addTitleSummaryLoading || updateTitleSummaryLoading
+                      }
                       onFormReset={() => {
                         reset();
                         setTitleSummaryId('');
