@@ -451,5 +451,11 @@ export const API = {
   AddProfitCenter: `${ApiPrefix}/ProfitCenter/Add`,
   UpdateProfitCenter: `${ApiPrefix}/ProfitCenter/Update`,
   DeleteProfitCenter: `${ApiPrefix}/ProfitCenter/Delete`,
+
+  //-------------------------------- Financial Center --------------------------------
+  getallFinancialCenter: `${ApiPrefix}/FinancialCenter/GetAll`,
+  AddFinancialCenter: `${ApiPrefix}/FinancialCenter/Add`,
+  UpdateFinancialCenter: `${ApiPrefix}/FinancialCenter/Update`,
+  DeleteFinancialCenter: `${ApiPrefix}/FinancialCenter/Delete`
 };
 

@@ -65,7 +65,12 @@ export const BREADCRUMB_TEXT = {
     PROFIT_CENTER_TXT: 'Profit Center',
     PROFIT_CENTER_LIST_TXT: 'Profit Center List',
     PROFIT_CENTER_CREATE_TXT: 'Profit Center / Create',
-    PROFIT_CENTER_UPDATE_TXT: 'Profit Center / Update'
+    PROFIT_CENTER_UPDATE_TXT: 'Profit Center / Update',
+
+    FINANCIAL_CENTER_TXT: 'Financial Center',
+    FINANCIAL_CENTER_LIST_TXT: 'Financial Center List',
+    FINANCIAL_CENTER_CREATE_TXT: 'Financial Center / Create',
+    FINANCIAL_CENTER_UPDATE_TXT: 'Financial Center / Update'
   },
 
   // ota integration

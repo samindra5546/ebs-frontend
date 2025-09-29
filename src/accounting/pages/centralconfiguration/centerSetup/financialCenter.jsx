@@ -25,7 +25,8 @@ const {
   CONFIG_TITLE_TXT,
   FINANCIAL_CENTER_TXT,
   FINANCIAL_CENTER_LIST_TXT,
-  FINANCIAL_CENTER_CREATE_TXT
+  FINANCIAL_CENTER_CREATE_TXT,
+  FINANCIAL_CENTER_UPDATE_TXT
 } = BREADCRUMB_TEXT.config;
 
 const FinancialCenter = () => {
@@ -45,13 +46,13 @@ const FinancialCenter = () => {
   } = useAccessPermission();
 
   const headings = [
-    { label: 'Financial Center Code', className: '', key: 'financialCenterCode' },
-    { label: 'Financial Center Name', className: '', key: 'financialCenterName' },
-    { label: 'Description', className: '', key: 'description' },
+    { label: 'Financial Center Code', className: '', key: 'code' },
+    { label: 'Financial Center Name', className: '', key: 'name' },
+    // { label: 'Email', className: '', key: 'email' },
     {
       label: 'Status',
       className: 'text-center',
-      key: 'isActive',
+      key: 'status',
       render: (value) =>
         value === false ? (
           <CommonTooltip text={'Inactive'}>❌</CommonTooltip>
@@ -89,7 +90,7 @@ const FinancialCenter = () => {
 
   const { data, isLoading, refetch } = useGET(
     API.getallFinancialCenter +
-    `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
   );
@@ -106,7 +107,7 @@ const FinancialCenter = () => {
     setTitle(CRUD_ACTION_TYPE.UPDATE);
   };
 
-  const FinancialCenterDeleteApiEndpoint = API.getDeleteFinancialCenter;
+  const FinancialCenterDeleteApiEndpoint = API.DeleteFinancialCenter;
   const { mutate } = useDelete(FinancialCenterDeleteApiEndpoint, onSuccess);
 
   const handleDelete = (item) => {
@@ -139,24 +140,18 @@ const FinancialCenter = () => {
 
   const searchFields = [
     {
-      label: 'Financial Center Code',
-      name: 'financialCenterCode',
-      type: 'text',
-      placeholder: 'Enter Financial Center Code'
+        label: 'Search Text',
+        name: 'SearchText',
+        type: 'text',
+        placeholder: 'Search by name'
     },
     {
-      label: 'Financial Center Name',
-      name: 'financialCenterName',
-      type: 'text',
-      placeholder: 'Enter Financial Center Name'
-    },
-    {
-      label: 'Status',
-      name: 'Status',
-      type: 'status',
-      placeholder: 'Select Status'
+        label: 'Status',
+        name: 'status',
+        type: 'status',
+        isClearable: true
     }
-  ];
+    ];
 
   return (
     <Fragment>
@@ -170,7 +165,13 @@ const FinancialCenter = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addBtn ? FINANCIAL_CENTER_CREATE_TXT : FINANCIAL_CENTER_LIST_TXT}
+              title={
+                addBtn
+                  ? editItem
+                    ? FINANCIAL_CENTER_UPDATE_TXT
+                    : FINANCIAL_CENTER_CREATE_TXT
+                  : FINANCIAL_CENTER_LIST_TXT
+              }
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

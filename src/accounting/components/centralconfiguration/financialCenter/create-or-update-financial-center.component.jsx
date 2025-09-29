@@ -1,6 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React from 'react';
 import { useForm } from 'react-hook-form';
+
 // Internal Import
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../../api/endpoints';
@@ -8,9 +9,7 @@ import usePost from '../../../hooks/use-post.hook';
 import usePut from '../../../hooks/use-put.hook';
 import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 import { FORM_TEXTS } from '../../../utils/formText';
-import CommonInputFields, {
-  CustomCheckbox
-} from '../../common/CommonInputFields';
+import CommonInputFields from '../../common/CommonInputFields';
 import FinancialCenterValidationSchema from '../validation/FinancialCenterValidationSchema';
 
 export const CreateorUpdateFinancialCenter = ({
@@ -27,16 +26,14 @@ export const CreateorUpdateFinancialCenter = ({
   } = useForm({
     resolver: yupResolver(FinancialCenterValidationSchema),
     defaultValues: {
-      financialCenterCode: '',
-      financialCenterName: '',
-      description: '',
-      isActive: true
+      code: null,
+      name: '',
+      status: false
     },
     values: {
-      financialCenterCode: edititem?.financialCenterCode || '',
-      financialCenterName: edititem?.financialCenterName || '',
-      description: edititem?.description || '',
-      isActive: edititem?.isActive ?? false
+      code: edititem?.code || '',
+      name: edititem?.name || '',
+      status: edititem?.status ?? false
     }
   });
 
@@ -54,7 +51,7 @@ export const CreateorUpdateFinancialCenter = ({
   const { mutate, isLoading } = usePost(financialCenterApiEndpoint, onSuccess);
 
   // Update API
-  const FinancialCenterUpdateEndpoint = API.getUpdateFinancialCenter;
+  const FinancialCenterUpdateEndpoint = API.UpdateFinancialCenter;
   const { mutate: FinancialCenterUpdate, isLoading: Isloading } = usePut(
     FinancialCenterUpdateEndpoint,
     onSuccess
@@ -70,25 +67,32 @@ export const CreateorUpdateFinancialCenter = ({
   };
 
   return (
-    <div className="container-fluid">
-      <div className="card-body">
+    <div>
+      <div className="card-body pb-0">
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="row">
-            {fields.map((item) => (
-              <div
-                className={`col-12 mb-3 ${
-                  item.name === 'isActive' ? 'd-flex align-items-end' : ''
-                }`}
-                key={item.name}
-              >
-                {item?.name === 'isActive' && (
-                  <CustomCheckbox
-                    label={item?.label}
-                    name={item?.name}
-                    control={control}
-                  />
-                )}
-                {item?.name !== 'isActive' && (
+            {title === CRUD_ACTION_TYPE.UPDATE && (
+              <div className="col-12 mb-3">
+                <CommonInputFields
+                  label="Financial Center Code"
+                  name="code"
+                  placeholder="Enter Financial Center Code"
+                  required
+                  type="text"
+                  control={control}
+                  errors={errors}
+                  disabled
+                />
+              </div>
+            )}
+
+            {fields
+              .filter((f) => f.name !== 'code') // remove code from loop if update
+              .map((item) => (
+                <div
+                  className="col-12 mb-3"
+                  key={item.name}
+                >
                   <CommonInputFields
                     label={item?.label}
                     name={item?.name}
@@ -98,11 +102,10 @@ export const CreateorUpdateFinancialCenter = ({
                     control={control}
                     errors={errors}
                   />
-                )}
-              </div>
-            ))}
+                </div>
+              ))}
 
-            <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
+            <div className="d-flex align-items-center justify-content-center pt-0 gap-3">
               <button
                 type="reset"
                 className="btn btn-danger mt-2"
@@ -134,27 +137,21 @@ export const CreateorUpdateFinancialCenter = ({
 const fields = [
   {
     label: 'Financial Center Code',
-    name: 'financialCenterCode',
+    name: 'code',
     type: 'text',
     placeholder: 'Enter Financial Center Code',
     isRequired: true
   },
   {
     label: 'Financial Center Name',
-    name: 'financialCenterName',
+    name: 'name',
     type: 'text',
     placeholder: 'Enter Financial Center Name',
     isRequired: true
   },
   {
-    label: 'Description',
-    name: 'description',
-    type: 'text',
-    placeholder: 'Enter Description',
-    isRequired: false
-  },
-  {
-    label: 'Active',
-    name: 'isActive'
+    label: 'Status',
+    name: 'status',
+    type: 'status'
   }
 ];
