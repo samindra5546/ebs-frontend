@@ -24,6 +24,7 @@ import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
+import { pl } from 'date-fns/locale';
 
 const WeatherSetup = () => {
   const inputFormRef = useRef(null);
@@ -256,12 +257,8 @@ const WeatherSetup = () => {
     },
     {
       name: 'unit',
-      controller: ReactSelectInputController,
       inputProps: {
-        options: [
-          { id: 'C', name: 'C' },
-          { id: 'F', name: 'F' }
-        ]
+        placeholder: 'e.g. 10C, 20F, 30K'
       }
     },
     {
