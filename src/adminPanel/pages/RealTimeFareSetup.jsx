@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -103,7 +102,7 @@ const RealTimeFareSetup = () => {
     }
   });
 
-   const { mutate: deleteMutate, isLoading: deleteLoading } =
+  const { mutate: deleteMutate, isLoading: deleteLoading } =
     useAdminPanelDelete({
       endpoint: '/api/RealTimeFares/Delete',
       onSuccess: () => {
@@ -198,18 +197,17 @@ const RealTimeFareSetup = () => {
     .required();
 
   // Module submit form
-  const { control, handleSubmit, setValue, setFocus, reset } =
-    useForm({
-      mode: 'onChange',
-      resolver: yupResolver(realTimeSetupValidation),
-      defaultValues: {
-        slugId: null,
-        airlineId: null,
-        flightConnectionType: null,
-        price: '',
-        isActive: true
-      }
-    });
+  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
+    mode: 'onChange',
+    resolver: yupResolver(realTimeSetupValidation),
+    defaultValues: {
+      slugId: null,
+      airlineId: null,
+      flightConnectionType: null,
+      price: '',
+      isActive: true
+    }
+  });
 
   const formSubmitHandler = (data) => {
     const playLoad = {
