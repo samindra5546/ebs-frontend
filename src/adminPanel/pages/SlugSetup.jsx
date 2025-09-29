@@ -17,7 +17,6 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import Loader from '../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import flightAPI from '../../flight/helpers/flightAPI';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { validateNumber } from '../../utilities/validationUtils';
@@ -106,20 +105,11 @@ const SlugSetup = () => {
   });
 
   const selectedFlightTypeId = watch('flightTypeId');
-  const isDomestic = selectedFlightTypeId === 1;
   
-  
-  const handleAirportCodeFlightTypeParams = () =>
-    isDomestic !== null ? `IsDomestic=${isDomestic}` : '';
+  const handleAirportFlightTypeParams = () =>
+    selectedFlightTypeId ? `flightType=${selectedFlightTypeId}` : '';
 
-  const { data: { data: { data: airports = [] } = {} } = {}, } = useQuery(
-    [`airport-with-code-${selectedFlightTypeId}`],
-    () =>
-      flightAPI.get(
-        `/api/CommonDropdown/DropdownForAirportsWithCode?${handleAirportCodeFlightTypeParams()}`
-      ), 
-      
-  );
+  const { data: { data:  airports = [] } = {}, } = useQuery([`/api/CommonDropdown/DropdownForAirports?${handleAirportFlightTypeParams()}`]);
 
   //getting single slugs data
   const { refetch: singleRefetch } = useQuery(
@@ -282,8 +272,6 @@ const SlugSetup = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        valueKey: 'code',
-        labelKey: 'name',
         isClearable: true,
         options: airports,
       }
@@ -294,8 +282,6 @@ const SlugSetup = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        valueKey: 'code',
-        labelKey: 'name',
         isClearable: true,
         options: airports,
       }

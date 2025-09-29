@@ -17,7 +17,6 @@ import SimpleTableBuilder from '../../flight/components/Common/TableComponents/S
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import flightAPI from '../../flight/helpers/flightAPI';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
@@ -174,21 +173,12 @@ const FlightSetup = () => {
   );
 
   const selectedFlightTypeId = watch('flightTypeId');
-  const isDomestic = selectedFlightTypeId === 1;
-  
-  
-  const handleAirportCodeFlightTypeParams = () =>
-    isDomestic !== null ? `IsDomestic=${isDomestic}` : '';
+  const handleAirportFlightTypeParams = () =>
+    selectedFlightTypeId ? `flightType=${selectedFlightTypeId}` : '';
 
-  const { data: { data: { data: airports = [] } = {} } = {}, } = useQuery(
-    [`airport-with-code-${selectedFlightTypeId}`],
-    () =>
-      flightAPI.get(
-        `/api/CommonDropdown/DropdownForAirportsWithCode?${handleAirportCodeFlightTypeParams()}`
-      ), 
-      
-  );
-
+  const { data: { data: airports = [] } = {} } = useQuery([
+    `/api/CommonDropdown/DropdownForAirports?${handleAirportFlightTypeParams()}`
+  ]);
 
   const { data: { data: slugs = [] } = {} } = useQuery([
     '/api/Slugs/GetDropdownForSlugs'
@@ -246,7 +236,7 @@ const FlightSetup = () => {
 
     setValue(
       'days',
-      data.days?.map((d) => ({ id: d, name: d }))
+      data.daysList?.map((d) => ({ id: d, name: d }))
     );
 
     setFocus(inputFields[0].name);
@@ -323,8 +313,6 @@ const FlightSetup = () => {
       required: true,
       inputProps: {
         isClearable: true,
-        labelKey: 'name',
-        valueKey: 'code',
         options: airports
       }
     },
@@ -335,8 +323,6 @@ const FlightSetup = () => {
       required: true,
       inputProps: {
         isClearable: true,
-        labelKey: 'name',
-        valueKey: 'code',
         options: airports
       }
     },
@@ -529,4 +515,3 @@ const FlightSetup = () => {
 };
 
 export default FlightSetup;
-
