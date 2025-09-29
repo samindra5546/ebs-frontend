@@ -170,8 +170,11 @@ const AncillaryReport = () => {
   );
 
   useEffect(() => {
-    !!searchQueryFilters && mutate();
-  }, [page, size, mutate]);
+    const timer = setTimeout(() => {
+      mutate();
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [page, size, searchQueryFilters]);
 
   return (
     <>
