@@ -17,6 +17,7 @@ import SimpleTableBuilder from '../../flight/components/Common/TableComponents/S
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import flightAPI from '../../flight/helpers/flightAPI';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
@@ -114,13 +115,19 @@ const FlightSetup = () => {
           (value, context) => {
             return context?.parent?.departureAirportId !== value;
           }
-        )
+        ),
+      flightTypeId: validateNumber().required('Flight type is required')
     })
     .required();
 
   const { control, handleSubmit, setValue, setFocus, reset, watch } = useForm({
     mode: 'onChange',
-    resolver: yupResolver(schema)
+    resolver: yupResolver(schema),
+    defaultValues: {
+      ...defaultValues,
+      arrivalAirportId: null,
+      departureAirportId: null
+    }
   });
 
   const duration = getTimeDifference(
@@ -147,6 +154,11 @@ const FlightSetup = () => {
     }
   );
 
+  // get flight types
+  const { data: { data: flightTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForFlightTypes'
+  ]);
+
   const { refetch: singleRefetch } = useQuery(
     [`/api/Flights/Get/${flightId}`, flightId],
     {
@@ -161,16 +173,29 @@ const FlightSetup = () => {
     }
   );
 
+  const selectedFlightTypeId = watch('flightTypeId');
+  const isDomestic = selectedFlightTypeId === 1;
+  
+  
+  const handleAirportCodeFlightTypeParams = () =>
+    isDomestic !== null ? `IsDomestic=${isDomestic}` : '';
+
+  const { data: { data: { data: airports = [] } = {} } = {}, } = useQuery(
+    [`airport-with-code-${selectedFlightTypeId}`],
+    () =>
+      flightAPI.get(
+        `/api/CommonDropdown/DropdownForAirportsWithCode?${handleAirportCodeFlightTypeParams()}`
+      ), 
+      
+  );
+
+
   const { data: { data: slugs = [] } = {} } = useQuery([
     '/api/Slugs/GetDropdownForSlugs'
   ]);
 
   const { data: { data: airlines = [] } = {} } = useQuery([
     '/api/Airline/DropdownForAirlines'
-  ]);
-
-  const { data: { data: airports = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForAirports'
   ]);
 
   // Post Mutation
@@ -278,17 +303,18 @@ const FlightSetup = () => {
       }
     },
     {
-      name: 'isFeatured',
-      switchLabel: 'Is Featured',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No'
-      }
-    },
-    {
       name: 'duration',
       inputProps: { readOnly: true }
+    },
+    {
+      name: 'flightTypeId',
+      label: 'Flight Type',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: flightTypes
+      }
     },
     {
       name: 'departureAirportId',
@@ -296,6 +322,9 @@ const FlightSetup = () => {
       controller: ReactSelectInputController,
       required: true,
       inputProps: {
+        isClearable: true,
+        labelKey: 'name',
+        valueKey: 'code',
         options: airports
       }
     },
@@ -305,6 +334,9 @@ const FlightSetup = () => {
       controller: ReactSelectInputController,
       required: true,
       inputProps: {
+        isClearable: true,
+        labelKey: 'name',
+        valueKey: 'code',
         options: airports
       }
     },
@@ -319,6 +351,15 @@ const FlightSetup = () => {
       controller: TimePickerController,
       required: true,
       inputProps: { isSecond: false }
+    },
+    {
+      name: 'isFeatured',
+      switchLabel: 'Is Featured',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No'
+      }
     },
     {
       name: 'isActive',
@@ -488,3 +529,4 @@ const FlightSetup = () => {
 };
 
 export default FlightSetup;
+

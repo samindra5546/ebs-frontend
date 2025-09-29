@@ -20,6 +20,7 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../flight/helpers/flightAPI';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
+import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -46,10 +47,78 @@ const SlugSetup = () => {
     }
   );
 
-  // airport dropdown
-  const { data: { data: { data: airportList = [] } = {} } = {} } = useQuery(
-    ['flight-airport-dropdown'],
-    () => flightAPI.get('/api/CommonDropdown/DropdownForAirports')
+  // get flight types
+  const { data: { data: flightTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForFlightTypes'
+  ]);
+
+  // Slugs validation schema
+  const slugSetupSchema = yup
+    .object()
+    .shape({
+      departureAirportId: yup
+        .string()
+        .typeError('Departure Airport is required')
+        .required('Departure Airport Is Required')
+        .test(
+          'not-same-airport',
+          'Departure Airport must be different from Arrival Airport',
+          function (value, context) {
+            return value !== context?.parent?.arrivalAirportId;
+          }
+        ),
+      arrivalAirportId: yup
+        .string()
+        .typeError('Arrival Airport is required')
+        .required('Arrival Airport Is Required')
+        .test(
+          'not-same-airport',
+          'Arrival Airport must be different from Departure Airport',
+          function (value, context) {
+            return value !== context?.parent?.departureAirportId;
+          }
+        ),
+      flightTypeId: validateNumber().required('Flight Type Is Required'),
+      slugName: yup
+        .string()
+        .required('Slug is required')
+        .matches(
+          /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+          'Slug must be lowercase, alphanumeric, and hyphen-separated'
+        )
+        .min(3, 'Slug must be at least 3 characters')
+        .max(50, 'Slug must be at most 50 characters'),
+      isActive: yup.boolean().required('Status is required')
+    })
+    .required();
+
+  // Module submit form
+  const { control, handleSubmit, setValue, setFocus, watch, reset } = useForm({
+    mode: 'onChange',
+    resolver: yupResolver(slugSetupSchema),
+    defaultValues: {
+      departureAirportId: null,
+      arrivalAirportId: null,
+      slugName: '',
+      flightTypeId: null,
+      isActive: true
+    }
+  });
+
+  const selectedFlightTypeId = watch('flightTypeId');
+  const isDomestic = selectedFlightTypeId === 1;
+  
+  
+  const handleAirportCodeFlightTypeParams = () =>
+    isDomestic !== null ? `IsDomestic=${isDomestic}` : '';
+
+  const { data: { data: { data: airports = [] } = {} } = {}, } = useQuery(
+    [`airport-with-code-${selectedFlightTypeId}`],
+    () =>
+      flightAPI.get(
+        `/api/CommonDropdown/DropdownForAirportsWithCode?${handleAirportCodeFlightTypeParams()}`
+      ), 
+      
   );
 
   //getting single slugs data
@@ -166,52 +235,6 @@ const SlugSetup = () => {
     }
   ];
 
-  // Slugs validation schema
-  const slugSetupSchema = yup
-    .object()
-    .shape({
-      departureAirportId: yup
-        .number()
-        .typeError('Departure Airport is required')
-        .transform((value) => (isNaN(value) ? undefined : value))
-        .required('Departure Airport Is Required'),
-      arrivalAirportId: yup
-        .number()
-        .typeError('Arrival Airport is required')
-        .transform((value) => (isNaN(value) ? undefined : value))
-        .required('Arrival Airport Is Required')
-        .test(
-          'not-same-airport',
-          'Arrival Airport must be different from Departure Airport',
-          function (value, context) {
-            return value !== context?.parent?.departureAirportId;
-          }
-        ),
-      slugName: yup
-        .string()
-        .required('Slug is required')
-        .matches(
-          /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-          'Slug must be lowercase, alphanumeric, and hyphen-separated'
-        )
-        .min(3, 'Slug must be at least 3 characters')
-        .max(50, 'Slug must be at most 50 characters'),
-      isActive: yup.boolean().required('Status is required')
-    })
-    .required();
-
-  // Module submit form
-  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
-    mode: 'onChange',
-    resolver: yupResolver(slugSetupSchema),
-    defaultValues: {
-      departureAirportId: null,
-      arrivalAirportId: null,
-      slugName: '',
-      isActive: true
-    }
-  });
-
   const formSubmitHandler = (data) => {
     if (!slugSetupId) {
       addSlugsMutation({ ...data });
@@ -227,7 +250,8 @@ const SlugSetup = () => {
     reset();
     setValue('departureAirportId', data?.departureAirportId);
     setValue('arrivalAirportId', data?.arrivalAirportId);
-    setValue('slugName', data?.slugName);
+    setValue('slugName', data?.slugName?.replace(/\s+/g, "")?.toLowerCase());
+    setValue('flightTypeId', data?.flightTypeId);
     setValue('isActive', data?.isActive);
 
     setFocus('departureAirportId');
@@ -239,12 +263,29 @@ const SlugSetup = () => {
 
   const inputFields = [
     {
+      name: 'slugName',
+      required: true
+    },
+    {
+      name: 'flightTypeId',
+      label: 'Flight Type',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: flightTypes
+      }
+    },
+    {
       name: 'departureAirportId',
       label: 'Departure Airport',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: airportList
+        valueKey: 'code',
+        labelKey: 'name',
+        isClearable: true,
+        options: airports,
       }
     },
     {
@@ -253,12 +294,11 @@ const SlugSetup = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: airportList
+        valueKey: 'code',
+        labelKey: 'name',
+        isClearable: true,
+        options: airports,
       }
-    },
-    {
-      name: 'slugName',
-      required: true
     },
     {
       name: 'isActive',
