@@ -456,6 +456,18 @@ export const API = {
   getallFinancialCenter: `${ApiPrefix}/FinancialCenter/GetAll`,
   AddFinancialCenter: `${ApiPrefix}/FinancialCenter/Add`,
   UpdateFinancialCenter: `${ApiPrefix}/FinancialCenter/Update`,
-  DeleteFinancialCenter: `${ApiPrefix}/FinancialCenter/Delete`
+  DeleteFinancialCenter: `${ApiPrefix}/FinancialCenter/Delete`,
+
+  //-------------------------------- Business Center --------------------------------
+  getallBusinessCenter: `${ApiPrefix}/BusinessCenter/GetAll`,
+  AddBusinessCenter: `${ApiPrefix}/BusinessCenter/Add`,
+  UpdateBusinessCenter: `${ApiPrefix}/BusinessCenter/Update`,
+  DeleteBusinessCenter: `${ApiPrefix}/BusinessCenter/Delete`,
+
+  //-------------------------------- Department --------------------------------
+  getallDepartment: `${ApiPrefix}/DepartmentSetup/GetAll`,
+  AddDepartment: `${ApiPrefix}/DepartmentSetup/Add`,
+  UpdateDepartment: `${ApiPrefix}/DepartmentSetup/Update`,
+  DeleteDepartment: `${ApiPrefix}/DepartmentSetup/Delete`,
 };
 

@@ -15,7 +15,7 @@ const FinancialCenterValidationSchema = yup
       name: yup
         .string()
         .trim()
-        .required('Profit Center Name is required')
+        .required('Financial Center Name is required')
         .max(100, 'Name cannot be more than 100 characters'),
 
       status: yup.boolean()

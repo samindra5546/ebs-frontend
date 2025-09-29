@@ -7,3 +7,5 @@ export { CreateorUpdateCurrencyRate } from './currencyrate/create-or-update-curr
 export { CreateOrUpdatePolicy } from './policy/create-or-update-policy.component';
 export { CreateorUpdateProfitCenter } from './profitCenter/create-or-update-profit-center.component';
 export { CreateorUpdateFinancialCenter} from './financialCenter/create-or-update-financial-center.component';
+export { CreateorUpdateBusinessCenter} from './businessCenter/create-or-update-business-center.component';
+export { CreateorUpdateDepartment} from './department/create-or-update-department.component';
