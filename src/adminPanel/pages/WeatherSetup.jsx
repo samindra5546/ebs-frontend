@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -24,7 +23,6 @@ import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
-import { pl } from 'date-fns/locale';
 
 const WeatherSetup = () => {
   const inputFormRef = useRef(null);
@@ -91,27 +89,22 @@ const WeatherSetup = () => {
     }
   });
 
-  // service Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } =
     useAdminPanelDelete({
       endpoint: '/api/Weathers/Delete',
       onSuccess: () => {
-        Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
-        setWeatherSetupId('');
         refetch();
-        reset();
       }
     });
 
-  const deleteHandler = (id) => {
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          setWeatherSetupId(id);
-          deleteMutate(id);
-        }
-      });
-    }
+  const deleteHandler = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await deleteConfirmation();
+    if (!isConfirmed) return;
+
+    deleteMutate(id);
+    reset();
   };
 
   const columns = [
@@ -185,9 +178,9 @@ const WeatherSetup = () => {
     .shape({
       slugId: validateNumber().required('Slug is Required'),
       title: yup.string().required('Title is Required'),
-      location: yup.string().required('Location is Required'),
-      unit: yup.string().required('Unit is Required'),
-      notes: yup.string().required('Notes is Required'),
+      location: yup.string().nullable(),
+      unit: yup.string().nullable(),
+      notes: yup.string().nullable(),
       isActive: yup.boolean().required('Status is required')
     })
     .required();
@@ -252,8 +245,7 @@ const WeatherSetup = () => {
       required: true
     },
     {
-      name: 'location',
-      required: true
+      name: 'location'
     },
     {
       name: 'unit',
@@ -262,8 +254,7 @@ const WeatherSetup = () => {
       }
     },
     {
-      name: 'notes',
-      required: true
+      name: 'notes'
     },
     {
       name: 'isActive',
@@ -351,4 +342,3 @@ const WeatherSetup = () => {
 };
 
 export default WeatherSetup;
-

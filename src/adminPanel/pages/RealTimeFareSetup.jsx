@@ -103,27 +103,22 @@ const RealTimeFareSetup = () => {
     }
   });
 
-  // service Delete mutation
-  const { mutate: deleteMutate, isLoading: deleteLoading } =
+   const { mutate: deleteMutate, isLoading: deleteLoading } =
     useAdminPanelDelete({
       endpoint: '/api/RealTimeFares/Delete',
       onSuccess: () => {
-        Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
-        setRealTimeFareSetupId('');
         refetch();
-        reset();
       }
     });
 
-  const deleteHandler = (id) => {
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          setRealTimeFareSetupId(id);
-          deleteMutate(id);
-        }
-      });
-    }
+  const deleteHandler = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await deleteConfirmation();
+    if (!isConfirmed) return;
+
+    deleteMutate(id);
+    reset();
   };
 
   const columns = [
@@ -305,7 +300,6 @@ const RealTimeFareSetup = () => {
               <div className="card-header">
                 <h4 className="card-title">
                   {realTimeFareSetupId ? 'Update' : 'Create'} Real Time Fare
-                  Setup
                 </h4>
               </div>
               <div className="card-body">
@@ -341,7 +335,7 @@ const RealTimeFareSetup = () => {
           <PermissionWrapper componentCode={AdminComponentCode.View}>
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-                <h4 className="card-title">Real Time Fare Setup List</h4>
+                <h4 className="card-title">Real Time Fare List</h4>
                 <TableSearchBar placeholderText="Enter Text" />
               </div>
               <div className="card-body">

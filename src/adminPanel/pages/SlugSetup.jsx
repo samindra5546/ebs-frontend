@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -50,7 +49,7 @@ const SlugSetup = () => {
   // airport dropdown
   const { data: { data: { data: airportList = [] } = {} } = {} } = useQuery(
     ['flight-airport-dropdown'],
-    () => flightAPI.get('/api/CommonDropdown/DropdownForAirports'),
+    () => flightAPI.get('/api/CommonDropdown/DropdownForAirports')
   );
 
   //getting single slugs data
@@ -89,27 +88,23 @@ const SlugSetup = () => {
       }
     });
 
-  // service Delete mutation
+  // Slug Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } =
     useAdminPanelDelete({
       endpoint: '/api/Slugs/Delete',
       onSuccess: () => {
-        Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
-        setSlugSetupId('');
         refetch();
-        reset();
       }
     });
 
-  const deleteHandler = (id) => {
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          setSlugSetupId(id);
-          deleteMutate(id);
-        }
-      });
-    }
+  const deleteHandler = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await deleteConfirmation();
+    if (!isConfirmed) return;
+
+    deleteMutate(id);
+    reset();
   };
 
   const columns = [
@@ -258,7 +253,7 @@ const SlugSetup = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: airportList,
+        options: airportList
       }
     },
     {

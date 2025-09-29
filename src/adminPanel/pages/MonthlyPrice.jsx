@@ -250,7 +250,7 @@ const MonthlyPrice = () => {
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {priceId ? 'Update' : 'Create'} Baggage
+                  {priceId ? 'Update' : 'Create'} Monthly Price
                 </h4>
               </div>
               <div className="card-body">

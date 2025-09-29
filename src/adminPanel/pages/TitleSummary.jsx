@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -102,22 +101,18 @@ const TitleAndSummary = () => {
     useAdminPanelDelete({
       endpoint: '/api/Basics/Delete',
       onSuccess: () => {
-        Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
-        setTitleSummaryId('');
         refetch();
-        reset();
       }
     });
 
-  const deleteHandler = (id) => {
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          setTitleSummaryId(id);
-          deleteMutate(id);
-        }
-      });
-    }
+  const deleteHandler = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await deleteConfirmation();
+    if (!isConfirmed) return;
+
+    deleteMutate(id);
+    reset();
   };
 
   const columns = [
@@ -412,7 +407,7 @@ const TitleAndSummary = () => {
           <PermissionWrapper componentCode={AdminComponentCode.View}>
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-                <h4 className="card-title">Title Summary List</h4>
+                <h4 className="card-title">Title and Summary List</h4>
                 <TableSearchBar placeholderText="Enter Slug Name" />
               </div>
               <div className="card-body">
