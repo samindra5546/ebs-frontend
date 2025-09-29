@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -31,7 +31,7 @@ const Airport = () => {
         .string()
         .trim()
         .required('Airport Name is required')
-        .max(200, 'Airport Name should not be more than 200 characters')
+        .max(100, 'Airport Name should not be more than 100 characters')
         .matches(
           /^[a-zA-Z\s.'-]+$/,
           'Only letters, spaces, and valid characters (apostrophes, hyphens, periods) are allowed'
