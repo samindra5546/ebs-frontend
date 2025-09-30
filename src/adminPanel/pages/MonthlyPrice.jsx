@@ -144,7 +144,8 @@ const MonthlyPrice = () => {
       controller: ReactSelectInputController,
       required: true,
       inputProps: {
-        options: slugs
+        options: slugs,
+        showLabelForSlug: true,
       }
     },
     {

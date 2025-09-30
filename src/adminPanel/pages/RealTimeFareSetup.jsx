@@ -246,7 +246,8 @@ const RealTimeFareSetup = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: slugDropdownList
+        options: slugDropdownList,
+        showLabelForSlug: true,
       }
     },
     {

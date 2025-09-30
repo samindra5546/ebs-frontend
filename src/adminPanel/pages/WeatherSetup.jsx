@@ -238,7 +238,8 @@ const WeatherSetup = () => {
       controller: ReactSelectInputController,
       inputProps: {
         isClearable: true,
-        options: slugDropdownList
+        options: slugDropdownList,
+        showLabelForSlug: true,
       }
     },
     {

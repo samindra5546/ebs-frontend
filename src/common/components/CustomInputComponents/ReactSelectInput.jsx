@@ -15,11 +15,12 @@ const ReactSelectInput = ({
   valueKey = 'id',
   onChange = () => {},
   value = '',
-  placeholder = null
+  placeholder = null,
+  showLabelForSlug = false
 }) => {
   const getOptionLabel = useMemo(
-    () => (option) => convertToTitleCase(option?.[labelKey]),
-    [labelKey]
+    () => (option) => !showLabelForSlug ? convertToTitleCase(option?.[labelKey]) : option?.[labelKey],
+    [labelKey, showLabelForSlug]
   );
   const getOptionValue = useMemo(
     () => (option) => option?.[valueKey],
