@@ -81,10 +81,6 @@ const SlugSetup = () => {
       slugName: yup
         .string()
         .required('Slug is required')
-        .matches(
-          /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-          'Slug must be lowercase, alphanumeric, and hyphen-separated'
-        )
         .min(3, 'Slug must be at least 3 characters'),
       isActive: yup.boolean().required('Status is required')
     })
@@ -143,9 +139,11 @@ const SlugSetup = () => {
       selectedArrivalIATA
     ) {
       const slug =
-        `${selectedDepartureCity}-${selectedDepartureIATA}-to-${selectedArrivalCity}-${selectedArrivalIATA}`
-          .replace(/\s+/g, '')
-          .toLowerCase();
+        `${selectedDepartureCity} ${selectedDepartureIATA} to ${selectedArrivalCity} ${selectedArrivalIATA}`
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, '')
+          .trim()
+          .replace(/\s+/g, '-');
 
       setValue('slugName', slug);
     } else {
@@ -158,7 +156,6 @@ const SlugSetup = () => {
     selectedArrivalIATA,
     setValue
   ]);
-  
 
   //getting single slugs data
   const { refetch: singleRefetch } = useQuery(
@@ -289,7 +286,7 @@ const SlugSetup = () => {
     reset();
     setValue('departureAirportId', data?.departureAirportId);
     setValue('arrivalAirportId', data?.arrivalAirportId);
-    setValue('slugName', data?.slugName?.replace(/\s+/g, "")?.toLowerCase());
+    setValue('slugName', data?.slugName?.replace(/\s+/g, '')?.toLowerCase());
     setValue('flightTypeId', data?.flightTypeId);
     setValue('isActive', data?.isActive);
 
@@ -306,7 +303,7 @@ const SlugSetup = () => {
       required: true,
       inputProps: {
         placeholder: 'select airports to generate slug name',
-        readOnly: true,
+        readOnly: true
       }
     },
     {
@@ -326,7 +323,7 @@ const SlugSetup = () => {
       controller: ReactSelectInputController,
       inputProps: {
         isClearable: true,
-        options: airports,
+        options: airports
       }
     },
     {
@@ -336,7 +333,7 @@ const SlugSetup = () => {
       controller: ReactSelectInputController,
       inputProps: {
         isClearable: true,
-        options: airports,
+        options: airports
       }
     },
     {
