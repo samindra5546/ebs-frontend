@@ -123,7 +123,6 @@ const FlightSetup = () => {
             return context?.parent?.departureAirportId !== value;
           }
         ),
-      flightTypeId: validateNumber().required('Flight type is required')
     })
     .required();
 
@@ -161,11 +160,6 @@ const FlightSetup = () => {
     }
   );
 
-  // get flight types
-  const { data: { data: flightTypes = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForFlightTypes'
-  ]);
-
   const { refetch: singleRefetch } = useQuery(
     [`/api/Flights/Get/${flightId}`, flightId],
     {
@@ -180,17 +174,24 @@ const FlightSetup = () => {
     }
   );
 
-  const selectedFlightTypeId = watch('flightTypeId');
-  const handleAirportFlightTypeParams = () =>
-    selectedFlightTypeId ? `flightType=${selectedFlightTypeId}` : '';
-
-  const { data: { data: airports = [] } = {} } = useQuery([
-    `/api/CommonDropdown/DropdownForAirports?${handleAirportFlightTypeParams()}`
-  ]);
-
   const { data: { data: slugs = [] } = {} } = useQuery([
     '/api/Slugs/GetDropdownForSlugs'
   ]);
+
+  const selectedSlugId = watch('slugId');
+    const selectedFlightTypeId = slugs.find(slug => slug.id === selectedSlugId)?.flightTypeId;
+
+    const handleAirportFlightTypeParams = () =>
+    selectedFlightTypeId ? `flightType=${selectedFlightTypeId}` : '';
+
+  const { data: { data: airports = [] } = {} } = useQuery(
+    [
+      `/api/CommonDropdown/DropdownForAirportWithCities?${handleAirportFlightTypeParams()}`
+    ],
+    {
+      enabled: !!selectedFlightTypeId
+    }
+  );
 
   const { data: { data: airlines = [] } = {} } = useQuery([
     '/api/Airline/DropdownForAirlines'
@@ -268,20 +269,8 @@ const FlightSetup = () => {
       controller: ReactSelectInputController,
       required: true,
       inputProps: {
-        options: slugs
-      }
-    },
-    {
-      name: 'price',
-      required: true
-    },
-    {
-      name: 'airlineId',
-      label: 'Airline',
-      controller: ReactSelectInputController,
-      required: true,
-      inputProps: {
-        options: airlines
+        options: slugs,
+        showLabelForSlug: true
       }
     },
     {
@@ -301,18 +290,17 @@ const FlightSetup = () => {
       }
     },
     {
-      name: 'duration',
-      inputProps: { readOnly: true }
+      name: 'airlineId',
+      label: 'Airline',
+      controller: ReactSelectInputController,
+      required: true,
+      inputProps: {
+        options: airlines
+      }
     },
     {
-      name: 'flightTypeId',
-      label: 'Flight Type',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        isClearable: true,
-        options: flightTypes
-      }
+      name: 'duration',
+      inputProps: { readOnly: true }
     },
     {
       name: 'departureAirportId',
@@ -345,6 +333,10 @@ const FlightSetup = () => {
       controller: TimePickerController,
       required: true,
       inputProps: { isSecond: false }
+    },
+    {
+      name: 'price',
+      required: true
     },
     {
       name: 'isFeatured',
@@ -471,7 +463,7 @@ const FlightSetup = () => {
               <div className="card-body">
                 <div className="form-validation">
                   <form
-                    className="form-valide"
+                    className="form-validate"
                     onSubmit={handleSubmit(handleFormSubmit)}>
                     <SimpleFormBuilder
                       formInputs={inputFields}
