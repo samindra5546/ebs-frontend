@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -85,8 +85,7 @@ const SlugSetup = () => {
           /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
           'Slug must be lowercase, alphanumeric, and hyphen-separated'
         )
-        .min(3, 'Slug must be at least 3 characters')
-        .max(50, 'Slug must be at most 50 characters'),
+        .min(3, 'Slug must be at least 3 characters'),
       isActive: yup.boolean().required('Status is required')
     })
     .required();
@@ -105,11 +104,61 @@ const SlugSetup = () => {
   });
 
   const selectedFlightTypeId = watch('flightTypeId');
-  
+
   const handleAirportFlightTypeParams = () =>
     selectedFlightTypeId ? `flightType=${selectedFlightTypeId}` : '';
 
-  const { data: { data:  airports = [] } = {}, } = useQuery([`/api/CommonDropdown/DropdownForAirports?${handleAirportFlightTypeParams()}`]);
+  const { data: { data: airports = [] } = {} } = useQuery(
+    [
+      `/api/CommonDropdown/DropdownForAirportWithCities?${handleAirportFlightTypeParams()}`
+    ],
+    {
+      enabled: !!selectedFlightTypeId
+    }
+  );
+
+  const selectedDepartureAirportId = watch('departureAirportId');
+  const selectedArrivalAirportId = watch('arrivalAirportId');
+
+  const departureAirportInfo = useMemo(
+    () => airports.find((a) => a.id === selectedDepartureAirportId),
+    [airports, selectedDepartureAirportId]
+  );
+
+  const arrivalAirportInfo = useMemo(
+    () => airports.find((a) => a.id === selectedArrivalAirportId),
+    [airports, selectedArrivalAirportId]
+  );
+
+  const selectedDepartureCity = departureAirportInfo?.city;
+  const selectedDepartureIATA = departureAirportInfo?.code;
+  const selectedArrivalCity = arrivalAirportInfo?.city;
+  const selectedArrivalIATA = arrivalAirportInfo?.code;
+
+  useEffect(() => {
+    if (
+      selectedDepartureCity &&
+      selectedDepartureIATA &&
+      selectedArrivalCity &&
+      selectedArrivalIATA
+    ) {
+      const slug =
+        `${selectedDepartureCity}-${selectedDepartureIATA}-to-${selectedArrivalCity}-${selectedArrivalIATA}`
+          .replace(/\s+/g, '')
+          .toLowerCase();
+
+      setValue('slugName', slug);
+    } else {
+      setValue('slugName', '');
+    }
+  }, [
+    selectedDepartureCity,
+    selectedDepartureIATA,
+    selectedArrivalCity,
+    selectedArrivalIATA,
+    setValue
+  ]);
+  
 
   //getting single slugs data
   const { refetch: singleRefetch } = useQuery(
@@ -254,7 +303,11 @@ const SlugSetup = () => {
   const inputFields = [
     {
       name: 'slugName',
-      required: true
+      required: true,
+      inputProps: {
+        placeholder: 'select airports to generate slug name',
+        readOnly: true,
+      }
     },
     {
       name: 'flightTypeId',
