@@ -264,19 +264,6 @@ const FlightSetup = () => {
       }
     },
     {
-      name: 'price',
-      required: true
-    },
-    {
-      name: 'airlineId',
-      label: 'Airline',
-      controller: ReactSelectInputController,
-      required: true,
-      inputProps: {
-        options: airlines
-      }
-    },
-    {
       name: 'days',
       controller: ReactSelectInputController,
       inputProps: {
@@ -293,8 +280,13 @@ const FlightSetup = () => {
       }
     },
     {
-      name: 'duration',
-      inputProps: { readOnly: true }
+      name: 'airlineId',
+      label: 'Airline',
+      controller: ReactSelectInputController,
+      required: true,
+      inputProps: {
+        options: airlines
+      }
     },
     {
       name: 'flightTypeId',
@@ -337,6 +329,14 @@ const FlightSetup = () => {
       controller: TimePickerController,
       required: true,
       inputProps: { isSecond: false }
+    },
+    {
+      name: 'duration',
+      inputProps: { readOnly: true }
+    },
+    {
+      name: 'price',
+      required: true
     },
     {
       name: 'isFeatured',
