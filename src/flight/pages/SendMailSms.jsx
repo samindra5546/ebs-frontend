@@ -57,7 +57,7 @@ const SendMailSms = () => {
       [
         id
           ? `/api/Loyalty/GetLoyaltyUserInfo?UserId=${id}`
-          : `/api/Loyalty/GetLoyaltyUserInfo?${searchQueryFilters}`,
+          : `/api/Loyalty/GetLoyaltyUsagesUserInfo?${searchQueryFilters}`,
         Boolean(id),
         searchQueryFilters
       ],
