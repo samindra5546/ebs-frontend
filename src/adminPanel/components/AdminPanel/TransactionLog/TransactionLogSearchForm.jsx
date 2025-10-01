@@ -1,4 +1,3 @@
-import React from 'react';
 import * as yup from 'yup';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
@@ -76,7 +75,19 @@ const TransactionLogSearchForm = ({
       name: 'dataType',
       controller: ReactSelectInputController,
       inputProps: {
+        isClearable: true,
         options: ['Test', 'Live'].map((type) => ({
+          id: `${type}`,
+          name: type
+        }))
+      }
+    },
+    {
+      name: 'clientType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: ['FirstTrip', 'Triplover'].map((type) => ({
           id: `${type}`,
           name: type
         }))
@@ -86,11 +97,7 @@ const TransactionLogSearchForm = ({
 
   return (
     <form onSubmit={handleSubmit(onFormSubmit)}>
-      <SimpleFormBuilder
-        isSingleColumn
-        control={control}
-        formInputs={formInputs}
-      />
+      <SimpleFormBuilder control={control} formInputs={formInputs} />
       <SimpleFormActions
         isSingleColumn
         saveText="Search"
