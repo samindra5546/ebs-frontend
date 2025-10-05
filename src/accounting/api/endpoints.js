@@ -444,6 +444,30 @@ export const API = {
   GET_FUNC: `${ApiPrefix}/GenericEntity/GetFunctionDefinations`,
   DELETE_TAB: `${ApiPrefix}/GenericEntity/Delete`,
   INSERT_INTO_TAB: `${ApiPrefix}/GenericEntity/Add`,
-  UPDATE_TAB: `${ApiPrefix}/GenericEntity/Update`
+  UPDATE_TAB: `${ApiPrefix}/GenericEntity/Update`,
+
+  //-------------------------------- Profit Center --------------------------------
+  getallProfitCenter: `${ApiPrefix}/ProfitCenter/GetAll`,
+  AddProfitCenter: `${ApiPrefix}/ProfitCenter/Add`,
+  UpdateProfitCenter: `${ApiPrefix}/ProfitCenter/Update`,
+  DeleteProfitCenter: `${ApiPrefix}/ProfitCenter/Delete`,
+
+  //-------------------------------- Financial Center --------------------------------
+  getallFinancialCenter: `${ApiPrefix}/FinancialCenter/GetAll`,
+  AddFinancialCenter: `${ApiPrefix}/FinancialCenter/Add`,
+  UpdateFinancialCenter: `${ApiPrefix}/FinancialCenter/Update`,
+  DeleteFinancialCenter: `${ApiPrefix}/FinancialCenter/Delete`,
+
+  //-------------------------------- Business Center --------------------------------
+  getallBusinessCenter: `${ApiPrefix}/BusinessCenter/GetAll`,
+  AddBusinessCenter: `${ApiPrefix}/BusinessCenter/Add`,
+  UpdateBusinessCenter: `${ApiPrefix}/BusinessCenter/Update`,
+  DeleteBusinessCenter: `${ApiPrefix}/BusinessCenter/Delete`,
+
+  //-------------------------------- Department --------------------------------
+  getallDepartment: `${ApiPrefix}/DepartmentSetup/GetAll`,
+  AddDepartment: `${ApiPrefix}/DepartmentSetup/Add`,
+  UpdateDepartment: `${ApiPrefix}/DepartmentSetup/Update`,
+  DeleteDepartment: `${ApiPrefix}/DepartmentSetup/Delete`,
 };
 
