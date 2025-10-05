@@ -262,30 +262,51 @@ const SendMailSms = () => {
                       defaultValue={[]}
                       render={({ field, fieldState: { error } }) => {
                         return (
-                          <div className="form-group mb-3 row">
-                            <label
-                              className="col-lg-2 col-form-label"
-                              htmlFor="val-receiverId">
-                              To<span className="text-danger">&nbsp;*</span>
-                            </label>
-                            <div className="col-lg-10">
-                              <CreatableSelect
-                                isDisabled
-                                isMulti
-                                inputId="val-countryId"
-                                classNamePrefix="select"
-                                placeholder={`Select ${type === 'sms' ? 'phone numbers' : type === 'mail' ? 'emails' : 'phone numbers or emails'}`}
-                                noOptionsMessage={() => 'Type to create new'}
-                                {...field}
-                              />
+                          <>
+                            <style>{`
+                              .select__value-container {
+                                max-height: 100% !important;
+                                height: auto !important;
+                                flex-wrap: wrap !important;
+                                overflow: visible !important;
+                                gap: 4px;
+                              }
+                              
+                              .select__control {
+                                min-height: auto !important;
+                                overflow: visible !important;
+                              }
+                              
+                              .select__multi-value {
+                                flex-shrink: 0;
+                              }
+                            `}</style>
 
-                              {!!error && (
-                                <p className="text-danger m-0">
-                                  {error?.message}
-                                </p>
-                              )}
+                            <div className="form-group mb-3 row">
+                              <label
+                                className="col-lg-2 col-form-label"
+                                htmlFor="val-receiverId">
+                                To<span className="text-danger">&nbsp;*</span>
+                              </label>
+                              <div className="col-lg-10">
+                                <CreatableSelect
+                                  isDisabled
+                                  isMulti
+                                  inputId="val-countryId"
+                                  classNamePrefix="select"
+                                  placeholder={`Select ${type === 'sms' ? 'phone numbers' : type === 'mail' ? 'emails' : 'phone numbers or emails'}`}
+                                  noOptionsMessage={() => 'Type to create new'}
+                                  {...field}
+                                />
+
+                                {!!error && (
+                                  <p className="text-danger m-0">
+                                    {error?.message}
+                                  </p>
+                                )}
+                              </div>
                             </div>
-                          </div>
+                          </>
                         );
                       }}
                     />
