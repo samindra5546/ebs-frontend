@@ -42,7 +42,16 @@ const SendMailSms = () => {
         type === 'mail'
           ? yup.string().trim().required('Subject is required')
           : yup.string().notRequired(),
-      body: yup.string().trim().required('Body is required')
+      body: yup
+        .string()
+        .trim()
+        .required('Body is required')
+        .test('empty-body', 'Body is required', (value) => {
+          if (!value) return false;
+          // Remove HTML tags and check if there's actual text content
+          const textContent = value.replace(/<[^>]*>/g, '').trim();
+          return textContent.length > 0;
+        })
     })
     .required();
 
