@@ -347,8 +347,8 @@ const LoyaltyUsageReport = () => {
     },
     {
       field: 'actions',
-      headerClasses: 'text-center sticky-col-right',
-      bodyClasses: 'text-center sticky-col-right',
+      headerClasses: 'text-center sticky-col-right-prev',
+      bodyClasses: 'text-center sticky-col-right-prev',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper componentCode={FlightComponentCode?.View}>
@@ -366,13 +366,15 @@ const LoyaltyUsageReport = () => {
     },
     {
       field: 'sendToAll',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
       rowSpan: totalData,
       renderCell: () => (
         <div>
           <PermissionWrapper componentCode={FlightComponentCode?.SendEmail}>
             <Link to="send-mail-sms">
               <button className="btn btn-success btn-sm px-2 py-0">
-                Send All <IoIosSend className="text-white fs-3" />
+                Send All Users <IoIosSend className="text-white fs-3" />
               </button>
             </Link>
           </PermissionWrapper>
