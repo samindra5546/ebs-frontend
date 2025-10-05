@@ -95,13 +95,43 @@ const TableHeader = ({
   rowSpan,
   index
 }) => {
+  const [stickyOffset, setStickyOffset] = useState('0px');
+
+  useEffect(() => {
+    // Calculate sticky offset for headers as well
+    const timer = setTimeout(() => {
+      const table = document.querySelector('.primary-table-bordered');
+      if (!table) return;
+
+      const rightCol = table.querySelector(
+        'th.sticky-col-right, td.sticky-col-right'
+      );
+      const right2Cols = table.querySelectorAll(
+        'th.sticky-col-right-prev, td.sticky-col-right-prev'
+      );
+
+      if (rightCol && right2Cols.length > 0) {
+        const width = rightCol.offsetWidth;
+        setStickyOffset(`${width}px`);
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Apply sticky offset as inline style if this is a sticky-col-right-prev header
+  const style = headerClasses.includes('sticky-col-right-prev')
+    ? { '--sticky-offset': stickyOffset }
+    : {};
+
   return (
     <th
       key={`table-header-cell-for-${field}-${index}`}
       scope="col"
       className={headerClasses}
       colSpan={colSpan}
-      rowSpan={rowSpan}>
+      rowSpan={rowSpan}
+      style={style}>
       {headerName || convertToTitleCase(field)}
     </th>
   );
