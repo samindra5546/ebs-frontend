@@ -162,7 +162,7 @@ const BaggageSetup = () => {
       required: true,
       inputProps: {
         options: slugs,
-        showLabelForSlug: true,
+        showLabelForSlug: true
       }
     },
     {
@@ -176,12 +176,10 @@ const BaggageSetup = () => {
     },
     {
       name: 'cabinBaggage',
-      label: 'Cabin Baggage (kg)',
       required: true
     },
     {
       name: 'checkInBaggage',
-      label: 'Check In Baggage (kg)',
       required: true
     },
     {

@@ -10,6 +10,7 @@ import ReactSelectInputController from '../../common/components/FormComponents/R
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
@@ -130,10 +131,20 @@ const TitleAndSummary = () => {
       field: 'headline'
     },
     {
-      field: 'landingDescription'
+      field: 'landingDescription',
+      renderCell: ({ value }) => (
+        <span title={value}>
+          {value?.length > 30 ? value?.slice(0, 30) + '...' : value}
+        </span>
+      )
     },
     {
-      field: 'contentDescription'
+      field: 'contentDescription',
+      renderCell: ({ value }) => (
+        <span title={value}>
+          {value?.length > 30 ? value?.slice(0, 30) + '...' : value}
+        </span>
+      )
     },
     {
       field: 'heroImageURL',
@@ -322,7 +333,7 @@ const TitleAndSummary = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: slugDropdownList,
-        showLabelForSlug: true,
+        showLabelForSlug: true
       }
     },
     {
@@ -331,11 +342,13 @@ const TitleAndSummary = () => {
     },
     {
       name: 'landingDescription',
-      required: true
+      required: true,
+      controller: TextAreaInputController
     },
     {
       name: 'contentDescription',
-      required: true
+      required: true,
+      controller: TextAreaInputController
     },
     {
       name: 'heroImage',
