@@ -374,7 +374,7 @@ const LoyaltyUsageReport = () => {
           <PermissionWrapper componentCode={FlightComponentCode?.SendEmail}>
             <Link to="send-mail-sms">
               <button className="btn btn-success btn-sm px-2 py-0">
-                Send All Users <IoIosSend className="text-white fs-3" />
+                Send All <IoIosSend className="text-white fs-3" />
               </button>
             </Link>
           </PermissionWrapper>
