@@ -113,7 +113,7 @@ export const BREADCRUMB_TEXT = {
   voucher: {
     VOUCHER_TITLE_TXT: 'Voucher',
 
-    VOUCHER_ENTRY_TXT: 'Voucher Invoice',
+    VOUCHER_ENTRY_TXT: 'Voucher Entry',
     VOUCHER_ENTRY_LIST_TXT: 'Voucher Invoice List',
     VOUCHER_REVIEW_TXT: 'Voucher Posting List',
     VOUCHER_LIST: 'Voucher Invoice List'
