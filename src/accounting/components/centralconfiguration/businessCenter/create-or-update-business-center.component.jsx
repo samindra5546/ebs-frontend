@@ -72,7 +72,7 @@ export const CreateorUpdateBusinessCenter = ({
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="row">
             {title === CRUD_ACTION_TYPE.UPDATE && (
-              <div className="col-12 mb-3">
+              <div className="col-6 mb-3">
                 <CommonInputFields
                   label="Business Center Code"
                   name="code"
@@ -90,7 +90,7 @@ export const CreateorUpdateBusinessCenter = ({
               .filter((f) => f.name !== 'code') // remove code if update
               .map((item) => (
                 <div
-                  className="col-12 mb-3"
+                  className="col-6 mb-3"
                   key={item.name}
                 >
                   <CommonInputFields
