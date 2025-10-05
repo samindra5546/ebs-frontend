@@ -122,6 +122,31 @@ const TableBody = ({ data, columns }) => {
 
   // Track which cells are hidden due to rowSpan/colSpan
   const hiddenCells = new Set();
+  // This is for sticky ore than 1 columns. use sticky-col-right-prev
+  useEffect(() => {
+    // Wait for DOM layout to complete
+    const timer = setTimeout(() => {
+      const table = document.querySelector('.primary-table-bordered');
+      if (!table) return;
+
+      const rightCol = table.querySelector(
+        'th.sticky-col-right, td.sticky-col-right'
+      );
+      const right2Cols = table.querySelectorAll(
+        'th.sticky-col-right-prev, td.sticky-col-right-prev'
+      );
+
+      if (rightCol && right2Cols.length > 0) {
+        const width = rightCol.offsetWidth;
+
+        right2Cols.forEach((col) => {
+          col.style.setProperty('--sticky-offset', `${width}px`);
+        });
+      }
+    }, 100); // slight delay ensures rendering done
+
+    return () => clearTimeout(timer);
+  }, [data, columns]);
 
   return (
     <tbody>
