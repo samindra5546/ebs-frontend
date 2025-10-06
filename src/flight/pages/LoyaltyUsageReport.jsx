@@ -318,6 +318,9 @@ const LoyaltyUsageReport = () => {
     {
       field: 'currentPoints'
     },
+    {
+      field: 'lastRedeemedPoints'
+    },
     { field: 'expiredTotal' },
     {
       field: 'joinDate',
