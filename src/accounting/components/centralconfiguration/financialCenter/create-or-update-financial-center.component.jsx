@@ -72,7 +72,7 @@ export const CreateorUpdateFinancialCenter = ({
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="row">
             {title === CRUD_ACTION_TYPE.UPDATE && (
-              <div className="col-12 mb-3">
+              <div className="col-6 mb-3">
                 <CommonInputFields
                   label="Financial Center Code"
                   name="code"
@@ -90,7 +90,7 @@ export const CreateorUpdateFinancialCenter = ({
               .filter((f) => f.name !== 'code') // remove code from loop if update
               .map((item) => (
                 <div
-                  className="col-12 mb-3"
+                  className="col-6 mb-3"
                   key={item.name}
                 >
                   <CommonInputFields

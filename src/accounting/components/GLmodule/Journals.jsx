@@ -38,6 +38,8 @@ import PreviewInvoiceAttachments from '../invoice/PreviewInvoiceAttachments';
 import styles from './Journals.module.css';
 import { ChartOfAccounts, postingKeyTypes as postingKeyCategoryTypes, postingKeyTypesMap, reconGlTypes } from '../../utils/constants';
 import { constant } from 'lodash';
+import { FaPlus, FaMinus } from 'react-icons/fa';
+import BusinessCenter from '../../pages/centralconfiguration/centerSetup/businessCenter';
 
 //add more props to reuse this component in other places like in customer, vendor etc
 const Journals = ({
@@ -162,6 +164,10 @@ const Journals = ({
     requisitionId: '',
     templateId: '',
     voucherCategoryId: '',
+    businessCenterId: null,
+    departmentSetupId: null,
+    financialCenterId: null,
+    profitCenterId: null,
     transDate: formatDate(new Date())
     // !!transDate?.data?.lastOpenDate && new Date(transDate?.data?.lastOpenDate)
   };
@@ -186,6 +192,10 @@ const Journals = ({
             .transform((value) => (isNaN(value) ? undefined : value))
             .required('Document Date is required'),
           voucherCategoryId: yup.string().required('Document type is required'),
+          profitCenterId: yup.string(),
+          financialCenterId: yup.string(),
+          businessCenterId: yup.string(),
+          departmentSetupId: yup.string(),
           genParticular: yup.string().required('Narration is required'),
           periodIdName: yup.string().required('Period is required.'),
 
@@ -336,6 +346,10 @@ const Journals = ({
             })),
           // valueDate: invoiceEditData?.clearingDate,
           requisitionId: invoiceEditData?.requisitionNo || null,
+          businessCenterId: invoiceEditData?.businessCenterId || 0,
+          departmentSetupId: invoiceEditData?.departmentSetupId || 0,
+          financialCenterId: invoiceEditData?.financialCenterId || 0,
+          profitCenterId: invoiceEditData?.profitCenterId || 0,
           bankId: invoiceEditData?.bankCheque?.bankId || '',
           bankBranchId: invoiceEditData?.bankCheque?.bankBranchId || '',
           bankAccountNo: invoiceEditData?.bankCheque?.bankAccountNo || '',
@@ -427,6 +441,10 @@ const Journals = ({
   const isBankPath = selectedDocumentType === postingKeyTypesMap.get(3) && includeChequeInfo;
 
   const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
+  const { data: profitCenterList} = useGET(`${API.GetDropdownForProfitCenters}`);
+  const { data: financialCenterList} = useGET(`${API.GetDropdownForFinancialSetups}`);
+  const { data: businessCenterList } = useGET(`${API.GetDropdownForBusinessCenters}`);
+  const { data: departmentList } = useGET(`${API.GetDropdownForDepartmentSetup}`);
 
   //bank dropdown
   const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK, null, isBankPath);
@@ -861,7 +879,7 @@ const Journals = ({
   const submitJournal = (data) => {
     
     function submitHandler(data) {
-      
+
       if (!checkAccountNames(data)) return;
 
       const total = totalDrCrAmount();
@@ -882,6 +900,10 @@ const Journals = ({
         genParticular: data?.genParticular,
         purchaseOrderNumber: data?.purchaseOrderNumber,
         voucherCategoryId: parseInt(data?.voucherCategoryId),
+        businessCenterId: parseInt(data.businessCenterId),
+        departmentSetupId: parseInt(data?.departmentSetupId),
+        financialCenterId:  parseInt(data?.financialCenterId),
+        profitCenterId:  parseInt(data?.profitCenterId),
         currencyInformationId: 1,
         periodId: parseInt(data?.periodId),
         requisitionNo: data?.requisitionId ? data?.requisitionId : null,
@@ -1100,6 +1122,50 @@ const Journals = ({
           dataLabel: 'code',
           dataValue: 'id',
           required: true,
+          disabled: true,
+          floatingLabel: true
+        },
+        {
+          label: 'Profit Center',
+          name: 'profitCenterId',
+          type: 'searchableDropdown',
+          options: profitCenterList?.data,
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: false,
+          disabled: true,
+          floatingLabel: true
+        },
+        {
+          label: 'Financial Center',
+          name: 'financialCenterId',
+          type: 'searchableDropdown',
+          options: financialCenterList?.data,
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: false,
+          disabled: true,
+          floatingLabel: true
+        },
+        {
+          label: 'Business Center',
+          name: 'businessCenterId',
+          type: 'searchableDropdown',
+          options: businessCenterList?.data,
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: false,
+          disabled: true,
+          floatingLabel: true
+        },
+        {
+          label: 'Department',
+          name: 'departmentSetupId',
+          type: 'searchableDropdown',
+          options: departmentList?.data,
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: false,
           disabled: true,
           floatingLabel: true
         }
@@ -2244,38 +2310,55 @@ const Journals = ({
                 // </Accordion>
               )}
 
-              {section?.name === 'templateSelection' && (
-                <div className='d-flex p-0'>
-                  {section?.fields?.map((field) => (
-                    <Col
-                      key={field?.name}
-                      xs={12}
-                      sm={12}
-                      lg={12}
-                      xl={12}
-                      xxl={6}>
-                      <CommonInputFields
-                        control={control}
-                        type={field?.type}
-                        name={field?.name}
-                        label={field?.label}
-                        placeholder={field?.placeholder}
-                        disabled={field?.disabled}
-                        required={field?.required}
-                        floatingLabel={field?.floatingLabel}
-                        noBottomMargin={field?.noBottomMargin}
-                        errors={errors}
-                        {...(field?.type === 'searchableDropdown' && {
-                          labelKey: field?.dataLabel,
-                          valueKey: field?.dataValue,
-                          options: field?.options,
-                          onChangeHandler: (data) => handleTemplateChange(data)
-                        })}
-                      />
-                    </Col>
-                  ))}
-                </div>
-              )}
+                {section?.name === 'templateSelection' && (
+                  (() => {
+                    const [isOpen, setIsOpen] = useState(false);
+
+                    return (
+                      <div className='p-0'>
+                        <div
+                          className='d-flex align-items-center justify-content-between mb-2'
+                          style={{ cursor: 'pointer' }}
+                          onClick={() => setIsOpen((prev) => !prev)}>
+                          {isOpen ? <FaMinus /> : <FaPlus />}
+                        </div>
+
+                        {isOpen && (
+                          <div className='d-flex flex-wrap p-0'>
+                            {section?.fields?.map((field) => (
+                              <Col
+                                key={field?.name}
+                                xs={12}
+                                sm={12}
+                                lg={12}
+                                xl={12}
+                                xxl={6}>
+                                <CommonInputFields
+                                  control={control}
+                                  type={field?.type}
+                                  name={field?.name}
+                                  label={field?.label}
+                                  placeholder={field?.placeholder}
+                                  disabled={field?.disabled}
+                                  required={field?.required}
+                                  floatingLabel={field?.floatingLabel}
+                                  noBottomMargin={field?.noBottomMargin}
+                                  errors={errors}
+                                  {...(field?.type === 'searchableDropdown' && {
+                                    labelKey: field?.dataLabel,
+                                    valueKey: field?.dataValue,
+                                    options: field?.options,
+                                    onChangeHandler: (data) => handleTemplateChange(data),
+                                  })}
+                                />
+                              </Col>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()
+                )}
               {/* ${watch('voucherCategoryId') ? styles['blur'] : ''} */}
               {section?.name === 'journalDetails' && (
                 <div
