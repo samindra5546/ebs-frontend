@@ -40,7 +40,7 @@ const Airport = () => {
         .string()
         .trim()
         .required('Airport Code is required')
-        .max(50, 'Airport Code should not be more than 50 characters')
+        .max(3, 'Airport Code should not be more than 3 characters')
         .matches(
           /^[a-zA-Z0-9]+$/,
           'Airport Code should not contain special characters'
@@ -185,7 +185,10 @@ const Airport = () => {
     {
       name: 'code',
       label: 'Airport Code',
-      required: true
+      required: true,
+      inputProps: {
+        placeholder: 'e.g. DXB, JFK, SFO'
+      }
     },
     {
       name: 'cityId',
