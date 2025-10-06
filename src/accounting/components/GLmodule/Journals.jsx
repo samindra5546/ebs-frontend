@@ -192,10 +192,10 @@ const Journals = ({
             .transform((value) => (isNaN(value) ? undefined : value))
             .required('Document Date is required'),
           voucherCategoryId: yup.string().required('Document type is required'),
-          profitCenterId: yup.string(),
-          financialCenterId: yup.string(),
-          businessCenterId: yup.string(),
-          departmentSetupId: yup.string(),
+          profitCenterId: yup.string().nullable(),
+          financialCenterId: yup.string().nullable(),
+          businessCenterId: yup.string().nullable(),
+          departmentSetupId: yup.string().nullable(),
           genParticular: yup.string().required('Narration is required'),
           periodIdName: yup.string().required('Period is required.'),
 
