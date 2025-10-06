@@ -164,10 +164,10 @@ const Journals = ({
     requisitionId: '',
     templateId: '',
     voucherCategoryId: '',
-    businessCenterId: 0,
-    departmentSetupId: 0,
-    financialCenterId: 0,
-    profitCenterId: 0,
+    businessCenterId: null,
+    departmentSetupId: null,
+    financialCenterId: null,
+    profitCenterId: null,
     transDate: formatDate(new Date())
     // !!transDate?.data?.lastOpenDate && new Date(transDate?.data?.lastOpenDate)
   };
