@@ -56,10 +56,11 @@ const SendMailSms = () => {
     .required();
 
   // Module submit form
-  const { control, handleSubmit, setValue, reset, clearErrors } = useForm({
-    mode: 'onChange',
-    resolver: yupResolver(validationSchema)
-  });
+  const { control, handleSubmit, setValue, reset, clearErrors, watch } =
+    useForm({
+      mode: 'onChange',
+      resolver: yupResolver(validationSchema)
+    });
 
   const { data: { data: userData = [] } = {}, isLoading: userDataLoading } =
     useQuery(
@@ -395,13 +396,26 @@ const SendMailSms = () => {
                               <div className="col-lg-10">
                                 <textarea
                                   type="text"
-                                  className="form-control"
+                                  className="form-control mb-1"
                                   id="val-body"
                                   placeholder="Enter body"
                                   rows={5}
                                   {...field}
                                 />
-
+                                <span>
+                                  {watch('body')?.length}
+                                  {watch('body')?.length <= 145 ? (
+                                    '/1'
+                                  ) : (
+                                    <>
+                                      /2
+                                      <span className="text-warning">
+                                        &nbsp;&nbsp;&nbsp;Exceeded 145
+                                        character.
+                                      </span>
+                                    </>
+                                  )}
+                                </span>
                                 {!!error && (
                                   <p className="text-danger m-0">
                                     {error?.message}
