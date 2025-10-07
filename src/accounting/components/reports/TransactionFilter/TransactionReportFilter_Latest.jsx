@@ -56,6 +56,19 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       id: item?.id
     })) || [];
 
+  const { data: profitCenterList } = useGET(
+    `${API.GetDropdownForProfitCenters}`
+  );
+  const { data: financialCenterList } = useGET(
+    `${API.GetDropdownForFinancialSetups}`
+  );
+  const { data: businessCenterList } = useGET(
+    `${API.GetDropdownForBusinessCenters}`
+  );
+  const { data: departmentList } = useGET(
+    `${API.GetDropdownForDepartmentSetup}`
+  );
+
   const fields = [
     {
       type: 'text',
@@ -75,16 +88,14 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       type: 'searchableDropdown',
       name: 'isPosted',
       label: 'Posting Status',
-      dataLabel: 'name',
-      dataValue: 'id',
+
       options: isPostedOptions
     },
     {
       type: 'searchableDropdown',
       name: 'userId',
       label: 'User',
-      dataLabel: 'name',
-      dataValue: 'id',
+
       options: userDropDown
     },
     {
@@ -125,9 +136,32 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       type: 'searchableDropdown',
       name: 'dataSource',
       label: 'Data Source',
-      dataLabel: 'name',
-      dataValue: 'id',
+
       options: dataSourceDropdown
+    },
+    {
+      label: 'Profit Center',
+      name: 'profitCenterId',
+      type: 'searchableDropdown',
+      options: profitCenterList?.data
+    },
+    {
+      label: 'Financial Center',
+      name: 'financialCenterId',
+      type: 'searchableDropdown',
+      options: financialCenterList?.data
+    },
+    {
+      label: 'Business Center',
+      name: 'businessCenterId',
+      type: 'searchableDropdown',
+      options: businessCenterList?.data
+    },
+    {
+      label: 'Department',
+      name: 'departmentSetupId',
+      type: 'searchableDropdown',
+      options: departmentList?.data
     }
   ];
 
@@ -141,7 +175,11 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     bookingCode: null,
     referenceCode: null,
     paymentGatewayTrackingId: null,
-    dataSource: null
+    dataSource: null,
+    profitCenterId: null,
+    financialCenterId: null,
+    businessCenterId: null,
+    departmentSetupId: null
   };
 
   const {
@@ -240,8 +278,8 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
 
                 errors={errors}
                 {...(field?.type === 'searchableDropdown' && {
-                  labelKey: field?.dataLabel,
-                  valueKey: field?.dataValue,
+                  // labelKey: field?.dataLabel,
+                  // valueKey: field?.dataValue,
                   options: field?.options,
                   isClearable: true
                   //   onChangeHandler: (data) =>
