@@ -219,7 +219,6 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
               <Accordion.Header>
                 <div className="d-flex align-items-center gap-2">
                   <span>Additional Filters</span>
-                  <span className="text-primary fw-bold fs-5">+</span>
                 </div>
               </Accordion.Header>
               <Accordion.Body>
