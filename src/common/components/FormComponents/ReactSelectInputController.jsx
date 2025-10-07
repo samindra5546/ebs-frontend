@@ -1,4 +1,3 @@
-import React from 'react';
 import { Controller } from 'react-hook-form';
 import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 
@@ -13,7 +12,8 @@ const ReactSelectInputController = ({
   hideErrorMessage = false,
   labelKey = 'name',
   valueKey = 'id',
-  isClearable = false
+  isClearable = false,
+  showLabelForSlug = false
 }) => {
   return (
     <Controller
@@ -34,6 +34,7 @@ const ReactSelectInputController = ({
               options={options}
               onChange={onChange}
               value={value}
+              showLabelForSlug={showLabelForSlug}
             />
 
             {!hideErrorMessage && error && (
