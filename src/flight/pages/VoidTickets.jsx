@@ -48,6 +48,9 @@ const VoidTickets = () => {
       field: 'platformType'
     },
     {
+      field: 'otherPlatformType'
+    },
+    {
       field: 'fareType',
       headerName: 'Special Fare Type'
     },
@@ -55,7 +58,16 @@ const VoidTickets = () => {
       field: 'brandedFare'
     },
     {
-      field: 'comboFare'
+      field: 'comboReferenceCode',
+      headerName: 'Combo Fare',
+      renderCell: ({ value }) =>
+        value ? (
+          <div>
+            Yes<span className='' style={{ fontSize: '10px'}}>({value})</span>
+          </div>
+        ) : (
+          'No'
+        )
     },
     {
       field: 'supplierName'

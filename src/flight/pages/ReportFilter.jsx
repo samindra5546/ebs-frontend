@@ -55,11 +55,16 @@ const ReportFilter = ({
     const submitter = e?.nativeEvent?.submitter;
 
     const searchQuery = Object.entries(data)
+      .map(([key, value]) => [
+        key,
+        typeof value === 'string' ? value.trim() : value
+      ])
       .filter(
         ([_, value]) =>
           value !== null &&
           value !== undefined &&
           value !== '' &&
+          value !== ' ' &&
           value?.length !== 0
       )
       .flatMap(([key, value]) => {

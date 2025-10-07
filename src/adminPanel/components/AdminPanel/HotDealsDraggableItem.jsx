@@ -51,6 +51,9 @@ const HotDealsDraggableItem = ({
       <td {...attributes} {...listeners}>
         {hotDeal?.platformTypeName}
       </td>
+      <td {...attributes} {...listeners}>
+        {hotDeal?.otherPlatformTypeName}
+      </td>
       <td {...attributes} {...listeners} title={hotDeal?.description || 'N/A'}>
         {hotDeal?.description
           ?.replace(/<[^>]*>|&[a-z0-9#]+;/gi, ' ')

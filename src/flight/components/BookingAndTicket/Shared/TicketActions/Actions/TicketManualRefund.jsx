@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
@@ -91,6 +91,12 @@ const TicketManualRefund = ({ bookingId = '' }) => {
     }
 
     createPaymentRefund(payload);
+  };
+
+  const handleReset = () => {
+    reset();
+    const fileInput = document.getElementById('val-evidence');
+    if (fileInput) fileInput.value = '';
   };
 
   const renderContent = () => {
@@ -280,7 +286,7 @@ const TicketManualRefund = ({ bookingId = '' }) => {
             <button
               type="button"
               className="btn btn-warning"
-              onClick={() => reset()}>
+              onClick={() => handleReset()}>
               Clear
             </button>
           </div>

@@ -31,6 +31,9 @@ const AdvanceFilter = ({
   const { data: { data: platFormTypesData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForPlatformTypes'
   ]);
+  const { data: { data: otherPlatFormTypesData = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForOtherPlatformTypes'
+  ]);
   const { data: { data: bookingStatusData = [] } = {} } = useQuery([
     '/api/CommonDropdown/GetDropdownForBookingStatus'
   ]);
@@ -45,14 +48,19 @@ const AdvanceFilter = ({
   ]);
 
   const filter_schema = yup.object().shape({
+    SupplierPNR: yup.string().trim().notRequired(),
+    AirlinePNR: yup.string().trim().notRequired(),
+    TicketNumber: yup.string().trim().notRequired(),
+    BookingCode: yup.string().trim().notRequired(),
+    ReservationFilterTypeId: yup.string().trim().notRequired(),
     BookingStartDate: yup.string().trim().notRequired(),
     BookingEndDate: yup.string().trim().notRequired(),
-    AirlinePNR: yup.string().trim().notRequired(),
-    SupplierPNR: yup.string().trim().notRequired(),
     SupplierId: yup.string().trim().notRequired(),
     FlightTypeId: yup.string().trim().notRequired(),
     PlatformTypeId: yup.string().trim().notRequired(),
+    OtherPlatformTypeId: yup.string().trim().notRequired(),
     BookingStatus: yup.string().trim().notRequired(),
+    AddOnFilter: yup.string().trim().notRequired(),
     FareTypeId: yup.string().trim().notRequired()
   });
 
@@ -68,7 +76,6 @@ const AdvanceFilter = ({
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
-
     setAdvanceSearchQuery(searchQuery);
     setPage(1);
     mutate();
@@ -142,6 +149,16 @@ const AdvanceFilter = ({
       isShow: show
     },
     {
+      name: 'OtherPlatformTypeId',
+      label: 'Other Platform Type',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: otherPlatFormTypesData
+      },
+      isShow: show
+    },
+    {
       name: 'BookingStatus',
       shouldShow: isBookingStatus,
       controller: ReactSelectInputController,
@@ -172,6 +189,11 @@ const AdvanceFilter = ({
         (location?.pathname === '/ticket-moderation' ||
           location?.pathname === '/all-tickets') &&
         show
+    },
+    {
+      name: 'ComboRefCode',
+      label: 'Combo Reference Code',
+      isShow: show
     }
   ];
 

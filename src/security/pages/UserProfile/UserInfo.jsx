@@ -32,7 +32,7 @@ const UserInfo = () => {
                     </label>
                     <div className="col-lg-10">
                       <p className="form-control border-0 m-0 fw-bold">
-                        {userData?.email} ahsan dsjbfs ckbs fshbrjsfbj,brjs j
+                        {userData?.email}
                       </p>
                     </div>
                   </div>

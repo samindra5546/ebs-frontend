@@ -76,6 +76,10 @@ function TicketRefundReport() {
     '/api/CommonDropdown/DropdownForPlatformTypes'
   ]);
 
+  const { data: { data: otherPlatformType = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForOtherPlatformTypes'
+  ]);
+
   // getting supplier
   const { data: { data: suppliers = [] } = {} } = useQuery([
     '/api/Supplier/DropdownForSuppliers'
@@ -149,6 +153,14 @@ function TicketRefundReport() {
         isClearable: true,
         options: platformType
       }
+    },
+    {
+      name: 'otherPlatformType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: otherPlatformType
+      }
     }
   ];
 
@@ -214,7 +226,7 @@ function TicketRefundReport() {
                         <td></td>
                         <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={17}>Booking Info</td>
+                        <td colSpan={18}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
                         <td colSpan={23}>Refund Info</td>
@@ -247,6 +259,7 @@ function TicketRefundReport() {
                         <th rowSpan={2}>Branded Fare</th>
                         <th rowSpan={2}>Combo Fare</th>
                         <th rowSpan={2}>Platform Type</th>
+                        <th rowSpan={2}>Other Platform Type</th>
                         <th colSpan={2}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
                         <th rowSpan={2}>Airline PNR</th>
@@ -397,6 +410,9 @@ function TicketRefundReport() {
                                   {data?.platformType}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.otherPlatformType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
                                   {data?.supplierName}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
@@ -511,9 +527,7 @@ function TicketRefundReport() {
                                       {formatNum(passenger?.perkCouponAmount)}
                                     </td>
                                     <td className="text-end">
-                                      {formatNum(
-                                        passenger?.redeemedLoyaltyPoints
-                                      )}
+                                      {formatNum(data?.redeemedLoyaltyPoints)}
                                     </td>
                                     <td className="text-end">
                                       {formatNum(

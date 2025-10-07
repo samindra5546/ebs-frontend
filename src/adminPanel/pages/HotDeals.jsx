@@ -15,6 +15,7 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import flightAPI from '../../flight/helpers/flightAPI';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { validateNumber } from '../../utilities/validationUtils';
@@ -62,6 +63,10 @@ const HotDeals = () => {
       }
     }
   );
+  const { data: { data: { data: otherPlatformTypes = [] } = {} } = {} } =
+    useQuery(['other-platforms'], () =>
+      flightAPI.get('/api/CommonDropdown/DropdownForOtherPlatformTypes')
+    );
 
   //hot deals create schema
   const hotdeals_create_schema = yup
@@ -224,6 +229,7 @@ const HotDeals = () => {
     setValue('externalLink', data.externalLink);
     setValue('image', data.imageUrl);
     setValue('platformType', data.platformType);
+    setValue('otherPlatformType', data.otherPlatformType);
     setValue('serviceCode', data.serviceCode);
     setValue('isTrending', data.isTrending);
     setValue('isActive', data.isActive);
@@ -250,14 +256,20 @@ const HotDeals = () => {
     },
     {
       name: 'platformType',
-      label: 'Platform Type',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: platformTypes
       }
     },
-
+    {
+      name: 'otherPlatformType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: otherPlatformTypes,
+        isClearable: true
+      }
+    },
     {
       name: 'serviceCode',
       label: 'Service',
@@ -273,6 +285,15 @@ const HotDeals = () => {
     },
     {
       name: 'externalLink'
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
     },
     {
       name: 'image',
@@ -291,15 +312,6 @@ const HotDeals = () => {
       controller: TextAreaInputController,
       inputProps: {
         rowNumber: 2
-      }
-    },
-    {
-      name: 'isActive',
-      label: 'Status',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Active',
-        inactiveText: 'Inactive'
       }
     }
   ];

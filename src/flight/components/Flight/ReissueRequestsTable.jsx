@@ -2,7 +2,10 @@ import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../../constants/PermissionComponentCode';
-import { dateFormatter, prettyDateTime } from '../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  prettyDateTime
+} from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import copyToClipboard from '../../helpers/copyToClipboard';
 import CustomTable from '../Common/TableComponents/SimpleTableBuilder';
@@ -36,6 +39,9 @@ const ReissueRequestsTable = ({
       field: 'platformType'
     },
     {
+      field: 'otherPlatformType'
+    },
+    {
       field: 'reissueRequestDate',
       renderCell: ({ value }) => {
         return value ? prettyDateTime(value, true) : 'N/A';
@@ -55,7 +61,16 @@ const ReissueRequestsTable = ({
       field: 'brandedFare'
     },
     {
-      field: 'comboFare'
+      field: 'comboReferenceCode',
+      headerName: 'Combo Fare',
+      renderCell: ({ value }) =>
+        value ? (
+          <div>
+            Yes<span className='' style={{ fontSize: '10px'}}>({value})</span>
+          </div>
+        ) : (
+          'No'
+        )
     },
     {
       field: 'supplierName'
@@ -186,14 +201,16 @@ const ReissueRequestsTable = ({
           <span title={value?.toString() || ''}>
             {`${value?.toString()?.length > 20 ? `${value?.slice(0, 20)}...` : value || ''}`}
           </span>
-          {<button
-            disabled={!value}
-            type="button"
-            title="Click to copy"
-            onClick={() => copyToClipboard(value)}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fa-solid fa-copy"></i>
-          </button>}
+          {
+            <button
+              disabled={!value}
+              type="button"
+              title="Click to copy"
+              onClick={() => copyToClipboard(value)}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fa-solid fa-copy"></i>
+            </button>
+          }
         </div>
       )
     },

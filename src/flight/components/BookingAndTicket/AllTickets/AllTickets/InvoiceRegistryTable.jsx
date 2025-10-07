@@ -32,8 +32,13 @@ import InvoicePreview from './Popups/InvoicePreview';
 
 const TicketVoidStatus = 8;
 const TicketRefundedStatus = 10;
+const TicketPaymentReversedStatus = 15;
 
-const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
+const NotEditableStatuses = [
+  TicketVoidStatus,
+  TicketRefundedStatus,
+  TicketPaymentReversedStatus
+];
 
 const InvoiceType = {
   TicketIssue: 1,

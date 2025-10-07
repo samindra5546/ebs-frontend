@@ -11,8 +11,13 @@ import RepriceETicketModal from './Popups/RepriceETicketModal';
 
 const TicketVoidStatus = 8;
 const TicketRefundedStatus = 10;
+const TicketPaymentReversedStatus = 15;
 
-const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
+const NotEditableStatuses = [
+  TicketVoidStatus,
+  TicketRefundedStatus,
+  TicketPaymentReversedStatus
+];
 
 const InvoiceRegistryActions = ({ bookingStatuses = {} }) => {
   const navigate = useNavigate();
@@ -138,7 +143,9 @@ const InvoiceRegistryActions = ({ bookingStatuses = {} }) => {
       title: 'REPRICE',
       componentCode: FlightComponentCode.RepriceETicket,
       action: () => handleRepriceTicketDetails(),
-      enabled: ['invalid-business-tickets'].includes(parentMenu) && bookingStatuses?.bookingStatus === 2
+      enabled:
+        ['invalid-business-tickets'].includes(parentMenu) &&
+        bookingStatuses?.bookingStatus === 2
     }
   ];
 

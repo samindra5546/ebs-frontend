@@ -12,8 +12,13 @@ const TicketVoidStatus = 8;
 const TicketRefundRequest = 9;
 const TicketRefundedStatus = 10;
 const TicketReissueRequest = 11;
+const TicketPaymentReversedStatus = 15;
 
-const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
+const NotEditableStatuses = [
+  TicketVoidStatus,
+  TicketRefundedStatus,
+  TicketPaymentReversedStatus
+];
 const RejectableStatus = [TicketRefundRequest, TicketReissueRequest];
 
 const TicketActions = ({ ticketData = {} }) => {
