@@ -145,7 +145,7 @@ const MonthlyPrice = () => {
       required: true,
       inputProps: {
         options: slugs,
-        showLabelForSlug: true,
+        showLabelForSlug: true
       }
     },
     {
@@ -195,6 +195,9 @@ const MonthlyPrice = () => {
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'slugName'
     },
     {
       field: 'month'
