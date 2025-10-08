@@ -184,8 +184,12 @@ const GeneralLedgerReportFilter = ({
   ]);
 
   const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
-  const { data: financialCenterList } = useGET(API.GetDropdownForFinancialSetups);
-  const { data: businessCenterList } = useGET(API.GetDropdownForBusinessCenters);
+  const { data: financialCenterList } = useGET(
+    API.GetDropdownForFinancialSetups
+  );
+  const { data: businessCenterList } = useGET(
+    API.GetDropdownForBusinessCenters
+  );
   const { data: departmentList } = useGET(API.GetDropdownForDepartmentSetup);
 
   const dateRangeSection = {
@@ -487,7 +491,6 @@ const GeneralLedgerReportFilter = ({
       }
     ]
   };
-
 
   const documentListAvailable = documentTypesList?.length > 0;
   const transactionListAvailable = transactionTypeList?.length > 0;
