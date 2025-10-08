@@ -1,6 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { FORM_TEXTS } from '../../../utils/formText';
-import { Col, Row } from 'react-bootstrap';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem,
+  Col,
+  Row
+} from 'react-bootstrap';
 import CommonInputFields from '../../common/CommonInputFields';
 import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
@@ -56,6 +63,19 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       id: item?.id
     })) || [];
 
+  const { data: profitCenterList } = useGET(
+    `${API.GetDropdownForProfitCenters}`
+  );
+  const { data: financialCenterList } = useGET(
+    `${API.GetDropdownForFinancialSetups}`
+  );
+  const { data: businessCenterList } = useGET(
+    `${API.GetDropdownForBusinessCenters}`
+  );
+  const { data: departmentList } = useGET(
+    `${API.GetDropdownForDepartmentSetup}`
+  );
+
   const fields = [
     {
       type: 'text',
@@ -72,22 +92,6 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       options: voucherTypeDropDown
     },
     {
-      type: 'searchableDropdown',
-      name: 'isPosted',
-      label: 'Posting Status',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: isPostedOptions
-    },
-    {
-      type: 'searchableDropdown',
-      name: 'userId',
-      label: 'User',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: userDropDown
-    },
-    {
       label: 'From Date',
       name: 'fromDate',
       type: 'datePicker'
@@ -98,10 +102,40 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       type: 'datePicker'
     },
     {
-      type: 'text',
-      name: 'bookingCode',
-      label: 'Booking Code',
-      placeholder: 'Enter Booking Code'
+      label: 'Profit Center',
+      name: 'profitCenterId',
+      type: 'searchableDropdown',
+      options: profitCenterList?.data
+    },
+    {
+      label: 'Financial Center',
+      name: 'financialCenterId',
+      type: 'searchableDropdown',
+      options: financialCenterList?.data
+    },
+    {
+      label: 'Business Center',
+      name: 'businessCenterId',
+      type: 'searchableDropdown',
+      options: businessCenterList?.data
+    },
+    {
+      label: 'Department',
+      name: 'departmentSetupId',
+      type: 'searchableDropdown',
+      options: departmentList?.data
+    },
+    {
+      type: 'searchableDropdown',
+      name: 'isPosted',
+      label: 'Posting Status',
+      options: isPostedOptions
+    },
+    {
+      type: 'searchableDropdown',
+      name: 'userId',
+      label: 'User',
+      options: userDropDown
     },
     {
       type: 'text',
@@ -114,20 +148,27 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       name: 'narration',
       label: 'Narration',
       placeholder: 'Enter Narration'
+    }
+  ];
+
+  const accordionFields = [
+    {
+      type: 'searchableDropdown',
+      name: 'dataSource',
+      label: 'Data Source',
+      options: dataSourceDropdown
+    },
+    {
+      type: 'text',
+      name: 'bookingCode',
+      label: 'Booking Code',
+      placeholder: 'Enter Booking Code'
     },
     {
       type: 'text',
       name: 'paymentGatewayTrackingId',
       label: 'Gateway Tracking ID',
       placeholder: 'Enter Tracking ID'
-    },
-    {
-      type: 'searchableDropdown',
-      name: 'dataSource',
-      label: 'Data Source',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: dataSourceDropdown
     }
   ];
 
@@ -141,7 +182,11 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     bookingCode: null,
     referenceCode: null,
     paymentGatewayTrackingId: null,
-    dataSource: null
+    dataSource: null,
+    profitCenterId: null,
+    financialCenterId: null,
+    businessCenterId: null,
+    departmentSetupId: null
   };
 
   const {
@@ -226,7 +271,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <Row>
           {fields?.map((field) => (
-            <Col key={field?.name} xs={12} sm={12} lg={6} xl={4} xxl={4}>
+            <Col key={field?.name} xs={12} sm={12} lg={6} xl={3} xxl={3}>
               <CommonInputFields
                 control={control}
                 type={field?.type}
@@ -240,8 +285,8 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
 
                 errors={errors}
                 {...(field?.type === 'searchableDropdown' && {
-                  labelKey: field?.dataLabel,
-                  valueKey: field?.dataValue,
+                  // labelKey: field?.dataLabel,
+                  // valueKey: field?.dataValue,
                   options: field?.options,
                   isClearable: true
                   //   onChangeHandler: (data) =>
@@ -258,6 +303,40 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
               />
             </Col>
           ))}
+
+          <Accordion>
+            <AccordionItem>
+              <AccordionHeader>
+                <span className="fs-5 fw-bold">Other Info</span>
+              </AccordionHeader>
+              <AccordionBody>
+                <Row>
+                  {accordionFields?.map((field) => (
+                    <Col
+                      key={field?.name}
+                      xs={12}
+                      sm={12}
+                      lg={6}
+                      xl={3}
+                      xxl={3}>
+                      <CommonInputFields
+                        control={control}
+                        type={field?.type}
+                        name={field?.name}
+                        label={field?.label}
+                        placeholder={field?.placeholder}
+                        errors={errors}
+                        {...(field?.type === 'searchableDropdown' && {
+                          options: field?.options,
+                          isClearable: true
+                        })}
+                      />
+                    </Col>
+                  ))}
+                </Row>
+              </AccordionBody>
+            </AccordionItem>
+          </Accordion>
         </Row>
 
         {errors?.['']?.message && (

@@ -549,11 +549,23 @@ const VoucherTypeParticularMapCreate = () => {
       );
       // ============== Particular Lists ==============
       console.log("data-->", data);
+      let SPGLlist  = null;
      // if (data?.isSPGL) {
+      try {
         const reconDropDownResp = await accountingAxiosInstance.get(
           `${API.SP_CODE_DD}?reconGLFor=${selectedPostingKey?.type}`
         );
-        const SPGLlist = reconDropDownResp?.data ?? '';
+        SPGLlist= reconDropDownResp?.data ?? '';
+        // normal success flow
+        } catch (error) {
+        // 👇 this block runs for 404, 500, etc.
+         if (error.response) {
+           SPGLlist = error.response.data ?? ''; // ✅ still accessible here
+          // You can still use SPGLlist for fallback behavior
+        } else {
+          console.error('Network or config error', error);
+        }
+      }
 
         const SPGLoptions =
           SPGLlist?.data?.map((item) => ({
