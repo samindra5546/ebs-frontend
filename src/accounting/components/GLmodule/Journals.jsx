@@ -1134,7 +1134,8 @@ const Journals = ({
           dataValue: 'id',
           required: false,
           disabled: true,
-          floatingLabel: true
+          floatingLabel: true,
+          isClearable: true
         },
         {
           label: 'Financial Center',
@@ -1145,7 +1146,8 @@ const Journals = ({
           dataValue: 'id',
           required: false,
           disabled: true,
-          floatingLabel: true
+          floatingLabel: true,
+          isClearable: true
         },
         {
           label: 'Business Center',
@@ -1156,7 +1158,8 @@ const Journals = ({
           dataValue: 'id',
           required: false,
           disabled: true,
-          floatingLabel: true
+          floatingLabel: true,
+          isClearable: true
         },
         {
           label: 'Department',
@@ -1167,7 +1170,8 @@ const Journals = ({
           dataValue: 'id',
           required: false,
           disabled: true,
-          floatingLabel: true
+          floatingLabel: true,
+          isClearable: true
         }
       ]
     }
@@ -2279,6 +2283,7 @@ const Journals = ({
                                   labelKey: field?.dataLabel,
                                   valueKey: field?.dataValue,
                                   options: field?.options,
+                                  isClearable: field.isClearable,
                                   onChangeHandler: (data) =>
                                     handleVoucherCategoryChange(data, field)
                                 })}

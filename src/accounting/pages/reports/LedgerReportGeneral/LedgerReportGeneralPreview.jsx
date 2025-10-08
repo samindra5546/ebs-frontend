@@ -160,7 +160,12 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           documentTypeIds: [],
           reconGlIds: [],
           fromDate: '',
-          toDate: ''
+          toDate: '',
+          remarks: '',
+          profitCenterId: null,
+          financialCenterId: null,
+          businessCenterId: null,
+          departmentSetupId: null
         },
         accountNameKey: 'accName',
         accountNumberKey: 'accNumber'
@@ -178,7 +183,12 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           referenceCode: null,
           reconGlIds: [],
           fromDate: '',
-          toDate: ''
+          toDate: '',
+          remarks: '',
+          profitCenterId: null,
+          financialCenterId: null,
+          businessCenterId: null,
+          departmentSetupId: null
         },
         accountNameKey: 'customerName',
         accountNumberKey: 'accountNumber'
@@ -197,7 +207,12 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           referenceCode: null,
           documentTypeIds: [],
           oppositeAccountIds: null,
-          accountType: null
+          accountType: null,
+          remarks: '',
+          profitCenterId: null,
+          financialCenterId: null,
+          businessCenterId: null,
+          departmentSetupId: null
         },
         accountNameKey: 'chartOfAccountName',
         accountNumberKey: 'chartOfAccountNumber'
@@ -215,7 +230,12 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           referenceCode: null,
           reconGlIds: [],
           fromDate: '',
-          toDate: ''
+          toDate: '',
+          remarks: '',
+          profitCenterId: null,
+          financialCenterId: null,
+          businessCenterId: null,
+          departmentSetupId: null
         },
         accountNameKey: 'supplierName',
         accountNumberKey: 'accountNumber'
