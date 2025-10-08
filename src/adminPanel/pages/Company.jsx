@@ -89,8 +89,8 @@ const Company = () => {
         .required('Choose a organization'),
       mocatNumber: yup
         .number()
-        .typeError('Mochat number is required')
-        .required('Mochat number is required')
+        .typeError('MoCAT number is required')
+        .required('MoCAT number is required')
         .test(
           'max-15-digit',
           'Mochat number should maximum 15 digit',
@@ -98,8 +98,8 @@ const Company = () => {
         ),
       iataNumber: yup
         .number()
-        .typeError('Mochat number is required')
-        .required('Mochat number is required')
+        .typeError('IATA number is required')
+        .required('IATA number is required')
         .test(
           'max-15-digit',
           'Mochat number should maximum 15 digit',
@@ -164,16 +164,20 @@ const Company = () => {
     },
     {
       name: 'mocatNumber',
+      label: 'MoCAT Number',
       required: true,
       inputProps: {
-        type: 'number'
+        type: 'number',
+        placeholder: 'Enter MoCAT number'
       }
     },
     {
       name: 'iataNumber',
+      label: 'IATA Number',
       required: true,
       inputProps: {
-        type: 'number'
+        type: 'number',
+        placeholder: 'Enter IATA number'
       }
     },
     {
