@@ -86,15 +86,18 @@ const CreateLedgerSummaryReport = ({
   } = useForm({
     resolver: yupResolver(LedgerReportSchema),
     defaultValues: {
-      // dateFilter: 'vd',
       accTypeId: '',
       accountName: '',
       accountNumber: '',
       chartOfAccountId: '',
       isIgnoreZero: true,
       isIgnoreClosingYear: false,
-      fromDate: initialDate,
-      toDate: initialDate
+      fromDate: '',
+      toDate: '',
+      businessCenterId: null,
+      profitCenterId: null,
+      financialCenterId: null,
+      departmentSetupId: null
     }
   });
 
@@ -156,7 +159,7 @@ const CreateLedgerSummaryReport = ({
             <Col
               key={item.id}
               sm={
-                item?.name === 'GlDetails' || item?.name === 'DateRange'
+                item?.name === 'GlDetails' || item?.name === 'DateRange' || item?.name === 'center'
                   ? 12
                   : 6
               }>
@@ -171,8 +174,8 @@ const CreateLedgerSummaryReport = ({
                   {item?.title}
                 </legend>
 
-                {item?.name === 'GlDetails' ? (
-                  <div className="row">
+                {item?.name === 'GlDetails' || item.name=== 'center'? (
+                  <div className="row"> 
                     {item?.options?.map((field) => (
                       <div key={field.name} className="col-lg-6">
                         <div className="position-relative">
@@ -217,6 +220,12 @@ const CreateLedgerSummaryReport = ({
                               name={field?.name}
                               control={control}
                               placeholder={'Select Account To Autofill'}
+                              {...(field?.type === 'searchableDropdown' && {
+                                labelKey: field?.dataLabel,
+                                valueKey: field?.dataValue,
+                                options: field?.options,
+                                isClearable: true
+                              })}
                             />
                           )}
                         </div>
