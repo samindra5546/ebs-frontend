@@ -247,8 +247,6 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       voucherCategoryIds: data?.voucherCategoryIds?.map((item) => item.value)
     };
 
-    // console.log(formData);
-    // console.log(buildQueryString(formData));
     getSearchValues(buildQueryString(formData));
   };
 
@@ -271,7 +269,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <Row>
           {fields?.map((field) => (
-            <Col key={field?.name} xs={12} sm={12} lg={6} xl={3} xxl={3}>
+            <Col key={field?.name} lg={6} xl={4} xxl={3}>
               <CommonInputFields
                 control={control}
                 type={field?.type}
@@ -312,13 +310,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
               <AccordionBody>
                 <Row>
                   {accordionFields?.map((field) => (
-                    <Col
-                      key={field?.name}
-                      xs={12}
-                      sm={12}
-                      lg={6}
-                      xl={3}
-                      xxl={3}>
+                    <Col key={field?.name} lg={6} xl={4} xxl={3}>
                       <CommonInputFields
                         control={control}
                         type={field?.type}
@@ -340,32 +332,24 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
         </Row>
 
         {errors?.['']?.message && (
-          <p className="text-danger m-0 ps-2 text-center">
-            {errors?.['']?.message}
-          </p>
+          <p className="text-danger text-center">{errors?.['']?.message}</p>
         )}
 
         {/* action button  */}
-        <div className="col-xl-12 form-group mb-3">
-          <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center mt-3">
+        <>
+          <div className="d-flex align-items-center justify-content-center gap-4">
             <button
               type="reset"
-              className="btn btn-danger px-3"
-              onClick={handleReset}
-              // disabled={!isDirty}
-            >
+              className="btn btn-danger"
+              onClick={handleReset}>
               {CLEAR}
             </button>
 
-            <button
-              type="submit"
-              className="btn btn-primary px-3"
-              // disabled={!isDirty}
-            >
+            <button type="submit" className="btn btn-primary">
               {GEN_REP}
             </button>
           </div>
-        </div>
+        </>
       </form>
     </div>
   );
