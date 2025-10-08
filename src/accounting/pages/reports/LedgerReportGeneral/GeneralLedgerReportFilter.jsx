@@ -108,25 +108,25 @@ const GeneralLedgerReportFilter = ({
         }))
       : [];
 
-  const baseModel = {
-    pageNumber: 1,
-    pageSize: 20,
-    documentTypeIds:
-      initialFiltering?.documentTypeIds?.length > 0
-        ? documentTypesList?.filter((item) =>
-            initialFiltering?.documentTypeIds?.includes(item?.value)
-          )
-        : [],
-    reconGlIds:
-      initialFiltering?.reconGlIds?.length > 0
-        ? transactionTypeList?.filter((item) =>
-            initialFiltering?.reconGlIds?.includes(item?.value)
-          )
-        : [],
-    fromDate: initialFiltering?.fromDate ?? '',
-    toDate: initialFiltering?.toDate ?? '',
-    incomingType
-  };
+    const baseModel = useMemo(() => ({
+      pageNumber: 1,
+      pageSize: 20,
+      documentTypeIds:
+        initialFiltering?.documentTypeIds?.length > 0
+          ? documentTypesList?.filter((item) =>
+              initialFiltering?.documentTypeIds?.includes(item?.value)
+            )
+          : documentTypesList, // ✅ Select all by default
+      reconGlIds:
+        initialFiltering?.reconGlIds?.length > 0
+          ? transactionTypeList?.filter((item) =>
+              initialFiltering?.reconGlIds?.includes(item?.value)
+            )
+          : [],
+      fromDate: initialFiltering?.fromDate ?? '',
+      toDate: initialFiltering?.toDate ?? '',
+      incomingType
+    }), [documentTypesList, transactionTypeList, initialFiltering, incomingType])
 
   const { data: { data: accountTypeList = [] } = {} } = useGET(
     `${API.RECON_GL_FOR_DD}`
@@ -160,8 +160,7 @@ const GeneralLedgerReportFilter = ({
       {
         tabTitle: 'General Ledger',
         reqModel: {
-          fromDate: initialFiltering?.fromDate ?? '',
-          toDate: initialFiltering?.toDate ?? '',
+          ...baseModel,
           chartOfAccountId: initialFiltering?.chartOfAccountId ?? null,
           chartOfAccountName: initialFiltering?.chartOfAccountName ?? null,
           dateFilter: initialFiltering?.dateFilter ?? '',
@@ -510,6 +509,7 @@ const GeneralLedgerReportFilter = ({
           eventKey={postingKeyTypes?.GL}
           title={accountTypeMap?.get(postingKeyTypes?.GL)?.tabTitle}>
           <Forms
+            key={currentType + '-' + documentTypesList.length}
             sections={[dateRangeSection, glSection, otherInformationSection]}
             setFields={setFields}
             currentType={currentType}
@@ -523,6 +523,7 @@ const GeneralLedgerReportFilter = ({
           eventKey={postingKeyTypes?.Vendor}
           title={accountTypeMap?.get(postingKeyTypes?.Vendor)?.tabTitle}>
           <Forms
+            key={currentType + '-' + documentTypesList.length}
             sections={[
               dateRangeSection,
               supplerSection,
@@ -541,6 +542,7 @@ const GeneralLedgerReportFilter = ({
           eventKey={postingKeyTypes?.Customer}
           title={accountTypeMap?.get(postingKeyTypes?.Customer)?.tabTitle}>
           <Forms
+            key={currentType + '-' + documentTypesList.length}
             sections={[
               dateRangeSection,
               customerSection,
