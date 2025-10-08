@@ -129,6 +129,9 @@ const RealTimeFareSetup = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
+      field: 'slugName'
+    },
+    {
       field: 'airlineName'
     },
     {
@@ -247,7 +250,7 @@ const RealTimeFareSetup = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: slugDropdownList,
-        showLabelForSlug: true,
+        showLabelForSlug: true
       }
     },
     {

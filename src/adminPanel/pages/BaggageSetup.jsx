@@ -197,10 +197,7 @@ const BaggageSetup = () => {
       controller: ReactSelectInputController,
       inputProps: {
         isClearable: true,
-        options: [
-          { name: 'Kg', id: 'Kg' },
-          { name: 'Pc', id: 'Pc' }
-        ]
+        options: units
       }
     },
     {
@@ -222,6 +219,9 @@ const BaggageSetup = () => {
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'slugName'
     },
     {
       field: 'airlineName'
