@@ -26,15 +26,11 @@ const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
   // const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
 
   const {
-    // register,
     handleSubmit,
     setValue,
-    // setFocus,
     reset,
-    clearErrors,
     control,
-    watch,
-    formState: { errors, isDirty, dirtyFields }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(TrialBalanceReportSchema),
     defaultValues: {
@@ -46,7 +42,11 @@ const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
       isIgnoreZero: true,
       isIgnoreClosingYear: false,
       fromDate: initialDate,
-      toDate: initialDate
+      toDate: initialDate,
+      profitCenterId: null,
+      financialCenterId: null,
+      businessCenterId: null,
+      departmentSetupId: null
     }
   });
 
@@ -60,6 +60,10 @@ const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
   const _handleSubmit = (data) => {
     const filterFields = {
       ...data,
+      profitCenterId: data.profitCenterId ?? null,
+      financialCenterId: data.financialCenterId ?? null,
+      businessCenterId: data.businessCenterId ?? null,
+      departmentSetupId: data.departmentSetupId ?? null,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate)
     };
@@ -95,13 +99,13 @@ const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
               <Col
                 key={index}
                 sm={
-                  item?.name === 'BranchSelection' || item?.name === 'DateRange'
-                    ? 12
-                    : 6
+                  item?.name === 'accType' || item?.name === 'reportType'
+                    ? 6
+                    : 12
                 }>
                 <fieldset
                   key={item?.index}
-                  className="border border-2  rounded"
+                  className="border border-2 rounded"
                   style={{
                     marginBottom: '2%',
                     paddingLeft: item?.name === 'BranchSelection' ? '1%' : '2%'
@@ -110,26 +114,7 @@ const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
                     {item?.title}
                   </legend>
 
-                  {item?.name === 'BranchSelection' ? (
-                    // Render content for 'BranchSelection'
-                    <div className="row">
-                      {item?.options?.map((field, index) => (
-                        <div key={index} className="col-md-6">
-                          <CommonInputFields
-                            label={field?.label}
-                            errors={errors}
-                            type={field?.type}
-                            name={field?.name}
-                            control={control}
-                            {...field}
-                            {...(field?.type === 'dropdown'
-                              ? { fnCustomLabel }
-                              : {})}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  ) : item?.name === 'DateRange' ? (
+                  {item?.name === 'DateRange' ? (
                     <div className="row">
                       {item?.options?.map((field, index) => (
                         <div key={index} className="col-md-6">
@@ -171,21 +156,50 @@ const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
                       ))}
                     </div>
                   ) : item?.name === 'Others' ? (
-                    <div className="row">
-                      <div className="d-flex gap-4">
-                        {item?.options?.map((field, index) => (
-                          <div key={index}>
-                            <CommonInputFields
-                              errors={errors}
-                              type={field?.type}
-                              name={field?.name}
-                              control={control}
-                              {...field}
-                            />
-                          </div>
-                        ))}
+                    <>
+                      <div className="row">
+                        <div className="d-flex gap-4">
+                          {item?.options
+                            ?.filter((field) => field?.type === 'checkbox')
+                            ?.map((field, index) => (
+                              <div key={index}>
+                                <CommonInputFields
+                                  errors={errors}
+                                  type={field?.type}
+                                  name={field?.name}
+                                  control={control}
+                                  {...field}
+                                />
+                              </div>
+                            ))}
+                        </div>
                       </div>
-                    </div>
+                      {/* {watch('reportType') === 'details' && ( */}
+                      <div className="row d-flex pb-3">
+                        {item?.options
+                          ?.filter((field) => field?.type !== 'checkbox')
+                          ?.map((field, index) => (
+                            <div
+                              key={index}
+                              className="col-xs-12 col-sm-12 col-md-12 col-lg-6 col-xl-4 col-xxl-4">
+                              <CommonInputFields
+                                errors={errors}
+                                type={field?.type}
+                                name={field?.name}
+                                control={control}
+                                {...(field?.type === 'searchableDropdown' && {
+                                  isClearable: true
+                                  // onChangeHandler: (data) => {
+                                  //   console.log(data);
+                                  // }
+                                })}
+                                {...field}
+                              />
+                            </div>
+                          ))}
+                      </div>
+                      {/* )} */}
+                    </>
                   ) : (
                     <div key={index}>
                       <CommonInputFields

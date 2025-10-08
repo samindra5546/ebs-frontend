@@ -101,7 +101,6 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       name: 'toDate',
       type: 'datePicker'
     },
-
     {
       label: 'Profit Center',
       name: 'profitCenterId',
