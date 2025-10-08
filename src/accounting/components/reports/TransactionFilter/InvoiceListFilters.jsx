@@ -61,6 +61,54 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       label: 'To Date',
       name: 'toDate',
       type: 'datePicker'
+    },
+    {
+      label: 'Profit Center',
+      name: 'profitCenterId',
+      type: 'searchableDropdown',
+      options: profitCenterList?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      required: false,
+      disabled: true,
+      floatingLabel: true,
+      isClearable: true
+    },
+    {
+      label: 'Financial Center',
+      name: 'financialCenterId',
+      type: 'searchableDropdown',
+      options: financialCenterList?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      required: false,
+      disabled: true,
+      floatingLabel: true,
+      isClearable: true
+    },
+    {
+      label: 'Business Center',
+      name: 'businessCenterId',
+      type: 'searchableDropdown',
+      options: businessCenterList?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      required: false,
+      disabled: true,
+      floatingLabel: true,
+      isClearable: true
+    },
+    {
+      label: 'Department',
+      name: 'departmentSetupId',
+      type: 'searchableDropdown',
+      options: departmentList?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      required: false,
+      disabled: true,
+      floatingLabel: true,
+      isClearable: true
     }
   ];
 
