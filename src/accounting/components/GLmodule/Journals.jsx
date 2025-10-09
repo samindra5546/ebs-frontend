@@ -2001,6 +2001,10 @@ const Journals = ({
       templateName,
       genParticular,
       voucherCategoryId,
+      profitCenterId,
+      financialCenterId,
+      businessCenterId,
+      departmentSetupId,
       currencyInformationId,
       accountingTemplateDetails
     } = toSubmit;
@@ -2040,6 +2044,10 @@ const Journals = ({
       templateName,
       genParticular,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
+      profitCenterId,
+      financialCenterId,
+      businessCenterId,
+      departmentSetupId,
       currencyInformationId: 1,
       accountingTemplateDetails: detailsArr
     };
@@ -2100,6 +2108,10 @@ const Journals = ({
       templateName,
       genParticular,
       voucherCategoryId,
+      profitCenterId,
+      financialCenterId,
+      businessCenterId,
+      departmentSetupId,
       // currencyInformationId,
       accountingTemplateDetails
     } = toSubmit;
@@ -2135,6 +2147,10 @@ const Journals = ({
       genParticular,
       id: id ? parseInt(id) : null,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
+      profitCenterId,
+      financialCenterId,
+      businessCenterId,
+      departmentSetupId,
       currencyInformationId: 1,
       accountingTemplateDetails: detailsArr
     };

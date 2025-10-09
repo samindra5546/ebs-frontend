@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { MultiSelect } from 'react-multi-select-component';
-// import { transactionFilterData } from '../staticData';
 import styles from '../../../pages/chequeManagement/common.module.css';
 
 import {
