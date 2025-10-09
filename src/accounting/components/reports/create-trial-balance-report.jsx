@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useUserContext } from '../../../context/UserProvider';
@@ -17,8 +17,6 @@ const { GEN_REP, CLEAR } = FORM_TEXTS;
 
 const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
   const { userData } = useUserContext();
-
-  const [isDisable, setIsDisable] = useState(false);
 
   const { data: branchData } = useGET(API.Branchdropdownyear);
 
@@ -68,12 +66,6 @@ const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
       toDate: formatDate(data?.toDate)
     };
     setFields(filterFields);
-  };
-
-  // custom drop-down-label maker
-  const fnCustomLabel = (label) => {
-    const fLabel = `${label.name} - ${label.code}`;
-    return fLabel;
   };
 
   // const fromDate = watch('fromDate');
@@ -215,27 +207,19 @@ const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
       </Row>
 
       {errors?.['']?.message && (
-        <p className="text-danger m-0 ps-2 text-center">
-          {errors?.['']?.message}
-        </p>
+        <p className="text-danger text-center">{errors?.['']?.message}</p>
       )}
 
-      <div className="d-flex align-items-center justify-content-center gap-3">
-        <button
-          type="reset"
-          className="btn btn-danger mt-2"
+      <div className="d-flex justify-content-center gap-3">
+        <Button
+          type="button"
+          variant="danger"
           onClick={() => reset()}
           disabled={!isDirty}>
           {CLEAR}
-        </button>
+        </Button>
 
-        <Button
-          type="submit"
-          variant="primary"
-          className="mt-2"
-          disabled={isDisable}
-          // disabled={isDisable || !fromDate || !toDate}
-        >
+        <Button type="submit" variant="primary" disabled={!isDirty}>
           {GEN_REP}
         </Button>
       </div>
