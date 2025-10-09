@@ -1,11 +1,13 @@
 import { Helmet } from 'react-helmet-async';
 // import { IoMdArrowRoundBack } from 'react-icons/io';
 import { Link, useLocation } from 'react-router-dom';
+import { useUserContext } from '../../context/UserProvider';
 import { BREADCRUMB_TEXT } from '../utils/BreadcrumbJson';
 
 const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack, path = null }) => {
   const location = useLocation();
   let headerTitle = `${activeMenu} - ${motherMenu}`;
+  const { userData: { companyName = '' } = {} } = useUserContext();
 
   const currentPath = path ?? location?.pathname;
 
@@ -36,7 +38,7 @@ const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack, path = null 
   return (
     <>
       <Helmet>
-        <title>{headerTitle} - Firsttrip - Admin</title>
+        <title>{headerTitle} - {companyName} - Admin</title>
       </Helmet>
 
       <div className="row page-titles mx-0">
