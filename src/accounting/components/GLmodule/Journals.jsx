@@ -2001,6 +2001,10 @@ const Journals = ({
       templateName,
       genParticular,
       voucherCategoryId,
+      profitCenterId,
+      financialCenterId,
+      businessCenterId,
+      departmentSetupId,
       currencyInformationId,
       accountingTemplateDetails
     } = toSubmit;
@@ -2040,6 +2044,10 @@ const Journals = ({
       templateName,
       genParticular,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
+      profitCenterId,
+      financialCenterId,
+      businessCenterId,
+      departmentSetupId,
       currencyInformationId: 1,
       accountingTemplateDetails: detailsArr
     };
@@ -2100,6 +2108,10 @@ const Journals = ({
       templateName,
       genParticular,
       voucherCategoryId,
+      profitCenterId,
+      financialCenterId,
+      businessCenterId,
+      departmentSetupId,
       // currencyInformationId,
       accountingTemplateDetails
     } = toSubmit;
@@ -2135,6 +2147,10 @@ const Journals = ({
       genParticular,
       id: id ? parseInt(id) : null,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
+      profitCenterId,
+      financialCenterId,
+      businessCenterId,
+      departmentSetupId,
       currencyInformationId: 1,
       accountingTemplateDetails: detailsArr
     };
@@ -2315,55 +2331,53 @@ const Journals = ({
                 // </Accordion>
               )}
 
-                {section?.name === 'templateSelection' && (
-                  (() => {
-                    const [isOpen, setIsOpen] = useState(false);
+              {section?.name === 'templateSelection' && (
+                <Accordion className='mb-3 custom-accordion'>
+                  <Accordion.Item eventKey='0'>
+                    <Accordion.Header
+                        style={{
+                          padding: '0px 10px',       // reduce vertical & horizontal padding
+                          fontSize: '0.7rem',        // smaller font
+                          minHeight: '20px',         // shrink header height
+                          lineHeight: '0.8'          // tighter text spacing
+                        }}
+                    >Template Selection</Accordion.Header>
+                    <Accordion.Body>
+                      <Row className='gy-2 gx-3'>
+                        {section?.fields?.map((field) => (
+                          <Col
+                            key={field?.name}
+                            xs={12}
+                            sm={12}
+                            lg={12}
+                            xl={12}
+                            xxl={6}>
+                            <CommonInputFields
+                              control={control}
+                              type={field?.type}
+                              name={field?.name}
+                              label={field?.label}
+                              placeholder={field?.placeholder}
+                              disabled={field?.disabled}
+                              required={field?.required}
+                              floatingLabel={field?.floatingLabel}
+                              noBottomMargin={field?.noBottomMargin}
+                              errors={errors}
+                              {...(field?.type === 'searchableDropdown' && {
+                                labelKey: field?.dataLabel,
+                                valueKey: field?.dataValue,
+                                options: field?.options,
+                                onChangeHandler: (data) => handleTemplateChange(data),
+                              })}
+                            />
+                          </Col>
+                        ))}
+                      </Row>
+                    </Accordion.Body>
+                  </Accordion.Item>
+                </Accordion>
+              )}
 
-                    return (
-                      <div className='p-0'>
-                        <div
-                          className='d-flex align-items-center justify-content-between mb-2'
-                          style={{ cursor: 'pointer' }}
-                          onClick={() => setIsOpen((prev) => !prev)}>
-                          {isOpen ? <FaMinus /> : <FaPlus />}
-                        </div>
-
-                        {isOpen && (
-                          <div className='d-flex flex-wrap p-0'>
-                            {section?.fields?.map((field) => (
-                              <Col
-                                key={field?.name}
-                                xs={12}
-                                sm={12}
-                                lg={12}
-                                xl={12}
-                                xxl={6}>
-                                <CommonInputFields
-                                  control={control}
-                                  type={field?.type}
-                                  name={field?.name}
-                                  label={field?.label}
-                                  placeholder={field?.placeholder}
-                                  disabled={field?.disabled}
-                                  required={field?.required}
-                                  floatingLabel={field?.floatingLabel}
-                                  noBottomMargin={field?.noBottomMargin}
-                                  errors={errors}
-                                  {...(field?.type === 'searchableDropdown' && {
-                                    labelKey: field?.dataLabel,
-                                    valueKey: field?.dataValue,
-                                    options: field?.options,
-                                    onChangeHandler: (data) => handleTemplateChange(data),
-                                  })}
-                                />
-                              </Col>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })()
-                )}
               {/* ${watch('voucherCategoryId') ? styles['blur'] : ''} */}
               {section?.name === 'journalDetails' && (
                 <div
