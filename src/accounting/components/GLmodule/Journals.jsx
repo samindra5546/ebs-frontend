@@ -1846,6 +1846,10 @@ const Journals = ({
       setValue('templateId', id, { shouldDirty: true });
       setValue('currencyInformationId', 1, { shouldDirty: true });
       setValue('genParticular', savedTemplateData?.genParticular || '', { shouldDirty: true });
+      setValue("profitCenterId", savedTemplateData?.profitCenterId || '', { shouldDirty: true });
+      setValue("financialCenterId", savedTemplateData?.financialCenterId || '', { shouldDirty: true });
+      setValue('businessCenterId', savedTemplateData?.financialCenterId || '',{ shouldDirty: true });
+      setValue('departmentSetupId', savedTemplateData?.departmentSetupId || '', { shouldDirty: true });
 
       // Fetch and populate SCB dropdowns for each row
       await fetchAccountDetails({ moduleWiseTransactionDetails: getValues('transactionDetailsGlobals') });
