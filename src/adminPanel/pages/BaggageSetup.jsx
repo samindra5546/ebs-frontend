@@ -176,11 +176,17 @@ const BaggageSetup = () => {
     },
     {
       name: 'cabinBaggage',
-      required: true
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       name: 'checkInBaggage',
-      required: true
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       name: 'cabinBaggageUnit',
