@@ -156,121 +156,94 @@ const CreateLedgerSummaryReport = ({
       <form onSubmit={handleSubmit(_handleSubmit)}>
         <Row>
           {fields?.map((item, index) => (
-            <Col
-              key={item.id}
-              sm={
-                item?.name === 'GlDetails' || item?.name === 'DateRange' || item?.name === 'center'
-                  ? 12
-                  : 6
-              }>
+            <Col key={item.id} lg={item?.name === 'center' ? 12 : 6}>
               <fieldset
                 className="border border-2 rounded"
                 style={{
                   marginBottom: '1rem',
                   paddingLeft: '1rem',
-                  paddingRight: '1rem'
+                  paddingRight: '1rem',
+                  paddingBottom: '1rem'
                 }}>
                 <legend className="float-none w-auto fs-4 fw-bold">
                   {item?.title}
                 </legend>
 
-                {item?.name === 'GlDetails' || item.name=== 'center'? (
-                  <div className="row"> 
-                    {item?.options?.map((field) => (
-                      <div key={field.name} className="col-lg-6">
-                        <div className="position-relative">
-                          {field?.name === 'accountNumber' ? (
-                            <>
-                              <CommonInputFields
-                                label={field?.label}
-                                errors={errors}
-                                type={field?.type}
-                                name={field?.name}
-                                control={control}
-                                getSelectedValue={getSelectedValueParentGlName}
-                                asyncOptionsUrl={
-                                  GLType === 'p'
-                                    ? `${API.ChartOfParentAccountGetByGLCodeAndTypeId}?isActive=true&glCode=`
-                                    : `${API.GlCode}?glCode=`
-                                }
-                                dataLabel="accountNo"
-                                dataValue="accountNo"
-                                placeholder={field?.placeholder}
-                                onPasteAutoFill
-                                required={field?.required}
-                              />
-
-                              <Button
-                                className="position-absolute top-0 p-2"
-                                variant="outline-primary"
-                                style={{ right: 0 }}>
-                                <BiSearch
-                                  size={25}
-                                  onClick={() => {
-                                    setShowModal(true);
-                                  }}
-                                />
-                              </Button>
-                            </>
-                          ) : (
+                <div
+                  className="grid gap-3"
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))'
+                  }}>
+                  {item?.options?.map((field) => (
+                    <div key={field.name}>
+                      <>
+                        {field?.name === 'accountNumber' ? (
+                          <div className="position-relative">
                             <CommonInputFields
                               label={field?.label}
-                              disabled
+                              errors={errors}
                               type={field?.type}
                               name={field?.name}
                               control={control}
-                              placeholder={'Select Account To Autofill'}
-                              {...(field?.type === 'searchableDropdown' && {
-                                labelKey: field?.dataLabel,
-                                valueKey: field?.dataValue,
-                                options: field?.options,
-                                isClearable: true
-                              })}
+                              getSelectedValue={getSelectedValueParentGlName}
+                              asyncOptionsUrl={
+                                GLType === 'p'
+                                  ? `${API.ChartOfParentAccountGetByGLCodeAndTypeId}?isActive=true&glCode=`
+                                  : `${API.GlCode}?glCode=`
+                              }
+                              dataLabel="accountNo"
+                              dataValue="accountNo"
+                              placeholder={field?.placeholder}
+                              onPasteAutoFill
+                              required={field?.required}
+                              floatingLabel={true}
+                              noBottomMargin={true}
                             />
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : item?.name === 'DateRange' ? (
-                  <div className="row">
-                    {item?.options?.map((field) => (
-                      <div key={field.name} className="col-lg-6">
-                        <div className="form-group mb-3 row">
-                          <label
-                            className="col-4 col-form-label fs-5"
-                            htmlFor="val-validFrom">
-                            {field?.label}
-                            <span className="text-danger">&nbsp;*</span>
-                          </label>
-                          <div className="col-8">
-                            <AccDatePickerController
-                              control={control}
-                              name={field?.name}
-                              dateOnly
-                              canEdit
-                              // min={
-                              //   field.name === 'toDate'
-                              //     ? new Date(fromDate)
-                              //     : ''
-                              // }
-                            />
+
+                            <Button
+                              className="position-absolute p-2"
+                              variant="outline-primary"
+                              style={{
+                                right: 0,
+                                bottom: errors?.accountNumber ? '18px' : 0
+                              }}>
+                              <BiSearch
+                                size={25}
+                                onClick={() => {
+                                  setShowModal(true);
+                                }}
+                              />
+                            </Button>
                           </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div key={index}>
-                    <CommonInputFields
-                      errors={errors}
-                      control={control}
-                      type={item?.type}
-                      name={item.name}
-                      {...item}
-                    />
-                  </div>
-                )}
+                        ) : (
+                          <CommonInputFields
+                            label={field?.label}
+                            errors={errors}
+                            type={field?.type}
+                            name={field?.name}
+                            control={control}
+                            floatingLabel={true}
+                            required={field?.required}
+                            placeholder={field?.placeholder}
+                            disabled={field?.disabled}
+                            noBottomMargin={true}
+                            {...(field?.type === 'searchableDropdown' && {
+                              labelKey: field?.dataLabel,
+                              valueKey: field?.dataValue,
+                              options: field?.options,
+                              isClearable: true
+                              // floatingLabel: false
+                            })}
+                            {...(field?.type === 'datePicker' && {
+                              canEdit: true
+                            })}
+                          />
+                        )}
+                      </>
+                    </div>
+                  ))}
+                </div>
               </fieldset>
             </Col>
           ))}
@@ -280,14 +253,14 @@ const CreateLedgerSummaryReport = ({
           <p className="text-danger text-center">{errors?.['']?.message}</p>
         )}
 
-        <div className="d-flex align-items-center justify-content-center gap-3">
-          <button
-            type="reset"
-            className="btn btn-danger"
+        <div className="d-flex justify-content-center gap-3">
+          <Button
+            type="button"
+            variant="danger"
             onClick={() => reset()}
             disabled={!isDirty}>
             {CLEAR}
-          </button>
+          </Button>
 
           <Button type="submit" variant="primary" disabled={!isDirty}>
             {GEN_REP}
