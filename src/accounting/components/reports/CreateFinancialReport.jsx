@@ -6,7 +6,6 @@ import { useForm } from 'react-hook-form';
 // import { dateFormatter } from '../../../utilities/dateFormatter';
 import formatDate from '../../utils/formatDate';
 import { FORM_TEXTS } from '../../utils/formText';
-// import FinancialReportValidationSchema from '../centralconfiguration/validation/financialReportValidationSchema';
 import CommonInputFields from '../common/CommonInputFields';
 // import useGET from '../../hooks/use-get.hook';
 // import { API } from '../../api/endpoints';
@@ -58,7 +57,11 @@ const CreateFinancialReport = ({
       isIgnoreZero: true,
       previousToDate: '',
       previousFromDate: '',
-      reportType: 'IS'
+      reportType: 'IS',
+      profitCenterId: null,
+      financialCenterId: null,
+      businessCenterId: null,
+      departmentSetupId: null
     }
   });
 
@@ -74,7 +77,11 @@ const CreateFinancialReport = ({
         previousFromDate: formatDate(data?.previousFromDate) ?? '',
         reportType: data?.reportType,
         isIgnoreClosingYear: data?.isIgnoreClosingYear,
-        isIgnoreZero: data?.isIgnoreZero
+        isIgnoreZero: data?.isIgnoreZero,
+        profitCenterId: data?.profitCenterId ?? null,
+        financialCenterId: data?.financialCenterId ?? null,
+        businessCenterId: data?.businessCenterId ?? null,
+        departmentSetupId: data?.departmentSetupId ?? null
       };
     } else {
       return {
@@ -91,7 +98,6 @@ const CreateFinancialReport = ({
   };
 
   const _handleSubmit = (data) => {
-    // console.log(data);
     const preparedData = prepareParams(data);
 
     if (preparedData?.reportType === 'BS' && !preparedData?.currentToDate) {
@@ -146,6 +152,7 @@ const CreateFinancialReport = ({
       notifyError('Current year dates are required');
       return;
     }
+
     setFields(preparedData);
   };
 
@@ -234,93 +241,230 @@ const CreateFinancialReport = ({
   };
 
   return (
-    <div className="card-body">
-      <Tabs
-        defaultActiveKey={currentForm || 'BS'}
-        id="financial-statement"
-        className="mb-3"
-        style={{ fontWeight: 'bold', fontSize: '15px' }}
-        onSelect={(form) => handleFormChange(form)}>
-        <Tab eventKey="BS" title="Balance Sheet">
-          <form onSubmit={handleSubmitBS(_handleSubmit)}>
+    <Tabs
+      defaultActiveKey={currentForm || 'BS'}
+      id="financial-statement"
+      className="mb-3"
+      style={{ fontWeight: 'bold', fontSize: '15px' }}
+      onSelect={(form) => handleFormChange(form)}>
+      <Tab eventKey="BS" title="Balance Sheet">
+        <form onSubmit={handleSubmitBS(_handleSubmit)}>
+          <Row>
+            {BSfields.map((item, index) => (
+              <Col key={index} lg={item?.name === 'dateRange' ? 12 : 6}>
+                <fieldset
+                  key={item?.index}
+                  className="border border-2 rounded"
+                  style={{
+                    marginBottom: '1rem',
+                    paddingLeft: '1rem',
+                    paddingRight: '1rem'
+                  }}>
+                  <legend className="float-none w-auto fs-4 fw-bold">
+                    {item?.title}
+                  </legend>
+
+                  <>
+                    {item?.name === 'dateRange' && (
+                      <div className="row">
+                        {item?.options?.map((field, index) => (
+                          <div
+                            key={index}
+                            className="col-lg-6 col-xl-6 col-xxl-6">
+                            <div className="row pb-3">
+                              <label
+                                className="col-4 col-form-label fs-5"
+                                htmlFor="val-validFrom">
+                                {field?.label}
+                                {field?.name === 'currentToDate' && (
+                                  <span className="text-danger">&nbsp;*</span>
+                                )}
+                              </label>
+                              <div className="col-8">
+                                <AccDatePickerController
+                                  control={controlBS}
+                                  name={field?.name}
+                                  dateOnly
+                                  canEdit
+                                  onDateSelect={(e) =>
+                                    setValueBS(field?.name, e || '', {
+                                      shouldDirty: true
+                                    })
+                                  }
+                                />{' '}
+                                {/* {errors?.[field?.name]?.message} */}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {item?.name === 'Others' && (
+                      <>
+                        {item?.options?.map(
+                          (field, index) =>
+                            field?.name === 'isIgnoreZero' && (
+                              <CommonInputFields
+                                key={index}
+                                errors={errorsBS}
+                                type={field?.type}
+                                name={field?.name}
+                                control={controlBS}
+                                {...field}
+                              />
+                            )
+                        )}
+                      </>
+                    )}
+                  </>
+                </fieldset>
+              </Col>
+            ))}
+          </Row>
+
+          <div className="d-flex align-items-center justify-content-center gap-3 mt-1">
+            <button
+              type="reset"
+              className="btn btn-danger"
+              onClick={() => {
+                resetBS();
+                setBSinitialValue();
+              }}
+              disabled={!isDirtyBS}>
+              {CLEAR}
+            </button>
+
+            <Button type="submit" variant="primary" disabled={!isDirtyBS}>
+              {GEN_REP}
+            </Button>
+          </div>
+        </form>
+      </Tab>
+
+      <Tab eventKey="IS" title="Income Statement">
+        <div className="form-validation ">
+          <form onSubmit={handleSubmitIS(_handleSubmit)}>
             <Row>
-              {BSfields.map((item, index) => (
-                <Col key={index} lg={item?.name === 'dateRange' ? 12 : 6}>
+              {ISfields.map((item, index) => (
+                <Col key={index} lg={item?.name === 'Others' ? 12 : 6}>
                   <fieldset
                     key={item?.index}
                     className="border border-2 rounded"
-                    style={{ marginBottom: '2%', paddingLeft: '2%' }}>
+                    style={{
+                      marginBottom: '1rem',
+                      paddingLeft: '1rem',
+                      paddingRight: '1rem'
+                    }}>
                     <legend className="float-none w-auto fs-4 fw-bold">
                       {item?.title}
                     </legend>
 
-                    <>
-                      {item?.name === 'dateRange' && (
-                        <div className="row">
-                          {item?.options?.map((field, index) => (
-                            <div key={index} className="col-6">
-                              <div className="form-group row mb-3">
-                                <label
-                                  className="col-lg-4 col-form-label fs-5"
-                                  htmlFor="val-validFrom">
-                                  {field?.label}
-                                  {field?.name === 'currentToDate' && (
-                                    <span className="text-danger">&nbsp;*</span>
-                                  )}
-                                </label>
-                                <div className="col-lg-8">
-                                  <AccDatePickerController
-                                    control={controlBS}
-                                    name={field?.name}
-                                    dateOnly
-                                    canEdit
-                                    onDateSelect={(e) =>
-                                      setValueBS(field?.name, e || '', {
-                                        shouldDirty: true
-                                      })
-                                    }
-                                  />{' '}
-                                  {/* {errors?.[field?.name]?.message} */}
-                                </div>
+                    {item?.name === 'dateRange' ? (
+                      <div className="row">
+                        {item?.options?.map((field, index) => (
+                          <div key={index}>
+                            <div className="form-group row mb-3">
+                              <label
+                                className="col-4 col-form-label fs-5"
+                                htmlFor="val-validFrom">
+                                {field?.label}
+                                {(field?.name === 'currentToDate' ||
+                                  field?.name === 'currentFromDate') && (
+                                  <span className="text-danger">&nbsp;*</span>
+                                )}
+                              </label>
+                              <div className="col-8">
+                                <AccDatePickerController
+                                  control={controlIS}
+                                  name={field?.name}
+                                  dateOnly
+                                  canEdit
+                                  onDateSelect={(e) =>
+                                    setValueIS(field?.name, e || '', {
+                                      shouldDirty: true
+                                    })
+                                  }
+                                />
                               </div>
                             </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {item?.name === 'Others' && (
+                          </div>
+                        ))}
+                      </div>
+                    ) : item?.name === 'Others' ? (
+                      <>
                         <div className="row">
-                          {item?.options?.map(
-                            (field, index) =>
-                              field?.name === 'isIgnoreZero' && (
-                                <div key={index} className="col-md-6">
-                                  <CommonInputFields
-                                    errors={errorsBS}
-                                    type={field?.type}
-                                    name={field?.name}
-                                    control={controlBS}
-                                    {...field}
-                                  />
-                                </div>
-                              )
-                          )}
+                          {item?.options
+                            ?.filter((field) => field?.type == 'checkbox')
+                            ?.map((field, index) => (
+                              <div
+                                key={index}
+                                className="col-lg-6 col-xl-4 col-xxl-4">
+                                <CommonInputFields
+                                  errors={errorsIS}
+                                  type={field?.type}
+                                  name={field?.name}
+                                  control={controlIS}
+                                  {...(field?.type === 'searchableDropdown' && {
+                                    isClearable: true
+                                    // onChangeHandler: (data) => {
+                                    //   console.log(data);
+                                    // }
+                                  })}
+                                  {...field}
+                                />
+                              </div>
+                            ))}
                         </div>
-                      )}
-                    </>
+                        <div className="row">
+                          {item?.options
+                            ?.filter((field) => field?.type !== 'checkbox')
+                            ?.map((field, index) => (
+                              <div
+                                key={index}
+                                className="col-lg-6 col-xl-4 col-xxl-4">
+                                <CommonInputFields
+                                  errors={errorsIS}
+                                  type={field?.type}
+                                  name={field?.name}
+                                  control={controlIS}
+                                  {...(field?.type === 'searchableDropdown' && {
+                                    isClearable: true
+                                    // onChangeHandler: (data) => {
+                                    //   console.log(data);
+                                    // }
+                                  })}
+                                  {...field}
+                                />
+                              </div>
+                            ))}
+                        </div>
+                      </>
+                    ) : (
+                      <div key={index}>
+                        <CommonInputFields
+                          errors={errorsIS}
+                          control={controlIS}
+                          type={item?.type}
+                          name={item.name}
+                          {...item}
+                        />
+                      </div>
+                    )}
                   </fieldset>
                 </Col>
               ))}
             </Row>
 
-            <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
+            <div className="d-flex align-items-center justify-content-center gap-3">
               <button
                 type="reset"
                 className="btn btn-danger mt-2"
                 onClick={() => {
-                  resetBS();
-                  setBSinitialValue();
+                  resetIS();
+                  setISinitialValue();
                 }}
-                disabled={!isDirtyBS}>
+                disabled={!isDirtyIS}>
                 {CLEAR}
               </button>
 
@@ -328,113 +472,14 @@ const CreateFinancialReport = ({
                 type="submit"
                 variant="primary"
                 className="mt-2"
-                disabled={!isDirtyBS}>
+                disabled={!isDirtyIS}>
                 {GEN_REP}
               </Button>
             </div>
           </form>
-        </Tab>
-
-        <Tab eventKey="IS" title="Income Statement">
-          <div className="form-validation ">
-            <form onSubmit={handleSubmitIS(_handleSubmit)}>
-              <Row>
-                {ISfields.map((item, index) => (
-                  <Col key={index} lg={item?.name === 'Others' ? 12 : 6}>
-                    <fieldset
-                      key={item?.index}
-                      className="border border-2 rounded"
-                      style={{ marginBottom: '2%', paddingLeft: '2%' }}>
-                      <legend className="float-none w-auto fs-4 fw-bold">
-                        {item?.title}
-                      </legend>
-
-                      {item?.name === 'dateRange' ? (
-                        <div className="row">
-                          {item?.options?.map((field, index) => (
-                            <div key={index}>
-                              <div className="form-group row mb-3">
-                                <label
-                                  className="col-lg-4 col-form-label fs-5"
-                                  htmlFor="val-validFrom">
-                                  {field?.label}
-                                  {(field?.name === 'currentToDate' ||
-                                    field?.name === 'currentFromDate') && (
-                                    <span className="text-danger">&nbsp;*</span>
-                                  )}
-                                </label>
-                                <div className="col-lg-8">
-                                  <AccDatePickerController
-                                    control={controlIS}
-                                    name={field?.name}
-                                    dateOnly
-                                    canEdit
-                                    onDateSelect={(e) =>
-                                      setValueIS(field?.name, e || '', {
-                                        shouldDirty: true
-                                      })
-                                    }
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      ) : item?.name === 'Others' ? (
-                        <div className="row">
-                          {item?.options?.map((field, index) => (
-                            <div key={index} className="col-md-6">
-                              <CommonInputFields
-                                errors={errorsIS}
-                                type={field?.type}
-                                name={field?.name}
-                                control={controlIS}
-                                {...field}
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div key={index}>
-                          <CommonInputFields
-                            errors={errorsIS}
-                            control={controlIS}
-                            type={item?.type}
-                            name={item.name}
-                            {...item}
-                          />
-                        </div>
-                      )}
-                    </fieldset>
-                  </Col>
-                ))}
-              </Row>
-
-              <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-                <button
-                  type="reset"
-                  className="btn btn-danger mt-2"
-                  onClick={() => {
-                    resetIS();
-                    setISinitialValue();
-                  }}
-                  disabled={!isDirtyIS}>
-                  {CLEAR}
-                </button>
-
-                <Button
-                  type="submit"
-                  variant="primary"
-                  className="mt-2"
-                  disabled={!isDirtyIS}>
-                  {GEN_REP}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </Tab>
-      </Tabs>
-    </div>
+        </div>
+      </Tab>
+    </Tabs>
   );
 };
 

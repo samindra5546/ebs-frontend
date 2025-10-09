@@ -60,8 +60,28 @@ export const BREADCRUMB_TEXT = {
     GEN_MENU_LIST: 'Table List',
 
     GEN_FUNC_MENU: 'Generic Function',
-    GEN_MENU_FUNC_LIST: 'Function List'
-  },
+    GEN_MENU_FUNC_LIST: 'Function List',
+
+    PROFIT_CENTER_TXT: 'Profit Center',
+    PROFIT_CENTER_LIST_TXT: 'Profit Center List',
+    PROFIT_CENTER_CREATE_TXT: 'Profit Center / Create',
+    PROFIT_CENTER_UPDATE_TXT: 'Profit Center / Update',
+
+    FINANCIAL_CENTER_TXT: 'Financial Center',
+    FINANCIAL_CENTER_LIST_TXT: 'Financial Center List',
+    FINANCIAL_CENTER_CREATE_TXT: 'Financial Center / Create',
+    FINANCIAL_CENTER_UPDATE_TXT: 'Financial Center / Update',
+
+    BUSINESS_CENTER_TXT: 'Business Center',
+    BUSINESS_CENTER_LIST_TXT: 'Business Center List',
+    BUSINESS_CENTER_CREATE_TXT: 'Business Center / Create',
+    BUSINESS_CENTER_UPDATE_TXT: 'Business Center / Update',
+
+    DEPARTMENT_TXT: 'Department',
+    DEPARTMENT_LIST_TXT: 'Department List',
+    DEPARTMENT_CREATE_TXT: 'Department / Create',
+    DEPARTMENT_UPDATE_TXT: 'Department / Update',
+},
 
   // ota integration
   otaIntegration: {
@@ -93,10 +113,10 @@ export const BREADCRUMB_TEXT = {
   voucher: {
     VOUCHER_TITLE_TXT: 'Voucher',
 
-    VOUCHER_ENTRY_TXT: 'Voucher Invoice',
+    VOUCHER_ENTRY_TXT: 'Voucher Entry',
     VOUCHER_ENTRY_LIST_TXT: 'Voucher Invoice List',
     VOUCHER_REVIEW_TXT: 'Voucher Posting List',
-    VOUCHER_LIST: 'Voucher Invoice List'
+    VOUCHER_LIST: 'Voucher List'
   },
 
   // reports

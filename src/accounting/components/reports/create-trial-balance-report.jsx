@@ -26,15 +26,11 @@ const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
   // const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
 
   const {
-    // register,
     handleSubmit,
     setValue,
-    // setFocus,
     reset,
-    clearErrors,
     control,
-    watch,
-    formState: { errors, isDirty, dirtyFields }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(TrialBalanceReportSchema),
     defaultValues: {
@@ -46,7 +42,11 @@ const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
       isIgnoreZero: true,
       isIgnoreClosingYear: false,
       fromDate: initialDate,
-      toDate: initialDate
+      toDate: initialDate,
+      profitCenterId: null,
+      financialCenterId: null,
+      businessCenterId: null,
+      departmentSetupId: null
     }
   });
 
@@ -60,6 +60,10 @@ const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
   const _handleSubmit = (data) => {
     const filterFields = {
       ...data,
+      profitCenterId: data.profitCenterId ?? null,
+      financialCenterId: data.financialCenterId ?? null,
+      businessCenterId: data.businessCenterId ?? null,
+      departmentSetupId: data.departmentSetupId ?? null,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate)
     };
@@ -87,53 +91,31 @@ const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
   // }, [fromDate, handleDateChange]);
 
   return (
-    <div className="card-body">
-      <div className="form-validation ">
-        <form onSubmit={handleSubmit(_handleSubmit)}>
-          <Row>
-            {fields.map((item, index) => (
-              <Col
-                key={index}
-                sm={
-                  item?.name === 'BranchSelection' || item?.name === 'DateRange'
-                    ? 12
-                    : 6
-                }>
-                <fieldset
-                  key={item?.index}
-                  className="border border-2  rounded"
-                  style={{
-                    marginBottom: '2%',
-                    paddingLeft: item?.name === 'BranchSelection' ? '1%' : '2%'
-                  }}>
-                  <legend className="float-none w-auto fs-4 fw-bold">
-                    {item?.title}
-                  </legend>
+    <form onSubmit={handleSubmit(_handleSubmit)}>
+      <Row>
+        {fields.map((item, index) => (
+          <Col
+            key={index}
+            sm={
+              item?.name === 'accType' || item?.name === 'reportType' ? 6 : 12
+            }>
+            <fieldset
+              key={item?.index}
+              className="border border-2 rounded"
+              style={{
+                marginBottom: '1rem',
+                paddingLeft: '1rem',
+                paddingRight: '1rem'
+              }}>
+              <legend className="float-none w-auto fs-4 fw-bold">
+                {item?.title}
+              </legend>
 
-                  {item?.name === 'BranchSelection' ? (
-                    // Render content for 'BranchSelection'
-                    <div className="row">
-                      {item?.options?.map((field, index) => (
-                        <div key={index} className="col-md-6">
-                          <CommonInputFields
-                            label={field?.label}
-                            errors={errors}
-                            type={field?.type}
-                            name={field?.name}
-                            control={control}
-                            {...field}
-                            {...(field?.type === 'dropdown'
-                              ? { fnCustomLabel }
-                              : {})}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  ) : item?.name === 'DateRange' ? (
-                    <div className="row">
-                      {item?.options?.map((field, index) => (
-                        <div key={index} className="col-md-6">
-                          {/* <CommonInputFields
+              {item?.name === 'DateRange' ? (
+                <div className="row">
+                  {item?.options?.map((field, index) => (
+                    <div key={index} className="col-md-6">
+                      {/* <CommonInputFields
                             label={field?.label}
                             errors={errors}
                             type={field?.type}
@@ -146,34 +128,37 @@ const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
                                 : ''
                             }
                           /> */}
-                          <div className="form-group row mb-3">
-                            <label
-                              className="col-lg-4 col-form-label fs-5"
-                              htmlFor="val-validFrom">
-                              {field?.label}
-                              <span className="text-danger">&nbsp;*</span>
-                            </label>
-                            <div className="col-lg-8">
-                              <AccDatePickerController
-                                control={control}
-                                name={field?.name}
-                                dateOnly
-                                canEdit
-                                // min={
-                                //   field.name === 'toDate'
-                                //     ? new Date(fromDate)
-                                //     : ''
-                                // }
-                              />
-                            </div>
-                          </div>
+                      <div className="row pb-3">
+                        <label
+                          className="col-lg-4 col-form-label fs-5"
+                          htmlFor="val-validFrom">
+                          {field?.label}
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-8">
+                          <AccDatePickerController
+                            control={control}
+                            name={field?.name}
+                            dateOnly
+                            canEdit
+                            // min={
+                            //   field.name === 'toDate'
+                            //     ? new Date(fromDate)
+                            //     : ''
+                            // }
+                          />
                         </div>
-                      ))}
+                      </div>
                     </div>
-                  ) : item?.name === 'Others' ? (
-                    <div className="row">
-                      <div className="d-flex gap-4">
-                        {item?.options?.map((field, index) => (
+                  ))}
+                </div>
+              ) : item?.name === 'Others' ? (
+                <>
+                  <div className="row">
+                    <div className="d-flex gap-4">
+                      {item?.options
+                        ?.filter((field) => field?.type === 'checkbox')
+                        ?.map((field, index) => (
                           <div key={index}>
                             <CommonInputFields
                               errors={errors}
@@ -184,52 +169,77 @@ const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
                             />
                           </div>
                         ))}
-                      </div>
                     </div>
-                  ) : (
-                    <div key={index}>
-                      <CommonInputFields
-                        errors={errors}
-                        control={control}
-                        type={item?.type}
-                        name={item.name}
-                        {...item}
-                      />
-                    </div>
-                  )}
-                </fieldset>
-              </Col>
-            ))}
-          </Row>
+                  </div>
+                  {/* {watch('reportType') === 'details' && ( */}
+                  <div className="row d-flex">
+                    {item?.options
+                      ?.filter((field) => field?.type !== 'checkbox')
+                      ?.map((field, index) => (
+                        <div
+                          key={index}
+                          className="col-lg-6 col-xl-4 col-xxl-4">
+                          <CommonInputFields
+                            errors={errors}
+                            type={field?.type}
+                            name={field?.name}
+                            control={control}
+                            {...(field?.type === 'searchableDropdown' && {
+                              isClearable: true
+                              // onChangeHandler: (data) => {
+                              //   console.log(data);
+                              // }
+                            })}
+                            {...field}
+                          />
+                        </div>
+                      ))}
+                  </div>
+                  {/* )} */}
+                </>
+              ) : (
+                <div key={index}>
+                  <CommonInputFields
+                    errors={errors}
+                    control={control}
+                    type={item?.type}
+                    name={item.name}
+                    noBottomMargin={true}
+                    {...item}
+                  />
+                </div>
+              )}
+            </fieldset>
+          </Col>
+        ))}
+      </Row>
 
-          {errors?.['']?.message && (
-            <p className="text-danger m-0 ps-2 text-center">
-              {errors?.['']?.message}
-            </p>
-          )}
+      {errors?.['']?.message && (
+        <p className="text-danger m-0 ps-2 text-center">
+          {errors?.['']?.message}
+        </p>
+      )}
 
-          <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <button
-              type="reset"
-              className="btn btn-danger mt-2"
-              onClick={() => reset()}
-              disabled={!isDirty}>
-              {CLEAR}
-            </button>
+      <div className="d-flex align-items-center justify-content-center gap-3">
+        <button
+          type="reset"
+          className="btn btn-danger mt-2"
+          onClick={() => reset()}
+          disabled={!isDirty}>
+          {CLEAR}
+        </button>
 
-            <Button
-              type="submit"
-              variant="primary"
-              className="mt-2"
-              disabled={isDisable}
-              // disabled={isDisable || !fromDate || !toDate}
-            >
-              {GEN_REP}
-            </Button>
-          </div>
-        </form>
+        <Button
+          type="submit"
+          variant="primary"
+          className="mt-2"
+          disabled={isDisable}
+          // disabled={isDisable || !fromDate || !toDate}
+        >
+          {GEN_REP}
+        </Button>
       </div>
-    </div>
+    </form>
   );
 };
 

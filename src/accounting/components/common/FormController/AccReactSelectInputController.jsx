@@ -64,13 +64,12 @@ const AccReactSelectInputController = ({
               isLoading={isLoading}
               components={{ MenuList: VirtualizedReactSelectMenu }}
               isDisabled={readOnly}
-              options={options}
+              options={options?.length > 0 ? options : []}
               getOptionLabel={(option) => option?.[labelKey]}
               getOptionValue={(option) => option?.[valueKey]}
               // onInputChange={(option) => onInputChange(option)}
               onInputChange={onInputChange}
               classNamePrefix="select"
-
               placeholder={
                 placeholder
                   ? placeholder
