@@ -6,6 +6,7 @@ import DatePickerController from '../../common/components/FormComponents/DatePic
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { useUserContext } from '../../context/UserProvider';
 import {
   reportDateFormatter,
   timeFormatter
@@ -25,6 +26,7 @@ import ReportFilter from './ReportFilter';
 
 function IssueReissueFlatReport() {
   const { page, size } = useUrlPagination();
+    const { userData: { companyPrefix = '' } = {} } = useUserContext();
 
   const title = 'Issue Reissue Report';
   const [apiUrl, setApiUrl] = useState('');
@@ -343,7 +345,7 @@ function IssueReissueFlatReport() {
                         <th rowSpan={2}>Coupon Discount Amount</th>
                         <th rowSpan={2}>Special Coupon Amount</th>
                         <th rowSpan={2}>Perk Coupon Amount</th>
-                        <th rowSpan={2}>FTP Redeem Amount</th>
+                        <th rowSpan={2}>{companyPrefix}P Redeem Amount</th>
                         <th rowSpan={2}>Service Charge Amount (re-issue)</th>
                         <th rowSpan={2}>Other Charges</th>
                         <th rowSpan={2}>Convenience Fee</th>
@@ -383,7 +385,7 @@ function IssueReissueFlatReport() {
                         <th>Special Coupon Rate</th>
                         <th>Perk Coupon Code</th>
                         <th>Perk Coupon Rate</th>
-                        <th>FT Points</th>
+                        <th>{companyPrefix} Points</th>
                         {/* All Departures Without segment */}
                         <th>Date</th>
                         <th>Time</th>
