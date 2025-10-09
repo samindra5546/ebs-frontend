@@ -181,7 +181,7 @@ const Journals = ({
     getValues,
     clearErrors,
     formState: { errors, isDirty, dirtyFields },
-    trigger,
+    trigger
   } = useForm({
     resolver: yupResolver(
       yup
@@ -403,7 +403,8 @@ const Journals = ({
     fields: transactionRow,
     append,
     remove,
-    replace
+    replace,
+    //resetField
   } = useFieldArray({
     control,
     name: 'transactionDetailsGlobals'
@@ -1795,6 +1796,7 @@ const Journals = ({
       );
       const savedTemplateData = response?.data?.data;
 
+
       const rawDetails = savedTemplateData?.accountingTemplateDetails || [];
       const cache = new Map();
 
@@ -1827,25 +1829,22 @@ const Journals = ({
         };
       });
 
-      // Ensure transactionDetailsGlobals has enough rows
-      const currentLength = getValues('transactionDetailsGlobals')?.length || 0;
-      for (let i = currentLength; i < transformDetails.length; i++) {
-        append({ ...journalDetailSingleRow, serialNo: i + 1 });
-      }
-
-      // Update each row individually to avoid disappearing values
-      transformDetails.forEach((item, index) => {
-        setValue(
-          `transactionDetailsGlobals.${index}`,
-          { ...getValues(`transactionDetailsGlobals.${index}`), ...item },
-          { shouldDirty: true }
-        );
-      });
+      replace(
+        transformDetails.map((item, index) => ({
+          ...journalDetailSingleRow,
+          ...item,
+          serialNo: index + 1
+        }))
+      );
 
       // Set top-level fields
       setValue('templateId', id, { shouldDirty: true });
       setValue('currencyInformationId', 1, { shouldDirty: true });
       setValue('genParticular', savedTemplateData?.genParticular || '', { shouldDirty: true });
+      setValue("profitCenterId", savedTemplateData?.profitCenterId || null, { shouldDirty: true });
+      setValue("financialCenterId", savedTemplateData?.financialCenterId || null, { shouldDirty: true });
+      setValue('businessCenterId', savedTemplateData?.financialCenterId || null,{ shouldDirty: true });
+      setValue('departmentSetupId', savedTemplateData?.departmentSetupId || null, { shouldDirty: true });
 
       // Fetch and populate SCB dropdowns for each row
       await fetchAccountDetails({ moduleWiseTransactionDetails: getValues('transactionDetailsGlobals') });
