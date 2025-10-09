@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Tab, Table, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import B2CUserHistoryFlightBookingListTable from '../../adminPanel/components/AdminPanel/B2CUser/History/Flight/B2CUserHistoryFlightBookingListTable';
+import { useUserContext } from '../../context/UserProvider';
 import image from '../../images/contacts/5.jpg';
 import { dateFormatter, timeFormatter } from '../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../utilities/helperUtils';
@@ -14,6 +15,7 @@ import flightQueryClient from '../helpers/flightQueryClient';
 
 const PointsLedger = () => {
   const { id } = useParams();
+  const { userData: { companyPrefix = '' } = {} } = useUserContext();
 
   const [currentTabId, setCurretTabId] = useState(1);
 
@@ -26,7 +28,7 @@ const PointsLedger = () => {
     2: {
       component: PointsLedgerTable,
       queryClient: flightQueryClient,
-      title: 'FT Club'
+      title: `${companyPrefix} Club`
     }
   };
 

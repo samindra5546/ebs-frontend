@@ -5,6 +5,7 @@ import PermissionWrapper from '../../common/components/AuthorizationComponents/P
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { useUserContext } from '../../context/UserProvider';
 import { dateFormatter, timeFormatter } from '../../utilities/dateFormatter';
 import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
@@ -20,6 +21,7 @@ import ReportFilter from './ReportFilter';
 
 const RefundReport = () => {
   const { page, size } = useUrlPagination();
+  const { userData: { companyName = '' } = {} } = useUserContext();
 
   const [apiUrl, setApiUrl] = useState('');
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
@@ -188,7 +190,7 @@ const RefundReport = () => {
                         <th>Public Net Fare</th>
                         <th>Refunded Price</th>
                         <th>Public Refund Penalty</th>
-                        <th>Firsttrip Service Charge for Refund</th>
+                        <th>{companyName} Service Charge for Refund</th>
                         <th> Other Charges for Refund</th>
                         <th>Total Refund Value</th>
                         <th>Refund Type</th>
