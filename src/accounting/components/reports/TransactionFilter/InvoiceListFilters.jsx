@@ -114,7 +114,7 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
 
   // 👇 extra filters shown on expand
   const extraFields = [
-    { type: 'text', name: 'referenceCode', label: 'Reference Number' },
+    { type: 'text', name: 'referenceCode', label: 'Reference Number',placeholder: 'Enter Reference Number' },
     {
       type: 'searchableDropdown',
       name: 'dataSource',
@@ -131,12 +131,13 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       dataValue: 'id',
       options: userDropDown
     },
-    { type: 'text', name: 'narration', label: 'Narration' },
-    { type: 'text', name: 'bookingCode', label: 'Booking Code' },
+    { type: 'text', name: 'narration', label: 'Narration', placeholder: 'Enter Narration' },
+    { type: 'text', name: 'bookingCode', label: 'Booking Code', placeholder: 'Enter Booking Code' },
     {
       type: 'text',
       name: 'paymentGatewayTrackingId',
-      label: 'Gateway Tracking ID'
+      label: 'Gateway Tracking ID',
+      placeholder: 'Enter Gateway Tracking ID'
     }
   ];
 
