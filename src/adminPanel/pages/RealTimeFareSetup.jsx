@@ -19,6 +19,7 @@ import Loader from '../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
+import { convertToTitleCase } from '../../utilities/helperUtils';
 import {
   validateAmount,
   validateNumber
@@ -135,7 +136,8 @@ const RealTimeFareSetup = () => {
       field: 'airlineName'
     },
     {
-      field: 'flightConnectionTypeName'
+      field: 'flightConnectionTypeName',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'price',
