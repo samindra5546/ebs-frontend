@@ -2,19 +2,16 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
-// import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import chequeMgmtBankBranchAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankBranchAddSchema';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-// import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
-// import Swal from 'sweetalert2';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 import {

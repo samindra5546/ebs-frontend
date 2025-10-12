@@ -106,7 +106,7 @@ const CustomAttachment = ({
             {({ getRootProps, getInputProps, open }) => (
               <div
                 {...getRootProps({
-                  className: 'dropzone col-lg-10',
+                  className: 'dropzone col-10 col-xs-8 col-sm-9',
                   style: {
                     aspectRatio: aspectRatioInfo,
                     width: widthInfo,
@@ -118,29 +118,30 @@ const CustomAttachment = ({
 
                 {/* {!value ? ( */}
                 <div
-                  className="dropzone__selector d-flex flex-column justify-content-center align-items-center"
+                  className="dropzone__selector d-flex flex-column justify-content-center align-items-center p-3"
                   style={{
                     opacity: disableClearAddBtn ? 0.6 : 1
                   }}>
-                  <p className="text-primary">
-                    Drag and drop your {componentTextLabel} here
+                  <p className="text-primary px-3 text-center">
+                    Drag and drop files here
                   </p>
+
                   <p
-                    className="text-primary "
+                    className="text-primary text-center"
                     style={{
                       fontSize: '.75rem',
                       fontStyle: 'italic'
                     }}>
-                    {lengthInfo}
-                    <br />
-                    <span className="px-4">Use Only {componentTextLabel}</span>
+                    <span className="text-center">
+                      {lengthInfo} Use Only {componentTextLabel}
+                    </span>
                   </p>
 
                   <button
                     disabled={disableClearAddBtn}
                     type="button"
                     onClick={open}
-                    className="btn btn-primary mt-2 choose-image-dzone-btn">
+                    className={`btn btn-primary mt-2 ${styles['text-truncate']}`}>
                     Choose [ {componentTextLabel} ]
                   </button>
                 </div>
@@ -215,7 +216,7 @@ const CustomAttachment = ({
           )}
 
           {/* preview */}
-          <div className="mt-3">
+          <div className="d-flex flex-column my-2">
             {!!value &&
               typeof value !== 'string' &&
               value?.map((val, index) => (
@@ -223,10 +224,10 @@ const CustomAttachment = ({
                   className={`position-relative p-1 mt-2`}
                   style={{
                     backgroundColor: 'hsl(0, 0%, 90%)',
-                    borderRadius: '0.525rem'
+                    borderRadius: '0.45rem'
                   }}
                   key={index}>
-                  <p key={index} className="m-0 fs-6 ps-2">
+                  <p key={index} className="m-0 ps-2">
                     {index + 1}. {val?.name} ({sizeOfFile(val?.size)}){' '}
                     {val?.type.startsWith('image/') ? '🖼️' : '📄'}
                   </p>

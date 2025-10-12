@@ -69,6 +69,7 @@ const AccReactSelectInputController = ({
               getOptionValue={(option) => option?.[valueKey]}
               // onInputChange={(option) => onInputChange(option)}
               onInputChange={onInputChange}
+              // className="react-selector-small-font"
               classNamePrefix="select"
               placeholder={
                 placeholder
@@ -157,6 +158,7 @@ export const AccCreatableSelectInputController = ({
               options={options}
               placeholder={'Select or create'}
               classNamePrefix="select"
+              // className="react-selector-small-font"
               value={selectedOption}
               onChange={handleSelectChange}
               onCreateOption={onCreateOption}
