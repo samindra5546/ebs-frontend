@@ -3010,33 +3010,32 @@ const Journals = ({
                       <Row>
                         <Col lg={6}>
                           <Label label={'Attachments'} required={false} />
-                          <div>
-                            <CustomAttachment
-                              control={control}
-                              multiple={true}
-                              lengthInfo={`(Width: 250px X Height: 250px)`}
-                              aspectRatioInfo={'100/100'}
-                              registerName={'files'}
-                            />
 
-                            {/* previews_files */}
+                          <CustomAttachment
+                            control={control}
+                            multiple={true}
+                            lengthInfo={`(Width: 250px X Height: 250px)`}
+                            aspectRatioInfo={'100/100'}
+                            registerName={'files'}
+                          />
+
+                          {/* previews_files */}
+                          <PreviewInvoiceAttachments
+                            deletedIds={deletedIds}
+                            setDeletedIds={storeDeletedIds}
+                            files={invoiceEditData?.voucherAttachments?.filter(
+                              (item) => !!item?.transactionNo
+                            )}
+                          />
+
+                          {reqAttachments?.length > 0 && (
                             <PreviewInvoiceAttachments
                               deletedIds={deletedIds}
                               setDeletedIds={storeDeletedIds}
-                              files={invoiceEditData?.voucherAttachments?.filter(
-                                (item) => !!item?.transactionNo
-                              )}
+                              files={reqAttachments}
+                              hideDeleteBtn
                             />
-
-                            {reqAttachments?.length > 0 && (
-                              <PreviewInvoiceAttachments
-                                deletedIds={deletedIds}
-                                setDeletedIds={storeDeletedIds}
-                                files={reqAttachments}
-                                hideDeleteBtn
-                              />
-                            )}
-                          </div>
+                          )}
                         </Col>
                         <Col lg={6}>
                           <CommonInputFields
