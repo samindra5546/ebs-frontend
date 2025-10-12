@@ -13,7 +13,6 @@ import useGET from '../../hooks/use-get.hook';
 import useClickOutside from '../../hooks/useClickOutside';
 import formatDate from '../../utils/formatDate';
 
-import './__datepicker__adjust.css';
 import AccDatePickerController from './AccDatePickerController';
 import styles from './CommonInputFields.module.css';
 import AccReactSelectInputController, {
@@ -21,6 +20,7 @@ import AccReactSelectInputController, {
 } from './FormController/AccReactSelectInputController';
 import Loading from './Loading';
 import { MultiSelect } from 'react-multi-select-component';
+import './__input_field_adjust.css';
 
 function CommonInputFields({
   label,
@@ -42,6 +42,10 @@ function CommonInputFields({
         name={name}
         control={control}
         placeholder={placeholder}
+        style={{
+          minHeight: '2.7rem'
+          // fontSize: '0.85rem'
+        }}
         {...rest}
       />
     ),
@@ -74,18 +78,18 @@ function CommonInputFields({
         {...rest}
       />
     ),
-     htmlTextarea: (
-        <CustomTextarea
-          name={name}
-          control={control}
-          placeholder={placeholder}
-          rules={{ required: true }}
-          rows={1}
-          className="w-100 px-2 py-1 rounded-1 border"
-          {...rest}
-          // onChangeCustom={(e) => console.log(e.target.value)}
-        />
-     ),
+    htmlTextarea: (
+      <CustomTextarea
+        name={name}
+        control={control}
+        placeholder={placeholder}
+        rules={{ required: true }}
+        rows={1}
+        className="w-100 px-2 py-1 rounded-1 border"
+        {...rest}
+        // onChangeCustom={(e) => console.log(e.target.value)}
+      />
+    ),
     status: (
       <CustomStatusCheckbox
         type={'checkbox'}
@@ -273,8 +277,6 @@ export const CustomTextarea = ({
     </div>
   );
 };
-
-
 
 export const ColorPickerController = ({
   control,
@@ -1190,7 +1192,8 @@ export const CustomFieldLayout = ({
 // Label Component
 export const Label = ({ label, required, className, style }) =>
   label ? (
-    <Form.Label className={`fs-5 d-flex w-100 ${className}`}>
+    <Form.Label className={`fs-5 w-100 ${className}`}>
+      {/* <span style={{ fontSize: '0.85rem' }}> {label} </span> */}
       <span style={style}> {label} </span>
       {required && <span className="text-danger">*</span>}
     </Form.Label>

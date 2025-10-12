@@ -2209,7 +2209,12 @@ const Journals = ({
                 //       </span>
                 //     </AccordionHeader>
                     // <AccordionBody>
-                      <Row>
+                      <div className="grid gap-3"
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))'
+                  }}>
+                      {/* <Row> */}
                         {section?.fields
                           ?.filter((field) => {
                             if(field.name === "periodIdName") return false;
@@ -2243,13 +2248,15 @@ const Journals = ({
                             }
                           })
                           ?.map((field) => (
-                            <Col
+                            <div key={field?.name}>
+                            {/* <Col
                               key={field?.name}
                               xs={12}
                               sm={6}
                               lg={4}
                               xl={3}
-                              xxl={2}>
+                              xxl={2}
+                              > */}
                               <CommonInputFields
                                 errors={errors}
                                 control={control}
@@ -2288,7 +2295,8 @@ const Journals = ({
                                 // })}
                                 required={field?.required}
                                 floatingLabel={field?.floatingLabel}
-                                noBottomMargin={field?.noBottomMargin}
+                                noBottomMargin={true}
+                                // noBottomMargin={field?.noBottomMargin}
                                 {...(field?.type === 'dropdown' && {
                                   dataLabel: field?.dataLabel,
                                   dataValue: field?.dataValue,
@@ -2322,35 +2330,44 @@ const Journals = ({
                                   }
                                 })}
                               />
-                            </Col>
+                            </div>
                           ))}
-                      </Row>
+                      </div>
                 //     </AccordionBody>
                 //   </AccordionItem>
                 // </Accordion>
               )}
 
               {section?.name === 'templateSelection' && (
-                <Accordion className='mb-3 custom-accordion'>
-                  <Accordion.Item eventKey='0'>
+                <Accordion 
+                // className='mb-3 custom-accordion'
+                >
+                  <Accordion.Item eventKey='0' 
+                  style={{
+                    marginBottom: 0, 
+                    paddingBottom: 0
+                  }}
+                  >
                     <Accordion.Header
                         style={{
-                          padding: '0px 10px',       // reduce vertical & horizontal padding
-                          fontSize: '0.7rem',        // smaller font
-                          minHeight: '20px',         // shrink header height
+                          // padding: '0px 10px',       // reduce vertical & horizontal padding
+                          // fontSize: '0.7rem',        // smaller font
+                          // minHeight: '20px',         // shrink header height
                           lineHeight: '0.8'          // tighter text spacing
                         }}
-                    >Template Selection</Accordion.Header>
+                    ><span className='fw-bold'>Template Selection</span></Accordion.Header>
                     <Accordion.Body>
-                      <Row className='gy-2 gx-3'>
+                      <Row 
+                      // className='gy-2 gx-3'
+                      >
                         {section?.fields?.map((field) => (
                           <Col
                             key={field?.name}
-                            xs={12}
-                            sm={12}
-                            lg={12}
-                            xl={12}
-                            xxl={6}>
+                            // xs={12}
+                            // sm={12}
+                            // lg={12}
+                            xl={6}
+                            xxl={4}>
                             <CommonInputFields
                               control={control}
                               type={field?.type}
@@ -2360,7 +2377,7 @@ const Journals = ({
                               disabled={field?.disabled}
                               required={field?.required}
                               floatingLabel={field?.floatingLabel}
-                              noBottomMargin={field?.noBottomMargin}
+                              noBottomMargin={true}
                               errors={errors}
                               {...(field?.type === 'searchableDropdown' && {
                                 labelKey: field?.dataLabel,
@@ -2910,20 +2927,20 @@ const Journals = ({
 
               {section?.name === 'attachmentInfo' && (
                 <Accordion defaultActiveKey={hasInvoiceId && '1'}>
-                  <AccordionItem eventKey="1">
-                    <AccordionHeader>
-                      <span className="fs-5">
+                  <AccordionItem eventKey="1" style={{
+                    marginBottom: 0, 
+                    paddingBottom: 0
+                  }}>
+                    <AccordionHeader style={{lineHeight: '0.8'}}>
+                      <span className="fs-5 fw-bold">
                         Upload Files or Attach Requisition Details
                       </span>
                     </AccordionHeader>
                     <AccordionBody>
                       <Row>
-                        <Col xs={12} sm={12} md={12} lg={6}>
-                          <div className="row">
-                            <div className="col-xs-12 col-sm-4 col-md-3 col-lg-1">
-                              <Label label={'Attachments'} required={false} />
-                            </div>
-                            <div className="col-xs-12 col-sm-8 col-md-9 col-lg-12">
+                        <Col lg={6}>
+                          <Label label={'Attachments'} required={false} />
+                            <div >
                               <CustomAttachment
                                 control={control}
                                 multiple={true}
@@ -2950,9 +2967,8 @@ const Journals = ({
                                 />
                               )}
                             </div>
-                          </div>
                         </Col>
-                        <Col xs={12} sm={12} md={12} lg={6}>
+                        <Col lg={6}>
                           <CommonInputFields
                             control={control}
                             type={'searchableDropdown'}
@@ -2978,7 +2994,6 @@ const Journals = ({
                 <>
                   <div
                     className="d-flex pe-3 align-items-center justify-content-end"
-                    // style={{ border: '1px solid red' }}
                   >
                     <input
                       type="checkbox"
