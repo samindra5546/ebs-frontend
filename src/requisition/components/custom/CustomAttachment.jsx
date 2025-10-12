@@ -106,7 +106,7 @@ const CustomAttachment = ({
             {({ getRootProps, getInputProps, open }) => (
               <div
                 {...getRootProps({
-                  className: 'dropzone col-9',
+                  className: 'dropzone col-10 col-xs-8 col-sm-9',
                   style: {
                     aspectRatio: aspectRatioInfo,
                     width: widthInfo,
