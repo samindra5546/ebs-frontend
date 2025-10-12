@@ -1,5 +1,5 @@
 import Barcode from 'react-barcode';
-import FirstTripLogoRed from '../../../../../images/logo/logo-new.svg';
+import logo from '../../../../../images/logo/logo-new.svg';
 import { invoiceDateFormatter } from '../../../../../utilities/dateFormatter';
 import ContactUser from '../../../BookingAndTicket/Shared/InvoiceTemplates/Common/ContactUser';
 import NoticeForTravellers from '../../../BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForTravellers';
@@ -13,7 +13,7 @@ const CustomInvoice = ({ ticketData = {} }) => {
         <div className="col-6 d-flex flex-column align-items-start">
           <div className="brand-logo-container">
             <img
-              src={FirstTripLogoRed}
+              src={logo}
               alt="brand-logo"
               height={80}
               width={180}

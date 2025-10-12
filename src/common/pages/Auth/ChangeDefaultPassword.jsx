@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import logo from '../../../images/logo/logo-full.svg';
@@ -195,8 +195,11 @@ const ChangeDefaultPassword = () => {
             <div className="col-lg-12 text-center copyright-notice">
               <span>
                 © Copyright by&nbsp;{' '}
-                <strong className="text-primary">Firsttrip 2023</strong>. All
-                rights reserved.
+                <strong className="text-primary">
+                  {' '}
+                  Firsttrip {new Date().getFullYear()} .
+                </strong>{' '}
+                All rights reserved.
               </span>
             </div>
           </div>
