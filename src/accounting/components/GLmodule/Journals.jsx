@@ -42,6 +42,7 @@ import {
   postingKeyTypesMap,
   reconGlTypes
 } from '../../utils/constants';
+import { checkForConfirmation } from '../../utils/other-text';
 
 const Journals = ({
   invoiceDataRefetch = () => {},
@@ -826,7 +827,7 @@ const Journals = ({
     return true;
   };
 
-  const submitJournal = (data) => {
+  const submitJournal = async (data) => {
     function submitHandler(data) {
       if (!checkAccountNames(data)) return;
 
@@ -907,6 +908,7 @@ const Journals = ({
       else return journalSubmitMutation(formattedPayload);
     }
 
+    // ------------------ checker mechanisms --------------------
     const noFilesUploaded = !(files?.length > 0);
     const noVoucherAttachments = !(
       invoiceEditData?.voucherAttachments?.length > 0
@@ -916,19 +918,14 @@ const Journals = ({
       (!hasInvoiceId && noFilesUploaded) ||
       (hasInvoiceId && noVoucherAttachments && noFilesUploaded)
     ) {
-      Swal.fire({
-        title: 'Are you sure?',
-        text: 'You have not uploaded any file yet',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, proceed'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          return submitHandler(data);
-        }
-      });
+      if (
+        await checkForConfirmation({
+          msg: 'You want to proceed without any attachment?',
+          isWarning: true
+        })
+      ) {
+        return submitHandler(data);
+      }
     } else return submitHandler(data);
   };
 
@@ -1950,7 +1947,7 @@ const Journals = ({
                             <td style={{ padding: '2px' }}>
                               <div
                                 style={{
-                                  minWidth: '120px'
+                                  minWidth: '150px'
                                 }}>
                                 <div className="position-relative">
                                   <CommonInputFields
@@ -2163,7 +2160,7 @@ const Journals = ({
                             <td style={{ padding: '2px' }}>
                               <div
                                 style={{
-                                  minWidth: '120px'
+                                  minWidth: '150px'
                                 }}>
                                 <CommonInputFields
                                   // errors={errors}
