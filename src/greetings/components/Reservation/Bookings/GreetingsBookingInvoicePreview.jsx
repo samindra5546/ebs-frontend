@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 import ContactUser from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/ContactUser';
 import NoticeForGroupFareNGreetTravellers from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForGroupFareNGreetTravellers';
 import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
-import logo from '../../../../images/logo/firsttrip-red-logo.svg';
+import logo from '../../../../images/logo/logo.svg';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import OrderDetailsForMeetNGreet from './../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForMeetNGreet';
 
