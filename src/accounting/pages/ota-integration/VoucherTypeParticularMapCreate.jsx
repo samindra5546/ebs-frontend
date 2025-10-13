@@ -232,9 +232,10 @@ const VoucherTypeParticularMapCreate = () => {
 
         const account = item?.isUsingDefault
           ? accountInfo(item?.defaultAccount)
-          : !item?.isUsingDefault && parseInt(item?.reconGlId) > 0
-            ? { accName: item?.reconGlName, accNumber: item?.reconGlAccNo }
-            : {};
+          : // !item?.isUsingDefault && parseInt(item?.reconGlId) > 0
+            //   ? { accName: item?.reconGlName, accNumber: item?.reconGlAccNo }
+            //   :
+            {};
 
         const fallback = (type) => type.toUpperCase();
 
@@ -265,8 +266,17 @@ const VoucherTypeParticularMapCreate = () => {
           supplierCode:
             account.accNumber || fallback('supplier account number'),
 
-          chartofAccountName: account.accName || fallback('gl account name'),
-          chartOfAccountNo: account.accNumber || fallback('gl account number')
+          chartofAccountName:
+            !item?.isUsingDefault && parseInt(item?.reconGlId) > 0
+              ? item?.reconGlName
+              : account.accName || fallback('gl account name'),
+          chartOfAccountNo:
+            !item?.isUsingDefault && parseInt(item?.reconGlId) > 0
+              ? item?.reconGlAccNo
+              : account.accNumber || fallback('gl account number')
+
+          // chartofAccountName:  account.accName || fallback('gl account name'),
+          // chartOfAccountNo: account.accNumber || fallback('gl account number')
         };
       }) || []
     );
