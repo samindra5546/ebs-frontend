@@ -33,8 +33,8 @@ const WeatherSetup = () => {
   // getting all weather setup data
   const {
     refetch,
-    isLoading: titleSummaryAllDataLoading,
-    data: { data: titleSummaryAllData = {} } = {}
+    isLoading: dataLoading,
+    data: { data: data = {} } = {}
   } = useQuery(
     [
       `/api/Weathers/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}`
@@ -67,7 +67,7 @@ const WeatherSetup = () => {
   );
 
   // Add Mutation
-  const { mutate: addTitleSummaryMutation, isLoading: addTitleSummaryLoading } =
+  const { mutate: addMutation, isLoading: addMutationLoading } =
     useAdminPanelCreate({
       endpoint: '/api/Weathers/Add',
       onSuccess: () => {
@@ -77,17 +77,15 @@ const WeatherSetup = () => {
     });
 
   // Update Mutation
-  const {
-    mutate: updateTitleSummaryMutation,
-    isLoading: updateTitleSummaryLoading
-  } = useAdminPanelUpdate({
-    endpoint: '/api/Weathers/Update',
-    onSuccess: () => {
-      setWeatherSetupId(null);
-      refetch();
-      reset();
-    }
-  });
+  const { mutate: updateMutation, isLoading: updateMutationLoading } =
+    useAdminPanelUpdate({
+      endpoint: '/api/Weathers/Update',
+      onSuccess: () => {
+        setWeatherSetupId(null);
+        refetch();
+        reset();
+      }
+    });
 
   const { mutate: deleteMutate, isLoading: deleteLoading } =
     useAdminPanelDelete({
@@ -177,7 +175,10 @@ const WeatherSetup = () => {
     .object()
     .shape({
       slugId: validateNumber().required('Slug is Required'),
-      title: yup.string().required('Title is Required'),
+      title: yup
+        .string()
+        .required('Title is Required')
+        .max(150, 'Title should not more than 150 characters'),
       location: yup.string().nullable(),
       unit: yup.string().nullable(),
       notes: yup.string().nullable(),
@@ -205,9 +206,9 @@ const WeatherSetup = () => {
     };
 
     if (!weatherSetupId) {
-      addTitleSummaryMutation(playLoad);
+      addMutation(playLoad);
     } else {
-      updateTitleSummaryMutation({
+      updateMutation({
         id: weatherSetupId,
         ...playLoad
       });
@@ -239,7 +240,7 @@ const WeatherSetup = () => {
       inputProps: {
         isClearable: true,
         options: slugDropdownList,
-        showLabelForSlug: true,
+        showLabelForSlug: true
       }
     },
     {
@@ -306,9 +307,7 @@ const WeatherSetup = () => {
 
                     <SimpleFormActions
                       saveText={'Save'}
-                      isLoading={
-                        addTitleSummaryLoading || updateTitleSummaryLoading
-                      }
+                      isLoading={addMutationLoading || updateMutationLoading}
                       onFormReset={() => {
                         reset();
                         setWeatherSetupId('');
@@ -332,13 +331,13 @@ const WeatherSetup = () => {
               <div className="card-body">
                 <SimpleTableBuilder
                   columns={columns}
-                  data={titleSummaryAllData?.data}
-                  tableLoading={titleSummaryAllDataLoading}
+                  data={data?.data}
+                  tableLoading={dataLoading}
                 />
 
                 <TablePagination
-                  totalPages={titleSummaryAllData?.totalPages}
-                  totalRecords={titleSummaryAllData?.totalRecords}
+                  totalPages={data?.totalPages}
+                  totalRecords={data?.totalRecords}
                 />
               </div>
             </div>

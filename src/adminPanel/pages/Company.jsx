@@ -220,6 +220,14 @@ const Company = () => {
         height: CompanyImageWidthHeight,
         aspectRatio: CompanyImageWidth / CompanyImageWidthHeight
       }
+    },
+    {
+      name: 'brandColorCode',
+      required: true,
+      inputProps: {
+        type: 'color',
+        defaultValue: '#000000'
+      }
     }
   ];
 
