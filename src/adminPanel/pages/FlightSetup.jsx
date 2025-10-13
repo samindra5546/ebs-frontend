@@ -102,27 +102,7 @@ const FlightSetup = () => {
         .nullable()
         .transform((val) => (val === '' ? [] : val)),
       departureTime: yup.string().trim().required('Departure Time is required'),
-      arrivalTime: yup.string().trim().required('Arrival Time is required'),
-      departureAirportId: yup
-        .string()
-        .required('Departure airport is required')
-        .test(
-          'notSame',
-          'Departure and Arrival can not be same',
-          (value, context) => {
-            return context?.parent?.arrivalAirportId !== value;
-          }
-        ),
-      arrivalAirportId: yup
-        .string()
-        .required('Arrival airport is required')
-        .test(
-          'notSame',
-          'Departure and Arrival can not be same',
-          (value, context) => {
-            return context?.parent?.departureAirportId !== value;
-          }
-        ),
+      arrivalTime: yup.string().trim().required('Arrival Time is required')
     })
     .required();
 
@@ -177,21 +157,6 @@ const FlightSetup = () => {
   const { data: { data: slugs = [] } = {} } = useQuery([
     '/api/Slugs/GetDropdownForSlugs'
   ]);
-
-  const selectedSlugId = watch('slugId');
-    const selectedFlightTypeId = slugs.find(slug => slug.id === selectedSlugId)?.flightTypeId;
-
-    const handleAirportFlightTypeParams = () =>
-    selectedFlightTypeId ? `flightType=${selectedFlightTypeId}` : '';
-
-  const { data: { data: airports = [] } = {} } = useQuery(
-    [
-      `/api/CommonDropdown/DropdownForAirportWithCities?${handleAirportFlightTypeParams()}`
-    ],
-    {
-      enabled: !!selectedFlightTypeId
-    }
-  );
 
   const { data: { data: airlines = [] } = {} } = useQuery([
     '/api/Airline/DropdownForAirlines'
@@ -301,26 +266,6 @@ const FlightSetup = () => {
     {
       name: 'duration',
       inputProps: { readOnly: true }
-    },
-    {
-      name: 'departureAirportId',
-      label: 'Departure Airport',
-      controller: ReactSelectInputController,
-      required: true,
-      inputProps: {
-        isClearable: true,
-        options: airports
-      }
-    },
-    {
-      name: 'arrivalAirportId',
-      label: 'Arrival Airport',
-      controller: ReactSelectInputController,
-      required: true,
-      inputProps: {
-        isClearable: true,
-        options: airports
-      }
     },
     {
       name: 'departureTime',
