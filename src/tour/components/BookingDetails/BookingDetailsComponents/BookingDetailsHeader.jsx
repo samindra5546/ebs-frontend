@@ -1,5 +1,5 @@
 import React from 'react';
-import FirstTripLogoRed from '../../../../images/logo/logo-new.svg';
+import FirstTripLogoRed from '../../../../images/logo/logo.svg';
 
 const BookingDetailsHeader = ({ data = {} }) => {
   return (
