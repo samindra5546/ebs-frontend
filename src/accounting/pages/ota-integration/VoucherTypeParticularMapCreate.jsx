@@ -232,7 +232,9 @@ const VoucherTypeParticularMapCreate = () => {
 
         const account = item?.isUsingDefault
           ? accountInfo(item?.defaultAccount)
-          : {};
+          : !item?.isUsingDefault && parseInt(item?.reconGlId) > 0
+            ? { accName: item?.reconGlName, accNumber: item?.reconGlAccNo }
+            : {};
 
         const fallback = (type) => type.toUpperCase();
 
@@ -548,41 +550,41 @@ const VoucherTypeParticularMapCreate = () => {
         }
       );
       // ============== Particular Lists ==============
-      console.log("data-->", data);
-      let SPGLlist  = null;
-     // if (data?.isSPGL) {
+
+      let SPGLlist = null;
+      // if (data?.isSPGL) {
       try {
         const reconDropDownResp = await accountingAxiosInstance.get(
           `${API.SP_CODE_DD}?reconGLFor=${selectedPostingKey?.type}`
         );
-        SPGLlist= reconDropDownResp?.data ?? '';
+        SPGLlist = reconDropDownResp?.data ?? '';
         // normal success flow
-        } catch (error) {
+      } catch (error) {
         // 👇 this block runs for 404, 500, etc.
-         if (error.response) {
-           SPGLlist = error.response.data ?? ''; // ✅ still accessible here
+        if (error.response) {
+          SPGLlist = error.response.data ?? ''; // ✅ still accessible here
           // You can still use SPGLlist for fallback behavior
         } else {
           console.error('Network or config error', error);
         }
       }
 
-        const SPGLoptions =
-          SPGLlist?.data?.map((item) => ({
-            id: item.id,
-            name: `${item.code} - (${item?.name})`
-          })) ?? [];
+      const SPGLoptions =
+        SPGLlist?.data?.map((item) => ({
+          id: item.id,
+          name: `${item.code} - (${item?.name})`
+        })) ?? [];
 
-        setValue(
-          `voucherParticularListDtos[${index}].reconGlOptions`,
-          SPGLoptions || [],
-          { shouldDirty: true }
-        );
+      setValue(
+        `voucherParticularListDtos[${index}].reconGlOptions`,
+        SPGLoptions || [],
+        { shouldDirty: true }
+      );
       //} else {
       //  setValue(`voucherParticularListDtos[${index}].reconGlOptions`, [], {
       //    shouldDirty: true
       //  });
-     // }
+      // }
     }
   };
 
