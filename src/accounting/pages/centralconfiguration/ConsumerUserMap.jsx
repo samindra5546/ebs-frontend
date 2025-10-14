@@ -59,11 +59,13 @@ const UserApiConsumerModal = forwardRef(
       resolver: yupResolver(UserConsumerUpdateMapSchema),
       defaultValues: {
         userId: null,
-        apiConsumerId: null
+        apiConsumerId: null,
+        consumerType: null
       },
       values: {
         userId: editableItem?.userId ?? null,
-        apiConsumerId: editableItem?.apiConsumerId ?? null
+        apiConsumerId: editableItem?.apiConsumerId ?? null,
+        consumerType: editableItem?.consumerType ?? null
       }
     });
 
@@ -167,6 +169,7 @@ const ConsumerUserMap = () => {
     setEditableItem({
       userId: data?.userId,
       apiConsumerId: data?.apiConsumerId,
+      consumerType: data?.consumerType,
       id: data?.id
     });
 
@@ -226,7 +229,7 @@ const ConsumerUserMap = () => {
     value: user?.id
   }));
   // ?.filter((item) => item?.value !== userData?.id);
-
+  const {data: {data: consumerTypes=[]}={}} = useGET(`${API.API_CONSUMER_TYPE_DD}`);
   //Create Map
   const addEndPint = API.ADD_CONSUMER_USER;
   const { mutate: CreateMap, isLoading: mapCreationInProgress } = usePost(
@@ -244,7 +247,8 @@ const ConsumerUserMap = () => {
   const onSubmit = (data) => {
     let formData = {
       userId: parseInt(data?.userId),
-      apiConsumerId: parseInt(data?.apiConsumerId)
+      apiConsumerId: parseInt(data?.apiConsumerId),
+      consumerType: parseInt(data.consumerType)
     };
 
     if (isUpdating) {
@@ -258,7 +262,8 @@ const ConsumerUserMap = () => {
   const headings = [
     { label: 'User Name', className: '', key: 'userName' },
     { label: 'Email', className: '', key: 'email' },
-    { label: 'API Consumer Name', className: '', key: 'apiConsumerName' }
+    { label: 'API Consumer Name', className: '', key: 'apiConsumerName' },
+    { label: "Consumer Type", className: "", key: "consumerTypeName"},
   ];
 
   const actionIcons = [
@@ -302,7 +307,19 @@ const ConsumerUserMap = () => {
       isRequired: true,
       isClearable: true,
       isSearchable: true
-    }
+    },
+    {
+      label: 'API Consumer Type',
+      placeholder: 'Choose a consumer type',
+      dataLabel: 'name',
+      dataValue: 'id',
+      name: 'consumerType',
+      type: 'searchableDropdown',
+      options: consumerTypes,
+      isRequired: true,
+      isClearable: true,
+      isSearchable: false
+    },
   ];
 
   return (
