@@ -18,7 +18,7 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
-import { validateNumber } from '../../utilities/validationUtils';
+import { validateAmount } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -39,7 +39,9 @@ const MonthlyPrice = () => {
         .typeError('Please select a Slug')
         .required('Please select a Slug'),
       month: yup.string().trim().required('Month is required'),
-      price: validateNumber().required('Price is required')
+      price: validateAmount({ allowDecimal: false }).required(
+        'Price is required'
+      )
     })
     .required();
 
@@ -174,7 +176,10 @@ const MonthlyPrice = () => {
     {
       name: 'price',
       label: 'Price from (BDT)',
-      required: true
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       name: 'isActive',
