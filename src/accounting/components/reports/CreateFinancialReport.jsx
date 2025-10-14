@@ -205,6 +205,18 @@ const CreateFinancialReport = ({
         setValueIS('isIgnoreZero', filtering?.isIgnoreZero || '', {
           shouldDirty: true
         });
+        setValueIS('profitCenterId', filtering?.profitCenterId || false, {
+          shouldDirty: true
+        });
+        setValueIS('financialCenterId', filtering?.financialCenterId || false, {
+          shouldDirty: true
+        });
+        setValueIS('businessCenterId', filtering?.businessCenterId || false, {
+          shouldDirty: true
+        });
+        setValueIS('departmentSetupId', filtering?.departmentSetupId || false, {
+          shouldDirty: true
+        });
 
         break;
       case 'BS':
