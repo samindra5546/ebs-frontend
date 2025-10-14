@@ -1,6 +1,7 @@
 import { lazy } from '@loadable/component';
 import City from './pages/City.jsx';
 import PowerBI from './pages/PowerBI.jsx';
+import Overview from './pages/Overview2.jsx';
 
 /**
 Always convert imports to lazy imports
@@ -57,7 +58,7 @@ const PaymentSummaryReport = lazy(
 const ManualRefund = lazy(() => import('./pages/ManualRefund.jsx'));
 const RefundDetails = lazy(() => import('./pages/RefundDetails.jsx'));
 const ToBeRefund = lazy(() => import('./pages/ToBeRefund.jsx'));
-const Overview = lazy(() => import('./pages/Overview2.jsx'));
+// const Overview = lazy(() => import('./pages/Overview2.jsx'));
 const PromotionalBanner = lazy(() => import('./pages/PromotionalBanner.jsx'));
 const Banner = lazy(() => import('./pages/Banner.jsx'));
 const BankInfo = lazy(() => import('./pages/BankInfo.jsx'));
@@ -195,10 +196,6 @@ const AdminPanelRoutes = [
   {
     path: 'title-summary',
     element: <TitleSummary />
-  },
-  {
-    path: 'flight-setup',
-    element: <FlightSetup />
   },
   {
     path: 'payment-received',
