@@ -10,6 +10,7 @@ import BookingWiseRatio from '../components/Overview/BookingWiseRatio';
 import GMVWiseRatio from '../components/Overview/GMVWiseRatio';
 import RouteWiseSummary from '../components/Overview/RouteWiseSummary';
 import TransactionWiseSummary from '../components/Overview/TransactionWiseSummary';
+import TotalNetRevenue from '../components/Overview/TotalNetRevenue';
 
 const Overview = () => {
   const [data, setData] = useState({});
@@ -106,6 +107,14 @@ const Overview = () => {
           <div className="col-md-4 list-item">
             <div className="list-content">
               <BookingWiseRatio
+                data={data?.bookingWiseRatios}
+                isLoading={isLoading}
+              />
+            </div>
+          </div>
+          <div className="col-md-4 list-item">
+            <div className="list-content">
+              <TotalNetRevenue
                 data={data?.bookingWiseRatios}
                 isLoading={isLoading}
               />
