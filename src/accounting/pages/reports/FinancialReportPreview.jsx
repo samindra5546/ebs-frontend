@@ -41,7 +41,7 @@ const FinancialReportPreview = ({ params = {} }) => {
   const goBackRoute = locationState.current?.goBackRoute ?? [];
   const comeBackIdentity = allFilters?.financialReportPageFilter?.rowIdentity;
 
-  console.log(locationState);
+  // console.log(locationState);
 
   const queryParams = params;
 
@@ -587,7 +587,11 @@ const FinancialReportPreview = ({ params = {} }) => {
                 accountName: item?.accountName,
                 chartOfAccountId: item?.accountId,
                 fromDate: formatDate(item?.previousStartDate),
-                toDate: formatDate(item?.transactionDate)
+                toDate: formatDate(item?.transactionDate),
+                profitCenterId: queryParams?.profitCenterId,
+                financialCenterId: queryParams?.financialCenterId,
+                businessCenterId: queryParams?.businessCenterId,
+                departmentSetupId: queryParams?.departmentSetupId
               },
               financialReportPageFilter: {
                 ...queryParams,
