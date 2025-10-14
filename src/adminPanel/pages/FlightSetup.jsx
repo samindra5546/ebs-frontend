@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -26,14 +26,14 @@ import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const formatDays = (activeDays = []) => {
-  if (!activeDays) return 'S · M · T · W · T · F · S';
+  if (!activeDays) return '';
   const daysArray = Array.isArray(activeDays)
     ? activeDays
     : typeof activeDays === 'string'
       ? activeDays.split(',').map((d) => d.trim())
       : [];
 
-  if (daysArray.length === 0) return 'S · M · T · W · T · F · S';
+  if (daysArray.length === 0) return '';
 
   const allDays = [
     'Sunday',
@@ -50,33 +50,6 @@ const formatDays = (activeDays = []) => {
   return allDays
     .map((day, i) => (activeSet.has(day) ? shortDays[i] : '-'))
     .join(' · ');
-};
-
-const getTimeDifference = (start, end) => {
-  if (!start || !end) return '';
-  const [startH, startM] = start.split(':').map(Number);
-  const [endH, endM] = end.split(':').map(Number);
-
-  const startDate = new Date();
-  startDate.setHours(startH, startM, 0, 0);
-
-  const endDate = new Date();
-  endDate.setHours(endH, endM, 0, 0);
-
-  let diffMs = endDate - startDate;
-
-  // if end time is smaller than start, assume next day
-  if (diffMs < 0) {
-    diffMs += 24 * 60 * 60 * 1000;
-  }
-
-  const diffMinutes = Math.floor(diffMs / (1000 * 60));
-  const hours = Math.floor(diffMinutes / 60)
-    .toString()
-    .padStart(2, '0');
-  const minutes = (diffMinutes % 60).toString().padStart(2, '0');
-
-  return `${hours}:${minutes}`;
 };
 
 const FlightSetup = () => {
@@ -101,12 +74,13 @@ const FlightSetup = () => {
         .array()
         .nullable()
         .transform((val) => (val === '' ? [] : val)),
+      duration: yup.string().trim().required('Duration is required'),
       departureTime: yup.string().trim().required('Departure Time is required'),
       arrivalTime: yup.string().trim().required('Arrival Time is required')
     })
     .required();
 
-  const { control, handleSubmit, setValue, setFocus, reset, watch } = useForm({
+  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
     mode: 'onChange',
     resolver: yupResolver(schema),
     defaultValues: {
@@ -115,15 +89,6 @@ const FlightSetup = () => {
       departureAirportId: null
     }
   });
-
-  const duration = getTimeDifference(
-    watch('departureTime'),
-    watch('arrivalTime')
-  );
-
-  useEffect(() => {
-    if (duration) setValue('duration', duration);
-  }, [duration, setValue]);
 
   const {
     data: { data: allFlights = {} } = {},
@@ -265,7 +230,9 @@ const FlightSetup = () => {
     },
     {
       name: 'duration',
-      inputProps: { readOnly: true }
+      controller: TimePickerController,
+      required: true,
+      inputProps: { isSecond: false }
     },
     {
       name: 'departureTime',
