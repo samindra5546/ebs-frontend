@@ -206,6 +206,7 @@ const SupplierWiseBalance = () => {
         accessorKey: getKeyForIndicator(item),
         value: item?.balance,
         glID: item?.reconGlId,
+        minSize: parseInt(getLabelByCode(item?.reconGlNo)?.length * 6) || 50,
         meta: {
           align: 'right'
         },
