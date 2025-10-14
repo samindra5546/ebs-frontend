@@ -23,8 +23,8 @@ const TotalNetRevenue = ({ data, isLoading }) => {
         .filter(
           (key) =>
             key !== 'total' &&
-            key !== 'domesticToalTickets' &&
-            key !== 'internationTotalTickets'
+            key !== 'domesticNetAmount' &&
+            key !== 'internationalNetAmount'
         )
         .map((key) => {
           return {
@@ -46,14 +46,14 @@ const TotalNetRevenue = ({ data, isLoading }) => {
           <div>
             <span className="d-flex align-items-center">
               <GoDotFill className="fs-3" style={{ color: '#71bfc2' }} />
-              Domestic: {formatNum(data?.domesticToalTickets)?.split('.')[0]}(
+              Domestic: {formatNum(data?.domesticNetAmount)?.split('.')[0]}(
               {data?.domestic}
               %)
             </span>
             <span className="d-flex align-items-center">
               <GoDotFill className="fs-3" style={{ color: '#d182db' }} />
               International:{' '}
-              {formatNum(data?.internationTotalTickets)?.split('.')[0]}(
+              {formatNum(data?.internationalNetAmount)?.split('.')[0]}(
               {data?.international}%)
             </span>
           </div>
@@ -79,8 +79,8 @@ const TotalNetRevenue = ({ data, isLoading }) => {
               <Tooltip
                 content={
                   <CustomTooltip
-                    domestic={data?.domesticToalTickets}
-                    international={data?.internationTotalTickets}
+                    domestic={data?.domesticNetAmount}
+                    international={data?.internationalNetAmount}
                   />
                 }
               />

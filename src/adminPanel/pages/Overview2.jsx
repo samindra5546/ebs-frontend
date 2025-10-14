@@ -115,7 +115,7 @@ const Overview = () => {
           <div className="col-md-4 list-item">
             <div className="list-content">
               <TotalNetRevenue
-                data={data?.bookingWiseRatios}
+                data={data?.netRevenueRatios}
                 isLoading={isLoading}
               />
             </div>
