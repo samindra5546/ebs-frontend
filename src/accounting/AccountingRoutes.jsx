@@ -309,6 +309,10 @@ const BankLedgerReport = lazy(
 const AccountWiseSummaryReport = lazy(
   () => import('./pages/reports/SummaryReport/AccountWiseSummaryReport')
 );
+
+const CenterConfigurationSetup = lazy(
+  ()=>import('./pages/centralconfiguration/centerSetup/centerConfigurationSetup')
+)
 //#endregion
 
 const AccountingRoutes = [
@@ -785,6 +789,10 @@ const AccountingRoutes = [
   {
     path: 'payment-gateway',
     element: <PaymentGateway />
+  },
+  {
+    path: 'center-configuration-setup',
+    element: <CenterConfigurationSetup />
   }
   //#endregion
 ];

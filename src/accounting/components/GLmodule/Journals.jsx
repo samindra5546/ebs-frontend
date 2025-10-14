@@ -154,32 +154,40 @@ const Journals = ({
   });
 
   const initialValues = {
-    currencyInformationId: 1,
+    currencyInformationId: 1, // keep numeric ID default if always needed
     transactionDetailsGlobals: [
       { ...journalDetailSingleRow, serialNo: 1 },
       { ...journalDetailSingleRow, serialNo: 2 }
     ],
-    checkDetailsForm: '',
-    amountInWords: '',
-    documentNumber: '',
-    remainingCrAmount: '',
-    remainingDrAmount: '',
+
+    checkDetailsForm: null,
+    amountInWords: null,
+    documentNumber: null,
+    remainingCrAmount: null,
+    remainingDrAmount: null,
     files: [],
-    genParticular: '',
-    // periodId: periodData?.data?.id || '',
-    // periodIdName: periodData?.data?.name || '',
-    totalCrAmount: 0,
-    totalDrAmount: 0,
-    requisitionId: '',
-    templateId: '',
-    voucherCategoryId: '',
+
+    genParticular: null,
+    paymentMode: null,       // 🆕 added
+    referenceCode: null,
+    // periodId: periodData?.data?.id || null,
+    // periodIdName: periodData?.data?.name || null,
+
+    totalCrAmount: 0, // keep numeric (represents computed totals)
+    totalDrAmount: 0, // same here
+
+    requisitionId: null,
+    templateId: null,
+    voucherCategoryId: null,
+
     businessCenterId: null,
     departmentSetupId: null,
     financialCenterId: null,
     profitCenterId: null,
-    transDate: formatDate(new Date())
-    // !!transDate?.data?.lastOpenDate && new Date(transDate?.data?.lastOpenDate)
+
+    transDate: formatDate(new Date()) // default today still fine
   };
+
 
   const {
     handleSubmit,
@@ -197,101 +205,135 @@ const Journals = ({
         .object({
           transDate: yup
             .date()
-            // .nullable()
             .transform((value) => (isNaN(value) ? undefined : value))
             .required('Document Date is required'),
+
           voucherCategoryId: yup.string().required('Document type is required'),
+
           profitCenterId: yup.string().nullable(),
           financialCenterId: yup.string().nullable(),
           businessCenterId: yup.string().nullable(),
           departmentSetupId: yup.string().nullable(),
+
           genParticular: yup.string().required('Narration is required'),
           periodIdName: yup.string().required('Period is required.'),
-          bankId: yup.string().when('checkDetailsForm', {
-            is: (val) => !!val,
-            then: (schema) => schema.required('Required Field'),
-            otherwise: (schema) => schema.notRequired()
-          }),
-          bankBranchId: yup.string().when('checkDetailsForm', {
-            is: (val) => !!val,
-            then: (schema) => schema.required('Required Field'),
-            otherwise: (schema) => schema.notRequired()
-          }),
-          bankAccountNo: yup.string().when('checkDetailsForm', {
-            is: (val) => !!val,
-            then: (schema) => schema.required('Required Field'),
-            otherwise: (schema) => schema.notRequired()
-          }),
-          party: yup.string().when('checkDetailsForm', {
-            is: (val) => !!val,
-            then: (schema) => schema.required('Required Field'),
-            otherwise: (schema) => schema.notRequired()
-          }),
-          chequeNo: yup.string().when('checkDetailsForm', {
-            is: (val) => !!val,
-            then: (schema) => schema.required('Required Field'),
-            otherwise: (schema) => schema.notRequired()
-          }),
-          chequeType: yup.string().when('checkDetailsForm', {
-            is: (val) => !!val,
-            then: (schema) => schema.required('Required Field'),
-            otherwise: (schema) => schema.notRequired()
-          }),
-          passDate: yup.string().when('checkDetailsForm', {
-            is: (val) => !!val,
-            then: (schema) => schema.required('Required Field'),
-            otherwise: (schema) => schema.notRequired()
-          }),
-          expireDate: yup.string().when('checkDetailsForm', {
-            is: (val) => !!val,
-            then: (schema) => schema.required('Required Field'),
-            otherwise: (schema) => schema.notRequired()
-          }),
 
-          transactionDetailsGlobals: yup.array().of(
-            yup
-              .object()
-              .shape({
-                accountNo: yup.string().required('Required Field'),
-                chartofAccountId: yup.string().when('type', {
-                  is: (val) => parseInt(val) !== postingKeyCategoryTypes?.GL,
-                  then: (schema) => schema.required('Required Field'),
-                  otherwise: (schema) => schema.notRequired()
-                }),
-                scbId: yup.string().when('isReconGL', {
-                  is: (isReconGL) => Boolean(isReconGL),
-                  then: (schema) => schema.required('Required field'),
-                  otherwise: (schema) => schema.notRequired()
-                }),
+          bankId: yup
+            .string()
+            .nullable()
+            .when('checkDetailsForm', {
+              is: (val) => !!val,
+              then: (schema) => schema.required('Required Field'),
+              otherwise: (schema) => schema.notRequired().nullable()
+            }),
+          bankBranchId: yup
+            .string()
+            .nullable()
+            .when('checkDetailsForm', {
+              is: (val) => !!val,
+              then: (schema) => schema.required('Required Field'),
+              otherwise: (schema) => schema.notRequired().nullable()
+            }),
+          bankAccountNo: yup
+            .string()
+            .nullable()
+            .when('checkDetailsForm', {
+              is: (val) => !!val,
+              then: (schema) => schema.required('Required Field'),
+              otherwise: (schema) => schema.notRequired().nullable()
+            }),
+          party: yup
+            .string()
+            .nullable()
+            .when('checkDetailsForm', {
+              is: (val) => !!val,
+              then: (schema) => schema.required('Required Field'),
+              otherwise: (schema) => schema.notRequired().nullable()
+            }),
+          chequeNo: yup
+            .string()
+            .nullable()
+            .when('checkDetailsForm', {
+              is: (val) => !!val,
+              then: (schema) => schema.required('Required Field'),
+              otherwise: (schema) => schema.notRequired().nullable()
+            }),
+          chequeType: yup
+            .string()
+            .nullable()
+            .when('checkDetailsForm', {
+              is: (val) => !!val,
+              then: (schema) => schema.required('Required Field'),
+              otherwise: (schema) => schema.notRequired().nullable()
+            }),
+          passDate: yup
+            .string()
+            .nullable()
+            .when('checkDetailsForm', {
+              is: (val) => !!val,
+              then: (schema) => schema.required('Required Field'),
+              otherwise: (schema) => schema.notRequired().nullable()
+            }),
+          expireDate: yup
+            .string()
+            .nullable()
+            .when('checkDetailsForm', {
+              is: (val) => !!val,
+              then: (schema) => schema.required('Required Field'),
+              otherwise: (schema) => schema.notRequired().nullable()
+            }),
+          paymentMode: yup.string().nullable(),
+          referenceCode: yup.string().nullable(),
 
-                // Keep fields nullable for test
-                drAmount: yup.string().nullable(),
-                crAmount: yup.string().nullable()
-              })
-              .test('dr-or-cr', function (row) {
-                const drFilled = !!(row.drAmount && row.drAmount.trim() !== '');
-                const crFilled = !!(row.crAmount && row.crAmount.trim() !== '');
-
-                // Trigger errors only if both are empty
-                if (!drFilled && !crFilled) {
-                  return new yup.ValidationError(
-                    [
-                      this.createError({
-                        path: `${this.path}.drAmount`,
-                        message: 'One of Dr or Cr amount is required' // visible
-                      }),
-                      this.createError({
-                        path: `${this.path}.crAmount`,
-                        message: '\u200B' // invisible but triggers invalid state
-                      })
-                    ],
-                    null,
-                    this.path
-                  );
-                }
-                return true; // valid if either is filled
-              })
-          )
+          transactionDetailsGlobals: yup
+            .array()
+            .of(
+              yup
+                .object()
+                .shape({
+                  accountNo: yup.string().required('Required Field'),
+                  chartofAccountId: yup
+                    .string()
+                    .nullable()
+                    .when('type', {
+                      is: (val) => parseInt(val) !== postingKeyCategoryTypes?.GL,
+                      then: (schema) => schema.required('Required Field'),
+                      otherwise: (schema) => schema.notRequired().nullable()
+                    }),
+                  scbId: yup
+                    .string()
+                    .nullable()
+                    .when('isReconGL', {
+                      is: (isReconGL) => Boolean(isReconGL),
+                      then: (schema) => schema.required('Required field'),
+                      otherwise: (schema) => schema.notRequired().nullable()
+                    }),
+                  drAmount: yup.string().nullable(),
+                  crAmount: yup.string().nullable()
+                })
+                .test('dr-or-cr', function (row) {
+                  const drFilled = !!(row.drAmount && row.drAmount.trim() !== '');
+                  const crFilled = !!(row.crAmount && row.crAmount.trim() !== '');
+  
+                  if (!drFilled && !crFilled) {
+                    return new yup.ValidationError(
+                      [
+                        this.createError({
+                          path: `${this.path}.drAmount`,
+                          message: 'One of Dr or Cr amount is required'
+                        }),
+                        this.createError({
+                          path: `${this.path}.crAmount`,
+                          message: '\u200B'
+                        })
+                      ],
+                      null,
+                      this.path
+                    );
+                  }
+                  return true;
+                })
+            )
         })
         .required()
     ),
@@ -316,45 +358,47 @@ const Journals = ({
                 item?.customerName ||
                 item?.supplierName ||
                 item?.bankAccountName,
-
-              type: item?.postingKeyType || '',
-              reconGlId: item?.reconGlId || '',
-              scbId: item?.customerId || item.supplierId || item.bankAccountId,
+              type: item?.postingKeyType || null,
+              reconGlId: item?.reconGlId || null,
+              scbId: item?.customerId || item?.supplierId || item?.bankAccountId || null,
               isReconGl: !!(item?.reconGlId && item?.reconGlName),
-              // isSPGL: false,
-
               isDebit: postingKeyList?.data?.find(
                 (p) => p?.id === parseInt(item?.postingKeyId)
               )?.isDebit,
               chartofAccountId:
-                item?.customerId || item?.supplierId || item?.bankAccountId,
+                item?.customerId ||
+                item?.supplierId ||
+                item?.bankAccountId ||
+                null,
               drAmount:
                 parseFloat(item?.drCrAmount) > 0
                   ? parseFloat(item?.drCrAmount)
-                  : 0,
+                  : null,
               crAmount:
                 parseFloat(item?.drCrAmount) < 0
                   ? parseFloat(Math.abs(item?.drCrAmount))
-                  : 0,
-              accParticular: item?.accountParticular
+                  : null,
+              accParticular: item?.accountParticular || null
             })),
-          // valueDate: invoiceEditData?.clearingDate,
           requisitionId: invoiceEditData?.requisitionNo || null,
-          businessCenterId: invoiceEditData?.businessCenterId || 0,
-          departmentSetupId: invoiceEditData?.departmentSetupId || 0,
-          financialCenterId: invoiceEditData?.financialCenterId || 0,
-          profitCenterId: invoiceEditData?.profitCenterId || 0,
-          bankId: invoiceEditData?.bankCheque?.bankId || '',
-          bankBranchId: invoiceEditData?.bankCheque?.bankBranchId || '',
-          bankAccountNo: invoiceEditData?.bankCheque?.bankAccountNo || '',
-          party: invoiceEditData?.bankCheque?.party || '',
-          chequeNo: invoiceEditData?.bankCheque?.chequeNo || '',
-          chequeType: invoiceEditData?.bankCheque?.chequeType || '',
-          passDate: invoiceEditData?.bankCheque?.passDate,
-          expireDate: invoiceEditData?.bankCheque?.expireDate
+          businessCenterId: invoiceEditData?.businessCenterId || null,
+          departmentSetupId: invoiceEditData?.departmentSetupId || null,
+          financialCenterId: invoiceEditData?.financialCenterId || null,
+          profitCenterId: invoiceEditData?.profitCenterId || null,
+          bankId: invoiceEditData?.bankCheque?.bankId || null,
+          bankBranchId: invoiceEditData?.bankCheque?.bankBranchId || null,
+          bankAccountNo: invoiceEditData?.bankCheque?.bankAccountNo || null,
+          paymentMode: invoiceEditData?.paymentMode || null,
+          referenceCode: invoiceEditData?.referenceCode || null,
+          party: invoiceEditData?.bankCheque?.party || null,
+          chequeNo: invoiceEditData?.bankCheque?.chequeNo || null,
+          chequeType: invoiceEditData?.bankCheque?.chequeType || null,
+          passDate: invoiceEditData?.bankCheque?.passDate || null,
+          expireDate: invoiceEditData?.bankCheque?.expireDate || null
         }
       : initialValues
   });
+  
 
   const { data: periodData } = useGET(
     `${API.GetPeriodID}?transactionDate=${formatDate(watch('transDate'))}`,
@@ -856,8 +900,8 @@ const Journals = ({
         currencyInformationId: 1,
         periodId: parseInt(data?.periodId),
         requisitionNo: data?.requisitionId ? data?.requisitionId : null,
-        paymentMode: data?.paymentMode,
-        referenceCode: data?.referenceCode,
+        paymentMode: data?.paymentMode ||  null,
+        referenceCode: data?.referenceCode || null,
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => {
             // console.log("details,", details);
@@ -879,7 +923,7 @@ const Journals = ({
                 parseInt(details?.reconGlId) >= 1
                   ? parseInt(details?.reconGlId)
                   : null,
-              cpc: details?.cpc,
+              // cpc: details?.cpc,
               drCrAmount: checkCrDrAmount({
                 drAmount: details?.drAmount,
                 crAmount: details?.crAmount

@@ -108,7 +108,8 @@ const GeneralLedgerReportFilter = ({
         }))
       : [];
 
-    const baseModel = useMemo(() => ({
+  const baseModel = useMemo(
+    () => ({
       pageNumber: 1,
       pageSize: 20,
       documentTypeIds:
@@ -116,7 +117,7 @@ const GeneralLedgerReportFilter = ({
           ? documentTypesList?.filter((item) =>
               initialFiltering?.documentTypeIds?.includes(item?.value)
             )
-          : documentTypesList, // ✅ Select all by default
+          : documentTypesList,
       reconGlIds:
         initialFiltering?.reconGlIds?.length > 0
           ? transactionTypeList?.filter((item) =>
@@ -125,8 +126,14 @@ const GeneralLedgerReportFilter = ({
           : [],
       fromDate: initialFiltering?.fromDate ?? '',
       toDate: initialFiltering?.toDate ?? '',
-      incomingType
-    }), [documentTypesList, transactionTypeList, initialFiltering, incomingType])
+      incomingType,
+      profitCenterId: initialFiltering?.profitCenterId ?? null,
+      financialCenterId: initialFiltering?.financialCenterId ?? null,
+      businessCenterId: initialFiltering?.businessCenterId ?? null,
+      departmentSetupId: initialFiltering?.departmentSetupId ?? null
+    }),
+    [documentTypesList, transactionTypeList, initialFiltering, incomingType]
+  );
 
   const { data: { data: accountTypeList = [] } = {} } = useGET(
     `${API.RECON_GL_FOR_DD}`

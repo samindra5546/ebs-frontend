@@ -435,6 +435,7 @@ export const API = {
   SERVICES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForServices`,
   DATA_SOURCES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForDataSources`,
   API_CONSUMER_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForApiConsumers`,
+  API_CONSUMER_TYPE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForConsumerTypes`,
   PURPOSE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPurpose`,
   REF_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForVoucherReferenceNumber`,
 
@@ -473,4 +474,10 @@ export const API = {
   UpdateDepartment: `${ApiPrefix}/DepartmentSetup/Update`,
   DeleteDepartment: `${ApiPrefix}/DepartmentSetup/Delete`,
   GetDropdownForDepartmentSetup: `${ApiPrefix}/DepartmentSetup/GetDropdownForDepartmentSetup`,
+
+  CENTER_CONFIGURATION_LIST: `${ApiPrefix}/CenterConfigurationSetup/GetAll`,
+  ADD_CENTER_CONFIGURATION: `${ApiPrefix}/CenterConfigurationSetup/Add`,
+  UPDATE_CENTER_CONFIGURATION: `${ApiPrefix}/CenterConfigurationSetup/Update`,
+  DELETE_CENTER_CONFIGURATION: `${ApiPrefix}/CenterConfigurationSetup/Delete`,
+  GET_CENTER_CONFIGURATION_BY_ID: `${ApiPrefix}/CenterConfigurationSetup/Get`,
 };
