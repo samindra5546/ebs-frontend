@@ -32,7 +32,7 @@ const AncillaryReportTable = ({ data, dataLoading, page, size }) => {
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'invoiceType'
+      field: 'requestType'
     },
     {
       field: 'ancillaryType',

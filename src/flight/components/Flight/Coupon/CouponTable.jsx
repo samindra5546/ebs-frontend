@@ -70,12 +70,19 @@ const CouponTable = ({
     {
       field: 'couponPaymentMethods',
       headerName: 'Payment Method',
-      renderCell: ({ value }) =>
-        value?.map((m_type, idx) => (
-          <span className="badge badge-pill badge-primary m-1" key={idx + 1}>
-            {m_type?.paymentMethodName}
-          </span>
-        ))
+      renderCell: ({ value }) => {
+        return (
+          <div>
+            {value?.map((m_type, idx) => (
+              <span
+                className="badge badge-pill badge-primary m-1"
+                key={idx + 1}>
+                {m_type?.paymentMethodName}
+              </span>
+            ))}
+          </div>
+        );
+      }
     },
     {
       field: 'couponTypeName',
@@ -88,12 +95,17 @@ const CouponTable = ({
     {
       field: 'couponMobileOperators',
       headerName: 'Operator',
-      renderCell: ({ value }) =>
-        value?.map((operator, idx) => (
-          <span className="badge badge-pill badge-secondary m-1" key={idx}>
-            {operator?.name}
-          </span>
-        ))
+      renderCell: ({ value }) => {
+        return (
+          <div>
+            {value?.map((operator, idx) => (
+              <span className="badge badge-pill badge-secondary m-1" key={idx}>
+                {operator?.name}
+              </span>
+            ))}
+          </div>
+        );
+      }
     },
     {
       field: 'numberOfCoupon'
