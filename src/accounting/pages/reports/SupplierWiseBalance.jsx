@@ -120,8 +120,8 @@ const SupplierWiseBalance = () => {
     const formData = {
       supplierId: item?.accountId,
       supplierName: item?.accountName,
-      supplierNumber: item?.accountNumber,
-      accountNumber: item?.accountNumber,
+      supplierNumber: item?.code,
+      accountNumber: item?.code,
       documentTypeIds: [],
       reconGlIds: reconGlId,
       fromDate: params?.fromDate,
@@ -206,7 +206,7 @@ const SupplierWiseBalance = () => {
         accessorKey: getKeyForIndicator(item),
         value: item?.balance,
         glID: item?.reconGlId,
-        minSize: parseInt(getLabelByCode(item?.reconGlNo)?.length * 6) || 50,
+        minSize: parseInt(getLabelByCode(item?.reconGlNo)?.length * 7) || 50,
         meta: {
           align: 'right'
         },

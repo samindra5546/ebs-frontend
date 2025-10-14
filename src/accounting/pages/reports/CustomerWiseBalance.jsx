@@ -122,8 +122,8 @@ const CustomerWiseBalance = () => {
     const formData = {
       customerId: item?.accountId,
       customerName: item?.accountName,
-      customerNumber: item?.accountNumber,
-      accountNumber: item?.accountNumber,
+      customerNumber: item?.code,
+      accountNumber: item?.code,
       documentTypeIds: [],
       reconGlIds: reconGlId,
       fromDate: params?.fromDate,
@@ -207,6 +207,7 @@ const CustomerWiseBalance = () => {
       accessorKey: getKeyForIndicator(item),
       value: item?.balance,
       glID: item?.reconGlId,
+      minSize: parseInt(getLabelByCode(item?.reconGlNo)?.length * 7) || 50,
       meta: {
         align: 'right'
       },
