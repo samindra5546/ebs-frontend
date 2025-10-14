@@ -128,7 +128,12 @@ const TitleAndSummary = () => {
       field: 'slugName'
     },
     {
-      field: 'headline'
+      field: 'headline',
+      renderCell: ({ value }) => (
+        <div title={value || ''}>
+          {value?.length > 40 ? value?.slice(0, 40) + '...' : value || ''}
+        </div>
+      )
     },
     {
       field: 'landingDescription',
