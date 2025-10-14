@@ -128,7 +128,12 @@ const TitleAndSummary = () => {
       field: 'slugName'
     },
     {
-      field: 'headline'
+      field: 'headline',
+      renderCell: ({ value }) => (
+        <div title={value || ''}>
+          {value?.length > 40 ? value?.slice(0, 40) + '...' : value || ''}
+        </div>
+      )
     },
     {
       field: 'landingDescription',
@@ -211,7 +216,12 @@ const TitleAndSummary = () => {
       .typeError('Slug is required')
       .transform((value) => (isNaN(value) ? undefined : value))
       .required('Slug is Required'),
-    headline: yup.string().required('Headline Is Required'),
+    headline: yup
+      .string()
+      .trim()
+      .max(100, "Please keep the headline under 100 characters")
+      .required('Headline is required'),
+
     landingDescription: yup
       .string()
       .required('Landing Description Is Required'),
