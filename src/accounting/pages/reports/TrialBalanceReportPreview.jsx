@@ -44,8 +44,7 @@ const TrialBalanceReportPreview = ({ params }) => {
   const goBackRoute = locationState.current?.goBackRoute ?? [];
   const comeBackIdentity =
     allFilters?.trialBalanceReportPageFilter?.rowIdentity;
-
-  console.log(locationState);
+  // console.log(locationState);
 
   // const reportRef = useRef();
 
@@ -866,7 +865,11 @@ const TrialBalanceReportPreview = ({ params }) => {
                 accountName: item?.accountName,
                 chartOfAccountId: item?.accountId,
                 fromDate: queryParams?.fromDate,
-                toDate: queryParams?.toDate
+                toDate: queryParams?.toDate,
+                profitCenterId: queryParams?.profitCenterId,
+                financialCenterId: queryParams?.financialCenterId,
+                businessCenterId: queryParams?.businessCenterId,
+                departmentSetupId: queryParams?.departmentSetupId
               },
               trialBalanceReportPageFilter: {
                 ...queryParams,

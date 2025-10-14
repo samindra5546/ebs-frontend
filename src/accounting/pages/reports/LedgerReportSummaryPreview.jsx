@@ -58,7 +58,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
   const goBackRoute = locationState.current?.goBackRoute ?? [];
   const comeBackIdentity = allFilters?.glSummaryReportPageFilter?.rowIdentity;
 
-  console.log(locationState);
+  // console.log(locationState);
 
   const [isLoading, setIsLoading] = useState(false);
   const [totalCr, setTotalCr] = useState(0);
@@ -556,7 +556,12 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
               filteringAccountType: 4,
               dateFilter: null,
-              voucherCategoryId: null
+              voucherCategoryId: null,
+
+              profitCenterId: queryParams?.profitCenterId,
+              financialCenterId: queryParams?.financialCenterId,
+              businessCenterId: queryParams?.businessCenterId,
+              departmentSetupId: queryParams?.departmentSetupId
             },
             glSummaryReportPageFilter: {
               ...queryParams,

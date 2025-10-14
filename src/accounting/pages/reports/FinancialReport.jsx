@@ -22,6 +22,7 @@ function FinancialReport() {
   const locationState = useRef(location.state ?? {});
   const allFilters = locationState.current?.allFilters;
   const financialReportPageFilter = allFilters?.financialReportPageFilter;
+  // console.log(financialReportPageFilter)
 
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
