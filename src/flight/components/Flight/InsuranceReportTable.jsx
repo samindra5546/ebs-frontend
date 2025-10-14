@@ -31,7 +31,7 @@ const InsuranceReportTable = ({ data, dataLoading, page, size }) => {
       headerName: 'Supplier Name'
     },
     {
-      field: 'requestType'
+      field: 'invoiceType'
     },
     {
       field: 'insuranceTypeName',
