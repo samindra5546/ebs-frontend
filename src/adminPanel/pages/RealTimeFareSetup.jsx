@@ -141,7 +141,10 @@ const RealTimeFareSetup = () => {
     },
     {
       field: 'price',
-      headerName: 'Price Starting (BDT)'
+      headerName: 'Price Starting (BDT)',
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       field: 'isActive',
