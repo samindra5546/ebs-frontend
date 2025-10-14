@@ -98,7 +98,8 @@ const GMVWiseRatio = ({ data, isLoading }) => {
                   <tspan x={cx} dy="1.3em">
                     {millify(data?.total, {
                       units: ['', 'K', 'M', 'B', 'T', 'P', 'E'],
-                      space: true
+                      space: true,
+                      precision: 2
                     })}
                   </tspan>
                 )}
