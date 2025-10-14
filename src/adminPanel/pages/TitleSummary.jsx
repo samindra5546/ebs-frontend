@@ -211,7 +211,12 @@ const TitleAndSummary = () => {
       .typeError('Slug is required')
       .transform((value) => (isNaN(value) ? undefined : value))
       .required('Slug is Required'),
-    headline: yup.string().required('Headline Is Required'),
+    headline: yup
+      .string()
+      .trim()
+      .max(100, "Please keep the headline under 100 characters")
+      .required('Headline is required'),
+
     landingDescription: yup
       .string()
       .required('Landing Description Is Required'),
