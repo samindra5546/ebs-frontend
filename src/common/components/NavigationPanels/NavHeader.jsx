@@ -28,11 +28,11 @@ const NavHeader = () => {
       style={{
         borderRadius: '0'
       }}>
-      <Link to="/" className="brand-logo">
+      <Link to="/" className="brand-logo d-flex justify-content-center">
         <img
           src={!toggle ? logo1 : logo2}
           className={
-            !toggle ? `width-160 img-fluid mt-4` : `width-40 img-fluid`
+            !toggle ? `width-140 img-fluid mt-4` : `width-40 img-fluid`
           }
           alt=""
           style={{ transitionDuration: '0.8s' }}
