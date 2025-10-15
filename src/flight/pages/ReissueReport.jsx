@@ -17,11 +17,13 @@ import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
 import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
 import ReportFilter from './ReportFilter';
+import { useUserContext } from '../../context/UserProvider';
 
 const ReissueReport = () => {
   const { page, size } = useUrlPagination();
   const [apiUrl, setApiUrl] = useState('');
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
+  const { userData: { companyName = '' } = {} } = useUserContext();
 
   const handleClick = (idx) => {
     setClickedRowIndex(idx);
@@ -211,7 +213,7 @@ const ReissueReport = () => {
                         <th>Reissued Sub-Total</th>
                         <th>Public Price Difference</th>
                         <th>Total Re-Issue Penalty</th>
-                        <th>Firsttrip Service Charge for Re-Issue</th>
+                        <th>{companyName} Service Charge for Re-Issue</th>
                         <th>Other Charges for Re-Issue</th>
                         <th>Re-Issue Invoice Amount</th>
                         <th>Ticket Status</th>

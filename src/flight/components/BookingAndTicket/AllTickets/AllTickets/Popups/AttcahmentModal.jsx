@@ -1,4 +1,4 @@
-import NoDataImage from '@images/background/oops.svg';
+import NoDataImage from '@images/background/empty.svg';
 import { Modal } from 'react-bootstrap';
 
 const AttachmentModal = ({ modalShow, onHide, fileUrl }) => {

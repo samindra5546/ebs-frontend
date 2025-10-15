@@ -31,15 +31,13 @@ export const PROD_CRM_ADMIN_BASE_URL = 'http://18.138.20.165:6005';
 
 export const PROD_TOUR_BASE_URL = 'http://18.138.20.165:1005/api/v1';
 
-export const PROD_VISA_BASE_URL = 'http://18.138.20.165:1006/api/v1';
-//
-export const PROD_HOTEL_BASE_URL = 'http://18.138.20.165:1007/api/v1';
+export const PROD_VISA_BASE_URL = 'http://192.168.61.26:2006/visa/api/v1';
 
-export const PROD_AUTH_ADMIN_BASE_URL = 'http://18.138.20.165:6006';
+export const PROD_HOTEL_BASE_URL =
+  'http://192.168.61.26:2001/hotel-admin/api/v1';
 
-export const PROD_ACCOUNTING_BASE_URL = 'http://18.138.20.165:6300';
+export const PROD_ACCOUNTING_BASE_URL = 'http://192.168.169.101:30009';
 
-export const PROD_REQUISITION_BASE_URL = 'http://18.138.20.165:6301';
+export const PROD_REQUISITION_BASE_URL = 'http://192.168.169.101:30002';
 
-export const PROD_ASSET_MGMT_BASE_URL = 'http://18.138.20.165:6302';
-
+export const PROD_ASSET_MGMT_BASE_URL = 'http://192.168.61.26:5302';

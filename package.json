@@ -46,6 +46,7 @@
     "leaflet": "^1.9.4",
     "lightgallery": "^2.7.0",
     "lodash": "^4.17.21",
+    "millify": "^6.1.0",
     "moment": "^2.29.4",
     "multipart-object": "^1.2.0",
     "nouislider": "^14.7.0",

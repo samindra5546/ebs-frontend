@@ -6,6 +6,7 @@ import DatePickerController from '../../common/components/FormComponents/DatePic
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { useUserContext } from '../../context/UserProvider';
 import {
   prettyDateTime,
   reportDateFormatter,
@@ -26,6 +27,7 @@ import ReportFilter from './ReportFilter';
 
 function TicketRefundReport() {
   const { page, size } = useUrlPagination();
+  const { userData: { companyPrefix = '' } = {} } = useUserContext();
 
   const title = 'Ticket Refund Report';
   const [apiUrl, setApiUrl] = useState('');
@@ -295,8 +297,8 @@ function TicketRefundReport() {
                         <th rowSpan={2}>Special Coupon Amount</th>
                         <th rowSpan={2}>Perk Coupon Code</th>
                         <th rowSpan={2}>Perk Coupon Amount</th>
-                        <th rowSpan={2}>FT Points</th>
-                        <th rowSpan={2}>FTP Redeem Amount</th>
+                        <th rowSpan={2}>{companyPrefix} Points</th>
+                        <th rowSpan={2}>{companyPrefix}P Redeem Amount</th>
                         <th rowSpan={2}>Total Discount</th>
                         <th rowSpan={2}>Service Charges</th>
                         <th rowSpan={2}>Convenience Fees</th>

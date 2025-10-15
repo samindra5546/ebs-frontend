@@ -19,6 +19,7 @@ import Loader from '../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
+import { convertToTitleCase } from '../../utilities/helperUtils';
 import {
   validateAmount,
   validateNumber
@@ -129,14 +130,21 @@ const RealTimeFareSetup = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
+      field: 'slugName'
+    },
+    {
       field: 'airlineName'
     },
     {
-      field: 'flightConnectionTypeName'
+      field: 'flightConnectionTypeName',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'price',
-      headerName: 'Price Starting (BDT)'
+      headerName: 'Price Starting (BDT)',
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       field: 'isActive',
@@ -247,7 +255,7 @@ const RealTimeFareSetup = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: slugDropdownList,
-        showLabelForSlug: true,
+        showLabelForSlug: true
       }
     },
     {

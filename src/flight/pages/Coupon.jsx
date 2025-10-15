@@ -13,6 +13,7 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { useUserContext } from '../../context/UserProvider';
 import { isBeforeCurrentDateTime } from '../../utilities/dateFormatter';
 import {
   greaterThanZeroRegExp,
@@ -123,6 +124,9 @@ const Coupon = () => {
   const { data: { data: allPrtners = [] } = {} } = useQuery([
     'api/CommonDropdown/DropdownForPartner'
   ]);
+
+  const { userData: { companyPrefix = '' } = {} } = useUserContext();
+  const codeDefaultValue = `${companyPrefix}-`
 
   //coupon create validation schema
   const couponSchema = yup.object().shape({
@@ -355,7 +359,7 @@ const Coupon = () => {
   );
 
   const defaultValues = {
-    code: 'FT-',
+    code: codeDefaultValue,
     promotionTitle: '',
     couponType: null,
     targetedUser: null,
