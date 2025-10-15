@@ -2,13 +2,9 @@ import React, { useEffect } from 'react';
 // import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, Row, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-// import { useUserContext } from '../../../context/UserProvider';
-// import { dateFormatter } from '../../../utilities/dateFormatter';
 import formatDate from '../../utils/formatDate';
 import { FORM_TEXTS } from '../../utils/formText';
 import CommonInputFields from '../common/CommonInputFields';
-// import useGET from '../../hooks/use-get.hook';
-// import { API } from '../../api/endpoints';
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 import AccDatePickerController from '../common/AccDatePickerController';
 
@@ -197,24 +193,22 @@ const CreateFinancialReport = ({
         setValueIS('reportType', filtering?.reportType || '', {
           shouldDirty: true
         });
-        setValueIS(
-          'isIgnoreClosingYear',
-          filtering?.isIgnoreClosingYear || '',
-          { shouldDirty: true }
-        );
-        setValueIS('isIgnoreZero', filtering?.isIgnoreZero || '', {
+        setValueIS('isIgnoreClosingYear', !!filtering?.isIgnoreClosingYear, {
           shouldDirty: true
         });
-        setValueIS('profitCenterId', filtering?.profitCenterId || false, {
+        setValueIS('isIgnoreZero', !!filtering?.isIgnoreZero, {
           shouldDirty: true
         });
-        setValueIS('financialCenterId', filtering?.financialCenterId || false, {
+        setValueIS('profitCenterId', filtering?.profitCenterId || null, {
           shouldDirty: true
         });
-        setValueIS('businessCenterId', filtering?.businessCenterId || false, {
+        setValueIS('financialCenterId', filtering?.financialCenterId || null, {
           shouldDirty: true
         });
-        setValueIS('departmentSetupId', filtering?.departmentSetupId || false, {
+        setValueIS('businessCenterId', filtering?.businessCenterId || null, {
+          shouldDirty: true
+        });
+        setValueIS('departmentSetupId', filtering?.departmentSetupId || null, {
           shouldDirty: true
         });
 
@@ -230,7 +224,7 @@ const CreateFinancialReport = ({
         });
         setValueBS('reportType', 'BS', { shouldDirty: true });
         setValueBS('isIgnoreClosingYear', false, { shouldDirty: true });
-        setValueBS('isIgnoreZero', filtering?.isIgnoreZero || '', {
+        setValueBS('isIgnoreZero', !!filtering?.isIgnoreZero, {
           shouldDirty: true
         });
         setValueBS('previousToDate', filtering?.previousToDate || '', {
