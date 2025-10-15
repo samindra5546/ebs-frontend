@@ -88,7 +88,7 @@ const Company = () => {
         .typeError('Choose a organization')
         .required('Choose a organization'),
       mocatNumber: yup
-        .number()
+        .string()
         .typeError('MoCAT number is required')
         .required('MoCAT number is required')
         .test(
@@ -97,7 +97,7 @@ const Company = () => {
           (value) => value?.toString()?.length <= 15
         ),
       iataNumber: yup
-        .number()
+        .string()
         .typeError('IATA number is required')
         .required('IATA number is required')
         .test(
@@ -167,7 +167,6 @@ const Company = () => {
       label: 'MoCAT Number',
       required: true,
       inputProps: {
-        type: 'number',
         placeholder: 'Enter MoCAT number'
       }
     },
@@ -176,7 +175,6 @@ const Company = () => {
       label: 'IATA Number',
       required: true,
       inputProps: {
-        type: 'number',
         placeholder: 'Enter IATA number'
       }
     },
