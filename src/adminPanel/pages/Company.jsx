@@ -89,7 +89,7 @@ const Company = () => {
         .required('Choose a organization'),
       mocatNumber: yup
         .string()
-        .typeError('MoCAT string is required')
+        .typeError('MoCAT number is required')
         .required('MoCAT number is required')
         .test(
           'max-15-digit',
