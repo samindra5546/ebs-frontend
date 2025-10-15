@@ -155,7 +155,7 @@ import React, {
       hasUpdatePermission
     } = useAccessPermission();
   
-    const { CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
+    const { INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
   
     const [isAdd, setIsAdd] = useState(false);
     const [isUpdating, setIsUpdating] = useState(false);
@@ -205,7 +205,7 @@ import React, {
           }
         });
       }
-    };
+    }
   
     // ---------------------- API Hooks ----------------------
   
@@ -358,7 +358,7 @@ import React, {
   
     return (
       <>
-        <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu="Center Configuration" />
+        <PageTitle motherMenu={INTEGRATION_TITLE_TXT} activeMenu="Center Configuration" />
   
         <div className="row">
           <div className="col-lg-12">
