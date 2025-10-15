@@ -1,12 +1,10 @@
 import React, { useEffect } from 'react';
-// import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, Row, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import formatDate from '../../utils/formatDate';
 import { FORM_TEXTS } from '../../utils/formText';
 import CommonInputFields from '../common/CommonInputFields';
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
-import AccDatePickerController from '../common/AccDatePickerController';
 
 const { CLEAR, GEN_REP } = FORM_TEXTS;
 
@@ -257,7 +255,7 @@ const CreateFinancialReport = ({
         <form onSubmit={handleSubmitBS(_handleSubmit)}>
           <Row>
             {BSfields.map((item, index) => (
-              <Col key={index} lg={item?.name === 'dateRange' ? 12 : 6}>
+              <Col key={index} lg={item?.name === 'dateRange' ? 8 : 4}>
                 <fieldset
                   key={item?.index}
                   className="border border-2 rounded"
@@ -272,38 +270,26 @@ const CreateFinancialReport = ({
 
                   <>
                     {item?.name === 'dateRange' && (
-                      <div className="row">
+                      <Row>
                         {item?.options?.map((field, index) => (
-                          <div
-                            key={index}
-                            className="col-lg-6 col-xl-6 col-xxl-6">
-                            <div className="row pb-3">
-                              <label
-                                className="col-4 col-form-label fs-5"
-                                htmlFor="val-validFrom">
-                                {field?.label}
-                                {field?.name === 'currentToDate' && (
-                                  <span className="text-danger">&nbsp;*</span>
-                                )}
-                              </label>
-                              <div className="col-8">
-                                <AccDatePickerController
-                                  control={controlBS}
-                                  name={field?.name}
-                                  dateOnly
-                                  canEdit
-                                  onDateSelect={(e) =>
-                                    setValueBS(field?.name, e || '', {
-                                      shouldDirty: true
-                                    })
-                                  }
-                                />{' '}
-                                {/* {errors?.[field?.name]?.message} */}
-                              </div>
-                            </div>
-                          </div>
+                          <Col xl={6}>
+                            <CommonInputFields
+                              key={index}
+                              control={controlBS}
+                              type={'datePicker'}
+                              name={field?.name}
+                              label={field?.label}
+                              canEdit={true}
+                              required={!!(field?.name === 'currentToDate')}
+                              onDateSelect={(e) =>
+                                setValueBS(field?.name, e || '', {
+                                  shouldDirty: true
+                                })
+                              }
+                            />
+                          </Col>
                         ))}
-                      </div>
+                      </Row>
                     )}
 
                     {item?.name === 'Others' && (
@@ -367,36 +353,29 @@ const CreateFinancialReport = ({
                     </legend>
 
                     {item?.name === 'dateRange' ? (
-                      <div className="row">
+                      <>
                         {item?.options?.map((field, index) => (
-                          <div key={index}>
-                            <div className="form-group row mb-3">
-                              <label
-                                className="col-4 col-form-label fs-5"
-                                htmlFor="val-validFrom">
-                                {field?.label}
-                                {(field?.name === 'currentToDate' ||
-                                  field?.name === 'currentFromDate') && (
-                                  <span className="text-danger">&nbsp;*</span>
-                                )}
-                              </label>
-                              <div className="col-8">
-                                <AccDatePickerController
-                                  control={controlIS}
-                                  name={field?.name}
-                                  dateOnly
-                                  canEdit
-                                  onDateSelect={(e) =>
-                                    setValueIS(field?.name, e || '', {
-                                      shouldDirty: true
-                                    })
-                                  }
-                                />
-                              </div>
-                            </div>
-                          </div>
+                          <CommonInputFields
+                            key={index}
+                            control={controlIS}
+                            type={'datePicker'}
+                            name={field?.name}
+                            label={field?.label}
+                            canEdit={true}
+                            required={
+                              !!(
+                                field?.name === 'currentToDate' ||
+                                field?.name === 'currentFromDate'
+                              )
+                            }
+                            onDateSelect={(e) =>
+                              setValueIS(field?.name, e || '', {
+                                shouldDirty: true
+                              })
+                            }
+                          />
                         ))}
-                      </div>
+                      </>
                     ) : item?.name === 'Others' ? (
                       <>
                         <div className="row">
