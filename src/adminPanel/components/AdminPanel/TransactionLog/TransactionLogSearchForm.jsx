@@ -15,7 +15,8 @@ const TransactionLogSearchForm = ({
       uniqueTransId: yup
         .string()
         .trim()
-        .required('Unique Transaction ID required')
+        .required('Unique Transaction ID required'),
+      clientType: yup.string().trim().required('Client type is required')
     })
     .required();
 
@@ -85,9 +86,16 @@ const TransactionLogSearchForm = ({
     {
       name: 'clientType',
       controller: ReactSelectInputController,
+      required: true,
       inputProps: {
         isClearable: true,
-        options: ['FirstTrip', 'Triplover'].map((type) => ({
+        options: [
+          'Firsttrip',
+          'Triplover',
+          'Taketrip',
+          'Takeoff',
+          'Travelchamp'
+        ].map((type) => ({
           id: `${type}`,
           name: type
         }))
