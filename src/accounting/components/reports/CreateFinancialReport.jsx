@@ -255,9 +255,9 @@ const CreateFinancialReport = ({
         <form onSubmit={handleSubmitBS(_handleSubmit)}>
           <Row>
             {BSfields.map((item, index) => (
-              <Col key={index} lg={item?.name === 'dateRange' ? 8 : 4}>
+              <Col key={item?.id} lg={item?.name === 'dateRange' ? 8 : 4}>
                 <fieldset
-                  key={item?.index}
+                  // key={item?.index}
                   className="border border-2 rounded"
                   style={{
                     marginBottom: '1rem',
@@ -272,9 +272,8 @@ const CreateFinancialReport = ({
                     {item?.name === 'dateRange' && (
                       <Row>
                         {item?.options?.map((field, index) => (
-                          <Col xl={6}>
+                          <Col xl={6} key={index}>
                             <CommonInputFields
-                              key={index}
                               control={controlBS}
                               type={'datePicker'}
                               name={field?.name}

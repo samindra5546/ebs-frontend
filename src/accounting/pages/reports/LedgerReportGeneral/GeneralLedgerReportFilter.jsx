@@ -127,10 +127,10 @@ const GeneralLedgerReportFilter = ({
       fromDate: initialFiltering?.fromDate ?? '',
       toDate: initialFiltering?.toDate ?? '',
       incomingType,
-      profitCenterId: initialFiltering?.profitCenterId ?? null,
-      financialCenterId: initialFiltering?.financialCenterId ?? null,
-      businessCenterId: initialFiltering?.businessCenterId ?? null,
-      departmentSetupId: initialFiltering?.departmentSetupId ?? null
+      profitCenterId: parseInt(initialFiltering?.profitCenterId) ?? null,
+      financialCenterId: parseInt(initialFiltering?.financialCenterId) ?? null,
+      businessCenterId: parseInt(initialFiltering?.businessCenterId) ?? null,
+      departmentSetupId: parseInt(initialFiltering?.departmentSetupId) ?? null
     }),
     [documentTypesList, transactionTypeList, initialFiltering, incomingType]
   );
