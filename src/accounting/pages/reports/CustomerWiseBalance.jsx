@@ -65,8 +65,18 @@ const CustomerWiseBalance = () => {
       enableGlobalFilter: false,
       enableColumnFilter: false
     },
-    { header: 'Customer Name', accessorKey: 'customerName' },
-    { header: 'Agency Code', accessorKey: 'agencyCode' }
+    {
+      header: 'Customer Name',
+      accessorKey: 'customerName',
+      size: 200,
+      minSize: 150
+    },
+    {
+      header: 'Agency Code',
+      accessorKey: 'agencyCode',
+      size: 150,
+      minSize: 120
+    }
   ];
 
   const [tableColumn, setTableColumn] = useState(fixedColumns);
