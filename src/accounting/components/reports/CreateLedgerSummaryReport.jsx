@@ -66,16 +66,16 @@ const CreateLedgerSummaryReport = ({
       setValue('isIgnoreZero', filtering?.isIgnoreZero || false, {
         shouldDirty: true
       });
-      setValue('profitCenterId', filtering?.profitCenterId || false, {
+      setValue('profitCenterId', filtering?.profitCenterId || null, {
         shouldDirty: true
       });
-      setValue('financialCenterId', filtering?.financialCenterId || false, {
+      setValue('financialCenterId', filtering?.financialCenterId || null, {
         shouldDirty: true
       });
-      setValue('businessCenterId', filtering?.businessCenterId || false, {
+      setValue('businessCenterId', filtering?.businessCenterId || null, {
         shouldDirty: true
       });
-      setValue('departmentSetupId', filtering?.departmentSetupId || false, {
+      setValue('departmentSetupId', filtering?.departmentSetupId || null, {
         shouldDirty: true
       });
     }

@@ -168,7 +168,7 @@ const Journals = ({
     files: [],
 
     genParticular: null,
-    paymentMode: null,       // 🆕 added
+    paymentMode: null, // 🆕 added
     referenceCode: null,
     // periodId: periodData?.data?.id || null,
     // periodIdName: periodData?.data?.name || null,
@@ -187,7 +187,6 @@ const Journals = ({
 
     transDate: formatDate(new Date()) // default today still fine
   };
-
 
   const {
     handleSubmit,
@@ -285,55 +284,53 @@ const Journals = ({
           paymentMode: yup.string().nullable(),
           referenceCode: yup.string().nullable(),
 
-          transactionDetailsGlobals: yup
-            .array()
-            .of(
-              yup
-                .object()
-                .shape({
-                  accountNo: yup.string().required('Required Field'),
-                  chartofAccountId: yup
-                    .string()
-                    .nullable()
-                    .when('type', {
-                      is: (val) => parseInt(val) !== postingKeyCategoryTypes?.GL,
-                      then: (schema) => schema.required('Required Field'),
-                      otherwise: (schema) => schema.notRequired().nullable()
-                    }),
-                  scbId: yup
-                    .string()
-                    .nullable()
-                    .when('isReconGL', {
-                      is: (isReconGL) => Boolean(isReconGL),
-                      then: (schema) => schema.required('Required field'),
-                      otherwise: (schema) => schema.notRequired().nullable()
-                    }),
-                  drAmount: yup.string().nullable(),
-                  crAmount: yup.string().nullable()
-                })
-                .test('dr-or-cr', function (row) {
-                  const drFilled = !!(row.drAmount && row.drAmount.trim() !== '');
-                  const crFilled = !!(row.crAmount && row.crAmount.trim() !== '');
-  
-                  if (!drFilled && !crFilled) {
-                    return new yup.ValidationError(
-                      [
-                        this.createError({
-                          path: `${this.path}.drAmount`,
-                          message: 'One of Dr or Cr amount is required'
-                        }),
-                        this.createError({
-                          path: `${this.path}.crAmount`,
-                          message: '\u200B'
-                        })
-                      ],
-                      null,
-                      this.path
-                    );
-                  }
-                  return true;
-                })
-            )
+          transactionDetailsGlobals: yup.array().of(
+            yup
+              .object()
+              .shape({
+                accountNo: yup.string().required('Required Field'),
+                chartofAccountId: yup
+                  .string()
+                  .nullable()
+                  .when('type', {
+                    is: (val) => parseInt(val) !== postingKeyCategoryTypes?.GL,
+                    then: (schema) => schema.required('Required Field'),
+                    otherwise: (schema) => schema.notRequired().nullable()
+                  }),
+                scbId: yup
+                  .string()
+                  .nullable()
+                  .when('isReconGL', {
+                    is: (isReconGL) => Boolean(isReconGL),
+                    then: (schema) => schema.required('Required field'),
+                    otherwise: (schema) => schema.notRequired().nullable()
+                  }),
+                drAmount: yup.string().nullable(),
+                crAmount: yup.string().nullable()
+              })
+              .test('dr-or-cr', function (row) {
+                const drFilled = !!(row.drAmount && row.drAmount.trim() !== '');
+                const crFilled = !!(row.crAmount && row.crAmount.trim() !== '');
+
+                if (!drFilled && !crFilled) {
+                  return new yup.ValidationError(
+                    [
+                      this.createError({
+                        path: `${this.path}.drAmount`,
+                        message: 'One of Dr or Cr amount is required'
+                      }),
+                      this.createError({
+                        path: `${this.path}.crAmount`,
+                        message: '\u200B'
+                      })
+                    ],
+                    null,
+                    this.path
+                  );
+                }
+                return true;
+              })
+          )
         })
         .required()
     ),
@@ -360,7 +357,11 @@ const Journals = ({
                 item?.bankAccountName,
               type: item?.postingKeyType || null,
               reconGlId: item?.reconGlId || null,
-              scbId: item?.customerId || item?.supplierId || item?.bankAccountId || null,
+              scbId:
+                item?.customerId ||
+                item?.supplierId ||
+                item?.bankAccountId ||
+                null,
               isReconGl: !!(item?.reconGlId && item?.reconGlName),
               isDebit: postingKeyList?.data?.find(
                 (p) => p?.id === parseInt(item?.postingKeyId)
@@ -398,7 +399,6 @@ const Journals = ({
         }
       : initialValues
   });
-  
 
   const { data: periodData } = useGET(
     `${API.GetPeriodID}?transactionDate=${formatDate(watch('transDate'))}`,
@@ -893,14 +893,14 @@ const Journals = ({
         genParticular: data?.genParticular,
         purchaseOrderNumber: data?.purchaseOrderNumber,
         voucherCategoryId: parseInt(data?.voucherCategoryId),
-        businessCenterId: parseInt(data.businessCenterId),
-        departmentSetupId: parseInt(data?.departmentSetupId),
-        financialCenterId: parseInt(data?.financialCenterId),
-        profitCenterId: parseInt(data?.profitCenterId),
+        businessCenterId: parseInt(data.businessCenterId) || null,
+        departmentSetupId: parseInt(data?.departmentSetupId) || null,
+        financialCenterId: parseInt(data?.financialCenterId) || null,
+        profitCenterId: parseInt(data?.profitCenterId) || null,
         currencyInformationId: 1,
-        periodId: parseInt(data?.periodId),
+        periodId: parseInt(data?.periodId) || null,
         requisitionNo: data?.requisitionId ? data?.requisitionId : null,
-        paymentMode: data?.paymentMode ||  null,
+        paymentMode: data?.paymentMode || null,
         referenceCode: data?.referenceCode || null,
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => {
