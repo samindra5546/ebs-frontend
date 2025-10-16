@@ -63,8 +63,18 @@ const SupplierWiseBalance = () => {
       enableGlobalFilter: false,
       enableColumnFilter: false
     },
-    { header: 'Supplier Name', accessorKey: 'supplierName' },
-    { header: 'Agency Code', accessorKey: 'agencyCode' }
+    {
+      header: 'Supplier Name',
+      accessorKey: 'supplierName',
+      size: 200,
+      minSize: 150
+    },
+    {
+      header: 'Agency Code',
+      accessorKey: 'agencyCode',
+      size: 150,
+      minSize: 120
+    }
   ];
 
   const [tableColumn, setTableColumn] = useState(fixedColumns);
