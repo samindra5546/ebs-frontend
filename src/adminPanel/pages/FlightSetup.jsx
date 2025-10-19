@@ -26,14 +26,14 @@ import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const formatDays = (activeDays = []) => {
-  if (!activeDays) return '';
+  if (!activeDays) return 'S · M · T · W · T · F · S';
   const daysArray = Array.isArray(activeDays)
     ? activeDays
     : typeof activeDays === 'string'
       ? activeDays.split(',').map((d) => d.trim())
       : [];
 
-  if (daysArray.length === 0) return '';
+  if (daysArray.length === 0) return 'S · M · T · W · T · F · S';
 
   const allDays = [
     'Sunday',
