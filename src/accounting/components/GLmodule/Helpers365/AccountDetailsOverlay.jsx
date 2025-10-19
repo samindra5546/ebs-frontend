@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { Card } from 'react-bootstrap';
 import { useFormContext } from 'react-hook-form';
+import { AiOutlineClose } from 'react-icons/ai';
 
 const AccountDetailsOverlay = ({
   targetRef,
@@ -32,42 +33,43 @@ const AccountDetailsOverlay = ({
 
   const targetRect = targetRef.current.getBoundingClientRect();
 
-  console.log(targetRef);
-
   const style = {
     position: 'absolute',
     top: targetRect.bottom + window.scrollY + 4,
-    left:
-      position === 'right'
-        ? targetRect.right + window.scrollX + 10
-        : targetRect.left + window.scrollX,
+    left: targetRect.left / 1.4,
+    // position === 'right'
+    // ? targetRect.right + window.scrollX + 10
+    // : targetRect.left + window.scrollX,
     zIndex: 9999,
-    width: '40%'
+    maxWidth: '35%'
   };
+
+  console.log(style);
 
   return ReactDOM.createPortal(
     <div ref={overlayRef} style={style}>
-      <Card className="shadow-lg border border-primary rounded-3">
-        <Card.Header
-          className="bg-primary text-white d-flex justify-content-between align-items-center"
-          style={{ fontSize: '0.9rem' }}>
+      <Card className="">
+        <div className="bg-primary rounded-3 text-white p-3 d-flex justify-content-between align-items-center">
           Account Details
-          <span style={{ cursor: 'pointer' }} onClick={() => onClose?.()}>
+          {/* <span style={{ cursor: 'pointer' }} onClick={() => onClose?.()}>
             ✖
-          </span>
-        </Card.Header>
-        <Card.Body style={{ padding: '0.75rem' }}>
+          </span> */}
+          <AiOutlineClose
+            className="p-0"
+            size={16}
+            color="#f0f0f0"
+            style={{ cursor: 'pointer' }}
+            onClick={() => onClose?.()}
+          />
+        </div>
+        <Card.Body style={{ padding: '0.75rem' }} className="d-flex gap-3">
           {fields.map((f) => (
             <div key={f.name} className="mb-2">
-              <label
-                className="form-label"
-                style={{ fontSize: '0.8rem', fontWeight: 500 }}>
-                {f.label}
-              </label>
+              <label className="form-label">{f.label}</label>
               <input
                 type={f.type || 'text'}
                 className="form-control form-control-sm"
-                value={getValues(f.name) || ''} // ✅ use correct field path
+                value={getValues(f.name) || ''}
                 onChange={(e) => setValue(f.name, e.target.value)}
               />
             </div>

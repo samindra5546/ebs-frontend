@@ -701,7 +701,7 @@ function Voucher365() {
           </div>
 
           <div className="tiles-card">
-            <table>
+            <Table responsive>
               <thead>
                 <tr>
                   <th>1st column</th>
@@ -739,7 +739,7 @@ function Voucher365() {
                   </td>
                 </tr>
               </tbody>
-            </table>
+            </Table>
 
             {activeOverlayIndex !== null && (
               <AccountDetailsOverlay
