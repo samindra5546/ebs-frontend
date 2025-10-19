@@ -1,0 +1,10 @@
+.tiles-card {
+    margin-bottom: 0.675rem;
+    background-color: #fff;
+    transition: all 0.5s ease-in-out;
+    position: relative;
+    border: 0rem solid transparent;
+    box-shadow: 0rem 0.3125rem 0.3125rem 0rem rgba(82, 63, 105, 0.05);
+    height: calc(100% - 30px);
+    border-radius: 0.625rem;
+}
