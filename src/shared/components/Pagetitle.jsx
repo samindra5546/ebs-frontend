@@ -4,7 +4,13 @@ import { Link, useLocation } from 'react-router-dom';
 import { useUserContext } from '../../context/UserProvider';
 import { BREADCRUMB_TEXT } from '../utils/BreadcrumbJson';
 
-const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack, path = null }) => {
+const PageTitle = ({
+  motherMenu,
+  activeMenu,
+  subMenus = [],
+  isBack,
+  path = null
+}) => {
   const location = useLocation();
   let headerTitle = `${activeMenu} - ${motherMenu}`;
   const { userData: { companyName = '' } = {} } = useUserContext();
@@ -38,7 +44,9 @@ const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack, path = null 
   return (
     <>
       <Helmet>
-        <title>{headerTitle} - {companyName} - Admin</title>
+        <title>
+          {headerTitle} - {companyName ?? 'B2C'} - Admin
+        </title>
       </Helmet>
 
       <div className="row page-titles mx-0">
