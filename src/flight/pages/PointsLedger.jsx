@@ -15,7 +15,7 @@ import flightQueryClient from '../helpers/flightQueryClient';
 
 const PointsLedger = () => {
   const { id } = useParams();
-  const { userData: { companyPrefix = '' } = {} } = useUserContext();
+  const companyPrefix = useUserContext()?.userData?.companyPrefix ?? 'FT';
 
   const [currentTabId, setCurretTabId] = useState(1);
 
