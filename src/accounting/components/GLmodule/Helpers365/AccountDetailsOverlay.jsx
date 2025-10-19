@@ -9,8 +9,14 @@ const AccountDetailsOverlay = ({
   onClose,
   fields = [], // array of { label, name, type }
   position = 'right',
+  getValues,
+  setValue
 }) => {
-  const { getValues, setValue } = useFormContext();
+  console.log(index);
+  console.log(targetRef);
+  console.log(fields);
+
+  // const { getValues, setValue } = useFormContext();
   const overlayRef = useRef(null);
 
   useEffect(() => {
@@ -31,7 +37,7 @@ const AccountDetailsOverlay = ({
 
   const targetRect = targetRef.current.getBoundingClientRect();
   const style = {
-    position: 'absolute',
+    // position: 'absolute',
     top: targetRect.bottom + window.scrollY + 4,
     left:
       position === 'right'
@@ -39,6 +45,7 @@ const AccountDetailsOverlay = ({
         : targetRect.left + window.scrollX,
     zIndex: 9999,
     width: '280px',
+    border: '1px solid red'
   };
 
   return ReactDOM.createPortal(
@@ -46,13 +53,9 @@ const AccountDetailsOverlay = ({
       <Card className="shadow-lg border border-primary rounded-3">
         <Card.Header
           className="bg-primary text-white d-flex justify-content-between align-items-center"
-          style={{ fontSize: '0.9rem' }}
-        >
+          style={{ fontSize: '0.9rem' }}>
           Account Details
-          <span
-            style={{ cursor: 'pointer' }}
-            onClick={onClose}
-          >
+          <span style={{ cursor: 'pointer' }} onClick={onClose}>
             ✖
           </span>
         </Card.Header>
@@ -61,14 +64,16 @@ const AccountDetailsOverlay = ({
             <div key={f.name} className="mb-2">
               <label
                 className="form-label"
-                style={{ fontSize: '0.8rem', fontWeight: 500 }}
-              >
+                style={{ fontSize: '0.8rem', fontWeight: 500 }}>
                 {f.label}
               </label>
               <input
                 type={f.type || 'text'}
                 className="form-control form-control-sm"
-                value={getValues(`transactionDetailsGlobals.${index}.${f.name}`) || ''}
+                value={
+                  getValues(`transactionDetailsGlobals.${index}.${f.name}`) ||
+                  ''
+                }
                 onChange={(e) =>
                   setValue(
                     `transactionDetailsGlobals.${index}.${f.name}`,
@@ -86,3 +91,4 @@ const AccountDetailsOverlay = ({
 };
 
 export default AccountDetailsOverlay;
+

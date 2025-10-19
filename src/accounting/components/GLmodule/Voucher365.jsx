@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import AccPageTitle from '../common/AccPageTitle';
 import CommonInputFields from '../common/CommonInputFields';
@@ -6,6 +6,7 @@ import { Button, Table } from 'react-bootstrap';
 import './Helpers365/__common_styles_365.css';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import AccountDetailsOverlay from './Helpers365/AccountDetailsOverlay';
 
 function Voucher365() {
   const journalDetailSingleRow = {
@@ -179,6 +180,10 @@ function Voucher365() {
       required: true
     }
   ];
+
+  const [activeOverlayIndex, setActiveOverlayIndex] = useState(null);
+  const accountButtonRefs = useRef([]);
+
   return (
     <div>
       <AccPageTitle activeMenu={'Voucher365'} motherMenu={'Voucher Entry'} />
@@ -195,7 +200,7 @@ function Voucher365() {
             {batchFields?.map((field, index) => (
               <div
                 key={field?.label}
-                style={{ border: '1px solid red' }}
+                // style={{ border: '1px solid red' }}
                 title={field?.name}>
                 <CommonInputFields
                   errors={errors}
@@ -264,7 +269,7 @@ function Voucher365() {
               {voucherFields?.map((field, index) => (
                 <div
                   key={field?.label}
-                  style={{ border: '1px solid red' }}
+                  // style={{ border: '1px solid red' }}
                   title={field?.name}>
                   <CommonInputFields
                     errors={errors}
@@ -693,6 +698,66 @@ function Voucher365() {
                 </tbody>
               </Table>
             </div>
+          </div>
+
+          <div className="tiles-card">
+            <table>
+              <thead>
+                <tr>
+                  <th>1st column</th>
+                  <th>2nd column</th>
+                  <th>3rd column</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <CommonInputFields
+                      type={'text'}
+                      control={control}
+                      errors={errors}
+                      name={'field1'}
+                      noBottomMargin={true}
+                    />
+                  </td>
+                  <td>
+                    <CommonInputFields
+                      type={'text'}
+                      control={control}
+                      errors={errors}
+                      name={'field2'}
+                      noBottomMargin={true}
+                    />
+                  </td>
+                  <td>
+                    <Button
+                      ref={(el) => (accountButtonRefs.current[0] = el)}
+                      variant="outline-primary"
+                      onClick={() => {
+                        setActiveOverlayIndex(0);
+                      }}>
+                      Test
+                    </Button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            {activeOverlayIndex !== null && (
+              <AccountDetailsOverlay
+                targetRef={accountButtonRefs.current[activeOverlayIndex]}
+                index={activeOverlayIndex}
+                // onClose={() => setActiveOverlayIndex(null)}
+                fields={[
+                  { label: 'Account No', name: 'accountNo' },
+                  { label: 'Account Name', name: 'accName' },
+                  { label: 'Branch', name: 'branchName' },
+                  { label: 'Branch Code', name: 'branchCode' }
+                ]}
+                getValues={getValues}
+                setValue={setValue}
+              />
+            )}
           </div>
 
           <div className="tiles-card">
