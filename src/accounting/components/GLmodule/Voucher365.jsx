@@ -182,7 +182,7 @@ function Voucher365() {
   ];
 
   const [activeOverlayIndex, setActiveOverlayIndex] = useState(null);
-  const accountButtonRefs = useRef([]);
+  const accountButtonRef = useRef(null);
 
   return (
     <div>
@@ -713,30 +713,28 @@ function Voucher365() {
                 <tr>
                   <td>
                     <CommonInputFields
-                      type={'text'}
+                      type="text"
                       control={control}
                       errors={errors}
-                      name={'field1'}
+                      name="field1"
                       noBottomMargin={true}
                     />
                   </td>
                   <td>
                     <CommonInputFields
-                      type={'text'}
+                      type="text"
                       control={control}
                       errors={errors}
-                      name={'field2'}
+                      name="field2"
                       noBottomMargin={true}
                     />
                   </td>
                   <td>
                     <Button
-                      ref={(el) => (accountButtonRefs.current[0] = el)}
+                      ref={accountButtonRef}
                       variant="outline-primary"
-                      onClick={() => {
-                        setActiveOverlayIndex(0);
-                      }}>
-                      Test
+                      onClick={() => setActiveOverlayIndex(1)}>
+                      Click me
                     </Button>
                   </td>
                 </tr>
@@ -745,9 +743,9 @@ function Voucher365() {
 
             {activeOverlayIndex !== null && (
               <AccountDetailsOverlay
-                targetRef={accountButtonRefs.current[activeOverlayIndex]}
+                targetRef={accountButtonRef}
                 index={activeOverlayIndex}
-                // onClose={() => setActiveOverlayIndex(null)}
+                onClose={() => setActiveOverlayIndex(null)}
                 fields={[
                   { label: 'Account No', name: 'accountNo' },
                   { label: 'Account Name', name: 'accName' },

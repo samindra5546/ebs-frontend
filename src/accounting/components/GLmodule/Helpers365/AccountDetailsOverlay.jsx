@@ -7,16 +7,11 @@ const AccountDetailsOverlay = ({
   targetRef,
   index,
   onClose,
-  fields = [], // array of { label, name, type }
+  fields = [],
   position = 'right',
   getValues,
   setValue
 }) => {
-  console.log(index);
-  console.log(targetRef);
-  console.log(fields);
-
-  // const { getValues, setValue } = useFormContext();
   const overlayRef = useRef(null);
 
   useEffect(() => {
@@ -26,7 +21,7 @@ const AccountDetailsOverlay = ({
         !overlayRef.current.contains(event.target) &&
         !targetRef.current.contains(event.target)
       ) {
-        onClose();
+        onClose?.(); // ✅ safe optional call
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -36,16 +31,18 @@ const AccountDetailsOverlay = ({
   if (!targetRef?.current) return null;
 
   const targetRect = targetRef.current.getBoundingClientRect();
+
+  console.log(targetRef);
+
   const style = {
-    // position: 'absolute',
+    position: 'absolute',
     top: targetRect.bottom + window.scrollY + 4,
     left:
       position === 'right'
         ? targetRect.right + window.scrollX + 10
         : targetRect.left + window.scrollX,
     zIndex: 9999,
-    width: '280px',
-    border: '1px solid red'
+    width: '40%'
   };
 
   return ReactDOM.createPortal(
@@ -55,7 +52,7 @@ const AccountDetailsOverlay = ({
           className="bg-primary text-white d-flex justify-content-between align-items-center"
           style={{ fontSize: '0.9rem' }}>
           Account Details
-          <span style={{ cursor: 'pointer' }} onClick={onClose}>
+          <span style={{ cursor: 'pointer' }} onClick={() => onClose?.()}>
             ✖
           </span>
         </Card.Header>
@@ -70,16 +67,8 @@ const AccountDetailsOverlay = ({
               <input
                 type={f.type || 'text'}
                 className="form-control form-control-sm"
-                value={
-                  getValues(`transactionDetailsGlobals.${index}.${f.name}`) ||
-                  ''
-                }
-                onChange={(e) =>
-                  setValue(
-                    `transactionDetailsGlobals.${index}.${f.name}`,
-                    e.target.value
-                  )
-                }
+                value={getValues(f.name) || ''} // ✅ use correct field path
+                onChange={(e) => setValue(f.name, e.target.value)}
               />
             </div>
           ))}
