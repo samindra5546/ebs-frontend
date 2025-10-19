@@ -40,6 +40,7 @@ import {
   general_entry_path,
   general_list_path
 } from '../accounting/utilities/pathName';
+import Voucher365 from './components/GLmodule/Voucher365';
 
 /**
 
@@ -493,6 +494,11 @@ const AccountingRoutes = [
    * **/
 
   //#region
+  {
+    // CREATE
+    path: 'voucher-entry-365',
+    element: <Voucher365 />
+  },
   {
     // CREATE
     path: voucher_entry_route__path,
