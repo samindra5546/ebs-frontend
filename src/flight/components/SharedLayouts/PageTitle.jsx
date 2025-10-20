@@ -12,7 +12,7 @@ const PageTitle = ({
 }) => {
   const navigate = useNavigate();
   let headerTitle = `${activeMenu} - ${motherMenu}`;
-  const { userData: { companyName = '' } = {} } = useUserContext();
+  const companyName = useUserContext()?.userData?.companyName ?? 'B2C';
 
   if (subMenus?.length) {
     subMenus?.toReversed()?.forEach((menu) => {
@@ -32,7 +32,7 @@ const PageTitle = ({
     <>
       <Helmet>
         <title>
-          {headerTitle} - {companyName ?? 'B2C'} - Admin
+          {headerTitle} - {companyName} - Admin
         </title>
       </Helmet>
       <div className="row page-titles mx-0">

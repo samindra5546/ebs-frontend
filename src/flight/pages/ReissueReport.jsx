@@ -5,6 +5,7 @@ import PermissionWrapper from '../../common/components/AuthorizationComponents/P
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { useUserContext } from '../../context/UserProvider';
 import { dateFormatter, timeFormatter } from '../../utilities/dateFormatter';
 import { convertToTitleCase, formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
@@ -17,20 +18,20 @@ import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
 import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
 import ReportFilter from './ReportFilter';
-import { useUserContext } from '../../context/UserProvider';
 
 const ReissueReport = () => {
   const { page, size } = useUrlPagination();
   const [apiUrl, setApiUrl] = useState('');
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
-  const { userData: { companyName = '' } = {} } = useUserContext();
+  const companyName = useUserContext()?.userData?.companyName ?? 'B2C';
 
   const handleClick = (idx) => {
     setClickedRowIndex(idx);
   };
 
   //download excel/CSV file handler
-  const { isDownloadingReport, reportDownloaderFn } = useFlightReportDownloader();
+  const { isDownloadingReport, reportDownloaderFn } =
+    useFlightReportDownloader();
 
   const reportDownloadHandler = (downloadType, apiUrl) => {
     reportDownloaderFn({

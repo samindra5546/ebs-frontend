@@ -21,7 +21,7 @@ import ReportFilter from './ReportFilter';
 
 const RefundReport = () => {
   const { page, size } = useUrlPagination();
-  const { userData: { companyName = '' } = {} } = useUserContext();
+  const companyName = useUserContext()?.userData?.companyName ?? 'B2C';
 
   const [apiUrl, setApiUrl] = useState('');
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
@@ -31,7 +31,8 @@ const RefundReport = () => {
   };
 
   //download excel/CSV file handler
-  const { isDownloadingReport, reportDownloaderFn } = useFlightReportDownloader();
+  const { isDownloadingReport, reportDownloaderFn } =
+    useFlightReportDownloader();
 
   const reportDownloadHandler = (downloadType, apiUrl) => {
     reportDownloaderFn({
@@ -322,3 +323,4 @@ const RefundReport = () => {
 };
 
 export default RefundReport;
+
