@@ -13,7 +13,7 @@ const PageTitle = ({
 }) => {
   const location = useLocation();
   let headerTitle = `${activeMenu} - ${motherMenu}`;
-  const companyName = useUserContext()?.userData?.companyName ?? 'B2C';
+  const companyName = useUserContext()?.userData?.companyName ?? 'FirstTrip';
 
   const currentPath = path ?? location?.pathname;
 
