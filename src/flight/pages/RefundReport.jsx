@@ -21,7 +21,7 @@ import ReportFilter from './ReportFilter';
 
 const RefundReport = () => {
   const { page, size } = useUrlPagination();
-  const companyName = useUserContext()?.userData?.companyName ?? 'B2C';
+  const companyName = useUserContext()?.userData?.companyName ?? 'FirstTrip';
 
   const [apiUrl, setApiUrl] = useState('');
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
@@ -323,4 +323,3 @@ const RefundReport = () => {
 };
 
 export default RefundReport;
-

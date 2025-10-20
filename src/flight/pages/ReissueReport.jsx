@@ -23,7 +23,7 @@ const ReissueReport = () => {
   const { page, size } = useUrlPagination();
   const [apiUrl, setApiUrl] = useState('');
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
-  const companyName = useUserContext()?.userData?.companyName ?? 'B2C';
+  const companyName = useUserContext()?.userData?.companyName ?? 'FirstTrip';
 
   const handleClick = (idx) => {
     setClickedRowIndex(idx);

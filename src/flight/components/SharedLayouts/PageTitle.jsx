@@ -12,7 +12,7 @@ const PageTitle = ({
 }) => {
   const navigate = useNavigate();
   let headerTitle = `${activeMenu} - ${motherMenu}`;
-  const companyName = useUserContext()?.userData?.companyName ?? 'B2C';
+  const companyName = useUserContext()?.userData?.companyName ?? 'FirstTrip';
 
   if (subMenus?.length) {
     subMenus?.toReversed()?.forEach((menu) => {
