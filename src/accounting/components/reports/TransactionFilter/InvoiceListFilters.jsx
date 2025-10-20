@@ -62,6 +62,10 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       name: 'toDate',
       type: 'datePicker'
     },
+
+  ];
+
+  const centerSetupFields = [
     {
       label: 'Profit Center',
       name: 'profitCenterId',
@@ -110,7 +114,7 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       floatingLabel: true,
       isClearable: true
     }
-  ];
+  ]
 
   // 👇 extra filters shown on expand
   const extraFields = [
@@ -236,9 +240,33 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
     <div className="form-validation">
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         {/* --- Base Filters --- */}
-        <Row>
+        <Row className="g-2">
           {baseFields?.map((field) => (
-            <Col key={field?.name} xs={12} sm={12} lg={6} xl={4} xxl={4}>
+            <Col key={field?.name} xs={12} sm={12} lg={6} xl={3} xxl={3}>
+              <CommonInputFields
+                control={control}
+                type={field?.type}
+                name={field?.name}
+                label={field?.label}
+                placeholder={field?.placeholder}
+                errors={errors}
+                {...(field?.type === 'searchableDropdown' && {
+                  labelKey: field?.dataLabel,
+                  valueKey: field?.dataValue,
+                  options: field?.options,
+                  isClearable: true
+                })}
+                {...(field?.type === 'searchableMultiselectDropdown' && {
+                  options: field?.options
+                })}
+                {...(field?.type === 'datePicker' && { canEdit: true })}
+              />
+            </Col>
+          ))}
+        </Row>
+        <Row className="g-2">
+          {centerSetupFields?.map((field) => (
+            <Col key={field?.name} xs={12} sm={12} lg={6} xl={3} xxl={3}>
               <CommonInputFields
                 control={control}
                 type={field?.type}
@@ -278,9 +306,9 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
                 </div>
               </Accordion.Header>
               <Accordion.Body>
-                <Row>
+                <Row className="g-2">
                   {extraFields.map((field) => (
-                    <Col key={field?.name} xs={12} sm={12} lg={6} xl={4} xxl={4}>
+                    <Col key={field?.name} xs={12} sm={12} lg={6} xl={3} xxl={3}>
                       <CommonInputFields
                         control={control}
                         type={field?.type}

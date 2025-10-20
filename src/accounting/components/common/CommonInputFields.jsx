@@ -1153,7 +1153,7 @@ export const CustomFieldLayout = ({
           </Row>
         </>
       ) : (
-        <Row>
+        <Row className='g-0'>
           {label && (
             <Col xs={4}>
               <Label label={label} required={required} />
