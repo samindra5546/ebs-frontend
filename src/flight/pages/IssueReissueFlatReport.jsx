@@ -26,7 +26,7 @@ import ReportFilter from './ReportFilter';
 
 function IssueReissueFlatReport() {
   const { page, size } = useUrlPagination();
-    const { userData: { companyPrefix = '' } = {} } = useUserContext();
+  const companyPrefix = useUserContext()?.userData?.companyPrefix ?? 'FT';
 
   const title = 'Issue Reissue Report';
   const [apiUrl, setApiUrl] = useState('');
@@ -805,3 +805,4 @@ function IssueReissueFlatReport() {
   );
 }
 export default IssueReissueFlatReport;
+

@@ -8,7 +8,7 @@ export const Breadcrumb = ({ isBack }) => {
   const { menuData } = useMenuContext() ?? {};
   const location = useLocation();
   const navigate = useNavigate();
-  const { userData: { companyName = '' } = {} } = useUserContext();
+  const companyName = useUserContext()?.userData?.companyName ?? 'FirstTrip';
 
   const findMenuByPathName = () => {
     const currentPath = location.pathname.startsWith('/')

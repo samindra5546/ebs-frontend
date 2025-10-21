@@ -18,7 +18,7 @@ const AuthorizedOutlet = () => {
     isActionValidForUser
   } = useUserContext();
   const { pathname } = useLocation();
-  const { userData: { companyName = '' } = {} } = useUserContext();
+  const companyName = useUserContext()?.userData?.companyName ?? 'FirstTrip';
 
   if (!userFound) {
     return <Navigate to={'/login'} state={{ authSuccessRedirect: pathname }} />;

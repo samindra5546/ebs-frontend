@@ -125,8 +125,8 @@ const Coupon = () => {
     'api/CommonDropdown/DropdownForPartner'
   ]);
 
-  const { userData: { companyPrefix = '' } = {} } = useUserContext();
-  const codeDefaultValue = `${companyPrefix}-`
+  const companyPrefix = useUserContext()?.userData?.companyPrefix ?? 'FT';
+  const codeDefaultValue = `${companyPrefix}-`;
 
   //coupon create validation schema
   const couponSchema = yup.object().shape({
@@ -1030,3 +1030,4 @@ const Coupon = () => {
 };
 
 export default Coupon;
+
