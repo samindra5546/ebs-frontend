@@ -27,7 +27,7 @@ import ReportFilter from './ReportFilter';
 
 function TicketRefundReport() {
   const { page, size } = useUrlPagination();
-  const { userData: { companyPrefix = '' } = {} } = useUserContext();
+  const companyPrefix = useUserContext()?.userData?.companyPrefix ?? 'FT';
 
   const title = 'Ticket Refund Report';
   const [apiUrl, setApiUrl] = useState('');
