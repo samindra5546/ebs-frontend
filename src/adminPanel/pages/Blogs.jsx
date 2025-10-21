@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import DOMPurify from 'dompurify';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
@@ -180,23 +179,20 @@ const Blogs = () => {
     'iframe',
     'object',
     'embed',
-    'link',
     'meta',
     'form',
     'input',
     'button'
   ]);
 
-  /** Return array of human-readable issue messages found in html */
   function detectUnsafeHtml(html = '') {
     const issues = [];
 
-    // quick textual checks (cheap and useful)
+    // quick textual checks
     if (/<\s*script\b/i.test(html)) issues.push('<script> tag found');
     if (/<\s*iframe\b/i.test(html)) issues.push('<iframe> tag found');
     if (/<\s*object\b/i.test(html)) issues.push('<object> tag found');
     if (/<\s*embed\b/i.test(html)) issues.push('<embed> tag found');
-    if (/<\s*link\b/i.test(html)) issues.push('<link> tag found');
     if (/<\s*meta\b/i.test(html)) issues.push('<meta> tag found');
     if (/<\s*form\b/i.test(html)) issues.push('<form> tag found');
     if (/<\s*input\b/i.test(html)) issues.push('<input> tag found');
@@ -248,7 +244,6 @@ const Blogs = () => {
               issues.push(`Non-image data URI in "${aname}"`);
             }
 
-            // style attribute could include behavior: url() or expression — basic detection
             if (
               aname.toLowerCase() === 'style' &&
               /url\s*\(.*javascript\s*:/i.test(aval)
@@ -259,20 +254,7 @@ const Blogs = () => {
         }
       }
     } catch (err) {
-      // parsing failed — mark as suspicious
       issues.push('Unable to parse HTML (treated as unsafe)');
-    }
-
-    // Final step: use DOMPurify to see if it removes content (sanitization-diff)
-    try {
-      const cleaned = DOMPurify.sanitize(html || '', {
-        USE_PROFILES: { html: true }
-      });
-      if (cleaned !== (html || '')) {
-        issues.push('HTML would be sanitized (dangerous constructs detected)');
-      }
-    } catch (e) {
-      issues.push('Sanitizer error (treated as unsafe)');
     }
 
     // dedupe messages, keep order
@@ -404,4 +386,3 @@ const Blogs = () => {
 };
 
 export default Blogs;
-
