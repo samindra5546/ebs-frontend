@@ -704,12 +704,11 @@ function Voucher365() {
           </div>
 
           <div className="tiles-card">
-            <Table responsive>
+            <Table responsive={false}>
               <thead>
                 <tr>
                   <th>1st column</th>
                   <th>2nd column</th>
-                  <th>3rd column</th>
                 </tr>
               </thead>
               <tbody>
@@ -723,15 +722,7 @@ function Voucher365() {
                       noBottomMargin={true}
                     />
                   </td>
-                  <td>
-                    <CommonInputFields
-                      type="text"
-                      control={control}
-                      errors={errors}
-                      name="field2"
-                      noBottomMargin={true}
-                    />
-                  </td>
+
                   <td>
                     {/* <Button
                       ref={accountButtonRef}
@@ -754,14 +745,12 @@ function Voucher365() {
                         onChange={(e) => {
                           setTestValue(e.target.value);
                         }}
-                        onFocus={() => setActiveOverlayIndex(1)}
+                        // onFocus={() => setActiveOverlayIndex(1)}
+                        onClick={() => setActiveOverlayIndex(1)}
                       />
                       {testValue && (
                         <AiOutlineClose
-                          onClick={(e) => {
-                            setActiveOverlayIndex(null);
-                            setTestValue('');
-                          }}
+                          onClick={(e) => setTestValue('')}
                           style={{
                             position: 'absolute',
                             right: '8px',
@@ -782,11 +771,26 @@ function Voucher365() {
                 index={activeOverlayIndex}
                 onClose={() => setActiveOverlayIndex(null)}
                 fields={[
-                  { label: 'Account No', name: 'accountNo' },
-                  { label: 'Account Name', name: 'accName' },
-                  { label: 'Branch', name: 'branchName' },
-                  { label: 'Branch Code', name: 'branchCode' }
+                  {
+                    label: 'Account No',
+                    name: 'accountNo',
+                    type: 'text',
+                    placeholder: 'Enter Number',
+                    disabled: false,
+                    required: false
+                  },
+                  {
+                    label: 'Account Name',
+                    name: 'accName',
+                    type: 'text',
+                    placeholder: 'Enter Name',
+                    disabled: false,
+                    required: false
+                  }
                 ]}
+                
+                control={control}
+                errors={errors}
                 getValues={getValues}
                 setValue={setValue}
               />

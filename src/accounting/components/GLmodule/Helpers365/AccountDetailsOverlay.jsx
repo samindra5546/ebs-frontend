@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom';
 import { Card } from 'react-bootstrap';
 import { useFormContext } from 'react-hook-form';
 import { AiOutlineClose } from 'react-icons/ai';
+import CommonInputFields from '../../common/CommonInputFields';
+import './__common_styles_365.css';
 
 const AccountDetailsOverlay = ({
   targetRef,
@@ -11,7 +13,9 @@ const AccountDetailsOverlay = ({
   fields = [],
   position = 'right',
   getValues,
-  setValue
+  setValue,
+  control,
+  errors
 }) => {
   const overlayRef = useRef(null);
 
@@ -44,12 +48,10 @@ const AccountDetailsOverlay = ({
     maxWidth: '35%'
   };
 
-  console.log(style);
-
   return ReactDOM.createPortal(
     <div ref={overlayRef} style={style}>
-      <Card className="">
-        <div className="bg-primary rounded-3 text-white p-3 d-flex justify-content-between align-items-center">
+      <Card className="custom-overlay-card rounded-3">
+        <div className="bg-primary rounded-3 text-white p-2 d-flex justify-content-between align-items-center">
           Account Details
           <AiOutlineClose
             className="p-0"
@@ -61,13 +63,25 @@ const AccountDetailsOverlay = ({
         </div>
         <Card.Body style={{ padding: '0.75rem' }} className="d-flex gap-3">
           {fields.map((f) => (
-            <div key={f.name} className="mb-2">
-              <label className="form-label">{f.label}</label>
+            <div key={f.name}>
+              {/* <label className="form-label">{f.label}</label>
               <input
                 type={f.type || 'text'}
                 className="form-control form-control-sm"
                 value={getValues(f.name) || ''}
                 onChange={(e) => setValue(f.name, e.target.value)}
+              /> */}
+              <CommonInputFields
+                errors={errors}
+                control={control}
+                type={f?.type}
+                name={f?.name}
+                label={f?.label}
+                placeholder={f?.placeholder}
+                disabled={f?.disabled}
+                required={f?.required}
+                floatingLabel={true}
+                // noBottomMargin={true}
               />
             </div>
           ))}
