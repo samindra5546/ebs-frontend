@@ -7,6 +7,7 @@ import './Helpers365/__common_styles_365.css';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import AccountDetailsOverlay from './Helpers365/AccountDetailsOverlay';
+import { AiOutlineClose } from 'react-icons/ai';
 
 function Voucher365() {
   const journalDetailSingleRow = {
@@ -183,6 +184,8 @@ function Voucher365() {
 
   const [activeOverlayIndex, setActiveOverlayIndex] = useState(null);
   const accountButtonRef = useRef(null);
+
+  const [testValue, setTestValue] = useState('');
 
   return (
     <div>
@@ -730,12 +733,44 @@ function Voucher365() {
                     />
                   </td>
                   <td>
-                    <Button
+                    {/* <Button
                       ref={accountButtonRef}
                       variant="outline-primary"
                       onClick={() => setActiveOverlayIndex(1)}>
                       Click me
-                    </Button>
+                    </Button> */}
+
+                    <div
+                      style={{
+                        position: 'relative',
+                        display: 'flex',
+                        alignItems: 'center'
+                      }}>
+                      <input
+                        ref={accountButtonRef}
+                        className="form-control"
+                        style={{ paddingRight: '1.75rem' }}
+                        value={testValue}
+                        onChange={(e) => {
+                          setTestValue(e.target.value);
+                        }}
+                        onFocus={() => setActiveOverlayIndex(1)}
+                      />
+                      {testValue && (
+                        <AiOutlineClose
+                          onClick={(e) => {
+                            setActiveOverlayIndex(null);
+                            setTestValue('');
+                          }}
+                          style={{
+                            position: 'absolute',
+                            right: '8px',
+                            cursor: 'pointer',
+                            color: '#000'
+                          }}
+                        />
+                      )}
+                    </div>
                   </td>
                 </tr>
               </tbody>

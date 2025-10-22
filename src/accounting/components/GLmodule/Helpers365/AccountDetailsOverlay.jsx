@@ -51,9 +51,6 @@ const AccountDetailsOverlay = ({
       <Card className="">
         <div className="bg-primary rounded-3 text-white p-3 d-flex justify-content-between align-items-center">
           Account Details
-          {/* <span style={{ cursor: 'pointer' }} onClick={() => onClose?.()}>
-            ✖
-          </span> */}
           <AiOutlineClose
             className="p-0"
             size={16}
