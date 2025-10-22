@@ -6,8 +6,6 @@ import { Button, Table } from 'react-bootstrap';
 import './Helpers365/__common_styles_365.css';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
-import AccountDetailsOverlay from './Helpers365/AccountDetailsOverlay';
-import { AiOutlineClose } from 'react-icons/ai';
 import OverlayInput from './Helpers365/OverlayInput';
 
 function Voucher365() {
@@ -187,19 +185,28 @@ function Voucher365() {
 
   const subFields = [
     {
-      label: 'Account No',
-      name: 'accountNo',
-      type: 'text',
-      placeholder: 'Enter Number',
+      label: 'Account Name',
+      name: 'accName',
+      type: 'autocomplete',
+      placeholder: 'Enter Name',
       disabled: false,
       required: false
     },
     {
-      label: 'Account Name',
-      name: 'accName',
+      label: 'Account Number',
+      name: 'accNumber',
       type: 'text',
       placeholder: 'Enter Name',
-      disabled: false,
+      disabled: true,
+      required: false
+    },
+    {
+      label: 'S/C/B',
+      name: 'scbId',
+      options: [{ name: 'S-C-B', id: 100 }],
+      type: 'searchableDropdown',
+      // placeholder: 'Enter Name',
+      disabled: true,
       required: false
     }
   ];
@@ -211,7 +218,6 @@ function Voucher365() {
       <>
         <form onSubmit={handleSubmit(submitJournal)}>
           <div
-            title="Batch Information Section"
             className="grid gap-3 tiles-card p-3"
             style={{
               display: 'grid',
@@ -332,40 +338,23 @@ function Voucher365() {
               ))}
             </div>
 
-            <div
-              // className={`${styles['table-container']} ${
-              //   watch('voucherCategoryId') ? '' : styles['blur']
-              // }`}
-              title="Transaction Sets"
-              className="px-3">
-              <Table responsive={false}>
+            <div className="px-3">
+              <Table responsive={true}>
                 <thead className="thead-primary">
                   <tr>
-                    <th className="text-center" style={{ width: '2%' }}>
-                      SL
-                    </th>
-
-                    <th className="text-center" style={{ width: '20%' }}>
-                      Account Name
-                    </th>
-                    <th className="text-center" style={{ width: '25%' }}>
-                      S/C/B
-                    </th>
-                    <th className="text-center d-none">CPC</th>
-                    <th className="text-center" style={{ width: '10%' }}>
-                      Dr. Amount
-                    </th>
-                    <th className="text-center" style={{ width: '10%' }}>
-                      Cr. Amount
-                    </th>
-                    <th className="text-center" style={{ width: '15%' }}>
-                      Remarks / Note
-                    </th>
-                    <th
-                      className="text-center"
-                      style={{
-                        width: '2%'
-                      }}></th>
+                    <th className="text-center">SL</th>
+                    <th className="text-center">Date</th>
+                    <th className="text-center">Voucher Type</th>
+                    <th className="text-center">Account Details</th>
+                    <th className="text-center">Account Number</th>
+                    <th className="text-center">Dr. Amount</th>
+                    <th className="text-center">Cr. Amount</th>
+                    <th className="text-center">Account Details</th>
+                    <th className="text-center">Account Number</th>
+                    <th className="text-center">Description</th>
+                    <th className="text-center">Budget Amount</th>
+                    <th className="text-center">Remarks</th>
+                    <th className="text-center">Action</th>
                   </tr>
                 </thead>
 
@@ -376,21 +365,47 @@ function Voucher365() {
                         {/*------------- SL Number -------------*/}
                         <td>{index + 1}</td>
 
-                        {/*------------- Account Name -------------*/}
-                        <td style={{ padding: '2px' }}>
+                        {/*------------- Date -------------*/}
+                        <td>
                           <div
                             style={{
-                              minWidth: '120px'
+                              minWidth: '140px'
                             }}>
-                            {/* <CommonInputFields
-                              errors={errors}
-                              type={'text'}
-                              name={`transactionDetailsGlobals.${index}.accName`}
-                              control={control}
-                              disabled={true}
+                            <CommonInputFields
                               noBottomMargin
-                              nestedData
-                            /> */}
+                              errors={errors}
+                              control={control}
+                              type={'datePicker'}
+                              canEdit={true}
+                              name={`transactionDetailsGlobals.${index}.date`}
+                            />
+                          </div>
+                        </td>
+
+                        {/*-------------  Voucher Type -------------*/}
+                        <td>
+                          <div
+                            style={{
+                              minWidth: '150px'
+                            }}>
+                            <CommonInputFields
+                              noBottomMargin
+                              errors={errors}
+                              control={control}
+                              type={'searchableDropdown'}
+                              options={[{ name: 'V-type 1', id: 1 }]}
+                              name={`transactionDetailsGlobals.${index}.voucherType`}
+                              isClearable={true}
+                            />
+                          </div>
+                        </td>
+
+                        {/*------------- Account Details -------------*/}
+                        <td>
+                          <div
+                            style={{
+                              minWidth: '200px'
+                            }}>
                             <OverlayInput
                               key={index}
                               control={control}
@@ -406,43 +421,19 @@ function Voucher365() {
                           </div>
                         </td>
 
-                        {/*------------- S/C/B -------------*/}
-                        <td style={{ padding: '2px' }}>
+                        {/*-------------  Account Number -------------*/}
+                        <td>
                           <div
                             style={{
                               minWidth: '120px'
                             }}>
                             <CommonInputFields
-                              control={control}
-                              type={'searchableDropdown'}
-                              name={`transactionDetailsGlobals.${index}.scbId`}
-                              errors={errors}
-                              placeholder={'Any'}
-                              showToolTip
-                              toolTipKey="indicatorName"
-                              // options={getValues(
-                              //   `transactionDetailsGlobals.${index}.scbDropdown`
-                              // )}
-                              options={[]}
-                              dataLabel="name"
-                              dataValue="id"
-                              customMinWidth="5rem"
-                              readOnly={
-                                !Array.isArray(
-                                  watch(
-                                    `transactionDetailsGlobals.${index}.scbDropdown`
-                                  )
-                                ) ||
-                                watch(
-                                  `transactionDetailsGlobals.${index}.scbDropdown`
-                                ).length === 0
-                              }
-                              nestedData
                               noBottomMargin
-                              getSelectedValue={(data) => {
-                                // console.log(data);
-                                return;
-                              }}
+                              errors={errors}
+                              control={control}
+                              type={'text'}
+                              disabled={true}
+                              name={`transactionDetailsGlobals.${index}.accNumber`}
                             />
                           </div>
                         </td>
@@ -528,6 +519,80 @@ function Voucher365() {
                           </div>
                         </td>
 
+                        {/*------------- Account Details -------------*/}
+                        <td style={{ padding: '2px' }}>
+                          <div
+                            style={{
+                              minWidth: '120px'
+                            }}>
+                            <OverlayInput
+                              key={index}
+                              control={control}
+                              errors={errors}
+                              getValues={getValues}
+                              resetField={resetField}
+                              fieldIndex={index}
+                              subFields={subFields?.map((subField) => ({
+                                ...subField,
+                                name: `transactionDetailsGlobals.${index}.${subField?.name}`
+                              }))}
+                            />
+                          </div>
+                        </td>
+
+                        {/*-------------  Account Number -------------*/}
+                        <td>
+                          <div
+                            style={{
+                              minWidth: '120px'
+                            }}>
+                            <CommonInputFields
+                              noBottomMargin
+                              errors={errors}
+                              control={control}
+                              type={'text'}
+                              name={`transactionDetailsGlobals.${index}.drAmount`}
+                            />
+                          </div>
+                        </td>
+
+                        {/*------------- Description -------------*/}
+                        <td style={{ padding: '2px' }}>
+                          <div
+                            style={{
+                              minWidth: '120px'
+                            }}>
+                            <OverlayInput
+                              key={index}
+                              control={control}
+                              errors={errors}
+                              getValues={getValues}
+                              resetField={resetField}
+                              fieldIndex={index}
+                              subFields={subFields?.map((subField) => ({
+                                ...subField,
+                                name: `transactionDetailsGlobals.${index}.${subField?.name}`
+                              }))}
+                            />
+                          </div>
+                        </td>
+
+                        {/*-------------  Budget Amount -------------*/}
+                        <td>
+                          <div
+                            style={{
+                              minWidth: '120px'
+                            }}>
+                            <CommonInputFields
+                              noBottomMargin
+                              errors={errors}
+                              control={control}
+                              type={'text'}
+                              name={`transactionDetailsGlobals.${index}.drAmount`}
+                            />
+                          </div>
+                        </td>
+
                         {/*------------- Remarks/Note -------------*/}
                         <td style={{ padding: '2px' }}>
                           <div
@@ -579,9 +644,10 @@ function Voucher365() {
 
                   {/*------------- total amount -------------*/}
                   <tr>
-                    <td colSpan={4}>
+                    <td colSpan={5}>
                       <div className="text-end fs-4 fw-bold">Total Amount:</div>
                     </td>
+
                     <td style={{ padding: '2px' }}>
                       <CommonInputFields
                         errors={errors}
@@ -605,13 +671,12 @@ function Voucher365() {
                         noBottomMargin
                       />
                     </td>
-                    <td></td>
-                    <td></td>
+                    <td colSpan={6}></td>
                   </tr>
 
                   {/*------------- remaining amount -------------*/}
                   <tr>
-                    <td colSpan={4}>
+                    <td colSpan={5}>
                       <div className="text-end fs-4 fw-bold">
                         Remaining Amount:
                       </div>
@@ -640,36 +705,27 @@ function Voucher365() {
                       />
                     </td>
 
-                    <td
-                      style={{
-                        position: 'sticky',
-                        right: '0',
-                        zIndex: '1',
-                        background: '#fff',
-                        maxWidth: '100px'
-                      }}>
-                      <Button
-                        type="button"
-                        style={{
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          display: 'flex'
-                        }}
-                        variant="none"
-                        onClick={() => {
-                          append({
-                            ...journalDetailSingleRow,
-                            serialNo: transactionRow?.length + 1
-                          });
-                        }}>
-                        <MdAddCircle
-                          style={{
-                            width: '30px',
-                            height: '30px',
-                            color: 'green'
-                          }}
-                        />
-                      </Button>
+                    <td colSpan={6}>
+                      <div className="text-end">
+                        <Button
+                          type="button"
+                          className="p-0"
+                          variant="none"
+                          onClick={() => {
+                            append({
+                              ...journalDetailSingleRow,
+                              serialNo: transactionRow?.length + 1
+                            });
+                          }}>
+                          <MdAddCircle
+                            style={{
+                              width: '2rem',
+                              height: '2rem',
+                              color: 'green'
+                            }}
+                          />
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 </tbody>

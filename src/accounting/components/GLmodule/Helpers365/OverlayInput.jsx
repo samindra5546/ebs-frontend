@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { AiOutlineClose } from 'react-icons/ai';
-import AccountDetailsOverlay from './AccountDetailsOverlay';
+import OverlayContainer from './OverlayContainer';
 
 const OverlayInput = ({
   control,
@@ -23,17 +23,24 @@ const OverlayInput = ({
   return (
     <>
       <div
+        title={overlayFieldValue || 'Auto-fill'}
         style={{
           position: 'relative',
           display: 'flex',
           alignItems: 'center'
         }}>
-        <input
+        <textarea
           ref={overlayInputFieldRef}
           className="form-control"
-          style={{ paddingRight: '1.75rem' }}
+          style={{
+            paddingRight: '1.75rem',
+            maxWidth: '200px',
+            maxHeight: '2.75rem',
+            whiteSpace: 'pre-wrap',
+            wordWrap: 'break-word'
+          }}
           value={overlayFieldValue}
-          placeholder={fieldIndex}
+          placeholder={'Auto-fill'}
           onChange={(e) => {
             return;
             // setOverlayFieldValue(e.target.value);
@@ -49,7 +56,7 @@ const OverlayInput = ({
             }}
             style={{
               position: 'absolute',
-              right: '8px',
+              right: '0.85rem',
               cursor: 'pointer',
               color: '#000'
             }}
@@ -58,7 +65,7 @@ const OverlayInput = ({
       </div>
 
       {activeOverlayIndex && (
-        <AccountDetailsOverlay
+        <OverlayContainer
           targetRef={overlayInputFieldRef}
           index={fieldIndex}
           onClose={() => {
