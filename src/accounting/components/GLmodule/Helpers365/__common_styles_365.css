@@ -10,6 +10,7 @@
 }
 
 .custom-overlay-card {
-  border: 1px solid #e9ecef;
+  border: 2px solid #e9ecef;
+  box-shadow: 0.3rem 0.3rem 0.35rem 0rem rgba(82, 63, 105, 0.15);
 }
 

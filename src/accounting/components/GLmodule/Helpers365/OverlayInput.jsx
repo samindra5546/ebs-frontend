@@ -8,6 +8,7 @@ const OverlayInput = ({
   fieldIndex,
   getValues,
   resetField,
+  subFields = []
 }) => {
   const [overlayFieldValue, setOverlayFieldValue] = useState('');
   const [activeOverlayIndex, setActiveOverlayIndex] = useState(false);
@@ -31,10 +32,12 @@ const OverlayInput = ({
           ref={overlayInputFieldRef}
           className="form-control"
           style={{ paddingRight: '1.75rem' }}
-          defaultValue={overlayFieldValue}
-          //   onChange={(e) => {
-          //     setOverlayFieldValue(e.target.value);
-          //   }}
+          value={overlayFieldValue}
+          placeholder={fieldIndex}
+          onChange={(e) => {
+            return;
+            // setOverlayFieldValue(e.target.value);
+          }}
           // onFocus={() => setActiveOverlayIndex(1)}
           onClick={() => setActiveOverlayIndex(true)}
         />
@@ -57,7 +60,7 @@ const OverlayInput = ({
       {activeOverlayIndex && (
         <AccountDetailsOverlay
           targetRef={overlayInputFieldRef}
-          index={activeOverlayIndex}
+          index={fieldIndex}
           onClose={() => {
             setOverlayFieldValue(displayValue());
             setActiveOverlayIndex(false);
@@ -70,25 +73,6 @@ const OverlayInput = ({
     </>
   );
 };
-
-const subFields = [
-  {
-    label: 'Account No',
-    name: 'accountNo',
-    type: 'text',
-    placeholder: 'Enter Number',
-    disabled: false,
-    required: false
-  },
-  {
-    label: 'Account Name',
-    name: 'accName',
-    type: 'text',
-    placeholder: 'Enter Name',
-    disabled: false,
-    required: false
-  }
-];
 
 export default OverlayInput;
 

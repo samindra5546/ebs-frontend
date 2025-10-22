@@ -52,7 +52,7 @@ const AccountDetailsOverlay = ({
     <div ref={overlayRef} style={style}>
       <Card className="custom-overlay-card rounded-3">
         <div className="bg-primary rounded-3 text-white p-2 d-flex justify-content-between align-items-center">
-          Account Details
+          Account Details {`[${index + 1}]`}
           <AiOutlineClose
             className="p-0"
             size={16}

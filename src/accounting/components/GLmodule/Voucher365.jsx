@@ -185,6 +185,25 @@ function Voucher365() {
     }
   ];
 
+  const subFields = [
+    {
+      label: 'Account No',
+      name: 'accountNo',
+      type: 'text',
+      placeholder: 'Enter Number',
+      disabled: false,
+      required: false
+    },
+    {
+      label: 'Account Name',
+      name: 'accName',
+      type: 'text',
+      placeholder: 'Enter Name',
+      disabled: false,
+      required: false
+    }
+  ];
+
   return (
     <div>
       <AccPageTitle activeMenu={'Voucher365'} motherMenu={'Voucher Entry'} />
@@ -312,6 +331,7 @@ function Voucher365() {
                 </div>
               ))}
             </div>
+
             <div
               // className={`${styles['table-container']} ${
               //   watch('voucherCategoryId') ? '' : styles['blur']
@@ -324,9 +344,7 @@ function Voucher365() {
                     <th className="text-center" style={{ width: '2%' }}>
                       SL
                     </th>
-                    <th className="text-center" style={{ width: '10%' }}>
-                      Account Number
-                    </th>
+
                     <th className="text-center" style={{ width: '20%' }}>
                       Account Name
                     </th>
@@ -358,67 +376,13 @@ function Voucher365() {
                         {/*------------- SL Number -------------*/}
                         <td>{index + 1}</td>
 
-                        {/*------------- Account Number -------------*/}
-                        <td style={{ padding: '2px' }}>
-                          <div
-                            style={{
-                              minWidth: '150px'
-                            }}>
-                            <div className="position-relative">
-                              <CommonInputFields
-                                errors={errors}
-                                type={'autocomplete'}
-                                name={`transactionDetailsGlobals.${index}.accountNo`}
-                                options={[]}
-                                dataLabel="accountNo"
-                                dataValue="accountNo"
-                                control={control}
-                                // getSelectedValue={(obj) => {
-                                //   getSelectedValueGlName(
-                                //     obj,
-                                //     `transactionDetailsGlobals.${index}`
-                                //   );
-                                // }}
-                                onPasteAutoFill
-                                noBottomMargin
-                                nestedData
-                              />
-                              <Button
-                                className="position-absolute top-0 p-2"
-                                variant="outline-primary"
-                                style={{ right: 0 }}>
-                                <BiSearch
-                                  size={25}
-                                  // onClick={() => {
-                                  //   setShowModal(true);
-                                  //   setModalName(
-                                  //     `transactionDetailsGlobals.${index}`
-                                  //   );
-                                  // }}
-                                />
-                              </Button>
-                            </div>
-
-                            {/*----- current balance information -----*/}
-                            <div
-                              style={{
-                                fontSize: '0.65rem',
-                                paddingLeft: '0.875rem'
-                              }}>
-                              {/* {transactionDetailsGlobalsList?.[index]
-                              ?.currentAccTypeId && getCurrentBalance(index)} */}
-                              current balance
-                            </div>
-                          </div>
-                        </td>
-
                         {/*------------- Account Name -------------*/}
                         <td style={{ padding: '2px' }}>
                           <div
                             style={{
                               minWidth: '120px'
                             }}>
-                            <CommonInputFields
+                            {/* <CommonInputFields
                               errors={errors}
                               type={'text'}
                               name={`transactionDetailsGlobals.${index}.accName`}
@@ -426,6 +390,18 @@ function Voucher365() {
                               disabled={true}
                               noBottomMargin
                               nestedData
+                            /> */}
+                            <OverlayInput
+                              key={index}
+                              control={control}
+                              errors={errors}
+                              getValues={getValues}
+                              resetField={resetField}
+                              fieldIndex={index}
+                              subFields={subFields?.map((subField) => ({
+                                ...subField,
+                                name: `transactionDetailsGlobals.${index}.${subField?.name}`
+                              }))}
                             />
                           </div>
                         </td>
@@ -699,45 +675,6 @@ function Voucher365() {
                 </tbody>
               </Table>
             </div>
-          </div>
-
-          <div className="tiles-card">
-            <Table responsive={false}>
-              <thead>
-                <tr>
-                  <th>1st column</th>
-                  <th>2nd column</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <CommonInputFields
-                      type="text"
-                      control={control}
-                      errors={errors}
-                      name="field1"
-                      noBottomMargin={true}
-                    />
-                  </td>
-
-                  <td>
-                    {/* <Button
-                      ref={accountButtonRef}
-                      variant="outline-primary"
-                      onClick={() => setActiveOverlayIndex(1)}>
-                      Click me
-                    </Button> */}
-                    <OverlayInput
-                      control={control}
-                      errors={errors}
-                      getValues={getValues}
-                      resetField={resetField}
-                    />
-                  </td>
-                </tr>
-              </tbody>
-            </Table>
           </div>
 
           <div className="tiles-card">
