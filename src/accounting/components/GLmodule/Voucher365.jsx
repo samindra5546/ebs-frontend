@@ -8,6 +8,7 @@ import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import AccountDetailsOverlay from './Helpers365/AccountDetailsOverlay';
 import { AiOutlineClose } from 'react-icons/ai';
+import OverlayInput from './Helpers365/OverlayInput';
 
 function Voucher365() {
   const journalDetailSingleRow = {
@@ -51,7 +52,9 @@ function Voucher365() {
     setValue,
     getValues,
     clearErrors,
-    formState: { errors, isDirty, dirtyFields },
+    getFieldState,
+    formState: { errors },
+    resetField,
     trigger
   } = useForm({
     defaultValues: {
@@ -181,11 +184,6 @@ function Voucher365() {
       required: true
     }
   ];
-
-  const [activeOverlayIndex, setActiveOverlayIndex] = useState(null);
-  const accountButtonRef = useRef(null);
-
-  const [testValue, setTestValue] = useState('');
 
   return (
     <div>
@@ -730,71 +728,16 @@ function Voucher365() {
                       onClick={() => setActiveOverlayIndex(1)}>
                       Click me
                     </Button> */}
-
-                    <div
-                      style={{
-                        position: 'relative',
-                        display: 'flex',
-                        alignItems: 'center'
-                      }}>
-                      <input
-                        ref={accountButtonRef}
-                        className="form-control"
-                        style={{ paddingRight: '1.75rem' }}
-                        value={testValue}
-                        onChange={(e) => {
-                          setTestValue(e.target.value);
-                        }}
-                        // onFocus={() => setActiveOverlayIndex(1)}
-                        onClick={() => setActiveOverlayIndex(1)}
-                      />
-                      {testValue && (
-                        <AiOutlineClose
-                          onClick={(e) => setTestValue('')}
-                          style={{
-                            position: 'absolute',
-                            right: '8px',
-                            cursor: 'pointer',
-                            color: '#000'
-                          }}
-                        />
-                      )}
-                    </div>
+                    <OverlayInput
+                      control={control}
+                      errors={errors}
+                      getValues={getValues}
+                      resetField={resetField}
+                    />
                   </td>
                 </tr>
               </tbody>
             </Table>
-
-            {activeOverlayIndex !== null && (
-              <AccountDetailsOverlay
-                targetRef={accountButtonRef}
-                index={activeOverlayIndex}
-                onClose={() => setActiveOverlayIndex(null)}
-                fields={[
-                  {
-                    label: 'Account No',
-                    name: 'accountNo',
-                    type: 'text',
-                    placeholder: 'Enter Number',
-                    disabled: false,
-                    required: false
-                  },
-                  {
-                    label: 'Account Name',
-                    name: 'accName',
-                    type: 'text',
-                    placeholder: 'Enter Name',
-                    disabled: false,
-                    required: false
-                  }
-                ]}
-                
-                control={control}
-                errors={errors}
-                getValues={getValues}
-                setValue={setValue}
-              />
-            )}
           </div>
 
           <div className="tiles-card">

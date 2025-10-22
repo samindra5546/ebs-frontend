@@ -12,8 +12,8 @@ const AccountDetailsOverlay = ({
   onClose,
   fields = [],
   position = 'right',
-  getValues,
-  setValue,
+  // getValues,
+  // setValue,
   control,
   errors
 }) => {
@@ -26,7 +26,7 @@ const AccountDetailsOverlay = ({
         !overlayRef.current.contains(event.target) &&
         !targetRef.current.contains(event.target)
       ) {
-        onClose?.(); // ✅ safe optional call
+        onClose?.();
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
