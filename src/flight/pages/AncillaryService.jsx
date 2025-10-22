@@ -847,6 +847,9 @@ const AncillaryService = () => {
       field: 'pricingTypeName'
     },
     {
+      field: 'conversionRate'
+    },
+    {
       field: 'purchasePriceBDT'
     },
     {
