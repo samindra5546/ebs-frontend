@@ -406,7 +406,7 @@ const CreateFinancialReport = ({
                             ?.map((field, index) => (
                               <div
                                 key={index}
-                                className="col-lg-6 col-xl-4 col-xxl-4">
+                                className="col-lg-6 col-xl-3 col-xxl-3">
                                 <CommonInputFields
                                   errors={errorsIS}
                                   type={field?.type}
