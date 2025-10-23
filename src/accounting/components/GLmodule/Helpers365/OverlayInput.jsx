@@ -17,13 +17,11 @@ const OverlayInput = ({
 
   const displayValue = () =>
     (subFields || [])
-      .map((field) =>
-        getValues(
-          field?.type === 'searchableDropdown'
-            ? field?.displayFieldNameKey
-            : field?.name
-        )
-      )
+      .map((field) => {
+        return field?.displayFieldNameKey
+          ? getValues(field?.displayFieldNameKey)
+          : null;
+      })
       .filter(Boolean)
       .join(' > ') || '';
 
@@ -71,9 +69,12 @@ const OverlayInput = ({
             onClick={() => {
               setOverlayFieldValue('');
               subFields?.map((field) => {
-                resetField(field?.name);
-                if (field?.type === 'searchableDropdown') {
-                  resetField(field?.displayFieldNameKey);
+                resetField(field?.name, null);
+                if (
+                  field?.type === 'searchableDropdown' ||
+                  field?.type === 'autocomplete'
+                ) {
+                  resetField(field?.displayFieldNameKey, '');
                 }
               });
             }}

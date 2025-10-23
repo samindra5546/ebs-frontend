@@ -9,6 +9,8 @@ import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import OverlayInput from './Helpers365/OverlayInput';
 import toWords from '../../utils/numberToWordsBD';
 import CommonTooltip from '../common/CommonTooltip';
+import useGET from '../../hooks/use-get.hook';
+import { API } from '../../api/endpoints';
 
 function Voucher365() {
   const journalDetailSingleRow = {
@@ -26,6 +28,9 @@ function Voucher365() {
     budgetAmount: 0,
     accParticular: ''
   };
+
+  const { data: { data: allGLs } = {}, isSuccess: coaLoaded } =
+    useGET(`${API.GlCode}?getAll=true&isActive=true&isReconGL=`) ?? {};
 
   const {
     handleSubmit,
@@ -52,7 +57,6 @@ function Voucher365() {
     append,
     remove,
     replace
-    //resetField
   } = useFieldArray({
     control,
     name: 'transactionDetailsGlobals'
@@ -198,20 +202,27 @@ function Voucher365() {
     }
   ];
 
+  const handleCOA_detail = (selectedItem, formField) => {
+    setValue(formField, selectedItem?.accName || '');
+  };
+
   const subFields = [
+    {
+      label: 'Account Number',
+      name: 'accNumber',
+      type: 'autocomplete',
+      placeholder: 'Enter Number',
+      disabled: false,
+      required: true,
+      options: allGLs?.length > 0 ? allGLs : [],
+      handler: handleCOA_detail,
+      displayFieldNameKey: 'accName'
+    },
     {
       label: 'Account Name',
       name: 'accName',
       type: 'text',
-      placeholder: 'Enter Name',
-      disabled: false,
-      required: true
-    },
-    {
-      label: 'Account Number',
-      name: 'accNumber',
-      type: 'text',
-      placeholder: 'Enter Name',
+      placeholder: 'Auto-filled',
       disabled: true,
       required: true
     },
@@ -459,11 +470,12 @@ function Voucher365() {
                               control={control}
                               errors={errors}
                               getValues={getValues}
-                              resetField={resetField}
+                              resetField={setValue}
                               label={'Account Details'}
                               fieldIndex={index}
                               subFields={subFields?.map((subField) => ({
                                 ...subField,
+                                displayFieldNameKey: `transactionDetailsGlobals.${index}.${subField?.displayFieldNameKey}`,
                                 name: `transactionDetailsGlobals.${index}.${subField?.name}`
                               }))}
                             />
@@ -500,9 +512,9 @@ function Voucher365() {
                               type={'text'}
                               style={{ textAlign: 'right' }}
                               name={`transactionDetailsGlobals.${index}.drAmount`}
-                              disabled={watch(
-                                `transactionDetailsGlobals.${index}.crAmount`
-                              )}
+                              // disabled={watch(
+                              //   `transactionDetailsGlobals.${index}.crAmount`
+                              // )}
                               // placeholder={'Dr. amount'}
                               control={control}
                               // onKeyPress={allowOnlyNumber}
@@ -524,9 +536,9 @@ function Voucher365() {
                               type={'text'}
                               style={{ textAlign: 'right' }}
                               name={`transactionDetailsGlobals.${index}.crAmount`}
-                              disabled={watch(
-                                `transactionDetailsGlobals.${index}.drAmount`
-                              )}
+                              // disabled={watch(
+                              //   `transactionDetailsGlobals.${index}.drAmount`
+                              // )}
                               control={control}
                               // onKeyPress={allowOnlyNumber}
                               onChangeCustom={handleAmountInput}
@@ -545,12 +557,13 @@ function Voucher365() {
                               control={control}
                               errors={errors}
                               getValues={getValues}
-                              resetField={resetField}
-                              label={'Account Details'}
+                              resetField={setValue}
+                              label={'Offset Account Details'}
                               fieldIndex={index}
                               subFields={subFields?.map((subField) => ({
                                 ...subField,
-                                name: `transactionDetailsGlobals.${index}.${subField?.name}`
+                                displayFieldNameKey: `transactionDetailsGlobals.${index}.offset_${subField?.displayFieldNameKey}`,
+                                name: `transactionDetailsGlobals.${index}.offset_${subField?.name}`
                               }))}
                             />
                           </div>
@@ -568,7 +581,7 @@ function Voucher365() {
                               control={control}
                               type={'text'}
                               disabled={true}
-                              name={`transactionDetailsGlobals.${index}.accNumber`}
+                              name={`transactionDetailsGlobals.${index}.offset_accNumber`}
                             />
                           </div>
                         </td>
@@ -629,14 +642,14 @@ function Voucher365() {
                               noBottomMargin
                             />
 
-                            {errors?.transactionDetailsGlobals && (
+                            {/* {errors?.transactionDetailsGlobals && (
                               <div className="text-danger">
                                 {
                                   errors?.transactionDetailsGlobals?.[index]
                                     ?.accParticular?.message
                                 }
                               </div>
-                            )}
+                            )} */}
                           </div>
                         </td>
 

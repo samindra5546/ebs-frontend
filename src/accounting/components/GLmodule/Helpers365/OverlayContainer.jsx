@@ -1,10 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
-import { Card } from 'react-bootstrap';
+import { Button, Card } from 'react-bootstrap';
 import { useFormContext } from 'react-hook-form';
-import { AiOutlineClose } from 'react-icons/ai';
+import { AiOutlineCheck } from 'react-icons/ai';
 import CommonInputFields from '../../common/CommonInputFields';
 import './__common_styles_365.css';
+import SearchModal from '../../common/SearchModal';
+import { BiSearch } from 'react-icons/bi';
 
 const OverlayContainer = ({
   targetRef,
@@ -19,20 +21,21 @@ const OverlayContainer = ({
   label = 'Details'
 }) => {
   const overlayRef = useRef(null);
+  const [showModal, setShowModal] = useState(false);
 
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (
-        overlayRef.current &&
-        !overlayRef.current.contains(event.target) &&
-        !targetRef.current.contains(event.target)
-      ) {
-        onClose?.();
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [onClose, targetRef]);
+  // useEffect(() => {
+  //   const handleClickOutside = (event) => {
+  //     if (
+  //       overlayRef.current &&
+  //       !overlayRef.current.contains(event.target) &&
+  //       !targetRef.current.contains(event.target)
+  //     ) {
+  //       onClose?.();
+  //     }
+  //   };
+  //   document.addEventListener('mousedown', handleClickOutside);
+  //   return () => document.removeEventListener('mousedown', handleClickOutside);
+  // }, [onClose, targetRef]);
 
   if (!targetRef?.current) return null;
 
@@ -53,15 +56,15 @@ const OverlayContainer = ({
     <div ref={overlayRef} style={style}>
       <Card className="custom-overlay-card rounded-3">
         <div className="bg-primary rounded-3 text-white p-2 d-flex justify-content-between align-items-center">
-          {`${label} For Row: [${index + 1}]`}
-          <AiOutlineClose
-            className="p-0"
-            size={16}
-            color="#f0f0f0"
-            style={{ cursor: 'pointer' }}
-            onClick={() => onClose?.()}
-          />
+          <span className="fw-bold">{`${label} For Row: [${index + 1}]`}</span>
+          <Button
+            // variant="outline-primary"
+            style={{ right: 0, bottom: 0 }}
+            onClick={() => onClose?.()}>
+            <AiOutlineCheck size={16} />
+          </Button>
         </div>
+
         <Card.Body
           // style={{ padding: '0.75rem', width: '490px', overflow: 'auto' }}
           // className="d-flex gap-3"
@@ -81,39 +84,77 @@ const OverlayContainer = ({
               }}
               // style={{ width: '100%', border: '1px solid red' }}
             >
-              <CommonInputFields
-                errors={errors}
-                control={control}
-                type={f?.type}
-                name={f?.name}
-                label={f?.label}
-                placeholder={f?.placeholder}
-                disabled={f?.disabled}
-                required={f?.required}
-                floatingLabel={true}
-                noBottomMargin={true}
-                {...(f?.type === 'searchableDropdown' && {
-                  labelKey: f?.dataLabel,
-                  valueKey: f?.dataValue,
-                  options: f?.options,
-                  isClearable: true,
-                  onChangeHandler: (data) =>
-                    f?.handler(data, f?.displayFieldNameKey)
-                })}
-                {...(f?.type === 'datePicker' && {
-                  canEdit: true // allow keyboard input
-                  //   weekEnds: !yearInfo?.data?.weekendTransAllowed
-                  //     ? yearInfo?.data?.weekends
-                  //     : '',
-                  //   holidays: !yearInfo?.data?.holidayTransAllowed
-                  //     ? yearInfo?.data?.holidays
-                  // : '',
-                  //   min: fnMinValueDate(yearInfo?.data),
-                  // max: new Date()
-                })}
-              />
+              {
+                <div className="position-relative">
+                  <CommonInputFields
+                    errors={errors}
+                    control={control}
+                    type={f?.type}
+                    name={f?.name}
+                    label={f?.label}
+                    placeholder={f?.placeholder}
+                    disabled={f?.disabled}
+                    required={f?.required}
+                    floatingLabel={true}
+                    noBottomMargin={true}
+                    nestedData={true}
+                    {...(f?.type === 'autocomplete' && {
+                      dataLabel: 'accountNo',
+                      dataValue: 'accountNo',
+                      options: f?.options,
+                      onPasteAutoFill: true,
+                      getSelectedValue: (data) =>
+                        f?.handler(data, f?.displayFieldNameKey)
+                    })}
+                    {...(f?.type === 'searchableDropdown' && {
+                      labelKey: f?.dataLabel,
+                      valueKey: f?.dataValue,
+                      options: f?.options,
+                      isClearable: true,
+                      onChangeHandler: (data) =>
+                        f?.handler(data, f?.displayFieldNameKey)
+                    })}
+                    {...(f?.type === 'datePicker' && {
+                      canEdit: true // allow keyboard input
+                      //   weekEnds: !yearInfo?.data?.weekendTransAllowed
+                      //     ? yearInfo?.data?.weekends
+                      //     : '',
+                      //   holidays: !yearInfo?.data?.holidayTransAllowed
+                      //     ? yearInfo?.data?.holidays
+                      // : '',
+                      //   min: fnMinValueDate(yearInfo?.data),
+                      // max: new Date()
+                    })}
+                  />
+                  {f?.type === 'autocomplete' && (
+                    <Button
+                      className="position-absolute p-2"
+                      variant="outline-primary"
+                      style={{ right: 0, bottom: 0 }}>
+                      <BiSearch
+                        size={25}
+                        onClick={() => {
+                          setShowModal(true);
+                          // setModalName(`transactionDetailsGlobals.${index}`);
+                        }}
+                      />
+                    </Button>
+                  )}
+                </div>
+              }
             </div>
           ))}
+
+          <SearchModal
+            show={showModal}
+            onClose={() => setShowModal(false)}
+            criteria={'c'}
+            size={'lg'}
+            getItemFromParentGlTable={(data) => console.log(data)}
+            status={true}
+            hasScrollAnimation={false}
+            customQuery="&isReconGL="
+          />
         </Card.Body>
       </Card>
     </div>,
