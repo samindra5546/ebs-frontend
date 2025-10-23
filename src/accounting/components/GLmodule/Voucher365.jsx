@@ -10,36 +10,19 @@ import OverlayInput from './Helpers365/OverlayInput';
 
 function Voucher365() {
   const journalDetailSingleRow = {
-    // postingKeyId: '',
-    reconGlId: '',
-    cpc: '',
-    drAmount: '',
-    crAmount: '',
-    accParticular: '',
-    scbId: '',
-
-    currentBalance: '',
-    remainingCrAmount: 0,
-    remainingDrAmount: 0,
-
-    serialNo: 0,
-    accountNo: '',
+    date: '',
+    accNumber: '',
     accName: '',
-    chartofAccountId: '',
-
-    customerNumber: '',
-    customerName: '',
-    customerId: '',
-    isReconGL: false,
-    reconGlFor: '',
-
-    supplierCode: '',
-    supplierName: '',
-    supplierId: '',
-
-    bankAccountCode: '',
-    bankAccountName: '',
-    bankAccountId: ''
+    voucherTypeId: null,
+    scbId: null,
+    branchId: null,
+    departmentId: null,
+    cityId: null,
+    zoneId: null,
+    drAmount: 0,
+    crAmount: 0,
+    budgetAmount: 0,
+    accParticular: ''
   };
 
   const {
@@ -50,16 +33,15 @@ function Voucher365() {
     setValue,
     getValues,
     clearErrors,
-    getFieldState,
     formState: { errors },
     resetField,
     trigger
   } = useForm({
     defaultValues: {
-      transactionDetailsGlobals: [
-        { ...journalDetailSingleRow, serialNo: 1 },
-        { ...journalDetailSingleRow, serialNo: 2 }
-      ]
+      batchCode: '',
+      batchDate: '',
+      typeId: null,
+      transactionDetailsGlobals: [{ ...journalDetailSingleRow }]
     }
   });
 
@@ -77,6 +59,7 @@ function Voucher365() {
   const submitJournal = (data) => {
     console.log(data);
   };
+
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
   const totalDrCrAmount = () => {
     let totalDrAmount = 0;
@@ -126,6 +109,25 @@ function Voucher365() {
     }
   };
 
+  const setDisplayFieldNameKey = (selectedItem, formField) => {
+    setValue(formField, selectedItem?.name || '');
+  };
+
+  const handleAmountInput = (e) => {
+    let input = e.target.value;
+    input = input
+      .replace(/[^\d.]/g, '')
+      .replace(/^(\d*\.)(.*)$/, (_, g1, g2) => `${g1}${g2.replace(/\./g, '')}`);
+    const parts = input.split('.');
+    if (parts[0].length > 13) {
+      parts[0] = parts[0].slice(0, 13);
+    }
+    if (parts[1] && parts[1].length > 2) {
+      parts[1] = parts[1].slice(0, 2);
+    }
+    e.target.value = parts.join('.');
+  };
+
   const batchFields = [
     {
       type: 'text',
@@ -145,7 +147,7 @@ function Voucher365() {
     },
     {
       type: 'searchableDropdown',
-      name: 'types',
+      name: 'typeId',
       label: 'Types',
       // placeholder: 'Enter Batch Code',
       options: [{ name: 'Type 1', id: 500 }],
@@ -187,10 +189,10 @@ function Voucher365() {
     {
       label: 'Account Name',
       name: 'accName',
-      type: 'autocomplete',
+      type: 'text',
       placeholder: 'Enter Name',
       disabled: false,
-      required: false
+      required: true
     },
     {
       label: 'Account Number',
@@ -198,16 +200,78 @@ function Voucher365() {
       type: 'text',
       placeholder: 'Enter Name',
       disabled: true,
-      required: false
+      required: true
     },
     {
       label: 'S/C/B',
       name: 'scbId',
       options: [{ name: 'S-C-B', id: 100 }],
       type: 'searchableDropdown',
-      // placeholder: 'Enter Name',
-      disabled: true,
+      displayFieldNameKey: 'reconAccountName',
+      handler: setDisplayFieldNameKey,
+      required: true
+    },
+    {
+      label: 'Operational Branch',
+      name: 'branchId',
+      options: [{ name: 'Gulshan - I', id: 150 }],
+      type: 'searchableDropdown',
+      displayFieldNameKey: 'branch',
+      handler: setDisplayFieldNameKey,
       required: false
+    },
+    {
+      label: 'Department',
+      name: 'departmentId',
+      options: [{ name: 'Restaurant', id: 10 }],
+      type: 'searchableDropdown',
+      displayFieldNameKey: 'department',
+      handler: setDisplayFieldNameKey,
+      required: false
+    },
+    {
+      label: 'City',
+      name: 'cityId',
+      options: [{ name: 'Dhaka', id: 1 }],
+      type: 'searchableDropdown',
+      displayFieldNameKey: 'city',
+      handler: setDisplayFieldNameKey,
+      required: true
+    },
+    {
+      label: 'Zone',
+      name: 'zoneId',
+      options: [{ name: 'North', id: 3 }],
+      type: 'searchableDropdown',
+      displayFieldNameKey: 'zone',
+      handler: setDisplayFieldNameKey,
+      required: true
+    }
+  ];
+
+  const descriptionFields = [
+    {
+      label: 'Description',
+      name: 'description',
+      type: 'textarea',
+      placeholder: 'Enter description',
+      disabled: false,
+      required: true
+    },
+    {
+      label: 'Invoice /Payment No.',
+      name: 'invoiceNumber',
+      type: 'text',
+      placeholder: 'Enter number',
+      disabled: false,
+      required: true
+    },
+    {
+      label: 'Invoice/Payment Date',
+      name: 'invoiceDate',
+      type: 'datePicker',
+      disabled: false,
+      required: true
     }
   ];
 
@@ -285,62 +349,23 @@ function Voucher365() {
           </div>
 
           <div className="tiles-card">
-            <div
-              title="Voucher Details section"
-              className="grid gap-3  p-3"
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))'
-              }}>
-              {voucherFields?.map((field, index) => (
-                <div
-                  key={field?.label}
-                  // style={{ border: '1px solid red' }}
-                  title={field?.name}>
-                  <CommonInputFields
-                    errors={errors}
-                    control={control}
-                    type={field?.type}
-                    name={field?.name}
-                    label={field?.label}
-                    placeholder={field?.placeholder}
-                    disabled={field?.disabled}
-                    {...(field?.type === 'datePicker' && {
-                      //   weekEnds: !yearInfo?.data?.weekendTransAllowed
-                      //     ? yearInfo?.data?.weekends
-                      //     : '',
-                      canEdit: true // allow keyboard input
-                      //   holidays: !yearInfo?.data?.holidayTransAllowed
-                      //     ? yearInfo?.data?.holidays
-                      // : '',
-                      //   min: fnMinValueDate(yearInfo?.data),
-                      // max: new Date()
-                    })}
-                    required={field?.required}
-                    floatingLabel={true}
-                    noBottomMargin={true}
-                    // noBottomMargin={field?.noBottomMargin}
-                    {...(field?.type === 'dropdown' && {
-                      dataLabel: field?.dataLabel,
-                      dataValue: field?.dataValue,
-                      options: field?.options
-                    })}
-                    {...(field?.type === 'searchableDropdown' && {
-                      labelKey: field?.dataLabel,
-                      valueKey: field?.dataValue,
-                      options: field?.options,
-                      isClearable: field.isClearable
-                      //   onChangeHandler: (data) =>
-                      //     handleVoucherCategoryChange(data, field)
-                    })}
-                  />
-                </div>
-              ))}
-            </div>
-
-            <div className="px-3">
-              <Table responsive={true}>
+            <div className="p-3">
+              <Table responsive={true} bordered>
                 <thead className="thead-primary">
+                  <tr>
+                    <th colSpan={3} className="text-center">
+                      Basic information
+                    </th>
+                    <th colSpan={3} className="text-center">
+                      Account Information
+                    </th>
+                    <th colSpan={3} className="text-center">
+                      Offset Account Information
+                    </th>
+                    <th colSpan={4} className="text-center">
+                      General information
+                    </th>
+                  </tr>
                   <tr>
                     <th className="text-center">SL</th>
                     <th className="text-center">Date</th>
@@ -363,10 +388,10 @@ function Voucher365() {
                     return (
                       <tr key={item.id}>
                         {/*------------- SL Number -------------*/}
-                        <td>{index + 1}</td>
+                        <td className="p-1">{index + 1}</td>
 
                         {/*------------- Date -------------*/}
-                        <td>
+                        <td className="p-1">
                           <div
                             style={{
                               minWidth: '140px'
@@ -383,7 +408,7 @@ function Voucher365() {
                         </td>
 
                         {/*-------------  Voucher Type -------------*/}
-                        <td>
+                        <td className="p-1">
                           <div
                             style={{
                               minWidth: '150px'
@@ -394,14 +419,14 @@ function Voucher365() {
                               control={control}
                               type={'searchableDropdown'}
                               options={[{ name: 'V-type 1', id: 1 }]}
-                              name={`transactionDetailsGlobals.${index}.voucherType`}
+                              name={`transactionDetailsGlobals.${index}.voucherTypeId`}
                               isClearable={true}
                             />
                           </div>
                         </td>
 
                         {/*------------- Account Details -------------*/}
-                        <td>
+                        <td className="p-1">
                           <div
                             style={{
                               minWidth: '200px'
@@ -412,6 +437,7 @@ function Voucher365() {
                               errors={errors}
                               getValues={getValues}
                               resetField={resetField}
+                              label={'Account Details'}
                               fieldIndex={index}
                               subFields={subFields?.map((subField) => ({
                                 ...subField,
@@ -422,7 +448,7 @@ function Voucher365() {
                         </td>
 
                         {/*-------------  Account Number -------------*/}
-                        <td>
+                        <td className="p-1">
                           <div
                             style={{
                               minWidth: '120px'
@@ -439,7 +465,7 @@ function Voucher365() {
                         </td>
 
                         {/*------------- Dr. amount -------------*/}
-                        <td style={{ padding: '2px' }}>
+                        <td className="p-1">
                           <div
                             style={{
                               minWidth: '120px'
@@ -457,30 +483,13 @@ function Voucher365() {
                               // placeholder={'Dr. amount'}
                               control={control}
                               // onKeyPress={allowOnlyNumber}
-                              onChangeCustom={(e) => {
-                                let input = e.target.value;
-                                input = input
-                                  .replace(/[^\d.]/g, '')
-                                  .replace(
-                                    /^(\d*\.)(.*)$/,
-                                    (_, g1, g2) =>
-                                      `${g1}${g2.replace(/\./g, '')}`
-                                  );
-                                const parts = input.split('.');
-                                if (parts[0].length > 13) {
-                                  parts[0] = parts[0].slice(0, 13);
-                                }
-                                if (parts[1] && parts[1].length > 2) {
-                                  parts[1] = parts[1].slice(0, 2);
-                                }
-                                e.target.value = parts.join('.');
-                              }}
+                              onChangeCustom={handleAmountInput}
                             />
                           </div>
                         </td>
 
                         {/*------------- Cr. amount -------------*/}
-                        <td style={{ padding: '2px' }}>
+                        <td className="p-1">
                           <div
                             style={{
                               minWidth: '120px'
@@ -497,33 +506,16 @@ function Voucher365() {
                               )}
                               control={control}
                               // onKeyPress={allowOnlyNumber}
-                              onChangeCustom={(e) => {
-                                let input = e.target.value;
-                                input = input
-                                  .replace(/[^\d.]/g, '')
-                                  .replace(
-                                    /^(\d*\.)(.*)$/,
-                                    (_, g1, g2) =>
-                                      `${g1}${g2.replace(/\./g, '')}`
-                                  );
-                                const parts = input.split('.');
-                                if (parts[0].length > 13) {
-                                  parts[0] = parts[0].slice(0, 13);
-                                }
-                                if (parts[1] && parts[1].length > 2) {
-                                  parts[1] = parts[1].slice(0, 2);
-                                }
-                                e.target.value = parts.join('.');
-                              }}
+                              onChangeCustom={handleAmountInput}
                             />
                           </div>
                         </td>
 
                         {/*------------- Account Details -------------*/}
-                        <td style={{ padding: '2px' }}>
+                        <td className="p-1">
                           <div
                             style={{
-                              minWidth: '120px'
+                              minWidth: '200px'
                             }}>
                             <OverlayInput
                               key={index}
@@ -531,6 +523,7 @@ function Voucher365() {
                               errors={errors}
                               getValues={getValues}
                               resetField={resetField}
+                              label={'Account Details'}
                               fieldIndex={index}
                               subFields={subFields?.map((subField) => ({
                                 ...subField,
@@ -541,7 +534,7 @@ function Voucher365() {
                         </td>
 
                         {/*-------------  Account Number -------------*/}
-                        <td>
+                        <td className="p-1">
                           <div
                             style={{
                               minWidth: '120px'
@@ -551,16 +544,17 @@ function Voucher365() {
                               errors={errors}
                               control={control}
                               type={'text'}
-                              name={`transactionDetailsGlobals.${index}.drAmount`}
+                              disabled={true}
+                              name={`transactionDetailsGlobals.${index}.accNumber`}
                             />
                           </div>
                         </td>
 
                         {/*------------- Description -------------*/}
-                        <td style={{ padding: '2px' }}>
+                        <td className="p-1">
                           <div
                             style={{
-                              minWidth: '120px'
+                              minWidth: '200px'
                             }}>
                             <OverlayInput
                               key={index}
@@ -568,17 +562,20 @@ function Voucher365() {
                               errors={errors}
                               getValues={getValues}
                               resetField={resetField}
+                              label={'Description Details'}
                               fieldIndex={index}
-                              subFields={subFields?.map((subField) => ({
-                                ...subField,
-                                name: `transactionDetailsGlobals.${index}.${subField?.name}`
-                              }))}
+                              subFields={descriptionFields?.map(
+                                (descField) => ({
+                                  ...descField,
+                                  name: `transactionDetailsGlobals.${index}.${descField?.name}`
+                                })
+                              )}
                             />
                           </div>
                         </td>
 
                         {/*-------------  Budget Amount -------------*/}
-                        <td>
+                        <td className="p-1">
                           <div
                             style={{
                               minWidth: '120px'
@@ -588,16 +585,18 @@ function Voucher365() {
                               errors={errors}
                               control={control}
                               type={'text'}
-                              name={`transactionDetailsGlobals.${index}.drAmount`}
+                              disabled={true}
+                              name={`transactionDetailsGlobals.${index}.budgetAmount`}
+                              style={{ textAlign: 'right' }}
                             />
                           </div>
                         </td>
 
                         {/*------------- Remarks/Note -------------*/}
-                        <td style={{ padding: '2px' }}>
+                        <td className="p-1">
                           <div
                             style={{
-                              minWidth: '150px'
+                              minWidth: '160px'
                             }}>
                             <CommonInputFields
                               // errors={errors}
@@ -619,24 +618,23 @@ function Voucher365() {
                         </td>
 
                         {/*------------- Action Button -------------*/}
-                        <td
-                          style={{
-                            zIndex: 1,
-                            background: '#fff',
-                            padding: '0',
-                            textAlign: 'center',
-                            whiteSpace: 'nowrap',
-                            width: '0%'
-                          }}>
-                          <MdRemoveCircle
-                            onClick={() => remove(index)}
-                            style={{
-                              fontSize: '25px',
-                              color:
-                                transactionRow?.length < 3 ? 'gray' : 'red',
-                              cursor: 'pointer'
-                            }}
-                          />
+                        <td className="p-1">
+                          <div className="text-center">
+                            <Button
+                              type="button"
+                              className="p-0"
+                              variant="none"
+                              onClick={() => remove(index)}>
+                              <MdRemoveCircle
+                                style={{
+                                  width: '2rem',
+                                  height: '2rem',
+                                  color:
+                                    transactionRow?.length < 2 ? 'gray' : 'red'
+                                }}
+                              />
+                            </Button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -644,11 +642,11 @@ function Voucher365() {
 
                   {/*------------- total amount -------------*/}
                   <tr>
-                    <td colSpan={5}>
-                      <div className="text-end fs-4 fw-bold">Total Amount:</div>
+                    <td colSpan={5} className="p-1">
+                      <div className="text-end fs-5 fw-bold">Total Amount:</div>
                     </td>
 
-                    <td style={{ padding: '2px' }}>
+                    <td className="p-1">
                       <CommonInputFields
                         errors={errors}
                         type={'number'}
@@ -660,7 +658,7 @@ function Voucher365() {
                       />
                     </td>
 
-                    <td style={{ padding: '2px' }}>
+                    <td className="p-1">
                       <CommonInputFields
                         errors={errors}
                         type={'number'}
@@ -671,50 +669,17 @@ function Voucher365() {
                         noBottomMargin
                       />
                     </td>
-                    <td colSpan={6}></td>
-                  </tr>
-
-                  {/*------------- remaining amount -------------*/}
-                  <tr>
-                    <td colSpan={5}>
-                      <div className="text-end fs-4 fw-bold">
-                        Remaining Amount:
-                      </div>
-                    </td>
-                    <td style={{ padding: '2px' }}>
-                      <CommonInputFields
-                        errors={errors}
-                        type={'number'}
-                        name={`remainingDrAmount`}
-                        control={control}
-                        disabled={true}
-                        value={remainingCrDrAmount()?.remainingDrAmount}
-                        noBottomMargin
-                      />
-                    </td>
-
-                    <td style={{ padding: '2px' }}>
-                      <CommonInputFields
-                        errors={errors}
-                        type={'number'}
-                        name={`remainingCrAmount`}
-                        control={control}
-                        disabled={true}
-                        value={remainingCrDrAmount()?.remainingCrAmount}
-                        noBottomMargin
-                      />
-                    </td>
-
-                    <td colSpan={6}>
-                      <div className="text-end">
+                    <td colSpan={5} className="p-1"></td>
+                    <td className="p-1">
+                      <div className="text-center">
                         <Button
                           type="button"
                           className="p-0"
                           variant="none"
                           onClick={() => {
                             append({
-                              ...journalDetailSingleRow,
-                              serialNo: transactionRow?.length + 1
+                              ...journalDetailSingleRow
+                              // serialNo: transactionRow?.length + 1
                             });
                           }}>
                           <MdAddCircle
@@ -727,6 +692,40 @@ function Voucher365() {
                         </Button>
                       </div>
                     </td>
+                  </tr>
+
+                  {/*------------- remaining amount -------------*/}
+                  <tr>
+                    <td colSpan={5} className="p-1">
+                      <div className="text-end fs-5 fw-bold">
+                        Remaining Amount:
+                      </div>
+                    </td>
+                    <td className="p-1">
+                      <CommonInputFields
+                        errors={errors}
+                        type={'number'}
+                        name={`remainingDrAmount`}
+                        control={control}
+                        disabled={true}
+                        value={remainingCrDrAmount()?.remainingDrAmount}
+                        noBottomMargin
+                      />
+                    </td>
+
+                    <td className="p-1">
+                      <CommonInputFields
+                        errors={errors}
+                        type={'number'}
+                        name={`remainingCrAmount`}
+                        control={control}
+                        disabled={true}
+                        value={remainingCrDrAmount()?.remainingCrAmount}
+                        noBottomMargin
+                      />
+                    </td>
+
+                    <td colSpan={6} className="p-1"></td>
                   </tr>
                 </tbody>
               </Table>

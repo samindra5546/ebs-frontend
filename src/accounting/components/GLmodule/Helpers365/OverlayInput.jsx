@@ -8,7 +8,8 @@ const OverlayInput = ({
   fieldIndex,
   getValues,
   resetField,
-  subFields = []
+  subFields = [],
+  ...props
 }) => {
   const [overlayFieldValue, setOverlayFieldValue] = useState('');
   const [activeOverlayIndex, setActiveOverlayIndex] = useState(false);
@@ -16,7 +17,19 @@ const OverlayInput = ({
 
   const displayValue = () =>
     (subFields || [])
-      .map((field) => getValues(field?.name))
+      .map((field) =>
+        getValues(
+          field?.type === 'searchableDropdown'
+            ? field?.displayFieldNameKey
+            : field?.name
+        )
+      )
+      .filter(Boolean)
+      .join(' > ') || '';
+
+  const placeholderText = () =>
+    (subFields || [])
+      .map((field) => field?.label)
       .filter(Boolean)
       .join(' > ') || '';
 
@@ -40,7 +53,7 @@ const OverlayInput = ({
             wordWrap: 'break-word'
           }}
           value={overlayFieldValue}
-          placeholder={'Auto-fill'}
+          placeholder={placeholderText()}
           onChange={(e) => {
             return;
             // setOverlayFieldValue(e.target.value);
@@ -48,17 +61,25 @@ const OverlayInput = ({
           // onFocus={() => setActiveOverlayIndex(1)}
           onClick={() => setActiveOverlayIndex(true)}
         />
+
         {overlayFieldValue && (
           <AiOutlineClose
+            size={16}
             onClick={() => {
               setOverlayFieldValue('');
-              subFields?.map((field) => resetField(field?.name));
+              subFields?.map((field) => {
+                resetField(field?.name);
+                if (field?.type === 'searchableDropdown') {
+                  resetField(field?.displayFieldNameKey);
+                }
+              });
             }}
             style={{
               position: 'absolute',
               right: '0.85rem',
               cursor: 'pointer',
               color: '#000'
+              // border: '1px solid red'
             }}
           />
         )}
@@ -75,6 +96,7 @@ const OverlayInput = ({
           fields={subFields}
           control={control}
           errors={errors}
+          {...props}
         />
       )}
     </>

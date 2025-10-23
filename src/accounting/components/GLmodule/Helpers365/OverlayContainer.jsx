@@ -11,11 +11,12 @@ const OverlayContainer = ({
   index,
   onClose,
   fields = [],
-  position = 'right',
+  // position = 'right',
   // getValues,
   // setValue,
   control,
-  errors
+  errors,
+  label = 'Details'
 }) => {
   const overlayRef = useRef(null);
 
@@ -52,7 +53,7 @@ const OverlayContainer = ({
     <div ref={overlayRef} style={style}>
       <Card className="custom-overlay-card rounded-3">
         <div className="bg-primary rounded-3 text-white p-2 d-flex justify-content-between align-items-center">
-          Account Details {`[${index + 1}]`}
+          {`${label} For Row: [${index + 1}]`}
           <AiOutlineClose
             className="p-0"
             size={16}
@@ -76,14 +77,7 @@ const OverlayContainer = ({
             <div
               key={f.name}
               // style={{ width: '100%', border: '1px solid red' }}
-              >
-              {/* <label className="form-label">{f.label}</label>
-              <input
-                type={f.type || 'text'}
-                className="form-control form-control-sm"
-                value={getValues(f.name) || ''}
-                onChange={(e) => setValue(f.name, e.target.value)}
-              /> */}
+            >
               <CommonInputFields
                 errors={errors}
                 control={control}
@@ -100,7 +94,19 @@ const OverlayContainer = ({
                   valueKey: f?.dataValue,
                   options: f?.options,
                   isClearable: true,
-                  onChangeHandler: (data) => console.log(data)
+                  onChangeHandler: (data) =>
+                    f?.handler(data, f?.displayFieldNameKey)
+                })}
+                {...(f?.type === 'datePicker' && {
+                  canEdit: true // allow keyboard input
+                  //   weekEnds: !yearInfo?.data?.weekendTransAllowed
+                  //     ? yearInfo?.data?.weekends
+                  //     : '',
+                  //   holidays: !yearInfo?.data?.holidayTransAllowed
+                  //     ? yearInfo?.data?.holidays
+                  // : '',
+                  //   min: fnMinValueDate(yearInfo?.data),
+                  // max: new Date()
                 })}
               />
             </div>
