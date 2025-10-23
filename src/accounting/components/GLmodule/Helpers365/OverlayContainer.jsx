@@ -76,6 +76,9 @@ const OverlayContainer = ({
           {fields.map((f) => (
             <div
               key={f.name}
+              style={{
+                gridColumn: f?.type === 'textarea' ? '1 / -1' : 'auto'
+              }}
               // style={{ width: '100%', border: '1px solid red' }}
             >
               <CommonInputFields

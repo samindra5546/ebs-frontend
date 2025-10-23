@@ -8,6 +8,7 @@ import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import OverlayInput from './Helpers365/OverlayInput';
 import toWords from '../../utils/numberToWordsBD';
+import CommonTooltip from '../common/CommonTooltip';
 
 function Voucher365() {
   const journalDetailSingleRow = {
@@ -406,7 +407,7 @@ function Voucher365() {
                         <td className="p-1">
                           <div
                             style={{
-                              minWidth: '140px'
+                              minWidth: '150px'
                             }}>
                             <CommonInputFields
                               noBottomMargin
@@ -631,21 +632,29 @@ function Voucher365() {
 
                         {/*------------- Action Button -------------*/}
                         <td className="p-1">
-                          <div className="text-center">
-                            <Button
-                              type="button"
-                              className="p-0"
-                              variant="none"
-                              onClick={() => remove(index)}>
-                              <MdRemoveCircle
-                                style={{
-                                  width: '2rem',
-                                  height: '2rem',
-                                  color:
-                                    transactionRow?.length < 2 ? 'gray' : 'red'
-                                }}
-                              />
-                            </Button>
+                          <div
+                            className="text-center"
+                            style={{
+                              minWidth: '75px'
+                            }}>
+                            <CommonTooltip text={'Remove'}>
+                              <Button
+                                type="button"
+                                className="p-0"
+                                variant="none"
+                                onClick={() => remove(index)}>
+                                <MdRemoveCircle
+                                  style={{
+                                    width: '2rem',
+                                    height: '2rem',
+                                    color:
+                                      transactionRow?.length < 2
+                                        ? 'gray'
+                                        : 'red'
+                                  }}
+                                />
+                              </Button>
+                            </CommonTooltip>
                           </div>
                         </td>
                       </tr>
@@ -684,24 +693,26 @@ function Voucher365() {
                     <td colSpan={5} className="p-1"></td>
                     <td className="p-1">
                       <div className="text-center">
-                        <Button
-                          type="button"
-                          className="p-0"
-                          variant="none"
-                          onClick={() => {
-                            append({
-                              ...journalDetailSingleRow
-                              // serialNo: transactionRow?.length + 1
-                            });
-                          }}>
-                          <MdAddCircle
-                            style={{
-                              width: '2rem',
-                              height: '2rem',
-                              color: 'green'
-                            }}
-                          />
-                        </Button>
+                        <CommonTooltip text={'Transaction'} placement={'top'}>
+                          <Button
+                            type="button"
+                            className="p-0"
+                            variant="none"
+                            onClick={() => {
+                              append({
+                                ...journalDetailSingleRow
+                                // serialNo: transactionRow?.length + 1
+                              });
+                            }}>
+                            <MdAddCircle
+                              style={{
+                                width: '2rem',
+                                height: '2rem',
+                                color: 'green'
+                              }}
+                            />
+                          </Button>
+                        </CommonTooltip>
                       </div>
                     </td>
                   </tr>
