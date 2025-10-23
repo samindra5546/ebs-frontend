@@ -48,9 +48,12 @@ const OverlayInput = ({
           style={{
             paddingRight: '1.75rem',
             maxWidth: '200px',
-            maxHeight: '2.75rem',
-            whiteSpace: 'pre-wrap',
-            wordWrap: 'break-word'
+            maxHeight: '2.7rem',
+            // whiteSpace: 'pre-wrap',
+            // wordWrap: 'break-word',
+            // resize: 'vertical',
+            lineHeight: '1.25',
+            position: 'relative'
           }}
           value={overlayFieldValue}
           placeholder={placeholderText()}
@@ -76,7 +79,7 @@ const OverlayInput = ({
             }}
             style={{
               position: 'absolute',
-              right: '0.85rem',
+              right: '0.65rem',
               cursor: 'pointer',
               color: '#000'
               // border: '1px solid red'

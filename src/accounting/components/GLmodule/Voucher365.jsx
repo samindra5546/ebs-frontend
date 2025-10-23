@@ -7,6 +7,7 @@ import './Helpers365/__common_styles_365.css';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import OverlayInput from './Helpers365/OverlayInput';
+import toWords from '../../utils/numberToWordsBD';
 
 function Voucher365() {
   const journalDetailSingleRow = {
@@ -126,6 +127,17 @@ function Voucher365() {
       parts[1] = parts[1].slice(0, 2);
     }
     e.target.value = parts.join('.');
+  };
+
+  const totalDrCrAmountInWords = () => {
+    const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
+
+    if (totalDrAmount === totalCrAmount) {
+      return toWords.convert(
+        totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
+      );
+    }
+    return '';
   };
 
   const batchFields = [
@@ -726,6 +738,27 @@ function Voucher365() {
                     </td>
 
                     <td colSpan={6} className="p-1"></td>
+                  </tr>
+
+                  {/*------------- amount in words -------------*/}
+                  <tr>
+                    <td colSpan={5} className="p-1">
+                      <div className="text-end fs-5 fw-bold">
+                        Amount In Words:
+                      </div>
+                    </td>
+                    <td className="p-1" colSpan={7}>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'htmlTextarea'}
+                        name={`amountInWords`}
+                        control={control}
+                        disabled={true}
+                        placeholder={'Amount in Words'}
+                        value={totalDrCrAmountInWords()}
+                        noBottomMargin
+                      />
+                    </td>
                   </tr>
                 </tbody>
               </Table>

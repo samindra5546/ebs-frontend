@@ -85,7 +85,6 @@ function CommonInputFields({
         placeholder={placeholder}
         rules={{ required: true }}
         rows={1}
-        className="w-100 px-2 py-1 rounded-1 border"
         {...rest}
         // onChangeCustom={(e) => console.log(e.target.value)}
       />
@@ -262,10 +261,10 @@ export const CustomTextarea = ({
             style={{
               resize: 'vertical',
               width: '100%',
-              padding: '0.5em',
-              borderRadius: '4px',
-              border: '1px solid #ced4da',
-              boxSizing: 'border-box',
+              padding: '0.375rem 0.75rem',
+              borderRadius: '0.625rem',
+              border: '1px solid var(--primary)',
+              fontSize: '1rem',
               ...props?.style
             }}
           />
