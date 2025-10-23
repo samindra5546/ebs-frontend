@@ -148,6 +148,9 @@ const HotDealsTable = ({ data, dataLoading, refetch, setId, size, id }) => {
             Is Trending
           </th>
           <th scope="col" className="">
+            Is Business Class
+          </th>
+          <th scope="col" className="">
             Priority
           </th>
           <th scope="col" className="">
