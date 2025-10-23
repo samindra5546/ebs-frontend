@@ -210,7 +210,10 @@ const HotDeals = () => {
     mode: 'onChange',
     resolver: yupResolver(
       hotDealsId ? hotdeals_update_schema : hotdeals_create_schema
-    )
+    ),
+    defaultValues: {
+      isBusinessClassAllowed: false
+    }
   });
 
   const onSubmit = (data) => {
