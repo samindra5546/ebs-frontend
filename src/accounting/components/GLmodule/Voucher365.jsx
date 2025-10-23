@@ -361,7 +361,17 @@ function Voucher365() {
             ))}
           </div>
 
-          <div className="tiles-card">
+          <div className="tiles-card file-zip">
+            <span
+              style={{
+                position: 'absolute',
+                top: '-1.5rem',
+                left: '1rem',
+                fontWeight: 'bold',
+                fontSize: '1.15rem'
+              }}>
+              Voucher 1
+            </span>
             <div className="p-3">
               <Table responsive={true} bordered>
                 <thead className="thead-primary">
