@@ -1,19 +1,26 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AiOutlineClose } from 'react-icons/ai';
 import OverlayContainer from './OverlayContainer';
 
 const OverlayInput = ({
   control,
   errors,
-  fieldIndex,
+  rowIndex,
+  colIndex,
   getValues,
   resetField,
   subFields = [],
+  activeOverlay,
+  setActiveOverlay,
   ...props
 }) => {
   const [overlayFieldValue, setOverlayFieldValue] = useState('');
-  const [activeOverlayIndex, setActiveOverlayIndex] = useState(false);
+
   const overlayInputFieldRef = useRef(null);
+
+  const isActive =
+    activeOverlay?.rowIndex === rowIndex &&
+    activeOverlay?.colIndex === colIndex;
 
   const displayValue = () =>
     (subFields || [])
@@ -31,6 +38,10 @@ const OverlayInput = ({
       ?.filter((item) => item !== 'Account Number' && Boolean)
       // .filter(Boolean)
       .join(' > ') || '';
+
+  useEffect(() => {
+    setOverlayFieldValue(displayValue());
+  }, [isActive]);
 
   return (
     <>
@@ -65,7 +76,11 @@ const OverlayInput = ({
             // setOverlayFieldValue(e.target.value);
           }}
           // onFocus={() => setActiveOverlayIndex(1)}
-          onClick={() => setActiveOverlayIndex(true)}
+          onClick={() =>
+            isActive
+              ? setActiveOverlay(null)
+              : setActiveOverlay({ rowIndex, colIndex })
+          }
         />
 
         {overlayFieldValue && (
@@ -94,13 +109,13 @@ const OverlayInput = ({
         )}
       </div>
 
-      {activeOverlayIndex && (
+      {isActive && (
         <OverlayContainer
           targetRef={overlayInputFieldRef}
-          index={fieldIndex}
+          index={rowIndex}
           onClose={() => {
             setOverlayFieldValue(displayValue());
-            setActiveOverlayIndex(false);
+            setActiveOverlay(null);
           }}
           fields={subFields}
           control={control}

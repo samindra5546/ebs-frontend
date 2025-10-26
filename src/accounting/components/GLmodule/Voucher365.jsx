@@ -28,6 +28,7 @@ function Voucher365() {
     budgetAmount: 0,
     accParticular: ''
   };
+  const [activeOverlay, setActiveOverlay] = useState(null);
 
   const { data: { data: allGLs } = {}, isSuccess: coaLoaded } =
     useGET(`${API.GlCode}?getAll=true&isActive=true&isReconGL=`) ?? {};
@@ -496,13 +497,15 @@ function Voucher365() {
                               minWidth: '200px'
                             }}>
                             <OverlayInput
-                              key={index}
                               control={control}
                               errors={errors}
+                              activeOverlay={activeOverlay}
+                              setActiveOverlay={setActiveOverlay}
                               getValues={getValues}
                               resetField={setValue}
                               label={`Voucher 1 > Acc info > Details > Row: ${index + 1}`}
-                              fieldIndex={index}
+                              rowIndex={index}
+                              colIndex={1}
                               subFields={subFields?.map((subField) => ({
                                 ...subField,
                                 displayFieldNameKey: `transactionDetailsGlobals.${index}.${subField?.displayFieldNameKey}`,
@@ -583,13 +586,15 @@ function Voucher365() {
                               minWidth: '200px'
                             }}>
                             <OverlayInput
-                              key={index}
                               control={control}
                               errors={errors}
+                              activeOverlay={activeOverlay}
+                              setActiveOverlay={setActiveOverlay}
                               getValues={getValues}
                               resetField={setValue}
                               label={`Voucher 1 > Offset Acc info > Details > Row: ${index + 1}`}
-                              fieldIndex={index}
+                              rowIndex={index}
+                              colIndex={2}
                               subFields={subFields?.map((subField) => ({
                                 ...subField,
                                 displayFieldNameKey: `transactionDetailsGlobals.${index}.offset_${subField?.displayFieldNameKey}`,
@@ -623,13 +628,15 @@ function Voucher365() {
                               minWidth: '200px'
                             }}>
                             <OverlayInput
-                              key={index}
                               control={control}
                               errors={errors}
+                              activeOverlay={activeOverlay}
+                              setActiveOverlay={setActiveOverlay}
                               getValues={getValues}
-                              resetField={resetField}
+                              resetField={setValue}
                               label={`Voucher 1 > General info > Description > Row: ${index + 1}`}
-                              fieldIndex={index}
+                              rowIndex={index}
+                              colIndex={3}
                               subFields={descriptionFields?.map(
                                 (descField) => ({
                                   ...descField,
