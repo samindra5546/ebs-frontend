@@ -62,8 +62,6 @@ function Voucher365() {
     name: 'transactionDetailsGlobals'
   });
 
-  console.log(errors);
-
   const submitJournal = (data) => {
     console.log(data);
   };
@@ -117,8 +115,9 @@ function Voucher365() {
     }
   };
 
-  const setDisplayFieldNameKey = (selectedItem, formField) => {
-    setValue(formField, selectedItem?.name || '');
+  const searchableDropdownHandler = (selectedItem, formField) => {
+    setValue(formField?.displayFieldNameKey, selectedItem?.name || '');
+    setValue(formField?.name, selectedItem?.id || null);
   };
 
   const handleAmountInput = (e) => {
@@ -234,7 +233,7 @@ function Voucher365() {
       options: [{ name: 'S-C-B', id: 100 }],
       type: 'searchableDropdown',
       displayFieldNameKey: 'reconAccountName',
-      handler: setDisplayFieldNameKey,
+      handler: searchableDropdownHandler,
       required: true
     },
     {
@@ -243,7 +242,7 @@ function Voucher365() {
       options: [{ name: 'Gulshan - I', id: 150 }],
       type: 'searchableDropdown',
       displayFieldNameKey: 'branch',
-      handler: setDisplayFieldNameKey,
+      handler: searchableDropdownHandler,
       required: false
     },
     {
@@ -252,7 +251,7 @@ function Voucher365() {
       options: [{ name: 'Restaurant', id: 10 }],
       type: 'searchableDropdown',
       displayFieldNameKey: 'department',
-      handler: setDisplayFieldNameKey,
+      handler: searchableDropdownHandler,
       required: false
     },
     {
@@ -261,7 +260,7 @@ function Voucher365() {
       options: [{ name: 'Dhaka', id: 1 }],
       type: 'searchableDropdown',
       displayFieldNameKey: 'city',
-      handler: setDisplayFieldNameKey,
+      handler: searchableDropdownHandler,
       required: true
     },
     {
@@ -270,7 +269,7 @@ function Voucher365() {
       options: [{ name: 'North', id: 3 }],
       type: 'searchableDropdown',
       displayFieldNameKey: 'zone',
-      handler: setDisplayFieldNameKey,
+      handler: searchableDropdownHandler,
       required: true
     }
   ];

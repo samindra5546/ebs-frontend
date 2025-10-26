@@ -108,8 +108,7 @@ const OverlayContainer = ({
                       valueKey: f?.dataValue,
                       options: f?.options,
                       isClearable: true,
-                      onChangeHandler: (data) =>
-                        f?.handler(data, f?.displayFieldNameKey)
+                      onChangeHandler: (data) => f?.handler(data, f)
                     })}
                     {...(f?.type === 'datePicker' && {
                       canEdit: true // allow keyboard input
