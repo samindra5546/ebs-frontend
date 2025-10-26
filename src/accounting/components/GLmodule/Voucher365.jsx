@@ -399,20 +399,16 @@ function Voucher365() {
               Voucher 1 <MdDelete color="danger" size={16} />
             </div> */}
             <div className="p-3">
-              <div
-                className="d-flex align-items-center justify-content-between pe-4"
-                // style={{
-                //   border: '1px solid red'
-                // }}
-              >
-                <h4 className="fw-bold">Voucher 1</h4>
+              <div className="d-flex align-items-center justify-content-between pb-1">
+                <h4 className="fw-bold m-0">Voucher 1</h4>
                 <CommonTooltip text={'Delete'} placement={'top'}>
-                  <MdDelete
-                    color="var(--danger)"
-                    size={28}
-                    style={{ cursor: 'pointer' }}
-                    onClick={handleDelete}
-                  />
+                  <Button
+                    type="button"
+                    className="px-1 py-0"
+                    variant="outline-danger"
+                    onClick={handleDelete}>
+                    <MdDelete size={28} />
+                  </Button>
                 </CommonTooltip>
               </div>
               <Table responsive={true} bordered>
@@ -672,7 +668,7 @@ function Voucher365() {
                             }}>
                             <CommonInputFields
                               // errors={errors}
-                              type={'text'}
+                              type={'htmlTextarea'}
                               name={`transactionDetailsGlobals.${index}.accParticular`}
                               control={control}
                               noBottomMargin
