@@ -146,7 +146,7 @@ const OverlayContainer = ({
             onClose={() => setShowModal(false)}
             criteria={'c'}
             size={'lg'}
-            getItemFromParentGlTable={(data) => console.log(data)}
+            getItemFromParentGlTable={(data) => console.log(data)} //to do 
             status={true}
             hasScrollAnimation={false}
             customQuery="&isReconGL="
