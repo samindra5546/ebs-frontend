@@ -15,6 +15,17 @@
   box-shadow: 0.3rem 0.3rem 0.35rem 0rem rgba(82, 63, 105, 0.15);
 }
 
+.custom-overlay-card-header {
+  background-color: rgba(20, 165, 171, 0.85);
+  border-radius: 0.3rem;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  font-size: 1.025rem;
+}
+
 .file-zip {
   /* border: 1px solid red; */
   /* display: inline-block; */

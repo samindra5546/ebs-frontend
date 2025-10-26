@@ -55,13 +55,10 @@ const OverlayContainer = ({
   return ReactDOM.createPortal(
     <div ref={overlayRef} style={style}>
       <Card className="custom-overlay-card rounded-3">
-        <div className="bg-primary rounded-3 text-white p-2 d-flex justify-content-between align-items-center">
-          <span className="fw-bold">{`${label} For Row: [${index + 1}]`}</span>
-          <Button
-            // variant="outline-primary"
-            style={{ right: 0, bottom: 0 }}
-            onClick={() => onClose?.()}>
-            <AiOutlineCheck size={16} />
+        <div className="custom-overlay-card-header">
+          <span>{`${label}`}</span>
+          <Button className="px-2 py-0" onClick={() => onClose?.()}>
+            <AiOutlineCheck size={20} />
           </Button>
         </div>
 

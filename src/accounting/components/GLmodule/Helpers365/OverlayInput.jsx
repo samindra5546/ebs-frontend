@@ -28,7 +28,8 @@ const OverlayInput = ({
   const placeholderText = () =>
     (subFields || [])
       .map((field) => field?.label)
-      .filter(Boolean)
+      ?.filter((item) => item !== 'Account Number' && Boolean)
+      // .filter(Boolean)
       .join(' > ') || '';
 
   return (
@@ -42,16 +43,20 @@ const OverlayInput = ({
         }}>
         <textarea
           ref={overlayInputFieldRef}
-          className="form-control"
+          // className="form-control"
           style={{
             paddingRight: '1.75rem',
+            paddingLeft: '7px',
             maxWidth: '200px',
-            maxHeight: '2.7rem',
+            minHeight: '2.5rem',
+            border: '1px solid var(--primary)',
+            position: 'relative',
+            borderRadius: '0.625rem'
+
             // whiteSpace: 'pre-wrap',
             // wordWrap: 'break-word',
             // resize: 'vertical',
-            lineHeight: '1.25',
-            position: 'relative'
+            // lineHeight: '1.25',
           }}
           value={overlayFieldValue}
           placeholder={placeholderText()}

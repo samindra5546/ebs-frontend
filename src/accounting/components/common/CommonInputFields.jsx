@@ -83,8 +83,6 @@ function CommonInputFields({
         name={name}
         control={control}
         placeholder={placeholder}
-        rules={{ required: true }}
-        rows={1}
         {...rest}
         // onChangeCustom={(e) => console.log(e.target.value)}
       />
@@ -244,7 +242,7 @@ export const CustomTextarea = ({
       <Controller
         name={name}
         control={control}
-        rules={rules}
+        rules={{ ...rules }}
         render={({ field: { value, ...rest } }) => (
           <textarea
             value={value ?? ''}

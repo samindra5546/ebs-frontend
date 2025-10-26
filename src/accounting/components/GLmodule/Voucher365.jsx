@@ -4,13 +4,13 @@ import AccPageTitle from '../common/AccPageTitle';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Table } from 'react-bootstrap';
 import './Helpers365/__common_styles_365.css';
-import { BiSearch } from 'react-icons/bi';
-import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import { MdAddCircle, MdDelete, MdRemoveCircle } from 'react-icons/md';
 import OverlayInput from './Helpers365/OverlayInput';
 import toWords from '../../utils/numberToWordsBD';
 import CommonTooltip from '../common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
+import { checkForConfirmation } from '../../utils/other-text';
 
 function Voucher365() {
   const journalDetailSingleRow = {
@@ -61,6 +61,8 @@ function Voucher365() {
     control,
     name: 'transactionDetailsGlobals'
   });
+
+  console.log(errors);
 
   const submitJournal = (data) => {
     console.log(data);
@@ -299,6 +301,18 @@ function Voucher365() {
     }
   ];
 
+  const handleDelete = async (item = {}) => {
+    // let id = item?.id;
+    // if (id) {
+    const confirmation = await checkForConfirmation({
+      msg: 'Do you really want to remove this Voucher?',
+      isWarning: true
+    });
+
+    if (confirmation) console.log('delete voucher from react-form');
+    // }
+  };
+
   return (
     <div>
       <AccPageTitle activeMenu={'Voucher365'} motherMenu={'Voucher Entry'} />
@@ -372,8 +386,9 @@ function Voucher365() {
             ))}
           </div>
 
-          <div className="tiles-card file-zip">
-            <span
+          <div className="tiles-card">
+            {/* <div className="tiles-card file-zip"> */}
+            {/* <div
               style={{
                 position: 'absolute',
                 top: '-1.5rem',
@@ -381,9 +396,25 @@ function Voucher365() {
                 fontWeight: 'bold',
                 fontSize: '1.15rem'
               }}>
-              Voucher 1
-            </span>
+              Voucher 1 <MdDelete color="danger" size={16} />
+            </div> */}
             <div className="p-3">
+              <div
+                className="d-flex align-items-center justify-content-between pe-4"
+                // style={{
+                //   border: '1px solid red'
+                // }}
+              >
+                <h4 className="fw-bold">Voucher 1</h4>
+                <CommonTooltip text={'Delete'} placement={'top'}>
+                  <MdDelete
+                    color="var(--danger)"
+                    size={28}
+                    style={{ cursor: 'pointer' }}
+                    onClick={handleDelete}
+                  />
+                </CommonTooltip>
+              </div>
               <Table responsive={true} bordered>
                 <thead className="thead-primary">
                   <tr>
@@ -427,8 +458,11 @@ function Voucher365() {
                         {/*------------- Date -------------*/}
                         <td className="p-1">
                           <div
+                            title={getValues(
+                              `transactionDetailsGlobals.${index}.date`
+                            )}
                             style={{
-                              minWidth: '150px'
+                              minWidth: '140px'
                             }}>
                             <CommonInputFields
                               noBottomMargin
@@ -445,7 +479,7 @@ function Voucher365() {
                         <td className="p-1">
                           <div
                             style={{
-                              minWidth: '150px'
+                              minWidth: '140px'
                             }}>
                             <CommonInputFields
                               noBottomMargin
@@ -455,6 +489,7 @@ function Voucher365() {
                               options={[{ name: 'V-type 1', id: 1 }]}
                               name={`transactionDetailsGlobals.${index}.voucherTypeId`}
                               isClearable={true}
+                              placeholder={'Select'}
                             />
                           </div>
                         </td>
@@ -471,7 +506,7 @@ function Voucher365() {
                               errors={errors}
                               getValues={getValues}
                               resetField={setValue}
-                              label={'Account Details'}
+                              label={`Voucher 1 > Acc info > Details > Row: ${index + 1}`}
                               fieldIndex={index}
                               subFields={subFields?.map((subField) => ({
                                 ...subField,
@@ -558,7 +593,7 @@ function Voucher365() {
                               errors={errors}
                               getValues={getValues}
                               resetField={setValue}
-                              label={'Offset Account Details'}
+                              label={`Voucher 1 > Offset Acc info > Details > Row: ${index + 1}`}
                               fieldIndex={index}
                               subFields={subFields?.map((subField) => ({
                                 ...subField,
@@ -598,11 +633,12 @@ function Voucher365() {
                               errors={errors}
                               getValues={getValues}
                               resetField={resetField}
-                              label={'Description Details'}
+                              label={`Voucher 1 > General info > Description > Row: ${index + 1}`}
                               fieldIndex={index}
                               subFields={descriptionFields?.map(
                                 (descField) => ({
                                   ...descField,
+                                  displayFieldNameKey: `transactionDetailsGlobals.${index}.${descField?.name}`,
                                   name: `transactionDetailsGlobals.${index}.${descField?.name}`
                                 })
                               )}
@@ -713,10 +749,28 @@ function Voucher365() {
                         noBottomMargin
                       />
                     </td>
-                    <td colSpan={5} className="p-1"></td>
+
+                    {/*------------- amount in words -------------*/}
+                    <td className="p-1">
+                      <div className="text-end fs-5 fw-bold">
+                        Amount In Words:
+                      </div>
+                    </td>
+                    <td colSpan={4} className="p-1">
+                      <CommonInputFields
+                        errors={errors}
+                        type={'htmlTextarea'}
+                        name={`amountInWords`}
+                        control={control}
+                        disabled={true}
+                        placeholder={'Amount in Words'}
+                        value={totalDrCrAmountInWords()}
+                        noBottomMargin
+                      />
+                    </td>
                     <td className="p-1">
                       <div className="text-center">
-                        <CommonTooltip text={'Transaction'} placement={'top'}>
+                        <CommonTooltip text={'Entry'} placement={'top'}>
                           <Button
                             type="button"
                             className="p-0"
@@ -773,34 +827,18 @@ function Voucher365() {
 
                     <td colSpan={6} className="p-1"></td>
                   </tr>
-
-                  {/*------------- amount in words -------------*/}
-                  <tr>
-                    <td colSpan={5} className="p-1">
-                      <div className="text-end fs-5 fw-bold">
-                        Amount In Words:
-                      </div>
-                    </td>
-                    <td className="p-1" colSpan={7}>
-                      <CommonInputFields
-                        errors={errors}
-                        type={'htmlTextarea'}
-                        name={`amountInWords`}
-                        control={control}
-                        disabled={true}
-                        placeholder={'Amount in Words'}
-                        value={totalDrCrAmountInWords()}
-                        noBottomMargin
-                      />
-                    </td>
-                  </tr>
                 </tbody>
               </Table>
             </div>
           </div>
 
-          <div className="tiles-card">
-            <div className="d-flex align-items-center justify-content-center p-3 gap-3">
+          <div className="tiles-card d-flex align-items-center">
+            <div
+              className="d-flex align-items-center justify-content-end p-3 gap-3"
+              style={{
+                // border: '1px solid red',
+                width: '55%'
+              }}>
               <Button type="button" variant="danger" onClick={() => reset()}>
                 {'Clear'}
               </Button>
@@ -808,6 +846,25 @@ function Voucher365() {
               <Button type="submit" variant="primary" disabled={false}>
                 {'Submit'}
               </Button>
+            </div>
+
+            <div
+              className="d-flex align-items-center justify-content-end pe-5"
+              style={{
+                // border: '1px solid red',
+                width: '45%'
+              }}>
+              <CommonTooltip text={'Voucher'} placement={'top'}>
+                <MdAddCircle
+                  size={36}
+                  style={{
+                    color: 'green'
+                  }}
+                  onClick={() => {
+                    console.log('Add new voucher');
+                  }}
+                />
+              </CommonTooltip>
             </div>
           </div>
         </form>
