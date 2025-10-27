@@ -40,7 +40,6 @@ import {
   general_entry_path,
   general_list_path
 } from '../accounting/utilities/pathName';
-import Voucher365 from './components/GLmodule/Voucher365';
 
 /**
 
@@ -65,16 +64,16 @@ const CurrencySetup = lazy(
   () => import('./pages/centralconfiguration/CurrencySetup')
 );
 const ProfitCenter = lazy(
-  ()=> import('./pages/centralconfiguration/centerSetup/profitCenter')
+  () => import('./pages/centralconfiguration/centerSetup/profitCenter')
 );
 const FinancialCenter = lazy(
-  ()=> import('./pages/centralconfiguration/centerSetup/financialCenter')
+  () => import('./pages/centralconfiguration/centerSetup/financialCenter')
 );
 const BusinessCenter = lazy(
-  ()=> import('./pages/centralconfiguration/centerSetup/businessCenter')
+  () => import('./pages/centralconfiguration/centerSetup/businessCenter')
 );
 const Department = lazy(
-  ()=> import('./pages/centralconfiguration/centerSetup/department')
+  () => import('./pages/centralconfiguration/centerSetup/department')
 );
 const CurrencyRate = lazy(
   () => import('./pages/centralconfiguration/CurrencyRate')
@@ -126,8 +125,8 @@ const GenericFunction = lazy(
   () => import('./pages/centralconfiguration/GenericFunction')
 );
 
-const AccTransactionLogs= lazy(
-  ()=> import('./pages/centralconfiguration/AccTransactionLogs')
+const AccTransactionLogs = lazy(
+  () => import('./pages/centralconfiguration/AccTransactionLogs')
 );
 //#endregion
 
@@ -254,6 +253,9 @@ const ChartOfAccounting = lazy(
 );
 const JVentry = lazy(() => import('./pages/GLmodule/JVentry'));
 const InvoiceList = lazy(() => import('./pages/shared/InvoiceList'));
+const MultiVoucher365 = lazy(
+  () => import('./components/GLmodule/MultiVoucher365')
+);
 //#endregion
 
 //--------------------  account payable --------------------
@@ -312,8 +314,9 @@ const AccountWiseSummaryReport = lazy(
 );
 
 const CenterConfigurationSetup = lazy(
-  ()=>import('./pages/centralconfiguration/centerSetup/centerConfigurationSetup')
-)
+  () =>
+    import('./pages/centralconfiguration/centerSetup/centerConfigurationSetup')
+);
 //#endregion
 
 const AccountingRoutes = [
@@ -359,14 +362,14 @@ const AccountingRoutes = [
     element: <ProfitCenter />
   },
   {
-     path: 'financial-center',
-     element: <FinancialCenter />
+    path: 'financial-center',
+    element: <FinancialCenter />
   },
   {
     path: 'business-center',
     element: <BusinessCenter />
- },
- {
+  },
+  {
     path: 'department',
     element: <Department />
   },
@@ -436,7 +439,7 @@ const AccountingRoutes = [
   },
   {
     path: 'acc-transaction-logs',
-    element: <AccTransactionLogs/>
+    element: <AccTransactionLogs />
   },
   //#endregion
 
@@ -497,7 +500,7 @@ const AccountingRoutes = [
   {
     // CREATE
     path: 'voucher-entry-365',
-    element: <Voucher365 />
+    element: <MultiVoucher365 />
   },
   {
     // CREATE
