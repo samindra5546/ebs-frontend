@@ -49,7 +49,7 @@ const MultiVoucher365 = () => {
       isWarning: false
     });
 
-    if (confirmation) reset();
+    if (confirmation) console.log('Submit Voucher');
   };
 
   const deleteVoucher = async (id = null) => {

@@ -256,6 +256,11 @@ function Voucher365({
 
       <tbody>
         {transactionRow.map((item, index) => {
+          const getAccNameAccNumber = (accNum, accName) =>
+            getValues(accNum)
+              ? `${getValues(accNum)} > ${getValues(accName)}`
+              : '';
+
           return (
             <tr key={item.id}>
               {/*------------- SL Number -------------*/}
@@ -283,7 +288,7 @@ function Voucher365({
               <td className="p-1">
                 <div
                   style={{
-                    minWidth: '140px'
+                    minWidth: '180px'
                   }}>
                   <CommonInputFields
                     noBottomMargin
@@ -316,7 +321,9 @@ function Voucher365({
                     colIndex={1}
                     subFields={subFields?.map((subField) => ({
                       ...subField,
-                      displayFieldNameKey: `${accessor(index)}.${subField?.displayFieldNameKey}`,
+                      displayFieldNameKey:
+                        `${accessor(index)}.${subField?.displayFieldNameKey}` ||
+                        '',
                       name: `${accessor(index)}.${subField?.name}`
                     }))}
                   />
@@ -327,15 +334,20 @@ function Voucher365({
               <td className="p-1">
                 <div
                   style={{
-                    minWidth: '120px'
+                    minWidth: '300px'
                   }}>
                   <CommonInputFields
                     noBottomMargin
                     errors={errors}
                     control={control}
-                    type={'text'}
+                    type={'htmlTextarea'}
                     disabled={true}
                     name={`${accessor(index)}.accNumber`}
+                    value={getAccNameAccNumber(
+                      `${accessor(index)}.accNumber`,
+                      `${accessor(index)}.accName`
+                    )}
+                    rows={2}
                   />
                 </div>
               </td>
@@ -405,7 +417,9 @@ function Voucher365({
                     colIndex={2}
                     subFields={subFields?.map((subField) => ({
                       ...subField,
-                      displayFieldNameKey: `${accessor(index)}.offset_${subField?.displayFieldNameKey}`,
+                      displayFieldNameKey:
+                        `${accessor(index)}.offset_${subField?.displayFieldNameKey}` ||
+                        '',
                       name: `${accessor(index)}.offset_${subField?.name}`
                     }))}
                   />
@@ -416,15 +430,20 @@ function Voucher365({
               <td className="p-1">
                 <div
                   style={{
-                    minWidth: '120px'
+                    minWidth: '300px'
                   }}>
                   <CommonInputFields
                     noBottomMargin
                     errors={errors}
                     control={control}
-                    type={'text'}
+                    type={'htmlTextarea'}
                     disabled={true}
                     name={`${accessor(index)}.offset_accNumber`}
+                    value={getAccNameAccNumber(
+                      `${accessor(index)}.offset_accNumber`,
+                      `${accessor(index)}.offset_accName`
+                    )}
+                    rows={2}
                   />
                 </div>
               </td>
@@ -476,24 +495,17 @@ function Voucher365({
               <td className="p-1">
                 <div
                   style={{
-                    minWidth: '160px'
+                    minWidth: '200px'
                   }}>
                   <CommonInputFields
-                    // errors={errors}
+                    errors={errors}
                     type={'htmlTextarea'}
                     name={`${accessor(index)}.accParticular`}
                     control={control}
                     noBottomMargin
+                    rows={2}
+                    placeholder="Remarks / Note"
                   />
-
-                  {/* {errors?.transactionDetailsGlobals && (
-                    <div className="text-danger">
-                      {
-                        errors?.transactionDetailsGlobals?.[index]
-                          ?.accParticular?.message
-                      }
-                    </div>
-                  )} */}
                 </div>
               </td>
 
@@ -568,6 +580,7 @@ function Voucher365({
               disabled={true}
               placeholder={'Amount in Words'}
               value={totalDrCrAmountInWords()}
+              // rows={2}
               noBottomMargin
             />
           </td>

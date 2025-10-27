@@ -22,22 +22,31 @@ const OverlayInput = ({
     activeOverlay?.rowIndex === rowIndex &&
     activeOverlay?.colIndex === colIndex;
 
-  const displayValue = () =>
-    (subFields || [])
-      .map((field) => {
-        return field?.displayFieldNameKey
-          ? getValues(field?.displayFieldNameKey)
+  const displayValue = () => {
+    if (!subFields?.length) return '';
+
+    return subFields
+      .map((f) => {
+        if (f?.displayFieldNameKey?.endsWith('accName')) return null;
+        const value = f?.displayFieldNameKey
+          ? getValues(f.displayFieldNameKey)
           : null;
+        return value || null;
       })
       .filter(Boolean)
-      .join(' > ') || '';
+      .join(' > ');
+  };
 
-  const placeholderText = () =>
-    (subFields || [])
-      .map((field) => field?.label)
-      ?.filter((item) => item !== 'Account Number' && Boolean)
-      // .filter(Boolean)
-      .join(' > ') || '';
+  const placeholderText = () => {
+    if (!subFields?.length) return '';
+
+    return subFields
+      .map((f) => f?.label)
+      .filter(
+        (label) => label && !['Account Number', 'Account Name'].includes(label)
+      )
+      .join(' > ');
+  };
 
   useEffect(() => {
     setOverlayFieldValue(displayValue());
@@ -54,13 +63,14 @@ const OverlayInput = ({
         }}>
         <textarea
           ref={overlayInputFieldRef}
+          rows={3}
           // className="form-control"
           style={{
             paddingRight: '1.75rem',
             paddingLeft: '7px',
             // maxWidth: '200px',
             width: '100%',
-            minHeight: '2.5rem',
+            // minHeight: '2.5rem',
             border: '1px solid var(--primary)',
             position: 'relative',
             borderRadius: '0.625rem'
