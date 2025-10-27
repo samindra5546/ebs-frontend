@@ -12,7 +12,7 @@ import { API } from '../../api/endpoints';
 
 import './Helpers365/__common_styles_365.css';
 
-function Voucher365() {
+function Voucher365({ currentIndex = null, control, errors, watch }) {
   const journalDetailSingleRow = {
     serial: 1
   };

@@ -8,6 +8,7 @@ import CommonInputFields from '../common/CommonInputFields';
 import { Button } from 'react-bootstrap';
 import { MdAddCircle, MdDelete } from 'react-icons/md';
 import CommonTooltip from '../common/CommonTooltip';
+import Voucher365 from './Voucher365';
 
 const MultiVoucher365 = () => {
   const journalDetailSingleRow = {
@@ -62,8 +63,18 @@ const MultiVoucher365 = () => {
     }
   };
 
+  //    position: 'fixed',
+  //   bottom: '4rem',
+  //   right: '2rem',
+  //   zIndex: 9999,
+  //   backgroundColor: '#fff',
+  //   padding: '0.625rem 2rem',
+  //   borderRadius: '0.625rem',
+  //   boxShadow: '0 0 10px rgba(0,0,0,0.1)',
+  //   border: '1px solid var(--primary)'
+
   return (
-    <div>
+    <div style={{ border: '1px solid red',  }}>
       <AccPageTitle activeMenu={'Voucher365'} motherMenu={'Voucher Entry'} />
 
       <form onSubmit={handleSubmit(submitJournal)}>
@@ -167,13 +178,20 @@ const MultiVoucher365 = () => {
                     </Button>
                   </CommonTooltip>
                 </div>
-                This is voucher table
+                <Voucher365
+                  currentIndex={voucherIndex}
+                  control={control}
+                  errors={errors}
+                  watch={watch}
+                />
               </div>
             </div>
           );
         })}
 
-        <div className="tiles-card d-flex align-items-center">
+        <div
+          className="tiles-card d-flex align-items-center"
+          style={{ position: 'sticky', bottom: '2rem' }}>
           <div
             className="d-flex align-items-center justify-content-end p-3 gap-3"
             style={{
