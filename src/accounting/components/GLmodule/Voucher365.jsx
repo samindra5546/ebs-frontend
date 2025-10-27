@@ -302,7 +302,7 @@ function Voucher365({
               <td className="p-1">
                 <div
                   style={{
-                    minWidth: '200px'
+                    minWidth: '300px'
                   }}>
                   <OverlayInput
                     control={control}
@@ -391,7 +391,7 @@ function Voucher365({
               <td className="p-1">
                 <div
                   style={{
-                    minWidth: '200px'
+                    minWidth: '300px'
                   }}>
                   <OverlayInput
                     control={control}
@@ -433,7 +433,7 @@ function Voucher365({
               <td className="p-1">
                 <div
                   style={{
-                    minWidth: '200px'
+                    minWidth: '300px'
                   }}>
                   <OverlayInput
                     control={control}

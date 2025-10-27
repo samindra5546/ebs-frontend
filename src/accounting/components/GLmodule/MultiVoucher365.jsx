@@ -158,46 +158,33 @@ const MultiVoucher365 = () => {
 
           {voucherForms?.map((voucher, voucherIndex) => {
             return (
-              <div className="tiles-card" key={voucher.id}>
-                {/* <div className="tiles-card file-zip"> */}
-                {/* <div
-                      style={{
-                        position: 'absolute',
-                        top: '-1.5rem',
-                        left: '1rem',
-                        fontWeight: 'bold',
-                        fontSize: '1.15rem'
+              <div className="tiles-card p-3" key={voucher.id}>
+                <div className="d-flex align-items-center justify-content-between pb-1">
+                  <h4 className="fw-bold m-0">Voucher {voucherIndex + 1}</h4>
+                  <CommonTooltip
+                    text={'Delete'}
+                    placement={'top'}
+                    show={voucherForms?.length > 1}>
+                    <Button
+                      type="button"
+                      className="px-1 py-0"
+                      variant="outline-danger"
+                      disabled={voucherForms?.length < 2}
+                      onClick={() => {
+                        deleteVoucher(voucherIndex);
                       }}>
-                      Voucher 1 <MdDelete color="danger" size={16} />
-                    </div> */}
-                <div className="p-3">
-                  <div className="d-flex align-items-center justify-content-between pb-1">
-                    <h4 className="fw-bold m-0">Voucher {voucherIndex + 1}</h4>
-                    <CommonTooltip
-                      text={'Delete'}
-                      placement={'top'}
-                      show={voucherForms?.length > 1}>
-                      <Button
-                        type="button"
-                        className="px-1 py-0"
-                        variant="outline-danger"
-                        disabled={voucherForms?.length < 2}
-                        onClick={() => {
-                          deleteVoucher(voucherIndex);
-                        }}>
-                        <MdDelete size={28} />
-                      </Button>
-                    </CommonTooltip>
-                  </div>
-                  <Voucher365
-                    currentIndex={voucherIndex}
-                    control={control}
-                    errors={errors}
-                    watch={watch}
-                    getValues={getValues}
-                    setValue={setValue}
-                  />
+                      <MdDelete size={28} />
+                    </Button>
+                  </CommonTooltip>
                 </div>
+                <Voucher365
+                  currentIndex={voucherIndex}
+                  control={control}
+                  errors={errors}
+                  watch={watch}
+                  getValues={getValues}
+                  setValue={setValue}
+                />
               </div>
             );
           })}
@@ -219,7 +206,7 @@ const MultiVoucher365 = () => {
             </div>
 
             <div
-              className="d-flex align-items-center justify-content-end pe-5"
+              className="d-flex align-items-center justify-content-end pe-3"
               style={{
                 // border: '1px solid red',
                 width: '45%'

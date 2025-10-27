@@ -55,19 +55,16 @@
 }
 
 .multi-voucher-container {
-  /* border: 1px solid red; */
-  max-height: calc(100vh - 17rem);
+  max-height: calc(100vh - 16.2rem);
   overflow-y: auto;
   overflow-x: hidden;
 }
 
 .multi-voucher-buttons {
-  margin: 0 5rem;
   display: flex;
   align-items: center;
   position: sticky;
   bottom: 0;
   background-color: rgba(184, 217, 206, 0.85) !important;
-  /* border: 1px solid red; */
 }
 

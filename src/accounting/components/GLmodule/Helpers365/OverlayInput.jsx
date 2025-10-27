@@ -58,7 +58,8 @@ const OverlayInput = ({
           style={{
             paddingRight: '1.75rem',
             paddingLeft: '7px',
-            maxWidth: '200px',
+            // maxWidth: '200px',
+            width: '100%',
             minHeight: '2.5rem',
             border: '1px solid var(--primary)',
             position: 'relative',
