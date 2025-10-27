@@ -80,8 +80,12 @@ const HotDeals = () => {
       description: yup
         .string()
         .trim()
-        .max(5000, 'Max character limit is 5000')
-        .required('Description is required'),
+        .max(200, 'Max character limit is 200')
+        .required('Description is required')
+        .matches(
+          /^[a-zA-Z0-9\s]+$/,
+          'Description should not contain special characters'
+        ),
       platformType: validateNumber().required('Choose a platform type'),
       serviceCode: validateNumber().required('Choose a service'),
       resourcePath: yup
