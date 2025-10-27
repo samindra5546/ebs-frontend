@@ -25,6 +25,9 @@ const MultiVoucher365 = () => {
     trigger
   } = useForm({
     defaultValues: {
+      batchCode: '',
+      batchDate: '',
+      typeId: null,
       vouchers: [...defaultMultiVoucher]
     }
   });
@@ -51,6 +54,17 @@ const MultiVoucher365 = () => {
 
       if (confirmation) removeVoucher(id);
     }
+  };
+
+  const handleFormReset = async () => {
+    if (voucherForms?.length > 1) {
+      const confirmation = await checkForConfirmation({
+        msg: 'Do you really clear all entry?',
+        isWarning: true
+      });
+
+      if (confirmation) reset();
+    } else reset();
   };
 
   //    position: 'fixed',
@@ -137,7 +151,7 @@ const MultiVoucher365 = () => {
 
           {voucherForms?.map((voucher, voucherIndex) => {
             return (
-              <div className="tiles-card" key={voucherIndex}>
+              <div className="tiles-card" key={voucher.id}>
                 {/* <div className="tiles-card file-zip"> */}
                 {/* <div
                       style={{
@@ -173,6 +187,8 @@ const MultiVoucher365 = () => {
                     control={control}
                     errors={errors}
                     watch={watch}
+                    getValues={getValues}
+                    setValue={setValue}
                   />
                 </div>
               </div>
@@ -186,7 +202,7 @@ const MultiVoucher365 = () => {
                 // border: '1px solid red',
                 width: '55%'
               }}>
-              <Button type="button" variant="danger" onClick={() => reset()}>
+              <Button type="button" variant="danger" onClick={handleFormReset}>
                 {'Clear'}
               </Button>
 

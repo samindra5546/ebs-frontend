@@ -13,7 +13,14 @@ import { API } from '../../api/endpoints';
 import './Helpers365/__common_styles_365.css';
 import { journalDetailSingleRow } from './Helpers365/intitialConfiguration';
 
-function Voucher365({ currentIndex = null, control, errors, watch }) {
+function Voucher365({
+  currentIndex = null,
+  control,
+  errors,
+  watch,
+  getValues,
+  setValue
+}) {
   const [activeOverlay, setActiveOverlay] = useState(null);
 
   const { data: { data: allGLs } = {}, isSuccess: coaLoaded } =
@@ -26,10 +33,13 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
     replace
   } = useFieldArray({
     control,
-    name: 'transactionDetailsGlobals'
+    name: `vouchers.${currentIndex}.transactionDetailsGlobals`
   });
 
-  const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
+  const transactionDetailsGlobalsList = watch(
+    `vouchers.${currentIndex}.transactionDetailsGlobals`
+  );
+
   const totalDrCrAmount = () => {
     let totalDrAmount = 0;
     let totalCrAmount = 0;
@@ -206,6 +216,10 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
     }
   ];
 
+  const accessor = (rowIndex) => {
+    return `vouchers.${currentIndex}.transactionDetailsGlobals.${rowIndex}`;
+  };
+
   return (
     <Table responsive={true} bordered>
       <thead className="thead-primary">
@@ -250,7 +264,7 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
               {/*------------- Date -------------*/}
               <td className="p-1">
                 <div
-                  title={getValues(`transactionDetailsGlobals.${index}.date`)}
+                  title={getValues(`${accessor(index)}.date`)}
                   style={{
                     minWidth: '140px'
                   }}>
@@ -260,7 +274,7 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
                     control={control}
                     type={'datePicker'}
                     canEdit={true}
-                    name={`transactionDetailsGlobals.${index}.date`}
+                    name={`${accessor(index)}.date`}
                   />
                 </div>
               </td>
@@ -277,7 +291,7 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
                     control={control}
                     type={'searchableDropdown'}
                     options={[{ name: 'V-type 1', id: 1 }]}
-                    name={`transactionDetailsGlobals.${index}.voucherTypeId`}
+                    name={`${accessor(index)}.voucherTypeId`}
                     isClearable={true}
                     placeholder={'Select'}
                   />
@@ -302,8 +316,8 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
                     colIndex={1}
                     subFields={subFields?.map((subField) => ({
                       ...subField,
-                      displayFieldNameKey: `transactionDetailsGlobals.${index}.${subField?.displayFieldNameKey}`,
-                      name: `transactionDetailsGlobals.${index}.${subField?.name}`
+                      displayFieldNameKey: `${accessor(index)}.${subField?.displayFieldNameKey}`,
+                      name: `${accessor(index)}.${subField?.name}`
                     }))}
                   />
                 </div>
@@ -321,7 +335,7 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
                     control={control}
                     type={'text'}
                     disabled={true}
-                    name={`transactionDetailsGlobals.${index}.accNumber`}
+                    name={`${accessor(index)}.accNumber`}
                   />
                 </div>
               </td>
@@ -338,9 +352,9 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
                     nestedData
                     type={'text'}
                     style={{ textAlign: 'right' }}
-                    name={`transactionDetailsGlobals.${index}.drAmount`}
+                    name={`${accessor(index)}.drAmount`}
                     // disabled={watch(
-                    //   `transactionDetailsGlobals.${index}.crAmount`
+                    //   `${accessor(index)}.crAmount`
                     // )}
                     // placeholder={'Dr. amount'}
                     control={control}
@@ -362,9 +376,9 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
                     nestedData
                     type={'text'}
                     style={{ textAlign: 'right' }}
-                    name={`transactionDetailsGlobals.${index}.crAmount`}
+                    name={`${accessor(index)}.crAmount`}
                     // disabled={watch(
-                    //   `transactionDetailsGlobals.${index}.drAmount`
+                    //   `${accessor(index)}.drAmount`
                     // )}
                     control={control}
                     // onKeyPress={allowOnlyNumber}
@@ -391,8 +405,8 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
                     colIndex={2}
                     subFields={subFields?.map((subField) => ({
                       ...subField,
-                      displayFieldNameKey: `transactionDetailsGlobals.${index}.offset_${subField?.displayFieldNameKey}`,
-                      name: `transactionDetailsGlobals.${index}.offset_${subField?.name}`
+                      displayFieldNameKey: `${accessor(index)}.offset_${subField?.displayFieldNameKey}`,
+                      name: `${accessor(index)}.offset_${subField?.name}`
                     }))}
                   />
                 </div>
@@ -410,7 +424,7 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
                     control={control}
                     type={'text'}
                     disabled={true}
-                    name={`transactionDetailsGlobals.${index}.offset_accNumber`}
+                    name={`${accessor(index)}.offset_accNumber`}
                   />
                 </div>
               </td>
@@ -433,8 +447,8 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
                     colIndex={3}
                     subFields={descriptionFields?.map((descField) => ({
                       ...descField,
-                      displayFieldNameKey: `transactionDetailsGlobals.${index}.${descField?.name}`,
-                      name: `transactionDetailsGlobals.${index}.${descField?.name}`
+                      displayFieldNameKey: `${accessor(index)}.${descField?.name}`,
+                      name: `${accessor(index)}.${descField?.name}`
                     }))}
                   />
                 </div>
@@ -452,7 +466,7 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
                     control={control}
                     type={'text'}
                     disabled={true}
-                    name={`transactionDetailsGlobals.${index}.budgetAmount`}
+                    name={`${accessor(index)}.budgetAmount`}
                     style={{ textAlign: 'right' }}
                   />
                 </div>
@@ -467,19 +481,19 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
                   <CommonInputFields
                     // errors={errors}
                     type={'htmlTextarea'}
-                    name={`transactionDetailsGlobals.${index}.accParticular`}
+                    name={`${accessor(index)}.accParticular`}
                     control={control}
                     noBottomMargin
                   />
 
                   {/* {errors?.transactionDetailsGlobals && (
-                              <div className="text-danger">
-                                {
-                                  errors?.transactionDetailsGlobals?.[index]
-                                    ?.accParticular?.message
-                                }
-                              </div>
-                            )} */}
+                    <div className="text-danger">
+                      {
+                        errors?.transactionDetailsGlobals?.[index]
+                          ?.accParticular?.message
+                      }
+                    </div>
+                  )} */}
                 </div>
               </td>
 
@@ -521,7 +535,7 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
             <CommonInputFields
               errors={errors}
               type={'number'}
-              name={`totalDrAmount`}
+              name={`vouchers.${currentIndex}.totalDrAmount`}
               control={control}
               disabled={true}
               value={totalDrCrAmount()?.totalDrAmount}
@@ -533,7 +547,7 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
             <CommonInputFields
               errors={errors}
               type={'number'}
-              name={`totalCrAmount`}
+              name={`vouchers.${currentIndex}.totalCrAmount`}
               control={control}
               disabled={true}
               value={totalDrCrAmount()?.totalCrAmount}
@@ -549,7 +563,7 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
             <CommonInputFields
               errors={errors}
               type={'htmlTextarea'}
-              name={`amountInWords`}
+              name={`vouchers.${currentIndex}.amountInWords`}
               control={control}
               disabled={true}
               placeholder={'Amount in Words'}
@@ -592,7 +606,7 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
             <CommonInputFields
               errors={errors}
               type={'number'}
-              name={`remainingDrAmount`}
+              name={`vouchers.${currentIndex}.remainingDrAmount`}
               control={control}
               disabled={true}
               value={remainingCrDrAmount()?.remainingDrAmount}
@@ -604,7 +618,7 @@ function Voucher365({ currentIndex = null, control, errors, watch }) {
             <CommonInputFields
               errors={errors}
               type={'number'}
-              name={`remainingCrAmount`}
+              name={`vouchers.${currentIndex}.remainingCrAmount`}
               control={control}
               disabled={true}
               value={remainingCrDrAmount()?.remainingCrAmount}

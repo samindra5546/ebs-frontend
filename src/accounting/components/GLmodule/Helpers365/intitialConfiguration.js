@@ -16,9 +16,6 @@ export const journalDetailSingleRow = {
 
 export const defaultMultiVoucher = [
   {
-    batchCode: '',
-    batchDate: '',
-    typeId: null,
     transactionDetailsGlobals: [{ ...journalDetailSingleRow }]
   }
 ];
