@@ -41,8 +41,15 @@ const MultiVoucher365 = () => {
     name: 'vouchers'
   });
 
-  const submitJournal = (data) => {
+  const submitJournal = async (data) => {
     console.log(data);
+
+    const confirmation = await checkForConfirmation({
+      msg: 'Do you really want to submit all entries?',
+      isWarning: false
+    });
+
+    if (confirmation) reset();
   };
 
   const deleteVoucher = async (id = null) => {
@@ -59,7 +66,7 @@ const MultiVoucher365 = () => {
   const handleFormReset = async () => {
     if (voucherForms?.length > 1) {
       const confirmation = await checkForConfirmation({
-        msg: 'Do you really clear all entry?',
+        msg: 'Do you really want to clear all entries?',
         isWarning: true
       });
 
