@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -36,6 +36,9 @@ const BankInfo = () => {
   // get all countries
   const { data: { data: allCountries = [] } = {} } = useQuery([
     'api/Country/DropdownForCountries'
+  ]);
+  const { data: { data: allSuppliers = [] } = {} } = useQuery([
+    '/api/CommonSupplier/DropdownForSuppliers'
   ]);
 
   //getting all data
@@ -225,6 +228,15 @@ const BankInfo = () => {
       inputProps: {
         recommendation: `(Recommended size: Width: ${BankInfoEmiImageUrlHeight}px X Height: ${BankInfoEmiImageUrlWidth}px)`,
         aspectRatio: 6 / 2
+      }
+    },
+    {
+      name: 'emiSupplierId',
+      label: 'EMI Supplier',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: allSuppliers
       }
     }
   ];
