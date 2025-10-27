@@ -11,12 +11,9 @@ import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 
 import './Helpers365/__common_styles_365.css';
+import { journalDetailSingleRow } from './Helpers365/intitialConfiguration';
 
 function Voucher365({ currentIndex = null, control, errors, watch }) {
-  const journalDetailSingleRow = {
-    serial: 1
-  };
-
   const [activeOverlay, setActiveOverlay] = useState(null);
 
   const { data: { data: allGLs } = {}, isSuccess: coaLoaded } =

@@ -9,12 +9,9 @@ import { Button } from 'react-bootstrap';
 import { MdAddCircle, MdDelete } from 'react-icons/md';
 import CommonTooltip from '../common/CommonTooltip';
 import Voucher365 from './Voucher365';
+import { defaultMultiVoucher } from './Helpers365/intitialConfiguration';
 
 const MultiVoucher365 = () => {
-  const journalDetailSingleRow = {
-    serial: 1
-  };
-
   const {
     handleSubmit,
     control,
@@ -28,14 +25,7 @@ const MultiVoucher365 = () => {
     trigger
   } = useForm({
     defaultValues: {
-      vouchers: [
-        {
-          batchCode: '',
-          batchDate: '',
-          typeId: null,
-          transactionDetailsGlobals: [{ ...journalDetailSingleRow }]
-        }
-      ]
+      vouchers: [...defaultMultiVoucher]
     }
   });
 
@@ -74,82 +64,82 @@ const MultiVoucher365 = () => {
   //   border: '1px solid var(--primary)'
 
   return (
-    <div style={{ border: '1px solid red',  }}>
+    <>
       <AccPageTitle activeMenu={'Voucher365'} motherMenu={'Voucher Entry'} />
+      <div className="multi-voucher-container">
+        <form onSubmit={handleSubmit(submitJournal)}>
+          <div
+            className="grid gap-3 tiles-card p-3"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))'
+            }}>
+            {batchFields?.map((field, index) => (
+              <div
+                key={field?.label}
+                // style={{ border: '1px solid red' }}
+                title={field?.name}>
+                <CommonInputFields
+                  errors={errors}
+                  control={control}
+                  type={field?.type}
+                  name={field?.name}
+                  label={field?.label}
+                  placeholder={field?.placeholder}
+                  disabled={field?.disabled}
+                  {...(field?.type === 'datePicker' && {
+                    //   weekEnds: !yearInfo?.data?.weekendTransAllowed
+                    //     ? yearInfo?.data?.weekends
+                    //     : '',
+                    canEdit: true // allow keyboard input
+                    //   holidays: !yearInfo?.data?.holidayTransAllowed
+                    //     ? yearInfo?.data?.holidays
+                    // : '',
+                    //   min: fnMinValueDate(yearInfo?.data),
+                    // max: new Date()
+                  })}
+                  required={field?.required}
+                  floatingLabel={true}
+                  noBottomMargin={true}
+                  // noBottomMargin={field?.noBottomMargin}
+                  {...(field?.type === 'dropdown' && {
+                    dataLabel: field?.dataLabel,
+                    dataValue: field?.dataValue,
+                    options: field?.options
+                  })}
+                  {...(field?.type === 'searchableDropdown' && {
+                    labelKey: field?.dataLabel,
+                    valueKey: field?.dataValue,
+                    options: field?.options,
+                    isClearable: field.isClearable
+                    //   onChangeHandler: (data) =>
+                    //     handleVoucherCategoryChange(data, field)
+                  })}
+                  // {...(field?.type === 'creatableSearchableDropdown' && {
+                  //   options: refOptions,
+                  //   // onChangeHandler: (data) => {
+                  //   //   console.log(data);
+                  //   // },
+                  //   onCreateOption: (data) => {
+                  //     const newOption = {
+                  //       value: data,
+                  //       label: data
+                  //     };
+                  //     setRefOptions((prev) => [...prev, newOption]);
+                  //     // console.log(data);
+                  //     setValue(field?.name, data);
+                  //   }
+                  // })}
+                />
+              </div>
+            ))}
+          </div>
 
-      <form onSubmit={handleSubmit(submitJournal)}>
-        <div
-          className="grid gap-3 tiles-card p-3"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))'
-          }}>
-          {batchFields?.map((field, index) => (
-            <div
-              key={field?.label}
-              // style={{ border: '1px solid red' }}
-              title={field?.name}>
-              <CommonInputFields
-                errors={errors}
-                control={control}
-                type={field?.type}
-                name={field?.name}
-                label={field?.label}
-                placeholder={field?.placeholder}
-                disabled={field?.disabled}
-                {...(field?.type === 'datePicker' && {
-                  //   weekEnds: !yearInfo?.data?.weekendTransAllowed
-                  //     ? yearInfo?.data?.weekends
-                  //     : '',
-                  canEdit: true // allow keyboard input
-                  //   holidays: !yearInfo?.data?.holidayTransAllowed
-                  //     ? yearInfo?.data?.holidays
-                  // : '',
-                  //   min: fnMinValueDate(yearInfo?.data),
-                  // max: new Date()
-                })}
-                required={field?.required}
-                floatingLabel={true}
-                noBottomMargin={true}
-                // noBottomMargin={field?.noBottomMargin}
-                {...(field?.type === 'dropdown' && {
-                  dataLabel: field?.dataLabel,
-                  dataValue: field?.dataValue,
-                  options: field?.options
-                })}
-                {...(field?.type === 'searchableDropdown' && {
-                  labelKey: field?.dataLabel,
-                  valueKey: field?.dataValue,
-                  options: field?.options,
-                  isClearable: field.isClearable
-                  //   onChangeHandler: (data) =>
-                  //     handleVoucherCategoryChange(data, field)
-                })}
-                // {...(field?.type === 'creatableSearchableDropdown' && {
-                //   options: refOptions,
-                //   // onChangeHandler: (data) => {
-                //   //   console.log(data);
-                //   // },
-                //   onCreateOption: (data) => {
-                //     const newOption = {
-                //       value: data,
-                //       label: data
-                //     };
-                //     setRefOptions((prev) => [...prev, newOption]);
-                //     // console.log(data);
-                //     setValue(field?.name, data);
-                //   }
-                // })}
-              />
-            </div>
-          ))}
-        </div>
-
-        {voucherForms?.map((voucher, voucherIndex) => {
-          return (
-            <div className="tiles-card" key={voucherIndex}>
-              {/* <div className="tiles-card file-zip"> */}
-              {/* <div
+          {voucherForms?.map((voucher, voucherIndex) => {
+            return (
+              <div className="tiles-card" key={voucherIndex}>
+                {/* <div className="tiles-card file-zip"> */}
+                {/* <div
                       style={{
                         position: 'absolute',
                         top: '-1.5rem',
@@ -159,85 +149,79 @@ const MultiVoucher365 = () => {
                       }}>
                       Voucher 1 <MdDelete color="danger" size={16} />
                     </div> */}
-              <div className="p-3">
-                <div className="d-flex align-items-center justify-content-between pb-1">
-                  <h4 className="fw-bold m-0">Voucher {voucherIndex + 1}</h4>
-                  <CommonTooltip
-                    text={'Delete'}
-                    placement={'top'}
-                    show={voucherForms?.length > 1}>
-                    <Button
-                      type="button"
-                      className="px-1 py-0"
-                      variant="outline-danger"
-                      disabled={voucherForms?.length < 2}
-                      onClick={() => {
-                        deleteVoucher(voucherIndex);
-                      }}>
-                      <MdDelete size={28} />
-                    </Button>
-                  </CommonTooltip>
+                <div className="p-3">
+                  <div className="d-flex align-items-center justify-content-between pb-1">
+                    <h4 className="fw-bold m-0">Voucher {voucherIndex + 1}</h4>
+                    <CommonTooltip
+                      text={'Delete'}
+                      placement={'top'}
+                      show={voucherForms?.length > 1}>
+                      <Button
+                        type="button"
+                        className="px-1 py-0"
+                        variant="outline-danger"
+                        disabled={voucherForms?.length < 2}
+                        onClick={() => {
+                          deleteVoucher(voucherIndex);
+                        }}>
+                        <MdDelete size={28} />
+                      </Button>
+                    </CommonTooltip>
+                  </div>
+                  <Voucher365
+                    currentIndex={voucherIndex}
+                    control={control}
+                    errors={errors}
+                    watch={watch}
+                  />
                 </div>
-                <Voucher365
-                  currentIndex={voucherIndex}
-                  control={control}
-                  errors={errors}
-                  watch={watch}
-                />
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
 
-        <div
-          className="tiles-card d-flex align-items-center"
-          style={{ position: 'sticky', bottom: '2rem' }}>
-          <div
-            className="d-flex align-items-center justify-content-end p-3 gap-3"
-            style={{
-              // border: '1px solid red',
-              width: '55%'
-            }}>
-            <Button type="button" variant="danger" onClick={() => reset()}>
-              {'Clear'}
-            </Button>
-
-            <Button type="submit" variant="primary" disabled={false}>
-              {'Submit'}
-            </Button>
-          </div>
-
-          <div
-            className="d-flex align-items-center justify-content-end pe-5"
-            style={{
-              // border: '1px solid red',
-              width: '45%'
-            }}>
-            <CommonTooltip text={'Voucher'} placement={'top'}>
-              <Button
-                type="button"
-                className="p-0"
-                variant="none"
-                onClick={() => {
-                  appendVoucher({
-                    batchCode: '',
-                    batchDate: '',
-                    typeId: null,
-                    transactionDetailsGlobals: [{ ...journalDetailSingleRow }]
-                  });
-                }}>
-                <MdAddCircle
-                  size={36}
-                  style={{
-                    color: 'green'
-                  }}
-                />
+          <div className="tiles-card multi-voucher-buttons">
+            <div
+              className="d-flex align-items-center justify-content-end p-3 gap-3"
+              style={{
+                // border: '1px solid red',
+                width: '55%'
+              }}>
+              <Button type="button" variant="danger" onClick={() => reset()}>
+                {'Clear'}
               </Button>
-            </CommonTooltip>
+
+              <Button type="submit" variant="primary" disabled={false}>
+                {'Submit'}
+              </Button>
+            </div>
+
+            <div
+              className="d-flex align-items-center justify-content-end pe-5"
+              style={{
+                // border: '1px solid red',
+                width: '45%'
+              }}>
+              <CommonTooltip text={'Voucher'} placement={'top'}>
+                <Button
+                  type="button"
+                  className="p-0"
+                  variant="none"
+                  onClick={() => {
+                    appendVoucher(...defaultMultiVoucher);
+                  }}>
+                  <MdAddCircle
+                    size={36}
+                    style={{
+                      color: 'green'
+                    }}
+                  />
+                </Button>
+              </CommonTooltip>
+            </div>
           </div>
-        </div>
-      </form>
-    </div>
+        </form>
+      </div>
+    </>
   );
 };
 
