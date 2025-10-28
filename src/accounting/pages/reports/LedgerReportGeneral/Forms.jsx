@@ -276,7 +276,7 @@ const Forms = ({
               className="grid gap-3"
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))'
+                gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))'
               }}>
               {section.fields
                 .map((field) =>
