@@ -1153,34 +1153,36 @@ export const CustomFieldLayout = ({
           </Row>
         </>
       ) : (
-        <Row className='g-0'>
+        <Row className="align-items-center mb-2">
           {label && (
-            <Col xs={4}>
+            <Col
+              xs={4}
+              className="text-end pe-2"
+              style={{
+                whiteSpace: 'normal', // allow wrapping
+                wordBreak: 'break-word' // break long words if needed
+              }}
+            >
               <Label label={label} required={required} />
             </Col>
           )}
           <Col xs={label ? 8 : 12}>
-            {children}
+            <div style={{ width: '100%' }}>{children}</div>
             {helpingText && (
               <Form.Text className="text-muted">{helpingText}</Form.Text>
             )}
-
             {nestedData ? (
-              <>
-                {errors && Object.keys(errors).length > 0 && (
-                  <Form.Text className="text-danger">
-                    {get(errors, name, '')?.message}
-                  </Form.Text>
-                )}
-              </>
+              errors && Object.keys(errors).length > 0 && (
+                <Form.Text className="text-danger">
+                  {get(errors, name, '')?.message}
+                </Form.Text>
+              )
             ) : (
-              <>
-                {errors?.[name] && (
-                  <Form.Text className="text-danger">
-                    {errors?.[name]?.message}
-                  </Form.Text>
-                )}
-              </>
+              errors?.[name] && (
+                <Form.Text className="text-danger">
+                  {errors?.[name]?.message}
+                </Form.Text>
+              )
             )}
           </Col>
         </Row>

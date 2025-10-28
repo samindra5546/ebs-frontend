@@ -300,59 +300,58 @@ import React, {
             dataLabel: 'name',
             dataValue: 'id',
             name: 'type',
-            type: 'searchableDropdown',
             options: consumerTypes,
             isRequired: true,
             isClearable: true,
-            isSearchable: false
+            isSearchable: true
           },
         {
             label: 'Profit Center',
             name: 'profitCenterId',
-            type: 'searchableDropdown',
             options: profitCenterList?.data,
             dataLabel: 'name',
             dataValue: 'id',
             required: false,
             disabled: true,
             floatingLabel: true,
-            isClearable: true
+            isClearable: true,
+            isSearchable: true
           },
           {
             label: 'Financial Center',
             name: 'financialCenterId',
-            type: 'searchableDropdown',
             options: financialCenterList?.data,
             dataLabel: 'name',
             dataValue: 'id',
             required: false,
             disabled: true,
             floatingLabel: true,
-            isClearable: true
+            isClearable: true,
+            isSearchable: true
           },
           {
             label: 'Business Center',
             name: 'businessCenterId',
-            type: 'searchableDropdown',
             options: businessCenterList?.data,
             dataLabel: 'name',
             dataValue: 'id',
             required: false,
             disabled: true,
             floatingLabel: true,
-            isClearable: true
+            isClearable: true,
+            isSearchable: true
           },
           {
             label: 'Department',
             name: 'departmentSetupId',
-            type: 'searchableDropdown',
             options: departmentList?.data,
             dataLabel: 'name',
             dataValue: 'id',
             required: false,
             disabled: true,
             floatingLabel: true,
-            isClearable: true
+            isClearable: true,
+            isSearchable: true,
           }
         ];
   
