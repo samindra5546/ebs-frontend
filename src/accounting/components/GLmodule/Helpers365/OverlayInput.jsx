@@ -7,6 +7,7 @@ const OverlayInput = ({
   errors,
   rowIndex,
   colIndex,
+  voucherIndex,
   getValues,
   resetField,
   subFields = [],
@@ -20,7 +21,8 @@ const OverlayInput = ({
 
   const isActive =
     activeOverlay?.rowIndex === rowIndex &&
-    activeOverlay?.colIndex === colIndex;
+    activeOverlay?.colIndex === colIndex &&
+    activeOverlay?.voucherIndex === voucherIndex;
 
   const displayValue = () => {
     if (!subFields?.length) return '';
@@ -90,7 +92,7 @@ const OverlayInput = ({
           onClick={() =>
             isActive
               ? setActiveOverlay(null)
-              : setActiveOverlay({ rowIndex, colIndex })
+              : setActiveOverlay({ rowIndex, colIndex, voucherIndex })
           }
         />
 

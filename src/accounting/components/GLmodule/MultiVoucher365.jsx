@@ -1,17 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
 import AccPageTitle from '../common/AccPageTitle';
 import { useFieldArray, useForm } from 'react-hook-form';
 
-import './Helpers365/__common_styles_365.css';
 import { checkForConfirmation } from '../../utils/other-text';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button } from 'react-bootstrap';
 import { MdAddCircle, MdDelete } from 'react-icons/md';
 import CommonTooltip from '../common/CommonTooltip';
 import Voucher365 from './Voucher365';
-import { defaultMultiVoucher } from './Helpers365/intitialConfiguration';
+import { defaultMultiVoucher } from './Helpers365/initialConfiguration';
+
+import './Helpers365/__common_styles_365.css';
 
 const MultiVoucher365 = () => {
+  const [activeOverlay, setActiveOverlay] = useState(null);
+
   const {
     handleSubmit,
     control,
@@ -178,12 +181,14 @@ const MultiVoucher365 = () => {
                   </CommonTooltip>
                 </div>
                 <Voucher365
-                  currentIndex={voucherIndex}
                   control={control}
                   errors={errors}
                   watch={watch}
                   getValues={getValues}
                   setValue={setValue}
+                  currentIndex={voucherIndex}
+                  activeOverlay={activeOverlay}
+                  setActiveOverlay={setActiveOverlay}
                 />
               </div>
             );

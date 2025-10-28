@@ -9,20 +9,20 @@ import toWords from '../../utils/numberToWordsBD';
 import CommonTooltip from '../common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
+import { journalDetailSingleRow } from './Helpers365/initialConfiguration';
 
 import './Helpers365/__common_styles_365.css';
-import { journalDetailSingleRow } from './Helpers365/intitialConfiguration';
 
 function Voucher365({
-  currentIndex = null,
   control,
   errors,
   watch,
   getValues,
-  setValue
+  setValue,
+  currentIndex = null,
+  activeOverlay,
+  setActiveOverlay
 }) {
-  const [activeOverlay, setActiveOverlay] = useState(null);
-
   const { data: { data: allGLs } = {}, isSuccess: coaLoaded } =
     useGET(`${API.GlCode}?getAll=true&isActive=true&isReconGL=`) ?? {};
 
@@ -320,13 +320,14 @@ function Voucher365({
                   <OverlayInput
                     control={control}
                     errors={errors}
-                    activeOverlay={activeOverlay}
-                    setActiveOverlay={setActiveOverlay}
                     getValues={getValues}
                     resetField={setValue}
-                    label={`Voucher 1 > Acc info > Details > Row: ${index + 1}`}
+                    label={`Voucher ${currentIndex + 1} > Acc info > Details > Row: ${index + 1}`}
                     rowIndex={index}
                     colIndex={1}
+                    voucherIndex={currentIndex}
+                    activeOverlay={activeOverlay}
+                    setActiveOverlay={setActiveOverlay}
                     subFields={subFields?.map((subField) => ({
                       ...subField,
                       displayFieldNameKey:
@@ -420,13 +421,14 @@ function Voucher365({
                   <OverlayInput
                     control={control}
                     errors={errors}
-                    activeOverlay={activeOverlay}
-                    setActiveOverlay={setActiveOverlay}
                     getValues={getValues}
                     resetField={setValue}
-                    label={`Voucher 1 > Offset Acc info > Details > Row: ${index + 1}`}
+                    label={`Voucher ${currentIndex + 1} > Offset Acc info > Details > Row: ${index + 1}`}
                     rowIndex={index}
                     colIndex={2}
+                    voucherIndex={currentIndex}
+                    activeOverlay={activeOverlay}
+                    setActiveOverlay={setActiveOverlay}
                     subFields={subFields?.map((subField) => ({
                       ...subField,
                       displayFieldNameKey:
@@ -473,13 +475,14 @@ function Voucher365({
                   <OverlayInput
                     control={control}
                     errors={errors}
-                    activeOverlay={activeOverlay}
-                    setActiveOverlay={setActiveOverlay}
                     getValues={getValues}
                     resetField={setValue}
-                    label={`Voucher 1 > General info > Description > Row: ${index + 1}`}
+                    label={`Voucher ${currentIndex + 1} > General info > Description > Row: ${index + 1}`}
                     rowIndex={index}
                     colIndex={3}
+                    voucherIndex={currentIndex}
+                    activeOverlay={activeOverlay}
+                    setActiveOverlay={setActiveOverlay}
                     subFields={descriptionFields?.map((descField) => ({
                       ...descField,
                       displayFieldNameKey: `${accessor(index)}.${descField?.name}`,
