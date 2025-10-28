@@ -13,6 +13,7 @@ const OverlayInput = ({
   subFields = [],
   activeOverlay,
   setActiveOverlay,
+  rowHeight = 1,
   ...props
 }) => {
   const [overlayFieldValue, setOverlayFieldValue] = useState('');
@@ -57,7 +58,7 @@ const OverlayInput = ({
   return (
     <>
       <div
-        title={overlayFieldValue || 'Auto-fill'}
+        title={overlayFieldValue || 'Auto-filled'}
         style={{
           position: 'relative',
           display: 'flex',
@@ -65,7 +66,7 @@ const OverlayInput = ({
         }}>
         <textarea
           ref={overlayInputFieldRef}
-          rows={3}
+          rows={rowHeight}
           // className="form-control"
           style={{
             paddingRight: '1.75rem',

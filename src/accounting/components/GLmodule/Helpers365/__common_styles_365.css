@@ -10,7 +10,6 @@
 }
 
 .custom-overlay-card {
-  /* border: 2px solid red; */
   border: 2px solid #e9ecef;
   box-shadow: 0.3rem 0.3rem 0.35rem 0rem rgba(82, 63, 105, 0.15);
 }
@@ -27,7 +26,6 @@
 }
 
 .file-zip {
-  /* border: 1px solid red; */
   /* display: inline-block; */
   position: relative;
   margin-top: 2.5rem;
@@ -42,7 +40,6 @@
 
   height: 2rem;
   width: 9rem;
-  /* border: 1px solid red; */
   border-top-right-radius: 0.75rem;
   border-top-left-radius: 0.75rem;
 
@@ -58,6 +55,7 @@
   max-height: calc(100vh - 16.2rem);
   overflow-y: auto;
   overflow-x: hidden;
+  /* border: 1px solid red; */
 }
 
 .multi-voucher-buttons {

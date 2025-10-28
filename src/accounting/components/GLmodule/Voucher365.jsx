@@ -153,46 +153,10 @@ function Voucher365({
     },
     {
       label: 'S/C/B',
-      name: 'scbId',
+      name: 'reconGlId',
       options: [{ name: 'S-C-B', id: 100 }],
       type: 'searchableDropdown',
       displayFieldNameKey: 'reconAccountName',
-      handler: searchableDropdownHandler,
-      required: true
-    },
-    {
-      label: 'Operational Branch',
-      name: 'branchId',
-      options: [{ name: 'Gulshan - I', id: 150 }],
-      type: 'searchableDropdown',
-      displayFieldNameKey: 'branch',
-      handler: searchableDropdownHandler,
-      required: false
-    },
-    {
-      label: 'Department',
-      name: 'departmentId',
-      options: [{ name: 'Restaurant', id: 10 }],
-      type: 'searchableDropdown',
-      displayFieldNameKey: 'department',
-      handler: searchableDropdownHandler,
-      required: false
-    },
-    {
-      label: 'City',
-      name: 'cityId',
-      options: [{ name: 'Dhaka', id: 1 }],
-      type: 'searchableDropdown',
-      displayFieldNameKey: 'city',
-      handler: searchableDropdownHandler,
-      required: true
-    },
-    {
-      label: 'Zone',
-      name: 'zoneId',
-      options: [{ name: 'North', id: 3 }],
-      type: 'searchableDropdown',
-      displayFieldNameKey: 'zone',
       handler: searchableDropdownHandler,
       required: true
     }
@@ -208,7 +172,15 @@ function Voucher365({
       required: true
     },
     {
-      label: 'Invoice /Payment No.',
+      label: 'Reference No.',
+      name: 'referenceNumber',
+      type: 'text',
+      placeholder: 'Enter Reference',
+      disabled: false,
+      required: true
+    },
+    {
+      label: 'Invoice/Payment No.',
       name: 'invoiceNumber',
       type: 'text',
       placeholder: 'Enter number',
@@ -220,6 +192,42 @@ function Voucher365({
       name: 'invoiceDate',
       type: 'datePicker',
       disabled: false,
+      required: false
+    },
+    {
+      label: 'Profit Center',
+      name: 'profitCenterId',
+      options: [{ name: 'Flight', id: 200 }],
+      type: 'searchableDropdown',
+      displayFieldNameKey: 'profitCenterName',
+      handler: searchableDropdownHandler,
+      required: true
+    },
+    {
+      label: 'Financial Center',
+      name: 'financialCenterId',
+      options: [{ name: 'Revenue Center', id: 201 }],
+      type: 'searchableDropdown',
+      displayFieldNameKey: 'financialCenterName',
+      handler: searchableDropdownHandler,
+      required: false
+    },
+    {
+      label: 'Business Center',
+      name: 'businessCenterId',
+      options: [{ name: 'B2B', id: 202 }],
+      type: 'searchableDropdown',
+      displayFieldNameKey: 'businessCenterName',
+      handler: searchableDropdownHandler,
+      required: true
+    },
+    {
+      label: 'Department',
+      name: 'departmentId',
+      options: [{ name: 'Operation', id: 203 }],
+      type: 'searchableDropdown',
+      displayFieldNameKey: 'departmentName',
+      handler: searchableDropdownHandler,
       required: true
     }
   ];
@@ -315,9 +323,10 @@ function Voucher365({
               <td className="p-1">
                 <div
                   style={{
-                    minWidth: '300px'
+                    minWidth: '160px'
                   }}>
                   <OverlayInput
+                    rowHeight={4}
                     control={control}
                     errors={errors}
                     getValues={getValues}
@@ -347,7 +356,7 @@ function Voucher365({
               <td className="p-1">
                 <div
                   style={{
-                    minWidth: '300px'
+                    minWidth: '160px'
                   }}>
                   <CommonInputFields
                     noBottomMargin
@@ -360,7 +369,8 @@ function Voucher365({
                       `${accessor(index)}.accNumber`,
                       `${accessor(index)}.accName`
                     )}
-                    rows={2}
+                    rows={3}
+                    placeholder="Account Number > Account Name"
                   />
                 </div>
               </td>
@@ -369,7 +379,7 @@ function Voucher365({
               <td className="p-1">
                 <div
                   style={{
-                    minWidth: '120px'
+                    minWidth: '150px'
                   }}>
                   <CommonInputFields
                     noBottomMargin
@@ -393,7 +403,7 @@ function Voucher365({
               <td className="p-1">
                 <div
                   style={{
-                    minWidth: '120px'
+                    minWidth: '150px'
                   }}>
                   <CommonInputFields
                     noBottomMargin
@@ -412,13 +422,14 @@ function Voucher365({
                 </div>
               </td>
 
-              {/*------------- Account Details -------------*/}
+              {/*------------- Offset Account Details -------------*/}
               <td className="p-1">
                 <div
                   style={{
-                    minWidth: '300px'
+                    minWidth: '160px'
                   }}>
                   <OverlayInput
+                    rowHeight={4}
                     control={control}
                     errors={errors}
                     getValues={getValues}
@@ -444,11 +455,11 @@ function Voucher365({
                 </div>
               </td>
 
-              {/*-------------  Account Number -------------*/}
+              {/*------------- Offset Account Number -------------*/}
               <td className="p-1">
                 <div
                   style={{
-                    minWidth: '300px'
+                    minWidth: '160px'
                   }}>
                   <CommonInputFields
                     noBottomMargin
@@ -461,7 +472,8 @@ function Voucher365({
                       `${accessor(index)}.offset_accNumber`,
                       `${accessor(index)}.offset_accName`
                     )}
-                    rows={2}
+                    rows={3}
+                    placeholder="Account Number > Account Name"
                   />
                 </div>
               </td>
@@ -473,6 +485,7 @@ function Voucher365({
                     minWidth: '300px'
                   }}>
                   <OverlayInput
+                    rowHeight={4}
                     control={control}
                     errors={errors}
                     getValues={getValues}
@@ -514,7 +527,7 @@ function Voucher365({
               <td className="p-1">
                 <div
                   style={{
-                    minWidth: '200px'
+                    minWidth: '160px'
                   }}>
                   <CommonInputFields
                     errors={errors}
@@ -522,7 +535,7 @@ function Voucher365({
                     name={`${accessor(index)}.accParticular`}
                     control={control}
                     noBottomMargin
-                    rows={2}
+                    rows={3}
                     placeholder="Remarks / Note"
                   />
                 </div>
