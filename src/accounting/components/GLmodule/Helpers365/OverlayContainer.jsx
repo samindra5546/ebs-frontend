@@ -18,10 +18,12 @@ const OverlayContainer = ({
   // setValue,
   control,
   errors,
-  label = 'Details'
+  label = 'Details',
+  autoCompleteSearchModalHandler = () => null
 }) => {
   const overlayRef = useRef(null);
   const [showModal, setShowModal] = useState(false);
+  const [subFieldRef, setSubFieldRef] = useState(null);
 
   // useEffect(() => {
   //   const handleClickOutside = (event) => {
@@ -100,8 +102,7 @@ const OverlayContainer = ({
                       dataValue: 'accountNo',
                       options: f?.options,
                       onPasteAutoFill: true,
-                      getSelectedValue: (data) =>
-                        f?.handler(data, f?.displayFieldNameKey)
+                      getSelectedValue: (data) => f?.handler(data, f)
                     })}
                     {...(f?.type === 'searchableDropdown' && {
                       labelKey: f?.dataLabel,
@@ -131,7 +132,7 @@ const OverlayContainer = ({
                         size={25}
                         onClick={() => {
                           setShowModal(true);
-                          // setModalName(`transactionDetailsGlobals.${index}`);
+                          setSubFieldRef(f);
                         }}
                       />
                     </Button>
@@ -146,7 +147,9 @@ const OverlayContainer = ({
             onClose={() => setShowModal(false)}
             criteria={'c'}
             size={'lg'}
-            getItemFromParentGlTable={(data) => console.log(data)} //to do 
+            getItemFromParentGlTable={(data) =>
+              autoCompleteSearchModalHandler(data, subFieldRef)
+            }
             status={true}
             hasScrollAnimation={false}
             customQuery="&isReconGL="

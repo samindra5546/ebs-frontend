@@ -88,11 +88,6 @@ function Voucher365({
     }
   };
 
-  const searchableDropdownHandler = (selectedItem, formField) => {
-    setValue(formField?.displayFieldNameKey, selectedItem?.name || '');
-    setValue(formField?.name, selectedItem?.id || null);
-  };
-
   const handleAmountInput = (e) => {
     let input = e.target.value;
     input = input
@@ -119,8 +114,20 @@ function Voucher365({
     return '';
   };
 
-  const handleCOA_detail = (selectedItem, formField) => {
-    setValue(formField, selectedItem?.accName || '');
+  const searchableDropdownHandler = (selectedItem, formField) => {
+    setValue(formField?.displayFieldNameKey, selectedItem?.name || '');
+    setValue(formField?.name, selectedItem?.id || null);
+  };
+
+  const handleCOA_detail = (selectedItem, field) => {
+    setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
+    setValue(field?.idField, selectedItem?.id || '');
+  };
+
+  const handleCOAfromSearchModal = (selectedItem, field) => {
+    setValue(field?.name, selectedItem?.accountNo || '');
+    setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
+    setValue(field?.idField, selectedItem?.id || '');
   };
 
   const subFields = [
@@ -133,7 +140,8 @@ function Voucher365({
       required: true,
       options: allGLs?.length > 0 ? allGLs : [],
       handler: handleCOA_detail,
-      displayFieldNameKey: 'accName'
+      displayFieldNameKey: 'accName',
+      idField: 'chartofAccountId'
     },
     {
       label: 'Account Name',
@@ -221,7 +229,7 @@ function Voucher365({
   };
 
   return (
-    <Table responsive={true} bordered>
+    <Table responsive={true} bordered={false}>
       <thead className="thead-primary">
         <tr>
           <th colSpan={3} className="text-center">
@@ -324,8 +332,12 @@ function Voucher365({
                       displayFieldNameKey:
                         `${accessor(index)}.${subField?.displayFieldNameKey}` ||
                         '',
-                      name: `${accessor(index)}.${subField?.name}`
+                      name: `${accessor(index)}.${subField?.name}`,
+                      ...(subField?.type === 'autocomplete' && {
+                        idField: `${accessor(index)}.${subField?.idField}`
+                      })
                     }))}
+                    autoCompleteSearchModalHandler={handleCOAfromSearchModal}
                   />
                 </div>
               </td>
@@ -420,8 +432,12 @@ function Voucher365({
                       displayFieldNameKey:
                         `${accessor(index)}.offset_${subField?.displayFieldNameKey}` ||
                         '',
-                      name: `${accessor(index)}.offset_${subField?.name}`
+                      name: `${accessor(index)}.offset_${subField?.name}`,
+                      ...(subField?.type === 'autocomplete' && {
+                        idField: `${accessor(index)}.offset_${subField?.idField}`
+                      })
                     }))}
+                    autoCompleteSearchModalHandler={handleCOAfromSearchModal}
                   />
                 </div>
               </td>
