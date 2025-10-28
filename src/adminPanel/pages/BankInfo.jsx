@@ -18,7 +18,7 @@ import TableSearchBar from '../../flight/components/Common/TableComponents/Table
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-import { scrollToForm } from '../../utilities/helperUtils';
+import { convertToTitleCase, scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -231,12 +231,12 @@ const BankInfo = () => {
       }
     },
     {
-      name: 'emiSupplierId',
+      name: 'commonSupplierId',
       label: 'EMI Supplier',
-      required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: allSuppliers
+        options: allSuppliers,
+        isClearable: true
       }
     }
   ];
@@ -292,6 +292,11 @@ const BankInfo = () => {
         ) : (
           <>N/A</>
         )
+    },
+    {
+      field: 'commonSupplierName',
+      headerName: 'EMI Supplier',
+      renderCell: ({ value }) => convertToTitleCase(value || 'N/A')
     },
     {
       field: 'isPaymentGatewayIntegrated',
