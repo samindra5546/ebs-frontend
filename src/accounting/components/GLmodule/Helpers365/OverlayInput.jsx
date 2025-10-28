@@ -1,0 +1,145 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { AiOutlineClose } from 'react-icons/ai';
+import OverlayContainer from './OverlayContainer';
+
+const OverlayInput = ({
+  control,
+  errors,
+  rowIndex,
+  colIndex,
+  voucherIndex,
+  getValues,
+  resetField,
+  subFields = [],
+  activeOverlay,
+  setActiveOverlay,
+  rowHeight = 1,
+  ...props
+}) => {
+  const [overlayFieldValue, setOverlayFieldValue] = useState('');
+
+  const overlayInputFieldRef = useRef(null);
+
+  const isActive =
+    activeOverlay?.rowIndex === rowIndex &&
+    activeOverlay?.colIndex === colIndex &&
+    activeOverlay?.voucherIndex === voucherIndex;
+
+  const displayValue = () => {
+    if (!subFields?.length) return '';
+
+    return subFields
+      .map((f) => {
+        if (f?.displayFieldNameKey?.endsWith('accName')) return null;
+        const value = f?.displayFieldNameKey
+          ? getValues(f.displayFieldNameKey)
+          : null;
+        return value || null;
+      })
+      .filter(Boolean)
+      .join(' > ');
+  };
+
+  const placeholderText = () => {
+    if (!subFields?.length) return '';
+
+    return subFields
+      .map((f) => f?.label)
+      .filter(
+        (label) => label && !['Account Number', 'Account Name'].includes(label)
+      )
+      .join(' > ');
+  };
+
+  useEffect(() => {
+    setOverlayFieldValue(displayValue());
+  }, [isActive]);
+
+  return (
+    <>
+      <div
+        title={overlayFieldValue || 'Auto-filled'}
+        style={{
+          position: 'relative',
+          display: 'flex',
+          alignItems: 'center'
+        }}>
+        <textarea
+          ref={overlayInputFieldRef}
+          rows={rowHeight}
+          // className="form-control"
+          style={{
+            paddingRight: '1.75rem',
+            paddingLeft: '7px',
+            // maxWidth: '200px',
+            width: '100%',
+            // minHeight: '2.5rem',
+            border: '1px solid var(--primary)',
+            position: 'relative',
+            borderRadius: '0.625rem'
+
+            // whiteSpace: 'pre-wrap',
+            // wordWrap: 'break-word',
+            // resize: 'vertical',
+            // lineHeight: '1.25',
+          }}
+          value={overlayFieldValue}
+          placeholder={placeholderText()}
+          onChange={(e) => {
+            return;
+            // setOverlayFieldValue(e.target.value);
+          }}
+          // onFocus={() => setActiveOverlayIndex(1)}
+          onClick={() =>
+            isActive
+              ? setActiveOverlay(null)
+              : setActiveOverlay({ rowIndex, colIndex, voucherIndex })
+          }
+        />
+
+        {overlayFieldValue && (
+          <AiOutlineClose
+            size={16}
+            onClick={() => {
+              setOverlayFieldValue('');
+              subFields?.map((field) => {
+                resetField(field?.name, null);
+                if (
+                  field?.type === 'searchableDropdown' ||
+                  field?.type === 'autocomplete'
+                ) {
+                  resetField(field?.displayFieldNameKey, '');
+                }
+              });
+            }}
+            style={{
+              position: 'absolute',
+              right: '0.65rem',
+              cursor: 'pointer',
+              color: '#000'
+              // border: '1px solid red'
+            }}
+          />
+        )}
+      </div>
+
+      {isActive && (
+        <OverlayContainer
+          targetRef={overlayInputFieldRef}
+          index={rowIndex}
+          onClose={() => {
+            setOverlayFieldValue(displayValue());
+            setActiveOverlay(null);
+          }}
+          fields={subFields}
+          control={control}
+          errors={errors}
+          {...props}
+        />
+      )}
+    </>
+  );
+};
+
+export default OverlayInput;
+

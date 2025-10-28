@@ -37,8 +37,10 @@ export const checkForConfirmation = async ({
     title: title,
     text: msg,
     icon: isWarning ? 'warning' : 'question',
-    iconHtml:
-      '<i class="fas fa-exclamation-triangle" style="font-size:48px; color: #d33; position:relative; top:-5px;"></i>',
+    ...(isWarning && {
+      iconHtml:
+        '<i class="fas fa-exclamation-triangle" style="font-size:48px; color:#d33; position:relative; top:-5px;"></i>'
+    }),
     iconColor: isWarning ? '#d33' : undefined,
     showCancelButton: true,
     confirmButtonColor: '#3085d6',

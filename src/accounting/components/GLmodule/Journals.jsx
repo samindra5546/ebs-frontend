@@ -874,18 +874,15 @@ const Journals = ({
   const submitJournal = async (data) => {
     function submitHandler(data) {
       if (!checkAccountNames(data)) return;
-
       const total = totalDrCrAmount();
       if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
         toast.error('Total of Dr. or Cr. amount must be greater than zero');
         return;
       }
-
       if (total?.totalDrAmount !== total?.totalCrAmount) {
         toast.error('Error! Dr and Cr amount must be equal.');
         return;
       }
-
       const payload = {
         id: invoiceEditData?.id,
         transDate: formatDate(data?.transDate),
@@ -940,24 +937,20 @@ const Journals = ({
             }
           : null
       };
-
       const { bankCheque, ...rest } = payload;
       let formattedPayload = null;
       includeChequeInfo
         ? (formattedPayload = payload)
         : (formattedPayload = rest);
-
       // console.log(formattedPayload);
       if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
       else return journalSubmitMutation(formattedPayload);
     }
-
     // ------------------ checker mechanisms --------------------
     const noFilesUploaded = !(files?.length > 0);
     const noVoucherAttachments = !(
       invoiceEditData?.voucherAttachments?.length > 0
     );
-
     if (
       (!hasInvoiceId && noFilesUploaded) ||
       (hasInvoiceId && noVoucherAttachments && noFilesUploaded)
@@ -2463,13 +2456,12 @@ const Journals = ({
                               errors={errors}
                               type={'htmlTextarea'}
                               name={`amountInWords`}
-                              style={{ maxHeight: '3.5rem' }}
                               control={control}
                               disabled={true}
                               placeholder={'Amount in Words'}
                               value={totalDrCrAmountInWords()}
                               noBottomMargin
-                            />{' '}
+                            />
                           </div>
                         </td>
                       </tr>
@@ -2488,7 +2480,6 @@ const Journals = ({
                               overflow: 'hidden'
                             }}>
                             <CommonInputFields
-                              required={true}
                               errors={errors}
                               type="htmlTextarea"
                               name="genParticular"
