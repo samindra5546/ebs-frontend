@@ -66,3 +66,11 @@
   background-color: rgba(184, 217, 206, 0.85) !important;
 }
 
+.custom-table-wrapper .table-responsive::-webkit-scrollbar {
+  height: 0.825rem;
+}
+
+.custom-table-wrapper .table-responsive::-webkit-scrollbar-thumb {
+  cursor: pointer;
+}
+

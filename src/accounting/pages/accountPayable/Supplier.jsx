@@ -1174,10 +1174,10 @@ const Supplier = () => {
                                     ) : (
                                       <tr>
                                         <td
-                                          colSpan={3}
+                                          colSpan={2}
                                           className="text-danger text-center">
                                           No Information Found!
-                                        </td>{' '}
+                                        </td>
                                       </tr>
                                     )}
                                   </tbody>

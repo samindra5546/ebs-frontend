@@ -62,13 +62,15 @@ const OverlayInput = ({
         style={{
           position: 'relative',
           display: 'flex',
-          alignItems: 'center'
+          alignItems: 'center',
+          marginBottom: '0.875rem'
         }}>
         <textarea
           ref={overlayInputFieldRef}
           rows={rowHeight}
           // className="form-control"
           style={{
+            resize: 'both',
             paddingRight: '1.75rem',
             paddingLeft: '7px',
             // maxWidth: '200px',
