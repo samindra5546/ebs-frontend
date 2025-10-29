@@ -8,8 +8,8 @@ export const journalDetailSingleRow = {
   departmentId: null,
   cityId: null,
   zoneId: null,
-  drAmount: 0,
-  crAmount: 0,
+  drAmount: null,
+  crAmount: null,
   budgetAmount: 0,
   accParticular: ''
 };
