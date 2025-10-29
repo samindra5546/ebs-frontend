@@ -154,12 +154,17 @@ function Voucher365({
     {
       label: 'S/C/B',
       name: 'reconGlId',
-      options: [{ name: 'S-C-B', id: 100 }],
+      asyncOptionsUrl: `${API.SUPPLIER_DD}?hasReconGL=true&active=true`, // need to change later
       type: 'searchableDropdown',
       displayFieldNameKey: 'reconAccountName',
       handler: searchableDropdownHandler,
       required: true
     }
+
+    // these are conditional end points based on account selection
+    // `${API.SUPPLIER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`
+    // `${API.CUSTOMER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`
+    // `${API.DROPDOWN_ACCOUNT}?reconGlId=${obj.id}`
   ];
 
   const descriptionFields = [
@@ -499,7 +504,7 @@ function Voucher365({
                       setActiveOverlay={setActiveOverlay}
                       subFields={descriptionFields?.map((descField) => ({
                         ...descField,
-                        displayFieldNameKey: `${accessor(index)}.${descField?.name}`,
+                        displayFieldNameKey: `${accessor(index)}.${descField?.displayFieldNameKey}`,
                         name: `${accessor(index)}.${descField?.name}`
                       }))}
                     />

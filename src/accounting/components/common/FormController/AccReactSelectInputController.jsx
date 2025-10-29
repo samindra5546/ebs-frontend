@@ -59,12 +59,12 @@ const AccReactSelectInputController = ({
           } else {
             return {
               [valueKey]: value,
-              [labelKey]: options?.find((o) => o?.[valueKey] === value)?.[
-                labelKey
-              ]
+              [labelKey]: availableDropdownList?.find(
+                (o) => o?.[valueKey] === value
+              )?.[labelKey]
             };
           }
-        }, [isMulti, value, options, labelKey, valueKey]);
+        }, [isMulti, value, availableDropdownList, labelKey, valueKey]);
 
         const handleSelectChange = (option) => {
           const newValue = isMulti ? option : option?.[valueKey];
