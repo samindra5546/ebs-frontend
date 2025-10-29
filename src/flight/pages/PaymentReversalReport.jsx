@@ -487,9 +487,10 @@ function PaymentReversalReport() {
                                     )}
                                     {index === 0 && (
                                       <td rowSpan={passengerLength?.[i] + 1}>
-                                        {data?.paymentAttachment ? (
+                                        {data?.attachmentUrl &&
+                                        data?.attachmentPath ? (
                                           <a
-                                            href={`${data?.paymentAttachment}`}
+                                            href={`${data?.attachmentUrl}/${data?.attachmentPath}`}
                                             target="_blank"
                                             className="d-flex gap-2 align-items-center"
                                             rel="noreferrer">
