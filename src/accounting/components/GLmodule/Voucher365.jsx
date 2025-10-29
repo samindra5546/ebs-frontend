@@ -197,7 +197,7 @@ function Voucher365({
     {
       label: 'Profit Center',
       name: 'profitCenterId',
-      options: [{ name: 'Flight', id: 200 }],
+      asyncOptionsUrl: `${API.GetDropdownForProfitCenters}`,
       type: 'searchableDropdown',
       displayFieldNameKey: 'profitCenterName',
       handler: searchableDropdownHandler,
@@ -206,7 +206,7 @@ function Voucher365({
     {
       label: 'Financial Center',
       name: 'financialCenterId',
-      options: [{ name: 'Revenue Center', id: 201 }],
+      asyncOptionsUrl: `${API.GetDropdownForFinancialSetups}`,
       type: 'searchableDropdown',
       displayFieldNameKey: 'financialCenterName',
       handler: searchableDropdownHandler,
@@ -215,7 +215,7 @@ function Voucher365({
     {
       label: 'Business Center',
       name: 'businessCenterId',
-      options: [{ name: 'B2B', id: 202 }],
+      asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}`,
       type: 'searchableDropdown',
       displayFieldNameKey: 'businessCenterName',
       handler: searchableDropdownHandler,
@@ -223,8 +223,8 @@ function Voucher365({
     },
     {
       label: 'Department',
-      name: 'departmentId',
-      options: [{ name: 'Operation', id: 203 }],
+      name: 'departmentSetupId',
+      asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}`,
       type: 'searchableDropdown',
       displayFieldNameKey: 'departmentName',
       handler: searchableDropdownHandler,

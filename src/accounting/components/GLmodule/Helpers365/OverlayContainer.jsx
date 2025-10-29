@@ -106,6 +106,7 @@ const OverlayContainer = ({
                       labelKey: f?.dataLabel,
                       valueKey: f?.dataValue,
                       options: f?.options,
+                      asyncOptionsUrl: f?.asyncOptionsUrl,
                       isClearable: true,
                       onChangeHandler: (data) => f?.handler(data, f)
                     })}
