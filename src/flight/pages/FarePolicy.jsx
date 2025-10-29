@@ -13,10 +13,10 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { convertToTitleCase } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import Loader from '../components/SharedLayouts/Loader';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
@@ -27,33 +27,29 @@ import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const FarePolicy = () => {
   const [farePolicyId, setFarePolicyId] = useState(null);
+  const [airlineId, setAirlineId] = useState('');
+  const [policyType, setPolicyType] = useState('');
 
-  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
 
   const inputFormRef = useRef(null);
 
-  const { handleSubmit, setFocus, control, reset, refetch, setValue } = useForm(
-    {
-      resolver: yupResolver(
-        yup.object().shape({
-          airlineCode: yup.string().trim().required('Airline Code is Required'),
-          policyTypeId: validateNumber().required('Policy Type is Required'),
-          passengerType: yup
-            .string()
-            .trim()
-            .required('Passenger Type is Required'),
-          penaltyForAdult: validateNumber().required(
-            'Adult Penalty is Required'
-          ),
-          requestTime: yup
-            .string()
-            .trim()
-            .required('Airline Code is Required')
-            .max(80, 'Request Time must be at most 80 characters')
-        })
-      )
-    }
-  );
+  const { handleSubmit, setFocus, control, reset, setValue } = useForm({
+    resolver: yupResolver(
+      yup.object().shape({
+        airlineId: validateNumber().required('Airline is Required'),
+        policyType: validateNumber().required('Policy Type is Required'),
+        penalty: validateNumber()
+          .required('Penalty is Required')
+          .min(0, 'Penalty must be at least 0'),
+        requestTime: yup
+          .string()
+          .trim()
+          .required('Request Time is Required')
+          .max(80, 'Request Time must be at most 80 characters')
+      })
+    )
+  });
 
   // form submit handler
   const onSubmit = (data) => {
@@ -86,18 +82,31 @@ const FarePolicy = () => {
       }
     });
 
-  const { data: { data: airportList = [] } = {} } = useQuery([
+  const { data: { data: airports = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForAirlines'
   ]);
+
+  const domesticAirlines = airports.filter((a) =>
+    ['BG', 'BS', '2A', 'VQ'].includes(a.name.match(/\((.*?)\)/)?.[1])
+  );
+
+  const { data: { data: policyTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForPolicyTypes'
+  ]);
+
+  const url = new URLSearchParams({
+    ...(airlineId && { AirlineId: airlineId }),
+    ...(policyType && { PolicyType: policyType }),
+    PageNumber: page,
+    PageSize: size
+  }).toString();
 
   const {
     refetch: allDataRefetch,
     isLoading: allDataLoading,
     data: { data: allData = {} } = {}
   } = useQuery(
-    [
-      `/api/FarePolicy/GetAll?AirlineCode=${searchParam}&PageNumber=${page}&PageSize=${size}`
-    ],
+    [`/api/FarePolicy/GetAll?${url}&PageNumber=${page}&PageSize=${size}`],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
@@ -121,12 +130,12 @@ const FarePolicy = () => {
   );
 
   const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
-    endpoint: '/api/Airline/Delete',
+    endpoint: '/api/FarePolicy/Delete',
     onSuccess: () => {
       Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
 
       setFarePolicyId('');
-      refetch();
+      allDataRefetch();
       reset();
     }
   });
@@ -135,7 +144,6 @@ const FarePolicy = () => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setFarePolicyId(id);
           deleteMutate(id);
         }
       });
@@ -145,11 +153,12 @@ const FarePolicy = () => {
   // form input components
   const formInputs = [
     {
-      name: 'airlineCode',
+      name: 'airlineId',
+      label: 'Airline',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: airportList
+        options: domesticAirlines
       }
     },
     {
@@ -162,23 +171,15 @@ const FarePolicy = () => {
       }
     },
     {
-      name: 'policyTypeId',
-      label: 'Policy Type',
+      name: 'policyType',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: airportList
+        options: policyTypes
       }
     },
     {
-      name: 'passengerType',
-      required: true,
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
-      name: 'penaltyForAdult',
+      name: 'penalty',
       required: true,
       inputProps: {
         type: 'number'
@@ -199,19 +200,22 @@ const FarePolicy = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'marketingAirlineCode'
+      field: 'airlineName',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'marketingAirlineName'
+      field: 'policyName',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'operatingAirlineCode'
+      field: 'penalty'
     },
     {
-      field: 'operatingAirlineName'
+      field: 'requestTime'
     },
     {
       field: 'isActive',
+      headerName: 'Status',
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
@@ -237,7 +241,6 @@ const FarePolicy = () => {
                   className="btn btn-danger shadow btn-xs sharp"
                   onClick={() => {
                     airlineDeleteHandler(row?.id);
-                    setFarePolicyId(row?.id);
                   }}>
                   <i className="fa fa-trash"></i>
                 </button>
@@ -312,7 +315,62 @@ const FarePolicy = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
                 <h4 className="card-title">Fare Policy List</h4>
-                <TableSearchBar placeholderText="Enter Marketing Airline Code" />
+                <div className="d-flex gap-2 align-items-center flex-wrap">
+                  <div>
+                    <select
+                      className="form-select"
+                      value={airlineId}
+                      onChange={(e) => setAirlineId(e.target.value)}>
+                      <option value="">All Airlines</option>
+                      {domesticAirlines?.length ? (
+                        domesticAirlines.map(
+                          ({ name = '', id = 0, hidden = false }) => (
+                            <option value={id} key={id} hidden={hidden}>
+                              {convertToTitleCase(name)}
+                            </option>
+                          )
+                        )
+                      ) : (
+                        <option value="" disabled className="text-center">
+                          No options available
+                        </option>
+                      )}
+                    </select>
+                  </div>
+                  <div>
+                    <select
+                      className="form-select"
+                      value={policyType}
+                      onChange={(e) => setPolicyType(e.target.value)}>
+                      <option value="">All Policy Type</option>
+                      {policyTypes?.length ? (
+                        policyTypes.map(
+                          ({ name = '', id = 0, hidden = false }) => (
+                            <option value={id} key={id} hidden={hidden}>
+                              {convertToTitleCase(name)}
+                            </option>
+                          )
+                        )
+                      ) : (
+                        <option value="" disabled className="text-center">
+                          No options available
+                        </option>
+                      )}
+                    </select>
+                  </div>
+                  <div>
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      disabled={!(airlineId || policyType)}
+                      onClick={() => {
+                        setAirlineId('');
+                        setPolicyType('');
+                      }}>
+                      Reset
+                    </button>
+                  </div>
+                </div>
               </div>
               <div className="card-body">
                 <SimpleTableBuilder
