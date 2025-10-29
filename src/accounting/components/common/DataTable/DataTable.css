@@ -143,3 +143,10 @@ td,
   }
 }
 
+@-moz-document url-prefix() {
+  thead > tr > th {
+    outline: 1px solid #fff !important;
+    outline-offset: -0.5px;
+  }
+}
+

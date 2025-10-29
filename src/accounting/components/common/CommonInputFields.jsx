@@ -83,9 +83,6 @@ function CommonInputFields({
         name={name}
         control={control}
         placeholder={placeholder}
-        rules={{ required: true }}
-        rows={1}
-        className="w-100 px-2 py-1 rounded-1 border"
         {...rest}
         // onChangeCustom={(e) => console.log(e.target.value)}
       />
@@ -245,7 +242,7 @@ export const CustomTextarea = ({
       <Controller
         name={name}
         control={control}
-        rules={rules}
+        rules={{ ...rules }}
         render={({ field: { value, ...rest } }) => (
           <textarea
             value={value ?? ''}
@@ -262,10 +259,10 @@ export const CustomTextarea = ({
             style={{
               resize: 'vertical',
               width: '100%',
-              padding: '0.5em',
-              borderRadius: '4px',
-              border: '1px solid #ced4da',
-              boxSizing: 'border-box',
+              padding: '0.375rem 0.75rem',
+              borderRadius: '0.625rem',
+              border: '1px solid var(--primary)',
+              fontSize: '1rem',
               ...props?.style
             }}
           />
@@ -1153,34 +1150,36 @@ export const CustomFieldLayout = ({
           </Row>
         </>
       ) : (
-        <Row className='g-0'>
+        <Row className="align-items-center mb-2">
           {label && (
-            <Col xs={4}>
+            <Col
+              xs={4}
+              className="text-end pe-2"
+              style={{
+                whiteSpace: 'normal', // allow wrapping
+                wordBreak: 'break-word' // break long words if needed
+              }}
+            >
               <Label label={label} required={required} />
             </Col>
           )}
           <Col xs={label ? 8 : 12}>
-            {children}
+            <div style={{ width: '100%' }}>{children}</div>
             {helpingText && (
               <Form.Text className="text-muted">{helpingText}</Form.Text>
             )}
-
             {nestedData ? (
-              <>
-                {errors && Object.keys(errors).length > 0 && (
-                  <Form.Text className="text-danger">
-                    {get(errors, name, '')?.message}
-                  </Form.Text>
-                )}
-              </>
+              errors && Object.keys(errors).length > 0 && (
+                <Form.Text className="text-danger">
+                  {get(errors, name, '')?.message}
+                </Form.Text>
+              )
             ) : (
-              <>
-                {errors?.[name] && (
-                  <Form.Text className="text-danger">
-                    {errors?.[name]?.message}
-                  </Form.Text>
-                )}
-              </>
+              errors?.[name] && (
+                <Form.Text className="text-danger">
+                  {errors?.[name]?.message}
+                </Form.Text>
+              )
             )}
           </Col>
         </Row>

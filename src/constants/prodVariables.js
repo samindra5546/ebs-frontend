@@ -2,8 +2,8 @@
 --- Developer Note ---
 
 Modify this file on specific deployment environments branch only. For example:
-- change dev server endpoints and commit diretly to b2c-first-trip/deployment-dev 
-- change stage server endpoints and commit diretly to b2c-first-trip/deployment-stage
+- change dev server endpoints and commit directly to b2c-first-trip/deployment-dev 
+- change stage server endpoints and commit directly to b2c-first-trip/deployment-stage
 
 By ignoring modification of this in development branches of specific teams, no conflicts should occur.
 If endpoints are changed in development branch, also make a commit into deployment branches instead of main branch, as we merge code from main branches into our own development branches.
