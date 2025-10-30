@@ -12,18 +12,18 @@ export const singleTransaction = {
 
 export const newVoucher = [
   {
-    voucherCode: '', //auto-generated
-    transDate: '',
-    voucherCategoryId: null,
+    // voucherCode: '', //auto-generated
+    // transDate: '',
+    // voucherCategoryId: null,
     moduleWiseTransactionDetails: [{ ...singleTransaction }],
-    profitCenterId: null,
-    financialCenterId: null,
-    businessCenterId: null,
-    departmentSetupId: null,
-    referenceCode: '',
-    purchaseOrderNumber: '',
-    paymentMode: '',
-    genParticular: ''
+    // profitCenterId: null,
+    // financialCenterId: null,
+    // businessCenterId: null,
+    // departmentSetupId: null,
+    // referenceCode: '',
+    // purchaseOrderNumber: '',
+    // paymentMode: '',
+    // genParticular: ''
   }
 ];
 

@@ -271,11 +271,11 @@ function Voucher365({
     // },
   ];
 
-  const accessor = (rowIndex) => {
-    return `moduleWiseTransactions.${currentIndex}`;
-  };
+  // const accessor = (rowIndex) => {
+  //   return `moduleWiseTransactions.${currentIndex}`;
+  // };
 
-  const transactionAccessor = (rowIndex) => {
+  const accessor = (rowIndex) => {
     return `moduleWiseTransactions.${currentIndex}.moduleWiseTransactionDetails.${rowIndex}`;
   };
 
@@ -387,11 +387,11 @@ function Voucher365({
                       subFields={accountSubFields?.map((subField) => ({
                         ...subField,
                         displayFieldNameKey:
-                          `${transactionAccessor(index)}.${subField?.displayFieldNameKey}` ||
+                          `${accessor(index)}.${subField?.displayFieldNameKey}` ||
                           '',
-                        name: `${transactionAccessor(index)}.${subField?.name}`,
+                        name: `${accessor(index)}.${subField?.name}`,
                         ...(subField?.type === 'autocomplete' && {
-                          idField: `${transactionAccessor(index)}.${subField?.idField}`
+                          idField: `${accessor(index)}.${subField?.idField}`
                         })
                       }))}
                       autoCompleteSearchModalHandler={handleCOAfromSearchModal}
@@ -408,7 +408,7 @@ function Voucher365({
                     <CommonInputFields
                       errors={errors}
                       type={'htmlTextarea'}
-                      name={`${transactionAccessor(index)}.accountParticular`}
+                      name={`${accessor(index)}.accountParticular`}
                       control={control}
                       noBottomMargin
                       rows={3}
@@ -429,7 +429,7 @@ function Voucher365({
                       nestedData
                       type={'text'}
                       style={{ textAlign: 'right' }}
-                      name={`${transactionAccessor(index)}.drAmount`}
+                      name={`${accessor(index)}.drAmount`}
                       placeholder={'0.00'}
                       control={control}
                       onChangeCustom={handleAmountInput}
@@ -453,7 +453,7 @@ function Voucher365({
                       nestedData
                       type={'text'}
                       style={{ textAlign: 'right' }}
-                      name={`${transactionAccessor(index)}.crAmount`}
+                      name={`${accessor(index)}.crAmount`}
                       placeholder={'0.00'}
                       control={control}
                       onChangeCustom={handleAmountInput}
@@ -486,11 +486,11 @@ function Voucher365({
                       subFields={accountSubFields?.map((subField) => ({
                         ...subField,
                         displayFieldNameKey:
-                          `${transactionAccessor(index)}.offset_${subField?.displayFieldNameKey}` ||
+                          `${accessor(index)}.offset_${subField?.displayFieldNameKey}` ||
                           '',
-                        name: `${transactionAccessor(index)}.offset_${subField?.name}`,
+                        name: `${accessor(index)}.offset_${subField?.name}`,
                         ...(subField?.type === 'autocomplete' && {
-                          idField: `${transactionAccessor(index)}.offset_${subField?.idField}`
+                          idField: `${accessor(index)}.offset_${subField?.idField}`
                         })
                       }))}
                       autoCompleteSearchModalHandler={handleCOAfromSearchModal}
@@ -507,7 +507,7 @@ function Voucher365({
                     <CommonInputFields
                       errors={errors}
                       type={'htmlTextarea'}
-                      name={`${transactionAccessor(index)}.offset_accountParticular`}
+                      name={`${accessor(index)}.offset_accountParticular`}
                       control={control}
                       noBottomMargin
                       rows={3}
@@ -528,7 +528,7 @@ function Voucher365({
                       control={control}
                       type={'text'}
                       disabled={true}
-                      name={`${transactionAccessor(index)}.budgetAmount`}
+                      name={`${accessor(index)}.budgetAmount`}
                       style={{ textAlign: 'right' }}
                     />
                   </div>
