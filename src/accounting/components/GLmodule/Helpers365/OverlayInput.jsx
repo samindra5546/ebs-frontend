@@ -30,7 +30,7 @@ const OverlayInput = ({
 
     return subFields
       .map((f) => {
-        if (f?.displayFieldNameKey?.endsWith('accName')) return null;
+        if (f?.displayFieldNameKey?.endsWith('accName')) return null; // exception
         const value = f?.displayFieldNameKey
           ? getValues(f.displayFieldNameKey)
           : null;
@@ -76,6 +76,7 @@ const OverlayInput = ({
             // maxWidth: '200px',
             width: '100%',
             // minHeight: '2.5rem',
+            // border: '1px solid red',
             border: '1px solid var(--primary)',
             position: 'relative',
             borderRadius: '0.625rem'

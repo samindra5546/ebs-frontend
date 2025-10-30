@@ -33,11 +33,11 @@ function Voucher365({
     replace
   } = useFieldArray({
     control,
-    name: `vouchers.${currentIndex}.transactionDetailsGlobals`
+    name: `vouchers.${currentIndex}.moduleWiseTransactionDetails`
   });
 
   const transactionDetailsGlobalsList = watch(
-    `vouchers.${currentIndex}.transactionDetailsGlobals`
+    `vouchers.${currentIndex}.moduleWiseTransactionDetails`
   );
 
   const totalDrCrAmount = () => {
@@ -130,7 +130,7 @@ function Voucher365({
     setValue(field?.idField, selectedItem?.id || '');
   };
 
-  const subFields = [
+  const accountSubFields = [
     {
       label: 'Account Number',
       name: 'accNumber',
@@ -168,45 +168,6 @@ function Voucher365({
   ];
 
   const descriptionFields = [
-    // {
-    //   label: 'Narration',
-    //   name: 'genParticular',
-    //   type: 'textarea',
-    //   placeholder: 'Enter Narration',
-    //   disabled: false,
-    //   required: true
-    // },
-    {
-      label: 'Reference Code',
-      name: 'referenceCode',
-      type: 'text',
-      placeholder: 'Enter Reference',
-      disabled: false,
-      required: true
-    },
-    {
-      label: 'P. O. Number',
-      name: 'purchaseOrderNumber',
-      type: 'text',
-      placeholder: 'Enter number',
-      disabled: false,
-      required: true
-    },
-    {
-      label: 'Payment Mode',
-      name: 'paymentMode',
-      type: 'text',
-      placeholder: 'Enter Mode',
-      disabled: false,
-      required: true
-    },
-    // {
-    //   label: 'Invoice/Payment Date',
-    //   name: 'invoiceDate',
-    //   type: 'datePicker',
-    //   disabled: false,
-    //   required: false
-    // },
     {
       label: 'Profit Center',
       name: 'profitCenterId',
@@ -223,7 +184,7 @@ function Voucher365({
       type: 'searchableDropdown',
       displayFieldNameKey: 'financialCenterName',
       handler: searchableDropdownHandler,
-      required: false
+      required: true
     },
     {
       label: 'Business Center',
@@ -242,11 +203,53 @@ function Voucher365({
       displayFieldNameKey: 'departmentName',
       handler: searchableDropdownHandler,
       required: true
+    },
+    {
+      label: 'Reference Code',
+      name: 'referenceCode',
+      type: 'text',
+      placeholder: 'Enter Reference',
+      displayFieldNameKey: 'referenceCode',
+      disabled: false,
+      required: false
+    },
+    {
+      label: 'P. O. Number',
+      name: 'purchaseOrderNumber',
+      type: 'text',
+      placeholder: 'Enter number',
+      displayFieldNameKey: 'purchaseOrderNumber',
+      disabled: false,
+      required: false
+    },
+    {
+      label: 'Payment Mode',
+      name: 'paymentMode',
+      type: 'text',
+      placeholder: 'Enter Mode',
+      displayFieldNameKey: 'paymentMode',
+      disabled: false,
+      required: false
     }
+    // {
+    //   label: 'Narration',
+    //   name: 'genParticular',
+    //   type: 'textarea',
+    //   placeholder: 'Enter Narration',
+    //   disabled: false,
+    //   required: true
+    // },
+    // {
+    //   label: 'Invoice/Payment Date',
+    //   name: 'invoiceDate',
+    //   type: 'datePicker',
+    //   disabled: false,
+    //   required: false
+    // },
   ];
 
   const accessor = (rowIndex) => {
-    return `vouchers.${currentIndex}.transactionDetailsGlobals.${rowIndex}`;
+    return `vouchers.${currentIndex}.moduleWiseTransactionDetails.${rowIndex}`;
   };
 
   return (
@@ -277,8 +280,8 @@ function Voucher365({
             <th className="text-center">Cr. Amount</th>
             <th className="text-center">Account Details</th>
             <th className="text-center">Remarks</th>
-            <th className="text-center">Description</th>
             <th className="text-center">Budget Amount</th>
+            <th className="text-center">Description</th>
             <th className="text-center">Narration</th>
             <th className="text-center">Action</th>
           </tr>
@@ -297,7 +300,10 @@ function Voucher365({
                 <td className="p-1">{index + 1}</td>
 
                 {/*------------- Document Date -------------*/}
-                <td className="p-1">
+                <td
+                  className="p-1"
+                  // rowSpan={index === 0 && 4}
+                >
                   <div
                     title={getValues(`${accessor(index)}.transDate`)}
                     style={{
@@ -351,7 +357,7 @@ function Voucher365({
                       voucherIndex={currentIndex}
                       activeOverlay={activeOverlay}
                       setActiveOverlay={setActiveOverlay}
-                      subFields={subFields?.map((subField) => ({
+                      subFields={accountSubFields?.map((subField) => ({
                         ...subField,
                         displayFieldNameKey:
                           `${accessor(index)}.${subField?.displayFieldNameKey}` ||
@@ -449,7 +455,7 @@ function Voucher365({
                       voucherIndex={currentIndex}
                       activeOverlay={activeOverlay}
                       setActiveOverlay={setActiveOverlay}
-                      subFields={subFields?.map((subField) => ({
+                      subFields={accountSubFields?.map((subField) => ({
                         ...subField,
                         displayFieldNameKey:
                           `${accessor(index)}.offset_${subField?.displayFieldNameKey}` ||
@@ -482,6 +488,24 @@ function Voucher365({
                   </div>
                 </td>
 
+                {/*-------------  Budget Amount -------------*/}
+                <td className="p-1">
+                  <div
+                    style={{
+                      minWidth: '120px'
+                    }}>
+                    <CommonInputFields
+                      noBottomMargin
+                      errors={errors}
+                      control={control}
+                      type={'text'}
+                      disabled={true}
+                      name={`${accessor(index)}.budgetAmount`}
+                      style={{ textAlign: 'right' }}
+                    />
+                  </div>
+                </td>
+
                 {/*------------- Description -------------*/}
                 <td className="p-1">
                   <div
@@ -505,24 +529,6 @@ function Voucher365({
                         displayFieldNameKey: `${accessor(index)}.${descField?.displayFieldNameKey}`,
                         name: `${accessor(index)}.${descField?.name}`
                       }))}
-                    />
-                  </div>
-                </td>
-
-                {/*-------------  Budget Amount -------------*/}
-                <td className="p-1">
-                  <div
-                    style={{
-                      minWidth: '120px'
-                    }}>
-                    <CommonInputFields
-                      noBottomMargin
-                      errors={errors}
-                      control={control}
-                      type={'text'}
-                      disabled={true}
-                      name={`${accessor(index)}.budgetAmount`}
-                      style={{ textAlign: 'right' }}
                     />
                   </div>
                 </td>

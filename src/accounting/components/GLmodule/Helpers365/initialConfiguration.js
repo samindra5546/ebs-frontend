@@ -1,11 +1,28 @@
 export const journalDetailSingleRow = {
-  serialNo: 0,
-  currencyInformationId: null
+  chartofAccountId: null, // coa
+  customerId: null,
+  supplierId: null,
+  bankAccountId: null,
+  reconGlId: null, // coa -> reconGlId
+  drCrAmount: 0,
+  accountParticular: '' // remarks/note
 };
 
 export const defaultMultiVoucher = [
   {
-    transactionDetailsGlobals: [{ ...journalDetailSingleRow }]
+    voucherCode: '', //auto-generated
+    transDate: '',
+    voucherCategoryId: null,
+    moduleWiseTransactionDetails: [{ ...journalDetailSingleRow }], // single transaction set either Dr or Cr
+    budgetAmount: 0,
+    profitCenterId: null,
+    financialCenterId: null,
+    businessCenterId: null,
+    departmentSetupId: null,
+    referenceCode: '',
+    purchaseOrderNumber: '',
+    paymentMode: '',
+    genParticular: ''
   }
 ];
 
