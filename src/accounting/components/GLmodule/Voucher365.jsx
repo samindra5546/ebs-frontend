@@ -36,11 +36,11 @@ function Voucher365({
     replace
   } = useFieldArray({
     control,
-    name: `vouchers.${currentIndex}.moduleWiseTransactionDetails`
+    name: `moduleWiseTransactions.${currentIndex}.moduleWiseTransactionDetails`
   });
 
   const transactionDetailsGlobalsList = watch(
-    `vouchers.${currentIndex}.moduleWiseTransactionDetails`
+    `moduleWiseTransactions.${currentIndex}.moduleWiseTransactionDetails`
   );
 
   const totalDrCrAmount = () => {
@@ -272,11 +272,11 @@ function Voucher365({
   ];
 
   const accessor = (rowIndex) => {
-    return `vouchers.${currentIndex}`;
+    return `moduleWiseTransactions.${currentIndex}`;
   };
 
   const transactionAccessor = (rowIndex) => {
-    return `vouchers.${currentIndex}.moduleWiseTransactionDetails.${rowIndex}`;
+    return `moduleWiseTransactions.${currentIndex}.moduleWiseTransactionDetails.${rowIndex}`;
   };
 
   return (
@@ -334,7 +334,7 @@ function Voucher365({
                   <div
                     title={getValues(`${accessor(index)}.transDate`)}
                     style={{
-                      minWidth: '140px'
+                      minWidth: '160px'
                     }}>
                     <CommonInputFields
                       noBottomMargin
@@ -351,7 +351,7 @@ function Voucher365({
                 <td className="p-1">
                   <div
                     style={{
-                      minWidth: '180px'
+                      minWidth: '220px'
                     }}>
                     <CommonInputFields
                       noBottomMargin
@@ -617,7 +617,7 @@ function Voucher365({
               <CommonInputFields
                 errors={errors}
                 type={'number'}
-                name={`vouchers.${currentIndex}.totalDrAmount`}
+                name={`moduleWiseTransactions.${currentIndex}.totalDrAmount`}
                 control={control}
                 disabled={true}
                 value={totalDrCrAmount()?.totalDrAmount}
@@ -629,7 +629,7 @@ function Voucher365({
               <CommonInputFields
                 errors={errors}
                 type={'number'}
-                name={`vouchers.${currentIndex}.totalCrAmount`}
+                name={`moduleWiseTransactions.${currentIndex}.totalCrAmount`}
                 control={control}
                 disabled={true}
                 value={totalDrCrAmount()?.totalCrAmount}
@@ -645,7 +645,7 @@ function Voucher365({
               <CommonInputFields
                 errors={errors}
                 type={'htmlTextarea'}
-                name={`vouchers.${currentIndex}.amountInWords`}
+                name={`moduleWiseTransactions.${currentIndex}.amountInWords`}
                 control={control}
                 disabled={true}
                 placeholder={'Amount in Words'}
@@ -689,7 +689,7 @@ function Voucher365({
               <CommonInputFields
                 errors={errors}
                 type={'number'}
-                name={`vouchers.${currentIndex}.remainingDrAmount`}
+                name={`moduleWiseTransactions.${currentIndex}.remainingDrAmount`}
                 control={control}
                 disabled={true}
                 value={remainingCrDrAmount()?.remainingDrAmount}
@@ -701,7 +701,7 @@ function Voucher365({
               <CommonInputFields
                 errors={errors}
                 type={'number'}
-                name={`vouchers.${currentIndex}.remainingCrAmount`}
+                name={`moduleWiseTransactions.${currentIndex}.remainingCrAmount`}
                 control={control}
                 disabled={true}
                 value={remainingCrDrAmount()?.remainingCrAmount}

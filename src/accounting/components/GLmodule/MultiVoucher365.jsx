@@ -30,7 +30,7 @@ const MultiVoucher365 = () => {
     defaultValues: {
       batchCode: '',
       batchDate: '',
-      vouchers: [...newVoucher]
+      moduleWiseTransactions: [...newVoucher]
     }
   });
 
@@ -40,7 +40,7 @@ const MultiVoucher365 = () => {
     remove: removeVoucher
   } = useFieldArray({
     control,
-    name: 'vouchers'
+    name: 'moduleWiseTransactions'
   });
 
   const submitJournal = async (data) => {
