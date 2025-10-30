@@ -44,14 +44,14 @@ const MultiVoucher365 = () => {
   });
 
   const submitJournal = async (data) => {
-    console.log(data);
-
     const confirmation = await checkForConfirmation({
       msg: 'Do you really want to submit all entries?',
       isWarning: false
     });
 
-    if (confirmation) console.log('Submit Voucher');
+    if (confirmation) {
+      console.log(data);
+    }
   };
 
   const deleteVoucher = async (id = null) => {
@@ -82,7 +82,7 @@ const MultiVoucher365 = () => {
     }
   };
 
-  //    position: 'fixed',
+  //   position: 'fixed',
   //   bottom: '4rem',
   //   right: '2rem',
   //   zIndex: 9999,
@@ -131,11 +131,7 @@ const MultiVoucher365 = () => {
                   floatingLabel={true}
                   noBottomMargin={true}
                   // noBottomMargin={field?.noBottomMargin}
-                  {...(field?.type === 'dropdown' && {
-                    dataLabel: field?.dataLabel,
-                    dataValue: field?.dataValue,
-                    options: field?.options
-                  })}
+
                   {...(field?.type === 'searchableDropdown' && {
                     labelKey: field?.dataLabel,
                     valueKey: field?.dataValue,
@@ -144,6 +140,7 @@ const MultiVoucher365 = () => {
                     //   onChangeHandler: (data) =>
                     //     handleVoucherCategoryChange(data, field)
                   })}
+
                   // {...(field?.type === 'creatableSearchableDropdown' && {
                   //   options: refOptions,
                   //   // onChangeHandler: (data) => {
@@ -202,10 +199,7 @@ const MultiVoucher365 = () => {
           <div className="tiles-card multi-voucher-buttons">
             <div
               className="d-flex align-items-center justify-content-end p-3 gap-3"
-              style={{
-                // border: '1px solid red',
-                width: '55%'
-              }}>
+              style={{ width: '55%' }}>
               <Button type="button" variant="danger" onClick={handleFormReset}>
                 {'Clear'}
               </Button>
@@ -217,10 +211,7 @@ const MultiVoucher365 = () => {
 
             <div
               className="d-flex align-items-center justify-content-end pe-3"
-              style={{
-                // border: '1px solid red',
-                width: '45%'
-              }}>
+              style={{ width: '45%' }}>
               <CommonTooltip text={'Voucher'} placement={'top'}>
                 <Button
                   type="button"
@@ -258,8 +249,6 @@ const batchFields = [
     type: 'datePicker',
     name: 'batchDate',
     label: 'Batch Date',
-    // placeholder: 'Enter Batch Code',
-    // disabled: false,
     required: true
   }
 ];
