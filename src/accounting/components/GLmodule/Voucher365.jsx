@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Table } from 'react-bootstrap';
@@ -12,6 +12,7 @@ import { API } from '../../api/endpoints';
 import { singleTransaction } from './Helpers365/initialConfiguration';
 
 import './Helpers365/__common_styles_365.css';
+import { reconGlTypes } from '../../utils/constants';
 
 function Voucher365({
   control,
@@ -25,6 +26,8 @@ function Voucher365({
 }) {
   const { data: { data: allGLs } = {}, isSuccess: coaLoaded } =
     useGET(`${API.GlCode}?getAll=true&isActive=true&isReconGL=`) ?? {};
+
+  const [reconGLdropDownURL, setReconGLdropDownURL] = useState(null);
 
   const {
     fields: transactionRow,
@@ -119,67 +122,73 @@ function Voucher365({
     setValue(formField?.name, selectedItem?.id || null);
   };
 
+  const setDropdownURL = (reconGLType, reconGlId) => {
+    const type = parseInt(reconGLType) || null;
+    if (!!type) {
+      if (type === reconGlTypes.Vendor)
+        setReconGLdropDownURL(
+          `${API.SUPPLIER_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`
+        );
+      if (type === reconGlTypes.Customer)
+        setReconGLdropDownURL(
+          `${API.CUSTOMER_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`
+        );
+      if (type === reconGlTypes.Bank)
+        setReconGLdropDownURL(`${API.DROPDOWN_ACCOUNT}?reconGlId=${reconGlId}`);
+    } else setReconGLdropDownURL(null);
+  };
+
   const handleCOA_detail = (selectedItem, field) => {
-    console.log(selectedItem);
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
     setValue(field?.idField, selectedItem?.id || '');
+    setDropdownURL(selectedItem?.reconGLType, selectedItem?.id);
   };
 
   const handleCOAfromSearchModal = (selectedItem, field) => {
-    console.log(selectedItem);
     setValue(field?.name, selectedItem?.accountNo || '');
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
     setValue(field?.idField, selectedItem?.id || '');
+    setDropdownURL(selectedItem?.reconGLType, selectedItem?.id);
   };
 
-  // if (obj.reconGLType === reconGlTypes.Vendor) {
-  //   url = `${API.SUPPLIER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
-  // } else if (obj.reconGLType === reconGlTypes.Customer) {
-  //   url = `${API.CUSTOMER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
-  // } else if (obj.reconGLType === reconGlTypes.Bank) {
-  //   url = `${API.DROPDOWN_ACCOUNT}?reconGlId=${obj.id}`;
-  // }
-
-  const accountSubFields = [
-    {
-      label: 'Account Number',
-      name: 'accNumber',
-      type: 'autocomplete',
-      placeholder: 'Enter Number',
-      disabled: false,
-      required: true,
-      options: allGLs?.length > 0 ? allGLs : [],
-      handler: handleCOA_detail,
-      displayFieldNameKey: 'accName',
-      idField: 'chartofAccountId',
-      displayOrder: 3
-    },
-    {
-      label: 'Account Name',
-      name: 'accName',
-      type: 'text',
-      placeholder: 'Auto-filled',
-      disabled: true,
-      required: true,
-      displayOrder: 2,
-      displayFieldNameKey: 'accNumber'
-    },
-    {
-      label: 'S/C/B',
-      name: 'reconGlId',
-      asyncOptionsUrl: `${API.SUPPLIER_DD}?hasReconGL=true&active=true`, // need to change later
-      type: 'searchableDropdown',
-      displayFieldNameKey: 'reconAccountName',
-      handler: searchableDropdownHandler,
-      required: true,
-      displayOrder: 1
-    }
-
-    // these are conditional end points based on account selection
-    // `${API.SUPPLIER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`
-    // `${API.CUSTOMER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`
-    // `${API.DROPDOWN_ACCOUNT}?reconGlId=${obj.id}`
-  ];
+  const accountSubFields = useMemo(
+    () => [
+      {
+        label: 'Account Number',
+        name: 'accNumber',
+        type: 'autocomplete',
+        placeholder: 'Enter Number',
+        required: true,
+        options: allGLs?.length > 0 ? allGLs : [],
+        handler: handleCOA_detail,
+        displayFieldNameKey: 'accName',
+        idField: 'chartofAccountId',
+        displayOrder: 3
+      },
+      {
+        label: 'Account Name',
+        name: 'accName',
+        type: 'text',
+        placeholder: 'Auto-filled',
+        disabled: true,
+        required: true,
+        displayOrder: 2,
+        displayFieldNameKey: 'accNumber'
+      },
+      {
+        label: 'S / C / B',
+        name: 'reconGlId',
+        asyncOptionsUrl: reconGLdropDownURL,
+        disabled: !reconGLdropDownURL,
+        type: 'searchableDropdown',
+        displayFieldNameKey: 'reconAccountName',
+        handler: searchableDropdownHandler,
+        required: reconGLdropDownURL,
+        displayOrder: 1
+      }
+    ],
+    [reconGLdropDownURL, allGLs, handleCOA_detail, searchableDropdownHandler]
+  );
 
   const descriptionFields = [
     {
