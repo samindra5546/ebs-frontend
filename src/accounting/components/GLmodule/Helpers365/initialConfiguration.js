@@ -6,7 +6,8 @@ export const singleTransaction = {
   bankAccountId: null,
   reconGlId: null, // coa -> reconGlId
   drCrAmount: 0,
-  accountParticular: '' // remarks/note
+  accountParticular: '', // remarks/note
+  budgetAmount: 0 // disabled
 };
 
 export const newVoucher = [
@@ -15,7 +16,6 @@ export const newVoucher = [
     transDate: '',
     voucherCategoryId: null,
     moduleWiseTransactionDetails: [{ ...singleTransaction }],
-    budgetAmount: 0, // disabled
     profitCenterId: null,
     financialCenterId: null,
     businessCenterId: null,

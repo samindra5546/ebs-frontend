@@ -120,15 +120,25 @@ function Voucher365({
   };
 
   const handleCOA_detail = (selectedItem, field) => {
+    console.log(selectedItem);
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
     setValue(field?.idField, selectedItem?.id || '');
   };
 
   const handleCOAfromSearchModal = (selectedItem, field) => {
+    console.log(selectedItem);
     setValue(field?.name, selectedItem?.accountNo || '');
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
     setValue(field?.idField, selectedItem?.id || '');
   };
+
+  // if (obj.reconGLType === reconGlTypes.Vendor) {
+  //   url = `${API.SUPPLIER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
+  // } else if (obj.reconGLType === reconGlTypes.Customer) {
+  //   url = `${API.CUSTOMER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
+  // } else if (obj.reconGLType === reconGlTypes.Bank) {
+  //   url = `${API.DROPDOWN_ACCOUNT}?reconGlId=${obj.id}`;
+  // }
 
   const accountSubFields = [
     {
@@ -253,6 +263,10 @@ function Voucher365({
   ];
 
   const accessor = (rowIndex) => {
+    return `vouchers.${currentIndex}`;
+  };
+
+  const transactionAccessor = (rowIndex) => {
     return `vouchers.${currentIndex}.moduleWiseTransactionDetails.${rowIndex}`;
   };
 
@@ -364,11 +378,11 @@ function Voucher365({
                       subFields={accountSubFields?.map((subField) => ({
                         ...subField,
                         displayFieldNameKey:
-                          `${accessor(index)}.${subField?.displayFieldNameKey}` ||
+                          `${transactionAccessor(index)}.${subField?.displayFieldNameKey}` ||
                           '',
-                        name: `${accessor(index)}.${subField?.name}`,
+                        name: `${transactionAccessor(index)}.${subField?.name}`,
                         ...(subField?.type === 'autocomplete' && {
-                          idField: `${accessor(index)}.${subField?.idField}`
+                          idField: `${transactionAccessor(index)}.${subField?.idField}`
                         })
                       }))}
                       autoCompleteSearchModalHandler={handleCOAfromSearchModal}
@@ -385,7 +399,7 @@ function Voucher365({
                     <CommonInputFields
                       errors={errors}
                       type={'htmlTextarea'}
-                      name={`${accessor(index)}.accountParticular`}
+                      name={`${transactionAccessor(index)}.accountParticular`}
                       control={control}
                       noBottomMargin
                       rows={3}
@@ -406,7 +420,7 @@ function Voucher365({
                       nestedData
                       type={'text'}
                       style={{ textAlign: 'right' }}
-                      name={`${accessor(index)}.drAmount`}
+                      name={`${transactionAccessor(index)}.drAmount`}
                       placeholder={'0.00'}
                       control={control}
                       onChangeCustom={handleAmountInput}
@@ -430,7 +444,7 @@ function Voucher365({
                       nestedData
                       type={'text'}
                       style={{ textAlign: 'right' }}
-                      name={`${accessor(index)}.crAmount`}
+                      name={`${transactionAccessor(index)}.crAmount`}
                       placeholder={'0.00'}
                       control={control}
                       onChangeCustom={handleAmountInput}
@@ -463,11 +477,11 @@ function Voucher365({
                       subFields={accountSubFields?.map((subField) => ({
                         ...subField,
                         displayFieldNameKey:
-                          `${accessor(index)}.offset_${subField?.displayFieldNameKey}` ||
+                          `${transactionAccessor(index)}.offset_${subField?.displayFieldNameKey}` ||
                           '',
-                        name: `${accessor(index)}.offset_${subField?.name}`,
+                        name: `${transactionAccessor(index)}.offset_${subField?.name}`,
                         ...(subField?.type === 'autocomplete' && {
-                          idField: `${accessor(index)}.offset_${subField?.idField}`
+                          idField: `${transactionAccessor(index)}.offset_${subField?.idField}`
                         })
                       }))}
                       autoCompleteSearchModalHandler={handleCOAfromSearchModal}
@@ -484,7 +498,7 @@ function Voucher365({
                     <CommonInputFields
                       errors={errors}
                       type={'htmlTextarea'}
-                      name={`${accessor(index)}.offset_accountParticular`}
+                      name={`${transactionAccessor(index)}.offset_accountParticular`}
                       control={control}
                       noBottomMargin
                       rows={3}
@@ -505,7 +519,7 @@ function Voucher365({
                       control={control}
                       type={'text'}
                       disabled={true}
-                      name={`${accessor(index)}.budgetAmount`}
+                      name={`${transactionAccessor(index)}.budgetAmount`}
                       style={{ textAlign: 'right' }}
                     />
                   </div>
