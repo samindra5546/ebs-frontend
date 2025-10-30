@@ -1,17 +1,6 @@
 export const journalDetailSingleRow = {
-  date: '',
-  accNumber: '',
-  accName: '',
-  voucherTypeId: null,
-  scbId: null,
-  branchId: null,
-  departmentId: null,
-  cityId: null,
-  zoneId: null,
-  drAmount: null,
-  crAmount: null,
-  budgetAmount: 0,
-  accParticular: ''
+  serialNo: 0,
+  currencyInformationId: null
 };
 
 export const defaultMultiVoucher = [

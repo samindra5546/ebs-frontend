@@ -30,7 +30,6 @@ const MultiVoucher365 = () => {
     defaultValues: {
       batchCode: '',
       batchDate: '',
-      currencyInformationId: 1,
       vouchers: [...defaultMultiVoucher]
     }
   });
@@ -73,8 +72,14 @@ const MultiVoucher365 = () => {
         isWarning: true
       });
 
-      if (confirmation) reset();
-    } else reset();
+      if (confirmation) {
+        setActiveOverlay(null);
+        reset();
+      }
+    } else {
+      setActiveOverlay(null);
+      reset();
+    }
   };
 
   //    position: 'fixed',

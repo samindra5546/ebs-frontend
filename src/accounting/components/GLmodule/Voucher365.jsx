@@ -168,37 +168,45 @@ function Voucher365({
   ];
 
   const descriptionFields = [
+    // {
+    //   label: 'Narration',
+    //   name: 'genParticular',
+    //   type: 'textarea',
+    //   placeholder: 'Enter Narration',
+    //   disabled: false,
+    //   required: true
+    // },
     {
-      label: 'Description',
-      name: 'description',
-      type: 'textarea',
-      placeholder: 'Enter description',
-      disabled: false,
-      required: true
-    },
-    {
-      label: 'Reference No.',
-      name: 'referenceNumber',
+      label: 'Reference Code',
+      name: 'referenceCode',
       type: 'text',
       placeholder: 'Enter Reference',
       disabled: false,
       required: true
     },
     {
-      label: 'Invoice/Payment No.',
-      name: 'invoiceNumber',
+      label: 'P. O. Number',
+      name: 'purchaseOrderNumber',
       type: 'text',
       placeholder: 'Enter number',
       disabled: false,
       required: true
     },
     {
-      label: 'Invoice/Payment Date',
-      name: 'invoiceDate',
-      type: 'datePicker',
+      label: 'Payment Mode',
+      name: 'paymentMode',
+      type: 'text',
+      placeholder: 'Enter Mode',
       disabled: false,
-      required: false
+      required: true
     },
+    // {
+    //   label: 'Invoice/Payment Date',
+    //   name: 'invoiceDate',
+    //   type: 'datePicker',
+    //   disabled: false,
+    //   required: false
+    // },
     {
       label: 'Profit Center',
       name: 'profitCenterId',
@@ -247,13 +255,13 @@ function Voucher365({
         <thead className="thead-primary">
           <tr>
             <th colSpan={3} className="text-center">
-              Basic information
+              Document Information
             </th>
             <th colSpan={3} className="text-center">
-              Account Information
+              Debit Information
             </th>
             <th colSpan={3} className="text-center">
-              Offset Account Information
+              Credit Information
             </th>
             <th colSpan={4} className="text-center">
               General information
@@ -262,16 +270,16 @@ function Voucher365({
           <tr>
             <th className="text-center">SL</th>
             <th className="text-center">Date</th>
-            <th className="text-center">Voucher Type</th>
+            <th className="text-center">Type</th>
             <th className="text-center">Account Details</th>
-            <th className="text-center">Account Number</th>
+            <th className="text-center">Remarks</th>
             <th className="text-center">Dr. Amount</th>
             <th className="text-center">Cr. Amount</th>
             <th className="text-center">Account Details</th>
-            <th className="text-center">Account Number</th>
+            <th className="text-center">Remarks</th>
             <th className="text-center">Description</th>
             <th className="text-center">Budget Amount</th>
-            <th className="text-center">Remarks</th>
+            <th className="text-center">Narration</th>
             <th className="text-center">Action</th>
           </tr>
         </thead>
@@ -288,10 +296,10 @@ function Voucher365({
                 {/*------------- SL Number -------------*/}
                 <td className="p-1">{index + 1}</td>
 
-                {/*------------- Date -------------*/}
+                {/*------------- Document Date -------------*/}
                 <td className="p-1">
                   <div
-                    title={getValues(`${accessor(index)}.date`)}
+                    title={getValues(`${accessor(index)}.transDate`)}
                     style={{
                       minWidth: '140px'
                     }}>
@@ -301,12 +309,12 @@ function Voucher365({
                       control={control}
                       type={'datePicker'}
                       canEdit={true}
-                      name={`${accessor(index)}.date`}
+                      name={`${accessor(index)}.transDate`}
                     />
                   </div>
                 </td>
 
-                {/*-------------  Voucher Type -------------*/}
+                {/*-------------  Document Type -------------*/}
                 <td className="p-1">
                   <div
                     style={{
@@ -317,10 +325,10 @@ function Voucher365({
                       errors={errors}
                       control={control}
                       type={'searchableDropdown'}
-                      options={[{ name: 'V-type 1', id: 1 }]}
-                      name={`${accessor(index)}.voucherTypeId`}
+                      name={`${accessor(index)}.voucherCategoryId`}
+                      asyncOptionsUrl={`${API.DOCUMENT_TYPES_DD}`}
                       isClearable={true}
-                      placeholder={'Select'}
+                      // placeholder={'Select'}
                     />
                   </div>
                 </td>
@@ -358,25 +366,20 @@ function Voucher365({
                   </div>
                 </td>
 
-                {/*-------------  Account Number -------------*/}
+                {/*-------------  Remarks / Note -------------*/}
                 <td className="p-1">
                   <div
                     style={{
                       minWidth: '160px'
                     }}>
                     <CommonInputFields
-                      noBottomMargin
                       errors={errors}
-                      control={control}
                       type={'htmlTextarea'}
-                      disabled={true}
-                      name={`${accessor(index)}.accNumber`}
-                      value={getAccNameAccNumber(
-                        `${accessor(index)}.accNumber`,
-                        `${accessor(index)}.accName`
-                      )}
+                      name={`${accessor(index)}.accountParticular`}
+                      control={control}
+                      noBottomMargin
                       rows={3}
-                      placeholder="Account Number > Account Name"
+                      placeholder="Remarks / Note"
                     />
                   </div>
                 </td>
@@ -461,25 +464,20 @@ function Voucher365({
                   </div>
                 </td>
 
-                {/*------------- Offset Account Number -------------*/}
+                {/*------------- Offset Remarks / Note -------------*/}
                 <td className="p-1">
                   <div
                     style={{
                       minWidth: '160px'
                     }}>
                     <CommonInputFields
-                      noBottomMargin
                       errors={errors}
-                      control={control}
                       type={'htmlTextarea'}
-                      disabled={true}
-                      name={`${accessor(index)}.offset_accNumber`}
-                      value={getAccNameAccNumber(
-                        `${accessor(index)}.offset_accNumber`,
-                        `${accessor(index)}.offset_accName`
-                      )}
+                      name={`${accessor(index)}.offset_accountParticular`}
+                      control={control}
+                      noBottomMargin
                       rows={3}
-                      placeholder="Account Number > Account Name"
+                      placeholder="Remarks / Note"
                     />
                   </div>
                 </td>
@@ -529,7 +527,7 @@ function Voucher365({
                   </div>
                 </td>
 
-                {/*------------- Remarks/Note -------------*/}
+                {/*------------- Narration -------------*/}
                 <td className="p-1">
                   <div
                     style={{
@@ -538,11 +536,11 @@ function Voucher365({
                     <CommonInputFields
                       errors={errors}
                       type={'htmlTextarea'}
-                      name={`${accessor(index)}.accParticular`}
+                      name={`${accessor(index)}.genParticular`}
                       control={control}
                       noBottomMargin
                       rows={3}
-                      placeholder="Remarks / Note"
+                      placeholder="Enter Narration"
                     />
                   </div>
                 </td>
