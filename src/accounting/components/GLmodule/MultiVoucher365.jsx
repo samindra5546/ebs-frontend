@@ -8,7 +8,7 @@ import { Button } from 'react-bootstrap';
 import { MdAddCircle, MdDelete } from 'react-icons/md';
 import CommonTooltip from '../common/CommonTooltip';
 import Voucher365 from './Voucher365';
-import { defaultMultiVoucher } from './Helpers365/initialConfiguration';
+import { newVoucher } from './Helpers365/initialConfiguration';
 
 import './Helpers365/__common_styles_365.css';
 
@@ -30,7 +30,7 @@ const MultiVoucher365 = () => {
     defaultValues: {
       batchCode: '',
       batchDate: '',
-      vouchers: [...defaultMultiVoucher]
+      vouchers: [...newVoucher]
     }
   });
 
@@ -227,7 +227,7 @@ const MultiVoucher365 = () => {
                   className="p-0"
                   variant="none"
                   onClick={() => {
-                    appendVoucher(...defaultMultiVoucher);
+                    appendVoucher(...newVoucher);
                   }}>
                   <MdAddCircle
                     size={36}

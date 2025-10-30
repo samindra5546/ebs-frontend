@@ -9,7 +9,7 @@ import toWords from '../../utils/numberToWordsBD';
 import CommonTooltip from '../common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
-import { journalDetailSingleRow } from './Helpers365/initialConfiguration';
+import { singleTransaction } from './Helpers365/initialConfiguration';
 
 import './Helpers365/__common_styles_365.css';
 
@@ -141,7 +141,8 @@ function Voucher365({
       options: allGLs?.length > 0 ? allGLs : [],
       handler: handleCOA_detail,
       displayFieldNameKey: 'accName',
-      idField: 'chartofAccountId'
+      idField: 'chartofAccountId',
+      displayOrder: 3
     },
     {
       label: 'Account Name',
@@ -149,7 +150,9 @@ function Voucher365({
       type: 'text',
       placeholder: 'Auto-filled',
       disabled: true,
-      required: true
+      required: true,
+      displayOrder: 2,
+      displayFieldNameKey: 'accNumber'
     },
     {
       label: 'S/C/B',
@@ -158,7 +161,8 @@ function Voucher365({
       type: 'searchableDropdown',
       displayFieldNameKey: 'reconAccountName',
       handler: searchableDropdownHandler,
-      required: true
+      required: true,
+      displayOrder: 1
     }
 
     // these are conditional end points based on account selection
@@ -175,7 +179,7 @@ function Voucher365({
       type: 'searchableDropdown',
       displayFieldNameKey: 'profitCenterName',
       handler: searchableDropdownHandler,
-      required: true
+      required: false
     },
     {
       label: 'Financial Center',
@@ -184,7 +188,7 @@ function Voucher365({
       type: 'searchableDropdown',
       displayFieldNameKey: 'financialCenterName',
       handler: searchableDropdownHandler,
-      required: true
+      required: false
     },
     {
       label: 'Business Center',
@@ -193,7 +197,7 @@ function Voucher365({
       type: 'searchableDropdown',
       displayFieldNameKey: 'businessCenterName',
       handler: searchableDropdownHandler,
-      required: true
+      required: false
     },
     {
       label: 'Department',
@@ -202,7 +206,7 @@ function Voucher365({
       type: 'searchableDropdown',
       displayFieldNameKey: 'departmentName',
       handler: searchableDropdownHandler,
-      required: true
+      required: false
     },
     {
       label: 'Reference Code',
@@ -289,10 +293,10 @@ function Voucher365({
 
         <tbody>
           {transactionRow.map((item, index) => {
-            const getAccNameAccNumber = (accNum, accName) =>
-              getValues(accNum)
-                ? `${getValues(accNum)} > ${getValues(accName)}`
-                : '';
+            // const getAccNameAccNumber = (accNum, accName) =>
+            //   getValues(accNum)
+            //     ? `${getValues(accNum)} > ${getValues(accName)}`
+            //     : '';
 
             return (
               <tr key={item.id}>
@@ -403,13 +407,13 @@ function Voucher365({
                       type={'text'}
                       style={{ textAlign: 'right' }}
                       name={`${accessor(index)}.drAmount`}
+                      placeholder={'0.00'}
+                      control={control}
+                      onChangeCustom={handleAmountInput}
+                      // onKeyPress={allowOnlyNumber}
                       // disabled={watch(
                       //   `${accessor(index)}.crAmount`
                       // )}
-                      // placeholder={'Dr. amount'}
-                      control={control}
-                      // onKeyPress={allowOnlyNumber}
-                      onChangeCustom={handleAmountInput}
                     />
                   </div>
                 </td>
@@ -427,12 +431,13 @@ function Voucher365({
                       type={'text'}
                       style={{ textAlign: 'right' }}
                       name={`${accessor(index)}.crAmount`}
+                      placeholder={'0.00'}
+                      control={control}
+                      onChangeCustom={handleAmountInput}
                       // disabled={watch(
                       //   `${accessor(index)}.drAmount`
                       // )}
-                      control={control}
                       // onKeyPress={allowOnlyNumber}
-                      onChangeCustom={handleAmountInput}
                     />
                   </div>
                 </td>
@@ -635,7 +640,7 @@ function Voucher365({
                     variant="none"
                     onClick={() => {
                       append({
-                        ...journalDetailSingleRow
+                        ...singleTransaction
                         // serialNo: transactionRow?.length + 1
                       });
                     }}>

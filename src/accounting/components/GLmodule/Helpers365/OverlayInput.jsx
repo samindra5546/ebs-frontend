@@ -25,30 +25,48 @@ const OverlayInput = ({
     activeOverlay?.colIndex === colIndex &&
     activeOverlay?.voucherIndex === voucherIndex;
 
+  const sortFields = () => {
+    if (!Array.isArray(subFields)) return [];
+
+    return [...subFields]?.sort((a, b) => {
+      const orderA = a?.displayOrder
+        ? parseInt(a.displayOrder, 10)
+        : subFields.indexOf(a);
+      const orderB = b?.displayOrder
+        ? parseInt(b.displayOrder, 10)
+        : subFields.indexOf(b);
+      return orderA - orderB;
+    });
+  };
+
   const displayValue = () => {
     if (!subFields?.length) return '';
+    const sortedFields = sortFields();
 
-    return subFields
-      .map((f) => {
-        if (f?.displayFieldNameKey?.endsWith('accName')) return null; // exception
+    return sortedFields
+      ?.map((f) => {
+        // if (f?.displayFieldNameKey?.endsWith('accName')) return null; // exception
         const value = f?.displayFieldNameKey
           ? getValues(f.displayFieldNameKey)
           : null;
         return value || null;
       })
-      .filter(Boolean)
-      .join(' > ');
+      ?.filter(Boolean)
+      ?.join(' > ');
   };
 
   const placeholderText = () => {
     if (!subFields?.length) return '';
+    const sortedFields = sortFields();
 
-    return subFields
-      .map((f) => f?.label)
-      .filter(
-        (label) => label && !['Account Number', 'Account Name'].includes(label)
-      )
-      .join(' > ');
+    return (
+      sortedFields
+        ?.map((f) => f?.label)
+        // ?.filter(
+        //   (label) => label && !['Account Number', 'Account Name'].includes(label)
+        // )
+        ?.join(' > ')
+    );
   };
 
   useEffect(() => {
@@ -68,19 +86,18 @@ const OverlayInput = ({
         <textarea
           ref={overlayInputFieldRef}
           rows={rowHeight}
-          // className="form-control"
           style={{
             resize: 'both',
             paddingRight: '1.75rem',
             paddingLeft: '7px',
-            // maxWidth: '200px',
             width: '100%',
-            // minHeight: '2.5rem',
-            // border: '1px solid red',
-            border: '1px solid var(--primary)',
             position: 'relative',
-            borderRadius: '0.625rem'
+            borderRadius: '0.625rem',
+            border: '1px solid var(--primary)'
+            // border: '1px solid red', ------------------------>
 
+            // maxWidth: '200px',
+            // minHeight: '2.5rem',
             // whiteSpace: 'pre-wrap',
             // wordWrap: 'break-word',
             // resize: 'vertical',
@@ -92,14 +109,15 @@ const OverlayInput = ({
             return;
             // setOverlayFieldValue(e.target.value);
           }}
-          // onFocus={() => setActiveOverlayIndex(1)}
-          onClick={() =>
+          onFocus={() =>
             isActive
               ? setActiveOverlay(null)
               : setActiveOverlay({ rowIndex, colIndex, voucherIndex })
           }
+          // disabled ------------------------>
         />
 
+        {/* ---------- clear button ---------- */}
         {overlayFieldValue && (
           <AiOutlineClose
             size={16}
@@ -120,12 +138,12 @@ const OverlayInput = ({
               right: '0.65rem',
               cursor: 'pointer',
               color: '#000'
-              // border: '1px solid red'
             }}
           />
         )}
       </div>
 
+      {/* ---------- form container ---------- */}
       {isActive && (
         <OverlayContainer
           targetRef={overlayInputFieldRef}

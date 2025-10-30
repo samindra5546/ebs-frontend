@@ -78,8 +78,9 @@ const OverlayContainer = ({
               key={f.name}
               style={{
                 gridColumn: f?.type === 'textarea' ? '1 / -1' : 'auto'
+                // border: '1px solid red'
               }}
-              // style={{ width: '100%', border: '1px solid red' }}
+              // style={{ width: '100%' }}
             >
               {
                 <div className="position-relative">

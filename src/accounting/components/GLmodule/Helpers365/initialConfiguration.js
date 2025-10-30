@@ -1,4 +1,5 @@
-export const journalDetailSingleRow = {
+// single transaction set either Dr or Cr or both
+export const singleTransaction = {
   chartofAccountId: null, // coa
   customerId: null,
   supplierId: null,
@@ -8,13 +9,13 @@ export const journalDetailSingleRow = {
   accountParticular: '' // remarks/note
 };
 
-export const defaultMultiVoucher = [
+export const newVoucher = [
   {
     voucherCode: '', //auto-generated
     transDate: '',
     voucherCategoryId: null,
-    moduleWiseTransactionDetails: [{ ...journalDetailSingleRow }], // single transaction set either Dr or Cr
-    budgetAmount: 0,
+    moduleWiseTransactionDetails: [{ ...singleTransaction }],
+    budgetAmount: 0, // disabled
     profitCenterId: null,
     financialCenterId: null,
     businessCenterId: null,
