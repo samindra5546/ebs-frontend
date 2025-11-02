@@ -30,7 +30,7 @@ export const newVoucher = [
 //multiple voucher forms
 export const multiFormInitialValue = {
   batchCode: '',
-  batchDate: '',
+  batchDate: new Date(),
   moduleWiseTransactions: [...newVoucher]
 };
 

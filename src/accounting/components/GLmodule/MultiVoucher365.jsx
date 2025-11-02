@@ -97,13 +97,16 @@ const MultiVoucher365 = () => {
       <div className="multi-voucher-container">
         <form onSubmit={handleSubmit(submitJournal)}>
           <div
-            className="grid gap-3 tiles-card p-3"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))'
-            }}>
+            className="row tiles-card p-3"
+            // className="grid gap-3 tiles-card p-3"
+            // style={{
+            //   display: 'grid',
+            //   gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))'
+            // }}
+          >
             {batchFields?.map((field, index) => (
               <div
+                className="col-sm-6 col-lg-4"
                 key={field?.label}
                 // style={{ border: '1px solid red' }}
                 title={field?.name}>
@@ -128,7 +131,7 @@ const MultiVoucher365 = () => {
                   })}
                   required={field?.required}
                   floatingLabel={true}
-                  noBottomMargin={true}
+                  // noBottomMargin={true}
                   // noBottomMargin={field?.noBottomMargin}
 
                   {...(field?.type === 'searchableDropdown' && {
