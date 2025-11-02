@@ -334,6 +334,14 @@ function Voucher365({
     });
   };
 
+  const ErrorRow = () => {
+    return (
+      <tr>
+        <th className="text-center">SL</th>
+      </tr>
+    );
+  };
+
   return (
     <div className="custom-table-wrapper">
       <Table responsive={true} bordered={true}>
@@ -374,296 +382,319 @@ function Voucher365({
             const isFirstRow = index === 0;
             const rowSpan = transactionRow.length;
 
+            const rowError =
+              errors?.moduleWiseTransactions?.[currentIndex]
+                ?.moduleWiseTransactionDetails?.[index]?.message;
+
             return (
-              <tr key={item?.id}>
-                {/*------------- SL Number -------------*/}
-                <td className="p-1">{index + 1}</td>
+              <Fragment key={item?.id}>
+                <tr>
+                  {/*------------- SL Number -------------*/}
+                  <td className="p-1">{index + 1}</td>
 
-                {isFirstRow && (
-                  <>
-                    {/*------------- Document Date -------------*/}
-                    <td className="p-1" rowSpan={rowSpan}>
-                      <div
-                        title={getValues(`${rowIndexKey}.transDate`)}
-                        style={{
-                          minWidth: '160px'
-                        }}>
-                        <CommonInputFields
-                          noBottomMargin
-                          errors={errors}
-                          control={control}
-                          type={'datePicker'}
-                          canEdit={true}
-                          name={`${rowIndexKey}.transDate`}
-                        />
-                      </div>
-                    </td>
-
-                    {/*-------------  Document Type -------------*/}
-                    <td className="p-1" rowSpan={rowSpan}>
-                      <div
-                        style={{
-                          minWidth: '220px'
-                        }}>
-                        <CommonInputFields
-                          noBottomMargin
-                          errors={errors}
-                          control={control}
-                          type={'searchableDropdown'}
-                          name={`${rowIndexKey}.voucherCategoryId`}
-                          asyncOptionsUrl={`${API.DOCUMENT_TYPES_DD}`}
-                          isClearable={true}
-                          // placeholder={'Select'}
-                        />
-                      </div>
-                    </td>
-                  </>
-                )}
-
-                {/*------------- Account Details -------------*/}
-                <td className="p-1">
-                  <div
-                    style={{
-                      minWidth: '160px'
-                    }}>
-                    <OverlayInput
-                      rowHeight={4}
-                      control={control}
-                      errors={errors}
-                      getValues={getValues}
-                      resetField={setValue}
-                      label={`Voucher ${currentIndex + 1} > Acc info > Details > Row: ${index + 1}`}
-                      rowIndex={index}
-                      colIndex={1}
-                      voucherIndex={currentIndex}
-                      activeOverlay={activeOverlay}
-                      setActiveOverlay={setActiveOverlay}
-                      subFields={accountSubFields?.map((subField) => ({
-                        ...subField,
-                        displayFieldNameKey:
-                          `${accessor(index)}.${subField?.displayFieldNameKey}` ||
-                          '',
-                        name: `${accessor(index)}.${subField?.name}`
-                        // ...(subField?.type === 'autocomplete' && {
-                        //   idField: `${accessor(index)}.${subField?.idField}`
-                        // })
-                      }))}
-                      autoCompleteSearchModalHandler={handleCOAfromSearchModal}
-                    />
-                  </div>
-                </td>
-
-                {/*-------------  Remarks / Note -------------*/}
-                <td className="p-1">
-                  <div
-                    style={{
-                      minWidth: '160px'
-                    }}>
-                    <CommonInputFields
-                      errors={errors}
-                      type={'htmlTextarea'}
-                      name={`${accessor(index)}.accountParticular`}
-                      control={control}
-                      noBottomMargin
-                      rows={3}
-                      placeholder="Remarks / Note"
-                    />
-                  </div>
-                </td>
-
-                {/*------------- Dr. amount -------------*/}
-                <td className="p-1">
-                  <div
-                    style={{
-                      minWidth: '150px'
-                    }}>
-                    <CommonInputFields
-                      noBottomMargin
-                      errors={errors}
-                      nestedData
-                      type={'text'}
-                      style={{ textAlign: 'right' }}
-                      name={`${accessor(index)}.drAmount`}
-                      placeholder={'0.00'}
-                      control={control}
-                      onChangeCustom={handleAmountInput}
-                      // onKeyPress={allowOnlyNumber}
-                      // disabled={watch(
-                      //   `${accessor(index)}.crAmount`
-                      // )}
-                    />
-                  </div>
-                </td>
-
-                {/*------------- Cr. amount -------------*/}
-                <td className="p-1">
-                  <div
-                    style={{
-                      minWidth: '150px'
-                    }}>
-                    <CommonInputFields
-                      noBottomMargin
-                      errors={errors}
-                      nestedData
-                      type={'text'}
-                      style={{ textAlign: 'right' }}
-                      name={`${accessor(index)}.crAmount`}
-                      placeholder={'0.00'}
-                      control={control}
-                      onChangeCustom={handleAmountInput}
-                      // disabled={watch(
-                      //   `${accessor(index)}.drAmount`
-                      // )}
-                      // onKeyPress={allowOnlyNumber}
-                    />
-                  </div>
-                </td>
-
-                {/*------------- Offset Account Details -------------*/}
-                <td className="p-1">
-                  <div
-                    style={{
-                      minWidth: '160px'
-                    }}>
-                    <OverlayInput
-                      rowHeight={4}
-                      control={control}
-                      errors={errors}
-                      getValues={getValues}
-                      resetField={setValue}
-                      label={`Voucher ${currentIndex + 1} > Offset Acc info > Details > Row: ${index + 1}`}
-                      rowIndex={index}
-                      colIndex={2}
-                      voucherIndex={currentIndex}
-                      activeOverlay={activeOverlay}
-                      setActiveOverlay={setActiveOverlay}
-                      subFields={accountSubFields?.map((subField) => ({
-                        ...subField,
-                        displayFieldNameKey:
-                          `${accessor(index)}.offset_${subField?.displayFieldNameKey}` ||
-                          '',
-                        name: `${accessor(index)}.offset_${subField?.name}`
-                        // ...(subField?.type === 'autocomplete' && {
-                        //   idField: `${accessor(index)}.offset_${subField?.idField}`
-                        // })
-                      }))}
-                      autoCompleteSearchModalHandler={handleCOAfromSearchModal}
-                    />
-                  </div>
-                </td>
-
-                {/*------------- Offset Remarks / Note -------------*/}
-                <td className="p-1">
-                  <div
-                    style={{
-                      minWidth: '160px'
-                    }}>
-                    <CommonInputFields
-                      errors={errors}
-                      type={'htmlTextarea'}
-                      name={`${accessor(index)}.offset_accountParticular`}
-                      control={control}
-                      noBottomMargin
-                      rows={3}
-                      placeholder="Remarks / Note"
-                    />
-                  </div>
-                </td>
-
-                {isFirstRow && (
-                  <>
-                    {/*-------------  Budget Amount -------------*/}
-                    <td className="p-1" rowSpan={rowSpan}>
-                      <div
-                        style={{
-                          minWidth: '120px'
-                        }}>
-                        <CommonInputFields
-                          noBottomMargin
-                          errors={errors}
-                          control={control}
-                          type={'text'}
-                          disabled={true}
-                          name={`${rowIndexKey}.budgetAmount`}
-                          style={{ textAlign: 'right' }}
-                        />
-                      </div>
-                    </td>
-
-                    {/*------------- Description -------------*/}
-                    <td className="p-1" rowSpan={rowSpan}>
-                      <div
-                        style={{
-                          minWidth: '300px'
-                        }}>
-                        <OverlayInput
-                          rowHeight={4}
-                          control={control}
-                          errors={errors}
-                          getValues={getValues}
-                          resetField={setValue}
-                          label={`Voucher ${currentIndex + 1} > General info > Description :`}
-                          rowIndex={1}
-                          colIndex={3}
-                          voucherIndex={currentIndex}
-                          activeOverlay={activeOverlay}
-                          setActiveOverlay={setActiveOverlay}
-                          subFields={descriptionFields?.map((descField) => ({
-                            ...descField,
-                            displayFieldNameKey: `${rowIndexKey}.${descField?.displayFieldNameKey}`,
-                            name: `${rowIndexKey}.${descField?.name}`
-                          }))}
-                        />
-                      </div>
-                    </td>
-
-                    {/*------------- Narration -------------*/}
-                    <td className="p-1" rowSpan={rowSpan}>
-                      <div
-                        style={{
-                          minWidth: '160px'
-                        }}>
-                        <CommonInputFields
-                          errors={errors}
-                          type={'htmlTextarea'}
-                          name={`${rowIndexKey}.genParticular`}
-                          control={control}
-                          noBottomMargin
-                          rows={3}
-                          placeholder="Enter Narration"
-                        />
-                      </div>
-                    </td>
-                  </>
-                )}
-
-                {/*------------- Action Button -------------*/}
-                <td className="p-1">
-                  <div
-                    className="text-center"
-                    style={{
-                      minWidth: '75px'
-                    }}>
-                    <CommonTooltip text={'Remove'}>
-                      <Button
-                        type="button"
-                        className="p-0"
-                        variant="none"
-                        onClick={() => remove(index)}>
-                        <MdRemoveCircle
+                  {isFirstRow && (
+                    <>
+                      {/*------------- Document Date -------------*/}
+                      <td className="p-1" rowSpan={rowSpan}>
+                        <div
+                          title={getValues(`${rowIndexKey}.transDate`)}
                           style={{
-                            width: '2rem',
-                            height: '2rem',
-                            color: transactionRow?.length < 2 ? 'gray' : 'red'
-                          }}
-                        />
-                      </Button>
-                    </CommonTooltip>
-                  </div>
-                </td>
-              </tr>
+                            minWidth: '160px'
+                          }}>
+                          <CommonInputFields
+                            noBottomMargin
+                            errors={errors}
+                            control={control}
+                            type={'datePicker'}
+                            canEdit={true}
+                            name={`${rowIndexKey}.transDate`}
+                            nestedData={true}
+                          />
+                        </div>
+                      </td>
+
+                      {/*-------------  Document Type -------------*/}
+                      <td className="p-1" rowSpan={rowSpan}>
+                        <div
+                          style={{
+                            minWidth: '220px'
+                          }}>
+                          <CommonInputFields
+                            noBottomMargin
+                            errors={errors}
+                            control={control}
+                            type={'searchableDropdown'}
+                            name={`${rowIndexKey}.voucherCategoryId`}
+                            asyncOptionsUrl={`${API.DOCUMENT_TYPES_DD}`}
+                            isClearable={true}
+                            // placeholder={'Select'}
+                            nestedData={true}
+                          />
+                        </div>
+                      </td>
+                    </>
+                  )}
+
+                  {/*------------- Account Details -------------*/}
+                  <td className="p-1">
+                    <div
+                      style={{
+                        minWidth: '160px'
+                      }}>
+                      <OverlayInput
+                        rowHeight={4}
+                        control={control}
+                        errors={errors}
+                        getValues={getValues}
+                        resetField={setValue}
+                        label={`Voucher ${currentIndex + 1} > Acc info > Details > Row: ${index + 1}`}
+                        rowIndex={index}
+                        colIndex={1}
+                        voucherIndex={currentIndex}
+                        activeOverlay={activeOverlay}
+                        setActiveOverlay={setActiveOverlay}
+                        subFields={accountSubFields?.map((subField) => ({
+                          ...subField,
+                          displayFieldNameKey:
+                            `${accessor(index)}.${subField?.displayFieldNameKey}` ||
+                            '',
+                          name: `${accessor(index)}.${subField?.name}`
+                          // ...(subField?.type === 'autocomplete' && {
+                          //   idField: `${accessor(index)}.${subField?.idField}`
+                          // })
+                        }))}
+                        autoCompleteSearchModalHandler={
+                          handleCOAfromSearchModal
+                        }
+                      />
+                    </div>
+                  </td>
+
+                  {/*-------------  Remarks / Note -------------*/}
+                  <td className="p-1">
+                    <div
+                      style={{
+                        minWidth: '160px'
+                      }}>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'htmlTextarea'}
+                        name={`${accessor(index)}.accountParticular`}
+                        control={control}
+                        noBottomMargin
+                        rows={3}
+                        placeholder="Remarks / Note"
+                      />
+                    </div>
+                  </td>
+
+                  {/*------------- Dr. amount -------------*/}
+                  <td className="p-1">
+                    <div
+                      style={{
+                        minWidth: '150px'
+                      }}>
+                      <CommonInputFields
+                        noBottomMargin
+                        errors={errors}
+                        nestedData
+                        type={'text'}
+                        style={{ textAlign: 'right' }}
+                        name={`${accessor(index)}.drAmount`}
+                        placeholder={'0.00'}
+                        control={control}
+                        onChangeCustom={handleAmountInput}
+                        // onKeyPress={allowOnlyNumber}
+                        // disabled={watch(
+                        //   `${accessor(index)}.crAmount`
+                        // )}
+                      />
+                    </div>
+                  </td>
+
+                  {/*------------- Cr. amount -------------*/}
+                  <td className="p-1">
+                    <div
+                      style={{
+                        minWidth: '150px'
+                      }}>
+                      <CommonInputFields
+                        noBottomMargin
+                        errors={errors}
+                        nestedData
+                        type={'text'}
+                        style={{ textAlign: 'right' }}
+                        name={`${accessor(index)}.crAmount`}
+                        placeholder={'0.00'}
+                        control={control}
+                        onChangeCustom={handleAmountInput}
+                        // disabled={watch(
+                        //   `${accessor(index)}.drAmount`
+                        // )}
+                        // onKeyPress={allowOnlyNumber}
+                      />
+                    </div>
+                  </td>
+
+                  {/*------------- Offset Account Details -------------*/}
+                  <td className="p-1">
+                    <div
+                      style={{
+                        minWidth: '160px'
+                      }}>
+                      <OverlayInput
+                        rowHeight={4}
+                        control={control}
+                        errors={errors}
+                        getValues={getValues}
+                        resetField={setValue}
+                        label={`Voucher ${currentIndex + 1} > Offset Acc info > Details > Row: ${index + 1}`}
+                        rowIndex={index}
+                        colIndex={2}
+                        voucherIndex={currentIndex}
+                        activeOverlay={activeOverlay}
+                        setActiveOverlay={setActiveOverlay}
+                        subFields={accountSubFields?.map((subField) => ({
+                          ...subField,
+                          displayFieldNameKey:
+                            `${accessor(index)}.offset_${subField?.displayFieldNameKey}` ||
+                            '',
+                          name: `${accessor(index)}.offset_${subField?.name}`
+                          // ...(subField?.type === 'autocomplete' && {
+                          //   idField: `${accessor(index)}.offset_${subField?.idField}`
+                          // })
+                        }))}
+                        autoCompleteSearchModalHandler={
+                          handleCOAfromSearchModal
+                        }
+                      />
+                    </div>
+                  </td>
+
+                  {/*------------- Offset Remarks / Note -------------*/}
+                  <td className="p-1">
+                    <div
+                      style={{
+                        minWidth: '160px'
+                      }}>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'htmlTextarea'}
+                        name={`${accessor(index)}.offset_accountParticular`}
+                        control={control}
+                        noBottomMargin
+                        rows={3}
+                        placeholder="Remarks / Note"
+                      />
+                    </div>
+                  </td>
+
+                  {isFirstRow && (
+                    <>
+                      {/*-------------  Budget Amount -------------*/}
+                      <td className="p-1" rowSpan={rowSpan}>
+                        <div
+                          style={{
+                            minWidth: '120px'
+                          }}>
+                          <CommonInputFields
+                            noBottomMargin
+                            errors={errors}
+                            control={control}
+                            type={'text'}
+                            disabled={true}
+                            name={`${rowIndexKey}.budgetAmount`}
+                            style={{ textAlign: 'right' }}
+                          />
+                        </div>
+                      </td>
+
+                      {/*------------- Description -------------*/}
+                      <td className="p-1" rowSpan={rowSpan}>
+                        <div
+                          style={{
+                            minWidth: '300px'
+                          }}>
+                          <OverlayInput
+                            rowHeight={4}
+                            control={control}
+                            errors={errors}
+                            getValues={getValues}
+                            resetField={setValue}
+                            label={`Voucher ${currentIndex + 1} > General info > Description :`}
+                            rowIndex={1}
+                            colIndex={3}
+                            voucherIndex={currentIndex}
+                            activeOverlay={activeOverlay}
+                            setActiveOverlay={setActiveOverlay}
+                            subFields={descriptionFields?.map((descField) => ({
+                              ...descField,
+                              displayFieldNameKey: `${rowIndexKey}.${descField?.displayFieldNameKey}`,
+                              name: `${rowIndexKey}.${descField?.name}`
+                            }))}
+                          />
+                        </div>
+                      </td>
+
+                      {/*------------- Narration -------------*/}
+                      <td className="p-1" rowSpan={rowSpan}>
+                        <div
+                          style={{
+                            minWidth: '160px'
+                          }}>
+                          <CommonInputFields
+                            errors={errors}
+                            type={'htmlTextarea'}
+                            name={`${rowIndexKey}.genParticular`}
+                            control={control}
+                            noBottomMargin
+                            rows={3}
+                            placeholder="Enter Narration"
+                            nestedData
+                          />
+                        </div>
+                      </td>
+                    </>
+                  )}
+
+                  {/*------------- Action Button -------------*/}
+                  <td className="p-1">
+                    <div
+                      className="text-center"
+                      style={{
+                        minWidth: '75px'
+                      }}>
+                      <CommonTooltip text={'Remove'}>
+                        <Button
+                          type="button"
+                          className="p-0"
+                          variant="none"
+                          onClick={() => remove(index)}>
+                          <MdRemoveCircle
+                            style={{
+                              width: '2rem',
+                              height: '2rem',
+                              color: transactionRow?.length < 2 ? 'gray' : 'red'
+                            }}
+                          />
+                        </Button>
+                      </CommonTooltip>
+                    </div>
+                  </td>
+                </tr>
+
+                
+              </Fragment>
             );
           })}
+
+          {/* const rowError =
+              errors?.moduleWiseTransactions?.[currentIndex]
+                ?.moduleWiseTransactionDetails?.[index]?.message ||
+              errors?.moduleWiseTransactions?.[currentIndex]
+                ?.moduleWiseTransactionDetails?.message;
+
+            console.log(rowError); */}
 
           {/*------------- total amount -------------*/}
           <tr>

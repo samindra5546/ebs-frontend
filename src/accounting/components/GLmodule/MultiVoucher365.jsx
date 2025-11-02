@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import AccPageTitle from '../common/AccPageTitle';
 import { useFieldArray, useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 import { checkForConfirmation } from '../../utils/other-text';
 import CommonInputFields from '../common/CommonInputFields';
@@ -12,6 +13,7 @@ import {
   multiFormInitialValue,
   newVoucher
 } from './Helpers365/initialConfiguration';
+import { multiVoucherValidation } from './Helpers365/multiVoucherValidation';
 
 import './Helpers365/__common_styles_365.css';
 
@@ -30,8 +32,11 @@ const MultiVoucher365 = () => {
     resetField,
     trigger
   } = useForm({
+    resolver: yupResolver(multiVoucherValidation),
     defaultValues: multiFormInitialValue
   });
+
+  console.log(errors);
 
   const {
     fields: voucherForms,
