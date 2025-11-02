@@ -120,6 +120,13 @@ function Voucher365({
   const searchableDropdownHandler = (selectedItem, formField) => {
     setValue(formField?.displayFieldNameKey, selectedItem?.name || '');
     setValue(formField?.name, selectedItem?.id || null);
+
+    if (formField?.label === 'S / C / B') {
+      setValue(
+        `${formField?.name?.split('reconGlId')[0]}code`,
+        selectedItem?.code || null
+      );
+    }
   };
 
   const setDropdownURL = (reconGLType, reconGlId) => {
@@ -163,7 +170,7 @@ function Voucher365({
         handler: handleCOA_detail,
         displayFieldNameKey: 'accName',
         idField: 'chartofAccountId',
-        displayOrder: 3
+        displayOrder: 4
       },
       {
         label: 'Account Name',
@@ -172,7 +179,7 @@ function Voucher365({
         placeholder: 'Auto-filled',
         disabled: true,
         required: true,
-        displayOrder: 2,
+        displayOrder: 3,
         displayFieldNameKey: 'accNumber'
       },
       {
@@ -185,6 +192,16 @@ function Voucher365({
         handler: searchableDropdownHandler,
         required: reconGLdropDownURL,
         displayOrder: 1
+      },
+      {
+        label: 'Code',
+        name: 'code',
+        type: 'text',
+        placeholder: 'Auto-filled',
+        disabled: true,
+        required: true,
+        displayOrder: 2,
+        displayFieldNameKey: 'code'
       }
     ],
     [reconGLdropDownURL, allGLs, handleCOA_detail, searchableDropdownHandler]
