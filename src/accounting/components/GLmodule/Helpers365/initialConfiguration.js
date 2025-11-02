@@ -1,17 +1,5 @@
 // single transaction set either Dr or Cr or both
 export const singleTransaction = {
-  profitCenterId: null,
-  financialCenterId: null,
-  businessCenterId: null,
-  departmentSetupId: null,
-  referenceCode: '',
-  purchaseOrderNumber: '',
-  paymentMode: '',
-  genParticular: '',
-  voucherCode: '', //auto-generated
-  transDate: '',
-  voucherCategoryId: null,
-
   chartofAccountId: null, // coa
   customerId: null,
   supplierId: null,
@@ -24,6 +12,17 @@ export const singleTransaction = {
 
 export const newVoucher = [
   {
+    profitCenterId: null,
+    financialCenterId: null,
+    businessCenterId: null,
+    departmentSetupId: null,
+    referenceCode: '',
+    purchaseOrderNumber: '',
+    paymentMode: '',
+    genParticular: '',
+    voucherCode: '', //auto-generated
+    transDate: '',
+    voucherCategoryId: null,
     moduleWiseTransactionDetails: [{ ...singleTransaction }]
   }
 ];

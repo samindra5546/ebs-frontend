@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { Fragment, useMemo, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Table } from 'react-bootstrap';
@@ -319,8 +319,19 @@ function Voucher365({
   //   return `moduleWiseTransactions.${currentIndex}`;
   // };
 
-  const accessor = (rowIndex) => {
-    return `moduleWiseTransactions.${currentIndex}.moduleWiseTransactionDetails.${rowIndex}`;
+  const rowIndexKey = `moduleWiseTransactions.${currentIndex}`;
+
+  const accessor = (transactionIndex) => {
+    return `moduleWiseTransactions.${currentIndex}.moduleWiseTransactionDetails.${transactionIndex}`;
+  };
+
+  const handleNewRow = () => {
+    // const previousRow = getValues(`${accessor(transactionRow.length - 1)}`);
+    // console.log(previousRow);
+    append({
+      ...singleTransaction
+      // serialNo: transactionRow?.length + 1
+    });
   };
 
   return (
@@ -360,55 +371,54 @@ function Voucher365({
 
         <tbody>
           {transactionRow.map((item, index) => {
-            // const getAccNameAccNumber = (accNum, accName) =>
-            //   getValues(accNum)
-            //     ? `${getValues(accNum)} > ${getValues(accName)}`
-            //     : '';
+            const isFirstRow = index === 0;
+            const rowSpan = transactionRow.length;
 
             return (
-              <tr key={item.id}>
+              <tr key={item?.id}>
                 {/*------------- SL Number -------------*/}
                 <td className="p-1">{index + 1}</td>
 
-                {/*------------- Document Date -------------*/}
-                <td
-                  className="p-1"
-                  // rowSpan={index === 0 && 4}
-                >
-                  <div
-                    title={getValues(`${accessor(index)}.transDate`)}
-                    style={{
-                      minWidth: '160px'
-                    }}>
-                    <CommonInputFields
-                      noBottomMargin
-                      errors={errors}
-                      control={control}
-                      type={'datePicker'}
-                      canEdit={true}
-                      name={`${accessor(index)}.transDate`}
-                    />
-                  </div>
-                </td>
+                {isFirstRow && (
+                  <>
+                    {/*------------- Document Date -------------*/}
+                    <td className="p-1" rowSpan={rowSpan}>
+                      <div
+                        title={getValues(`${rowIndexKey}.transDate`)}
+                        style={{
+                          minWidth: '160px'
+                        }}>
+                        <CommonInputFields
+                          noBottomMargin
+                          errors={errors}
+                          control={control}
+                          type={'datePicker'}
+                          canEdit={true}
+                          name={`${rowIndexKey}.transDate`}
+                        />
+                      </div>
+                    </td>
 
-                {/*-------------  Document Type -------------*/}
-                <td className="p-1">
-                  <div
-                    style={{
-                      minWidth: '220px'
-                    }}>
-                    <CommonInputFields
-                      noBottomMargin
-                      errors={errors}
-                      control={control}
-                      type={'searchableDropdown'}
-                      name={`${accessor(index)}.voucherCategoryId`}
-                      asyncOptionsUrl={`${API.DOCUMENT_TYPES_DD}`}
-                      isClearable={true}
-                      // placeholder={'Select'}
-                    />
-                  </div>
-                </td>
+                    {/*-------------  Document Type -------------*/}
+                    <td className="p-1" rowSpan={rowSpan}>
+                      <div
+                        style={{
+                          minWidth: '220px'
+                        }}>
+                        <CommonInputFields
+                          noBottomMargin
+                          errors={errors}
+                          control={control}
+                          type={'searchableDropdown'}
+                          name={`${rowIndexKey}.voucherCategoryId`}
+                          asyncOptionsUrl={`${API.DOCUMENT_TYPES_DD}`}
+                          isClearable={true}
+                          // placeholder={'Select'}
+                        />
+                      </div>
+                    </td>
+                  </>
+                )}
 
                 {/*------------- Account Details -------------*/}
                 <td className="p-1">
@@ -560,68 +570,72 @@ function Voucher365({
                   </div>
                 </td>
 
-                {/*-------------  Budget Amount -------------*/}
-                <td className="p-1">
-                  <div
-                    style={{
-                      minWidth: '120px'
-                    }}>
-                    <CommonInputFields
-                      noBottomMargin
-                      errors={errors}
-                      control={control}
-                      type={'text'}
-                      disabled={true}
-                      name={`${accessor(index)}.budgetAmount`}
-                      style={{ textAlign: 'right' }}
-                    />
-                  </div>
-                </td>
+                {isFirstRow && (
+                  <>
+                    {/*-------------  Budget Amount -------------*/}
+                    <td className="p-1" rowSpan={rowSpan}>
+                      <div
+                        style={{
+                          minWidth: '120px'
+                        }}>
+                        <CommonInputFields
+                          noBottomMargin
+                          errors={errors}
+                          control={control}
+                          type={'text'}
+                          disabled={true}
+                          name={`${rowIndexKey}.budgetAmount`}
+                          style={{ textAlign: 'right' }}
+                        />
+                      </div>
+                    </td>
 
-                {/*------------- Description -------------*/}
-                <td className="p-1">
-                  <div
-                    style={{
-                      minWidth: '300px'
-                    }}>
-                    <OverlayInput
-                      rowHeight={4}
-                      control={control}
-                      errors={errors}
-                      getValues={getValues}
-                      resetField={setValue}
-                      label={`Voucher ${currentIndex + 1} > General info > Description > Row: ${index + 1}`}
-                      rowIndex={index}
-                      colIndex={3}
-                      voucherIndex={currentIndex}
-                      activeOverlay={activeOverlay}
-                      setActiveOverlay={setActiveOverlay}
-                      subFields={descriptionFields?.map((descField) => ({
-                        ...descField,
-                        displayFieldNameKey: `${accessor(index)}.${descField?.displayFieldNameKey}`,
-                        name: `${accessor(index)}.${descField?.name}`
-                      }))}
-                    />
-                  </div>
-                </td>
+                    {/*------------- Description -------------*/}
+                    <td className="p-1" rowSpan={rowSpan}>
+                      <div
+                        style={{
+                          minWidth: '300px'
+                        }}>
+                        <OverlayInput
+                          rowHeight={4}
+                          control={control}
+                          errors={errors}
+                          getValues={getValues}
+                          resetField={setValue}
+                          label={`Voucher ${currentIndex + 1} > General info > Description :`}
+                          rowIndex={1}
+                          colIndex={3}
+                          voucherIndex={currentIndex}
+                          activeOverlay={activeOverlay}
+                          setActiveOverlay={setActiveOverlay}
+                          subFields={descriptionFields?.map((descField) => ({
+                            ...descField,
+                            displayFieldNameKey: `${rowIndexKey}.${descField?.displayFieldNameKey}`,
+                            name: `${rowIndexKey}.${descField?.name}`
+                          }))}
+                        />
+                      </div>
+                    </td>
 
-                {/*------------- Narration -------------*/}
-                <td className="p-1">
-                  <div
-                    style={{
-                      minWidth: '160px'
-                    }}>
-                    <CommonInputFields
-                      errors={errors}
-                      type={'htmlTextarea'}
-                      name={`${accessor(index)}.genParticular`}
-                      control={control}
-                      noBottomMargin
-                      rows={3}
-                      placeholder="Enter Narration"
-                    />
-                  </div>
-                </td>
+                    {/*------------- Narration -------------*/}
+                    <td className="p-1" rowSpan={rowSpan}>
+                      <div
+                        style={{
+                          minWidth: '160px'
+                        }}>
+                        <CommonInputFields
+                          errors={errors}
+                          type={'htmlTextarea'}
+                          name={`${rowIndexKey}.genParticular`}
+                          control={control}
+                          noBottomMargin
+                          rows={3}
+                          placeholder="Enter Narration"
+                        />
+                      </div>
+                    </td>
+                  </>
+                )}
 
                 {/*------------- Action Button -------------*/}
                 <td className="p-1">
@@ -661,7 +675,7 @@ function Voucher365({
               <CommonInputFields
                 errors={errors}
                 type={'number'}
-                name={`moduleWiseTransactions.${currentIndex}.totalDrAmount`}
+                name={`${rowIndexKey}.totalDrAmount`}
                 control={control}
                 disabled={true}
                 value={totalDrCrAmount()?.totalDrAmount}
@@ -673,7 +687,7 @@ function Voucher365({
               <CommonInputFields
                 errors={errors}
                 type={'number'}
-                name={`moduleWiseTransactions.${currentIndex}.totalCrAmount`}
+                name={`${rowIndexKey}.totalCrAmount`}
                 control={control}
                 disabled={true}
                 value={totalDrCrAmount()?.totalCrAmount}
@@ -689,7 +703,7 @@ function Voucher365({
               <CommonInputFields
                 errors={errors}
                 type={'htmlTextarea'}
-                name={`moduleWiseTransactions.${currentIndex}.amountInWords`}
+                name={`${rowIndexKey}.amountInWords`}
                 control={control}
                 disabled={true}
                 placeholder={'Amount in Words'}
@@ -705,12 +719,7 @@ function Voucher365({
                     type="button"
                     className="p-0"
                     variant="none"
-                    onClick={() => {
-                      append({
-                        ...singleTransaction
-                        // serialNo: transactionRow?.length + 1
-                      });
-                    }}>
+                    onClick={handleNewRow}>
                     <MdAddCircle
                       style={{
                         width: '2rem',
@@ -733,7 +742,7 @@ function Voucher365({
               <CommonInputFields
                 errors={errors}
                 type={'number'}
-                name={`moduleWiseTransactions.${currentIndex}.remainingDrAmount`}
+                name={`${rowIndexKey}.remainingDrAmount`}
                 control={control}
                 disabled={true}
                 value={remainingCrDrAmount()?.remainingDrAmount}
@@ -745,7 +754,7 @@ function Voucher365({
               <CommonInputFields
                 errors={errors}
                 type={'number'}
-                name={`moduleWiseTransactions.${currentIndex}.remainingCrAmount`}
+                name={`${rowIndexKey}.remainingCrAmount`}
                 control={control}
                 disabled={true}
                 value={remainingCrDrAmount()?.remainingCrAmount}
