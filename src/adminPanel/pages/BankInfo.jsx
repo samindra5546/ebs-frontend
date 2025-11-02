@@ -287,7 +287,7 @@ const BankInfo = () => {
       renderCell: ({ value }) => (value ? 'Yes' : 'No')
     },
     {
-      field: 'actions',
+      field: 'action',
       headerClasses: 'text-center sticky-col-right w-5',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {

@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -156,7 +156,7 @@ const B2COTPLimit = () => {
         )
     },
     {
-      fields: 'actions',
+      field: 'action',
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">

@@ -177,7 +177,7 @@ const PaymentReversal = () => {
       field: 'refundedBy'
     },
     {
-      field: 'actions',
+      field: 'action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {

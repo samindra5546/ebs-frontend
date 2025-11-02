@@ -180,7 +180,8 @@ const TitleAndSummary = () => {
     },
     {
       field: 'actions',
-      headerClasses: 'w-10 text-center',
+      headerClasses: 'w-10 text-center sticky-col-right',
+      bodyClasses: 'w-10 text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper componentCode={AdminComponentCode.Update}>
@@ -219,7 +220,7 @@ const TitleAndSummary = () => {
     headline: yup
       .string()
       .trim()
-      .max(100, "Please keep the headline under 100 characters")
+      .max(100, 'Please keep the headline under 100 characters')
       .required('Headline is required'),
 
     landingDescription: yup
