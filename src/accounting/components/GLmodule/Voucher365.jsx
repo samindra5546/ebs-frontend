@@ -117,45 +117,73 @@ function Voucher365({
     return '';
   };
 
-  const searchableDropdownHandler = (selectedItem, formField) => {
-    setValue(formField?.displayFieldNameKey, selectedItem?.name || '');
-    setValue(formField?.name, selectedItem?.id || null);
+  const searchableDropdownHandler = (selectedItem = {}, formField = {}) => {
+    const { id = null, name = '', code = null } = selectedItem;
+    const { displayFieldNameKey = null, name: fieldName, label } = formField;
 
-    if (formField?.label === 'S / C / B') {
-      setValue(
-        `${formField?.name?.split('reconGlId')[0]}code`,
-        selectedItem?.code || null
-      );
+    !!displayFieldNameKey && setValue(displayFieldNameKey, name);
+    setValue(fieldName, parseInt(id));
+
+    if (label === 'S / C / B') {
+      const formIndex = fieldName?.split('reconGlId')[0];
+      const { type = null } = reconGLdropDownURL;
+
+      const fieldMap = {
+        [reconGlTypes.Vendor]: 'supplierId',
+        [reconGlTypes.Customer]: 'customerId',
+        [reconGlTypes.Bank]: 'bankAccountId'
+      };
+
+      Object.entries(fieldMap).forEach(([key, targetField]) => {
+        setValue(
+          `${formIndex}${targetField}`,
+          key === String(type) ? parseInt(id) : null
+        );
+      });
+
+      setValue(`${formIndex}code`, code);
     }
   };
 
   const setDropdownURL = (reconGLType, reconGlId) => {
     const type = parseInt(reconGLType) || null;
+
     if (!!type) {
       if (type === reconGlTypes.Vendor)
-        setReconGLdropDownURL(
-          `${API.SUPPLIER_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`
-        );
+        setReconGLdropDownURL({
+          url: `${API.SUPPLIER_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`,
+          type
+        });
       if (type === reconGlTypes.Customer)
-        setReconGLdropDownURL(
-          `${API.CUSTOMER_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`
-        );
+        setReconGLdropDownURL({
+          url: `${API.CUSTOMER_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`,
+          type
+        });
       if (type === reconGlTypes.Bank)
-        setReconGLdropDownURL(`${API.DROPDOWN_ACCOUNT}?reconGlId=${reconGlId}`);
+        setReconGLdropDownURL({
+          url: `${API.DROPDOWN_ACCOUNT}?reconGlId=${reconGlId}`,
+          type
+        });
     } else setReconGLdropDownURL(null);
   };
 
   const handleCOA_detail = (selectedItem, field) => {
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
-    setValue(field?.idField, selectedItem?.id || '');
     setDropdownURL(selectedItem?.reconGLType, selectedItem?.id);
+
+    const formIndex = `${field?.name?.split('accNumber')[0]}`;
+    setValue(`${formIndex}chartofAccountId`, selectedItem?.id || null);
+    setValue(`${formIndex}reconGLType`, selectedItem?.reconGLType || null);
   };
 
   const handleCOAfromSearchModal = (selectedItem, field) => {
     setValue(field?.name, selectedItem?.accountNo || '');
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
-    setValue(field?.idField, selectedItem?.id || '');
     setDropdownURL(selectedItem?.reconGLType, selectedItem?.id);
+
+    const formIndex = `${field?.name?.split('accNumber')[0]}`;
+    setValue(`${formIndex}chartofAccountId`, selectedItem?.id || null);
+    setValue(`${formIndex}reconGLType`, selectedItem?.reconGLType || null);
   };
 
   const accountSubFields = useMemo(
@@ -169,7 +197,6 @@ function Voucher365({
         options: allGLs?.length > 0 ? allGLs : [],
         handler: handleCOA_detail,
         displayFieldNameKey: 'accName',
-        idField: 'chartofAccountId',
         displayOrder: 4
       },
       {
@@ -185,12 +212,12 @@ function Voucher365({
       {
         label: 'S / C / B',
         name: 'reconGlId',
-        asyncOptionsUrl: reconGLdropDownURL,
-        disabled: !reconGLdropDownURL,
+        asyncOptionsUrl: reconGLdropDownURL?.url,
+        disabled: !reconGLdropDownURL?.url,
         type: 'searchableDropdown',
         displayFieldNameKey: 'reconAccountName',
         handler: searchableDropdownHandler,
-        required: reconGLdropDownURL,
+        required: reconGLdropDownURL?.url,
         displayOrder: 1
       },
       {
@@ -199,7 +226,7 @@ function Voucher365({
         type: 'text',
         placeholder: 'Auto-filled',
         disabled: true,
-        required: true,
+        required: reconGLdropDownURL?.url,
         displayOrder: 2,
         displayFieldNameKey: 'code'
       }
@@ -406,10 +433,10 @@ function Voucher365({
                         displayFieldNameKey:
                           `${accessor(index)}.${subField?.displayFieldNameKey}` ||
                           '',
-                        name: `${accessor(index)}.${subField?.name}`,
-                        ...(subField?.type === 'autocomplete' && {
-                          idField: `${accessor(index)}.${subField?.idField}`
-                        })
+                        name: `${accessor(index)}.${subField?.name}`
+                        // ...(subField?.type === 'autocomplete' && {
+                        //   idField: `${accessor(index)}.${subField?.idField}`
+                        // })
                       }))}
                       autoCompleteSearchModalHandler={handleCOAfromSearchModal}
                     />
@@ -505,10 +532,10 @@ function Voucher365({
                         displayFieldNameKey:
                           `${accessor(index)}.offset_${subField?.displayFieldNameKey}` ||
                           '',
-                        name: `${accessor(index)}.offset_${subField?.name}`,
-                        ...(subField?.type === 'autocomplete' && {
-                          idField: `${accessor(index)}.offset_${subField?.idField}`
-                        })
+                        name: `${accessor(index)}.offset_${subField?.name}`
+                        // ...(subField?.type === 'autocomplete' && {
+                        //   idField: `${accessor(index)}.offset_${subField?.idField}`
+                        // })
                       }))}
                       autoCompleteSearchModalHandler={handleCOAfromSearchModal}
                     />
