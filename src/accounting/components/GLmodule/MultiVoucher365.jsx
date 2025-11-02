@@ -8,7 +8,10 @@ import { Button } from 'react-bootstrap';
 import { MdAddCircle, MdDelete } from 'react-icons/md';
 import CommonTooltip from '../common/CommonTooltip';
 import Voucher365 from './Voucher365';
-import { newVoucher } from './Helpers365/initialConfiguration';
+import {
+  multiFormInitialValue,
+  newVoucher
+} from './Helpers365/initialConfiguration';
 
 import './Helpers365/__common_styles_365.css';
 
@@ -27,11 +30,7 @@ const MultiVoucher365 = () => {
     resetField,
     trigger
   } = useForm({
-    defaultValues: {
-      batchCode: '',
-      batchDate: '',
-      moduleWiseTransactions: [...newVoucher]
-    }
+    defaultValues: multiFormInitialValue
   });
 
   const {

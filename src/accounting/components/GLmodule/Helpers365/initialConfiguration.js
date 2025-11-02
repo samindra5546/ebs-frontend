@@ -1,5 +1,17 @@
 // single transaction set either Dr or Cr or both
 export const singleTransaction = {
+  profitCenterId: null,
+  financialCenterId: null,
+  businessCenterId: null,
+  departmentSetupId: null,
+  referenceCode: '',
+  purchaseOrderNumber: '',
+  paymentMode: '',
+  genParticular: '',
+  voucherCode: '', //auto-generated
+  transDate: '',
+  voucherCategoryId: null,
+
   chartofAccountId: null, // coa
   customerId: null,
   supplierId: null,
@@ -12,20 +24,16 @@ export const singleTransaction = {
 
 export const newVoucher = [
   {
-    // voucherCode: '', //auto-generated
-    // transDate: '',
-    // voucherCategoryId: null,
-    moduleWiseTransactionDetails: [{ ...singleTransaction }],
-    // profitCenterId: null,
-    // financialCenterId: null,
-    // businessCenterId: null,
-    // departmentSetupId: null,
-    // referenceCode: '',
-    // purchaseOrderNumber: '',
-    // paymentMode: '',
-    // genParticular: ''
+    moduleWiseTransactionDetails: [{ ...singleTransaction }]
   }
 ];
+
+//multiple voucher forms
+export const multiFormInitialValue = {
+  batchCode: '',
+  batchDate: '',
+  moduleWiseTransactions: [...newVoucher]
+};
 
 export const presentValues = {
   businessCenterId: null,
