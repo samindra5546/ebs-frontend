@@ -45,7 +45,7 @@ const AirportTable = ({ data, dataLoading, updateHandler, id }) => {
         )
     },
     {
-      field: 'actions',
+      field: 'action',
       headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">

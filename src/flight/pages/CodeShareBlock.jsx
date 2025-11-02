@@ -153,7 +153,6 @@ function CodeShareBlock() {
       name: 'isActive',
       controller: SwitchInputController,
       inputProps: {
-        // label: 'Status',
         activeText: 'Active',
         inactiveText: 'Inactive'
       }

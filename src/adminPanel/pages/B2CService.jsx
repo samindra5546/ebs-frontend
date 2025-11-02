@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
@@ -407,7 +407,7 @@ const B2CService = () => {
                             htmlFor="description">
                             Description
                           </label>
-                          <div className="col-xl-9">
+                          <div className="col-xl-9 ps-1">
                             <RichTextEditorController
                               control={control}
                               name="description"
