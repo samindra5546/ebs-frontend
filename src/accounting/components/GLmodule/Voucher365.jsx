@@ -334,13 +334,9 @@ function Voucher365({
     });
   };
 
-  const ErrorRow = () => {
-    return (
-      <tr>
-        <th className="text-center">SL</th>
-      </tr>
-    );
-  };
+  const totalMisMatchError =
+    errors?.moduleWiseTransactions?.[currentIndex]?.moduleWiseTransactionDetails
+      ?.message;
 
   return (
     <div className="custom-table-wrapper">
@@ -509,6 +505,12 @@ function Voucher365({
                         //   `${accessor(index)}.crAmount`
                         // )}
                       />
+
+                      {rowError && (
+                        <small className="text-danger form-text">
+                          {rowError}
+                        </small>
+                      )}
                     </div>
                   </td>
 
@@ -533,6 +535,12 @@ function Voucher365({
                         // )}
                         // onKeyPress={allowOnlyNumber}
                       />
+
+                      {rowError && (
+                        <small className="text-danger form-text">
+                          {rowError}
+                        </small>
+                      )}
                     </div>
                   </td>
 
@@ -682,8 +690,6 @@ function Voucher365({
                     </div>
                   </td>
                 </tr>
-
-                
               </Fragment>
             );
           })}
@@ -704,25 +710,27 @@ function Voucher365({
 
             <td className="p-1">
               <CommonInputFields
-                errors={errors}
+                // errors={errors}
                 type={'number'}
                 name={`${rowIndexKey}.totalDrAmount`}
                 control={control}
                 disabled={true}
                 value={totalDrCrAmount()?.totalDrAmount}
                 noBottomMargin
+                // nestedData={true}
               />
             </td>
 
             <td className="p-1">
               <CommonInputFields
-                errors={errors}
+                // errors={errors}
                 type={'number'}
                 name={`${rowIndexKey}.totalCrAmount`}
                 control={control}
                 disabled={true}
                 value={totalDrCrAmount()?.totalCrAmount}
                 noBottomMargin
+                // nestedData={true}
               />
             </td>
 
@@ -763,6 +771,18 @@ function Voucher365({
               </div>
             </td>
           </tr>
+
+          {totalMisMatchError && (
+            <tr>
+              <td colSpan={3}></td>
+              <td colSpan={6} className="text-center">
+                <small className="text-danger form-text">
+                  {totalMisMatchError}
+                </small>
+              </td>
+              <td colSpan={4}></td>
+            </tr>
+          )}
 
           {/*------------- remaining amount -------------*/}
           <tr>

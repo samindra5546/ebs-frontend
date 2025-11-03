@@ -1,23 +1,35 @@
 import * as yup from 'yup';
 
 export const multiVoucherValidation = yup.object({
-  batchDate: yup
-    .date()
-    .transform((value) => (isNaN(value) ? undefined : value))
-    .required('Batch date is required'),
+  // batchDate: yup
+  //   .date()
+  //   .transform((value) => (isNaN(value) ? undefined : value))
+  //   .required('Batch date is required'),
 
   moduleWiseTransactions: yup
     .array()
     .of(
       yup.object({
-        genParticular: yup.string().trim().required('Narration is required'),
+        // genParticular: yup.string().trim().required('Narration is required'),
 
-        transDate: yup
-          .date()
-          .transform((value) => (isNaN(value) ? undefined : value))
-          .required('Document Date is required'),
+        // transDate: yup
+        //   .date()
+        //   .transform((value) => (isNaN(value) ? undefined : value))
+        //   .required('Document Date is required'),
 
-        voucherCategoryId: yup.mixed().required('Document Type is required'),
+        // voucherCategoryId: yup.mixed().required('Document Type is required'),
+
+        // totalDrAmount: yup
+        //   .number()
+        //   .typeError('Invalid total amount')
+        //   .required('Total amount required')
+        //   .min(0, 'Cannot be negative'),
+
+        // totalCrAmount: yup
+        //   .string()
+        //   .typeError('Invalid total amount')
+        //   .required('Total amount required')
+        //   .min(0, 'Cannot be negative'),
 
         moduleWiseTransactionDetails: yup
           .array()
@@ -65,15 +77,11 @@ export const multiVoucherValidation = yup.object({
                 offset_reconAccountName: yup.string().nullable()
               })
               // Custom rule: at least one of Dr/Cr > 0
-              .test(
-                'dr-or-cr',
-                'Either Dr or Cr amount must be greater than zero',
-                (row) => {
-                  const dr = parseFloat(row?.drAmount) || 0;
-                  const cr = parseFloat(row?.crAmount) || 0;
-                  return dr > 0 || cr > 0;
-                }
-              )
+              .test('dr-or-cr', 'Dr or Cr amount is required', (row) => {
+                const dr = parseFloat(row?.drAmount) || 0;
+                const cr = parseFloat(row?.crAmount) || 0;
+                return dr > 0 || cr > 0;
+              })
               // Custom rule: if recon types exist, corresponding names required
               .test(
                 'recon-fields',
@@ -115,6 +123,15 @@ export const multiVoucherValidation = yup.object({
             }
           )
       })
+      // .test(
+      //   'balanced-voucher',
+      //   'Total Debit and Credit amounts must be equal',
+      //   (voucher) => {
+      //     const dr = parseFloat(voucher?.totalDrAmount) || 0;
+      //     const cr = parseFloat(voucher?.totalCrAmount) || 0;
+      //     return parseFloat(dr.toFixed(2)) === parseFloat(cr.toFixed(2));
+      //   }
+      // )
     )
     .required('At least one voucher is required')
 });

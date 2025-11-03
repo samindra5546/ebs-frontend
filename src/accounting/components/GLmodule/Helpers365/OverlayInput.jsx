@@ -81,7 +81,8 @@ const OverlayInput = ({
           position: 'relative',
           display: 'flex',
           alignItems: 'center',
-          marginBottom: '0.875rem'
+          marginBottom: '0.875rem',
+          margin: 0
         }}>
         <textarea
           ref={overlayInputFieldRef}
@@ -142,6 +143,8 @@ const OverlayInput = ({
           />
         )}
       </div>
+
+      <small className="text-danger form-text">hi</small>
 
       {/* ---------- form container ---------- */}
       {isActive && (
