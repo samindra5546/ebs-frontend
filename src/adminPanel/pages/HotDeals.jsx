@@ -208,7 +208,6 @@ const HotDeals = () => {
     setFocus,
     reset,
     clearErrors,
-    watch,
     control
   } = useForm({
     mode: 'onChange',
@@ -247,7 +246,6 @@ const HotDeals = () => {
     setValue('serviceCode', data.serviceCode);
     setValue('isTrending', data.isTrending);
     setValue('isActive', data.isActive);
-    setValue('isBusinessClassAllowed', data.isBusinessClassAllowed);
     setFocus('name');
     window.scrollTo({
       behavior: 'smooth',
@@ -328,16 +326,6 @@ const HotDeals = () => {
         activeText: 'Active',
         inactiveText: 'Inactive'
       }
-    },
-    {
-      name: 'isBusinessClassAllowed',
-      label: 'Business Class',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No'
-      },
-      hidden: watch('serviceCode') !== 1
     }
   ];
 
