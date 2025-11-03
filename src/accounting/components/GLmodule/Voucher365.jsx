@@ -169,7 +169,7 @@ function Voucher365({
 
   const handleCOA_detail = (selectedItem, field) => {
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
-    setDropdownURL(selectedItem?.reconGLType, selectedItem?.id);
+    setDropdownURL(selectedItem?.reconGLType, selectedItem?.id || null);
 
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
     setValue(`${formIndex}chartofAccountId`, selectedItem?.id || null);
@@ -179,7 +179,7 @@ function Voucher365({
   const handleCOAfromSearchModal = (selectedItem, field) => {
     setValue(field?.name, selectedItem?.accountNo || '');
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
-    setDropdownURL(selectedItem?.reconGLType, selectedItem?.id);
+    setDropdownURL(selectedItem?.reconGLType, selectedItem?.id || null);
 
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
     setValue(`${formIndex}chartofAccountId`, selectedItem?.id || null);
@@ -441,6 +441,7 @@ function Voucher365({
                         rowHeight={4}
                         control={control}
                         errors={errors}
+                        errorCheckingKeys={['chartofAccountId']}
                         getValues={getValues}
                         resetField={setValue}
                         label={`Voucher ${currentIndex + 1} > Acc info > Details > Row: ${index + 1}`}
@@ -507,7 +508,7 @@ function Voucher365({
                       />
 
                       {rowError && (
-                        <small className="text-danger form-text">
+                        <small className="text-danger form-text tex-wrap">
                           {rowError}
                         </small>
                       )}
@@ -537,7 +538,7 @@ function Voucher365({
                       />
 
                       {rowError && (
-                        <small className="text-danger form-text">
+                        <small className="text-danger form-text tex-wrap">
                           {rowError}
                         </small>
                       )}
@@ -554,6 +555,7 @@ function Voucher365({
                         rowHeight={4}
                         control={control}
                         errors={errors}
+                        errorCheckingKeys={['offset_chartofAccountId']}
                         getValues={getValues}
                         resetField={setValue}
                         label={`Voucher ${currentIndex + 1} > Offset Acc info > Details > Row: ${index + 1}`}

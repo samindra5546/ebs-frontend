@@ -14,6 +14,7 @@ const OverlayInput = ({
   activeOverlay,
   setActiveOverlay,
   rowHeight = 1,
+  errorCheckingKeys = [],
   ...props
 }) => {
   const [overlayFieldValue, setOverlayFieldValue] = useState('');
@@ -72,6 +73,14 @@ const OverlayInput = ({
   useEffect(() => {
     setOverlayFieldValue(displayValue());
   }, [isActive]);
+
+  const currentRowErrors =
+    errors?.moduleWiseTransactions?.[voucherIndex]
+      ?.moduleWiseTransactionDetails?.[rowIndex] || {};
+
+  const errorMessages = errorCheckingKeys
+    ?.map((key) => currentRowErrors?.[key]?.message)
+    ?.filter(Boolean);
 
   return (
     <>
@@ -144,7 +153,11 @@ const OverlayInput = ({
         )}
       </div>
 
-      <small className="text-danger form-text">hi</small>
+      {errorMessages.length > 0 && (
+        <small className="text-danger form-text text-wrap">
+          {errorMessages.join(' | ')}
+        </small>
+      )}
 
       {/* ---------- form container ---------- */}
       {isActive && (
