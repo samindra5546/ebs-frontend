@@ -572,3 +572,18 @@ Generated using nucleoapp.com
   padding: 15px 5px 0 5px;
   border: 1px solid gray;
 }
+
+.budget.table-bordered > thead > tr > th,
+.budget.table-bordered > tbody > tr > td {
+  border: 1px solid #000 !important;
+}
+
+.budget.table-bordered > thead > tr > th{
+  background-color: #5AA6AB;
+  color: white;
+  text-align: center;
+}
+
+.budget.table-bordered {
+  border-collapse: collapse !important;
+}

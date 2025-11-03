@@ -40,6 +40,7 @@ import {
   general_entry_path,
   general_list_path
 } from '../accounting/utilities/pathName';
+import { element } from 'prop-types';
 
 /**
 
@@ -317,6 +318,16 @@ const CenterConfigurationSetup = lazy(
   () =>
     import('./pages/centralconfiguration/centerSetup/centerConfigurationSetup')
 );
+
+const BudgetCostHeadForm = lazy(
+  ()=> 
+    import('./components/budgetManagement/BudgetCostHeadCreateOrUpdate')
+);
+
+const BudgetCostHeadList = lazy(
+  ()=> 
+    import('./components/budgetManagement/BudgetCostHeadList')
+);
 //#endregion
 
 const AccountingRoutes = [
@@ -325,6 +336,14 @@ const AccountingRoutes = [
    * **/
 
   //#region
+  {
+    path: "budget-cost-head",
+    element: <BudgetCostHeadForm />
+  },
+  {
+    path: "budget-cost-head-list",
+    element: <BudgetCostHeadList />
+  },
   {
     path: 'fiscal-year',
     element: <FiscalYearSetup />
