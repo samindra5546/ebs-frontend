@@ -108,22 +108,23 @@ export const multiVoucherValidation = yup.object({
                 )
 
                 // Custom rule: if recon types exist, corresponding names required
+                .test('recon-field', 'S / C / B account is required', (row) => {
+                  const reconType = parseInt(row?.reconGLType) || null;
+                  if (reconType > 0 && !row?.reconAccountName?.trim())
+                    return false;
+                  return true;
+                })
                 .test(
-                  'recon-fields',
-                  'S / C / B accounts are required',
+                  'offset-recon-field',
+                  'S / C / B account is required',
                   (row) => {
-                    const reconType = parseInt(row?.reconGLType) || null;
                     const offsetReconType =
                       parseInt(row?.offset_reconGLType) || null;
-
-                    if (reconType > 0 && !row?.reconAccountName?.trim())
-                      return false;
                     if (
                       offsetReconType > 0 &&
                       !row?.offset_reconAccountName?.trim()
                     )
                       return false;
-
                     return true;
                   }
                 )

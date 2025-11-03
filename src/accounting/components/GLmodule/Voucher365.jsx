@@ -117,16 +117,23 @@ function Voucher365({
     return '';
   };
 
-  const searchableDropdownHandler = (selectedItem = {}, formField = {}) => {
-    const { id = null, name = '', code = null } = selectedItem;
-    const { displayFieldNameKey = null, name: fieldName, label } = formField;
+  const searchableDropdownHandler = (
+    selectedItem = { id: null, name: '', code: null },
+    formField = {}
+  ) => {
+    const { id = null, name = '', code = null } = selectedItem ?? {};
+    const {
+      displayFieldNameKey = null,
+      name: fieldName,
+      label
+    } = formField ?? {};
 
-    !!displayFieldNameKey && setValue(displayFieldNameKey, name);
-    setValue(fieldName, parseInt(id));
+    if (displayFieldNameKey) setValue(displayFieldNameKey, name);
+    setValue(fieldName, parseInt(id) || null);
 
     if (label === 'S / C / B') {
-      const formIndex = fieldName?.split('reconGlId')[0];
-      const { type = null } = reconGLdropDownURL;
+      const formIndex = fieldName?.split('reconGlId')[0] ?? '';
+      const { type = null } = reconGLdropDownURL ?? {};
 
       const fieldMap = {
         [reconGlTypes.Vendor]: 'supplierId',
@@ -512,9 +519,11 @@ function Voucher365({
                         // )}
                       />
 
-                      {rowErrorMessage && rowErrorType !== 'offset-cr-link' && (
-                        <ErrorUI data={rowErrorMessage} />
-                      )}
+                      {rowErrorMessage &&
+                        rowErrorType !== 'offset-cr-link' &&
+                        rowErrorType !== 'offset-recon-field' && (
+                          <ErrorUI data={rowErrorMessage} />
+                        )}
                     </div>
                   </td>
 
@@ -540,9 +549,11 @@ function Voucher365({
                         // onKeyPress={allowOnlyNumber}
                       />
 
-                      {rowErrorMessage && rowErrorType !== 'chart-dr-link' && (
-                        <ErrorUI data={rowErrorMessage} />
-                      )}
+                      {rowErrorMessage &&
+                        rowErrorType !== 'chart-dr-link' &&
+                        rowErrorType !== 'recon-field' && (
+                          <ErrorUI data={rowErrorMessage} />
+                        )}
                     </div>
                   </td>
 

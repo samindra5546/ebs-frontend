@@ -36,7 +36,7 @@ const MultiVoucher365 = () => {
     defaultValues: multiFormInitialValue
   });
 
-  console.log(errors);
+  // console.log(errors);
 
   const {
     fields: voucherForms,
