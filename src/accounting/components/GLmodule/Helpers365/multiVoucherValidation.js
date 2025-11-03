@@ -39,12 +39,12 @@ export const multiVoucherValidation = yup.object({
                 .object({
                   drAmount: yup
                     .number()
-                    .typeError('Invalid number')
+                    // .typeError('Invalid number')
                     .min(0, 'Cannot be negative')
                     .default(0),
                   crAmount: yup
                     .number()
-                    .typeError('Invalid number')
+                    // .typeError('Invalid number')
                     .min(0, 'Cannot be negative')
                     .default(0),
 
@@ -83,6 +83,30 @@ export const multiVoucherValidation = yup.object({
                   const cr = parseFloat(row?.crAmount) || 0;
                   return dr > 0 || cr > 0;
                 })
+
+                // the reverse checks
+                .test(
+                  'chart-dr-link',
+                  'Dr Amount required for selected COA',
+                  (row) => {
+                    if (row?.chartofAccountId && !parseFloat(row?.drAmount))
+                      return false;
+                    return true;
+                  }
+                )
+                .test(
+                  'offset-cr-link',
+                  'Cr Amount required for selected COA',
+                  (row) => {
+                    if (
+                      row?.offset_chartofAccountId &&
+                      !parseFloat(row?.crAmount)
+                    )
+                      return false;
+                    return true;
+                  }
+                )
+
                 // Custom rule: if recon types exist, corresponding names required
                 .test(
                   'recon-fields',

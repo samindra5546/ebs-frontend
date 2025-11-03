@@ -13,6 +13,7 @@ const OverlayInput = ({
   subFields = [],
   activeOverlay,
   setActiveOverlay,
+  clearReset = false,
   rowHeight = 1,
   errorCheckingKeys = [],
   ...props
@@ -139,6 +140,13 @@ const OverlayInput = ({
                   field?.type === 'searchableDropdown' ||
                   field?.type === 'autocomplete'
                 ) {
+                  if (clearReset) {
+                    const formIndex = `${field?.name?.split('accNumber')[0]}`;
+                    resetField(`${formIndex}chartofAccountId`, null);
+                    resetField(`${formIndex}reconGLType`, null);
+                    resetField(`${formIndex}reconAccountName`, '');
+                  }
+
                   resetField(field?.displayFieldNameKey, '');
                 }
               });

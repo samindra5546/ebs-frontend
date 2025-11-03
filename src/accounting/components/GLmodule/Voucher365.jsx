@@ -326,17 +326,16 @@ function Voucher365({
   };
 
   const handleNewRow = () => {
-    // const previousRow = getValues(`${accessor(transactionRow.length - 1)}`);
-    // console.log(previousRow);
-    append({
-      ...singleTransaction
-      // serialNo: transactionRow?.length + 1
-    });
+    append({ ...singleTransaction });
   };
 
   const totalMisMatchError =
     errors?.moduleWiseTransactions?.[currentIndex]?.moduleWiseTransactionDetails
       ?.message;
+
+  const ErrorUI = ({ data = '' }) => {
+    return <small className="text-danger form-text tex-wrap">{data}</small>;
+  };
 
   return (
     <div className="custom-table-wrapper">
@@ -378,9 +377,14 @@ function Voucher365({
             const isFirstRow = index === 0;
             const rowSpan = transactionRow.length;
 
-            const rowError =
+            const currentError =
               errors?.moduleWiseTransactions?.[currentIndex]
-                ?.moduleWiseTransactionDetails?.[index]?.message;
+                ?.moduleWiseTransactionDetails?.[index] ?? {};
+
+            const {
+              message: rowErrorMessage = null,
+              type: rowErrorType = null
+            } = currentError;
 
             return (
               <Fragment key={item?.id}>
@@ -444,6 +448,7 @@ function Voucher365({
                         errorCheckingKeys={['chartofAccountId']}
                         getValues={getValues}
                         resetField={setValue}
+                        clearReset={true}
                         label={`Voucher ${currentIndex + 1} > Acc info > Details > Row: ${index + 1}`}
                         rowIndex={index}
                         colIndex={1}
@@ -507,10 +512,8 @@ function Voucher365({
                         // )}
                       />
 
-                      {rowError && (
-                        <small className="text-danger form-text tex-wrap">
-                          {rowError}
-                        </small>
+                      {rowErrorMessage && rowErrorType !== 'offset-cr-link' && (
+                        <ErrorUI data={rowErrorMessage} />
                       )}
                     </div>
                   </td>
@@ -537,10 +540,8 @@ function Voucher365({
                         // onKeyPress={allowOnlyNumber}
                       />
 
-                      {rowError && (
-                        <small className="text-danger form-text tex-wrap">
-                          {rowError}
-                        </small>
+                      {rowErrorMessage && rowErrorType !== 'chart-dr-link' && (
+                        <ErrorUI data={rowErrorMessage} />
                       )}
                     </div>
                   </td>
@@ -556,6 +557,7 @@ function Voucher365({
                         control={control}
                         errors={errors}
                         errorCheckingKeys={['offset_chartofAccountId']}
+                        clearReset={true}
                         getValues={getValues}
                         resetField={setValue}
                         label={`Voucher ${currentIndex + 1} > Offset Acc info > Details > Row: ${index + 1}`}
@@ -695,14 +697,6 @@ function Voucher365({
               </Fragment>
             );
           })}
-
-          {/* const rowError =
-              errors?.moduleWiseTransactions?.[currentIndex]
-                ?.moduleWiseTransactionDetails?.[index]?.message ||
-              errors?.moduleWiseTransactions?.[currentIndex]
-                ?.moduleWiseTransactionDetails?.message;
-
-            console.log(rowError); */}
 
           {/*------------- total amount -------------*/}
           <tr>
