@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { Button, Card } from 'react-bootstrap';
-import { useFormContext } from 'react-hook-form';
 import { AiOutlineCheck } from 'react-icons/ai';
 import CommonInputFields from '../../common/CommonInputFields';
 import './__common_styles_365.css';
@@ -10,7 +9,6 @@ import { BiSearch } from 'react-icons/bi';
 
 const OverlayContainer = ({
   targetRef,
-  index,
   onClose,
   fields = [],
   // position = 'right',
@@ -108,6 +106,7 @@ const OverlayContainer = ({
                       labelKey: f?.dataLabel,
                       valueKey: f?.dataValue,
                       options: f?.options,
+                      asyncOptionsUrl: f?.asyncOptionsUrl,
                       isClearable: true,
                       onChangeHandler: (data) => f?.handler(data, f)
                     })}

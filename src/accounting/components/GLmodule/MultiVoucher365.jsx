@@ -30,7 +30,7 @@ const MultiVoucher365 = () => {
     defaultValues: {
       batchCode: '',
       batchDate: '',
-      typeId: null,
+      currencyInformationId: 1,
       vouchers: [...defaultMultiVoucher]
     }
   });
@@ -256,15 +256,6 @@ const batchFields = [
     // placeholder: 'Enter Batch Code',
     // disabled: false,
     required: true
-  },
-  {
-    type: 'searchableDropdown',
-    name: 'typeId',
-    label: 'Types',
-    // placeholder: 'Enter Batch Code',
-    options: [{ name: 'Type 1', id: 500 }],
-    disabled: true,
-    required: false
   }
 ];
 

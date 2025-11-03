@@ -84,7 +84,6 @@ function CommonInputFields({
         control={control}
         placeholder={placeholder}
         {...rest}
-        // onChangeCustom={(e) => console.log(e.target.value)}
       />
     ),
     status: (
@@ -234,44 +233,39 @@ export const CustomTextarea = ({
   disabled,
   onChangeCustom,
   rows = 1,
-  errors, // pass errors from parent
+  errors,
   ...props
 }) => {
   return (
-    <div>
-      <Controller
-        name={name}
-        control={control}
-        rules={{ ...rules }}
-        render={({ field: { value, ...rest } }) => (
-          <textarea
-            value={value ?? ''}
-            rows={rows}
-            {...props}
-            {...rest}
-            disabled={disabled}
-            autoComplete="off"
-            onChange={(e) => {
-              onChangeCustom && onChangeCustom(e);
-              rest.onChange(e);
-              // Remove manual error clearing
-            }}
-            style={{
-              resize: 'vertical',
-              width: '100%',
-              padding: '0.375rem 0.75rem',
-              borderRadius: '0.625rem',
-              border: '1px solid var(--primary)',
-              fontSize: '1rem',
-              ...props?.style
-            }}
-          />
-        )}
-      />
-      {errors?.[name] && (
-        <p className="text-danger mt-1">{errors[name]?.message}</p>
+    <Controller
+      name={name}
+      control={control}
+      rules={{ ...rules }}
+      render={({ field: { value, ...rest } }) => (
+        <textarea
+          value={value ?? ''}
+          rows={rows}
+          {...props}
+          {...rest}
+          disabled={disabled}
+          autoComplete="off"
+          onChange={(e) => {
+            onChangeCustom && onChangeCustom(e);
+            rest.onChange(e);
+            // Remove manual error clearing
+          }}
+          style={{
+            resize: 'both',
+            width: '100%',
+            padding: '0.375rem 0.75rem',
+            borderRadius: '0.625rem',
+            border: '1px solid var(--primary)',
+            fontSize: '1rem',
+            ...props?.style
+          }}
+        />
       )}
-    </div>
+    />
   );
 };
 
@@ -1158,8 +1152,7 @@ export const CustomFieldLayout = ({
               style={{
                 whiteSpace: 'normal', // allow wrapping
                 wordBreak: 'break-word' // break long words if needed
-              }}
-            >
+              }}>
               <Label label={label} required={required} />
             </Col>
           )}
@@ -1168,19 +1161,18 @@ export const CustomFieldLayout = ({
             {helpingText && (
               <Form.Text className="text-muted">{helpingText}</Form.Text>
             )}
-            {nestedData ? (
-              errors && Object.keys(errors).length > 0 && (
-                <Form.Text className="text-danger">
-                  {get(errors, name, '')?.message}
-                </Form.Text>
-              )
-            ) : (
-              errors?.[name] && (
-                <Form.Text className="text-danger">
-                  {errors?.[name]?.message}
-                </Form.Text>
-              )
-            )}
+            {nestedData
+              ? errors &&
+                Object.keys(errors).length > 0 && (
+                  <Form.Text className="text-danger">
+                    {get(errors, name, '')?.message}
+                  </Form.Text>
+                )
+              : errors?.[name] && (
+                  <Form.Text className="text-danger">
+                    {errors?.[name]?.message}
+                  </Form.Text>
+                )}
           </Col>
         </Row>
       )}

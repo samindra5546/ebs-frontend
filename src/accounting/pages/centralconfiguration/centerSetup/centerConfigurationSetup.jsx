@@ -303,7 +303,8 @@ import React, {
             options: consumerTypes,
             isRequired: true,
             isClearable: true,
-            isSearchable: true
+            isSearchable: true,
+            type: 'searchableDropdown'
           },
         {
             label: 'Profit Center',
@@ -315,7 +316,8 @@ import React, {
             disabled: true,
             floatingLabel: true,
             isClearable: true,
-            isSearchable: true
+            isSearchable: true,
+            type: 'searchableDropdown'
           },
           {
             label: 'Financial Center',
@@ -327,7 +329,8 @@ import React, {
             disabled: true,
             floatingLabel: true,
             isClearable: true,
-            isSearchable: true
+            isSearchable: true,
+            type: 'searchableDropdown'
           },
           {
             label: 'Business Center',
@@ -339,7 +342,8 @@ import React, {
             disabled: true,
             floatingLabel: true,
             isClearable: true,
-            isSearchable: true
+            isSearchable: true,
+            type: 'searchableDropdown'
           },
           {
             label: 'Department',
@@ -352,6 +356,7 @@ import React, {
             floatingLabel: true,
             isClearable: true,
             isSearchable: true,
+            type: 'searchableDropdown'
           }
         ];
   
