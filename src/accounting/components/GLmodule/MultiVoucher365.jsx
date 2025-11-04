@@ -115,7 +115,7 @@ const MultiVoucher365 = () => {
 
             currencyInformationId: 1,
             requisitionNo: null,
-            periodId: null,
+            // periodId: null,
             bookingCode: null,
             paymentGatewayTrackingId: null,
             isAutoPosted: false,
