@@ -15,6 +15,10 @@ import {
 } from './Helpers365/initialConfiguration';
 import { multiVoucherValidation } from './Helpers365/multiVoucherValidation';
 
+import usePost from '../../hooks/use-post.hook';
+import Swal from 'sweetalert2';
+import errorMessageHandler from '../../hooks/errorMessageHandler';
+import formatDate from '../../utils/formatDate';
 import './Helpers365/__common_styles_365.css';
 
 const MultiVoucher365 = () => {
@@ -36,8 +40,6 @@ const MultiVoucher365 = () => {
     defaultValues: multiFormInitialValue
   });
 
-  // console.log(errors);
-
   const {
     fields: voucherForms,
     append: appendVoucher,
@@ -47,6 +49,45 @@ const MultiVoucher365 = () => {
     name: 'moduleWiseTransactions'
   });
 
+  const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
+    usePost(
+      'api/Transaction/ModuleWiseTransactionMultipleAdd',
+      (msg, res) => {
+        console.log(res);
+        // setValue('submit-txno', res?.documentNumber || '', {
+        //   shouldDirty: true
+        // });
+
+        // Swal.fire({
+        //   title: msg,
+        //   text: `Document No: ${res?.documentNumber ?? '-0-'}`,
+        //   icon: 'success'
+        // }).then(() => {
+        //   if (res?.documentNumber) {
+        //     if (files?.length > 0) {
+        //       // common form-data
+        //       const formData = new FormData();
+
+        //       //-- files
+        //       for (let i = 0; i < files?.length; i++) {
+        //         formData.append('Files', files?.[i]);
+        //       }
+
+        //       //-- transaction no
+        //       formData.append('TransactionNo', String(res?.documentNumber));
+
+        //       attachmentMutation(formData);
+        //     }
+        //     cleanForm();
+        //   }
+        // });
+
+        // setActiveOverlay(null);
+        // reset();
+      },
+      errorMessageHandler
+    );
+
   const submitJournal = async (data) => {
     const confirmation = await checkForConfirmation({
       msg: 'Do you really want to submit all entries?',
@@ -54,7 +95,17 @@ const MultiVoucher365 = () => {
     });
 
     if (confirmation) {
-      console.log(data);
+      const formattedPayload = {
+        ...data,
+        batchDate: formatDate(data?.batchDate),
+        moduleWiseTransactions: data?.moduleWiseTransactions?.map((item) => ({
+          ...item,
+          transDate: formatDate(item?.transDate)
+        }))
+      };
+      console.log(formattedPayload);
+
+      // journalSubmitMutation(data)
     }
   };
 
@@ -207,11 +258,18 @@ const MultiVoucher365 = () => {
             <div
               className="d-flex align-items-center justify-content-end p-3 gap-3"
               style={{ width: '55%' }}>
-              <Button type="button" variant="danger" onClick={handleFormReset}>
+              <Button
+                type="button"
+                variant="danger"
+                onClick={handleFormReset}
+                disabled={journalSubmitLoading}>
                 {'Clear'}
               </Button>
 
-              <Button type="submit" variant="primary" disabled={false}>
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={journalSubmitLoading}>
                 {'Submit'}
               </Button>
             </div>
@@ -226,7 +284,8 @@ const MultiVoucher365 = () => {
                   variant="none"
                   onClick={() => {
                     appendVoucher(...newVoucher);
-                  }}>
+                  }}
+                  disabled={journalSubmitLoading}>
                   <MdAddCircle
                     size={36}
                     style={{

@@ -35,48 +35,99 @@ export const multiFormInitialValue = {
 };
 
 export const presentValues = {
-  businessCenterId: null,
-  departmentSetupId: null,
-  financialCenterId: null,
-  profitCenterId: null,
-  transDate: '',
-  genParticular: '',
-  purchaseOrderNumber: '',
-  voucherCategoryId: null,
-  currencyInformationId: null,
-  requisitionNo: '',
-  periodId: null,
-  voucherCode: '',
-  bookingCode: '',
-  referenceCode: '',
-  paymentGatewayTrackingId: '',
-  paymentMode: '',
-  isAutoPosted: false,
-  moduleWiseTransactionDetails: [
+  batchNumber: 'Test-1',
+  batchId: 1,
+  moduleWiseTransactions: [
     {
-      serialNo: null,
-      chartofAccountId: null,
-      customerId: null,
-      supplierId: null,
-      bankAccountId: null,
-      reconGlId: null,
-      cpc: '',
-      drCrAmount: 0,
-      accountParticular: '',
-      conversionRate: null
+      businessCenterId: null,
+      'departmentSetupId ': null,
+      financialCenterId: null,
+      profitCenterId: null,
+      transDate: '2025-10-30T00:00:00Z',
+      genParticular: 'Test1',
+      purchaseOrderNumber: null,
+      voucherCategoryId: 26,
+      currencyInformationId: 1,
+      requisitionNo: null,
+      periodId: 17,
+      voucherCode: null,
+      bookingCode: null,
+      referenceCode: null,
+      paymentGatewayTrackingId: null,
+      paymentMode: null,
+      isAutoPosted: true,
+      moduleWiseTransactionDetails: [
+        {
+          serialNo: 1,
+          chartofAccountId: 737,
+          customerId: null,
+          supplierId: null,
+          bankAccountId: null,
+          reconGlId: 754,
+          cpc: null,
+          drCrAmount: 10,
+          accountParticular: '',
+          conversionRate: 0
+        },
+        {
+          serialNo: 2,
+          chartofAccountId: 739,
+          customerId: null,
+          supplierId: null,
+          bankAccountId: null,
+          reconGlId: null,
+          cpc: null,
+          drCrAmount: -10,
+          accountParticular: '',
+          conversionRate: 0
+        }
+      ]
+    },
+    {
+      businessCenterId: null,
+      departmentSetupId: null,
+      financialCenterId: null,
+      profitCenterId: null,
+      transDate: '2025-10-30T00:00:00Z',
+      genParticular: 'Test1',
+      purchaseOrderNumber: null,
+      voucherCategoryId: 26,
+      currencyInformationId: 1,
+      requisitionNo: null,
+      periodId: 17,
+      voucherCode: null,
+      bookingCode: null,
+      referenceCode: null,
+      paymentGatewayTrackingId: null,
+      paymentMode: null,
+      isAutoPosted: true,
+      moduleWiseTransactionDetails: [
+        {
+          serialNo: 1,
+          chartofAccountId: 737,
+          customerId: null,
+          supplierId: null,
+          bankAccountId: null,
+          reconGlId: 754,
+          cpc: null,
+          drCrAmount: 10,
+          accountParticular: '',
+          conversionRate: 0
+        },
+        {
+          serialNo: 2,
+          chartofAccountId: 739,
+          customerId: null,
+          supplierId: null,
+          bankAccountId: null,
+          reconGlId: null,
+          cpc: null,
+          drCrAmount: -10,
+          accountParticular: '',
+          conversionRate: 0
+        }
+      ]
     }
-  ],
-  bankCheque: {
-    bankId: null,
-    bankBranchId: null,
-    bankAccountNo: '',
-    transactionNo: '',
-    chequeNo: '',
-    passDate: '',
-    expireDate: '',
-    party: '',
-    chequeType: null,
-    chequeAmount: 0
-  }
+  ]
 };
 
