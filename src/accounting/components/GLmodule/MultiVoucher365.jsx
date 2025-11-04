@@ -83,8 +83,8 @@ const MultiVoucher365 = () => {
         //   }
         // });
 
-        // setActiveOverlay(null);
-        // reset();
+        setActiveOverlay(null);
+        reset();
       },
       errorMessageHandler
     );
