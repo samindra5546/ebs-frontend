@@ -101,7 +101,8 @@ const FlightSetup = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
