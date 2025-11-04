@@ -1144,7 +1144,7 @@ export const CustomFieldLayout = ({
           </Row>
         </>
       ) : (
-        <Row className="align-items-center mb-2">
+        <Row className="align-items-center">
           {label && (
             <Col
               xs={4}
