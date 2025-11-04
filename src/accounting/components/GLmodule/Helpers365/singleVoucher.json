@@ -3,6 +3,28 @@
   "batchDate": "2025-11-04",
   "moduleWiseTransactions": [
     {
+      "businessCenterId": 2,
+      "departmentSetupId": 1,
+      "financialCenterId": null,
+      "profitCenterId": 1,
+      "transDate": "2025-11-01",
+      "genParticular": "hi",
+      "purchaseOrderNumber": "",
+      "voucherCategoryId": 3,
+      "currencyInformationId": 1,
+      "requisitionNo": null,
+      "periodId": null,
+      "voucherCode": "",
+      "bookingCode": null,
+      "paymentGatewayTrackingId": null,
+      "isAutoPosted": false,
+      "referenceCode": "R code",
+      "paymentMode": "",
+
+      "profitCenterName": "Air Ticket ",
+      "departmentName": "Revenue",
+      "businessCenterName": "B2C",
+
       "moduleWiseTransactionDetails": [
         {
           "reconAccountName": "1GS",
@@ -41,21 +63,7 @@
           "accNumber": "51101007",
           "accName": "Advance Income Tax-Airlines"
         }
-      ],
-      "voucherCategoryId": 3,
-      "transDate": "2025-11-01",
-      "genParticular": "hi",
-      "profitCenterId": 1,
-      "financialCenterId": null,
-      "businessCenterId": 2,
-      "departmentSetupId": 1,
-      "referenceCode": "R code",
-      "purchaseOrderNumber": "",
-      "paymentMode": "",
-      "voucherCode": "",
-      "profitCenterName": "Air Ticket ",
-      "departmentName": "Revenue",
-      "businessCenterName": "B2C"
+      ]
     }
   ]
 }

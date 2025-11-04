@@ -10,6 +10,7 @@ import { MdAddCircle, MdDelete } from 'react-icons/md';
 import CommonTooltip from '../common/CommonTooltip';
 import Voucher365 from './Voucher365';
 import {
+  mapTransactionsForApi,
   multiFormInitialValue,
   newVoucher
 } from './Helpers365/initialConfiguration';
@@ -98,14 +99,36 @@ const MultiVoucher365 = () => {
       const formattedPayload = {
         ...data,
         batchDate: formatDate(data?.batchDate),
-        moduleWiseTransactions: data?.moduleWiseTransactions?.map((item) => ({
-          ...item,
-          transDate: formatDate(item?.transDate)
-        }))
-      };
-      console.log(formattedPayload);
+        moduleWiseTransactions: data?.moduleWiseTransactions?.map(
+          (item = {}) => ({
+            profitCenterId: item?.profitCenterId || null,
+            financialCenterId: item?.financialCenterId || null,
+            businessCenterId: item?.businessCenterId || null,
+            departmentSetupId: item?.departmentSetupId || null,
+            referenceCode: item?.referenceCode || '',
+            purchaseOrderNumber: item?.purchaseOrderNumber || '',
+            paymentMode: item?.paymentMode || '',
+            genParticular: item?.genParticular || '',
+            voucherCode: item?.voucherCode || '', //auto-generated
+            voucherCategoryId: item?.voucherCategoryId || null,
+            transDate: formatDate(item?.transDate),
 
-      // journalSubmitMutation(data)
+            currencyInformationId: 1,
+            requisitionNo: null,
+            periodId: null,
+            bookingCode: null,
+            paymentGatewayTrackingId: null,
+            isAutoPosted: false,
+
+            moduleWiseTransactionDetails: mapTransactionsForApi(
+              item?.moduleWiseTransactionDetails
+            )
+          })
+        )
+      };
+      // console.log(formattedPayload);
+
+      journalSubmitMutation(formattedPayload);
     }
   };
 
