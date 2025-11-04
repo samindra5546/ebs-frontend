@@ -169,23 +169,26 @@ const ReIssueInvoiceV2 = ({
   const calculateIncreaseMarkup = (index) => {
     const watchedPassenger = passengersInfo[index] || {};
     const apiData = invoiceData?.passengersInfo[index] || {};
+    const basePrice = watchedPassenger.increasedBasePurchasePrice || 0;
 
-    if (apiData.markupType === 'P') {
-      const markup = Math.ceil(
-        (watchedPassenger.increasedBasePurchasePrice || 0) *
-          (apiData.markupRate / 100)
-      );
-      return markup;
-    } else if (apiData.markupType === 'F') {
-      const markup = Math.ceil(
-        (apiData.originalMarkupAmount *
-          (watchedPassenger.increasedBasePurchasePrice || 0)) /
-          apiData.originalBasePurchasePrice
-      );
-      return markup;
-    } else {
-      return 0;
-    }
+    const percentValue = parseFloat(
+      (basePrice * (apiData.markupRate / 100)).toFixed(2)
+    );
+    const flatValue = parseFloat(
+      (
+        (apiData.originalMarkupAmount * basePrice) /
+        apiData.originalBasePurchasePrice
+      ).toFixed(2)
+    );
+
+    const value =
+      apiData.markupType === 'P'
+        ? percentValue
+        : apiData.markupType === 'F'
+          ? flatValue
+          : 0;
+
+    return Math.ceil(value);
   };
 
   const markupType = (index) => {
