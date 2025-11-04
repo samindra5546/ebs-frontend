@@ -1,24 +1,38 @@
-export const journalDetailSingleRow = {
-  date: '',
-  accNumber: '',
-  accName: '',
-  voucherTypeId: null,
-  scbId: null,
-  branchId: null,
-  departmentId: null,
-  cityId: null,
-  zoneId: null,
-  drAmount: null,
-  crAmount: null,
-  budgetAmount: 0,
-  accParticular: ''
+// single transaction set either Dr or Cr or both
+export const singleTransaction = {
+  chartofAccountId: null, // coa
+  customerId: null,
+  supplierId: null,
+  bankAccountId: null,
+  reconGlId: null, // coa -> reconGlId
+  drCrAmount: 0,
+  accountParticular: '', // remarks/note
+  budgetAmount: 0 // disabled
 };
 
-export const defaultMultiVoucher = [
+export const newVoucher = [
   {
-    transactionDetailsGlobals: [{ ...journalDetailSingleRow }]
+    profitCenterId: null,
+    financialCenterId: null,
+    businessCenterId: null,
+    departmentSetupId: null,
+    referenceCode: '',
+    purchaseOrderNumber: '',
+    paymentMode: '',
+    genParticular: '',
+    voucherCode: '', //auto-generated
+    transDate: '',
+    voucherCategoryId: null,
+    moduleWiseTransactionDetails: [{ ...singleTransaction }]
   }
 ];
+
+//multiple voucher forms
+export const multiFormInitialValue = {
+  batchCode: '',
+  batchDate: new Date(),
+  moduleWiseTransactions: [...newVoucher]
+};
 
 export const presentValues = {
   businessCenterId: null,
