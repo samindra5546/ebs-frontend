@@ -606,8 +606,8 @@ const VoucherTypeParticularMapCreate = () => {
         ? respData.map((item) => {
             if (__TYPE === postingKeyTypes?.Vendor) {
               return {
-                code: `${item?.supplierNumber} ${item?.supplierName}`,
-                name: `${item?.supplierNumber} ${item?.supplierName}`,
+                code: `${item?.supplierCode} ${item?.supplierName}`,
+                name: `${item?.supplierCode} ${item?.supplierName}`,
                 id: item?.id,
                 indicatorDropdown: item?.indicatorDropdown,
                 type: __TYPE
@@ -616,8 +616,8 @@ const VoucherTypeParticularMapCreate = () => {
 
             if (__TYPE === postingKeyTypes?.Customer) {
               return {
-                code: `${item?.customerNumber} ${item?.customerName}`,
-                name: `${item?.customerNumber} ${item?.customerName}`,
+                code: `${item?.customerCode} ${item?.customerName}`,
+                name: `${item?.customerCode} ${item?.customerName}`,
                 id: item?.id,
                 indicatorDropdown: item?.indicatorDropdown,
                 type: __TYPE
