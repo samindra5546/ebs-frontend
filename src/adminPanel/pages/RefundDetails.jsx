@@ -17,6 +17,7 @@ import { prettyDateTime } from '../../utilities/dateFormatter';
 import { formatNum } from '../../utilities/helperUtils';
 import SendRefundDetailsEmail from '../components/AdminPanel/SendRefundDetailsEmail';
 import adminPanelAPI from '../helpers/adminPanelAPI';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 
 const RefundDetails = () => {
   const [refundForMail, setRefundForMail] = useState(null);
@@ -55,10 +56,14 @@ const RefundDetails = () => {
     mutate,
     isLoading: refundDetailsListLoading,
     data: { data: { data: refundDetailsList = {} } = {} } = {}
-  } = useMutation(() =>
-    adminPanelAPI.get(
-      `/api/ManualRefund/GetManualRefundDetails?PageNumber=${page}&PageSize=${size}&${searchQueryFilter}`
-    )
+  } = useMutation(
+    () =>
+      adminPanelAPI.get(
+        `/api/ManualRefund/GetManualRefundDetails?PageNumber=${page}&PageSize=${size}&${searchQueryFilter}`
+      ),
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
   );
 
   useEffect(() => {

@@ -56,7 +56,8 @@ const AncillaryReport = () => {
       `/api/CommonDropdown/DropdownForAncillaryServiceCoverageTypes?Id=${serviceTypeId}`
     ],
     {
-      enabled: !!serviceTypeId
+      enabled: !!serviceTypeId,
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

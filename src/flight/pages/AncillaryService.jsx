@@ -54,9 +54,14 @@ const AncillaryService = () => {
     data: ancillaryConfigurationData = {},
     isLoading: isAncillaryConfigurationDataLoading,
     refetch
-  } = useQuery([
-    `/api/AncillaryConfiguration/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
-  ]);
+  } = useQuery(
+    [
+      `/api/AncillaryConfiguration/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
+    ],
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
+  );
 
   //getting ancillary types
   const { data: { data: allAncillaryTypes = [] } = {} } = useQuery([

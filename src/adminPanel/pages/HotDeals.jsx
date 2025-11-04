@@ -40,7 +40,8 @@ const HotDeals = () => {
   } = useQuery([`/api/HotDeal/GetAll`], {
     onSuccess: ({ data = {} }) => {
       rollbackPageByRecords(data?.totalRecords);
-    }
+    },
+    onError: (error) => handleOnErrorValidationMessage(error)
   });
 
   //getting platform types
@@ -202,22 +203,16 @@ const HotDeals = () => {
     });
 
   // hot deals submit form
-  const {
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    clearErrors,
-    control
-  } = useForm({
-    mode: 'onChange',
-    resolver: yupResolver(
-      hotDealsId ? hotdeals_update_schema : hotdeals_create_schema
-    ),
-    defaultValues: {
-      isBusinessClassAllowed: false
-    }
-  });
+  const { handleSubmit, setValue, setFocus, reset, clearErrors, control } =
+    useForm({
+      mode: 'onChange',
+      resolver: yupResolver(
+        hotDealsId ? hotdeals_update_schema : hotdeals_create_schema
+      ),
+      defaultValues: {
+        isBusinessClassAllowed: false
+      }
+    });
 
   const onSubmit = (data) => {
     const payload = {
