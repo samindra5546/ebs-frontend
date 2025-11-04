@@ -184,13 +184,15 @@ function Voucher365({
   };
 
   const handleCOAfromSearchModal = (selectedItem, field) => {
+    const reconGLType = reconGlTypes[selectedItem?.reconGLFor];
+
     setValue(field?.name, selectedItem?.accountNo || '');
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
-    setDropdownURL(selectedItem?.reconGLType, selectedItem?.id || null);
+    setDropdownURL(reconGLType, selectedItem?.id || null);
 
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
     setValue(`${formIndex}chartofAccountId`, selectedItem?.id || null);
-    setValue(`${formIndex}reconGLType`, selectedItem?.reconGLType || null);
+    setValue(`${formIndex}reconGLType`, reconGLType || null);
   };
 
   const accountSubFields = useMemo(
