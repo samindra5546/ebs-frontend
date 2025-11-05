@@ -136,6 +136,8 @@ const AccTransactionLogs = lazy(
 //#region
 const Operation = lazy(() => import('./pages/ota-integration/Operation'));
 const VoucherType = lazy(() => import('./pages/ota-integration/VoucherType'));
+const VoucherOperationMap = lazy(()=> import('./pages/ota-integration/VoucherOperationMap'));
+const VoucherOperationMapCreate = lazy(()=> import('./pages/ota-integration/VoucherOperationMapCreate'));
 const VoucherParticulars = lazy(
   () => import('./pages/ota-integration/VoucherParticulars')
 );
@@ -821,6 +823,14 @@ const AccountingRoutes = [
   {
     path: 'center-configuration-setup',
     element: <CenterConfigurationSetup />
+  },
+  {
+    path: 'voucher-operation-map',
+    element: <VoucherOperationMap/>
+  },
+  {
+    path: 'voucher-operation-map/create',
+    element: <VoucherOperationMapCreate/>
   }
   //#endregion
 ];
