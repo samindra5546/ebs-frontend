@@ -117,6 +117,26 @@ function Voucher365({
     return '';
   };
 
+  const reconTypeHandler = (fieldName, id, code) => {
+    const formIndex = fieldName?.split('reconGlId')[0] ?? '';
+    const { type = null } = reconGLdropDownURL ?? {};
+
+    const fieldMap = {
+      [reconGlTypes.Vendor]: 'supplierId',
+      [reconGlTypes.Customer]: 'customerId',
+      [reconGlTypes.Bank]: 'bankAccountId'
+    };
+
+    Object.entries(fieldMap).forEach(([key, targetField]) => {
+      setValue(
+        `${formIndex}${targetField}`,
+        key === String(type) ? parseInt(id) : null
+      );
+    });
+
+    setValue(`${formIndex}code`, code || '');
+  };
+
   const searchableDropdownHandler = (
     selectedItem = { id: null, name: '', code: null },
     formField = {}
@@ -131,31 +151,13 @@ function Voucher365({
     if (displayFieldNameKey) setValue(displayFieldNameKey, name);
     setValue(fieldName, parseInt(id) || null);
 
-    if (label === 'S / C / B') {
-      const formIndex = fieldName?.split('reconGlId')[0] ?? '';
-      const { type = null } = reconGLdropDownURL ?? {};
-
-      const fieldMap = {
-        [reconGlTypes.Vendor]: 'supplierId',
-        [reconGlTypes.Customer]: 'customerId',
-        [reconGlTypes.Bank]: 'bankAccountId'
-      };
-
-      Object.entries(fieldMap).forEach(([key, targetField]) => {
-        setValue(
-          `${formIndex}${targetField}`,
-          key === String(type) ? parseInt(id) : null
-        );
-      });
-
-      setValue(`${formIndex}code`, code);
-    }
+    if (label === 'S / C / B') reconTypeHandler(fieldName, id, code);
   };
 
   const setDropdownURL = (reconGLType, reconGlId) => {
     const type = parseInt(reconGLType) || null;
 
-    if (!!type) {
+    if (!!type && parseInt(reconGlId) > 0) {
       if (type === reconGlTypes.Vendor)
         setReconGLdropDownURL({
           url: `${API.SUPPLIER_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`,
@@ -175,22 +177,38 @@ function Voucher365({
   };
 
   const handleCOA_detail = (selectedItem, field) => {
-    setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
-    setDropdownURL(selectedItem?.reconGLType, selectedItem?.id || null);
-
+    const reconGLType = selectedItem?.reconGLType;
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
+
+    setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
+
+    if (parseInt(reconGLType) > 0) {
+      setDropdownURL(reconGLType, selectedItem?.id);
+    } else {
+      setDropdownURL();
+      setValue(`${formIndex}reconGlId`, null);
+      reconTypeHandler(`${formIndex}reconGlId`);
+    }
+
     setValue(`${formIndex}chartofAccountId`, selectedItem?.id || null);
-    setValue(`${formIndex}reconGLType`, selectedItem?.reconGLType || null);
+    setValue(`${formIndex}reconGLType`, reconGLType || null);
   };
 
   const handleCOAfromSearchModal = (selectedItem, field) => {
     const reconGLType = reconGlTypes[selectedItem?.reconGLFor];
+    const formIndex = `${field?.name?.split('accNumber')[0]}`;
 
     setValue(field?.name, selectedItem?.accountNo || '');
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
-    setDropdownURL(reconGLType, selectedItem?.id || null);
 
-    const formIndex = `${field?.name?.split('accNumber')[0]}`;
+    if (parseInt(reconGLType) > 0) {
+      setDropdownURL(reconGLType, selectedItem?.id);
+    } else {
+      setDropdownURL();
+      setValue(`${formIndex}reconGlId`, null);
+      reconTypeHandler(`${formIndex}reconGlId`);
+    }
+
     setValue(`${formIndex}chartofAccountId`, selectedItem?.id || null);
     setValue(`${formIndex}reconGLType`, reconGLType || null);
   };
