@@ -118,7 +118,7 @@ function Voucher365({
   };
 
   const reconTypeHandler = (fieldName, id, code) => {
-    const formIndex = fieldName?.split('reconGlId')[0] ?? '';
+    const formIndex = fieldName?.split('scbId')[0] ?? '';
     const { type = null } = reconGLdropDownURL ?? {};
 
     const fieldMap = {
@@ -149,7 +149,7 @@ function Voucher365({
     } = formField ?? {};
 
     if (displayFieldNameKey) setValue(displayFieldNameKey, name);
-    setValue(fieldName, parseInt(id) || null);
+    // setValue(fieldName, parseInt(id) || null);
 
     if (label === 'S / C / B') reconTypeHandler(fieldName, id, code);
   };
@@ -181,17 +181,17 @@ function Voucher365({
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
 
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
+    setValue(`${formIndex}chartofAccountId`, selectedItem?.id || null);
 
     if (parseInt(reconGLType) > 0) {
       setDropdownURL(reconGLType, selectedItem?.id);
+      setValue(`${formIndex}reconGlId`, selectedItem?.id || null);
+      setValue(`${formIndex}reconGLType`, reconGLType || null);
     } else {
       setDropdownURL();
       setValue(`${formIndex}reconGlId`, null);
       reconTypeHandler(`${formIndex}reconGlId`);
     }
-
-    setValue(`${formIndex}chartofAccountId`, selectedItem?.id || null);
-    setValue(`${formIndex}reconGLType`, reconGLType || null);
   };
 
   const handleCOAfromSearchModal = (selectedItem, field) => {
@@ -200,17 +200,17 @@ function Voucher365({
 
     setValue(field?.name, selectedItem?.accountNo || '');
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
+    setValue(`${formIndex}chartofAccountId`, selectedItem?.id || null);
 
     if (parseInt(reconGLType) > 0) {
       setDropdownURL(reconGLType, selectedItem?.id);
+      setValue(`${formIndex}reconGlId`, selectedItem?.id || null);
+      setValue(`${formIndex}reconGLType`, reconGLType || null);
     } else {
       setDropdownURL();
       setValue(`${formIndex}reconGlId`, null);
       reconTypeHandler(`${formIndex}reconGlId`);
     }
-
-    setValue(`${formIndex}chartofAccountId`, selectedItem?.id || null);
-    setValue(`${formIndex}reconGLType`, reconGLType || null);
   };
 
   const accountSubFields = useMemo(
@@ -238,7 +238,7 @@ function Voucher365({
       },
       {
         label: 'S / C / B',
-        name: 'reconGlId',
+        name: 'scbId',
         asyncOptionsUrl: reconGLdropDownURL?.url,
         disabled: !reconGLdropDownURL?.url,
         type: 'searchableDropdown',
