@@ -5,7 +5,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 
 import { checkForConfirmation } from '../../utils/other-text';
 import CommonInputFields from '../common/CommonInputFields';
-import { Button } from 'react-bootstrap';
+import { Accordion, Button } from 'react-bootstrap';
 import { MdAddCircle, MdDelete } from 'react-icons/md';
 import CommonTooltip from '../common/CommonTooltip';
 import Voucher365 from './Voucher365';
@@ -244,35 +244,54 @@ const MultiVoucher365 = () => {
 
           {voucherForms?.map((voucher, voucherIndex) => {
             return (
-              <div className="tiles-card p-3" key={voucher.id}>
-                <div className="d-flex align-items-center justify-content-between pb-1">
-                  <h4 className="fw-bold m-0">Voucher {voucherIndex + 1}</h4>
-                  <CommonTooltip
-                    text={'Delete'}
-                    placement={'top'}
-                    show={voucherForms?.length > 1}>
-                    <Button
-                      type="button"
-                      className="px-1 py-0"
-                      variant="outline-danger"
-                      disabled={voucherForms?.length < 2}
-                      onClick={() => {
-                        deleteVoucher(voucherIndex);
+              <div className="tiles-card" key={voucher.id}>
+                <Accordion defaultActiveKey={0}>
+                  <Accordion.Item
+                    eventKey={voucherIndex}
+                    style={{
+                      marginBottom: 0,
+                      paddingBottom: 0
+                    }}>
+                    <Accordion.Header
+                      style={{
+                        lineHeight: '0.8'
                       }}>
-                      <MdDelete size={28} />
-                    </Button>
-                  </CommonTooltip>
-                </div>
-                <Voucher365
-                  control={control}
-                  errors={errors}
-                  watch={watch}
-                  getValues={getValues}
-                  setValue={setValue}
-                  currentIndex={voucherIndex}
-                  activeOverlay={activeOverlay}
-                  setActiveOverlay={setActiveOverlay}
-                />
+                      Voucher {voucherIndex + 1}
+                    </Accordion.Header>
+                    <Accordion.Body>
+                      <div className="d-flex align-items-center justify-content-between pb-1">
+                        <h4 className="fw-bold m-0">
+                          Voucher {voucherIndex + 1}
+                        </h4>
+                        <CommonTooltip
+                          text={'Delete'}
+                          placement={'top'}
+                          show={voucherForms?.length > 1}>
+                          <Button
+                            type="button"
+                            className="px-1 py-0"
+                            variant="outline-danger"
+                            disabled={voucherForms?.length < 2}
+                            onClick={() => {
+                              deleteVoucher(voucherIndex);
+                            }}>
+                            <MdDelete size={28} />
+                          </Button>
+                        </CommonTooltip>
+                      </div>
+                      <Voucher365
+                        control={control}
+                        errors={errors}
+                        watch={watch}
+                        getValues={getValues}
+                        setValue={setValue}
+                        currentIndex={voucherIndex}
+                        activeOverlay={activeOverlay}
+                        setActiveOverlay={setActiveOverlay}
+                      />
+                    </Accordion.Body>
+                  </Accordion.Item>
+                </Accordion>
               </div>
             );
           })}
