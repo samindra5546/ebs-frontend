@@ -51,6 +51,17 @@ const MultiVoucher365 = () => {
     name: 'moduleWiseTransactions'
   });
 
+  //on key up error checking
+  // useEffect(() => {
+  //   if (!errors?.moduleWiseTransactions) return;
+
+  //   const erroredIndexes = Object.keys(errors?.moduleWiseTransactions)
+  //     .filter((k) => errors?.moduleWiseTransactions[k])
+  //     .map((k) => k?.toString());
+
+  //   setOpenKeys((prev) => Array.from(new Set([...prev, ...erroredIndexes])));
+  // }, [errors.moduleWiseTransactions]);
+
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
     usePost(
       'api/Transaction/ModuleWiseTransactionMultipleAdd',
@@ -228,11 +239,18 @@ const MultiVoucher365 = () => {
   const closeAll = () => setOpenKeys([]);
   //#endregion
 
+  const onError = (formErrors) => {
+    const erroredIndexes = Object?.keys(
+      formErrors?.moduleWiseTransactions || {}
+    )?.map((i) => i?.toString());
+    setOpenKeys((prev) => Array?.from(new Set([...prev, ...erroredIndexes])));
+  };
+
   return (
     <>
       <AccPageTitle activeMenu={'Voucher365'} motherMenu={'Voucher Entry'} />
       <div className="multi-voucher-container">
-        <form onSubmit={handleSubmit(submitJournal)}>
+        <form onSubmit={handleSubmit(submitJournal, onError)}>
           <div className="tiles-card p-3">
             <div className="row">
               {batchFields?.map((field, index) => (

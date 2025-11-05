@@ -28,7 +28,7 @@ const VoucherAccordionItem = ({
   const key = voucherIndex?.toString();
 
   return (
-    <div className="tiles-card mb-2">
+    <div className="tiles-card p-1">
       <Accordion
         activeKey={openKeys}
         onSelect={(selectedKey) => toggleItem(selectedKey)}>
