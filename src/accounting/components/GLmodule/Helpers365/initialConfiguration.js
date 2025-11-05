@@ -42,7 +42,7 @@ export const multiFormInitialValue = {
 
 export const mapTransactionsForApi = (formData = []) => {
   const safeNum = (val) =>
-    val !== undefined && val !== null ? Number(val) : null;
+    val !== undefined && val !== null && val !== '' ? Number(val) : null;
   const safeStr = (val) =>
     val !== undefined && val !== null ? String(val) : '';
 
@@ -66,15 +66,31 @@ export const mapTransactionsForApi = (formData = []) => {
       offset_accountParticular
     } = item;
 
+    const getAccountFields = (reconId, coaId, supId, custId, bankId) => {
+      const hasRecon = safeNum(reconId) > 0;
+
+      return {
+        reconGlId: hasRecon ? safeNum(reconId) : null,
+        chartofAccountId: hasRecon ? null : safeNum(coaId),
+        supplierId: hasRecon ? safeNum(supId) : null,
+        customerId: hasRecon ? safeNum(custId) : null,
+        bankAccountId: hasRecon ? safeNum(bankId) : null
+      };
+    };
+
     // ---- Case 1: Dr amount exists ----
     if (safeNum(drAmount)) {
+      const accountFields = getAccountFields(
+        reconGlId,
+        chartofAccountId,
+        supplierId,
+        customerId,
+        bankAccountId
+      );
+
       mapped.push({
         serialNo: mapped.length + 1,
-        chartofAccountId: safeNum(chartofAccountId),
-        reconGlId: safeNum(reconGlId),
-        supplierId: safeNum(supplierId),
-        customerId: safeNum(customerId),
-        bankAccountId: safeNum(bankAccountId),
+        ...accountFields,
         cpc: null,
         drCrAmount: safeNum(drAmount), // positive
         accountParticular: safeStr(accountParticular),
@@ -84,13 +100,17 @@ export const mapTransactionsForApi = (formData = []) => {
 
     // ---- Case 2: Cr amount exists ----
     if (safeNum(crAmount)) {
+      const accountFields = getAccountFields(
+        offset_reconGlId,
+        offset_chartofAccountId,
+        offset_supplierId,
+        offset_customerId,
+        offset_bankAccountId
+      );
+
       mapped.push({
         serialNo: mapped.length + 1,
-        chartofAccountId: safeNum(offset_chartofAccountId),
-        reconGlId: safeNum(offset_reconGlId),
-        supplierId: safeNum(offset_supplierId),
-        customerId: safeNum(offset_customerId),
-        bankAccountId: safeNum(offset_bankAccountId),
+        ...accountFields,
         cpc: null,
         drCrAmount: -Math.abs(safeNum(crAmount)), // negative
         accountParticular: safeStr(offset_accountParticular ?? ''),
