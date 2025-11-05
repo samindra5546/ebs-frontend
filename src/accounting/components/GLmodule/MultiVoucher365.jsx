@@ -313,13 +313,18 @@ const MultiVoucher365 = () => {
             </div>
           </div>
 
-          <div className="tiles-card mb-2 d-flex gap-2 align-items-center justify-content-end p-2">
-            <Button size="sm" variant="outline-primary" onClick={openAll}>
-              Expand All
-            </Button>
-            <Button size="sm" variant="outline-danger" onClick={closeAll}>
-              Collapse All
-            </Button>
+          <div className="tiles-card mb-2 p-2 d-flex align-items-center justify-content-between">
+            <h4 className="m-0">
+              Total Number of Vouchers: {voucherForms?.length}
+            </h4>
+            <div className="d-flex gap-2 align-items-center justify-content-end">
+              <Button size="sm" variant="outline-primary" onClick={openAll}>
+                Expand All
+              </Button>
+              <Button size="sm" variant="outline-danger" onClick={closeAll}>
+                Collapse All
+              </Button>
+            </div>
           </div>
 
           {voucherForms?.map((voucher, voucherIndex) => {
