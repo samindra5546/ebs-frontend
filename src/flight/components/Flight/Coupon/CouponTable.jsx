@@ -177,7 +177,6 @@ const CouponTable = ({
         )
     },
     {
-      headerName: 'Exteral Link',
       field: 'externalLink',
       renderCell: ({ value }) =>
         value ? (
