@@ -175,71 +175,66 @@ const MultiVoucher365 = () => {
       <AccPageTitle activeMenu={'Voucher365'} motherMenu={'Voucher Entry'} />
       <div className="multi-voucher-container">
         <form onSubmit={handleSubmit(submitJournal)}>
-          <div
-            className="row tiles-card p-3"
-            // className="grid gap-3 tiles-card p-3"
-            // style={{
-            //   display: 'grid',
-            //   gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))'
-            // }}
-          >
-            {batchFields?.map((field, index) => (
-              <div
-                className="col-sm-6 col-lg-4"
-                key={field?.label}
-                // style={{ border: '1px solid red' }}
-                title={field?.name}>
-                <CommonInputFields
-                  errors={errors}
-                  control={control}
-                  type={field?.type}
-                  name={field?.name}
-                  label={field?.label}
-                  placeholder={field?.placeholder}
-                  disabled={field?.disabled}
-                  {...(field?.type === 'datePicker' && {
-                    //   weekEnds: !yearInfo?.data?.weekendTransAllowed
-                    //     ? yearInfo?.data?.weekends
-                    //     : '',
-                    canEdit: true // allow keyboard input
-                    //   holidays: !yearInfo?.data?.holidayTransAllowed
-                    //     ? yearInfo?.data?.holidays
-                    // : '',
-                    //   min: fnMinValueDate(yearInfo?.data),
-                    // max: new Date()
-                  })}
-                  required={field?.required}
-                  floatingLabel={true}
-                  // noBottomMargin={true}
-                  // noBottomMargin={field?.noBottomMargin}
+          <div className="tiles-card p-3">
+            <div className="row">
+              {batchFields?.map((field, index) => (
+                <div
+                  className="col-sm-6 col-lg-4"
+                  key={field?.label}
+                  // style={{ border: '1px solid red' }}
+                  title={field?.name}>
+                  <CommonInputFields
+                    errors={errors}
+                    control={control}
+                    type={field?.type}
+                    name={field?.name}
+                    label={field?.label}
+                    placeholder={field?.placeholder}
+                    disabled={field?.disabled}
+                    {...(field?.type === 'datePicker' && {
+                      //   weekEnds: !yearInfo?.data?.weekendTransAllowed
+                      //     ? yearInfo?.data?.weekends
+                      //     : '',
+                      canEdit: true // allow keyboard input
+                      //   holidays: !yearInfo?.data?.holidayTransAllowed
+                      //     ? yearInfo?.data?.holidays
+                      // : '',
+                      //   min: fnMinValueDate(yearInfo?.data),
+                      // max: new Date()
+                    })}
+                    required={field?.required}
+                    floatingLabel={true}
+                    // noBottomMargin={true}
+                    // noBottomMargin={field?.noBottomMargin}
 
-                  {...(field?.type === 'searchableDropdown' && {
-                    labelKey: field?.dataLabel,
-                    valueKey: field?.dataValue,
-                    options: field?.options,
-                    isClearable: field.isClearable
-                    //   onChangeHandler: (data) =>
-                    //     handleVoucherCategoryChange(data, field)
-                  })}
+                    {...(field?.type === 'searchableDropdown' && {
+                      labelKey: field?.dataLabel,
+                      valueKey: field?.dataValue,
+                      options: field?.options,
+                      isClearable: field.isClearable
+                      //   onChangeHandler: (data) =>
+                      //     handleVoucherCategoryChange(data, field)
+                    })}
 
-                  // {...(field?.type === 'creatableSearchableDropdown' && {
-                  //   options: refOptions,
-                  //   // onChangeHandler: (data) => {
-                  //   //   console.log(data);
-                  //   // },
-                  //   onCreateOption: (data) => {
-                  //     const newOption = {
-                  //       value: data,
-                  //       label: data
-                  //     };
-                  //     setRefOptions((prev) => [...prev, newOption]);
-                  //     // console.log(data);
-                  //     setValue(field?.name, data);
-                  //   }
-                  // })}
-                />
-              </div>
-            ))}
+                    // {...(field?.type === 'creatableSearchableDropdown' && {
+                    //   options: refOptions,
+                    //   // onChangeHandler: (data) => {
+                    //   //   console.log(data);
+                    //   // },
+                    //   onCreateOption: (data) => {
+                    //     const newOption = {
+                    //       value: data,
+                    //       label: data
+                    //     };
+                    //     setRefOptions((prev) => [...prev, newOption]);
+                    //     // console.log(data);
+                    //     setValue(field?.name, data);
+                    //   }
+                    // })}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
 
           {voucherForms?.map((voucher, voucherIndex) => {
