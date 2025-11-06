@@ -34,6 +34,7 @@ const MultiVoucher365 = () => {
     setValue,
     getValues,
     clearErrors,
+    setError,
     formState: { errors },
     resetField,
     trigger
@@ -249,96 +250,138 @@ const MultiVoucher365 = () => {
     name: 'moduleWiseTransactions'
   });
 
+  // useEffect(() => {
+  //   if (!moduleWiseTransactions) return;
+
+  //   const total = moduleWiseTransactions?.reduce((acc, txnGroup) => {
+  //     const details = txnGroup?.moduleWiseTransactionDetails || [];
+
+  //     // --- per voucher tot ---
+  //     const { drSum, crSum } = details.reduce(
+  //       (totals, item) => {
+  //         const dr = parseFloat(item?.drAmount);
+  //         const cr = parseFloat(item?.crAmount);
+
+  //         totals.drSum += isNaN(dr) ? 0 : Math.abs(dr);
+  //         totals.crSum += isNaN(cr) ? 0 : Math.abs(cr);
+
+  //         return totals;
+  //       },
+  //       { drSum: 0, crSum: 0 }
+  //     );
+
+  //     // --- only include if DR == CR and greater than zero ---
+  //     if (drSum > 0 && drSum === crSum) {
+  //       acc += drSum;
+  //     }
+
+  //     return acc;
+  //   }, 0);
+
+  //   setValue('batchGrandTotal', amountFormatter(total.toFixed(2)));
+  // }, [moduleWiseTransactions, setValue]);
+
   useEffect(() => {
     if (!moduleWiseTransactions) return;
 
-    const total = moduleWiseTransactions?.reduce((acc, txnGroup) => {
+    let isUnbalanced = false;
+    let total = 0;
+    let voucherNumber = null;
+
+    moduleWiseTransactions.forEach((txnGroup, index) => {
       const details = txnGroup?.moduleWiseTransactionDetails || [];
 
-      // --- per voucher tot ---
       const { drSum, crSum } = details.reduce(
-        (totals, item) => {
-          const dr = parseFloat(item?.drAmount);
-          const cr = parseFloat(item?.crAmount);
-
-          totals.drSum += isNaN(dr) ? 0 : Math.abs(dr);
-          totals.crSum += isNaN(cr) ? 0 : Math.abs(cr);
-
-          return totals;
-        },
+        (sum, i) => ({
+          drSum: sum.drSum + Math.abs(parseFloat(i?.drAmount) || 0),
+          crSum: sum.crSum + Math.abs(parseFloat(i?.crAmount) || 0)
+        }),
         { drSum: 0, crSum: 0 }
       );
 
-      // --- only include if DR == CR and greater than zero ---
       if (drSum > 0 && drSum === crSum) {
-        acc += drSum;
+        total += drSum;
+        isUnbalanced = false;
+        voucherNumber = null;
+      } else {
+        isUnbalanced = true;
+        voucherNumber = index + 1;
       }
+    });
 
-      return acc;
-    }, 0);
+    setValue('batchGrandTotal', total?.toFixed(2));
 
-    setValue('batchGrandTotal', amountFormatter(total.toFixed(2)));
-  }, [moduleWiseTransactions, setValue]);
+    if (isUnbalanced) {
+      setError('batchGrandTotal', {
+        type: 'manual',
+        message: `SL #${voucherNumber} : is unbalanced (DR ≠ CR)`
+      });
+    } else {
+      clearErrors('batchGrandTotal');
+    }
+  }, [moduleWiseTransactions, setValue, setError, clearErrors]);
 
   return (
     <>
       <AccPageTitle activeMenu={'Voucher365'} motherMenu={'Voucher'} />
       <div className="multi-voucher-container">
         <form onSubmit={handleSubmit(submitJournal, onError)}>
-          <div className="tiles-card p-2 voucher-gen">
-            <Row className="g-3">
-              {batchFields?.map((field, index) => (
-                <Col
-                  key={field?.label}
-                  xs={12}
-                  sm={12}
-                  md={6}
-                  lg={6}
-                  xl={3}
-                  className={
-                    field?.name === 'batchReference' ? 'col-reference' : ''
-                  }
-                  title={field?.name}>
-                  <CommonInputFields
-                    errors={errors}
-                    control={control}
-                    type={field?.type}
-                    name={field?.name}
-                    label={field?.label}
-                    placeholder={field?.placeholder}
-                    disabled={field?.disabled}
-                    {...(field?.type === 'datePicker' && {
-                      //   weekEnds: !yearInfo?.data?.weekendTransAllowed
-                      //     ? yearInfo?.data?.weekends
-                      //     : '',
-                      readOnly: field?.disabled,
-                      canEdit: true // allow keyboard input
-                      //   holidays: !yearInfo?.data?.holidayTransAllowed
-                      //     ? yearInfo?.data?.holidays
-                      // : '',
-                      //   min: fnMinValueDate(yearInfo?.data),
-                      // max: new Date()
-                    })}
-                    required={field?.required}
-                    floatingLabel={false}
-                    noBottomMargin={true}
-                  />
-                </Col>
-              ))}
-            </Row>
-          </div>
+          <div className="batch-voucher-head pb-1 mb-3">
+            <div className="tiles-card px-2 voucher-gen">
+              <Row className="g-3">
+                {batchFields?.map((field, index) => (
+                  <Col
+                    key={field?.label}
+                    xs={12}
+                    sm={12}
+                    md={6}
+                    lg={6}
+                    xl={3}
+                    className={
+                      field?.name === 'batchReference' ? 'col-reference' : ''
+                    }
+                    title={field?.name}>
+                    <CommonInputFields
+                      errors={errors}
+                      control={control}
+                      type={field?.type}
+                      name={field?.name}
+                      label={field?.label}
+                      placeholder={field?.placeholder}
+                      disabled={field?.disabled}
+                      {...(field?.type === 'datePicker' && {
+                        //   weekEnds: !yearInfo?.data?.weekendTransAllowed
+                        //     ? yearInfo?.data?.weekends
+                        //     : '',
+                        readOnly: field?.disabled,
+                        canEdit: true // allow keyboard input
+                        //   holidays: !yearInfo?.data?.holidayTransAllowed
+                        //     ? yearInfo?.data?.holidays
+                        // : '',
+                        //   min: fnMinValueDate(yearInfo?.data),
+                        // max: new Date()
+                      })}
+                      required={field?.required}
+                      floatingLabel={false}
+                      noBottomMargin={true}
+                    />
+                  </Col>
+                ))}
+              </Row>
+            </div>
 
-          <div className="tiles-card mb-2 p-2 d-flex align-items-center justify-content-between">
-            <h4 className="m-0 px-3">
-              Total Number of Vouchers: {voucherForms?.length}
-            </h4>
-            <div className="d-flex gap-2 align-items-center justify-content-end">
-              <Button size="sm" variant="outline-primary" onClick={openAll}>
-                Expand All
-              </Button>
-              <Button size="sm" variant="outline-danger" onClick={closeAll}>
-                Collapse All
-              </Button>
+            <div className="tiles-card mb-2 p-2 d-flex align-items-center justify-content-between">
+              <h4 className="m-0 px-3">
+                Total Number of Vouchers: {voucherForms?.length}
+              </h4>
+              <div className="d-flex gap-2 align-items-center justify-content-end">
+                <Button size="sm" variant="outline-primary" onClick={openAll}>
+                  Expand All
+                </Button>
+                <Button size="sm" variant="outline-danger" onClick={closeAll}>
+                  Collapse All
+                </Button>
+              </div>
             </div>
           </div>
 
