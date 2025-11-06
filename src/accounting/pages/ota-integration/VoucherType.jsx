@@ -39,7 +39,7 @@ const VoucherType = () => {
 
   const voucherTypeAddSchema = yup
     .object({
-      operationId: yup.string().trim().required('Operation name is required'),
+     //  operationId: yup.string().trim().required('Operation name is required'),
       code: yup.string().trim().required('Code is required'),
       voucherName: yup.string().trim().required('Voucher name is required'),
       voucherCategoryId: yup
@@ -61,7 +61,6 @@ const VoucherType = () => {
   const [size, setSize] = useState(20);
 
   const headings = [
-    { label: 'Operation Name', className: '', key: 'operationName' },
     { label: 'Voucher Name', className: '', key: 'voucherName' },
     { label: 'Voucher Code', className: '', key: 'code' },
     { label: 'Document Type', className: '', key: 'voucherCategoryName' }
@@ -174,16 +173,6 @@ const VoucherType = () => {
 
   const searchFields = [
     {
-      label: 'Operation Name',
-      name: 'operationId',
-      type: 'dropdown',
-      placeholder: 'Select An Operation',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: operationDropdownList?.data,
-      isSearchable: true
-    },
-    {
       label: 'Voucher Name',
       name: 'voucherName',
       type: 'text',
@@ -268,32 +257,6 @@ const VoucherType = () => {
 
                   <form onSubmit={handleSubmit(onSubmit)}>
                     <>
-                      {/* operation */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-operationId">
-                          Select Operation
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <ReactSelectInputController
-                            control={control}
-                            name="operationId"
-                            options={OperationOptions}
-                            onChange={(obj) =>
-                              onChangeSelectInput({
-                                obj,
-                                name: 'operationId',
-                                value: obj?.id,
-                                setValue
-                              })
-                            }
-                            isClearable
-                          />
-                        </div>
-                      </div>
-
                       {/* voucher name */}
                       <div className="form-group row">
                         <label

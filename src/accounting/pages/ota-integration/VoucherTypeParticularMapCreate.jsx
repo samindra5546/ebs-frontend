@@ -128,7 +128,7 @@ const VoucherTypeParticularMapCreate = () => {
 
   const voucherTypeParticularSchema = yup
     .object({
-      operationId: yup.string().trim().required('Select an operation'),
+      // operationId: yup.string().trim().required('Select an operation'),
       voucherTypeId: yup.string().trim().required('Select a voucher type'),
       voucherParticularListDtos: yup
         .array()
@@ -196,9 +196,9 @@ const VoucherTypeParticularMapCreate = () => {
     isLoading: isLoadingMap,
     refetch: getExistingMap
   } = useGET(
-    `${API.GET_OPERATION_TYPE_MAP}?operationId=${watch('operationId')}&voucherTypeId=${watch('voucherTypeId')}`,
+    `${API.GET_OPERATION_TYPE_MAP}?voucherTypeId=${watch('voucherTypeId')}`,
     null,
-    watch('operationId') > 0 && watch('voucherTypeId') > 0
+    watch('voucherTypeId') > 0
   );
 
   const accountInfo = (str) => {
@@ -299,9 +299,7 @@ const VoucherTypeParticularMapCreate = () => {
 
   // Get voucher type dropdown list //
   const { data: voucherTypeDropdownList } = useGET(
-    `${API.DROPDOWN_VOUCHER_TYPE}?operationId=${watch('operationId')}`,
-    null,
-    !!watch('operationId')
+    `${API.DROPDOWN_VOUCHER_TYPE}`
   );
   const VoucherTypeOptions =
     voucherTypeDropdownList?.data?.map((item) => ({
@@ -363,7 +361,7 @@ const VoucherTypeParticularMapCreate = () => {
   const sanitizeFormData = (formData, mode = 'add') => {
     return {
       voucherTypeId: parseToIntOrNull(formData?.voucherTypeId),
-      operationId: parseToIntOrNull(formData?.operationId),
+     //  operationId: parseToIntOrNull(formData?.operationId),
       voucherParticularListDtos:
         // mode === 'add'
         //   ? (formData?.voucherParticularListDtos || []).map(
@@ -396,11 +394,7 @@ const VoucherTypeParticularMapCreate = () => {
   const { mutate, isLoading } = usePost(addEndPint, onSuccess);
 
   const fieldsOutsideTable = [
-    {
-      label: 'Select Operation',
-      name: 'operationId',
-      options: OperationOptions
-    },
+
     {
       label: 'Select Voucher Type',
       name: 'voucherTypeId',
@@ -449,7 +443,7 @@ const VoucherTypeParticularMapCreate = () => {
     );
     const fieldsToReset = {
       voucherTypeId: `voucherTypeId`,
-      operationId: `operationId`,
+      // operationId: `operationId`,
       voucherParticularId: `voucherParticularListDtos[${index}].voucherParticularId`,
       reconGlId: `voucherParticularListDtos[${index}].reconGlId`,
       postingKeyId: `voucherParticularListDtos[${index}].postingKeyId`,
@@ -488,10 +482,10 @@ const VoucherTypeParticularMapCreate = () => {
     }
     // end | reset empty values //
 
-    if (field?.name === 'operationId') {
-      setValue(`voucherTypeId`, '', { shouldDirty: true });
-      setPreviewNarration('');
-    }
+    // if (field?.name === 'operationId') {
+    //   setValue(`voucherTypeId`, '', { shouldDirty: true });
+    //   setPreviewNarration('');
+    // }
 
     if (field?.name === 'voucherTypeId') {
       setPreviewNarration(data?.name);
@@ -883,13 +877,13 @@ const VoucherTypeParticularMapCreate = () => {
 
   // Optionally auto-open when conditions are met
   useEffect(() => {
-    if (watch('operationId') > 0 && watch('voucherTypeId') > 0) {
+    if ( watch('voucherTypeId') > 0) {
       setAccordionKey('0');
     } else {
       setAccordionKey(null);
       setAccordionPreview(null);
     }
-  }, [watch('operationId'), watch('voucherTypeId')]);
+  }, [watch('voucherTypeId')]);
 
   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
     ...initialInvoiceProps,
@@ -921,7 +915,7 @@ const VoucherTypeParticularMapCreate = () => {
             <>
               <div className="row ps-2 pe-2">
                 {fieldsOutsideTable.map((field, index) => (
-                  <div className="col-6" key={index}>
+                  <div className="col-12" key={index}>
                     <CommonInputFields
                       name={field?.name}
                       label={field?.label}
@@ -932,7 +926,7 @@ const VoucherTypeParticularMapCreate = () => {
                       type={'searchableDropdown'}
                       labelKey={'name'}
                       valueKey={'id'}
-                      floatingLabel={true}
+                      floatingLabel={false}
                       required={true}
                       isClearable={true}
                       optionMaxWidth={'400px'}
@@ -951,8 +945,7 @@ const VoucherTypeParticularMapCreate = () => {
                       </span>
                     </AccordionHeader>
                     <AccordionBody>
-                      {watch('operationId') > 0 &&
-                        watch('voucherTypeId') > 0 && (
+                      { watch('voucherTypeId') > 0 && (
                           <CommonTable
                             headings={headings}
                             data={existingMap || []}
