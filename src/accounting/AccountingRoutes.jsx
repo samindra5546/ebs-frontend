@@ -257,6 +257,7 @@ const InvoiceList = lazy(() => import('./pages/shared/InvoiceList'));
 const MultiVoucher365 = lazy(
   () => import('./components/GLmodule/MultiVoucher365')
 );
+const Voucher365List = lazy(() => import('./pages/GLmodule/Voucher365List'));
 //#endregion
 
 //--------------------  account payable --------------------
@@ -520,6 +521,11 @@ const AccountingRoutes = [
     // CREATE
     path: 'voucher-entry-365',
     element: <MultiVoucher365 />
+  },
+  {
+    // CREATE
+    path: 'voucher-365-list',
+    element: <Voucher365List />
   },
   {
     // CREATE

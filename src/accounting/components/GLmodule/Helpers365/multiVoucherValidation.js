@@ -1,10 +1,10 @@
 import * as yup from 'yup';
 
 export const multiVoucherValidation = yup.object({
-  batchDate: yup
-    .date()
-    .transform((value) => (isNaN(value) ? undefined : value))
-    .required('Batch date is required'),
+  // batchDate: yup
+  //   .date()
+  //   .transform((value) => (isNaN(value) ? undefined : value))
+  //   .required('Batch date is required'),
 
   moduleWiseTransactions: yup
     .array()
