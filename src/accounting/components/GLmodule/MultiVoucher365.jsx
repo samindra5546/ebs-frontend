@@ -301,8 +301,6 @@ const MultiVoucher365 = () => {
 
       if (drSum > 0 && drSum === crSum) {
         total += drSum;
-        isUnbalanced = false;
-        voucherNumber = null;
       } else {
         isUnbalanced = true;
         voucherNumber = index + 1;
@@ -311,12 +309,13 @@ const MultiVoucher365 = () => {
 
     setValue('batchGrandTotal', total?.toFixed(2));
 
-    if (isUnbalanced) {
+    const currentError = !!errors?.batchGrandTotal;
+    if (isUnbalanced && !currentError) {
       setError('batchGrandTotal', {
         type: 'manual',
         message: `SL #${voucherNumber} : is unbalanced (DR ≠ CR)`
       });
-    } else {
+    } else if (!isUnbalanced && currentError) {
       clearErrors('batchGrandTotal');
     }
   }, [moduleWiseTransactions, setValue, setError, clearErrors]);
@@ -327,7 +326,7 @@ const MultiVoucher365 = () => {
       <div className="multi-voucher-container">
         <form onSubmit={handleSubmit(submitJournal, onError)}>
           <div className="batch-voucher-head pb-1 mb-3">
-            <div className="tiles-card px-2 voucher-gen">
+            <div className="tiles-card px-2 pb-2 voucher-gen">
               <Row className="g-3">
                 {batchFields?.map((field, index) => (
                   <Col
