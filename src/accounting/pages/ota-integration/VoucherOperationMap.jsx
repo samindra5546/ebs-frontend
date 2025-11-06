@@ -143,7 +143,7 @@ const VoucherOperationMap = () => {
       placeholder: 'Choose an Operation',
       dataLabel: 'name',
       dataValue: 'id',
-      name: 'operationName',
+      name: 'operationId',
       type: 'dropdown',
       // asyncOptionsUrl: API.DROPDOWN_BANK,
       options: operationDropdown?.data,
@@ -155,7 +155,7 @@ const VoucherOperationMap = () => {
       placeholder: 'Select One',
       dataLabel: 'name',
       dataValue: 'id',
-      name: 'voucherTypeName',
+      name: 'voucherTypeId',
       type: 'dropdown',
       options: voucherTypeDropdown?.data,
       isSearchable: true
