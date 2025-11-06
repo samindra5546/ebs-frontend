@@ -85,6 +85,15 @@
   }
 }
 
+.batch-voucher-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-radius: 0.625rem;
+  /* background-color: red; */
+  background-color: #e7f6f6;
+}
+
 /* Optional: ensures all tiles stretch evenly height-wise */
 /* .voucher-gen .row > [class*='col-'] {
   display: flex;
