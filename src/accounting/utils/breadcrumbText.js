@@ -114,6 +114,7 @@ export const BREADCRUMB_TEXT = {
     CFS_COA_MAP: 'CFS-COA Map',
     VOUCHER_TYPE_OPERATION_MAP: 'Voucher Type Operation Map',
     VOUCHER_TYPE_OPERATION_MAP_LIST: 'Voucher Type Operation Map List',
+    VOUCHER_TYPE_OPERATION_MAP_CREATE: 'Create'
   },
 
   // voucher
