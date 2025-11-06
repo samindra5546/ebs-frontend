@@ -231,7 +231,7 @@ const BankInfo = () => {
       }
     },
     {
-      name: 'commonSupplierId',
+      name: 'emiSupplierId',
       label: 'EMI Supplier',
       controller: ReactSelectInputController,
       inputProps: {
@@ -294,7 +294,7 @@ const BankInfo = () => {
         )
     },
     {
-      field: 'commonSupplierName',
+      field: 'emiSupplierName',
       headerName: 'EMI Supplier',
       renderCell: ({ value }) => convertToTitleCase(value || 'N/A')
     },
