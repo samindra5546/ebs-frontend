@@ -111,7 +111,9 @@ export const BREADCRUMB_TEXT = {
     ALL_IN_ONE: 'All In One Map Directory',
     ALL_IN_ONE_LIST: 'All Map List',
 
-    CFS_COA_MAP: 'CFS-COA Map'
+    CFS_COA_MAP: 'CFS-COA Map',
+    VOUCHER_TYPE_OPERATION_MAP: 'Voucher Type Operation Map',
+    VOUCHER_TYPE_OPERATION_MAP_LIST: 'Voucher Type Operation Map List',
   },
 
   // voucher

@@ -31,8 +31,8 @@ const VoucherOperationMap = () => {
     hasUpdatePermission
   } = useAccessPermission();
 
-  const { BANK_ACC_LIST, MOTHER_MENU, BANK_ACC } =
-    BREADCRUMB_TEXT.chequeManagement;
+  const { VOUCHER_TYPE_OPERATION_MAP, INTEGRATION_TITLE_TXT, VOUCHER_TYPE_OPERATION_MAP_LIST } =
+    BREADCRUMB_TEXT.otaIntegration;
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
@@ -184,8 +184,8 @@ const VoucherOperationMap = () => {
   return (
     <>
       <PageTitle
-        motherMenu={MOTHER_MENU}
-        activeMenu={BANK_ACC}
+        motherMenu={INTEGRATION_TITLE_TXT}
+        activeMenu={VOUCHER_TYPE_OPERATION_MAP}
         isBack={!!callbackRoute}
         isBackCallback={
           !!callbackRoute ? () => navigate(`/${callbackRoute}`) : null
@@ -196,7 +196,7 @@ const VoucherOperationMap = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={BANK_ACC_LIST}
+              title={VOUCHER_TYPE_OPERATION_MAP_LIST}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
