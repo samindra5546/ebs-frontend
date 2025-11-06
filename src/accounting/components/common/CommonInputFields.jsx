@@ -1148,7 +1148,7 @@ export const CustomFieldLayout = ({
           {label && (
             <Col
               xs={4}
-              className="text-end pe-2"
+              className="text-end pe-0"
               style={{
                 whiteSpace: 'normal', // allow wrapping
                 wordBreak: 'break-word' // break long words if needed
