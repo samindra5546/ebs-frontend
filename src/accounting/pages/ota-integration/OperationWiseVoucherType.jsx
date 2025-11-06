@@ -179,6 +179,7 @@ const OperationWiseVoucherType = () => {
                     label={vt.name}
                     control={control}
                     defaultValue={vt.isMapped}
+                    isWiderLabel= {true}
                     />
                 </div>
                 ))}
