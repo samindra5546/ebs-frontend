@@ -107,24 +107,6 @@ const VoucherOperationMap = () => {
     });
   };
 
-  //Delete Account
-  const branchDeleteEndpoint = API.DEL_BANK_ACCOUNT;
-  const { mutate: DeleteAccount, isLoading: Loading } = useDelete(
-    branchDeleteEndpoint,
-    onSuccess
-  );
-
-  const handleDelete = (item) => {
-    let id = item?.id;
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          DeleteAccount(id);
-        }
-      });
-    }
-  };
-
   const handleExport = () => {
     const fileName = 'Bank Account';
     downloadExcel(API.EXCEL_ACCOUNT, searchValues, fileName);
@@ -154,7 +136,6 @@ const VoucherOperationMap = () => {
     { label: 'Operation Name', className: '', key: 'operationName' },
   ];
 
-  const actionIcons = [];
 
   const searchFields = [
     {
