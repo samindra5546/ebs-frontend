@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import AccPageTitle from '../common/AccPageTitle';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { multiVoucherValidation } from './Helpers365/multiVoucherValidation';
 import usePost from '../../hooks/use-post.hook';
-import { checkForConfirmation } from '../../utils/other-text';
+import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import CommonInputFields from '../common/CommonInputFields';
-import { Button } from 'react-bootstrap';
+import { Button, Col, Row } from 'react-bootstrap';
 import { MdAddCircle } from 'react-icons/md';
 import CommonTooltip from '../common/CommonTooltip';
 
@@ -66,34 +66,32 @@ const MultiVoucher365 = () => {
     usePost(
       'api/Transaction/ModuleWiseTransactionMultipleAdd',
       (msg, res) => {
-        console.log(res);
+        // console.log(res);
+
         // setValue('submit-txno', res?.documentNumber || '', {
         //   shouldDirty: true
         // });
 
-        // Swal.fire({
-        //   title: msg,
-        //   text: `Document No: ${res?.documentNumber ?? '-0-'}`,
-        //   icon: 'success'
-        // }).then(() => {
-        //   if (res?.documentNumber) {
-        //     if (files?.length > 0) {
-        //       // common form-data
-        //       const formData = new FormData();
-
-        //       //-- files
-        //       for (let i = 0; i < files?.length; i++) {
-        //         formData.append('Files', files?.[i]);
-        //       }
-
-        //       //-- transaction no
-        //       formData.append('TransactionNo', String(res?.documentNumber));
-
-        //       attachmentMutation(formData);
-        //     }
-        //     cleanForm();
-        //   }
-        // });
+        Swal.fire({
+          title: msg,
+          text: `Batch No: ${res[0]?.batchCode ?? '- N/A -'}`,
+          icon: 'success'
+        }).then(() => {
+          // if (res?.documentNumber) {
+          //   if (files?.length > 0) {
+          //     // common form-data
+          //     const formData = new FormData();
+          //     //-- files
+          //     for (let i = 0; i < files?.length; i++) {
+          //       formData.append('Files', files?.[i]);
+          //     }
+          //     //-- transaction no
+          //     formData.append('TransactionNo', String(res?.documentNumber));
+          //     attachmentMutation(formData);
+          //   }
+          //   cleanForm();
+          // }
+        });
 
         cleanEverything();
       },
@@ -246,18 +244,60 @@ const MultiVoucher365 = () => {
     setOpenKeys((prev) => Array?.from(new Set([...prev, ...erroredIndexes])));
   };
 
+  const moduleWiseTransactions = useWatch({
+    control,
+    name: 'moduleWiseTransactions'
+  });
+
+  useEffect(() => {
+    if (!moduleWiseTransactions) return;
+
+    const total = moduleWiseTransactions?.reduce((acc, txnGroup) => {
+      const details = txnGroup?.moduleWiseTransactionDetails || [];
+
+      // --- per voucher tot ---
+      const { drSum, crSum } = details.reduce(
+        (totals, item) => {
+          const dr = parseFloat(item?.drAmount);
+          const cr = parseFloat(item?.crAmount);
+
+          totals.drSum += isNaN(dr) ? 0 : Math.abs(dr);
+          totals.crSum += isNaN(cr) ? 0 : Math.abs(cr);
+
+          return totals;
+        },
+        { drSum: 0, crSum: 0 }
+      );
+
+      // --- only include if DR == CR and greater than zero ---
+      if (drSum > 0 && drSum === crSum) {
+        acc += drSum;
+      }
+
+      return acc;
+    }, 0);
+
+    setValue('batchGrandTotal', amountFormatter(total.toFixed(2)));
+  }, [moduleWiseTransactions, setValue]);
+
   return (
     <>
-      <AccPageTitle activeMenu={'Voucher365'} motherMenu={'Voucher Entry'} />
+      <AccPageTitle activeMenu={'Voucher365'} motherMenu={'Voucher'} />
       <div className="multi-voucher-container">
         <form onSubmit={handleSubmit(submitJournal, onError)}>
-          <div className="tiles-card p-3">
-            <div className="row">
+          <div className="tiles-card p-2 voucher-gen">
+            <Row className="g-3">
               {batchFields?.map((field, index) => (
-                <div
-                  className="col-sm-6 col-lg-4"
+                <Col
                   key={field?.label}
-                  // style={{ border: '1px solid red' }}
+                  xs={12}
+                  sm={12}
+                  md={6}
+                  lg={6}
+                  xl={3}
+                  className={
+                    field?.name === 'batchReference' ? 'col-reference' : ''
+                  }
                   title={field?.name}>
                   <CommonInputFields
                     errors={errors}
@@ -271,6 +311,7 @@ const MultiVoucher365 = () => {
                       //   weekEnds: !yearInfo?.data?.weekendTransAllowed
                       //     ? yearInfo?.data?.weekends
                       //     : '',
+                      readOnly: field?.disabled,
                       canEdit: true // allow keyboard input
                       //   holidays: !yearInfo?.data?.holidayTransAllowed
                       //     ? yearInfo?.data?.holidays
@@ -279,42 +320,16 @@ const MultiVoucher365 = () => {
                       // max: new Date()
                     })}
                     required={field?.required}
-                    floatingLabel={true}
-                    // noBottomMargin={true}
-                    // noBottomMargin={field?.noBottomMargin}
-
-                    {...(field?.type === 'searchableDropdown' && {
-                      labelKey: field?.dataLabel,
-                      valueKey: field?.dataValue,
-                      options: field?.options,
-                      isClearable: field.isClearable
-                      //   onChangeHandler: (data) =>
-                      //     handleVoucherCategoryChange(data, field)
-                    })}
-
-                    // {...(field?.type === 'creatableSearchableDropdown' && {
-                    //   options: refOptions,
-                    //   // onChangeHandler: (data) => {
-                    //   //   console.log(data);
-                    //   // },
-                    //   onCreateOption: (data) => {
-                    //     const newOption = {
-                    //       value: data,
-                    //       label: data
-                    //     };
-                    //     setRefOptions((prev) => [...prev, newOption]);
-                    //     // console.log(data);
-                    //     setValue(field?.name, data);
-                    //   }
-                    // })}
+                    floatingLabel={false}
+                    noBottomMargin={true}
                   />
-                </div>
+                </Col>
               ))}
-            </div>
+            </Row>
           </div>
 
           <div className="tiles-card mb-2 p-2 d-flex align-items-center justify-content-between">
-            <h4 className="m-0">
+            <h4 className="m-0 px-3">
               Total Number of Vouchers: {voucherForms?.length}
             </h4>
             <div className="d-flex gap-2 align-items-center justify-content-end">
@@ -400,20 +415,28 @@ const MultiVoucher365 = () => {
 
 const batchFields = [
   {
-    type: 'text',
-    name: 'batchCode',
-    label: 'Batch Code',
-    placeholder: 'Enter Batch Code',
-    disabled: true,
-    required: false
-  },
-  {
     type: 'datePicker',
     name: 'batchDate',
     label: 'Batch Date',
-    required: true
+    required: false,
+    disabled: true
+  },
+  {
+    type: 'text',
+    name: 'batchReference',
+    label: 'Reference',
+    placeholder: 'Enter reference',
+    disabled: false,
+    required: false
+  },
+  {
+    type: 'text',
+    name: 'batchGrandTotal',
+    label: 'Grand Total',
+    placeholder: 'Auto-filled',
+    disabled: true,
+    required: false
   }
 ];
-
 export default MultiVoucher365;
 

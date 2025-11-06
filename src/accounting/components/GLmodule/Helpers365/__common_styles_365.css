@@ -78,3 +78,18 @@
   cursor: pointer;
 }
 
+/* gives a subtle width boost to the Reference field */
+@media (min-width: 992px) {
+  .col-reference {
+    flex: 1.3; /* gives this column ~30% more space */
+  }
+}
+
+/* Optional: ensures all tiles stretch evenly height-wise */
+/* .voucher-gen .row > [class*='col-'] {
+  display: flex;
+}
+.voucher-gen .row > [class*='col-'] > div {
+  flex: 1;
+} */
+
