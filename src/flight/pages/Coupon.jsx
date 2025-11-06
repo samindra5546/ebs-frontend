@@ -273,19 +273,13 @@ const Coupon = () => {
                 .notRequired(),
               couponBankBinInfos: yup
                 .array()
-                .when('isBank', ([isBank], schema) => {
-                  return isBank
-                    ? schema.min(
-                        1,
-                        ' Please select at least one bin to proceed'
-                      )
-                    : schema.notRequired();
+                .of(yup.object().shape({ id: validateNumber() }))
+                .when('isBank', {
+                  is: true,
+                  then: (schema) =>
+                    schema.min(1, 'Please select at least one bin to proceed'),
+                  otherwise: (schema) => schema.notRequired()
                 })
-                .of(
-                  yup.object().shape({
-                    id: validateNumber()
-                  })
-                )
             })
           ),
         otherwise: (schema) => schema.notRequired()
@@ -1030,4 +1024,3 @@ const Coupon = () => {
 };
 
 export default Coupon;
-
