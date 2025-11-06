@@ -1,28 +1,30 @@
-import React from "react";
-import { Tabs, Tab, Container } from "react-bootstrap";
+import React, { useState } from "react";
+import { Tabs, Tab } from "react-bootstrap";
+import VoucherTypeWiseOperation from "./VoucherTypeWiseOperation";
+import OperationWiseVoucherType from "./OperationWiseVoucherType";
 
-function VoucherOperationMapCrete() {
-    return (
-      <Container className="mt-4">
-        <h4 className="mb-3">Voucher & Operation Tabs</h4>
-        <Tabs defaultActiveKey="voucherTypeWise" id="voucher-operation-tabs" className="mb-3">
-          <Tab eventKey="voucherTypeWise" title="VoucherTypeWiseOperation">
-            <div className="p-3">
-              <h5>Voucher Type Wise Operation</h5>
-              <p>This section contains content related to VoucherTypeWiseOperation.</p>
-            </div>
-          </Tab>
-  
-          <Tab eventKey="operationWise" title="OperationWiseVoucherType">
-            <div className="p-3">
-              <h5>Operation Wise Voucher Type</h5>
-              <p>This section contains content related to OperationWiseVoucherType.</p>
-            </div>
-          </Tab>
-        </Tabs>
-      </Container>
-    );
-  }
+function VoucherOperationMapCreate() {
+  const [activeTab, setActiveTab] = useState("voucherTypeWise");
 
-  export default VoucherOperationMapCrete;
-  
+  return (
+    <div className="card mt-3 p-4">
+      <h4 className="mb-3">Voucher & Operation Tabs</h4>
+      <Tabs
+        activeKey={activeTab}
+        onSelect={(k) => setActiveTab(k)}
+        id="voucher-operation-tabs"
+        className="mb-3"
+      >
+        <Tab eventKey="voucherTypeWise" title="Voucher Type Wise Operation">
+          {activeTab === "voucherTypeWise" && <VoucherTypeWiseOperation />}
+        </Tab>
+
+        <Tab eventKey="operationWise" title="Operation Wise Voucher Type">
+          {activeTab === "operationWise" && <OperationWiseVoucherType />}
+        </Tab>
+      </Tabs>
+    </div>
+  );
+}
+
+export default VoucherOperationMapCreate;
