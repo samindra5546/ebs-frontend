@@ -165,12 +165,13 @@ const VoucherTypeWiseOperation = () => {
                         key={op.operationId}
                         className="col-12 col-md-6 mb-2 d-flex align-items-center justify-content-center row"
                     >
-                        <CommonInputFields
+                    <CommonInputFields
                         type="checkbox"
                         name={`operation_${op.operationId}`}
                         label={op.name}
                         control={control}
                         defaultValue={op.isMapped}
+                        isWiderLabel= {true}
                         />
                     </div>
                     ))}
