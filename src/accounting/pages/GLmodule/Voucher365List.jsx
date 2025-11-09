@@ -27,9 +27,14 @@ import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 import { MdDelete, MdLocalPostOffice } from 'react-icons/md';
 
 const Voucher365List = () => {
+  const initialValue = {
+    fromDate: formatDate(new Date()),
+    toDate: formatDate(new Date())
+  };
+
   const { SUBMIT, CLEAR } = FORM_TEXTS;
   const [searchLayout, setSearchLayout] = useState(false);
-  const [param, setParam] = useState({});
+  const [param, setParam] = useState(initialValue);
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
@@ -56,7 +61,6 @@ const Voucher365List = () => {
   );
 
   const batchList = dataFromAPI?.data;
-  console.log(batchList);
 
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
 
@@ -94,8 +98,8 @@ const Voucher365List = () => {
           '"From Date" is greater than "To Date"',
           (values) => !(new Date(values.fromDate) > new Date(values.toDate))
         )
-    )
-    // defaultValues: initialValues
+    ),
+    defaultValues: initialValue
   });
 
   const filterFields = [
@@ -417,6 +421,18 @@ const Voucher365List = () => {
                     totalRecords={batchList?.totalRecords}
                     // actionIcons={actionIcons}
                     isHeaderSticky={true}
+                    footerRows={[
+                      {
+                        additionalNotes: 'Grand Total: ',
+                        batchAmount: amountFormatter(
+                          batchList?.data?.reduce(
+                            (sum, item) =>
+                              (sum = sum + parseFloat(item?.batchAmount)),
+                            0
+                          )
+                        )
+                      }
+                    ]}
                   />
                 </div>
               ) : (

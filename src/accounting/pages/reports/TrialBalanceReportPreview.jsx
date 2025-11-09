@@ -242,7 +242,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       }
     ];
 
-    const grantTotalRow = [
+    const grandTotalRow = [
       {
         accountName: 'Grand Total: ',
         drBalance: Math.abs(totalDr || 0),
@@ -267,7 +267,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         filename: getFormattedFileName(titleText),
         decorationStyle: decoration,
         showSequence: accType !== 'c',
-        extraRow: grantTotalRow,
+        extraRow: grandTotalRow,
         setIsLoading
       });
   };

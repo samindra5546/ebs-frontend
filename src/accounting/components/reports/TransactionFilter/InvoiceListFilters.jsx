@@ -21,21 +21,33 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
   const [showExtraFilters, setShowExtraFilters] = useState(false);
 
   // fetch dropdowns
-  const { data: { data: voucherTypesData = [] } = {} } = useGET(API.DOCUMENT_TYPES_DD);
+  const { data: { data: voucherTypesData = [] } = {} } = useGET(
+    API.DOCUMENT_TYPES_DD
+  );
   const voucherTypeDropDown =
-    voucherTypesData?.map((item) => ({ label: item?.name, value: item?.id })) || [];
+    voucherTypesData?.map((item) => ({ label: item?.name, value: item?.id })) ||
+    [];
 
-  const { data: { data: usersData = [] } = {} } = useGET(API.GetDropdownForUsers);
+  const { data: { data: usersData = [] } = {} } = useGET(
+    API.GetDropdownForUsers
+  );
   const userDropDown =
     usersData?.map((item) => ({ name: item?.name, id: item?.id })) || [];
 
-  const { data: { data: dataSourceOptions = [] } = {} } = useGET(API.DATA_SOURCES_DD);
+  const { data: { data: dataSourceOptions = [] } = {} } = useGET(
+    API.DATA_SOURCES_DD
+  );
   const dataSourceDropdown =
-    dataSourceOptions?.map((item) => ({ name: item?.name, id: item?.id })) || [];
+    dataSourceOptions?.map((item) => ({ name: item?.name, id: item?.id })) ||
+    [];
 
   const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
-  const { data: financialCenterList } = useGET(API.GetDropdownForFinancialSetups);
-  const { data: businessCenterList } = useGET(API.GetDropdownForBusinessCenters);
+  const { data: financialCenterList } = useGET(
+    API.GetDropdownForFinancialSetups
+  );
+  const { data: businessCenterList } = useGET(
+    API.GetDropdownForBusinessCenters
+  );
   const { data: departmentList } = useGET(API.GetDropdownForDepartmentSetup);
 
   // main filters (always visible)
@@ -61,8 +73,7 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       label: 'To Date',
       name: 'toDate',
       type: 'datePicker'
-    },
-
+    }
   ];
 
   const centerSetupFields = [
@@ -114,11 +125,15 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       floatingLabel: true,
       isClearable: true
     }
-  ]
+  ];
 
-  // 👇 extra filters shown on expand
   const extraFields = [
-    { type: 'text', name: 'referenceCode', label: 'Reference Number',placeholder: 'Enter Reference Number' },
+    {
+      type: 'text',
+      name: 'referenceCode',
+      label: 'Reference Number',
+      placeholder: 'Enter Reference Number'
+    },
     {
       type: 'searchableDropdown',
       name: 'dataSource',
@@ -135,13 +150,29 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       dataValue: 'id',
       options: userDropDown
     },
-    { type: 'text', name: 'narration', label: 'Narration', placeholder: 'Enter Narration' },
-    { type: 'text', name: 'bookingCode', label: 'Booking Code', placeholder: 'Enter Booking Code' },
+    {
+      type: 'text',
+      name: 'narration',
+      label: 'Narration',
+      placeholder: 'Enter Narration'
+    },
+    {
+      type: 'text',
+      name: 'bookingCode',
+      label: 'Booking Code',
+      placeholder: 'Enter Booking Code'
+    },
     {
       type: 'text',
       name: 'paymentGatewayTrackingId',
       label: 'Gateway Tracking ID',
-      placeholder: 'Enter Gateway Tracking ID'
+      placeholder: 'Enter ID'
+    },
+    {
+      type: 'text',
+      name: 'batchCode',
+      label: 'Batch Number',
+      placeholder: 'Enter number'
     }
   ];
 
@@ -187,11 +218,15 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
   const buildQueryString = (params) => {
     const queryString = Object.entries(params)
       .filter(([_, value]) =>
-        Array.isArray(value) ? value.length > 0 : value !== undefined && value !== null && value !== ''
+        Array.isArray(value)
+          ? value.length > 0
+          : value !== undefined && value !== null && value !== ''
       )
       .flatMap(([key, value]) =>
         Array.isArray(value)
-          ? value.map((v) => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`)
+          ? value.map(
+              (v) => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`
+            )
           : `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
       )
       .join('&');
@@ -294,13 +329,12 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
           <Accordion>
             <Accordion.Item eventKey="0">
               <Accordion.Header
-                    style={{
-                      padding: '0px 10px',       // reduce vertical & horizontal padding
-                      fontSize: '0.7rem',        // smaller font
-                      minHeight: '20px',         // shrink header height
-                      lineHeight: '0.8'          // tighter text spacing
-                    }}
-              >
+                style={{
+                  padding: '0px 10px', // reduce vertical & horizontal padding
+                  fontSize: '0.7rem', // smaller font
+                  minHeight: '20px', // shrink header height
+                  lineHeight: '0.8' // tighter text spacing
+                }}>
                 <div className="d-flex align-items-center gap-2">
                   <span>Additional Filters</span>
                 </div>
@@ -308,7 +342,13 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
               <Accordion.Body>
                 <Row className="g-2">
                   {extraFields.map((field) => (
-                    <Col key={field?.name} xs={12} sm={12} lg={6} xl={3} xxl={3}>
+                    <Col
+                      key={field?.name}
+                      xs={12}
+                      sm={12}
+                      lg={6}
+                      xl={3}
+                      xxl={3}>
                       <CommonInputFields
                         control={control}
                         type={field?.type}
@@ -344,8 +384,7 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
             <button
               type="reset"
               className="btn btn-danger px-3"
-              onClick={handleReset}
-            >
+              onClick={handleReset}>
               {CLEAR}
             </button>
 
@@ -357,7 +396,7 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       </form>
     </div>
   );
-
 }
 
 export default InvoiceListFilters;
+
