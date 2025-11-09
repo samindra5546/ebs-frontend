@@ -1,13 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import CommonInputFields from '../../components/common/CommonInputFields';
-import { Button, Col, Row } from 'react-bootstrap';
+import { Button, Col, Form, Row } from 'react-bootstrap';
 import { FORM_TEXTS } from '../../utils/formText';
 
-import '../../components/GLmodule/Helpers365/__common_styles_365.css';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { API } from '../../api/endpoints';
@@ -22,19 +21,63 @@ import {
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import DataTable from '../../components/common/DataTable/DataTable';
-import amountFormatter from '../../utils/other-text';
+import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 import { MdDelete, MdLocalPostOffice } from 'react-icons/md';
+import { BsEye } from 'react-icons/bs';
+import { toast } from 'react-toastify';
+import { useUserContext } from '../../../context/UserProvider';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { isEmptyObject } from '../../utils/commonFunc';
+
+import '../../components/GLmodule/Helpers365/__common_styles_365.css';
 
 const Voucher365List = () => {
+  const initialValue = {
+    fromDate: formatDate(new Date()),
+    toDate: formatDate(new Date()),
+    batchCode: '',
+    createdUserId: '',
+    batchReference: ''
+  };
+
+  const { userData } = useUserContext();
+  const { state } = useLocation();
+  const navigate = useNavigate();
+
   const { SUBMIT, CLEAR } = FORM_TEXTS;
   const [searchLayout, setSearchLayout] = useState(false);
-  const [param, setParam] = useState({});
+
+  const navigationData = state?.searchParams;
+  const [param, setParam] = useState(
+    !isEmptyObject(navigationData) ? navigationData : initialValue
+  );
+
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
   const [isAllChecked, setIsAllChecked] = useState(false);
   const [postData, setPostData] = useState([]);
+
+  const handleCheckboxChange = (e) => {
+    const isChecked = e.target.checked;
+    setIsAllChecked(isChecked);
+
+    if (isChecked) {
+      setPostData(
+        batchList?.data
+          ?.filter(
+            (batch) =>
+              !(Number(batch?.postedCount) >= Number(batch?.totalTransaction))
+          )
+          ?.map((item) => ({
+            batchCode: item?.batchCode?.trim()
+          }))
+      );
+    } else {
+      setPostData([]);
+    }
+  };
 
   const uncheckCheckbox = () => {
     setIsAllChecked(false);
@@ -50,13 +93,12 @@ const Voucher365List = () => {
     isLoading,
     refetch
   } = useGET(
-    `/api/Transaction/GetAllBatchCode`,
+    API.GetBatchList,
     { ...param, pageNumber: page, pageSize: size },
     !!Object.keys(param)?.length > 0
   );
-
   const batchList = dataFromAPI?.data;
-  console.log(batchList);
+  console.log(batchList?.data);
 
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
 
@@ -94,8 +136,8 @@ const Voucher365List = () => {
           '"From Date" is greater than "To Date"',
           (values) => !(new Date(values.fromDate) > new Date(values.toDate))
         )
-    )
-    // defaultValues: initialValues
+    ),
+    defaultValues: initialValue
   });
 
   const filterFields = [
@@ -103,7 +145,7 @@ const Voucher365List = () => {
       type: 'text',
       name: 'batchCode',
       label: 'Batch Code',
-      placeholder: 'Enter Batch Code'
+      placeholder: 'Enter Code'
     },
     {
       type: 'searchableDropdown',
@@ -148,10 +190,14 @@ const Voucher365List = () => {
     setParam(formData);
   };
 
-  const handleReset = () => reset();
+  const handleReset = () => {
+    reset(initialValue);
+    isUserAllowedToDelete();
+    setParam(initialValue);
+  };
 
   const { mutate: handleBulkDelete, isLoading: bulkDeleteLoading } = usePost(
-    API.BulkDelete,
+    API.DeleteSingleOrMultipleBatches,
     (msg) => {
       notifySuccess(msg);
       // setPostData([]);
@@ -161,58 +207,109 @@ const Voucher365List = () => {
     errorMessageHandler
   );
 
-  const handleBulkDeleteTransaction = async () => {
+  const { mutate: postMultipleBatches, isLoading: invoicePostLoading } =
+    usePost(
+      API.PostSingleOrMultipleBatch,
+      (msg) => {
+        notifySuccess(msg);
+        // setPostData([]);
+        uncheckCheckbox();
+        refetch();
+      },
+      errorMessageHandler
+    );
+
+  const handleBulkDeleteBatches = async () => {
     if (!postData?.length) {
       notifyError('At least one transaction must be selected!');
       return;
     }
 
-    const formData = data.data.data
-      .filter((item) =>
-        postData.some((post) => post.transNo === item.documentNumber)
+    const formData = batchList?.data
+      ?.filter((item) =>
+        postData?.some((post) => post?.batchCode === item?.batchCode)
       )
-      .map((item) => item.id);
-    // console.log(formData);
+      ?.map((item) => item?.batchCode);
 
     const confirmation = await checkForConfirmation({
-      msg: 'You want to permanently delete these vouchers? This action cannot be undone',
+      msg: 'You want to permanently delete these batches? This action cannot be undone',
       isWarning: true
     });
+
     if (confirmation) handleBulkDelete(formData);
   };
 
-  // function isUserAllowedToDelete() {
-  //   const params = new URLSearchParams(searchValues);
-  //   const userId = params.get('userId');
-  //   return userData?.id === Number(userId);
-  // }
+  const handleDelete = (item) => {
+    let id = item?.batchCode;
+    if (id) {
+      deleteConfirmation({
+        text: 'You want to permanently delete this batch? This action cannot be undone'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          handleBulkDelete([id]);
+        }
+      });
+    }
+  };
 
-  // const handleBulkPosting = async () => {
-  //   if (!postData?.length) {
-  //     notifyError('At least one transaction must be selected!');
-  //     return;
-  //   }
+  const handleView = (item) => {
+    if (!item?.batchCode) return;
 
-  //   const confirmation = await checkForConfirmation({
-  //     msg: 'Do you really want to post the selected Vouchers?',
-  //     isWarning: true
-  //   });
+    navigate(`${item?.batchCode}`, {
+      state: {
+        searchParams: param,
+        batchDetails: {
+          ...item,
+          batchAmount: amountFormatter(item?.batchAmount)
+        }
+      }
+    });
+  };
 
-  //   if (confirmation) invoicePostMutate(postData);
-  // };
+  function isUserAllowedToDelete() {
+    const searchParams = new URLSearchParams(param);
+    const userId = searchParams.get('createdUserId');
+    return userData?.id === Number(userId);
+  }
 
-  // const handleDelete = (item) => {
-  //   let id = item?.id;
-  //   if (id) {
-  //     deleteConfirmation({
-  //       text: 'You want to permanently delete this batch? This action cannot be undone'
-  //     }).then((result) => {
-  //       if (result.isConfirmed) {
-  //         handleBulkDelete([id]);
-  //       }
-  //     });
-  //   }
-  // };
+  const handleBulkPosting = async () => {
+    if (!postData?.length) {
+      notifyError('At least one transaction must be selected!');
+      return;
+    }
+
+    const formData = batchList?.data
+      ?.filter((item) =>
+        postData?.some((post) => post?.batchCode === item?.batchCode)
+      )
+      ?.map((item) => item?.batchCode);
+
+    const confirmation = await checkForConfirmation({
+      msg: 'Do you really want to post the selected batches?',
+      isWarning: true
+    });
+
+    if (confirmation) postMultipleBatches(formData);
+  };
+
+  useEffect(() => {
+    if (invoicePostLoading) {
+      toast.loading('Posting in progress...', {
+        autoClose: false,
+        toastId: 'posting-toast',
+        closeButton: false
+      });
+    } else {
+      toast.dismiss('posting-toast');
+    }
+  }, [invoicePostLoading]);
+
+  useEffect(() => {
+    !isEmptyObject(navigationData) && reset(navigationData);
+    // Object?.entries(navigationData)?.forEach(([key, value]) => {
+    //   setValue(key, value);
+    // });
+  }, [navigationData]);
 
   const columns = [
     {
@@ -224,7 +321,7 @@ const Voucher365List = () => {
       enableGlobalFilter: false,
       enableColumnFilter: false
     },
-    { header: 'Batch Number', accessorKey: 'batchCode' },
+    { header: 'Batch Number', accessorKey: 'batchCode', size: 200 },
     { header: 'Additional Notes', accessorKey: 'additionalNotes' },
     {
       header: 'Total Amount',
@@ -249,7 +346,8 @@ const Voucher365List = () => {
       enableColumnFilter: false,
       meta: {
         align: 'center'
-      }
+      },
+      size: 80
     },
     {
       header: 'Unposted',
@@ -258,6 +356,16 @@ const Voucher365List = () => {
       enableColumnFilter: false,
       meta: {
         align: 'center'
+      },
+      size: 100,
+      cell: ({ row, getValue }) => {
+        return (
+          <HoverButton
+            value={getValue()}
+            row={row?.original}
+            isPosted={false}
+          />
+        );
       }
     },
     {
@@ -267,9 +375,125 @@ const Voucher365List = () => {
       enableColumnFilter: false,
       meta: {
         align: 'center'
+      },
+      size: 80,
+      cell: ({ row, getValue }) => {
+        return (
+          <HoverButton value={getValue()} row={row?.original} isPosted={true} />
+        );
+      }
+    },
+    {
+      header: () => (
+        <label className="d-flex align-items-center justify-content-center gap-2">
+          <input
+            type="checkbox"
+            className="form-check-input"
+            checked={isAllChecked}
+            onChange={handleCheckboxChange}
+          />
+          All
+        </label>
+      ),
+      accessorKey: 'id', //batchCode
+      cell: ({ row }) => {
+        return (
+          <Form.Check
+            checked={postData.some(
+              (post) => post?.batchCode === row?.original?.batchCode?.trim()
+            )}
+            onChange={(e) => {
+              if (e.target.checked) {
+                if (
+                  !postData?.some(
+                    (post) => post?.batchCode === row?.original?.batchCode
+                  )
+                ) {
+                  setPostData((postData) => [
+                    ...postData,
+                    { batchCode: row?.original?.batchCode?.trim() }
+                  ]);
+                }
+              } else {
+                setPostData((postData) => {
+                  const newPostData = [...postData];
+                  return newPostData?.filter(
+                    (post) =>
+                      post?.batchCode !== row?.original?.batchCode?.trim()
+                  );
+                });
+              }
+            }}
+            disabled={
+              Number(row?.original?.postedCount) >=
+              Number(row?.original?.totalTransaction)
+            }
+          />
+        );
+      },
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false,
+      size: 80,
+      meta: {
+        align: 'center',
+        hideInToggler: true
       }
     }
   ];
+
+  const actionIcons = [
+    {
+      icon: <BsEye color="white" size={16} />,
+      handler: (item) => handleView(item),
+      bgColor: 'btn-primary',
+      tooltip: 'View',
+      isShow: () => true
+    },
+
+    {
+      icon: <MdDelete color="white" size={16} />,
+      handler: (item) => handleDelete(item),
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      isShow: ({ original: item = {} }) =>
+        parseInt(item?.postedCount) > 0 ||
+        Number(userData?.id) !== Number(item?.createdUserId)
+          ? false
+          : true
+      // componentCode: AccountingComponentCode.Delete
+    }
+  ];
+
+  const handleVoucherListPageNavigation = (item, isPosted) => {
+    console.log(item);
+    console.log(`Posted Status: ${isPosted}`);
+  };
+
+  const HoverButton = ({ value, row, isPosted }) => {
+    return parseInt(value) > 0 ? (
+      <button
+        className="border-0 bg-transparent p-0"
+        style={{
+          textDecoration: 'underline',
+          cursor: 'pointer',
+          color: '#0056b3'
+        }}
+        // onMouseEnter={(e) => {
+        //   e.target.style.color = '#0056b3';
+        //   e.target.style.textDecoration = 'underline';
+        // }}
+        // onMouseLeave={(e) => {
+        //   e.target.style.textDecoration = 'none';
+        //   e.target.style.color = '#000';
+        // }}
+        onClick={() => handleVoucherListPageNavigation(row, isPosted)}>
+        {value}
+      </button>
+    ) : (
+      <span>{value}</span>
+    );
+  };
 
   return (
     <>
@@ -342,7 +566,7 @@ const Voucher365List = () => {
                 <div className="col-xl-12 form-group">
                   <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center">
                     <button
-                      type="reset"
+                      type="button"
                       className="btn btn-danger px-3"
                       onClick={handleReset}>
                       {CLEAR}
@@ -356,11 +580,12 @@ const Voucher365List = () => {
               </form>
             )}
 
-            {/* ------------ data table ---------------- */}
+            {/* ------------ data table UI ---------------- */}
 
             <div className="p-3">
               {hasViewPermission ? (
                 <div>
+                  {/* ---- bulk operation buttons ---- */}
                   <div
                     className="d-flex justify-content-end mb-2"
                     style={{
@@ -368,43 +593,36 @@ const Voucher365List = () => {
                       gap: '5rem',
                       paddingRight: '0.25rem'
                     }}>
-                    {/* {key === unPostedTab && hasBulkDeletePermission && ( */}
                     <Button
-                      // disabled={!isUserAllowedToDelete()}
+                      disabled={!isUserAllowedToDelete()}
                       size="lg"
                       variant="danger"
                       className="d-flex align-items-center justify-content-center gap-1"
-                      // onClick={handleBulkDeleteTransaction}
-                    >
+                      onClick={handleBulkDeleteBatches}>
                       <strong>Delete</strong>
                       <MdDelete color="white" />
                       <strong style={{ fontSize: '0.825rem' }}>
-                        100
-                        {/* {postData?.length > 0 ? `[${postData?.length}]` : ''} */}
+                        {postData?.length > 0 ? `[${postData?.length}]` : ''}
                       </strong>
                     </Button>
-                    {/* )} */}
 
-                    {/* {/* {key === unPostedTab && hasBulkPostingPermission && ( */}
                     <Button
-                      // disabled={invoicePostLoading}
+                      disabled={invoicePostLoading}
                       size="lg"
                       variant="primary"
                       className={
                         'd-flex align-items-center justify-content-center gap-1'
                       }
-                      // onClick={handleBulkPosting}
-                    >
+                      onClick={handleBulkPosting}>
                       <strong>Post</strong>
                       <MdLocalPostOffice color="white" />
                       <strong style={{ fontSize: '0.825rem' }}>
-                        20
-                        {/* {postData?.length > 0 ? `[${postData?.length}]` : ''} */}
+                        {postData?.length > 0 ? `[${postData?.length}]` : ''}
                       </strong>
                     </Button>
-                    {/* )} */}
                   </div>
 
+                  {/* ---- table ---- */}
                   <DataTable
                     columns={columns}
                     data={batchList?.data ?? []}
@@ -415,8 +633,20 @@ const Voucher365List = () => {
                     isLoading={isLoading}
                     totalPages={batchList?.totalPages}
                     totalRecords={batchList?.totalRecords}
-                    // actionIcons={actionIcons}
+                    actionIcons={actionIcons}
                     isHeaderSticky={true}
+                    footerRows={[
+                      {
+                        additionalNotes: 'Grand Total: ',
+                        batchAmount: amountFormatter(
+                          batchList?.data?.reduce(
+                            (sum, item) =>
+                              (sum = sum + parseFloat(item?.batchAmount)),
+                            0
+                          )
+                        )
+                      }
+                    ]}
                   />
                 </div>
               ) : (

@@ -168,7 +168,13 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       type: 'text',
       name: 'paymentGatewayTrackingId',
       label: 'Gateway Tracking ID',
-      placeholder: 'Enter Tracking ID'
+      placeholder: 'Enter ID'
+    },
+    {
+      type: 'text',
+      name: 'batchCode',
+      label: 'Batch Number',
+      placeholder: 'Enter Code'
     }
   ];
 

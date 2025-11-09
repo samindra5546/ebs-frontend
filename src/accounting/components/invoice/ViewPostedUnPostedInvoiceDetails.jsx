@@ -71,7 +71,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
 
   const _handlePostTransaction = async () => {
     if (!transNo) {
-      toast.error('Must be select one transaction');
+      toast.error('Must select a transaction');
       return;
     }
 
