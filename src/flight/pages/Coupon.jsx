@@ -393,7 +393,7 @@ const Coupon = () => {
     partnerId: null,
     numberOfCoupon: null,
     perCouponUsageLimit: null,
-    costSharing: false
+    isBinFraudAllowed: false
   };
 
   // coupon submit form
@@ -515,9 +515,7 @@ const Coupon = () => {
   const onSubmit = (data) => {
     const payload = {
       ...data,
-      discountRate: isDynamicConfigurationEnabled
-        ? 0
-        : data?.discountRate,
+      discountRate: isDynamicConfigurationEnabled ? 0 : data?.discountRate,
       numberOfCoupon: data?.numberOfCoupon ?? 0,
       perCouponUsageLimit: data?.perCouponUsageLimit ?? 0,
       couponPaymentMethods:
@@ -866,7 +864,7 @@ const Coupon = () => {
       }
     },
     {
-      name: 'costSharing',
+      name: 'isBinFraudAllowed',
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Yes',
@@ -927,6 +925,7 @@ const Coupon = () => {
       isActive: data?.isActive,
       isAllowWithCoupon: data?.isAllowWithCoupon,
       isForComboFare: data?.isForComboFare,
+      isBinFraudAllowed: data?.isBinFraudAllowed,
       description: data?.description,
       couponPlatforms: data?.couponPlatforms,
       couponOtherPlatforms: data?.couponOtherPlatforms,
