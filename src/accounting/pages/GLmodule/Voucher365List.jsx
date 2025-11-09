@@ -4,7 +4,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import CommonInputFields from '../../components/common/CommonInputFields';
-import { Button, Col, Row } from 'react-bootstrap';
+import { Button, Col, Form, Row } from 'react-bootstrap';
 import { FORM_TEXTS } from '../../utils/formText';
 
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -60,11 +60,16 @@ const Voucher365List = () => {
     setIsAllChecked(isChecked);
 
     if (isChecked) {
-      // setPostData(
-      //   data?.data?.data?.map((item) => ({
-      //     transNo: item?.documentNumber?.trim()
-      //   }))
-      // );
+      setPostData(
+        batchList?.data
+          ?.filter(
+            (batch) =>
+              !(Number(batch?.postedCount) >= Number(batch?.totalTransaction))
+          )
+          ?.map((item) => ({
+            batchCode: item?.batchCode?.trim()
+          }))
+      );
     } else {
       setPostData([]);
     }
@@ -186,6 +191,7 @@ const Voucher365List = () => {
   const handleReset = () => {
     reset();
     isUserAllowedToDelete();
+    setParam(initialValue);
   };
 
   const { mutate: handleBulkDelete, isLoading: bulkDeleteLoading } = usePost(
@@ -217,16 +223,17 @@ const Voucher365List = () => {
       return;
     }
 
-    const formData = data.data.data
-      .filter((item) =>
-        postData.some((post) => post.transNo === item.documentNumber)
+    const formData = batchList?.data
+      ?.filter((item) =>
+        postData?.some((post) => post?.batchCode === item?.batchCode)
       )
-      .map((item) => item.id);
+      ?.map((item) => item?.batchCode);
 
     const confirmation = await checkForConfirmation({
       msg: 'You want to permanently delete these batches? This action cannot be undone',
       isWarning: true
     });
+
     if (confirmation) handleBulkDelete(formData);
   };
 
@@ -260,11 +267,6 @@ const Voucher365List = () => {
   function isUserAllowedToDelete() {
     const searchParams = new URLSearchParams(param);
     const userId = searchParams.get('createdUserId');
-
-    console.log(userId);
-
-    console.log(userData?.id === Number(userId));
-
     return userData?.id === Number(userId);
   }
 
@@ -274,12 +276,18 @@ const Voucher365List = () => {
       return;
     }
 
+    const formData = batchList?.data
+      ?.filter((item) =>
+        postData?.some((post) => post?.batchCode === item?.batchCode)
+      )
+      ?.map((item) => item?.batchCode);
+
     const confirmation = await checkForConfirmation({
       msg: 'Do you really want to post the selected batches?',
       isWarning: true
     });
 
-    if (confirmation) postMultipleBatches(postData);
+    if (confirmation) postMultipleBatches(formData);
   };
 
   useEffect(() => {
@@ -365,37 +373,41 @@ const Voucher365List = () => {
         </label>
       ),
       accessorKey: 'id', //batchCode
-      // cell: ({ row }) => {
-      //   return (
-      //     <Form.Check
-      //       checked={postData.some(
-      //         (post) => post?.transNo === row?.original?.documentNumber?.trim()
-      //       )}
-      //       onChange={(e) => {
-      //         if (e.target.checked) {
-      //           if (
-      //             !postData?.some(
-      //               (post) => post?.transNo === row?.original?.documentNumber
-      //             )
-      //           ) {
-      //             setPostData((postData) => [
-      //               ...postData,
-      //               { transNo: row?.original?.documentNumber?.trim() }
-      //             ]);
-      //           }
-      //         } else {
-      //           setPostData((postData) => {
-      //             const newPostData = [...postData];
-      //             return newPostData?.filter(
-      //               (post) =>
-      //                 post?.transNo !== row?.original?.documentNumber?.trim()
-      //             );
-      //           });
-      //         }
-      //       }}
-      //     />
-      //   );
-      // },
+      cell: ({ row }) => {
+        return (
+          <Form.Check
+            checked={postData.some(
+              (post) => post?.batchCode === row?.original?.batchCode?.trim()
+            )}
+            onChange={(e) => {
+              if (e.target.checked) {
+                if (
+                  !postData?.some(
+                    (post) => post?.batchCode === row?.original?.batchCode
+                  )
+                ) {
+                  setPostData((postData) => [
+                    ...postData,
+                    { batchCode: row?.original?.batchCode?.trim() }
+                  ]);
+                }
+              } else {
+                setPostData((postData) => {
+                  const newPostData = [...postData];
+                  return newPostData?.filter(
+                    (post) =>
+                      post?.batchCode !== row?.original?.batchCode?.trim()
+                  );
+                });
+              }
+            }}
+            disabled={
+              Number(row?.original?.postedCount) >=
+              Number(row?.original?.totalTransaction)
+            }
+          />
+        );
+      },
       enableSorting: false,
       enableGlobalFilter: false,
       enableColumnFilter: false,
