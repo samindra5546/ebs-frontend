@@ -7,7 +7,6 @@ import CommonInputFields from '../../components/common/CommonInputFields';
 import { Button, Col, Row } from 'react-bootstrap';
 import { FORM_TEXTS } from '../../utils/formText';
 
-import '../../components/GLmodule/Helpers365/__common_styles_365.css';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { API } from '../../api/endpoints';
@@ -27,6 +26,11 @@ import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 import { MdDelete, MdLocalPostOffice } from 'react-icons/md';
 import { BsEye } from 'react-icons/bs';
 import { toast } from 'react-toastify';
+import { useUserContext } from '../../../context/UserProvider';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { isEmptyObject } from '../../utils/commonFunc';
+
+import '../../components/GLmodule/Helpers365/__common_styles_365.css';
 
 const Voucher365List = () => {
   const initialValue = {
@@ -34,9 +38,17 @@ const Voucher365List = () => {
     toDate: formatDate(new Date())
   };
 
+  const { userData } = useUserContext();
+  const { state } = useLocation();
+  const navigate = useNavigate();
+
   const { SUBMIT, CLEAR } = FORM_TEXTS;
   const [searchLayout, setSearchLayout] = useState(false);
-  const [param, setParam] = useState(initialValue);
+
+  const [param, setParam] = useState(
+    !isEmptyObject(state?.searchParams) ? state?.searchParams : initialValue
+  );
+
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
@@ -76,8 +88,8 @@ const Voucher365List = () => {
     { ...param, pageNumber: page, pageSize: size },
     !!Object.keys(param)?.length > 0
   );
-
   const batchList = dataFromAPI?.data;
+  console.log(batchList?.data);
 
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
 
@@ -116,7 +128,9 @@ const Voucher365List = () => {
           (values) => !(new Date(values.fromDate) > new Date(values.toDate))
         )
     ),
-    defaultValues: initialValue
+    defaultValues: !isEmptyObject(state?.searchParams)
+      ? state?.searchParams
+      : initialValue
   });
 
   const filterFields = [
@@ -169,7 +183,10 @@ const Voucher365List = () => {
     setParam(formData);
   };
 
-  const handleReset = () => reset();
+  const handleReset = () => {
+    reset();
+    isUserAllowedToDelete();
+  };
 
   const { mutate: handleBulkDelete, isLoading: bulkDeleteLoading } = usePost(
     API.DeleteSingleOrMultipleBatches,
@@ -205,7 +222,6 @@ const Voucher365List = () => {
         postData.some((post) => post.transNo === item.documentNumber)
       )
       .map((item) => item.id);
-    // console.log(formData);
 
     const confirmation = await checkForConfirmation({
       msg: 'You want to permanently delete these batches? This action cannot be undone',
@@ -215,27 +231,42 @@ const Voucher365List = () => {
   };
 
   const handleDelete = (item) => {
-    console.log(item);
-
     let id = item?.batchCode;
     if (id) {
       deleteConfirmation({
         text: 'You want to permanently delete this batch? This action cannot be undone'
       }).then((result) => {
         if (result.isConfirmed) {
-          // handleBulkDelete([id]);
+          handleBulkDelete([id]);
         }
       });
     }
   };
 
-  const handleView = (item) => console.log(item);
+  const handleView = (item) => {
+    if (!item?.batchCode) return;
 
-  // function isUserAllowedToDelete() {
-  //   const params = new URLSearchParams(searchValues);
-  //   const userId = params.get('userId');
-  //   return userData?.id === Number(userId);
-  // }
+    navigate(`${item?.batchCode}`, {
+      state: {
+        searchParams: param,
+        batchDetails: {
+          ...item,
+          batchAmount: amountFormatter(item?.batchAmount)
+        }
+      }
+    });
+  };
+
+  function isUserAllowedToDelete() {
+    const searchParams = new URLSearchParams(param);
+    const userId = searchParams.get('createdUserId');
+
+    console.log(userId);
+
+    console.log(userData?.id === Number(userId));
+
+    return userData?.id === Number(userId);
+  }
 
   const handleBulkPosting = async () => {
     if (!postData?.length) {
@@ -273,7 +304,7 @@ const Voucher365List = () => {
       enableGlobalFilter: false,
       enableColumnFilter: false
     },
-    { header: 'Batch Number', accessorKey: 'batchCode' },
+    { header: 'Batch Number', accessorKey: 'batchCode', size: 200 },
     { header: 'Additional Notes', accessorKey: 'additionalNotes' },
     {
       header: 'Total Amount',
@@ -298,7 +329,8 @@ const Voucher365List = () => {
       enableColumnFilter: false,
       meta: {
         align: 'center'
-      }
+      },
+      size: 80
     },
     {
       header: 'Unposted',
@@ -307,7 +339,8 @@ const Voucher365List = () => {
       enableColumnFilter: false,
       meta: {
         align: 'center'
-      }
+      },
+      size: 100
     },
     {
       header: 'Posted',
@@ -316,7 +349,8 @@ const Voucher365List = () => {
       enableColumnFilter: false,
       meta: {
         align: 'center'
-      }
+      },
+      size: 80
     },
     {
       header: () => (
@@ -387,7 +421,11 @@ const Voucher365List = () => {
       handler: (item) => handleDelete(item),
       bgColor: 'btn-danger',
       tooltip: 'Delete',
-      isShow: () => true
+      isShow: ({ original: item = {} }) =>
+        parseInt(item?.postedCount) > 0 ||
+        Number(userData?.id) !== Number(item?.createdUserId)
+          ? false
+          : true
       // componentCode: AccountingComponentCode.Delete
     }
   ];
@@ -477,11 +515,12 @@ const Voucher365List = () => {
               </form>
             )}
 
-            {/* ------------ data table ---------------- */}
+            {/* ------------ data table UI ---------------- */}
 
             <div className="p-3">
               {hasViewPermission ? (
                 <div>
+                  {/* ---- bulk operation buttons ---- */}
                   <div
                     className="d-flex justify-content-end mb-2"
                     style={{
@@ -490,7 +529,7 @@ const Voucher365List = () => {
                       paddingRight: '0.25rem'
                     }}>
                     <Button
-                      // disabled={!isUserAllowedToDelete()}
+                      disabled={!isUserAllowedToDelete()}
                       size="lg"
                       variant="danger"
                       className="d-flex align-items-center justify-content-center gap-1"
@@ -518,6 +557,7 @@ const Voucher365List = () => {
                     </Button>
                   </div>
 
+                  {/* ---- table ---- */}
                   <DataTable
                     columns={columns}
                     data={batchList?.data ?? []}

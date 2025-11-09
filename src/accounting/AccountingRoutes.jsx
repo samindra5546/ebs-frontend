@@ -257,6 +257,9 @@ const MultiVoucher365 = lazy(
   () => import('./components/GLmodule/MultiVoucher365')
 );
 const Voucher365List = lazy(() => import('./pages/GLmodule/Voucher365List'));
+const BatchWiseTransactionDetails = lazy(
+  () => import('./pages/GLmodule/BatchWiseTransactionDetails')
+);
 //#endregion
 
 //--------------------  account payable --------------------
@@ -504,9 +507,14 @@ const AccountingRoutes = [
     element: <MultiVoucher365 />
   },
   {
-    // CREATE
+    // View
     path: 'voucher-365-list',
     element: <Voucher365List />
+  },
+  {
+    // View
+    path: 'voucher-365-list/:id',
+    element: <BatchWiseTransactionDetails />
   },
   {
     // CREATE
