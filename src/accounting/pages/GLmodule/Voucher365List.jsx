@@ -35,7 +35,10 @@ import '../../components/GLmodule/Helpers365/__common_styles_365.css';
 const Voucher365List = () => {
   const initialValue = {
     fromDate: formatDate(new Date()),
-    toDate: formatDate(new Date())
+    toDate: formatDate(new Date()),
+    batchCode: '',
+    createdUserId: '',
+    batchReference: ''
   };
 
   const { userData } = useUserContext();
@@ -45,8 +48,9 @@ const Voucher365List = () => {
   const { SUBMIT, CLEAR } = FORM_TEXTS;
   const [searchLayout, setSearchLayout] = useState(false);
 
+  const navigationData = state?.searchParams;
   const [param, setParam] = useState(
-    !isEmptyObject(state?.searchParams) ? state?.searchParams : initialValue
+    !isEmptyObject(navigationData) ? navigationData : initialValue
   );
 
   const [page, setPage] = useState(1);
@@ -133,9 +137,7 @@ const Voucher365List = () => {
           (values) => !(new Date(values.fromDate) > new Date(values.toDate))
         )
     ),
-    defaultValues: !isEmptyObject(state?.searchParams)
-      ? state?.searchParams
-      : initialValue
+    defaultValues: initialValue
   });
 
   const filterFields = [
@@ -189,7 +191,7 @@ const Voucher365List = () => {
   };
 
   const handleReset = () => {
-    reset();
+    reset(initialValue);
     isUserAllowedToDelete();
     setParam(initialValue);
   };
@@ -302,6 +304,13 @@ const Voucher365List = () => {
     }
   }, [invoicePostLoading]);
 
+  useEffect(() => {
+    !isEmptyObject(navigationData) && reset(navigationData);
+    // Object?.entries(navigationData)?.forEach(([key, value]) => {
+    //   setValue(key, value);
+    // });
+  }, [navigationData]);
+
   const columns = [
     {
       header: 'SL',
@@ -348,7 +357,16 @@ const Voucher365List = () => {
       meta: {
         align: 'center'
       },
-      size: 100
+      size: 100,
+      cell: ({ row, getValue }) => {
+        return (
+          <HoverButton
+            value={getValue()}
+            row={row?.original}
+            isPosted={false}
+          />
+        );
+      }
     },
     {
       header: 'Posted',
@@ -358,7 +376,12 @@ const Voucher365List = () => {
       meta: {
         align: 'center'
       },
-      size: 80
+      size: 80,
+      cell: ({ row, getValue }) => {
+        return (
+          <HoverButton value={getValue()} row={row?.original} isPosted={true} />
+        );
+      }
     },
     {
       header: () => (
@@ -442,6 +465,36 @@ const Voucher365List = () => {
     }
   ];
 
+  const handleVoucherListPageNavigation = (item, isPosted) => {
+    console.log(item);
+    console.log(`Posted Status: ${isPosted}`);
+  };
+
+  const HoverButton = ({ value, row, isPosted }) => {
+    return parseInt(value) > 0 ? (
+      <button
+        className="border-0 bg-transparent p-0"
+        style={{
+          textDecoration: 'underline',
+          cursor: 'pointer',
+          color: '#0056b3'
+        }}
+        // onMouseEnter={(e) => {
+        //   e.target.style.color = '#0056b3';
+        //   e.target.style.textDecoration = 'underline';
+        // }}
+        // onMouseLeave={(e) => {
+        //   e.target.style.textDecoration = 'none';
+        //   e.target.style.color = '#000';
+        // }}
+        onClick={() => handleVoucherListPageNavigation(row, isPosted)}>
+        {value}
+      </button>
+    ) : (
+      <span>{value}</span>
+    );
+  };
+
   return (
     <>
       <AccPageTitle activeMenu={'Voucher Batch List'} motherMenu={'Voucher'} />
@@ -513,7 +566,7 @@ const Voucher365List = () => {
                 <div className="col-xl-12 form-group">
                   <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center">
                     <button
-                      type="reset"
+                      type="button"
                       className="btn btn-danger px-3"
                       onClick={handleReset}>
                       {CLEAR}

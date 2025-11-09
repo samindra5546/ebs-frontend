@@ -18,7 +18,6 @@ import { toast } from 'react-toastify';
 import usePost from '../../hooks/use-post.hook';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
-import { Label } from '../../components/common/CommonInputFields';
 
 const BatchWiseTransactionDetails = () => {
   const { pathname, state } = useLocation();
@@ -163,14 +162,7 @@ const BatchWiseTransactionDetails = () => {
         <div className="tiles-card p-3">
           <Row className="g-3">
             {batchFieldsKeys?.map((field) => (
-              <Col
-                key={field?.label}
-                xs={12}
-                sm={12}
-                md={6}
-                lg={4}
-                xl={4}
-                title={field?.name}>
+              <Col key={field?.label} xs={12} sm={12} md={6} lg={4} xl={4}>
                 <h4
                   style={{
                     textAlign: field?.align
@@ -189,12 +181,11 @@ const BatchWiseTransactionDetails = () => {
           </Row>
         </div>
 
-        <div className="tiles-card p-3">
+        <>
           {vouchersInThisBatch?.length > 0 ? (
             vouchersInThisBatch?.map((item, index) => (
-              <>
+              <div key={index} className="tiles-card p-3">
                 <InvoiceCommonDetails
-                  key={index}
                   isReport={true}
                   transNo={item?.documentNumber}
                   transDate={item?.transDate}
@@ -240,12 +231,14 @@ const BatchWiseTransactionDetails = () => {
                     </Button>
                   </div>
                 )}
-              </>
+              </div>
             ))
           ) : (
-            <NoData isLoading={transactionDataLoading} />
+            <div className="tiles-card p-3">
+              <NoData isLoading={transactionDataLoading} />
+            </div>
           )}
-        </div>
+        </>
       </div>
     </div>
   );
