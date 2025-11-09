@@ -34,6 +34,7 @@ function CommonInputFields({
   noBottomMargin,
   floatingLabel,
   nestedData,
+  isWiderLabel=false,
   ...rest
 }) {
   const _components = {
@@ -181,6 +182,7 @@ function CommonInputFields({
   // return _components[type] || null
   return _components[type] ? (
     <CustomFieldLayout
+      isWiderLabel={isWiderLabel}
       label={label}
       required={required}
       helpingText={helpingText}
@@ -1115,6 +1117,7 @@ export const CustomFieldLayout = ({
   children,
   noBottomMargin = false,
   floatingLabel = false,
+  isWiderLabel = false,
   nestedData = false
 }) => {
   return (
@@ -1147,7 +1150,7 @@ export const CustomFieldLayout = ({
         <Row className="align-items-center">
           {label && (
             <Col
-              xs={4}
+              xs={isWiderLabel? 8: 4}
               className="text-end pe-0"
               style={{
                 whiteSpace: 'normal', // allow wrapping
@@ -1156,7 +1159,7 @@ export const CustomFieldLayout = ({
               <Label label={label} required={required} />
             </Col>
           )}
-          <Col xs={label ? 8 : 12}>
+          <Col xs={label ? (isWiderLabel? 4: 8) : 12}>
             <div style={{ width: '100%' }}>{children}</div>
             {helpingText && (
               <Form.Text className="text-muted">{helpingText}</Form.Text>
