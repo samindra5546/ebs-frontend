@@ -130,6 +130,12 @@ export const API = {
   GetTransactionNo: `${ApiPrefix}/Transaction/GetVoucherByTransactionNo`,
   get_requisition_dropdown__url: `${ApiPrefix}/Requisition/DropdownForApprovedRequisition`,
 
+  //voucher batch
+  PostSingleOrMultipleBatch: `${ApiPrefix}/Transaction/BatchWiseVoucherPosting`,
+  GetBatchList: `${ApiPrefix}/Transaction/GetAllBatchCode`,
+  PostMultipleVouchers: `${ApiPrefix}/Transaction/ModuleWiseTransactionMultipleAdd`,
+  DeleteSingleOrMultipleBatches: `${ApiPrefix}/Transaction/DeleteBatchWiseUnpostedTransactions`,
+
   //template of transaction
   DropDownListAccountingTemplate: `${ApiPrefix}/AccountingTemplate/DropdownForAccTemplate`,
   GetAccountingTemplateById: `${ApiPrefix}/AccountingTemplate/GetByAccTemplateId?`,
@@ -187,7 +193,6 @@ export const API = {
   GetTrialBalanceDetails: `${ApiPrefix}/Report/TrialBalanceDetails`,
   GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
   GetBalanceSheetReport: `${ApiPrefix}/Report/BalanceSheet`,
-  // GetTransactionReport: `${ApiPrefix}/Report/Transaction`,
   GetTransactionReport: `${ApiPrefix}/Transaction/GetModuleWiseTransactionDetails`,
 
   // ledger
@@ -479,5 +484,6 @@ export const API = {
   ADD_CENTER_CONFIGURATION: `${ApiPrefix}/CenterConfigurationSetup/Add`,
   UPDATE_CENTER_CONFIGURATION: `${ApiPrefix}/CenterConfigurationSetup/Update`,
   DELETE_CENTER_CONFIGURATION: `${ApiPrefix}/CenterConfigurationSetup/Delete`,
-  GET_CENTER_CONFIGURATION_BY_ID: `${ApiPrefix}/CenterConfigurationSetup/Get`,
+  GET_CENTER_CONFIGURATION_BY_ID: `${ApiPrefix}/CenterConfigurationSetup/Get`
 };
+

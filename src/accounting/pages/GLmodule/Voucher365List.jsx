@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -22,9 +22,11 @@ import {
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import DataTable from '../../components/common/DataTable/DataTable';
-import amountFormatter from '../../utils/other-text';
+import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 import { MdDelete, MdLocalPostOffice } from 'react-icons/md';
+import { BsEye } from 'react-icons/bs';
+import { toast } from 'react-toastify';
 
 const Voucher365List = () => {
   const initialValue = {
@@ -41,6 +43,21 @@ const Voucher365List = () => {
   const [isAllChecked, setIsAllChecked] = useState(false);
   const [postData, setPostData] = useState([]);
 
+  const handleCheckboxChange = (e) => {
+    const isChecked = e.target.checked;
+    setIsAllChecked(isChecked);
+
+    if (isChecked) {
+      // setPostData(
+      //   data?.data?.data?.map((item) => ({
+      //     transNo: item?.documentNumber?.trim()
+      //   }))
+      // );
+    } else {
+      setPostData([]);
+    }
+  };
+
   const uncheckCheckbox = () => {
     setIsAllChecked(false);
     setPostData([]);
@@ -55,7 +72,7 @@ const Voucher365List = () => {
     isLoading,
     refetch
   } = useGET(
-    `/api/Transaction/GetAllBatchCode`,
+    API.GetBatchList,
     { ...param, pageNumber: page, pageSize: size },
     !!Object.keys(param)?.length > 0
   );
@@ -107,7 +124,7 @@ const Voucher365List = () => {
       type: 'text',
       name: 'batchCode',
       label: 'Batch Code',
-      placeholder: 'Enter Batch Code'
+      placeholder: 'Enter Code'
     },
     {
       type: 'searchableDropdown',
@@ -155,7 +172,7 @@ const Voucher365List = () => {
   const handleReset = () => reset();
 
   const { mutate: handleBulkDelete, isLoading: bulkDeleteLoading } = usePost(
-    API.BulkDelete,
+    API.DeleteSingleOrMultipleBatches,
     (msg) => {
       notifySuccess(msg);
       // setPostData([]);
@@ -165,7 +182,19 @@ const Voucher365List = () => {
     errorMessageHandler
   );
 
-  const handleBulkDeleteTransaction = async () => {
+  const { mutate: postMultipleBatches, isLoading: invoicePostLoading } =
+    usePost(
+      API.PostSingleOrMultipleBatch,
+      (msg) => {
+        notifySuccess(msg);
+        // setPostData([]);
+        uncheckCheckbox();
+        refetch();
+      },
+      errorMessageHandler
+    );
+
+  const handleBulkDeleteBatches = async () => {
     if (!postData?.length) {
       notifyError('At least one transaction must be selected!');
       return;
@@ -179,11 +208,28 @@ const Voucher365List = () => {
     // console.log(formData);
 
     const confirmation = await checkForConfirmation({
-      msg: 'You want to permanently delete these vouchers? This action cannot be undone',
+      msg: 'You want to permanently delete these batches? This action cannot be undone',
       isWarning: true
     });
     if (confirmation) handleBulkDelete(formData);
   };
+
+  const handleDelete = (item) => {
+    console.log(item);
+
+    let id = item?.batchCode;
+    if (id) {
+      deleteConfirmation({
+        text: 'You want to permanently delete this batch? This action cannot be undone'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          // handleBulkDelete([id]);
+        }
+      });
+    }
+  };
+
+  const handleView = (item) => console.log(item);
 
   // function isUserAllowedToDelete() {
   //   const params = new URLSearchParams(searchValues);
@@ -191,32 +237,31 @@ const Voucher365List = () => {
   //   return userData?.id === Number(userId);
   // }
 
-  // const handleBulkPosting = async () => {
-  //   if (!postData?.length) {
-  //     notifyError('At least one transaction must be selected!');
-  //     return;
-  //   }
+  const handleBulkPosting = async () => {
+    if (!postData?.length) {
+      notifyError('At least one transaction must be selected!');
+      return;
+    }
 
-  //   const confirmation = await checkForConfirmation({
-  //     msg: 'Do you really want to post the selected Vouchers?',
-  //     isWarning: true
-  //   });
+    const confirmation = await checkForConfirmation({
+      msg: 'Do you really want to post the selected batches?',
+      isWarning: true
+    });
 
-  //   if (confirmation) invoicePostMutate(postData);
-  // };
+    if (confirmation) postMultipleBatches(postData);
+  };
 
-  // const handleDelete = (item) => {
-  //   let id = item?.id;
-  //   if (id) {
-  //     deleteConfirmation({
-  //       text: 'You want to permanently delete this batch? This action cannot be undone'
-  //     }).then((result) => {
-  //       if (result.isConfirmed) {
-  //         handleBulkDelete([id]);
-  //       }
-  //     });
-  //   }
-  // };
+  useEffect(() => {
+    if (invoicePostLoading) {
+      toast.loading('Posting in progress...', {
+        autoClose: false,
+        toastId: 'posting-toast',
+        closeButton: false
+      });
+    } else {
+      toast.dismiss('posting-toast');
+    }
+  }, [invoicePostLoading]);
 
   const columns = [
     {
@@ -272,6 +317,78 @@ const Voucher365List = () => {
       meta: {
         align: 'center'
       }
+    },
+    {
+      header: () => (
+        <label className="d-flex align-items-center justify-content-center gap-2">
+          <input
+            type="checkbox"
+            className="form-check-input"
+            checked={isAllChecked}
+            onChange={handleCheckboxChange}
+          />
+          All
+        </label>
+      ),
+      accessorKey: 'id', //batchCode
+      // cell: ({ row }) => {
+      //   return (
+      //     <Form.Check
+      //       checked={postData.some(
+      //         (post) => post?.transNo === row?.original?.documentNumber?.trim()
+      //       )}
+      //       onChange={(e) => {
+      //         if (e.target.checked) {
+      //           if (
+      //             !postData?.some(
+      //               (post) => post?.transNo === row?.original?.documentNumber
+      //             )
+      //           ) {
+      //             setPostData((postData) => [
+      //               ...postData,
+      //               { transNo: row?.original?.documentNumber?.trim() }
+      //             ]);
+      //           }
+      //         } else {
+      //           setPostData((postData) => {
+      //             const newPostData = [...postData];
+      //             return newPostData?.filter(
+      //               (post) =>
+      //                 post?.transNo !== row?.original?.documentNumber?.trim()
+      //             );
+      //           });
+      //         }
+      //       }}
+      //     />
+      //   );
+      // },
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false,
+      size: 80,
+      meta: {
+        align: 'center',
+        hideInToggler: true
+      }
+    }
+  ];
+
+  const actionIcons = [
+    {
+      icon: <BsEye color="white" size={16} />,
+      handler: (item) => handleView(item),
+      bgColor: 'btn-primary',
+      tooltip: 'View',
+      isShow: () => true
+    },
+
+    {
+      icon: <MdDelete color="white" size={16} />,
+      handler: (item) => handleDelete(item),
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      isShow: () => true
+      // componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -372,41 +489,33 @@ const Voucher365List = () => {
                       gap: '5rem',
                       paddingRight: '0.25rem'
                     }}>
-                    {/* {key === unPostedTab && hasBulkDeletePermission && ( */}
                     <Button
                       // disabled={!isUserAllowedToDelete()}
                       size="lg"
                       variant="danger"
                       className="d-flex align-items-center justify-content-center gap-1"
-                      // onClick={handleBulkDeleteTransaction}
-                    >
+                      onClick={handleBulkDeleteBatches}>
                       <strong>Delete</strong>
                       <MdDelete color="white" />
                       <strong style={{ fontSize: '0.825rem' }}>
-                        100
-                        {/* {postData?.length > 0 ? `[${postData?.length}]` : ''} */}
+                        {postData?.length > 0 ? `[${postData?.length}]` : ''}
                       </strong>
                     </Button>
-                    {/* )} */}
 
-                    {/* {/* {key === unPostedTab && hasBulkPostingPermission && ( */}
                     <Button
-                      // disabled={invoicePostLoading}
+                      disabled={invoicePostLoading}
                       size="lg"
                       variant="primary"
                       className={
                         'd-flex align-items-center justify-content-center gap-1'
                       }
-                      // onClick={handleBulkPosting}
-                    >
+                      onClick={handleBulkPosting}>
                       <strong>Post</strong>
                       <MdLocalPostOffice color="white" />
                       <strong style={{ fontSize: '0.825rem' }}>
-                        20
-                        {/* {postData?.length > 0 ? `[${postData?.length}]` : ''} */}
+                        {postData?.length > 0 ? `[${postData?.length}]` : ''}
                       </strong>
                     </Button>
-                    {/* )} */}
                   </div>
 
                   <DataTable
@@ -419,7 +528,7 @@ const Voucher365List = () => {
                     isLoading={isLoading}
                     totalPages={batchList?.totalPages}
                     totalRecords={batchList?.totalRecords}
-                    // actionIcons={actionIcons}
+                    actionIcons={actionIcons}
                     isHeaderSticky={true}
                     footerRows={[
                       {

@@ -4,6 +4,7 @@ import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { multiVoucherValidation } from './Helpers365/multiVoucherValidation';
 import usePost from '../../hooks/use-post.hook';
+import { API } from '../../api/endpoints';
 import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Col, Row } from 'react-bootstrap';
@@ -65,7 +66,7 @@ const MultiVoucher365 = () => {
 
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
     usePost(
-      'api/Transaction/ModuleWiseTransactionMultipleAdd',
+      API.PostMultipleVouchers,
       (msg, res) => {
         // console.log(res);
 
