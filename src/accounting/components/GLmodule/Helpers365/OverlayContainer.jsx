@@ -3,9 +3,10 @@ import ReactDOM from 'react-dom';
 import { Button, Card } from 'react-bootstrap';
 import { AiOutlineCheck } from 'react-icons/ai';
 import CommonInputFields from '../../common/CommonInputFields';
-import './__common_styles_365.css';
 import SearchModal from '../../common/SearchModal';
 import { BiSearch } from 'react-icons/bi';
+
+import './__common_styles_365.css';
 
 const OverlayContainer = ({
   targetRef,
