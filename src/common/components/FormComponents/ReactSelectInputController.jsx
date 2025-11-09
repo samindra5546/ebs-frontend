@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Controller } from 'react-hook-form';
 import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 
@@ -15,12 +16,19 @@ const ReactSelectInputController = ({
   isClearable = false,
   showLabelForSlug = false
 }) => {
+  const selectRef = useRef();
+
   return (
     <Controller
       control={control}
       name={name}
       defaultValue={defaultValue}
       render={({ field: { value, onChange, name }, fieldState: { error } }) => {
+        useEffect(() => {
+          if (error) {
+            selectRef.current?.focus?.();
+          }
+        }, [error]);
         return (
           <>
             <ReactSelectInput
@@ -35,6 +43,7 @@ const ReactSelectInputController = ({
               onChange={onChange}
               value={value}
               showLabelForSlug={showLabelForSlug}
+              ref={selectRef}
             />
 
             {!hideErrorMessage && error && (
