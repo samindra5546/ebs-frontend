@@ -65,7 +65,8 @@ const CouponDynamicConfiguration = () => {
       enabled: !!id && !!singleCoupon?.id,
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

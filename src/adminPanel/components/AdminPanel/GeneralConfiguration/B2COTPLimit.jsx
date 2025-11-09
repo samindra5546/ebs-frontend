@@ -102,6 +102,7 @@ const B2COTPLimit = () => {
     },
     {
       name: 'attemtResetTime',
+      label: 'Attempt Reset Time',
       required: true,
       inputProps: {
         type: 'number'
@@ -135,7 +136,8 @@ const B2COTPLimit = () => {
       field: 'maxAttempts'
     },
     {
-      field: 'attemtResetTime'
+      field: 'attemtResetTime',
+      headerName: 'Attempt Reset Time'
     },
     {
       field: 'resetIntervalMinutes'

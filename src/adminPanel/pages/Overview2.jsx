@@ -11,6 +11,7 @@ import GMVWiseRatio from '../components/Overview/GMVWiseRatio';
 import RouteWiseSummary from '../components/Overview/RouteWiseSummary';
 import TransactionWiseSummary from '../components/Overview/TransactionWiseSummary';
 import TotalNetRevenue from '../components/Overview/TotalNetRevenue';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 
 const Overview = () => {
   const [data, setData] = useState({});
@@ -32,7 +33,8 @@ const Overview = () => {
       enabled: !!payload,
       onSuccess: (data) => {
         setData(data?.data?.data);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

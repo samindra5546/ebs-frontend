@@ -9,6 +9,7 @@ import AppMarkDownEditor from '../components/Common/FormComponents/AppMarkDownEd
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import useFlightCreate from '../hooks/useFlightCreate';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 
 const SendMailSms = () => {
   const { id } = useParams();
@@ -72,7 +73,8 @@ const SendMailSms = () => {
         searchQueryFilters
       ],
       {
-        enabled: id ? Boolean(id) : Boolean(searchQueryFilters)
+        enabled: id ? Boolean(id) : Boolean(searchQueryFilters),
+        onError: (error) => handleOnErrorValidationMessage(error)
       }
     );
 

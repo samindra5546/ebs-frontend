@@ -57,7 +57,8 @@ const B2CService = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -67,10 +68,7 @@ const B2CService = () => {
 
     {
       cacheTime: 0,
-      onError: (error) => {
-        console.log(error);
-        toast.error(error.response.data.message);
-      }
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
