@@ -444,6 +444,7 @@ const Coupon = () => {
 
   useEffect(() => {
     couponType && trigger('code');
+    couponType !== GENERIC && clearErrors('couponPaymentMethods');
   }, [couponType]);
 
   useEffect(() => {
@@ -455,11 +456,6 @@ const Coupon = () => {
   useEffect(() => {
     trigger('discountValue');
   }, [watch('maximumDiscountAmount'), watch('minimumSalesAmount')]);
-
-  useEffect(() => {
-    couponType && trigger('couponMobileOperators');
-    couponType && trigger('couponPaymentMethods');
-  }, [couponType]);
 
   useEffect(() => {
     if (watch('discountType')) {
@@ -865,6 +861,7 @@ const Coupon = () => {
     },
     {
       name: 'isBinFraudAllowed',
+      label: 'Bin Fraud Allowed',
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Yes',

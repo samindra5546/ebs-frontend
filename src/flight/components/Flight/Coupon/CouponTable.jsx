@@ -208,6 +208,7 @@ const CouponTable = ({
     },
     {
       field: 'isBinFraudAllowed',
+      headerName: 'BIN Fraud Allowed',
       renderCell: ({ value }) => (
         <ActiveStatusTableCell
           isActive={value}
