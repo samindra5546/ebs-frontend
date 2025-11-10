@@ -374,8 +374,7 @@ const SlugSetup = () => {
       inputProps: { rowNumber: 3 }
     },
     {
-      name: 'image',
-      label: 'Image',
+      name: 'metaImage',
       controller: ImageInputController,
       inputProps: {
         aspectRatio: 9 / 5.5
