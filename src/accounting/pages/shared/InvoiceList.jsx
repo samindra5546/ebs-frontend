@@ -390,8 +390,8 @@ export default function InvoiceList() {
       } else {
         const initialReqURL = navigationQueryString
           ? `${baseURL}?${navigationQueryString}`
-          : `${baseURL}`;
-        setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
+          : `${baseURL}?`;
+        setSearchURL(`${initialReqURL}${allVoucherIDs}`);
       }
     }
   }, [key]);
