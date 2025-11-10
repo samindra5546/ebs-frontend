@@ -19,6 +19,7 @@ const BlogsTable = ({
   blogId
 }) => {
   const [blogDeleteId, setBlogDeleteId] = useState('');
+
   const columns = [
     {
       field: 'id',
@@ -99,7 +100,6 @@ const BlogsTable = ({
         );
       }
     },
-
     {
       field: 'actions',
       headerClasses: 'text-center sticky-col-right',
