@@ -40,8 +40,7 @@ const HotDeals = () => {
   } = useQuery([`/api/HotDeal/GetAll`], {
     onSuccess: ({ data = {} }) => {
       rollbackPageByRecords(data?.totalRecords);
-    },
-    onError: (error) => handleOnErrorValidationMessage(error)
+    }
   });
 
   //getting platform types
@@ -203,16 +202,23 @@ const HotDeals = () => {
     });
 
   // hot deals submit form
-  const { handleSubmit, setValue, setFocus, reset, clearErrors, control } =
-    useForm({
-      mode: 'onChange',
-      resolver: yupResolver(
-        hotDealsId ? hotdeals_update_schema : hotdeals_create_schema
-      ),
-      defaultValues: {
-        isBusinessClassAllowed: false
-      }
-    });
+  const {
+    handleSubmit,
+    setValue,
+    setFocus,
+    reset,
+    clearErrors,
+    watch,
+    control
+  } = useForm({
+    mode: 'onChange',
+    resolver: yupResolver(
+      hotDealsId ? hotdeals_update_schema : hotdeals_create_schema
+    ),
+    defaultValues: {
+      isBusinessClassAllowed: false
+    }
+  });
 
   const onSubmit = (data) => {
     const payload = {
@@ -241,6 +247,7 @@ const HotDeals = () => {
     setValue('serviceCode', data.serviceCode);
     setValue('isTrending', data.isTrending);
     setValue('isActive', data.isActive);
+    setValue('isBusinessClassAllowed', data.isBusinessClassAllowed);
     setFocus('name');
     window.scrollTo({
       behavior: 'smooth',
@@ -321,6 +328,16 @@ const HotDeals = () => {
         activeText: 'Active',
         inactiveText: 'Inactive'
       }
+    },
+    {
+      name: 'isBusinessClassAllowed',
+      label: 'Business Class',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No'
+      },
+      hidden: watch('serviceCode') !== 1
     }
   ];
 
