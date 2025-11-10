@@ -310,6 +310,9 @@ const SlugSetup = () => {
     setValue('slugName', data?.slugName?.replace(/\s+/g, '')?.toLowerCase());
     setValue('flightTypeId', data?.flightTypeId);
     setValue('isActive', data?.isActive);
+    setValue('metaTitle', data?.metaTitle);
+    setValue('metaDescription', data?.metaDescription);
+    setValue('metaImage', data?.metaImage);
 
     setFocus('departureAirportId');
     window.scrollTo({
