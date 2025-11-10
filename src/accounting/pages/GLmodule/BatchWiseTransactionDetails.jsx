@@ -10,7 +10,7 @@ import AccPageTitle from '../../components/common/AccPageTitle';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { API } from '../../api/endpoints';
 import NoData from '../../components/common/NoData';
-import '../../components/GLmodule/Helpers365/__common_styles_365.css';
+
 import { Button, Col, Row } from 'react-bootstrap';
 import { checkForConfirmation } from '../../utils/other-text';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
@@ -18,6 +18,9 @@ import { toast } from 'react-toastify';
 import usePost from '../../hooks/use-post.hook';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
+import { accountNameNumberMapOnView } from '../../utils/constants';
+
+import '../../components/GLmodule/Helpers365/__common_styles_365.css';
 
 const BatchWiseTransactionDetails = () => {
   const { pathname, state } = useLocation();
@@ -34,48 +37,59 @@ const BatchWiseTransactionDetails = () => {
     { ignoreYearClose: false },
     !!selectedBatch
   );
-  //   const vouchersInThisBatch = [];
+
   const vouchersInThisBatch = batchWiseData?.data?.data;
 
-  console.log(vouchersInThisBatch);
+  const handleExport = (voucher, isPrint) => {
+    const sortedTransactionTableData = orderTransactionDataWithSorting(
+      voucher?.moduleWiseTransactionResponseDetailsDto
+    );
 
-  //   const voucherDetails = sortedTransactionTableData?.map((details) => ({
-  //     ...details,
-  //     indicator: `${
-  //       details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accName]
-  //     } (${details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo]})`,
-  //     accNo: details?.chartOfAccountNo,
-  //     // details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo],
-  //     accName: details?.chartofAccountName,
-  //     // details[
-  //     //   accountNameNumberMapOnView?.get(details?.postingKeyType)?.accName
-  //     // ],
-  //     drAmount: details?.drCrAmount > 0 ? details?.drCrAmount : 0,
-  //     crAmount: details?.drCrAmount < 0 ? Math.abs(details?.drCrAmount) : 0
-  //   }));
+    const voucherDetails = sortedTransactionTableData?.map((details) => ({
+      ...details,
+      indicator: `${
+        details[
+          accountNameNumberMapOnView?.get(details?.postingKeyType)?.accName
+        ]
+      } (${details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo]})`,
+      accNo: details?.chartOfAccountNo,
+      // details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo],
+      accName: details?.chartofAccountName,
+      // details[
+      //   accountNameNumberMapOnView?.get(details?.postingKeyType)?.accName
+      // ],
+      drAmount: details?.drCrAmount > 0 ? details?.drCrAmount : 0,
+      crAmount: details?.drCrAmount < 0 ? Math.abs(details?.drCrAmount) : 0
+    }));
 
-  //   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
-  //     voucherDetails,
-  //     totalDrCrAmount: total,
-  //     transNo: documentNumber,
-  //     transDate,
-  //     genParticular,
-  //     entryUser: entryBy,
-  //     entryDate,
-  //     postingBy,
-  //     postingDate: postedDate,
-  //     // prePostingTransactionId: prePostingTrnsactionId,
-  //     // transactionMasterId,
-  //     postingStatus,
-  //     voucherCategory: voucherCategoryName
-  //   });
+    const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
+      voucherDetails,
+      totalDrCrAmount: voucher?.total,
+      transNo: voucher?.documentNumber,
+      transDate: voucher?.transDate,
+      genParticular: voucher?.genParticular,
+      entryUser: voucher?.entryBy,
+      entryDate: voucher?.entryDate,
+      postingBy: voucher?.postingBy,
+      postingDate: voucher?.postedDate,
+      // prePostingTransactionId: prePostingTrnsactionId,
+      // transactionMasterId,
+      postingStatus: voucher?.postingStatus,
+      voucherCategory: voucher?.voucherCategoryName
+    });
+
+    isPrint ? printPDFprint(docDef) : printPDF(docDef, 'Transaction Details');
+  };
 
   const onSuccess = (message) => {
     notifySuccess(message);
     refetch();
   };
 
-  const { mutate } = usePost(API.PostTransaction, onSuccess);
+  const { mutate, isLoading: postingOnGoing } = usePost(
+    API.PostTransaction,
+    onSuccess
+  );
 
   const handlePostTransaction = async (transNo) => {
     if (!transNo) {
@@ -94,7 +108,7 @@ const BatchWiseTransactionDetails = () => {
     navigate('/voucher-365-list', { state: { ...state } });
   };
 
-  const { mutate: handleBulkDelete, isLoading: bulkDeleteLoading } = usePost(
+  const { mutate: handleBulkDelete, isLoading: deleteOnGoing } = usePost(
     API.BulkDelete,
     onSuccess,
     errorMessageHandler
@@ -137,28 +151,6 @@ const BatchWiseTransactionDetails = () => {
       />
 
       <div>
-        {/* <div className="d-flex justify-content-end my-3 mx-4 gap-2">
-        <CommonTooltip text={'Print'}>
-          <button
-            type="button"
-            onClick={() => printPDFprint(docDef)}
-            className={`btn btn-primary shadow sharp me-1`}
-            disabled={isLoading}>
-            <BsPrinter className="fs-3" />
-          </button>
-        </CommonTooltip>
-
-        <CommonTooltip text={'PDF'}>
-          <button
-            type="button"
-            onClick={() => printPDF(docDef, 'Transaction Details')}
-            className={`btn btn-success shadow sharp me-1`}
-            disabled={isLoading}>
-            <BsFiletypePdf className="fs-3" />
-          </button>
-        </CommonTooltip>
-      </div> */}
-
         <div className="tiles-card p-3">
           <Row className="g-3">
             {batchFieldsKeys?.map((field) => (
@@ -185,6 +177,28 @@ const BatchWiseTransactionDetails = () => {
           {vouchersInThisBatch?.length > 0 ? (
             vouchersInThisBatch?.map((item, index) => (
               <div key={index} className="tiles-card p-3">
+                <div className="d-flex justify-content-end my-3 gap-3">
+                  <CommonTooltip text={'Print'}>
+                    <button
+                      type="button"
+                      onClick={() => handleExport(item, true)}
+                      className={`btn btn-primary shadow sharp`}
+                      disabled={postingOnGoing || deleteOnGoing}>
+                      <BsPrinter className="fs-3" />
+                    </button>
+                  </CommonTooltip>
+
+                  <CommonTooltip text={'PDF'}>
+                    <button
+                      type="button"
+                      onClick={() => handleExport(item, false)}
+                      className={`btn btn-success shadow sharp`}
+                      disabled={postingOnGoing || deleteOnGoing}>
+                      <BsFiletypePdf className="fs-3" />
+                    </button>
+                  </CommonTooltip>
+                </div>
+
                 <InvoiceCommonDetails
                   isReport={true}
                   transNo={item?.documentNumber}

@@ -9,7 +9,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { useUserContext } from '../../../context/UserProvider';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   notifyError,
   notifySuccess
@@ -49,12 +48,19 @@ import {
 import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import InvoiceListFilters from '../../components/reports/TransactionFilter/InvoiceListFilters';
 import DataTable from '../../components/common/DataTable/DataTable';
-import { getFormattedFileName } from '../../utils/commonFunc';
+import {
+  buildQueryString,
+  getFormattedFileName,
+  isEmptyObject
+} from '../../utils/commonFunc';
 import { exportStyledXL } from '../../utils/exportXL';
+import AccPageTitle from '../../components/common/AccPageTitle';
+
+import 'react-toastify/dist/ReactToastify.css';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -119,7 +125,11 @@ const postingKeyConfig = {
 
 export default function InvoiceList() {
   const location = useLocation();
-  const { pathname } = location || {};
+  const { pathname, state = {} } = location || {};
+
+  const handleBackNavigation = () => {
+    navigate('/voucher-365-list', { state: { ...state } });
+  };
 
   const currentPostingKeyCategoryId = postingKeyConfig[pathname]?.type;
 
@@ -269,8 +279,7 @@ export default function InvoiceList() {
 
   const isInitialized = useRef(false);
 
-  const [key, setKey] = useState(unPostedTab);
-
+  const [key, setKey] = useState(null);
   const [isDownloadable, setIsDownloadable] = useState(false);
   const [excelLoading, setExcelLoading] = useState(false);
   const [searchValues, setSearchValues] = useState('');
@@ -366,12 +375,23 @@ export default function InvoiceList() {
         setSearchURL(`${initialReqURL}?${searchValues}`);
       }
     } else {
+      const navigationQueryString =
+        buildQueryString({
+          batchCode: state?.batchFilters?.batchCode,
+          userId: state?.batchFilters?.createdUserId,
+          referenceCode: state?.searchParams?.batchReference
+        }) || '';
+
       if (key === postedTab) {
-        const initialReqURL = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
+        const initialReqURL = navigationQueryString
+          ? `${baseURL}?${navigationQueryString}`
+          : `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
         setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
       } else {
-        const initialReqURL = `${baseURL}`;
-        setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
+        const initialReqURL = navigationQueryString
+          ? `${baseURL}?${navigationQueryString}`
+          : `${baseURL}?`;
+        setSearchURL(`${initialReqURL}${allVoucherIDs}`);
       }
     }
   }, [key]);
@@ -572,12 +592,11 @@ export default function InvoiceList() {
       return;
     }
 
-    const formData = data.data.data
-      .filter((item) =>
-        postData.some((post) => post.transNo === item.documentNumber)
+    const formData = data?.data?.data
+      ?.filter((item) =>
+        postData?.some((post) => post.transNo === item.documentNumber)
       )
-      .map((item) => item.id);
-    // console.log(formData);
+      ?.map((item) => item.id);
 
     const confirmation = await checkForConfirmation({
       msg: 'You want to permanently delete these vouchers? This action cannot be undone',
@@ -623,6 +642,13 @@ export default function InvoiceList() {
   }, [key]);
 
   useEffect(() => {
+    if (!isEmptyObject(state?.batchFilters)) {
+      setKey(state?.batchFilters?.isPosted ? postedTab : unPostedTab);
+      setIsPosted(state?.batchFilters?.isPosted);
+    } else setKey(unPostedTab);
+  }, [state?.batchFilters]);
+
+  useEffect(() => {
     if (invoicePostLoading) {
       toast.loading('Posting in progress...', {
         toastId: 'posting-toast',
@@ -652,9 +678,12 @@ export default function InvoiceList() {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={postingKeyConfig[pathname]?.activeMenu}
         motherMenu={postingKeyConfig[pathname]?.parentMenu}
+        isBackCallback={
+          !isEmptyObject(state?.batchFilters) ? handleBackNavigation : null
+        }
       />
 
       <div className="row">
@@ -683,7 +712,7 @@ export default function InvoiceList() {
 
             <div className="p-3">
               {hasViewPermission ? (
-                <div>
+                <>
                   <div
                     className="d-flex justify-content-end"
                     style={{
@@ -725,11 +754,14 @@ export default function InvoiceList() {
                   </div>
 
                   <Tabs
-                    defaultActiveKey={unPostedTab}
+                    // defaultActiveKey={key}
+                    activeKey={key}
                     id="uncontrolled-tab-example"
                     className="mb-3"
                     style={{ fontWeight: 'bold', fontSize: '15px' }}
                     onSelect={(k) => {
+                      if (!isEmptyObject(state?.batchFilters)) return;
+
                       setKey(k);
                       setIsPosted(k !== unPostedTab);
                       setVoucherInfo({});
@@ -745,7 +777,7 @@ export default function InvoiceList() {
                       {myTable}
                     </Tab>
                   </Tabs>
-                </div>
+                </>
               ) : (
                 <UnauthorizedError />
               )}
