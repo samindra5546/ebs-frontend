@@ -7,15 +7,19 @@ export const singleTransaction = {
   reconGlId: null, // coa -> reconGlId
   drCrAmount: 0,
   accountParticular: '', // remarks/note
-  budgetAmount: 0 // disabled
+  budgetAmount: 0, // disabled
+  profitCenterId: null,
+  financialCenterId: null,
+  businessCenterId: null,
+  departmentSetupId: null
 };
 
 export const newVoucher = [
   {
-    profitCenterId: null,
-    financialCenterId: null,
-    businessCenterId: null,
-    departmentSetupId: null,
+    // profitCenterId: null,
+    // financialCenterId: null,
+    // businessCenterId: null,
+    // departmentSetupId: null,
     referenceCode: '',
     purchaseOrderNumber: '',
     paymentMode: '',
@@ -55,15 +59,27 @@ export const mapTransactionsForApi = (formData = []) => {
       supplierId,
       customerId,
       bankAccountId,
+      accountParticular,
+
+      profitCenterId,
+      financialCenterId,
+      businessCenterId,
+      departmentSetupId,
+
       drAmount,
       crAmount,
-      accountParticular,
+
       offset_chartofAccountId,
       offset_reconGlId,
       offset_supplierId,
       offset_customerId,
       offset_bankAccountId,
-      offset_accountParticular
+      offset_accountParticular,
+
+      offset_profitCenterId,
+      offset_financialCenterId,
+      offset_businessCenterId,
+      offset_departmentSetupId
     } = item;
 
     const getAccountFields = (reconId, coaId, supId, custId, bankId) => {
@@ -94,7 +110,12 @@ export const mapTransactionsForApi = (formData = []) => {
         cpc: null,
         drCrAmount: safeNum(drAmount), // positive
         accountParticular: safeStr(accountParticular),
-        conversionRate: 1
+        conversionRate: 1,
+
+        profitCenterId: safeNum(profitCenterId),
+        financialCenterId: safeNum(financialCenterId),
+        businessCenterId: safeNum(businessCenterId),
+        departmentSetupId: safeNum(departmentSetupId)
       });
     }
 
@@ -114,7 +135,12 @@ export const mapTransactionsForApi = (formData = []) => {
         cpc: null,
         drCrAmount: -Math.abs(safeNum(crAmount)), // negative
         accountParticular: safeStr(offset_accountParticular ?? ''),
-        conversionRate: 1
+        conversionRate: 1,
+
+        profitCenterId: safeNum(offset_profitCenterId),
+        financialCenterId: safeNum(offset_financialCenterId),
+        businessCenterId: safeNum(offset_businessCenterId),
+        departmentSetupId: safeNum(offset_departmentSetupId)
       });
     }
   });
