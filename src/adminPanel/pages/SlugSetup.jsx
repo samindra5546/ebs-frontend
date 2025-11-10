@@ -366,8 +366,8 @@ const SlugSetup = () => {
       switchLabel: 'Is Active',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     },
     { name: 'metaTitle' },

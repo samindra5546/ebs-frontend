@@ -10,6 +10,7 @@ import ImageInputController from '../../common/components/FormComponents/ImageIn
 import RichTextEditorController from '../../common/components/FormComponents/RichTextEditorController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
@@ -166,6 +167,7 @@ const Blogs = () => {
     setValue('mobileBannerImage', data.mobileBannerPath);
     setValue('metaTitle', data?.metaTitle);
     setValue('metaDescription', data?.metaDescription);
+    setValue('isActive', data?.isActive);
 
     scrollToForm();
     setFocus('headerName');
@@ -203,6 +205,15 @@ const Blogs = () => {
       name: 'metaDescription',
       controller: TextAreaInputController,
       inputProps: { rowNumber: 3 }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
     }
   ];
 
