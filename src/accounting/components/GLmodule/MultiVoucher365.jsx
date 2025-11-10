@@ -112,10 +112,10 @@ const MultiVoucher365 = () => {
         batchDate: formatDate(data?.batchDate),
         moduleWiseTransactions: data?.moduleWiseTransactions?.map(
           (item = {}) => ({
-            profitCenterId: item?.profitCenterId || null,
-            financialCenterId: item?.financialCenterId || null,
-            businessCenterId: item?.businessCenterId || null,
-            departmentSetupId: item?.departmentSetupId || null,
+            // profitCenterId: item?.profitCenterId || null,
+            // financialCenterId: item?.financialCenterId || null,
+            // businessCenterId: item?.businessCenterId || null,
+            // departmentSetupId: item?.departmentSetupId || null,
             referenceCode: item?.referenceCode || '',
             purchaseOrderNumber: item?.purchaseOrderNumber || '',
             paymentMode: item?.paymentMode || '',

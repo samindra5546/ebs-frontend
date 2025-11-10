@@ -29,6 +29,17 @@ function Voucher365({
 
   const [reconGLdropDownURL, setReconGLdropDownURL] = useState(null);
 
+  const { data: reconGLoptionsList } = useGET(
+    reconGLdropDownURL?.url,
+    null,
+    !!reconGLdropDownURL?.url
+  );
+  const availableReconGLs =
+    reconGLoptionsList?.data?.map((gl) => ({
+      id: gl?.id,
+      name: `${gl?.name} (${gl?.code})`
+    })) || [];
+
   const {
     fields: transactionRow,
     append,
@@ -239,7 +250,8 @@ function Voucher365({
       {
         label: 'S / C / B',
         name: 'scbId',
-        asyncOptionsUrl: reconGLdropDownURL?.url,
+        // asyncOptionsUrl: reconGLdropDownURL?.url,
+        options: availableReconGLs,
         disabled: !reconGLdropDownURL?.url,
         type: 'searchableDropdown',
         displayFieldNameKey: 'reconAccountName',
@@ -247,57 +259,93 @@ function Voucher365({
         required: reconGLdropDownURL?.url,
         displayOrder: 1
       },
+      // {
+      //   label: 'Code',
+      //   name: 'code',
+      //   type: 'text',
+      //   placeholder: 'Auto-filled',
+      //   disabled: true,
+      //   required: reconGLdropDownURL?.url,
+      //   displayOrder: 2,
+      //   displayFieldNameKey: 'code'
+      // },
       {
-        label: 'Code',
-        name: 'code',
-        type: 'text',
-        placeholder: 'Auto-filled',
-        disabled: true,
-        required: reconGLdropDownURL?.url,
-        displayOrder: 2,
-        displayFieldNameKey: 'code'
+        label: 'SBU',
+        name: 'profitCenterId',
+        asyncOptionsUrl: `${API.GetDropdownForProfitCenters}`,
+        type: 'searchableDropdown',
+        displayFieldNameKey: 'profitCenterName',
+        handler: searchableDropdownHandler,
+        required: false
+      },
+      {
+        label: 'Service Line',
+        name: 'businessCenterId',
+        asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}`,
+        type: 'searchableDropdown',
+        displayFieldNameKey: 'businessCenterName',
+        handler: searchableDropdownHandler,
+        required: false
+      },
+      {
+        label: 'Department',
+        name: 'departmentSetupId',
+        asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}`,
+        type: 'searchableDropdown',
+        displayFieldNameKey: 'departmentName',
+        handler: searchableDropdownHandler,
+        required: false
+      },
+      {
+        label: 'Financial Center',
+        name: 'financialCenterId',
+        asyncOptionsUrl: `${API.GetDropdownForFinancialSetups}`,
+        type: 'searchableDropdown',
+        displayFieldNameKey: 'financialCenterName',
+        handler: searchableDropdownHandler,
+        required: false
       }
     ],
     [reconGLdropDownURL, allGLs, handleCOA_detail, searchableDropdownHandler]
   );
 
   const descriptionFields = [
-    {
-      label: 'Profit Center',
-      name: 'profitCenterId',
-      asyncOptionsUrl: `${API.GetDropdownForProfitCenters}`,
-      type: 'searchableDropdown',
-      displayFieldNameKey: 'profitCenterName',
-      handler: searchableDropdownHandler,
-      required: false
-    },
-    {
-      label: 'Financial Center',
-      name: 'financialCenterId',
-      asyncOptionsUrl: `${API.GetDropdownForFinancialSetups}`,
-      type: 'searchableDropdown',
-      displayFieldNameKey: 'financialCenterName',
-      handler: searchableDropdownHandler,
-      required: false
-    },
-    {
-      label: 'Business Center',
-      name: 'businessCenterId',
-      asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}`,
-      type: 'searchableDropdown',
-      displayFieldNameKey: 'businessCenterName',
-      handler: searchableDropdownHandler,
-      required: false
-    },
-    {
-      label: 'Department',
-      name: 'departmentSetupId',
-      asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}`,
-      type: 'searchableDropdown',
-      displayFieldNameKey: 'departmentName',
-      handler: searchableDropdownHandler,
-      required: false
-    },
+    // {
+    //   label: 'Profit Center',
+    //   name: 'profitCenterId',
+    //   asyncOptionsUrl: `${API.GetDropdownForProfitCenters}`,
+    //   type: 'searchableDropdown',
+    //   displayFieldNameKey: 'profitCenterName',
+    //   handler: searchableDropdownHandler,
+    //   required: false
+    // },
+    // {
+    //   label: 'Financial Center',
+    //   name: 'financialCenterId',
+    //   asyncOptionsUrl: `${API.GetDropdownForFinancialSetups}`,
+    //   type: 'searchableDropdown',
+    //   displayFieldNameKey: 'financialCenterName',
+    //   handler: searchableDropdownHandler,
+    //   required: false
+    // },
+    // {
+    //   label: 'Business Center',
+    //   name: 'businessCenterId',
+    //   asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}`,
+    //   type: 'searchableDropdown',
+    //   displayFieldNameKey: 'businessCenterName',
+    //   handler: searchableDropdownHandler,
+    //   required: false
+    // },
+    // {
+    //   label: 'Department',
+    //   name: 'departmentSetupId',
+    //   asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}`,
+    //   type: 'searchableDropdown',
+    //   displayFieldNameKey: 'departmentName',
+    //   handler: searchableDropdownHandler,
+    //   required: false
+    // },
     {
       label: 'Reference Code',
       name: 'referenceCode',
@@ -466,7 +514,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '160px'
+                        minWidth: '260px'
                       }}>
                       <OverlayInput
                         rowHeight={4}
@@ -581,7 +629,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '160px'
+                        minWidth: '260px'
                       }}>
                       <OverlayInput
                         rowHeight={4}
@@ -656,7 +704,7 @@ function Voucher365({
                       <td className="p-1" rowSpan={rowSpan}>
                         <div
                           style={{
-                            minWidth: '300px'
+                            minWidth: '160px'
                           }}>
                           <OverlayInput
                             rowHeight={4}
