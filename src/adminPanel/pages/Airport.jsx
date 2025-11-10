@@ -209,6 +209,15 @@ const Airport = () => {
         activeText: 'Yes',
         inactiveText: 'No'
       }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
     }
   ];
 
