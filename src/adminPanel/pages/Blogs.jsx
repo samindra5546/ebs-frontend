@@ -10,6 +10,7 @@ import ImageInputController from '../../common/components/FormComponents/ImageIn
 import RichTextEditorController from '../../common/components/FormComponents/RichTextEditorController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
+import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -163,9 +164,11 @@ const Blogs = () => {
     setValue('contentBody', data.contentBody);
     setValue('webBannerImage', data.webBannerPath);
     setValue('mobileBannerImage', data.mobileBannerPath);
-    setFocus('headerName');
+    setValue('metaTitle', data?.metaTitle);
+    setValue('metaDescription', data?.metaDescription);
 
     scrollToForm();
+    setFocus('headerName');
   };
 
   const formInputs = [
@@ -194,6 +197,12 @@ const Blogs = () => {
       name: 'headerName',
       label: 'Blog Title',
       required: true
+    },
+    { name: 'metaTitle' },
+    {
+      name: 'metaDescription',
+      controller: TextAreaInputController,
+      inputProps: { rowNumber: 3 }
     }
   ];
 
