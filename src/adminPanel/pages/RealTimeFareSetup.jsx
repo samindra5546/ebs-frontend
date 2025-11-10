@@ -296,7 +296,10 @@ const RealTimeFareSetup = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Real Time Fare Setup" motherMenu="Configuration" />
+      <PageTitle
+        activeMenu="Real Time Fare Setup"
+        motherMenu="Route Wise Page"
+      />
 
       <div className="row">
         <div className="col-lg-12">

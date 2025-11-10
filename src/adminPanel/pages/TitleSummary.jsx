@@ -385,7 +385,7 @@ const TitleAndSummary = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Title And Summary" motherMenu="Configuration" />
+      <PageTitle activeMenu="Title And Summary" motherMenu="Route Wise Page" />
 
       <div className="row">
         <div className="col-lg-12">

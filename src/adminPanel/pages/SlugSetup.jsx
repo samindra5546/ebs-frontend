@@ -5,10 +5,12 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
@@ -82,7 +84,8 @@ const SlugSetup = () => {
       slugName: yup
         .string()
         .required('Slug is required')
-        .min(3, 'Slug must be at least 3 characters'),
+        .min(3, 'Slug must be at least 3 characters')
+        .max(60, 'Slug must be at most 60 characters'),
       isActive: yup.boolean().required('Status is required')
     })
     .required();
@@ -127,36 +130,20 @@ const SlugSetup = () => {
     [airports, selectedArrivalAirportId]
   );
 
-  const selectedDepartureCity = departureAirportInfo?.city;
-  const selectedDepartureIATA = departureAirportInfo?.code;
-  const selectedArrivalCity = arrivalAirportInfo?.city;
-  const selectedArrivalIATA = arrivalAirportInfo?.code;
+  const departureCity = departureAirportInfo?.city;
+  const arrivalCity = arrivalAirportInfo?.city;
 
   useEffect(() => {
-    if (
-      selectedDepartureCity &&
-      selectedDepartureIATA &&
-      selectedArrivalCity &&
-      selectedArrivalIATA
-    ) {
-      const slug =
-        `${selectedDepartureCity} ${selectedDepartureIATA} to ${selectedArrivalCity} ${selectedArrivalIATA}`
-          .toLowerCase()
-          .replace(/[^a-z0-9\s]/g, '')
-          .trim()
-          .replace(/\s+/g, '-');
+    if (departureCity && arrivalCity && !slugSetupId) {
+      const slug = `${departureCity} to ${arrivalCity}`
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, '')
+        .trim()
+        .replace(/\s+/g, '-');
 
       setValue('slugName', slug);
-    } else {
-      setValue('slugName', '');
     }
-  }, [
-    selectedDepartureCity,
-    selectedDepartureIATA,
-    selectedArrivalCity,
-    selectedArrivalIATA,
-    setValue
-  ]);
+  }, [departureCity, arrivalCity, setValue]);
 
   //getting single slugs data
   const { refetch: singleRefetch } = useQuery(
@@ -231,7 +218,39 @@ const SlugSetup = () => {
       field: 'slugName'
     },
     {
+      field: 'metaTitle',
+      renderCell: ({ value }) => value || 'N/A'
+    },
+    {
+      field: 'metaDescription',
+      renderCell: ({ value }) => (
+        <span title={value}>
+          {value?.length > 20
+            ? `${value?.slice(0, 20)}...`
+            : !value
+              ? 'N/A'
+              : value}
+        </span>
+      )
+    },
+    {
+      field: 'metaImage',
+      renderCell: ({ value }) =>
+        value ? (
+          <img
+            src={value ?? 'https://via.placeholder.com/150x40'}
+            alt=""
+            className="rounded d-block table-image-view"
+            width={'100px'}
+            height={'100px'}
+          />
+        ) : (
+          'N/A'
+        )
+    },
+    {
       field: 'isActive',
+      headerName: 'Status',
       renderCell: ({ value }) => (
         <ActiveStatusTableCell
           activeText="Yes"
@@ -305,7 +324,7 @@ const SlugSetup = () => {
       required: true,
       inputProps: {
         placeholder: 'select airports to generate slug name',
-        readOnly: true
+        readOnly: !(departureCity && arrivalCity)
       }
     },
     {
@@ -347,12 +366,26 @@ const SlugSetup = () => {
         activeText: 'Yes',
         inactiveText: 'No'
       }
+    },
+    { name: 'metaTitle' },
+    {
+      name: 'metaDescription',
+      controller: TextAreaInputController,
+      inputProps: { rowNumber: 3 }
+    },
+    {
+      name: 'image',
+      label: 'Image',
+      controller: ImageInputController,
+      inputProps: {
+        aspectRatio: 9 / 5.5
+      }
     }
   ];
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Slugs" motherMenu="Configuration" />
+      <PageTitle activeMenu="Slugs" motherMenu="Route Wise Page" />
 
       <div className="row">
         <div className="col-lg-12">
