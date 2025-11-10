@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
@@ -29,9 +29,7 @@ const BlogsTable = ({
     },
     {
       field: 'headerName',
-      headerName: 'Title',
-      headerClasses: ' sticky-col-left',
-      bodyClasses: ' sticky-col-left'
+      headerName: 'Title'
     },
     {
       field: 'contentBody',
