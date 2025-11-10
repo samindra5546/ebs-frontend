@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -15,6 +14,7 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { detectUnsafeHtml } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import BlogsTable from '../components/AdminPanel/BlogsTable';
@@ -134,14 +134,7 @@ const Blogs = () => {
 
   // on submit
   const onSubmit = (data) => {
-    const e = detectUnsafeHtml(data.contentBody);
-    if (e.length > 0) {
-      toast.error(
-        'The content body contains unsafe HTML and cannot be submitted:\n' +
-          e.join('\n')
-      );
-      return;
-    }
+    if (detectUnsafeHtml(data.contentBody)) return;
 
     const payload = {
       ...data,
@@ -174,93 +167,6 @@ const Blogs = () => {
 
     scrollToForm();
   };
-
-  const forbiddenTags = new Set([
-    'script',
-    'iframe',
-    'object',
-    'embed',
-    'meta',
-    'form',
-    'input',
-    'button'
-  ]);
-
-  function detectUnsafeHtml(html = '') {
-    const issues = [];
-
-    // quick textual checks
-    if (/<\s*script\b/i.test(html)) issues.push('<script> tag found');
-    if (/<\s*iframe\b/i.test(html)) issues.push('<iframe> tag found');
-    if (/<\s*object\b/i.test(html)) issues.push('<object> tag found');
-    if (/<\s*embed\b/i.test(html)) issues.push('<embed> tag found');
-    if (/<\s*meta\b/i.test(html)) issues.push('<meta> tag found');
-    if (/<\s*form\b/i.test(html)) issues.push('<form> tag found');
-    if (/<\s*input\b/i.test(html)) issues.push('<input> tag found');
-
-    // parse DOM and do structural checks
-    try {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(html || '', 'text/html');
-      const walker = doc.createTreeWalker(
-        doc.body,
-        NodeFilter.SHOW_ELEMENT,
-        null,
-        false
-      );
-
-      while (walker.nextNode()) {
-        const node = walker.currentNode;
-        const name = (node.nodeName || '').toLowerCase();
-
-        if (forbiddenTags.has(name)) {
-          // avoid duplicate issue messages
-          if (!issues.includes(`<${name}> tag found`))
-            issues.push(`<${name}> tag found`);
-        }
-
-        // inspect attributes for inline event handlers and javascript URIs
-        if (node.attributes && node.attributes.length) {
-          for (let i = 0; i < node.attributes.length; i++) {
-            const attr = node.attributes[i];
-            const aname = attr.name || '';
-            const aval = (attr.value || '').trim();
-
-            // inline event handler like onerror, onclick
-            if (/^on/i.test(aname)) {
-              issues.push(`Inline event handler "${aname}" found`);
-            }
-
-            // javascript: scheme in href/src/style URIs
-            if (/^\s*javascript\s*:/i.test(aval)) {
-              issues.push(`Use of "javascript:" URI in attribute "${aname}"`);
-            }
-
-            // data URIs are allowed for images, but very large base64 images may be problematic.
-            // (optional) detect suspicious non-image data URIs:
-            if (
-              /^data:/i.test(aval) &&
-              !/^data:image\/(png|jpeg|jpg|gif)/i.test(aval)
-            ) {
-              issues.push(`Non-image data URI in "${aname}"`);
-            }
-
-            if (
-              aname.toLowerCase() === 'style' &&
-              /url\s*\(.*javascript\s*:/i.test(aval)
-            ) {
-              issues.push(`Style contains javascript: in url()`);
-            }
-          }
-        }
-      }
-    } catch (err) {
-      issues.push('Unable to parse HTML (treated as unsafe)');
-    }
-
-    // dedupe messages, keep order
-    return [...new Set(issues)];
-  }
 
   const formInputs = [
     {

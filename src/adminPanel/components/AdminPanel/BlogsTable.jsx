@@ -42,7 +42,7 @@ const BlogsTable = ({
         }
         const truncatedContent = plainContent.slice(0, 30);
         const suffix = plainContent.length > 30 ? '...' : '';
-        return truncatedContent + suffix;
+        return <span title={plainContent}>{truncatedContent + suffix}</span>;
       }
     },
     {
