@@ -761,10 +761,10 @@ const Coupon = () => {
       label: 'Offer Allow',
       controller: SwitchInputController,
       inputProps: {
-        readOnly: couponType !== SPECIAL,
         activeText: 'Yes',
         inactiveText: 'No'
-      }
+      },
+      hidden: couponType !== SPECIAL
     },
     {
       name: 'isForComboFare',
