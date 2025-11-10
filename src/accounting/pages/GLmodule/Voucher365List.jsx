@@ -465,6 +465,10 @@ const Voucher365List = () => {
     }
   ];
 
+  const handleSelection = (data) => {
+    setValue('createdUserId', parseInt(data?.id) || null);
+  };
+
   const handleVoucherListPageNavigation = (item, isPosted) => {
     console.log(item);
     console.log(`Posted Status: ${isPosted}`);
@@ -541,7 +545,8 @@ const Voucher365List = () => {
                           labelKey: field?.dataLabel,
                           valueKey: field?.dataValue,
                           options: field?.options,
-                          isClearable: true
+                          isClearable: true,
+                          onChangeHandler: handleSelection
                         })}
                         {...(field?.type ===
                           'searchableMultiselectDropdown' && {
