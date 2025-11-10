@@ -19,6 +19,7 @@ import {
   getCurrentDate,
   getLastWeekDate
 } from '../../../../utilities/dateFormatter';
+import { buildQueryString } from '../../../utils/commonFunc';
 
 const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   const { GEN_REP, CLEAR } = FORM_TEXTS;
@@ -224,26 +225,6 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     ),
     defaultValues: initialValues
   });
-
-  const buildQueryString = (params) => {
-    const queryString = Object.entries(params)
-      .filter(([key, value]) => {
-        if (Array.isArray(value)) {
-          return value.length > 0;
-        }
-        return value !== undefined && value !== null && value !== '';
-      })
-      .flatMap(([key, value]) => {
-        if (Array.isArray(value)) {
-          return value.map(
-            (v) => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`
-          );
-        }
-        return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
-      })
-      .join('&');
-    return queryString;
-  };
 
   const onSubmit = (data) => {
     const formData = {

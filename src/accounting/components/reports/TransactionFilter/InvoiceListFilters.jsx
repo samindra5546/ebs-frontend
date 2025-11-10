@@ -12,13 +12,15 @@ import {
   getLastWeekDate
 } from '../../../../utilities/dateFormatter';
 import formatDate from '../../../utils/formatDate';
+import { buildQueryString, isEmptyObject } from '../../../utils/commonFunc';
+import { useLocation } from 'react-router-dom';
 
 function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
+  const location = useLocation();
+  const { state = {} } = location || {};
+
   const postedTab = 'postedTab';
   const { SUBMIT, CLEAR } = FORM_TEXTS;
-
-  // 👇 collapsible state
-  const [showExtraFilters, setShowExtraFilters] = useState(false);
 
   // fetch dropdowns
   const { data: { data: voucherTypesData = [] } = {} } = useGET(
@@ -215,24 +217,6 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
     defaultValues: initialValues
   });
 
-  const buildQueryString = (params) => {
-    const queryString = Object.entries(params)
-      .filter(([_, value]) =>
-        Array.isArray(value)
-          ? value.length > 0
-          : value !== undefined && value !== null && value !== ''
-      )
-      .flatMap(([key, value]) =>
-        Array.isArray(value)
-          ? value.map(
-              (v) => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`
-            )
-          : `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
-      )
-      .join('&');
-    return queryString;
-  };
-
   const onSubmit = (data) => {
     const formData = {
       ...data,
@@ -270,6 +254,16 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       setValue('voucherCategoryIds', voucherTypeDropDown);
     }
   }, [voucherTypeDropDown]);
+
+  useEffect(() => {
+    if (!isEmptyObject(state?.batchFilters)) {
+      // setValue('fromDate', state?.searchParams?.fromDate || '');
+      // setValue('toDate', state?.searchParams?.toDate || '');
+      setValue('referenceCode', state?.searchParams?.batchReference || '');
+      setValue('userId', state?.batchFilters?.createdUserId || null);
+      setValue('batchCode', state?.batchFilters?.batchCode || '');
+    }
+  }, [state?.batchFilters]);
 
   return (
     <div className="form-validation">

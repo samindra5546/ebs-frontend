@@ -98,7 +98,8 @@ const Voucher365List = () => {
     !!Object.keys(param)?.length > 0
   );
   const batchList = dataFromAPI?.data;
-  console.log(batchList?.data);
+
+  // console.log(batchList?.data);
 
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
 
@@ -196,6 +197,13 @@ const Voucher365List = () => {
     setParam(initialValue);
   };
 
+  useEffect(() => {
+    !isEmptyObject(navigationData) && reset(navigationData);
+    // Object?.entries(navigationData)?.forEach(([key, value]) => {
+    //   setValue(key, value);
+    // });
+  }, [navigationData]);
+
   const { mutate: handleBulkDelete, isLoading: bulkDeleteLoading } = usePost(
     API.DeleteSingleOrMultipleBatches,
     (msg) => {
@@ -206,18 +214,6 @@ const Voucher365List = () => {
     },
     errorMessageHandler
   );
-
-  const { mutate: postMultipleBatches, isLoading: invoicePostLoading } =
-    usePost(
-      API.PostSingleOrMultipleBatch,
-      (msg) => {
-        notifySuccess(msg);
-        // setPostData([]);
-        uncheckCheckbox();
-        refetch();
-      },
-      errorMessageHandler
-    );
 
   const handleBulkDeleteBatches = async () => {
     if (!postData?.length) {
@@ -252,25 +248,23 @@ const Voucher365List = () => {
     }
   };
 
-  const handleView = (item) => {
-    if (!item?.batchCode) return;
-
-    navigate(`${item?.batchCode}`, {
-      state: {
-        searchParams: param,
-        batchDetails: {
-          ...item,
-          batchAmount: amountFormatter(item?.batchAmount)
-        }
-      }
-    });
-  };
-
   function isUserAllowedToDelete() {
     const searchParams = new URLSearchParams(param);
     const userId = searchParams.get('createdUserId');
     return userData?.id === Number(userId);
   }
+
+  const { mutate: postMultipleBatches, isLoading: invoicePostLoading } =
+    usePost(
+      API.PostSingleOrMultipleBatch,
+      (msg) => {
+        notifySuccess(msg);
+        // setPostData([]);
+        uncheckCheckbox();
+        refetch();
+      },
+      errorMessageHandler
+    );
 
   const handleBulkPosting = async () => {
     if (!postData?.length) {
@@ -304,12 +298,19 @@ const Voucher365List = () => {
     }
   }, [invoicePostLoading]);
 
-  useEffect(() => {
-    !isEmptyObject(navigationData) && reset(navigationData);
-    // Object?.entries(navigationData)?.forEach(([key, value]) => {
-    //   setValue(key, value);
-    // });
-  }, [navigationData]);
+  const handleView = (item) => {
+    if (!item?.batchCode) return;
+
+    navigate(`${item?.batchCode}`, {
+      state: {
+        searchParams: param,
+        batchDetails: {
+          ...item,
+          batchAmount: amountFormatter(item?.batchAmount)
+        }
+      }
+    });
+  };
 
   const columns = [
     {
@@ -465,9 +466,22 @@ const Voucher365List = () => {
     }
   ];
 
+  const handleSelection = (data) => {
+    setValue('createdUserId', parseInt(data?.id) || null);
+  };
+
   const handleVoucherListPageNavigation = (item, isPosted) => {
-    console.log(item);
-    console.log(`Posted Status: ${isPosted}`);
+    if (!item?.batchCode) return;
+    navigate(`/voucher-list`, {
+      state: {
+        searchParams: param,
+        batchFilters: {
+          isPosted,
+          batchCode: item?.batchCode,
+          createdUserId: item?.createdUserId
+        }
+      }
+    });
   };
 
   const HoverButton = ({ value, row, isPosted }) => {
@@ -479,14 +493,6 @@ const Voucher365List = () => {
           cursor: 'pointer',
           color: '#0056b3'
         }}
-        // onMouseEnter={(e) => {
-        //   e.target.style.color = '#0056b3';
-        //   e.target.style.textDecoration = 'underline';
-        // }}
-        // onMouseLeave={(e) => {
-        //   e.target.style.textDecoration = 'none';
-        //   e.target.style.color = '#000';
-        // }}
         onClick={() => handleVoucherListPageNavigation(row, isPosted)}>
         {value}
       </button>
@@ -541,7 +547,8 @@ const Voucher365List = () => {
                           labelKey: field?.dataLabel,
                           valueKey: field?.dataValue,
                           options: field?.options,
-                          isClearable: true
+                          isClearable: true,
+                          onChangeHandler: handleSelection
                         })}
                         {...(field?.type ===
                           'searchableMultiselectDropdown' && {

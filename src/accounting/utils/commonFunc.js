@@ -155,3 +155,27 @@ export function getFormattedFileName(fileName) {
   return `${fileName} ${year}-${month}-${day} ${hours}_${minutes}`;
 }
 
+// object to query string
+export const buildQueryString = (params) => {
+  const queryString = Object.entries(params)
+    .filter(([_, value]) => {
+      // Exclude keys with empty values or arrays with no elements
+      if (Array.isArray(value)) {
+        return value.length > 0;
+      }
+      return value !== undefined && value !== null && value !== '';
+    })
+    .flatMap(([key, value]) => {
+      // Handle array values
+      if (Array.isArray(value)) {
+        return value.map(
+          (v) => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`
+        );
+      }
+      // Handle scalar values
+      return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
+    })
+    .join('&');
+  return queryString;
+};
+

@@ -17,6 +17,7 @@ import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import formatDate from '../../../utils/formatDate';
 import CommonInputFields, { Label } from '../../common/CommonInputFields';
+import { buildQueryString } from '../../../utils/commonFunc';
 
 const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   const { setPage } = useAccUrlPagination();
@@ -123,29 +124,6 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
     ),
     defaultValues: initialValues
   });
-
-  const buildQueryString = (params) => {
-    const queryString = Object.entries(params)
-      .filter(([key, value]) => {
-        // Exclude keys with empty values or arrays with no elements
-        if (Array.isArray(value)) {
-          return value.length > 0;
-        }
-        return value !== undefined && value !== null && value !== '';
-      })
-      .flatMap(([key, value]) => {
-        // Handle array values
-        if (Array.isArray(value)) {
-          return value.map(
-            (v) => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`
-          );
-        }
-        // Handle scalar values
-        return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
-      })
-      .join('&');
-    return queryString;
-  };
 
   const onSubmit = (data) => {
     const searchData = {
