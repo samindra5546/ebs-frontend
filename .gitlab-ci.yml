@@ -27,7 +27,7 @@ build_stage:
 update_argocd_repo:
   stage: update_argocd_repo
   script:
-    - cd /home/gitlab-runner/firsttrip-k8s-cluster/Manifest-File/FT-Admin-Frontend
+    - cd /home/gitlab-runner/firsttrip-stage/firsttrip-k8s-cluster/Manifest-File/FT-Admin-Frontend
     - git pull
     - git checkout deployment-stage
     - git config user.email "shayok.islam@technonext.com"
