@@ -116,6 +116,7 @@ const MultiVoucher365 = () => {
             // financialCenterId: item?.financialCenterId || null,
             // businessCenterId: item?.businessCenterId || null,
             // departmentSetupId: item?.departmentSetupId || null,
+
             referenceCode: item?.referenceCode || '',
             purchaseOrderNumber: item?.purchaseOrderNumber || '',
             paymentMode: item?.paymentMode || '',
