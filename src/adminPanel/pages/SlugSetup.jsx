@@ -164,6 +164,7 @@ const SlugSetup = () => {
   const { mutate: addSlugsMutation, isLoading: addSlugsLoading } =
     useAdminPanelCreate({
       endpoint: '/api/Slugs/Add',
+      isMultiPart: true,
       onSuccess: () => {
         refetch();
         reset();
@@ -174,6 +175,7 @@ const SlugSetup = () => {
   const { mutate: updateSlugsMutation, isLoading: updateSlugsLoading } =
     useAdminPanelUpdate({
       endpoint: '/api/Slugs/Update',
+      isMultiPart: true,
       onSuccess: () => {
         setSlugSetupId(null);
         refetch();
@@ -234,7 +236,8 @@ const SlugSetup = () => {
       )
     },
     {
-      field: 'metaImage',
+      field: 'metaImageURL',
+      headerName: 'Meta Image',
       renderCell: ({ value }) =>
         value ? (
           <img
@@ -286,12 +289,18 @@ const SlugSetup = () => {
   ];
 
   const formSubmitHandler = (data) => {
+    const payload = {
+      ...data,
+      metaImage: typeof data.metaImage === 'object' ? data.metaImage : null,
+      isMetaImageDeleted: !data.metaImage
+    };
+
     if (!slugSetupId) {
-      addSlugsMutation({ ...data });
+      addSlugsMutation({ ...payload });
     } else {
       updateSlugsMutation({
         id: slugSetupId,
-        ...data
+        ...payload
       });
     }
   };
@@ -305,7 +314,7 @@ const SlugSetup = () => {
     setValue('isActive', data?.isActive);
     setValue('metaTitle', data?.metaTitle);
     setValue('metaDescription', data?.metaDescription);
-    setValue('metaImage', data?.metaImage);
+    setValue('metaImage', data?.metaImageURL);
 
     setFocus('departureAirportId');
     window.scrollTo({
