@@ -206,7 +206,19 @@ const CouponTable = ({
       field: 'comboFare'
     },
     {
+      field: 'isBinFraudAllowed',
+      headerName: 'BIN Fraud Allowed',
+      renderCell: ({ value }) => (
+        <ActiveStatusTableCell
+          isActive={value}
+          activeText="Yes"
+          inactiveText="No"
+        />
+      )
+    },
+    {
       field: 'isActive',
+      headerName: 'Status',
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
