@@ -251,14 +251,7 @@ const SlugSetup = () => {
     {
       field: 'isActive',
       headerName: 'Status',
-      renderCell: ({ value }) => (
-        <ActiveStatusTableCell
-          activeText="Yes"
-          inactiveText="No"
-          showIcon={false}
-          isActive={value}
-        />
-      )
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'actions',

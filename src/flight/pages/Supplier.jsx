@@ -486,6 +486,15 @@ const Supplier = () => {
       )
     },
     {
+      field: 'colorCode',
+      renderCell: ({ value }) =>
+        value ? (
+          <span className="text-success">Yes</span>
+        ) : (
+          <span className="text-danger">No</span>
+        )
+    },
+    {
       field: 'isAutoTicketForInternational',
       headerName: 'Auto Ticket For International',
       renderCell: ({ value }) =>
