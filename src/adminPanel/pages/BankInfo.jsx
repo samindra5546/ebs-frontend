@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -18,7 +18,7 @@ import TableSearchBar from '../../flight/components/Common/TableComponents/Table
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-import { scrollToForm } from '../../utilities/helperUtils';
+import { convertToTitleCase, scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -36,6 +36,9 @@ const BankInfo = () => {
   // get all countries
   const { data: { data: allCountries = [] } = {} } = useQuery([
     'api/Country/DropdownForCountries'
+  ]);
+  const { data: { data: allSuppliers = [] } = {} } = useQuery([
+    '/api/CommonSupplier/DropdownForSuppliers'
   ]);
 
   //getting all data
@@ -226,6 +229,15 @@ const BankInfo = () => {
         recommendation: `(Recommended size: Width: ${BankInfoEmiImageUrlHeight}px X Height: ${BankInfoEmiImageUrlWidth}px)`,
         aspectRatio: 6 / 2
       }
+    },
+    {
+      name: 'emiSupplierId',
+      label: 'EMI Supplier',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: allSuppliers,
+        isClearable: true
+      }
     }
   ];
 
@@ -280,6 +292,11 @@ const BankInfo = () => {
         ) : (
           <>N/A</>
         )
+    },
+    {
+      field: 'emiSupplierName',
+      headerName: 'EMI Supplier',
+      renderCell: ({ value }) => convertToTitleCase(value || 'N/A')
     },
     {
       field: 'isPaymentGatewayIntegrated',

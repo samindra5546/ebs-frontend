@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
@@ -19,6 +19,7 @@ const BlogsTable = ({
   blogId
 }) => {
   const [blogDeleteId, setBlogDeleteId] = useState('');
+
   const columns = [
     {
       field: 'id',
@@ -29,9 +30,7 @@ const BlogsTable = ({
     },
     {
       field: 'headerName',
-      headerName: 'Title',
-      headerClasses: ' sticky-col-left',
-      bodyClasses: ' sticky-col-left'
+      headerName: 'Title'
     },
     {
       field: 'contentBody',
@@ -101,7 +100,6 @@ const BlogsTable = ({
         );
       }
     },
-
     {
       field: 'actions',
       headerClasses: 'text-center sticky-col-right',
