@@ -357,15 +357,55 @@ export default function InvoiceList() {
     };
   }
 
+  // useEffect(() => {
+  //   if (!isInitialized.current && voucherIdList?.length > 0) {
+  //     const initialReqURL = `${baseURL}`;
+  //     setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
+  //     isInitialized.current = true;
+  //   }
+  // }, [voucherIdList]);
+
+  // useEffect(() => {
+  //   if (searchValues) {
+  //     if (key === postedTab) {
+  //       const initialReqURL = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
+  //       setSearchURL(`${initialReqURL}&${searchValues}`);
+  //     } else {
+  //       const initialReqURL = `${baseURL}`;
+  //       setSearchURL(`${initialReqURL}?${searchValues}`);
+  //     }
+  //   } else {
+  //     const navigationQueryString =
+  //       buildQueryString({
+  //         batchCode: state?.batchFilters?.batchCode,
+  //         userId: state?.batchFilters?.createdUserId,
+  //         referenceCode: state?.searchParams?.batchReference
+  //       }) || '';
+
+  //     if (key === postedTab) {
+  //       const initialReqURL = navigationQueryString
+  //         ? `${baseURL}?${navigationQueryString}`
+  //         : `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
+  //       setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
+  //     } else {
+  //       const initialReqURL = navigationQueryString
+  //         ? `${baseURL}?${navigationQueryString}`
+  //         : `${baseURL}?`;
+  //       setSearchURL(`${initialReqURL}${allVoucherIDs}`);
+  //     }
+  //   }
+  // }, [key]);
+
   useEffect(() => {
-    if (!isInitialized.current && voucherIdList?.length > 0) {
+    if (!voucherIdList?.length) return;
+
+    if (!isInitialized.current) {
       const initialReqURL = `${baseURL}`;
       setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
       isInitialized.current = true;
+      return;
     }
-  }, [voucherIdList]);
 
-  useEffect(() => {
     if (searchValues) {
       if (key === postedTab) {
         const initialReqURL = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
@@ -389,12 +429,12 @@ export default function InvoiceList() {
         setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
       } else {
         const initialReqURL = navigationQueryString
-          ? `${baseURL}?${navigationQueryString}`
+          ? `${baseURL}?${navigationQueryString}&`
           : `${baseURL}?`;
         setSearchURL(`${initialReqURL}${allVoucherIDs}`);
       }
     }
-  }, [key]);
+  }, [voucherIdList, key]);
 
   const handleExport = () => {
     const dataArr = data?.data?.data || [];
