@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Form, Tab, Tabs } from 'react-bootstrap';
 import { MdDelete, MdLocalPostOffice, MdModeEditOutline } from 'react-icons/md';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
@@ -277,7 +277,7 @@ export default function InvoiceList() {
     }
   ];
 
-  const isInitialized = useRef(false);
+  // const isInitialized = useRef(false);
 
   const [key, setKey] = useState(null);
   const [isDownloadable, setIsDownloadable] = useState(false);
@@ -330,16 +330,7 @@ export default function InvoiceList() {
     data: dataFromAPI,
     isLoading,
     refetch
-  } = useGET(
-    searchURL,
-    {
-      pageNumber: page,
-      pageSize: size,
-      isPosted,
-      ignoreYearClose: true
-    },
-    !!searchURL
-  );
+  } = useGET(searchURL, null, !!searchURL);
 
   let data = {};
   if (dataFromAPI?.data?.data?.length > 0) {
@@ -357,62 +348,36 @@ export default function InvoiceList() {
     };
   }
 
-  // useEffect(() => {
-  //   if (!isInitialized.current && voucherIdList?.length > 0) {
-  //     const initialReqURL = `${baseURL}`;
-  //     setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
-  //     isInitialized.current = true;
-  //   }
-  // }, [voucherIdList]);
-
-  // useEffect(() => {
-  //   if (searchValues) {
-  //     if (key === postedTab) {
-  //       const initialReqURL = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
-  //       setSearchURL(`${initialReqURL}&${searchValues}`);
-  //     } else {
-  //       const initialReqURL = `${baseURL}`;
-  //       setSearchURL(`${initialReqURL}?${searchValues}`);
-  //     }
-  //   } else {
-  //     const navigationQueryString =
-  //       buildQueryString({
-  //         batchCode: state?.batchFilters?.batchCode,
-  //         userId: state?.batchFilters?.createdUserId,
-  //         referenceCode: state?.searchParams?.batchReference
-  //       }) || '';
-
-  //     if (key === postedTab) {
-  //       const initialReqURL = navigationQueryString
-  //         ? `${baseURL}?${navigationQueryString}`
-  //         : `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
-  //       setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
-  //     } else {
-  //       const initialReqURL = navigationQueryString
-  //         ? `${baseURL}?${navigationQueryString}`
-  //         : `${baseURL}?`;
-  //       setSearchURL(`${initialReqURL}${allVoucherIDs}`);
-  //     }
-  //   }
-  // }, [key]);
-
   useEffect(() => {
     if (!voucherIdList?.length) return;
 
-    if (!isInitialized.current) {
-      const initialReqURL = `${baseURL}`;
-      setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
-      isInitialized.current = true;
-      return;
-    }
+    // if (!isInitialized.current) {
+    //   // const initialReqURL = `${baseURL}`;
+    //   // setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
+    //   isInitialized.current = true;
+    //   return;
+    // }
+
+    let url = '';
+    const addParams = `&pageNumber=${page}&pageSize=${size}&isPosted=${isPosted}&ignoreYearClose=true`;
 
     if (searchValues) {
       if (key === postedTab) {
-        const initialReqURL = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
-        setSearchURL(`${initialReqURL}&${searchValues}`);
+        const params = new URLSearchParams(searchValues);
+        const hasFromDate = params.has('fromDate');
+        const hasToDate = params.has('toDate');
+
+        let initialReqURL = `${baseURL}?`;
+
+        if (!hasFromDate) initialReqURL += `fromDate=${getCurrentDate()}`;
+        if (!hasToDate) {
+          initialReqURL += `${!hasFromDate ? '&' : ''}toDate=${getCurrentDate()}`;
+        }
+
+        url = `${initialReqURL}${hasFromDate || hasToDate ? '' : '&'}${searchValues}${addParams}`;
       } else {
         const initialReqURL = `${baseURL}`;
-        setSearchURL(`${initialReqURL}?${searchValues}`);
+        url = `${initialReqURL}?${searchValues}${addParams}`;
       }
     } else {
       const navigationQueryString =
@@ -423,18 +388,49 @@ export default function InvoiceList() {
         }) || '';
 
       if (key === postedTab) {
-        const initialReqURL = navigationQueryString
-          ? `${baseURL}?${navigationQueryString}`
-          : `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
-        setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
+        if (navigationQueryString) {
+          const navParams = new URLSearchParams(navigationQueryString);
+          const hasFromDate = navParams.has('fromDate');
+          const hasToDate = navParams.has('toDate');
+
+          let finalQuery = navigationQueryString;
+
+          if (!hasFromDate)
+            finalQuery += `${finalQuery ? '&' : ''}fromDate=${getCurrentDate()}`;
+          if (!hasToDate)
+            finalQuery += `${finalQuery ? '&' : ''}toDate=${getCurrentDate()}`;
+
+          url = `${baseURL}?${finalQuery}`;
+        } else {
+          url = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
+        }
+
+        // url = navigationQueryString
+        //   ? `${baseURL}?${navigationQueryString}`
+        //   : `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
+        url += `&${allVoucherIDs}${addParams}`;
       } else {
-        const initialReqURL = navigationQueryString
+        const filterParam = state?.filterState;
+
+        // priority to Current page filter
+        if (filterParam) {
+          // url = `${baseURL}?${filterParam}`;
+          setSearchURL(`${baseURL}?${filterParam}`);
+          return;
+        }
+
+        url = navigationQueryString
           ? `${baseURL}?${navigationQueryString}&`
           : `${baseURL}?`;
-        setSearchURL(`${initialReqURL}${allVoucherIDs}`);
+        url += `${allVoucherIDs}${addParams}`;
       }
     }
-  }, [voucherIdList, key]);
+
+    if (url) {
+      // url += addParams;
+      setSearchURL(url);
+    }
+  }, [key, voucherIdList, page, size, isPosted]);
 
   const handleExport = () => {
     const dataArr = data?.data?.data || [];
@@ -540,7 +536,14 @@ export default function InvoiceList() {
     const path = postingKeyConfig[pathname]?.createPath;
     if (key === unPostedTab) {
       navigate(`${path}/${item?.id}`, {
-        state: { id: item?.id, name: key }
+        state: {
+          id: item?.id,
+          name: key,
+          ...state,
+          ...(searchValues?.length > 0 && {
+            filterState: `${searchValues}&pageNumber=${page}&pageSize=${size}&isPosted=${isPosted}&ignoreYearClose=true`
+          })
+        }
       });
     } else {
       setPostedEditModal(true);
@@ -741,14 +744,18 @@ export default function InvoiceList() {
               disabledAdd={!hasAddPermission}
             />
 
-            {searchLayout && hasViewPermission && (
-              <div className="px-4 pt-3">
-                <InvoiceListFilters
-                  currentTab={key}
-                  getSearchValues={getSearchValues}
-                />
-              </div>
-            )}
+            {/* {searchLayout && hasViewPermission && ( */}
+            <div
+              className="px-4 pt-3"
+              style={{
+                display: searchLayout && hasViewPermission ? 'block' : 'none'
+              }}>
+              <InvoiceListFilters
+                currentTab={key}
+                getSearchValues={getSearchValues}
+              />
+            </div>
+            {/* )} */}
 
             <div className="p-3">
               {hasViewPermission ? (
