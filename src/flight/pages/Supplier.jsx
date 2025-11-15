@@ -257,7 +257,7 @@ const Supplier = () => {
     setValue('name', data?.name);
     setValue('description', data?.description);
     setValue('isActive', data?.isActive);
-    setValue('colorCode', data?.colorCode);
+    setValue('isColorCodeVisible', data?.isColorCodeVisible);
     setValue('feesType', `${data?.feesType}`);
     setValue('feesValue', data?.feesValue);
     setValue('supplierType', `${data?.supplierType}`);
@@ -412,7 +412,8 @@ const Supplier = () => {
       }
     },
     {
-      name: 'colorCode',
+      name: 'isColorCodeVisible',
+      label: 'Color Code Visible',
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Yes',
@@ -486,7 +487,8 @@ const Supplier = () => {
       )
     },
     {
-      field: 'colorCode',
+      field: 'isColorCodeVisible',
+      headerName: 'Color Code Visible',
       renderCell: ({ value }) =>
         value ? (
           <span className="text-success">Yes</span>
