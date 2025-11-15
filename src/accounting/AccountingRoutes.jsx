@@ -40,6 +40,7 @@ import {
   general_entry_path,
   general_list_path
 } from '../accounting/utilities/pathName';
+import { element } from 'prop-types';
 
 /**
 
@@ -62,6 +63,18 @@ const BranchSetup = lazy(
 );
 const CurrencySetup = lazy(
   () => import('./pages/centralconfiguration/CurrencySetup')
+);
+const ProfitCenter = lazy(
+  () => import('./pages/centralconfiguration/centerSetup/profitCenter')
+);
+const FinancialCenter = lazy(
+  () => import('./pages/centralconfiguration/centerSetup/financialCenter')
+);
+const BusinessCenter = lazy(
+  () => import('./pages/centralconfiguration/centerSetup/businessCenter')
+);
+const Department = lazy(
+  () => import('./pages/centralconfiguration/centerSetup/department')
 );
 const CurrencyRate = lazy(
   () => import('./pages/centralconfiguration/CurrencyRate')
@@ -113,8 +126,8 @@ const GenericFunction = lazy(
   () => import('./pages/centralconfiguration/GenericFunction')
 );
 
-const AccTransactionLogs= lazy(
-  ()=> import('./pages/centralconfiguration/AccTransactionLogs')
+const AccTransactionLogs = lazy(
+  () => import('./pages/centralconfiguration/AccTransactionLogs')
 );
 //#endregion
 
@@ -123,6 +136,8 @@ const AccTransactionLogs= lazy(
 //#region
 const Operation = lazy(() => import('./pages/ota-integration/Operation'));
 const VoucherType = lazy(() => import('./pages/ota-integration/VoucherType'));
+const VoucherOperationMap = lazy(()=> import('./pages/ota-integration/VoucherOperationMap'));
+const VoucherOperationMapCreate = lazy(()=> import('./pages/ota-integration/VoucherOperationMapCreate'));
 const VoucherParticulars = lazy(
   () => import('./pages/ota-integration/VoucherParticulars')
 );
@@ -241,6 +256,13 @@ const ChartOfAccounting = lazy(
 );
 const JVentry = lazy(() => import('./pages/GLmodule/JVentry'));
 const InvoiceList = lazy(() => import('./pages/shared/InvoiceList'));
+const MultiVoucher365 = lazy(
+  () => import('./components/GLmodule/MultiVoucher365')
+);
+const Voucher365List = lazy(() => import('./pages/GLmodule/Voucher365List'));
+const BatchWiseTransactionDetails = lazy(
+  () => import('./pages/GLmodule/BatchWiseTransactionDetails')
+);
 //#endregion
 
 //--------------------  account payable --------------------
@@ -297,6 +319,21 @@ const BankLedgerReport = lazy(
 const AccountWiseSummaryReport = lazy(
   () => import('./pages/reports/SummaryReport/AccountWiseSummaryReport')
 );
+
+const CenterConfigurationSetup = lazy(
+  () =>
+    import('./pages/centralconfiguration/centerSetup/centerConfigurationSetup')
+);
+
+const BudgetCostHeadForm = lazy(
+  ()=> 
+    import('./components/budgetManagement/BudgetCostHeadCreateOrUpdate')
+);
+
+const BudgetCostHeadList = lazy(
+  ()=> 
+    import('./components/budgetManagement/BudgetCostHeadList')
+);
 //#endregion
 
 const AccountingRoutes = [
@@ -305,6 +342,14 @@ const AccountingRoutes = [
    * **/
 
   //#region
+  {
+    path: "budget-cost-head",
+    element: <BudgetCostHeadForm />
+  },
+  {
+    path: "budget-cost-head-list",
+    element: <BudgetCostHeadList />
+  },
   {
     path: 'fiscal-year',
     element: <FiscalYearSetup />
@@ -336,6 +381,22 @@ const AccountingRoutes = [
   {
     path: 'currency-rate',
     element: <CurrencyRate />
+  },
+  {
+    path: 'profit-center',
+    element: <ProfitCenter />
+  },
+  {
+    path: 'financial-center',
+    element: <FinancialCenter />
+  },
+  {
+    path: 'business-center',
+    element: <BusinessCenter />
+  },
+  {
+    path: 'department',
+    element: <Department />
   },
   {
     path: 'policy',
@@ -403,7 +464,7 @@ const AccountingRoutes = [
   },
   {
     path: 'acc-transaction-logs',
-    element: <AccTransactionLogs/>
+    element: <AccTransactionLogs />
   },
   //#endregion
 
@@ -461,6 +522,21 @@ const AccountingRoutes = [
    * **/
 
   //#region
+  {
+    // CREATE
+    path: 'voucher-entry-365',
+    element: <MultiVoucher365 />
+  },
+  {
+    // View
+    path: 'voucher-365-list',
+    element: <Voucher365List />
+  },
+  {
+    // View
+    path: 'voucher-365-list/:id',
+    element: <BatchWiseTransactionDetails />
+  },
   {
     // CREATE
     path: voucher_entry_route__path,
@@ -757,6 +833,18 @@ const AccountingRoutes = [
   {
     path: 'payment-gateway',
     element: <PaymentGateway />
+  },
+  {
+    path: 'center-configuration-setup',
+    element: <CenterConfigurationSetup />
+  },
+  {
+    path: 'voucher-operation-map',
+    element: <VoucherOperationMap/>
+  },
+  {
+    path: 'voucher-operation-map/create',
+    element: <VoucherOperationMapCreate/>
   }
   //#endregion
 ];

@@ -44,8 +44,7 @@ const TrialBalanceReportPreview = ({ params }) => {
   const goBackRoute = locationState.current?.goBackRoute ?? [];
   const comeBackIdentity =
     allFilters?.trialBalanceReportPageFilter?.rowIdentity;
-
-  console.log(locationState);
+  // console.log(locationState);
 
   // const reportRef = useRef();
 
@@ -243,7 +242,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       }
     ];
 
-    const grantTotalRow = [
+    const grandTotalRow = [
       {
         accountName: 'Grand Total: ',
         drBalance: Math.abs(totalDr || 0),
@@ -268,7 +267,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         filename: getFormattedFileName(titleText),
         decorationStyle: decoration,
         showSequence: accType !== 'c',
-        extraRow: grantTotalRow,
+        extraRow: grandTotalRow,
         setIsLoading
       });
   };
@@ -866,7 +865,11 @@ const TrialBalanceReportPreview = ({ params }) => {
                 accountName: item?.accountName,
                 chartOfAccountId: item?.accountId,
                 fromDate: queryParams?.fromDate,
-                toDate: queryParams?.toDate
+                toDate: queryParams?.toDate,
+                profitCenterId: queryParams?.profitCenterId,
+                financialCenterId: queryParams?.financialCenterId,
+                businessCenterId: queryParams?.businessCenterId,
+                departmentSetupId: queryParams?.departmentSetupId
               },
               trialBalanceReportPageFilter: {
                 ...queryParams,

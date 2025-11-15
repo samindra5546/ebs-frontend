@@ -2,52 +2,58 @@ import React, { useEffect, useRef, useState } from 'react';
 import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
 import { FORM_TEXTS } from '../../../utils/formText';
-import { Col, Row } from 'react-bootstrap';
-import CommonInputFields from '../../common/CommonInputFields';
+import { Col, Row, Collapse, Accordion } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import CommonInputFields from '../../common/CommonInputFields';
 import {
   getCurrentDate,
   getLastWeekDate
 } from '../../../../utilities/dateFormatter';
 import formatDate from '../../../utils/formatDate';
+import { buildQueryString, isEmptyObject } from '../../../utils/commonFunc';
+import { useLocation } from 'react-router-dom';
 
-function InvoiceListFilters({
-  currentTab,
-  getSearchValues = () => null
-}) {
+function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
+  const location = useLocation();
+  const { state = {} } = location || {};
+
   const postedTab = 'postedTab';
   const { SUBMIT, CLEAR } = FORM_TEXTS;
 
+  // fetch dropdowns
   const { data: { data: voucherTypesData = [] } = {} } = useGET(
     API.DOCUMENT_TYPES_DD
   );
   const voucherTypeDropDown =
-    voucherTypesData?.map((item) => ({
-      label: `${item?.name}`,
-      value: item?.id
-    })) || [];
+    voucherTypesData?.map((item) => ({ label: item?.name, value: item?.id })) ||
+    [];
 
   const { data: { data: usersData = [] } = {} } = useGET(
     API.GetDropdownForUsers
   );
   const userDropDown =
-    usersData?.map((item) => ({
-      name: item?.name,
-      id: item?.id
-    })) || [];
+    usersData?.map((item) => ({ name: item?.name, id: item?.id })) || [];
 
   const { data: { data: dataSourceOptions = [] } = {} } = useGET(
     API.DATA_SOURCES_DD
   );
   const dataSourceDropdown =
-    dataSourceOptions?.map((item) => ({
-      name: item?.name,
-      id: item?.id
-    })) || [];
+    dataSourceOptions?.map((item) => ({ name: item?.name, id: item?.id })) ||
+    [];
 
-  const fields = [
+  const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
+  const { data: financialCenterList } = useGET(
+    API.GetDropdownForFinancialSetups
+  );
+  const { data: businessCenterList } = useGET(
+    API.GetDropdownForBusinessCenters
+  );
+  const { data: departmentList } = useGET(API.GetDropdownForDepartmentSetup);
+
+  // main filters (always visible)
+  const baseFields = [
     {
       type: 'text',
       name: 'transactionNo',
@@ -56,20 +62,9 @@ function InvoiceListFilters({
     },
     {
       type: 'searchableMultiselectDropdown',
-      name: 'voucherCategoryIds', //VoucherCategoryIds
+      name: 'voucherCategoryIds',
       label: 'Document Type',
-      //   dataLabel: 'name',
-      //   dataValue: 'id',
       options: voucherTypeDropDown
-    },
-
-    {
-      type: 'searchableDropdown',
-      name: 'userId',
-      label: 'User',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: userDropDown
     },
     {
       label: 'From Date',
@@ -80,18 +75,82 @@ function InvoiceListFilters({
       label: 'To Date',
       name: 'toDate',
       type: 'datePicker'
+    }
+  ];
+
+  const centerSetupFields = [
+    {
+      label: 'Profit Center',
+      name: 'profitCenterId',
+      type: 'searchableDropdown',
+      options: profitCenterList?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      required: false,
+      disabled: true,
+      floatingLabel: true,
+      isClearable: true
     },
     {
-      type: 'text',
-      name: 'bookingCode',
-      label: 'Booking Code',
-      placeholder: 'Enter Booking Code'
+      label: 'Financial Center',
+      name: 'financialCenterId',
+      type: 'searchableDropdown',
+      options: financialCenterList?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      required: false,
+      disabled: true,
+      floatingLabel: true,
+      isClearable: true
     },
+    {
+      label: 'Business Center',
+      name: 'businessCenterId',
+      type: 'searchableDropdown',
+      options: businessCenterList?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      required: false,
+      disabled: true,
+      floatingLabel: true,
+      isClearable: true
+    },
+    {
+      label: 'Department',
+      name: 'departmentSetupId',
+      type: 'searchableDropdown',
+      options: departmentList?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      required: false,
+      disabled: true,
+      floatingLabel: true,
+      isClearable: true
+    }
+  ];
+
+  const extraFields = [
     {
       type: 'text',
       name: 'referenceCode',
-      label: 'Reference Code',
-      placeholder: 'Enter Reference Code'
+      label: 'Reference Number',
+      placeholder: 'Enter Reference Number'
+    },
+    {
+      type: 'searchableDropdown',
+      name: 'dataSource',
+      label: 'Data Source',
+      dataLabel: 'name',
+      dataValue: 'id',
+      options: dataSourceDropdown
+    },
+    {
+      type: 'searchableDropdown',
+      name: 'userId',
+      label: 'User',
+      dataLabel: 'name',
+      dataValue: 'id',
+      options: userDropDown
     },
     {
       type: 'text',
@@ -101,17 +160,21 @@ function InvoiceListFilters({
     },
     {
       type: 'text',
-      name: 'paymentGatewayTrackingId',
-      label: 'Gateway Tracking ID',
-      placeholder: 'Enter Tracking ID'
+      name: 'bookingCode',
+      label: 'Booking Code',
+      placeholder: 'Enter Booking Code'
     },
     {
-      type: 'searchableDropdown',
-      name: 'dataSource',
-      label: 'Data Source',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: dataSourceDropdown
+      type: 'text',
+      name: 'paymentGatewayTrackingId',
+      label: 'Gateway Tracking ID',
+      placeholder: 'Enter ID'
+    },
+    {
+      type: 'text',
+      name: 'batchCode',
+      label: 'Batch Number',
+      placeholder: 'Enter number'
     }
   ];
 
@@ -135,7 +198,6 @@ function InvoiceListFilters({
     getValues,
     reset,
     control,
-    watch,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(
@@ -145,11 +207,7 @@ function InvoiceListFilters({
             .array()
             .min(1, 'Select at least one option')
             .required('This field is required')
-          // voucherCategoryIds: yup.string().required('Select One'),
-          // fromDate: yup.string().required('Form Date is Required'),
-          // toDate: yup.string().required('To Date is Required')
         })
-        .required()
         .test(
           'dateValidation',
           '"From Date" is greater than "To Date"',
@@ -159,26 +217,6 @@ function InvoiceListFilters({
     defaultValues: initialValues
   });
 
-  const buildQueryString = (params) => {
-    const queryString = Object.entries(params)
-      .filter(([key, value]) => {
-        if (Array.isArray(value)) {
-          return value.length > 0;
-        }
-        return value !== undefined && value !== null && value !== '';
-      })
-      .flatMap(([key, value]) => {
-        if (Array.isArray(value)) {
-          return value.map(
-            (v) => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`
-          );
-        }
-        return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
-      })
-      .join('&');
-    return queryString;
-  };
-
   const onSubmit = (data) => {
     const formData = {
       ...data,
@@ -186,15 +224,10 @@ function InvoiceListFilters({
       toDate: formatDate(data?.toDate),
       voucherCategoryIds: data?.voucherCategoryIds?.map((item) => item.value)
     };
-
-    // console.log(formData);
-    // console.log(buildQueryString(formData));
     getSearchValues(buildQueryString(formData));
   };
 
-  const handleReset = () => {
-    reset(initialValues);
-  };
+  const handleReset = () => reset(initialValues);
 
   const hasInitialized = useRef(false);
   useEffect(() => {
@@ -222,68 +255,134 @@ function InvoiceListFilters({
     }
   }, [voucherTypeDropDown]);
 
+  useEffect(() => {
+    if (!isEmptyObject(state?.batchFilters)) {
+      // setValue('fromDate', state?.searchParams?.fromDate || '');
+      // setValue('toDate', state?.searchParams?.toDate || '');
+      setValue('referenceCode', state?.searchParams?.batchReference || '');
+      setValue('userId', state?.batchFilters?.createdUserId || null);
+      setValue('batchCode', state?.batchFilters?.batchCode || '');
+    }
+  }, [state?.batchFilters]);
+
   return (
     <div className="form-validation">
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
-        <Row>
-          {fields?.map((field) => (
-            <Col key={field?.name} xs={12} sm={12} lg={6} xl={4} xxl={4}>
+        {/* --- Base Filters --- */}
+        <Row className="g-2">
+          {baseFields?.map((field) => (
+            <Col key={field?.name} xs={12} sm={12} lg={6} xl={3} xxl={3}>
               <CommonInputFields
                 control={control}
                 type={field?.type}
                 name={field?.name}
                 label={field?.label}
                 placeholder={field?.placeholder}
-                // disabled={field?.disabled}
-                // required={field?.required}
-                // floatingLabel={field?.floatingLabel}
-                // noBottomMargin={field?.noBottomMargin}
-
                 errors={errors}
                 {...(field?.type === 'searchableDropdown' && {
                   labelKey: field?.dataLabel,
                   valueKey: field?.dataValue,
                   options: field?.options,
                   isClearable: true
-                  //   onChangeHandler: (data) =>
-                  //     handleSearchableDropdown(data, field)
                 })}
                 {...(field?.type === 'searchableMultiselectDropdown' && {
                   options: field?.options
                 })}
-                {...(field?.type === 'datePicker' && {
-                  canEdit: true
-                  // min: field?.name === 'toDate' ? new Date(fromDate) : '',
-                  //   onDateSelect: (e) => handleDatePickerChange(e, field?.name)
+                {...(field?.type === 'datePicker' && { canEdit: true })}
+              />
+            </Col>
+          ))}
+        </Row>
+        <Row className="g-2">
+          {centerSetupFields?.map((field) => (
+            <Col key={field?.name} xs={12} sm={12} lg={6} xl={3} xxl={3}>
+              <CommonInputFields
+                control={control}
+                type={field?.type}
+                name={field?.name}
+                label={field?.label}
+                placeholder={field?.placeholder}
+                errors={errors}
+                {...(field?.type === 'searchableDropdown' && {
+                  labelKey: field?.dataLabel,
+                  valueKey: field?.dataValue,
+                  options: field?.options,
+                  isClearable: true
                 })}
+                {...(field?.type === 'searchableMultiselectDropdown' && {
+                  options: field?.options
+                })}
+                {...(field?.type === 'datePicker' && { canEdit: true })}
               />
             </Col>
           ))}
         </Row>
 
+        {/* --- Collapsible Accordion Section --- */}
+        <div className="mt-3">
+          <Accordion>
+            <Accordion.Item eventKey="0">
+              <Accordion.Header
+                style={{
+                  padding: '0px 10px', // reduce vertical & horizontal padding
+                  fontSize: '0.7rem', // smaller font
+                  minHeight: '20px', // shrink header height
+                  lineHeight: '0.8' // tighter text spacing
+                }}>
+                <div className="d-flex align-items-center gap-2">
+                  <span>Additional Filters</span>
+                </div>
+              </Accordion.Header>
+              <Accordion.Body>
+                <Row className="g-2">
+                  {extraFields.map((field) => (
+                    <Col
+                      key={field?.name}
+                      xs={12}
+                      sm={12}
+                      lg={6}
+                      xl={3}
+                      xxl={3}>
+                      <CommonInputFields
+                        control={control}
+                        type={field?.type}
+                        name={field?.name}
+                        label={field?.label}
+                        placeholder={field?.placeholder}
+                        errors={errors}
+                        {...(field?.type === 'searchableDropdown' && {
+                          labelKey: field?.dataLabel,
+                          valueKey: field?.dataValue,
+                          options: field?.options,
+                          isClearable: true
+                        })}
+                      />
+                    </Col>
+                  ))}
+                </Row>
+              </Accordion.Body>
+            </Accordion.Item>
+          </Accordion>
+        </div>
+
+        {/* --- Error Message --- */}
         {errors?.['']?.message && (
           <p className="text-danger m-0 ps-2 text-center">
             {errors?.['']?.message}
           </p>
         )}
 
-        {/* action button  */}
+        {/* --- Action Buttons --- */}
         <div className="col-xl-12 form-group">
           <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center">
             <button
               type="reset"
               className="btn btn-danger px-3"
-              onClick={handleReset}
-              // disabled={!isDirty}
-            >
+              onClick={handleReset}>
               {CLEAR}
             </button>
 
-            <button
-              type="submit"
-              className="btn btn-primary px-3"
-              // disabled={!isDirty}
-            >
+            <button type="submit" className="btn btn-primary px-3">
               {SUBMIT}
             </button>
           </div>

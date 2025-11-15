@@ -108,25 +108,32 @@ const GeneralLedgerReportFilter = ({
         }))
       : [];
 
-  const baseModel = {
-    pageNumber: 1,
-    pageSize: 20,
-    documentTypeIds:
-      initialFiltering?.documentTypeIds?.length > 0
-        ? documentTypesList?.filter((item) =>
-            initialFiltering?.documentTypeIds?.includes(item?.value)
-          )
-        : [],
-    reconGlIds:
-      initialFiltering?.reconGlIds?.length > 0
-        ? transactionTypeList?.filter((item) =>
-            initialFiltering?.reconGlIds?.includes(item?.value)
-          )
-        : [],
-    fromDate: initialFiltering?.fromDate ?? '',
-    toDate: initialFiltering?.toDate ?? '',
-    incomingType
-  };
+  const baseModel = useMemo(
+    () => ({
+      pageNumber: 1,
+      pageSize: 20,
+      documentTypeIds:
+        initialFiltering?.documentTypeIds?.length > 0
+          ? documentTypesList?.filter((item) =>
+              initialFiltering?.documentTypeIds?.includes(item?.value)
+            )
+          : documentTypesList,
+      reconGlIds:
+        initialFiltering?.reconGlIds?.length > 0
+          ? transactionTypeList?.filter((item) =>
+              initialFiltering?.reconGlIds?.includes(item?.value)
+            )
+          : [],
+      fromDate: initialFiltering?.fromDate ?? '',
+      toDate: initialFiltering?.toDate ?? '',
+      incomingType,
+      profitCenterId: parseInt(initialFiltering?.profitCenterId) ?? null,
+      financialCenterId: parseInt(initialFiltering?.financialCenterId) ?? null,
+      businessCenterId: parseInt(initialFiltering?.businessCenterId) ?? null,
+      departmentSetupId: parseInt(initialFiltering?.departmentSetupId) ?? null
+    }),
+    [documentTypesList, transactionTypeList, initialFiltering, incomingType]
+  );
 
   const { data: { data: accountTypeList = [] } = {} } = useGET(
     `${API.RECON_GL_FOR_DD}`
@@ -160,8 +167,7 @@ const GeneralLedgerReportFilter = ({
       {
         tabTitle: 'General Ledger',
         reqModel: {
-          fromDate: initialFiltering?.fromDate ?? '',
-          toDate: initialFiltering?.toDate ?? '',
+          ...baseModel,
           chartOfAccountId: initialFiltering?.chartOfAccountId ?? null,
           chartOfAccountName: initialFiltering?.chartOfAccountName ?? null,
           dateFilter: initialFiltering?.dateFilter ?? '',
@@ -182,6 +188,15 @@ const GeneralLedgerReportFilter = ({
       }
     ]
   ]);
+
+  const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
+  const { data: financialCenterList } = useGET(
+    API.GetDropdownForFinancialSetups
+  );
+  const { data: businessCenterList } = useGET(
+    API.GetDropdownForBusinessCenters
+  );
+  const { data: departmentList } = useGET(API.GetDropdownForDepartmentSetup);
 
   const dateRangeSection = {
     name: 'dateRange',
@@ -212,162 +227,18 @@ const GeneralLedgerReportFilter = ({
         floatingLabel: true,
         placeholder: 'Enter reference number'
         // noBottomMargin: true
-      }
-    ]
-  };
-
-  const glSection = {
-    name: 'GlDetails',
-    title: 'GL Details',
-    showLegend: true,
-    fields: [
-      {
-        label: 'Account Number & Name',
-        name: 'chartOfAccountId',
-        type: 'searchableDropdown',
-        options: allGlList,
-        required: true,
-        dataLabel: 'code',
-        dataValue: 'id',
-        floatingLabel: true,
-        // noBottomMargin: true,
-        isClearable: true
-      }
-      // {
-      //   label: 'Account Name',
-      //   name: 'chartOfAccountName',
-      //   type: 'text',
-      //   placeholder: 'Select GL to autofill',
-      //   required: true,
-      //   disabled: true,
-      //   floatingLabel: true
-      //   // noBottomMargin: true
-      // }
-    ]
-  };
-
-  const supplerSection = {
-    name: 'supplierDetails',
-    title: 'Supplier Details',
-    showLegend: true,
-    fields: [
-      {
-        label: 'Supplier Code & Name',
-        name: 'supplierId',
-        type: 'searchableDropdown',
-        options: allSuppliersList,
-        required: true,
-        dataLabel: 'code',
-        dataValue: 'id',
-        floatingLabel: true,
-        // noBottomMargin: true,
-        isClearable: true
       },
-      // {
-      //   label: 'Supplier Name',
-      //   name: 'supplierName',
-      //   type: 'text',
-      //   placeholder: 'Select code to autofill',
-      //   required: true,
-      //   disabled: true,
-      //   floatingLabel: true
-      //   // noBottomMargin: true
-      // },
       {
-        label: 'Recon GL',
-        name: 'reconGlIds',
-        type: 'searchableMultiselectDropdown',
-        options: transactionTypeList,
-        required: true,
-        floatingLabel: true
-        // placeholder: 'All',
-        // dataLabel: 'name',
-        // dataValue: 'id',
-      }
-    ]
-  };
-
-  const customerSection = {
-    name: 'customerDetails',
-    title: 'Customer Details',
-    showLegend: true,
-    fields: [
-      {
-        label: 'Customer Code & Name',
-        name: 'customerId',
-        type: 'searchableDropdown',
-        options: allCustomersList,
-        required: true,
-        dataLabel: 'code',
-        dataValue: 'id',
+        label: 'Remarks',
+        name: 'remarks',
+        type: 'text',
+        required: false,
         floatingLabel: true,
-        // noBottomMargin: true,
-        isClearable: true
-      },
-      // {
-      //   label: 'Customer Name',
-      //   name: 'customerName',
-      //   type: 'text',
-      //   placeholder: 'Select code to autofill',
-      //   required: true,
-      //   disabled: true,
-      //   floatingLabel: true
-      //   // noBottomMargin: true
-      // },
-      {
-        label: 'Recon GL',
-        name: 'reconGlIds',
-        type: 'searchableMultiselectDropdown',
-        options: transactionTypeList,
-        required: true,
-        floatingLabel: true
-        // placeholder: 'All',
-        // dataLabel: 'name',
-        // dataValue: 'id',
+        placeholder: 'Enter remarks'
+        // noBottomMargin: true
       }
     ]
   };
-
-  // const bankAccountSection = {
-  //   name: 'bankAccountDetails',
-  //   title: 'Bank Account Details',
-  //   showLegend: true,
-  //   fields: [
-  //     {
-  //       label: 'Account Number',
-  //       name: 'bankAccountId',
-  //       type: 'searchableDropdown',
-  //       options: allBankAccountList,
-  //       required: true,
-  //       dataLabel: 'code',
-  //       dataValue: 'id',
-  //       floatingLabel: true,
-  //       // noBottomMargin: true,
-  //       isClearable: true
-  //     },
-  //     {
-  //       label: 'Account Name',
-  //       name: 'accName',
-  //       type: 'text',
-  //       placeholder: 'Select account to autofill',
-  //       required: true,
-  //       disabled: true,
-  //       floatingLabel: true
-  //       // noBottomMargin: true
-  //     },
-  //     {
-  //       label: 'Recon GL',
-  //       name: 'reconGlIds',
-  //       type: 'searchableMultiselectDropdown',
-  //       options: transactionTypeList,
-  //       required: true,
-  //       floatingLabel: true
-  //       // placeholder: 'All',
-  //       // dataLabel: 'name',
-  //       // dataValue: 'id',
-  //     }
-  //   ]
-  // };
 
   const documentTypeSection = useMemo(() => {
     const fields = [
@@ -415,6 +286,218 @@ const GeneralLedgerReportFilter = ({
     };
   }, [documentTypesList, accountTypeList, currentType]);
 
+  const glSection = {
+    name: 'GlDetails',
+    title: 'GL Details',
+    showLegend: true,
+    fields: [
+      {
+        label: 'Account Number & Name',
+        name: 'chartOfAccountId',
+        type: 'searchableDropdown',
+        options: allGlList,
+        required: true,
+        dataLabel: 'code',
+        dataValue: 'id',
+        floatingLabel: true,
+        // noBottomMargin: true,
+        isClearable: true
+      },
+      // {
+      //   label: 'Account Name',
+      //   name: 'chartOfAccountName',
+      //   type: 'text',
+      //   placeholder: 'Select GL to autofill',
+      //   required: true,
+      //   disabled: true,
+      //   floatingLabel: true
+      //   // noBottomMargin: true
+      // }
+      ...documentTypeSection.fields
+    ]
+  };
+
+  const supplerSection = {
+    name: 'supplierDetails',
+    title: 'Supplier Details',
+    showLegend: true,
+    fields: [
+      {
+        label: 'Supplier Code & Name',
+        name: 'supplierId',
+        type: 'searchableDropdown',
+        options: allSuppliersList,
+        required: true,
+        dataLabel: 'code',
+        dataValue: 'id',
+        floatingLabel: true,
+        // noBottomMargin: true,
+        isClearable: true
+      },
+      // {
+      //   label: 'Supplier Name',
+      //   name: 'supplierName',
+      //   type: 'text',
+      //   placeholder: 'Select code to autofill',
+      //   required: true,
+      //   disabled: true,
+      //   floatingLabel: true
+      //   // noBottomMargin: true
+      // },
+      {
+        label: 'Recon GL',
+        name: 'reconGlIds',
+        type: 'searchableMultiselectDropdown',
+        options: transactionTypeList,
+        required: true,
+        floatingLabel: true
+        // placeholder: 'All',
+        // dataLabel: 'name',
+        // dataValue: 'id',
+      },
+      ...documentTypeSection.fields
+    ]
+  };
+
+  const customerSection = {
+    name: 'customerDetails',
+    title: 'Customer Details',
+    showLegend: true,
+    fields: [
+      {
+        label: 'Customer Code & Name',
+        name: 'customerId',
+        type: 'searchableDropdown',
+        options: allCustomersList,
+        required: true,
+        dataLabel: 'code',
+        dataValue: 'id',
+        floatingLabel: true,
+        // noBottomMargin: true,
+        isClearable: true
+      },
+      // {
+      //   label: 'Customer Name',
+      //   name: 'customerName',
+      //   type: 'text',
+      //   placeholder: 'Select code to autofill',
+      //   required: true,
+      //   disabled: true,
+      //   floatingLabel: true
+      //   // noBottomMargin: true
+      // },
+      {
+        label: 'Recon GL',
+        name: 'reconGlIds',
+        type: 'searchableMultiselectDropdown',
+        options: transactionTypeList,
+        required: true,
+        floatingLabel: true
+        // placeholder: 'All',
+        // dataLabel: 'name',
+        // dataValue: 'id',
+      },
+      ...documentTypeSection.fields
+    ]
+  };
+
+  // const bankAccountSection = {
+  //   name: 'bankAccountDetails',
+  //   title: 'Bank Account Details',
+  //   showLegend: true,
+  //   fields: [
+  //     {
+  //       label: 'Account Number',
+  //       name: 'bankAccountId',
+  //       type: 'searchableDropdown',
+  //       options: allBankAccountList,
+  //       required: true,
+  //       dataLabel: 'code',
+  //       dataValue: 'id',
+  //       floatingLabel: true,
+  //       // noBottomMargin: true,
+  //       isClearable: true
+  //     },
+  //     {
+  //       label: 'Account Name',
+  //       name: 'accName',
+  //       type: 'text',
+  //       placeholder: 'Select account to autofill',
+  //       required: true,
+  //       disabled: true,
+  //       floatingLabel: true
+  //       // noBottomMargin: true
+  //     },
+  //     {
+  //       label: 'Recon GL',
+  //       name: 'reconGlIds',
+  //       type: 'searchableMultiselectDropdown',
+  //       options: transactionTypeList,
+  //       required: true,
+  //       floatingLabel: true
+  //       // placeholder: 'All',
+  //       // dataLabel: 'name',
+  //       // dataValue: 'id',
+  //     }
+  //   ]
+  // };
+
+  const otherInformationSection = {
+    name: 'otherInformation',
+    title: 'Other Information',
+    showLegend: true,
+    fields: [
+      {
+        label: 'Profit Center',
+        name: 'profitCenterId',
+        type: 'searchableDropdown',
+        options: profitCenterList?.data,
+        dataLabel: 'name',
+        dataValue: 'id',
+        required: false,
+        disabled: true,
+        floatingLabel: true,
+        isClearable: true
+      },
+      {
+        label: 'Financial Center',
+        name: 'financialCenterId',
+        type: 'searchableDropdown',
+        options: financialCenterList?.data,
+        dataLabel: 'name',
+        dataValue: 'id',
+        required: false,
+        disabled: true,
+        floatingLabel: true,
+        isClearable: true
+      },
+      {
+        label: 'Business Center',
+        name: 'businessCenterId',
+        type: 'searchableDropdown',
+        options: businessCenterList?.data,
+        dataLabel: 'name',
+        dataValue: 'id',
+        required: false,
+        disabled: true,
+        floatingLabel: true,
+        isClearable: true
+      },
+      {
+        label: 'Department',
+        name: 'departmentSetupId',
+        type: 'searchableDropdown',
+        options: departmentList?.data,
+        dataLabel: 'name',
+        dataValue: 'id',
+        required: false,
+        disabled: true,
+        floatingLabel: true,
+        isClearable: true
+      }
+    ]
+  };
+
   const documentListAvailable = documentTypesList?.length > 0;
   const transactionListAvailable = transactionTypeList?.length > 0;
   const canRender = documentListAvailable && transactionListAvailable;
@@ -433,7 +516,8 @@ const GeneralLedgerReportFilter = ({
           eventKey={postingKeyTypes?.GL}
           title={accountTypeMap?.get(postingKeyTypes?.GL)?.tabTitle}>
           <Forms
-            sections={[dateRangeSection, glSection, documentTypeSection]}
+            key={currentType + '-' + documentTypesList.length}
+            sections={[dateRangeSection, glSection, otherInformationSection]}
             setFields={setFields}
             currentType={currentType}
             accountTypeList={accountTypeList}
@@ -446,10 +530,11 @@ const GeneralLedgerReportFilter = ({
           eventKey={postingKeyTypes?.Vendor}
           title={accountTypeMap?.get(postingKeyTypes?.Vendor)?.tabTitle}>
           <Forms
+            key={currentType + '-' + documentTypesList.length}
             sections={[
               dateRangeSection,
               supplerSection,
-              ...(canRender ? [documentTypeSection] : [])
+              ...(canRender ? [otherInformationSection] : [])
             ]}
             setFields={setFields}
             currentType={currentType}
@@ -464,10 +549,11 @@ const GeneralLedgerReportFilter = ({
           eventKey={postingKeyTypes?.Customer}
           title={accountTypeMap?.get(postingKeyTypes?.Customer)?.tabTitle}>
           <Forms
+            key={currentType + '-' + documentTypesList.length}
             sections={[
               dateRangeSection,
               customerSection,
-              ...(canRender ? [documentTypeSection] : [])
+              ...(canRender ? [otherInformationSection] : [])
             ]}
             setFields={setFields}
             currentType={currentType}

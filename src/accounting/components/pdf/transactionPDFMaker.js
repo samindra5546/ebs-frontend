@@ -43,7 +43,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -51,7 +51,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -59,7 +59,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -68,7 +68,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -76,7 +76,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -84,7 +84,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -92,7 +92,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     }
   ];
@@ -170,7 +170,6 @@ const transactionPDFMaker = ({
       {}
     ]
   ];
-
 
   const docDef = createDocDef(
     {

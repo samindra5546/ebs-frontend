@@ -128,7 +128,7 @@ const VoucherTypeParticularMapCreate = () => {
 
   const voucherTypeParticularSchema = yup
     .object({
-      operationId: yup.string().trim().required('Select an operation'),
+      // operationId: yup.string().trim().required('Select an operation'),
       voucherTypeId: yup.string().trim().required('Select a voucher type'),
       voucherParticularListDtos: yup
         .array()
@@ -196,9 +196,9 @@ const VoucherTypeParticularMapCreate = () => {
     isLoading: isLoadingMap,
     refetch: getExistingMap
   } = useGET(
-    `${API.GET_OPERATION_TYPE_MAP}?operationId=${watch('operationId')}&voucherTypeId=${watch('voucherTypeId')}`,
+    `${API.GET_OPERATION_TYPE_MAP}?voucherTypeId=${watch('voucherTypeId')}`,
     null,
-    watch('operationId') > 0 && watch('voucherTypeId') > 0
+    watch('voucherTypeId') > 0
   );
 
   const accountInfo = (str) => {
@@ -232,7 +232,10 @@ const VoucherTypeParticularMapCreate = () => {
 
         const account = item?.isUsingDefault
           ? accountInfo(item?.defaultAccount)
-          : {};
+          : // !item?.isUsingDefault && parseInt(item?.reconGlId) > 0
+            //   ? { accName: item?.reconGlName, accNumber: item?.reconGlAccNo }
+            //   :
+            {};
 
         const fallback = (type) => type.toUpperCase();
 
@@ -263,8 +266,17 @@ const VoucherTypeParticularMapCreate = () => {
           supplierCode:
             account.accNumber || fallback('supplier account number'),
 
-          chartofAccountName: account.accName || fallback('gl account name'),
-          chartOfAccountNo: account.accNumber || fallback('gl account number')
+          chartofAccountName:
+            !item?.isUsingDefault && parseInt(item?.reconGlId) > 0
+              ? item?.reconGlName
+              : account.accName || fallback('gl account name'),
+          chartOfAccountNo:
+            !item?.isUsingDefault && parseInt(item?.reconGlId) > 0
+              ? item?.reconGlAccNo
+              : account.accNumber || fallback('gl account number')
+
+          // chartofAccountName:  account.accName || fallback('gl account name'),
+          // chartOfAccountNo: account.accNumber || fallback('gl account number')
         };
       }) || []
     );
@@ -287,9 +299,7 @@ const VoucherTypeParticularMapCreate = () => {
 
   // Get voucher type dropdown list //
   const { data: voucherTypeDropdownList } = useGET(
-    `${API.DROPDOWN_VOUCHER_TYPE}?operationId=${watch('operationId')}`,
-    null,
-    !!watch('operationId')
+    `${API.DROPDOWN_VOUCHER_TYPE}`
   );
   const VoucherTypeOptions =
     voucherTypeDropdownList?.data?.map((item) => ({
@@ -351,7 +361,7 @@ const VoucherTypeParticularMapCreate = () => {
   const sanitizeFormData = (formData, mode = 'add') => {
     return {
       voucherTypeId: parseToIntOrNull(formData?.voucherTypeId),
-      operationId: parseToIntOrNull(formData?.operationId),
+     //  operationId: parseToIntOrNull(formData?.operationId),
       voucherParticularListDtos:
         // mode === 'add'
         //   ? (formData?.voucherParticularListDtos || []).map(
@@ -384,11 +394,7 @@ const VoucherTypeParticularMapCreate = () => {
   const { mutate, isLoading } = usePost(addEndPint, onSuccess);
 
   const fieldsOutsideTable = [
-    {
-      label: 'Select Operation',
-      name: 'operationId',
-      options: OperationOptions
-    },
+
     {
       label: 'Select Voucher Type',
       name: 'voucherTypeId',
@@ -437,7 +443,7 @@ const VoucherTypeParticularMapCreate = () => {
     );
     const fieldsToReset = {
       voucherTypeId: `voucherTypeId`,
-      operationId: `operationId`,
+      // operationId: `operationId`,
       voucherParticularId: `voucherParticularListDtos[${index}].voucherParticularId`,
       reconGlId: `voucherParticularListDtos[${index}].reconGlId`,
       postingKeyId: `voucherParticularListDtos[${index}].postingKeyId`,
@@ -476,10 +482,10 @@ const VoucherTypeParticularMapCreate = () => {
     }
     // end | reset empty values //
 
-    if (field?.name === 'operationId') {
-      setValue(`voucherTypeId`, '', { shouldDirty: true });
-      setPreviewNarration('');
-    }
+    // if (field?.name === 'operationId') {
+    //   setValue(`voucherTypeId`, '', { shouldDirty: true });
+    //   setPreviewNarration('');
+    // }
 
     if (field?.name === 'voucherTypeId') {
       setPreviewNarration(data?.name);
@@ -548,29 +554,41 @@ const VoucherTypeParticularMapCreate = () => {
         }
       );
       // ============== Particular Lists ==============
-      console.log("data-->", data);
-     // if (data?.isSPGL) {
+
+      let SPGLlist = null;
+      // if (data?.isSPGL) {
+      try {
         const reconDropDownResp = await accountingAxiosInstance.get(
           `${API.SP_CODE_DD}?reconGLFor=${selectedPostingKey?.type}`
         );
-        const SPGLlist = reconDropDownResp?.data ?? '';
+        SPGLlist = reconDropDownResp?.data ?? '';
+        // normal success flow
+      } catch (error) {
+        // 👇 this block runs for 404, 500, etc.
+        if (error.response) {
+          SPGLlist = error.response.data ?? ''; // ✅ still accessible here
+          // You can still use SPGLlist for fallback behavior
+        } else {
+          console.error('Network or config error', error);
+        }
+      }
 
-        const SPGLoptions =
-          SPGLlist?.data?.map((item) => ({
-            id: item.id,
-            name: `${item.code} - (${item?.name})`
-          })) ?? [];
+      const SPGLoptions =
+        SPGLlist?.data?.map((item) => ({
+          id: item.id,
+          name: `${item.code} - (${item?.name})`
+        })) ?? [];
 
-        setValue(
-          `voucherParticularListDtos[${index}].reconGlOptions`,
-          SPGLoptions || [],
-          { shouldDirty: true }
-        );
+      setValue(
+        `voucherParticularListDtos[${index}].reconGlOptions`,
+        SPGLoptions || [],
+        { shouldDirty: true }
+      );
       //} else {
       //  setValue(`voucherParticularListDtos[${index}].reconGlOptions`, [], {
       //    shouldDirty: true
       //  });
-     // }
+      // }
     }
   };
 
@@ -582,8 +600,8 @@ const VoucherTypeParticularMapCreate = () => {
         ? respData.map((item) => {
             if (__TYPE === postingKeyTypes?.Vendor) {
               return {
-                code: `${item?.supplierNumber} ${item?.supplierName}`,
-                name: `${item?.supplierNumber} ${item?.supplierName}`,
+                code: `${item?.supplierCode} ${item?.supplierName}`,
+                name: `${item?.supplierCode} ${item?.supplierName}`,
                 id: item?.id,
                 indicatorDropdown: item?.indicatorDropdown,
                 type: __TYPE
@@ -592,8 +610,8 @@ const VoucherTypeParticularMapCreate = () => {
 
             if (__TYPE === postingKeyTypes?.Customer) {
               return {
-                code: `${item?.customerNumber} ${item?.customerName}`,
-                name: `${item?.customerNumber} ${item?.customerName}`,
+                code: `${item?.customerCode} ${item?.customerName}`,
+                name: `${item?.customerCode} ${item?.customerName}`,
                 id: item?.id,
                 indicatorDropdown: item?.indicatorDropdown,
                 type: __TYPE
@@ -859,13 +877,13 @@ const VoucherTypeParticularMapCreate = () => {
 
   // Optionally auto-open when conditions are met
   useEffect(() => {
-    if (watch('operationId') > 0 && watch('voucherTypeId') > 0) {
+    if ( watch('voucherTypeId') > 0) {
       setAccordionKey('0');
     } else {
       setAccordionKey(null);
       setAccordionPreview(null);
     }
-  }, [watch('operationId'), watch('voucherTypeId')]);
+  }, [watch('voucherTypeId')]);
 
   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
     ...initialInvoiceProps,
@@ -897,7 +915,7 @@ const VoucherTypeParticularMapCreate = () => {
             <>
               <div className="row ps-2 pe-2">
                 {fieldsOutsideTable.map((field, index) => (
-                  <div className="col-6" key={index}>
+                  <div className="col-12" key={index}>
                     <CommonInputFields
                       name={field?.name}
                       label={field?.label}
@@ -908,7 +926,7 @@ const VoucherTypeParticularMapCreate = () => {
                       type={'searchableDropdown'}
                       labelKey={'name'}
                       valueKey={'id'}
-                      floatingLabel={true}
+                      floatingLabel={false}
                       required={true}
                       isClearable={true}
                       optionMaxWidth={'400px'}
@@ -927,8 +945,7 @@ const VoucherTypeParticularMapCreate = () => {
                       </span>
                     </AccordionHeader>
                     <AccordionBody>
-                      {watch('operationId') > 0 &&
-                        watch('voucherTypeId') > 0 && (
+                      { watch('voucherTypeId') > 0 && (
                           <CommonTable
                             headings={headings}
                             data={existingMap || []}

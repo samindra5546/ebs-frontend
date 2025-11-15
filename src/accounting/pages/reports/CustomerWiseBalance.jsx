@@ -65,8 +65,18 @@ const CustomerWiseBalance = () => {
       enableGlobalFilter: false,
       enableColumnFilter: false
     },
-    { header: 'Customer Name', accessorKey: 'customerName' },
-    { header: 'Agency Code', accessorKey: 'agencyCode' }
+    {
+      header: 'Customer Name',
+      accessorKey: 'customerName',
+      size: 200,
+      minSize: 150
+    },
+    {
+      header: 'Agency Code',
+      accessorKey: 'agencyCode',
+      size: 150,
+      minSize: 120
+    }
   ];
 
   const [tableColumn, setTableColumn] = useState(fixedColumns);
@@ -122,8 +132,8 @@ const CustomerWiseBalance = () => {
     const formData = {
       customerId: item?.accountId,
       customerName: item?.accountName,
-      customerNumber: item?.accountNumber,
-      accountNumber: item?.accountNumber,
+      customerNumber: item?.code,
+      accountNumber: item?.code,
       documentTypeIds: [],
       reconGlIds: reconGlId,
       fromDate: params?.fromDate,
@@ -207,6 +217,7 @@ const CustomerWiseBalance = () => {
       accessorKey: getKeyForIndicator(item),
       value: item?.balance,
       glID: item?.reconGlId,
+      minSize: parseInt(getLabelByCode(item?.reconGlNo)?.length * 7) || 50,
       meta: {
         align: 'right'
       },

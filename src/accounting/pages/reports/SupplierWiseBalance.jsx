@@ -63,8 +63,18 @@ const SupplierWiseBalance = () => {
       enableGlobalFilter: false,
       enableColumnFilter: false
     },
-    { header: 'Supplier Name', accessorKey: 'supplierName' },
-    { header: 'Agency Code', accessorKey: 'agencyCode' }
+    {
+      header: 'Supplier Name',
+      accessorKey: 'supplierName',
+      size: 200,
+      minSize: 150
+    },
+    {
+      header: 'Agency Code',
+      accessorKey: 'agencyCode',
+      size: 150,
+      minSize: 120
+    }
   ];
 
   const [tableColumn, setTableColumn] = useState(fixedColumns);
@@ -120,8 +130,8 @@ const SupplierWiseBalance = () => {
     const formData = {
       supplierId: item?.accountId,
       supplierName: item?.accountName,
-      supplierNumber: item?.accountNumber,
-      accountNumber: item?.accountNumber,
+      supplierNumber: item?.code,
+      accountNumber: item?.code,
       documentTypeIds: [],
       reconGlIds: reconGlId,
       fromDate: params?.fromDate,
@@ -206,6 +216,7 @@ const SupplierWiseBalance = () => {
         accessorKey: getKeyForIndicator(item),
         value: item?.balance,
         glID: item?.reconGlId,
+        minSize: parseInt(getLabelByCode(item?.reconGlNo)?.length * 7) || 50,
         meta: {
           align: 'right'
         },

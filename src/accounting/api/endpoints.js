@@ -130,6 +130,12 @@ export const API = {
   GetTransactionNo: `${ApiPrefix}/Transaction/GetVoucherByTransactionNo`,
   get_requisition_dropdown__url: `${ApiPrefix}/Requisition/DropdownForApprovedRequisition`,
 
+  //voucher batch
+  PostSingleOrMultipleBatch: `${ApiPrefix}/Transaction/BatchWiseVoucherPosting`,
+  GetBatchList: `${ApiPrefix}/Transaction/GetAllBatchCode`,
+  PostMultipleVouchers: `${ApiPrefix}/Transaction/ModuleWiseTransactionMultipleAdd`,
+  DeleteSingleOrMultipleBatches: `${ApiPrefix}/Transaction/DeleteBatchWiseUnpostedTransactions`,
+
   //template of transaction
   DropDownListAccountingTemplate: `${ApiPrefix}/AccountingTemplate/DropdownForAccTemplate`,
   GetAccountingTemplateById: `${ApiPrefix}/AccountingTemplate/GetByAccTemplateId?`,
@@ -187,7 +193,6 @@ export const API = {
   GetTrialBalanceDetails: `${ApiPrefix}/Report/TrialBalanceDetails`,
   GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
   GetBalanceSheetReport: `${ApiPrefix}/Report/BalanceSheet`,
-  // GetTransactionReport: `${ApiPrefix}/Report/Transaction`,
   GetTransactionReport: `${ApiPrefix}/Transaction/GetModuleWiseTransactionDetails`,
 
   // ledger
@@ -435,6 +440,7 @@ export const API = {
   SERVICES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForServices`,
   DATA_SOURCES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForDataSources`,
   API_CONSUMER_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForApiConsumers`,
+  API_CONSUMER_TYPE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForConsumerTypes`,
   PURPOSE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPurpose`,
   REF_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForVoucherReferenceNumber`,
 
@@ -444,6 +450,45 @@ export const API = {
   GET_FUNC: `${ApiPrefix}/GenericEntity/GetFunctionDefinations`,
   DELETE_TAB: `${ApiPrefix}/GenericEntity/Delete`,
   INSERT_INTO_TAB: `${ApiPrefix}/GenericEntity/Add`,
-  UPDATE_TAB: `${ApiPrefix}/GenericEntity/Update`
+  UPDATE_TAB: `${ApiPrefix}/GenericEntity/Update`,
+
+  //-------------------------------- Profit Center --------------------------------
+  getallProfitCenter: `${ApiPrefix}/ProfitCenter/GetAll`,
+  AddProfitCenter: `${ApiPrefix}/ProfitCenter/Add`,
+  UpdateProfitCenter: `${ApiPrefix}/ProfitCenter/Update`,
+  DeleteProfitCenter: `${ApiPrefix}/ProfitCenter/Delete`,
+  GetDropdownForProfitCenters: `${ApiPrefix}/ProfitCenter/GetDropdownForProfitCenters`,
+
+  //-------------------------------- Financial Center --------------------------------
+  getallFinancialCenter: `${ApiPrefix}/FinancialCenter/GetAll`,
+  AddFinancialCenter: `${ApiPrefix}/FinancialCenter/Add`,
+  UpdateFinancialCenter: `${ApiPrefix}/FinancialCenter/Update`,
+  DeleteFinancialCenter: `${ApiPrefix}/FinancialCenter/Delete`,
+  GetDropdownForFinancialSetups: `${ApiPrefix}/FinancialCenter/GetDropdownForFinancialSetups`,
+
+  //-------------------------------- Business Center --------------------------------
+  getallBusinessCenter: `${ApiPrefix}/BusinessCenter/GetAll`,
+  AddBusinessCenter: `${ApiPrefix}/BusinessCenter/Add`,
+  UpdateBusinessCenter: `${ApiPrefix}/BusinessCenter/Update`,
+  DeleteBusinessCenter: `${ApiPrefix}/BusinessCenter/Delete`,
+  GetDropdownForBusinessCenters: `${ApiPrefix}/BusinessCenter/GetDropdownForBusinesCenters`,
+
+  //-------------------------------- Department --------------------------------
+  getallDepartment: `${ApiPrefix}/DepartmentSetup/GetAll`,
+  AddDepartment: `${ApiPrefix}/DepartmentSetup/Add`,
+  UpdateDepartment: `${ApiPrefix}/DepartmentSetup/Update`,
+  DeleteDepartment: `${ApiPrefix}/DepartmentSetup/Delete`,
+  GetDropdownForDepartmentSetup: `${ApiPrefix}/DepartmentSetup/GetDropdownForDepartmentSetup`,
+
+  CENTER_CONFIGURATION_LIST: `${ApiPrefix}/CenterConfigurationSetup/GetAll`,
+  ADD_CENTER_CONFIGURATION: `${ApiPrefix}/CenterConfigurationSetup/Add`,
+  UPDATE_CENTER_CONFIGURATION: `${ApiPrefix}/CenterConfigurationSetup/Update`,
+  DELETE_CENTER_CONFIGURATION: `${ApiPrefix}/CenterConfigurationSetup/Delete`,
+  GET_CENTER_CONFIGURATION_BY_ID: `${ApiPrefix}/CenterConfigurationSetup/Get`,
+
+  VOUCHER_TYPE_OPERATION_MAP_LIST: `${ApiPrefix}/OperationVoucherTypeMap/GetAll`,
+  VOUCHER_TYPE_WISE_OPERATION: `${ApiPrefix}/OperationVoucherTypeMap/VoucherTypeWiseOperations`,
+  OPERATION_WISE_VOUCHER_TYPE: `${ApiPrefix}/OperationVoucherTypeMap/OperationWiseVoucherType`,
+  OPERATION_VOUCHER_TYPE_MAP_ADD: `${ApiPrefix}/OperationVoucherTypeMap/Add`,
 };
 

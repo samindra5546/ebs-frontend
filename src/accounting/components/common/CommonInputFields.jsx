@@ -13,7 +13,6 @@ import useGET from '../../hooks/use-get.hook';
 import useClickOutside from '../../hooks/useClickOutside';
 import formatDate from '../../utils/formatDate';
 
-import './__datepicker__adjust.css';
 import AccDatePickerController from './AccDatePickerController';
 import styles from './CommonInputFields.module.css';
 import AccReactSelectInputController, {
@@ -21,6 +20,7 @@ import AccReactSelectInputController, {
 } from './FormController/AccReactSelectInputController';
 import Loading from './Loading';
 import { MultiSelect } from 'react-multi-select-component';
+import './__input_field_adjust.css';
 
 function CommonInputFields({
   label,
@@ -34,6 +34,7 @@ function CommonInputFields({
   noBottomMargin,
   floatingLabel,
   nestedData,
+  isWiderLabel=false,
   ...rest
 }) {
   const _components = {
@@ -42,6 +43,10 @@ function CommonInputFields({
         name={name}
         control={control}
         placeholder={placeholder}
+        style={{
+          minHeight: '2.7rem'
+          // fontSize: '0.85rem'
+        }}
         {...rest}
       />
     ),
@@ -74,18 +79,14 @@ function CommonInputFields({
         {...rest}
       />
     ),
-     htmlTextarea: (
-        <CustomTextarea
-          name={name}
-          control={control}
-          placeholder={placeholder}
-          rules={{ required: true }}
-          rows={1}
-          className="w-100 px-2 py-1 rounded-1 border"
-          {...rest}
-          // onChangeCustom={(e) => console.log(e.target.value)}
-        />
-     ),
+    htmlTextarea: (
+      <CustomTextarea
+        name={name}
+        control={control}
+        placeholder={placeholder}
+        {...rest}
+      />
+    ),
     status: (
       <CustomStatusCheckbox
         type={'checkbox'}
@@ -181,6 +182,7 @@ function CommonInputFields({
   // return _components[type] || null
   return _components[type] ? (
     <CustomFieldLayout
+      isWiderLabel={isWiderLabel}
       label={label}
       required={required}
       helpingText={helpingText}
@@ -233,48 +235,41 @@ export const CustomTextarea = ({
   disabled,
   onChangeCustom,
   rows = 1,
-  errors, // pass errors from parent
+  errors,
   ...props
 }) => {
   return (
-    <div>
-      <Controller
-        name={name}
-        control={control}
-        rules={rules}
-        render={({ field: { value, ...rest } }) => (
-          <textarea
-            value={value ?? ''}
-            rows={rows}
-            {...props}
-            {...rest}
-            disabled={disabled}
-            autoComplete="off"
-            onChange={(e) => {
-              onChangeCustom && onChangeCustom(e);
-              rest.onChange(e);
-              // Remove manual error clearing
-            }}
-            style={{
-              resize: 'vertical',
-              width: '100%',
-              padding: '0.5em',
-              borderRadius: '4px',
-              border: '1px solid #ced4da',
-              boxSizing: 'border-box',
-              ...props?.style
-            }}
-          />
-        )}
-      />
-      {errors?.[name] && (
-        <p className="text-danger mt-1">{errors[name]?.message}</p>
+    <Controller
+      name={name}
+      control={control}
+      rules={{ ...rules }}
+      render={({ field: { value, ...rest } }) => (
+        <textarea
+          value={value ?? ''}
+          rows={rows}
+          {...props}
+          {...rest}
+          disabled={disabled}
+          autoComplete="off"
+          onChange={(e) => {
+            onChangeCustom && onChangeCustom(e);
+            rest.onChange(e);
+            // Remove manual error clearing
+          }}
+          style={{
+            resize: 'both',
+            width: '100%',
+            padding: '0.375rem 0.75rem',
+            borderRadius: '0.625rem',
+            border: '1px solid var(--primary)',
+            fontSize: '1rem',
+            ...props?.style
+          }}
+        />
       )}
-    </div>
+    />
   );
 };
-
-
 
 export const ColorPickerController = ({
   control,
@@ -393,7 +388,7 @@ const CustomRadioGroup = ({
   return (
     <>
       {_options?.length > 0 && (
-        <div className=" d-flex gap-4 fs-5 flex-wrap">
+        <div className="d-flex gap-3 fs-5 flex-wrap">
           {_options?.map((option, index) => (
             <label key={index}>
               <Controller
@@ -1122,6 +1117,7 @@ export const CustomFieldLayout = ({
   children,
   noBottomMargin = false,
   floatingLabel = false,
+  isWiderLabel = false,
   nestedData = false
 }) => {
   return (
@@ -1151,35 +1147,35 @@ export const CustomFieldLayout = ({
           </Row>
         </>
       ) : (
-        <Row>
+        <Row className="align-items-center">
           {label && (
-            <Col xs={4}>
+            <Col
+              xs={isWiderLabel? 8: 4}
+              className="text-end pe-0"
+              style={{
+                whiteSpace: 'normal', // allow wrapping
+                wordBreak: 'break-word' // break long words if needed
+              }}>
               <Label label={label} required={required} />
             </Col>
           )}
-          <Col xs={label ? 8 : 12}>
-            {children}
+          <Col xs={label ? (isWiderLabel? 4: 8) : 12}>
+            <div style={{ width: '100%' }}>{children}</div>
             {helpingText && (
               <Form.Text className="text-muted">{helpingText}</Form.Text>
             )}
-
-            {nestedData ? (
-              <>
-                {errors && Object.keys(errors).length > 0 && (
+            {nestedData
+              ? errors &&
+                Object.keys(errors).length > 0 && (
                   <Form.Text className="text-danger">
                     {get(errors, name, '')?.message}
                   </Form.Text>
-                )}
-              </>
-            ) : (
-              <>
-                {errors?.[name] && (
+                )
+              : errors?.[name] && (
                   <Form.Text className="text-danger">
                     {errors?.[name]?.message}
                   </Form.Text>
                 )}
-              </>
-            )}
           </Col>
         </Row>
       )}
@@ -1190,7 +1186,8 @@ export const CustomFieldLayout = ({
 // Label Component
 export const Label = ({ label, required, className, style }) =>
   label ? (
-    <Form.Label className={`fs-5 d-flex w-100 ${className}`}>
+    <Form.Label className={`fs-5 w-100 ${className}`}>
+      {/* <span style={{ fontSize: '0.85rem' }}> {label} </span> */}
       <span style={style}> {label} </span>
       {required && <span className="text-danger">*</span>}
     </Form.Label>

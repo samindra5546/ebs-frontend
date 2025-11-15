@@ -35,6 +35,7 @@ const AccDatePickerController = ({
               id={`input-${name}`}
               placeholder={dateOnly ? 'dd MMM yyyy' : 'dd MMM yyyy - HH:mm'}
               classPrefix="custom-date-picker"
+              // className="date-picker-small-font"
               format={dateOnly ? 'dd MMM yyyy' : 'dd MMM yyyy - HH:mm'}
               shouldDisableDate={(date) =>
                 handleDateDisable(min, max, date, weekEnds, holidays)

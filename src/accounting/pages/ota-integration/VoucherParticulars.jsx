@@ -26,7 +26,6 @@ import useIsSearching from '../../hooks/useIsSearching';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import CommonInputFields from '../../components/common/CommonInputFields';
-import ReactSelectInputController from '../../components/common/FormController/ReactSelectInputController';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { isEmptyObject, onChangeSelectInput } from '../../utils/commonFunc';
 import styles from '../chequeManagement/common.module.css';

@@ -36,10 +36,14 @@ import CommonModal from '../common/CommonModal';
 import SearchModal from '../common/SearchModal';
 import PreviewInvoiceAttachments from '../invoice/PreviewInvoiceAttachments';
 import styles from './Journals.module.css';
-import { ChartOfAccounts, postingKeyTypes as postingKeyCategoryTypes, postingKeyTypesMap, reconGlTypes } from '../../utils/constants';
-import { constant } from 'lodash';
+import {
+  ChartOfAccounts,
+  postingKeyTypes as postingKeyCategoryTypes,
+  postingKeyTypesMap,
+  reconGlTypes
+} from '../../utils/constants';
+import { checkForConfirmation } from '../../utils/other-text';
 
-//add more props to reuse this component in other places like in customer, vendor etc
 const Journals = ({
   invoiceDataRefetch = () => {},
   invoiceEditData = {},
@@ -87,7 +91,6 @@ const Journals = ({
     MapToCheck: postingKeyCategoryTypesMap
   });
 
-
   const journalDetailSingleRow = {
     // postingKeyId: '',
     reconGlId: '',
@@ -127,9 +130,17 @@ const Journals = ({
   const { data: yearInfo } = useGET(API.FinancialDateTransaction);
   const [reqUrl, setReqUrl] = useState(null);
 
-  const { data: { data: scbDropdownRaw } = {} } = useGET(reqUrl, null, !!reqUrl);
-  const scbDropdownRawMapped = scbDropdownRaw?.map(i=> ({name: `${i.name}${i.code ? ` (${i.code})` : ''}`, code: i.code, id: i.id})); 
-  const scbDropdown = reqUrl ? scbDropdownRawMapped: [];
+  const { data: { data: scbDropdownRaw } = {} } = useGET(
+    reqUrl,
+    null,
+    !!reqUrl
+  );
+  const scbDropdownRawMapped = scbDropdownRaw?.map((i) => ({
+    name: `${i.name}${i.code ? ` (${i.code})` : ''}`,
+    code: i.code,
+    id: i.id
+  }));
+  const scbDropdown = reqUrl ? scbDropdownRawMapped : [];
   const [currentIndex, setCurrentIndex] = useState(null);
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
   const PostingKeyOptions = postingKeyList?.data?.map((item) => ({
@@ -143,27 +154,38 @@ const Journals = ({
   });
 
   const initialValues = {
-    currencyInformationId: 1,
+    currencyInformationId: 1, // keep numeric ID default if always needed
     transactionDetailsGlobals: [
       { ...journalDetailSingleRow, serialNo: 1 },
       { ...journalDetailSingleRow, serialNo: 2 }
     ],
-    checkDetailsForm: '',
-    amountInWords: '',
-    documentNumber: '',
-    remainingCrAmount: '',
-    remainingDrAmount: '',
+
+    checkDetailsForm: null,
+    amountInWords: null,
+    documentNumber: null,
+    remainingCrAmount: null,
+    remainingDrAmount: null,
     files: [],
-    genParticular: '',
-    // periodId: periodData?.data?.id || '',
-    // periodIdName: periodData?.data?.name || '',
-    totalCrAmount: 0,
-    totalDrAmount: 0,
-    requisitionId: '',
-    templateId: '',
-    voucherCategoryId: '',
-    transDate: formatDate(new Date())
-    // !!transDate?.data?.lastOpenDate && new Date(transDate?.data?.lastOpenDate)
+
+    genParticular: null,
+    paymentMode: null, // 🆕 added
+    referenceCode: null,
+    // periodId: periodData?.data?.id || null,
+    // periodIdName: periodData?.data?.name || null,
+
+    totalCrAmount: 0, // keep numeric (represents computed totals)
+    totalDrAmount: 0, // same here
+
+    requisitionId: null,
+    templateId: null,
+    voucherCategoryId: null,
+
+    businessCenterId: null,
+    departmentSetupId: null,
+    financialCenterId: null,
+    profitCenterId: null,
+
+    transDate: formatDate(new Date()) // default today still fine
   };
 
   const {
@@ -175,120 +197,140 @@ const Journals = ({
     getValues,
     clearErrors,
     formState: { errors, isDirty, dirtyFields },
-    trigger,
+    trigger
   } = useForm({
     resolver: yupResolver(
       yup
         .object({
           transDate: yup
             .date()
-            // .nullable()
             .transform((value) => (isNaN(value) ? undefined : value))
             .required('Document Date is required'),
+
           voucherCategoryId: yup.string().required('Document type is required'),
+
+          profitCenterId: yup.string().nullable(),
+          financialCenterId: yup.string().nullable(),
+          businessCenterId: yup.string().nullable(),
+          departmentSetupId: yup.string().nullable(),
+
           genParticular: yup.string().required('Narration is required'),
           periodIdName: yup.string().required('Period is required.'),
 
-          // currencyInformationId: yup.string().required('Currency is required'),
-          // valueDate: yup
-          //   .date()
-          //   .nullable()
-          //   .transform((value) => (isNaN(value) ? undefined : value))
-          //   .required('Clearing Date is required'),
-
-          // purchaseOrderNumber: yup.string().when('voucherCategoryId', {
-          //   is: (val) =>
-          //     Boolean(val) &&
-          //     (currentPostingKeyCategoryId === 1 ||
-          //       currentPostingKeyCategoryId === 2),
-          //   then: (schema) =>
-          //     schema.required('Purchase order number is required.'),
-          //   otherwise: (schema) => schema.notRequired()
-          // }),
-
-          bankId: yup.string().when('checkDetailsForm', {
-            is: (val) => !!val,
-            then: (schema) => schema.required('Required Field'),
-            otherwise: (schema) => schema.notRequired()
-          }),
-          bankBranchId: yup.string().when('checkDetailsForm', {
-            is: (val) => !!val,
-            then: (schema) => schema.required('Required Field'),
-            otherwise: (schema) => schema.notRequired()
-          }),
-          bankAccountNo: yup.string().when('checkDetailsForm', {
-            is: (val) => !!val,
-            then: (schema) => schema.required('Required Field'),
-            otherwise: (schema) => schema.notRequired()
-          }),
-          party: yup.string().when('checkDetailsForm', {
-            is: (val) => !!val,
-            then: (schema) => schema.required('Required Field'),
-            otherwise: (schema) => schema.notRequired()
-          }),
-          chequeNo: yup.string().when('checkDetailsForm', {
-            is: (val) => !!val,
-            then: (schema) => schema.required('Required Field'),
-            otherwise: (schema) => schema.notRequired()
-          }),
-          chequeType: yup.string().when('checkDetailsForm', {
-            is: (val) => !!val,
-            then: (schema) => schema.required('Required Field'),
-            otherwise: (schema) => schema.notRequired()
-          }),
-          passDate: yup.string().when('checkDetailsForm', {
-            is: (val) => !!val,
-            then: (schema) => schema.required('Required Field'),
-            otherwise: (schema) => schema.notRequired()
-          }),
-          expireDate: yup.string().when('checkDetailsForm', {
-            is: (val) => !!val,
-            then: (schema) => schema.required('Required Field'),
-            otherwise: (schema) => schema.notRequired()
-          }),
+          bankId: yup
+            .string()
+            .nullable()
+            .when('checkDetailsForm', {
+              is: (val) => !!val,
+              then: (schema) => schema.required('Required Field'),
+              otherwise: (schema) => schema.notRequired().nullable()
+            }),
+          bankBranchId: yup
+            .string()
+            .nullable()
+            .when('checkDetailsForm', {
+              is: (val) => !!val,
+              then: (schema) => schema.required('Required Field'),
+              otherwise: (schema) => schema.notRequired().nullable()
+            }),
+          bankAccountNo: yup
+            .string()
+            .nullable()
+            .when('checkDetailsForm', {
+              is: (val) => !!val,
+              then: (schema) => schema.required('Required Field'),
+              otherwise: (schema) => schema.notRequired().nullable()
+            }),
+          party: yup
+            .string()
+            .nullable()
+            .when('checkDetailsForm', {
+              is: (val) => !!val,
+              then: (schema) => schema.required('Required Field'),
+              otherwise: (schema) => schema.notRequired().nullable()
+            }),
+          chequeNo: yup
+            .string()
+            .nullable()
+            .when('checkDetailsForm', {
+              is: (val) => !!val,
+              then: (schema) => schema.required('Required Field'),
+              otherwise: (schema) => schema.notRequired().nullable()
+            }),
+          chequeType: yup
+            .string()
+            .nullable()
+            .when('checkDetailsForm', {
+              is: (val) => !!val,
+              then: (schema) => schema.required('Required Field'),
+              otherwise: (schema) => schema.notRequired().nullable()
+            }),
+          passDate: yup
+            .string()
+            .nullable()
+            .when('checkDetailsForm', {
+              is: (val) => !!val,
+              then: (schema) => schema.required('Required Field'),
+              otherwise: (schema) => schema.notRequired().nullable()
+            }),
+          expireDate: yup
+            .string()
+            .nullable()
+            .when('checkDetailsForm', {
+              is: (val) => !!val,
+              then: (schema) => schema.required('Required Field'),
+              otherwise: (schema) => schema.notRequired().nullable()
+            }),
+          paymentMode: yup.string().nullable(),
+          referenceCode: yup.string().nullable(),
 
           transactionDetailsGlobals: yup.array().of(
-            yup.object().shape({
-              accountNo: yup.string().required('Required Field'),
-              chartofAccountId: yup.string().when('type', {
-                is: (val) => parseInt(val) !== postingKeyCategoryTypes?.GL,
-                then: (schema) => schema.required('Required Field'),
-                otherwise: (schema) => schema.notRequired()
-              }),
-              scbId: yup.string().when('isReconGL', {
-                is: (isReconGL) => Boolean(isReconGL),
-                then: (schema) => schema.required('Required field'),
-                otherwise: (schema) => schema.notRequired()
-              }),
-              
-              // Keep fields nullable for test
-              drAmount: yup.string().nullable(),
-              crAmount: yup.string().nullable()
-            })
-            .test('dr-or-cr', function (row) {
-              const drFilled = !!(row.drAmount && row.drAmount.trim() !== '');
-              const crFilled = !!(row.crAmount && row.crAmount.trim() !== '');
+            yup
+              .object()
+              .shape({
+                accountNo: yup.string().required('Required Field'),
+                chartofAccountId: yup
+                  .string()
+                  .nullable()
+                  .when('type', {
+                    is: (val) => parseInt(val) !== postingKeyCategoryTypes?.GL,
+                    then: (schema) => schema.required('Required Field'),
+                    otherwise: (schema) => schema.notRequired().nullable()
+                  }),
+                scbId: yup
+                  .string()
+                  .nullable()
+                  .when('isReconGL', {
+                    is: (isReconGL) => Boolean(isReconGL),
+                    then: (schema) => schema.required('Required field'),
+                    otherwise: (schema) => schema.notRequired().nullable()
+                  }),
+                drAmount: yup.string().nullable(),
+                crAmount: yup.string().nullable()
+              })
+              .test('dr-or-cr', function (row) {
+                const drFilled = !!(row.drAmount && row.drAmount.trim() !== '');
+                const crFilled = !!(row.crAmount && row.crAmount.trim() !== '');
 
-              // Trigger errors only if both are empty
-              if (!drFilled && !crFilled) {
-                return new yup.ValidationError(
-                  [
-                    this.createError({
-                      path: `${this.path}.drAmount`,
-                      message: 'One of Dr or Cr amount is required' // visible
-                    }),
-                    this.createError({
-                      path: `${this.path}.crAmount`,
-                      message: '\u200B' // invisible but triggers invalid state
-                    })
-                  ],
-                  null,
-                  this.path
-                );
-              }
-              return true; // valid if either is filled
-            })
-          )       
+                if (!drFilled && !crFilled) {
+                  return new yup.ValidationError(
+                    [
+                      this.createError({
+                        path: `${this.path}.drAmount`,
+                        message: 'One of Dr or Cr amount is required'
+                      }),
+                      this.createError({
+                        path: `${this.path}.crAmount`,
+                        message: '\u200B'
+                      })
+                    ],
+                    null,
+                    this.path
+                  );
+                }
+                return true;
+              })
+          )
         })
         .required()
     ),
@@ -306,44 +348,54 @@ const Journals = ({
                 item?.chartOfAccountNo ||
                 item?.customerCode ||
                 item?.supplierCode ||
-                item?.bankAccountNo || item?.reconGlNo,
+                item?.bankAccountNo ||
+                item?.reconGlNo,
               accName:
                 item?.chartofAccountName ||
                 item?.customerName ||
                 item?.supplierName ||
                 item?.bankAccountName,
-
-              type: item?.postingKeyType || '',
-              reconGlId: item?.reconGlId || '',
-              scbId: item?.customerId|| item.supplierId || item.bankAccountId,
+              type: item?.postingKeyType || null,
+              reconGlId: item?.reconGlId || null,
+              scbId:
+                item?.customerId ||
+                item?.supplierId ||
+                item?.bankAccountId ||
+                null,
               isReconGl: !!(item?.reconGlId && item?.reconGlName),
-              // isSPGL: false,
-
               isDebit: postingKeyList?.data?.find(
                 (p) => p?.id === parseInt(item?.postingKeyId)
               )?.isDebit,
               chartofAccountId:
-                item?.customerId || item?.supplierId || item?.bankAccountId,
+                item?.customerId ||
+                item?.supplierId ||
+                item?.bankAccountId ||
+                null,
               drAmount:
                 parseFloat(item?.drCrAmount) > 0
                   ? parseFloat(item?.drCrAmount)
-                  : 0,
+                  : null,
               crAmount:
                 parseFloat(item?.drCrAmount) < 0
                   ? parseFloat(Math.abs(item?.drCrAmount))
-                  : 0,
-              accParticular: item?.accountParticular
+                  : null,
+              accParticular: item?.accountParticular || null
             })),
-          // valueDate: invoiceEditData?.clearingDate,
           requisitionId: invoiceEditData?.requisitionNo || null,
-          bankId: invoiceEditData?.bankCheque?.bankId || '',
-          bankBranchId: invoiceEditData?.bankCheque?.bankBranchId || '',
-          bankAccountNo: invoiceEditData?.bankCheque?.bankAccountNo || '',
-          party: invoiceEditData?.bankCheque?.party || '',
-          chequeNo: invoiceEditData?.bankCheque?.chequeNo || '',
-          chequeType: invoiceEditData?.bankCheque?.chequeType || '',
-          passDate: invoiceEditData?.bankCheque?.passDate,
-          expireDate: invoiceEditData?.bankCheque?.expireDate
+          businessCenterId: invoiceEditData?.businessCenterId || null,
+          departmentSetupId: invoiceEditData?.departmentSetupId || null,
+          financialCenterId: invoiceEditData?.financialCenterId || null,
+          profitCenterId: invoiceEditData?.profitCenterId || null,
+          bankId: invoiceEditData?.bankCheque?.bankId || null,
+          bankBranchId: invoiceEditData?.bankCheque?.bankBranchId || null,
+          bankAccountNo: invoiceEditData?.bankCheque?.bankAccountNo || null,
+          paymentMode: invoiceEditData?.paymentMode || null,
+          referenceCode: invoiceEditData?.referenceCode || null,
+          party: invoiceEditData?.bankCheque?.party || null,
+          chequeNo: invoiceEditData?.bankCheque?.chequeNo || null,
+          chequeType: invoiceEditData?.bankCheque?.chequeType || null,
+          passDate: invoiceEditData?.bankCheque?.passDate || null,
+          expireDate: invoiceEditData?.bankCheque?.expireDate || null
         }
       : initialValues
   });
@@ -354,23 +406,17 @@ const Journals = ({
     !!formatDate(watch('transDate'))
   );
 
-
   useEffect(() => {
     if (!scbDropdown) return;
 
     const currentOptions = getValues(`${currentIndex}.scbDropdown`) || [];
     // Only update if changed
     if (JSON.stringify(currentOptions) !== JSON.stringify(scbDropdown)) {
-      setValue(`${currentIndex}.scbDropdown`, scbDropdown, { shouldDirty: true });
+      setValue(`${currentIndex}.scbDropdown`, scbDropdown, {
+        shouldDirty: true
+      });
     }
   }, [scbDropdown, currentIndex, setValue, getValues]);
-
-  // const { data: periodData } = useGET(
-  //   `${API.GetPeriodID}?transactionDate=${formatDate(new Date(transDate?.data?.lastOpenDate))}`,
-  //   null,
-  //   !!formatDate(new Date(transDate?.data?.lastOpenDate))
-  // );
-
 
   useEffect(() => {
     if (!hasInvoiceId) return;
@@ -390,6 +436,7 @@ const Journals = ({
     append,
     remove,
     replace
+    //resetField
   } = useFieldArray({
     control,
     name: 'transactionDetailsGlobals'
@@ -400,33 +447,29 @@ const Journals = ({
 
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
-    useGET(
-      `${API.GlCode}?getAll=true&isActive=true&isReconGL=`
-    ) ?? {};
+    useGET(`${API.GlCode}?getAll=true&isActive=true&isReconGL=`) ?? {};
 
   useEffect(() => {
     const temp = allGL?.map((item) => ({ ...item }));
     setAllGlFiltered(temp);
   }, [coaLoaded]);
 
-  // const { data: periodsList } = useGET(API.PERIODS_DD);
-
-  // const { data: CustomersList } = useGET(API.CUSTOMER_DD);
-  // const CustomersListDD = CustomersList?.data?.map((item) => ({
-  //   code: `${item?.code} ${item?.name}`,
-  //   name: `${item?.name}`,
-  //   id: item?.id
-  // }));
-
-  // const { data: SuppliersList } = useGET(API.SUPPLIER_DD);
-  // const SuppliersListDD = SuppliersList?.data?.map((item) => ({
-  //   code: `${item?.code} ${item?.name}`,
-  //   name: `${item?.name}`,
-  //   id: item?.id
-  // }));
-  const isBankPath = selectedDocumentType === postingKeyTypesMap.get(3) && includeChequeInfo;
+  const isBankPath =
+    selectedDocumentType === postingKeyTypesMap.get(3) && includeChequeInfo;
 
   const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
+  const { data: profitCenterList } = useGET(
+    `${API.GetDropdownForProfitCenters}`
+  );
+  const { data: financialCenterList } = useGET(
+    `${API.GetDropdownForFinancialSetups}`
+  );
+  const { data: businessCenterList } = useGET(
+    `${API.GetDropdownForBusinessCenters}`
+  );
+  const { data: departmentList } = useGET(
+    `${API.GetDropdownForDepartmentSetup}`
+  );
 
   //bank dropdown
   const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK, null, isBankPath);
@@ -441,19 +484,6 @@ const Journals = ({
     null,
     isBankPath && !!watch('bankId')
   );
-
-  //account dropdown
-  // const { data: accountDropOptions } = useGET(
-  //   `${API.DROPDOWN_ACCOUNT}`,
-  //   null,
-  //   isBankPath
-  // );
-
-  // const BankAccountsListDD = accountDropOptions?.data?.map((item) => ({
-  //   code: `${item?.code} ${item?.name}`,
-  //   name: `${item?.name}`,
-  //   id: item?.id
-  // }));
 
   //template
   const { data: templateDropOptions, refetch: refetchTemplateDD } = useGET(
@@ -482,25 +512,6 @@ const Journals = ({
   // -------------------- Helper Functions --------------------
   // #region
   const files = useWatch({ control, name: 'files' });
-
-  // const accountNameListMap = new Map([
-  //   [postingKeyCategoryTypes?.Vendor, SuppliersListDD],
-  //   [postingKeyCategoryTypes?.Customer, CustomersListDD],
-  //   [postingKeyCategoryTypes?.Bank, BankAccountsListDD]
-  // ]);
-
-  // function getAccountNameDropdown({ fieldName, index }) {
-  //   const getCurrentTypeId = watch(fieldName);
-
-  //   if (hasInvoiceId) {
-  //     return accountNameListMap?.get(
-  //       getCurrentTypeId ||
-  //         invoiceEditData?.moduleWiseTransactionDetails?.[index]?.postingKeyType
-  //     );
-  //   } else {
-  //     return accountNameListMap?.get(getCurrentTypeId);
-  //   }
-  // }
 
   const resetForm = () => {
     // setTemplateId(null);
@@ -615,13 +626,6 @@ const Journals = ({
         totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
       );
     }
-
-    // if (totalDrAmount || totalCrAmount) {
-    //   return toWords.convert(
-    //     totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
-    //   );
-    // }
-
     return '';
   };
 
@@ -640,47 +644,61 @@ const Journals = ({
       parseFloat(currentBalance || 0) +
       (parseFloat(currentDrAmount || 0) - parseFloat(currentCrAmount || 0));
 
-    const { amount, transactionType } = formatTransaction(currAccTypeId, _currentBalance);
-     if(((currAccTypeId === ChartOfAccounts.Asset || currAccTypeId === ChartOfAccounts.Income) && transactionType === "Cr.")||
-     ((currAccTypeId === ChartOfAccounts.Liability || currAccTypeId === ChartOfAccounts.Equity || currAccTypeId === ChartOfAccounts.Expense) && transactionType === "Dr."))
-    return(<span className="text-danger">C.B. : {amount ?? 0} {transactionType}</span>
-    )  
-    return (<span>C.B. : {amount ?? 0}{transactionType}</span>);
+    const { amount, transactionType } = formatTransaction(
+      currAccTypeId,
+      _currentBalance
+    );
+    if (
+      ((currAccTypeId === ChartOfAccounts.Asset ||
+        currAccTypeId === ChartOfAccounts.Income) &&
+        transactionType === 'Cr.') ||
+      ((currAccTypeId === ChartOfAccounts.Liability ||
+        currAccTypeId === ChartOfAccounts.Equity ||
+        currAccTypeId === ChartOfAccounts.Expense) &&
+        transactionType === 'Dr.')
+    )
+      return (
+        <span className="text-danger">
+          C.B. : {amount ?? 0} {transactionType}
+        </span>
+      );
+    return (
+      <span>
+        C.B. : {amount ?? 0}
+        {transactionType}
+      </span>
+    );
   };
 
   const prepareData = (formData) => {
     const data = formData;
-      console.log(data);
     const detailsArr = data?.transactionDetailsGlobals?.map((row) => {
       if (row?.isReconGL) {
         const scbID = row.scbId;
-        const updatedRow = { ...row, chartofAccountId: null};
-  
-        // directly use row.reconGLFor string
+        const updatedRow = { ...row, chartofAccountId: null };
+
         const fieldMap = {
           Vendor: 'supplierId',
           Customer: 'customerId',
-          Bank: 'bankAccountId',
+          Bank: 'bankAccountId'
         };
-  
+
         const targetField = fieldMap[row.reconGlFor];
         if (targetField) {
           updatedRow[targetField] = scbID;
         }
-  
+
         return updatedRow;
       }
-  
+
       return {
         ...row,
-        reconGlId: null,
+        reconGlId: null
       };
     });
-  
+
     return { ...data, accountingTemplateDetails: detailsArr };
   };
-  
-  
 
   function checkCrDrAmount({ drAmount, crAmount }) {
     const _drAmount = parseFloat(drAmount);
@@ -835,11 +853,6 @@ const Journals = ({
       errorMessageHandler
     );
 
-  function setActualId({ postKeyId, checkVal, actualId }) {
-    if (postKeyId === checkVal) return parseInt(actualId);
-    else return null;
-  }
-
   const checkAccountNames = (data) => {
     const missingNames = [];
 
@@ -858,23 +871,18 @@ const Journals = ({
     return true;
   };
 
-  const submitJournal = (data) => {
-    
+  const submitJournal = async (data) => {
     function submitHandler(data) {
-      
       if (!checkAccountNames(data)) return;
-
       const total = totalDrCrAmount();
       if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
         toast.error('Total of Dr. or Cr. amount must be greater than zero');
         return;
       }
-
       if (total?.totalDrAmount !== total?.totalCrAmount) {
         toast.error('Error! Dr and Cr amount must be equal.');
         return;
       }
-
       const payload = {
         id: invoiceEditData?.id,
         transDate: formatDate(data?.transDate),
@@ -882,36 +890,45 @@ const Journals = ({
         genParticular: data?.genParticular,
         purchaseOrderNumber: data?.purchaseOrderNumber,
         voucherCategoryId: parseInt(data?.voucherCategoryId),
+        businessCenterId: parseInt(data.businessCenterId) || null,
+        departmentSetupId: parseInt(data?.departmentSetupId) || null,
+        financialCenterId: parseInt(data?.financialCenterId) || null,
+        profitCenterId: parseInt(data?.profitCenterId) || null,
         currencyInformationId: 1,
-        periodId: parseInt(data?.periodId),
+        periodId: parseInt(data?.periodId) || null,
         requisitionNo: data?.requisitionId ? data?.requisitionId : null,
-        paymentMode: data?.paymentMode,
-        referenceCode: data?.referenceCode,
+        paymentMode: data?.paymentMode || null,
+        referenceCode: data?.referenceCode || null,
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => {
-            
             // console.log("details,", details);
             return {
-            serialNo: details?.serialNo,
-            chartofAccountId: !details.isReconGL?details.chartofAccountId: null,
-            customerId: details.reconGlFor=== "Customer"? details.scbId: null,
-            supplierId: details.reconGlFor=== "Vendor"? details.scbId: null,
-            bankAccountId: details.reconGlFor==="Bank"? details.scbId:null,
-            // reconGlId: null,
-            reconGlId:
-              details?.reconGlId &&
-              !isNaN(parseInt(details?.reconGlId)) &&
-              parseInt(details?.reconGlId) >= 1
-                ? parseInt(details?.reconGlId)
+              serialNo: details?.serialNo,
+              chartofAccountId: !details.isReconGL
+                ? details.chartofAccountId
                 : null,
-            cpc: details?.cpc,
-            drCrAmount: checkCrDrAmount({
-              drAmount: details?.drAmount,
-              crAmount: details?.crAmount
-            }),
-            accountParticular: details?.accParticular,
-            conversionRate: 0
-          }}
+              customerId:
+                details.reconGlFor === 'Customer' ? details.scbId : null,
+              supplierId:
+                details.reconGlFor === 'Vendor' ? details.scbId : null,
+              bankAccountId:
+                details.reconGlFor === 'Bank' ? details.scbId : null,
+              // reconGlId: null,
+              reconGlId:
+                details?.reconGlId &&
+                !isNaN(parseInt(details?.reconGlId)) &&
+                parseInt(details?.reconGlId) >= 1
+                  ? parseInt(details?.reconGlId)
+                  : null,
+              // cpc: details?.cpc,
+              drCrAmount: checkCrDrAmount({
+                drAmount: details?.drAmount,
+                crAmount: details?.crAmount
+              }),
+              accountParticular: details?.accParticular,
+              conversionRate: 0
+            };
+          }
         ),
         bankCheque: isBankPath
           ? {
@@ -920,57 +937,32 @@ const Journals = ({
             }
           : null
       };
-
       const { bankCheque, ...rest } = payload;
       let formattedPayload = null;
       includeChequeInfo
         ? (formattedPayload = payload)
         : (formattedPayload = rest);
-
       // console.log(formattedPayload);
       if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
       else return journalSubmitMutation(formattedPayload);
     }
     // ------------------ checker mechanisms --------------------
-    // if (
-    //   isBankPath &&
-    //   !(
-    //     bankInfoPayload?.bankId &&
-    //     bankInfoPayload?.bankBranchId &&
-    //     bankInfoPayload?.bankAccountNo &&
-    //     bankInfoPayload?.party &&
-    //     bankInfoPayload?.chequeNo &&
-    //     bankInfoPayload?.passDate &&
-    //     bankInfoPayload?.expireDate &&
-    //     bankInfoPayload?.chequeType
-    //   )
-    // )
-    //   return notifyError(
-    //     "Please provide all Cheque Information, some information's are missing!"
-    //   );
-
     const noFilesUploaded = !(files?.length > 0);
     const noVoucherAttachments = !(
       invoiceEditData?.voucherAttachments?.length > 0
     );
-
     if (
       (!hasInvoiceId && noFilesUploaded) ||
       (hasInvoiceId && noVoucherAttachments && noFilesUploaded)
     ) {
-      Swal.fire({
-        title: 'Are you sure?',
-        text: 'You have not uploaded any file yet',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, proceed'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          return submitHandler(data);
-        }
-      });
+      if (
+        await checkForConfirmation({
+          msg: 'You want to proceed without any attachment?',
+          isWarning: true
+        })
+      ) {
+        return submitHandler(data);
+      }
     } else return submitHandler(data);
   };
 
@@ -1037,15 +1029,7 @@ const Journals = ({
           required: true,
           floatingLabel: true
         },
-        // {
-        //   label: 'Document Date',
-        //   name: 'valueDate',
-        //   type: 'datePicker',
-        //   // disabled: true,
-        //   required: true,
-        //   floatingLabel: true,
-        //   noBottomMargin: true
-        // },
+
         {
           label: 'Period',
           name: 'periodIdName',
@@ -1055,18 +1039,7 @@ const Journals = ({
           disabled: true,
           floatingLabel: true
         },
-        // {
-        //   label: 'Period',
-        //   name: 'periodId',
-        //   type: 'dropdown',
-        //   placeholder: 'Auto Select',
-        //   options: periodsList?.data,
-        //   dataLabel: 'name',
-        //   dataValue: 'id',
-        //   required: true,
-        //   floatingLabel: true,
-        //   disabled: true
-        // },
+
         {
           label: 'PO Number',
           name: 'purchaseOrderNumber',
@@ -1102,6 +1075,65 @@ const Journals = ({
           required: true,
           disabled: true,
           floatingLabel: true
+        }
+      ]
+    }
+  ];
+
+  const centerSetupSection = [
+    {
+      id: 2,
+      name: 'centerSetup',
+      title: 'Center Setup',
+      showLegend: true,
+      fields: [
+        {
+          label: 'Profit Center',
+          name: 'profitCenterId',
+          type: 'searchableDropdown',
+          options: profitCenterList?.data,
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: false,
+          disabled: true,
+          floatingLabel: true,
+          isClearable: true
+        },
+        {
+          label: 'Financial Center',
+          name: 'financialCenterId',
+          type: 'searchableDropdown',
+          options: financialCenterList?.data,
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: false,
+          disabled: true,
+          floatingLabel: true,
+          isClearable: true
+        },
+        {
+          label: 'Business Center',
+          name: 'businessCenterId',
+          type: 'searchableDropdown',
+          options: businessCenterList?.data,
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: false,
+          disabled: true,
+          floatingLabel: true,
+          isClearable: true
+        },
+        {
+          label: 'Department',
+          name: 'departmentSetupId',
+          type: 'searchableDropdown',
+          options: departmentList?.data,
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: false,
+          disabled: true,
+          floatingLabel: true,
+          isClearable: true
         }
       ]
     }
@@ -1180,7 +1212,7 @@ const Journals = ({
           dataLabel: 'label',
           dataValue: 'value',
           required: true,
-          floatingLabel: true,
+          floatingLabel: true
           // disabled: true
           // noBottomMargin: true
         },
@@ -1208,8 +1240,9 @@ const Journals = ({
 
   const commonSections = [
     ...generalSection,
+    ...centerSetupSection,
     {
-      id: 2,
+      id: 3,
       name: 'templateSelection',
       title: 'Template Selection',
       showLegend: true,
@@ -1244,7 +1277,6 @@ const Journals = ({
     },
     ...chequeSection
   ];
-  // -------------------- helper for form searchable dropdown component --------------------
 
   //#endregion
 
@@ -1253,8 +1285,6 @@ const Journals = ({
   useEffect(() => {
     setReqAttachments(ReqAttachments?.data);
   }, [ReqAttachments]);
-
-  // console.log(getValues());
 
   useEffect(() => {
     if (watch('requisitionId')) {
@@ -1301,13 +1331,6 @@ const Journals = ({
     }
   };
 
-  const fnMaxValueDate = () => {
-    // if (transDate?.data?.lastOpenDate) {
-    //   return new Date(transDate?.data?.lastOpenDate);
-    // }
-    return new Date();
-  };
-
   const getSelectedValueGlName = (obj, index) => {
     if (!obj) {
       setValue(`${index}.accName`, '', { shouldDirty: true });
@@ -1315,27 +1338,30 @@ const Journals = ({
       setValue(`${index}.currentBalance`, '', { shouldDirty: true });
       setValue(`${index}.currentAccTypeId`, '', { shouldDirty: true });
       setValue(`${index}.isReconGL`, false, { shouldDirty: true });
-      setValue(`${index}.reconGlFor`,'', {shouldDirty: true});
-      setValue(`${index}.scbId`,null, {shouldDirty: true})
+      setValue(`${index}.reconGlFor`, '', { shouldDirty: true });
+      setValue(`${index}.scbId`, null, { shouldDirty: true });
       return;
     }
 
     setValue(`${index}.accountNo`, obj?.accountNo || '', { shouldDirty: true });
     setValue(`${index}.accName`, obj?.accName || '', { shouldDirty: true });
     setValue(`${index}.chartofAccountId`, obj?.id || '', { shouldDirty: true });
-    setValue(`${index}.currentBalance`, obj?.currentBalance || '', { shouldDirty: true });
-    setValue(`${index}.currentAccTypeId`, obj?.accTypeId || '', { shouldDirty: true });
+    setValue(`${index}.currentBalance`, obj?.currentBalance || '', {
+      shouldDirty: true
+    });
+    setValue(`${index}.currentAccTypeId`, obj?.accTypeId || '', {
+      shouldDirty: true
+    });
     if (obj.isReconGL) {
-
       setValue(`${index}.reconGlId`, obj?.id || '', { shouldDirty: true });
       setValue(`${index}.isReconGL`, true, { shouldDirty: true });
-      setValue(`${index}.reconGlFor`, obj?.reconGLFor, {shouldDirty: true});
+      setValue(`${index}.reconGlFor`, obj?.reconGLFor, { shouldDirty: true });
       let url = null;
       if (obj.reconGLType === reconGlTypes.Vendor) {
         url = `${API.SUPPLIER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
-       } else if (obj.reconGLType === reconGlTypes.Customer) {
+      } else if (obj.reconGLType === reconGlTypes.Customer) {
         url = `${API.CUSTOMER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
-       } else if(obj.reconGLType === reconGlTypes.Bank) {
+      } else if (obj.reconGLType === reconGlTypes.Bank) {
         url = `${API.DROPDOWN_ACCOUNT}?reconGlId=${obj.id}`;
       }
       setReqUrl(url);
@@ -1377,304 +1403,6 @@ const Journals = ({
     });
 
     clearErrors([`${modalName}.accountNo`, `${modalName}.accName`]);
-  };
-
-  // const getAccountsBasedOnPostingKey = async (selectedKey, index) => {
-  //   if (!selectedKey?.id) return;
-
-  //   clearErrors([
-  //     `transactionDetailsGlobals.${index}.drAmount`,
-  //     `transactionDetailsGlobals.${index}.crAmount`
-  //   ]);
-
-  //   const __TYPE = parseInt(selectedKey?.type);
-  //   let reqURL = '';
-
-  //   if (__TYPE === postingKeyCategoryTypes?.Bank) {
-  //     reqURL = `${API.DROPDOWN_ACCOUNT}`;
-  //   }
-  //   if (__TYPE === postingKeyCategoryTypes?.Vendor) {
-  //     reqURL = `${API.SUPPLIER_INDICATOR_LIST}?isSpgl=${selectedKey?.isSPGL}&type=${selectedKey?.type}`;
-  //   }
-  //   if (__TYPE === postingKeyCategoryTypes?.Customer) {
-  //     reqURL = `${API.CUSTOMER_INDICATOR_LIST}?isSpgl=${selectedKey?.isSPGL}&type=${selectedKey?.type}`;
-  //   }
-
-  //   try {
-  //     const response = await accountingAxiosInstance.get(reqURL);
-  //     const respData = response?.data?.data;
-
-  //     const dynamicAccountList =
-  //       respData.length > 0
-  //         ? respData?.map((item) => {
-  //             if (__TYPE === postingKeyCategoryTypes?.Vendor) {
-  //               return {
-  //                 code: `${item?.supplierNumber} ${item?.supplierName}`,
-  //                 name: `${item?.supplierName}`,
-  //                 id: item?.id,
-  //                 indicatorDropdown: item?.indicatorDropdown,
-  //                 type: __TYPE
-  //               };
-  //             }
-
-  //             if (__TYPE === postingKeyCategoryTypes?.Customer) {
-  //               return {
-  //                 code: `${item?.customerNumber} ${item?.customerName}`,
-  //                 name: `${item?.customerName}`,
-  //                 id: item?.id,
-  //                 indicatorDropdown: item?.indicatorDropdown,
-  //                 type: __TYPE
-  //               };
-  //             }
-
-  //             if (__TYPE === postingKeyCategoryTypes?.Bank) {
-  //               return {
-  //                 code: `${item?.code} ${item?.name}`,
-  //                 name: `${item?.name}`,
-  //                 id: item?.id,
-  //                 indicatorDropdown: [],
-  //                 type: __TYPE
-  //               };
-  //             }
-  //           })
-  //         : [];
-
-  //     setValue(
-  //       `transactionDetailsGlobals.${index}.accountDropDown`,
-  //       dynamicAccountList
-  //     );
-  //   } catch (error) {
-  //     throw new Error('Error from API');
-  //   }
-  // };
-
-  const [apiCache, setApiCache] = useState(new Map());
-
-  const getAccountsBasedOnPostingKey = async (selectedKeyId, index) => {
-    const selectedKey = postingKeyList?.data?.find(
-      (item) => selectedKeyId === item?.id
-    );
-
-    if (!Object.keys(selectedKey || {})?.length > 0) return;
-
-    clearErrors([
-      `transactionDetailsGlobals.${index}.drAmount`,
-      `transactionDetailsGlobals.${index}.crAmount`
-    ]);
-
-    const __TYPE = parseInt(selectedKey?.type);
-    let reqURL = '';
-
-    if (__TYPE === postingKeyCategoryTypes?.Bank) {
-      reqURL = `${API.DROPDOWN_ACCOUNT}`;
-    }
-    if (__TYPE === postingKeyCategoryTypes?.Gateway) {
-      reqURL = `${API.GATEWAY_DD}`;
-    }
-    if (__TYPE === postingKeyCategoryTypes?.Vendor) {
-      reqURL = `${API.SUPPLIER_INDICATOR_LIST}`;
-    }
-    if (__TYPE === postingKeyCategoryTypes?.Customer) {
-      reqURL = `${API.CUSTOMER_INDICATOR_LIST}`;
-    }
-
-    if (apiCache.has(reqURL)) {
-      const cachedData = apiCache.get(reqURL);
-      setDynamicAccountList(cachedData, index, __TYPE);
-      return;
-    }
-
-    try {
-      const response = await accountingAxiosInstance.get(reqURL);
-      const respData = response?.data?.data;
-
-      setApiCache((prevCache) => {
-        const newCache = new Map(prevCache);
-        newCache.set(reqURL, respData);
-        return newCache;
-      });
-
-      setDynamicAccountList(respData, index, __TYPE);
-    } catch (error) {
-      console.error('Error from API:', error);
-      throw new Error('Error from API');
-    }
-  };
-
-  const setDynamicAccountList = (respData, index, __TYPE) => {
-    const dynamicAccountList =
-      respData?.length > 0
-        ? respData.map((item) => {
-            if (__TYPE === postingKeyCategoryTypes?.Vendor) {
-              return {
-                code: `(${item?.supplierNumber}) ${item?.supplierName}`,
-                name: `${item?.supplierName}`,
-                id: item?.id,
-                reconGlDropdown: item?.reconGlDropdown,
-                type: __TYPE
-              };
-            }
-
-            if (__TYPE === postingKeyCategoryTypes?.Customer) {
-              return {
-                code: `(${item?.customerNumber}) ${item?.customerName}`,
-                name: `${item?.customerName}`,
-                id: item?.id,
-                reconGlDropdown: item?.reconGlDropdown,
-                type: __TYPE
-              };
-            }
-
-            if (__TYPE === postingKeyCategoryTypes?.Bank) {
-              return {
-                code: `(${item?.code}) ${item?.name}`,
-                name: `${item?.name}`,
-                id: item?.id,
-                reconGlDropdown: [],
-                type: __TYPE
-              };
-            }
-
-            if (__TYPE === postingKeyCategoryTypes?.Gateway) {
-              return {
-                code: `(${item?.code}) ${item?.name}`,
-                name: `${item?.name}`,
-                id: item?.id,
-                reconGlDropdown: [],
-                type: __TYPE
-              };
-            }
-          })
-        : [];
-
-    setValue(
-      `transactionDetailsGlobals.${index}.accountDropDown`,
-      dynamicAccountList
-    );
-    // setValue(
-    //   `transactionDetailsGlobals.${index}.spglDropDown`,
-    //   dynamicAccountList
-    // );
-  };
-
-  const getSPGLbasedOnPostingKey = async (selectedAccount, index) => {
-    console.log("Selected Account", selectedAccount);
-    const dynamicSPGLlist =
-      selectedAccount?.reconGlDropdown?.length > 0
-        ? selectedAccount?.reconGlDropdown
-        : [];
-    setValue(
-      `transactionDetailsGlobals.${index}.scbDropdown`,
-      dynamicSPGLlist || [],
-      { shouldDirty: true }
-    );
-  };
-
-  const handlePostingKey = async (data = {}, index) => {
-
-    setValue(`transactionDetailsGlobals.${index}.accountDropDown`, [], {
-      shouldDirty: true
-    });
-    setValue(`transactionDetailsGlobals.${index}.spglDropDown`, [], {
-      shouldDirty: true
-    });
-    setValue(`transactionDetailsGlobals.${index}.scbDropdown`, [], {
-      shouldDirty: true
-    });
-    setValue(`transactionDetailsGlobals.${index}.type`, data?.type || '', {
-      shouldDirty: true
-    });
-    setValue(
-      `transactionDetailsGlobals.${index}.isDebit`,
-      data?.isDebit || '',
-      { shouldDirty: true }
-    );
-    setValue(`transactionDetailsGlobals.${index}.isSPGL`, data?.isSPGL || '', {
-      shouldDirty: true
-    });
-
-    setValue(`transactionDetailsGlobals.${index}.accountNo`, '', {
-      shouldDirty: true
-    });
-    setValue(`transactionDetailsGlobals.${index}.accName`, '', {
-      shouldDirty: true
-    });
-    setValue(`transactionDetailsGlobals.${index}.chartofAccountId`, '', {
-      shouldDirty: true
-    });
-
-    setValue(`transactionDetailsGlobals.${index}.currentBalance`, '', {
-      shouldDirty: true
-    });
-    setValue(`transactionDetailsGlobals.${index}.currentAccTypeId`, '', {
-      shouldDirty: true
-    });
-
-    setValue(`transactionDetailsGlobals.${index}.customerCode`, '', {
-      shouldDirty: true
-    });
-    setValue(`transactionDetailsGlobals.${index}.customerName`, '', {
-      shouldDirty: true
-    });
-    setValue(`transactionDetailsGlobals.${index}.customerId`, '', {
-      shouldDirty: true
-    });
-
-    setValue(`transactionDetailsGlobals.${index}.supplierCode`, '', {
-      shouldDirty: true
-    });
-    setValue(`transactionDetailsGlobals.${index}.supplierName`, '', {
-      shouldDirty: true
-    });
-    setValue(`transactionDetailsGlobals.${index}.supplierId`, '', {
-      shouldDirty: true
-    });
-
-    setValue(`transactionDetailsGlobals.${index}.bankCode`, '', {
-      shouldDirty: true
-    });
-    setValue(`transactionDetailsGlobals.${index}.bankName`, '', {
-      shouldDirty: true
-    });
-    setValue(`transactionDetailsGlobals.${index}.bankId`, '', {
-      shouldDirty: true
-    });
-
-    setValue(`transactionDetailsGlobals.${index}.reconGlId`, '', {
-      shouldDirty: true
-    });
-    setValue(`transactionDetailsGlobals.${index}.cpc`, '', {
-      shouldDirty: true
-    });
-    setValue(`transactionDetailsGlobals.${index}.drAmount`, null, {
-      shouldDirty: true
-    });
-    setValue(`transactionDetailsGlobals.${index}.crAmount`, null, {
-      shouldDirty: true
-    });
-    setValue(`transactionDetailsGlobals.${index}.accParticular`, '', {
-      shouldDirty: true
-    });
-
-    if (parseInt(data?.type) !== postingKeyCategoryTypes.GL)
-      await getAccountsBasedOnPostingKey(data?.id, index);
-  };
-
-  const handleAccountNumber = async (data, index) => {
-    if (parseInt(data?.type) !== postingKeyCategoryTypes.GL)
-      await getSPGLbasedOnPostingKey(data, index);
-
-    setValue(`transactionDetailsGlobals.${index}.accName`, data?.name || '', {
-      shouldDirty: true
-    });
-    setValue(
-      `transactionDetailsGlobals.${index}.chartofAccountId`,
-      data?.id || '',
-      { shouldDirty: true }
-    );
-    setValue(`transactionDetailsGlobals.${index}.reconGlId`, '', {
-      shouldDirty: true
-    });
   };
 
   const resetChequeFromDataInformation = () => {
@@ -1731,10 +1459,16 @@ const Journals = ({
       // Transform template details with basic fields (SCB dropdown will be fetched separately)
       const transformDetails = rawDetails.map((item, index) => {
         const amount = parseFloat(item?.drCrAmount) || 0;
-        const accountNo = item.reconGlName && item.reconGlNo ? item.reconGlNo : item?.accountNo;
-        const accName = item.reconGlName && item.reconGlNo ? item.reconGlName : item?.accName;
-        const chartofAccountId = item.reconGlName && item.reconGlNo ? item?.reconGlId : item?.chartofAccountId;
-        const scbId = item?.supplierId ?? item?.customerId ?? item?.bankAccountId ?? null;
+        const accountNo =
+          item.reconGlName && item.reconGlNo ? item.reconGlNo : item?.accountNo;
+        const accName =
+          item.reconGlName && item.reconGlNo ? item.reconGlName : item?.accName;
+        const chartofAccountId =
+          item.reconGlName && item.reconGlNo
+            ? item?.reconGlId
+            : item?.chartofAccountId;
+        const scbId =
+          item?.supplierId ?? item?.customerId ?? item?.bankAccountId ?? null;
 
         return {
           ...item,
@@ -1757,28 +1491,43 @@ const Journals = ({
         };
       });
 
-      // Ensure transactionDetailsGlobals has enough rows
-      const currentLength = getValues('transactionDetailsGlobals')?.length || 0;
-      for (let i = currentLength; i < transformDetails.length; i++) {
-        append({ ...journalDetailSingleRow, serialNo: i + 1 });
-      }
-
-      // Update each row individually to avoid disappearing values
-      transformDetails.forEach((item, index) => {
-        setValue(
-          `transactionDetailsGlobals.${index}`,
-          { ...getValues(`transactionDetailsGlobals.${index}`), ...item },
-          { shouldDirty: true }
-        );
-      });
+      replace(
+        transformDetails.map((item, index) => ({
+          ...journalDetailSingleRow,
+          ...item,
+          serialNo: index + 1
+        }))
+      );
 
       // Set top-level fields
       setValue('templateId', id, { shouldDirty: true });
       setValue('currencyInformationId', 1, { shouldDirty: true });
-      setValue('genParticular', savedTemplateData?.genParticular || '', { shouldDirty: true });
+      setValue('genParticular', savedTemplateData?.genParticular || '', {
+        shouldDirty: true
+      });
+      setValue('profitCenterId', savedTemplateData?.profitCenterId || null, {
+        shouldDirty: true
+      });
+      setValue(
+        'financialCenterId',
+        savedTemplateData?.financialCenterId || null,
+        { shouldDirty: true }
+      );
+      setValue(
+        'businessCenterId',
+        savedTemplateData?.financialCenterId || null,
+        { shouldDirty: true }
+      );
+      setValue(
+        'departmentSetupId',
+        savedTemplateData?.departmentSetupId || null,
+        { shouldDirty: true }
+      );
 
       // Fetch and populate SCB dropdowns for each row
-      await fetchAccountDetails({ moduleWiseTransactionDetails: getValues('transactionDetailsGlobals') });
+      await fetchAccountDetails({
+        moduleWiseTransactionDetails: getValues('transactionDetailsGlobals')
+      });
     } catch (error) {
       console.error('Error fetching template data from API', error);
       throw new Error('Error fetching template data from API');
@@ -1789,7 +1538,10 @@ const Journals = ({
     if (!invoiceEditData?.moduleWiseTransactionDetails?.length) return;
     const cache = new Map();
 
-    for (const [index, item] of invoiceEditData.moduleWiseTransactionDetails.entries()) {
+    for (const [
+      index,
+      item
+    ] of invoiceEditData.moduleWiseTransactionDetails.entries()) {
       if (item?.reconGlId) {
         let url = null;
 
@@ -1797,8 +1549,8 @@ const Journals = ({
           url = `${API.SUPPLIER_DD}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
         } else if (item.customerId) {
           url = `${API.CUSTOMER_DD}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
-        } else if(item.bankAccountId) {
-            url = `${API.DROPDOWN_ACCOUNT}?reconGlId=${item.reconGlId}`;
+        } else if (item.bankAccountId) {
+          url = `${API.DROPDOWN_ACCOUNT}?reconGlId=${item.reconGlId}`;
         }
 
         if (!url) continue;
@@ -1826,42 +1578,9 @@ const Journals = ({
     }
   };
 
-
   const handleTemplateChange = async (data) => {
     await fetchTemplateData(data?.id);
     setTempName(data?.name);
-  };
-
-  const validateField = (
-    templateDetails,
-    field,
-    errorMessage,
-    spglCondition = false
-  ) => {
-    const hasInvalidField = templateDetails.some((item) => {
-      if (spglCondition && !item?.isSPGL) {
-        // If isSPGL is true, ensure reconGlId field is not null
-        return (
-          item?.reconGlId === '' ||
-          item?.reconGlId === null ||
-          item?.reconGlId === undefined
-        );
-      }
-
-      return (
-        item[field] === '' ||
-        item[field] === null ||
-        item[field] === undefined ||
-        isNaN(item[field])
-      );
-    });
-
-    if (hasInvalidField) {
-      toast.error(errorMessage);
-      return false;
-    }
-
-    return true;
   };
 
   const onTemplateAddSuccess = (message, respData) => {
@@ -1894,43 +1613,14 @@ const Journals = ({
     let toSubmit = prepareData(getValues());
     toSubmit = { ...toSubmit, templateName: tempName };
 
-    // if (!tempName) {
-    //   toast.error('Enter a template name!');
-    //   return;
-    // }
-    // if (
-    //   !validateField(
-    //     toSubmit?.accountingTemplateDetails,
-    //     'postingKeyId',
-    //     'Each row should have a posting key'
-    //   )
-    // ) {
-    //   return;
-    // }
-    // if (
-    //   !validateField(
-    //     toSubmit?.accountingTemplateDetails,
-    //     'validationID',
-    //     'Each row should have an account number'
-    //   )
-    // ) {
-    //   return;
-    // }
-    // if (
-    //   !validateField(
-    //     toSubmit?.accountingTemplateDetails,
-    //     'reconGlId',
-    //     'SPGL cannot be empty',
-    //     true
-    //   )
-    // ) {
-    //   return;
-    // }
-
     const {
       templateName,
       genParticular,
       voucherCategoryId,
+      profitCenterId,
+      financialCenterId,
+      businessCenterId,
+      departmentSetupId,
       currencyInformationId,
       accountingTemplateDetails
     } = toSubmit;
@@ -1970,6 +1660,10 @@ const Journals = ({
       templateName,
       genParticular,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
+      profitCenterId,
+      financialCenterId,
+      businessCenterId,
+      departmentSetupId,
       currencyInformationId: 1,
       accountingTemplateDetails: detailsArr
     };
@@ -1982,9 +1676,7 @@ const Journals = ({
     setSaveTempModal(true);
   };
 
-
-  const handleTemplateUpdate = async ()=> {
-
+  const handleTemplateUpdate = async () => {
     let toSubmit = prepareData(getValues());
     toSubmit = {
       ...toSubmit,
@@ -1992,44 +1684,15 @@ const Journals = ({
       templateName: tempName
     };
 
-    // if (!toSubmit?.voucherCategoryId) {
-    //   toast.error('Template must have a Document Type!');
-    //   return;
-    // }
-    // if (
-    //   !validateField(
-    //     toSubmit?.accountingTemplateDetails,
-    //     'postingKeyId',
-    //     'Each row should have a posting key'
-    //   )
-    // ) {
-    //   return;
-    // }
-    // if (
-    //   !validateField(
-    //     toSubmit?.accountingTemplateDetails,
-    //     'validationID',
-    //     'Each row should have an account number'
-    //   )
-    // ) {
-    //   return;
-    // }
-    // if (
-    //   !validateField(
-    //     toSubmit?.accountingTemplateDetails,
-    //     'reconGlId',
-    //     'SPGL cannot be empty',
-    //     true
-    //   )
-    // ) {
-    //   return;
-    // }
-
     const {
       id,
       templateName,
       genParticular,
       voucherCategoryId,
+      profitCenterId,
+      financialCenterId,
+      businessCenterId,
+      departmentSetupId,
       // currencyInformationId,
       accountingTemplateDetails
     } = toSubmit;
@@ -2065,25 +1728,18 @@ const Journals = ({
       genParticular,
       id: id ? parseInt(id) : null,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
+      profitCenterId,
+      financialCenterId,
+      businessCenterId,
+      departmentSetupId,
       currencyInformationId: 1,
       accountingTemplateDetails: detailsArr
     };
 
     updateTemplate(formData);
-  }
+  };
 
   const handleChequeBox = (ev) => {
-    // if (!!ev?.target?.checked) {
-    //   setValue('checkDetailsForm', 'yes', { shouldDirty: true });
-    //   if (selectedDocumentType === 'KZ')
-    //     setValue('chequeType', 2, { shouldDirty: true });
-    //   if (selectedDocumentType === 'KB')
-    //     setValue('chequeType', 1, { shouldDirty: true });
-    // } else {
-    //   setValue('checkDetailsForm', '', { shouldDirty: true });
-    //   resetChequeFromDataInformation();
-    // }
-
     setIncludeChequeInfo(ev?.target?.checked);
   };
 
@@ -2094,9 +1750,7 @@ const Journals = ({
       <form onSubmit={handleSubmit(submitJournal)}>
         {commonSections
           ?.filter((field) => {
-            if (
-              selectedDocumentType === postingKeyTypesMap.get(3)
-            ) {
+            if (selectedDocumentType === postingKeyTypesMap.get(3)) {
               return field?.name === 'chequeInfo' || true;
             } else {
               return field?.name !== 'chequeInfo';
@@ -2107,7 +1761,7 @@ const Journals = ({
               key={section?.name}
               style={{
                 padding: '0.25rem',
-                marginBottom: '0.25rem',
+                marginBottom: '0.25rem'
               }}>
               {/*{section?.showLegend && (
                 <legend className="float-none w-auto fs-4 fw-bold">
@@ -2123,174 +1777,273 @@ const Journals = ({
                 //         Collapse or Expand this section
                 //       </span>
                 //     </AccordionHeader>
-                    // <AccordionBody>
-                      <Row>
-                        {section?.fields
-                          ?.filter((field) => {
-                            if(field.name === "periodIdName") return false;
-                            if(field.name === "currencyInformationId") return false;
-                            if (selectedDocumentType ===postingKeyTypesMap.get(3)) {
-                              // Show paymentMode, referenceCode, and common fields for KZ
-                              return (
-                                field?.name === 'paymentMode' ||
-                                // field?.name === 'referenceCode' ||
-                                !['purchaseOrderNumber'].includes(field?.name)
-                              );
-                            } else if (
-                              selectedDocumentType === postingKeyTypesMap.get(2) ||
-                              selectedDocumentType === postingKeyTypesMap.get(1)
-                            ) {
-                              // Show purchaseOrderNumber and common fields for KA or KR
-                              return (
-                                field?.name === 'purchaseOrderNumber' ||
-                                !['paymentMode'].includes(
-                                  // !['paymentMode', 'referenceCode'].includes(
-                                  field?.name
-                                )
-                              );
-                            } else {
-                              // Show only common fields for other document types
-                              return ![
-                                'paymentMode',
-                                // 'referenceCode',
-                                'purchaseOrderNumber'
-                              ].includes(field?.name);
-                            }
-                          })
-                          ?.map((field) => (
-                            <Col
+                // <AccordionBody>
+                <div
+                  className="grid gap-3"
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))'
+                  }}>
+                  {/* <Row> */}
+                  {section?.fields
+                    ?.filter((field) => {
+                      if (field.name === 'periodIdName') return false;
+                      if (field.name === 'currencyInformationId') return false;
+                      if (selectedDocumentType === postingKeyTypesMap.get(3)) {
+                        // Show paymentMode, referenceCode, and common fields for KZ
+                        return (
+                          field?.name === 'paymentMode' ||
+                          // field?.name === 'referenceCode' ||
+                          !['purchaseOrderNumber'].includes(field?.name)
+                        );
+                      } else if (
+                        selectedDocumentType === postingKeyTypesMap.get(2) ||
+                        selectedDocumentType === postingKeyTypesMap.get(1)
+                      ) {
+                        // Show purchaseOrderNumber and common fields for KA or KR
+                        return (
+                          field?.name === 'purchaseOrderNumber' ||
+                          !['paymentMode'].includes(
+                            // !['paymentMode', 'referenceCode'].includes(
+                            field?.name
+                          )
+                        );
+                      } else {
+                        // Show only common fields for other document types
+                        return ![
+                          'paymentMode',
+                          // 'referenceCode',
+                          'purchaseOrderNumber'
+                        ].includes(field?.name);
+                      }
+                    })
+                    ?.map((field) => (
+                      <div key={field?.name}>
+                        {/* <Col
                               key={field?.name}
                               xs={12}
                               sm={6}
                               lg={4}
                               xl={3}
-                              xxl={2}>
-                              <CommonInputFields
-                                errors={errors}
-                                control={control}
-                                type={field?.type}
-                                name={field?.name}
-                                label={field?.label}
-                                placeholder={field?.placeholder}
-                                disabled={field?.disabled}
-                                // {...(field?.type === 'datePicker' && {
-                                //   readOnly: field?.disabled,
-                                //   canEdit: true
-                                //   // onDateSelect: (data) =>
-                                //   //   console.log(formatDate(data))
-                                // })}
-                                {...(field?.name === 'transDate' && {
-                                  weekEnds: !yearInfo?.data?.weekendTransAllowed
-                                    ? yearInfo?.data?.weekends
-                                    : '',
-                                  canEdit: true, // allow keyboard input
-                                  holidays: !yearInfo?.data?.holidayTransAllowed
-                                    ? yearInfo?.data?.holidays
-                                    : '',
-                                  min: fnMinValueDate(yearInfo?.data),
-                                  max: fnMaxValueDate()
-                                })}
-                                // {...(field?.name === 'valueDate' && {
-                                //   weekEnds: !yearInfo?.data?.weekendTransAllowed
-                                //     ? yearInfo?.data?.weekends
-                                //     : '',
-
-                                //   holidays: !yearInfo?.data?.holidayTransAllowed
-                                //     ? yearInfo?.data?.holidays
-                                //     : '',
-                                //   min: () => fnMinValueDate(yearInfo?.data),
-                                //   max: () => fnMaxValueDate()
-                                // })}
-                                required={field?.required}
-                                floatingLabel={field?.floatingLabel}
-                                noBottomMargin={field?.noBottomMargin}
-                                {...(field?.type === 'dropdown' && {
-                                  dataLabel: field?.dataLabel,
-                                  dataValue: field?.dataValue,
-                                  options: field?.options
-                                })}
-                                {...(field?.type === 'searchableDropdown' && {
-                                  labelKey: field?.dataLabel,
-                                  valueKey: field?.dataValue,
-                                  options: field?.options,
-                                  onChangeHandler: (data) =>
-                                    handleVoucherCategoryChange(data, field)
-                                })}
-                                {...(field?.type ===
-                                  'creatableSearchableDropdown' && {
-                                  options: refOptions,
-                                  // onChangeHandler: (data) => {
-                                  //   console.log(data);
-                                  // },
-                                  onCreateOption: (data) => {
-                                    const newOption = {
-                                      value: data,
-                                      label: data
-                                    };
-                                    setRefOptions((prev) => [
-                                      ...prev,
-                                      newOption
-                                    ]);
-                                    // console.log(data);
-                                    setValue(field?.name, data);
-                                  }
-                                })}
-                              />
-                            </Col>
-                          ))}
-                      </Row>
+                              xxl={2}
+                              > */}
+                        <CommonInputFields
+                          errors={errors}
+                          control={control}
+                          type={field?.type}
+                          name={field?.name}
+                          label={field?.label}
+                          placeholder={field?.placeholder}
+                          disabled={field?.disabled}
+                          {...(field?.name === 'transDate' && {
+                            weekEnds: !yearInfo?.data?.weekendTransAllowed
+                              ? yearInfo?.data?.weekends
+                              : '',
+                            canEdit: true, // allow keyboard input
+                            holidays: !yearInfo?.data?.holidayTransAllowed
+                              ? yearInfo?.data?.holidays
+                              : '',
+                            min: fnMinValueDate(yearInfo?.data),
+                            max: new Date()
+                          })}
+                          required={field?.required}
+                          floatingLabel={field?.floatingLabel}
+                          noBottomMargin={true}
+                          // noBottomMargin={field?.noBottomMargin}
+                          {...(field?.type === 'dropdown' && {
+                            dataLabel: field?.dataLabel,
+                            dataValue: field?.dataValue,
+                            options: field?.options
+                          })}
+                          {...(field?.type === 'searchableDropdown' && {
+                            labelKey: field?.dataLabel,
+                            valueKey: field?.dataValue,
+                            options: field?.options,
+                            isClearable: field.isClearable,
+                            onChangeHandler: (data) =>
+                              handleVoucherCategoryChange(data, field)
+                          })}
+                          {...(field?.type ===
+                            'creatableSearchableDropdown' && {
+                            options: refOptions,
+                            // onChangeHandler: (data) => {
+                            //   console.log(data);
+                            // },
+                            onCreateOption: (data) => {
+                              const newOption = {
+                                value: data,
+                                label: data
+                              };
+                              setRefOptions((prev) => [...prev, newOption]);
+                              // console.log(data);
+                              setValue(field?.name, data);
+                            }
+                          })}
+                        />
+                      </div>
+                    ))}
+                </div>
                 //     </AccordionBody>
                 //   </AccordionItem>
                 // </Accordion>
               )}
 
-              {section?.name === 'templateSelection' && (
-                <div className='d-flex p-0'>
+              {section?.name === 'centerSetup' && (
+                // <Accordion defaultActiveKey={['0']} alwaysOpen>
+                //   <AccordionItem eventKey="0">
+                //     <AccordionHeader>
+                //       <span className="fs-5">
+                //         Collapse or Expand this section
+                //       </span>
+                //     </AccordionHeader>
+                // <AccordionBody>
+                <div
+                  className="grid gap-3"
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))'
+                  }}>
+                  {/* <Row> */}
                   {section?.fields?.map((field) => (
-                    <Col
-                      key={field?.name}
-                      xs={12}
-                      sm={12}
-                      lg={12}
-                      xl={12}
-                      xxl={6}>
+                    <div key={field?.name}>
+                      {/* <Col
+                              key={field?.name}
+                              xs={12}
+                              sm={6}
+                              lg={4}
+                              xl={3}
+                              xxl={2}
+                              > */}
                       <CommonInputFields
+                        errors={errors}
                         control={control}
                         type={field?.type}
                         name={field?.name}
                         label={field?.label}
                         placeholder={field?.placeholder}
                         disabled={field?.disabled}
+                        {...(field?.name === 'transDate' && {
+                          weekEnds: !yearInfo?.data?.weekendTransAllowed
+                            ? yearInfo?.data?.weekends
+                            : '',
+                          canEdit: true, // allow keyboard input
+                          holidays: !yearInfo?.data?.holidayTransAllowed
+                            ? yearInfo?.data?.holidays
+                            : '',
+                          min: fnMinValueDate(yearInfo?.data),
+                          max: new Date()
+                        })}
                         required={field?.required}
                         floatingLabel={field?.floatingLabel}
-                        noBottomMargin={field?.noBottomMargin}
-                        errors={errors}
+                        noBottomMargin={true}
+                        // noBottomMargin={field?.noBottomMargin}
+                        {...(field?.type === 'dropdown' && {
+                          dataLabel: field?.dataLabel,
+                          dataValue: field?.dataValue,
+                          options: field?.options
+                        })}
                         {...(field?.type === 'searchableDropdown' && {
                           labelKey: field?.dataLabel,
                           valueKey: field?.dataValue,
                           options: field?.options,
-                          onChangeHandler: (data) => handleTemplateChange(data)
+                          isClearable: field.isClearable,
+                          onChangeHandler: (data) =>
+                            handleVoucherCategoryChange(data, field)
+                        })}
+                        {...(field?.type === 'creatableSearchableDropdown' && {
+                          options: refOptions,
+                          // onChangeHandler: (data) => {
+                          //   console.log(data);
+                          // },
+                          onCreateOption: (data) => {
+                            const newOption = {
+                              value: data,
+                              label: data
+                            };
+                            setRefOptions((prev) => [...prev, newOption]);
+                            // console.log(data);
+                            setValue(field?.name, data);
+                          }
                         })}
                       />
-                    </Col>
+                    </div>
                   ))}
                 </div>
+                //     </AccordionBody>
+                //   </AccordionItem>
+                // </Accordion>
               )}
+
+              {section?.name === 'templateSelection' && (
+                <Accordion
+                // className='mb-3 custom-accordion'
+                >
+                  <Accordion.Item
+                    eventKey="0"
+                    style={{
+                      marginBottom: 0,
+                      paddingBottom: 0
+                    }}>
+                    <Accordion.Header
+                      style={{
+                        lineHeight: '0.8'
+                      }}>
+                      <span className="fw-bold">Template Selection</span>
+                    </Accordion.Header>
+                    <Accordion.Body>
+                      <Row
+                      // className='gy-2 gx-3'
+                      >
+                        {section?.fields?.map((field) => (
+                          <Col
+                            key={field?.name}
+                            // xs={12}
+                            // sm={12}
+                            // lg={12}
+                            xl={6}
+                            xxl={4}>
+                            <CommonInputFields
+                              control={control}
+                              type={field?.type}
+                              name={field?.name}
+                              label={field?.label}
+                              placeholder={field?.placeholder}
+                              disabled={field?.disabled}
+                              required={field?.required}
+                              floatingLabel={field?.floatingLabel}
+                              noBottomMargin={true}
+                              errors={errors}
+                              {...(field?.type === 'searchableDropdown' && {
+                                labelKey: field?.dataLabel,
+                                valueKey: field?.dataValue,
+                                options: field?.options,
+                                onChangeHandler: (data) =>
+                                  handleTemplateChange(data)
+                              })}
+                            />
+                          </Col>
+                        ))}
+                      </Row>
+                    </Accordion.Body>
+                  </Accordion.Item>
+                </Accordion>
+              )}
+
               {/* ${watch('voucherCategoryId') ? styles['blur'] : ''} */}
               {section?.name === 'journalDetails' && (
                 <div
                   className={`${styles['table-container']} ${
                     watch('voucherCategoryId') ? '' : styles['blur']
                   }`}>
-                  <Table responsive={isResponsive} style={{tableLayout: "fixed"}}>
+                  <Table
+                    responsive={isResponsive}
+                    // style={{ tableLayout: 'fixed' }}
+                  >
                     <thead className="thead-primary">
                       <tr>
                         <th className="text-center" style={{ width: '2%' }}>
                           SL
                         </th>
-                        {/* <th className="text-center" style={{ width: '15%' }}>
-                          Posting Key
-                        </th> */}
                         <th className="text-center" style={{ width: '10%' }}>
                           Account Number
                         </th>
@@ -2310,11 +2063,11 @@ const Journals = ({
                         <th className="text-center" style={{ width: '15%' }}>
                           Remarks / Note
                         </th>
-                        <th className="text-center"  style={{
-                          width: "2%"
-                        }}>
-                             
-                          </th>
+                        <th
+                          className="text-center"
+                          style={{
+                            width: '2%'
+                          }}></th>
                       </tr>
                     </thead>
 
@@ -2323,331 +2076,266 @@ const Journals = ({
                         return (
                           <tr key={item.id}>
                             {/*------------- SL Number -------------*/}
-                            <td>
-                              {index + 1}
-                              {/* </div> */}
-                            </td>
-
-                            {/*------------- Posting Key -------------*/}
-                            {/* <td style={{padding: "2px"}}>
-                              <CommonInputFields
-                                control={control}
-                                type={'searchableDropdown'}
-                                name={`transactionDetailsGlobals.${index}.postingKeyId`}
-                                noBottomMargin
-                                labelKey={'name'}
-                                valueKey={'id'}
-                                options={PostingKeyOptions}
-                                errors={errors}
-                                onChangeHandler={(data) =>
-                                  handlePostingKey(data, index)
-                                }
-                                nestedData
-                              /> */}
-                              {/* {errors?.transactionDetailsGlobals && (
-                              <div className="text-danger">
-                                {
-                                  errors?.transactionDetailsGlobals?.[index]
-                                    ?.postingKeyId?.message
-                                }
-                              </div>
-                            )} */}
-                              {/* </div> */}
-                            {/* </td> */}
+                            <td>{index + 1}</td>
 
                             {/*------------- Account Number -------------*/}
-                            <td style={{padding: "2px"}}>
-                              {/*----- COA information -----*/}
-
-                                <>
-                                  <div className="position-relative">
-                                    <CommonInputFields
-                                      errors={errors}
-                                      type={'autocomplete'}
-                                      name={`transactionDetailsGlobals.${index}.accountNo`}
-                                      options={allGlFiltered}
-                                      dataLabel="accountNo"
-                                      dataValue="accountNo"
-                                      control={control}
-                                      getSelectedValue={(obj) => {
-                                      
-                                        getSelectedValueGlName(
-                                          obj,
+                            <td style={{ padding: '2px' }}>
+                              <div
+                                style={{
+                                  minWidth: '150px'
+                                }}>
+                                <div className="position-relative">
+                                  <CommonInputFields
+                                    errors={errors}
+                                    type={'autocomplete'}
+                                    name={`transactionDetailsGlobals.${index}.accountNo`}
+                                    options={allGlFiltered}
+                                    dataLabel="accountNo"
+                                    dataValue="accountNo"
+                                    control={control}
+                                    getSelectedValue={(obj) => {
+                                      getSelectedValueGlName(
+                                        obj,
+                                        `transactionDetailsGlobals.${index}`
+                                      );
+                                    }}
+                                    onPasteAutoFill
+                                    noBottomMargin
+                                    nestedData
+                                  />
+                                  <Button
+                                    className="position-absolute top-0 p-2"
+                                    variant="outline-primary"
+                                    style={{ right: 0 }}>
+                                    <BiSearch
+                                      size={25}
+                                      onClick={() => {
+                                        setShowModal(true);
+                                        setModalName(
                                           `transactionDetailsGlobals.${index}`
                                         );
                                       }}
-                                      onPasteAutoFill
-                                      noBottomMargin
-                                      nestedData
                                     />
-                                    <Button
-                                      className="position-absolute top-0 p-2"
-                                      variant="outline-primary"
-                                      style={{ right: 0 }}>
-                                      <BiSearch
-                                        size={25}
-                                        onClick={() => {
-                                          setShowModal(true);
-                                          setModalName(
-                                            `transactionDetailsGlobals.${index}`
-                                          );
-                                        }}
-                                      />
-                                    </Button>
-                                  </div>
+                                  </Button>
+                                </div>
 
-                                  {/*----- current balance information -----*/}
-                                  <div
-                                    style={{
-                                      fontSize: '0.65rem',
-                                      paddingLeft: '0.875rem'
-                                    }}>
-                                    {transactionDetailsGlobalsList?.[index]
-                                      ?.currentAccTypeId &&
-                                      getCurrentBalance(index)}
-                                  </div>
-
-                                  {/* {errors?.transactionDetailsGlobals && (
-                                  <div
-                                    className="text-danger"
-                                    // style={{ marginTop: -15 }}
-                                  >
-                                    {
-                                      errors?.transactionDetailsGlobals?.[index]
-                                        ?.accountNo?.message
-                                    }
-                                  </div>
-                                )} */}
-                                </>
-
+                                {/*----- current balance information -----*/}
+                                <div
+                                  style={{
+                                    fontSize: '0.65rem',
+                                    paddingLeft: '0.875rem'
+                                  }}>
+                                  {transactionDetailsGlobalsList?.[index]
+                                    ?.currentAccTypeId &&
+                                    getCurrentBalance(index)}
+                                </div>
+                              </div>
                             </td>
 
                             {/*------------- Account Name -------------*/}
-                            <td style={{padding: "2px"}}>
-                              <CommonInputFields
-                                errors={errors}
-                                type={'text'}
-                                name={`transactionDetailsGlobals.${index}.accName`}
-                                control={control}
-                                disabled={true}
-                                noBottomMargin
-                                nestedData
-                              />
+                            <td style={{ padding: '2px' }}>
+                              <div
+                                style={{
+                                  minWidth: '120px'
+                                }}>
+                                <CommonInputFields
+                                  errors={errors}
+                                  type={'text'}
+                                  name={`transactionDetailsGlobals.${index}.accName`}
+                                  control={control}
+                                  disabled={true}
+                                  noBottomMargin
+                                  nestedData
+                                />
+                              </div>
                             </td>
 
-                            {/*------------- SPGL -------------*/}
-                            <td style={{padding: "2px"}}>
-                              <CommonInputFields
-                                control={control}
-                                type={'searchableDropdown'}
-                                name={`transactionDetailsGlobals.${index}.scbId`}
-                                errors={errors}
-                                placeholder={'Any'}
-                                showToolTip
-                                toolTipKey="indicatorName"
-                                // options={SPGLlist?.data?.filter(
-                                //   (item) =>
-                                //     item?.type ===
-                                //     getValues(
-                                //       `transactionDetailsGlobals.${index}.type`
-                                //     )
-                                // )}
-                                options={getValues(
-                                  `transactionDetailsGlobals.${index}.scbDropdown`
-                                )}
-                                dataLabel="name"
-                                dataValue="id"
-                                customMinWidth="5rem"
-                                readOnly={ !Array.isArray(
-                                  watch(`transactionDetailsGlobals.${index}.scbDropdown`)
-                                ) ||
-                                watch(`transactionDetailsGlobals.${index}.scbDropdown`).length === 0}
-                                nestedData
-                                noBottomMargin
-                                getSelectedValue={(data) => {
-                                  // console.log(data);
-                                  return;
-                                }}
-                              />
-                              {/* {errors?.transactionDetailsGlobals && (
-                              <div className="text-danger">
-                                {
-                                  errors?.transactionDetailsGlobals?.[index]
-                                    ?.reconGlId?.message
-                                }
+                            {/*------------- S/C/B -------------*/}
+                            <td style={{ padding: '2px' }}>
+                              <div
+                                style={{
+                                  minWidth: '120px'
+                                }}>
+                                <CommonInputFields
+                                  control={control}
+                                  type={'searchableDropdown'}
+                                  name={`transactionDetailsGlobals.${index}.scbId`}
+                                  errors={errors}
+                                  placeholder={'Any'}
+                                  showToolTip
+                                  toolTipKey="indicatorName"
+                                  options={getValues(
+                                    `transactionDetailsGlobals.${index}.scbDropdown`
+                                  )}
+                                  dataLabel="name"
+                                  dataValue="id"
+                                  customMinWidth="5rem"
+                                  readOnly={
+                                    !Array.isArray(
+                                      watch(
+                                        `transactionDetailsGlobals.${index}.scbDropdown`
+                                      )
+                                    ) ||
+                                    watch(
+                                      `transactionDetailsGlobals.${index}.scbDropdown`
+                                    ).length === 0
+                                  }
+                                  nestedData
+                                  noBottomMargin
+                                  getSelectedValue={(data) => {
+                                    // console.log(data);
+                                    return;
+                                  }}
+                                />
                               </div>
-                            )} */}
-                              {/* </div> */}
                             </td>
 
                             {/*------------- CPC -------------*/}
-                            <td className="d-none" style={{padding: "2px"}}>
-                              <CommonInputFields
-                                // errors={errors}
-                                type={'text'}
-                                name={`transactionDetailsGlobals.${index}.cpc`}
-                                control={control}
-                                disabled={true}
-                                noBottomMargin
+                            <td className="d-none" style={{ padding: '2px' }}>
+                              <div
                                 style={{
-                                  maxWidth: '3rem'
-                                }}
-                              />
-                              {/* </div> */}
+                                  minWidth: '120px'
+                                }}>
+                                <CommonInputFields
+                                  // errors={errors}
+                                  type={'text'}
+                                  name={`transactionDetailsGlobals.${index}.cpc`}
+                                  control={control}
+                                  disabled={true}
+                                  noBottomMargin
+                                  style={{
+                                    maxWidth: '3rem'
+                                  }}
+                                />
+                              </div>
                             </td>
 
                             {/*------------- Dr. amount -------------*/}
-                            <td style={{padding: "2px"}}>
-                              <CommonInputFields
-                                noBottomMargin
-                                errors={errors}
-                                nestedData
-                                type={'text'}
-                                style={{ textAlign: 'right' }}
-                                name={`transactionDetailsGlobals.${index}.drAmount`}
-                                disabled={
-                                  watch(
-                                    `transactionDetailsGlobals.${index}.crAmount`
-                                  )
-                                }
-                                // placeholder={'Dr. amount'}
-                                control={control}
-                                onKeyPress={allowOnlyNumber}
-                                onChangeCustom={(e) => {
-                                  let input = e.target.value;
-                                  input = input
-                                    .replace(/[^\d.]/g, '')
-                                    .replace(
-                                      /^(\d*\.)(.*)$/,
-                                      (_, g1, g2) =>
-                                        `${g1}${g2.replace(/\./g, '')}`
-                                    );
-
-                                  // Split the input by the decimal point
-                                  const parts = input.split('.');
-
-                                  // Limit the integer part to 13 digits
-                                  if (parts[0].length > 13) {
-                                    parts[0] = parts[0].slice(0, 13);
-                                  }
-
-                                  // Limit the decimal part to two characters
-                                  if (parts[1] && parts[1].length > 2) {
-                                    parts[1] = parts[1].slice(0, 2);
-                                  }
-
-                                  // Rejoin the parts with a decimal point and update the input value
-                                  e.target.value = parts.join('.');
-                                }}
-                              />
-                              {/* {errors?.transactionDetailsGlobals && (
+                            <td style={{ padding: '2px' }}>
                               <div
-                                className="text-danger"
-                                // style={{ marginTop: -15 }}
-                              >
-                                {
-                                  errors?.transactionDetailsGlobals?.[index]
-                                    ?.drAmount?.message
-                                }
+                                style={{
+                                  minWidth: '120px'
+                                }}>
+                                <CommonInputFields
+                                  noBottomMargin
+                                  errors={errors}
+                                  nestedData
+                                  type={'text'}
+                                  style={{ textAlign: 'right' }}
+                                  name={`transactionDetailsGlobals.${index}.drAmount`}
+                                  disabled={watch(
+                                    `transactionDetailsGlobals.${index}.crAmount`
+                                  )}
+                                  // placeholder={'Dr. amount'}
+                                  control={control}
+                                  onKeyPress={allowOnlyNumber}
+                                  onChangeCustom={(e) => {
+                                    let input = e.target.value;
+                                    input = input
+                                      .replace(/[^\d.]/g, '')
+                                      .replace(
+                                        /^(\d*\.)(.*)$/,
+                                        (_, g1, g2) =>
+                                          `${g1}${g2.replace(/\./g, '')}`
+                                      );
+                                    const parts = input.split('.');
+                                    if (parts[0].length > 13) {
+                                      parts[0] = parts[0].slice(0, 13);
+                                    }
+                                    if (parts[1] && parts[1].length > 2) {
+                                      parts[1] = parts[1].slice(0, 2);
+                                    }
+                                    e.target.value = parts.join('.');
+                                  }}
+                                />
                               </div>
-                            )} */}
-                              {/* </div> */}
                             </td>
 
                             {/*------------- Cr. amount -------------*/}
-                            <td style={{padding: "2px"}}>
-                              {/* <div style={{ minWidth: '7rem' }}> */}
-                              <CommonInputFields
-                                noBottomMargin
-                                errors={errors}
-                                nestedData
-                                type={'text'}
-                                style={{ textAlign: 'right' }}
-                                name={`transactionDetailsGlobals.${index}.crAmount`}
-                                disabled={watch(
-                                  `transactionDetailsGlobals.${index}.drAmount`
-                                )}
-                                // placeholder={'Cr. amount'}
-                                control={control}
-                                onKeyPress={allowOnlyNumber}
-                                onChangeCustom={(e) => {
-                                  let input = e.target.value;
-                                  input = input
-                                    .replace(/[^\d.]/g, '')
-                                    .replace(
-                                      /^(\d*\.)(.*)$/,
-                                      (_, g1, g2) =>
-                                        `${g1}${g2.replace(/\./g, '')}`
-                                    );
-
-                                  // Split the input by the decimal point
-                                  const parts = input.split('.');
-
-                                  // Limit the integer part to 13 digits
-                                  if (parts[0].length > 13) {
-                                    parts[0] = parts[0].slice(0, 13);
-                                  }
-
-                                  // Limit the decimal part to two characters
-                                  if (parts[1] && parts[1].length > 2) {
-                                    parts[1] = parts[1].slice(0, 2);
-                                  }
-
-                                  // Rejoin the parts with a decimal point and update the input value
-                                  e.target.value = parts.join('.');
-                                }}
-                              />
-
-                              {/* {errors?.transactionDetailsGlobals && (
-                              <div className="text-danger">
-                                {
-                                  errors?.transactionDetailsGlobals?.[index]
-                                    ?.crAmount?.message
-                                }
+                            <td style={{ padding: '2px' }}>
+                              <div
+                                style={{
+                                  minWidth: '120px'
+                                }}>
+                                <CommonInputFields
+                                  noBottomMargin
+                                  errors={errors}
+                                  nestedData
+                                  type={'text'}
+                                  style={{ textAlign: 'right' }}
+                                  name={`transactionDetailsGlobals.${index}.crAmount`}
+                                  disabled={watch(
+                                    `transactionDetailsGlobals.${index}.drAmount`
+                                  )}
+                                  control={control}
+                                  onKeyPress={allowOnlyNumber}
+                                  onChangeCustom={(e) => {
+                                    let input = e.target.value;
+                                    input = input
+                                      .replace(/[^\d.]/g, '')
+                                      .replace(
+                                        /^(\d*\.)(.*)$/,
+                                        (_, g1, g2) =>
+                                          `${g1}${g2.replace(/\./g, '')}`
+                                      );
+                                    const parts = input.split('.');
+                                    if (parts[0].length > 13) {
+                                      parts[0] = parts[0].slice(0, 13);
+                                    }
+                                    if (parts[1] && parts[1].length > 2) {
+                                      parts[1] = parts[1].slice(0, 2);
+                                    }
+                                    e.target.value = parts.join('.');
+                                  }}
+                                />
                               </div>
-                            )} */}
                             </td>
 
                             {/*------------- Remarks/Note -------------*/}
-                            <td style={{padding: "2px"}}>
-                              <CommonInputFields
-                                // errors={errors}
-                                type={'text'}
-                                name={`transactionDetailsGlobals.${index}.accParticular`}
-                                control={control}
-                                noBottomMargin
-                              />
+                            <td style={{ padding: '2px' }}>
+                              <div
+                                style={{
+                                  minWidth: '150px'
+                                }}>
+                                <CommonInputFields
+                                  // errors={errors}
+                                  type={'text'}
+                                  name={`transactionDetailsGlobals.${index}.accParticular`}
+                                  control={control}
+                                  noBottomMargin
+                                />
 
-                              {errors?.transactionDetailsGlobals && (
-                                <div className="text-danger">
-                                  {
-                                    errors?.transactionDetailsGlobals?.[index]
-                                      ?.accParticular?.message
-                                  }
-                                </div>
-                              )}
+                                {errors?.transactionDetailsGlobals && (
+                                  <div className="text-danger">
+                                    {
+                                      errors?.transactionDetailsGlobals?.[index]
+                                        ?.accParticular?.message
+                                    }
+                                  </div>
+                                )}
+                              </div>
                             </td>
 
                             {/*------------- Action Button -------------*/}
                             <td
+                              style={{
+                                zIndex: 1,
+                                background: '#fff',
+                                padding: '0',
+                                textAlign: 'center',
+                                whiteSpace: 'nowrap',
+                                width: '0%'
+                              }}>
+                              <MdRemoveCircle
+                                onClick={() => remove(index)}
                                 style={{
-                                  zIndex: 1,
-                                  background: '#fff',
-                                  padding: '0', // remove extra padding
-                                  textAlign: 'center',
-                                  whiteSpace: 'nowrap', // prevents cell from expanding
-                                  width: '0%', // hint to browser to shrink
+                                  fontSize: '25px',
+                                  color:
+                                    transactionRow?.length < 3 ? 'gray' : 'red',
+                                  cursor: 'pointer'
                                 }}
-                              >
-                                <MdRemoveCircle
-                                  onClick={() => remove(index)}
-                                  style={{
-                                    fontSize: '25px',
-                                    color: transactionRow?.length < 3 ? 'gray' : 'red',
-                                    cursor: 'pointer',
-                                  }}
-                                />
-                              </td>
+                              />
+                            </td>
                           </tr>
                         );
                       })}
@@ -2659,7 +2347,7 @@ const Journals = ({
                             Total Amount:
                           </div>
                         </td>
-                        <td style={{padding: "2px"}}>
+                        <td style={{ padding: '2px' }}>
                           <CommonInputFields
                             errors={errors}
                             type={'number'}
@@ -2671,7 +2359,7 @@ const Journals = ({
                           />
                         </td>
 
-                        <td style={{padding: "2px"}}>
+                        <td style={{ padding: '2px' }}>
                           <CommonInputFields
                             errors={errors}
                             type={'number'}
@@ -2693,7 +2381,7 @@ const Journals = ({
                             Remaining Amount:
                           </div>
                         </td>
-                        <td style={{padding: "2px"}}>
+                        <td style={{ padding: '2px' }}>
                           <CommonInputFields
                             errors={errors}
                             type={'number'}
@@ -2705,7 +2393,7 @@ const Journals = ({
                           />
                         </td>
 
-                        <td style={{padding: "2px"}}>
+                        <td style={{ padding: '2px' }}>
                           <CommonInputFields
                             errors={errors}
                             type={'number'}
@@ -2763,16 +2451,15 @@ const Journals = ({
                               overflow: 'hidden'
                             }}>
                             <CommonInputFields
-                              errors={errors}
+                              // errors={errors}
                               type={'htmlTextarea'}
                               name={`amountInWords`}
-                              style={{ maxHeight: '3.5rem' }}
                               control={control}
                               disabled={true}
                               placeholder={'Amount in Words'}
                               value={totalDrCrAmountInWords()}
                               noBottomMargin
-                            />{' '}
+                            />
                           </div>
                         </td>
                       </tr>
@@ -2791,14 +2478,13 @@ const Journals = ({
                               overflow: 'hidden'
                             }}>
                             <CommonInputFields
-                              required={true}
                               errors={errors}
                               type="htmlTextarea"
                               name="genParticular"
                               control={control}
                               placeholder="Narration"
                               noBottomMargin
-                           />
+                            />
                           </div>
                         </td>
                       </tr>
@@ -2809,49 +2495,49 @@ const Journals = ({
 
               {section?.name === 'attachmentInfo' && (
                 <Accordion defaultActiveKey={hasInvoiceId && '1'}>
-                  <AccordionItem eventKey="1">
-                    <AccordionHeader>
-                      <span className="fs-5">
+                  <AccordionItem
+                    eventKey="1"
+                    style={{
+                      marginBottom: 0,
+                      paddingBottom: 0
+                    }}>
+                    <AccordionHeader style={{ lineHeight: '0.8' }}>
+                      <span className="fs-5 fw-bold">
                         Upload Files or Attach Requisition Details
                       </span>
                     </AccordionHeader>
                     <AccordionBody>
                       <Row>
-                        <Col xs={12} sm={12} md={12} lg={6}>
-                          <div className="row">
-                            <div className="col-xs-12 col-sm-4 col-md-3 col-lg-1">
-                              <Label label={'Attachments'} required={false} />
-                            </div>
-                            <div className="col-xs-12 col-sm-8 col-md-9 col-lg-12">
-                              <CustomAttachment
-                                control={control}
-                                multiple={true}
-                                lengthInfo={`(Width: 250px X Height: 250px)`}
-                                aspectRatioInfo={'100/100'}
-                                registerName={'files'}
-                              />
+                        <Col lg={6}>
+                          <Label label={'Attachments'} required={false} />
 
-                              {/* previews_files */}
-                              <PreviewInvoiceAttachments
-                                deletedIds={deletedIds}
-                                setDeletedIds={storeDeletedIds}
-                                files={invoiceEditData?.voucherAttachments?.filter(
-                                  (item) => !!item?.transactionNo
-                                )}
-                              />
+                          <CustomAttachment
+                            control={control}
+                            multiple={true}
+                            lengthInfo={`(Width: 250px X Height: 250px)`}
+                            aspectRatioInfo={'100/100'}
+                            registerName={'files'}
+                          />
 
-                              {reqAttachments?.length > 0 && (
-                                <PreviewInvoiceAttachments
-                                  deletedIds={deletedIds}
-                                  setDeletedIds={storeDeletedIds}
-                                  files={reqAttachments}
-                                  hideDeleteBtn
-                                />
-                              )}
-                            </div>
-                          </div>
+                          {/* previews_files */}
+                          <PreviewInvoiceAttachments
+                            deletedIds={deletedIds}
+                            setDeletedIds={storeDeletedIds}
+                            files={invoiceEditData?.voucherAttachments?.filter(
+                              (item) => !!item?.transactionNo
+                            )}
+                          />
+
+                          {reqAttachments?.length > 0 && (
+                            <PreviewInvoiceAttachments
+                              deletedIds={deletedIds}
+                              setDeletedIds={storeDeletedIds}
+                              files={reqAttachments}
+                              hideDeleteBtn
+                            />
+                          )}
                         </Col>
-                        <Col xs={12} sm={12} md={12} lg={6}>
+                        <Col lg={6}>
                           <CommonInputFields
                             control={control}
                             type={'searchableDropdown'}
@@ -2875,10 +2561,7 @@ const Journals = ({
 
               {section?.name === 'chequeInfo' && (
                 <>
-                  <div
-                    className="d-flex pe-3 align-items-center justify-content-end"
-                    // style={{ border: '1px solid red' }}
-                  >
+                  <div className="d-flex pe-3 align-items-center justify-content-end">
                     <input
                       type="checkbox"
                       className="form-check-input"
@@ -2951,20 +2634,6 @@ const Journals = ({
                     </Row>
                   )}
                 </>
-
-                // <Accordion
-                //   defaultActiveKey={(hasInvoiceId || isBankPath) && '3'}>
-                //   <AccordionItem eventKey="3">
-                //     <AccordionHeader>
-                //       <span className="fs-5 fw-bold">
-                //         Enter Cheque and Bank Details Here
-                //       </span>
-                //     </AccordionHeader>
-                //     <AccordionBody>
-
-                //     </AccordionBody>
-                //   </AccordionItem>
-                // </Accordion>
               )}
             </fieldset>
           ))}
@@ -3001,20 +2670,22 @@ const Journals = ({
             </button>
           )}
 
-          {<button
-            type="reset"
-            className="btn btn-danger mt-2"
-            onClick={resetForm}
-            disabled={
-              templateUpdateInProgress ||
-              journalSubmitLoading ||
-              attachmentLoading ||
-              attachmentUpdateLoading ||
-              journalUpdateLoading ||
-              !isDirty
-            }>
-            {hasInvoiceId ? 'Reset' : 'Clear'}
-          </button>}
+          {
+            <button
+              type="reset"
+              className="btn btn-danger mt-2"
+              onClick={resetForm}
+              disabled={
+                templateUpdateInProgress ||
+                journalSubmitLoading ||
+                attachmentLoading ||
+                attachmentUpdateLoading ||
+                journalUpdateLoading ||
+                !isDirty
+              }>
+              {hasInvoiceId ? 'Reset' : 'Clear'}
+            </button>
+          }
 
           <Button
             type="submit"
@@ -3059,7 +2730,7 @@ const Journals = ({
             id="val-templateName"
             name="val-templateName"
             placeholder="Enter Template Name"
-            value= {tempName}
+            value={tempName}
             onChange={(e) => setTempName(e.target.value)}
           />
         </div>
@@ -3068,7 +2739,7 @@ const Journals = ({
             type="button"
             className="btn btn-danger mt-2"
             onClick={() => {
-              if(!watch(`templateId`))setTempName('');
+              if (!watch(`templateId`)) setTempName('');
               setSaveTempModal(false);
             }}
             disabled={templateLoading}>
@@ -3079,7 +2750,11 @@ const Journals = ({
             type="button"
             variant="primary"
             className="mt-2"
-            onClick={()=> {watch('templateId')? handleTemplateUpdate():handleTemplateAdd()}}
+            onClick={() => {
+              watch('templateId')
+                ? handleTemplateUpdate()
+                : handleTemplateAdd();
+            }}
             disabled={templateLoading || !tempName}>
             Save
           </Button>
@@ -3090,3 +2765,4 @@ const Journals = ({
 };
 
 export default Journals;
+

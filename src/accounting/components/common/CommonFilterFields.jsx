@@ -176,7 +176,7 @@ function FilterCommonInput({
       <Col xs={12} sm={6} key={name}>
         <div className="position-relative">
           <div className="mb-3 form-group row">
-            <label className="col-lg-4 col-form-label" htmlFor={`val-${name}`}>
+            <label className="col-lg-4 col-form-label text-lg-end" htmlFor={`val-${name}`}>
               {label}
               {/* <span className="text-danger">&nbsp;*</span> */}
             </label>
@@ -204,41 +204,58 @@ function FilterCommonInput({
 
   if (type === 'date') {
     return (
-      <Col xs={12} sm={6} key={name}>
-        <div className="form-group mb-3 row">
-          <label className="col-lg-4 col-form-label " htmlFor="val-validFrom ">
-            {label}
-          </label>
-          <div className="col-lg-8">
-            <AccDatePickerController
-              control={control}
-              name={name}
-              dateOnly
-              canEdit
-            />
-          </div>
-        </div>
-      </Col>
+          <Col xs={12} sm={6} key={name}>
+            <div className="form-group mb-3 row">
+              <label
+                className="col-lg-4 col-form-label text-lg-end"
+                htmlFor={`val-${name}`}
+                style={{
+                  whiteSpace: 'normal',
+                  wordBreak: 'break-word',
+                  paddingRight: '7px'
+                }}
+              >
+                {label}
+              </label>
+              <div className="col-lg-8">
+                <AccDatePickerController
+                  control={control}
+                  name={name}
+                  dateOnly
+                  canEdit
+                />
+              </div>
+            </div>
+          </Col>
     );
   } else if (type === 'reactInputDropDown') {
+    // alert("fired");
     return (
-      <Col xs={12} sm={6} key={name}>
-        <div className="form-group mb-3 row">
-          <label className="col-lg-4 col-form-label " htmlFor="val-validFrom ">
-            {label}
-          </label>
-          <div className="col-lg-8">
-            <AccReactSelectInputController
-              control={control}
-              options={options}
-              name={name}
-              placeholder={placeholder}
-              isClearable
-              {...field}
-            />
-          </div>
-        </div>
-      </Col>
+          <Col xs={12} sm={6} key={name}>
+            <div className="form-group mb-3 row">
+              <label
+                className="col-lg-4 col-form-label text-lg-end"
+                htmlFor={`val-${name}`}
+                style={{
+                  whiteSpace: 'normal',
+                  wordBreak: 'break-word',
+                  paddingRight: '7px', // optional, for slight spacing
+                }}
+              >
+                {label}
+              </label>
+              <div className="col-lg-8">
+                <AccReactSelectInputController
+                  control={control}
+                  options={options}
+                  name={name}
+                  placeholder={placeholder}
+                  isClearable
+                  {...field}
+                />
+              </div>
+            </div>
+          </Col>
     );
   } else if (type === 'autocomplete') {
     return (
@@ -277,7 +294,15 @@ function FilterCommonInput({
     return (
       <Col xs={12} sm={6} key={name}>
         <div className="form-group mb-3 row">
-          <label className="col-lg-4 col-form-label " htmlFor="val-validFrom ">
+        <label
+            className="col-lg-4 col-form-label text-lg-end"
+            htmlFor={`val-${name}`}
+            style={{
+              whiteSpace: 'normal',
+              wordBreak: 'break-word',
+              paddingRight: '7px'
+            }}
+          >
             {label}
           </label>
           <div className="col-lg-8">
