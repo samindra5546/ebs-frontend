@@ -426,7 +426,7 @@ function Voucher365({
             <th colSpan={3} className="text-center">
               Credit Information
             </th>
-            <th colSpan={4} className="text-center">
+            <th colSpan={5} className="text-center">
               General information
             </th>
           </tr>
@@ -443,6 +443,7 @@ function Voucher365({
             <th className="text-center">Budget Amount</th>
             <th className="text-center">Description</th>
             <th className="text-center">Narration</th>
+            <th className="text-center">Attachment</th>
             <th className="text-center">Action</th>
           </tr>
         </thead>
@@ -748,6 +749,17 @@ function Voucher365({
                     </>
                   )}
 
+                  {isFirstRow && (
+                    <td className="p-1" rowSpan={rowSpan}>
+                      <div
+                        style={{
+                          minWidth: '120px'
+                        }}>
+                        Test
+                      </div>
+                    </td>
+                  )}
+
                   {/*------------- Action Button -------------*/}
                   <td className="p-1">
                     <div
@@ -813,7 +825,7 @@ function Voucher365({
             <td className="p-1">
               <div className="text-end fs-5 fw-bold">Amount In Words:</div>
             </td>
-            <td colSpan={4} className="p-1">
+            <td colSpan={5} className="p-1">
               <CommonInputFields
                 errors={errors}
                 type={'htmlTextarea'}
@@ -855,7 +867,7 @@ function Voucher365({
                   {totalMisMatchError}
                 </small>
               </td>
-              <td colSpan={4}></td>
+              <td colSpan={5}></td>
             </tr>
           )}
 
@@ -888,7 +900,7 @@ function Voucher365({
               />
             </td>
 
-            <td colSpan={6} className="p-1"></td>
+            <td colSpan={7} className="p-1"></td>
           </tr>
         </tbody>
       </Table>
