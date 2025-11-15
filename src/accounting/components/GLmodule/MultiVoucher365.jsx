@@ -101,6 +101,9 @@ const MultiVoucher365 = () => {
     );
 
   const submitJournal = async (data) => {
+    //attachment
+    console.log(data);
+
     const confirmation = await checkForConfirmation({
       msg: 'Do you really want to submit all entries?',
       isWarning: false

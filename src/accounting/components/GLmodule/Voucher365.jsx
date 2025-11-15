@@ -3,16 +3,17 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Table } from 'react-bootstrap';
 
-import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import { MdAddCircle, MdClose, MdRemoveCircle } from 'react-icons/md';
 import OverlayInput from './Helpers365/OverlayInput';
 import toWords from '../../utils/numberToWordsBD';
 import CommonTooltip from '../common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import { singleTransaction } from './Helpers365/initialConfiguration';
+import { reconGlTypes } from '../../utils/constants';
 
 import './Helpers365/__common_styles_365.css';
-import { reconGlTypes } from '../../utils/constants';
+import MultiVoucherAttachment from './Helpers365/MultiVoucherAttachment';
 
 function Voucher365({
   control,
@@ -749,13 +750,17 @@ function Voucher365({
                     </>
                   )}
 
+                  {/*------------- Attachment -------------*/}
                   {isFirstRow && (
                     <td className="p-1" rowSpan={rowSpan}>
                       <div
                         style={{
-                          minWidth: '120px'
+                          minWidth: '260px'
                         }}>
-                        Test
+                        <MultiVoucherAttachment
+                          control={control}
+                          name={`${rowIndexKey}.attachment`}
+                        />
                       </div>
                     </td>
                   )}
