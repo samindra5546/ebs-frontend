@@ -765,7 +765,8 @@ export default function InvoiceList() {
                     style={{
                       // border: '1px solid red',
                       gap: '5rem',
-                      marginBottom: '-12px'
+                      marginBottom: '-12px',
+                      minHeight: '2.5rem'
                     }}>
                     {key === unPostedTab && hasBulkDeletePermission && (
                       <Button
@@ -817,10 +818,16 @@ export default function InvoiceList() {
                       setPage(1);
                       setSize(20);
                     }}>
-                    <Tab eventKey={unPostedTab} title="Unposted List">
+                    <Tab
+                      eventKey={unPostedTab}
+                      title="Unposted List"
+                      disabled={!isEmptyObject(state?.batchFilters)}>
                       {myTable}
                     </Tab>
-                    <Tab eventKey={postedTab} title="Posted List">
+                    <Tab
+                      eventKey={postedTab}
+                      title="Posted List"
+                      disabled={!isEmptyObject(state?.batchFilters)}>
                       {myTable}
                     </Tab>
                   </Tabs>
