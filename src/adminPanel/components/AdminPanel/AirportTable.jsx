@@ -1,4 +1,5 @@
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
+import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
@@ -43,6 +44,11 @@ const AirportTable = ({ data, dataLoading, updateHandler, id }) => {
             <i className="fa fa-circle text-danger me-1"></i> No
           </div>
         )
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'action',

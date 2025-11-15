@@ -44,7 +44,9 @@ const BookingIssueETicketReport = ({
   const {
     data: { data: invoiceData = {} } = {},
     isLoading: invoiceDataLoading
-  } = useQuery([getApiEndpointByType(invoiceTypeId, invoiceId, bookingId)]);
+  } = useQuery([getApiEndpointByType(invoiceTypeId, invoiceId, bookingId)], {
+    onError: (error) => handleOnErrorValidationMessage(error)
+  });
 
   // validation schema
   const validationSchema = yup

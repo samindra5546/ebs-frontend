@@ -280,7 +280,7 @@ const WeatherSetup = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Weather Setup" motherMenu="Configuration" />
+      <PageTitle activeMenu="Weather Setup" motherMenu="Route Wise Page" />
 
       <div className="row">
         <div className="col-lg-12">
