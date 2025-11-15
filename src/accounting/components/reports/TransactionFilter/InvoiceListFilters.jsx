@@ -34,7 +34,10 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
     API.GetDropdownForUsers
   );
   const userDropDown =
-    usersData?.map((item) => ({ name: item?.name, id: item?.id })) || [];
+    usersData?.map((item) => ({
+      name: item?.name,
+      id: item?.id?.toString()
+    })) || [];
 
   const { data: { data: dataSourceOptions = [] } = {} } = useGET(
     API.DATA_SOURCES_DD
@@ -224,26 +227,63 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       toDate: formatDate(data?.toDate),
       voucherCategoryIds: data?.voucherCategoryIds?.map((item) => item.value)
     };
+
     getSearchValues(buildQueryString(formData));
   };
 
   const handleReset = () => reset(initialValues);
 
   const hasInitialized = useRef(false);
+  const hasMounted = useRef({ prev: null, curr: null });
+
   useEffect(() => {
-    if (currentTab === postedTab) {
+    if (!voucherTypeDropDown?.length > 0) return;
+
+    let selectedDocumentTypes = [];
+    Object.entries(getValues()).forEach(([key, values]) => {
+      if (key === 'voucherCategoryIds') {
+        selectedDocumentTypes =
+          values?.map((v) =>
+            voucherTypeDropDown?.find(
+              (opt) => parseInt(opt?.value) === parseInt(v?.value)
+            )
+          ) ||
+          []?.filter(Boolean) ||
+          [];
+      }
+    });
+
+    if (currentTab !== postedTab) {
+      //unpostedTab
+      if (!hasMounted.current.prev && state?.filterState) return;
+
+      hasMounted.current = {
+        prev: null,
+        curr: 'unposted'
+      };
+
+      const { fromDate, toDate, ...rest } = getValues();
+
       reset({
-        ...getValues(),
-        voucherCategoryIds: voucherTypeDropDown,
-        fromDate: getCurrentDate(),
-        toDate: getCurrentDate()
+        ...rest,
+        voucherCategoryIds: selectedDocumentTypes,
+        fromDate: !!fromDate ? fromDate : '',
+        toDate: !!toDate ? toDate : ''
       });
     } else {
+      // postedTab
+      hasMounted.current = {
+        prev: 'unposted',
+        curr: 'posted'
+      };
+
+      const { fromDate, toDate, ...rest } = getValues();
+
       reset({
-        ...getValues(),
-        fromDate: '',
-        toDate: '',
-        voucherCategoryIds: voucherTypeDropDown
+        ...rest,
+        voucherCategoryIds: selectedDocumentTypes,
+        fromDate: !!fromDate ? fromDate : getCurrentDate(),
+        toDate: !!toDate ? toDate : getCurrentDate()
       });
     }
   }, [currentTab]);
@@ -251,16 +291,46 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
   useEffect(() => {
     if (voucherTypeDropDown?.length > 0 && !hasInitialized.current) {
       hasInitialized.current = true;
-      setValue('voucherCategoryIds', voucherTypeDropDown);
+
+      if (state?.filterState) {
+        const searchParams = new URLSearchParams(state.filterState);
+
+        const filterObject = {};
+        for (const [key, value] of searchParams.entries()) {
+          if (!filterObject[key]) filterObject[key] = [];
+          filterObject[key].push(value);
+        }
+
+        Object.entries(filterObject).forEach(([key, values]) => {
+          if (key === 'voucherCategoryIds') {
+            const mapped = values
+              ?.map((v) =>
+                voucherTypeDropDown?.find((opt) => opt.value === parseInt(v))
+              )
+              ?.filter(Boolean);
+
+            setValue(key, mapped);
+          } else {
+            setValue(key, values[0]);
+          }
+        });
+
+        return;
+      } else setValue('voucherCategoryIds', voucherTypeDropDown);
     }
   }, [voucherTypeDropDown]);
 
   useEffect(() => {
+    if (state?.filterState) return;
+
     if (!isEmptyObject(state?.batchFilters)) {
       // setValue('fromDate', state?.searchParams?.fromDate || '');
       // setValue('toDate', state?.searchParams?.toDate || '');
       setValue('referenceCode', state?.searchParams?.batchReference || '');
-      setValue('userId', state?.batchFilters?.createdUserId || null);
+      setValue(
+        'userId',
+        state?.batchFilters?.createdUserId?.toString() || null
+      );
       setValue('batchCode', state?.batchFilters?.batchCode || '');
     }
   }, [state?.batchFilters]);
