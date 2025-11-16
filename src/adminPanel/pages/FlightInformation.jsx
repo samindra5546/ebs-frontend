@@ -325,7 +325,7 @@ const FlightInformationSetup = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Flight Information" motherMenu="Configuration" />
+      <PageTitle activeMenu="Flight Information" motherMenu="Route Wise Page" />
 
       <div className="row">
         <div className="col-lg-12">
