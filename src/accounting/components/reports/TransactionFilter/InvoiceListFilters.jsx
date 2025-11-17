@@ -216,6 +216,18 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
           '"From Date" is greater than "To Date"',
           (values) => !(new Date(values.fromDate) > new Date(values.toDate))
         )
+        .test(
+          'bothDateNeeded',
+          'Both "From Date" & "To Date" is required',
+          (values) => {
+            const { fromDate, toDate } = values;
+
+            if (fromDate && !toDate) return false;
+            if (!fromDate && toDate) return false;
+
+            return true;
+          }
+        )
     ),
     defaultValues: initialValues
   });
@@ -437,7 +449,7 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
 
         {/* --- Error Message --- */}
         {errors?.['']?.message && (
-          <p className="text-danger m-0 ps-2 text-center">
+          <p className="text-danger m-0 py-2 text-center">
             {errors?.['']?.message}
           </p>
         )}
