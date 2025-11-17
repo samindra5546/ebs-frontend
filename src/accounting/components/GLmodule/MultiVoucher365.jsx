@@ -86,6 +86,7 @@ const MultiVoucher365 = () => {
           icon: 'success'
         }).then(async () => {
           if (!res || !res.length) return;
+          if (!(allAttachments?.length > 0)) return;
 
           const pairs = res.flatMap((voucherResponse) =>
             allAttachments
