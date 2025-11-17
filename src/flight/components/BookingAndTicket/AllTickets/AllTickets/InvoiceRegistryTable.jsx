@@ -213,7 +213,12 @@ const InvoiceRegistryTable = ({
             </th>
             <th>Remarks</th>
             <th>
-              Invoice <br /> Amount
+              Invoice Amount
+              <br /> (BDT)
+            </th>
+            <th>
+              Invoice Amount
+              <br /> (USD)
             </th>
             <th>
               Payment <br /> Status
@@ -227,7 +232,12 @@ const InvoiceRegistryTable = ({
               Payment <br /> Method
             </th>
             <th>
-              Payment <br /> Amount
+              Payment Amount
+              <br /> (BDT)
+            </th>
+            <th>
+              Payment Amount
+              <br /> (USD)
             </th>
             <th>
               Gateway <br /> Channel
@@ -273,6 +283,7 @@ const InvoiceRegistryTable = ({
                       <td rowSpan={rowSpan}>{invoiceData?.costComponent}</td>
                       <td rowSpan={rowSpan}>{invoiceData?.remarks || 'N/A'}</td>
                       <td rowSpan={rowSpan}>{invoiceData?.amount}</td>
+                      <td rowSpan={rowSpan}>{invoiceData?.amountUsd}</td>
                       <td rowSpan={rowSpan}>{invoiceData?.paymentStatus}</td>
 
                       {/* If no payments, show N/A row */}
@@ -421,6 +432,7 @@ const InvoiceRegistryTable = ({
                           <td>{paymentDetails[0]?.trxId}</td>
                           <td>{paymentDetails[0]?.paymentMethod}</td>
                           <td>{paymentDetails[0]?.paymentAmount}</td>
+                          <td>{paymentDetails[0]?.paymentAmountUsd}</td>
                           <td>{paymentDetails[0]?.paymentGatewayName}</td>
                           <td>{paymentDetails[0]?.issuingBankName || 'N/A'}</td>
                           <td>{paymentDetails[0]?.bankBinNumber || 'N/A'}</td>
@@ -589,6 +601,7 @@ const InvoiceRegistryTable = ({
                         <td>{payment?.trxId}</td>
                         <td>{payment?.paymentMethod}</td>
                         <td>{payment?.paymentAmount}</td>
+                        <td>{payment?.paymentAmountUsd}</td>
                         <td>{payment?.paymentGatewayName}</td>
                         <td>{payment?.issuingBankName || 'N/A'}</td>
                         <td>{payment?.bankBinNumber || 'N/A'}</td>

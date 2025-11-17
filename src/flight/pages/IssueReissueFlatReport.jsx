@@ -275,7 +275,8 @@ function IssueReissueFlatReport() {
                         <th rowSpan={3}>Transaction Date</th>
                         <th rowSpan={3}>Gateway</th>
                         <th rowSpan={3}>Card No/Mobile No</th>
-                        <th rowSpan={3}>Transaction Amount</th>
+                        <th rowSpan={3}>Transaction Amount (BDT)</th>
+                        <th rowSpan={3}>Transaction Amount (USD)</th>
                       </tr>
 
                       <tr>
@@ -780,6 +781,13 @@ function IssueReissueFlatReport() {
                                       className="text-end"
                                       rowSpan={passengerLength?.[i] + 1}>
                                       {formatNum(data?.transactionAmount)}
+                                    </td>
+                                  )}
+                                  {index === 0 && (
+                                    <td
+                                      className="text-end"
+                                      rowSpan={passengerLength?.[i] + 1}>
+                                      {formatNum(data?.transactionAmountUsd)}
                                     </td>
                                   )}
                                 </tr>
