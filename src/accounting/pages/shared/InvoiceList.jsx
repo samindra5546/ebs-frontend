@@ -744,7 +744,6 @@ export default function InvoiceList() {
               disabledAdd={!hasAddPermission}
             />
 
-            {/* {searchLayout && hasViewPermission && ( */}
             <div
               className="px-4 pt-3"
               style={{
@@ -755,7 +754,6 @@ export default function InvoiceList() {
                 getSearchValues={getSearchValues}
               />
             </div>
-            {/* )} */}
 
             <div className="p-3">
               {hasViewPermission ? (
@@ -763,7 +761,6 @@ export default function InvoiceList() {
                   <div
                     className="d-flex justify-content-end"
                     style={{
-                      // border: '1px solid red',
                       gap: '5rem',
                       marginBottom: '-12px',
                       minHeight: '2.5rem'
