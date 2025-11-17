@@ -43,7 +43,8 @@ const Company = () => {
     isLoading: currentBannerLoading
   } = useQuery(['/api/Company/GetCompanyUpdated'], {
     refetchOnWindowFocus: false,
-    refetchOnReconnect: false
+    refetchOnReconnect: false,
+    onError: (error) => handleOnErrorValidationMessage(error)
   });
 
   useEffect(() => {

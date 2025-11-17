@@ -194,7 +194,9 @@ const InvoiceRegistryTable = ({
 
   return (
     <>
-      <Table responsive className="primary-table-bordered table-bordered">
+      <Table
+        responsive
+        className="primary-table-bordered table-bordered table-container">
         <thead className="thead-primary text-center">
           <tr className="text-white bg-primary">
             <th>
@@ -240,7 +242,7 @@ const InvoiceRegistryTable = ({
               CARD /<br /> MFS Number
             </th>
             <th>Attachment</th>
-            <th>Actions</th>
+            <th className="sticky-col-right">Actions</th>
           </tr>
         </thead>
         {allInvoicesLoading ? (
@@ -279,8 +281,7 @@ const InvoiceRegistryTable = ({
                           <td colSpan={9} className="text-center">
                             No Payment Data
                           </td>
-                          <td rowSpan={rowSpan}>
-                            {' '}
+                          <td rowSpan={rowSpan} className="sticky-col-right">
                             <div className="d-flex gap-1 justify-content-center">
                               <PermissionWrapper
                                 componentCode={FlightComponentCode.ViewInvoice}>
@@ -441,8 +442,7 @@ const InvoiceRegistryTable = ({
                               <span>N/A</span>
                             )}
                           </td>
-                          <td rowSpan={rowSpan}>
-                            {' '}
+                          <td rowSpan={rowSpan} className="sticky-col-right">
                             <div className="d-flex gap-1 justify-content-center">
                               <PermissionWrapper
                                 componentCode={FlightComponentCode.ViewInvoice}>

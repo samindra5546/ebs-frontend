@@ -5,12 +5,13 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+import RichTextEditorController from '../../common/components/FormComponents/RichTextEditorController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
-import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
@@ -21,7 +22,10 @@ import TableSearchBar from '../../flight/components/Common/TableComponents/Table
 import Loader from '../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
-import { imageDimensionChecker } from '../../flight/helpers/utilities';
+import {
+  detectUnsafeHtml,
+  imageDimensionChecker
+} from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
@@ -48,7 +52,8 @@ const TitleAndSummary = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -180,7 +185,8 @@ const TitleAndSummary = () => {
     },
     {
       field: 'actions',
-      headerClasses: 'w-10 text-center',
+      headerClasses: 'w-10 text-center sticky-col-right',
+      bodyClasses: 'w-10 text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper componentCode={AdminComponentCode.Update}>
@@ -219,7 +225,7 @@ const TitleAndSummary = () => {
     headline: yup
       .string()
       .trim()
-      .max(100, "Please keep the headline under 100 characters")
+      .max(100, 'Please keep the headline under 100 characters')
       .required('Headline is required'),
 
     landingDescription: yup
@@ -303,7 +309,10 @@ const TitleAndSummary = () => {
     }
   });
 
-  const formSubmitHandler = (data) => {
+  const onSubmit = (data) => {
+    if (detectUnsafeHtml(data.landingDescription)) return;
+    if (detectUnsafeHtml(data.contentDescription)) return;
+
     const playLoad = {
       ...data,
       heroImage: typeof data.heroImage === 'object' ? data.heroImage : null
@@ -351,16 +360,6 @@ const TitleAndSummary = () => {
       required: true
     },
     {
-      name: 'landingDescription',
-      required: true,
-      controller: TextAreaInputController
-    },
-    {
-      name: 'contentDescription',
-      required: true,
-      controller: TextAreaInputController
-    },
-    {
       name: 'heroImage',
       required: true,
       controller: ImageInputController,
@@ -383,7 +382,7 @@ const TitleAndSummary = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Title And Summary" motherMenu="Configuration" />
+      <PageTitle activeMenu="Title And Summary" motherMenu="Route Wise Page" />
 
       <div className="row">
         <div className="col-lg-12">
@@ -403,11 +402,48 @@ const TitleAndSummary = () => {
                   {/* input form section */}
                   <form
                     className="form-valide"
-                    onSubmit={handleSubmit(formSubmitHandler)}>
+                    onSubmit={handleSubmit(onSubmit)}>
                     <SimpleFormBuilder
                       formInputs={inputFields}
                       control={control}
                     />
+
+                    <div className="row form-group">
+                      <div className="col-xl-12">
+                        <div className="form-group mb-3 row">
+                          <div className="col-xl-2">
+                            <FormInputLabel
+                              label="Landing Description"
+                              inputName={'landingDescription'}
+                              required
+                            />
+                          </div>
+                          <div className="col-xl-9 ps-1">
+                            <RichTextEditorController
+                              minHeight="200"
+                              control={control}
+                              name="landingDescription"
+                            />
+                          </div>
+                        </div>
+                        <div className="form-group mb-3 row">
+                          <div className="col-xl-2">
+                            <FormInputLabel
+                              label="Content Description"
+                              inputName={'contentDescription'}
+                              required
+                            />
+                          </div>
+                          <div className="col-xl-9 ps-1">
+                            <RichTextEditorController
+                              minHeight="200"
+                              control={control}
+                              name="contentDescription"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
 
                     <SimpleFormActions
                       saveText={'Save'}

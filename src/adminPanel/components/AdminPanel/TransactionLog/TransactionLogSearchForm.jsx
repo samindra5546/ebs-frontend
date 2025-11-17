@@ -107,7 +107,6 @@ const TransactionLogSearchForm = ({
     <form onSubmit={handleSubmit(onFormSubmit)}>
       <SimpleFormBuilder control={control} formInputs={formInputs} />
       <SimpleFormActions
-        isSingleColumn
         saveText="Search"
         onFormReset={onFormReset}
         isLoading={isLoading}

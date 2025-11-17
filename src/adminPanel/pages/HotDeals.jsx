@@ -80,8 +80,12 @@ const HotDeals = () => {
       description: yup
         .string()
         .trim()
-        .max(5000, 'Max character limit is 5000')
-        .required('Description is required'),
+        .max(200, 'Max character limit is 200')
+        .required('Description is required')
+        .matches(
+          /^[a-zA-Z0-9\s]+$/,
+          'Description should not contain special characters'
+        ),
       platformType: validateNumber().required('Choose a platform type'),
       serviceCode: validateNumber().required('Choose a service'),
       resourcePath: yup
@@ -198,13 +202,23 @@ const HotDeals = () => {
     });
 
   // hot deals submit form
-  const { handleSubmit, setValue, setFocus, reset, clearErrors, control } =
-    useForm({
-      mode: 'onChange',
-      resolver: yupResolver(
-        hotDealsId ? hotdeals_update_schema : hotdeals_create_schema
-      )
-    });
+  const {
+    handleSubmit,
+    setValue,
+    setFocus,
+    reset,
+    clearErrors,
+    watch,
+    control
+  } = useForm({
+    mode: 'onChange',
+    resolver: yupResolver(
+      hotDealsId ? hotdeals_update_schema : hotdeals_create_schema
+    ),
+    defaultValues: {
+      isBusinessClassAllowed: false
+    }
+  });
 
   const onSubmit = (data) => {
     const payload = {
@@ -233,6 +247,7 @@ const HotDeals = () => {
     setValue('serviceCode', data.serviceCode);
     setValue('isTrending', data.isTrending);
     setValue('isActive', data.isActive);
+    setValue('isBusinessClassAllowed', data.isBusinessClassAllowed);
     setFocus('name');
     window.scrollTo({
       behavior: 'smooth',
@@ -244,15 +259,6 @@ const HotDeals = () => {
       name: 'name',
       label: 'Name',
       required: true
-    },
-    {
-      name: 'isTrending',
-      label: 'Is Trending',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No'
-      }
     },
     {
       name: 'platformType',
@@ -287,22 +293,13 @@ const HotDeals = () => {
       name: 'externalLink'
     },
     {
-      name: 'isActive',
-      label: 'Status',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Active',
-        inactiveText: 'Inactive'
-      }
-    },
-    {
       name: 'image',
       label: 'Image',
       required: true,
       controller: ImageInputController,
       inputProps: {
         recommendation: `(Recommended size: Width: ${HotDealImageWidth}px X Height: ${HotDealImageWidthHeight}px)`,
-        aspectRatio: 6 / 2
+        aspectRatio: 7 / 2
       }
     },
     {
@@ -313,8 +310,39 @@ const HotDeals = () => {
       inputProps: {
         rowNumber: 2
       }
+    },
+    {
+      name: 'isTrending',
+      label: 'Is Trending',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No'
+      }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
+    },
+    {
+      name: 'isBusinessClassAllowed',
+      label: 'Business Class',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No'
+      },
+      hidden: watch('serviceCode') !== 1
     }
   ];
+
+  const filteredFormInputs = formInputs.filter((input) => !input.hidden);
+
   return (
     <Fragment>
       <div ref={inputFormRef} />
@@ -342,7 +370,7 @@ const HotDeals = () => {
                     onSubmit={handleSubmit(onSubmit)}>
                     <SimpleFormBuilder
                       control={control}
-                      formInputs={formInputs}
+                      formInputs={filteredFormInputs}
                     />
 
                     <SimpleFormActions

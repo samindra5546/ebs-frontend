@@ -177,7 +177,6 @@ const CouponTable = ({
         )
     },
     {
-      headerName: 'Exteral Link',
       field: 'externalLink',
       renderCell: ({ value }) =>
         value ? (
@@ -207,7 +206,19 @@ const CouponTable = ({
       field: 'comboFare'
     },
     {
+      field: 'isBinFraudAllowed',
+      headerName: 'BIN Fraud Allowed',
+      renderCell: ({ value }) => (
+        <ActiveStatusTableCell
+          isActive={value}
+          activeText="Yes"
+          inactiveText="No"
+        />
+      )
+    },
+    {
       field: 'isActive',
+      headerName: 'Status',
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {

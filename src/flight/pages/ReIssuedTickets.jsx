@@ -176,7 +176,7 @@ const ReIssuedTickets = () => {
       field: 'reissuedBy'
     },
     {
-      field: 'actions',
+      field: 'action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {

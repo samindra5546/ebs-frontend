@@ -54,7 +54,8 @@ const Supplier = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -257,6 +258,7 @@ const Supplier = () => {
     setValue('name', data?.name);
     setValue('description', data?.description);
     setValue('isActive', data?.isActive);
+    setValue('isColorCodeVisible', data?.isColorCodeVisible);
     setValue('feesType', `${data?.feesType}`);
     setValue('feesValue', data?.feesValue);
     setValue('supplierType', `${data?.supplierType}`);
@@ -401,15 +403,6 @@ const Supplier = () => {
       }
     },
     {
-      name: 'description',
-      label: 'Description',
-      required: true,
-      controller: TextAreaInputController,
-      inputProps: {
-        rowNumber: 2
-      }
-    },
-    {
       name: 'isBrandedFareEnabled',
       label: 'Branded Fare',
       controller: SwitchInputController,
@@ -417,6 +410,25 @@ const Supplier = () => {
         activeText: 'Yes',
         inactiveText: 'No',
         defaultValue: false
+      }
+    },
+    {
+      name: 'isColorCodeVisible',
+      label: 'Color Code Visible',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No',
+        defaultValue: false
+      }
+    },
+    {
+      name: 'description',
+      label: 'Description',
+      required: true,
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 2
       }
     }
   ];
@@ -474,6 +486,16 @@ const Supplier = () => {
       renderCell: ({ value }) => (
         <input type="color" className="" disabled value={value ?? 'N/A'} />
       )
+    },
+    {
+      field: 'isColorCodeVisible',
+      headerName: 'Color Code Visible',
+      renderCell: ({ value }) =>
+        value ? (
+          <span className="text-success">Yes</span>
+        ) : (
+          <span className="text-danger">No</span>
+        )
     },
     {
       field: 'isAutoTicketForInternational',

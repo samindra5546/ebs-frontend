@@ -46,7 +46,8 @@ const RealTimeFareSetup = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -159,7 +160,8 @@ const RealTimeFareSetup = () => {
     },
     {
       field: 'actions',
-      headerClasses: 'w-10 text-center',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper componentCode={AdminComponentCode.Update}>
@@ -294,7 +296,10 @@ const RealTimeFareSetup = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Real Time Fare Setup" motherMenu="Configuration" />
+      <PageTitle
+        activeMenu="Real Time Fare Setup"
+        motherMenu="Route Wise Page"
+      />
 
       <div className="row">
         <div className="col-lg-12">

@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -42,7 +42,9 @@ const HeroBanner = () => {
     data: heroBannerData = {},
     isLoading: heroBannerDataLoading,
     refetch
-  } = useQuery(['/api/HeroBanner/GetAll']);
+  } = useQuery(['/api/HeroBanner/GetAll'], {
+    onError: (error) => handleOnErrorValidationMessage(error)
+  });
 
   //getting single country data
   const { refetch: singleRefetch } = useQuery(
