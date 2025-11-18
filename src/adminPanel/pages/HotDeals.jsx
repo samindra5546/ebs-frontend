@@ -68,35 +68,38 @@ const HotDeals = () => {
       flightAPI.get('/api/CommonDropdown/DropdownForOtherPlatformTypes')
     );
 
+  const hotdeals_base_schema = yup.object({
+    name: yup
+      .string()
+      .trim()
+      .required('Hot Deals name is required')
+      .max(200, 'Hot Deals name should be less than 200 characters'),
+
+    description: yup
+      .string()
+      .trim()
+      .required('Description is required')
+      .max(200, 'Max character limit is 200')
+      .matches(
+        /^[a-zA-Z0-9\s]+$/,
+        'Description should not contain special characters'
+      ),
+    platformType: validateNumber().required('Choose a platform type'),
+    serviceCode: validateNumber().required('Choose a service'),
+    resourcePath: yup
+      .string()
+      .max(2000, 'Blog Resource Path should be less than 2000 characters')
+      .notRequired(),
+    externalLink: yup
+      .string()
+      .url('Please input valid url')
+      .max(2000, 'External Link should be less than 2000 characters')
+      .notRequired()
+  });
+
   //hot deals create schema
-  const hotdeals_create_schema = yup
-    .object()
+  const hotdeals_create_schema = hotdeals_base_schema
     .shape({
-      name: yup
-        .string()
-        .trim()
-        .required('Hot Deals name is required')
-        .max(200, 'Hot Deals name should be less than 200 characters'),
-      description: yup
-        .string()
-        .trim()
-        .max(200, 'Max character limit is 200')
-        .required('Description is required')
-        .matches(
-          /^[a-zA-Z0-9\s]+$/,
-          'Description should not contain special characters'
-        ),
-      platformType: validateNumber().required('Choose a platform type'),
-      serviceCode: validateNumber().required('Choose a service'),
-      resourcePath: yup
-        .string()
-        .max(2000, 'Blog Resource Path should be less than 2000 characters')
-        .notRequired(),
-      externalLink: yup
-        .string()
-        .url('Please input valid url')
-        .max(2000, 'External Link should be less than 2000 characters')
-        .notRequired(),
       image: yup
         .mixed()
         .test('fileSize', 'Maximum file size 2MB', (value) => {
@@ -116,26 +119,8 @@ const HotDeals = () => {
     })
     .required();
 
-  const hotdeals_update_schema = yup
-    .object()
+  const hotdeals_update_schema = hotdeals_base_schema
     .shape({
-      name: yup
-        .string()
-        .trim()
-        .required('Hot Deals name is required')
-        .max(200, 'Hot Deals name should be less than 200 characters'),
-      description: yup.string().trim().required('Description is required'),
-      platformType: validateNumber().required('Choose a platform type'),
-      serviceCode: validateNumber().required('Choose a service code'),
-      resourcePath: yup
-        .string()
-        .max(2000, 'Blog Resource Path should be less than 2000 characters')
-        .notRequired(),
-      externalLink: yup
-        .string()
-        .url('Please input valid url')
-        .max(2000, 'External Link should be less than 2000 characters')
-        .notRequired(),
       image: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
