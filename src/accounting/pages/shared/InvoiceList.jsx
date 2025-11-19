@@ -389,25 +389,11 @@ export default function InvoiceList() {
 
       if (key === postedTab) {
         if (navigationQueryString) {
-          const navParams = new URLSearchParams(navigationQueryString);
-          const hasFromDate = navParams.has('fromDate');
-          const hasToDate = navParams.has('toDate');
-
-          let finalQuery = navigationQueryString;
-
-          if (!hasFromDate)
-            finalQuery += `${finalQuery ? '&' : ''}fromDate=${getCurrentDate()}`;
-          if (!hasToDate)
-            finalQuery += `${finalQuery ? '&' : ''}toDate=${getCurrentDate()}`;
-
-          url = `${baseURL}?${finalQuery}`;
+          url = `${baseURL}?${navigationQueryString}`;
         } else {
           url = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
         }
 
-        // url = navigationQueryString
-        //   ? `${baseURL}?${navigationQueryString}`
-        //   : `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
         url += `&${allVoucherIDs}${addParams}`;
       } else {
         const filterParam = state?.filterState;

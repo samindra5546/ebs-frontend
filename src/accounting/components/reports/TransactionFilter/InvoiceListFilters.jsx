@@ -293,8 +293,16 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       reset({
         ...rest,
         voucherCategoryIds: selectedDocumentTypes,
-        fromDate: !!fromDate ? fromDate : getCurrentDate(),
-        toDate: !!toDate ? toDate : getCurrentDate()
+        fromDate: !!fromDate
+          ? fromDate
+          : state?.batchFilters?.batchCode
+            ? ''
+            : getCurrentDate(),
+        toDate: !!toDate
+          ? toDate
+          : state?.batchFilters?.batchCode
+            ? ''
+            : getCurrentDate()
       });
     }
   }, [currentTab]);
