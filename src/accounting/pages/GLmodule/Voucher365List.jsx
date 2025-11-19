@@ -515,7 +515,7 @@ const Voucher365List = () => {
 
   return (
     <>
-      <AccPageTitle activeMenu={'Voucher Batch List'} motherMenu={'Voucher'} />
+      <AccPageTitle activeMenu={'Batch Voucher List'} motherMenu={'Voucher'} />
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
