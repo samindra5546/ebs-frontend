@@ -187,6 +187,8 @@ const VoucherTypeParticularMapCreate = () => {
         if (!currentDisplay) {
           setValue(`voucherParticularListDtos[${index}].displayTitle`, selectedCOA.name, { shouldDirty: true });
         }
+        setValue(`voucherParticularListDtos[${index}].accountNo`, selectedCOA.accountNo, { shouldDirty: true });
+
          console.log("Selected COA", selectedCOA);
          if (!selectedCOA?.isReconGL) {
           setValue(`voucherParticularListDtos[${index}].defaultValue`, null);
@@ -517,6 +519,8 @@ const VoucherTypeParticularMapCreate = () => {
     isIdentifierRequired: !!item?.isIdentifierRequired,
     displayTitle: item?.displayTitle || '',
     defaultValue: item?.defaultValue || '',
+    accountNo: item.accountNo || '',
+
     // reconType: 123,
     // operationName: "test"
   });
@@ -525,7 +529,7 @@ const VoucherTypeParticularMapCreate = () => {
     return {
       voucherTypeId: parseToIntOrNull(formData?.voucherTypeId),
      //  operationId: parseToIntOrNull(formData?.operationId),
-      voucherParticularListDtos:
+      addedItems:
         // mode === 'add'
         //   ? (formData?.voucherParticularListDtos || []).map(
         //       sanitizeParticularItem
@@ -546,14 +550,14 @@ const VoucherTypeParticularMapCreate = () => {
 
     if (
       formData?.deletedItems?.length > 0 ||
-      formData?.voucherParticularListDtos?.length > 0
+      formData?.addedItems?.length > 0
     ) {
       mutate(sanitizeFormData(data));
       // console.log(sanitizeFormData(data, 'add'));
     } else notifyError('At least one row must be selected!');
   };
 
-  const addEndPint = API.ADD_VOUCHER_TYPE_PARTICULAR;
+  const addEndPint = API.ADD_VOUCHER_TYPE_AND_CHART_OF_ACCOUNT_MAP;
   const { mutate, isLoading } = usePost(addEndPint, onSuccess);
 
   const fieldsOutsideTable = [
