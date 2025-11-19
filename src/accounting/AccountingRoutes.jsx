@@ -136,8 +136,12 @@ const AccTransactionLogs = lazy(
 //#region
 const Operation = lazy(() => import('./pages/ota-integration/Operation'));
 const VoucherType = lazy(() => import('./pages/ota-integration/VoucherType'));
-const VoucherOperationMap = lazy(()=> import('./pages/ota-integration/VoucherOperationMap'));
-const VoucherOperationMapCreate = lazy(()=> import('./pages/ota-integration/VoucherOperationMapCreate'));
+const VoucherOperationMap = lazy(
+  () => import('./pages/ota-integration/VoucherOperationMap')
+);
+const VoucherOperationMapCreate = lazy(
+  () => import('./pages/ota-integration/VoucherOperationMapCreate')
+);
 const VoucherParticulars = lazy(
   () => import('./pages/ota-integration/VoucherParticulars')
 );
@@ -326,13 +330,11 @@ const CenterConfigurationSetup = lazy(
 );
 
 const BudgetCostHeadForm = lazy(
-  ()=> 
-    import('./components/budgetManagement/BudgetCostHeadCreateOrUpdate')
+  () => import('./components/budgetManagement/BudgetCostHeadCreateOrUpdate')
 );
 
 const BudgetCostHeadList = lazy(
-  ()=> 
-    import('./components/budgetManagement/BudgetCostHeadList')
+  () => import('./components/budgetManagement/BudgetCostHeadList')
 );
 //#endregion
 
@@ -343,11 +345,11 @@ const AccountingRoutes = [
 
   //#region
   {
-    path: "budget-cost-head",
+    path: 'budget-cost-head',
     element: <BudgetCostHeadForm />
   },
   {
-    path: "budget-cost-head-list",
+    path: 'budget-cost-head-list',
     element: <BudgetCostHeadList />
   },
   {
@@ -524,17 +526,17 @@ const AccountingRoutes = [
   //#region
   {
     // CREATE
-    path: 'voucher-entry-365',
+    path: 'batch-voucher',
     element: <MultiVoucher365 />
   },
   {
     // View
-    path: 'voucher-365-list',
+    path: 'batch-voucher-list',
     element: <Voucher365List />
   },
   {
     // View
-    path: 'voucher-365-list/:id',
+    path: 'batch-voucher-list/:id',
     element: <BatchWiseTransactionDetails />
   },
   {
@@ -840,11 +842,11 @@ const AccountingRoutes = [
   },
   {
     path: 'voucher-operation-map',
-    element: <VoucherOperationMap/>
+    element: <VoucherOperationMap />
   },
   {
     path: 'voucher-operation-map/create',
-    element: <VoucherOperationMapCreate/>
+    element: <VoucherOperationMapCreate />
   }
   //#endregion
 ];
