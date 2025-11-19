@@ -3,16 +3,17 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Table } from 'react-bootstrap';
 
-import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import { MdAddCircle, MdClose, MdRemoveCircle } from 'react-icons/md';
 import OverlayInput from './Helpers365/OverlayInput';
 import toWords from '../../utils/numberToWordsBD';
 import CommonTooltip from '../common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import { singleTransaction } from './Helpers365/initialConfiguration';
+import { reconGlTypes } from '../../utils/constants';
 
 import './Helpers365/__common_styles_365.css';
-import { reconGlTypes } from '../../utils/constants';
+import MultiVoucherAttachment from './Helpers365/MultiVoucherAttachment';
 
 function Voucher365({
   control,
@@ -426,7 +427,7 @@ function Voucher365({
             <th colSpan={3} className="text-center">
               Credit Information
             </th>
-            <th colSpan={4} className="text-center">
+            <th colSpan={5} className="text-center">
               General information
             </th>
           </tr>
@@ -443,6 +444,7 @@ function Voucher365({
             <th className="text-center">Budget Amount</th>
             <th className="text-center">Description</th>
             <th className="text-center">Narration</th>
+            <th className="text-center">Attachment</th>
             <th className="text-center">Action</th>
           </tr>
         </thead>
@@ -748,6 +750,21 @@ function Voucher365({
                     </>
                   )}
 
+                  {/*------------- Attachment -------------*/}
+                  {isFirstRow && (
+                    <td className="p-1" rowSpan={rowSpan}>
+                      <div
+                        style={{
+                          minWidth: '260px'
+                        }}>
+                        <MultiVoucherAttachment
+                          control={control}
+                          name={`${rowIndexKey}.attachment`}
+                        />
+                      </div>
+                    </td>
+                  )}
+
                   {/*------------- Action Button -------------*/}
                   <td className="p-1">
                     <div
@@ -813,7 +830,7 @@ function Voucher365({
             <td className="p-1">
               <div className="text-end fs-5 fw-bold">Amount In Words:</div>
             </td>
-            <td colSpan={4} className="p-1">
+            <td colSpan={5} className="p-1">
               <CommonInputFields
                 errors={errors}
                 type={'htmlTextarea'}
@@ -855,7 +872,7 @@ function Voucher365({
                   {totalMisMatchError}
                 </small>
               </td>
-              <td colSpan={4}></td>
+              <td colSpan={5}></td>
             </tr>
           )}
 
@@ -888,7 +905,7 @@ function Voucher365({
               />
             </td>
 
-            <td colSpan={6} className="p-1"></td>
+            <td colSpan={7} className="p-1"></td>
           </tr>
         </tbody>
       </Table>

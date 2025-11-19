@@ -90,7 +90,6 @@
   top: 0;
   z-index: 1;
   border-radius: 0.625rem;
-  /* background-color: red; */
   background-color: #e7f6f6;
 }
 
@@ -101,4 +100,8 @@
 .voucher-gen .row > [class*='col-'] > div {
   flex: 1;
 } */
+
+.small-upload-btn {
+  height: 1.825rem !important;
+}
 

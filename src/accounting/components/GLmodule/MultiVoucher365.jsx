@@ -10,6 +10,7 @@ import CommonInputFields from '../common/CommonInputFields';
 import { Button, Col, Row } from 'react-bootstrap';
 import { MdAddCircle } from 'react-icons/md';
 import CommonTooltip from '../common/CommonTooltip';
+import { toast } from 'react-toastify';
 
 import {
   mapTransactionsForApi,
@@ -23,6 +24,7 @@ import VoucherAccordionItem from './Helpers365/VoucherAccordionItem';
 import Swal from 'sweetalert2';
 
 import './Helpers365/__common_styles_365.css';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 const MultiVoucher365 = () => {
   const [activeOverlay, setActiveOverlay] = useState(null);
@@ -64,41 +66,64 @@ const MultiVoucher365 = () => {
   //   setOpenKeys((prev) => Array.from(new Set([...prev, ...erroredIndexes])));
   // }, [errors.moduleWiseTransactions]);
 
+  const { mutate: attachmentMutation, isLoading: attachmentLoading } = usePost(
+    API.uploadMultiVoucherAttachments,
+    (msg) => {
+      notifySuccess(msg);
+    },
+    errorMessageHandler
+    // true
+  );
+
+  const [allAttachments, setAllAttachments] = useState([]);
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
     usePost(
       API.PostMultipleVouchers,
       (msg, res) => {
-        // console.log(res);
-
-        // setValue('submit-txno', res?.documentNumber || '', {
-        //   shouldDirty: true
-        // });
-
         Swal.fire({
           title: msg,
           text: `Batch No: ${res[0]?.batchCode ?? '- N/A -'}`,
           icon: 'success'
-        }).then(() => {
-          // if (res?.documentNumber) {
-          //   if (files?.length > 0) {
-          //     // common form-data
-          //     const formData = new FormData();
-          //     //-- files
-          //     for (let i = 0; i < files?.length; i++) {
-          //       formData.append('Files', files?.[i]);
-          //     }
-          //     //-- transaction no
-          //     formData.append('TransactionNo', String(res?.documentNumber));
-          //     attachmentMutation(formData);
-          //   }
-          //   cleanForm();
-          // }
+        }).then(async () => {
+          if (!res || !res.length) return;
+          if (!(allAttachments?.length > 0)) return;
+
+          const pairs = res.flatMap((voucherResponse) =>
+            allAttachments
+              ?.filter((f) => f.voucherId === voucherResponse.voucherId)
+              ?.map((fileObj) => ({
+                file: fileObj.file,
+                transactionNo: String(voucherResponse.documentNumber)
+              }))
+          );
+
+          const formData = new FormData();
+
+          pairs?.forEach(({ file, transactionNo }, index) => {
+            formData.append(`dto[${index}].file`, file);
+            formData.append(`dto[${index}].transactionNo`, transactionNo);
+          });
+
+          attachmentMutation(formData);
+          setAllAttachments([]);
         });
 
         cleanEverything();
       },
       errorMessageHandler
     );
+
+  useEffect(() => {
+    if (attachmentLoading) {
+      toast.loading('Uploading Attachments...', {
+        toastId: 'upload-toast',
+        autoClose: false,
+        closeButton: false
+      });
+    } else {
+      toast.dismiss('upload-toast');
+    }
+  }, [attachmentLoading]);
 
   const submitJournal = async (data) => {
     const confirmation = await checkForConfirmation({
@@ -111,7 +136,9 @@ const MultiVoucher365 = () => {
         ...data,
         batchDate: formatDate(data?.batchDate),
         moduleWiseTransactions: data?.moduleWiseTransactions?.map(
-          (item = {}) => ({
+          (item = {}, voucherIndex) => ({
+            voucherId: voucherIndex + 1,
+            attachment: item?.attachment,
             // profitCenterId: item?.profitCenterId || null,
             // financialCenterId: item?.financialCenterId || null,
             // businessCenterId: item?.businessCenterId || null,
@@ -138,9 +165,22 @@ const MultiVoucher365 = () => {
           })
         )
       };
-      // console.log(formattedPayload);
 
-      journalSubmitMutation(formattedPayload);
+      const singleLevelFiles = formattedPayload.moduleWiseTransactions?.flatMap(
+        ({ voucherId, attachment = [] }) =>
+          (attachment || [])?.map((file) => ({ voucherId, file: file?.file }))
+      );
+
+      setAllAttachments(singleLevelFiles?.length > 0 ? singleLevelFiles : []);
+
+      const payloadWithoutAttachments = {
+        ...formattedPayload,
+        moduleWiseTransactions: formattedPayload.moduleWiseTransactions.map(
+          ({ attachment, ...rest }) => rest
+        )
+      };
+
+      journalSubmitMutation(payloadWithoutAttachments);
     }
   };
 
@@ -168,8 +208,14 @@ const MultiVoucher365 = () => {
         isWarning: true
       });
 
-      confirmation && cleanEverything();
-    } else cleanEverything();
+      if (confirmation) {
+        cleanEverything();
+        setAllAttachments([]);
+      }
+    } else {
+      setAllAttachments([]);
+      cleanEverything();
+    }
   };
 
   //   position: 'fixed',
@@ -417,14 +463,14 @@ const MultiVoucher365 = () => {
                 type="button"
                 variant="danger"
                 onClick={handleFormReset}
-                disabled={journalSubmitLoading}>
+                disabled={journalSubmitLoading || attachmentLoading}>
                 {'Clear'}
               </Button>
 
               <Button
                 type="submit"
                 variant="primary"
-                disabled={journalSubmitLoading}>
+                disabled={journalSubmitLoading || attachmentLoading}>
                 {'Submit'}
               </Button>
             </div>
@@ -440,7 +486,7 @@ const MultiVoucher365 = () => {
                   onClick={() => {
                     appendVoucher(...newVoucher);
                   }}
-                  disabled={journalSubmitLoading}>
+                  disabled={journalSubmitLoading || attachmentLoading}>
                   <MdAddCircle
                     size={36}
                     style={{
