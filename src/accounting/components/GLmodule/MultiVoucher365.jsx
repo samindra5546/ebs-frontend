@@ -361,7 +361,7 @@ const MultiVoucher365 = () => {
     if (isUnbalanced && !currentError) {
       setError('batchGrandTotal', {
         type: 'manual',
-        message: `SL #${voucherNumber} : is unbalanced (DR ≠ CR)`
+        message: `Voucher # ${voucherNumber} : DR ≠ CR`
       });
     } else if (!isUnbalanced && currentError) {
       clearErrors('batchGrandTotal');
