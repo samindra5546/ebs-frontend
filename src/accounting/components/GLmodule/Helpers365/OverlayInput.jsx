@@ -63,10 +63,11 @@ const OverlayInput = ({
 
     return (
       sortedFields
-        ?.map((f) => f?.label)
+        ?.map((f) => f?.placeholderLabel || f?.label)
         // ?.filter(
         //   (label) => label && !['Account Number', 'Account Name'].includes(label)
         // )
+        ?.filter(Boolean)
         ?.join(' > ')
     );
   };
@@ -91,7 +92,7 @@ const OverlayInput = ({
           position: 'relative',
           display: 'flex',
           alignItems: 'center',
-          marginBottom: '0.375rem',
+          marginBottom: '0.375rem'
           // margin: 0
         }}>
         <textarea
@@ -125,7 +126,6 @@ const OverlayInput = ({
               ? setActiveOverlay(null)
               : setActiveOverlay({ rowIndex, colIndex, voucherIndex })
           }
-          // disabled ------------------------>
         />
 
         {/* ---------- clear button ---------- */}

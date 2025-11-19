@@ -544,8 +544,8 @@ const Journals = ({
     }
   };
 
-  const cleanForm = async () => {
-    await resetInvoiceEditData();
+  const cleanForm = async (isEdit = false) => {
+    await resetInvoiceEditData(isEdit);
 
     // setTemplateId(null);
     setReqAttachments([]);
@@ -844,10 +844,10 @@ const Journals = ({
             // check if the page have bank info or not.
             if (isBankPath) {
               invoiceDataRefetch();
-              cleanForm();
+              cleanForm(true);
             }
           }
-          cleanForm();
+          cleanForm(true);
         });
       },
       errorMessageHandler

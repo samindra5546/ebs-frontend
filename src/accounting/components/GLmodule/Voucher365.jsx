@@ -3,16 +3,17 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Table } from 'react-bootstrap';
 
-import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import { MdAddCircle, MdClose, MdRemoveCircle } from 'react-icons/md';
 import OverlayInput from './Helpers365/OverlayInput';
 import toWords from '../../utils/numberToWordsBD';
 import CommonTooltip from '../common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import { singleTransaction } from './Helpers365/initialConfiguration';
+import { reconGlTypes } from '../../utils/constants';
 
 import './Helpers365/__common_styles_365.css';
-import { reconGlTypes } from '../../utils/constants';
+import MultiVoucherAttachment from './Helpers365/MultiVoucherAttachment';
 
 function Voucher365({
   control,
@@ -235,7 +236,8 @@ function Voucher365({
         options: allGLs?.length > 0 ? allGLs : [],
         handler: handleCOA_detail,
         displayFieldNameKey: 'accName',
-        displayOrder: 4
+        displayOrder: 2,
+        placeholderLabel: 'Account Name'
       },
       {
         label: 'Account Name',
@@ -244,8 +246,9 @@ function Voucher365({
         placeholder: 'Auto-filled',
         disabled: true,
         required: true,
-        displayOrder: 3,
-        displayFieldNameKey: 'accNumber'
+        displayFieldNameKey: 'accNumber',
+        displayOrder: 7,
+        placeholderLabel: 'Account Number'
       },
       {
         label: 'S / C / B',
@@ -254,9 +257,9 @@ function Voucher365({
         options: availableReconGLs,
         disabled: !reconGLdropDownURL?.url,
         type: 'searchableDropdown',
-        displayFieldNameKey: 'reconAccountName',
         handler: searchableDropdownHandler,
         required: reconGLdropDownURL?.url,
+        displayFieldNameKey: 'reconAccountName',
         displayOrder: 1
       },
       // {
@@ -274,36 +277,40 @@ function Voucher365({
         name: 'profitCenterId',
         asyncOptionsUrl: `${API.GetDropdownForProfitCenters}`,
         type: 'searchableDropdown',
-        displayFieldNameKey: 'profitCenterName',
         handler: searchableDropdownHandler,
-        required: false
+        required: false,
+        displayFieldNameKey: 'profitCenterName',
+        displayOrder: 3
       },
       {
         label: 'Service Line',
         name: 'businessCenterId',
         asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}`,
         type: 'searchableDropdown',
-        displayFieldNameKey: 'businessCenterName',
         handler: searchableDropdownHandler,
-        required: false
+        required: false,
+        displayFieldNameKey: 'businessCenterName',
+        displayOrder: 4
       },
       {
         label: 'Department',
         name: 'departmentSetupId',
         asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}`,
         type: 'searchableDropdown',
-        displayFieldNameKey: 'departmentName',
         handler: searchableDropdownHandler,
-        required: false
+        required: false,
+        displayFieldNameKey: 'departmentName',
+        displayOrder: 5
       },
       {
         label: 'Financial Center',
         name: 'financialCenterId',
         asyncOptionsUrl: `${API.GetDropdownForFinancialSetups}`,
         type: 'searchableDropdown',
-        displayFieldNameKey: 'financialCenterName',
         handler: searchableDropdownHandler,
-        required: false
+        required: false,
+        displayFieldNameKey: 'financialCenterName',
+        displayOrder: 6
       }
     ],
     [reconGLdropDownURL, allGLs, handleCOA_detail, searchableDropdownHandler]
@@ -426,7 +433,7 @@ function Voucher365({
             <th colSpan={3} className="text-center">
               Credit Information
             </th>
-            <th colSpan={4} className="text-center">
+            <th colSpan={5} className="text-center">
               General information
             </th>
           </tr>
@@ -441,8 +448,9 @@ function Voucher365({
             <th className="text-center">Account Details</th>
             <th className="text-center">Remarks</th>
             <th className="text-center">Budget Amount</th>
-            <th className="text-center">Description</th>
             <th className="text-center">Narration</th>
+            <th className="text-center">Other Info</th>
+            <th className="text-center">Attachment</th>
             <th className="text-center">Action</th>
           </tr>
         </thead>
@@ -699,6 +707,25 @@ function Voucher365({
                           />
                         </div>
                       </td>
+                      
+                      {/*------------- Narration -------------*/}
+                      <td className="p-1" rowSpan={rowSpan}>
+                        <div
+                          style={{
+                            minWidth: '160px'
+                          }}>
+                          <CommonInputFields
+                            errors={errors}
+                            type={'htmlTextarea'}
+                            name={`${rowIndexKey}.genParticular`}
+                            control={control}
+                            noBottomMargin
+                            rows={3}
+                            placeholder="Enter Narration"
+                            nestedData
+                          />
+                        </div>
+                      </td>
 
                       {/*------------- Description -------------*/}
                       <td className="p-1" rowSpan={rowSpan}>
@@ -726,26 +753,22 @@ function Voucher365({
                           />
                         </div>
                       </td>
-
-                      {/*------------- Narration -------------*/}
-                      <td className="p-1" rowSpan={rowSpan}>
-                        <div
-                          style={{
-                            minWidth: '160px'
-                          }}>
-                          <CommonInputFields
-                            errors={errors}
-                            type={'htmlTextarea'}
-                            name={`${rowIndexKey}.genParticular`}
-                            control={control}
-                            noBottomMargin
-                            rows={3}
-                            placeholder="Enter Narration"
-                            nestedData
-                          />
-                        </div>
-                      </td>
                     </>
+                  )}
+
+                  {/*------------- Attachment -------------*/}
+                  {isFirstRow && (
+                    <td className="p-1" rowSpan={rowSpan}>
+                      <div
+                        style={{
+                          minWidth: '260px'
+                        }}>
+                        <MultiVoucherAttachment
+                          control={control}
+                          name={`${rowIndexKey}.attachment`}
+                        />
+                      </div>
+                    </td>
                   )}
 
                   {/*------------- Action Button -------------*/}
@@ -813,7 +836,7 @@ function Voucher365({
             <td className="p-1">
               <div className="text-end fs-5 fw-bold">Amount In Words:</div>
             </td>
-            <td colSpan={4} className="p-1">
+            <td colSpan={5} className="p-1">
               <CommonInputFields
                 errors={errors}
                 type={'htmlTextarea'}
@@ -855,7 +878,7 @@ function Voucher365({
                   {totalMisMatchError}
                 </small>
               </td>
-              <td colSpan={4}></td>
+              <td colSpan={5}></td>
             </tr>
           )}
 
@@ -888,7 +911,7 @@ function Voucher365({
               />
             </td>
 
-            <td colSpan={6} className="p-1"></td>
+            <td colSpan={7} className="p-1"></td>
           </tr>
         </tbody>
       </Table>

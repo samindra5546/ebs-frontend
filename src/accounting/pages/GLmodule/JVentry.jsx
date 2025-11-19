@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { API } from '../../api/endpoints';
 import Journals from '../../components/GLmodule/Journals';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { useEffect, useState } from 'react';
+import AccPageTitle from '../../components/common/AccPageTitle';
+import { isEmptyObject } from '../../utils/commonFunc';
 
 const JVentry = () => {
   const {
@@ -43,7 +43,11 @@ const JVentry = () => {
   const { id: invoiceId } = useParams();
   const navigate = useNavigate();
 
-  const { pathname } = location || {};
+  const { pathname, state = {} } = location || {};
+
+  const handleBackNavigation = () => {
+    navigate('/voucher-list', { state: { ...state } });
+  };
 
   const [initialData, setInitialData] = useState({});
 
@@ -57,16 +61,18 @@ const JVentry = () => {
     setInitialData(invoiceEditData?.data ?? {});
   }, [invoiceEditData]);
 
-  const resetInvoiceData = () => {
+  const resetInvoiceData = (isEdit) => {
     setInitialData({});
-    navigate(whatIsMyPath(pathname));
+    // navigate(whatIsMyPath(pathname));
+    isEdit ? handleBackNavigation() : navigate(whatIsMyPath(pathname));
   };
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         activeMenu={getMenuName({ pathname, MapToCheck: locationMenuMap })}
         motherMenu={getMenuName({ pathname, MapToCheck: titleMenuMap })}
+        isBackCallback={!isEmptyObject(state) ? handleBackNavigation : null}
       />
       <div className="row">
         <div className="col-lg-12">

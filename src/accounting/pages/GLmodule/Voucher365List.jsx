@@ -41,6 +41,15 @@ const Voucher365List = () => {
     batchReference: ''
   };
 
+  const filterObject = (obj = {}) => {
+    if (isEmptyObject(obj)) return {};
+
+    const objectWithNonEmptyProp = Object.fromEntries(
+      Object.entries(obj).filter(([, value]) => Boolean(value))
+    );
+    return objectWithNonEmptyProp;
+  };
+
   const { userData } = useUserContext();
   const { state } = useLocation();
   const navigate = useNavigate();
@@ -49,8 +58,11 @@ const Voucher365List = () => {
   const [searchLayout, setSearchLayout] = useState(false);
 
   const navigationData = state?.searchParams;
+  const cleanedNavigationData = filterObject(navigationData);
   const [param, setParam] = useState(
-    !isEmptyObject(navigationData) ? navigationData : initialValue
+    !isEmptyObject(cleanedNavigationData)
+      ? cleanedNavigationData
+      : filterObject(initialValue)
   );
 
   const [page, setPage] = useState(1);
@@ -503,7 +515,7 @@ const Voucher365List = () => {
 
   return (
     <>
-      <AccPageTitle activeMenu={'Voucher Batch List'} motherMenu={'Voucher'} />
+      <AccPageTitle activeMenu={'Batch Voucher List'} motherMenu={'Voucher'} />
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
