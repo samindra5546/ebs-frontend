@@ -370,7 +370,7 @@ const MultiVoucher365 = () => {
 
   return (
     <>
-      <AccPageTitle activeMenu={'Voucher365'} motherMenu={'Voucher'} />
+      <AccPageTitle activeMenu={'Batch Voucher'} motherMenu={'Voucher'} />
       <div className="multi-voucher-container">
         <form onSubmit={handleSubmit(submitJournal, onError)}>
           <div className="batch-voucher-head pb-1 mb-3">
