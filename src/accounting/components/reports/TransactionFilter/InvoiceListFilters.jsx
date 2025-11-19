@@ -55,7 +55,6 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
   );
   const { data: departmentList } = useGET(API.GetDropdownForDepartmentSetup);
 
-  // main filters (always visible)
   const baseFields = [
     {
       type: 'text',
@@ -336,8 +335,6 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
     if (state?.filterState) return;
 
     if (!isEmptyObject(state?.batchFilters)) {
-      // setValue('fromDate', state?.searchParams?.fromDate || '');
-      // setValue('toDate', state?.searchParams?.toDate || '');
       setValue('referenceCode', state?.searchParams?.batchReference || '');
       setValue(
         'userId',
@@ -406,10 +403,10 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
             <Accordion.Item eventKey="0">
               <Accordion.Header
                 style={{
-                  padding: '0px 10px', // reduce vertical & horizontal padding
-                  fontSize: '0.7rem', // smaller font
-                  minHeight: '20px', // shrink header height
-                  lineHeight: '0.8' // tighter text spacing
+                  padding: '0px 10px',
+                  fontSize: '0.7rem',
+                  minHeight: '20px',
+                  lineHeight: '0.8'
                 }}>
                 <div className="d-flex align-items-center gap-2">
                   <span>Additional Filters</span>
