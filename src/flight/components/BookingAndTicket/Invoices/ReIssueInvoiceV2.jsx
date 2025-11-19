@@ -32,6 +32,7 @@ const ReIssueInvoiceV2 = ({
 
   const schema = yup.object({
     remarks: yup.string().optional(),
+    usdSellingRate: positiveNumberSchema,
     passengersInfo: yup.array().of(
       yup.object({
         increasedBasePurchasePrice: positiveNumberSchema,
@@ -44,11 +45,13 @@ const ReIssueInvoiceV2 = ({
   });
 
   const defaultValues = useMemo(() => {
-    if (!invoiceData) return { remarks: '', passengersInfo: [] };
+    if (!invoiceData)
+      return { remarks: '', usdSellingRate: 0, passengersInfo: [] };
 
     setIsAllChecked(true);
     return {
       remarks: invoiceData?.remarks ?? '',
+      usdSellingRate: invoiceData?.usdSellingRate || '',
       passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
         bookingPassengerId: passenger.bookingPassengerId,
         isChecked: passenger?.isChecked ?? false,
@@ -66,6 +69,7 @@ const ReIssueInvoiceV2 = ({
     if (invoiceData) {
       setFormValues({
         remarks: invoiceData?.remarks ?? '',
+        usdSellingRate: invoiceData?.usdSellingRate || '',
         passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
           bookingInvoicePassengerDetailId:
             passenger.bookingInvoicePassengerDetailId,
@@ -227,6 +231,10 @@ const ReIssueInvoiceV2 = ({
       return;
     }
 
+    if (formData.usdSellingRate <= 0 && !invoiceData?.isUsdPayment) {
+      return notifyError('USD Rate must be greater than 0');
+    }
+
     const sanitizedPassengers = formData?.passengersInfo?.map(
       (passenger, index) => ({
         ...passenger,
@@ -260,8 +268,10 @@ const ReIssueInvoiceV2 = ({
       invoiceId: invoiceData?.invoiceId,
       convenienceFeeRate: invoiceData?.convenienceFeeRate,
       remarks: formData.remarks,
+      usdSellingRate: formData?.usdSellingRate || 0,
       passengersInfo: filteredPassengers
     };
+
     invoiceAddMutate(payload);
   };
 
@@ -289,6 +299,13 @@ const ReIssueInvoiceV2 = ({
       reset({ ...defaultValues });
       setIsAllChecked(true);
     }
+  };
+
+  const calculateUsdAmount = (usdSellingRate) => {
+    if (!invoiceData.isUsdPayment && usdSellingRate > 0) {
+      let usd = grandTotal / usdSellingRate;
+      return Math.ceil(usd * 100) / 100;
+    } else return 0;
   };
 
   const renderReissueInvoice = () => {
@@ -369,7 +386,7 @@ const ReIssueInvoiceV2 = ({
                   <td style={{ width: '160px' }}>Increase Markup</td>
                   <td style={{ width: '160px' }}>Re-issue Penalty</td>
                   <td style={{ width: '160px' }}>Service Charge</td>
-                  <td style={{ width: '150px' }} className="text-end">
+                  <td style={{ minWidth: '70px' }} className="text-end">
                     Total
                   </td>
                 </tr>
@@ -598,6 +615,33 @@ const ReIssueInvoiceV2 = ({
                     {grandTotal?.toLocaleString('en-IN')}
                   </td>
                 </tr>
+                {!invoiceData?.isUsdPayment && (
+                  <>
+                    <tr>
+                      <td colSpan={12}></td>
+                      <td className="fw-bold" colSpan={2}>
+                        USD Rate
+                      </td>
+                      <td className="text-end fw-bold">
+                        <input
+                          type="text"
+                          onKeyDown={handleNumberInput}
+                          className="form-control table-input text-end fw-bold"
+                          {...register('usdSellingRate', {
+                            valueAsNumber: true
+                          })}
+                        />
+                      </td>
+                    </tr>
+                    <tr>
+                      <td colSpan={12}></td>
+                      <td className="fw-bold">Amount in USD</td>
+                      <td className="text-end fw-bold" colSpan={2}>
+                        {calculateUsdAmount(allFormData.usdSellingRate)}
+                      </td>
+                    </tr>
+                  </>
+                )}
               </tbody>
             </table>
           </div>
