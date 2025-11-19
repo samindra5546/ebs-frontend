@@ -105,7 +105,7 @@ const BatchWiseTransactionDetails = () => {
   };
 
   const handleBackNavigation = () => {
-    navigate('/voucher-365-list', { state: { ...state } });
+    navigate('/batch-voucher-list', { state: { ...state } });
   };
 
   const { mutate: handleBulkDelete, isLoading: deleteOnGoing } = usePost(

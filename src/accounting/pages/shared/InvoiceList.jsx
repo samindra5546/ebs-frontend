@@ -128,7 +128,7 @@ export default function InvoiceList() {
   const { pathname, state = {} } = location || {};
 
   const handleBackNavigation = () => {
-    navigate('/voucher-365-list', { state: { ...state } });
+    navigate('/batch-voucher-list', { state: { ...state } });
   };
 
   const currentPostingKeyCategoryId = postingKeyConfig[pathname]?.type;
