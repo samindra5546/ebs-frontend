@@ -242,6 +242,11 @@ const VoucherTypeParticularMapCreate = () => {
   const { data: operationVoucherTypeList, isLoading: isLoadingMap } = useGET(`${API.GET_OPERATION_TYPE_MAP}?voucherTypeId=${watch('voucherTypeId')}`, null, watch('voucherTypeId') > 0);
 
   const { data: coaResp } = useGET(`${API.GET_CHART_OF_ACCOUNTS}?allowedTransaction=A&getAll=true&isActive=true`);
+  const {data: {data:sbuOptions}={}} = useGET(`${API.GET_PROFIT_CENTERS}`);
+  const {data: {data: serviceLineOptions}={}} = useGET(`${API.GET_BUSINESS_CENTERS}`);
+  const {data: {data: departmentOptions}={}} = useGET(`${API.GET_DEPARTMENTS}`);
+  const {data: {data: financialCenterOptions}={}} = useGET(`${API.GET_FINANCIAL_CENTERS}`);
+
   const coaOptions = coaResp?.data?.map((c) => ({ id: c?.id, name: c?.accountNo && c?.accName ? `${c.accountNo} - ${c.accName}` : c?.accName || c?.accountNo || 'Unknown', ...c })) ?? [];
 
   const accountInfo = (str) => {
@@ -300,9 +305,14 @@ const VoucherTypeParticularMapCreate = () => {
   };
 
   const sanitizeParticularItem = (item) => ({
+
     id: parseToIntOrNull(item?.id) || 0,
     voucherTypeId: parseToIntOrNull(item?.voucherTypeId) || parseToIntOrNull(getValues('voucherTypeId')) || 0,
     chartOfAccountId: parseToIntOrNull(item?.chartOfAccountId),
+    profitCenterId: parseInt(item?.profitCenterId),
+    businessCenterId: parseInt(item?.businessCenterId),
+    departmentSetupId: parseInt(item?.departmentSetupId),
+    financialCenterId: parseInt(item?.financialCenterId),
     isDebit: !!item?.isDebit,
     isIdentifierRequired: !!item?.isIdentifierRequired,
     displayTitle: item?.displayTitle || '',
@@ -331,6 +341,10 @@ const VoucherTypeParticularMapCreate = () => {
 
   const fieldsInsideTable = [
     { label: 'Chart of Account', name: 'chartOfAccountId', type: 'searchableDropdown', options: coaOptions },
+    { label: "SBU", name: "profitCenterId", type: "searchableDropdown", options: sbuOptions},
+    { label: "Service Line", name: "businessCenterId", type: "searchableDropdown", options: serviceLineOptions},
+    { label: "Department", name: "departmentSetupId", type: "searchableDropdown", options: departmentOptions},
+    { label: "Financial Center", name: "financialCenterId", type: "searchableDropdown", options: financialCenterOptions},
     { label: 'Is Debit', name: 'isDebit', type: 'checkbox' },
     { label: 'Identifier Required', name: 'isIdentifierRequired', type: 'checkbox' },
     { label: 'Default Value', name: 'defaultValue', type: 'searchableDropdown', getOptions: (index) => watch(`voucherParticularListDtos.${index}.defaultValueOptions`) || [] }
@@ -378,12 +392,14 @@ const VoucherTypeParticularMapCreate = () => {
   };
 
   const headings = [
-    { label: 'Posting Key', className: '', key: 'postingKeyName' },
-    { label: 'Voucher Particular', className: '', key: 'voucherParticularName', render: (value, item) => (value ? `${value} (${item?.voucherParticularCode})` : '') },
-    { label: 'Recon GL', className: '', key: 'reconGlName', render: (value, item) => (value ? `${item?.reconGlName}(${item?.reconGlAccNo})` : '') },
-    { label: 'From Payload', className: '', key: 'isReceivedFromPayload', render: (value) => (value ? '🟢 Yes' : '🟤 No') },
-    { label: 'Is Default', className: '', key: 'isUsingDefault', render: (value) => (value ? '🟢 Yes' : '🟤 No') },
-    { label: 'Default Value', className: '', key: 'defaultAccount' }
+    { label: 'Account Number', key: 'accountNo' },
+    { label: 'Account Name', key: 'accountName' },
+    { label: 'Identifier Required', key: 'isIdentifierRequired', render: v => (v ? '🟢 Yes' : '🟤 No') },
+    { label: 'Is Debit', key: 'isDebit', render: v => (v ? 'Debit' : 'Credit') },
+    { label: 'Profit Center Name', key: 'profitCenterName' },
+    { label: 'Business Center Name', key: 'businessCenterName' },
+    { label: 'Department Setup Name', key: 'departmentSetuoName' }, // object has typo
+    { label: 'Financial Center Name', key: 'financialCenterName' },
   ];
 
   const actionIcons = [{ icon: <MdDelete color="white" size={16} />, handler: handleIndividualDelete, bgColor: 'btn-danger', tooltip: 'Delete', componentCode: AccountingComponentCode.Delete }];
@@ -492,6 +508,10 @@ const VoucherTypeParticularMapCreate = () => {
                         <tr className="bg-primary">
                           <th className="text-wrap">SL</th>
                           <th className="text-wrap">Chart of Account</th>
+                          <th className="text-wrap">SBU</th>
+                          <th className="text-wrap">Service Line</th>
+                          <th className='text-wrap'>Department</th>
+                          <th className='text-wrap'>Financial Center</th>
                           <th className="text-wrap">Is Debit</th>
                           <th className="text-wrap">Identifier</th>
                           <th className="text-wrap">Default Value</th>
