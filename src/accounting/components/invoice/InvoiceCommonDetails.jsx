@@ -27,7 +27,6 @@ const InvoiceCommonDetails = ({
   voucherCategoryName = ''
 }) => {
 
-  console.log("cModuleWiseTransactionDetails-->", cModuleWiseTransactionDetails);
   function totalDrCrAmountInWords() {
     if (totalDrCrAmount) {
       const amountToNumber = parseAmountToNumber(totalDrCrAmount);
