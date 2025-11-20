@@ -16,7 +16,6 @@ import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../flight/helpers/flightAPI';
-import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { validateNumber } from '../../utilities/validationUtils';
 import HotDealsTable from '../components/AdminPanel/HotDealsTable';
@@ -113,22 +112,24 @@ const HotDeals = () => {
     .shape({
       image: yup.lazy((value) => {
         if (typeof value === 'object') {
-          return yup
-            .mixed()
-            .test('fileSize', 'Maximum file size 2MB', (value) => {
-              return value?.size <= 2 * 1024 * 1024;
-            })
-            .test(
-              'fileDimension',
-              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-              async (value) => {
-                if (typeof value !== 'string') {
-                  return await imageDimensionChecker(value, 1024, 1024);
-                }
-                return true;
-              }
-            )
-            .required('Image is required');
+          return (
+            yup
+              .mixed()
+              .test('fileSize', 'Maximum file size 2MB', (value) => {
+                return value?.size <= 2 * 1024 * 1024;
+              })
+              // .test(
+              //   'fileDimension',
+              //   `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+              //   async (value) => {
+              //     if (typeof value !== 'string') {
+              //       return await imageDimensionChecker(value, 1024, 1024);
+              //     }
+              //     return true;
+              //   }
+              // )
+              .required('Image is required')
+          );
         } else {
           return yup.string().notRequired();
         }
