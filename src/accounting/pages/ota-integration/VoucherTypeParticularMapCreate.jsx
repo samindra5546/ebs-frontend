@@ -308,6 +308,7 @@ const VoucherTypeParticularMapCreate = () => {
 
     id: parseToIntOrNull(item?.id) || 0,
     voucherTypeId: parseToIntOrNull(item?.voucherTypeId) || parseToIntOrNull(getValues('voucherTypeId')) || 0,
+    accountCode: item?.accountCode || '',
     chartOfAccountId: parseToIntOrNull(item?.chartOfAccountId),
     profitCenterId: parseInt(item?.profitCenterId),
     businessCenterId: parseInt(item?.businessCenterId),
@@ -340,6 +341,7 @@ const VoucherTypeParticularMapCreate = () => {
   const fieldsOutsideTable = [{ label: 'Select Voucher Type', name: 'voucherTypeId', options: VoucherTypeOptions }];
 
   const fieldsInsideTable = [
+    { label: 'Account Code', name: "accountCode", type: "text"},
     { label: 'Chart of Account', name: 'chartOfAccountId', type: 'searchableDropdown', options: coaOptions },
     { label: "SBU", name: "profitCenterId", type: "searchableDropdown", options: sbuOptions},
     { label: "Service Line", name: "businessCenterId", type: "searchableDropdown", options: serviceLineOptions},
@@ -392,6 +394,7 @@ const VoucherTypeParticularMapCreate = () => {
   };
 
   const headings = [
+    { label: "Account Code", key: 'accountCode' },
     { label: 'Account Number', key: 'accountNo' },
     { label: 'Account Name', key: 'accountName' },
     { label: 'Profit Center', key: 'profitCenterName' },
@@ -507,6 +510,7 @@ const VoucherTypeParticularMapCreate = () => {
                       <thead className="thead-primary">
                         <tr className="bg-primary">
                           <th className="text-wrap">SL</th>
+                          <th className="text-wrap">Account Code</th>
                           <th className="text-wrap">Chart of Account</th>
                           <th className="text-wrap">SBU</th>
                           <th className="text-wrap">Service Line</th>
