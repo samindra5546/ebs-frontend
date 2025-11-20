@@ -85,7 +85,11 @@ const SlugSetup = () => {
         .string()
         .required('Slug is required')
         .min(3, 'Slug must be at least 3 characters')
-        .max(60, 'Slug must be at most 60 characters'),
+        .max(60, 'Slug must be at most 60 characters')
+        .matches(
+          /^[a-zA-Z0-9-]+$/,
+          'Only letters, numbers, and hyphens are allowed'
+        ),
       isActive: yup.boolean().required('Status is required')
     })
     .required();

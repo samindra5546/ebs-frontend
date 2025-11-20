@@ -24,10 +24,20 @@ const B2COTPLimit = () => {
   const schema = yup.object().shape({
     notificationAreaId: validateNumber().required(
       'Notification Area is required'
-    )
+    ),
+    maxAttempts: validateNumber()
+      .integer('Please input only decimal value')
+      .required('Max Attempts is required'),
+    attemtResetTime: validateNumber()
+      .integer('Please input only decimal value')
+      .required('Attempt Reset Time is required'),
+    resetIntervalMinutes: validateNumber()
+      .integer('Please input only decimal value')
+      .required('Reset Interval Minutes is required')
   });
 
-  const { setValue, control, handleSubmit, reset } = useForm({
+  const { setValue, control, handleSubmit, reset, clearErrors } = useForm({
+    mode: 'onChange',
     resolver: yupResolver(schema)
   });
 
@@ -64,6 +74,7 @@ const B2COTPLimit = () => {
   });
 
   const setFormValues = (data) => {
+    clearErrors();
     setValue('notificationAreaId', parseFloat(data?.notificationAreaId));
     setValue('maxAttempts', parseFloat(data?.maxAttempts));
     setValue('attemtResetTime', parseFloat(data?.attemtResetTime));

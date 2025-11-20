@@ -180,6 +180,7 @@ const FarePolicy = () => {
     },
     {
       name: 'penalty',
+      label: 'Penalty for Adult',
       required: true,
       inputProps: {
         type: 'number'
@@ -208,7 +209,8 @@ const FarePolicy = () => {
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'penalty'
+      field: 'penalty',
+      headerName: 'Penalty for Adult'
     },
     {
       field: 'requestTime'
