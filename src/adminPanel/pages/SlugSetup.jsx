@@ -215,10 +215,14 @@ const SlugSetup = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'departureAirport'
+      field: 'departureAirport',
+      renderCell: ({ row }) =>
+        '(' + row?.departureAirportCode + ')' + ' ' + row?.departureAirport
     },
     {
-      field: 'arrivalAirport'
+      field: 'arrivalAirport',
+      renderCell: ({ row }) =>
+        '(' + row?.arrivalAirportCode + ')' + ' ' + row?.arrivalAirport
     },
     {
       field: 'slugName'
