@@ -26,6 +26,8 @@ const InvoiceCommonDetails = ({
   genParticularValue = '',
   voucherCategoryName = ''
 }) => {
+
+  console.log("cModuleWiseTransactionDetails-->", cModuleWiseTransactionDetails);
   function totalDrCrAmountInWords() {
     if (totalDrCrAmount) {
       const amountToNumber = parseAmountToNumber(totalDrCrAmount);
@@ -149,7 +151,15 @@ const InvoiceCommonDetails = ({
                           transaction: item,
                           type: 'name'
                         })} */}
-                        {item?.chartofAccountName ?? ''}
+                        {[
+                          item?.chartofAccountName,
+                          item?.profitCenterName,
+                          item?.businessCenterName,
+                          item?.departmentSetuoName,
+                          item?.financialCenterName
+                        ]
+                          .filter(Boolean)
+                          .join('  ➜  ')}
                       </td>
 
                       <td className="">
