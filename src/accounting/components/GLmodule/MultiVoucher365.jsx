@@ -97,6 +97,12 @@ const MultiVoucher365 = () => {
               }))
           );
 
+          if (!(pairs?.length > 0)) {
+            toast.error('Attachment upload failed!');
+            setAllAttachments([]);
+            return;
+          }
+
           const formData = new FormData();
 
           pairs?.forEach(({ file, transactionNo }, index) => {
