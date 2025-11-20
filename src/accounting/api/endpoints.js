@@ -336,11 +336,17 @@ export const API = {
   DROPDOWN_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/DropdownForVoucherParticular`,
 
   // Voucher Type Particular Map
-  GET_OPERATION_TYPE_MAP: `${ApiPrefix}/VoucherTypeAndParticularMap/GetVoucherTypeAndParticularMaps`,
+  GET_OPERATION_TYPE_MAP: `${ApiPrefix}/VoucherTypeAndChartOfAccountMap/GetVoucherTypeAndChartOfAccountMaps`,
   ADD_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Add`,
+  ADD_VOUCHER_TYPE_AND_CHART_OF_ACCOUNT_MAP: `${ApiPrefix}/VoucherTypeAndChartOfAccountMap/Add`,
   VOUCHER_TYPE_PARTICULAR_LIST: `${ApiPrefix}/VoucherTypeAndParticularMap/GetAll`,
   UPDATE_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Update`,
   DEL_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Delete`,
+  GET_CHART_OF_ACCOUNTS: `${ApiPrefix}/ChartofAccount/GetByGLCode`,
+  GET_PROFIT_CENTERS: `${ApiPrefix}/ProfitCenter/GetDropdownForProfitCenters`,
+  GET_BUSINESS_CENTERS: `${ApiPrefix}/BusinessCenter/GetDropdownForBusinesCenters`,
+  GET_DEPARTMENTS: `${ApiPrefix}/DepartmentSetup/GetDropdownForDepartmentSetup`,
+  GET_FINANCIAL_CENTERS: `${ApiPrefix}/FinancialCenter/GetDropdownForFinancialSetups`,
 
   // Particular wise GL Map
   PARTICULAR_WISE_GL: `${ApiPrefix}/ChartOfAccountAndParticularMap/GetChartOfAccountAndParticularMap`,

@@ -666,6 +666,8 @@ const Voucher365List = () => {
                         )
                       }
                     ]}
+                    highlightKey="batchCode"
+                    highlightValue={state?.batchFilters?.batchCode || null}
                   />
                 </div>
               ) : (

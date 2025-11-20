@@ -157,7 +157,7 @@ const FinancialReportPreview = ({ params = {} }) => {
   }, []);
 
   const titleText = 'Financial Report';
-  const dataArr = data?.data?.chartofAccountTree || [];
+  const dataArr = data?.data|| [];
 
   const handleExportExcel = () => {
     const topHeaders = [
