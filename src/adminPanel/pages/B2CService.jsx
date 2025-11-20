@@ -17,7 +17,6 @@ import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { validateNumber } from '../../utilities/validationUtils';
 import B2CServiceTable from '../components/AdminPanel/B2CServiceTable';
@@ -124,16 +123,6 @@ const B2CService = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
-            .test(
-              'fileDimension',
-              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-              async (value) => {
-                if (typeof value !== 'string') {
-                  return await imageDimensionChecker(value, 1024, 1024);
-                }
-                return true;
-              }
-            )
             .required('Icon is required');
         } else {
           return yup.string().required('This is required field');
@@ -146,16 +135,6 @@ const B2CService = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
-            .test(
-              'fileDimension',
-              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-              async (value) => {
-                if (typeof value !== 'string') {
-                  return await imageDimensionChecker(value, 1024, 1024);
-                }
-                return true;
-              }
-            )
             .required('Banner image is required');
         } else {
           return yup.string().required('This is required field');
@@ -168,16 +147,6 @@ const B2CService = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
-            .test(
-              'fileDimension',
-              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-              async (value) => {
-                if (typeof value !== 'string') {
-                  return await imageDimensionChecker(value, 1024, 1024);
-                }
-                return true;
-              }
-            )
             .required('Featured image is required');
         } else {
           return yup.string().required('This is required field');
@@ -190,16 +159,6 @@ const B2CService = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
-            .test(
-              'fileDimension',
-              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-              async (value) => {
-                if (typeof value !== 'string') {
-                  return await imageDimensionChecker(value, 1024, 1024);
-                }
-                return true;
-              }
-            )
             .when('platformType', (value, schema) =>
               isRequiredActiveFeatureIcon(value, schema)
             );

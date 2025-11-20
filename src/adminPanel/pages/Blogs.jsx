@@ -14,6 +14,7 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
+import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { detectUnsafeHtml } from '../../flight/helpers/utilities';
@@ -28,6 +29,13 @@ const Blogs = () => {
   const inputFormRef = useRef(null);
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
+
+  const { ImageConfiguration = {} } = useConfigurationContext();
+
+  const BlogWebBannerWidth = ImageConfiguration?.BlogWebBannerWidth;
+  const BlogMobileBannerWidth = ImageConfiguration?.BlogMobileBannerWidth;
+  const BlogWebBannerHeight = ImageConfiguration?.BlogWebBannerHeight;
+  const BlogMobileBannerHeight = ImageConfiguration?.BlogMobileBannerHeight;
 
   // getting All data
   const {
@@ -85,9 +93,9 @@ const Blogs = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
-            .required('This is required field');
+            .required('Web Banner Image is required field');
         } else {
-          return yup.string().required('This is required field');
+          return yup.string().required('Web Banner Image is required field');
         }
       }),
       mobileBannerImage: yup.lazy((value) => {
@@ -97,9 +105,9 @@ const Blogs = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
-            .required('This is required field');
+            .required('Mobile Banner Image is required field');
         } else {
-          return yup.string().required('This is required field');
+          return yup.string().required('Mobile Banner Image is required field');
         }
       })
     })
@@ -180,7 +188,7 @@ const Blogs = () => {
       required: true,
       controller: ImageInputController,
       inputProps: {
-        recommendation: `(Recommended size: Width: 650px X Height: 200px)`,
+        recommendation: `(Recommended size: Width: ${BlogWebBannerWidth}px X Height: ${BlogWebBannerHeight}px)`,
         aspectRatio: 6 / 2
       }
     },
@@ -191,7 +199,7 @@ const Blogs = () => {
       required: true,
       controller: ImageInputController,
       inputProps: {
-        recommendation: `(Recommended size: Width: 100px X Height: 30px)`,
+        recommendation: `(Recommended size: Width: ${BlogMobileBannerWidth}px X Height: ${BlogMobileBannerHeight}px)`,
         aspectRatio: 6 / 2
       }
     },
