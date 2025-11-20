@@ -394,12 +394,12 @@ const VoucherTypeParticularMapCreate = () => {
   const headings = [
     { label: 'Account Number', key: 'accountNo' },
     { label: 'Account Name', key: 'accountName' },
+    { label: 'Profit Center', key: 'profitCenterName' },
+    { label: 'Business Center', key: 'businessCenterName' },
+    { label: 'Department', key: 'departmentSetuoName' }, // object has typo
+    { label: 'Financial Center', key: 'financialCenterName' },
     { label: 'Identifier Required', key: 'isIdentifierRequired', render: v => (v ? '🟢 Yes' : '🟤 No') },
     { label: 'Is Debit', key: 'isDebit', render: v => (v ? 'Debit' : 'Credit') },
-    { label: 'Profit Center Name', key: 'profitCenterName' },
-    { label: 'Business Center Name', key: 'businessCenterName' },
-    { label: 'Department Setup Name', key: 'departmentSetuoName' }, // object has typo
-    { label: 'Financial Center Name', key: 'financialCenterName' },
   ];
 
   const actionIcons = [{ icon: <MdDelete color="white" size={16} />, handler: handleIndividualDelete, bgColor: 'btn-danger', tooltip: 'Delete', componentCode: AccountingComponentCode.Delete }];
