@@ -125,12 +125,6 @@ const SearchModal = ({
     setValue
   } = useForm({});
 
-  // useEffect(() => {
-  //   if (category) {
-  //     setValue('categoryId', category ? category : null);
-  //   }
-  // }, [category]);
-
   const {
     data: searchData,
     isLoading,
@@ -192,14 +186,19 @@ const SearchModal = ({
         reset={resetClose}>
         <div className="card-body">
           <div className="form-validation">
-            <Form onSubmit={handleSubmit(_handleSubmit)}>
+            <Form
+              onSubmit={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleSubmit(_handleSubmit)(e);
+              }}>
               <div className="row mx-auto ">
                 <div className="col-xl-12">
                   {/* Searching Criteria field */}
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear">
+                      htmlFor="criteria">
                       Searching Criteria
                     </label>
                     <div className="col-lg-8">
@@ -243,7 +242,7 @@ const SearchModal = ({
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear">
+                      htmlFor="accountType">
                       Account Type
                     </label>
                     <div className="col-lg-6">
@@ -263,13 +262,14 @@ const SearchModal = ({
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear">
+                      htmlFor="accountNo">
                       Account No.
                     </label>
                     <div className="col-lg-6">
                       <Controller
                         name="accountNo"
                         control={control}
+                        defaultValue={''}
                         render={({ field }) => (
                           <input
                             type="number"
@@ -287,13 +287,14 @@ const SearchModal = ({
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear">
+                      htmlFor="accountName">
                       Account Name
                     </label>
                     <div className="col-lg-6">
                       <Controller
                         name="accountName"
                         control={control}
+                        defaultValue={''}
                         render={({ field }) => (
                           <input
                             type="text"
@@ -329,9 +330,7 @@ const SearchModal = ({
 
                   {/* account status field */}
                   <div className="form-group mb-3 row">
-                    <label
-                      className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear">
+                    <label className="col-lg-4 col-form-label" htmlFor="status">
                       Account Status
                     </label>
                     <div className="col-lg-8">
