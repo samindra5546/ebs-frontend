@@ -59,7 +59,12 @@ const VoucherTypeParticularMapCreate = () => {
     chartOfAccountId: yup.string().trim().required('Select a chart of account'),
     isDebit: yup.boolean(),
     isIdentifierRequired: yup.boolean(),
-    defaultValue: yup.string().trim().nullable()
+    defaultValue: yup
+        .number()
+        .nullable(true)
+        .transform((value, originalValue) =>
+          originalValue === '' || originalValue === undefined ? null : Number(originalValue)
+        ),
   });
 
   const voucherTypeParticularSchema = yup.object({
@@ -101,7 +106,7 @@ const VoucherTypeParticularMapCreate = () => {
       defaultValueOptions: [],
       isReceivedFromPayload: false,
       isUsingDefault: false,
-      defaultValue: '',
+      defaultValue: null,
       accountNo: ''
     });
   };
@@ -317,7 +322,7 @@ const VoucherTypeParticularMapCreate = () => {
     isDebit: !!item?.isDebit,
     isIdentifierRequired: !!item?.isIdentifierRequired,
     displayTitle: item?.displayTitle || '',
-    defaultValue: item?.defaultValue || '',
+    defaultValue: item?.defaultValue || null,
     accountNo: item?.accountNo || ''
   });
 
