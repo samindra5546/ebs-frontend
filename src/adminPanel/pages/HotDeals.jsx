@@ -105,16 +105,6 @@ const HotDeals = () => {
         .test('fileSize', 'Maximum file size 2MB', (value) => {
           return value?.size <= 2 * 1024 * 1024;
         })
-        .test(
-          'fileDimension',
-          `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-          async (value) => {
-            if (typeof value !== 'string') {
-              return await imageDimensionChecker(value, 1024, 1024);
-            }
-            return true;
-          }
-        )
         .required('Image is required')
     })
     .required();
