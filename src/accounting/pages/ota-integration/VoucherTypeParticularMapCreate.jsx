@@ -56,15 +56,30 @@ const VoucherTypeParticularMapCreate = () => {
   const { VOUCHER_TYPE_PARTICULAR, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
   const voucherTypeParticularItemSchema = yup.object().shape({
-    chartOfAccountId: yup.string().trim().required('Select a chart of account'),
+    accountCode: yup.string().trim().required('Account code is required'),
+
+    chartOfAccountId: yup
+      .string()
+      .trim()
+      .required('Select a chart of account'),
+
     isDebit: yup.boolean(),
+
     isIdentifierRequired: yup.boolean(),
+
     defaultValue: yup
-        .number()
-        .nullable(true)
-        .transform((value, originalValue) =>
-          originalValue === '' || originalValue === undefined ? null : Number(originalValue)
-        ),
+      .number()
+      .nullable()
+      .transform((value, originalValue) => {
+        if (
+          originalValue === '' ||
+          originalValue === null ||
+          originalValue === undefined
+        ) {
+          return null;
+        }
+        return Number(originalValue);
+      }),
   });
 
   const voucherTypeParticularSchema = yup.object({
@@ -126,6 +141,7 @@ const VoucherTypeParticularMapCreate = () => {
   const handleChange = async (data, field, index = null) => {
     if (isEmptyObject(data)) {
       const fieldsToReset = {
+        accountCode: `voucherParticularListDtos[${index}].accountCode`,
         chartOfAccountId: `voucherParticularListDtos[${index}].chartOfAccountId`,
         isDebit: `voucherParticularListDtos[${index}].isDebit`,
         isIdentifierRequired: `voucherParticularListDtos[${index}].isIdentifierRequired`,
@@ -313,7 +329,7 @@ const VoucherTypeParticularMapCreate = () => {
 
     id: parseToIntOrNull(item?.id) || 0,
     voucherTypeId: parseToIntOrNull(item?.voucherTypeId) || parseToIntOrNull(getValues('voucherTypeId')) || 0,
-    accountCode: item?.accountCode || '',
+    accountCode: item?.accountCode || null,
     chartOfAccountId: parseToIntOrNull(item?.chartOfAccountId),
     profitCenterId: parseInt(item?.profitCenterId),
     businessCenterId: parseInt(item?.businessCenterId),
