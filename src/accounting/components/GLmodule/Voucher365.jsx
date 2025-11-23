@@ -424,33 +424,33 @@ function Voucher365({
       <Table responsive={true} bordered={true}>
         <thead className="thead-primary">
           <tr>
-            <th colSpan={3} className="text-center">
+            {/* <th colSpan={3} className="text-center">
               Document Information
-            </th>
-            <th colSpan={3} className="text-center">
+            </th> */}
+            <th colSpan={4} className="text-center">
               Debit Information
             </th>
             <th colSpan={3} className="text-center">
               Credit Information
             </th>
-            <th colSpan={5} className="text-center">
+            <th colSpan={2} className="text-center">
               General information
             </th>
           </tr>
           <tr>
             <th className="text-center">SL</th>
-            <th className="text-center">Date</th>
-            <th className="text-center">Type</th>
+            {/* <th className="text-center">Date</th>
+            <th className="text-center">Type</th> */}
             <th className="text-center">Account Details</th>
             <th className="text-center">Remarks</th>
             <th className="text-center">Dr. Amount</th>
             <th className="text-center">Cr. Amount</th>
             <th className="text-center">Account Details</th>
             <th className="text-center">Remarks</th>
-            <th className="text-center">Budget Amount</th>
+            {/* <th className="text-center">Budget Amount</th> */}
             <th className="text-center">Narration</th>
-            <th className="text-center">Other Info</th>
-            <th className="text-center">Attachment</th>
+            {/* <th className="text-center">Other Info</th>
+            <th className="text-center">Attachment</th> */}
             <th className="text-center">Action</th>
           </tr>
         </thead>
@@ -474,49 +474,6 @@ function Voucher365({
                 <tr>
                   {/*------------- SL Number -------------*/}
                   <td className="p-1">{index + 1}</td>
-
-                  {isFirstRow && (
-                    <>
-                      {/*------------- Document Date -------------*/}
-                      <td className="p-1" rowSpan={rowSpan}>
-                        <div
-                          title={getValues(`${rowIndexKey}.transDate`)}
-                          style={{
-                            minWidth: '160px'
-                          }}>
-                          <CommonInputFields
-                            noBottomMargin
-                            errors={errors}
-                            control={control}
-                            type={'datePicker'}
-                            canEdit={true}
-                            name={`${rowIndexKey}.transDate`}
-                            nestedData={true}
-                          />
-                        </div>
-                      </td>
-
-                      {/*-------------  Document Type -------------*/}
-                      <td className="p-1" rowSpan={rowSpan}>
-                        <div
-                          style={{
-                            minWidth: '220px'
-                          }}>
-                          <CommonInputFields
-                            noBottomMargin
-                            errors={errors}
-                            control={control}
-                            type={'searchableDropdown'}
-                            name={`${rowIndexKey}.voucherCategoryId`}
-                            asyncOptionsUrl={`${API.DOCUMENT_TYPES_DD}`}
-                            isClearable={true}
-                            // placeholder={'Select'}
-                            nestedData={true}
-                          />
-                        </div>
-                      </td>
-                    </>
-                  )}
 
                   {/*------------- Account Details -------------*/}
                   <td className="p-1">
@@ -690,24 +647,6 @@ function Voucher365({
 
                   {isFirstRow && (
                     <>
-                      {/*-------------  Budget Amount -------------*/}
-                      <td className="p-1" rowSpan={rowSpan}>
-                        <div
-                          style={{
-                            minWidth: '120px'
-                          }}>
-                          <CommonInputFields
-                            noBottomMargin
-                            errors={errors}
-                            control={control}
-                            type={'text'}
-                            disabled={true}
-                            name={`${rowIndexKey}.budgetAmount`}
-                            style={{ textAlign: 'right' }}
-                          />
-                        </div>
-                      </td>
-                      
                       {/*------------- Narration -------------*/}
                       <td className="p-1" rowSpan={rowSpan}>
                         <div
@@ -726,49 +665,7 @@ function Voucher365({
                           />
                         </div>
                       </td>
-
-                      {/*------------- Description -------------*/}
-                      <td className="p-1" rowSpan={rowSpan}>
-                        <div
-                          style={{
-                            minWidth: '160px'
-                          }}>
-                          <OverlayInput
-                            rowHeight={4}
-                            control={control}
-                            errors={errors}
-                            getValues={getValues}
-                            resetField={setValue}
-                            label={`Voucher ${currentIndex + 1} > General info > Description :`}
-                            rowIndex={1}
-                            colIndex={3}
-                            voucherIndex={currentIndex}
-                            activeOverlay={activeOverlay}
-                            setActiveOverlay={setActiveOverlay}
-                            subFields={descriptionFields?.map((descField) => ({
-                              ...descField,
-                              displayFieldNameKey: `${rowIndexKey}.${descField?.displayFieldNameKey}`,
-                              name: `${rowIndexKey}.${descField?.name}`
-                            }))}
-                          />
-                        </div>
-                      </td>
                     </>
-                  )}
-
-                  {/*------------- Attachment -------------*/}
-                  {isFirstRow && (
-                    <td className="p-1" rowSpan={rowSpan}>
-                      <div
-                        style={{
-                          minWidth: '260px'
-                        }}>
-                        <MultiVoucherAttachment
-                          control={control}
-                          name={`${rowIndexKey}.attachment`}
-                        />
-                      </div>
-                    </td>
                   )}
 
                   {/*------------- Action Button -------------*/}
@@ -783,7 +680,7 @@ function Voucher365({
                           type="button"
                           className="p-0"
                           variant="none"
-                          onClick={() => remove(index)}>
+                          onClick={() => index > 0 && remove(index)}>
                           <MdRemoveCircle
                             style={{
                               width: '2rem',
@@ -802,7 +699,10 @@ function Voucher365({
 
           {/*------------- total amount -------------*/}
           <tr>
-            <td colSpan={5} className="p-1">
+            <td colSpan={2} rowSpan={2} className="p-1">
+              <div className="text-end fs-5 fw-bold">Hi </div>
+            </td>
+            <td className="p-1">
               <div className="text-end fs-5 fw-bold">Total Amount:</div>
             </td>
 
@@ -833,11 +733,12 @@ function Voucher365({
             </td>
 
             {/*------------- amount in words -------------*/}
-            <td className="p-1">
+            {/* <td className="p-1">
               <div className="text-end fs-5 fw-bold">Amount In Words:</div>
-            </td>
-            <td colSpan={5} className="p-1">
+            </td> */}
+            <td colSpan={3} className="p-1">
               <CommonInputFields
+                label={`Amount In Words:`}
                 errors={errors}
                 type={'htmlTextarea'}
                 name={`${rowIndexKey}.amountInWords`}
@@ -845,7 +746,6 @@ function Voucher365({
                 disabled={true}
                 placeholder={'Amount in Words'}
                 value={totalDrCrAmountInWords()}
-                // rows={2}
                 noBottomMargin
               />
             </td>
@@ -870,21 +770,9 @@ function Voucher365({
             </td>
           </tr>
 
-          {totalMisMatchError && (
-            <tr>
-              <td colSpan={3}></td>
-              <td colSpan={6} className="text-center">
-                <small className="text-danger form-text">
-                  {totalMisMatchError}
-                </small>
-              </td>
-              <td colSpan={5}></td>
-            </tr>
-          )}
-
           {/*------------- remaining amount -------------*/}
           <tr>
-            <td colSpan={5} className="p-1">
+            <td className="p-1">
               <div className="text-end fs-5 fw-bold">Remaining Amount:</div>
             </td>
             <td className="p-1">
@@ -911,8 +799,20 @@ function Voucher365({
               />
             </td>
 
-            <td colSpan={7} className="p-1"></td>
+            <td colSpan={3} className="p-1"></td>
           </tr>
+
+          {totalMisMatchError && (
+            <tr>
+              <td colSpan={3}></td>
+              <td colSpan={2} className="text-center">
+                <small className="text-danger form-text">
+                  {totalMisMatchError}
+                </small>
+              </td>
+              <td colSpan={4}></td>
+            </tr>
+          )}
         </tbody>
       </Table>
     </div>
