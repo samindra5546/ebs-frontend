@@ -29,12 +29,13 @@ import { toast } from 'react-toastify';
 import { useUserContext } from '../../../context/UserProvider';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { isEmptyObject } from '../../utils/commonFunc';
+import { getLastWeekDate } from '../../../utilities/dateFormatter';
 
 import '../../components/GLmodule/Helpers365/__common_styles_365.css';
 
 const Voucher365List = () => {
   const initialValue = {
-    fromDate: formatDate(new Date()),
+    fromDate: getLastWeekDate(),
     toDate: formatDate(new Date()),
     batchCode: '',
     createdUserId: '',
@@ -319,6 +320,9 @@ const Voucher365List = () => {
         batchDetails: {
           ...item,
           batchAmount: amountFormatter(item?.batchAmount)
+        },
+        batchFilters: {
+          batchCode: item?.batchCode
         }
       }
     });
@@ -667,7 +671,7 @@ const Voucher365List = () => {
                       }
                     ]}
                     highlightKey="batchCode"
-                    highlightValue={state?.batchFilters?.batchCode || null}
+                    highlightValue={state?.batchFilters?.batchCode}
                   />
                 </div>
               ) : (
