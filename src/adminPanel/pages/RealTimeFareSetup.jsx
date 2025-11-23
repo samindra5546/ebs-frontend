@@ -149,6 +149,7 @@ const RealTimeFareSetup = () => {
     },
     {
       field: 'isActive',
+      headerName: 'Status',
       renderCell: ({ value }) => (
         <ActiveStatusTableCell
           activeText="Yes"

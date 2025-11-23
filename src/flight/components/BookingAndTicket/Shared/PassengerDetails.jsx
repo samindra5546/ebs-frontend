@@ -29,11 +29,12 @@ const PassengerDetails = ({ passengers = [] }) => {
             <th>Type</th>
             <th>Contact Number</th>
             <th>E-mail</th>
-            <th>Frequent Flyer Number</th>
+            <th>F.F.N</th>
             <th>Student ID</th>
             <th>Passenger Key</th>
             <th>E-ticket Number</th>
             <th className="text-center">Attachment</th>
+            <th>Passport Number</th>
             <th>Ticket Issue Date</th>
           </tr>
           {passengers?.map((passenger) => {
@@ -87,6 +88,7 @@ const PassengerDetails = ({ passengers = [] }) => {
                       </button>
                     )}
                 </td>
+                <td>{passenger?.passportNumber || 'N/A'}</td>
                 {/* Passport and Visa modal */}
                 <Modal
                   show={modalShow}
