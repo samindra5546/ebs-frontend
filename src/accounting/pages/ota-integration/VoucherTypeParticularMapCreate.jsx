@@ -56,7 +56,7 @@ const VoucherTypeParticularMapCreate = () => {
   const { VOUCHER_TYPE_PARTICULAR, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
   const voucherTypeParticularItemSchema = yup.object().shape({
-    accountCode: yup.string().trim().nullable(),
+    accountCode: yup.string().trim().required('Account code is required'),
 
     chartOfAccountId: yup
       .string()
