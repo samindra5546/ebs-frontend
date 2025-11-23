@@ -36,10 +36,8 @@ import {
   journal_invoice_list__path,
   supplier_invoice_list__path,
   supplier_journal_create__path,
-  voucher_entry_route__path,
   general_entry_path,
-  general_list_path,
-  voucher_list_route__path
+  general_list_path
 } from '../../utilities/pathName';
 import {
   accountNameNumberMapOnView,
@@ -59,6 +57,7 @@ import {
 } from '../../utils/commonFunc';
 import { exportStyledXL } from '../../utils/exportXL';
 import AccPageTitle from '../../components/common/AccPageTitle';
+import useLoadingToast from '../../utils/useLoadingToast';
 
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -106,13 +105,6 @@ const postingKeyConfig = {
     excelFileName: `${JOURNAL} ${INVOICE_LIST}`,
     parentMenu: CONFIG_TITLE_TXT,
     activeMenu: `${JOURNAL} ${INVOICE_LIST}`
-  },
-  [voucher_list_route__path]: {
-    type: null,
-    createPath: voucher_entry_route__path,
-    excelFileName: `${VOUCHER_LIST}`,
-    parentMenu: VOUCHER_TITLE_TXT,
-    activeMenu: VOUCHER_LIST
   },
   [general_list_path]: {
     type: null,
@@ -677,17 +669,7 @@ export default function InvoiceList() {
     } else setKey(unPostedTab);
   }, [state?.batchFilters]);
 
-  useEffect(() => {
-    if (invoicePostLoading) {
-      toast.loading('Posting in progress...', {
-        toastId: 'posting-toast',
-        autoClose: false,
-        closeButton: false
-      });
-    } else {
-      toast.dismiss('posting-toast');
-    }
-  }, [invoicePostLoading]);
+  useLoadingToast(invoicePostLoading, 'Posting in progress...');
 
   const myTable = (
     <DataTable

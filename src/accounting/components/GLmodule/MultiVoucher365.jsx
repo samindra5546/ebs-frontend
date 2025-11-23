@@ -22,9 +22,11 @@ import errorMessageHandler from '../../hooks/errorMessageHandler';
 import formatDate from '../../utils/formatDate';
 import VoucherAccordionItem from './Helpers365/VoucherAccordionItem';
 import Swal from 'sweetalert2';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import useLoadingToast from '../../utils/useLoadingToast';
+import useLoadingSwal from '../../utils/useLoadingSwal';
 
 import './Helpers365/__common_styles_365.css';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 const MultiVoucher365 = () => {
   const [activeOverlay, setActiveOverlay] = useState(null);
@@ -119,17 +121,8 @@ const MultiVoucher365 = () => {
       errorMessageHandler
     );
 
-  useEffect(() => {
-    if (attachmentLoading) {
-      toast.loading('Uploading Attachments...', {
-        toastId: 'upload-toast',
-        autoClose: false,
-        closeButton: false
-      });
-    } else {
-      toast.dismiss('upload-toast');
-    }
-  }, [attachmentLoading]);
+  useLoadingSwal(journalSubmitLoading);
+  useLoadingToast(attachmentLoading, 'Uploading Attachments...');
 
   const submitJournal = async (data) => {
     const confirmation = await checkForConfirmation({
