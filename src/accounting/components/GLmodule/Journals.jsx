@@ -35,7 +35,7 @@ import CommonInputFields, { Label } from '../common/CommonInputFields';
 import CommonModal from '../common/CommonModal';
 import SearchModal from '../common/SearchModal';
 import PreviewInvoiceAttachments from '../invoice/PreviewInvoiceAttachments';
-import styles from './Journals.module.css';
+
 import {
   ChartOfAccounts,
   postingKeyTypes as postingKeyCategoryTypes,
@@ -43,6 +43,10 @@ import {
   reconGlTypes
 } from '../../utils/constants';
 import { checkForConfirmation } from '../../utils/other-text';
+import useLoadingSwal from '../../utils/useLoadingSwal';
+import useLoadingToast from '../../utils/useLoadingToast';
+
+import styles from './Journals.module.css';
 
 const Journals = ({
   invoiceDataRefetch = () => {},
@@ -745,17 +749,19 @@ const Journals = ({
   };
 
   // attachment upload mutation
-  const { mutate: attachmentMutation, isLoading: attachmentLoading } = usePost(
-    API.create_voucher_attachment__url,
-    (msg) => {
-      notifySuccess(msg);
-    },
-    errorMessageHandler,
-    true
-  );
+  const { mutateAsync: attachmentMutation, isLoading: attachmentLoading } =
+    usePost(
+      API.create_voucher_attachment__url,
+      (msg) => {
+        notifySuccess(msg);
+      },
+      errorMessageHandler,
+      true
+    );
 
+  //update attachment upload mutation
   const {
-    mutate: attachmentUpdateMutation,
+    mutateAsync: attachmentUpdateMutation,
     isLoading: attachmentUpdateLoading
   } = usePost(
     API.update_voucher_attachment__url,
@@ -781,7 +787,7 @@ const Journals = ({
           title: msg,
           text: `Document No: ${res?.documentNumber ?? '-0-'}`,
           icon: 'success'
-        }).then(() => {
+        }).then(async () => {
           if (res?.documentNumber) {
             if (files?.length > 0) {
               // common form-data
@@ -795,7 +801,7 @@ const Journals = ({
               //-- transaction no
               formData.append('TransactionNo', String(res?.documentNumber));
 
-              attachmentMutation(formData);
+              await attachmentMutation(formData);
             }
             cleanForm();
           }
@@ -805,7 +811,7 @@ const Journals = ({
     );
 
   // update journal transaction
-  const { mutate: journalUpdateMutation, loading: journalUpdateLoading } =
+  const { mutate: journalUpdateMutation, isLoading: journalUpdateLoading } =
     usePost(
       API.ModuleWiseTransactionUpdate,
       (msg, res) => {
@@ -817,7 +823,7 @@ const Journals = ({
           title: msg,
           text: `Document No: ${res?.documentNumber ?? '-0-'}`,
           icon: 'success'
-        }).then(() => {
+        }).then(async () => {
           if (
             res?.documentNumber &&
             (files?.length > 0 || _deletedIds?.length > 0)
@@ -839,7 +845,7 @@ const Journals = ({
             formData.append('TransactionNo', String(res?.documentNumber));
 
             // update attachment mutation
-            attachmentUpdateMutation(formData);
+            await attachmentUpdateMutation(formData);
 
             // check if the page have bank info or not.
             if (isBankPath) {
@@ -852,6 +858,11 @@ const Journals = ({
       },
       errorMessageHandler
     );
+
+  useLoadingSwal(journalSubmitLoading);
+  useLoadingSwal(journalUpdateLoading, 'Saving updates...');
+  useLoadingToast(attachmentLoading, 'Uploading Attachments...');
+  useLoadingToast(attachmentUpdateLoading, 'Updating Attachments...');
 
   const checkAccountNames = (data) => {
     const missingNames = [];
