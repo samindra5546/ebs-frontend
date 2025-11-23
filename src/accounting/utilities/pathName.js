@@ -9,13 +9,6 @@ export const group_wise_customer_code_range_route__path =
 export const group_wise_supplier_code_range_route__path =
   '/group-wise-supplier-code-range';
 
-// voucher
-
-export const voucher_entry_route__path = '/voucher-entry-backup';
-export const voucher_edit_route__path = `${voucher_entry_route__path}/:id`;
-export const voucher_list_route__path = `${voucher_entry_route__path}-list`;
-export const voucher_list_item_view_route__path = `${voucher_entry_route__path}/list/:id`;
-
 // ota integration
 export const OPERATION = 'operation';
 export const VOUCHER_TYPE = 'voucher-type';

@@ -32,6 +32,7 @@ import { isEmptyObject } from '../../utils/commonFunc';
 import { getLastWeekDate } from '../../../utilities/dateFormatter';
 
 import '../../components/GLmodule/Helpers365/__common_styles_365.css';
+import useLoadingToast from '../../utils/useLoadingToast';
 
 const Voucher365List = () => {
   const initialValue = {
@@ -299,17 +300,7 @@ const Voucher365List = () => {
     if (confirmation) postMultipleBatches(formData);
   };
 
-  useEffect(() => {
-    if (invoicePostLoading) {
-      toast.loading('Posting in progress...', {
-        autoClose: false,
-        toastId: 'posting-toast',
-        closeButton: false
-      });
-    } else {
-      toast.dismiss('posting-toast');
-    }
-  }, [invoicePostLoading]);
+  useLoadingToast(invoicePostLoading, 'Posting in progress...');
 
   const handleView = (item) => {
     if (!item?.batchCode) return;
