@@ -31,16 +31,12 @@ import {
   SUPPLIER_MASTER,
   SUPPLIER_RECON_CONFIG,
   voucher_category_route__path,
-  voucher_edit_route__path,
-  voucher_entry_route__path,
-  voucher_list_route__path,
   VOUCHER_PARTICULAR,
   VOUCHER_TYPE,
   VOUCHER_TYPE_PARTICULAR,
   general_entry_path,
   general_list_path
 } from '../accounting/utilities/pathName';
-import { element } from 'prop-types';
 
 /**
 
@@ -170,14 +166,6 @@ const CreateParticularWiseGLMap = lazy(
 const IntegratedDataList = lazy(
   () => import('./pages/ota-integration/IntegratedDataList')
 );
-//#endregion
-
-//--------------------  vouchers --------------------
-
-//#region
-const VoucherEntry = lazy(() => import('./pages/voucher/VoucherEntry'));
-// const VoucherEntryList = lazy(() => import('./pages/voucher/VoucherEntryList'));
-// const VoucherReview = lazy(() => import('./pages/voucher/VoucherReview'));
 //#endregion
 
 //--------------------  periodical process --------------------
@@ -540,24 +528,6 @@ const AccountingRoutes = [
     element: <BatchWiseTransactionDetails />
   },
   {
-    // CREATE
-    path: voucher_entry_route__path,
-    element: <VoucherEntry />
-  },
-  {
-    // EDIT
-    path: voucher_edit_route__path,
-    element: <VoucherEntry />
-  },
-  {
-    // LIST
-    path: voucher_list_route__path,
-    element: <InvoiceList />
-  },
-
-  //latest code @09 Jul 2025
-
-  {
     path: `${general_entry_path}`,
     element: <JVentry />
   },
@@ -569,7 +539,6 @@ const AccountingRoutes = [
     path: general_list_path,
     element: <InvoiceList />
   },
-  //latest code @09 Jul 2025
 
   //#endregion
 
