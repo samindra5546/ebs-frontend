@@ -203,7 +203,7 @@ const MultiVoucher365 = () => {
   const handleFormReset = async () => {
     if (voucherForms?.length > 1) {
       const confirmation = await checkForConfirmation({
-        msg: 'Do you really want to clear all entries?',
+        msg: `Do you really want to clear all ${voucherForms.length} entries?`,
         isWarning: true
       });
 
@@ -429,8 +429,8 @@ const MultiVoucher365 = () => {
                         }
                         onClick={toggleAll}>
                         {openKeys.length === voucherForms.length
-                          ? `Collapse All ${voucherForms?.length}`
-                          : `Expand All ${voucherForms?.length}`}
+                          ? `Collapse ${voucherForms?.length}`
+                          : `Expand ${voucherForms?.length}`}
                       </Button>
                     </div>
                   </Col>
@@ -491,6 +491,7 @@ const MultiVoucher365 = () => {
                   className="p-0"
                   variant="none"
                   onClick={() => {
+                    if (voucherForms.length >= 50) return;
                     appendVoucher(...newVoucher);
                   }}
                   disabled={journalSubmitLoading || attachmentLoading}>
