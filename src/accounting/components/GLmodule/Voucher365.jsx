@@ -459,10 +459,10 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '19rem'
+                        minWidth: '25rem'
                       }}>
                       <OverlayInput
-                        rowHeight={3}
+                        rowHeight={2}
                         control={control}
                         errors={errors}
                         errorCheckingKeys={['chartofAccountId']}
@@ -496,7 +496,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '8rem'
+                        minWidth: '9rem'
                       }}>
                       <CommonInputFields
                         errors={errors}
@@ -504,7 +504,7 @@ function Voucher365({
                         name={`${accessor(index)}.accountParticular`}
                         control={control}
                         noBottomMargin
-                        rows={2}
+                        rows={1}
                         placeholder="Remarks / Note"
                       />
                     </div>
@@ -574,10 +574,10 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '19rem'
+                        minWidth: '25rem'
                       }}>
                       <OverlayInput
-                        rowHeight={3}
+                        rowHeight={2}
                         control={control}
                         errors={errors}
                         errorCheckingKeys={['offset_chartofAccountId']}
@@ -611,7 +611,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '8rem'
+                        minWidth: '10rem'
                       }}>
                       <CommonInputFields
                         errors={errors}
@@ -619,7 +619,7 @@ function Voucher365({
                         name={`${accessor(index)}.offset_accountParticular`}
                         control={control}
                         noBottomMargin
-                        rows={2}
+                        rows={1}
                         placeholder="Remarks / Note"
                       />
                     </div>
@@ -699,13 +699,32 @@ function Voucher365({
               />
             </td>
 
-            {/*------------- other Info -------------*/}
+            {/*------------- Narration -------------*/}
             <td rowSpan={2} className="p-1">
+              <label
+                className="fs-5 fw-bold"
+                htmlFor={`${rowIndexKey}.genParticular`}>
+                Narration
+              </label>
+              <CommonInputFields
+                errors={errors}
+                type={'htmlTextarea'}
+                name={`${rowIndexKey}.genParticular`}
+                control={control}
+                noBottomMargin
+                rows={2}
+                placeholder="Enter Narration"
+                nestedData
+              />
+            </td>
+
+            {/*------------- other Info -------------*/}
+            <td rowSpan={3} className="p-1">
               <label className="fs-5 fw-bold" htmlFor={rowIndexKey}>
                 Other Info
               </label>
               <OverlayInput
-                rowHeight={3}
+                rowHeight={5}
                 control={control}
                 errors={errors}
                 getValues={getValues}
@@ -721,25 +740,6 @@ function Voucher365({
                   displayFieldNameKey: `${rowIndexKey}.${descField?.displayFieldNameKey}`,
                   name: `${rowIndexKey}.${descField?.name}`
                 }))}
-              />
-            </td>
-
-            {/*------------- Narration -------------*/}
-            <td rowSpan={3} className="p-1">
-              <label
-                className="fs-5 fw-bold"
-                htmlFor={`${rowIndexKey}.genParticular`}>
-                Narration
-              </label>
-              <CommonInputFields
-                errors={errors}
-                type={'htmlTextarea'}
-                name={`${rowIndexKey}.genParticular`}
-                control={control}
-                noBottomMargin
-                rows={4}
-                placeholder="Enter Narration"
-                nestedData
               />
             </td>
 
