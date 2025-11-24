@@ -5,7 +5,7 @@ import {
   Accordion,
   AccordionBody,
   AccordionHeader,
-  AccordionItem
+  AccordionItem,
 } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { MdAddCircle, MdRemoveCircle, MdDelete } from 'react-icons/md';
@@ -362,7 +362,7 @@ const VoucherTypeParticularMapCreate = () => {
   const fieldsOutsideTable = [{ label: 'Select Voucher Type', name: 'voucherTypeId', options: VoucherTypeOptions }];
 
   const fieldsInsideTable = [
-    { label: 'Account Code', name: "accountCode", type: "text"},
+    { label: 'Account Code', name: "accountCode", type: "text", placeholder: "Account Code"},
     { label: 'Chart of Account', name: 'chartOfAccountId', type: 'searchableDropdown', options: coaOptions },
     { label: "SBU", name: "profitCenterId", type: "searchableDropdown", options: sbuOptions},
     { label: "Service Line", name: "businessCenterId", type: "searchableDropdown", options: serviceLineOptions},
@@ -526,8 +526,11 @@ const VoucherTypeParticularMapCreate = () => {
               <>
                 <div className="row ps-2 pe-2">
                   <h4 className="card-title">New Map</h4>
-                  <div className="table-responsive overflow-visible">
-                    <Table className="primary-table-bordered table-bordered overflow-visible">
+                  <div className="table-scroll-wrapper">
+                      <Table
+                        className="primary-table-bordered table-bordered"
+                        responsive
+                      >
                       <thead className="thead-primary">
                         <tr className="bg-primary">
                           <th className="text-wrap">SL</th>
@@ -556,6 +559,7 @@ const VoucherTypeParticularMapCreate = () => {
                                     errors={errors}
                                     control={control}
                                     type={field?.type}
+                                    placeholder={field.placeholder}
                                     noBottomMargin
                                     {...(field?.type === 'searchableDropdown'
                                       ? {
@@ -594,7 +598,7 @@ const VoucherTypeParticularMapCreate = () => {
                         ))}
                       </tbody>
                     </Table>
-                  </div>
+                    </div>
 
                   <div className="row mt-2">
                     <div className="d-flex justify-content-end">
