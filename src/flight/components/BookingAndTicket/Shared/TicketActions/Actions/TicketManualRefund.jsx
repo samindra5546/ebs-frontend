@@ -124,9 +124,15 @@ const TicketManualRefund = ({ bookingId = '' }) => {
             <p className="col-md-7">{invoiceInfo?.bookingInvoiceId}</p>
           </div>
           <div className="row">
-            <p className="col-md-5 fw-bold">Amount:</p>
+            <p className="col-md-5 fw-bold">Amount in BDT:</p>
             <p className="col-md-7">
               {invoiceInfo?.amount?.toLocaleString('en-IN') ?? 0}
+            </p>
+          </div>
+          <div className="row">
+            <p className="col-md-5 fw-bold">Amount in USD:</p>
+            <p className="col-md-7">
+              {invoiceInfo?.amountUsd?.toLocaleString('en-IN') ?? 0}
             </p>
           </div>
         </div>

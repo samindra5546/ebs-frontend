@@ -7,6 +7,7 @@ import FormPermissionWrapper from '../../common/components/AuthorizationComponen
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import SimpleTableBuilder from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
@@ -132,6 +133,12 @@ const GatewayChannel = () => {
     setValue('gatewayChargeRate', data?.gatewayChargeRate);
     setValue('convenienceChargeRate', data?.convenienceChargeRate);
     setValue('isPciDssEnabled', data?.isPciDssEnabled);
+    setValue('isUsdGatewayChannel', data?.isUsdGatewayChannel);
+    setValue(
+      'gatewayChargeRateForOtherBank',
+      data?.gatewayChargeRateForOtherBank
+    );
+    setValue('usdSellingRate', data?.usdSellingRate);
   };
 
   const formInputs = [
@@ -172,12 +179,33 @@ const GatewayChannel = () => {
       }
     },
     {
-      controller: SwitchInputController,
       name: 'isPciDssEnabled',
-      label: "PCI DSS Enabled?",
+      label: 'PCI DSS Enabled?',
+      controller: SwitchInputController,
       inputProps: {
         activeText: 'Yes',
         inactiveText: 'No'
+      }
+    },
+    {
+      name: 'isUsdGatewayChannel',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No'
+      }
+    },
+    {
+      name: 'gatewayChargeRateForOtherBank',
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'usdSellingRate',
+      label: 'USD Rate',
+      inputProps: {
+        type: 'number'
       }
     }
   ];
@@ -206,11 +234,33 @@ const GatewayChannel = () => {
       field: 'gatewayChargeRate'
     },
     {
-      field: 'convenienceChargeRate'
+      field: 'gatewayChargeRateForOtherBank'
     },
     {
+      field: 'convenienceChargeRate'
+    },
+    { field: 'usdSellingRate', headerName: 'USD Rate' },
+    {
       field: 'isPciDssEnabled',
-      renderCell: ({ value }) => (value ? 'Yes' : 'No')
+      renderCell: ({ value }) => (
+        <ActiveStatusTableCell
+          isActive={value}
+          activeText="Yes"
+          inactiveText="No"
+          showIcon
+        />
+      )
+    },
+    {
+      field: 'isUsdGatewayChannel',
+      renderCell: ({ value }) => (
+        <ActiveStatusTableCell
+          isActive={value}
+          activeText="Yes"
+          inactiveText="No"
+          showIcon
+        />
+      )
     },
     {
       filed: 'Action',

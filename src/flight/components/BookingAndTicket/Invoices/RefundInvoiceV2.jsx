@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -31,6 +31,7 @@ const RefundInvoiceV2 = ({
 
   const schema = yup.object({
     remarks: yup.string().optional(),
+    usdSellingRate: positiveNumberSchema,
     passengersInfo: yup.array().of(
       yup.object({
         refundPenalty: positiveNumberSchema,
@@ -39,11 +40,13 @@ const RefundInvoiceV2 = ({
     )
   });
 
-  const defaultValues = React.useMemo(() => {
-    if (!invoiceData) return { remarks: '', passengersInfo: [] };
+  const defaultValues = useMemo(() => {
+    if (!invoiceData)
+      return { remarks: '', usdSellingRate: 0, passengersInfo: [] };
 
     return {
       remarks: invoiceData?.remarks || '',
+      usdSellingRate: invoiceData?.usdSellingRate ?? '',
       passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
         bookingPassengerId: passenger.bookingPassengerId,
         refundPenalty: passenger?.refundPenalty ?? '',
@@ -52,10 +55,11 @@ const RefundInvoiceV2 = ({
     };
   }, [invoiceData]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (invoiceData) {
       setFormValues({
         remarks: invoiceData?.remarks ?? '',
+        usdSellingRate: invoiceData?.usdSellingRate || '',
         passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
           bookingPassengerId: passenger.bookingPassengerId,
           refundPenalty: passenger?.refundPenalty ?? '',
@@ -150,6 +154,10 @@ const RefundInvoiceV2 = ({
       return notifyError('Refund Amount must be greater than or equal to 0');
     }
 
+    if (formData.usdSellingRate <= 0 && !invoiceData?.isUsdPayment) {
+      return notifyError('USD Rate must be greater than 0');
+    }
+
     const sanitizedPassengers = formData?.passengersInfo?.map((passenger) => {
       // Find the corresponding data from the API
       const apiPassenger = invoiceData?.passengersInfo?.find(
@@ -176,6 +184,7 @@ const RefundInvoiceV2 = ({
       invoiceId: invoiceData?.invoiceId,
       convenienceFeeRate: invoiceData?.convenienceFeeRate,
       remarks: formData.remarks,
+      usdSellingRate: formData?.usdSellingRate || 0,
       passengersInfo: sanitizedPassengers
     };
 
@@ -228,6 +237,13 @@ const RefundInvoiceV2 = ({
     } else {
       reset({ ...defaultValues });
     }
+  };
+
+  const calculateUsdAmount = (usdSellingRate) => {
+    if (!invoiceData.isUsdPayment && usdSellingRate > 0) {
+      let usd = grandTotal / usdSellingRate;
+      return Math.ceil(usd * 100) / 100;
+    } else return 0;
   };
 
   const renderRefundInvoice = () => {
@@ -295,7 +311,7 @@ const RefundInvoiceV2 = ({
                   <td className="text-end">Discount</td>
                   <td style={{ width: '160px' }}>Refund Penalty</td>
                   <td style={{ width: '160px' }}>Service Charge</td>
-                  <td style={{ width: '150px' }} className="text-end">
+                  <td style={{ minWidth: '75px' }} className="text-end">
                     Total
                   </td>
                 </tr>
@@ -398,26 +414,63 @@ const RefundInvoiceV2 = ({
                   <td colSpan={11} style={{ height: '40px' }}></td>
                 </tr>
                 <tr>
-                  <td colSpan={9}></td>
-                  <td className="fw-bold">Sub Total</td>
+                  <td colSpan={8}></td>
+                  <td className="fw-bold" colSpan={2}>
+                    Sub Total
+                  </td>
                   <td className="text-end fw-bold">
                     {subTotal?.toLocaleString('en-IN')}
                   </td>
                 </tr>
                 <tr>
-                  <td colSpan={9}></td>
-                  <td className="fw-bold">{`Convenience Fee(${invoiceData.convenienceFeeRate}%)(-)`}</td>
+                  <td colSpan={8}></td>
+                  <td
+                    className="fw-bold"
+                    colSpan={
+                      2
+                    }>{`Convenience Fee(${invoiceData.convenienceFeeRate}%)(-)`}</td>
                   <td className="text-end fw-bold">
                     {convenienceFee?.toLocaleString('en-IN')}
                   </td>
                 </tr>
                 <tr>
-                  <td colSpan={9}></td>
-                  <td className="fw-bold">Refund Amount</td>
+                  <td colSpan={8}></td>
+                  <td className="fw-bold" colSpan={2}>
+                    Refund Amount
+                  </td>
                   <td className="text-end fw-bold">
                     {grandTotal?.toLocaleString('en-IN')}
                   </td>
                 </tr>
+                {!invoiceData?.isUsdPayment && (
+                  <>
+                    <tr>
+                      <td colSpan={8}></td>
+                      <td className="fw-bold" colSpan={2}>
+                        USD Rate
+                      </td>
+                      <td className="text-end fw-bold">
+                        <input
+                          type="text"
+                          onKeyDown={handleNumberInput}
+                          className="form-control table-input text-end fw-bold"
+                          {...register('usdSellingRate', {
+                            valueAsNumber: true
+                          })}
+                        />
+                      </td>
+                    </tr>
+                    <tr>
+                      <td colSpan={8}></td>
+                      <td className="fw-bold" colSpan={2}>
+                        Refund Amount in USD
+                      </td>
+                      <td className="text-end fw-bold">
+                        {calculateUsdAmount(allFormData.usdSellingRate)}
+                      </td>
+                    </tr>
+                  </>
+                )}
               </tbody>
             </table>
           </div>
@@ -458,4 +511,3 @@ const RefundInvoiceV2 = ({
 };
 
 export default RefundInvoiceV2;
-
