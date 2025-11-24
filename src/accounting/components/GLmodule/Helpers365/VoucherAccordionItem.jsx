@@ -67,7 +67,7 @@ const VoucherAccordionItem = ({
             </div>
           </Accordion.Header>
 
-          <Accordion.Body>
+          <Accordion.Body className="px-2 py-0">
             <div
               id="parent"
               className="d-grid gap-3 mb-2"

@@ -421,19 +421,8 @@ function Voucher365({
 
   return (
     <div className="custom-table-wrapper">
-      <Table responsive={true} bordered={true}>
+      <Table responsive={true} bordered={true} className="mb-0">
         <thead className="thead-primary">
-          <tr>
-            <th colSpan={4} className="text-center">
-              Debit Information
-            </th>
-            <th colSpan={3} className="text-center">
-              Credit Information
-            </th>
-            <th colSpan={2} className="text-center">
-              General information
-            </th>
-          </tr>
           <tr>
             <th className="text-center">SL</th>
             <th className="text-center">Account Details</th>
@@ -442,7 +431,6 @@ function Voucher365({
             <th className="text-center">Cr. Amount</th>
             <th className="text-center">Account Details</th>
             <th className="text-center">Remarks</th>
-            <th className="text-center">Narration</th>
             <th className="text-center">Action</th>
           </tr>
         </thead>
@@ -471,7 +459,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '260px'
+                        minWidth: '19rem'
                       }}>
                       <OverlayInput
                         rowHeight={3}
@@ -508,7 +496,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '160px'
+                        minWidth: '8rem'
                       }}>
                       <CommonInputFields
                         errors={errors}
@@ -526,7 +514,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '150px'
+                        minWidth: '9rem'
                       }}>
                       <CommonInputFields
                         noBottomMargin
@@ -556,7 +544,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '150px'
+                        minWidth: '9rem'
                       }}>
                       <CommonInputFields
                         noBottomMargin
@@ -586,7 +574,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '260px'
+                        minWidth: '19rem'
                       }}>
                       <OverlayInput
                         rowHeight={3}
@@ -623,7 +611,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '160px'
+                        minWidth: '8rem'
                       }}>
                       <CommonInputFields
                         errors={errors}
@@ -637,33 +625,12 @@ function Voucher365({
                     </div>
                   </td>
 
-                  {/*------------- Narration -------------*/}
-                  {isFirstRow && (
-                    <td className="p-1" rowSpan={rowSpan}>
-                      <div
-                        style={{
-                          minWidth: '160px'
-                        }}>
-                        <CommonInputFields
-                          errors={errors}
-                          type={'htmlTextarea'}
-                          name={`${rowIndexKey}.genParticular`}
-                          control={control}
-                          noBottomMargin
-                          rows={2}
-                          placeholder="Enter Narration"
-                          nestedData
-                        />
-                      </div>
-                    </td>
-                  )}
-
                   {/*------------- Action Button -------------*/}
                   <td className="p-1">
                     <div
                       className="text-center"
                       style={{
-                        minWidth: '50px'
+                        minWidth: '3.5rem'
                       }}>
                       <CommonTooltip text={'Remove'}>
                         <Button
@@ -688,25 +655,16 @@ function Voucher365({
           })}
 
           <tr>
-            {/*------------- amount in words -------------*/}
-            <td colSpan={2} rowSpan={2} className="p-1">
+            {/*------------- attachments -------------*/}
+            <td colSpan={2} rowSpan={3} className="p-1">
               <label
                 className="fs-5 fw-bold"
-                htmlFor={`${rowIndexKey}.amountInWords`}>
-                Amount In Words:
+                htmlFor={`${rowIndexKey}.attachment`}>
+                Attachment
               </label>
-              <CommonInputFields
-                // label={`Amount In Words:`}
-                errors={errors}
-                type={'htmlTextarea'}
-                name={`${rowIndexKey}.amountInWords`}
+              <MultiVoucherAttachment
                 control={control}
-                rows={2}
-                disabled
-                floatingLabel
-                placeholder={'Amount in Words'}
-                value={totalDrCrAmountInWords()}
-                noBottomMargin
+                name={`${rowIndexKey}.attachment`}
               />
             </td>
 
@@ -741,10 +699,10 @@ function Voucher365({
               />
             </td>
 
-            {/*------------- description overlay -------------*/}
+            {/*------------- other Info -------------*/}
             <td rowSpan={2} className="p-1">
-              <label className="fs-5" htmlFor={rowIndexKey}>
-                Description
+              <label className="fs-5 fw-bold" htmlFor={rowIndexKey}>
+                Other Info
               </label>
               <OverlayInput
                 rowHeight={3}
@@ -766,11 +724,22 @@ function Voucher365({
               />
             </td>
 
-            {/*------------- attachments -------------*/}
-            <td colSpan={2} rowSpan={2} className="p-1">
-              <MultiVoucherAttachment
+            {/*------------- Narration -------------*/}
+            <td rowSpan={3} className="p-1">
+              <label
+                className="fs-5 fw-bold"
+                htmlFor={`${rowIndexKey}.genParticular`}>
+                Narration
+              </label>
+              <CommonInputFields
+                errors={errors}
+                type={'htmlTextarea'}
+                name={`${rowIndexKey}.genParticular`}
                 control={control}
-                name={`${rowIndexKey}.attachment`}
+                noBottomMargin
+                rows={4}
+                placeholder="Enter Narration"
+                nestedData
               />
             </td>
 
@@ -796,8 +765,8 @@ function Voucher365({
             </td>
           </tr>
 
+          {/*------------- remaining amount -------------*/}
           <tr>
-            {/*------------- remaining amount -------------*/}
             <td className="p-1">
               <div className="text-end fs-5 fw-bold">Remaining Amount:</div>
             </td>
@@ -827,6 +796,27 @@ function Voucher365({
             </td>
           </tr>
 
+          {/*------------- amount in words -------------*/}
+          <tr>
+            <td className="p-1">
+              <div className="text-end fs-5 fw-bold">Amount In Words:</div>
+            </td>
+
+            <td className="p-1" colSpan={3}>
+              <CommonInputFields
+                errors={errors}
+                type={'htmlTextarea'}
+                name={`${rowIndexKey}.amountInWords`}
+                control={control}
+                disabled
+                floatingLabel
+                placeholder={'Amount in Words'}
+                value={totalDrCrAmountInWords()}
+                noBottomMargin
+              />
+            </td>
+          </tr>
+
           {/*------------- amount mis-match error row -------------*/}
           {totalMisMatchError && (
             <tr>
@@ -836,7 +826,7 @@ function Voucher365({
                   {totalMisMatchError}
                 </small>
               </td>
-              <td colSpan={4}></td>
+              <td colSpan={3}></td>
             </tr>
           )}
         </tbody>
