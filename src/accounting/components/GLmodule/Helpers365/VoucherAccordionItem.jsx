@@ -69,14 +69,19 @@ const VoucherAccordionItem = ({
 
           <Accordion.Body>
             <div
-              className="d-flex mb-2 justify-content-between"
-              // style={{ border: '1px solid red' }}
-            >
+              id="parent"
+              className="d-grid gap-3 mb-2"
+              style={{
+                // border: '1px solid red',
+                gridTemplateColumns: `repeat(auto-fit, minmax(480px, 1fr))`
+              }}>
               <div
-                className="d-flex gap-2 w-50"
-                // style={{ border: '1px solid red' }}
-              >
-                {/* <div style={{ maxWidth: '180px' }}> */}
+                id="c1"
+                className="d-grid gap-2"
+                style={{
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))'
+                  // border: '1px solid red'
+                }}>
                 <CommonInputFields
                   label={`Document Date`}
                   floatingLabel
@@ -88,24 +93,20 @@ const VoucherAccordionItem = ({
                   name={`${rowIndexKey}.transDate`}
                   nestedData
                 />
-                {/* </div> */}
 
-                <div style={{ minWidth: '160px' }}>
-                  <CommonInputFields
-                    label={`Document Type`}
-                    floatingLabel
-                    noBottomMargin
-                    errors={errors}
-                    control={control}
-                    type={'searchableDropdown'}
-                    name={`${rowIndexKey}.voucherCategoryId`}
-                    asyncOptionsUrl={`${API.DOCUMENT_TYPES_DD}`}
-                    isClearable
-                    nestedData
-                  />
-                </div>
+                <CommonInputFields
+                  label={`Document Type`}
+                  floatingLabel
+                  noBottomMargin
+                  errors={errors}
+                  control={control}
+                  type={'searchableDropdown'}
+                  name={`${rowIndexKey}.voucherCategoryId`}
+                  asyncOptionsUrl={`${API.DOCUMENT_TYPES_DD}`}
+                  isClearable
+                  nestedData
+                />
 
-                {/* <div style={{ maxWidth: '150px' }}> */}
                 <CommonInputFields
                   label={`Budget Amount`}
                   floatingLabel
@@ -117,11 +118,12 @@ const VoucherAccordionItem = ({
                   name={`${rowIndexKey}.budgetAmount`}
                   style={{ textAlign: 'right' }}
                 />
-                {/* </div> */}
               </div>
 
-              <div className="d-flex align-items-end">
-                <div className="d-flex align-items-center gap-2 me-5">
+              <div
+                id="c2"
+                className="d-flex align-items-end justify-content-between mb-1">
+                <div className="d-flex align-items-center gap-2">
                   <input
                     className="form-control"
                     type="text"
@@ -153,17 +155,18 @@ const VoucherAccordionItem = ({
                   </CommonTooltip>
                   <small className="text-muted">{badges.length}/5 used</small>
                 </div>
-
-                <CommonTooltip text="Delete" placement="top" show>
-                  <Button
-                    type="button"
-                    className="px-1 py-0"
-                    variant="outline-danger"
-                    disabled={voucherForms?.length < 2}
-                    onClick={() => deleteVoucher(voucherIndex)}>
-                    <MdDelete size={28} />
-                  </Button>
-                </CommonTooltip>
+                <div className="ms-5">
+                  <CommonTooltip text="Delete" placement="top" show>
+                    <Button
+                      type="button"
+                      className="px-1 py-0"
+                      variant="outline-danger"
+                      disabled={voucherForms?.length < 2}
+                      onClick={() => deleteVoucher(voucherIndex)}>
+                      <MdDelete size={28} />
+                    </Button>
+                  </CommonTooltip>
+                </div>
               </div>
             </div>
 
