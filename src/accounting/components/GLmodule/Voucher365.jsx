@@ -673,7 +673,7 @@ function Voucher365({
                     <div
                       className="text-center"
                       style={{
-                        minWidth: '75px'
+                        minWidth: '50px'
                       }}>
                       <CommonTooltip text={'Remove'}>
                         <Button
@@ -763,7 +763,7 @@ function Voucher365({
             </td>
 
             {/*------------- add new dr-cr pair -------------*/}
-            <td className="p-1">
+            <td className="p-1" rowSpan={3}>
               <div className="text-center">
                 <CommonTooltip text={'Entry'} placement={'top'}>
                   <Button
