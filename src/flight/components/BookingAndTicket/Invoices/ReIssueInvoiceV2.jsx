@@ -615,7 +615,7 @@ const ReIssueInvoiceV2 = ({
                     {grandTotal?.toLocaleString('en-IN')}
                   </td>
                 </tr>
-                {!invoiceData?.isUsdPayment && (
+                {!!invoiceData?.isUsdPayment && (
                   <>
                     <tr>
                       <td colSpan={12}></td>
