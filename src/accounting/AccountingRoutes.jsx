@@ -142,9 +142,6 @@ const VoucherOperationMap = lazy(
 const VoucherOperationMapCreate = lazy(
   () => import('./pages/ota-integration/VoucherOperationMapCreate')
 );
-const VoucherParticulars = lazy(
-  () => import('./pages/ota-integration/VoucherParticulars')
-);
 const VoucherTypeParticularMap = lazy(
   () => import('./pages/ota-integration/VoucherTypeParticularMap')
 );
@@ -157,16 +154,9 @@ const ParticularWiseGLmap = lazy(
 const ParticularWiseGLCreateAndMap = lazy(
   () => import('./pages/ota-integration/ParticularWiseGLCreateAndMap')
 );
-const CreateSupplierParticularWiseGLCreateAndMap = lazy(
-  () =>
-    import('./pages/ota-integration/CreateSupplierParticularWiseGLCreateAndMap')
-);
 // const VoucherParticularGLSubGLMapCreate = lazy(
 //   () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
 // );
-const CreateParticularWiseGLMap = lazy(
-  () => import('./pages/ota-integration/CreateParticularWiseGLMap')
-);
 const IntegratedDataList = lazy(
   () => import('./pages/ota-integration/IntegratedDataList')
 );
@@ -482,10 +472,6 @@ const AccountingRoutes = [
   {
     path: VOUCHER_TYPE,
     element: <VoucherType />
-  },
-  {
-    path: VOUCHER_PARTICULAR,
-    element: <VoucherParticulars />
   },
   // {
   //   path: VOUCHER_TYPE_PARTICULAR,
