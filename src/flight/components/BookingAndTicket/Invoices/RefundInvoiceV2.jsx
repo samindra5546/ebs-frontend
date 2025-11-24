@@ -442,7 +442,7 @@ const RefundInvoiceV2 = ({
                     {grandTotal?.toLocaleString('en-IN')}
                   </td>
                 </tr>
-                {!invoiceData?.isUsdPayment && (
+                {!!invoiceData?.isUsdPayment && (
                   <>
                     <tr>
                       <td colSpan={8}></td>
