@@ -154,6 +154,14 @@ const FareDetails = ({ ticket = {} }) => {
                 {ticket?.totalCustomerReceivable?.toLocaleString('en-IN') ?? 0}
               </td>
             </tr>
+            <tr className="">
+              <td colSpan={6}></td>
+              <td className="title">Grand Total (USD)</td>
+              <td className="title text-end">
+                {ticket?.totalCustomerReceivableUsd?.toLocaleString('en-IN') ??
+                  0}
+              </td>
+            </tr>
 
             {totalReissueAmount > 0 && (
               <tr>
