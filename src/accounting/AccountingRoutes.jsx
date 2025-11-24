@@ -21,8 +21,6 @@ import {
   INTEGRATED_DATA_LIST,
   journal_invoice_list__path,
   OPERATION,
-  PARTICULAR_W_GL_MAP,
-  PARTICULAR_WISE_GL_CREATE_AND_MAP,
   periods_route__path,
   posting_key_route__path,
   spgl_route__path,
@@ -40,7 +38,6 @@ import {
   general_entry_path,
   general_list_path
 } from '../accounting/utilities/pathName';
-import { element } from 'prop-types';
 
 /**
 
@@ -471,10 +468,6 @@ const AccountingRoutes = [
   //   element: <CreateParticularWiseGLMap />
   //   // element: <VoucherParticularGLSubGLMapCreate />
   // },
-  {
-    path: `${PARTICULAR_WISE_GL_CREATE_AND_MAP}/${CHEQUE_MODIFY_CREATE}`,
-    element: <CreateSupplierParticularWiseGLCreateAndMap />
-  },
   {
     path: INTEGRATED_DATA_LIST,
     element: <IntegratedDataList />
