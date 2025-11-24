@@ -698,28 +698,19 @@ function Voucher365({
           })}
 
           <tr>
-            {/*------------- description overlay -------------*/}
             <td colSpan={2} rowSpan={2} className="p-1">
-              <label className="fs-5" htmlFor={rowIndexKey}>
-                Description
-              </label>
-              <OverlayInput
-                rowHeight={2}
-                control={control}
+              <CommonInputFields
+                label={`Amount In Words:`}
                 errors={errors}
-                getValues={getValues}
-                resetField={setValue}
-                label={`Voucher ${currentIndex + 1} > General info > Description :`}
-                rowIndex={1}
-                colIndex={3}
-                voucherIndex={currentIndex}
-                activeOverlay={activeOverlay}
-                setActiveOverlay={setActiveOverlay}
-                subFields={descriptionFields?.map((descField) => ({
-                  ...descField,
-                  displayFieldNameKey: `${rowIndexKey}.${descField?.displayFieldNameKey}`,
-                  name: `${rowIndexKey}.${descField?.name}`
-                }))}
+                type={'htmlTextarea'}
+                name={`${rowIndexKey}.amountInWords`}
+                control={control}
+                rows={2}
+                disabled
+                floatingLabel
+                placeholder={'Amount in Words'}
+                value={totalDrCrAmountInWords()}
+                noBottomMargin
               />
             </td>
 
@@ -754,8 +745,33 @@ function Voucher365({
               />
             </td>
 
+            {/*------------- description overlay -------------*/}
+            <td rowSpan={2} className="p-1">
+              <label className="fs-5" htmlFor={rowIndexKey}>
+                Description
+              </label>
+              <OverlayInput
+                rowHeight={3}
+                control={control}
+                errors={errors}
+                getValues={getValues}
+                resetField={setValue}
+                label={`Voucher ${currentIndex + 1} > General info > Description :`}
+                rowIndex={1}
+                colIndex={3}
+                voucherIndex={currentIndex}
+                activeOverlay={activeOverlay}
+                setActiveOverlay={setActiveOverlay}
+                subFields={descriptionFields?.map((descField) => ({
+                  ...descField,
+                  displayFieldNameKey: `${rowIndexKey}.${descField?.displayFieldNameKey}`,
+                  name: `${rowIndexKey}.${descField?.name}`
+                }))}
+              />
+            </td>
+
             {/*------------- attachments -------------*/}
-            <td colSpan={3} rowSpan={3} className="p-1">
+            <td colSpan={2} rowSpan={2} className="p-1">
               <MultiVoucherAttachment
                 control={control}
                 name={`${rowIndexKey}.attachment`}
@@ -815,7 +831,7 @@ function Voucher365({
           </tr>
 
           {/*------------- amount in words -------------*/}
-          <tr>
+          {/* <tr>
             <td className="p-1" colSpan={5}>
               <CommonInputFields
                 label={`Amount In Words:`}
@@ -829,7 +845,7 @@ function Voucher365({
                 noBottomMargin
               />
             </td>
-          </tr>
+          </tr> */}
 
           {/*------------- amount mis-match error -------------*/}
           {totalMisMatchError && (
