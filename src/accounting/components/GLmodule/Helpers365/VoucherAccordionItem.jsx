@@ -70,10 +70,12 @@ const VoucherAccordionItem = ({
           <Accordion.Body>
             <div
               className="d-flex mb-2 justify-content-between"
-              style={{ border: '1px solid red' }}>
+              // style={{ border: '1px solid red' }}
+            >
               <div
                 className="d-flex gap-2 w-50"
-                style={{ border: '1px solid red' }}>
+                // style={{ border: '1px solid red' }}
+              >
                 {/* <div style={{ maxWidth: '180px' }}> */}
                 <CommonInputFields
                   label={`Document Date`}
