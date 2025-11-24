@@ -142,21 +142,9 @@ const VoucherOperationMap = lazy(
 const VoucherOperationMapCreate = lazy(
   () => import('./pages/ota-integration/VoucherOperationMapCreate')
 );
-const VoucherTypeParticularMap = lazy(
-  () => import('./pages/ota-integration/VoucherTypeParticularMap')
-);
 const VoucherTypeParticularMapCreate = lazy(
   () => import('./pages/ota-integration/VoucherTypeParticularMapCreate')
 );
-const ParticularWiseGLmap = lazy(
-  () => import('./pages/ota-integration/ParticularWiseGLmap')
-);
-const ParticularWiseGLCreateAndMap = lazy(
-  () => import('./pages/ota-integration/ParticularWiseGLCreateAndMap')
-);
-// const VoucherParticularGLSubGLMapCreate = lazy(
-//   () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
-// );
 const IntegratedDataList = lazy(
   () => import('./pages/ota-integration/IntegratedDataList')
 );
@@ -473,28 +461,16 @@ const AccountingRoutes = [
     path: VOUCHER_TYPE,
     element: <VoucherType />
   },
-  // {
-  //   path: VOUCHER_TYPE_PARTICULAR,
-  //   element: <VoucherTypeParticularMap />
-  // },
   {
     // path: `${VOUCHER_TYPE_PARTICULAR}/${CHEQUE_MODIFY_CREATE}`,
     path: `${VOUCHER_TYPE_PARTICULAR}`,
     element: <VoucherTypeParticularMapCreate />
   },
   // {
-  //   path: PARTICULAR_W_GL_MAP,
-  //   element: <ParticularWiseGLmap />
-  // },
-  // {
   //   path: `${PARTICULAR_W_GL_MAP}/${CHEQUE_MODIFY_CREATE}`,
   //   element: <CreateParticularWiseGLMap />
   //   // element: <VoucherParticularGLSubGLMapCreate />
   // },
-  {
-    path: PARTICULAR_WISE_GL_CREATE_AND_MAP,
-    element: <ParticularWiseGLCreateAndMap />
-  },
   {
     path: `${PARTICULAR_WISE_GL_CREATE_AND_MAP}/${CHEQUE_MODIFY_CREATE}`,
     element: <CreateSupplierParticularWiseGLCreateAndMap />
