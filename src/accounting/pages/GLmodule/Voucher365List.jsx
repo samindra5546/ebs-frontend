@@ -130,8 +130,6 @@ const Voucher365List = () => {
         }))
       : [];
 
-  console.log(batchListMappedData);
-
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
 
   // const { hasPermission: hasBulkDeletePermission } = useAccessPermission(
