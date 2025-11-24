@@ -16,7 +16,6 @@ import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { validateNumber } from '../../utilities/validationUtils';
 import PromotionalNotificationTable from '../components/AdminPanel/PromotionalNotificationTable';
@@ -90,17 +89,7 @@ const PromotionalNotification = () => {
             })
             .test('fileFormat', 'Only PNG format is accepted', (value) => {
               return value?.type === 'image/png';
-            })
-            .test(
-              'fileDimension',
-              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-              async (value) => {
-                if (typeof value !== 'string') {
-                  return await imageDimensionChecker(value, 1024, 1024);
-                }
-                return true;
-              }
-            );
+            });
         } else {
           return yup.string().notRequired();
         }

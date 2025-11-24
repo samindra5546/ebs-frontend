@@ -145,6 +145,7 @@ const FlightInformationSetup = () => {
     },
     {
       field: 'isActive',
+      headerName: 'Status',
       renderCell: ({ value }) => (
         <ActiveStatusTableCell
           activeText="Yes"

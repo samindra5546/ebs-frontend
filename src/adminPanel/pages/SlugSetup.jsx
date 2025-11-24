@@ -85,7 +85,11 @@ const SlugSetup = () => {
         .string()
         .required('Slug is required')
         .min(3, 'Slug must be at least 3 characters')
-        .max(60, 'Slug must be at most 60 characters'),
+        .max(60, 'Slug must be at most 60 characters')
+        .matches(
+          /^[a-zA-Z0-9-]+$/,
+          'Only letters, numbers, and hyphens are allowed'
+        ),
       isActive: yup.boolean().required('Status is required')
     })
     .required();
@@ -211,10 +215,14 @@ const SlugSetup = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'departureAirport'
+      field: 'departureAirport',
+      renderCell: ({ row }) =>
+        '(' + row?.departureAirportCode + ')' + ' ' + row?.departureAirport
     },
     {
-      field: 'arrivalAirport'
+      field: 'arrivalAirport',
+      renderCell: ({ row }) =>
+        '(' + row?.arrivalAirportCode + ')' + ' ' + row?.arrivalAirport
     },
     {
       field: 'slugName'
@@ -382,7 +390,7 @@ const SlugSetup = () => {
       name: 'metaImage',
       controller: ImageInputController,
       inputProps: {
-        aspectRatio: 9 / 5.5
+        aspectRatio: 6 / 2.3
       }
     }
   ];
