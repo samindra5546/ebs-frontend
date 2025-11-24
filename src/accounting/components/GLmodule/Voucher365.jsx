@@ -35,6 +35,7 @@ function Voucher365({
     null,
     !!reconGLdropDownURL?.url
   );
+
   const availableReconGLs =
     reconGLoptionsList?.data?.map((gl) => ({
       id: gl?.id,
@@ -44,8 +45,7 @@ function Voucher365({
   const {
     fields: transactionRow,
     append,
-    remove,
-    replace
+    remove
   } = useFieldArray({
     control,
     name: `moduleWiseTransactions.${currentIndex}.moduleWiseTransactionDetails`
@@ -424,9 +424,6 @@ function Voucher365({
       <Table responsive={true} bordered={true}>
         <thead className="thead-primary">
           <tr>
-            {/* <th colSpan={3} className="text-center">
-              Document Information
-            </th> */}
             <th colSpan={4} className="text-center">
               Debit Information
             </th>
@@ -439,18 +436,13 @@ function Voucher365({
           </tr>
           <tr>
             <th className="text-center">SL</th>
-            {/* <th className="text-center">Date</th>
-            <th className="text-center">Type</th> */}
             <th className="text-center">Account Details</th>
             <th className="text-center">Remarks</th>
             <th className="text-center">Dr. Amount</th>
             <th className="text-center">Cr. Amount</th>
             <th className="text-center">Account Details</th>
             <th className="text-center">Remarks</th>
-            {/* <th className="text-center">Budget Amount</th> */}
             <th className="text-center">Narration</th>
-            {/* <th className="text-center">Other Info</th>
-            <th className="text-center">Attachment</th> */}
             <th className="text-center">Action</th>
           </tr>
         </thead>
@@ -645,27 +637,25 @@ function Voucher365({
                     </div>
                   </td>
 
+                  {/*------------- Narration -------------*/}
                   {isFirstRow && (
-                    <>
-                      {/*------------- Narration -------------*/}
-                      <td className="p-1" rowSpan={rowSpan}>
-                        <div
-                          style={{
-                            minWidth: '160px'
-                          }}>
-                          <CommonInputFields
-                            errors={errors}
-                            type={'htmlTextarea'}
-                            name={`${rowIndexKey}.genParticular`}
-                            control={control}
-                            noBottomMargin
-                            rows={2}
-                            placeholder="Enter Narration"
-                            nestedData
-                          />
-                        </div>
-                      </td>
-                    </>
+                    <td className="p-1" rowSpan={rowSpan}>
+                      <div
+                        style={{
+                          minWidth: '160px'
+                        }}>
+                        <CommonInputFields
+                          errors={errors}
+                          type={'htmlTextarea'}
+                          name={`${rowIndexKey}.genParticular`}
+                          control={control}
+                          noBottomMargin
+                          rows={2}
+                          placeholder="Enter Narration"
+                          nestedData
+                        />
+                      </div>
+                    </td>
                   )}
 
                   {/*------------- Action Button -------------*/}
@@ -698,9 +688,15 @@ function Voucher365({
           })}
 
           <tr>
+            {/*------------- amount in words -------------*/}
             <td colSpan={2} rowSpan={2} className="p-1">
+              <label
+                className="fs-5 fw-bold"
+                htmlFor={`${rowIndexKey}.amountInWords`}>
+                Amount In Words:
+              </label>
               <CommonInputFields
-                label={`Amount In Words:`}
+                // label={`Amount In Words:`}
                 errors={errors}
                 type={'htmlTextarea'}
                 name={`${rowIndexKey}.amountInWords`}
@@ -800,11 +796,12 @@ function Voucher365({
             </td>
           </tr>
 
-          {/*------------- remaining amount -------------*/}
           <tr>
+            {/*------------- remaining amount -------------*/}
             <td className="p-1">
               <div className="text-end fs-5 fw-bold">Remaining Amount:</div>
             </td>
+
             <td className="p-1">
               <CommonInputFields
                 errors={errors}
@@ -830,24 +827,7 @@ function Voucher365({
             </td>
           </tr>
 
-          {/*------------- amount in words -------------*/}
-          {/* <tr>
-            <td className="p-1" colSpan={5}>
-              <CommonInputFields
-                label={`Amount In Words:`}
-                errors={errors}
-                type={'htmlTextarea'}
-                name={`${rowIndexKey}.amountInWords`}
-                control={control}
-                disabled={true}
-                placeholder={'Amount in Words'}
-                value={totalDrCrAmountInWords()}
-                noBottomMargin
-              />
-            </td>
-          </tr> */}
-
-          {/*------------- amount mis-match error -------------*/}
+          {/*------------- amount mis-match error row -------------*/}
           {totalMisMatchError && (
             <tr>
               <td colSpan={3}></td>
