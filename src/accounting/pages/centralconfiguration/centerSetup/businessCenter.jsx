@@ -46,8 +46,8 @@ const BusinessCenter = () => {
   } = useAccessPermission();
 
   const headings = [
-    { label: 'Business Center Code', className: '', key: 'code' },
-    { label: 'Business Center Name', className: '', key: 'name' },
+    { label: 'Code', className: '', key: 'code' },
+    { label: 'Name', className: '', key: 'name' },
     {
       label: 'Status',
       className: 'text-center',

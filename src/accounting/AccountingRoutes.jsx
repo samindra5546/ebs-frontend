@@ -385,7 +385,7 @@ const AccountingRoutes = [
     element: <CurrencyRate />
   },
   {
-    path: 'profit-center',
+    path: 'sbu',
     element: <ProfitCenter />
   },
   {
@@ -393,7 +393,7 @@ const AccountingRoutes = [
     element: <FinancialCenter />
   },
   {
-    path: 'business-center',
+    path: 'service-line',
     element: <BusinessCenter />
   },
   {
