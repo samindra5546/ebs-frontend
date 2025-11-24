@@ -33,6 +33,7 @@ export const newVoucher = [
     bookingCode: null,
     paymentGatewayTrackingId: null,
     isAutoPosted: false,
+    budgetAmount: '0.00',
     moduleWiseTransactionDetails: [{ ...singleTransaction }]
   }
 ];
