@@ -289,7 +289,7 @@ const InvoiceRegistryTable = ({
                       {/* If no payments, show N/A row */}
                       {paymentDetails.length === 0 ? (
                         <>
-                          <td colSpan={9} className="text-center">
+                          <td colSpan={10} className="text-center">
                             No Payment Data
                           </td>
                           <td rowSpan={rowSpan} className="sticky-col-right">
