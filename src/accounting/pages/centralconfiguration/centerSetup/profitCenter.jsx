@@ -46,8 +46,8 @@ const {
 } = useAccessPermission();
 
 const headings = [
-{ label: 'Profit Center Code', className: '', key: 'code' },
-{ label: 'Profit Center Name', className: '', key: 'name' },
+{ label: 'Code', className: '', key: 'code' },
+{ label: 'Name', className: '', key: 'name' },
 { label: 'Email', className: '', key: 'email' },
 { label: 'Status',
   className: 'text-center',
