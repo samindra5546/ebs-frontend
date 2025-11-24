@@ -102,6 +102,16 @@ const Voucher365List = () => {
     API.GetDropdownForUsers
   );
 
+  const uuidToNumber = (uuid) => {
+    let hash = 0;
+    for (let i = 0; i < uuid?.length; i++) {
+      const char = uuid?.charCodeAt(i);
+      hash = (hash << 5) - hash + char;
+      hash |= 0;
+    }
+    return Math.abs(hash);
+  };
+
   const {
     data: dataFromAPI,
     isLoading,
@@ -112,8 +122,15 @@ const Voucher365List = () => {
     !!Object.keys(param)?.length > 0
   );
   const batchList = dataFromAPI?.data;
+  const batchListMappedData =
+    dataFromAPI?.data?.data?.length > 0
+      ? dataFromAPI?.data?.data?.map((item) => ({
+          ...item,
+          rowIdentifier: uuidToNumber(item?.batchCode)
+        }))
+      : [];
 
-  // console.log(batchList?.data);
+  console.log(batchListMappedData);
 
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
 
@@ -639,7 +656,7 @@ const Voucher365List = () => {
                   {/* ---- table ---- */}
                   <DataTable
                     columns={columns}
-                    data={batchList?.data ?? []}
+                    data={batchListMappedData ?? []}
                     page={page}
                     size={size}
                     setPage={setPage}
@@ -661,8 +678,10 @@ const Voucher365List = () => {
                         )
                       }
                     ]}
-                    highlightKey="batchCode"
-                    highlightValue={state?.batchFilters?.batchCode}
+                    highlightKey="rowIdentifier"
+                    highlightValue={uuidToNumber(
+                      state?.batchFilters?.batchCode
+                    )}
                   />
                 </div>
               ) : (
