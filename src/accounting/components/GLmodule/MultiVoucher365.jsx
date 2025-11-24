@@ -277,12 +277,15 @@ const MultiVoucher365 = () => {
     );
   };
 
-  const openAll = () => {
-    const allKeys = voucherForms.map((_, i) => i.toString());
-    setOpenKeys(allKeys);
+  const toggleAll = () => {
+    if (openKeys.length === voucherForms.length) {
+      setOpenKeys([]);
+    } else {
+      const allKeys = voucherForms.map((_, i) => i.toString());
+      setOpenKeys(allKeys);
+    }
   };
 
-  const closeAll = () => setOpenKeys([]);
   //#endregion
 
   const onError = (formErrors) => {
@@ -413,21 +416,26 @@ const MultiVoucher365 = () => {
                     />
                   </Col>
                 ))}
-              </Row>
-            </div>
 
-            <div className="tiles-card mb-2 p-2 d-flex align-items-center justify-content-between">
-              <h4 className="m-0 px-3">
-                Total Number of Vouchers: {voucherForms?.length}
-              </h4>
-              <div className="d-flex gap-2 align-items-center justify-content-end">
-                <Button size="sm" variant="outline-primary" onClick={openAll}>
-                  Expand All
-                </Button>
-                <Button size="sm" variant="outline-danger" onClick={closeAll}>
-                  Collapse All
-                </Button>
-              </div>
+                {voucherForms?.length > 1 && (
+                  <Col>
+                    <div className="d-flex align-items-center justify-content-end">
+                      <Button
+                        size="sm"
+                        variant={
+                          openKeys.length === voucherForms.length
+                            ? 'outline-danger'
+                            : 'outline-primary'
+                        }
+                        onClick={toggleAll}>
+                        {openKeys.length === voucherForms.length
+                          ? `Collapse All ${voucherForms?.length}`
+                          : `Expand All ${voucherForms?.length}`}
+                      </Button>
+                    </div>
+                  </Col>
+                )}
+              </Row>
             </div>
           </div>
 
@@ -456,7 +464,7 @@ const MultiVoucher365 = () => {
 
           <div className="tiles-card multi-voucher-buttons">
             <div
-              className="d-flex align-items-center justify-content-end p-3 gap-3"
+              className="d-flex align-items-center justify-content-end p-2 gap-3"
               style={{ width: '55%' }}>
               <Button
                 type="button"
