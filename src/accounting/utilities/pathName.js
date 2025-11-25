@@ -13,11 +13,9 @@ export const group_wise_supplier_code_range_route__path =
 export const OPERATION = 'operation';
 export const VOUCHER_TYPE = 'voucher-type';
 export const VOUCHER_PARTICULAR = 'voucher-particular';
-export const VOUCHER_TYPE_PARTICULAR = 'voucher-type-particular-map';
+export const VOUCHER_TYPE_PARTICULAR = 'voucher-type-coa-map';
 export const PARTICULAR_W_GL_MAP = 'particular-wise-gl-map';
 export const INTEGRATED_DATA_LIST = 'integrated-data-list';
-export const PARTICULAR_WISE_GL_CREATE_AND_MAP =
-  'particular-wise-gl-create-map';
 
 // reports
 export const CASH_FLOW_REPORT_PATH = 'cash-flow-report';

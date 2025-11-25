@@ -62,20 +62,20 @@ export const BREADCRUMB_TEXT = {
     GEN_FUNC_MENU: 'Generic Function',
     GEN_MENU_FUNC_LIST: 'Function List',
 
-    PROFIT_CENTER_TXT: 'Profit Center',
-    PROFIT_CENTER_LIST_TXT: 'Profit Center List',
-    PROFIT_CENTER_CREATE_TXT: 'Profit Center / Create',
-    PROFIT_CENTER_UPDATE_TXT: 'Profit Center / Update',
+    PROFIT_CENTER_TXT: 'SBU',
+    PROFIT_CENTER_LIST_TXT: 'SBU List',
+    PROFIT_CENTER_CREATE_TXT: 'SBU / Create',
+    PROFIT_CENTER_UPDATE_TXT: 'SBU / Update',
 
     FINANCIAL_CENTER_TXT: 'Financial Center',
     FINANCIAL_CENTER_LIST_TXT: 'Financial Center List',
     FINANCIAL_CENTER_CREATE_TXT: 'Financial Center / Create',
     FINANCIAL_CENTER_UPDATE_TXT: 'Financial Center / Update',
 
-    BUSINESS_CENTER_TXT: 'Business Center',
-    BUSINESS_CENTER_LIST_TXT: 'Business Center List',
-    BUSINESS_CENTER_CREATE_TXT: 'Business Center / Create',
-    BUSINESS_CENTER_UPDATE_TXT: 'Business Center / Update',
+    BUSINESS_CENTER_TXT: 'Service Line',
+    BUSINESS_CENTER_LIST_TXT: 'Service Line List',
+    BUSINESS_CENTER_CREATE_TXT: 'Service Line / Create',
+    BUSINESS_CENTER_UPDATE_TXT: 'Service Line / Update',
 
     DEPARTMENT_TXT: 'Department',
     DEPARTMENT_LIST_TXT: 'Department List',
