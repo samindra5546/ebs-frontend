@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import Dropzone from 'react-dropzone';
 import { Controller } from 'react-hook-form';
+import { MdClose } from 'react-icons/md';
 
 import './__common_styles_365.css';
-import { MdClose } from 'react-icons/md';
 
 const formatFileSize = (bytes) => {
   if (!bytes) return '';

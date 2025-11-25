@@ -4,6 +4,9 @@ import { MdClose, MdDelete } from 'react-icons/md';
 import { FaTag } from 'react-icons/fa';
 import CommonTooltip from '../../common/CommonTooltip';
 import Voucher365 from '../Voucher365';
+import CommonInputFields from '../../common/CommonInputFields';
+import { API } from '../../../api/endpoints';
+import get from 'lodash/get';
 
 const VoucherAccordionItem = ({
   voucherForms,
@@ -26,6 +29,7 @@ const VoucherAccordionItem = ({
   const [badgeColor, setBadgeColor] = useState('#ee3232');
 
   const key = voucherIndex?.toString();
+  const rowIndexKey = `moduleWiseTransactions.${voucherIndex}`;
 
   return (
     <div className="tiles-card p-1">
@@ -35,7 +39,7 @@ const VoucherAccordionItem = ({
         <Accordion.Item eventKey={key}>
           <Accordion.Header style={{ lineHeight: '0.8' }}>
             <div className="d-flex flex-wrap align-items-center gap-2">
-              <span>Voucher {voucherIndex + 1}</span>
+              <strong>Voucher # {voucherIndex + 1}</strong>
               {badges?.map((b, i) => (
                 <div
                   className="ps-2 py-1 pe-1 d-flex align-items-center"
@@ -63,51 +67,113 @@ const VoucherAccordionItem = ({
             </div>
           </Accordion.Header>
 
-          <Accordion.Body>
-            <div className="d-flex align-items-center justify-content-between pb-1">
-              <div className="d-flex align-items-center gap-2">
-                <input
-                  className="form-control"
-                  type="text"
-                  placeholder="Tag (max 20)"
-                  style={{ maxWidth: '14rem' }}
-                  maxLength={20}
-                  value={badgeText}
-                  onChange={(e) => setBadgeText(e.target.value)}
+          <Accordion.Body className="px-2 py-0">
+            <div
+              id="parent"
+              className="d-grid gap-3 mb-2"
+              style={{
+                // border: '1px solid red',
+                gridTemplateColumns: `repeat(auto-fit, minmax(500px, 1fr))`
+              }}>
+              <div
+                id="c1"
+                className="d-grid gap-2"
+                style={{
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))'
+                  // border: '1px solid red'
+                }}>
+                {/*------------- Date -------------*/}
+                <CommonInputFields
+                  label={`Document Date`}
+                  floatingLabel
+                  noBottomMargin
+                  errors={errors}
+                  control={control}
+                  type={'datePicker'}
+                  canEdit
+                  name={`${rowIndexKey}.transDate`}
+                  nestedData
                 />
-                <input
-                  className="form-control"
-                  type="color"
-                  style={{ maxWidth: '4.5rem' }}
-                  value={badgeColor}
-                  onChange={(e) => setBadgeColor(e.target.value)}
-                  title="Set badge color"
+
+                {/*------------- voucher category / type -------------*/}
+                <CommonInputFields
+                  label={`Document Type`}
+                  floatingLabel
+                  noBottomMargin
+                  errors={errors}
+                  control={control}
+                  type={'searchableDropdown'}
+                  name={`${rowIndexKey}.voucherCategoryId`}
+                  asyncOptionsUrl={`${API.DOCUMENT_TYPES_DD}`}
+                  isClearable
+                  nestedData
                 />
-                <CommonTooltip text="Add" placement="top">
-                  <Button
-                    variant="outline-primary"
-                    disabled={badges.length >= 5 || !badgeText?.trim()}
-                    onClick={(e) => {
-                      e?.preventDefault();
-                      addBadge(voucherIndex, badgeText, badgeColor);
-                      setBadgeText('');
-                    }}>
-                    <FaTag size={16} />
-                  </Button>
-                </CommonTooltip>
-                <small className="text-muted">{badges.length}/5 used</small>
+
+                {/*------------- budget amount -------------*/}
+                <CommonInputFields
+                  label={`Budget Amount`}
+                  floatingLabel
+                  noBottomMargin
+                  errors={errors}
+                  control={control}
+                  type={'text'}
+                  disabled={true}
+                  name={`${rowIndexKey}.budgetAmount`}
+                  style={{ textAlign: 'right' }}
+                />
               </div>
 
-              <CommonTooltip text="Delete" placement="top" show>
-                <Button
-                  type="button"
-                  className="px-1 py-0"
-                  variant="outline-danger"
-                  disabled={voucherForms?.length < 2}
-                  onClick={() => deleteVoucher(voucherIndex)}>
-                  <MdDelete size={28} />
-                </Button>
-              </CommonTooltip>
+              <div
+                id="c2"
+                className="d-flex align-items-end justify-content-between mb-1">
+                {/*------------- tags -------------*/}
+                <div className="d-flex align-items-center gap-2">
+                  <input
+                    className="form-control"
+                    type="text"
+                    placeholder="Tag (max 20)"
+                    style={{ maxWidth: '14rem' }}
+                    maxLength={20}
+                    value={badgeText}
+                    onChange={(e) => setBadgeText(e.target.value)}
+                  />
+                  <input
+                    className="form-control"
+                    type="color"
+                    style={{ maxWidth: '4.5rem' }}
+                    value={badgeColor}
+                    onChange={(e) => setBadgeColor(e.target.value)}
+                    title="Set badge color"
+                  />
+                  <CommonTooltip text="Add" placement="top">
+                    <Button
+                      variant="outline-primary"
+                      disabled={badges.length >= 5 || !badgeText?.trim()}
+                      onClick={(e) => {
+                        e?.preventDefault();
+                        addBadge(voucherIndex, badgeText, badgeColor);
+                        setBadgeText('');
+                      }}>
+                      <FaTag size={16} />
+                    </Button>
+                  </CommonTooltip>
+                  <small className="text-muted">{badges.length}/5 used</small>
+                </div>
+
+                {/*------------- Voucher Delete -------------*/}
+                <div className="ms-5">
+                  <CommonTooltip text="Delete" placement="top" show>
+                    <Button
+                      type="button"
+                      className="px-1 py-0"
+                      variant="outline-danger"
+                      disabled={voucherForms?.length < 2}
+                      onClick={() => deleteVoucher(voucherIndex)}>
+                      <MdDelete size={28} />
+                    </Button>
+                  </CommonTooltip>
+                </div>
+              </div>
             </div>
 
             <Voucher365
