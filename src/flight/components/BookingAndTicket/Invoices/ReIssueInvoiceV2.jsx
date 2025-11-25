@@ -231,7 +231,7 @@ const ReIssueInvoiceV2 = ({
       return;
     }
 
-    if (formData.usdSellingRate <= 0 && !invoiceData?.isUsdPayment) {
+    if (formData.usdSellingRate <= 0 && !!invoiceData?.isUsdPayment) {
       return notifyError('USD Rate must be greater than 0');
     }
 

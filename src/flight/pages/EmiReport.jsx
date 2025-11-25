@@ -203,6 +203,7 @@ const EmiReport = () => {
                                   getOptionLabel={(option) => option?.name}
                                   getOptionValue={(option) => option?.id}
                                   classNamePrefix="select"
+                                  isClearable
                                   {...field}
                                 />
                               )}
