@@ -154,7 +154,7 @@ const RefundInvoiceV2 = ({
       return notifyError('Refund Amount must be greater than or equal to 0');
     }
 
-    if (formData.usdSellingRate <= 0 && !invoiceData?.isUsdPayment) {
+    if (formData.usdSellingRate <= 0 && !!invoiceData?.isUsdPayment) {
       return notifyError('USD Rate must be greater than 0');
     }
 
