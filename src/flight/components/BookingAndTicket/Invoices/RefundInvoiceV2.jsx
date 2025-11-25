@@ -61,6 +61,8 @@ const RefundInvoiceV2 = ({
         remarks: invoiceData?.remarks ?? '',
         usdSellingRate: invoiceData?.usdSellingRate || '',
         passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
+          bookingInvoicePassengerDetailId:
+            passenger.bookingInvoicePassengerDetailId,
           bookingPassengerId: passenger.bookingPassengerId,
           refundPenalty: passenger?.refundPenalty ?? '',
           serviceCharge: passenger?.serviceCharge ?? ''
@@ -167,9 +169,8 @@ const RefundInvoiceV2 = ({
       return {
         ...passenger,
         bookingPassengerId: parseFloat(passenger.bookingPassengerId),
-        bookingInvoicePassengerDetailId: parseFloat(
-          passenger.bookingInvoicePassengerDetailId
-        ),
+        bookingInvoicePassengerDetailId:
+          parseFloat(passenger.bookingInvoicePassengerDetailId) || 0,
         refundPenalty: passenger.refundPenalty || 0,
         serviceCharge: passenger.serviceCharge || 0,
         basePurchasePrice: apiPassenger?.basePurchasePrice || 0, // Use value from API
@@ -242,7 +243,7 @@ const RefundInvoiceV2 = ({
   const calculateUsdAmount = (usdSellingRate) => {
     if (!!invoiceData?.isUsdPayment && usdSellingRate > 0) {
       let usd = grandTotal / usdSellingRate;
-      return Math.ceil(usd * 100) / 100;
+      return (Math.ceil(usd * 100) / 100)?.toLocaleString('en-IN');
     } else return 0;
   };
 
@@ -414,30 +415,22 @@ const RefundInvoiceV2 = ({
                   <td colSpan={11} style={{ height: '40px' }}></td>
                 </tr>
                 <tr>
-                  <td colSpan={8}></td>
-                  <td className="fw-bold" colSpan={2}>
-                    Sub Total
-                  </td>
+                  <td colSpan={9}></td>
+                  <td className="fw-bold">Sub Total</td>
                   <td className="text-end fw-bold">
                     {subTotal?.toLocaleString('en-IN')}
                   </td>
                 </tr>
                 <tr>
-                  <td colSpan={8}></td>
-                  <td
-                    className="fw-bold"
-                    colSpan={
-                      2
-                    }>{`Convenience Fee(${invoiceData.convenienceFeeRate}%)(-)`}</td>
+                  <td colSpan={9}></td>
+                  <td className="fw-bold">{`Convenience Fee(${invoiceData.convenienceFeeRate}%)(-)`}</td>
                   <td className="text-end fw-bold">
                     {convenienceFee?.toLocaleString('en-IN')}
                   </td>
                 </tr>
                 <tr>
-                  <td colSpan={8}></td>
-                  <td className="fw-bold" colSpan={2}>
-                    Refund Amount
-                  </td>
+                  <td colSpan={9}></td>
+                  <td className="fw-bold">Refund Amount</td>
                   <td className="text-end fw-bold">
                     {grandTotal?.toLocaleString('en-IN')}
                   </td>
@@ -445,11 +438,11 @@ const RefundInvoiceV2 = ({
                 {!!invoiceData?.isUsdPayment && (
                   <>
                     <tr>
-                      <td colSpan={8}></td>
-                      <td className="fw-bold" colSpan={2}>
-                        USD Rate
-                      </td>
-                      <td className="text-end fw-bold">
+                      <td colSpan={9}></td>
+                      <td className="fw-bold">USD Rate</td>
+                      <td
+                        className="text-end fw-bold"
+                        style={{ width: '150px' }}>
                         <input
                           type="text"
                           onKeyDown={handleNumberInput}
@@ -461,10 +454,8 @@ const RefundInvoiceV2 = ({
                       </td>
                     </tr>
                     <tr>
-                      <td colSpan={8}></td>
-                      <td className="fw-bold" colSpan={2}>
-                        Refund Amount in USD
-                      </td>
+                      <td colSpan={9}></td>
+                      <td className="fw-bold">Refund Amount in USD</td>
                       <td className="text-end fw-bold">
                         {calculateUsdAmount(allFormData.usdSellingRate)}
                       </td>

@@ -304,7 +304,7 @@ const ReIssueInvoiceV2 = ({
   const calculateUsdAmount = (usdSellingRate) => {
     if (!!invoiceData?.isUsdPayment && usdSellingRate > 0) {
       let usd = grandTotal / usdSellingRate;
-      return Math.ceil(usd * 100) / 100;
+      return (Math.ceil(usd * 100) / 100)?.toLocaleString('en-IN');
     } else return 0;
   };
 
