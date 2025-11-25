@@ -133,6 +133,7 @@ function Voucher365({
     const formIndex = fieldName?.split('scbId')[0] ?? '';
     const { type = null } = reconGLdropDownURL ?? {};
 
+    if (!id) setValue(`${formIndex}scbId`, null);
     const fieldMap = {
       [reconGlTypes.Vendor]: 'supplierId',
       [reconGlTypes.Customer]: 'customerId',
@@ -209,6 +210,9 @@ function Voucher365({
   const handleCOAfromSearchModal = (selectedItem, field) => {
     const reconGLType = reconGlTypes[selectedItem?.reconGLFor];
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
+
+    setValue(`${formIndex}scbId`, null);
+    setValue(`${formIndex}reconAccountName`, null);
 
     setValue(field?.name, selectedItem?.accountNo || '');
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
@@ -313,7 +317,7 @@ function Voucher365({
         displayOrder: 6
       }
     ],
-    [reconGLdropDownURL, allGLs, handleCOA_detail, searchableDropdownHandler]
+    [reconGLdropDownURL, allGLs]
   );
 
   const descriptionFields = [
