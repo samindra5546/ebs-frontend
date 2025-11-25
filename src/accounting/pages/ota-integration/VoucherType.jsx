@@ -39,7 +39,6 @@ const VoucherType = () => {
 
   const voucherTypeAddSchema = yup
     .object({
-     //  operationId: yup.string().trim().required('Operation name is required'),
       code: yup.string().trim().required('Code is required'),
       voucherName: yup.string().trim().required('Voucher name is required'),
       voucherCategoryId: yup
@@ -84,7 +83,6 @@ const VoucherType = () => {
 
   const initialValues = {
     code: '',
-    operationId: '',
     voucherName: '',
     voucherCategoryId: ''
   };
@@ -102,7 +100,6 @@ const VoucherType = () => {
       ? initialValues
       : {
           code: editableItem?.code,
-          operationId: editableItem?.operationId,
           voucherName: editableItem?.voucherName,
           voucherCategoryId: editableItem?.voucherCategoryId
         }
