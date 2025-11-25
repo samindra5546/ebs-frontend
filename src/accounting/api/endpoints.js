@@ -497,5 +497,13 @@ export const API = {
   VOUCHER_TYPE_WISE_OPERATION: `${ApiPrefix}/OperationVoucherTypeMap/VoucherTypeWiseOperations`,
   OPERATION_WISE_VOUCHER_TYPE: `${ApiPrefix}/OperationVoucherTypeMap/OperationWiseVoucherType`,
   OPERATION_VOUCHER_TYPE_MAP_ADD: `${ApiPrefix}/OperationVoucherTypeMap/Add`,
+
+
+  // Budget Management
+  GET_ALL_BUDGET_HEAD: `${ApiPrefix}/BudgetHead/GetAll`,
+  DROPDOWN_FOR_BUDGET_CATEGORY: `${ApiPrefix}/CommonDropdown/GetDropdownForBudgetCategory`,
+  AddBudgetHead: `${ApiPrefix}/BudgetHead/Add`,
+  UpdateBudgetHead: `${ApiPrefix}/BudgetHead/Update`,
+  DeleteBudgetHead: `${ApiPrefix}/BudgetHead/Delete`,
 };
 

@@ -7,11 +7,11 @@ import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
-//import { CreateOrUpdateBudgetCostHead } from '../../components/centralconfiguration';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonTable from '../../components/common/CommonTable';
-import CommonTooltip from '../../components/common/CommonTooltip';
+import { CreateOrUpdateBudgetHead } from '../../components/centralconfiguration';
+import CommonCardHeader from '../common/CommonCardHeader';
+import CommonFilterFields from '../common/CommonFilterFields';
+import CommonTable from '../common/CommonTable';
+import CommonTooltip from '../common/CommonTooltip';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
@@ -28,6 +28,8 @@ const {
 } = BREADCRUMB_TEXT.config;
 
 const BudgetCostHeadSetup = () => {
+
+  const {data: { data: categories = [] } = {}} = useGET(API.DROPDOWN_FOR_BUDGET_CATEGORY);
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState();
   const [searchValues, setSearchValues] = useState({});
@@ -45,17 +47,13 @@ const BudgetCostHeadSetup = () => {
 
   // ===== Table Headings =====
   const headings = [
-    { label: 'SL No', key: 'slNo' },
-    { label: 'GL No', key: 'glNo' },
-    { label: 'GL Name', key: 'glName' },
-    { label: 'Budget Code', key: 'budgetCode' },
-    { label: 'Budget Head Name', key: 'budgetHeadName' },
-    { label: 'Budget Category', key: 'budgetCategory' },
-    { label: 'GL Type', key: 'glType' },
-    { label: 'Parent GL', key: 'parentGl' },
+    { label: 'Code', key: 'code' },
+    { label: 'Head Name', key: 'headName' },
+    { label: 'Category', key: 'category' },
+    { label: 'Remarks', key: 'remarks' },
     {
       label: 'Status',
-      key: 'isActive',
+      key: 'status',
       className: 'text-center',
       render: (value) =>
         value ? (
@@ -95,7 +93,7 @@ const BudgetCostHeadSetup = () => {
   // ===== Fetch Data =====
   const isSearching = useIsSearching(searchValues);
   const { data, isLoading, refetch } = useGET(
-    API.getAllBudgetCostHead + `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    API.GET_ALL_BUDGET_HEAD + `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
   );
@@ -114,7 +112,7 @@ const BudgetCostHeadSetup = () => {
   };
 
   // ===== Delete =====
-  const { mutate } = useDelete(API.getDeleteBudgetCostHead, onSuccess);
+  const { mutate } = useDelete(API.DeleteBudgetHead, onSuccess);
   const handleDelete = (item) => {
     let id = item?.id;
     if (id) {
@@ -147,53 +145,75 @@ const BudgetCostHeadSetup = () => {
   // ===== Search Fields =====
   const searchFields = [
     {
-      label: 'GL Type',
-      name: 'glType',
-      type: 'dropdown',
-      placeholder: 'Select GL Type',
-      options: [], // populate dynamically if needed
-      dataLabel: 'label',
-      dataValue: 'value'
+      label: 'Code',
+      name: 'code',
+      type: 'text',
+      placeholder: 'Enter Code'
     },
     {
-      label: 'Parent GL',
-      name: 'parentGl',
-      type: 'dropdown',
-      placeholder: 'Select Parent GL',
-      options: [],
-      dataLabel: 'label',
-      dataValue: 'value'
+      label: 'Head Name',
+      name: 'headName',
+      type: 'text',
+      placeholder: 'Enter Head Name'
     },
     {
-      label: 'GL',
-      name: 'gl',
+      label: 'Category',
+      name: 'category',
       type: 'dropdown',
-      placeholder: 'Select GL',
-      options: [],
-      dataLabel: 'label',
-      dataValue: 'value'
+      placeholder: 'Select Category',
+      options: categories,      // populate dynamically
+      dataLabel: 'name',
+      dataValue: 'id'
     },
     {
-      label: 'Budget Category',
-      name: 'budgetCategory',
-      type: 'dropdown',
-      placeholder: 'Select Budget Category',
-      options: [],
-      dataLabel: 'label',
-      dataValue: 'value'
+      label: 'Remarks',
+      name: 'remarks',
+      type: 'text',
+      placeholder: 'Enter Remarks'
     },
     {
-      label: 'Budget Head',
-      name: 'budgetHead',
-      type: 'dropdown',
-      placeholder: 'Select Budget Head',
-      options: [],
-      dataLabel: 'label',
-      dataValue: 'value'
+      label: 'Status',
+      name: 'status',
+      type: 'status',
+      placeholder: 'Select Status'
+    }
+  ];
+
+  const fields = [
+    {
+      label: 'Code',
+      name: 'code',
+      type: 'text',
+      placeholder: 'Enter Code',
+      isRequired: true
     },
     {
-      label: 'Active',
-      name: 'isActive',
+      label: 'Head Name',
+      name: 'headName',
+      type: 'text',
+      placeholder: 'Enter Head Name',
+      isRequired: true
+    },
+    {
+      label: 'Category',
+      name: 'category',
+      type: 'dropdown',
+      placeholder: 'Select Category',
+      options: categories,      // populate dynamically
+      dataLabel: 'name',
+      dataValue: 'id',
+      isRequired: true
+    },
+    {
+      label: 'Remarks',
+      name: 'remarks',
+      type: 'text',
+      placeholder: 'Enter Remarks',
+      isRequired: false
+    },
+    {
+      label: 'Status',
+      name: 'status',
       type: 'status',
       placeholder: 'Select Status'
     }
@@ -225,14 +245,15 @@ const BudgetCostHeadSetup = () => {
               excelIsLoading={excelLoading}
             />
 
-            {/* {addBtn && (hasAddPermission || hasUpdatePermission) && (
-              <CreateOrUpdateBudgetCostHead
+            {addBtn && (hasAddPermission || hasUpdatePermission) && (
+              <CreateOrUpdateBudgetHead
                 closebtn={handleCloseForm}
                 edititem={editItem}
                 title={title}
                 refetch={refetch}
+                fields={fields}
               />
-            )} */}
+            )}
 
             {searchLayout && hasViewPermission && (
               <CommonFilterFields

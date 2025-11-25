@@ -308,8 +308,8 @@ const BudgetCostHeadForm = lazy(
   () => import('./components/budgetManagement/BudgetCostHeadCreateOrUpdate')
 );
 
-const BudgetCostHeadList = lazy(
-  () => import('./components/budgetManagement/BudgetCostHeadList')
+const BudgetHeadList = lazy(
+  () => import('./components/budgetManagement/BudgetHeadList')
 );
 //#endregion
 
@@ -324,8 +324,8 @@ const AccountingRoutes = [
     element: <BudgetCostHeadForm />
   },
   {
-    path: 'budget-cost-head-list',
-    element: <BudgetCostHeadList />
+    path: 'budget-head-list',
+    element: <BudgetHeadList />
   },
   {
     path: 'fiscal-year',

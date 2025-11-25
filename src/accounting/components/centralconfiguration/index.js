@@ -9,3 +9,4 @@ export { CreateorUpdateProfitCenter } from './profitCenter/create-or-update-prof
 export { CreateorUpdateFinancialCenter} from './financialCenter/create-or-update-financial-center.component';
 export { CreateorUpdateBusinessCenter} from './businessCenter/create-or-update-business-center.component';
 export { CreateorUpdateDepartment} from './department/create-or-update-department.component';
+export { CreateOrUpdateBudgetHead} from '../budgetManagement/create-or-update-budget-head.component';
