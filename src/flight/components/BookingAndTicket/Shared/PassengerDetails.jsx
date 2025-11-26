@@ -33,9 +33,9 @@ const PassengerDetails = ({ passengers = [] }) => {
             <th>Student ID</th>
             <th>Passenger Key</th>
             <th>E-ticket Number</th>
-            <th className="text-center">Attachment</th>
             <th>Passport Number</th>
             <th>Ticket Issue Date</th>
+            <th className="text-center">Attachment</th>
           </tr>
           {passengers?.map((passenger) => {
             return (
@@ -49,6 +49,35 @@ const PassengerDetails = ({ passengers = [] }) => {
                 <td>{passenger?.studentId || 'N/A'}</td>
                 <td>{passenger?.uniquePassengerCode || 'N/A'}</td>
                 <td>{passenger?.eTicketNumber || 'N/A'}</td>
+                <td>{passenger?.passportNumber || 'N/A'}</td>
+                {/* Passport and Visa modal */}
+                <Modal
+                  show={modalShow}
+                  onHide={onHide}
+                  size="lg"
+                  aria-labelledby="contained-modal-title-vcenter"
+                  centered>
+                  <Modal.Header closeButton>
+                    <Modal.Title id="contained-modal-title-vcenter">
+                      {title}
+                    </Modal.Title>
+                  </Modal.Header>
+                  <Modal.Body
+                    className="text-center"
+                    style={{ minHeight: '600px' }}>
+                    {fileUrl ? (
+                      <img src={fileUrl} alt="" width={700} />
+                    ) : (
+                      <CustomLoading />
+                    )}
+                  </Modal.Body>
+                </Modal>
+                {/* Modal end */}
+                <td>
+                  {passenger?.ticketIssueDate
+                    ? prettyDateTime(passenger?.ticketIssueDate)
+                    : 'N/A'}
+                </td>
                 <td>
                   {!(
                     passenger?.passportFileUrl ||
@@ -87,35 +116,6 @@ const PassengerDetails = ({ passengers = [] }) => {
                         <u>Student</u>
                       </button>
                     )}
-                </td>
-                <td>{passenger?.passportNumber || 'N/A'}</td>
-                {/* Passport and Visa modal */}
-                <Modal
-                  show={modalShow}
-                  onHide={onHide}
-                  size="lg"
-                  aria-labelledby="contained-modal-title-vcenter"
-                  centered>
-                  <Modal.Header closeButton>
-                    <Modal.Title id="contained-modal-title-vcenter">
-                      {title}
-                    </Modal.Title>
-                  </Modal.Header>
-                  <Modal.Body
-                    className="text-center"
-                    style={{ minHeight: '600px' }}>
-                    {fileUrl ? (
-                      <img src={fileUrl} alt="" width={700} />
-                    ) : (
-                      <CustomLoading />
-                    )}
-                  </Modal.Body>
-                </Modal>
-                {/* Modal end */}
-                <td>
-                  {passenger?.ticketIssueDate
-                    ? prettyDateTime(passenger?.ticketIssueDate)
-                    : 'N/A'}
                 </td>
               </tr>
             );

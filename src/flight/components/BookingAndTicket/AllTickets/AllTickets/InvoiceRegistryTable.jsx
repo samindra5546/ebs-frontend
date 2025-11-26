@@ -243,7 +243,7 @@ const InvoiceRegistryTable = ({
               Gateway <br /> Channel
             </th>
             <th>
-              Issuing <br /> Bank
+              Issuing <br /> Type
             </th>
             <th>
               BIN <br /> Number

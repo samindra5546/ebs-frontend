@@ -39,9 +39,14 @@ const FarePolicy = () => {
       yup.object().shape({
         airlineId: validateNumber().required('Airline is Required'),
         policyType: validateNumber().required('Policy Type is Required'),
-        penalty: validateNumber()
+        penalty: yup
+          .string()
+          .trim()
           .required('Penalty is Required')
-          .min(0, 'Penalty must be at least 0'),
+          .matches(
+            /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/,
+            'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
+          ),
         requestTime: yup
           .string()
           .trim()
