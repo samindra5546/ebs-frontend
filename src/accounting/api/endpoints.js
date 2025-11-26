@@ -505,5 +505,6 @@ export const API = {
   AddBudgetHead: `${ApiPrefix}/BudgetHead/Add`,
   UpdateBudgetHead: `${ApiPrefix}/BudgetHead/Update`,
   DeleteBudgetHead: `${ApiPrefix}/BudgetHead/Delete`,
+  BUDGET_HEAD_DROPDOWN: `${ApiPrefix}/BudgetHead/DropdownForBudgetHead`,
 };
 

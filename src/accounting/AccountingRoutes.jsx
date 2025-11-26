@@ -304,8 +304,8 @@ const CenterConfigurationSetup = lazy(
     import('./pages/centralconfiguration/centerSetup/centerConfigurationSetup')
 );
 
-const BudgetCostHeadForm = lazy(
-  () => import('./components/budgetManagement/BudgetCostHeadCreateOrUpdate')
+const BudgetHeadGlMappings = lazy(
+  () => import('./components/budgetManagement/BudgetHeadGlMappings')
 );
 
 const BudgetHeadList = lazy(
@@ -320,8 +320,8 @@ const AccountingRoutes = [
 
   //#region
   {
-    path: 'budget-cost-head',
-    element: <BudgetCostHeadForm />
+    path: 'budget-head-gl-mappings',
+    element: <BudgetHeadGlMappings />
   },
   {
     path: 'budget-head-list',
