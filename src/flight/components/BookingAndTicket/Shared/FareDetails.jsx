@@ -149,7 +149,7 @@ const FareDetails = ({ ticket = {} }) => {
             <td colSpan={6}></td>
             <td className="title">Grand Total</td>
             <td className="title text-end">
-              {ticket?.isUsd &&
+              {ticket?.isUsdPayment &&
                 `(USD ${ticket?.totalCustomerReceivableUsd?.toLocaleString('en-IN')})`}{' '}
               {ticket?.totalCustomerReceivable?.toLocaleString('en-IN') ?? 0}
             </td>
@@ -160,7 +160,7 @@ const FareDetails = ({ ticket = {} }) => {
               <td colSpan={6}></td>
               <td>Reissue Amount</td>
               <td className="text-end">
-                {ticket?.isUsd &&
+                {ticket?.isUsdPayment &&
                   `(USD ${ticket?.totalReissueAmountUsd?.toLocaleString('en-IN')})`}{' '}
                 {totalReissueAmount?.toLocaleString('en-IN') ?? 0}
               </td>
@@ -172,7 +172,7 @@ const FareDetails = ({ ticket = {} }) => {
               <td colSpan={6}></td>
               <td className="title">Grand Total (Adjusted)</td>
               <td className="title text-end">
-                {ticket?.isUsd &&
+                {ticket?.isUsdPayment &&
                   `(USD ${ticket?.totalUpdatedCustomerReceivableUsd?.toLocaleString('en-IN')})`}{' '}
                 {ticket?.totalUpdatedCustomerReceivable?.toLocaleString(
                   'en-IN'
