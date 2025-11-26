@@ -37,15 +37,22 @@ export const multiVoucherValidation = yup.object({
             .of(
               yup
                 .object({
-                  drAmount: yup
-                    .number()
-                    // .typeError('Invalid number')
-                    .min(0, 'Cannot be negative')
-                    .default(0),
                   crAmount: yup
                     .number()
-                    // .typeError('Invalid number')
+                    .transform((value, originalValue) =>
+                      originalValue === '' || originalValue == null ? 0 : value
+                    )
                     .min(0, 'Cannot be negative')
+                    .typeError('Invalid number')
+                    .default(0),
+
+                  drAmount: yup
+                    .number()
+                    .transform((value, originalValue) =>
+                      originalValue === '' || originalValue == null ? 0 : value
+                    )
+                    .min(0, 'Cannot be negative')
+                    .typeError('Invalid number')
                     .default(0),
 
                   chartofAccountId: yup
