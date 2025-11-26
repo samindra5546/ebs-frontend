@@ -170,11 +170,13 @@ const VoucherTypeParticularMapCreate = () => {
     if (field?.name === 'chartOfAccountId' && index !== null) {
       const selectedCOA = (coaOptions || []).find((c) => String(c.id) === String(data?.id ?? data));
       if (!selectedCOA) {
+        setValue(`voucherParticularListDtos[${index}].reconGLFor`, null)
         setValue(`voucherParticularListDtos[${index}].chartOfAccountId`, data?.id ?? data, { shouldDirty: true, shouldTouch: true });
         await clearDefaultOptionsForIndex(index);
         return;
       }
 
+      setValue(`voucherParticularListDtos[${index}].reconGLFor`, data?.reconGLType)
       setValue(`voucherParticularListDtos[${index}].chartOfAccountId`, selectedCOA.id, { shouldDirty: true, shouldTouch: true });
 
       const currentDisplay = getValues(`voucherParticularListDtos[${index}].displayTitle`);
@@ -268,7 +270,9 @@ const VoucherTypeParticularMapCreate = () => {
   const {data: {data: departmentOptions}={}} = useGET(`${API.GET_DEPARTMENTS}`);
   const {data: {data: financialCenterOptions}={}} = useGET(`${API.GET_FINANCIAL_CENTERS}`);
 
-  const coaOptions = coaResp?.data?.map((c) => ({ ...c, id: c?.id === 0 ? 12345000 : c?.id, name: c?.accountNo && c?.accName ? `${c.accountNo} - ${c.accName}` : c?.accName || c?.accountNo || 'Unknown' })) ?? [];
+  const STATIC_ID = 12345000;
+
+  const coaOptions = coaResp?.data?.map((c) => ({ ...c, id: c?.id === 0 ? STATIC_ID : c?.id, name: c?.accountNo && c?.accName ? `${c.accountNo} - ${c.accName}` : c?.accName || c?.accountNo || 'Unknown' })) ?? [];
 
   const accountInfo = (str) => {
     const match = str?.match(/^\((\d+)\)\s*(.+)$/);
@@ -326,20 +330,20 @@ const VoucherTypeParticularMapCreate = () => {
   };
 
   const sanitizeParticularItem = (item) => ({
-
-    id: parseToIntOrNull(item?.id) || 0,
+    id: item?.id === STATIC_ID ? 0 : (parseToIntOrNull(item?.id) || 0),
     voucherTypeId: parseToIntOrNull(item?.voucherTypeId) || parseToIntOrNull(getValues('voucherTypeId')) || 0,
     accountCode: item?.accountCode || null,
-    chartOfAccountId: parseToIntOrNull(item?.chartOfAccountId),
-    profitCenterId: parseInt(item?.profitCenterId),
-    businessCenterId: parseInt(item?.businessCenterId),
-    departmentSetupId: parseInt(item?.departmentSetupId),
-    financialCenterId: parseInt(item?.financialCenterId),
+    chartOfAccountId: parseToIntOrNull(item?.chartOfAccountId) === STATIC_ID ? null : parseToIntOrNull(item?.chartOfAccountId),
+    profitCenterId: parseToIntOrNull(item?.profitCenterId),
+    businessCenterId: parseToIntOrNull(item?.businessCenterId),
+    departmentSetupId: parseToIntOrNull(item?.departmentSetupId),
+    financialCenterId: parseToIntOrNull(item?.financialCenterId),
     isDebit: !!item?.isDebit,
     isIdentifierRequired: !!item?.isIdentifierRequired,
     displayTitle: item?.displayTitle || '',
     defaultValue: item?.defaultValue || null,
-    accountNo: item?.accountNo || ''
+    accountNo: item?.accountNo || '',
+    reconGLFor: parseToIntOrNull(item?.reconGLFor)
   });
 
   const sanitizeFormData = (formData) => ({
@@ -565,7 +569,7 @@ const VoucherTypeParticularMapCreate = () => {
                                       ? {
                                           options: field?.name === 'chartOfAccountId' ? coaOptions : field?.name === 'defaultValue' ? field.getOptions(index) : field?.options,
                                           onChangeHandler: (data) => handleChange(data, field, index),
-                                          key: field?.name === 'defaultValue' ? `default-${index}-${optionsVersion[index] || 0}` : undefined,
+                                          // key: field?.name === 'defaultValue' ? `default-${index}-${optionsVersion[index] || 0}` : undefined,
                                           labelKey: 'name',
                                           valueKey: 'id',
                                           isClearable: true,
