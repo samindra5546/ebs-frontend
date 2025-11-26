@@ -121,6 +121,7 @@ const GatewayChannel = () => {
           yup
             .string()
             .trim()
+            .required('USD Selling Rate is required')
             .test(
               'usdSellingRateCheck',
               'USD Selling Rate must be greater than 0',
@@ -128,7 +129,10 @@ const GatewayChannel = () => {
                 return parseFloat(value) > 0;
               }
             )
-            .required('USD Selling Rate is required'),
+            .matches(
+              /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/,
+              'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
+            ),
         otherwise: (schema) => schema.notRequired()
       })
     })
@@ -160,13 +164,15 @@ const GatewayChannel = () => {
     setValue('usdSellingRate', data?.usdSellingRate);
   };
 
+  const isUsdGatewayChannel = watch('isUsdGatewayChannel');
+
   useEffect(() => {
-    if (!watch('isUsdGatewayChannel')) {
+    if (!isUsdGatewayChannel) {
       setValue('usdSellingRate', 0);
     } else {
       setValue('usdSellingRate', singleGatewayChannelData?.usdSellingRate ?? 0);
     }
-  }, [watch('isUsdGatewayChannel')]);
+  }, [isUsdGatewayChannel]);
 
   const formInputs = [
     {
@@ -230,10 +236,11 @@ const GatewayChannel = () => {
     },
     {
       name: 'usdSellingRate',
+      required: isUsdGatewayChannel,
       label: 'USD Rate',
       inputProps: {
         type: 'number',
-        readOnly: !watch('isUsdGatewayChannel')
+        readOnly: !isUsdGatewayChannel
       }
     }
   ];
