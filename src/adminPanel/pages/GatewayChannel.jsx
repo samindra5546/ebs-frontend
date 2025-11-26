@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -49,22 +49,25 @@ const GatewayChannel = () => {
   );
 
   //getting Single Data
-  const { refetch: gatewayChannelRefetch, isLoading: singleChannelLoading } =
-    useQuery(
-      [`/api/GatewayChannel/Get/${gatewayChannelId}`],
+  const {
+    data: { data: singleGatewayChannelData = {} } = {},
+    refetch: gatewayChannelRefetch,
+    isLoading: singleChannelLoading
+  } = useQuery(
+    [`/api/GatewayChannel/Get/${gatewayChannelId}`],
 
-      {
-        enabled: !!gatewayChannelId,
-        cacheTime: 0,
-        onSuccess: ({ data }) => {
-          setFormValues(data);
-        },
-        onError: (response) => {
-          setGatewayChannelId('');
-          handleOnErrorValidationMessage(response);
-        }
+    {
+      enabled: !!gatewayChannelId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      },
+      onError: (response) => {
+        setGatewayChannelId('');
+        handleOnErrorValidationMessage(response);
       }
-    );
+    }
+  );
 
   const { data: { data: gatewayChannels = [] } = {} } = useQuery([
     `/api/CommonDropdown/DropdownForPaymentGatewayChannels`
@@ -111,12 +114,28 @@ const GatewayChannel = () => {
           /^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/,
           'Maximum number limit 0 to 100 and maximum decimal 2 digit'
         )
-        .required('Convenience charge rate is required')
+        .required('Convenience charge rate is required'),
+      usdSellingRate: yup.string().when('isUsdGatewayChannel', {
+        is: true,
+        then: () =>
+          yup
+            .string()
+            .trim()
+            .test(
+              'usdSellingRateCheck',
+              'USD Selling Rate must be greater than 0',
+              (value) => {
+                return parseFloat(value) > 0;
+              }
+            )
+            .required('USD Selling Rate is required'),
+        otherwise: (schema) => schema.notRequired()
+      })
     })
     .required();
 
   // Module submit form
-  const { handleSubmit, setValue, reset, control } = useForm({
+  const { handleSubmit, setValue, reset, control, watch } = useForm({
     mode: 'onChange',
     resolver: yupResolver(channelSchema)
   });
@@ -140,6 +159,14 @@ const GatewayChannel = () => {
     );
     setValue('usdSellingRate', data?.usdSellingRate);
   };
+
+  useEffect(() => {
+    if (!watch('isUsdGatewayChannel')) {
+      setValue('usdSellingRate', 0);
+    } else {
+      setValue('usdSellingRate', singleGatewayChannelData?.usdSellingRate ?? 0);
+    }
+  }, [watch('isUsdGatewayChannel')]);
 
   const formInputs = [
     {
@@ -179,6 +206,12 @@ const GatewayChannel = () => {
       }
     },
     {
+      name: 'gatewayChargeRateForOtherBank',
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
       name: 'isPciDssEnabled',
       label: 'PCI DSS Enabled?',
       controller: SwitchInputController,
@@ -196,16 +229,11 @@ const GatewayChannel = () => {
       }
     },
     {
-      name: 'gatewayChargeRateForOtherBank',
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
       name: 'usdSellingRate',
       label: 'USD Rate',
       inputProps: {
-        type: 'number'
+        type: 'number',
+        readOnly: !watch('isUsdGatewayChannel')
       }
     }
   ];
