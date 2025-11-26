@@ -89,6 +89,8 @@ const GatewayChannel = () => {
     .shape({
       gatewayChargeRate: yup
         .string()
+        .trim()
+        .required('Gateway charge rate is required')
         .test(
           'chargeRateGateway',
           'Gateway charge rate must be greater then 0 or Equal to 0 ',
@@ -99,10 +101,26 @@ const GatewayChannel = () => {
         .matches(
           /^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/,
           'Maximum number limit 0 to 100 and maximum decimal 2 digit'
+        ),
+      gatewayChargeRateForOtherBank: yup
+        .string()
+        .trim()
+        .required('Gateway charge rate is required')
+        .test(
+          'chargeRateGatewayOtherBak',
+          'Gateway charge rate for other bank must be greater then 0 or Equal to 0 ',
+          (value) => {
+            return parseInt(value) >= 0;
+          }
         )
-        .required('Gateway charge rate is required'),
+        .matches(
+          /^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/,
+          'Maximum number limit 0 to 100 and maximum decimal 2 digit'
+        ),
       convenienceChargeRate: yup
         .string()
+        .trim()
+        .required('Convenience charge rate is required')
         .test(
           'chargeRateConvenience',
           'Convenience charge rate must be greater then 0 or Equal to 0 ',
@@ -113,8 +131,7 @@ const GatewayChannel = () => {
         .matches(
           /^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/,
           'Maximum number limit 0 to 100 and maximum decimal 2 digit'
-        )
-        .required('Convenience charge rate is required'),
+        ),
       usdSellingRate: yup.string().when('isUsdGatewayChannel', {
         is: true,
         then: () =>
@@ -213,6 +230,7 @@ const GatewayChannel = () => {
     },
     {
       name: 'gatewayChargeRateForOtherBank',
+      required: true,
       inputProps: {
         type: 'number'
       }
