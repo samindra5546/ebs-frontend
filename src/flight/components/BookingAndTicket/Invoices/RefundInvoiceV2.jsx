@@ -244,7 +244,7 @@ const RefundInvoiceV2 = ({
     if (!!invoiceData?.isUsdPayment && usdSellingRate > 0) {
       let usd = grandTotal / usdSellingRate;
       // return (Math.ceil(usd * 100) / 100)?.toLocaleString('en-IN');
-      return usd.toFixed(2);
+      return usd?.toFixed(2);
     } else return 0;
   };
 
