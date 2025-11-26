@@ -191,7 +191,7 @@ const VoucherTypeParticularMapCreate = () => {
       let reqURL = '';
       switch (reconType) {
         case postingKeyTypes.GL:
-          reqURL = `${API.GlCode}?allowedTransaction=A&getAll=true&isActive=true&isReconGL=${selectedCOA.isReconGL}`;
+          reqURL = `${API.GlCode}?allowedTransaction=A&isBankReconGL=true&getAll=true&isActive=true&isReconGL=${selectedCOA.isReconGL}`;
           break;
         case postingKeyTypes.Bank:
           reqURL = API.DROPDOWN_ACCOUNT;
@@ -262,13 +262,13 @@ const VoucherTypeParticularMapCreate = () => {
 
   const { data: operationVoucherTypeList, isLoading: isLoadingMap } = useGET(`${API.GET_OPERATION_TYPE_MAP}?voucherTypeId=${watch('voucherTypeId')}`, null, watch('voucherTypeId') > 0);
 
-  const { data: coaResp } = useGET(`${API.GET_CHART_OF_ACCOUNTS}?allowedTransaction=A&getAll=true&isActive=true`);
+  const { data: coaResp } = useGET(`${API.GET_CHART_OF_ACCOUNTS}?allowedTransaction=A&isBankReconGL=true&getAll=true&isActive=true`);
   const {data: {data:sbuOptions}={}} = useGET(`${API.GET_PROFIT_CENTERS}`);
   const {data: {data: serviceLineOptions}={}} = useGET(`${API.GET_BUSINESS_CENTERS}`);
   const {data: {data: departmentOptions}={}} = useGET(`${API.GET_DEPARTMENTS}`);
   const {data: {data: financialCenterOptions}={}} = useGET(`${API.GET_FINANCIAL_CENTERS}`);
 
-  const coaOptions = coaResp?.data?.map((c) => ({ id: c?.id, name: c?.accountNo && c?.accName ? `${c.accountNo} - ${c.accName}` : c?.accName || c?.accountNo || 'Unknown', ...c })) ?? [];
+  const coaOptions = coaResp?.data?.map((c) => ({ ...c, id: c?.id === 0 ? 12345000 : c?.id, name: c?.accountNo && c?.accName ? `${c.accountNo} - ${c.accName}` : c?.accName || c?.accountNo || 'Unknown' })) ?? [];
 
   const accountInfo = (str) => {
     const match = str?.match(/^\((\d+)\)\s*(.+)$/);
@@ -385,7 +385,7 @@ const VoucherTypeParticularMapCreate = () => {
     if (!selectedPostingKey) return;
 
     let reqURL = '';
-    if (selectedPostingKey?.type === postingKeyTypes?.GL) reqURL = `${API.GlCode}?allowedTransaction=A&getAll=true&isActive=true&isReconGL=false`;
+    if (selectedPostingKey?.type === postingKeyTypes?.GL) reqURL = `${API.GlCode}?allowedTransaction=A&isBankReconGL=true&getAll=true&isActive=true&isReconGL=false`;
     if (selectedPostingKey?.type === postingKeyTypes?.Bank) reqURL = `${API.DROPDOWN_ACCOUNT}`;
     if (selectedPostingKey?.type === postingKeyTypes?.Gateway) reqURL = `${API.GATEWAY_DD}`;
     if (selectedPostingKey?.type === postingKeyTypes?.Vendor) reqURL = `${API.SUPPLIER_INDICATOR_LIST}?isSpgl=${selectedPostingKey?.isSPGL}&type=${selectedPostingKey?.type}`;
@@ -580,7 +580,7 @@ const VoucherTypeParticularMapCreate = () => {
                                 </td>
                               ))}
 
-                              <td className="d-flex justify-content-center">
+                             <td>
                                 <Button onClick={() => remove(index)} style={{ justifyContent: 'center', alignItems: 'center', display: 'flex' }} variant="none">
                                   <MdRemoveCircle style={{ fontSize: '30px', color: 'red' }} />
                                 </Button>
