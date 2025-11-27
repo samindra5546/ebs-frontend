@@ -20,7 +20,6 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
-import { IoMdEye } from 'react-icons/io';
 import GLListModal from './GLListModal';
 
 const {

@@ -311,6 +311,13 @@ const BudgetHeadGlMappings = lazy(
 const BudgetHeadList = lazy(
   () => import('./components/budgetManagement/BudgetHeadList')
 );
+
+const BudgetHeadWiseAmount = lazy(
+  () => import('./components/budgetManagement/BudgetHeadWiseAmount')
+)
+const BudgetHeadWiseAmountCreate = lazy(
+  ()=> import('./components/budgetManagement/budget-head-wise-amount-create.component')
+)
 //#endregion
 
 const AccountingRoutes = [
@@ -319,6 +326,15 @@ const AccountingRoutes = [
    * **/
 
   //#region
+
+  {
+    path: 'budget-head-wise-amount-create',
+    element: <BudgetHeadWiseAmountCreate />
+  },
+  {
+    path: 'budget-head-wise-amount',
+    element: <BudgetHeadWiseAmount />
+  },
   {
     path: 'budget-head-gl-mappings',
     element: <BudgetHeadGlMappings />

@@ -509,5 +509,11 @@ export const API = {
   //BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD: `${ApiPrefix}/BudgetGLMapping/GetBudgetGLMapByBudgetHeadId`,
   BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD: `${ApiPrefix}/BudgetGLMapping/GetBudgetGLMapByHeadId`,
   ADD_BUDGET_GL_MAPPING: `${ApiPrefix}/BudgetGLMapping/Add`,
+  GET_BUDGET_WISE_AMOUNT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetWiseAmount`,
+
+
+
+  /// financial year dropdown
+  DROPDOWN_FOR_FINANCIAL_YEAR: `${ApiPrefix}/FinancialYear/DropdownForFinancialYears`,
 };
 
