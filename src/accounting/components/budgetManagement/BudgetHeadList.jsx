@@ -1,5 +1,6 @@
-import React, { Fragment, useState } from 'react';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import React, { Fragment, useState} from 'react';
+import { useNavigate } from 'react-router-dom';
+import { MdDelete, MdModeEditOutline, MdArrowForward , MdVisibility} from 'react-icons/md';
 
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
@@ -19,12 +20,13 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
+import { IoMdEye } from 'react-icons/io';
+import GLListModal from './GLListModal';
 
 const {
-  CONFIG_TITLE_TXT,
-  BUDGET_COST_HEAD_TXT,
-  BUDGET_COST_HEAD_LIST_TXT,
-  BUDGET_COST_HEAD_CREATE_TXT
+  BUDGET_HEAD_TXT,
+  BUDGET_HEAD_LIST_TXT,
+  BUDGET_HEAD_CREATE_TXT
 } = BREADCRUMB_TEXT.config;
 
 const BudgetCostHeadSetup = () => {
@@ -37,6 +39,9 @@ const BudgetCostHeadSetup = () => {
   const [size, setSize] = useState(20);
   const [editItem, setEditItem] = useState();
   const [title, setTitle] = useState();
+  const [budgetHeadId, setBudgetHeadId] = useState(null);
+  const navigate = useNavigate();
+  const [showGLModal, setShowGLModal] = React.useState(false);
 
   const {
     hasViewPermission,
@@ -63,6 +68,14 @@ const BudgetCostHeadSetup = () => {
         )
     }
   ];
+
+  const { data: editData} = useGET(
+    `${API.BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD}/${budgetHeadId}`,
+    null,
+    !!budgetHeadId
+  );
+
+  const glList = editData?.data?.glList ?? [];
 
   // ===== Excel Export =====
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
@@ -111,6 +124,15 @@ const BudgetCostHeadSetup = () => {
     setTitle(CRUD_ACTION_TYPE.UPDATE);
   };
 
+  const handleRedirect = (item)=> {
+    navigate(`/budget-head-gl-mappings/${item.id}`);
+  }
+
+  const handleView = (item)=> {
+    setBudgetHeadId(item.id);
+    setShowGLModal(true);
+  }
+
   // ===== Delete =====
   const { mutate } = useDelete(API.DeleteBudgetHead, onSuccess);
   const handleDelete = (item) => {
@@ -126,6 +148,20 @@ const BudgetCostHeadSetup = () => {
 
   // ===== Actions =====
   const actionIcons = [
+    {
+      icon: <MdVisibility color="white" size={16} />,
+      handler: handleView,
+      bgColor: 'btn-primary',
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
+    },
+    {
+      icon: <MdArrowForward color="white" size={16} />,
+      handler: handleRedirect,
+      bgColor: 'btn-primary',
+      tooltip: 'Edit Mapping',
+      componentCode: AccountingComponentCode.Update
+    },
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
@@ -223,16 +259,16 @@ const BudgetCostHeadSetup = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu={BUDGET_COST_HEAD_LIST_TXT}
-        motherMenu={BUDGET_COST_HEAD_TXT}
-        pageContent={BUDGET_COST_HEAD_TXT}
+        activeMenu={BUDGET_HEAD_LIST_TXT}
+        motherMenu={BUDGET_HEAD_TXT}
+        pageContent={BUDGET_HEAD_TXT}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addBtn ? BUDGET_COST_HEAD_CREATE_TXT : BUDGET_COST_HEAD_LIST_TXT}
+              title={addBtn ? BUDGET_HEAD_CREATE_TXT : BUDGET_HEAD_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
@@ -284,6 +320,11 @@ const BudgetCostHeadSetup = () => {
           </div>
         </div>
       </div>
+      <GLListModal
+        show={showGLModal}
+        handleClose={() => setShowGLModal(false)}
+        glList={glList}
+      />
     </Fragment>
   );
 };

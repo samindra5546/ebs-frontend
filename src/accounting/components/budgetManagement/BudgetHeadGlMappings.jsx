@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Fragment } from "react";
 import {
   Button
 } from 'react-bootstrap';
@@ -10,8 +10,13 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import {  MdRemoveCircle , MdDelete, MdAddCircle } from 'react-icons/md';
 import * as Yup from "yup";
 import useGET from "../../hooks/use-get.hook";
+import usePost from "../../hooks/use-post.hook";
 import CommonInputFields from "../common/CommonInputFields";
 import { API } from "../../api/endpoints";
+import { useParams } from "react-router-dom";
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 
 
 // ---------------------------------------------
@@ -30,7 +35,6 @@ const schema = Yup.object().shape({
             chartOfAccountId: Yup.number()
               .typeError("Chart of Account is required")
               .required("Chart of Account is required"),
-            remarks: Yup.string().nullable()
           })
         )
         .min(1, "At least 1 mapping is required")
@@ -39,17 +43,41 @@ const schema = Yup.object().shape({
 });
 
 
+const {
+  BUDGET_HEAD_TXT,
+  BUDGET_HEAD_GL_MAPPINGS,
+} = BREADCRUMB_TEXT.config;
+
 // ======================================================================
 // MAIN COMPONENT
 // ======================================================================
-export default function BudgetGLMappingForm({
-  defaultBudgetHeadIdParam = null,
-  editData = null,
-  onSubmitHandler
-}) {
+export default function BudgetGLMappingForm() {
+
+  const { budgetHeadId } = useParams();
+
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    // closebtn();
+    // refetch();
+    // handleReset();
+  };
 
 
-  const {data: {data: budgetHeadOptions = [] }={}} = useGET(API.BUDGET_HEAD_DROPDOWN);
+  const { mutate, isLoading } = usePost(API.ADD_BUDGET_GL_MAPPING, onSuccess);
+
+  const { data: {data: editData ={}}={}} = useGET(
+    `${API.BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD}/${budgetHeadId}`,
+    null,
+    !!budgetHeadId
+  );
+  const {data: {data: budgetHeadResp = [] }={}} = useGET(API.BUDGET_HEAD_DROPDOWN);
+  const budgetHeadOptions = budgetHeadResp?.map((b) => {
+    const code = b?.code?.trim();
+    return {
+      id: b?.id,
+      name: code ? `${code}-${b.name}` : b.name
+    };
+  }) ?? [];
   const { data: coaResp } = useGET(`${API.GET_CHART_OF_ACCOUNTS}?allowedTransaction=A&getAll=true&isActive=true`);
   const coaOptions = coaResp?.data?.map((c) => ({ id: c?.id, name: c?.accountNo && c?.accName ? `${c.accountNo} - ${c.accName}` : c?.accName || c?.accountNo || 'Unknown', ...c })) ?? [];
 
@@ -57,19 +85,21 @@ export default function BudgetGLMappingForm({
   // DEFAULT VALUES
   // ---------------------------------------------
   const defaultValues = {
-    rows: editData
-      ? editData.map(item => ({
-          budgetHeadId: item.budgetHeadId,
-          mappings: item.mappings
-        }))
-      : [
+    rows: budgetHeadId
+      ? [
           {
-            budgetHeadId: defaultBudgetHeadIdParam || "",
-            mappings: [{ chartOfAccountId: "" }]
+            budgetHeadId: editData.budgetHeadId,
+            mappings: editData.glList
           }
         ]
+      : [
+          {
+            budgetHeadId: "",
+            mappings: [{ chartOfAccountId: "" }]
+          }
+        ],
+    deletedItems: [] 
   };
-
   // ---------------------------------------------
   // FORM HOOK
   // ---------------------------------------------
@@ -78,11 +108,29 @@ export default function BudgetGLMappingForm({
     control,
     handleSubmit,
     setValue,
+    reset,
     watch
   } = useForm({
     resolver: yupResolver(schema),
     defaultValues
   });
+
+  React.useEffect(() => {
+    if (editData && editData.budgetHeadId) {
+      reset({
+        rows: [
+          {
+            budgetHeadId: editData.budgetHeadId,
+            mappings: editData.glList?.map(item => ({
+              id: item.id,  
+              chartOfAccountId: item.chartOfAccountId,
+            })) || []
+          }
+        ],
+        deletedItems: []
+      });
+    }
+  }, [editData, reset]);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -97,7 +145,7 @@ export default function BudgetGLMappingForm({
   const addRow = () => {
     append({
       budgetHeadId: "",
-      mappings: [{ chartOfAccountId: "", remarks: "" }]
+      mappings: [{ chartOfAccountId: "" }]
     });
   };
 
@@ -113,16 +161,33 @@ export default function BudgetGLMappingForm({
     const updated = [...rows];
     updated[rowIndex].mappings.push({
       chartOfAccountId: "",
-      remarks: ""
     });
     setValue("rows", updated);
   };
+
+
+
 
   // ---------------------------------------------
   // REMOVE MAPPING INSIDE A ROW
   // ---------------------------------------------
   const removeMapping = (rowIndex, mapIndex) => {
     const updated = [...rows];
+    const item = updated[rowIndex].mappings[mapIndex];
+
+    // Only track deletion if item had an ID (means it’s from backend)
+    if (item?.id) {
+      const deleted = watch("deletedItems") || [];
+      setValue("deletedItems", [
+        ...deleted,
+        {
+          id: item.id,
+          budgetHeadId: Number(updated[rowIndex].budgetHeadId),
+          chartOfAccountId: Number(item.chartOfAccountId),
+        }
+      ]);
+    }
+
     updated[rowIndex].mappings.splice(mapIndex, 1);
     setValue("rows", updated);
   };
@@ -131,34 +196,48 @@ export default function BudgetGLMappingForm({
   // FINAL PAYLOAD TRANSFORMATION
   // ---------------------------------------------
   const submit = (data) => {
-    const payload = {
-      addedItems: data.rows.flatMap(r =>
-        r.mappings.map(m => ({
-          budgetHeadId: Number(r.budgetHeadId),
+    const addedItems = data.rows.flatMap(row =>
+      row.mappings
+        .filter(m => !m.id) // new mappings only
+        .map(m => ({
+          budgetHeadId: Number(row.budgetHeadId),
           chartOfAccountId: Number(m.chartOfAccountId),
-          remarks: m.remarks || ""
         }))
-      ),
-      deletedItems: [] // you can fill this in edit mode
-    };
+    );
 
-    onSubmitHandler(payload);
+    const finalPayload = {
+      addedItems,
+      deletedItems: data.deletedItems?.map(item => ({
+        id: item.id,
+        budgetHeadId: Number(item.budgetHeadId),
+        chartOfAccountId: Number(item.chartOfAccountId),
+      }))
+    };
+     console.log("final payload-->", finalPayload);
+    mutate(finalPayload);
   };
 
   // ======================================================================
   // RENDER
   // ======================================================================
-  return (<div className="row">
+  return (<Fragment>
+      <PageTitle
+        activeMenu={BUDGET_HEAD_GL_MAPPINGS}
+        motherMenu={BUDGET_HEAD_TXT}
+        pageContent={BUDGET_HEAD_TXT}
+      />
+
+    <div className="row">
     <div className="col-lg-12">
       <div className="card p-4">
     <form onSubmit={handleSubmit(submit)}>
       <table className="table table-bordered">
         <thead>
           <tr className="bg-primary text-white">
-            <th style={{ width: "15%" }}>Budget Head</th>
+            <th style={{ width: "20%" }}>Budget Head</th>
             <th style={{ width: "20%" }}>Chart Of Account</th>
             
-            <th style={{ width: "10%" }}>Actions</th>
+            <th style={{ width: "2%" }}>Actions</th>
 
             {/* GLOBAL ADD BUDGET HEAD ROW */}
             <th style={{ width: "5%" }}>
@@ -178,7 +257,7 @@ export default function BudgetGLMappingForm({
     <React.Fragment key={row.id}>
       
       {/* Chart of Account Rows */}
-      {rows[rowIndex].mappings.map((map, mapIndex) => (
+      {rows[rowIndex].mappings?.map((map, mapIndex) => (
         <tr key={`${rowIndex}-${mapIndex}`}>
 
           {/* --- BUDGET HEAD (only in first row but spanning all mappings) --- */}
@@ -236,14 +315,14 @@ export default function BudgetGLMappingForm({
                 style={{ fontSize: '25px', color: 'green' }}
               />
             </Button>
-              <button
+              {!budgetHeadId &&<button
                 type="button"
                 className="btn btn-danger btn-sm ms-2"
                 style={{padding: "0 4px"}}
                 onClick={() => removeRow(rowIndex)}
               >
                 <MdDelete style={{ fontSize: "16px", color: "white" }} />
-              </button>
+              </button>}
               
             </td>
           )}
@@ -270,5 +349,6 @@ export default function BudgetGLMappingForm({
     </div>
     </div>
     </div>
+    </Fragment>
   );
 }

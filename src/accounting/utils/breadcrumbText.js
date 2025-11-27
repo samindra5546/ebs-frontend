@@ -82,10 +82,11 @@ export const BREADCRUMB_TEXT = {
     DEPARTMENT_CREATE_TXT: 'Department / Create',
     DEPARTMENT_UPDATE_TXT: 'Department / Update',
 
-    BUDGET_COST_HEAD_TXT: 'Budget Head',
-    BUDGET_COST_HEAD_LIST_TXT: 'Budget Head List',
-    BUDGET_COST_HEAD_CREATE_TXT: 'Budget Head / Create',
-    BUDGET_COST_HEAD_UPDATE_TXT: 'Budget Head / Update'
+    BUDGET_HEAD_TXT: 'Budget Management',
+    BUDGET_HEAD_LIST_TXT: 'Budget Head List',
+    BUDGET_HEAD_GL_MAPPINGS: 'Budget Head GL Mappings',
+    BUDGET_HEAD_CREATE_TXT: 'Budget Head / Create',
+    BUDGET_HEAD_UPDATE_TXT: 'Budget Head / Update'
 },
 
   // ota integration

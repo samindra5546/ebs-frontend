@@ -324,6 +324,10 @@ const AccountingRoutes = [
     element: <BudgetHeadGlMappings />
   },
   {
+    path: 'budget-head-gl-mappings/:budgetHeadId',
+    element: <BudgetHeadGlMappings />
+  },
+  {
     path: 'budget-head-list',
     element: <BudgetHeadList />
   },

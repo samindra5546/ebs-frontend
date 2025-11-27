@@ -506,5 +506,8 @@ export const API = {
   UpdateBudgetHead: `${ApiPrefix}/BudgetHead/Update`,
   DeleteBudgetHead: `${ApiPrefix}/BudgetHead/Delete`,
   BUDGET_HEAD_DROPDOWN: `${ApiPrefix}/BudgetHead/DropdownForBudgetHead`,
+  //BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD: `${ApiPrefix}/BudgetGLMapping/GetBudgetGLMapByBudgetHeadId`,
+  BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD: `${ApiPrefix}/BudgetGLMapping/GetBudgetGLMapByHeadId`,
+  ADD_BUDGET_GL_MAPPING: `${ApiPrefix}/BudgetGLMapping/Add`,
 };
 
