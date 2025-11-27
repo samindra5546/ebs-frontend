@@ -111,14 +111,11 @@ const FarePolicy = () => {
     refetch: allDataRefetch,
     isLoading: allDataLoading,
     data: { data: allData = {} } = {}
-  } = useQuery(
-    [`/api/FarePolicy/GetAll?${url}&PageNumber=${page}&PageSize=${size}`],
-    {
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
-      }
+  } = useQuery([`/api/FarePolicy/GetAll?${url}`], {
+    onSuccess: ({ data = {} }) => {
+      rollbackPageByRecords(data?.totalRecords);
     }
-  );
+  });
 
   const { data: { data: singleData = {} } = {} } = useQuery(
     [`/api/FarePolicy/Get/${farePolicyId}`],
