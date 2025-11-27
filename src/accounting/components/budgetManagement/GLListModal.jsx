@@ -9,12 +9,14 @@ const GLListModal = ({ show, handleClose, glList = [] }) => {
       </Modal.Header>
 
       <Modal.Body>
-        <Table bordered hover size="sm">
+        <Table bordered hover size="sm"
+        className="primary-table-bordered table-bordered table-hover"
+        >
           <thead>
             <tr>
               <th>#</th>
-              <th>Chart of Account No</th>
-              <th>Chart of Account Name</th>
+              <th>Account No</th>
+              <th>Account Name</th>
             </tr>
           </thead>
 
@@ -39,7 +41,7 @@ const GLListModal = ({ show, handleClose, glList = [] }) => {
       </Modal.Body>
 
       <Modal.Footer>
-        <Button variant="secondary" onClick={handleClose}>
+        <Button variant="primary" onClick={handleClose}>
           Close
         </Button>
       </Modal.Footer>
