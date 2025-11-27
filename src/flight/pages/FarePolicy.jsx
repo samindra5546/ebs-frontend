@@ -35,6 +35,7 @@ const FarePolicy = () => {
   const inputFormRef = useRef(null);
 
   const { handleSubmit, setFocus, control, reset, setValue } = useForm({
+    mode: 'onChange',
     resolver: yupResolver(
       yup.object().shape({
         airlineId: validateNumber().required('Airline is Required'),
