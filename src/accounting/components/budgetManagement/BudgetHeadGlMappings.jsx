@@ -6,6 +6,7 @@ import {
   useForm,
   useFieldArray
 } from "react-hook-form";
+import { useLocation } from "react-router-dom";
 import { yupResolver } from "@hookform/resolvers/yup";
 import {  MdRemoveCircle , MdDelete, MdAddCircle } from 'react-icons/md';
 import * as Yup from "yup";
@@ -217,6 +218,9 @@ export default function BudgetGLMappingForm() {
     mutate(finalPayload);
   };
 
+    const location = useLocation();
+    const callbackRoute = location.state?.route;
+
   // ======================================================================
   // RENDER
   // ======================================================================
@@ -225,6 +229,7 @@ export default function BudgetGLMappingForm() {
         activeMenu={BUDGET_HEAD_GL_MAPPINGS}
         motherMenu={BUDGET_HEAD_TXT}
         pageContent={BUDGET_HEAD_TXT}
+        isBack={!!callbackRoute}
       />
 
     <div className="row">
