@@ -40,9 +40,9 @@ const MultiVoucher365 = () => {
     getValues,
     clearErrors,
     setError,
-    formState: { errors },
-    resetField,
-    trigger
+    formState: { errors }
+    // resetField,
+    // trigger
   } = useForm({
     resolver: yupResolver(multiVoucherValidation),
     defaultValues: multiFormInitialValue
@@ -81,42 +81,45 @@ const MultiVoucher365 = () => {
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
     usePost(
       API.PostMultipleVouchers,
-      (msg, res) => {
-        Swal.fire({
-          title: msg,
-          text: `Batch No: ${res[0]?.batchCode ?? '- N/A -'}`,
-          icon: 'success'
-        }).then(async () => {
-          if (!res || !res.length) return;
-          if (!(allAttachments?.length > 0)) return;
-
-          const pairs = res.flatMap((voucherResponse) =>
-            allAttachments
-              ?.filter((f) => f.voucherId === voucherResponse.voucherId)
-              ?.map((fileObj) => ({
-                file: fileObj.file,
-                transactionNo: String(voucherResponse.documentNumber)
-              }))
-          );
-
-          if (!(pairs?.length > 0)) {
-            toast.error('Attachment upload failed!');
-            setAllAttachments([]);
-            return;
-          }
-
-          const formData = new FormData();
-
-          pairs?.forEach(({ file, transactionNo }, index) => {
-            formData.append(`dto[${index}].file`, file);
-            formData.append(`dto[${index}].transactionNo`, transactionNo);
+      async (msg, res) => {
+        setTimeout(() => {
+          Swal.fire({
+            title: msg,
+            text: `Batch No: ${res[0]?.batchCode ?? '- N/A -'}`,
+            icon: 'success',
+            allowOutsideClick: attachmentLoading ? false : true
           });
+        }, 100);
 
-          attachmentMutation(formData);
+        if (!res || !res.length) return;
+        if (!(allAttachments?.length > 0)) return;
+
+        const pairs = res.flatMap((voucherResponse) =>
+          allAttachments
+            ?.filter((f) => f.voucherId === voucherResponse.voucherId)
+            ?.map((fileObj) => ({
+              file: fileObj.file,
+              transactionNo: String(voucherResponse.documentNumber)
+            }))
+        );
+
+        if (!(pairs?.length > 0)) {
+          toast.error('Attachment upload failed!');
           setAllAttachments([]);
+          return;
+        }
+
+        const formData = new FormData();
+
+        pairs?.forEach(({ file, transactionNo }, index) => {
+          formData.append(`dto[${index}].file`, file);
+          formData.append(`dto[${index}].transactionNo`, transactionNo);
         });
 
+        setAllAttachments([]);
         cleanEverything();
+
+        attachmentMutation(formData);
       },
       errorMessageHandler
     );

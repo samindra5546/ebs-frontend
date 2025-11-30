@@ -1892,26 +1892,26 @@ const Journals = ({
                         label={field?.label}
                         placeholder={field?.placeholder}
                         disabled={field?.disabled}
-                        {...(field?.name === 'transDate' && {
-                          weekEnds: !yearInfo?.data?.weekendTransAllowed
-                            ? yearInfo?.data?.weekends
-                            : '',
-                          canEdit: true, // allow keyboard input
-                          holidays: !yearInfo?.data?.holidayTransAllowed
-                            ? yearInfo?.data?.holidays
-                            : '',
-                          min: fnMinValueDate(yearInfo?.data),
-                          max: new Date()
-                        })}
+                        // {...(field?.name === 'transDate' && {
+                        //   weekEnds: !yearInfo?.data?.weekendTransAllowed
+                        //     ? yearInfo?.data?.weekends
+                        //     : '',
+                        //   canEdit: true,
+                        //   holidays: !yearInfo?.data?.holidayTransAllowed
+                        //     ? yearInfo?.data?.holidays
+                        //     : '',
+                        //   min: fnMinValueDate(yearInfo?.data),
+                        //   max: new Date()
+                        // })}
                         required={field?.required}
                         floatingLabel={field?.floatingLabel}
                         noBottomMargin={true}
                         // noBottomMargin={field?.noBottomMargin}
-                        {...(field?.type === 'dropdown' && {
-                          dataLabel: field?.dataLabel,
-                          dataValue: field?.dataValue,
-                          options: field?.options
-                        })}
+                        // {...(field?.type === 'dropdown' && {
+                        //   dataLabel: field?.dataLabel,
+                        //   dataValue: field?.dataValue,
+                        //   options: field?.options
+                        // })}
                         {...(field?.type === 'searchableDropdown' && {
                           labelKey: field?.dataLabel,
                           valueKey: field?.dataValue,
@@ -1920,20 +1920,20 @@ const Journals = ({
                           onChangeHandler: (data) =>
                             handleVoucherCategoryChange(data, field)
                         })}
-                        {...(field?.type === 'creatableSearchableDropdown' && {
-                          options: refOptions,
-                          // onChangeHandler: (data) => {
-                          //   return;
-                          // },
-                          onCreateOption: (data) => {
-                            const newOption = {
-                              value: data,
-                              label: data
-                            };
-                            setRefOptions((prev) => [...prev, newOption]);
-                            setValue(field?.name, data);
-                          }
-                        })}
+                        // {...(field?.type === 'creatableSearchableDropdown' && {
+                        //   options: refOptions,
+                        //   // onChangeHandler: (data) => {
+                        //   //   return;
+                        //   // },
+                        //   onCreateOption: (data) => {
+                        //     const newOption = {
+                        //       value: data,
+                        //       label: data
+                        //     };
+                        //     setRefOptions((prev) => [...prev, newOption]);
+                        //     setValue(field?.name, data);
+                        //   }
+                        // })}
                       />
                     </div>
                   ))}
