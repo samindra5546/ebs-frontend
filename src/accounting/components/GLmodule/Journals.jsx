@@ -51,9 +51,9 @@ import styles from './Journals.module.css';
 const Journals = ({
   invoiceDataRefetch = () => {},
   invoiceEditData = {},
-  invoiceEditDataLoading = false,
+  // invoiceEditDataLoading = false,
+  // documentTypeFilter = '',
   hasInvoiceId = false,
-  documentTypeFilter = '',
   getMenuName = () => {},
   resetInvoiceEditData = async () => {}
 }) => {
@@ -146,7 +146,7 @@ const Journals = ({
   }));
   const scbDropdown = reqUrl ? scbDropdownRawMapped : [];
   const [currentIndex, setCurrentIndex] = useState(null);
-  const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
+  // const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
 
   // const PostingKeyOptions = postingKeyList?.data?.map((item) => ({
   //   ...item,
