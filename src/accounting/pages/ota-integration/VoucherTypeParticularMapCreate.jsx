@@ -275,39 +275,70 @@ const VoucherTypeParticularMapCreate = () => {
   const coaOptions = coaResp?.data?.map((c) => ({ ...c, id: c?.id === 0 ? STATIC_ID : c?.id, name: c?.accountNo && c?.accName ? `${c.accountNo} - ${c.accName}` : c?.accName || c?.accountNo || 'Unknown' })) ?? [];
 
   const accountInfo = (str) => {
-    const match = str?.match(/^\((\d+)\)\s*(.+)$/);
-    return { accNumber: match?.[1]?.trim() || null, accName: match?.[2]?.trim() || null };
-  };
+  if (!str) return { accNumber: "", accName: "" };
+  const match = str.match(/^\(([^)]+)\)\s*(.*)$/);
+  if (!match) {
+    return { accNumber: "", accName: str };
+  }
 
-  const postingKeyTypeFallbackMap = new Map([[1, 'supplier'], [2, 'customer'], [3, 'bank'], [4, 'coa'], [5, 'gateway']]);
+  const [, number, name] = match;
+  return { accNumber: number, accName: name };
+}
+
+
+  // const accountInfo = (str) => {
+  //   const match = str?.match(/^\((\d+)\)\s*(.+)$/);
+  //   return { accNumber: match?.[1]?.trim() || null, accName: match?.[2]?.trim() || null };
+  // };
+
+  // const postingKeyTypeFallbackMap = new Map([[1, 'supplier'], [2, 'customer'], [3, 'bank'], [4, 'coa'], [5, 'gateway']]);
 
   const transactionDataTransform = (data) => {
     if (!Array.isArray(data)) return [];
     const orderedData = orderTransactionDataWithSorting(data, 'voucherParticularName');
     return (orderedData || []).map((item) => {
       const isDebitAmount = item?.isDebit;
-      const account = item?.isUsingDefault ? accountInfo(item?.defaultAccount) : {};
+      const account = item?.reconGlForName ? accountInfo(item?.defaultValueName) : {};
+      // const account = item?.isUsingDefault ? accountInfo(item?.defaultAccount) : {};
       const fallback = (type) => type.toUpperCase();
+
       return {
         ...item,
-        accName: account.accName || fallback(`${postingKeyTypeFallbackMap.get(item?.postingKeyType)} account name`),
-        accNo: account.accNumber || fallback(`${postingKeyTypeFallbackMap.get(item?.postingKeyType)} account number`),
+        accName: item?.accountName,
+        accNo: item?.accountNo,
+       
+        // accName: account.accName || fallback(`${postingKeyTypeFallbackMap.get(item?.postingKeyType)} account name`),
+        // accNo: account.accNumber || fallback(`${postingKeyTypeFallbackMap.get(item?.postingKeyType)} account number`),
+        
+        postingKeyType: item?.reconGlForName? postingKeyTypes[item?.reconGlForName] : 4,
         isDebitAmount,
-        accountParticular: `${item?.voucherParticularName} (${item?.voucherParticularCode})`,
+        accountParticular: item?.accountCode || '',
         bankAccountName: account.accName || fallback('bank account name'),
         bankAccountNo: account.accNumber || fallback('bank account number'),
         customerName: account.accName || fallback('customer account name'),
         customerCode: account.accNumber || fallback('customer account number'),
         supplierName: account.accName || fallback('supplier account name'),
         supplierCode: account.accNumber || fallback('supplier account number'),
-        chartofAccountName: !item?.isUsingDefault && parseInt(item?.reconGlId) > 0 ? item?.reconGlName : account.accName || fallback('gl account name'),
-        chartOfAccountNo: !item?.isUsingDefault && parseInt(item?.reconGlId) > 0 ? item?.reconGlAccNo : account.accNumber || fallback('gl account number')
+        chartofAccountName: item?.accountName || fallback('gl account name'),
+        chartOfAccountNo: item?.accountNo || fallback('gl account number')
+       
+
+        // accountParticular: `${item?.voucherParticularName} (${item?.voucherParticularCode})`,
+        // bankAccountName: account.accName || fallback('bank account name'),
+        // bankAccountNo: account.accNumber || fallback('bank account number'),
+        // customerName: account.accName || fallback('customer account name'),
+        // customerCode: account.accNumber || fallback('customer account number'),
+        // supplierName: account.accName || fallback('supplier account name'),
+        // supplierCode: account.accNumber || fallback('supplier account number'),
+        // chartofAccountName: !item?.isUsingDefault && parseInt(item?.reconGlId) > 0 ? item?.reconGlName : account.accName || fallback('gl account name'),
+        // chartOfAccountNo: !item?.isUsingDefault && parseInt(item?.reconGlId) > 0 ? item?.reconGlAccNo : account.accNumber || fallback('gl account number')
       };
     });
   };
 
   useEffect(() => {
     const temp = transactionDataTransform(operationVoucherTypeList?.data);
+    // console.log(temp)
     setExistingMap(temp);
     setMappedCModuleWiseTransactionDetails(temp);
   }, [operationVoucherTypeList]);
@@ -340,9 +371,9 @@ const VoucherTypeParticularMapCreate = () => {
     financialCenterId: parseToIntOrNull(item?.financialCenterId),
     isDebit: !!item?.isDebit,
     isIdentifierRequired: !!item?.isIdentifierRequired,
-    displayTitle: item?.displayTitle || '',
+    // displayTitle: item?.displayTitle || '',
     defaultValue: item?.defaultValue || null,
-    accountNo: item?.accountNo || '',
+    // accountNo: item?.accountNo || '',
     reconGLFor: parseToIntOrNull(item?.reconGLFor)
   });
 
@@ -363,7 +394,7 @@ const VoucherTypeParticularMapCreate = () => {
   const addEndPint = API.ADD_VOUCHER_TYPE_AND_CHART_OF_ACCOUNT_MAP;
   const { mutate, isLoading } = usePost(addEndPint, onSuccess);
 
-  const fieldsOutsideTable = [{ label: 'Select Voucher Type', name: 'voucherTypeId', options: VoucherTypeOptions }];
+  const fieldsOutsideTable = [{ label: 'Voucher Type', name: 'voucherTypeId', options: VoucherTypeOptions }];
 
   const fieldsInsideTable = [
     { label: 'Account Code', name: "accountCode", type: "text", placeholder: "Account Code"},
@@ -460,9 +491,9 @@ const VoucherTypeParticularMapCreate = () => {
       <div className="card">
         <div className="card-body">
           <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="row ps-2 pe-2">
+            <div className="row mx-2 d-flex align-items-center justify-content-end">
               {fieldsOutsideTable.map((field, index) => (
-                <div className="col-12" key={index}>
+                <div className="col-xl-6" key={index}>
                   <CommonInputFields
                     name={field?.name}
                     label={field?.label}
