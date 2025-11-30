@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Navigate, useLocation } from 'react-router-dom';
 import * as yup from 'yup';
@@ -9,7 +9,7 @@ import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
 import { handleNumberInput } from '../../../flight/helpers/utilities';
-import logo from '../../../images/logo/logo-new.svg';
+import logo from '../../../images/logo/logo.svg';
 import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import {
   clearLocalStorage,
@@ -94,6 +94,7 @@ const Login = () => {
     }
   );
 
+  // testubg email
   const { mutate: otpLoginMutation, isLoading: otpLoginLoading } = useMutation(
     (payload) =>
       mutationToaster(
@@ -196,7 +197,7 @@ const Login = () => {
                           name="val-otp"
                           placeholder="Enter OTP"
                           {...otpRegister('otp')}
-                          onKeyDown={() => handleNumberInput()}
+                          onKeyDown={(e) => handleNumberInput(e)}
                         />
                         <button
                           type="submit"
@@ -229,7 +230,7 @@ const Login = () => {
               <span>
                 © Copyright by{' '}
                 <strong className="text-primary">
-                  FirstTrip {new Date().getFullYear()} .
+                  Firsttrip {new Date().getFullYear()} .
                 </strong>{' '}
                 All rights reserved.
               </span>

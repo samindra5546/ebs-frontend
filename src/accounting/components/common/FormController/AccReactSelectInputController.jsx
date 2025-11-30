@@ -2,6 +2,8 @@ import React, { Fragment, useMemo } from 'react';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { FixedSizeList as List } from 'react-window';
+import CreatableSelect from 'react-select/creatable';
+import useGET from '../../../hooks/use-get.hook';
 
 const AccReactSelectInputController = ({
   control = {},
@@ -18,8 +20,24 @@ const AccReactSelectInputController = ({
   placeholder = '',
   onInputChange = () => {},
   onChangeHandler = () => {},
-  optionMaxWidth = '200px'
+  optionMaxWidth = '200px',
+  asyncOptionsUrl = null
 }) => {
+  const { data, isLoading: asyncLoading } = useGET(
+    asyncOptionsUrl,
+    null,
+    Boolean(asyncOptionsUrl)
+  );
+
+  const _options =
+    data?.data?.map((option) => ({
+      ...option,
+      [labelKey]: option[labelKey] || '',
+      [valueKey]: option[valueKey] || ''
+    })) || [];
+
+  const availableDropdownList = Boolean(asyncOptionsUrl) ? _options : options;
+
   return (
     <Controller
       control={control}
@@ -41,12 +59,12 @@ const AccReactSelectInputController = ({
           } else {
             return {
               [valueKey]: value,
-              [labelKey]: options?.find((o) => o?.[valueKey] === value)?.[
-                labelKey
-              ]
+              [labelKey]: availableDropdownList?.find(
+                (o) => o?.[valueKey] === value
+              )?.[labelKey]
             };
           }
-        }, [isMulti, value, options, labelKey, valueKey]);
+        }, [isMulti, value, availableDropdownList, labelKey, valueKey]);
 
         const handleSelectChange = (option) => {
           const newValue = isMulti ? option : option?.[valueKey];
@@ -60,14 +78,17 @@ const AccReactSelectInputController = ({
               isMulti={isMulti}
               menuShouldScrollIntoView
               inputId={name}
-              isLoading={isLoading}
+              isLoading={Boolean(asyncOptionsUrl) ? asyncLoading : isLoading}
               components={{ MenuList: VirtualizedReactSelectMenu }}
               isDisabled={readOnly}
-              options={options}
+              options={
+                availableDropdownList?.length > 0 ? availableDropdownList : []
+              }
               getOptionLabel={(option) => option?.[labelKey]}
               getOptionValue={(option) => option?.[valueKey]}
               // onInputChange={(option) => onInputChange(option)}
               onInputChange={onInputChange}
+              // className="react-selector-small-font"
               classNamePrefix="select"
               placeholder={
                 placeholder
@@ -102,6 +123,65 @@ const AccReactSelectInputController = ({
                   {option[labelKey]}
                 </div>
               )}
+            />
+
+            {!hideErrorMessage && !!error && (
+              <p className="text-danger m-0">
+                {error?.message ?? 'This field is required'}
+              </p>
+            )}
+          </Fragment>
+        );
+      }}
+    />
+  );
+};
+
+export const AccCreatableSelectInputController = ({
+  control = {},
+  name = '',
+  options = [],
+  defaultValue = '',
+  hideErrorMessage = false,
+
+  isClearable = true,
+  onInputChange = () => {},
+  onChangeHandler = () => {},
+  onCreateOption = () => {}
+}) => {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      defaultValue={defaultValue}
+      render={({ field: { value, onChange, name }, fieldState: { error } }) => {
+        const selectedOption = useMemo(() => {
+          if (!value) return null;
+          return (
+            options.find((opt) => opt.value === value) || {
+              value,
+              label: value
+            }
+          );
+        }, [value, options]);
+
+        const handleSelectChange = (option) => {
+          onChange(option?.value ?? '');
+          onChangeHandler(option);
+        };
+
+        return (
+          <Fragment>
+            <CreatableSelect
+              isClearable={isClearable}
+              options={options}
+              placeholder={'Select or create'}
+              classNamePrefix="select"
+              // className="react-selector-small-font"
+              value={selectedOption}
+              onChange={handleSelectChange}
+              onCreateOption={onCreateOption}
+              onInputChange={onInputChange}
             />
 
             {!hideErrorMessage && !!error && (

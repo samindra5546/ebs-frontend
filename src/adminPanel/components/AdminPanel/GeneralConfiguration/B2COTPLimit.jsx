@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -24,10 +24,20 @@ const B2COTPLimit = () => {
   const schema = yup.object().shape({
     notificationAreaId: validateNumber().required(
       'Notification Area is required'
-    )
+    ),
+    maxAttempts: validateNumber()
+      .integer('Please input only decimal value')
+      .required('Max Attempts is required'),
+    attemtResetTime: validateNumber()
+      .integer('Please input only decimal value')
+      .required('Attempt Reset Time is required'),
+    resetIntervalMinutes: validateNumber()
+      .integer('Please input only decimal value')
+      .required('Reset Interval Minutes is required')
   });
 
-  const { setValue, control, handleSubmit, reset } = useForm({
+  const { setValue, control, handleSubmit, reset, clearErrors } = useForm({
+    mode: 'onChange',
     resolver: yupResolver(schema)
   });
 
@@ -64,6 +74,7 @@ const B2COTPLimit = () => {
   });
 
   const setFormValues = (data) => {
+    clearErrors();
     setValue('notificationAreaId', parseFloat(data?.notificationAreaId));
     setValue('maxAttempts', parseFloat(data?.maxAttempts));
     setValue('attemtResetTime', parseFloat(data?.attemtResetTime));
@@ -102,6 +113,7 @@ const B2COTPLimit = () => {
     },
     {
       name: 'attemtResetTime',
+      label: 'Attempt Reset Time',
       required: true,
       inputProps: {
         type: 'number'
@@ -135,7 +147,8 @@ const B2COTPLimit = () => {
       field: 'maxAttempts'
     },
     {
-      field: 'attemtResetTime'
+      field: 'attemtResetTime',
+      headerName: 'Attempt Reset Time'
     },
     {
       field: 'resetIntervalMinutes'
@@ -156,7 +169,7 @@ const B2COTPLimit = () => {
         )
     },
     {
-      fields: 'actions',
+      field: 'action',
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">

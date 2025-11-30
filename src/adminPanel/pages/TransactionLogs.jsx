@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import logServerAPI from '../../flight/helpers/logServerAPI';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import TransactionLogSearchForm from '../components/AdminPanel/TransactionLog/TransactionLogSearchForm';
 import TransactionLogViewer from '../components/AdminPanel/TransactionLog/TransactionLogViewer';
 
@@ -29,7 +30,8 @@ const TransactionLogs = () => {
       refetchOnReconnect: false,
       onSuccess: () => {
         setActiveAccordionTabs([]);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

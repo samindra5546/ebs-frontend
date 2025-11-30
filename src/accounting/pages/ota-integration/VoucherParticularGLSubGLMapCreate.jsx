@@ -20,7 +20,6 @@ import {
   notifySuccess
 } from '../../../flight/components/SharedLayouts/Toaster';
 import usePost from '../../hooks/use-post.hook';
-// import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 
 const ServiceTable = ({
   serviceData,
@@ -105,17 +104,6 @@ const ServiceTable = ({
               className="px-3 text-xl"
               style={{ paddingTop: index === 0 ? '10px' : '0px' }}>
               <div className="mb-3">
-                {/* <ReactSelectInputController
-                  control={control}
-                  name={`${index}.supplierId`}
-                  options={
-                    MockSupplier?.map((item) => ({
-                      id: item.id,
-                      name: item.name
-                    })) ?? []
-                  }
-                /> */}
-
                 <Controller
                   control={control}
                   name="supplierID"

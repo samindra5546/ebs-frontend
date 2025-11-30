@@ -14,17 +14,15 @@ import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
-import CommonTable from '../../components/common/CommonTable';
-// import SearchModal from '../../components/common/SearchModal';
 import { MultiSelect } from 'react-multi-select-component';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
+import DataTable from '../../components/common/DataTable/DataTable';
 
 const CustomerReconGLconfig = () => {
   const {
@@ -37,11 +35,6 @@ const CustomerReconGLconfig = () => {
   const { CUSTOMER_RECON_TITLE_TEXT, TITLE_TEXT, CUSTOMER_RECON_LIST } =
     BREADCRUMB_TEXT.accReceivable;
 
-  // const [isReset, setIsReset] = useState(false);
-  // const [editableItem, setEditableItem] = useState({});
-  // const [showModal, setShowModal] = useState(false);
-  // const [isUpdating, setIsUpdating] = useState(false);
-
   const [isAdd, setIsAdd] = useState(false);
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -50,16 +43,29 @@ const CustomerReconGLconfig = () => {
 
   const isSearching = useIsSearching(searchValues);
 
-  const headings = [
-    { label: 'Customer Number', className: '', key: 'customerNumber' },
-    { label: 'Customer Name', className: '', key: 'customerName' },
-    { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
-    { label: 'Recon GL Name', className: '', key: 'reconGlName' },
+  const columns = [
     {
-      label: 'Indicator',
-      className: '',
-      key: 'glIndicatorName',
-      render: (val, row) => <span>{`${val} (${row?.indicator})`}</span>
+      id: 'sl',
+      header: 'SL',
+      size: 50,
+      enableSorting: false,
+      enableGlobalFilter: false,
+      cell: ({ row }) => row.index + 1 + size * (page - 1)
+    },
+    {
+      header: 'Customer Name',
+      accessorKey: 'customerName',
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'Recon GL Number',
+      accessorKey: 'reconGlNo',
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'Recon GL Name',
+      accessorKey: 'reconGlName',
+      filterFn: 'customFilter'
     }
   ];
 
@@ -70,13 +76,7 @@ const CustomerReconGLconfig = () => {
   const modalClose = () => {
     setIsAdd(false);
     resetFormHandler();
-    // setIsUpdating(false);
-    // setEditableItem({});
   };
-
-  // function handleCloseModal() {
-  //   setShowModal(false);
-  // }
 
   const resetFormHandler = () => {
     reset();
@@ -85,11 +85,8 @@ const CustomerReconGLconfig = () => {
   };
 
   const initialValues = {
-    accName: '',
-    accountNo: '',
-    chartOfParentAccountId: '',
-    glIndicatorId: ''
-  }
+    reconGlId: ''
+  };
 
   const {
     handleSubmit,
@@ -116,22 +113,21 @@ const CustomerReconGLconfig = () => {
     onSuccess
   );
 
-  const prepareFinalData = (initialArr, finalArr, indicatorId) => {
+  const prepareFinalData = (initialArr, finalArr, reconGlId) => {
     const initialMap = new Map(initialArr.map((item) => [item.value, item]));
     const finalMap = new Map(finalArr.map((item) => [item.value, item]));
 
     const addedItems = Array.from(finalMap.values())
       .filter((item) => !initialMap.has(item.value))
-      .map((item) => ({ customerId: item?.value, indicatorId: indicatorId }));
+      .map((item) => ({ customerId: item?.value, reconGlId: reconGlId }));
 
     const deletedItems = Array.from(initialMap.values())
       .filter((item) => !finalMap.has(item.value))
       .map((item) => ({
         customerId: item?.value,
         id: item?.mapId,
-        indicatorId: indicatorId
+        reconGlId: reconGlId
       }));
-
     // console.log({ addedItems, deletedItems });
     return {
       addedItems,
@@ -140,11 +136,6 @@ const CustomerReconGLconfig = () => {
   };
 
   const onSubmit = (data) => {
-    if (!data?.accName) {
-      notifyWarning('Provide GL Information');
-      return;
-    }
-
     if (selected?.length === 0) {
       notifyWarning('Empty Selection');
       return;
@@ -153,12 +144,8 @@ const CustomerReconGLconfig = () => {
     const formData = prepareFinalData(
       initialSelectedItems,
       selected,
-      parseInt(data?.glIndicatorId)
+      parseInt(data?.reconGlId)
     );
-
-    // const alteredList = Object.values(data?.customerGLlist);
-    // const formData = prepareData(customerGLlist, alteredList, data);
-    // console.log(formData);
 
     if (
       formData?.addedItems?.length === 0 &&
@@ -168,21 +155,16 @@ const CustomerReconGLconfig = () => {
     } else mutate(formData);
   };
 
+  const handleDropdownChange = (val) => {
+    setValue('reconGlId', val.id);
+  };
+
   const handleRadioChange = (val, option) => {
     setValue('accName', '', { shouldDirty: true });
     setValue('accountNo', '', { shouldDirty: true });
     setValue('chartOfParentAccountId', '', { shouldDirty: true });
     // setValue('customerGLlist', []);
   };
-
-  // const getSelectedValue = (data) => {
-  //   setTimeout(() => {
-  //     setValue('accName', data?.accName);
-  //     setValue('chartOfParentAccountId', data?.id);
-  //   }, 0);
-  //   // setValue('accName', data?.accName);
-  //   // setValue('chartOfParentAccountId', data?.id);
-  // };
 
   const { data, isLoading, refetch } = useGET(
     API.CUSTOMER_RECON_GL_MAP_LIST +
@@ -195,15 +177,14 @@ const CustomerReconGLconfig = () => {
   const { data: SPGLdata } = useGET(
     `${API.SP_CODE_DD}`,
     {
-      spglTypeId: postingKeyTypes?.Customer,
-      withRegular: isAdd || searchLayout ? true : false
+      reconGLFor: 2
     },
     isAdd || searchLayout ? true : false
   );
 
   const SPGLdataList = SPGLdata?.data?.map((data) => ({
     ...data,
-    name: `${data?.name} (${data?.indicator})`,
+    name: `${data?.name}`,
     code: data?.id
   }));
 
@@ -214,9 +195,9 @@ const CustomerReconGLconfig = () => {
     isLoading: customerGlLoading,
     isSuccess
   } = useGET(
-    `${API.CUSTOMER_RECON_GL_MAP}/?glIndicatorId=${watch('glIndicatorId')}`,
+    `${API.CUSTOMER_RECON_GL_MAP}/?reconGlId=${watch('reconGlId')}`,
     null,
-    watch('glIndicatorId') ? true : false
+    watch('reconGlId') ? true : false
   );
 
   //transformed data
@@ -234,12 +215,6 @@ const CustomerReconGLconfig = () => {
   const [initialSelectedItems, setInitialSelectedItems] = useState([]);
 
   useEffect(() => {
-    if (isSuccess) {
-      setValue('accName', CustomerReconData?.data?.reconGlName, { shouldDirty: true });
-      setValue('accountNo', CustomerReconData?.data?.reconGlNo, { shouldDirty: true });
-      setValue('chartOfParentAccountId', CustomerReconData?.data?.reconGlId, { shouldDirty: true });
-    }
-
     const selectedCustomers = CustomerReconData?.data?.customers
       ?.map((item) => ({
         label: item?.name,
@@ -255,51 +230,12 @@ const CustomerReconGLconfig = () => {
     );
   }, [isSuccess, CustomerReconData]);
 
-  // function prepareData(initialData, finalData, formData) {
-  //   const result = {
-  //     addedItems: [],
-  //     deletedItems: []
-  //   };
-
-  //   initialData?.forEach((initialItem) => {
-  //     const finalItem = finalData.find((item) => item.id === initialItem.id);
-
-  //     if (finalItem) {
-  //       // Check if the value changed from false (initial) to true (final)
-  //       if (initialItem.value === false && finalItem.value === true) {
-  //         result.addedItems.push({
-  //           id: 0,
-  //           // customerGlId: finalItem.chartOfAccountId,
-  //           customerId: finalItem?.id,
-  //           reconGlId: formData?.chartOfParentAccountId,
-  //           indicatorId: formData?.glIndicatorId
-  //         });
-  //       }
-
-  //       // Check if the value changed from true (initial) to false (final)
-  //       if (initialItem.value === true && finalItem.value === false) {
-  //         result.deletedItems.push({
-  //           ...initialItem.mapInfo
-  //         });
-  //       }
-  //     }
-  //   });
-
-  //   return result;
-  // }
-
   const searchFields = [
     {
       label: 'Customer Name',
       name: 'customerName',
       type: 'text',
       placeholder: 'Enter Name'
-    },
-    {
-      label: 'Customer Number',
-      name: 'customerNumber',
-      type: 'text',
-      placeholder: 'Enter Number'
     },
     {
       label: 'Recon-GL Number',
@@ -318,76 +254,23 @@ const CustomerReconGLconfig = () => {
       name: 'reconGlName',
       type: 'text',
       disabled: true
-    },
-    {
-      label: 'Indicator',
-      name: 'GLIndicatorId',
-      type: 'dropdown',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: SPGLdataList,
-      placeholder: 'Select One'
     }
   ];
 
   const sections = [
     {
-      id: 1,
-      name: 'specialGL',
-      title: 'SPGL Information',
+      id: 2,
+      name: 'glInfo',
+      title: 'Recon GL',
       fields: [
         {
-          type: 'radioGroup',
-          name: 'glIndicatorId',
-          dataLabel: 'name',
-          dataValue: 'code',
+          label: 'Recon GL',
+          name: 'reconGlId',
+          type: 'searchableDropdown',
           options: SPGLdataList
         }
       ]
-    },
-    {
-      id: 2,
-      name: 'glInfo',
-      title: 'GL Information',
-      fields: [
-        // {
-        //   label: 'Recon GL Code',
-        //   type: 'autocomplete',
-        //   name: 'accountNo'
-        //   //   required: true,
-        //   //   isParentGl: true
-        // },
-        {
-          //   label: 'GL Name',
-          name: 'accountNo',
-          type: 'text',
-          placeholder: 'Recon GL Code',
-          disabled: true
-        },
-        {
-          //   label: 'GL Name',
-          name: 'accName',
-          type: 'text',
-          placeholder: 'GL Name',
-          disabled: true
-        }
-      ]
     }
-    // {
-    //   id: 3,
-    //   name: 'customerGL',
-    //   title: 'Customer GL',
-    //   fields: [
-    //     {
-    //       type: 'checkboxGroup',
-    //       name: 'customerGLlist',
-    //       dataLabel: 'label',
-    //       dataValue: 'value',
-    //       options: customerGLlist
-    //       //   options: []
-    //     }
-    //   ]
-    // }
   ];
 
   const handleSelection = (data) => {
@@ -420,7 +303,7 @@ const CustomerReconGLconfig = () => {
             {/*...................... Modal Form ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (
               <>
-                <CommonModal show={true} size={'xl'}>
+                <CommonModal show={true}>
                   <div className="form-validation">
                     <form
                       className="form-valide"
@@ -461,7 +344,7 @@ const CustomerReconGLconfig = () => {
                                     <CommonInputFields
                                       type={field?.type}
                                       name={field?.name}
-                                      label={field?.label}
+                                      ///label={field?.label}
                                       placeholder={field?.placeholder}
                                       disabled={field?.disabled}
                                       //   required={field?.required}
@@ -473,46 +356,14 @@ const CustomerReconGLconfig = () => {
                                         options: field?.options,
                                         onChangeCallback: handleRadioChange
                                       })}
-                                      // {...(field?.type === 'checkboxGroup' && {
-                                      //   dataLabel: field?.dataLabel,
-                                      //   dataValue: field?.dataValue,
-                                      //   options: field?.options,
-                                      //   setValue: setValue,
-                                      //   getValue: getValues,
-                                      //   isReset: isReset,
-                                      //   showSearch: true,
-                                      //   isLoading:
-                                      //     customerGlLoading &&
-                                      //     !!watch('chartOfParentAccountId')
-                                      //       ? true
-                                      //       : false
-                                      // })}
-                                      // {...(field?.type === 'autocomplete' && {
-                                      //   placeholder: field?.isParentGl
-                                      //     ? 'Enter GL Code'
-                                      //     : 'Enter Recon GL Code',
-                                      //   asyncOptionsUrl:
-                                      //     (field?.isParentGl
-                                      //       ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                                      //       : API.GlCode) +
-                                      //     `?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
-                                      //   getSelectedValue: getSelectedValue,
-                                      //   inputDisable: true,
-                                      //   dataLabel: 'accountNo',
-                                      //   dataValue: 'accountNo'
-                                      // })}
+                                      {...(field?.type ===
+                                        'searchableDropdown' && {
+                                        dataLabel: field?.dataLabel,
+                                        dataValue: field?.dataValue,
+                                        options: field?.options,
+                                        onChangeHandler: handleDropdownChange
+                                      })}
                                     />
-                                    {/* {field?.type === 'autocomplete' && (
-                                      <Button
-                                        className="position-absolute top-0 p-2"
-                                        variant="outline-primary"
-                                        style={{ right: 0 }}
-                                        onClick={() => {
-                                          setShowModal(true);
-                                        }}>
-                                        <BiSearch size={25} />
-                                      </Button>
-                                    )} */}
                                   </div>
                                 </Col>
                               ))}
@@ -529,7 +380,7 @@ const CustomerReconGLconfig = () => {
                           paddingRight: '2%'
                         }}>
                         <legend className="float-none w-auto fs-4 fw-bold">
-                          Customer GL
+                          Customer
                         </legend>
                         <MultiSelect
                           options={
@@ -577,21 +428,6 @@ const CustomerReconGLconfig = () => {
                     </form>
                   </div>
                 </CommonModal>
-
-                {/* <SearchModal
-                  show={showModal}
-                  onClose={handleCloseModal}
-                  size={'lg'}
-                  criteria={'c'}
-                  getItemFromParentGlTable={(data) => {
-                    setValue('accName', data?.accName);
-                    setValue('chartOfParentAccountId', data?.id);
-                    setValue('accountNo', data?.accountNo);
-                    clearErrors('accountNo');
-                  }}
-                  customQuery="&isReconGL=true&reconGLFor=customer"
-                  status={true}
-                /> */}
               </>
             )}
 
@@ -608,16 +444,17 @@ const CustomerReconGLconfig = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
-                <CommonTable
-                  headings={headings}
-                  data={data?.data}
-                  isLoading={isLoading}
-                  // actionIcons={actionIcons}
+                <DataTable
+                  columns={columns}
+                  data={data?.data?.data ?? []}
                   page={page}
-                  setPage={setPage}
                   size={size}
+                  setPage={setPage}
                   setSize={setSize}
-                  refetch={refetch}
+                  isLoading={isLoading}
+                  totalPages={data?.data?.totalPages}
+                  totalRecords={data?.data?.totalRecords}
+                  isHeaderSticky={true}
                 />
               ) : (
                 <UnauthorizedError />
@@ -631,3 +468,4 @@ const CustomerReconGLconfig = () => {
 };
 
 export default CustomerReconGLconfig;
+

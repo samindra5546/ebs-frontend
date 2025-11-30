@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
@@ -15,7 +15,7 @@ import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
-import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
+import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
 import ReportFilter from './ReportFilter';
 
 const FlownTicketReport = () => {
@@ -29,13 +29,15 @@ const FlownTicketReport = () => {
   };
 
   //download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFileForFlight();
+  const { reportDownloaderFn, isDownloadingReport } =
+    useFlightReportDownloader();
+
   const reportDownloadHandler = (downloadType, searchQuery) => {
-    downloadExcelCSVFile({
+    reportDownloaderFn({
+      requestType: 'GET',
+      fallbackFileName: 'FlownTicketReport',
       apiEndpoint: `/api/Report/GetFlownTicketReportExport?Type=${downloadType}&${searchQuery}`,
-      fileName: 'FlownTicketReport',
-      fileType: downloadType,
-      requestType: 'GET'
+      fileType: downloadType
     });
   };
 
@@ -82,6 +84,7 @@ const FlownTicketReport = () => {
       controller: DatePickerController,
       required: true,
       inputProps: {
+        preserveTime: true,
         max: new Date().setHours(23, 59, 59, 999)
       }
     },
@@ -121,7 +124,7 @@ const FlownTicketReport = () => {
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
-                  isFileDownloading={isFileDownloading}
+                  isFileDownloading={isDownloadingReport}
                 />
               </div>
               {/* new filter end  */}

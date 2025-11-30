@@ -13,7 +13,7 @@ const amountFormatter = (amt) => {
   // If validAmount is NaN, default to 0
   const formattedAmt = isNaN(validAmount) ? 0 : validAmount.toFixed(2);
 
-  return new Intl.NumberFormat('en-IN', {
+  return new Intl.NumberFormat('en-US', {
     style: 'decimal',
     maximumFractionDigits: 2,
     minimumFractionDigits: 2
@@ -37,6 +37,11 @@ export const checkForConfirmation = async ({
     title: title,
     text: msg,
     icon: isWarning ? 'warning' : 'question',
+    ...(isWarning && {
+      iconHtml:
+        '<i class="fas fa-exclamation-triangle" style="font-size:48px; color:#d33; position:relative; top:-5px;"></i>'
+    }),
+    iconColor: isWarning ? '#d33' : undefined,
     showCancelButton: true,
     confirmButtonColor: '#3085d6',
     cancelButtonColor: '#d33',

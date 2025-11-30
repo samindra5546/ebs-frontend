@@ -1,8 +1,8 @@
-import React, { forwardRef } from 'react';
+import { forwardRef } from 'react';
 import ContactUser from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/ContactUser';
 import NoticeForGroupFareNGreetTravellers from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForGroupFareNGreetTravellers';
 import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
-import FirstTripLogoRed from '../../../../images/logo/firsttrip-red-logo.svg';
+import logo from '../../../../images/logo/logo.svg';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import OrderDetailsForMeetNGreet from './../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForMeetNGreet';
 
@@ -26,7 +26,7 @@ const noticeData = [
     title: 'Booking Changes',
     contents: [
       'Changes to meet and greet bookings must be made at least 48 hours before the scheduled service time. Late changes may not be accommodated and are subject to availability.',
-      'Any service or carriage provided is subject to the terms and conditions specified by FirstTrip and the respective service providers. Any deviation from these terms and conditions releases FirstTrip from liability.'
+      'Any service or carriage provided is subject to the terms and conditions specified by Firsttrip and the respective service providers. Any deviation from these terms and conditions releases Firsttrip from liability.'
     ]
   }
 ];
@@ -83,7 +83,7 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
       <div className="row">
         <div className="col-6 d-flex flex-column justify-content-between align-items-start">
           <div className="brand-logo-container">
-            <img className="w-100" src={FirstTripLogoRed} alt="brand-logo" />
+            <img className="w-100" src={logo} alt="brand-logo" />
           </div>
           <table className="mt-3">
             <thead>

@@ -15,7 +15,7 @@ const RetainedList = ({ tableData, show, setShow }) => {
   };
 
   const { data, isLoading } = useGET(
-    API.GetAllRetaindedGL +
+    API.GetAllRetainedGL +
       `?FinancialYearId=${tableData?.id}&PageNumber=${page}&PageSize=${size}`,
     null,
     tableData?.id ? true : false
@@ -37,9 +37,10 @@ const RetainedList = ({ tableData, show, setShow }) => {
     },
     { label: 'Transaction No.', className: 'w-25', key: 'transactionNo' }
   ];
+
   return (
     <CommonModal show={show} size={'xl'}>
-      <CommonFormLayout title={'Retained List'} closebtn={onClose}>
+      <CommonFormLayout title={'Retained List'} closeBtn={onClose}>
         {data?.data?.totalRecords > 0 ? (
           <CommonTable
             headings={headings}

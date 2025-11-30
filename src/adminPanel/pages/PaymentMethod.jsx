@@ -1,8 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -42,9 +41,7 @@ const PaymentMethod = () => {
         setPage((page) => page - 1);
       }
     },
-    onError: (error) => {
-      toast.error(error?.response?.data?.message);
-    }
+    onError: (error) => handleOnErrorValidationMessage(error)
   });
 
   const { refetch: singleRefetch } = useQuery(

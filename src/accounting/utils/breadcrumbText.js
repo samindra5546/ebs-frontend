@@ -10,7 +10,7 @@ export const BREADCRUMB_TEXT = {
     CASHFLOW_LIST_TXT: 'Cash Flow Caption List',
     CASHFLOW_CREATE_TXT: 'Cash Flow Caption / Create',
 
-    CHARTOA_TXT: 'Chart of Account',
+    CHARTOA_TXT: 'Chart of Accounts',
 
     CURRENCY_TXT: 'Currency',
     CURRENCY_LIST_TXT: 'Currency List',
@@ -42,9 +42,9 @@ export const BREADCRUMB_TEXT = {
     POLICY_LIST_TXT: 'Policy List',
     POLICY_CREATE_TXT: 'Policy / Create',
 
-    SUBGL_TXT: 'General Ledger',
-    SUBGL_LIST_TXT: 'General Ledger List',
-    SUBGL_CREATE_TXT: 'General Ledger / Create',
+    SUB_GL_TXT: 'General Ledger',
+    SUB_GL_LIST_TXT: 'General Ledger List',
+    SUB_GL_CREATE_TXT: 'General Ledger / Create',
 
     WEEKEND_TXT: 'Weekend',
     WEEKEND_LIST_TXT: 'Weekend List',
@@ -57,8 +57,36 @@ export const BREADCRUMB_TEXT = {
     CONSUMER_USER_LIST: 'Consumer With User List',
 
     GEN_MENU: 'Generic Entry',
-    GEN_MENU_LIST: 'Table List'
-  },
+    GEN_MENU_LIST: 'Table List',
+
+    GEN_FUNC_MENU: 'Generic Function',
+    GEN_MENU_FUNC_LIST: 'Function List',
+
+    PROFIT_CENTER_TXT: 'Profit Center',
+    PROFIT_CENTER_LIST_TXT: 'Profit Center List',
+    PROFIT_CENTER_CREATE_TXT: 'Profit Center / Create',
+    PROFIT_CENTER_UPDATE_TXT: 'Profit Center / Update',
+
+    FINANCIAL_CENTER_TXT: 'Financial Center',
+    FINANCIAL_CENTER_LIST_TXT: 'Financial Center List',
+    FINANCIAL_CENTER_CREATE_TXT: 'Financial Center / Create',
+    FINANCIAL_CENTER_UPDATE_TXT: 'Financial Center / Update',
+
+    BUSINESS_CENTER_TXT: 'Business Center',
+    BUSINESS_CENTER_LIST_TXT: 'Business Center List',
+    BUSINESS_CENTER_CREATE_TXT: 'Business Center / Create',
+    BUSINESS_CENTER_UPDATE_TXT: 'Business Center / Update',
+
+    DEPARTMENT_TXT: 'Department',
+    DEPARTMENT_LIST_TXT: 'Department List',
+    DEPARTMENT_CREATE_TXT: 'Department / Create',
+    DEPARTMENT_UPDATE_TXT: 'Department / Update',
+
+    BUDGET_COST_HEAD_TXT: 'Budget Cost Head',
+    BUDGET_COST_HEAD_LIST_TXT: 'Budget Cost Head List',
+    BUDGET_COST_HEAD_CREATE_TXT: 'Budget Cost Head / Create',
+    BUDGET_COST_HEAD_UPDATE_TXT: 'Budget Cost Head / Update'
+},
 
   // ota integration
   otaIntegration: {
@@ -83,7 +111,10 @@ export const BREADCRUMB_TEXT = {
     ALL_IN_ONE: 'All In One Map Directory',
     ALL_IN_ONE_LIST: 'All Map List',
 
-    CFS_COA_MAP: 'CFS-COA Map'
+    CFS_COA_MAP: 'CFS-COA Map',
+    VOUCHER_TYPE_OPERATION_MAP: 'Voucher Type Operation Map',
+    VOUCHER_TYPE_OPERATION_MAP_LIST: 'Voucher Type Operation Map List',
+    VOUCHER_TYPE_OPERATION_MAP_CREATE: 'Create'
   },
 
   // voucher
@@ -91,7 +122,7 @@ export const BREADCRUMB_TEXT = {
     VOUCHER_TITLE_TXT: 'Voucher',
 
     VOUCHER_ENTRY_TXT: 'Voucher Entry',
-    VOUCHER_ENTRY_LIST_TXT: 'Voucher Entry List',
+    VOUCHER_ENTRY_LIST_TXT: 'Voucher Invoice List',
     VOUCHER_REVIEW_TXT: 'Voucher Posting List',
     VOUCHER_LIST: 'Voucher List'
   },
@@ -100,38 +131,40 @@ export const BREADCRUMB_TEXT = {
   report: {
     REPORT_TITLE_TXT: 'Reports',
 
-    CASHFLOW_TXT: 'Cash Flow Statement Report',
-    CASHFLOW_PREVIEW_TXT: 'Cash Flow Statement Report Preview',
+    CASHFLOW_TXT: 'Cash Flow Statement',
+    CASHFLOW_PREVIEW_TXT: 'Cash Flow Statement Preview',
 
     FINANCE_TXT: 'Financial Statement Report',
     FINANCE_PREVIEW_TXT: 'Financial Statement Report Preview',
 
     LEDGER_TXT: 'General Ledger Report',
-    LEDGER_SUM_TXT: 'GL Summary Report',
-    LEDGER_PREVIEW_TXT: 'GL Report Preview',
+    LEDGER_SUM_TXT: 'General Ledger Summary Report',
+    LEDGER_PREVIEW_TXT: 'General Ledger Report Preview',
 
     TRANSACTION_TXT: 'Transaction Report',
     TRANSACTION_PREVIEW_TXT: 'Transaction Report Preview',
 
-    TRAILBALANCE_TXT: 'Trial Balance Report',
-    TRAILBALANCE_PREVIEW_TXT: 'Trial Balance Report Preview',
+    TRIAL_BALANCE_TXT: 'Trial Balance Report',
 
     CUST_LEDGER_TXT: 'Customer Ledger Report',
+    CUST_SUM_REP: 'Customer Wise Summary Report',
     CUST_LEDGER_FILTER_TXT: 'Customer Ledger Report Filters',
     CUST_LEDGER_PREVIEW_TXT: 'Customer Ledger Report Preview',
 
     SUP_LEDGER_TXT: 'Supplier Ledger Report',
+    SUP_SUM_REP: 'Supplier Wise Summary Report',
     SUP_LEDGER_FILTER_TXT: 'Supplier Ledger Report Filters',
     SUP_LEDGER_PREVIEW_TXT: 'Supplier Ledger Report Preview',
 
     BANK_LEDGER_TXT: 'Bank Ledger Report',
+    BANK_ACC_SUM_REP: 'Bank Account Wise Summary Report',
     BANK_LEDGER_FILTER_TXT: 'Bank Ledger Report Filters',
     BANK_LEDGER_PREVIEW_TXT: 'Bank Ledger Report Preview',
 
     INCOME_STMT_TXT: 'Income Statement',
     BAL_SHEET_TXT: 'Balance Sheet',
-    SUPPLIER_BAL_TXT: 'Supplier Balance',
-    CUSTOMER_BAL_TXT: 'Customer Balance'
+    SUPPLIER_BAL_TXT: 'Supplier Activity Report',
+    CUSTOMER_BAL_TXT: 'Customer Activity Report'
   },
 
   //GL Module
@@ -142,16 +175,16 @@ export const BREADCRUMB_TEXT = {
     PARENT_LIST_TXT: 'Parent GL List',
     PARENT_CREATE_TXT: `Parent GL / Create`,
 
-    SUBGL_TXT: 'General Ledger',
-    SUBGL_LIST_TXT: 'General Ledger List',
-    SUBGL_CREATE_TXT: 'General Ledger / Create',
+    SUB_GL_TXT: 'General Ledger',
+    SUB_GL_LIST_TXT: 'General Ledger List',
+    SUB_GL_CREATE_TXT: 'General Ledger / Create',
 
     JV_ENTRY: 'JV Entry'
   },
 
   // account payable
   accPayable: {
-    TITLE_TEXT: 'Account Payable',
+    TITLE_TEXT: 'Supplier Module',
     SUPPLIER_TITLE_TEXT: 'Supplier',
     SUPPLIER_LIST: 'Supplier List',
     SUPPLIER_RECON_TITLE_TEXT: 'Supplier Recon GL Config',
@@ -160,7 +193,7 @@ export const BREADCRUMB_TEXT = {
 
   // account receivable
   accReceivable: {
-    TITLE_TEXT: 'Account Receivable',
+    TITLE_TEXT: 'Customer Module',
     CUSTOMER_TITLE_TEXT: 'Customer',
     CUSTOMER_LIST: 'Customer List',
     CUSTOMER_RECON_TITLE_TEXT: 'Customer Recon GL Config',

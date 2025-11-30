@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
+import { useEffect } from 'react';
 import { useFormState, useWatch } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../../common/components/FormComponents/SelectInputController';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
+import { handleOnErrorValidationMessage } from '../../../../helpers/validationMessageHandler';
 import SplitTicketFormTable from './SplitTicketFormTable';
 
 const SplitTicketFormContainer = ({
@@ -36,7 +37,8 @@ const SplitTicketFormContainer = ({
       `/api/AllTicket/GetDropdownForInvoice?BookingId=${bookingId}&NextActionId=${nextAction}`
     ],
     {
-      enabled: invoiceIdRequired
+      enabled: !!invoiceIdRequired,
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -45,6 +47,12 @@ const SplitTicketFormContainer = ({
     { id: 2, name: 'Re-Issue' },
     { id: 3, name: 'Refund' }
   ];
+
+  useEffect(() => {
+    if (nextAction === '1' || nextAction === '3') {
+      setValue(`splitTicket.${ticketIndex}.invoiceIds`, []);
+    }
+  }, [nextAction, setValue, ticketIndex]);
 
   return (
     <div className="card">

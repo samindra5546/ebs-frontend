@@ -6,10 +6,11 @@ import DatePickerController from '../../common/components/FormComponents/DatePic
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { useUserContext } from '../../context/UserProvider';
 import {
-    prettyDateTime,
-    reportDateFormatter,
-    timeFormatter
+  prettyDateTime,
+  reportDateFormatter,
+  timeFormatter
 } from '../../utilities/dateFormatter';
 import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
@@ -21,11 +22,12 @@ import { notifyError } from '../components/SharedLayouts/Toaster';
 import copyToClipboard from '../helpers/copyToClipboard';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaTime } from '../helpers/utilities';
-import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
+import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
 import ReportFilter from './ReportFilter';
 
 function TicketRefundReport() {
   const { page, size } = useUrlPagination();
+  const companyPrefix = useUserContext()?.userData?.companyPrefix ?? 'FT';
 
   const title = 'Ticket Refund Report';
   const [apiUrl, setApiUrl] = useState('');
@@ -36,11 +38,12 @@ function TicketRefundReport() {
   };
 
   //download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFileForFlight();
+  const { isDownloadingReport, reportDownloaderFn } =
+    useFlightReportDownloader();
   const reportDownloadHandler = (downloadType, searchQuery) => {
-    downloadExcelCSVFile({
+    reportDownloaderFn({
       apiEndpoint: `/api/Report/GetTicketRefundReportExport?Type=${downloadType}&${searchQuery}`,
-      fileName: 'TicketRefundReport',
+      fallbackFileName: 'TicketRefundReport',
       fileType: downloadType,
       requestType: 'GET'
     });
@@ -75,6 +78,10 @@ function TicketRefundReport() {
     '/api/CommonDropdown/DropdownForPlatformTypes'
   ]);
 
+  const { data: { data: otherPlatformType = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForOtherPlatformTypes'
+  ]);
+
   // getting supplier
   const { data: { data: suppliers = [] } = {} } = useQuery([
     '/api/Supplier/DropdownForSuppliers'
@@ -106,6 +113,7 @@ function TicketRefundReport() {
       controller: DatePickerController,
       required: true,
       inputProps: {
+        preserveTime: true,
         max: new Date().setHours(23, 59, 59, 999)
       }
     },
@@ -146,6 +154,14 @@ function TicketRefundReport() {
       inputProps: {
         isClearable: true,
         options: platformType
+      }
+    },
+    {
+      name: 'otherPlatformType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: otherPlatformType
       }
     }
   ];
@@ -192,7 +208,7 @@ function TicketRefundReport() {
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
-                  isFileDownloading={isFileDownloading}
+                  isFileDownloading={isDownloadingReport}
                 />
               </div>
               {/* new filter end  */}
@@ -212,10 +228,10 @@ function TicketRefundReport() {
                         <td></td>
                         <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={14}>Booking Info</td>
+                        <td colSpan={18}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
-                        <td colSpan={19}>Refund Info</td>
+                        <td colSpan={23}>Refund Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
                         <th rowSpan={3}>Transaction Date</th>
@@ -241,7 +257,11 @@ function TicketRefundReport() {
                         <th colSpan={2}>Booking</th>
                         <th colSpan={2}>Ticket Issue</th>
                         <th rowSpan={2}>Trip Type</th>
+                        <th rowSpan={2}>Special Fare Type</th>
+                        <th rowSpan={2}>Branded Fare</th>
+                        <th rowSpan={2}>Combo Fare</th>
                         <th rowSpan={2}>Platform Type</th>
+                        <th rowSpan={2}>Other Platform Type</th>
                         <th colSpan={2}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
                         <th rowSpan={2}>Airline PNR</th>
@@ -275,6 +295,10 @@ function TicketRefundReport() {
                         <th rowSpan={2}>Coupon Discount Amount</th>
                         <th rowSpan={2}>Special Coupon Code</th>
                         <th rowSpan={2}>Special Coupon Amount</th>
+                        <th rowSpan={2}>Perk Coupon Code</th>
+                        <th rowSpan={2}>Perk Coupon Amount</th>
+                        <th rowSpan={2}>{companyPrefix} Points</th>
+                        <th rowSpan={2}>{companyPrefix}P Redeem Amount</th>
                         <th rowSpan={2}>Total Discount</th>
                         <th rowSpan={2}>Service Charges</th>
                         <th rowSpan={2}>Convenience Fees</th>
@@ -376,7 +400,19 @@ function TicketRefundReport() {
                                   {data?.tripType}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.fareType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.isBrandedFare ? 'Yes' : 'No'}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.isComboFare ? 'Yes' : 'No'}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
                                   {data?.platformType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.otherPlatformType}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.supplierName}
@@ -484,6 +520,20 @@ function TicketRefundReport() {
                                     <td className="text-end">
                                       {formatNum(
                                         passenger?.specialCouponAmount
+                                      )}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(data?.perkCouponCode)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.perkCouponAmount)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(data?.redeemedLoyaltyPoints)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(
+                                        passenger?.loyaltyRedemptionAmount
                                       )}
                                     </td>
                                     <td className="text-end">

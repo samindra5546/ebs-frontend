@@ -1,11 +1,20 @@
 import { toast } from 'react-toastify';
 
 const mutationToaster = (promise) =>
-  toast.promise(promise, {
-    pending: 'Submitting...',
-    success: { render: renderSuccessMessage },
-    error: { render: renderErrorMessage }
-  });
+  toast.promise(
+    promise,
+    {
+      pending: 'Submitting...',
+      success: { render: renderSuccessMessage },
+      error: { render: renderErrorMessage }
+    },
+    {
+      toastId: 'mutation-toast',
+      autoClose: 2000,
+      closeOnClick: true,
+      pauseOnFocusLoss: false
+    }
+  );
 
 const renderSuccessMessage = ({ data: { data = {} } = {} }) => {
   return data?.message ?? 'Completed successfully';
@@ -21,7 +30,7 @@ const renderErrorMessage = ({ data = {} }) => {
 
   return (
     responseMessage ??
-    'We have encountered an unexpected error. Please contact the help desk.'
+    "We're unable to process your request because we didn't receive a response from backend service. Please contact the help desk."
   );
 };
 

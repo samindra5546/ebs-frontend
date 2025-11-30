@@ -1,25 +1,26 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { API } from '../../../api/endpoints';
+import useGET from '../../../hooks/use-get.hook';
+import usePost from '../../../hooks/use-post.hook';
+import usePut from '../../../hooks/use-put.hook';
+
 import FiscalValidationSchema from '../validation/fiscal-validation-schema';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 import { Button, Col, Row } from 'react-bootstrap';
 import { BiSearch } from 'react-icons/bi';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
-import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
-import useGET from '../../../hooks/use-get.hook';
-import usePost from '../../../hooks/use-post.hook';
-import usePut from '../../../hooks/use-put.hook';
-import CommonDataLoader from '../../common/CommonDataLoader';
+
 import CommonInputFields, {
   AutoComplete
 } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import formatDate from '../../../utils/formatDate';
-// import AccDatePickerController from '../../common/AccDatePickerController';
+
 import useAccessPermission from '../../../hooks/useAccessPermission';
+import { formatDateWithMonth } from '../../../utilities/acc_dateFormatter';
 
 export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   const { hasUpdatePermission, hasAddPermission } = useAccessPermission();
@@ -27,14 +28,6 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   const [showModal, setShowModal] = useState(false);
   const [isEffective, setIsEffective] = useState(true);
   const [chartOfId, setChartOfId] = useState(data?.chartofAccountId);
-
-  // useEffect(() => {
-  //   const fDate = watch("fromDate");
-  //   const tDate = watch("toDate");
-  //   const fromDate = formatDatewithMonth(fDate);
-  //   const tooDate = formatDatewithMonth(tDate);
-  //   setName(`${fromDate} to ${tooDate}`);
-  // }, [data]);
 
   useEffect(() => {
     setIsEffective(true);
@@ -51,8 +44,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       toDateWithOneYear.setDate(toDateWithOneYear.getDate() - 1); // Subtract 1 day
       setValue('toDate', toDateWithOneYear);
       const StartDate = new Date(date);
-      const formattedFromDate = formatDatewithMonth(StartDate);
-      const formattedToDate = formatDatewithMonth(toDateWithOneYear);
+      const formattedFromDate = formatDateWithMonth(StartDate);
+      const formattedToDate = formatDateWithMonth(toDateWithOneYear);
       setValue('name', `${formattedFromDate} to ${formattedToDate}`);
     } else {
       setValue('toDate', '');
@@ -60,12 +53,10 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     }
   }, []);
 
-  // Close Modal ...
   const handleCloseModal = () => {
     setShowModal(false);
   };
 
-  // Initial form values
   const formInitialValues = {
     retainedEarningGlCode: data?.retainedEarningGlCode || '',
     isEffective: data?.isEffective ? true : true,
@@ -101,20 +92,20 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
 
   const handleEndDateChange = useCallback((date) => {
     const endDate = new Date(date);
-    const formattedEndDate = formatDatewithMonth(endDate);
+    const formattedEndDate = formatDateWithMonth(endDate);
 
     if (data?.fromDate) {
-      const formattedFromDate = formatDatewithMonth(data?.fromDate);
+      const formattedFromDate = formatDateWithMonth(data?.fromDate);
       setValue('name', `${formattedFromDate} to ${formattedEndDate}`);
     } else if (lastYearData?.fromDate) {
-      const formattedFromDate = formatDatewithMonth(lastYearData?.fromDate);
+      const formattedFromDate = formatDateWithMonth(lastYearData?.fromDate);
       setValue('name', `${formattedFromDate} to ${formattedEndDate}`);
     } else {
       const fromDate = watch('fromDate');
       const endDate = watch('toDate');
       setValue(
         'name',
-        `${formatDatewithMonth(fromDate)} to ${formatDatewithMonth(endDate)}`
+        `${formatDateWithMonth(fromDate)} to ${formatDateWithMonth(endDate)}`
       );
     }
   }, []);
@@ -134,8 +125,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       setValue('fromDate', lastYearToDate);
       setValue('toDate', newToDate);
 
-      const formattedFromDate = formatDatewithMonth(lastYearToDate);
-      const formattedToDate = formatDatewithMonth(newToDate);
+      const formattedFromDate = formatDateWithMonth(lastYearToDate);
+      const formattedToDate = formatDateWithMonth(newToDate);
 
       setValue('name', `${formattedFromDate} to ${formattedToDate}`);
       setValue(
@@ -155,7 +146,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       setValue('toDate', data?.toDate);
       setValue(
         'name',
-        `${formatDatewithMonth(data?.fromDate)} to ${formatDatewithMonth(
+        `${formatDateWithMonth(data?.fromDate)} to ${formatDateWithMonth(
           data?.toDate
         )}`
       );
@@ -212,13 +203,6 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   const { mutate: submitOrEditFiscalYear, isLoading: financialLoading } = id
     ? usePut(apiEndpoint, onSuccess)
     : usePost(apiEndpoint, onSuccess);
-
-  if (financialLoading)
-    return (
-      <div>
-        <CommonDataLoader />
-      </div>
-    );
 
   const _handleSubmit = (formData) => {
     const payload = {
@@ -358,15 +342,18 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
             </div>
           </div>
 
-          <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <div
-              className="btn btn-danger mt-2 align-items-center d-flex"
-              onClick={() => handleClear()}>
+          <div className="d-flex justify-content-center pt-5 gap-3">
+            <Button
+              type="button"
+              variant="danger"
+              onClick={() => handleClear()}
+              disabled={financialLoading}>
               Clear
-            </div>
-            <button type="submit" className="btn btn-primary mt-2">
+            </Button>
+
+            <Button type="submit" variant="primary" disabled={financialLoading}>
               {id ? 'Update' : 'Submit'}
-            </button>
+            </Button>
           </div>
         </form>
 

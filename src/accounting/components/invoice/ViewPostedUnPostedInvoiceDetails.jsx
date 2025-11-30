@@ -6,13 +6,13 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
 import { Fragment } from 'react';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import { saveConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import CommonTooltip from '../common/CommonTooltip';
 import transactionPDFMaker from '../pdf/transactionPDFMaker';
 import InvoiceCommonDetails from './InvoiceCommonDetails';
 import PreviewInvoiceAttachments from './PreviewInvoiceAttachments';
+import { checkForConfirmation } from '../../utils/other-text';
 
 export default function ViewPostedUnPostedInvoiceDetails({
   closebtn = () => {},
@@ -35,9 +35,10 @@ export default function ViewPostedUnPostedInvoiceDetails({
     entryDate,
     postingUser,
     postingDate,
-    prePostingTransactionId: prePostingTrnsactionId,
-    transactionMasterId,
-    voucherCategory
+    // prePostingTransactionId: prePostingTrnsactionId,
+    // transactionMasterId,
+    voucherCategory,
+    postingStatus
     // clearingDate
   } = voucherInfo || {};
 
@@ -50,7 +51,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
     closebtn();
   };
   const { mutate } = usePost(API.PostTransaction, onSuccess);
-  const { mutate: reviewMutate } = usePost(API.AddVoucherReview, onSuccess);
+  // const { mutate: reviewMutate } = usePost(API.AddVoucherReview, onSuccess);
   const { mutate: updatePostedVoucher } = usePost(
     API.UpdatePostedTransaction,
     onSuccess
@@ -70,25 +71,16 @@ export default function ViewPostedUnPostedInvoiceDetails({
 
   const _handlePostTransaction = async () => {
     if (!transNo) {
-      toast.error('Must be select one transaction');
+      toast.error('Must select a transaction');
       return;
     }
 
-    saveConfirmation()?.then((output) => {
-      if (output?.isConfirmed) {
-        mutate([{ transNo: transNo?.trim()?.toString() }]);
-      }
+    const confirmation = await checkForConfirmation({
+      msg: 'Do you really want to post this Voucher?',
+      isWarning: true
     });
-  };
 
-  const _handleSubmit = (data) => {
-    const payload = {
-      ...data,
-      prePostingTransactionId: prePostingTrnsactionId,
-      transactionNo: transNo?.trim()
-    };
-
-    reviewMutate(payload);
+    if (confirmation) mutate([{ transNo: transNo?.trim()?.toString() }]);
   };
 
   const onSubmit = (data) => {
@@ -111,8 +103,9 @@ export default function ViewPostedUnPostedInvoiceDetails({
     entryDate,
     postingBy: postingUser,
     postingDate,
-    prePostingTransactionId: prePostingTrnsactionId,
-    transactionMasterId,
+    postingStatus,
+    // prePostingTransactionId: prePostingTrnsactionId,
+    // transactionMasterId,
     voucherCategory
   });
 
@@ -142,8 +135,9 @@ export default function ViewPostedUnPostedInvoiceDetails({
         <InvoiceCommonDetails
           transNo={transNo}
           transDate={transDate}
-          prePostingTransactionId={prePostingTrnsactionId}
-          transactionMasterId={transactionMasterId}
+          // prePostingTransactionId={prePostingTrnsactionId}
+          // transactionMasterId={transactionMasterId}
+          postingStatus={postingStatus}
           cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}
           totalDrCrAmount={totalDrCrAmount}
           entryUser={entryUser}

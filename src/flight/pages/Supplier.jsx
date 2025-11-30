@@ -54,7 +54,8 @@ const Supplier = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -228,6 +229,7 @@ const Supplier = () => {
   const onSubmit = (data) => {
     if (supplierId) {
       data.id = supplierId;
+
       supplierUpdateMutate(
         watch('supplierType') === aggreator
           ? {
@@ -256,6 +258,7 @@ const Supplier = () => {
     setValue('name', data?.name);
     setValue('description', data?.description);
     setValue('isActive', data?.isActive);
+    setValue('isColorCodeVisible', data?.isColorCodeVisible);
     setValue('feesType', `${data?.feesType}`);
     setValue('feesValue', data?.feesValue);
     setValue('supplierType', `${data?.supplierType}`);
@@ -269,6 +272,7 @@ const Supplier = () => {
       'isAutoTicketForInternational',
       data?.isAutoTicketForInternational
     );
+    setValue('isBrandedFareEnabled', data?.isBrandedFareEnabled);
     setFocus('name');
     window.scrollTo({
       behavior: 'smooth',
@@ -399,6 +403,26 @@ const Supplier = () => {
       }
     },
     {
+      name: 'isBrandedFareEnabled',
+      label: 'Branded Fare',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No',
+        defaultValue: false
+      }
+    },
+    {
+      name: 'isColorCodeVisible',
+      label: 'Color Code Visible',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No',
+        defaultValue: false
+      }
+    },
+    {
       name: 'description',
       label: 'Description',
       required: true,
@@ -464,8 +488,28 @@ const Supplier = () => {
       )
     },
     {
+      field: 'isColorCodeVisible',
+      headerName: 'Color Code Visible',
+      renderCell: ({ value }) =>
+        value ? (
+          <span className="text-success">Yes</span>
+        ) : (
+          <span className="text-danger">No</span>
+        )
+    },
+    {
       field: 'isAutoTicketForInternational',
       headerName: 'Auto Ticket For International',
+      renderCell: ({ value }) =>
+        value ? (
+          <span className="text-success">Yes</span>
+        ) : (
+          <span className="text-danger">No</span>
+        )
+    },
+    {
+      field: 'isBrandedFareEnabled',
+      headerName: 'Branded Fare',
       renderCell: ({ value }) =>
         value ? (
           <span className="text-success">Yes</span>

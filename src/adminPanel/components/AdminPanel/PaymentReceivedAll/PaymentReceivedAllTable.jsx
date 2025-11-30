@@ -1,5 +1,6 @@
-import React from 'react';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import AttachmentViewTableCell from '../../../../common/components/TableComponents/AttachmentViewTableCell';
+import { AdminComponentCode } from '../../../../constants/PermissionComponentCode';
 import CustomTable from '../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../../flight/components/Common/TableComponents/TablePagination';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
@@ -26,71 +27,73 @@ const PaymentReceivedAllTable = ({
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'requestcode',
+      field: 'requestCode',
       headerName: 'Request Id'
     },
     {
-      field: 'requestdate',
+      field: 'requestDate',
       headerName: 'Request Date',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
 
     {
-      field: 'servicename',
+      field: 'serviceName',
       headerName: 'Service Name',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'customername'
+      field: 'customerEmail'
     },
     {
       field: 'phone',
       headerName: 'Booking Contact No '
     },
     {
-      field: 'bookingdate',
+      field: 'bookingDate',
       headerName: 'Booking Date',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'paymentdate',
+      field: 'paymentDate',
       headerName: 'Payment Date',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
-    { field: 'createbyusername', headerName: 'Payment Received By' },
+    { field: 'createByUserName', headerName: 'Payment Received By' },
     {
-      field: 'attachmenturl',
+      field: 'attachmentUrl',
       headerName: 'Attachment',
       renderCell: ({ value }) => {
         return <AttachmentViewTableCell href={value} />;
       }
     },
-    { field: 'paymentmethodname', headerName: 'Payment Mode' },
+    { field: 'paymentMethodName', headerName: 'Payment Mode' },
     {
-      field: 'paymentamount',
+      field: 'paymentAmount',
       headerName: 'Payment Amount',
       bodyClasses: 'text-end',
       renderCell: ({ value }) => formatNum(value)
     },
-    { field: 'paymentreference', headerName: 'Payment Reference' },
+    { field: 'paymentReference', headerName: 'Payment Reference' },
     { field: 'remarks', headerName: 'Remarks' },
     {
-      field: 'actions',
+      field: 'action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
-        <div className="d-flex gap-1 justify-content-center">
-          <button
-            className="btn btn-warning shadow btn-xs sharp me-1"
-            title="Email"
-            disabled={row?.transactionNumber}
-            onClick={() => {
-              setId(row?.id);
-              modalShowHandler(true);
-            }}>
-            <i className="fa-solid fa-envelope"></i>
-          </button>
-        </div>
+        <PermissionWrapper componentCode={AdminComponentCode.SendEmail}>
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              className="btn btn-warning shadow btn-xs sharp me-1"
+              title="Send Email"
+              disabled={row?.transactionNumber}
+              onClick={() => {
+                setId(row?.id);
+                modalShowHandler(true);
+              }}>
+              <i className="fa-solid fa-envelope"></i>
+            </button>
+          </div>
+        </PermissionWrapper>
       )
     }
   ];

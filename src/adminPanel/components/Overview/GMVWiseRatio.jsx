@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import millify from 'millify';
+import { useEffect, useState } from 'react';
 import { GoDotFill } from 'react-icons/go';
 import { Cell, Pie, PieChart, Tooltip } from 'recharts';
 import NoDataImage from '../../../../src/images/background/empty.svg';
@@ -45,11 +46,15 @@ const GMVWiseRatio = ({ data, isLoading }) => {
           <div>
             <span className="d-flex align-items-center">
               <GoDotFill className="fs-3" style={{ color: '#71bfc2' }} />
-              Domestic {data?.domestic}%
+              Domestic: {formatNum(data?.domesticNetAmount)?.split('.')[0]}(
+              {data?.domestic}%)
             </span>
             <span className="d-flex align-items-center">
               <GoDotFill className="fs-3" style={{ color: '#d182db' }} />
-              International {data?.international}%
+              International:{' '}
+              {formatNum(data?.internationalNetAmount)?.split('.')[0]}(
+              {data?.international}
+              %)
             </span>
           </div>
           <div>
@@ -86,7 +91,18 @@ const GMVWiseRatio = ({ data, isLoading }) => {
                 textAnchor="middle"
                 dominantBaseline="central"
                 fontSize={15}>
-                {formatNum(data?.total).split('.')[0]}
+                <tspan x={cx} dy="-0.3em">
+                  {formatNum(data?.total).split('.')[0]}
+                </tspan>
+                {data?.total?.toString()?.length > 3 && (
+                  <tspan x={cx} dy="1.3em">
+                    {millify(data?.total, {
+                      units: ['', 'K', 'M', 'B', 'T', 'P', 'E'],
+                      space: true,
+                      precision: 2
+                    })}
+                  </tspan>
+                )}
               </text>
             </PieChart>
           </div>

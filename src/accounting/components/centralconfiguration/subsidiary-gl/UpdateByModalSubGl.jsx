@@ -47,6 +47,8 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       openingBalance: editData?.openingBalance ?? '',
       openingBalanceDate: editData?.openingBalanceDate ?? '',
       reconGLFor: editData?.reconGLFor || '',
+      cfsparentId: editData?.cfsparentId || null,
+      accountCategoryId: editData?.accountCategoryId || null
     }
   });
 
@@ -60,7 +62,8 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
     } else {
       setValue(
         'allowManualTransaction',
-        editData?.allowManualTransaction ?? true, { shouldDirty: true }
+        editData?.allowManualTransaction ?? true,
+        { shouldDirty: true }
       );
       setValue('reconGLFor', '', { shouldDirty: true });
       setShowReconFor(false);
@@ -69,7 +72,6 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
 
   const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
 
-  // Close Modal ...
   const handleCloseModal = () => {
     setShowModal(false);
   };
@@ -94,20 +96,43 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
   const getSelectedValueParentGlName = (obj) => {
     setValue('chartOfParentAccountId', obj?.id, { shouldDirty: true });
     setValue('accParentName', obj?.accName, { shouldDirty: true });
-    obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1, { shouldDirty: true });
+    obj?.accLevel &&
+      setValue('accLevel', parseInt(obj?.accLevel) + 1, { shouldDirty: true });
   };
 
   const getItemFromParentGlTable = (obj) => {
     setValue('accParent', obj?.accountNo, { shouldDirty: true });
+    setValue('chartOfParentAccountId', obj?.id, { shouldDirty: true });
+    setValue('accParentName', obj?.accName, { shouldDirty: true });
+    obj?.accLevel &&
+      setValue('accLevel', parseInt(obj?.accLevel) + 1, { shouldDirty: true });
   };
 
   const fields = [
+    {
+      label: 'Parent GL Code',
+      name: 'accParent',
+      type: 'autocomplete',
+      inputDisable: true,
+      dataLabel: 'accountNo',
+      dataValue: 'accountNo',
+      placeholder: 'Enter Parent GL code',
+      required: true
+    },
     {
       label: 'GL Name',
       name: 'accName',
       type: 'text',
       placeholder: 'Enter GL Name',
       // disabled: true,
+      required: true
+    },
+    {
+      label: 'Parent Name',
+      name: 'accParentName',
+      type: 'text',
+      placeholder: 'Enter GL Name',
+      disabled: true,
       required: true
     },
     {
@@ -209,7 +234,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
   ];
 
   return (
-    <CommonFormLayout closebtn={onClose} title={'Update General Ledger'}>
+    <CommonFormLayout closeBtn={onClose} title={'Update General Ledger'}>
       <div className="card-body">
         <div className="form-validation">
           <form onSubmit={handleSubmit(_handleSubmit)}>
@@ -280,20 +305,16 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
               ))}
             </Row>
 
-            <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-              <button
-                type="reset"
-                className="btn btn-danger mt-2"
+            <div className="d-flex justify-content-center pt-5 gap-3">
+              <Button
+                type="button"
+                variant="danger"
                 onClick={() => reset()}
                 disabled={!isDirty}>
                 {FORM_TEXTS.CLEAR}
-              </button>
+              </Button>
 
-              <Button
-                type="submit"
-                variant="primary"
-                className="mt-2"
-                disabled={!isDirty}>
+              <Button type="submit" variant="primary" disabled={!isDirty}>
                 {FORM_TEXTS.UPDATE}
               </Button>
             </div>
@@ -314,3 +335,4 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
 }
 
 export default UpdateByModalSubGl;
+

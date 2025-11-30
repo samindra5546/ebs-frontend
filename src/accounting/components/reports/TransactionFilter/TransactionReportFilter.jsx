@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { MultiSelect } from 'react-multi-select-component';
-// import { transactionFilterData } from '../staticData';
 import styles from '../../../pages/chequeManagement/common.module.css';
 
 import {
@@ -10,7 +9,7 @@ import {
   getLastWeekDate
 } from '../../../../utilities/dateFormatter';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
-
+import { FORM_TEXTS } from '../../../utils/formText';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Col, Row } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
@@ -18,6 +17,7 @@ import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import formatDate from '../../../utils/formatDate';
 import CommonInputFields, { Label } from '../../common/CommonInputFields';
+import { buildQueryString } from '../../../utils/commonFunc';
 
 const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   const { setPage } = useAccUrlPagination();
@@ -26,6 +26,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   const isInitialized = useRef(false);
 
   const [selected, setSelected] = useState([]);
+  const { GEN_REP, RESET } = FORM_TEXTS;
 
   const postingKeyCategoryTypesMap = new Map([
     ['/supplier-invoice-list', 1],
@@ -81,7 +82,8 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   }, [voucherTypesData, voucherTypeDropDown]);
 
   const initialValues = {
-    fromDate: getLastWeekDate(),
+    // fromDate: getLastWeekDate(),
+    fromDate: getCurrentDate(),
     toDate: getCurrentDate(),
     isPosted: null,
     postingStatus: null,
@@ -122,29 +124,6 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
     ),
     defaultValues: initialValues
   });
-
-  const buildQueryString = (params) => {
-    const queryString = Object.entries(params)
-      .filter(([key, value]) => {
-        // Exclude keys with empty values or arrays with no elements
-        if (Array.isArray(value)) {
-          return value.length > 0;
-        }
-        return value !== undefined && value !== null && value !== '';
-      })
-      .flatMap(([key, value]) => {
-        // Handle array values
-        if (Array.isArray(value)) {
-          return value.map(
-            (v) => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`
-          );
-        }
-        // Handle scalar values
-        return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
-      })
-      .join('&');
-    return queryString;
-  };
 
   const onSubmit = (data) => {
     const searchData = {
@@ -263,6 +242,12 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
       name: 'referenceCode',
       label: 'Reference Code',
       placeholder: 'Enter Reference Code'
+    },
+    {
+      type: 'text',
+      name: 'narration',
+      label: 'Narration',
+      placeholder: 'Enter Narration'
     },
     {
       type: 'text',
@@ -414,7 +399,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
               onClick={handleReset}
               // disabled={!isDirty}
             >
-              Reset
+              {RESET}
             </button>
 
             <button
@@ -422,7 +407,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
               className="btn btn-primary px-3"
               // disabled={!isDirty}
             >
-              Filter
+              {GEN_REP}
             </button>
           </div>
         </div>

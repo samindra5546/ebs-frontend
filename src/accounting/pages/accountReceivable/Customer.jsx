@@ -12,12 +12,10 @@ import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import CustomerValidationSchema from '../../components/centralconfiguration/validation/CustomerValidationSchema';
-import { BooleanStatusFieldRender } from '../../components/common/CheapComponents';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
-import CommonTable from '../../components/common/CommonTable';
 import SearchModal from '../../components/common/SearchModal';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
@@ -31,6 +29,7 @@ import { allowOnlyPhoneNumber, isEmptyObject } from '../../utils/commonFunc';
 import { booleanOptions, postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
+import DataTable from '../../components/common/DataTable/DataTable';
 
 const Customer = () => {
   const {
@@ -55,24 +54,50 @@ const Customer = () => {
 
   const isSearching = useIsSearching(searchValues);
 
-  const headings = [
+  const columns = [
     {
-      label: 'Group',
-      key: 'customerGroupName'
+      header: 'SL',
+      accessorKey: 'sl',
+      size: 50,
+      cell: ({ row }) => row.index + 1 + size * (page - 1),
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false
     },
     {
-      label: 'Customer Number',
-      className: 'text-center',
-      key: 'customerNumber'
+      header: 'Group',
+      accessorKey: 'customerGroupName',
+      filterFn: 'customFilter'
     },
-    { label: 'Customer Name', className: '', key: 'customerName' },
-    { label: 'Agency Code', className: 'text-center', key: 'agencyCode' },
-    { label: 'Mobile', className: '', key: 'mobileNumber' },
     {
-      label: 'Status',
-      className: 'text-center',
-      key: 'status',
-      render: (value) => <BooleanStatusFieldRender value={value} />
+      header: 'Customer Name',
+      accessorKey: 'customerName',
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'Agency Code',
+      accessorKey: 'agencyCode',
+      filterFn: 'customFilter'
+    },
+    { header: 'Mobile', accessorKey: 'mobileNumber', filterFn: 'customFilter' },
+    {
+      header: 'Status',
+      accessorKey: 'status',
+      cell: ({ getValue }) => {
+        const value = getValue();
+        return value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>;
+      },
+      meta: {
+        align: 'center',
+        filterType: 'select',
+        filterOptions: [
+          { value: '', label: '-- Select --' },
+          { value: true, label: 'Active' },
+          { value: false, label: 'Inactive' }
+        ]
+      },
+      filterFn: 'selectorFilter',
+      enableGlobalFilter: false
     }
   ];
 
@@ -85,7 +110,7 @@ const Customer = () => {
   };
 
   // Get all customer list
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.GET_LIST_CUSTOMER +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
@@ -95,29 +120,15 @@ const Customer = () => {
   const { data: SPGLdata } = useGET(
     `${API.SP_CODE_DD}`,
     {
-      spglTypeId: postingKeyTypes?.Customer,
-      withRegular: isAdd || searchLayout ? true : false
+      reconGLFor: 2
     },
     isAdd || searchLayout ? true : false
   );
 
-  const SPGLdataList = SPGLdata?.data?.map((item) => {
-    const customerMapItem = editableItem?.customerMaps?.find(
-      (mapItem) => mapItem.indicatorId === item?.id
-    );
-
-    let option = {
-      value: Boolean(customerMapItem !== undefined),
-      label: `${item?.name} (${item?.indicator})`,
-      title: `${item?.reconGlNo} - ${item?.reconGlName}`,
-      id: item?.id,
-      disabled: Boolean(
-        customerMapItem !== undefined && customerMapItem.isEditable === false
-      )
-    };
-
-    return option;
-  });
+  const SPGLdataList = SPGLdata?.data.map((item) => ({
+    label: item.name,
+    value: item.id
+  }));
 
   const handleView = (data) => {
     // console.log(data);
@@ -138,7 +149,6 @@ const Customer = () => {
 
   const detailsKeyValueMap = new Map([
     ['Group', 'customerGroupName'],
-    ['Customer Number', 'customerNumber'],
     ['Name', 'customerName'],
     ['Manager Name', 'accountManager'],
     ['Agency Code', 'agencyCode'],
@@ -197,16 +207,6 @@ const Customer = () => {
     reset();
   };
 
-  const initialIndicatorIds = SPGLdataList?.reduce((acc, item, index) => {
-    if (item?.value) {
-      acc[`true-${index}`] = { id: item?.id, value: item?.value };
-      return acc;
-    }
-
-    acc[`false-${index}`] = { id: item?.id, value: item?.value };
-    return acc;
-  }, {});
-
   const initialValues = {
     accName: '',
     accountManager: '',
@@ -220,7 +220,7 @@ const Customer = () => {
     customerName: '',
     customerNumber: '',
     emailAddress: '',
-    indicatorIds: initialIndicatorIds,
+    reconGlIds: [],
     isReverseEntry: false,
     mobileNumber: '',
     paymentTermId: '',
@@ -253,7 +253,10 @@ const Customer = () => {
           address: editableItem?.address ?? '',
           emailAddress: editableItem?.emailAddress || '',
           mobileNumber: editableItem?.mobileNumber || '',
-          indicatorIds: initialIndicatorIds,
+          reconGlIds: editableItem.customerMaps.map((i) => ({
+            label: i.reconGlName,
+            value: i.reconGlId
+          })),
 
           chartOfParentAccountId: editableItem?.reconGlId || '',
           accName: editableItem?.reconGlName || '',
@@ -289,9 +292,7 @@ const Customer = () => {
 
   const onSubmit = (data) => {
     const formData = {
-      indicatorIds: Object.values(data?.indicatorIds)
-        ?.map((item) => (item?.value === true ? item?.id : null))
-        ?.filter((id) => id !== null),
+      reconGlIds: data?.reconGlIds.map((i) => i.value),
       customerName: data?.customerName ?? '',
       reconGlId:
         parseInt(data?.chartOfParentAccountId) > 0
@@ -388,25 +389,28 @@ const Customer = () => {
 
   const actionIcons = [
     {
-      icon: <FaEye color="white" size={16} />, // View icon
+      icon: <FaEye color="white" size={16} />,
       handler: handleView,
       bgColor: 'btn-primary',
       tooltip: 'View',
-      componentCode: AccountingComponentCode.View
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
     },
     {
-      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
-      componentCode: AccountingComponentCode.Update
+      componentCode: AccountingComponentCode.Update,
+      isShow: () => true
     },
     {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
+      icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
-      componentCode: AccountingComponentCode.Delete
+      componentCode: AccountingComponentCode.Delete,
+      isShow: () => true
     }
   ];
 
@@ -425,13 +429,6 @@ const Customer = () => {
           dataLabel: 'name',
           dataValue: 'id',
           required: true
-        },
-        {
-          label: 'Customer Number',
-          name: 'customerNumber',
-          type: 'text',
-          placeholder: 'Auto generated',
-          disabled: true
         },
         {
           label: 'Name',
@@ -482,10 +479,10 @@ const Customer = () => {
       title: 'Recon GL Map',
       fields: [
         {
-          type: 'checkboxGroup',
-          name: 'indicatorIds',
-          dataLabel: 'label',
-          dataValue: 'value',
+          type: 'searchableMultiselectDropdown',
+          name: 'reconGlIds',
+          dataLabel: 'name',
+          dataValue: 'id',
           options: SPGLdataList
         }
         // {
@@ -583,12 +580,6 @@ const Customer = () => {
       dataCode: 'id',
       options: customerGroupOptions?.data || [],
       placeholder: 'Select Group'
-    },
-    {
-      label: 'Customer Number',
-      name: 'customerNumber',
-      type: 'text',
-      placeholder: 'Enter Number'
     },
     {
       label: 'Customer Name',
@@ -722,6 +713,12 @@ const Customer = () => {
                                         //   !!watch('chartOfParentAccountId')
                                         //     ? true
                                         //     : false
+                                      })}
+                                      {...(field?.type ===
+                                        'searchableMultiselectDropdown' && {
+                                        dataLabel: field?.dataLabel,
+                                        dataValue: field?.dataValue,
+                                        options: field?.options
                                       })}
                                       {...(field?.type === 'dropdown' && {
                                         dataLabel: field?.dataLabel,
@@ -861,15 +858,13 @@ const Customer = () => {
                           )
                           ?.map((field, ind) => (
                             <Fragment key={ind}>
-                              {field?.type === 'checkboxGroup' ? (
+                              {field?.type ===
+                              'searchableMultiselectDropdown' ? (
                                 <table
                                   className="table table-responsive table-hover"
                                   style={{ marginBottom: '-2px' }}>
                                   <thead className="text-center thead-primary">
                                     <tr>
-                                      <th className="p-2 text-white text-wrap w-25">
-                                        Indicator
-                                      </th>
                                       <th className="p-2 text-white text-wrap w-25">
                                         Recon GL No
                                       </th>
@@ -884,7 +879,6 @@ const Customer = () => {
                                       editableItem?.customerMaps?.map(
                                         (item, index) => (
                                           <tr key={index}>
-                                            <td>{`${item?.indicatorName} (${item?.indicator})`}</td>
                                             <td>{`${item?.reconGlNo}`}</td>
                                             <td>{`${item?.reconGlName}`}</td>
                                           </tr>
@@ -941,16 +935,18 @@ const Customer = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
-                <CommonTable
-                  headings={headings}
-                  data={data?.data}
-                  isLoading={isLoading}
-                  actionIcons={actionIcons}
+                <DataTable
+                  columns={columns}
+                  data={data?.data?.data ?? []}
                   page={page}
-                  setPage={setPage}
                   size={size}
+                  setPage={setPage}
                   setSize={setSize}
-                  refetch={refetch}
+                  isLoading={isLoading}
+                  totalPages={data?.data?.totalPages}
+                  totalRecords={data?.data?.totalRecords}
+                  actionIcons={actionIcons}
+                  isHeaderSticky={true}
                 />
               ) : (
                 <UnauthorizedError />
@@ -964,3 +960,4 @@ const Customer = () => {
 };
 
 export default Customer;
+

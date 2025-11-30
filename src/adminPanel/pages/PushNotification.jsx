@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Fragment, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -9,6 +9,7 @@ import CustomTable from '../../flight/components/Common/TableComponents/SimpleTa
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { prettyDateTime } from '../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 
@@ -16,7 +17,8 @@ const Notifications = () => {
   const [show, setShow] = useState(false);
   const [queryFilters, setQueryFilters] = useState('');
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
-  const navigate = useNavigate();
+
+  const { control, handleSubmit, reset } = useForm();
 
   const {
     isLoading: allPushNotificationsLoading,
@@ -28,7 +30,8 @@ const Notifications = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -158,7 +161,7 @@ const Notifications = () => {
               <button
                 className="btn btn-primary shadow btn-xs sharp"
                 title="Notification Action"
-                onClick={() => navigate(redirectPath)}>
+                onClick={() => window?.open(redirectPath, '_blank')}>
                 <i className="fas fa-link"></i>
               </button>
             </div>
@@ -198,6 +201,9 @@ const Notifications = () => {
             </div>
 
             <FilterFormBuilder
+              control={control}
+              handleSubmit={handleSubmit}
+              reset={reset}
               show={show}
               searchFields={searchFields}
               setQueryFilters={setQueryFilters}

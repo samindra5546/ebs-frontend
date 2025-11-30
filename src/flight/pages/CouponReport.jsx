@@ -13,7 +13,7 @@ import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
-import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
+import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
 import ReportFilter from './ReportFilter';
 
 const CouponReport = () => {
@@ -28,11 +28,12 @@ const CouponReport = () => {
   };
 
   //download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFileForFlight();
+  const { reportDownloaderFn, isDownloadingReport } =
+    useFlightReportDownloader();
   const reportDownloadHandler = (downloadType, searchQuery) => {
-    downloadExcelCSVFile({
+    reportDownloaderFn({
       apiEndpoint: `/api/Report/GetCouponReportExport?Type=${downloadType}&${searchQuery}`,
-      fileName: 'CouponReport',
+      fallbackFileName: 'CouponReport',
       fileType: downloadType,
       requestType: 'GET'
     });
@@ -79,6 +80,7 @@ const CouponReport = () => {
       controller: DatePickerController,
       required: true,
       inputProps: {
+        preserveTime: true,
         max: new Date().setHours(23, 59, 59, 999)
       }
     },
@@ -106,7 +108,7 @@ const CouponReport = () => {
                   apiUrl={apiUrl}
                   setApiUrl={setApiUrl}
                   mutate={mutate}
-                  isFileDownloading={isFileDownloading}
+                  isFileDownloading={isDownloadingReport}
                 />
               </div>
               {/* new filter end  */}
@@ -119,7 +121,7 @@ const CouponReport = () => {
                     <thead className="thead-primary">
                       <tr>
                         <th></th>
-                        <th colSpan={3} className="text-center">
+                        <th colSpan={4} className="text-center">
                           Discount
                         </th>
                         <th colSpan={3} className="text-center">
@@ -135,6 +137,7 @@ const CouponReport = () => {
                         <th>Dynamic Code</th>
                         <th>Coupon Code</th>
                         <th>Special Coupon Code</th>
+                        <th>Perk Coupon Code</th>
                         <th className="text-end">Domestic</th>
                         <th className="text-end">International</th>
                         <th className="text-end">Total</th>
@@ -164,6 +167,7 @@ const CouponReport = () => {
                                   <td>{data?.discountCode}</td>
                                   <td>{data?.couponCode}</td>
                                   <td>{data?.specialCouponCode}</td>
+                                  <td>{data?.perkCouponCode}</td>
                                   <td className="text-end">
                                     {data?.totalBookingDomestic}
                                   </td>

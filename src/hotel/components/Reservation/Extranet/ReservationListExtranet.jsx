@@ -251,10 +251,10 @@ const ReservationListAdmin = () => {
           />
         )}
 
-        <FollowUpAction
+         <FollowUpAction
           onCLick={() => handleFollowUpAction(row.original.id)}
           label={HOTEL_FOLLOW_UP_ACTION_BUTTONS_LABEL.followUp}
-        />
+        /> 
 
         {bookingStatus === HOTEL_BOOKING_STATUS.CANCEL_REQUESTED && (
           <CancelActionComponent data={row.original} />

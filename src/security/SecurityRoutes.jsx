@@ -9,12 +9,12 @@ const MenuActionPage = lazy(() => import('./pages/MenuAction/MenuActionPage'));
 const MenuActionPermissionPage = lazy(
   () => import('./pages/MenuActionPermission/MenuActionPermissionPage')
 );
-const RoleWiseMenu = lazy(() => import('./pages/RoleWiseMenu/RoleWiseMenu'));
 const Roles = lazy(() => import('./pages/Role/Roles'));
 const Users = lazy(() => import('./pages/Users/Users'));
 const Modules = lazy(() => import('./pages/Module/Modules'));
 const Submodule = lazy(() => import('./pages/Submodule/Submodule'));
 const UserProfile = lazy(() => import('./pages/UserProfile/UserProfile'));
+const APIConsumer = lazy(() => import('./pages/APIConsumer'));
 
 //#endregion
 
@@ -40,10 +40,6 @@ const SecurityRoutes = [
     element: <UserProfile />
   },
   {
-    path: 'role-wise-menu',
-    element: <RoleWiseMenu />
-  },
-  {
     path: 'menu',
     element: <Menus />
   },
@@ -54,6 +50,10 @@ const SecurityRoutes = [
   {
     path: 'menu-action-permission',
     element: <MenuActionPermissionPage />
+  },
+  {
+    path: 'api-consumer',
+    element: <APIConsumer />
   }
 ];
 

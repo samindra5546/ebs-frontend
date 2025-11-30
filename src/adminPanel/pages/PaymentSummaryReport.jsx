@@ -1,16 +1,17 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import ReportFilter from '../../flight/pages/ReportFilter';
 import { dateFormatter } from '../../utilities/dateFormatter';
 import { convertToTitleCase, formatNum } from '../../utilities/helperUtils';
 import adminPanelAPI from '../helpers/adminPanelAPI';
-import useDownloadExcelCSVFileForAdmin from '../hooks/useDownloadExcelCSVFileForAdmin';
+import useAdminPanelReportDownloader from '../hooks/useAdminPanelReportDownloader';
 
 const PaymentSummaryReport = () => {
   const [queryFilters, setQueryFilters] = useState('');
@@ -24,8 +25,8 @@ const PaymentSummaryReport = () => {
   ]);
 
   //download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } =
-    useDownloadExcelCSVFileForAdmin();
+  const { isDownloadingReport, reportDownloaderFn } =
+    useAdminPanelReportDownloader();
 
   const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
@@ -35,10 +36,10 @@ const PaymentSummaryReport = () => {
       resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
     });
 
-    downloadExcelCSVFile({
-      payload: { ...resultObject, type: downloadType },
+    reportDownloaderFn({
+      payload: resultObject,
       apiEndpoint: '/api/Report/GetPaymentSummaryReportNExport',
-      fileName: 'PaymentSummaryReport',
+      fallbackFileName: 'PaymentSummaryReport',
       fileType: downloadType
     });
   };
@@ -167,10 +168,14 @@ const PaymentSummaryReport = () => {
     mutate,
     isLoading: allCodPaymentLoading,
     data: { data: { data: allPaymentData = {} } = {} } = {}
-  } = useMutation(() =>
-    adminPanelAPI.get(
-      `/api/PaymentReceive/GetPaymentSummaryReport?PageNumber=${page}&PageSize=${size}&${queryFilters}`
-    )
+  } = useMutation(
+    () =>
+      adminPanelAPI.get(
+        `/api/PaymentReceive/GetPaymentSummaryReport?PageNumber=${page}&PageSize=${size}&${queryFilters}`
+      ),
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
   );
 
   useEffect(() => {
@@ -191,7 +196,7 @@ const PaymentSummaryReport = () => {
             reportDownloadHandler={reportDownloadHandler}
             setApiUrl={setQueryFilters}
             mutate={mutate}
-            isFileDownloading={isFileDownloading}
+            isFileDownloading={isDownloadingReport}
           />
         </div>
         {queryFilters && (

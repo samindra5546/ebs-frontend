@@ -1,13 +1,18 @@
-import {
-  dateFormatterUTC,
-  formatDatewithMonth
-} from '../../../utilities/dateFormatter';
+// import {
+//   dateFormatterUTC,
+//   formatDatewithMonth
+// } from '../../../utilities/dateFormatter';
 import toWords from '../../utils/numberToWordsBD';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
+import { getFormattedFileName } from '../../utils/commonFunc';
+import {
+  dateFormatter,
+  formatDateWithMonth
+} from '../../utilities/acc_dateFormatter';
 
 const transactionPDFMaker = ({
   transNo = '',
@@ -17,8 +22,9 @@ const transactionPDFMaker = ({
   entryDate = '',
   postingBy = '',
   postingDate = '',
-  prePostingTransactionId = '',
-  transactionMasterId = '',
+  postingStatus = false,
+  // prePostingTransactionId = '',
+  // transactionMasterId = '',
   voucherCategory = '',
   voucherDetails = [],
   totalDrCrAmount = ''
@@ -37,15 +43,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Posting Key',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -53,7 +51,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -61,15 +59,16 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
-      text: 'SPGL',
+      text: 'S / C / B',
+      // text: 'SPGL',
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -77,7 +76,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -85,7 +84,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -93,7 +92,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     }
   ];
@@ -109,7 +108,6 @@ const transactionPDFMaker = ({
       indicator
     }) => {
       return {
-        postingKeyName: postingKeyName || '',
         accNo: accNo || '',
         accName: accName || '',
         indicator: indicator || '',
@@ -125,10 +123,6 @@ const transactionPDFMaker = ({
     ...(tableRows || []).map((item, index) => [
       {
         text: index + 1,
-        alignment: ''
-      },
-      {
-        text: item['postingKeyName'],
         alignment: ''
       },
       {
@@ -159,10 +153,9 @@ const transactionPDFMaker = ({
     [
       {
         text: 'Total Amount:',
-        colSpan: 5,
+        colSpan: 4,
         alignment: 'right'
       },
-      {},
       {},
       {},
       {},
@@ -203,7 +196,7 @@ const transactionPDFMaker = ({
                 },
 
                 {
-                  text: `Document Date: ${formatDatewithMonth(transDate) || ''}`,
+                  text: `Document Date: ${formatDateWithMonth(transDate) || ''}`,
                   alignment: 'right'
                   // color: '#fff'
                 }
@@ -214,13 +207,7 @@ const transactionPDFMaker = ({
                   alignment: 'left'
                 },
                 {
-                  text: `Posting Status: ${
-                    prePostingTransactionId > 0
-                      ? ' Unposted'
-                      : transactionMasterId > 0
-                        ? ' Posted'
-                        : ''
-                  }`,
+                  text: `Posting Status: ${postingStatus ? ' Posted' : ' Unposted'}`,
                   alignment: 'right'
                 }
               ]
@@ -244,7 +231,7 @@ const transactionPDFMaker = ({
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: [20, '*', 60, '*', 20, 65, 65, '*'],
+            widths: [20, 80, 100, 100, 65, 65, '*'],
             body: tableBody
           },
           layout: {
@@ -282,10 +269,10 @@ const transactionPDFMaker = ({
               ],
               [
                 {
-                  text: `Entry Date: ${entryDate ? dateFormatterUTC(entryDate) : ''}`
+                  text: `Entry Date: ${entryDate ? dateFormatter(entryDate) : ''}`
                 },
                 {
-                  text: `Posting Date: ${postingDate ? dateFormatterUTC(postingDate) : ''}`
+                  text: `Posting Date: ${postingDate ? dateFormatter(postingDate) : ''}`
                 }
               ]
             ]
@@ -307,7 +294,7 @@ const transactionPDFMaker = ({
   const printPDF = (content, fileName) => {
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   return { docDef, printPDFprint, printPDF };

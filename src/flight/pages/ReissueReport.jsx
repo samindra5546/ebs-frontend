@@ -1,10 +1,11 @@
 import { useMutation } from '@tanstack/react-query';
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { useUserContext } from '../../context/UserProvider';
 import { dateFormatter, timeFormatter } from '../../utilities/dateFormatter';
 import { convertToTitleCase, formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
@@ -15,24 +16,27 @@ import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
-import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
+import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
 import ReportFilter from './ReportFilter';
 
 const ReissueReport = () => {
   const { page, size } = useUrlPagination();
   const [apiUrl, setApiUrl] = useState('');
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
+  const companyName = useUserContext()?.userData?.companyName ?? 'FirstTrip';
 
   const handleClick = (idx) => {
     setClickedRowIndex(idx);
   };
 
   //download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFileForFlight();
+  const { isDownloadingReport, reportDownloaderFn } =
+    useFlightReportDownloader();
+
   const reportDownloadHandler = (downloadType, apiUrl) => {
-    downloadExcelCSVFile({
+    reportDownloaderFn({
       apiEndpoint: `/api/Report/GetReissueReportExport?Type=${downloadType}&${apiUrl}`,
-      fileName: 'ReIssueReport',
+      fallbackFileName: 'ReIssueReport',
       fileType: downloadType,
       requestType: 'GET'
     });
@@ -79,6 +83,7 @@ const ReissueReport = () => {
       controller: DatePickerController,
       required: true,
       inputProps: {
+        preserveTime: true,
         max: new Date().setHours(23, 59, 59, 999)
       }
     },
@@ -123,7 +128,7 @@ const ReissueReport = () => {
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
-                  isFileDownloading={isFileDownloading}
+                  isFileDownloading={isDownloadingReport}
                 />
               </div>
               {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}
@@ -209,7 +214,7 @@ const ReissueReport = () => {
                         <th>Reissued Sub-Total</th>
                         <th>Public Price Difference</th>
                         <th>Total Re-Issue Penalty</th>
-                        <th>FirstTrip Service Charge for Re-Issue</th>
+                        <th>{companyName} Service Charge for Re-Issue</th>
                         <th>Other Charges for Re-Issue</th>
                         <th>Re-Issue Invoice Amount</th>
                         <th>Ticket Status</th>

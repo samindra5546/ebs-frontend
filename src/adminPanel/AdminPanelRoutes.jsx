@@ -1,4 +1,7 @@
 import { lazy } from '@loadable/component';
+import City from './pages/City.jsx';
+import PowerBI from './pages/PowerBI.jsx';
+import Overview from './pages/Overview2.jsx';
 
 /**
 Always convert imports to lazy imports
@@ -27,13 +30,20 @@ const NotificationSetup = lazy(() => import('./pages/NotificationSetup.jsx'));
 const PushNotificationPermission = lazy(
   () => import('./pages/PushNotificationPermission.jsx')
 );
-const APIConsumer = lazy(() => import('./pages/APIConsumer.jsx'));
 const Airlines = lazy(() => import('./pages/Airlines.jsx'));
 const Airports = lazy(() => import('./pages/Airport.jsx'));
 const Company = lazy(() => import('./pages/Company.jsx'));
 const Branch = lazy(() => import('./pages/Branch.jsx'));
 const Country = lazy(() => import('./pages/Country.jsx'));
 const Blogs = lazy(() => import('./pages/Blogs.jsx'));
+const SlugSetup = lazy(() => import('./pages/SlugSetup.jsx'));
+const TitleSummary = lazy(() => import('./pages/TitleSummary.jsx'));
+const FlightSetup = lazy(() => import('./pages/FlightSetup.jsx'));
+const BaggageSetup = lazy(() => import('./pages/BaggageSetup.jsx'));
+const MonthlyPrice = lazy(() => import('./pages/MonthlyPrice.jsx'));
+const RealTimeFareSetup = lazy(() => import('./pages/RealTimeFareSetup.jsx'));
+const WeatherSetup = lazy(() => import('./pages/WeatherSetup.jsx'));
+const FlightInformation = lazy(() => import('./pages/FlightInformation.jsx'));
 const B2CService = lazy(() => import('./pages/B2CService.jsx'));
 const PaymentTransaction = lazy(() => import('./pages/PaymentTransaction.jsx'));
 const PaymentReceived = lazy(() => import('./pages/PaymentReceived.jsx'));
@@ -48,7 +58,7 @@ const PaymentSummaryReport = lazy(
 const ManualRefund = lazy(() => import('./pages/ManualRefund.jsx'));
 const RefundDetails = lazy(() => import('./pages/RefundDetails.jsx'));
 const ToBeRefund = lazy(() => import('./pages/ToBeRefund.jsx'));
-const Overview = lazy(() => import('./pages/Overview2.jsx'));
+// const Overview = lazy(() => import('./pages/Overview2.jsx'));
 const PromotionalBanner = lazy(() => import('./pages/PromotionalBanner.jsx'));
 const Banner = lazy(() => import('./pages/Banner.jsx'));
 const BankInfo = lazy(() => import('./pages/BankInfo.jsx'));
@@ -66,6 +76,10 @@ const AdminPanelRoutes = [
   {
     path: 'overview',
     element: <Overview />
+  },
+  {
+    path: 'power-bi',
+    element: <PowerBI />
   },
   {
     path: 'organization',
@@ -116,16 +130,16 @@ const AdminPanelRoutes = [
     element: <Country />
   },
   {
+    path: 'city',
+    element: <City />
+  },
+  {
     path: 'push-notification',
     element: <Notifications />
   },
   {
     path: 'push-notification-permission',
     element: <PushNotificationPermission />
-  },
-  {
-    path: 'api-consumer',
-    element: <APIConsumer />
   },
   {
     path: 'notification-setup',
@@ -174,6 +188,14 @@ const AdminPanelRoutes = [
   {
     path: 'blogs',
     element: <Blogs />
+  },
+  {
+    path: 'slug-setup',
+    element: <SlugSetup />
+  },
+  {
+    path: 'title-summary',
+    element: <TitleSummary />
   },
   {
     path: 'payment-received',
@@ -226,6 +248,30 @@ const AdminPanelRoutes = [
   {
     path: 'payment-gateway-request-log',
     element: <PaymentGatewayRequestLog />
+  },
+  {
+    path: 'flight-setup',
+    element: <FlightSetup />
+  },
+  {
+    path: 'baggage-setup',
+    element: <BaggageSetup />
+  },
+  {
+    path: 'monthly-price',
+    element: <MonthlyPrice />
+  },
+  {
+    path: 'real-time-fare-setup',
+    element: <RealTimeFareSetup />
+  },
+  {
+    path: 'weather-setup',
+    element: <WeatherSetup />
+  },
+  {
+    path: 'flight-information',
+    element: <FlightInformation />
   },
   {
     path: '/b2c-user-list',

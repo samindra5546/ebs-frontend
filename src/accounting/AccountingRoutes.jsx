@@ -36,8 +36,11 @@ import {
   voucher_list_route__path,
   VOUCHER_PARTICULAR,
   VOUCHER_TYPE,
-  VOUCHER_TYPE_PARTICULAR
+  VOUCHER_TYPE_PARTICULAR,
+  general_entry_path,
+  general_list_path
 } from '../accounting/utilities/pathName';
+import { element } from 'prop-types';
 
 /**
 
@@ -60,6 +63,18 @@ const BranchSetup = lazy(
 );
 const CurrencySetup = lazy(
   () => import('./pages/centralconfiguration/CurrencySetup')
+);
+const ProfitCenter = lazy(
+  () => import('./pages/centralconfiguration/centerSetup/profitCenter')
+);
+const FinancialCenter = lazy(
+  () => import('./pages/centralconfiguration/centerSetup/financialCenter')
+);
+const BusinessCenter = lazy(
+  () => import('./pages/centralconfiguration/centerSetup/businessCenter')
+);
+const Department = lazy(
+  () => import('./pages/centralconfiguration/centerSetup/department')
 );
 const CurrencyRate = lazy(
   () => import('./pages/centralconfiguration/CurrencyRate')
@@ -107,6 +122,13 @@ const CreateOrUpdatePeriod = lazy(
 const GenericEntry = lazy(
   () => import('./pages/centralconfiguration/GenericEntry')
 );
+const GenericFunction = lazy(
+  () => import('./pages/centralconfiguration/GenericFunction')
+);
+
+const AccTransactionLogs = lazy(
+  () => import('./pages/centralconfiguration/AccTransactionLogs')
+);
 //#endregion
 
 //--------------------  ota integration --------------------
@@ -114,6 +136,8 @@ const GenericEntry = lazy(
 //#region
 const Operation = lazy(() => import('./pages/ota-integration/Operation'));
 const VoucherType = lazy(() => import('./pages/ota-integration/VoucherType'));
+const VoucherOperationMap = lazy(()=> import('./pages/ota-integration/VoucherOperationMap'));
+const VoucherOperationMapCreate = lazy(()=> import('./pages/ota-integration/VoucherOperationMapCreate'));
 const VoucherParticulars = lazy(
   () => import('./pages/ota-integration/VoucherParticulars')
 );
@@ -148,7 +172,7 @@ const IntegratedDataList = lazy(
 
 //#region
 const VoucherEntry = lazy(() => import('./pages/voucher/VoucherEntry'));
-const VoucherEntryList = lazy(() => import('./pages/voucher/VoucherEntryList'));
+// const VoucherEntryList = lazy(() => import('./pages/voucher/VoucherEntryList'));
 // const VoucherReview = lazy(() => import('./pages/voucher/VoucherReview'));
 //#endregion
 
@@ -175,6 +199,10 @@ const FinancialReportCaption = lazy(
 //--------------------  reports --------------------
 
 //#region
+
+const LedgerReportGeneral = lazy(
+  () => import('./pages/reports/LedgerReportGeneral/LedgerReportGeneral')
+);
 const FinancialReport = lazy(() => import('./pages/reports/FinancialReport'));
 const CashFlowReport = lazy(() => import('./pages/reports/CashFlowReport'));
 const TransactionReports = lazy(
@@ -186,32 +214,32 @@ const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
 const LedgerReportSummary = lazy(
   () => import('./pages/reports/LedgerReportSummary')
 );
-const TrailBalanceReport = lazy(
-  () => import('./pages/reports/TrailBalanceReport')
+const TrialBalanceReport = lazy(
+  () => import('./pages/reports/TrialBalanceReport')
 );
 
-// reports preview
-const TrailBalanceReportPreview = lazy(
-  () => import('./pages/reports/TrailBalanceReportPreview')
-);
-const FinancialReportPreview = lazy(
-  () => import('./pages/reports/FinancialReportPreview')
-);
-const CashFlowReportPreview = lazy(
-  () => import('./pages/reports/CashFlowReportPreview')
-);
-// const TransactionReportPreview = lazy(
-//   () => import('./pages/reports/TransactionReportPreview')
+// const TrialBalanceReportPreview = lazy(
+//   () => import('./pages/reports/TrialBalanceReportPreview')
 // );
-const LedgerReportPreview = lazy(
-  () => import('./pages/reports/LedgerReportPreview')
-);
+// const FinancialReportPreview = lazy(
+//   () => import('./pages/reports/FinancialReportPreview')
+// );
+// const LedgerReportPreview = lazy(
+//   () => import('./pages/reports/LedgerReportPreview')
+// );
+
 const ReportBuilder = lazy(() => import('./components/reports/ReportBuilder'));
 const CustomerWiseBalance = lazy(
   () => import('./pages/reports/CustomerWiseBalance')
 );
+const CustomerWiseSummaryReport = lazy(
+  () => import('./pages/reports/SummaryReport/CustomerWiseSummaryReport')
+);
 const SupplierWiseBalance = lazy(
   () => import('./pages/reports/SupplierWiseBalance')
+);
+const SupplierWiseSummaryReport = lazy(
+  () => import('./pages/reports/SummaryReport/SupplierWiseSummaryReport')
 );
 
 //#endregion
@@ -228,6 +256,13 @@ const ChartOfAccounting = lazy(
 );
 const JVentry = lazy(() => import('./pages/GLmodule/JVentry'));
 const InvoiceList = lazy(() => import('./pages/shared/InvoiceList'));
+const MultiVoucher365 = lazy(
+  () => import('./components/GLmodule/MultiVoucher365')
+);
+const Voucher365List = lazy(() => import('./pages/GLmodule/Voucher365List'));
+const BatchWiseTransactionDetails = lazy(
+  () => import('./pages/GLmodule/BatchWiseTransactionDetails')
+);
 //#endregion
 
 //--------------------  account payable --------------------
@@ -281,6 +316,24 @@ const ChequeQueue = lazy(() => import('./pages/chequeManagement/ChequeQueue'));
 const BankLedgerReport = lazy(
   () => import('./pages/reports/BankLedgerReport/BankLedgerReport')
 );
+const AccountWiseSummaryReport = lazy(
+  () => import('./pages/reports/SummaryReport/AccountWiseSummaryReport')
+);
+
+const CenterConfigurationSetup = lazy(
+  () =>
+    import('./pages/centralconfiguration/centerSetup/centerConfigurationSetup')
+);
+
+const BudgetCostHeadForm = lazy(
+  ()=> 
+    import('./components/budgetManagement/BudgetCostHeadCreateOrUpdate')
+);
+
+const BudgetCostHeadList = lazy(
+  ()=> 
+    import('./components/budgetManagement/BudgetCostHeadList')
+);
 //#endregion
 
 const AccountingRoutes = [
@@ -289,6 +342,14 @@ const AccountingRoutes = [
    * **/
 
   //#region
+  {
+    path: "budget-cost-head",
+    element: <BudgetCostHeadForm />
+  },
+  {
+    path: "budget-cost-head-list",
+    element: <BudgetCostHeadList />
+  },
   {
     path: 'fiscal-year',
     element: <FiscalYearSetup />
@@ -320,6 +381,22 @@ const AccountingRoutes = [
   {
     path: 'currency-rate',
     element: <CurrencyRate />
+  },
+  {
+    path: 'profit-center',
+    element: <ProfitCenter />
+  },
+  {
+    path: 'financial-center',
+    element: <FinancialCenter />
+  },
+  {
+    path: 'business-center',
+    element: <BusinessCenter />
+  },
+  {
+    path: 'department',
+    element: <Department />
   },
   {
     path: 'policy',
@@ -381,6 +458,14 @@ const AccountingRoutes = [
     path: 'generic-entry',
     element: <GenericEntry />
   },
+  {
+    path: 'generic-function',
+    element: <GenericFunction />
+  },
+  {
+    path: 'acc-transaction-logs',
+    element: <AccTransactionLogs />
+  },
   //#endregion
 
   /**
@@ -400,18 +485,24 @@ const AccountingRoutes = [
     path: VOUCHER_PARTICULAR,
     element: <VoucherParticulars />
   },
+  // {
+  //   path: VOUCHER_TYPE_PARTICULAR,
+  //   element: <VoucherTypeParticularMap />
+  // },
   {
-    path: VOUCHER_TYPE_PARTICULAR,
-    element: <VoucherTypeParticularMap />
-  },
-  {
-    path: `${VOUCHER_TYPE_PARTICULAR}/${CHEQUE_MODIFY_CREATE}`,
+    // path: `${VOUCHER_TYPE_PARTICULAR}/${CHEQUE_MODIFY_CREATE}`,
+    path: `${VOUCHER_TYPE_PARTICULAR}`,
     element: <VoucherTypeParticularMapCreate />
   },
-  {
-    path: PARTICULAR_W_GL_MAP,
-    element: <ParticularWiseGLmap />
-  },
+  // {
+  //   path: PARTICULAR_W_GL_MAP,
+  //   element: <ParticularWiseGLmap />
+  // },
+  // {
+  //   path: `${PARTICULAR_W_GL_MAP}/${CHEQUE_MODIFY_CREATE}`,
+  //   element: <CreateParticularWiseGLMap />
+  //   // element: <VoucherParticularGLSubGLMapCreate />
+  // },
   {
     path: PARTICULAR_WISE_GL_CREATE_AND_MAP,
     element: <ParticularWiseGLCreateAndMap />
@@ -419,11 +510,6 @@ const AccountingRoutes = [
   {
     path: `${PARTICULAR_WISE_GL_CREATE_AND_MAP}/${CHEQUE_MODIFY_CREATE}`,
     element: <CreateSupplierParticularWiseGLCreateAndMap />
-  },
-  {
-    path: `${PARTICULAR_W_GL_MAP}/${CHEQUE_MODIFY_CREATE}`,
-    element: <CreateParticularWiseGLMap />
-    // element: <VoucherParticularGLSubGLMapCreate />
   },
   {
     path: INTEGRATED_DATA_LIST,
@@ -436,6 +522,21 @@ const AccountingRoutes = [
    * **/
 
   //#region
+  {
+    // CREATE
+    path: 'voucher-entry-365',
+    element: <MultiVoucher365 />
+  },
+  {
+    // View
+    path: 'voucher-365-list',
+    element: <Voucher365List />
+  },
+  {
+    // View
+    path: 'voucher-365-list/:id',
+    element: <BatchWiseTransactionDetails />
+  },
   {
     // CREATE
     path: voucher_entry_route__path,
@@ -451,6 +552,23 @@ const AccountingRoutes = [
     path: voucher_list_route__path,
     element: <InvoiceList />
   },
+
+  //latest code @09 Jul 2025
+
+  {
+    path: `${general_entry_path}`,
+    element: <JVentry />
+  },
+  {
+    path: `${general_entry_path}/:id`,
+    element: <JVentry />
+  },
+  {
+    path: general_list_path,
+    element: <InvoiceList />
+  },
+  //latest code @09 Jul 2025
+
   //#endregion
 
   //#endregion
@@ -487,11 +605,15 @@ const AccountingRoutes = [
 
   //#region
   {
-    path: 'report-builder', // cash-flow-report
+    path: 'general-ledger-report',
+    element: <LedgerReportGeneral />
+  },
+  {
+    path: 'report-builder',
     element: <ReportBuilder />
   },
   {
-    path: CASH_FLOW_REPORT_PATH, // cash-flow-report
+    path: CASH_FLOW_REPORT_PATH,
     element: <CashFlowReport />
   },
   {
@@ -508,30 +630,25 @@ const AccountingRoutes = [
   },
   {
     path: 'trail-balance-report',
-    element: <TrailBalanceReport />
+    element: <TrialBalanceReport />
   },
   {
     path: 'financial-report',
     element: <FinancialReport />
   },
 
-  // report preview
-  {
-    path: 'trail-balance-report/preview',
-    element: <TrailBalanceReportPreview />
-  },
-  {
-    path: 'financial-report/preview',
-    element: <FinancialReportPreview />
-  },
-  {
-    path: CASH_FLOW_REPORT_PREVIEW_PATH, // cash-flow-report/preview
-    element: <CashFlowReportPreview />
-  },
-  {
-    path: 'ledger-report/preview',
-    element: <LedgerReportPreview />
-  },
+  // {
+  //   path: 'trail-balance-report/preview',
+  //   element: <TrialBalanceReportPreview />
+  // },
+  // {
+  //   path: 'financial-report/preview',
+  //   element: <FinancialReportPreview />
+  // },
+  // {
+  //   path: 'ledger-report/preview',
+  //   element: <LedgerReportPreview />
+  // },
   {
     path: 'income-statement',
     element: <IncomeStatement />
@@ -545,8 +662,16 @@ const AccountingRoutes = [
     element: <SupplierWiseBalance />
   },
   {
+    path: 'supplier-wise-summary-report',
+    element: <SupplierWiseSummaryReport />
+  },
+  {
     path: 'customer-wise-balance',
     element: <CustomerWiseBalance />
+  },
+  {
+    path: 'customer-wise-summary-report',
+    element: <CustomerWiseSummaryReport />
   },
   //#endregion
 
@@ -698,12 +823,28 @@ const AccountingRoutes = [
     element: <BankLedgerReport />
   },
   {
+    path: 'bank-account-wise-summary-report',
+    element: <AccountWiseSummaryReport />
+  },
+  {
     path: 'gateway-bank-account-map',
     element: <GatewayBankAccountMap />
   },
   {
     path: 'payment-gateway',
     element: <PaymentGateway />
+  },
+  {
+    path: 'center-configuration-setup',
+    element: <CenterConfigurationSetup />
+  },
+  {
+    path: 'voucher-operation-map',
+    element: <VoucherOperationMap/>
+  },
+  {
+    path: 'voucher-operation-map/create',
+    element: <VoucherOperationMapCreate/>
   }
   //#endregion
 ];

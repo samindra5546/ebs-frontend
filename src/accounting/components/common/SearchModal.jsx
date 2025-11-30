@@ -9,7 +9,7 @@ import CommonModal from './CommonModal';
 import { AiOutlineSelect } from 'react-icons/ai';
 import { SearchLoader } from '../../assets';
 import useGET from '../../hooks/use-get.hook';
-import { allowOnlyIntegerNumber } from "../../utils/commonFunc";
+import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
 import CommonTable from './CommonTable';
 
 const ShowSearchList = ({
@@ -43,9 +43,9 @@ const ShowSearchList = ({
 
   const actionIcons = [
     {
-      icon: <AiOutlineSelect color="#610EC8" fontWeight={'800'} size={16} />,
+      icon: <AiOutlineSelect color="#fff" fontWeight={'800'} size={16} />,
       handler: handleEdit,
-      bgColor: '#EDE1FC',
+      bgColor: 'var(--primary)',
       tooltip: 'Select'
     }
   ];
@@ -187,7 +187,7 @@ const SearchModal = ({
   return (
     <CommonModal show={show} size={size}>
       <CommonFormLayout
-        closebtn={onClose}
+        closeBtn={onClose}
         title={'Search Account'}
         reset={resetClose}>
         <div className="card-body">

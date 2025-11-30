@@ -67,6 +67,8 @@ const ReIssueInvoiceV2 = ({
       setFormValues({
         remarks: invoiceData?.remarks ?? '',
         passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
+          bookingInvoicePassengerDetailId:
+            passenger.bookingInvoicePassengerDetailId,
           bookingPassengerId: passenger.bookingPassengerId,
           isChecked: passenger?.isChecked ?? false,
           increasedBasePurchasePrice:
@@ -167,23 +169,26 @@ const ReIssueInvoiceV2 = ({
   const calculateIncreaseMarkup = (index) => {
     const watchedPassenger = passengersInfo[index] || {};
     const apiData = invoiceData?.passengersInfo[index] || {};
+    const basePrice = watchedPassenger.increasedBasePurchasePrice || 0;
 
-    if (apiData.markupType === 'P') {
-      const markup = Math.ceil(
-        (watchedPassenger.increasedBasePurchasePrice || 0) *
-          (apiData.markupRate / 100)
-      );
-      return markup;
-    } else if (apiData.markupType === 'F') {
-      const markup = Math.ceil(
-        (apiData.currentMarkupAmount *
-          (watchedPassenger.increasedBasePurchasePrice || 0)) /
-          apiData.currentBasePurchasePrice
-      );
-      return markup;
-    } else {
-      return 0;
-    }
+    const percentValue = parseFloat(
+      (basePrice * (apiData.markupRate / 100)).toFixed(2)
+    );
+    const flatValue = parseFloat(
+      (
+        (apiData.originalMarkupAmount * basePrice) /
+        apiData.originalBasePurchasePrice
+      ).toFixed(2)
+    );
+
+    const value =
+      apiData.markupType === 'P'
+        ? percentValue
+        : apiData.markupType === 'F'
+          ? flatValue
+          : 0;
+
+    return Math.ceil(value);
   };
 
   const markupType = (index) => {
@@ -226,9 +231,8 @@ const ReIssueInvoiceV2 = ({
       (passenger, index) => ({
         ...passenger,
         bookingPassengerId: parseFloat(passenger.bookingPassengerId),
-        bookingInvoicePassengerDetailId: parseFloat(
-          passenger.bookingInvoicePassengerDetailId
-        ),
+        bookingInvoicePassengerDetailId:
+          parseFloat(passenger.bookingInvoicePassengerDetailId) || 0,
         increasedBasePurchasePrice: passenger.increasedBasePurchasePrice || 0,
         increasedTaxPurchasePrice: passenger.increasedTaxPurchasePrice || 0,
         exemptAITTax: passenger.exemptAITTax || 0,
@@ -303,6 +307,10 @@ const ReIssueInvoiceV2 = ({
         </div>
       );
     }
+
+    invoiceData?.passengersInfo?.sort(
+      (a, b) => a?.passengerTypeId - b?.passengerTypeId
+    );
 
     return (
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -622,7 +630,9 @@ const ReIssueInvoiceV2 = ({
         <p className="text-red mt-4">
           Total = Increase Base + Increase Tax + Increase Markup + Reissue
           Penalty + Service Charge <br />
-          Grand Total = Sub Total + Convenience Fee
+          Grand Total = Sub Total + Convenience Fee <br />
+          Increased Markup will be calculated based on &quot;Booking Original
+          Base Price&quot; and &quot;Original Markup&quot;
         </p>
       </form>
     );
