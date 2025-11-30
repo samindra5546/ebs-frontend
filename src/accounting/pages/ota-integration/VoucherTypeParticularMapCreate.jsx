@@ -338,7 +338,7 @@ const VoucherTypeParticularMapCreate = () => {
 
   useEffect(() => {
     const temp = transactionDataTransform(operationVoucherTypeList?.data);
-    console.log(temp)
+    // console.log(temp)
     setExistingMap(temp);
     setMappedCModuleWiseTransactionDetails(temp);
   }, [operationVoucherTypeList]);
