@@ -278,8 +278,8 @@ function Voucher365({
       // },
       {
         label: 'SBU',
-        name: 'profitCenterId',
-        asyncOptionsUrl: `${API.GetDropdownForProfitCenters}`,
+        name: 'businessCenterId',
+        asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}`,
         type: 'searchableDropdown',
         handler: searchableDropdownHandler,
         required: false,
@@ -288,8 +288,8 @@ function Voucher365({
       },
       {
         label: 'Service Line',
-        name: 'businessCenterId',
-        asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}`,
+        name: 'profitCenterId',
+        asyncOptionsUrl: `${API.GetDropdownForProfitCenters}`,
         type: 'searchableDropdown',
         handler: searchableDropdownHandler,
         required: false,
@@ -441,8 +441,8 @@ function Voucher365({
 
         <tbody>
           {transactionRow.map((item, index) => {
-            const isFirstRow = index === 0;
-            const rowSpan = transactionRow.length;
+            // const isFirstRow = index === 0;
+            // const rowSpan = transactionRow.length;
 
             const currentError =
               errors?.moduleWiseTransactions?.[currentIndex]
