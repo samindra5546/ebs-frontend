@@ -1,12 +1,11 @@
 import { lazy } from '@loadable/component';
-import City from './pages/City.jsx';
-import PowerBI from './pages/PowerBI.jsx';
-import Overview from './pages/Overview2.jsx';
 
 /**
-Always convert imports to lazy imports
-**/
+ Always convert imports to lazy imports
+ **/
 //#region Admin Panel Components Lazy Imports
+const Overview = lazy(() => import('./pages/Overview2.jsx'));
+const PowerBI = lazy(() => import('./pages/PowerBI.jsx'));
 const Organization = lazy(() => import('./pages/Organization.jsx'));
 const TransactionLogs = lazy(() => import('./pages/TransactionLogs.jsx'));
 const DatabaseAuditLogs = lazy(() => import('./pages/DatabaseAuditLogs.jsx'));
@@ -34,6 +33,7 @@ const Airlines = lazy(() => import('./pages/Airlines.jsx'));
 const Airports = lazy(() => import('./pages/Airport.jsx'));
 const Company = lazy(() => import('./pages/Company.jsx'));
 const Branch = lazy(() => import('./pages/Branch.jsx'));
+const City = lazy(() => import('./pages/City.jsx'));
 const Country = lazy(() => import('./pages/Country.jsx'));
 const Blogs = lazy(() => import('./pages/Blogs.jsx'));
 const SlugSetup = lazy(() => import('./pages/SlugSetup.jsx'));
@@ -64,6 +64,7 @@ const Banner = lazy(() => import('./pages/Banner.jsx'));
 const BankInfo = lazy(() => import('./pages/BankInfo.jsx'));
 const BankBinInfo = lazy(() => import('./pages/BankBinInfo.jsx'));
 const SupplierType = lazy(() => import('./pages/SupplierTypes.jsx'));
+const PointOfContact = lazy(() => import('./pages/PointOfContact.jsx'));
 const PaymentGatewayRequestLog = lazy(
   () => import('./pages/PaymentGatewayRequestLog.jsx')
 );
@@ -272,6 +273,10 @@ const AdminPanelRoutes = [
   {
     path: 'flight-information',
     element: <FlightInformation />
+  },
+  {
+    path: 'point-of-contact',
+    element: <PointOfContact />
   },
   {
     path: '/b2c-user-list',
