@@ -136,7 +136,6 @@ const HotDeals = () => {
   //getting Single Data
   const { refetch: hotDealsSingleRefetch } = useQuery(
     [`/api/HotDeal/Get/${hotDealsId}`],
-
     {
       enabled: !!hotDealsId,
       cacheTime: 0,
@@ -205,6 +204,7 @@ const HotDeals = () => {
       hotDealsAddMutate(payload);
     }
   };
+  
   // hot deals update handler
   const hotDealsUpdateHandler = (data) => {
     setHotDealsId(data?.id);
@@ -226,6 +226,7 @@ const HotDeals = () => {
       top: inputFormRef.current?.offsetTop
     });
   };
+
   const formInputs = [
     {
       name: 'name',
@@ -276,7 +277,6 @@ const HotDeals = () => {
     },
     {
       name: 'description',
-      label: 'Description',
       required: true,
       controller: TextAreaInputController,
       inputProps: {
@@ -344,7 +344,6 @@ const HotDeals = () => {
                       control={control}
                       formInputs={filteredFormInputs}
                     />
-
                     <SimpleFormActions
                       onFormReset={() => {
                         reset();
