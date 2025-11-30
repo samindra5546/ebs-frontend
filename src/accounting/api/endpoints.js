@@ -501,6 +501,7 @@ export const API = {
 
   // Budget Management
   GET_ALL_BUDGET_HEAD: `${ApiPrefix}/BudgetHead/GetAll`,
+  GET_ALL_BUDGET_GL_MAPPINGS: `${ApiPrefix}/BudgetGLMapping/GetAllBudgetGlMaps`,
   DROPDOWN_FOR_BUDGET_CATEGORY: `${ApiPrefix}/CommonDropdown/GetDropdownForBudgetCategory`,
   AddBudgetHead: `${ApiPrefix}/BudgetHead/Add`,
   UpdateBudgetHead: `${ApiPrefix}/BudgetHead/Update`,
@@ -510,6 +511,8 @@ export const API = {
   BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD: `${ApiPrefix}/BudgetGLMapping/GetBudgetGLMapByHeadId`,
   ADD_BUDGET_GL_MAPPING: `${ApiPrefix}/BudgetGLMapping/Add`,
   GET_BUDGET_WISE_AMOUNT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetWiseAmount`,
+  GET_ALL_BUDGET_WISE_AMOUNT: `${ApiPrefix}/BudgetHeadWiseAmount/GetAllBudgetWiseAmount`,
+  ADD_BUDGET_WISE_AMOUNT: `${ApiPrefix}/BudgetHeadWiseAmount/Add`,
 
 
 

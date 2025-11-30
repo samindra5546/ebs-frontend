@@ -53,10 +53,9 @@ const BudgetHeadWiseAmount = () => {
 
   // ===== Table Headings =====
   const headings = [
-    { label: 'Budget Head ID', key: 'budgetHeadId' },
-    { label: 'Code', key: 'code' },
-    { label: 'Head Name', key: 'headName' },
-    { label: 'Amount', key: 'amount' },
+    { label: 'Category', key: 'budgetCategoryName' },
+    { label: 'Code', key: 'budgetCode' },
+    { label: 'Head Name', key: 'budgetHeadName' },
     { label: 'Initial Amount', key: 'initialAmount' },
     { label: 'Adjusted Amount', key: 'adjustedAmount' },
     { label: 'Total Amount', key: 'totalAmount' },
@@ -89,11 +88,21 @@ const BudgetHeadWiseAmount = () => {
     setAddBtn(false);
   };
 
+  function convertSearchValues(searchValues) {
+    return {
+      financialYearId: searchValues.financialYearId,
+      categoryIds: searchValues.categoryIds?.reduce((acc, item, index) => {
+        acc[index] = item.value;
+        return acc;
+      }, {})
+    };
+  }
+
   // ===== Fetch Data =====
   const isSearching = useIsSearching(searchValues);
   const { data, isLoading, refetch } = useGET(
-    API.GET_BUDGET_WISE_AMOUNT ,
-    searchValues,
+    API.GET_ALL_BUDGET_WISE_AMOUNT + `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    convertSearchValues(searchValues),
     hasViewPermission
   );
 
@@ -138,12 +147,11 @@ const BudgetHeadWiseAmount = () => {
     },
     {
       label: 'Category',
-      name: 'categoryId',
-      type: 'dropdown',
+      name: 'categoryIds',
+      type: 'searchableMultiselectDropdown',
       placeholder: 'Select Category',
-      options: categories,      // populate dynamically
-      dataLabel: 'name',
-      dataValue: 'id'
+      options: categories.map(c=> ({label: c.name, value: c.id})),      // populate dynamically
+
     },
   ];
 

@@ -67,8 +67,8 @@ export default function BudgetGLMappingForm() {
   const { mutate, isLoading } = usePost(API.ADD_BUDGET_GL_MAPPING, onSuccess);
 
   const { data: {data: editData ={}}={}} = useGET(
-    `${API.BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD}/${budgetHeadId}`,
-    null,
+    `${API.BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD}`,
+    {budgetHeadId},
     !!budgetHeadId
   );
   const {data: {data: budgetHeadResp = [] }={}} = useGET(API.BUDGET_HEAD_DROPDOWN);

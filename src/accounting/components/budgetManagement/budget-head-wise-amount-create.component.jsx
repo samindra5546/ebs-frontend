@@ -2,12 +2,14 @@ import React, { useEffect } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { Fragment } from "react";
 import { useLocation } from "react-router-dom";
+import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
 import useGET from "../../hooks/use-get.hook";
 import { API } from "../../api/endpoints";
 import CommonInputFields from "../common/CommonInputFields";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import { Table , Button} from "react-bootstrap";
+import usePost from "../../hooks/use-post.hook";
 
 
 const {
@@ -27,14 +29,19 @@ const BudgetHeadWiseAmountCreate = () => {
   } = useForm({
     defaultValues: {
       fiscalYearId: "",
-      declaredDate: "",
-      categoryId: "",
+      // declaredDate: "",
+      categoryIds: [],
       rows: []
     }
   });
 
   const fiscalYearId = watch("fiscalYearId");
-  const categoryId = watch("categoryId");
+  const categoryIds = watch("categoryIds");
+   console.log("categoryIds", categoryIds);
+  const query = categoryIds
+    .map((c) => `categoryIds=${c?.value}`)
+    .join("&");
+
 
   // Fetch dropdown lists
   const { data: { data: financialYears = [] } = {}, loading: loadingFY } =
@@ -43,15 +50,24 @@ const BudgetHeadWiseAmountCreate = () => {
   const { data: { data: categories = [] } = {}, loading: loadingCat } =
     useGET(API.DROPDOWN_FOR_BUDGET_CATEGORY);
 
+  const categoryDropdown =
+       categories?.map((item) => ({ label: item?.name, value: item?.id })) || [];  
+
   // Fetch table rows (filtered GET)
   const {
     data: budgetHeadsResp,
     loading: loadingHeads,
-  } = useGET(
-    fiscalYearId && categoryId
-      ? `${API.GET_BUDGET_WISE_AMOUNT}?financialYearId=${fiscalYearId}&categoryId=${categoryId}`
+      } = useGET(
+    fiscalYearId && categoryIds
+      ? `${API.GET_BUDGET_WISE_AMOUNT}?financialYearId=${fiscalYearId}&${query}`
       : null
   );
+
+  const onSuccess = (message) => {
+    notifySuccess(message);
+  };
+
+  const { mutate, isLoading } = usePost(API.ADD_BUDGET_WISE_AMOUNT, onSuccess);
 
   const { fields, replace } = useFieldArray({
     control,
@@ -76,11 +92,11 @@ const BudgetHeadWiseAmountCreate = () => {
     const payload = formData.rows.map((row) => ({
       financialYearId: Number(formData.fiscalYearId),
       budgetHeadId: Number(row.budgetHeadId),
-      declaredDate: formData.declaredDate,
+      // declaredDate: formData.declaredDate,
       amount: Number(row.amount || 0),
       remarks: row.remarks || ""
     }));
-
+    mutate(payload);
     console.log("Final Payload:", payload);
   };
 
@@ -116,9 +132,9 @@ const BudgetHeadWiseAmountCreate = () => {
         <div className="col-md-4">
           <label className="form-label">Budget Category</label>
           <CommonInputFields
-            type="searchableDropdown"
-            options={categories}
-            name="categoryId"
+            type="searchableMultiselectDropdown"
+            options={categoryDropdown}
+            name="categoryIds"
             control={control}
           />
         </div>
@@ -129,6 +145,7 @@ const BudgetHeadWiseAmountCreate = () => {
         <thead>
           <tr className="bg-primary text-white">
             <th>SL</th>
+            <th>Category</th>
             <th>Code</th>
             <th>Name</th>
             <th>Amount</th>
@@ -148,8 +165,9 @@ const BudgetHeadWiseAmountCreate = () => {
             return (
               <tr key={item.id}>
                 <td>{index + 1}</td>
-                <td>{head.code}</td>
-                <td>{head.headName}</td>
+                <td> {head.budgetCategoryName}</td>
+                <td>{head.budgetCode}</td>
+                <td>{head.budgetHeadName}</td>
 
                 <td>
 
@@ -186,7 +204,13 @@ const BudgetHeadWiseAmountCreate = () => {
         </tbody>
       </Table>
 
-      <Button type="reset" className="btn btn-secondary">Reset</Button>
+      <Button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => reset()}
+        >
+          Reset
+      </Button>
       <Button type="submit" className="btn btn-primary ms-2">Save</Button>
     </form>
     </div>

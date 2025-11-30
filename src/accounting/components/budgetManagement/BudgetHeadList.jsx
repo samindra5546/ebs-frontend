@@ -69,8 +69,8 @@ const BudgetCostHeadSetup = () => {
   ];
 
   const { data: editData} = useGET(
-    `${API.BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD}/${budgetHeadId}`,
-    null,
+    `${API.BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD}`,
+    {budgetHeadId},
     !!budgetHeadId
   );
 
