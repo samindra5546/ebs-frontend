@@ -843,21 +843,17 @@ const VoucherTypeParticularMapCreate = () => {
                       responsive>
                       <thead className="thead-primary">
                         <tr className="bg-primary">
-                          <th className="text-wrap">SL</th>
-                          <th className="text-wrap">Account Code</th>
-                          <th className="text-wrap">Chart of Account</th>
-                          <th className="text-wrap">SBU</th>
-                          <th className="text-wrap">Service Line</th>
-                          <th className="text-wrap">Department</th>
-                          <th className="text-wrap">Financial Center</th>
-                          <th className="text-wrap">Is Debit</th>
-                          <th className="text-wrap">Identifier</th>
-                          <th className="text-wrap">Default Value</th>
-                          <th
-                            className="text-wrap text-center"
-                            style={{ width: '40px' }}>
-                            Remove
-                          </th>
+                          <th>SL</th>
+                          <th>Account Code</th>
+                          <th>Chart of Account</th>
+                          <th>SBU</th>
+                          <th>Service Line</th>
+                          <th>Department</th>
+                          <th>Financial Center</th>
+                          <th>Is Debit</th>
+                          <th>Identifier</th>
+                          <th>Default Value</th>
+                          <th>Remove</th>
                         </tr>
                       </thead>
                       <tbody>
