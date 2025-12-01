@@ -381,10 +381,10 @@ const VoucherTypeParticularMapCreate = () => {
   const { data: coaResp } = useGET(
     `${API.GET_CHART_OF_ACCOUNTS}?allowedTransaction=A&isBankReconGL=true&getAll=true&isActive=true`
   );
-  const { data: { data: sbuOptions } = {} } = useGET(
+  const { data: { data: profitCenterOptions } = {} } = useGET(
     `${API.GET_PROFIT_CENTERS}`
   );
-  const { data: { data: serviceLineOptions } = {} } = useGET(
+  const { data: { data: sbuOptions } = {} } = useGET(
     `${API.GET_BUSINESS_CENTERS}`
   );
   const { data: { data: departmentOptions } = {} } = useGET(
@@ -576,14 +576,14 @@ const VoucherTypeParticularMapCreate = () => {
       label: 'SBU',
       name: 'businessCenterId',
       type: 'searchableDropdown',
-      options: serviceLineOptions,
+      options: sbuOptions,
       styles: { minWidth: '150px' }
     },
     {
       label: 'Service Line',
       name: 'profitCenterId',
       type: 'searchableDropdown',
-      options: sbuOptions,
+      options: profitCenterOptions,
       styles: { minWidth: '150px' }
     },
     {
