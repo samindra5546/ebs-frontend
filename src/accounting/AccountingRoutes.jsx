@@ -21,8 +21,6 @@ import {
   INTEGRATED_DATA_LIST,
   journal_invoice_list__path,
   OPERATION,
-  PARTICULAR_W_GL_MAP,
-  PARTICULAR_WISE_GL_CREATE_AND_MAP,
   periods_route__path,
   posting_key_route__path,
   spgl_route__path,
@@ -31,16 +29,12 @@ import {
   SUPPLIER_MASTER,
   SUPPLIER_RECON_CONFIG,
   voucher_category_route__path,
-  voucher_edit_route__path,
-  voucher_entry_route__path,
-  voucher_list_route__path,
   VOUCHER_PARTICULAR,
   VOUCHER_TYPE,
   VOUCHER_TYPE_PARTICULAR,
   general_entry_path,
   general_list_path
 } from '../accounting/utilities/pathName';
-import { element } from 'prop-types';
 
 /**
 
@@ -136,44 +130,18 @@ const AccTransactionLogs = lazy(
 //#region
 const Operation = lazy(() => import('./pages/ota-integration/Operation'));
 const VoucherType = lazy(() => import('./pages/ota-integration/VoucherType'));
-const VoucherOperationMap = lazy(()=> import('./pages/ota-integration/VoucherOperationMap'));
-const VoucherOperationMapCreate = lazy(()=> import('./pages/ota-integration/VoucherOperationMapCreate'));
-const VoucherParticulars = lazy(
-  () => import('./pages/ota-integration/VoucherParticulars')
+const VoucherOperationMap = lazy(
+  () => import('./pages/ota-integration/VoucherOperationMap')
 );
-const VoucherTypeParticularMap = lazy(
-  () => import('./pages/ota-integration/VoucherTypeParticularMap')
+const VoucherOperationMapCreate = lazy(
+  () => import('./pages/ota-integration/VoucherOperationMapCreate')
 );
 const VoucherTypeParticularMapCreate = lazy(
   () => import('./pages/ota-integration/VoucherTypeParticularMapCreate')
 );
-const ParticularWiseGLmap = lazy(
-  () => import('./pages/ota-integration/ParticularWiseGLmap')
-);
-const ParticularWiseGLCreateAndMap = lazy(
-  () => import('./pages/ota-integration/ParticularWiseGLCreateAndMap')
-);
-const CreateSupplierParticularWiseGLCreateAndMap = lazy(
-  () =>
-    import('./pages/ota-integration/CreateSupplierParticularWiseGLCreateAndMap')
-);
-// const VoucherParticularGLSubGLMapCreate = lazy(
-//   () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
-// );
-const CreateParticularWiseGLMap = lazy(
-  () => import('./pages/ota-integration/CreateParticularWiseGLMap')
-);
 const IntegratedDataList = lazy(
   () => import('./pages/ota-integration/IntegratedDataList')
 );
-//#endregion
-
-//--------------------  vouchers --------------------
-
-//#region
-const VoucherEntry = lazy(() => import('./pages/voucher/VoucherEntry'));
-// const VoucherEntryList = lazy(() => import('./pages/voucher/VoucherEntryList'));
-// const VoucherReview = lazy(() => import('./pages/voucher/VoucherReview'));
 //#endregion
 
 //--------------------  periodical process --------------------
@@ -326,13 +294,11 @@ const CenterConfigurationSetup = lazy(
 );
 
 const BudgetCostHeadForm = lazy(
-  ()=> 
-    import('./components/budgetManagement/BudgetCostHeadCreateOrUpdate')
+  () => import('./components/budgetManagement/BudgetCostHeadCreateOrUpdate')
 );
 
 const BudgetCostHeadList = lazy(
-  ()=> 
-    import('./components/budgetManagement/BudgetCostHeadList')
+  () => import('./components/budgetManagement/BudgetCostHeadList')
 );
 //#endregion
 
@@ -343,11 +309,11 @@ const AccountingRoutes = [
 
   //#region
   {
-    path: "budget-cost-head",
+    path: 'budget-cost-head',
     element: <BudgetCostHeadForm />
   },
   {
-    path: "budget-cost-head-list",
+    path: 'budget-cost-head-list',
     element: <BudgetCostHeadList />
   },
   {
@@ -383,7 +349,7 @@ const AccountingRoutes = [
     element: <CurrencyRate />
   },
   {
-    path: 'profit-center',
+    path: 'sbu',
     element: <ProfitCenter />
   },
   {
@@ -391,7 +357,7 @@ const AccountingRoutes = [
     element: <FinancialCenter />
   },
   {
-    path: 'business-center',
+    path: 'service-line',
     element: <BusinessCenter />
   },
   {
@@ -482,35 +448,15 @@ const AccountingRoutes = [
     element: <VoucherType />
   },
   {
-    path: VOUCHER_PARTICULAR,
-    element: <VoucherParticulars />
-  },
-  // {
-  //   path: VOUCHER_TYPE_PARTICULAR,
-  //   element: <VoucherTypeParticularMap />
-  // },
-  {
     // path: `${VOUCHER_TYPE_PARTICULAR}/${CHEQUE_MODIFY_CREATE}`,
     path: `${VOUCHER_TYPE_PARTICULAR}`,
     element: <VoucherTypeParticularMapCreate />
   },
   // {
-  //   path: PARTICULAR_W_GL_MAP,
-  //   element: <ParticularWiseGLmap />
-  // },
-  // {
   //   path: `${PARTICULAR_W_GL_MAP}/${CHEQUE_MODIFY_CREATE}`,
   //   element: <CreateParticularWiseGLMap />
   //   // element: <VoucherParticularGLSubGLMapCreate />
   // },
-  {
-    path: PARTICULAR_WISE_GL_CREATE_AND_MAP,
-    element: <ParticularWiseGLCreateAndMap />
-  },
-  {
-    path: `${PARTICULAR_WISE_GL_CREATE_AND_MAP}/${CHEQUE_MODIFY_CREATE}`,
-    element: <CreateSupplierParticularWiseGLCreateAndMap />
-  },
   {
     path: INTEGRATED_DATA_LIST,
     element: <IntegratedDataList />
@@ -524,37 +470,19 @@ const AccountingRoutes = [
   //#region
   {
     // CREATE
-    path: 'voucher-entry-365',
+    path: 'batch-voucher',
     element: <MultiVoucher365 />
   },
   {
     // View
-    path: 'voucher-365-list',
+    path: 'batch-voucher-list',
     element: <Voucher365List />
   },
   {
     // View
-    path: 'voucher-365-list/:id',
+    path: 'batch-voucher-list/:id',
     element: <BatchWiseTransactionDetails />
   },
-  {
-    // CREATE
-    path: voucher_entry_route__path,
-    element: <VoucherEntry />
-  },
-  {
-    // EDIT
-    path: voucher_edit_route__path,
-    element: <VoucherEntry />
-  },
-  {
-    // LIST
-    path: voucher_list_route__path,
-    element: <InvoiceList />
-  },
-
-  //latest code @09 Jul 2025
-
   {
     path: `${general_entry_path}`,
     element: <JVentry />
@@ -567,7 +495,6 @@ const AccountingRoutes = [
     path: general_list_path,
     element: <InvoiceList />
   },
-  //latest code @09 Jul 2025
 
   //#endregion
 
@@ -840,11 +767,11 @@ const AccountingRoutes = [
   },
   {
     path: 'voucher-operation-map',
-    element: <VoucherOperationMap/>
+    element: <VoucherOperationMap />
   },
   {
     path: 'voucher-operation-map/create',
-    element: <VoucherOperationMapCreate/>
+    element: <VoucherOperationMapCreate />
   }
   //#endregion
 ];

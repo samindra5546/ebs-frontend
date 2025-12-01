@@ -36,10 +36,8 @@ import {
   journal_invoice_list__path,
   supplier_invoice_list__path,
   supplier_journal_create__path,
-  voucher_entry_route__path,
   general_entry_path,
-  general_list_path,
-  voucher_list_route__path
+  general_list_path
 } from '../../utilities/pathName';
 import {
   accountNameNumberMapOnView,
@@ -59,6 +57,7 @@ import {
 } from '../../utils/commonFunc';
 import { exportStyledXL } from '../../utils/exportXL';
 import AccPageTitle from '../../components/common/AccPageTitle';
+import useLoadingToast from '../../utils/useLoadingToast';
 
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -107,13 +106,6 @@ const postingKeyConfig = {
     parentMenu: CONFIG_TITLE_TXT,
     activeMenu: `${JOURNAL} ${INVOICE_LIST}`
   },
-  [voucher_list_route__path]: {
-    type: null,
-    createPath: voucher_entry_route__path,
-    excelFileName: `${VOUCHER_LIST}`,
-    parentMenu: VOUCHER_TITLE_TXT,
-    activeMenu: VOUCHER_LIST
-  },
   [general_list_path]: {
     type: null,
     createPath: general_entry_path,
@@ -128,7 +120,7 @@ export default function InvoiceList() {
   const { pathname, state = {} } = location || {};
 
   const handleBackNavigation = () => {
-    navigate('/voucher-365-list', { state: { ...state } });
+    navigate('/batch-voucher-list', { state: { ...state } });
   };
 
   const currentPostingKeyCategoryId = postingKeyConfig[pathname]?.type;
@@ -389,25 +381,11 @@ export default function InvoiceList() {
 
       if (key === postedTab) {
         if (navigationQueryString) {
-          const navParams = new URLSearchParams(navigationQueryString);
-          const hasFromDate = navParams.has('fromDate');
-          const hasToDate = navParams.has('toDate');
-
-          let finalQuery = navigationQueryString;
-
-          if (!hasFromDate)
-            finalQuery += `${finalQuery ? '&' : ''}fromDate=${getCurrentDate()}`;
-          if (!hasToDate)
-            finalQuery += `${finalQuery ? '&' : ''}toDate=${getCurrentDate()}`;
-
-          url = `${baseURL}?${finalQuery}`;
+          url = `${baseURL}?${navigationQueryString}`;
         } else {
           url = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
         }
 
-        // url = navigationQueryString
-        //   ? `${baseURL}?${navigationQueryString}`
-        //   : `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
         url += `&${allVoucherIDs}${addParams}`;
       } else {
         const filterParam = state?.filterState;
@@ -691,17 +669,7 @@ export default function InvoiceList() {
     } else setKey(unPostedTab);
   }, [state?.batchFilters]);
 
-  useEffect(() => {
-    if (invoicePostLoading) {
-      toast.loading('Posting in progress...', {
-        toastId: 'posting-toast',
-        autoClose: false,
-        closeButton: false
-      });
-    } else {
-      toast.dismiss('posting-toast');
-    }
-  }, [invoicePostLoading]);
+  useLoadingToast(invoicePostLoading, 'Posting in progress...');
 
   const myTable = (
     <DataTable

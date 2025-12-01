@@ -63,12 +63,13 @@ const TrialBalanceReportPreview = ({ params }) => {
   );
 
   const dataArr = data?.data?.chartofAccountTree || [];
-  const totalCr = data?.data?.crAmmount || null;
-  const totalDr = data?.data?.drAmmount || null;
+  const totalCr = data?.data?.crAmount || null;
+  const totalDr = data?.data?.drAmount || null;
 
   const detailDataArr = data?.data?.trialBalanceDetailsTree || [];
-  const gtDrAmount = data?.data?.gtDrAmount || null;
-  const gtCrAmount = data?.data?.gtCrAmount || null;
+  const gtDrAmount = data?.data?.totalDrAmount || null;
+  const gtCrAmount = data?.data?.totalCrAmount || null;
+  
   // const gtClosingBalance = data?.data?.gtClosingBalance || null;
   // const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
 

@@ -34,7 +34,7 @@ function CommonInputFields({
   noBottomMargin,
   floatingLabel,
   nestedData,
-  isWiderLabel=false,
+  isWiderLabel = false,
   ...rest
 }) {
   const _components = {
@@ -1137,12 +1137,18 @@ export const CustomFieldLayout = ({
               {helpingText && (
                 <Form.Text className="text-muted">{helpingText}</Form.Text>
               )}
-              {errors?.[name] && (
-                <Form.Text className="text-danger">
-                  {' '}
-                  {errors?.[name]?.message}
-                </Form.Text>
-              )}
+              {nestedData
+                ? errors &&
+                  Object.keys(errors).length > 0 && (
+                    <Form.Text className="text-danger">
+                      {get(errors, name, '')?.message}
+                    </Form.Text>
+                  )
+                : errors?.[name] && (
+                    <Form.Text className="text-danger">
+                      {errors?.[name]?.message}
+                    </Form.Text>
+                  )}
             </Col>
           </Row>
         </>
@@ -1150,7 +1156,7 @@ export const CustomFieldLayout = ({
         <Row className="align-items-center">
           {label && (
             <Col
-              xs={isWiderLabel? 8: 4}
+              xs={isWiderLabel ? 8 : 4}
               className="text-end pe-0"
               style={{
                 whiteSpace: 'normal', // allow wrapping
@@ -1159,7 +1165,7 @@ export const CustomFieldLayout = ({
               <Label label={label} required={required} />
             </Col>
           )}
-          <Col xs={label ? (isWiderLabel? 4: 8) : 12}>
+          <Col xs={label ? (isWiderLabel ? 4 : 8) : 12}>
             <div style={{ width: '100%' }}>{children}</div>
             {helpingText && (
               <Form.Text className="text-muted">{helpingText}</Form.Text>

@@ -825,3 +825,16 @@ table.dataTable.display tbody td {
   padding-bottom: 0;
   background-color: #cccccc !important; /* lighter gray */
 }
+
+.table-scroll-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch; /* smooth mobile scroll */
+}
+
+/* Prevent super-squeezing */
+.table-scroll-wrapper table td,
+.table-scroll-wrapper table th {
+  white-space: nowrap;
+}

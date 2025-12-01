@@ -306,7 +306,7 @@ const Forms = ({
                       isClearable: field?.isClearable,
                       labelKey: field?.dataLabel,
                       valueKey: field?.dataValue,
-                      // optionMaxWidth: '400px',
+                      optionMaxWidth: '400px',
                       options: field?.options,
                       onChangeHandler: (data) =>
                         handleSearchableDropdown(data, field)

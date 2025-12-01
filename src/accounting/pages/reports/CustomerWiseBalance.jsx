@@ -181,7 +181,6 @@ const CustomerWiseBalance = () => {
   };
 
   const onError = (errors) => {
-    // toast.dismiss('export-toast');
     Swal.close();
     notifyError(errors.response?.data?.message || 'Error occurred');
   };
@@ -192,7 +191,6 @@ const CustomerWiseBalance = () => {
       : item?.reconGlName?.substring(0, 7);
 
   const onSuccess = (message, data) => {
-    // toast.dismiss('export-toast');
     Swal.close();
     const apiData = data?.data;
 

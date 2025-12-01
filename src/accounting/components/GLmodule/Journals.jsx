@@ -35,7 +35,7 @@ import CommonInputFields, { Label } from '../common/CommonInputFields';
 import CommonModal from '../common/CommonModal';
 import SearchModal from '../common/SearchModal';
 import PreviewInvoiceAttachments from '../invoice/PreviewInvoiceAttachments';
-import styles from './Journals.module.css';
+
 import {
   ChartOfAccounts,
   postingKeyTypes as postingKeyCategoryTypes,
@@ -43,13 +43,17 @@ import {
   reconGlTypes
 } from '../../utils/constants';
 import { checkForConfirmation } from '../../utils/other-text';
+import useLoadingSwal from '../../utils/useLoadingSwal';
+import useLoadingToast from '../../utils/useLoadingToast';
+
+import styles from './Journals.module.css';
 
 const Journals = ({
   invoiceDataRefetch = () => {},
   invoiceEditData = {},
-  invoiceEditDataLoading = false,
+  // invoiceEditDataLoading = false,
+  // documentTypeFilter = '',
   hasInvoiceId = false,
-  documentTypeFilter = '',
   getMenuName = () => {},
   resetInvoiceEditData = async () => {}
 }) => {
@@ -142,11 +146,12 @@ const Journals = ({
   }));
   const scbDropdown = reqUrl ? scbDropdownRawMapped : [];
   const [currentIndex, setCurrentIndex] = useState(null);
-  const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
-  const PostingKeyOptions = postingKeyList?.data?.map((item) => ({
-    ...item,
-    name: `${item?.name} (${item?.code})`
-  }));
+  // const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
+
+  // const PostingKeyOptions = postingKeyList?.data?.map((item) => ({
+  //   ...item,
+  //   name: `${item?.name} (${item?.code})`
+  // }));
 
   // const { data: SPGLlist } = useGET(API.SP_CODE_DD);
   const { data: documentTypeList } = useGET(API.DOCUMENT_TYPES_DD, {
@@ -168,7 +173,7 @@ const Journals = ({
     files: [],
 
     genParticular: null,
-    paymentMode: null, // 🆕 added
+    paymentMode: null,
     referenceCode: null,
     // periodId: periodData?.data?.id || null,
     // periodIdName: periodData?.data?.name || null,
@@ -363,9 +368,9 @@ const Journals = ({
                 item?.bankAccountId ||
                 null,
               isReconGl: !!(item?.reconGlId && item?.reconGlName),
-              isDebit: postingKeyList?.data?.find(
-                (p) => p?.id === parseInt(item?.postingKeyId)
-              )?.isDebit,
+              // isDebit: postingKeyList?.data?.find(
+              //   (p) => p?.id === parseInt(item?.postingKeyId)
+              // )?.isDebit,
               chartofAccountId:
                 item?.customerId ||
                 item?.supplierId ||
@@ -524,20 +529,7 @@ const Journals = ({
       setShouldResetForm((prev) => !prev);
     } else {
       reset({
-        transDate: formatDate(new Date()),
-        // transDate: transDate?.data?.lastOpenDate
-        //   ? new Date(transDate?.data?.lastOpenDate)
-        //   : '',
-        transactionDetailsGlobals: [
-          {
-            ...journalDetailSingleRow,
-            serialNo: 1
-          },
-          {
-            ...journalDetailSingleRow,
-            serialNo: 2
-          }
-        ]
+        ...initialValues
       });
       setValue('periodId', periodData?.data?.id);
       setValue('periodIdName', periodData?.data?.name);
@@ -550,22 +542,7 @@ const Journals = ({
     // setTemplateId(null);
     setReqAttachments([]);
     setTempName('');
-    reset({
-      transDate: formatDate(new Date()),
-      // transDate: transDate?.data?.lastOpenDate
-      //   ? new Date(transDate?.data?.lastOpenDate)
-      //   : '',
-      transactionDetailsGlobals: [
-        {
-          ...journalDetailSingleRow,
-          serialNo: 1
-        },
-        {
-          ...journalDetailSingleRow,
-          serialNo: 2
-        }
-      ]
-    });
+    reset({ ...initialValues });
     setValue('periodId', periodData?.data?.id);
     setValue('periodIdName', periodData?.data?.name);
   };
@@ -745,17 +722,19 @@ const Journals = ({
   };
 
   // attachment upload mutation
-  const { mutate: attachmentMutation, isLoading: attachmentLoading } = usePost(
-    API.create_voucher_attachment__url,
-    (msg) => {
-      notifySuccess(msg);
-    },
-    errorMessageHandler,
-    true
-  );
+  const { mutateAsync: attachmentMutation, isLoading: attachmentLoading } =
+    usePost(
+      API.create_voucher_attachment__url,
+      (msg) => {
+        notifySuccess(msg);
+      },
+      errorMessageHandler,
+      true
+    );
 
+  //update attachment upload mutation
   const {
-    mutate: attachmentUpdateMutation,
+    mutateAsync: attachmentUpdateMutation,
     isLoading: attachmentUpdateLoading
   } = usePost(
     API.update_voucher_attachment__url,
@@ -772,86 +751,75 @@ const Journals = ({
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
     usePost(
       'api/Transaction/ModuleWiseTransactionAdd',
-      (msg, res) => {
+      async (msg, res) => {
         setValue('submit-txno', res?.documentNumber || '', {
           shouldDirty: true
         });
 
-        Swal.fire({
-          title: msg,
-          text: `Document No: ${res?.documentNumber ?? '-0-'}`,
-          icon: 'success'
-        }).then(() => {
-          if (res?.documentNumber) {
-            if (files?.length > 0) {
-              // common form-data
-              const formData = new FormData();
+        setTimeout(() => {
+          Swal.fire({
+            title: msg,
+            text: `Document No: ${res?.documentNumber ?? '-0-'}`,
+            icon: 'success'
+          });
+        }, 100);
 
-              //-- files
-              for (let i = 0; i < files?.length; i++) {
-                formData.append('Files', files?.[i]);
-              }
-
-              //-- transaction no
-              formData.append('TransactionNo', String(res?.documentNumber));
-
-              attachmentMutation(formData);
-            }
-            cleanForm();
+        if (res?.documentNumber && files?.length > 0) {
+          const formData = new FormData();
+          for (let i = 0; i < files?.length; i++) {
+            formData.append('Files', files[i]);
           }
-        });
+          formData.append('TransactionNo', String(res.documentNumber));
+
+          await attachmentMutation(formData);
+        }
+
+        cleanForm();
       },
       errorMessageHandler
     );
 
   // update journal transaction
-  const { mutate: journalUpdateMutation, loading: journalUpdateLoading } =
+  const { mutate: journalUpdateMutation, isLoading: journalUpdateLoading } =
     usePost(
       API.ModuleWiseTransactionUpdate,
-      (msg, res) => {
+      async (msg, res) => {
         setValue('submit-txno', res?.documentNumber || '', {
           shouldDirty: true
         });
-        invoiceDataRefetch();
-        Swal.fire({
-          title: msg,
-          text: `Document No: ${res?.documentNumber ?? '-0-'}`,
-          icon: 'success'
-        }).then(() => {
-          if (
-            res?.documentNumber &&
-            (files?.length > 0 || _deletedIds?.length > 0)
-          ) {
-            // common form-data
-            const formData = new FormData();
 
-            //-- files
-            for (let i = 0; i < files?.length; i++) {
-              formData.append('Files', files?.[i]);
-            }
+        setTimeout(() => {
+          Swal.fire({
+            title: msg,
+            text: `Document No: ${res?.documentNumber ?? '-0-'}`,
+            icon: 'success'
+          });
+        }, 100);
 
-            //-- deleted id's
-            for (let i = 0; i < _deletedIds?.length; i++) {
-              formData.append('DeletedId', String(_deletedIds[i]));
-            }
-
-            //-- transaction no
-            formData.append('TransactionNo', String(res?.documentNumber));
-
-            // update attachment mutation
-            attachmentUpdateMutation(formData);
-
-            // check if the page have bank info or not.
-            if (isBankPath) {
-              invoiceDataRefetch();
-              cleanForm(true);
-            }
+        if (
+          res?.documentNumber &&
+          (files?.length > 0 || _deletedIds?.length > 0)
+        ) {
+          const formData = new FormData();
+          for (let i = 0; i < files?.length; i++) {
+            formData.append('Files', files?.[i]);
           }
-          cleanForm(true);
-        });
+          for (let i = 0; i < _deletedIds?.length; i++) {
+            formData.append('DeletedId', String(_deletedIds[i]));
+          }
+          formData.append('TransactionNo', String(res?.documentNumber));
+          await attachmentUpdateMutation(formData);
+        }
+
+        cleanForm(true);
       },
       errorMessageHandler
     );
+
+  useLoadingSwal(journalSubmitLoading);
+  useLoadingSwal(journalUpdateLoading, 'Saving updates...');
+  useLoadingToast(attachmentLoading, 'Uploading Attachments...');
+  useLoadingToast(attachmentUpdateLoading, 'Updating Attachments...');
 
   const checkAccountNames = (data) => {
     const missingNames = [];
@@ -883,6 +851,7 @@ const Journals = ({
         toast.error('Error! Dr and Cr amount must be equal.');
         return;
       }
+
       const payload = {
         id: invoiceEditData?.id,
         transDate: formatDate(data?.transDate),
@@ -901,7 +870,6 @@ const Journals = ({
         referenceCode: data?.referenceCode || null,
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => {
-            // console.log("details,", details);
             return {
               serialNo: details?.serialNo,
               chartofAccountId: !details.isReconGL
@@ -937,15 +905,18 @@ const Journals = ({
             }
           : null
       };
+
       const { bankCheque, ...rest } = payload;
       let formattedPayload = null;
       includeChequeInfo
         ? (formattedPayload = payload)
         : (formattedPayload = rest);
+
       // console.log(formattedPayload);
       if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
       else return journalSubmitMutation(formattedPayload);
     }
+
     // ------------------ checker mechanisms --------------------
     const noFilesUploaded = !(files?.length > 0);
     const noVoucherAttachments = !(
@@ -1867,7 +1838,7 @@ const Journals = ({
                             'creatableSearchableDropdown' && {
                             options: refOptions,
                             // onChangeHandler: (data) => {
-                            //   console.log(data);
+                            //   return;
                             // },
                             onCreateOption: (data) => {
                               const newOption = {
@@ -1875,7 +1846,6 @@ const Journals = ({
                                 label: data
                               };
                               setRefOptions((prev) => [...prev, newOption]);
-                              // console.log(data);
                               setValue(field?.name, data);
                             }
                           })}
@@ -1922,26 +1892,26 @@ const Journals = ({
                         label={field?.label}
                         placeholder={field?.placeholder}
                         disabled={field?.disabled}
-                        {...(field?.name === 'transDate' && {
-                          weekEnds: !yearInfo?.data?.weekendTransAllowed
-                            ? yearInfo?.data?.weekends
-                            : '',
-                          canEdit: true, // allow keyboard input
-                          holidays: !yearInfo?.data?.holidayTransAllowed
-                            ? yearInfo?.data?.holidays
-                            : '',
-                          min: fnMinValueDate(yearInfo?.data),
-                          max: new Date()
-                        })}
+                        // {...(field?.name === 'transDate' && {
+                        //   weekEnds: !yearInfo?.data?.weekendTransAllowed
+                        //     ? yearInfo?.data?.weekends
+                        //     : '',
+                        //   canEdit: true,
+                        //   holidays: !yearInfo?.data?.holidayTransAllowed
+                        //     ? yearInfo?.data?.holidays
+                        //     : '',
+                        //   min: fnMinValueDate(yearInfo?.data),
+                        //   max: new Date()
+                        // })}
                         required={field?.required}
                         floatingLabel={field?.floatingLabel}
                         noBottomMargin={true}
                         // noBottomMargin={field?.noBottomMargin}
-                        {...(field?.type === 'dropdown' && {
-                          dataLabel: field?.dataLabel,
-                          dataValue: field?.dataValue,
-                          options: field?.options
-                        })}
+                        // {...(field?.type === 'dropdown' && {
+                        //   dataLabel: field?.dataLabel,
+                        //   dataValue: field?.dataValue,
+                        //   options: field?.options
+                        // })}
                         {...(field?.type === 'searchableDropdown' && {
                           labelKey: field?.dataLabel,
                           valueKey: field?.dataValue,
@@ -1950,21 +1920,20 @@ const Journals = ({
                           onChangeHandler: (data) =>
                             handleVoucherCategoryChange(data, field)
                         })}
-                        {...(field?.type === 'creatableSearchableDropdown' && {
-                          options: refOptions,
-                          // onChangeHandler: (data) => {
-                          //   console.log(data);
-                          // },
-                          onCreateOption: (data) => {
-                            const newOption = {
-                              value: data,
-                              label: data
-                            };
-                            setRefOptions((prev) => [...prev, newOption]);
-                            // console.log(data);
-                            setValue(field?.name, data);
-                          }
-                        })}
+                        // {...(field?.type === 'creatableSearchableDropdown' && {
+                        //   options: refOptions,
+                        //   // onChangeHandler: (data) => {
+                        //   //   return;
+                        //   // },
+                        //   onCreateOption: (data) => {
+                        //     const newOption = {
+                        //       value: data,
+                        //       label: data
+                        //     };
+                        //     setRefOptions((prev) => [...prev, newOption]);
+                        //     setValue(field?.name, data);
+                        //   }
+                        // })}
                       />
                     </div>
                   ))}
@@ -2182,10 +2151,9 @@ const Journals = ({
                                   }
                                   nestedData
                                   noBottomMargin
-                                  getSelectedValue={(data) => {
-                                    // console.log(data);
-                                    return;
-                                  }}
+                                  // getSelectedValue={(data) => {
+                                  //   return;
+                                  // }}
                                 />
                               </div>
                             </td>
@@ -2508,7 +2476,7 @@ const Journals = ({
                     </AccordionHeader>
                     <AccordionBody>
                       <Row>
-                        <Col lg={6}>
+                        <Col lg={6} md={12}>
                           <Label label={'Attachments'} required={false} />
 
                           <CustomAttachment
@@ -2537,7 +2505,7 @@ const Journals = ({
                             />
                           )}
                         </Col>
-                        <Col lg={6}>
+                        <Col lg={6} md={12}>
                           <CommonInputFields
                             control={control}
                             type={'searchableDropdown'}
@@ -2551,6 +2519,7 @@ const Journals = ({
                             labelKey={'code'}
                             valueKey={'id'}
                             options={requisitionListDD}
+                            optionMaxWidth={'400px'}
                           />
                         </Col>
                       </Row>
@@ -2608,11 +2577,10 @@ const Journals = ({
                             {...(field?.type === 'dropdown' && {
                               dataLabel: field?.dataLabel,
                               dataValue: field?.dataValue,
-                              options: field?.options,
-                              getSelectedValue: (data) => {
-                                // console.log(data);
-                                return;
-                              }
+                              options: field?.options
+                              // getSelectedValue: (data) => {
+                              //   return;
+                              // }
                             })}
                             {...(field?.type === 'searchableDropdown' && {
                               labelKey: field?.dataLabel,

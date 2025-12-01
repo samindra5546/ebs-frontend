@@ -6,6 +6,8 @@ export const singleTransaction = {
   bankAccountId: null,
   reconGlId: null, // coa -> reconGlId
   drCrAmount: 0,
+  drAmount: null,
+  crAmount: null,
   accountParticular: '', // remarks/note
   budgetAmount: 0, // disabled
   profitCenterId: null,
@@ -33,7 +35,9 @@ export const newVoucher = [
     bookingCode: null,
     paymentGatewayTrackingId: null,
     isAutoPosted: false,
-    moduleWiseTransactionDetails: [{ ...singleTransaction }]
+    budgetAmount: '0.00',
+    moduleWiseTransactionDetails: [{ ...singleTransaction }],
+    attachment: []
   }
 ];
 

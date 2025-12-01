@@ -29,12 +29,14 @@ import { toast } from 'react-toastify';
 import { useUserContext } from '../../../context/UserProvider';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { isEmptyObject } from '../../utils/commonFunc';
+import { getLastWeekDate } from '../../../utilities/dateFormatter';
 
 import '../../components/GLmodule/Helpers365/__common_styles_365.css';
+import useLoadingToast from '../../utils/useLoadingToast';
 
 const Voucher365List = () => {
   const initialValue = {
-    fromDate: formatDate(new Date()),
+    fromDate: getLastWeekDate(),
     toDate: formatDate(new Date()),
     batchCode: '',
     createdUserId: '',
@@ -100,6 +102,16 @@ const Voucher365List = () => {
     API.GetDropdownForUsers
   );
 
+  const uuidToNumber = (uuid) => {
+    let hash = 0;
+    for (let i = 0; i < uuid?.length; i++) {
+      const char = uuid?.charCodeAt(i);
+      hash = (hash << 5) - hash + char;
+      hash |= 0;
+    }
+    return Math.abs(hash);
+  };
+
   const {
     data: dataFromAPI,
     isLoading,
@@ -110,8 +122,13 @@ const Voucher365List = () => {
     !!Object.keys(param)?.length > 0
   );
   const batchList = dataFromAPI?.data;
-
-  // console.log(batchList?.data);
+  const batchListMappedData =
+    dataFromAPI?.data?.data?.length > 0
+      ? dataFromAPI?.data?.data?.map((item) => ({
+          ...item,
+          rowIdentifier: uuidToNumber(item?.batchCode)
+        }))
+      : [];
 
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
 
@@ -298,17 +315,7 @@ const Voucher365List = () => {
     if (confirmation) postMultipleBatches(formData);
   };
 
-  useEffect(() => {
-    if (invoicePostLoading) {
-      toast.loading('Posting in progress...', {
-        autoClose: false,
-        toastId: 'posting-toast',
-        closeButton: false
-      });
-    } else {
-      toast.dismiss('posting-toast');
-    }
-  }, [invoicePostLoading]);
+  useLoadingToast(invoicePostLoading, 'Posting in progress...');
 
   const handleView = (item) => {
     if (!item?.batchCode) return;
@@ -319,6 +326,9 @@ const Voucher365List = () => {
         batchDetails: {
           ...item,
           batchAmount: amountFormatter(item?.batchAmount)
+        },
+        batchFilters: {
+          batchCode: item?.batchCode
         }
       }
     });
@@ -515,7 +525,7 @@ const Voucher365List = () => {
 
   return (
     <>
-      <AccPageTitle activeMenu={'Voucher Batch List'} motherMenu={'Voucher'} />
+      <AccPageTitle activeMenu={'Batch Voucher List'} motherMenu={'Voucher'} />
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
@@ -644,7 +654,7 @@ const Voucher365List = () => {
                   {/* ---- table ---- */}
                   <DataTable
                     columns={columns}
-                    data={batchList?.data ?? []}
+                    data={batchListMappedData ?? []}
                     page={page}
                     size={size}
                     setPage={setPage}
@@ -666,6 +676,10 @@ const Voucher365List = () => {
                         )
                       }
                     ]}
+                    highlightKey="rowIdentifier"
+                    highlightValue={uuidToNumber(
+                      state?.batchFilters?.batchCode
+                    )}
                   />
                 </div>
               ) : (

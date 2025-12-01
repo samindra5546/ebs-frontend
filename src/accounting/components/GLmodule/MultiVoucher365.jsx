@@ -22,9 +22,11 @@ import errorMessageHandler from '../../hooks/errorMessageHandler';
 import formatDate from '../../utils/formatDate';
 import VoucherAccordionItem from './Helpers365/VoucherAccordionItem';
 import Swal from 'sweetalert2';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import useLoadingToast from '../../utils/useLoadingToast';
+import useLoadingSwal from '../../utils/useLoadingSwal';
 
 import './Helpers365/__common_styles_365.css';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 const MultiVoucher365 = () => {
   const [activeOverlay, setActiveOverlay] = useState(null);
@@ -38,9 +40,9 @@ const MultiVoucher365 = () => {
     getValues,
     clearErrors,
     setError,
-    formState: { errors },
-    resetField,
-    trigger
+    formState: { errors }
+    // resetField,
+    // trigger
   } = useForm({
     resolver: yupResolver(multiVoucherValidation),
     defaultValues: multiFormInitialValue
@@ -79,51 +81,51 @@ const MultiVoucher365 = () => {
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
     usePost(
       API.PostMultipleVouchers,
-      (msg, res) => {
-        Swal.fire({
-          title: msg,
-          text: `Batch No: ${res[0]?.batchCode ?? '- N/A -'}`,
-          icon: 'success'
-        }).then(async () => {
-          if (!res || !res.length) return;
-          if (!(allAttachments?.length > 0)) return;
-
-          const pairs = res.flatMap((voucherResponse) =>
-            allAttachments
-              ?.filter((f) => f.voucherId === voucherResponse.voucherId)
-              ?.map((fileObj) => ({
-                file: fileObj.file,
-                transactionNo: String(voucherResponse.documentNumber)
-              }))
-          );
-
-          const formData = new FormData();
-
-          pairs?.forEach(({ file, transactionNo }, index) => {
-            formData.append(`dto[${index}].file`, file);
-            formData.append(`dto[${index}].transactionNo`, transactionNo);
+      async (msg, res) => {
+        setTimeout(() => {
+          Swal.fire({
+            title: msg,
+            text: `Batch No: ${res[0]?.batchCode ?? '- N/A -'}`,
+            icon: 'success',
+            allowOutsideClick: attachmentLoading ? false : true
           });
+        }, 100);
 
-          attachmentMutation(formData);
+        if (!res || !res.length) return;
+        if (!(allAttachments?.length > 0)) return;
+
+        const pairs = res.flatMap((voucherResponse) =>
+          allAttachments
+            ?.filter((f) => f.voucherId === voucherResponse.voucherId)
+            ?.map((fileObj) => ({
+              file: fileObj.file,
+              transactionNo: String(voucherResponse.documentNumber)
+            }))
+        );
+
+        if (!(pairs?.length > 0)) {
+          toast.error('Attachment upload failed!');
           setAllAttachments([]);
+          return;
+        }
+
+        const formData = new FormData();
+
+        pairs?.forEach(({ file, transactionNo }, index) => {
+          formData.append(`dto[${index}].file`, file);
+          formData.append(`dto[${index}].transactionNo`, transactionNo);
         });
 
+        setAllAttachments([]);
         cleanEverything();
+
+        attachmentMutation(formData);
       },
       errorMessageHandler
     );
 
-  useEffect(() => {
-    if (attachmentLoading) {
-      toast.loading('Uploading Attachments...', {
-        toastId: 'upload-toast',
-        autoClose: false,
-        closeButton: false
-      });
-    } else {
-      toast.dismiss('upload-toast');
-    }
-  }, [attachmentLoading]);
+  useLoadingSwal(journalSubmitLoading);
+  useLoadingToast(attachmentLoading, 'Uploading Attachments...');
 
   const submitJournal = async (data) => {
     const confirmation = await checkForConfirmation({
@@ -204,7 +206,7 @@ const MultiVoucher365 = () => {
   const handleFormReset = async () => {
     if (voucherForms?.length > 1) {
       const confirmation = await checkForConfirmation({
-        msg: 'Do you really want to clear all entries?',
+        msg: `Do you really want to clear all ${voucherForms.length} entries?`,
         isWarning: true
       });
 
@@ -278,12 +280,15 @@ const MultiVoucher365 = () => {
     );
   };
 
-  const openAll = () => {
-    const allKeys = voucherForms.map((_, i) => i.toString());
-    setOpenKeys(allKeys);
+  const toggleAll = () => {
+    if (openKeys.length === voucherForms.length) {
+      setOpenKeys([]);
+    } else {
+      const allKeys = voucherForms.map((_, i) => i.toString());
+      setOpenKeys(allKeys);
+    }
   };
 
-  const closeAll = () => setOpenKeys([]);
   //#endregion
 
   const onError = (formErrors) => {
@@ -361,7 +366,7 @@ const MultiVoucher365 = () => {
     if (isUnbalanced && !currentError) {
       setError('batchGrandTotal', {
         type: 'manual',
-        message: `SL #${voucherNumber} : is unbalanced (DR ≠ CR)`
+        message: `Voucher # ${voucherNumber} : DR ≠ CR`
       });
     } else if (!isUnbalanced && currentError) {
       clearErrors('batchGrandTotal');
@@ -370,7 +375,7 @@ const MultiVoucher365 = () => {
 
   return (
     <>
-      <AccPageTitle activeMenu={'Voucher365'} motherMenu={'Voucher'} />
+      <AccPageTitle activeMenu={'Batch Voucher'} motherMenu={'Voucher'} />
       <div className="multi-voucher-container">
         <form onSubmit={handleSubmit(submitJournal, onError)}>
           <div className="batch-voucher-head pb-1 mb-3">
@@ -414,21 +419,26 @@ const MultiVoucher365 = () => {
                     />
                   </Col>
                 ))}
-              </Row>
-            </div>
 
-            <div className="tiles-card mb-2 p-2 d-flex align-items-center justify-content-between">
-              <h4 className="m-0 px-3">
-                Total Number of Vouchers: {voucherForms?.length}
-              </h4>
-              <div className="d-flex gap-2 align-items-center justify-content-end">
-                <Button size="sm" variant="outline-primary" onClick={openAll}>
-                  Expand All
-                </Button>
-                <Button size="sm" variant="outline-danger" onClick={closeAll}>
-                  Collapse All
-                </Button>
-              </div>
+                {voucherForms?.length > 1 && (
+                  <Col>
+                    <div className="d-flex align-items-center justify-content-end">
+                      <Button
+                        size="sm"
+                        variant={
+                          openKeys.length === voucherForms.length
+                            ? 'outline-danger'
+                            : 'outline-primary'
+                        }
+                        onClick={toggleAll}>
+                        {openKeys.length === voucherForms.length
+                          ? `Collapse ${voucherForms?.length}`
+                          : `Expand ${voucherForms?.length}`}
+                      </Button>
+                    </div>
+                  </Col>
+                )}
+              </Row>
             </div>
           </div>
 
@@ -457,7 +467,7 @@ const MultiVoucher365 = () => {
 
           <div className="tiles-card multi-voucher-buttons">
             <div
-              className="d-flex align-items-center justify-content-end p-3 gap-3"
+              className="d-flex align-items-center justify-content-end p-2 gap-3"
               style={{ width: '55%' }}>
               <Button
                 type="button"
@@ -484,6 +494,7 @@ const MultiVoucher365 = () => {
                   className="p-0"
                   variant="none"
                   onClick={() => {
+                    if (voucherForms.length >= 50) return;
                     appendVoucher(...newVoucher);
                   }}
                   disabled={journalSubmitLoading || attachmentLoading}>

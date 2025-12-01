@@ -2,14 +2,19 @@ import { useMutation } from '@tanstack/react-query';
 import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
 import accountingAxiosInstance from '../utils/accountingAxiosInstance';
 
-const usePost = (apiEndpoint, onSuccessCallback, errorMessageHandler, isMultipart = false) => {  
-  const { mutate, isLoading } = useMutation(
+const usePost = (
+  apiEndpoint,
+  onSuccessCallback,
+  errorMessageHandler,
+  isMultipart = false
+) => {
+  const { mutate, mutateAsync, isLoading } = useMutation(
     (payload) => {
       if (isMultipart) {
         return accountingAxiosInstance.post(apiEndpoint, payload, {
           headers: {
-            'Content-Type': 'multipart/form-data',
-          },
+            'Content-Type': 'multipart/form-data'
+          }
         });
       }
 
@@ -22,15 +27,17 @@ const usePost = (apiEndpoint, onSuccessCallback, errorMessageHandler, isMultipar
       onError: (errors) => {
         errorMessageHandler
           ? errorMessageHandler(errors)
-          : notifyError(errors.response?.data?.message || "Error occurred");
-      },
+          : notifyError(errors.response?.data?.message || 'Error occurred');
+      }
     }
   );
 
   return {
     mutate,
-    isLoading
+    isLoading,
+    mutateAsync
   };
 };
 
 export default usePost;
+
