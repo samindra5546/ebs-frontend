@@ -25,7 +25,7 @@ import GLListModal from './GLListModal';
 const {
   BUDGET_HEAD_TXT,
   BUDGET_HEAD_WISE_AMOUNT_LIST,
-  BUDGET_HEAD_CREATE_TXT
+  BUDGET_HEAD_WISE_AMOUNT_CREATE
 } = BREADCRUMB_TEXT.config;
 
 const BudgetHeadWiseAmount = () => {
@@ -53,6 +53,7 @@ const BudgetHeadWiseAmount = () => {
 
   // ===== Table Headings =====
   const headings = [
+    {label: 'financialYear', key: 'financialYearName'},
     { label: 'Category', key: 'budgetCategoryName' },
     { label: 'Code', key: 'budgetCode' },
     { label: 'Head Name', key: 'budgetHeadName' },
@@ -155,46 +156,6 @@ const BudgetHeadWiseAmount = () => {
     },
   ];
 
-  const fields = [
-    {
-      label: 'Code',
-      name: 'code',
-      type: 'text',
-      placeholder: 'Enter Code',
-      isRequired: true
-    },
-    {
-      label: 'Head Name',
-      name: 'headName',
-      type: 'text',
-      placeholder: 'Enter Head Name',
-      isRequired: true
-    },
-    {
-      label: 'Category',
-      name: 'category',
-      type: 'dropdown',
-      placeholder: 'Select Category',
-      options: categories,      // populate dynamically
-      dataLabel: 'name',
-      dataValue: 'id',
-      isRequired: true
-    },
-    {
-      label: 'Remarks',
-      name: 'remarks',
-      type: 'text',
-      placeholder: 'Enter Remarks',
-      isRequired: false
-    },
-    {
-      label: 'Status',
-      name: 'status',
-      type: 'status',
-      placeholder: 'Select Status'
-    }
-  ];
-
   // ===== Render =====
   return (
     <Fragment>
@@ -208,7 +169,7 @@ const BudgetHeadWiseAmount = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addBtn ? BUDGET_HEAD_CREATE_TXT : BUDGET_HEAD_WISE_AMOUNT_LIST}
+              title={addBtn ? BUDGET_HEAD_WISE_AMOUNT_CREATE : BUDGET_HEAD_WISE_AMOUNT_LIST}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
@@ -220,16 +181,6 @@ const BudgetHeadWiseAmount = () => {
               enableExport={hasDownloadPermission}
               excelIsLoading={excelLoading}
             />
-
-            {addBtn && (hasAddPermission || hasUpdatePermission) && (
-              <CreateOrUpdateBudgetHead
-                closebtn={handleCloseForm}
-                edititem={editItem}
-                title={title}
-                refetch={refetch}
-                fields={fields}
-              />
-            )}
 
             {searchLayout && hasViewPermission && (
               <CommonFilterFields

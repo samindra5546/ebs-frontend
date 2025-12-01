@@ -30,18 +30,17 @@ const schema = Yup.object().shape({
         .typeError("Budget Head is required")
         .required("Budget Head is required"),
 
-      mappings: Yup.array()
-        .of(
-          Yup.object().shape({
-            chartOfAccountId: Yup.number()
-              .typeError("Chart of Account is required")
-              .required("Chart of Account is required"),
-          })
-        )
-        .min(1, "At least 1 mapping is required")
+      mappings: Yup.array().of(
+        Yup.object().shape({
+          chartOfAccountId: Yup.mixed()
+            .transform(value => (value === "" ? undefined : Number(value)))
+            .nullable(true)   // allow empty
+        })
+      ) // 👉 ZERO mappings allowed — no min()
     })
   )
 });
+
 
 
 const {
@@ -176,7 +175,7 @@ export default function BudgetGLMappingForm() {
     const updated = [...rows];
     const item = updated[rowIndex].mappings[mapIndex];
 
-    // Only track deletion if item had an ID (means it’s from backend)
+    // Track deletion only if mapping came from backend
     if (item?.id) {
       const deleted = watch("deletedItems") || [];
       setValue("deletedItems", [
@@ -189,9 +188,20 @@ export default function BudgetGLMappingForm() {
       ]);
     }
 
+    // Remove mapping
     updated[rowIndex].mappings.splice(mapIndex, 1);
-    setValue("rows", updated);
+
+    // 👉 Ensure at least one empty mapping exists
+    if (updated[rowIndex].mappings.length === 0) {
+      updated[rowIndex].mappings.push({
+        id: undefined,               // no ID (new item)
+        chartOfAccountId: ""         // empty but valid for Yup
+      });
+    }
+
+    setValue("rows", updated, { shouldValidate: true });
   };
+
 
   // ---------------------------------------------
   // FINAL PAYLOAD TRANSFORMATION
@@ -199,7 +209,7 @@ export default function BudgetGLMappingForm() {
   const submit = (data) => {
     const addedItems = data.rows.flatMap(row =>
       row.mappings
-        .filter(m => !m.id) // new mappings only
+        .filter(m => !m.id && m.chartOfAccountId) // new mappings only
         .map(m => ({
           budgetHeadId: Number(row.budgetHeadId),
           chartOfAccountId: Number(m.chartOfAccountId),
@@ -246,13 +256,13 @@ export default function BudgetGLMappingForm() {
 
             {/* GLOBAL ADD BUDGET HEAD ROW */}
             <th style={{ width: "5%" }}>
-              <button
+              {!budgetHeadId &&<button
                 type="button"
                 onClick={addRow}
                 className="btn btn-success btn-sm"
               >
                 + Row
-              </button>
+              </button>}
             </th>
           </tr>
         </thead>
@@ -278,6 +288,7 @@ export default function BudgetGLMappingForm() {
                 control={control}
                 noBottomMargin
                 optionMaxWidth="400px"
+                readOnly={budgetHeadId}
               />
             </td>
           )}
@@ -320,14 +331,15 @@ export default function BudgetGLMappingForm() {
                 style={{ fontSize: '25px', color: 'green' }}
               />
             </Button>
-              {!budgetHeadId &&<button
+              {!budgetHeadId &&
+              <Button
                 type="button"
                 className="btn btn-danger btn-sm ms-2"
-                style={{padding: "0 4px"}}
+                style={{padding: "0 2px", backgroundColor: "white"}}
                 onClick={() => removeRow(rowIndex)}
               >
-                <MdDelete style={{ fontSize: "16px", color: "white" }} />
-              </button>}
+                <MdDelete style={{ fontSize: "25px", color: "red" }} />
+              </Button>}
               
             </td>
           )}

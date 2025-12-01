@@ -53,7 +53,7 @@ const BudgetCostHeadSetup = () => {
   const headings = [
     { label: 'Code', key: 'code' },
     { label: 'Head Name', key: 'headName' },
-    { label: 'Category', key: 'category' },
+    { label: 'Category', key: 'categoryName' },
     { label: 'Remarks', key: 'remarks' },
     {
       label: 'Status',
@@ -151,7 +151,7 @@ const BudgetCostHeadSetup = () => {
       icon: <MdVisibility color="white" size={16} />,
       handler: handleView,
       bgColor: 'btn-primary',
-      tooltip: 'Delete',
+      tooltip: 'view',
       componentCode: AccountingComponentCode.Delete
     },
     {

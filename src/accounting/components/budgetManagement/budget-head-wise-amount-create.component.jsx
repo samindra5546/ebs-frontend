@@ -51,7 +51,20 @@ const BudgetHeadWiseAmountCreate = () => {
     useGET(API.DROPDOWN_FOR_BUDGET_CATEGORY);
 
   const categoryDropdown =
-       categories?.map((item) => ({ label: item?.name, value: item?.id })) || [];  
+       categories?.map((item) => ({ label: item?.name, value: item?.id })) || [];
+
+
+  const [categoriesInitialized, setCategoriesInitialized] = React.useState(false);
+
+  useEffect(() => {
+    if (!categoriesInitialized && categoryDropdown.length > 0) {
+      reset((prev) => ({
+        ...prev,
+        categoryIds: categoryDropdown, // preselect all once
+      }));
+      setCategoriesInitialized(true); // prevent reruns
+    }
+  }, [categoryDropdown, categoriesInitialized, reset]);
 
   // Fetch table rows (filtered GET)
   const {
