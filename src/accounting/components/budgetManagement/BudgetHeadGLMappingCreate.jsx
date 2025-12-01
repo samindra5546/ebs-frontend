@@ -82,10 +82,7 @@ export default function BudgetGLMappingForm() {
 
   const onSuccess = (message) => {
     notifySuccess(message);
-    // closebtn();
     if(budgetHeadId)refetchGL();
-    setInitialized(false);
-    // handleReset();
   };
 
 
