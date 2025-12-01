@@ -285,7 +285,7 @@ const InvoicePreview = ({
                       <td colSpan={8}></td>
                       <td className="fw-bold">Amount in USD</td>
                       <td className="text-end fw-bold" colSpan={2}>
-                        {filteredReissueInvoiceData?.grandTotalInUsd?.toLocaleString(
+                        {filteredReissueInvoiceData?.grandTotalUsd?.toLocaleString(
                           'en-IN'
                         )}
                       </td>
