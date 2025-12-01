@@ -352,6 +352,9 @@ export const API = {
   PARTICULAR_WISE_GL: `${ApiPrefix}/ChartOfAccountAndParticularMap/GetChartOfAccountAndParticularMap`,
   ADD_PARTICULAR_WISE_GL: `${ApiPrefix}/ChartOfAccountAndParticularMap/AddMap`,
 
+  //Account Code
+  SET_ACC_CODE: `${ApiPrefix}/ChartofAccount/UpdateCOACodes`,
+
   //-------------------------------- Central Configuration --------------------------------
 
   //User Branch
