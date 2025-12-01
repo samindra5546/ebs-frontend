@@ -111,24 +111,17 @@ const LedgerReportSummary = () => {
       title: 'Other Information',
       options: [
         {
-          label: 'Profit Center',
-          name: 'profitCenterId',
-          type: 'searchableDropdown',
-          options: profitCenterList?.data,
-          required: false
-        },
-        {
-          label: 'Financial Center',
-          name: 'financialCenterId',
-          type: 'searchableDropdown',
-          options: financialCenterList?.data,
-          required: false
-        },
-        {
-          label: 'Business Center',
+          label: 'SBU',
           name: 'businessCenterId',
           type: 'searchableDropdown',
           options: businessCenterList?.data,
+          required: false
+        },
+        {
+          label: 'Service Line',
+          name: 'profitCenterId',
+          type: 'searchableDropdown',
+          options: profitCenterList?.data,
           required: false
         },
         {
@@ -136,6 +129,13 @@ const LedgerReportSummary = () => {
           name: 'departmentSetupId',
           type: 'searchableDropdown',
           options: departmentList?.data,
+          required: false
+        },
+        {
+          label: 'Financial Center',
+          name: 'financialCenterId',
+          type: 'searchableDropdown',
+          options: financialCenterList?.data,
           required: false
         }
       ]
