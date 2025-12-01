@@ -89,6 +89,11 @@ export const BREADCRUMB_TEXT = {
     BUDGET_HEAD_CREATE_TXT: 'Budget Head / Create',
     BUDGET_HEAD_UPDATE_TXT: 'Budget Head / Update',
     BUDGET_HEAD_WISE_AMOUNT_LIST: 'Budget Head Wise Amount List',
+
+    BUDGET_HEAD_GL_MAPPING_LIST: 'Budget Head GL Mapping List',
+    BUDGET_HEAD_GL_MAPPING_CREATE: 'Budget Head GL Mapping Create',
+    BUDGET_HEAD_GL_MAPPING_TXT: 'Budget Head GL Mapping'
+
 },
 
   // ota integration

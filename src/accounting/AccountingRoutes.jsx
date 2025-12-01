@@ -308,6 +308,10 @@ const BudgetHeadGlMappings = lazy(
   () => import('./components/budgetManagement/BudgetHeadGlMappings')
 );
 
+const BudgetHeadGLMappingCreate = lazy(
+  ()=> import('./components/budgetManagement/BudgetHeadGLMappingCreate')
+)
+
 const BudgetHeadList = lazy(
   () => import('./components/budgetManagement/BudgetHeadList')
 );
@@ -340,8 +344,12 @@ const AccountingRoutes = [
     element: <BudgetHeadGlMappings />
   },
   {
-    path: 'budget-head-gl-mappings/:budgetHeadId',
-    element: <BudgetHeadGlMappings />
+    path: 'budget-head-gl-mapping-create',
+    element: <BudgetHeadGLMappingCreate />
+  },
+  {
+    path: 'budget-head-gl-mapping-create/:budgetHeadId',
+    element: <BudgetHeadGLMappingCreate />
   },
   {
     path: 'budget-head-list',

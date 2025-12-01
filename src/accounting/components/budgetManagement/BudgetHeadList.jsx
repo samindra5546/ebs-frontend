@@ -124,7 +124,7 @@ const BudgetCostHeadSetup = () => {
   };
 
   const handleRedirect = (item)=> {
-    navigate(`/budget-head-gl-mappings/${item.id}`, { state: { route: '/budget-head-list' } });
+    navigate(`/budget-head-gl-mapping-create/${item.id}`, { state: { route: '/budget-head-list' } });
   }
 
   const handleView = (item)=> {
