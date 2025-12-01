@@ -82,34 +82,22 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
 
   const centerSetupFields = [
     {
-      label: 'Profit Center',
-      name: 'profitCenterId',
-      type: 'searchableDropdown',
-      options: profitCenterList?.data,
-      dataLabel: 'name',
-      dataValue: 'id',
-      required: false,
-      disabled: true,
-      floatingLabel: true,
-      isClearable: true
-    },
-    {
-      label: 'Financial Center',
-      name: 'financialCenterId',
-      type: 'searchableDropdown',
-      options: financialCenterList?.data,
-      dataLabel: 'name',
-      dataValue: 'id',
-      required: false,
-      disabled: true,
-      floatingLabel: true,
-      isClearable: true
-    },
-    {
-      label: 'Business Center',
+      label: 'SBU',
       name: 'businessCenterId',
       type: 'searchableDropdown',
       options: businessCenterList?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      required: false,
+      disabled: true,
+      floatingLabel: true,
+      isClearable: true
+    },
+    {
+      label: 'Service Line',
+      name: 'profitCenterId',
+      type: 'searchableDropdown',
+      options: profitCenterList?.data,
       dataLabel: 'name',
       dataValue: 'id',
       required: false,
@@ -122,6 +110,18 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       name: 'departmentSetupId',
       type: 'searchableDropdown',
       options: departmentList?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      required: false,
+      disabled: true,
+      floatingLabel: true,
+      isClearable: true
+    },
+    {
+      label: 'Financial Center',
+      name: 'financialCenterId',
+      type: 'searchableDropdown',
+      options: financialCenterList?.data,
       dataLabel: 'name',
       dataValue: 'id',
       required: false,
