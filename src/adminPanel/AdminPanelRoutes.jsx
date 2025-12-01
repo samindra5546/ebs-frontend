@@ -1,7 +1,7 @@
 import { lazy } from '@loadable/component';
 import City from './pages/City.jsx';
-import PowerBI from './pages/PowerBI.jsx';
 import Overview from './pages/Overview2.jsx';
+import PowerBI from './pages/PowerBI.jsx';
 
 /**
 Always convert imports to lazy imports
@@ -15,6 +15,7 @@ const CommonSupplier = lazy(() => import('./pages/CommonSupplier.jsx'));
 const B2CUserList = lazy(() => import('./pages/B2CUserList.jsx'));
 const B2CUserHistory = lazy(() => import('./pages/B2CUserHistory.jsx'));
 const HotDeals = lazy(() => import('./pages/HotDeals.jsx'));
+const Advertisements = lazy(() => import('./pages/Advertisements.jsx'));
 const SpecialOffer = lazy(() => import('./pages/SpecialOffer.jsx'));
 const HolidayPackages = lazy(() => import('./pages/HolidayPackages.jsx'));
 const EmailTemplate = lazy(() => import('./pages/EmailTemplate.jsx'));
@@ -172,6 +173,10 @@ const AdminPanelRoutes = [
   {
     path: 'hot-deals',
     element: <HotDeals />
+  },
+  {
+    path: 'advertisements',
+    element: <Advertisements />
   },
   {
     path: 'special-offers',
