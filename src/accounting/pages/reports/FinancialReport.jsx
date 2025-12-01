@@ -61,28 +61,28 @@ function FinancialReport() {
           text: 'Ignore Year Closing'
         },
         {
-          label: 'Profit Center',
-          name: 'profitCenterId',
-          type: 'searchableDropdown',
-          options: profitCenterList?.data
-        },
-        {
-          label: 'Financial Center',
-          name: 'financialCenterId',
-          type: 'searchableDropdown',
-          options: financialCenterList?.data
-        },
-        {
-          label: 'Business Center',
+          label: 'SBU',
           name: 'businessCenterId',
           type: 'searchableDropdown',
           options: businessCenterList?.data
+        },
+        {
+          label: 'Service Line',
+          name: 'profitCenterId',
+          type: 'searchableDropdown',
+          options: profitCenterList?.data
         },
         {
           label: 'Department',
           name: 'departmentSetupId',
           type: 'searchableDropdown',
           options: departmentList?.data
+        },
+        {
+          label: 'Financial Center',
+          name: 'financialCenterId',
+          type: 'searchableDropdown',
+          options: financialCenterList?.data
         }
       ]
     },

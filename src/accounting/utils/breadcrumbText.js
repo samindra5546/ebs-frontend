@@ -92,6 +92,8 @@ export const BREADCRUMB_TEXT = {
   otaIntegration: {
     INTEGRATION_TITLE_TXT: 'OTA Integration',
 
+    ACC_CODE_SET_UP: 'Account Code Setup',
+
     OPERATION: 'Operation',
     OPERATION_LIST: 'Operation List',
 
@@ -101,11 +103,8 @@ export const BREADCRUMB_TEXT = {
     VOUCHER_PARTICULAR: 'Voucher Particular',
     VOUCHER_PARTICULAR_LIST: 'Voucher Particular List',
 
-    VOUCHER_TYPE_PARTICULAR: 'Voucher Type Particular Map',
-    VOUCHER_TYPE_PARTICULAR_LIST: 'Voucher Type Particular Map List',
-
+    VOUCHER_TYPE_PARTICULAR: 'Voucher Type Wise COA Map',
     PARTICULAR_W_GL_MAP: 'Particular Wise GL Map',
-
     PARTICULAR_WISE_GL_CREATE_AND_MAP: 'Particular Wise GL Create And Map',
 
     ALL_IN_ONE: 'All In One Map Directory',

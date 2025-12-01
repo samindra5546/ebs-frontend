@@ -184,6 +184,7 @@ const VoucherTypeParticularMapCreate = () => {
       }
 
       if (index !== null) await clearDefaultOptionsForIndex(index);
+      setValue(`voucherParticularListDtos[${index}].accountCode`, null);
       return;
     }
 
@@ -211,6 +212,10 @@ const VoucherTypeParticularMapCreate = () => {
         return;
       }
 
+      setValue(
+        `voucherParticularListDtos[${index}].accountCode`,
+        data?.accountCode
+      );
       setValue(
         `voucherParticularListDtos[${index}].reconGLFor`,
         data?.reconGLType
@@ -376,10 +381,10 @@ const VoucherTypeParticularMapCreate = () => {
   const { data: coaResp } = useGET(
     `${API.GET_CHART_OF_ACCOUNTS}?allowedTransaction=A&isBankReconGL=true&getAll=true&isActive=true`
   );
-  const { data: { data: sbuOptions } = {} } = useGET(
+  const { data: { data: profitCenterOptions } = {} } = useGET(
     `${API.GET_PROFIT_CENTERS}`
   );
-  const { data: { data: serviceLineOptions } = {} } = useGET(
+  const { data: { data: sbuOptions } = {} } = useGET(
     `${API.GET_BUSINESS_CENTERS}`
   );
   const { data: { data: departmentOptions } = {} } = useGET(
@@ -556,48 +561,62 @@ const VoucherTypeParticularMapCreate = () => {
       label: 'Account Code',
       name: 'accountCode',
       type: 'text',
-      placeholder: 'Account Code'
+      placeholder: 'Auto-fill',
+      disabled: true,
+      styles: { width: '100px' }
     },
     {
       label: 'Chart of Account',
       name: 'chartOfAccountId',
       type: 'searchableDropdown',
-      options: coaOptions
+      options: coaOptions,
+      styles: { minWidth: '250px' }
     },
     {
       label: 'SBU',
-      name: 'profitCenterId',
+      name: 'businessCenterId',
       type: 'searchableDropdown',
-      options: sbuOptions
+      options: sbuOptions,
+      styles: { minWidth: '150px' }
     },
     {
       label: 'Service Line',
-      name: 'businessCenterId',
+      name: 'profitCenterId',
       type: 'searchableDropdown',
-      options: serviceLineOptions
+      options: profitCenterOptions,
+      styles: { minWidth: '150px' }
     },
     {
       label: 'Department',
       name: 'departmentSetupId',
       type: 'searchableDropdown',
-      options: departmentOptions
+      options: departmentOptions,
+      styles: { minWidth: '150px' }
     },
     {
       label: 'Financial Center',
       name: 'financialCenterId',
       type: 'searchableDropdown',
-      options: financialCenterOptions
+      options: financialCenterOptions,
+      styles: { minWidth: '150px' }
     },
-    { label: 'Is Debit', name: 'isDebit', type: 'checkbox' },
+    {
+      label: 'Is Debit',
+      name: 'isDebit',
+      type: 'checkbox',
+      styles: { maxWidth: '120px' }
+    },
     {
       label: 'Identifier Required',
       name: 'isIdentifierRequired',
-      type: 'checkbox'
+      type: 'checkbox',
+      styles: { maxWidth: '120px' }
     },
     {
       label: 'Default Value',
       name: 'defaultValue',
       type: 'searchableDropdown',
+      styles: { minWidth: '200px' },
       getOptions: (index) =>
         watch(`voucherParticularListDtos.${index}.defaultValueOptions`) || []
     }
@@ -607,7 +626,7 @@ const VoucherTypeParticularMapCreate = () => {
 
   const handleCheckboxField = async (data, field, index = null) => {
     clearErrors(`voucherParticularListDtos[${index}]`);
-    setValue(`voucherParticularListDtos[${index}].defaultValue`, null);
+    // setValue(`voucherParticularListDtos[${index}].defaultValue`, null);
 
     if (field !== 'isUsingDefault' || !data) return;
 
@@ -721,7 +740,6 @@ const VoucherTypeParticularMapCreate = () => {
       <PageTitle
         motherMenu={`${INTEGRATION_TITLE_TXT}`}
         activeMenu={VOUCHER_TYPE_PARTICULAR}
-        subMenus={['Create']}
       />
 
       <div className="card">
@@ -756,7 +774,7 @@ const VoucherTypeParticularMapCreate = () => {
                 <AccordionItem eventKey="0">
                   <AccordionHeader>
                     <span className="fs-5 fw-bold">
-                      Existing Voucher Type Wise Particular Map
+                      Existing {VOUCHER_TYPE_PARTICULAR}
                     </span>
                   </AccordionHeader>
                   <AccordionBody>
@@ -844,7 +862,7 @@ const VoucherTypeParticularMapCreate = () => {
                       <thead className="thead-primary">
                         <tr className="bg-primary">
                           <th>SL</th>
-                          <th>Account Code</th>
+                          <th>Code</th>
                           <th>Chart of Account</th>
                           <th>SBU</th>
                           <th>Service Line</th>
@@ -863,53 +881,57 @@ const VoucherTypeParticularMapCreate = () => {
                               <td>{index + 1}</td>
                               {fieldsInsideTable.map((field, locIndex) => (
                                 <td key={locIndex}>
-                                  <CommonInputFields
-                                    name={`voucherParticularListDtos[${index}].${field?.name}`}
-                                    nestedData
-                                    errors={errors}
-                                    control={control}
-                                    type={field?.type}
-                                    placeholder={field.placeholder}
-                                    noBottomMargin
-                                    {...(field?.type === 'searchableDropdown'
-                                      ? {
-                                          options:
-                                            field?.name === 'chartOfAccountId'
-                                              ? coaOptions
+                                  <div style={{ ...field?.styles }}>
+                                    <CommonInputFields
+                                      name={`voucherParticularListDtos[${index}].${field?.name}`}
+                                      nestedData
+                                      errors={errors}
+                                      control={control}
+                                      type={field?.type}
+                                      placeholder={field.placeholder}
+                                      noBottomMargin
+                                      disabled={field?.disabled}
+                                      {...(field?.type === 'searchableDropdown'
+                                        ? {
+                                            options:
+                                              field?.name === 'chartOfAccountId'
+                                                ? coaOptions
+                                                : field?.name === 'defaultValue'
+                                                  ? field.getOptions(index)
+                                                  : field?.options,
+                                            onChangeHandler: (data) =>
+                                              handleChange(data, field, index),
+                                            // key: field?.name === 'defaultValue' ? `default-${index}-${optionsVersion[index] || 0}` : undefined,
+                                            labelKey: 'name',
+                                            valueKey: 'id',
+                                            isClearable: true,
+                                            optionMaxWidth: '400px',
+                                            readOnly: !(field?.name ===
+                                            'chartOfAccountId'
+                                              ? coaOptions?.length
                                               : field?.name === 'defaultValue'
                                                 ? field.getOptions(index)
-                                                : field?.options,
-                                          onChangeHandler: (data) =>
-                                            handleChange(data, field, index),
-                                          // key: field?.name === 'defaultValue' ? `default-${index}-${optionsVersion[index] || 0}` : undefined,
-                                          labelKey: 'name',
-                                          valueKey: 'id',
-                                          isClearable: true,
-                                          optionMaxWidth: '400px',
-                                          readOnly: !(field?.name ===
-                                          'chartOfAccountId'
-                                            ? coaOptions?.length
-                                            : field?.name === 'defaultValue'
-                                              ? field.getOptions(index)?.length
-                                              : field?.options?.length)
-                                        }
-                                      : {
-                                          onChange: (fieldValue) =>
-                                            handleCheckboxField(
-                                              fieldValue,
-                                              field?.name,
-                                              index
-                                            ),
-                                          text:
-                                            field?.type === 'checkbox'
-                                              ? watch(
-                                                  `voucherParticularListDtos[${index}].${field?.name}`
-                                                )
-                                                ? 'Yes'
-                                                : 'No'
-                                              : undefined
-                                        })}
-                                  />
+                                                    ?.length
+                                                : field?.options?.length)
+                                          }
+                                        : {
+                                            onChange: (fieldValue) =>
+                                              handleCheckboxField(
+                                                fieldValue,
+                                                field?.name,
+                                                index
+                                              ),
+                                            text:
+                                              field?.type === 'checkbox'
+                                                ? watch(
+                                                    `voucherParticularListDtos[${index}].${field?.name}`
+                                                  )
+                                                  ? 'Yes'
+                                                  : 'No'
+                                                : undefined
+                                          })}
+                                    />
+                                  </div>
                                 </td>
                               ))}
 
