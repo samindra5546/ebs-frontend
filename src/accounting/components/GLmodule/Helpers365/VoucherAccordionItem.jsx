@@ -6,7 +6,7 @@ import CommonTooltip from '../../common/CommonTooltip';
 import Voucher365 from '../Voucher365';
 import CommonInputFields from '../../common/CommonInputFields';
 import { API } from '../../../api/endpoints';
-import get from 'lodash/get';
+import useGET from '../../../hooks/use-get.hook';
 
 const VoucherAccordionItem = ({
   voucherForms,
@@ -30,6 +30,20 @@ const VoucherAccordionItem = ({
 
   const key = voucherIndex?.toString();
   const rowIndexKey = `moduleWiseTransactions.${voucherIndex}`;
+
+  const { data: yearInfo } = useGET(API.FinancialDateTransaction);
+
+  const fnMinValueDate = (transactionData = {}) => {
+    const { backdateTransAllowed, activeYearFromDate } = transactionData;
+
+    if (backdateTransAllowed) {
+      return new Date(activeYearFromDate);
+    } else if (activeYearFromDate) {
+      return new Date(getValues('transDate'));
+    } else {
+      return new Date();
+    }
+  };
 
   return (
     <div className="tiles-card p-1">
@@ -93,6 +107,18 @@ const VoucherAccordionItem = ({
                   canEdit
                   name={`${rowIndexKey}.transDate`}
                   nestedData
+                  weekEnds={
+                    !yearInfo?.data?.weekendTransAllowed
+                      ? yearInfo?.data?.weekends
+                      : ''
+                  }
+                  holidays={
+                    !yearInfo?.data?.holidayTransAllowed
+                      ? yearInfo?.data?.holidays
+                      : ''
+                  }
+                  min={fnMinValueDate(yearInfo?.data)}
+                  max={new Date()}
                 />
 
                 {/*------------- voucher category / type -------------*/}
