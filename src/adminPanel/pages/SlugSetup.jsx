@@ -390,7 +390,8 @@ const SlugSetup = () => {
       name: 'metaImage',
       controller: ImageInputController,
       inputProps: {
-        aspectRatio: 9 / 5.5
+        aspectRatio: 1.91 / 1,
+        recommendation: `(Recommended size: Width: 1200px X Height: 630px)`
       }
     }
   ];

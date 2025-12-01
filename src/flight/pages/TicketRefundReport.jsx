@@ -231,12 +231,13 @@ function TicketRefundReport() {
                         <td colSpan={18}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
-                        <td colSpan={23}>Refund Info</td>
+                        <td colSpan={24}>Refund Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
                         <th rowSpan={3}>Transaction Date</th>
                         <th rowSpan={3}>Refund Channel</th>
-                        <th rowSpan={3}>Transaction Amount</th>
+                        <th rowSpan={3}>Transaction Amount (BDT)</th>
+                        <th rowSpan={3}>Transaction Amount (USD)</th>
                         <th rowSpan={3}>Attachment</th>
                       </tr>
 
@@ -303,7 +304,8 @@ function TicketRefundReport() {
                         <th rowSpan={2}>Service Charges</th>
                         <th rowSpan={2}>Convenience Fees</th>
                         <th rowSpan={2}>Refund Penalty</th>
-                        <th rowSpan={2}>Refund Amount</th>
+                        <th rowSpan={2}>Refund Amount (BDT)</th>
+                        <th rowSpan={2}>Refund Amount (USD)</th>
                         <th rowSpan={2}>Refund Type</th>
                         <th rowSpan={2}>Reservation User</th>
                         <th rowSpan={2}>Reconcile User</th>
@@ -551,6 +553,9 @@ function TicketRefundReport() {
                                     <td className="text-end">
                                       {formatNum(passenger?.refundAmount)}
                                     </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.refundAmountUsd)}
+                                    </td>
                                     {index === 0 && (
                                       <td rowSpan={passengerLength?.[i] + 1}>
                                         {data?.isVoid ? 'Void' : 'Refund'}
@@ -594,6 +599,13 @@ function TicketRefundReport() {
                                         rowSpan={passengerLength?.[i] + 1}
                                         className="text-end">
                                         {formatNum(data?.transactionAmount)}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td
+                                        rowSpan={passengerLength?.[i] + 1}
+                                        className="text-end">
+                                        {formatNum(data?.transactionAmountUsd)}
                                       </td>
                                     )}
                                     {index === 0 && (

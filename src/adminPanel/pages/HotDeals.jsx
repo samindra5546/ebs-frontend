@@ -78,11 +78,7 @@ const HotDeals = () => {
       .string()
       .trim()
       .required('Description is required')
-      .max(200, 'Max character limit is 200')
-      .matches(
-        /^[a-zA-Z0-9\s]+$/,
-        'Description should not contain special characters'
-      ),
+      .max(200, 'Max character limit is 200'),
     platformType: validateNumber().required('Choose a platform type'),
     serviceCode: validateNumber().required('Choose a service'),
     resourcePath: yup

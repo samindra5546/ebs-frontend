@@ -35,13 +35,19 @@ const FarePolicy = () => {
   const inputFormRef = useRef(null);
 
   const { handleSubmit, setFocus, control, reset, setValue } = useForm({
+    mode: 'onChange',
     resolver: yupResolver(
       yup.object().shape({
         airlineId: validateNumber().required('Airline is Required'),
         policyType: validateNumber().required('Policy Type is Required'),
-        penalty: validateNumber()
+        penalty: yup
+          .string()
+          .trim()
           .required('Penalty is Required')
-          .min(0, 'Penalty must be at least 0'),
+          .matches(
+            /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/,
+            'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
+          ),
         requestTime: yup
           .string()
           .trim()
@@ -105,14 +111,11 @@ const FarePolicy = () => {
     refetch: allDataRefetch,
     isLoading: allDataLoading,
     data: { data: allData = {} } = {}
-  } = useQuery(
-    [`/api/FarePolicy/GetAll?${url}&PageNumber=${page}&PageSize=${size}`],
-    {
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
-      }
+  } = useQuery([`/api/FarePolicy/GetAll?${url}`], {
+    onSuccess: ({ data = {} }) => {
+      rollbackPageByRecords(data?.totalRecords);
     }
-  );
+  });
 
   const { data: { data: singleData = {} } = {} } = useQuery(
     [`/api/FarePolicy/Get/${farePolicyId}`],

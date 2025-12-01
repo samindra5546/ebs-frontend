@@ -268,6 +268,30 @@ const InvoicePreview = ({
                     )}
                   </td>
                 </tr>
+                {!!filteredReissueInvoiceData?.isUsdPayment && (
+                  <>
+                    <tr>
+                      <td colSpan={8}></td>
+                      <td className="fw-bold" colSpan={2}>
+                        USD Rate
+                      </td>
+                      <td className="text-end fw-bold">
+                        {filteredReissueInvoiceData?.usdSellingRate?.toLocaleString(
+                          'en-IN'
+                        )}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td colSpan={8}></td>
+                      <td className="fw-bold">Amount in USD</td>
+                      <td className="text-end fw-bold" colSpan={2}>
+                        {filteredReissueInvoiceData?.grandTotalInUsd?.toLocaleString(
+                          'en-IN'
+                        )}
+                      </td>
+                    </tr>
+                  </>
+                )}
               </tbody>
             </table>
           </div>
@@ -418,6 +442,30 @@ const InvoicePreview = ({
                     {refundInvoiceData?.grandTotal?.toLocaleString('en-IN')}
                   </td>
                 </tr>
+                {!!refundInvoiceData?.isUsdPayment && (
+                  <>
+                    <tr>
+                      <td colSpan={8}></td>
+                      <td className="fw-bold" colSpan={2}>
+                        USD Rate
+                      </td>
+                      <td className="text-end fw-bold">
+                        {refundInvoiceData?.usdSellingRate?.toLocaleString(
+                          'en-IN'
+                        )}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td colSpan={8}></td>
+                      <td className="fw-bold">Amount in USD</td>
+                      <td className="text-end fw-bold" colSpan={2}>
+                        {refundInvoiceData?.grandTotalUsd?.toLocaleString(
+                          'en-IN'
+                        )}
+                      </td>
+                    </tr>
+                  </>
+                )}
               </tbody>
             </table>
           </div>
@@ -512,19 +560,39 @@ const InvoicePreview = ({
                   </tr>
                 ))}
                 <tr>
-                  <td colSpan={5} style={{ height: '40px' }}></td>
+                  <td colSpan={7} style={{ height: '40px' }}></td>
                 </tr>
                 <tr>
-                  <td colSpan={3}></td>
-                  <td className="fw-bold text-end" colSpan={3}>
-                    Refund Amount
-                  </td>
+                  <td colSpan={5}></td>
+                  <td className="fw-bold">Refund Amount</td>
                   <td className="text-end fw-bold">
                     {paymentReverseInvoiceData?.grandTotal?.toLocaleString(
                       'en-IN'
                     )}
                   </td>
                 </tr>
+                {!!paymentReverseInvoiceData?.isUsdPayment && (
+                  <>
+                    <tr>
+                      <td colSpan={5}></td>
+                      <td className="fw-bold">USD Rate</td>
+                      <td className="text-end fw-bold">
+                        {paymentReverseInvoiceData?.usdSellingRate?.toLocaleString(
+                          'en-IN'
+                        )}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td colSpan={5}></td>
+                      <td className="fw-bold">Amount in USD</td>
+                      <td className="text-end fw-bold">
+                        {paymentReverseInvoiceData?.grandTotalUsd?.toLocaleString(
+                          'en-IN'
+                        )}
+                      </td>
+                    </tr>
+                  </>
+                )}
               </tbody>
             </table>
           </div>
