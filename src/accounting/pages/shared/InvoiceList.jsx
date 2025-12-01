@@ -230,7 +230,7 @@ export default function InvoiceList() {
       cell: ({ row }) => {
         return (
           <Form.Check
-            checked={postData.some(
+            checked={postData?.some(
               (post) => post?.transNo === row?.original?.documentNumber?.trim()
             )}
             onChange={(e) => {

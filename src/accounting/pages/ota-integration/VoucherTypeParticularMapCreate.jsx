@@ -721,7 +721,6 @@ const VoucherTypeParticularMapCreate = () => {
       <PageTitle
         motherMenu={`${INTEGRATION_TITLE_TXT}`}
         activeMenu={VOUCHER_TYPE_PARTICULAR}
-        subMenus={['Create']}
       />
 
       <div className="card">
@@ -756,7 +755,7 @@ const VoucherTypeParticularMapCreate = () => {
                 <AccordionItem eventKey="0">
                   <AccordionHeader>
                     <span className="fs-5 fw-bold">
-                      Existing Voucher Type Wise Particular Map
+                      Existing {VOUCHER_TYPE_PARTICULAR}
                     </span>
                   </AccordionHeader>
                   <AccordionBody>

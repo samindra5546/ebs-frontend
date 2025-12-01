@@ -142,6 +142,9 @@ const VoucherTypeParticularMapCreate = lazy(
 const IntegratedDataList = lazy(
   () => import('./pages/ota-integration/IntegratedDataList')
 );
+const AccountCodeSetup = lazy(
+  () => import('./pages/ota-integration/AccountCodeSetup')
+);
 //#endregion
 
 //--------------------  periodical process --------------------
@@ -488,6 +491,10 @@ const AccountingRoutes = [
   {
     path: INTEGRATED_DATA_LIST,
     element: <IntegratedDataList />
+  },
+  {
+    path: 'account-code-setup',
+    element: <AccountCodeSetup />
   },
   //#endregion
 
