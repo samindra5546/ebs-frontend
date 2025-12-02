@@ -1116,7 +1116,7 @@ const Supplier = () => {
 
             {/*...................... View Supplier ......................*/}
             {isView && (
-              <CommonModal show={true} size={'lg'}>
+              <CommonModal show={true} size={'xl'}>
                 <div className="d-flex justify-content-between">
                   <h3 className="mb-3">{`Supplier Details`}</h3>
                   <div
@@ -1195,7 +1195,7 @@ const Supplier = () => {
                                     <div className="col-6 fw-bold">
                                       {field?.label}:
                                     </div>
-                                    <div className="col-6">
+                                    <div className="col-6 text-break">
                                       {getValue(field?.label)}
                                     </div>
                                   </div>

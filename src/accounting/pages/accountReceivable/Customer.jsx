@@ -902,13 +902,11 @@ const Customer = () => {
                                   md={12}
                                   lg={6}
                                   key={field?.name}>
-                                  <div
-                                    // style={{ border: '1px solid red' }}
-                                    className="row">
+                                  <div className="row">
                                     <div className="col-6 fw-bold">
                                       {field?.label}:
                                     </div>
-                                    <div className="col-6">
+                                    <div className="col-6 text-break">
                                       {getValue(field?.label)}
                                     </div>
                                   </div>
