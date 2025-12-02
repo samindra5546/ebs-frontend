@@ -54,11 +54,11 @@ const BudgetHeadGLMapping = () => {
 
   // ===== Table Headings =====
   const headings = [
-    { label: 'Financial Year', key: 'financialYearName' },
-    { label: 'Category', key: 'budgetCategoryName' },
+    { label: 'Budget Code', key: 'budgetCode' },
     { label: 'Budget Head', key: 'budgetHeadName' },
-    { label: 'GL Code', key: 'chartOfAccountCode' },
-    { label: 'GL Name', key: 'chartOfAccountName' }
+    { label: 'GL Name', key: 'chartOfAccountName' },
+    { label: 'GL Number', key: 'chartOfAccountNo' },
+    { label: 'Remarks', key: 'remarks' },
   ];
 
   // ===== Excel Export =====
@@ -97,7 +97,7 @@ const BudgetHeadGLMapping = () => {
   const isSearching = useIsSearching(searchValues);
 
   const { data, isLoading, refetch } = useGET(
-    API.GET_ALL_BUDGET_HEAD_GL_MAPPING +
+    API.GET_ALL_BUDGET_GL_MAPPINGS +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     convertSearchValues(searchValues),
     hasViewPermission

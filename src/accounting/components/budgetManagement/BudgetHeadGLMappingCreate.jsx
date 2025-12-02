@@ -243,7 +243,11 @@ export default function BudgetGLMappingForm() {
   // ======================================================================
   return (<Fragment>
       <PageTitle
-        activeMenu={BUDGET_HEAD_GL_MAPPINGS}
+       activeMenu={
+        budgetHeadId
+          ? `${BUDGET_HEAD_GL_MAPPINGS} Update`
+          : `${BUDGET_HEAD_GL_MAPPINGS} Create`
+        }
         motherMenu={BUDGET_HEAD_TXT}
         pageContent={BUDGET_HEAD_TXT}
         isBack={!!callbackRoute}
@@ -356,19 +360,16 @@ export default function BudgetGLMappingForm() {
       {/* --- Add Mapping Button --- */}
 
       {/* --- Separator Row --- */}
-      <tr>
-        <td colSpan="4" style={{ borderTop: "2px solid #dcdcdc" }}></td>
-      </tr>
-      
     </React.Fragment>
   ))}
 </tbody>
 
       </table>
-
-      <button type="submit" className="btn btn-primary mt-3">
+      <div className="w-100 d-flex justify-content-center">
+        <button type="submit" className="btn btn-primary mt-3">
         Submit
       </button>
+      </div>
     </form>
     </div>
     </div>
