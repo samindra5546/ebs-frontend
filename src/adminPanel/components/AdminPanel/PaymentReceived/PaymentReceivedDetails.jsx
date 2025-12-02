@@ -25,11 +25,6 @@ const PaymentReceivedDetails = ({
   const { data: { data: paymentMethodData = [] } = {} } = useQuery(
     ['/api/PaymentMethod/DropdownForPaymentMethods'],
     {
-      onSuccess: () => {
-        setQuery('');
-      }
-    },
-    {
       onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
@@ -78,6 +73,7 @@ const PaymentReceivedDetails = ({
     onSuccess: () => {
       resetForm();
       refetch();
+      setQuery('');
     }
   });
 
