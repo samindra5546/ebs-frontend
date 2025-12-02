@@ -4,15 +4,13 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { API } from '../../api/endpoints';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useGET from '../../hooks/use-get.hook';
-import DataTable from '../../components/common/DataTable/DataTable';
 import { Badge, Button, Form } from 'react-bootstrap';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import usePut from '../../hooks/use-put.hook';
+import CommonTable from '../../components/common/CommonTable';
 
 const AccountCodeSetup = () => {
   const [postData, setPostData] = useState([]);
-  //   const [isAllChecked, setIsAllChecked] = useState(false);
-
   const { hasAddPermission } = useAccessPermission();
 
   const { ACC_CODE_SET_UP, INTEGRATION_TITLE_TXT } =
@@ -25,27 +23,6 @@ const AccountCodeSetup = () => {
   );
   const glList = data?.data || [];
 
-  //   const handleCheckboxChange = (e) => {
-  //     const isChecked = e.target.checked;
-  //     setIsAllChecked(isChecked);
-
-  //     if (isChecked) {
-  //       setPostData(
-  //         glList?.map((item) => ({
-  //           chartOfAccountId: item?.id,
-  //           accountCode: item?.accountCode ?? ''
-  //         }))
-  //       );
-  //     } else {
-  //       setPostData([]);
-  //     }
-  //   };
-
-  //   const uncheckCheckbox = () => {
-  //     setIsAllChecked(false);
-  //     setPostData([]);
-  //   };
-
   const onSuccess = (message) => {
     notifySuccess(message);
     setPostData([]);
@@ -55,37 +32,17 @@ const AccountCodeSetup = () => {
   const { mutate } = usePut(API.SET_ACC_CODE, onSuccess);
 
   const handleUpdate = () => {
-    console.log(postData);
-
     mutate(postData);
   };
 
-  const columns = [
+  const headings = [
     {
-      header: 'SL',
-      accessorKey: 'sl',
-      size: 50,
-      cell: ({ row }) => row.index + 1,
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false
-    },
-    {
-      header: () => null,
-      // <label className="d-flex align-items-center justify-content-center gap-2">
-      //   <input
-      //     type="checkbox"
-      //     className="form-check-input"
-      //     checked={isAllChecked}
-      //     onChange={handleCheckboxChange}
-      //   />
-      //   All
-      // </label>
-      accessorKey: 'id',
-      cell: ({ row }) => {
-        const id = row.original.id;
-        const originalCode = row.original.accountCode ?? '';
-
+      label: '',
+      key: 'id',
+      className: 'px-2 text-center',
+      render: (value, item) => {
+        const id = value;
+        const originalCode = item?.accountCode ?? '';
         const isSelected = postData.some((p) => p.chartOfAccountId === id);
 
         return (
@@ -95,13 +52,11 @@ const AccountCodeSetup = () => {
               const checked = e.target.checked;
 
               if (checked) {
-                // Add to postData
                 setPostData((prev) => [
                   ...prev,
                   { chartOfAccountId: id, accountCode: originalCode }
                 ]);
               } else {
-                // Remove from postData
                 setPostData((prev) =>
                   prev.filter((p) => p.chartOfAccountId !== id)
                 );
@@ -109,27 +64,20 @@ const AccountCodeSetup = () => {
             }}
           />
         );
-      },
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false,
-      size: 80,
-      meta: {
-        align: 'center',
-        hideInToggler: true
       }
     },
     {
-      header: 'Code',
-      accessorKey: 'accountCode',
-      cell: ({ row }) => {
-        const id = row.original.id;
-        const originalCode = row.original.accountCode ?? '';
+      label: 'Code',
+      key: 'accountCode',
+      style: { width: '150px' },
+      render: (value, item) => {
+        const id = item?.id;
+        const originalCode = value ?? '';
         const selectedItem = postData.find((p) => p.chartOfAccountId === id);
 
-        const value = selectedItem
-          ? selectedItem.accountCode // selected → use postData value
-          : originalCode; // not selected → show original
+        const fieldValue = selectedItem
+          ? selectedItem.accountCode
+          : originalCode;
 
         return (
           <Form.Control
@@ -137,7 +85,7 @@ const AccountCodeSetup = () => {
             maxLength={10}
             placeholder="Code"
             disabled={!selectedItem}
-            value={value}
+            value={fieldValue}
             onChange={(e) => {
               const newValue = e.target.value;
 
@@ -151,45 +99,17 @@ const AccountCodeSetup = () => {
             }}
           />
         );
-      },
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false,
-      size: 100,
-      meta: {
-        align: 'center',
-        hideInToggler: true
       }
     },
+    { label: 'Name', key: 'accName' },
+    { label: 'Number', key: 'accountNo' },
+    { label: 'Type', key: 'accTypeName' },
     {
-      header: 'Name',
-      accessorKey: 'accName',
-      filterFn: 'customFilter',
-      size: 300
-    },
-    {
-      header: 'Number',
-      accessorKey: 'accountNo',
-      filterFn: 'customFilter',
-      size: 160,
-      meta: {
-        align: 'center'
-      }
-    },
-    {
-      header: 'GL Type',
-      accessorKey: 'accTypeName',
-      filterFn: 'customFilter',
-      meta: {
-        align: 'center'
-      }
-    },
-    {
-      header: 'Is Recon GL',
-      accessorKey: 'isReconGL',
-      cell: ({ getValue }) => {
-        const value = getValue();
-        return value ? (
+      label: 'Is Recon GL',
+      key: 'isReconGL',
+      className: 'text-center',
+      render: (value) =>
+        value ? (
           <Badge bg="success" pill>
             Yes
           </Badge>
@@ -197,46 +117,14 @@ const AccountCodeSetup = () => {
           <Badge bg="danger" pill>
             No
           </Badge>
-        );
-      },
-      meta: {
-        align: 'center',
-        filterType: 'select',
-        filterOptions: [
-          { value: '', label: '-- Select --' },
-          { value: true, label: 'Yes' },
-          { value: false, label: 'No' }
-        ]
-      },
-      filterFn: 'selectorFilter',
-      enableGlobalFilter: false
+        )
     },
     {
-      header: 'Recon GL For',
-      accessorKey: 'reconGLFor',
-      filterFn: 'customFilter',
-      meta: {
-        align: 'center'
-      }
-    },
-    {
-      header: 'Status',
-      accessorKey: 'accStatus',
-      cell: ({ getValue }) => {
-        const value = getValue();
-        return value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>;
-      },
-      meta: {
-        align: 'center',
-        filterType: 'select',
-        filterOptions: [
-          { value: '', label: '-- Select --' },
-          { value: true, label: 'Active' },
-          { value: false, label: 'Inactive' }
-        ]
-      },
-      filterFn: 'selectorFilter',
-      enableGlobalFilter: false
+      label: 'Status',
+      key: 'accStatus',
+      className: 'text-center',
+      render: (value) =>
+        value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>
     }
   ];
 
@@ -249,17 +137,25 @@ const AccountCodeSetup = () => {
       <div className="row">
         <div className="col-12">
           <div className="card p-3">
-            <DataTable
-              columns={columns}
-              data={glList}
-              isLoading={isLoading}
-              isHeaderSticky
-            />
+            <div className="card-body">
+              <CommonTable
+                headings={headings}
+                data={glList}
+                isLoading={isLoading}
+                disablePagination={true}
+                page={0}
+                size={0}
+                enableSearch
+              />
+            </div>
 
             <div
-              className="my-3 text-end pe-2"
-              // style={{ border: '1px solid red' }}
-            >
+              style={{ ...floatingButtonStyle }}
+              className="d-flex align-items-center justify-content-center gap-3">
+              <Button variant="danger" onClick={() => setPostData([])}>
+                Reset
+              </Button>
+
               <Button variant="primary" onClick={handleUpdate}>
                 Update
               </Button>
@@ -272,4 +168,16 @@ const AccountCodeSetup = () => {
 };
 
 export default AccountCodeSetup;
+
+const floatingButtonStyle = {
+  position: 'fixed',
+  bottom: '4rem',
+  right: '2rem',
+  zIndex: 9999,
+  backgroundColor: '#fff',
+  padding: '0.625rem 2rem',
+  borderRadius: '0.625rem',
+  boxShadow: '0 0 10px rgba(0,0,0,0.1)',
+  border: '1px solid var(--primary)'
+};
 
