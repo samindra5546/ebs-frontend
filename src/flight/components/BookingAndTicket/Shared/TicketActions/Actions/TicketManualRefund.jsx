@@ -294,7 +294,8 @@ const TicketManualRefund = ({ bookingId = '', isUsdPayment }) => {
             <button
               type="button"
               className="btn btn-warning"
-              onClick={() => handleReset()}>
+              onClick={() => handleReset()}
+              disabled={paymentRefundLoading}>
               Clear
             </button>
           </div>
