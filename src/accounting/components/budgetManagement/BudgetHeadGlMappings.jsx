@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MdDelete, MdModeEditOutline, MdArrowForward, MdVisibility } from 'react-icons/md';
 
@@ -20,8 +20,6 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
-import GLListModal from './GLListModal';
 
 const {
   BUDGET_HEAD_GL_MAPPING_LIST,
@@ -32,18 +30,22 @@ const {
 const BudgetHeadGLMapping = () => {
 
   // ===== Dropdowns =====
-  const { data: { data: financialYears = [] } = {} } = useGET(API.DROPDOWN_FOR_FINANCIAL_YEAR);
+  const { data: { data: budgetHeads = [] } = {} } = useGET(API.DROPDOWN_FOR_BUDGET_HEAD);
 
-  const { data: { data: categories = [] } = {} } = useGET(API.DROPDOWN_FOR_BUDGET_CATEGORY);
+  const { data: coaResp } = useGET(`${API.GET_CHART_OF_ACCOUNTS}?allowedTransaction=A&getAll=true&isActive=true`);
+  const coaOptions =
+    coaResp?.data?.map((c) => ({
+      label: c?.accountNo && c?.accName ? `${c.accountNo} - ${c.accName}` : c?.accName || c?.accountNo,
+      value: c?.id
+    })) ?? [];
 
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState();
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
-  const navigate = useNavigate();
 
-  const [showGLModal, setShowGLModal] = useState(false);
+  const navigate = useNavigate();
 
   const {
     hasViewPermission,
@@ -58,19 +60,22 @@ const BudgetHeadGLMapping = () => {
     { label: 'Budget Head', key: 'budgetHeadName' },
     { label: 'GL Name', key: 'chartOfAccountName' },
     { label: 'GL Number', key: 'chartOfAccountNo' },
-    { label: 'Remarks', key: 'remarks' },
+    { label: 'Remarks', key: 'remarks' }
   ];
 
-  // ===== Excel Export =====
+  // ====================
+  // EXCEL EXPORT
+  // ====================
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const exportApi = API.BudgetHeadGLMappingExport;
 
   const handleExport = () => {
-    const fileName = 'BudgetHeadGLMapping';
-    downloadExcel(exportApi, searchValues, fileName);
+    downloadExcel(exportApi, searchValues, 'BudgetHeadGLMapping');
   };
 
-  // ===== Add/Edit Handlers =====
+  // ====================
+  // Add & Close Button
+  // ====================
   const handleAddBtn = () => {
     setAddBtn(true);
     navigate(`/budget-head-gl-mapping-create`, {
@@ -82,67 +87,88 @@ const BudgetHeadGLMapping = () => {
     setAddBtn(false);
   };
 
-  // ===== Transform searchValues to backend format =====
+  // ====================
+  // SEARCH VALUE TRANSFORM
+  // ====================
   function convertSearchValues(searchValues) {
     return {
-      financialYearId: searchValues.financialYearId,
-      categoryIds: searchValues.categoryIds?.reduce((acc, item, index) => {
+      chartOfAccountIds: searchValues.chartOfAccountIds?.reduce((acc, item, index) => {
+        acc[index] = item.value;
+        return acc;
+      }, {}),
+      budgetHeadIds: searchValues.budgetHeadIds?.reduce((acc, item, index) => {
         acc[index] = item.value;
         return acc;
       }, {})
     };
   }
 
-  // ===== Fetch Data =====
-  const isSearching = useIsSearching(searchValues);
+  // ====================
+  // SEARCH LOGIC
+  // ====================
+  const isSearching = useIsSearching(convertSearchValues(searchValues));
 
+  useEffect(() => {
+    if (isSearching) setPage(1); // reset to page 1 when searching
+  }, [isSearching]);
+
+  const queryParams = {
+    ...convertSearchValues(searchValues),
+    PageNumber: page,
+    PageSize: size
+  };
+
+  // ====================
+  // FETCH MAIN DATA
+  // ====================
   const { data, isLoading, refetch } = useGET(
-    API.GET_ALL_BUDGET_GL_MAPPINGS +
-      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    convertSearchValues(searchValues),
+    API.GET_ALL_BUDGET_GL_MAPPINGS,
+    queryParams,
     hasViewPermission
   );
 
+  // ====================
+  // DELETE HANDLER
+  // ====================
   const onSuccess = (message) => {
     notifySuccess(message);
     refetch();
   };
 
-  // ===== Delete =====
   const { mutate } = useDelete(API.DeleteBudgetHeadGLMapping, onSuccess);
 
   const handleDelete = (item) => {
-    let id = item?.id;
+    const id = item?.id;
     if (id) {
       deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          mutate(id);
-        }
+        if (result.isConfirmed) mutate(id);
       });
     }
   };
 
-  // ===== Search Fields =====
+  // ====================
+  // SEARCH FIELDS
+  // ====================
   const searchFields = [
     {
-      label: 'Financial Year',
-      name: 'financialYearId',
-      type: 'dropdown',
-      placeholder: 'Select Financial Year',
-      options: financialYears,
-      dataLabel: 'name',
-      dataValue: 'id'
+      label: 'Budget Head',
+      name: 'budgetHeadIds',
+      type: 'searchableMultiselectDropdown',
+      placeholder: 'Select Budget Head',
+      options: budgetHeads.map((c) => ({ label: c.name, value: c.id }))
     },
     {
-      label: 'Category',
-      name: 'categoryIds',
+      label: 'Chart Of Accounts',
+      name: 'chartOfAccountIds',
       type: 'searchableMultiselectDropdown',
-      placeholder: 'Select Category',
-      options: categories.map((c) => ({ label: c.name, value: c.id }))
+      placeholder: 'Select Chart of Accounts',
+      options: coaOptions
     }
   ];
 
-  // ===== Render =====
+  // ====================
+  // RENDER
+  // ====================
   return (
     <Fragment>
       <PageTitle
