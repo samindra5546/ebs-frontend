@@ -54,26 +54,22 @@ const VoucherTypeParticularMapCreate = () => {
     postingStatus: false
   };
 
+  const [deletableData, setDeletableData] = useState([]);
   const [previewNarration, setPreviewNarration] = useState('');
   const [existingMap, setExistingMap] = useState([]);
   const [
     mappedCModuleWiseTransactionDetails,
     setMappedCModuleWiseTransactionDetails
   ] = useState([]);
-  const [deletableData, setDeletableData] = useState([]);
 
   const { VOUCHER_TYPE_PARTICULAR, INTEGRATION_TITLE_TXT } =
     BREADCRUMB_TEXT.otaIntegration;
 
   const voucherTypeParticularItemSchema = yup.object().shape({
-    accountCode: yup.string().trim().required('Account code is required'),
-
+    accountCode: yup.string().trim().required('Required field'),
     chartOfAccountId: yup.string().trim().required('Select a chart of account'),
-
     isDebit: yup.boolean(),
-
     isIdentifierRequired: yup.boolean(),
-
     defaultValue: yup
       .number()
       .nullable()
@@ -118,24 +114,20 @@ const VoucherTypeParticularMapCreate = () => {
   });
 
   // small state to force rerender of default dropdowns when options array changes
-  const [optionsVersion, setOptionsVersion] = useState({});
-  const bumpOptionsVersion = (index) =>
-    setOptionsVersion((s) => ({ ...s, [index]: (s[index] || 0) + 1 }));
+  // const [optionsVersion, setOptionsVersion] = useState({});
+  // const bumpOptionsVersion = (index) =>
+  //   setOptionsVersion((s) => ({ ...s, [index]: (s[index] || 0) + 1 }));
 
   const handleNewRow = () => {
     append({
       voucherParticularId: '',
       reconGlId: '',
-      postingKeyId: '',
-      spglTypeId: '',
-      isSPGL: false,
       reconGlOptions: [],
       particularOptions: [],
       defaultValueOptions: [],
       isReceivedFromPayload: false,
-      isUsingDefault: false,
       defaultValue: null,
-      accountNo: ''
+      accountCode: ''
     });
   };
 
@@ -148,110 +140,58 @@ const VoucherTypeParticularMapCreate = () => {
       shouldDirty: true,
       shouldTouch: true
     });
-    setValue(`voucherParticularListDtos[${index}].accountNo`, '', {
-      shouldDirty: true,
-      shouldTouch: true
-    });
 
     // allow react to settle and then trigger so controlled components re-read
-    await new Promise((r) => setTimeout(r, 0));
-    try {
-      await trigger(`voucherParticularListDtos.${index}.defaultValue`);
-    } catch (e) {}
+    // await new Promise((r) => setTimeout(r, 10));
+    // try {
+    //   await trigger(`voucherParticularListDtos.${index}.defaultValue`);
+    // } catch (e) {}
 
-    bumpOptionsVersion(index);
+    // bumpOptionsVersion(index);
   };
 
   const handleChange = async (data, field, index = null) => {
+    const genericControl = `voucherParticularListDtos[${index}].`;
+
+    // null data block
     if (isEmptyObject(data)) {
-      const fieldsToReset = {
-        accountCode: `voucherParticularListDtos[${index}].accountCode`,
-        chartOfAccountId: `voucherParticularListDtos[${index}].chartOfAccountId`,
-        isDebit: `voucherParticularListDtos[${index}].isDebit`,
-        isIdentifierRequired: `voucherParticularListDtos[${index}].isIdentifierRequired`,
-        displayTitle: `voucherParticularListDtos[${index}].displayTitle`,
-        defaultValue: `voucherParticularListDtos[${index}].defaultValue`,
-        accountNo: `voucherParticularListDtos[${index}].accountNo`
-      };
-
-      const fieldName = fieldsToReset[field?.name];
-      if (fieldName) {
-        if (field?.type === 'checkbox')
-          setValue(fieldName, false, { shouldDirty: true, shouldTouch: true });
-        else if (field?.name === 'defaultValue')
-          setValue(fieldName, null, { shouldDirty: true, shouldTouch: true });
-        else setValue(fieldName, '', { shouldDirty: true, shouldTouch: true });
+      if (field?.name === 'chartOfAccountId') {
+        setValue(`${genericControl}accountCode`, null);
+        setValue(`${genericControl}reconGLFor`, null);
+        setValue(`${genericControl}chartOfAccountId`, null);
+        // setValue(`${genericControl}accountNo`, '');
+        clearDefaultOptionsForIndex(index);
+      } else {
+        setValue(`${genericControl}${field?.name}`, null);
       }
-
-      if (index !== null) await clearDefaultOptionsForIndex(index);
-      setValue(`voucherParticularListDtos[${index}].accountCode`, null);
       return;
     }
 
+    //top most field
     if (field?.name === 'voucherTypeId') {
       setPreviewNarration(data?.name ?? '');
-      setValue('voucherTypeId', data?.id ?? data, {
-        shouldDirty: true,
-        shouldTouch: true
-      });
+      setValue('voucherTypeId', data?.id ?? data);
       return;
     }
 
+    // COA field in the table
     if (field?.name === 'chartOfAccountId' && index !== null) {
-      const selectedCOA = (coaOptions || []).find(
-        (c) => String(c.id) === String(data?.id ?? data)
-      );
-      if (!selectedCOA) {
-        setValue(`voucherParticularListDtos[${index}].reconGLFor`, null);
-        setValue(
-          `voucherParticularListDtos[${index}].chartOfAccountId`,
-          data?.id ?? data,
-          { shouldDirty: true, shouldTouch: true }
-        );
-        await clearDefaultOptionsForIndex(index);
-        return;
-      }
+      setValue(`${genericControl}accountCode`, data?.accountCode);
+      setValue(`${genericControl}reconGLFor`, data?.reconGLType);
+      setValue(`${genericControl}chartOfAccountId`, data?.id);
+      // setValue(`${genericControl}accountNo`, data?.accountNo ?? '');
 
-      setValue(
-        `voucherParticularListDtos[${index}].accountCode`,
-        data?.accountCode
-      );
-      setValue(
-        `voucherParticularListDtos[${index}].reconGLFor`,
-        data?.reconGLType
-      );
-      setValue(
-        `voucherParticularListDtos[${index}].chartOfAccountId`,
-        selectedCOA.id,
-        { shouldDirty: true, shouldTouch: true }
-      );
+      await clearDefaultOptionsForIndex(index);
 
-      const currentDisplay = getValues(
-        `voucherParticularListDtos[${index}].displayTitle`
-      );
-      if (!currentDisplay)
-        setValue(
-          `voucherParticularListDtos[${index}].displayTitle`,
-          selectedCOA.name,
-          { shouldDirty: true, shouldTouch: true }
-        );
+      //if it is not reconGL no further operation
+      if (!data?.isReconGL) return;
 
-      setValue(
-        `voucherParticularListDtos[${index}].accountNo`,
-        selectedCOA.accountNo ?? '',
-        { shouldDirty: true, shouldTouch: true }
-      );
-
-      if (!selectedCOA?.isReconGL) {
-        await clearDefaultOptionsForIndex(index);
-        return;
-      }
-
-      const reconType = selectedCOA.reconGLType;
+      //if it is  reconGL prepare endpoint
+      const reconType = data?.reconGLType;
       let reqURL = '';
       switch (reconType) {
         case postingKeyTypes.GL:
-          reqURL = `${API.GlCode}?allowedTransaction=A&isBankReconGL=true&getAll=true&isActive=true&isReconGL=${selectedCOA.isReconGL}`;
+          reqURL = `${API.GlCode}?allowedTransaction=A&isBankReconGL=true&getAll=true&isActive=true&isReconGL=${data?.isReconGL}`;
           break;
         case postingKeyTypes.Bank:
           reqURL = API.DROPDOWN_ACCOUNT;
@@ -270,12 +210,14 @@ const VoucherTypeParticularMapCreate = () => {
           return;
       }
 
+      //check local cache
       if (apiCache.has(reqURL)) {
         const cached = apiCache.get(reqURL);
         setDynamicAccountList(cached, index, reconType);
         return;
       }
 
+      //if not in local cache
       try {
         const response = await accountingAxiosInstance.get(reqURL);
         const respData = response?.data?.data || [];
@@ -289,27 +231,11 @@ const VoucherTypeParticularMapCreate = () => {
         console.error('Error fetching recon list', err);
         await clearDefaultOptionsForIndex(index);
       }
-
       return;
     }
 
-    // generic
-    if (index !== null) {
-      const path = `voucherParticularListDtos[${index}].${field?.name}`;
-      if (field?.type === 'searchableDropdown')
-        setValue(path, data?.id ?? data, {
-          shouldDirty: true,
-          shouldTouch: true
-        });
-      else if (field?.type === 'checkbox')
-        setValue(path, !!data, { shouldDirty: true, shouldTouch: true });
-      else setValue(path, data ?? '', { shouldDirty: true, shouldTouch: true });
-    } else {
-      setValue(field?.name, data?.id ?? data, {
-        shouldDirty: true,
-        shouldTouch: true
-      });
-    }
+    // other fields in the table SBU, Service Line etc..
+    setValue(`${genericControl}${field?.name}`, data?.id ?? data);
   };
 
   const setDynamicAccountList = (respData, index, reconGlType) => {
@@ -317,40 +243,40 @@ const VoucherTypeParticularMapCreate = () => {
       .map((item) => {
         if (reconGlType === postingKeyTypes.Vendor)
           return {
-            code: `${item?.supplierCode} ${item?.supplierName}`,
-            name: `${item?.supplierCode} ${item?.supplierName}`,
+            // code: `${item?.supplierCode} ${item?.supplierName}`,
+            name: `(${item?.supplierCode}) ${item?.supplierName}`,
             id: item?.id,
-            indicatorDropdown: item?.indicatorDropdown,
+            // indicatorDropdown: item?.indicatorDropdown,
             type: reconGlType
           };
         if (reconGlType === postingKeyTypes.Customer)
           return {
-            code: `${item?.customerCode} ${item?.customerName}`,
-            name: `${item?.customerCode} ${item?.customerName}`,
+            // code: `${item?.customerCode} ${item?.customerName}`,
+            name: `(${item?.customerCode}) ${item?.customerName}`,
             id: item?.id,
-            indicatorDropdown: item?.indicatorDropdown,
+            // indicatorDropdown: item?.indicatorDropdown,
             type: reconGlType
           };
         if (reconGlType === postingKeyTypes.Bank)
           return {
-            code: `${item?.code} ${item?.name}`,
-            name: `${item?.code} ${item?.name}`,
+            // code: `${item?.code} ${item?.name}`,
+            name: `(${item?.code}) ${item?.name}`,
             id: item?.id,
             indicatorDropdown: [],
             type: reconGlType
           };
         if (reconGlType === postingKeyTypes.Gateway)
           return {
-            code: `${item?.code} ${item?.name}`,
-            name: `${item?.code} ${item?.name}`,
+            // code: `${item?.code} ${item?.name}`,
+            name: `(${item?.code}) ${item?.name}`,
             id: item?.id,
             indicatorDropdown: [],
             type: reconGlType
           };
         if (reconGlType === postingKeyTypes.GL)
           return {
-            code: `${item?.accountNo} ${item?.accName}`,
-            name: `${item?.accountNo} ${item?.accName}`,
+            // code: `${item?.accountNo} ${item?.accName}`,
+            name: `(${item?.accountNo}) ${item?.accName}`,
             id: item?.id,
             indicatorDropdown: [],
             type: reconGlType
@@ -361,10 +287,9 @@ const VoucherTypeParticularMapCreate = () => {
 
     setValue(
       `voucherParticularListDtos[${index}].defaultValueOptions`,
-      dynamicAccountList,
-      { shouldDirty: true, shouldTouch: true }
+      dynamicAccountList
     );
-    bumpOptionsVersion(index);
+    // bumpOptionsVersion(index);
   };
 
   const { fields, append, remove } = useFieldArray({
@@ -475,7 +400,6 @@ const VoucherTypeParticularMapCreate = () => {
 
   useEffect(() => {
     const temp = transactionDataTransform(operationVoucherTypeList?.data);
-    // console.log(temp)
     setExistingMap(temp);
     setMappedCModuleWiseTransactionDetails(temp);
   }, [operationVoucherTypeList]);
@@ -489,7 +413,7 @@ const VoucherTypeParticularMapCreate = () => {
       name: `${item.name} - (${item?.code})`
     })) ?? [];
 
-  const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
+  // const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
 
   const fnClear = () => {
     reset({ voucherParticularListDtos: [] });
@@ -505,10 +429,6 @@ const VoucherTypeParticularMapCreate = () => {
 
   const sanitizeParticularItem = (item) => ({
     id: item?.id === STATIC_ID ? 0 : parseToIntOrNull(item?.id) || 0,
-    voucherTypeId:
-      parseToIntOrNull(item?.voucherTypeId) ||
-      parseToIntOrNull(getValues('voucherTypeId')) ||
-      0,
     accountCode: item?.accountCode || null,
     chartOfAccountId:
       parseToIntOrNull(item?.chartOfAccountId) === STATIC_ID
@@ -520,10 +440,15 @@ const VoucherTypeParticularMapCreate = () => {
     financialCenterId: parseToIntOrNull(item?.financialCenterId),
     isDebit: !!item?.isDebit,
     isIdentifierRequired: !!item?.isIdentifierRequired,
-    // displayTitle: item?.displayTitle || '',
     defaultValue: item?.defaultValue || null,
-    // accountNo: item?.accountNo || '',
     reconGLFor: parseToIntOrNull(item?.reconGLFor)
+
+    // voucherTypeId:
+    //   parseToIntOrNull(item?.voucherTypeId) ||
+    //   parseToIntOrNull(getValues('voucherTypeId')) ||
+    //   0,
+    // displayTitle: item?.displayTitle || '',
+    // accountNo: item?.accountNo || '',
   });
 
   const sanitizeFormData = (formData) => ({
@@ -537,6 +462,7 @@ const VoucherTypeParticularMapCreate = () => {
   const onSubmit = (data) => {
     data.deletedItems = deletableData;
     const formData = sanitizeFormData(data);
+    // console.log(formData);
     if (
       (formData?.deletedItems?.length || 0) > 0 ||
       (formData?.addedItems?.length || 0) > 0
@@ -577,21 +503,21 @@ const VoucherTypeParticularMapCreate = () => {
       name: 'businessCenterId',
       type: 'searchableDropdown',
       options: sbuOptions,
-      styles: { minWidth: '150px' }
+      styles: { minWidth: '120px' }
     },
     {
       label: 'Service Line',
       name: 'profitCenterId',
       type: 'searchableDropdown',
       options: profitCenterOptions,
-      styles: { minWidth: '150px' }
+      styles: { minWidth: '120px' }
     },
     {
       label: 'Department',
       name: 'departmentSetupId',
       type: 'searchableDropdown',
       options: departmentOptions,
-      styles: { minWidth: '150px' }
+      styles: { minWidth: '120px' }
     },
     {
       label: 'Financial Center',
@@ -624,53 +550,53 @@ const VoucherTypeParticularMapCreate = () => {
 
   const [apiCache, setApiCache] = useState(new Map());
 
-  const handleCheckboxField = async (data, field, index = null) => {
-    clearErrors(`voucherParticularListDtos[${index}]`);
-    // setValue(`voucherParticularListDtos[${index}].defaultValue`, null);
+  // const handleCheckboxField = async (data, field, index = null) => {
+  //   clearErrors(`voucherParticularListDtos[${index}]`);
+  //   // setValue(`voucherParticularListDtos[${index}].defaultValue`, null);
 
-    if (field !== 'isUsingDefault' || !data) return;
+  //   // if (field !== 'isUsingDefault' || !data) return;
 
-    const selectedPostingKey = postingKeyList?.data?.find(
-      (item) =>
-        parseInt(item?.id) ===
-        parseInt(getValues(`voucherParticularListDtos[${index}].postingKeyId`))
-    );
-    if (!selectedPostingKey) return;
+  //   const selectedPostingKey = postingKeyList?.data?.find(
+  //     (item) =>
+  //       parseInt(item?.id) ===
+  //       parseInt(getValues(`voucherParticularListDtos[${index}].postingKeyId`))
+  //   );
+  //   if (!selectedPostingKey) return;
 
-    let reqURL = '';
-    if (selectedPostingKey?.type === postingKeyTypes?.GL)
-      reqURL = `${API.GlCode}?allowedTransaction=A&isBankReconGL=true&getAll=true&isActive=true&isReconGL=false`;
-    if (selectedPostingKey?.type === postingKeyTypes?.Bank)
-      reqURL = `${API.DROPDOWN_ACCOUNT}`;
-    if (selectedPostingKey?.type === postingKeyTypes?.Gateway)
-      reqURL = `${API.GATEWAY_DD}`;
-    if (selectedPostingKey?.type === postingKeyTypes?.Vendor)
-      reqURL = `${API.SUPPLIER_INDICATOR_LIST}?isSpgl=${selectedPostingKey?.isSPGL}&type=${selectedPostingKey?.type}`;
-    if (selectedPostingKey?.type === postingKeyTypes?.Customer)
-      reqURL = `${API.CUSTOMER_INDICATOR_LIST}?isSpgl=${selectedPostingKey?.isSPGL}&type=${selectedPostingKey?.type}`;
+  //   let reqURL = '';
+  //   if (selectedPostingKey?.type === postingKeyTypes?.GL)
+  //     reqURL = `${API.GlCode}?allowedTransaction=A&isBankReconGL=true&getAll=true&isActive=true&isReconGL=false`;
+  //   if (selectedPostingKey?.type === postingKeyTypes?.Bank)
+  //     reqURL = `${API.DROPDOWN_ACCOUNT}`;
+  //   if (selectedPostingKey?.type === postingKeyTypes?.Gateway)
+  //     reqURL = `${API.GATEWAY_DD}`;
+  //   if (selectedPostingKey?.type === postingKeyTypes?.Vendor)
+  //     reqURL = `${API.SUPPLIER_INDICATOR_LIST}?isSpgl=${selectedPostingKey?.isSPGL}&type=${selectedPostingKey?.type}`;
+  //   if (selectedPostingKey?.type === postingKeyTypes?.Customer)
+  //     reqURL = `${API.CUSTOMER_INDICATOR_LIST}?isSpgl=${selectedPostingKey?.isSPGL}&type=${selectedPostingKey?.type}`;
 
-    if (apiCache.has(reqURL)) {
-      setDynamicAccountList(
-        apiCache.get(reqURL),
-        index,
-        selectedPostingKey?.type
-      );
-      return;
-    }
+  //   if (apiCache.has(reqURL)) {
+  //     setDynamicAccountList(
+  //       apiCache.get(reqURL),
+  //       index,
+  //       selectedPostingKey?.type
+  //     );
+  //     return;
+  //   }
 
-    try {
-      const response = await accountingAxiosInstance.get(reqURL);
-      const respData = response?.data?.data || [];
-      setApiCache((prev) => {
-        const m = new Map(prev);
-        m.set(reqURL, respData);
-        return m;
-      });
-      setDynamicAccountList(respData, index, selectedPostingKey?.type);
-    } catch (error) {
-      console.error('Error from API:', error);
-    }
-  };
+  //   try {
+  //     const response = await accountingAxiosInstance.get(reqURL);
+  //     const respData = response?.data?.data || [];
+  //     setApiCache((prev) => {
+  //       const m = new Map(prev);
+  //       m.set(reqURL, respData);
+  //       return m;
+  //     });
+  //     setDynamicAccountList(respData, index, selectedPostingKey?.type);
+  //   } catch (error) {
+  //     console.error('Error from API:', error);
+  //   }
+  // };
 
   const handleIndividualDelete = (data) => {
     setDeletableData((prev) => [...prev, ...[data]]);
@@ -861,7 +787,7 @@ const VoucherTypeParticularMapCreate = () => {
                       responsive>
                       <thead className="thead-primary">
                         <tr className="bg-primary">
-                          <th>SL</th>
+                          {/* <th>SL</th> */}
                           <th>Code</th>
                           <th>Chart of Account</th>
                           <th>SBU</th>
@@ -871,14 +797,14 @@ const VoucherTypeParticularMapCreate = () => {
                           <th>Is Debit</th>
                           <th>Identifier</th>
                           <th>Default Value</th>
-                          <th>Remove</th>
+                          <th></th>
                         </tr>
                       </thead>
                       <tbody>
                         {fields.map((item, index) => (
                           <React.Fragment key={item.id}>
                             <tr>
-                              <td>{index + 1}</td>
+                              {/* <td>{index + 1}</td> */}
                               {fieldsInsideTable.map((field, locIndex) => (
                                 <td key={locIndex}>
                                   <div style={{ ...field?.styles }}>
@@ -894,18 +820,16 @@ const VoucherTypeParticularMapCreate = () => {
                                       {...(field?.type === 'searchableDropdown'
                                         ? {
                                             options:
-                                              field?.name === 'chartOfAccountId'
-                                                ? coaOptions
-                                                : field?.name === 'defaultValue'
-                                                  ? field.getOptions(index)
-                                                  : field?.options,
+                                              field?.name === 'defaultValue'
+                                                ? field.getOptions(index)
+                                                : field?.options,
                                             onChangeHandler: (data) =>
                                               handleChange(data, field, index),
                                             // key: field?.name === 'defaultValue' ? `default-${index}-${optionsVersion[index] || 0}` : undefined,
                                             labelKey: 'name',
                                             valueKey: 'id',
                                             isClearable: true,
-                                            optionMaxWidth: '400px',
+                                            // optionMaxWidth: '400px',
                                             readOnly: !(field?.name ===
                                             'chartOfAccountId'
                                               ? coaOptions?.length
@@ -915,12 +839,12 @@ const VoucherTypeParticularMapCreate = () => {
                                                 : field?.options?.length)
                                           }
                                         : {
-                                            onChange: (fieldValue) =>
-                                              handleCheckboxField(
-                                                fieldValue,
-                                                field?.name,
-                                                index
-                                              ),
+                                            // onChange: (fieldValue) =>
+                                            //   handleCheckboxField(
+                                            //     fieldValue,
+                                            //     field?.name,
+                                            //     index
+                                            //   ),
                                             text:
                                               field?.type === 'checkbox'
                                                 ? watch(
@@ -936,18 +860,22 @@ const VoucherTypeParticularMapCreate = () => {
                               ))}
 
                               <td>
-                                <Button
-                                  onClick={() => remove(index)}
+                                <div
                                   style={{
+                                    maxWidth: '50px',
+                                    display: 'flex',
                                     justifyContent: 'center',
-                                    alignItems: 'center',
-                                    display: 'flex'
-                                  }}
-                                  variant="none">
-                                  <MdRemoveCircle
-                                    style={{ fontSize: '30px', color: 'red' }}
-                                  />
-                                </Button>
+                                    alignItems: 'center'
+                                  }}>
+                                  <Button
+                                    onClick={() => remove(index)}
+                                    className="p-0 m-0"
+                                    variant="none">
+                                    <MdRemoveCircle
+                                      style={{ fontSize: '30px', color: 'red' }}
+                                    />
+                                  </Button>
+                                </div>
                               </td>
                             </tr>
 
