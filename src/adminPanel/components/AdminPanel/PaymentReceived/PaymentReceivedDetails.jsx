@@ -18,11 +18,17 @@ const PaymentReceivedDetails = ({
   serviceId = '',
   bookingOrRequestID = '',
   minPaymentDate = null,
+  setQuery,
   refetch = () => {}
 }) => {
   //.........getting payment Method Data.........//
   const { data: { data: paymentMethodData = [] } = {} } = useQuery(
     ['/api/PaymentMethod/DropdownForPaymentMethods'],
+    {
+      onSuccess: () => {
+        setQuery('');
+      }
+    },
     {
       onError: (error) => handleOnErrorValidationMessage(error)
     }
