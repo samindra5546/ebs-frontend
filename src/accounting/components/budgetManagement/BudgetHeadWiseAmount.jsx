@@ -33,6 +33,7 @@ const BudgetHeadWiseAmount = () => {
   const {data: { data: financialYears = [] } = {}} = useGET(API.DROPDOWN_FOR_FINANCIAL_YEAR);
   
   const {data: { data: categories = [] } = {}} = useGET(API.DROPDOWN_FOR_BUDGET_CATEGORY);
+  const { data: { data: budgetHeads = [] } = {} } = useGET(API.DROPDOWN_FOR_BUDGET_HEAD);
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState();
   const [searchValues, setSearchValues] = useState({});
@@ -91,8 +92,15 @@ const BudgetHeadWiseAmount = () => {
 
   function convertSearchValues(searchValues) {
     return {
-      financialYearId: searchValues.financialYearId,
+      financialYearIds: searchValues.financialYearIds?.reduce((acc, item, index) => {
+        acc[index] = item.value;
+        return acc;
+      }, {}),
       categoryIds: searchValues.categoryIds?.reduce((acc, item, index) => {
+        acc[index] = item.value;
+        return acc;
+      }, {}),
+      budgetHeadIds: searchValues.budgetHeadIds?.reduce((acc, item, index) => {
         acc[index] = item.value;
         return acc;
       }, {})
@@ -139,20 +147,30 @@ const BudgetHeadWiseAmount = () => {
   const searchFields = [
     {
       label: 'Financial Year',
-      name: 'financialYearId',
-      type: 'dropdown',
+      name: 'financialYearIds',
+      type: 'searchableMultiselectDropdown',
       placeholder: 'Select Category',
-      options: financialYears,      // populate dynamically
-      dataLabel: 'name',
-      dataValue: 'id'
+      options: financialYears.map(c=> ({label: c.name, value: c.id})),
+      defaultAllSelect: true,
+      col: { xs: 12, md: 4 }
     },
     {
       label: 'Category',
       name: 'categoryIds',
       type: 'searchableMultiselectDropdown',
       placeholder: 'Select Category',
-      options: categories.map(c=> ({label: c.name, value: c.id})),      // populate dynamically
-
+      options: categories.map(c=> ({label: c.name, value: c.id})),
+      defaultAllSelect: true,
+      col: { xs: 12, md: 4 }
+    },
+    {
+      label: 'Budget Head',
+      name: 'budgetHeadIds',
+      type: 'searchableMultiselectDropdown',
+      placeholder: 'Select Budget Head',
+      options: budgetHeads.map((c) => ({ label: c.name, value: c.id })),
+      defaultAllSelect: true,
+      col: { xs: 12, md: 4 }
     },
   ];
 

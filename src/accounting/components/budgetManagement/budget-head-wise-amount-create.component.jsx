@@ -154,77 +154,81 @@ const BudgetHeadWiseAmountCreate = () => {
       </div>
 
       {/* TABLE */}
-      <Table className="table table-bordered">
-        <thead>
-          <tr className="bg-primary text-white">
-            <th>SL</th>
-            <th>Category</th>
-            <th>Code</th>
-            <th>Name</th>
-            <th>Amount</th>
-            <th>Initial Amount</th>
-            <th>Adjusted Amount</th>
-            <th>Total Amount</th>
-            <th>Remarks</th>
-          </tr>
-        </thead>
-        <tbody>
-          {fields.map((item, index) => {
-            const head =
-              budgetHeadsResp?.data?.find(
-                (h) => Number(h.budgetHeadId) === Number(item.budgetHeadId)
-              ) || {};
+      <div className="table-responsive">
+        <Table className="table table-bordered">
+          <thead>
+            <tr className="bg-primary text-white">
+              <th>SL</th>
+              <th>Category</th>
+              <th>Code</th>
+              <th>Name</th>
+              <th>Amount</th>
+              <th>Initial Amount</th>
+              <th>Adjusted Amount</th>
+              <th>Total Amount</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            {fields.map((item, index) => {
+              const head =
+                budgetHeadsResp?.data?.find(
+                  (h) => Number(h.budgetHeadId) === Number(item.budgetHeadId)
+                ) || {};
 
-            return (
-              <tr key={item.id}>
-                <td>{index + 1}</td>
-                <td> {head.budgetCategoryName}</td>
-                <td>{head.budgetCode}</td>
-                <td>{head.budgetHeadName}</td>
+              return (
+                <tr key={item.id}>
+                  <td>{index + 1}</td>
+                  <td> {head.budgetCategoryName}</td>
+                  <td>{head.budgetCode}</td>
+                  <td>{head.budgetHeadName}</td>
 
-                <td>
+                  <td>
 
-                <CommonInputFields
-                    type="number"
-                    name={`rows.${index}.amount`}
-                    control={control}
-                />
-                </td>
-                <td>
-                    {head.initialAmount}
-                </td>
-                <td>
-                    {head.adjustedAmount}
-                </td>
-                <td>
-                    {head.totalAmount}
-                </td>
-                <td>
-                <CommonInputFields
-                    type="text"
-                    name={`rows.${index}.remarks`}
-                    control={control}
-                />
-                </td>
+                  <CommonInputFields
+                      type="number"
+                      name={`rows.${index}.amount`}
+                      control={control}
+                  />
+                  </td>
+                  <td>
+                      {head.initialAmount}
+                  </td>
+                  <td>
+                      {head.adjustedAmount}
+                  </td>
+                  <td>
+                      {head.totalAmount}
+                  </td>
+                  <td>
+                  <CommonInputFields
+                      type="text"
+                      name={`rows.${index}.remarks`}
+                      control={control}
+                  />
+                  </td>
 
-                <input
-                  type="hidden"
-                  {...register(`rows.${index}.budgetHeadId`)}
-                />
-              </tr>
-            );
-          })}
-        </tbody>
-      </Table>
-
-      <Button
+                  <input
+                    type="hidden"
+                    {...register(`rows.${index}.budgetHeadId`)}
+                  />
+                </tr>
+              );
+            })}
+          </tbody>
+        </Table>
+      </div>
+      <div className="d-flex justify-content-center pt-4">
+        <Button
           type="button"
           className="btn btn-secondary"
           onClick={() => reset()}
         >
-          Reset
+          Clear
       </Button>
       <Button type="submit" className="btn btn-primary ms-2">Save</Button>
+      </div>
+
     </form>
     </div>
     </div>

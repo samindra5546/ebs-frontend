@@ -155,14 +155,16 @@ const BudgetHeadGLMapping = () => {
       name: 'budgetHeadIds',
       type: 'searchableMultiselectDropdown',
       placeholder: 'Select Budget Head',
-      options: budgetHeads.map((c) => ({ label: c.name, value: c.id }))
+      options: budgetHeads.map((c) => ({ label: c.name, value: c.id })),
+      defaultAllSelect: true,
     },
     {
       label: 'Chart Of Accounts',
       name: 'chartOfAccountIds',
       type: 'searchableMultiselectDropdown',
       placeholder: 'Select Chart of Accounts',
-      options: coaOptions
+      options: coaOptions,
+      defaultAllSelect: true,
     }
   ];
 

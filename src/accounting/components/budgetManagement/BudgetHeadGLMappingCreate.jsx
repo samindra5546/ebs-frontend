@@ -257,114 +257,114 @@ export default function BudgetGLMappingForm() {
     <div className="col-lg-12">
       <div className="card p-4">
     <form onSubmit={handleSubmit(submit)}>
-      <table className="table table-bordered">
-        <thead>
-          <tr className="bg-primary text-white">
-            <th style={{ width: "20%" }}>Budget Head</th>
-            <th style={{ width: "20%" }}>Chart Of Account</th>
+      <div className="table-responsive">
+            <table className="table table-bordered">
+              <thead>
+                <tr className="bg-primary text-white">
+                  <th style={{ width: "20%" }}>Budget Head</th>
+                  <th style={{ width: "20%" }}>Chart Of Account</th>
+                  <th style={{ width: "2%" }}>Actions</th>
+
+                  {/* GLOBAL ADD BUDGET HEAD ROW */}
+                  <th style={{ width: "5%" }}>
+                    {!budgetHeadId &&<button
+                      type="button"
+                      onClick={addRow}
+                      className="btn btn-success btn-sm"
+                    >
+                      + Row
+                    </button>}
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+        {fields.map((row, rowIndex) => (
+          <React.Fragment key={row.id}>
             
-            <th style={{ width: "2%" }}>Actions</th>
+            {/* Chart of Account Rows */}
+            {rows[rowIndex].mappings?.map((map, mapIndex) => (
+              <tr key={`${rowIndex}-${mapIndex}`}>
 
-            {/* GLOBAL ADD BUDGET HEAD ROW */}
-            <th style={{ width: "5%" }}>
-              {!budgetHeadId &&<button
-                type="button"
-                onClick={addRow}
-                className="btn btn-success btn-sm"
-              >
-                + Row
-              </button>}
-            </th>
-          </tr>
-        </thead>
+                {/* --- BUDGET HEAD (only in first row but spanning all mappings) --- */}
+                {mapIndex === 0 && (
+                  <td
+                    rowSpan={rows[rowIndex].mappings.length}
+                    style={{ verticalAlign: "middle" }}
+                  >
+                    <CommonInputFields
+                      type="searchableDropdown"
+                      options={budgetHeadOptions}
+                      name={`rows.${rowIndex}.budgetHeadId`}
+                      control={control}
+                      noBottomMargin
+                      optionMaxWidth="400px"
+                      readOnly={budgetHeadId}
+                    />
+                  </td>
+                )}
 
-        <tbody>
-  {fields.map((row, rowIndex) => (
-    <React.Fragment key={row.id}>
-      
-      {/* Chart of Account Rows */}
-      {rows[rowIndex].mappings?.map((map, mapIndex) => (
-        <tr key={`${rowIndex}-${mapIndex}`}>
+                {/* --- CHART OF ACCOUNT --- */}
+                <td>
+                  <CommonInputFields
+                    type="searchableDropdown"
+                    options={coaOptions}
+                    name={`rows.${rowIndex}.mappings.${mapIndex}.chartOfAccountId`}
+                    control={control}
+                    noBottomMargin
+                    optionMaxWidth="400px"
+                  />
+                </td>
 
-          {/* --- BUDGET HEAD (only in first row but spanning all mappings) --- */}
-          {mapIndex === 0 && (
-            <td
-              rowSpan={rows[rowIndex].mappings.length}
-              style={{ verticalAlign: "middle" }}
-            >
-              <CommonInputFields
-                type="searchableDropdown"
-                options={budgetHeadOptions}
-                name={`rows.${rowIndex}.budgetHeadId`}
-                control={control}
-                noBottomMargin
-                optionMaxWidth="400px"
-                readOnly={budgetHeadId}
-              />
-            </td>
-          )}
+                {/* --- Remove COA Mapping --- */}
+                <td className="text-center">
+                  <Button
+                    onClick={() => removeMapping(rowIndex, mapIndex)}
+                    style={{ padding: 0 }}
+                    variant="none">
+                    <MdRemoveCircle
+                      style={{ fontSize: '25px', color: 'red' }}
+                    />
+                  </Button>
+                </td>
 
-          {/* --- CHART OF ACCOUNT --- */}
-          <td>
-            <CommonInputFields
-              type="searchableDropdown"
-              options={coaOptions}
-              name={`rows.${rowIndex}.mappings.${mapIndex}.chartOfAccountId`}
-              control={control}
-              noBottomMargin
-              optionMaxWidth="400px"
-            />
-          </td>
+                {/* --- Remove Entire Budget Row --- */}
+                {mapIndex === 0 && (
+                  <td
+                    rowSpan={rows[rowIndex].mappings.length}
+                    className="align-middle text-center"
+                  >
+                  <Button
+                    onClick={() => addMapping(rowIndex)}
+                    style={{ padding: 0 }}
+                    variant="none">
+                    <MdAddCircle
+                      style={{ fontSize: '25px', color: 'green' }}
+                    />
+                  </Button>
+                    {!budgetHeadId &&
+                    <Button
+                      type="button"
+                      className="btn btn-danger btn-sm ms-2"
+                      style={{padding: "0 2px", backgroundColor: "white"}}
+                      onClick={() => removeRow(rowIndex)}
+                    >
+                      <MdDelete style={{ fontSize: "25px", color: "red" }} />
+                    </Button>}
+                  </td>
+                )}
+              </tr>
+            ))}
 
-          {/* --- Remove COA Mapping --- */}
-          <td className="text-center">
-            <Button
-              onClick={() => removeMapping(rowIndex, mapIndex)}
-              style={{ padding: 0 }}
-              variant="none">
-              <MdRemoveCircle
-                style={{ fontSize: '25px', color: 'red' }}
-              />
-            </Button>
-          </td>
+            {/* --- Add Mapping Button --- */}
 
-          {/* --- Remove Entire Budget Row --- */}
-          {mapIndex === 0 && (
-            <td
-              rowSpan={rows[rowIndex].mappings.length}
-              className="align-middle text-center"
-            >
-            <Button
-              onClick={() => addMapping(rowIndex)}
-              style={{ padding: 0 }}
-              variant="none">
-              <MdAddCircle
-                style={{ fontSize: '25px', color: 'green' }}
-              />
-            </Button>
-              {!budgetHeadId &&
-              <Button
-                type="button"
-                className="btn btn-danger btn-sm ms-2"
-                style={{padding: "0 2px", backgroundColor: "white"}}
-                onClick={() => removeRow(rowIndex)}
-              >
-                <MdDelete style={{ fontSize: "25px", color: "red" }} />
-              </Button>}
-              
-            </td>
-          )}
-        </tr>
-      ))}
-
-      {/* --- Add Mapping Button --- */}
-
-      {/* --- Separator Row --- */}
-    </React.Fragment>
-  ))}
-</tbody>
+            {/* --- Separator Row --- */}
+          </React.Fragment>
+        ))}
+      </tbody>
 
       </table>
+      </div>
       <div className="w-100 d-flex justify-content-center">
         <button type="submit" className="btn btn-primary mt-3">
         Submit

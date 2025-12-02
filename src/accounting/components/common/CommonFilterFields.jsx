@@ -1,6 +1,7 @@
 //hook
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import React from 'react';
 
 //components
 import { Button, Col, Row } from 'react-bootstrap';
@@ -39,12 +40,16 @@ const CommonFilterFields = ({
     handleSubmit,
     control,
     reset,
+    watch,
     setValue,
     clearErrors,
+    getValues,
     formState: { errors }
   } = useForm({
     defaultValues: nonEmptySearchValues ? nonEmptySearchValues : null
   });
+
+  
 
   const _handleSubmit = (data) => {
     setSearchPage && setSearchPage(1);
@@ -84,6 +89,62 @@ const CommonFilterFields = ({
     setValue('rId', obj?.accountNo);
     setValue('reconGlName', obj?.accName);
   };
+
+  const autoSelectedRef = React.useRef({});
+
+  React.useEffect(() => {
+    if (!fields || !fields.length) return;
+
+    fields.forEach(field => {
+      const isMulti = field.type === "searchableMultiselectDropdown";
+      const shouldAutoSelect = field.defaultAllSelect;
+      const hasOptions = field.options?.length;
+
+      if (!isMulti || !shouldAutoSelect || !hasOptions) return;
+
+      if (autoSelectedRef.current[field.name]) return;
+
+      const allSelected = field.options.map(opt => ({
+        label: opt.label,
+        value: opt.value
+      }));
+
+      setValue(field.name, allSelected);
+
+      autoSelectedRef.current[field.name] = true;
+    });
+  }, [fields, setValue]);
+
+  const initialSubmitDone = React.useRef(false);
+
+  React.useEffect(() => {
+    if (initialSubmitDone.current) return; // already submitted once
+
+    if (!fields || !fields.length) return;
+
+    // detect required multi-select default fields
+    const autoSelectTargets = fields
+      .filter(f => f.type === "searchableMultiselectDropdown" && f.defaultAllSelect)
+      .map(f => f.name);
+
+    // if none need auto-select, trigger submit immediately
+    if (!autoSelectTargets.length) {
+      initialSubmitDone.current = true;
+      getSearchFieldsValue(getValues());
+      return;
+    }
+
+    // ensure ALL required fields are auto-selected
+    const allDone = autoSelectTargets.every(name => autoSelectedRef.current[name]);
+
+    if (!allDone) return;
+
+    // FIRE INITIAL SUBMIT ONCE
+    initialSubmitDone.current = true;
+    getSearchFieldsValue(getValues());
+
+  }, [fields, getValues, getSearchFieldsValue]);
+
 
   return (
     <div className="card-body">
@@ -322,7 +383,7 @@ function FilterCommonInput({
     );
   } else {
     return (
-      <Col xs={12} sm={6} key={field?.name}>
+      <Col  key={field?.name} {...(field.col || { xs: 12, sm: 6 })}>
         <div className="position-relative">
           <CommonInputFields
             label={field?.label}
