@@ -78,7 +78,7 @@ const PointOfContact = () => {
     isLoading: allDataLoading,
     refetch,
     data: allData
-  } = useQuery([`/api/PointOfContact/GetAll?PocName=${searchParam}&PageNumber=${page}&PageSize=${size}`], {
+  } = useQuery([`/api/PointOfContact/GetAll?Category=${searchParam}&PageNumber=${page}&PageSize=${size}`], {
     onSuccess: ({ data = {} }) => {
       rollbackPageByRecords(data?.totalRecords);
     }
