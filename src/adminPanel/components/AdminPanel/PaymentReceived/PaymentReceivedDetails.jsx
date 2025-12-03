@@ -18,6 +18,7 @@ const PaymentReceivedDetails = ({
   serviceId = '',
   bookingOrRequestID = '',
   minPaymentDate = null,
+  setQuery,
   refetch = () => {}
 }) => {
   //.........getting payment Method Data.........//
@@ -72,6 +73,7 @@ const PaymentReceivedDetails = ({
     onSuccess: () => {
       resetForm();
       refetch();
+      setQuery('');
     }
   });
 
