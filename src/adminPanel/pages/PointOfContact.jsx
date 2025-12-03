@@ -26,7 +26,8 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const PointOfContact = () => {
   const [pointId, setPointId] = useState(null);
-  const { page, size, rollbackPageByRecords } = useUrlPagination();
+   const { page, size, searchParam, rollbackPageByRecords } =
+    useUrlPagination();
 
   const schema = yup.object({
     partnerName: yup
@@ -69,7 +70,7 @@ const PointOfContact = () => {
       .nullable()
       .max(500, 'Address should be less than 500 characters'),
     category: validateNumber().required('Choose a category'),
-    phoneNumber: validateNumber().nullable(),
+    pocPhone: validateNumber().nullable(),
     contactNumber: validateNumber().nullable()
   });
 
@@ -77,15 +78,17 @@ const PointOfContact = () => {
     isLoading: allDataLoading,
     refetch,
     data: allData
-  } = useQuery([`/api/PointOfContact/GetAll`], {
+  } = useQuery([`/api/PointOfContact/GetAll?PocName=${searchParam}&PageNumber=${page}&PageSize=${size}`], {
     onSuccess: ({ data = {} }) => {
       rollbackPageByRecords(data?.totalRecords);
     }
   });
 
+  const pointOfContactsData = allData?.data?.data || [];
+
   //getting platform types
   const { data: { data: categories = [] } = {} } = useQuery(
-    [`/api/CommonDropdown/DropdownForPOCCategory`],
+    [`/api/CommonDropdown/DropdownForPointOfContacts`],
     {
       cacheTime: 0,
       onError: (error) => {
@@ -164,11 +167,17 @@ const PointOfContact = () => {
   };
 
   const onSubmit = (data) => {
+    const payload = {
+      ...data,
+      pocPhone: data?.pocPhone?.toString() || '',
+      departmentHeadPhone: data?.departmentHeadPhone?.toString() || ''
+    };
+
     if (pointId) {
-      data.id = pointId;
-      updateMutate(data);
+      payload.id = pointId;
+      updateMutate(payload);
     } else {
-      addMutate(data);
+      addMutate(payload);
     }
   };
 
@@ -198,18 +207,25 @@ const PointOfContact = () => {
       label: 'POC Email'
     },
     {
-      name: 'phoneNumber',
+      name: 'pocPhone',
+      label: 'POC Phone',
+      inputProps: {
+        type: 'text'
+      },
       controller: PhoneNumberInputController
     },
     {
-      name: 'departmentHead'
+      name: 'departmentHeadName',
     },
     {
-      name: 'contactNumber',
+      name: 'departmentHeadPhone',
+       inputProps: {
+        type: 'text'
+      },
       controller: PhoneNumberInputController
     },
     {
-      name: 'departmentEmail'
+      name: 'departmentHeadEmail',
     },
     {
       name: 'address',
@@ -245,16 +261,18 @@ const PointOfContact = () => {
       field: 'pocEmail'
     },
     {
-      field: 'phoneNumber'
+      field: 'pocPhone',
+      headerName: 'POC Phone'
     },
     {
-      field: 'departmentHead'
+      field: 'departmentHeadName'
     },
     {
-      field: 'contactNumber'
+      field: 'departmentHeadPhone',
     },
     {
-      field: 'departmentEmail'
+      field: 'departmentHeadEmail',
+      headerName: 'Department Head Email'
     },
     {
       field: 'address'
@@ -344,13 +362,13 @@ const PointOfContact = () => {
               <div className="card-body">
                 <SimpleTableBuilder
                   columns={tableColumns}
-                  data={allData?.data}
+                  data={pointOfContactsData}
                   tableLoading={allDataLoading}
                 />
 
                 <TablePagination
-                  totalPages={allData?.totalPages}
-                  totalRecords={allData?.totalRecords}
+                  totalPages={allData?.data?.totalPages}
+                  totalRecords={allData?.data?.totalRecords}
                 />
               </div>
             </div>
@@ -362,4 +380,3 @@ const PointOfContact = () => {
 };
 
 export default PointOfContact;
-
