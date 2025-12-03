@@ -25,7 +25,7 @@ import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 import { MdDelete, MdLocalPostOffice } from 'react-icons/md';
 import { BsEye } from 'react-icons/bs';
-import { toast } from 'react-toastify';
+
 import { useUserContext } from '../../../context/UserProvider';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { isEmptyObject } from '../../utils/commonFunc';

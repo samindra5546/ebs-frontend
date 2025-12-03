@@ -104,12 +104,27 @@ const transactionPDFMaker = ({
       accountParticular,
       crAmount,
       drAmount,
-      postingKeyName,
-      indicator
+      indicator,
+
+      chartofAccountName,
+      profitCenterName,
+      businessCenterName,
+      departmentSetupName,
+      financialCenterName
     }) => {
+      const combinedAccName = [
+        chartofAccountName,
+        profitCenterName,
+        businessCenterName,
+        departmentSetupName,
+        financialCenterName
+      ]
+        .filter(Boolean)
+        .join('  ->  ');
+
       return {
         accNo: accNo || '',
-        accName: accName || '',
+        accName: combinedAccName || accName || '',
         indicator: indicator || '',
         accountParticular: accountParticular || '',
         drAmount: amountFormatter(Math.abs(drAmount) || 0),
