@@ -1,379 +1,455 @@
 import React, { Fragment } from "react";
-import {
-  Button
-} from 'react-bootstrap';
-import {
-  useForm,
-  useFieldArray
-} from "react-hook-form";
-import { useLocation } from "react-router-dom";
+import { Button } from "react-bootstrap";
+import { useForm, useFieldArray } from "react-hook-form";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { yupResolver } from "@hookform/resolvers/yup";
-import {  MdRemoveCircle , MdDelete, MdAddCircle } from 'react-icons/md';
+import { MdRemoveCircle, MdDelete, MdAddCircle } from "react-icons/md";
 import * as Yup from "yup";
 import useGET from "../../hooks/use-get.hook";
 import usePost from "../../hooks/use-post.hook";
 import CommonInputFields from "../common/CommonInputFields";
 import { API } from "../../api/endpoints";
-import { useParams } from "react-router-dom";
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 
+/*
+  Summary of behavior:
+  - edit mode (budgetHeadId param present): load backend data into `rows` with
+    `isExisting:true` on row and on each mapping item that has an `id`.
+  - Existing mappings (map.isExisting === true or map.id) -> inputs disabled/readOnly
+  - New mappings (no id) -> editable, removable.
+  - Removing existing mapping adds an entry in deletedItems (with original remarks).
+  - Submit payload:
+      {
+        addedItems: [{ budgetHeadId, chartOfAccountId, remarks }, ...],
+        deletedItems: [{ id, budgetHeadId, chartOfAccountId, remarks }, ...]
+      }
+*/
 
-// ---------------------------------------------
-// VALIDATION SCHEMA
-// ---------------------------------------------
 const schema = Yup.object().shape({
   rows: Yup.array().of(
     Yup.object().shape({
-      budgetHeadId: Yup.number()
-        .typeError("Budget Head is required")
-        .required("Budget Head is required"),
-
+      budgetHeadId: Yup.mixed().nullable(true),
       mappings: Yup.array().of(
         Yup.object().shape({
-          chartOfAccountId: Yup.mixed()
-            .transform(value => (value === "" ? undefined : Number(value)))
-            .nullable(true)   // allow empty
+          id: Yup.mixed().nullable(true),
+          chartOfAccountId: Yup.mixed().nullable(true),
+          remark: Yup.string().nullable(true)
         })
-      ) // 👉 ZERO mappings allowed — no min()
+      )
     })
-  )
+  ),
+  deletedItems: Yup.array().nullable(true)
 });
 
+const { BUDGET_HEAD_TXT, BUDGET_HEAD_GL_MAPPINGS } = BREADCRUMB_TEXT.config;
 
-
-const {
-  BUDGET_HEAD_TXT,
-  BUDGET_HEAD_GL_MAPPINGS,
-} = BREADCRUMB_TEXT.config;
-
-// ======================================================================
-// MAIN COMPONENT
-// ======================================================================
 export default function BudgetGLMappingForm() {
-
+  const navigate = useNavigate();
   const { budgetHeadId } = useParams();
+  const location = useLocation();
+  const callbackRoute = location.state?.route;
+  const editMode = !!budgetHeadId;
 
-
-
+  // ----- Data fetching -----
+  // editData expected shape: { budgetHeadId: number, glList: [{ id, chartOfAccountId, remarks }, ...] }
   const {
     data: { data: editData = {} } = {},
     isSuccess,
-    refetch: refetchGL,
-  } = useGET(
-    `${API.BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD}`,
-    { budgetHeadId },
-    !!budgetHeadId
-  );
+    refetch: refetchGL
+  } = useGET(`${API.BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD}`, { budgetHeadId }, !!budgetHeadId);
 
-
-  const {data: {data: budgetHeadResp = [] }={}} = useGET(API.BUDGET_HEAD_DROPDOWN);
-  const budgetHeadOptions = budgetHeadResp?.map((b) => {
-    const code = b?.code?.trim();
-    return {
-      id: b?.id,
-      name: code ? `${code}-${b.name}` : b.name
-    };
-  }) ?? [];
+  const { data: { data: budgetHeadResp = [] } = {} } = useGET(API.BUDGET_HEAD_DROPDOWN);
   const { data: coaResp } = useGET(`${API.GET_CHART_OF_ACCOUNTS}?allowedTransaction=A&getAll=true&isActive=true`);
-  const coaOptions = coaResp?.data?.map((c) => ({ id: c?.id, name: c?.accountNo && c?.accName ? `${c.accountNo} - ${c.accName}` : c?.accName || c?.accountNo || 'Unknown', ...c })) ?? [];
 
+  const budgetHeadOptions =
+    budgetHeadResp?.map((b) => {
+      const code = b?.code?.trim();
+      return {
+        id: b?.id,
+        name: code ? `${code}-${b.name}` : b.name
+      };
+    }) ?? [];
 
+  const coaOptions =
+    coaResp?.data?.map((c) => ({
+      id: c?.id,
+      name:
+        c?.accountNo && c?.accName
+          ? `${c.accountNo} - ${c.accName}`
+          : c?.accName || c?.accountNo || "Unknown",
+      ...c
+    })) ?? [];
+
+  // ----- Post/submit -----
   const onSuccess = (message) => {
     notifySuccess(message);
-    if(budgetHeadId)refetchGL();
+    if (budgetHeadId) refetchGL();
+    // After create/update you may want to redirect — you asked earlier to navigate on success.
+    // We'll navigate to listing after mutate success below (post hook handles that if desired).
   };
 
+  const { mutate, isLoading } = usePost(API.ADD_BUDGET_GL_MAPPING, (resp) => {
+    // call user onSuccess then navigate - keep previous behavior but ensure redirect
+    onSuccess();
+    // navigate to listing (per earlier ask)
+    navigate("/budget-head-gl-mappings");
+  });
 
-  const { mutate, isLoading } = usePost(API.ADD_BUDGET_GL_MAPPING, onSuccess);
-  // ---------------------------------------------
-  // DEFAULT VALUES
-  // ---------------------------------------------
+  // ----- Form setup -----
   const defaultValues = {
-    rows: budgetHeadId
+    rows: editMode
       ? [
           {
-            budgetHeadId: editData.budgetHeadId,
-            mappings: editData.glList
+            budgetHeadId: editData.budgetHeadId || "",
+            isExisting: true,
+            mappings:
+              editData.glList?.map((m) => ({
+                id: m.id,
+                chartOfAccountId: m.chartOfAccountId,
+                remark: (m.remark ?? m.remarks ?? "") || "",
+                // mark backend-provided mapping as existing
+                isExisting: !!m.id
+              })) ?? []
           }
         ]
       : [
           {
             budgetHeadId: "",
-            mappings: [{ chartOfAccountId: "" }]
+            mappings: [{ id: undefined, chartOfAccountId: "", remark: "", isExisting: false }]
           }
         ],
-    deletedItems: [] 
+    deletedItems: []
   };
-  // ---------------------------------------------
-  // FORM HOOK
-  // ---------------------------------------------
+
   const {
     register,
     control,
     handleSubmit,
     setValue,
     reset,
-    watch
+    watch,
+    formState
   } = useForm({
     resolver: yupResolver(schema),
-    defaultValues
+    defaultValues,
+    mode: "onChange"
   });
 
-
-  React.useEffect(() => {
-    if (isSuccess) {
-      reset({
-        rows: [
-          {
-            budgetHeadId: editData.budgetHeadId,
-            mappings: editData.glList?.map(m => ({
-              id: m.id,
-              chartOfAccountId: m.chartOfAccountId
-            })) || []
-          }
-        ],
-        deletedItems: []
-      });
-    }
-  }, [isSuccess, editData]);
-
-  const { fields, append, remove } = useFieldArray({
+  // Important: single useFieldArray for rows (includes replace)
+  const { fields, append, remove, replace } = useFieldArray({
     control,
     name: "rows"
   });
 
-  const rows = watch("rows");
+  // Watch rows and deletedItems
+  const rows = watch("rows") || [];
+  const deletedItems = watch("deletedItems") || [];
 
-  // ---------------------------------------------
-  // ADD NEW BUDGET HEAD ROW
-  // ---------------------------------------------
+  // When server returns editData (on mount), ensure form is populated correctly.
+  React.useEffect(() => {
+    // Only set when we have editData.glList (edit mode)
+    if (!editMode) return;
+
+    // Build a single row (your UI uses single budgetHead row in edit mode)
+    const formattedRow = {
+      budgetHeadId: editData.budgetHeadId ?? "",
+      isExisting: true,
+      mappings:
+        editData.glList?.map((m) => ({
+          id: m.id,
+          chartOfAccountId: m.chartOfAccountId,
+          remark: (m.remark ?? m.remarks ?? "") ?? "",
+          isExisting: !!m.id // existing mapping
+        })) ?? []
+    };
+
+    // Replace entire rows array with the fetched row (keeps useFieldArray replace defined)
+    replace([formattedRow]);
+    // reset deletedItems too
+    setValue("deletedItems", []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editData, editMode, replace]);
+
+  // If isSuccess changed (e.g., after mutate), reset to server state
+  React.useEffect(() => {
+    if (isSuccess && editMode) {
+      // when GET succeeded earlier, reset form again using editData
+      const formattedRow = {
+        budgetHeadId: editData.budgetHeadId ?? "",
+        isExisting: true,
+        mappings:
+          editData.glList?.map((m) => ({
+            id: m.id,
+            chartOfAccountId: m.chartOfAccountId,
+            remark: (m.remark ?? m.remarks ?? "") ?? "",
+            isExisting: !!m.id
+          })) ?? []
+      };
+      replace([formattedRow]);
+      setValue("deletedItems", []);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSuccess]);
+
+  // ------------- Handlers -------------
+
+  // Add a new budget head row (create mode)
   const addRow = () => {
     append({
       budgetHeadId: "",
-      mappings: [{ chartOfAccountId: "" }]
+      mappings: [{ id: undefined, chartOfAccountId: "", remark: "", isExisting: false }]
     });
   };
 
-  // ---------------------------------------------
-  // REMOVE BUDGET HEAD ROW
-  // ---------------------------------------------
-  const removeRow = (rowIndex) => remove(rowIndex);
+  const removeRow = (rowIndex) => {
+    // If row had existing mappings and an id? In your design edit mode has only one row (budgetHead), but allow removal in create mode
+    remove(rowIndex);
+  };
 
-  // ---------------------------------------------
-  // ADD NEW MAPPING (COA) INSIDE A ROW
-  // ---------------------------------------------
+  // Add mapping to a row (works in both create and edit mode).
+  // Newly added mapping must be editable, so set isExisting: false and id undefined.
   const addMapping = (rowIndex) => {
-    const updated = [...rows];
-    updated[rowIndex].mappings.push({
-      chartOfAccountId: "",
-    });
-    setValue("rows", updated);
-  };
+    const currentRows = [...(rows || [])];
 
-
-
-
-  // ---------------------------------------------
-  // REMOVE MAPPING INSIDE A ROW
-  // ---------------------------------------------
-  const removeMapping = (rowIndex, mapIndex) => {
-    const updated = [...rows];
-    const item = updated[rowIndex].mappings[mapIndex];
-
-    // Track deletion only if mapping came from backend
-    if (item?.id) {
-      const deleted = watch("deletedItems") || [];
-      setValue("deletedItems", [
-        ...deleted,
-        {
-          id: item.id,
-          budgetHeadId: Number(updated[rowIndex].budgetHeadId),
-          chartOfAccountId: Number(item.chartOfAccountId),
-        }
-      ]);
+    // Ensure row exists
+    if (!currentRows[rowIndex]) {
+      currentRows[rowIndex] = {
+        budgetHeadId: "",
+        mappings: []
+      };
     }
 
-    // Remove mapping
-    updated[rowIndex].mappings.splice(mapIndex, 1);
+    const mappingToPush = {
+      id: undefined,
+      chartOfAccountId: "",
+      remark: "",
+      isExisting: false
+    };
 
-    // 👉 Ensure at least one empty mapping exists
-    if (updated[rowIndex].mappings.length === 0) {
-      updated[rowIndex].mappings.push({
-        id: undefined,               // no ID (new item)
-        chartOfAccountId: ""         // empty but valid for Yup
+    // push new mapping
+    currentRows[rowIndex].mappings = currentRows[rowIndex].mappings ? [...currentRows[rowIndex].mappings, mappingToPush] : [mappingToPush];
+
+    setValue("rows", currentRows, { shouldValidate: false, shouldDirty: true });
+  };
+
+  // Remove mapping at indices. If mapping has id (existing), add to deletedItems with old remark.
+  const removeMapping = (rowIndex, mapIndex) => {
+    const currentRows = [...(rows || [])];
+    const item = currentRows?.[rowIndex]?.mappings?.[mapIndex];
+
+    if (!item) return;
+
+    // If existing mapping (has id), push to deletedItems with original remark
+    if (item?.id) {
+      const prevDeleted = watch("deletedItems") || [];
+      const deletedEntry = {
+        id: item.id,
+        budgetHeadId: Number(currentRows[rowIndex].budgetHeadId) || Number(budgetHeadId) || null,
+        chartOfAccountId: Number(item.chartOfAccountId),
+        remarks: (item.remark ?? item.remarks ?? "") || ""
+      };
+      setValue("deletedItems", [...prevDeleted, deletedEntry], { shouldDirty: true });
+    }
+
+    // Remove the mapping from the row
+    currentRows[rowIndex].mappings.splice(mapIndex, 1);
+
+    // If row becomes empty, ensure one empty mapping exists (so UI shows a row)
+    if (currentRows[rowIndex].mappings.length === 0) {
+      currentRows[rowIndex].mappings.push({
+        id: undefined,
+        chartOfAccountId: "",
+        remark: "",
+        isExisting: false
       });
     }
 
-    setValue("rows", updated, { shouldValidate: true });
+    setValue("rows", currentRows, { shouldValidate: true, shouldDirty: true });
   };
 
-
-  // ---------------------------------------------
-  // FINAL PAYLOAD TRANSFORMATION
-  // ---------------------------------------------
+  // Build final payload for backend
   const submit = (data) => {
-    const addedItems = data.rows.flatMap(row =>
-      row.mappings
-        .filter(m => !m.id && m.chartOfAccountId) // new mappings only
-        .map(m => ({
-          budgetHeadId: Number(row.budgetHeadId),
+    // addedItems: new mappings without id and with a chartOfAccountId
+    const addedItems = (data.rows || []).flatMap((row) =>
+      (row.mappings || [])
+        .filter((m) => !m?.id && m?.chartOfAccountId) // new mapping with selected coa
+        .map((m) => ({
+          budgetHeadId: Number(row.budgetHeadId) || Number(budgetHeadId) || 0,
           chartOfAccountId: Number(m.chartOfAccountId),
+          remarks: (m.remark ?? m.remarks ?? "") || ""
         }))
     );
 
+    // deletedItems: collected earlier
+    const deleted = (data.deletedItems || []).map((d) => ({
+      id: d.id,
+      budgetHeadId: Number(d.budgetHeadId),
+      chartOfAccountId: Number(d.chartOfAccountId),
+      remarks: d.remarks || d.remark || ""
+    }));
+
     const finalPayload = {
       addedItems,
-      deletedItems: data.deletedItems?.map(item => ({
-        id: item.id,
-        budgetHeadId: Number(item.budgetHeadId),
-        chartOfAccountId: Number(item.chartOfAccountId),
-      }))
+      deletedItems: deleted
     };
-     console.log("final payload-->", finalPayload);
+
+    console.log("final payload-->", finalPayload);
     mutate(finalPayload);
   };
 
-    const location = useLocation();
-    const callbackRoute = location.state?.route;
-
-  // ======================================================================
-  // RENDER
-  // ======================================================================
-  return (<Fragment>
+  // ------------- Render -------------
+  return (
+    <Fragment>
       <PageTitle
-       activeMenu={
-        budgetHeadId
-          ? `${BUDGET_HEAD_GL_MAPPINGS} Update`
-          : `${BUDGET_HEAD_GL_MAPPINGS} Create`
-        }
+        activeMenu={budgetHeadId ? `${BUDGET_HEAD_GL_MAPPINGS} Update` : `${BUDGET_HEAD_GL_MAPPINGS} Create`}
         motherMenu={BUDGET_HEAD_TXT}
         pageContent={BUDGET_HEAD_TXT}
         isBack={!!callbackRoute}
       />
 
-    <div className="row">
-    <div className="col-lg-12">
-      <div className="card p-4">
-    <form onSubmit={handleSubmit(submit)}>
-      <div className="table-responsive">
-            <table className="table table-bordered">
-              <thead>
-                <tr className="bg-primary text-white">
-                  <th style={{ width: "20%" }}>Budget Head</th>
-                  <th style={{ width: "20%" }}>Chart Of Account</th>
-                  <th style={{ width: "2%" }}>Actions</th>
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card p-4">
+            <form onSubmit={handleSubmit(submit)}>
+              <div className="table-responsive">
+                <table className="table table-bordered">
+                  <thead>
+                    <tr className="bg-primary text-white">
+                      <th style={{ width: "20%" }}>Budget Head</th>
+                      <th style={{ width: "30%" }}>Chart Of Account</th>
+                      <th style={{ width: "28%" }}>Remarks</th>
+                      <th style={{ width: "2%" }}>Actions</th>
 
-                  {/* GLOBAL ADD BUDGET HEAD ROW */}
-                  <th style={{ width: "5%" }}>
-                    {!budgetHeadId &&<button
-                      type="button"
-                      onClick={addRow}
-                      className="btn btn-success btn-sm"
-                    >
-                      + Row
-                    </button>}
-                  </th>
-                </tr>
-              </thead>
+                      {/* GLOBAL ADD BUDGET HEAD ROW */}
+                      <th style={{ width: "5%" }}>
+                        {!budgetHeadId && (
+                          <button type="button" onClick={addRow} className="btn btn-success btn-sm">
+                            + Row
+                          </button>
+                        )}
+                      </th>
+                    </tr>
+                  </thead>
 
-              <tbody>
-        {fields.map((row, rowIndex) => (
-          <React.Fragment key={row.id}>
-            
-            {/* Chart of Account Rows */}
-            {rows[rowIndex].mappings?.map((map, mapIndex) => (
-              <tr key={`${rowIndex}-${mapIndex}`}>
+                  <tbody>
+                    {fields.map((rowField, rowIndex) => {
+                      // Use rows (watch) to get runtime values
+                      const rowData = rows?.[rowIndex] || { mappings: [] };
+                      const rowIsExisting = !!rowData?.isExisting; // mainly true in edit mode top-level row
 
-                {/* --- BUDGET HEAD (only in first row but spanning all mappings) --- */}
-                {mapIndex === 0 && (
-                  <td
-                    rowSpan={rows[rowIndex].mappings.length}
-                    style={{ verticalAlign: "middle" }}
-                  >
-                    <CommonInputFields
-                      type="searchableDropdown"
-                      options={budgetHeadOptions}
-                      name={`rows.${rowIndex}.budgetHeadId`}
-                      control={control}
-                      noBottomMargin
-                      optionMaxWidth="400px"
-                      readOnly={budgetHeadId}
-                    />
-                  </td>
-                )}
+                      return (
+                        <React.Fragment key={rowField.id ?? rowIndex}>
+                          {(rowData.mappings || []).map((map, mapIndex) => {
+                            const mapIsExisting = !!map?.id || !!map?.isExisting;
 
-                {/* --- CHART OF ACCOUNT --- */}
-                <td>
-                  <CommonInputFields
-                    type="searchableDropdown"
-                    options={coaOptions}
-                    name={`rows.${rowIndex}.mappings.${mapIndex}.chartOfAccountId`}
-                    control={control}
-                    noBottomMargin
-                    optionMaxWidth="400px"
-                  />
-                </td>
+                            return (
+                              <tr key={`${rowIndex}-${mapIndex}`}>
+                                {/* Budget Head (first mapping cell renders only for mapIndex === 0) */}
+                                {mapIndex === 0 && (
+                                  <td rowSpan={rowData.mappings.length} style={{ verticalAlign: "middle" }}>
+                                    {mapIsExisting ? (
+                                      <span>
+                                        {budgetHeadOptions.find(b => b.id === rowData.budgetHeadId)?.name || "--"}
+                                      </span>
+                                    ) : (
+                                      <CommonInputFields
+                                        type="searchableDropdown"
+                                        options={budgetHeadOptions}
+                                        name={`rows.${rowIndex}.budgetHeadId`}
+                                        control={control}
+                                        noBottomMargin
+                                        optionMaxWidth="400px"
+                                      />
+                                    )}
+                                  </td>
+                                )}
 
-                {/* --- Remove COA Mapping --- */}
-                <td className="text-center">
-                  <Button
-                    onClick={() => removeMapping(rowIndex, mapIndex)}
-                    style={{ padding: 0 }}
-                    variant="none">
-                    <MdRemoveCircle
-                      style={{ fontSize: '25px', color: 'red' }}
-                    />
-                  </Button>
-                </td>
+                                {/* Chart Of Account */}
+                                <td>
+                                {mapIsExisting ? (
+                                  <span>
+                                    {coaOptions.find(c => c.id === map.chartOfAccountId)?.name || "--"}
+                                  </span>
+                                ) : (
+                                  <CommonInputFields
+                                    type="searchableDropdown"
+                                    options={coaOptions}
+                                    name={`rows.${rowIndex}.mappings.${mapIndex}.chartOfAccountId`}
+                                    control={control}
+                                    noBottomMargin
+                                    optionMaxWidth="400px"
+                                  />
+                                )}
+                                </td>
 
-                {/* --- Remove Entire Budget Row --- */}
-                {mapIndex === 0 && (
-                  <td
-                    rowSpan={rows[rowIndex].mappings.length}
-                    className="align-middle text-center"
-                  >
-                  <Button
-                    onClick={() => addMapping(rowIndex)}
-                    style={{ padding: 0 }}
-                    variant="none">
-                    <MdAddCircle
-                      style={{ fontSize: '25px', color: 'green' }}
-                    />
-                  </Button>
-                    {!budgetHeadId &&
-                    <Button
-                      type="button"
-                      className="btn btn-danger btn-sm ms-2"
-                      style={{padding: "0 2px", backgroundColor: "white"}}
-                      onClick={() => removeRow(rowIndex)}
-                    >
-                      <MdDelete style={{ fontSize: "25px", color: "red" }} />
-                    </Button>}
-                  </td>
-                )}
-              </tr>
-            ))}
+                                {/* Remarks */}
+                                <td>
+                                {mapIsExisting ? (
+                                  <span>{map.remark || "--"}</span>
+                                ) : (
+                                  <CommonInputFields
+                                    type="text"
+                                    name={`rows.${rowIndex}.mappings.${mapIndex}.remark`}
+                                    control={control}
+                                    placeholder="Enter remarks"
+                                    noBottomMargin
+                                  />
+                                )}
+                                </td>
 
-            {/* --- Add Mapping Button --- */}
+                                {/* Remove mapping */}
+                                <td className="text-center">
+                                  <Button
+                                    onClick={() => removeMapping(rowIndex, mapIndex)}
+                                    style={{ padding: 0 }}
+                                    variant="none"
+                                  >
+                                    <MdRemoveCircle style={{ fontSize: "25px", color: "red" }} />
+                                  </Button>
+                                </td>
 
-            {/* --- Separator Row --- */}
-          </React.Fragment>
-        ))}
-      </tbody>
+                                {/* Add mapping / remove entire row cell (only on first mapping) */}
+                                {mapIndex === 0 && (
+                                  <td rowSpan={rowData.mappings.length} className="align-middle text-center">
+                                    {/* Always allow adding mappings under any row (including existing row) */}
+                                    <Button onClick={() => addMapping(rowIndex)} style={{ padding: 0 }} variant="none">
+                                      <MdAddCircle style={{ fontSize: "25px", color: "green" }} />
+                                    </Button>
 
-      </table>
+                                    {/* Remove entire budget row only in create mode (no budgetHeadId param) */}
+                                    {!budgetHeadId && (
+                                      <Button
+                                        type="button"
+                                        className="btn btn-danger btn-sm ms-2"
+                                        style={{ padding: "0 2px", backgroundColor: "white" }}
+                                        onClick={() => removeRow(rowIndex)}
+                                      >
+                                        <MdDelete style={{ fontSize: "25px", color: "red" }} />
+                                      </Button>
+                                    )}
+                                  </td>
+                                )}
+                              </tr>
+                            );
+                          })}
+                        </React.Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="w-100 d-flex justify-content-center">
+                <button type="submit" className="btn btn-primary mt-3" disabled={isLoading}>
+                  {isLoading ? "Submitting..." : "Submit"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       </div>
-      <div className="w-100 d-flex justify-content-center">
-        <button type="submit" className="btn btn-primary mt-3">
-        Submit
-      </button>
-      </div>
-    </form>
-    </div>
-    </div>
-    </div>
     </Fragment>
   );
 }

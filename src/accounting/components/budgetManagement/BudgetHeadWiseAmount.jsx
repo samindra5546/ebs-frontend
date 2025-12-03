@@ -54,7 +54,7 @@ const BudgetHeadWiseAmount = () => {
 
   // ===== Table Headings =====
   const headings = [
-    {label: 'financialYear', key: 'financialYearName'},
+    {label: 'financial Year', key: 'financialYearName'},
     { label: 'Category', key: 'budgetCategoryName' },
     { label: 'Code', key: 'budgetCode' },
     { label: 'Head Name', key: 'budgetHeadName' },
