@@ -19,7 +19,7 @@ import AdvertisementTable from '../components/AdminPanel/AdvertisementTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
-const Advertisements = () => {
+const Advertisement = () => {
   const [advertisementId, setAdvertisementId] = useState(null);
   const inputFormRef = useRef(null);
   const { page, size, setPage, setSize, rollbackPageByRecords } =
@@ -35,8 +35,8 @@ const Advertisements = () => {
   const {
     isLoading: allAdvertisementLoading,
     refetch,
-    data: allAdvertisements
-  } = useQuery([`/api/Advertisements/GetAll`], {
+    data: allAdvertisement
+  } = useQuery([`/api/Advertisement/GetAll`], {
     onSuccess: ({ data = {} }) => {
       rollbackPageByRecords(data?.totalRecords);
     }
@@ -113,7 +113,7 @@ const Advertisements = () => {
 
   //getting Single Data
   const { refetch: advertisementRefetch } = useQuery(
-    [`/api/Advertisements/Get/${advertisementId}`],
+    [`/api/Advertisement/Get/${advertisementId}`],
 
     {
       enabled: !!advertisementId,
@@ -131,7 +131,7 @@ const Advertisements = () => {
   // advertisement create mutation
   const { mutate: advertisementAddMutate, isLoading: advertisementLoading } =
     useAdminPanelCreate({
-      endpoint: '/api/Advertisements/Add',
+      endpoint: '/api/Advertisement/Add',
       isMultiPart: true,
       onSuccess: () => {
         reset();
@@ -144,7 +144,7 @@ const Advertisements = () => {
     mutate: advertisementUpdateMutate,
     isLoading: advertisementUpdateLoading
   } = useAdminPanelUpdate({
-    endpoint: '/api/Advertisements/Update',
+    endpoint: '/api/Advertisement/Update',
     isMultiPart: true,
     onSuccess: () => {
       refetch();
@@ -307,7 +307,7 @@ const Advertisements = () => {
               </div>
               <div className="card-body">
                 <AdvertisementTable
-                  data={allAdvertisements}
+                  data={allAdvertisement}
                   dataLoading={allAdvertisementLoading}
                   page={page}
                   setPage={setPage}
@@ -326,5 +326,5 @@ const Advertisements = () => {
   );
 };
 
-export default Advertisements;
+export default Advertisement;
 
