@@ -95,17 +95,13 @@ export default function BudgetGLMappingForm() {
   // ----- Post/submit -----
   const onSuccess = (message) => {
     notifySuccess(message);
-    if (budgetHeadId) refetchGL();
+    // if (budgetHeadId) refetchGL();
+    navigate("/budget-head-gl-mappings");
     // After create/update you may want to redirect — you asked earlier to navigate on success.
     // We'll navigate to listing after mutate success below (post hook handles that if desired).
   };
 
-  const { mutate, isLoading } = usePost(API.ADD_BUDGET_GL_MAPPING, (resp) => {
-    // call user onSuccess then navigate - keep previous behavior but ensure redirect
-    onSuccess();
-    // navigate to listing (per earlier ask)
-    navigate("/budget-head-gl-mappings");
-  });
+  const { mutate, isLoading } = usePost(API.ADD_BUDGET_GL_MAPPING,  onSuccess);
 
 
 
