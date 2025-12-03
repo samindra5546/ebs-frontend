@@ -23,8 +23,7 @@ const transactionPDFMaker = ({
   postingBy = '',
   postingDate = '',
   postingStatus = false,
-  // prePostingTransactionId = '',
-  // transactionMasterId = '',
+
   voucherCategory = '',
   voucherDetails = [],
   totalDrCrAmount = ''
