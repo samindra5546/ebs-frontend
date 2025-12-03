@@ -125,7 +125,7 @@ const InvoiceCommonDetails = ({
           {cModuleWiseTransactionDetails?.length === 0 ? (
             <TableNoDataFound colSpan={7} />
           ) : (
-            orderTransactionDataWithSorting(cModuleWiseTransactionDetails)?.map(
+            orderTransactionDataWithSorting(cModuleWiseTransactionDetails, 'serialNo')?.map(
               (item = {}, index) => {
                 return (
                   <Fragment key={index}>
