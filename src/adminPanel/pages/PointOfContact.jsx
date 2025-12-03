@@ -229,7 +229,6 @@ const PointOfContact = () => {
     },
     {
       name: 'address',
-      required: true,
       controller: TextAreaInputController,
       inputProps: {
         rowNumber: 2
