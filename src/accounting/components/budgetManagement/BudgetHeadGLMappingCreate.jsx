@@ -30,11 +30,21 @@ import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 const schema = Yup.object().shape({
   rows: Yup.array().of(
     Yup.object().shape({
-      budgetHeadId: Yup.mixed().nullable(true),
+      budgetHeadId: Yup.mixed()
+        .test("budget-head-required-for-new-row", "Budget Head is required", function (value) {
+          const { isExisting } = this.parent;   // top-level row property
+          if (isExisting) return true;          // existing row → skip requirement
+          return !!value;                       // new row → required
+        }),
       mappings: Yup.array().of(
         Yup.object().shape({
           id: Yup.mixed().nullable(true),
-          chartOfAccountId: Yup.mixed().nullable(true),
+          chartOfAccountId: Yup.mixed()
+          .test("coa-required-for-new", "Chart of Account is required", function (value) {
+            const { id } = this.parent;       // this mapping's id
+            if (id) return true;              // existing mapping → OK even if missing
+            return !!value;                   // new mapping → COA required
+          }),
           remark: Yup.string().nullable(true)
         })
       )
@@ -97,6 +107,8 @@ export default function BudgetGLMappingForm() {
     navigate("/budget-head-gl-mappings");
   });
 
+
+
   // ----- Form setup -----
   const defaultValues = {
     rows: editMode
@@ -129,6 +141,7 @@ export default function BudgetGLMappingForm() {
     handleSubmit,
     setValue,
     reset,
+    formState: { errors, isDirty },
     watch,
     formState
   } = useForm({
@@ -137,6 +150,8 @@ export default function BudgetGLMappingForm() {
     mode: "onChange"
   });
 
+  const deletedItems = watch("deletedItems");
+
   // Important: single useFieldArray for rows (includes replace)
   const { fields, append, remove, replace } = useFieldArray({
     control,
@@ -144,8 +159,16 @@ export default function BudgetGLMappingForm() {
   });
 
   // Watch rows and deletedItems
-  const rows = watch("rows") || [];
-  const deletedItems = watch("deletedItems") || [];
+  const rows = watch("rows");
+
+  const hasNewMapping = rows?.some((row) =>
+    row.mappings?.some((m) => !m.id) // NEW mapping
+  );
+  
+  const hasDeletedOldMapping = deletedItems?.length > 0; // At least one old mapping removed
+
+  const canSubmit = hasNewMapping || hasDeletedOldMapping
+
 
   // When server returns editData (on mount), ensure form is populated correctly.
   React.useEffect(() => {
@@ -299,6 +322,10 @@ export default function BudgetGLMappingForm() {
     mutate(finalPayload);
   };
 
+
+  const getFieldError = (path) => {
+    return path.split(".").reduce((acc, key) => acc?.[key], errors);
+  };
   // ------------- Render -------------
   return (
     <Fragment>
@@ -333,118 +360,134 @@ export default function BudgetGLMappingForm() {
                     </tr>
                   </thead>
 
-                  <tbody>
-                    {fields.map((rowField, rowIndex) => {
-                      // Use rows (watch) to get runtime values
-                      const rowData = rows?.[rowIndex] || { mappings: [] };
-                      const rowIsExisting = !!rowData?.isExisting; // mainly true in edit mode top-level row
+{/* --- flatten nested RHF errors so CommonInputFields can read them --- */}
 
-                      return (
-                        <React.Fragment key={rowField.id ?? rowIndex}>
-                          {(rowData.mappings || []).map((map, mapIndex) => {
-                            const mapIsExisting = !!map?.id || !!map?.isExisting;
+                    <tbody>
+                      {fields.map((rowField, rowIndex) => {
+                        const rowData = rows?.[rowIndex] || { mappings: [] };
+                        const rowIsExisting = !!rowData?.isExisting;
 
-                            return (
-                              <tr key={`${rowIndex}-${mapIndex}`}>
-                                {/* Budget Head (first mapping cell renders only for mapIndex === 0) */}
-                                {mapIndex === 0 && (
-                                  <td rowSpan={rowData.mappings.length} style={{ verticalAlign: "middle" }}>
+                        return (
+                          <React.Fragment key={rowField.id ?? rowIndex}>
+                            {(rowData.mappings || []).map((map, mapIndex) => {
+                              const mapIsExisting = !!map?.id || !!map?.isExisting;
+
+                              return (
+                                <tr key={`${rowIndex}-${mapIndex}`}>
+
+                                  {/* Budget Head (only for first mapping row) */}
+                                  {mapIndex === 0 && (
+                                    <td rowSpan={rowData.mappings.length} style={{ verticalAlign: "middle" }}>
+                                      {mapIsExisting ? (
+                                        <span>
+                                          {budgetHeadOptions.find(b => b.id === rowData.budgetHeadId)?.name || "--"}
+                                        </span>
+                                      ) : (
+                                        <CommonInputFields
+                                          type="searchableDropdown"
+                                          options={budgetHeadOptions}
+                                          name={`rows.${rowIndex}.budgetHeadId`}
+                                          control={control}
+                                          errors={errors}
+                                          nestedData={true}      // ✅ FIX
+                                          noBottomMargin
+                                          optionMaxWidth="400px"
+                                        />
+                                      )}
+                                    </td>
+                                  )}
+
+                                  {/* Chart Of Account */}
+                                  <td>
                                     {mapIsExisting ? (
                                       <span>
-                                        {budgetHeadOptions.find(b => b.id === rowData.budgetHeadId)?.name || "--"}
+                                        {coaOptions.find(c => c.id === map.chartOfAccountId)?.name || "--"}
                                       </span>
                                     ) : (
                                       <CommonInputFields
                                         type="searchableDropdown"
-                                        options={budgetHeadOptions}
-                                        name={`rows.${rowIndex}.budgetHeadId`}
+                                        options={coaOptions}
+                                        name={`rows.${rowIndex}.mappings.${mapIndex}.chartOfAccountId`}
                                         control={control}
+                                        errors={errors}
+                                        nestedData={true}      // ✅ FIX
                                         noBottomMargin
                                         optionMaxWidth="400px"
                                       />
                                     )}
                                   </td>
-                                )}
 
-                                {/* Chart Of Account */}
-                                <td>
-                                {mapIsExisting ? (
-                                  <span>
-                                    {coaOptions.find(c => c.id === map.chartOfAccountId)?.name || "--"}
-                                  </span>
-                                ) : (
-                                  <CommonInputFields
-                                    type="searchableDropdown"
-                                    options={coaOptions}
-                                    name={`rows.${rowIndex}.mappings.${mapIndex}.chartOfAccountId`}
-                                    control={control}
-                                    noBottomMargin
-                                    optionMaxWidth="400px"
-                                  />
-                                )}
-                                </td>
-
-                                {/* Remarks */}
-                                <td>
-                                {mapIsExisting ? (
-                                  <span>{map.remark || "--"}</span>
-                                ) : (
-                                  <CommonInputFields
-                                    type="text"
-                                    name={`rows.${rowIndex}.mappings.${mapIndex}.remark`}
-                                    control={control}
-                                    placeholder="Enter remarks"
-                                    noBottomMargin
-                                  />
-                                )}
-                                </td>
-
-                                {/* Remove mapping */}
-                                <td className="text-center">
-                                  <Button
-                                    onClick={() => removeMapping(rowIndex, mapIndex)}
-                                    style={{ padding: 0 }}
-                                    variant="none"
-                                  >
-                                    <MdRemoveCircle style={{ fontSize: "25px", color: "red" }} />
-                                  </Button>
-                                </td>
-
-                                {/* Add mapping / remove entire row cell (only on first mapping) */}
-                                {mapIndex === 0 && (
-                                  <td rowSpan={rowData.mappings.length} className="align-middle text-center">
-                                    {/* Always allow adding mappings under any row (including existing row) */}
-                                    <Button onClick={() => addMapping(rowIndex)} style={{ padding: 0 }} variant="none">
-                                      <MdAddCircle style={{ fontSize: "25px", color: "green" }} />
-                                    </Button>
-
-                                    {/* Remove entire budget row only in create mode (no budgetHeadId param) */}
-                                    {!budgetHeadId && (
-                                      <Button
-                                        type="button"
-                                        className="btn btn-danger btn-sm ms-2"
-                                        style={{ padding: "0 2px", backgroundColor: "white" }}
-                                        onClick={() => removeRow(rowIndex)}
-                                      >
-                                        <MdDelete style={{ fontSize: "25px", color: "red" }} />
-                                      </Button>
+                                  {/* Remarks */}
+                                  <td>
+                                    {mapIsExisting ? (
+                                      <span>{map.remark || ""}</span>
+                                    ) : (
+                                      <CommonInputFields
+                                        type="text"
+                                        name={`rows.${rowIndex}.mappings.${mapIndex}.remark`}
+                                        control={control}
+                                        errors={errors}
+                                        nestedData={true}      // ✅ FIX
+                                        placeholder="Enter remarks"
+                                        noBottomMargin
+                                      />
                                     )}
                                   </td>
-                                )}
-                              </tr>
-                            );
-                          })}
-                        </React.Fragment>
-                      );
-                    })}
-                  </tbody>
+
+                                  {/* Remove mapping */}
+                                  <td className="text-center">
+                                    <Button
+                                      onClick={() => removeMapping(rowIndex, mapIndex)}
+                                      style={{ padding: 0 }}
+                                      variant="none"
+                                    >
+                                      <MdRemoveCircle style={{ fontSize: "25px", color: "red" }} />
+                                    </Button>
+                                  </td>
+
+                                  {/* Add mapping / remove row */}
+                                  {mapIndex === 0 && (
+                                    <td rowSpan={rowData.mappings.length} className="align-middle text-center">
+                                      {/* Add mapping */}
+                                      <Button
+                                        onClick={() => addMapping(rowIndex)}
+                                        style={{ padding: 0 }}
+                                        variant="none"
+                                      >
+                                        <MdAddCircle style={{ fontSize: "25px", color: "green" }} />
+                                      </Button>
+
+                                      {/* Remove entire row (only in create mode) */}
+                                      {!budgetHeadId && (
+                                        <Button
+                                          type="button"
+                                          className="btn btn-danger btn-sm ms-2"
+                                          style={{ padding: "0 2px", backgroundColor: "white" }}
+                                          onClick={() => removeRow(rowIndex)}
+                                        >
+                                          <MdDelete style={{ fontSize: "25px", color: "red" }} />
+                                        </Button>
+                                      )}
+                                    </td>
+                                  )}
+                                </tr>
+                              );
+                            })}
+                          </React.Fragment>
+                        );
+                      })}
+                    </tbody>
                 </table>
               </div>
 
               <div className="w-100 d-flex justify-content-center">
-                <button type="submit" className="btn btn-primary mt-3" disabled={isLoading}>
-                  {isLoading ? "Submitting..." : "Submit"}
-                </button>
+              <Button
+                  type="submit"
+                  disabled={!canSubmit}
+                  title={!canSubmit ? "Add or delete at least one mapping before submitting" : ""}
+                >
+                  Submit
+                </Button>
               </div>
             </form>
           </div>
