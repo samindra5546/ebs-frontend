@@ -60,6 +60,7 @@ export default function BudgetGLMappingForm() {
   const { budgetHeadId } = useParams();
   const location = useLocation();
   const callbackRoute = location.state?.route;
+  const drillId = location.state?.drillId;
   const editMode = !!budgetHeadId;
 
   // ----- Data fetching -----
@@ -99,6 +100,11 @@ export default function BudgetGLMappingForm() {
     navigate("/budget-head-gl-mappings");
     // After create/update you may want to redirect — you asked earlier to navigate on success.
     // We'll navigate to listing after mutate success below (post hook handles that if desired).
+  };
+
+  const handleBack = () => {
+    // Always return to list with drillId as query param
+    navigate(`/budget-head-list?drillId=${drillId}`);
   };
 
   const { mutate, isLoading } = usePost(API.ADD_BUDGET_GL_MAPPING,  onSuccess);
@@ -318,10 +324,6 @@ export default function BudgetGLMappingForm() {
     mutate(finalPayload);
   };
 
-
-  const getFieldError = (path) => {
-    return path.split(".").reduce((acc, key) => acc?.[key], errors);
-  };
   // ------------- Render -------------
   return (
     <Fragment>
@@ -330,6 +332,7 @@ export default function BudgetGLMappingForm() {
         motherMenu={BUDGET_HEAD_TXT}
         pageContent={BUDGET_HEAD_TXT}
         isBack={!!callbackRoute}
+        isBackCallback={handleBack}
       />
 
       <div className="row">

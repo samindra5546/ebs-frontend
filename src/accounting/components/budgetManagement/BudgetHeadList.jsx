@@ -1,5 +1,5 @@
 import React, { Fragment, useState} from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { MdDelete, MdModeEditOutline, MdArrowForward , MdVisibility} from 'react-icons/md';
 
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -28,7 +28,7 @@ const {
   BUDGET_HEAD_CREATE_TXT
 } = BREADCRUMB_TEXT.config;
 
-const BudgetCostHeadSetup = () => {
+const BudgetHeadList = () => {
 
   const {data: { data: categories = [] } = {}} = useGET(API.DROPDOWN_FOR_BUDGET_CATEGORY);
   const [searchLayout, setSearchLayout] = useState(false);
@@ -41,6 +41,7 @@ const BudgetCostHeadSetup = () => {
   const [budgetHeadId, setBudgetHeadId] = useState(null);
   const navigate = useNavigate();
   const [showGLModal, setShowGLModal] = React.useState(false);
+  const [highlightedRow , setHighlightedRow] = React.useState(null);
 
   const {
     hasViewPermission,
@@ -48,7 +49,9 @@ const BudgetCostHeadSetup = () => {
     hasDownloadPermission,
     hasUpdatePermission
   } = useAccessPermission();
-
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const drillIdFromQuery = params.get("drillId");
   // ===== Table Headings =====
   const headings = [
     { label: 'Code', key: 'code' },
@@ -123,9 +126,23 @@ const BudgetCostHeadSetup = () => {
     setTitle(CRUD_ACTION_TYPE.UPDATE);
   };
 
-  const handleRedirect = (item)=> {
-    navigate(`/budget-head-gl-mapping-create/${item.id}`, { state: { route: '/budget-head-list' } });
-  }
+  const handleRedirect = (item) => {
+    navigate(
+      `/budget-head-gl-mapping-create/${item.id}`,
+      {
+        state: { route: '/budget-head-list' , drillId: item.id}
+      }
+    );
+  };
+
+  React.useEffect(() => {
+    if (drillIdFromQuery) {
+      setHighlightedRow(Number(drillIdFromQuery));
+
+      const timeout = setTimeout(() => setHighlightedRow(null), 10000);
+      return () => clearTimeout(timeout);
+    }
+  }, [drillIdFromQuery]);
 
   const handleView = (item)=> {
     setBudgetHeadId(item.id);
@@ -302,6 +319,7 @@ const BudgetCostHeadSetup = () => {
             <div className="card-body">
               {hasViewPermission ? (
                 <CommonTable
+                  highlightedRow={highlightedRow}
                   headings={headings}
                   data={data?.data}
                   isLoading={isLoading}
@@ -328,4 +346,4 @@ const BudgetCostHeadSetup = () => {
   );
 };
 
-export default BudgetCostHeadSetup;
+export default BudgetHeadList;

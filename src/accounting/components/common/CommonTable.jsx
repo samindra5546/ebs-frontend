@@ -34,6 +34,7 @@ function CActionButton({ action, index, item, hasScrollAnimation = true }) {
 }
 
 const CommonTable = ({
+  highlightedRow=null,
   headings,
   data,
   isLoading,
@@ -164,7 +165,9 @@ const CommonTable = ({
             ) : (
               <>
                 {filteredData?.map((item, index) => (
-                  <tr key={index}>
+                  <tr key={index}
+                  className={item.id === highlightedRow ? "blink-highlight" : ""}
+                  >
                     <td>{(page - 1) * size + index + 1}</td>
                     {headings?.map((heading, colIndex) => (
                       <td

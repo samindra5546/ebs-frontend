@@ -838,3 +838,13 @@ table.dataTable.display tbody td {
 .table-scroll-wrapper table th {
   white-space: nowrap;
 }
+
+.blink-highlight {
+  animation: bipBlink 10s ease-in-out;
+}
+
+@keyframes bipBlink {
+  0%, 33%, 66% { background-color: yellow; }
+  16%, 50%, 83% { background-color: transparent; }
+  100% { background-color: transparent; }
+}
