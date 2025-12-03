@@ -838,6 +838,7 @@ export const AutoComplete = ({
   onUseMemo = true,
   inputDisable,
   onPasteAutoFill = false,
+  optionMaxHeight = '250px',
   ...props
 }) => {
   const elementRef = useRef(null);
@@ -1018,7 +1019,8 @@ export const AutoComplete = ({
                   width: '100%'
                 }}>
                 {_options && _options.length > 0 && onFocus && (
-                  <ListGroup style={{ maxHeight: '250px', overflow: 'auto' }}>
+                  <ListGroup
+                    style={{ maxHeight: optionMaxHeight, overflow: 'auto' }}>
                     {_options.map((option, index) => (
                       <ListGroup.Item
                         key={index}
@@ -1133,7 +1135,7 @@ export const CustomFieldLayout = ({
           )}
           <Row>
             <Col xs={12}>
-              {children}
+              <div style={{ width: '100%' }}>{children}</div>
               {helpingText && (
                 <Form.Text className="text-muted">{helpingText}</Form.Text>
               )}

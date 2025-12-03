@@ -1,3 +1,7 @@
+import formatDate from '../../../utils/formatDate';
+
+//------------------- BATCH VOUCHER SETUP -------------------
+
 // single transaction set either Dr or Cr or both
 export const singleTransaction = {
   chartofAccountId: null, // coa
@@ -150,5 +154,72 @@ export const mapTransactionsForApi = (formData = []) => {
   });
 
   return mapped;
+};
+
+//------------------- SINGLE VOUCHER SETUP -------------------
+
+export const journalDetailSingleRow = {
+  reconGlId: '',
+  cpc: '',
+  drAmount: '',
+  crAmount: '',
+  accParticular: '',
+  scbId: '',
+
+  currentBalance: '',
+  remainingCrAmount: 0,
+  remainingDrAmount: 0,
+
+  serialNo: 0,
+  accountNo: '',
+  accName: '',
+  chartofAccountId: '',
+
+  customerNumber: '',
+  customerName: '',
+  customerId: '',
+  isReconGL: false,
+  reconGlFor: '',
+
+  supplierCode: '',
+  supplierName: '',
+  supplierId: '',
+
+  bankAccountCode: '',
+  bankAccountName: '',
+  bankAccountId: '',
+
+  businessCenterId: null,
+  departmentSetupId: null,
+  financialCenterId: null,
+  profitCenterId: null
+};
+
+export const initialValues = {
+  currencyInformationId: 1,
+  transactionDetailsGlobals: [
+    { ...journalDetailSingleRow, serialNo: 1 },
+    { ...journalDetailSingleRow, serialNo: 2 }
+  ],
+
+  checkDetailsForm: null,
+  amountInWords: null,
+  documentNumber: null,
+  remainingCrAmount: null,
+  remainingDrAmount: null,
+  files: [],
+
+  genParticular: null,
+  paymentMode: null,
+  referenceCode: null,
+
+  totalCrAmount: 0, // keep numeric (represents computed totals)
+  totalDrAmount: 0, // same here
+
+  requisitionId: null,
+  templateId: null,
+  voucherCategoryId: null,
+
+  transDate: formatDate(new Date())
 };
 
