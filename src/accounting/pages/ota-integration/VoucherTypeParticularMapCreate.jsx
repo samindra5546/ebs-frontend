@@ -916,8 +916,23 @@ export const orderTransactionDataWithSorting = (
     if (item?.isDebit) debitItems.push(item);
     else creditItems.push(item);
   }
-  const sortByVoucherCode = (a, b) =>
-    (a?.[sortBy] || '')?.localeCompare(b?.[sortBy] || '');
+  //old deprecated code
+  // const sortByVoucherCode = (a, b) =>
+  //   (a?.[sortBy] || '')?.localeCompare(b?.[sortBy] || '');
+
+  const sortByVoucherCode = (a, b) => {
+    const valA = a?.[sortBy];
+    const valB = b?.[sortBy];
+
+    // If both values are numbers → numeric sort
+    if (typeof valA === 'number' && typeof valB === 'number') {
+      return valA - valB;
+    }
+
+    // Otherwise → string sort
+    return `${valA ?? ''}`.localeCompare(`${valB ?? ''}`);
+  };
+
   const orderedDebitItems = debitItems?.sort(sortByVoucherCode);
   const orderedCreditItems = creditItems?.sort(sortByVoucherCode);
   return [...orderedDebitItems, ...orderedCreditItems];
