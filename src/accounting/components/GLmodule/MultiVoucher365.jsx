@@ -92,7 +92,10 @@ const MultiVoucher365 = () => {
         }, 100);
 
         if (!res || !res.length) return;
-        if (!(allAttachments?.length > 0)) return;
+        if (!(allAttachments?.length > 0)) {
+          cleanEverything();
+          return;
+        }
 
         const pairs = res.flatMap((voucherResponse) =>
           allAttachments

@@ -1,22 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  Accordion,
-  AccordionBody,
-  AccordionHeader,
-  AccordionItem,
-  Button,
-  Col,
-  Row,
-  Table
-} from 'react-bootstrap';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
-import * as yup from 'yup';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { API as ReqAPI } from '../../../requisition/api/endpoints';
 import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
@@ -35,24 +24,37 @@ import CommonInputFields, { Label } from '../common/CommonInputFields';
 import CommonModal from '../common/CommonModal';
 import SearchModal from '../common/SearchModal';
 import PreviewInvoiceAttachments from '../invoice/PreviewInvoiceAttachments';
-
+import { checkForConfirmation, parseToIntOrNull } from '../../utils/other-text';
+import useLoadingSwal from '../../utils/useLoadingSwal';
+import useLoadingToast from '../../utils/useLoadingToast';
+import { singleVoucherValidation } from './Helpers365/SingleVoucherValidation';
+import OverlayInput from './Helpers365/OverlayInput';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem,
+  Button,
+  Col,
+  Row,
+  Table
+} from 'react-bootstrap';
 import {
   ChartOfAccounts,
-  postingKeyTypes as postingKeyCategoryTypes,
   postingKeyTypesMap,
   reconGlTypes
 } from '../../utils/constants';
-import { checkForConfirmation } from '../../utils/other-text';
-import useLoadingSwal from '../../utils/useLoadingSwal';
-import useLoadingToast from '../../utils/useLoadingToast';
+
+import {
+  initialValues,
+  journalDetailSingleRow
+} from './Helpers365/initialConfiguration';
 
 import styles from './Journals.module.css';
 
 const Journals = ({
   invoiceDataRefetch = () => {},
   invoiceEditData = {},
-  // invoiceEditDataLoading = false,
-  // documentTypeFilter = '',
   hasInvoiceId = false,
   getMenuName = () => {},
   resetInvoiceEditData = async () => {}
@@ -67,6 +69,7 @@ const Journals = ({
   const [tempName, setTempName] = useState('');
   const [includeChequeInfo, setIncludeChequeInfo] = useState(false);
   const [shouldResetForm, setShouldResetForm] = useState(false);
+  const [activeOverlay, setActiveOverlay] = useState(null);
 
   const [isResponsive, setIsResponsive] = useState(window.innerWidth <= 1980);
 
@@ -95,41 +98,6 @@ const Journals = ({
     MapToCheck: postingKeyCategoryTypesMap
   });
 
-  const journalDetailSingleRow = {
-    // postingKeyId: '',
-    reconGlId: '',
-    cpc: '',
-    drAmount: '',
-    crAmount: '',
-    accParticular: '',
-    scbId: '',
-
-    currentBalance: '',
-    remainingCrAmount: 0,
-    remainingDrAmount: 0,
-
-    serialNo: 0,
-    accountNo: '',
-    accName: '',
-    chartofAccountId: '',
-
-    customerNumber: '',
-    customerName: '',
-    customerId: '',
-    isReconGL: false,
-    reconGlFor: '',
-
-    supplierCode: '',
-    supplierName: '',
-    supplierId: '',
-
-    bankAccountCode: '',
-    bankAccountName: '',
-    bankAccountId: ''
-  };
-
-  //valid transaction date
-  // const { data: transDate } = useGET(API.GetValidTransactionDate);
   //financial year info
   const { data: yearInfo } = useGET(API.FinancialDateTransaction);
   const [reqUrl, setReqUrl] = useState(null);
@@ -146,52 +114,10 @@ const Journals = ({
   }));
   const scbDropdown = reqUrl ? scbDropdownRawMapped : [];
   const [currentIndex, setCurrentIndex] = useState(null);
-  // const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
 
-  // const PostingKeyOptions = postingKeyList?.data?.map((item) => ({
-  //   ...item,
-  //   name: `${item?.name} (${item?.code})`
-  // }));
-
-  // const { data: SPGLlist } = useGET(API.SP_CODE_DD);
   const { data: documentTypeList } = useGET(API.DOCUMENT_TYPES_DD, {
     typeId: currentPostingKeyCategoryId
   });
-
-  const initialValues = {
-    currencyInformationId: 1, // keep numeric ID default if always needed
-    transactionDetailsGlobals: [
-      { ...journalDetailSingleRow, serialNo: 1 },
-      { ...journalDetailSingleRow, serialNo: 2 }
-    ],
-
-    checkDetailsForm: null,
-    amountInWords: null,
-    documentNumber: null,
-    remainingCrAmount: null,
-    remainingDrAmount: null,
-    files: [],
-
-    genParticular: null,
-    paymentMode: null,
-    referenceCode: null,
-    // periodId: periodData?.data?.id || null,
-    // periodIdName: periodData?.data?.name || null,
-
-    totalCrAmount: 0, // keep numeric (represents computed totals)
-    totalDrAmount: 0, // same here
-
-    requisitionId: null,
-    templateId: null,
-    voucherCategoryId: null,
-
-    businessCenterId: null,
-    departmentSetupId: null,
-    financialCenterId: null,
-    profitCenterId: null,
-
-    transDate: formatDate(new Date()) // default today still fine
-  };
 
   const {
     handleSubmit,
@@ -204,141 +130,7 @@ const Journals = ({
     formState: { errors, isDirty, dirtyFields },
     trigger
   } = useForm({
-    resolver: yupResolver(
-      yup
-        .object({
-          transDate: yup
-            .date()
-            .transform((value) => (isNaN(value) ? undefined : value))
-            .required('Document Date is required'),
-
-          voucherCategoryId: yup.string().required('Document type is required'),
-
-          profitCenterId: yup.string().nullable(),
-          financialCenterId: yup.string().nullable(),
-          businessCenterId: yup.string().nullable(),
-          departmentSetupId: yup.string().nullable(),
-
-          genParticular: yup.string().required('Narration is required'),
-          periodIdName: yup.string().required('Period is required.'),
-
-          bankId: yup
-            .string()
-            .nullable()
-            .when('checkDetailsForm', {
-              is: (val) => !!val,
-              then: (schema) => schema.required('Required Field'),
-              otherwise: (schema) => schema.notRequired().nullable()
-            }),
-          bankBranchId: yup
-            .string()
-            .nullable()
-            .when('checkDetailsForm', {
-              is: (val) => !!val,
-              then: (schema) => schema.required('Required Field'),
-              otherwise: (schema) => schema.notRequired().nullable()
-            }),
-          bankAccountNo: yup
-            .string()
-            .nullable()
-            .when('checkDetailsForm', {
-              is: (val) => !!val,
-              then: (schema) => schema.required('Required Field'),
-              otherwise: (schema) => schema.notRequired().nullable()
-            }),
-          party: yup
-            .string()
-            .nullable()
-            .when('checkDetailsForm', {
-              is: (val) => !!val,
-              then: (schema) => schema.required('Required Field'),
-              otherwise: (schema) => schema.notRequired().nullable()
-            }),
-          chequeNo: yup
-            .string()
-            .nullable()
-            .when('checkDetailsForm', {
-              is: (val) => !!val,
-              then: (schema) => schema.required('Required Field'),
-              otherwise: (schema) => schema.notRequired().nullable()
-            }),
-          chequeType: yup
-            .string()
-            .nullable()
-            .when('checkDetailsForm', {
-              is: (val) => !!val,
-              then: (schema) => schema.required('Required Field'),
-              otherwise: (schema) => schema.notRequired().nullable()
-            }),
-          passDate: yup
-            .string()
-            .nullable()
-            .when('checkDetailsForm', {
-              is: (val) => !!val,
-              then: (schema) => schema.required('Required Field'),
-              otherwise: (schema) => schema.notRequired().nullable()
-            }),
-          expireDate: yup
-            .string()
-            .nullable()
-            .when('checkDetailsForm', {
-              is: (val) => !!val,
-              then: (schema) => schema.required('Required Field'),
-              otherwise: (schema) => schema.notRequired().nullable()
-            }),
-          paymentMode: yup.string().nullable(),
-          referenceCode: yup.string().nullable(),
-
-          transactionDetailsGlobals: yup.array().of(
-            yup
-              .object()
-              .shape({
-                accountNo: yup.string().required('Required Field'),
-                chartofAccountId: yup
-                  .string()
-                  .nullable()
-                  .when('type', {
-                    is: (val) => parseInt(val) !== postingKeyCategoryTypes?.GL,
-                    then: (schema) => schema.required('Required Field'),
-                    otherwise: (schema) => schema.notRequired().nullable()
-                  }),
-                scbId: yup
-                  .string()
-                  .nullable()
-                  .when('isReconGL', {
-                    is: (isReconGL) => Boolean(isReconGL),
-                    then: (schema) => schema.required('Required field'),
-                    otherwise: (schema) => schema.notRequired().nullable()
-                  }),
-                drAmount: yup.string().nullable(),
-                crAmount: yup.string().nullable()
-              })
-              .test('dr-or-cr', function (row) {
-                const drFilled = !!(row.drAmount && row.drAmount.trim() !== '');
-                const crFilled = !!(row.crAmount && row.crAmount.trim() !== '');
-
-                if (!drFilled && !crFilled) {
-                  return new yup.ValidationError(
-                    [
-                      this.createError({
-                        path: `${this.path}.drAmount`,
-                        message: 'One of Dr or Cr amount is required'
-                      }),
-                      this.createError({
-                        path: `${this.path}.crAmount`,
-                        message: '\u200B'
-                      })
-                    ],
-                    null,
-                    this.path
-                  );
-                }
-                return true;
-              })
-          )
-        })
-        .required()
-    ),
+    resolver: yupResolver(singleVoucherValidation),
     defaultValues: initialValues,
     values: hasInvoiceId
       ? {
@@ -387,10 +179,6 @@ const Journals = ({
               accParticular: item?.accountParticular || null
             })),
           requisitionId: invoiceEditData?.requisitionNo || null,
-          businessCenterId: invoiceEditData?.businessCenterId || null,
-          departmentSetupId: invoiceEditData?.departmentSetupId || null,
-          financialCenterId: invoiceEditData?.financialCenterId || null,
-          profitCenterId: invoiceEditData?.profitCenterId || null,
           bankId: invoiceEditData?.bankCheque?.bankId || null,
           bankBranchId: invoiceEditData?.bankCheque?.bankBranchId || null,
           bankAccountNo: invoiceEditData?.bankCheque?.bankAccountNo || null,
@@ -859,10 +647,6 @@ const Journals = ({
         genParticular: data?.genParticular,
         purchaseOrderNumber: data?.purchaseOrderNumber,
         voucherCategoryId: parseInt(data?.voucherCategoryId),
-        businessCenterId: parseInt(data.businessCenterId) || null,
-        departmentSetupId: parseInt(data?.departmentSetupId) || null,
-        financialCenterId: parseInt(data?.financialCenterId) || null,
-        profitCenterId: parseInt(data?.profitCenterId) || null,
         currencyInformationId: 1,
         periodId: parseInt(data?.periodId) || null,
         requisitionNo: data?.requisitionId ? data?.requisitionId : null,
@@ -894,7 +678,14 @@ const Journals = ({
                 crAmount: details?.crAmount
               }),
               accountParticular: details?.accParticular,
-              conversionRate: 0
+              conversionRate: 0,
+              businessCenterId:
+                parseToIntOrNull(details.businessCenterId) || null,
+              departmentSetupId:
+                parseToIntOrNull(details?.departmentSetupId) || null,
+              financialCenterId:
+                parseToIntOrNull(details?.financialCenterId) || null,
+              profitCenterId: parseToIntOrNull(details?.profitCenterId) || null
             };
           }
         ),
@@ -912,12 +703,12 @@ const Journals = ({
         ? (formattedPayload = payload)
         : (formattedPayload = rest);
 
-      // console.log(formattedPayload);
       if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
       else return journalSubmitMutation(formattedPayload);
     }
 
     // ------------------ checker mechanisms --------------------
+    setActiveOverlay(null);
     const noFilesUploaded = !(files?.length > 0);
     const noVoucherAttachments = !(
       invoiceEditData?.voucherAttachments?.length > 0
@@ -1051,6 +842,14 @@ const Journals = ({
     }
   ];
 
+  const searchableDropdownHandler = (selectedItem, formField) => {
+    const { id = null, name = '' } = selectedItem ?? {};
+    const { displayFieldNameKey = null, name: fieldName } = formField ?? {};
+
+    if (hasInvoiceId) setValue(fieldName, id);
+    if (displayFieldNameKey) setValue(displayFieldNameKey, name);
+  };
+
   const centerSetupSection = [
     {
       id: 2,
@@ -1060,51 +859,43 @@ const Journals = ({
       fields: [
         {
           label: 'SBU',
+          displayFieldNameKey: 'businessCenterName',
           name: 'businessCenterId',
           type: 'searchableDropdown',
           options: businessCenterList?.data,
-          dataLabel: 'name',
-          dataValue: 'id',
-          required: false,
-          disabled: true,
           floatingLabel: true,
-          isClearable: true
+          isClearable: true,
+          handler: searchableDropdownHandler
         },
         {
           label: 'Service Line',
+          displayFieldNameKey: 'profitCenterName',
           name: 'profitCenterId',
           type: 'searchableDropdown',
           options: profitCenterList?.data,
-          dataLabel: 'name',
-          dataValue: 'id',
-          required: false,
-          disabled: true,
           floatingLabel: true,
-          isClearable: true
+          isClearable: true,
+          handler: searchableDropdownHandler
         },
         {
           label: 'Department',
+          displayFieldNameKey: 'departmentSetupName',
           name: 'departmentSetupId',
           type: 'searchableDropdown',
           options: departmentList?.data,
-          dataLabel: 'name',
-          dataValue: 'id',
-          required: false,
-          disabled: true,
           floatingLabel: true,
-          isClearable: true
+          isClearable: true,
+          handler: searchableDropdownHandler
         },
         {
           label: 'Financial Center',
+          displayFieldNameKey: 'financialCenterName',
           name: 'financialCenterId',
           type: 'searchableDropdown',
           options: financialCenterList?.data,
-          dataLabel: 'name',
-          dataValue: 'id',
-          required: false,
-          disabled: true,
           floatingLabel: true,
-          isClearable: true
+          isClearable: true,
+          handler: searchableDropdownHandler
         }
       ]
     }
@@ -1425,7 +1216,6 @@ const Journals = ({
       const savedTemplateData = response?.data?.data;
 
       const rawDetails = savedTemplateData?.accountingTemplateDetails || [];
-      const cache = new Map();
 
       // Transform template details with basic fields (SCB dropdown will be fetched separately)
       const transformDetails = rawDetails.map((item, index) => {
@@ -1476,24 +1266,6 @@ const Journals = ({
       setValue('genParticular', savedTemplateData?.genParticular || '', {
         shouldDirty: true
       });
-      setValue('profitCenterId', savedTemplateData?.profitCenterId || null, {
-        shouldDirty: true
-      });
-      setValue(
-        'financialCenterId',
-        savedTemplateData?.financialCenterId || null,
-        { shouldDirty: true }
-      );
-      setValue(
-        'businessCenterId',
-        savedTemplateData?.financialCenterId || null,
-        { shouldDirty: true }
-      );
-      setValue(
-        'departmentSetupId',
-        savedTemplateData?.departmentSetupId || null,
-        { shouldDirty: true }
-      );
 
       // Fetch and populate SCB dropdowns for each row
       await fetchAccountDetails({
@@ -1588,11 +1360,6 @@ const Journals = ({
       templateName,
       genParticular,
       voucherCategoryId,
-      profitCenterId,
-      financialCenterId,
-      businessCenterId,
-      departmentSetupId,
-      currencyInformationId,
       accountingTemplateDetails
     } = toSubmit;
 
@@ -1631,10 +1398,6 @@ const Journals = ({
       templateName,
       genParticular,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
-      profitCenterId,
-      financialCenterId,
-      businessCenterId,
-      departmentSetupId,
       currencyInformationId: 1,
       accountingTemplateDetails: detailsArr
     };
@@ -1660,11 +1423,6 @@ const Journals = ({
       templateName,
       genParticular,
       voucherCategoryId,
-      profitCenterId,
-      financialCenterId,
-      businessCenterId,
-      departmentSetupId,
-      // currencyInformationId,
       accountingTemplateDetails
     } = toSubmit;
     const detailsArr = accountingTemplateDetails?.map(
@@ -1699,10 +1457,6 @@ const Journals = ({
       genParticular,
       id: id ? parseInt(id) : null,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
-      profitCenterId,
-      financialCenterId,
-      businessCenterId,
-      departmentSetupId,
       currencyInformationId: 1,
       accountingTemplateDetails: detailsArr
     };
@@ -1741,14 +1495,6 @@ const Journals = ({
               )}*/}
 
               {section?.name === 'generalInfo' && (
-                // <Accordion defaultActiveKey={['0']} alwaysOpen>
-                //   <AccordionItem eventKey="0">
-                //     <AccordionHeader>
-                //       <span className="fs-5">
-                //         Collapse or Expand this section
-                //       </span>
-                //     </AccordionHeader>
-                // <AccordionBody>
                 <div
                   className="grid gap-3"
                   style={{
@@ -1853,20 +1599,9 @@ const Journals = ({
                       </div>
                     ))}
                 </div>
-                //     </AccordionBody>
-                //   </AccordionItem>
-                // </Accordion>
               )}
 
               {section?.name === 'centerSetup' && (
-                // <Accordion defaultActiveKey={['0']} alwaysOpen>
-                //   <AccordionItem eventKey="0">
-                //     <AccordionHeader>
-                //       <span className="fs-5">
-                //         Collapse or Expand this section
-                //       </span>
-                //     </AccordionHeader>
-                // <AccordionBody>
                 <div
                   className="grid gap-3"
                   style={{
@@ -1938,15 +1673,10 @@ const Journals = ({
                     </div>
                   ))}
                 </div>
-                //     </AccordionBody>
-                //   </AccordionItem>
-                // </Accordion>
               )}
 
               {section?.name === 'templateSelection' && (
-                <Accordion
-                // className='mb-3 custom-accordion'
-                >
+                <Accordion>
                   <Accordion.Item
                     eventKey="0"
                     style={{
@@ -1998,45 +1728,24 @@ const Journals = ({
                 </Accordion>
               )}
 
-              {/* ${watch('voucherCategoryId') ? styles['blur'] : ''} */}
               {section?.name === 'journalDetails' && (
                 <div
                   className={`${styles['table-container']} ${
                     watch('voucherCategoryId') ? '' : styles['blur']
                   }`}>
-                  <Table
-                    responsive={isResponsive}
-                    // style={{ tableLayout: 'fixed' }}
-                  >
+                  <Table responsive={isResponsive}>
                     <thead className="thead-primary">
                       <tr>
-                        <th className="text-center" style={{ width: '2%' }}>
-                          SL
-                        </th>
-                        <th className="text-center" style={{ width: '10%' }}>
-                          Account Number
-                        </th>
-                        <th className="text-center" style={{ width: '20%' }}>
-                          Account Name
-                        </th>
-                        <th className="text-center" style={{ width: '25%' }}>
-                          S/C/B
-                        </th>
-                        <th className="text-center d-none">CPC</th>
-                        <th className="text-center" style={{ width: '10%' }}>
-                          Dr. Amount
-                        </th>
-                        <th className="text-center" style={{ width: '10%' }}>
-                          Cr. Amount
-                        </th>
-                        <th className="text-center" style={{ width: '15%' }}>
-                          Remarks / Note
-                        </th>
-                        <th
-                          className="text-center"
-                          style={{
-                            width: '2%'
-                          }}></th>
+                        <th className="text-center">SL</th>
+                        <th className="text-center">Account Number</th>
+                        <th className="text-center">Account Name</th>
+                        <th className="text-center">S/C/B</th>
+
+                        <th className="text-center">Dr. Amount</th>
+                        <th className="text-center">Cr. Amount</th>
+                        <th className="text-center">Other Info</th>
+                        <th className="text-center">Remarks / Note</th>
+                        <th className="text-center"></th>
                       </tr>
                     </thead>
 
@@ -2048,7 +1757,7 @@ const Journals = ({
                             <td>{index + 1}</td>
 
                             {/*------------- Account Number -------------*/}
-                            <td style={{ padding: '2px' }}>
+                            <td className="p-1">
                               <div
                                 style={{
                                   minWidth: '150px'
@@ -2071,6 +1780,7 @@ const Journals = ({
                                     onPasteAutoFill
                                     noBottomMargin
                                     nestedData
+                                    optionMaxHeight={'200px'}
                                   />
                                   <Button
                                     className="position-absolute top-0 p-2"
@@ -2102,7 +1812,7 @@ const Journals = ({
                             </td>
 
                             {/*------------- Account Name -------------*/}
-                            <td style={{ padding: '2px' }}>
+                            <td className="p-1">
                               <div
                                 style={{
                                   minWidth: '120px'
@@ -2120,10 +1830,10 @@ const Journals = ({
                             </td>
 
                             {/*------------- S/C/B -------------*/}
-                            <td style={{ padding: '2px' }}>
+                            <td className="p-1">
                               <div
                                 style={{
-                                  minWidth: '120px'
+                                  minWidth: '180px'
                                 }}>
                                 <CommonInputFields
                                   control={control}
@@ -2158,28 +1868,8 @@ const Journals = ({
                               </div>
                             </td>
 
-                            {/*------------- CPC -------------*/}
-                            <td className="d-none" style={{ padding: '2px' }}>
-                              <div
-                                style={{
-                                  minWidth: '120px'
-                                }}>
-                                <CommonInputFields
-                                  // errors={errors}
-                                  type={'text'}
-                                  name={`transactionDetailsGlobals.${index}.cpc`}
-                                  control={control}
-                                  disabled={true}
-                                  noBottomMargin
-                                  style={{
-                                    maxWidth: '3rem'
-                                  }}
-                                />
-                              </div>
-                            </td>
-
                             {/*------------- Dr. amount -------------*/}
-                            <td style={{ padding: '2px' }}>
+                            <td className="p-1">
                               <div
                                 style={{
                                   minWidth: '120px'
@@ -2220,7 +1910,7 @@ const Journals = ({
                             </td>
 
                             {/*------------- Cr. amount -------------*/}
-                            <td style={{ padding: '2px' }}>
+                            <td className="p-1">
                               <div
                                 style={{
                                   minWidth: '120px'
@@ -2259,8 +1949,37 @@ const Journals = ({
                               </div>
                             </td>
 
+                            {/*------------- Other Info -------------*/}
+                            <td className="p-1">
+                              <div
+                                style={{
+                                  minWidth: '250px'
+                                }}>
+                                <OverlayInput
+                                  rowHeight={2}
+                                  control={control}
+                                  errors={errors}
+                                  getValues={getValues}
+                                  resetField={setValue}
+                                  label={`Other Information > Row #${index + 1} :`}
+                                  rowIndex={index}
+                                  colIndex={index}
+                                  voucherIndex={index}
+                                  activeOverlay={activeOverlay}
+                                  setActiveOverlay={setActiveOverlay}
+                                  subFields={centerSetupSection[0].fields?.map(
+                                    (descField) => ({
+                                      ...descField,
+                                      displayFieldNameKey: `transactionDetailsGlobals.${index}.${descField?.displayFieldNameKey}`,
+                                      name: `transactionDetailsGlobals.${index}.${descField?.name}`
+                                    })
+                                  )}
+                                />
+                              </div>
+                            </td>
+
                             {/*------------- Remarks/Note -------------*/}
-                            <td style={{ padding: '2px' }}>
+                            <td className="p-1">
                               <div
                                 style={{
                                   minWidth: '150px'
@@ -2285,37 +2004,57 @@ const Journals = ({
                             </td>
 
                             {/*------------- Action Button -------------*/}
-                            <td
-                              style={{
-                                zIndex: 1,
-                                background: '#fff',
-                                padding: '0',
-                                textAlign: 'center',
-                                whiteSpace: 'nowrap',
-                                width: '0%'
-                              }}>
-                              <MdRemoveCircle
-                                onClick={() => remove(index)}
+                            <td>
+                              <div
+                                className="text-center"
                                 style={{
-                                  fontSize: '25px',
-                                  color:
-                                    transactionRow?.length < 3 ? 'gray' : 'red',
-                                  cursor: 'pointer'
-                                }}
-                              />
+                                  minWidth: '3rem'
+                                }}>
+                                <Button
+                                  type="button"
+                                  className="p-0 m-0"
+                                  variant="none"
+                                  onClick={() => remove(index)}>
+                                  <MdRemoveCircle
+                                    style={{
+                                      fontSize: '25px',
+                                      color:
+                                        transactionRow?.length < 3
+                                          ? 'gray'
+                                          : 'red',
+                                      cursor: 'pointer'
+                                    }}
+                                  />
+                                </Button>
+                              </div>
                             </td>
                           </tr>
                         );
                       })}
 
-                      {/*------------- total amount -------------*/}
                       <tr>
-                        <td colSpan={4}>
+                        {/*------------- Narration -------------*/}
+                        <td colSpan={3} rowSpan={3} className="p-1">
+                          <CommonInputFields
+                            label={'Narration'}
+                            floatingLabel
+                            errors={errors}
+                            type="htmlTextarea"
+                            name="genParticular"
+                            control={control}
+                            placeholder="Narration"
+                            noBottomMargin
+                            required
+                            rows={4}
+                          />
+                        </td>
+                        {/*------------- total amount -------------*/}
+                        <td>
                           <div className="text-end fs-4 fw-bold">
                             Total Amount:
                           </div>
                         </td>
-                        <td style={{ padding: '2px' }}>
+                        <td className="p-1">
                           <CommonInputFields
                             errors={errors}
                             type={'number'}
@@ -2326,8 +2065,7 @@ const Journals = ({
                             noBottomMargin
                           />
                         </td>
-
-                        <td style={{ padding: '2px' }}>
+                        <td className="p-1">
                           <CommonInputFields
                             errors={errors}
                             type={'number'}
@@ -2340,16 +2078,17 @@ const Journals = ({
                         </td>
                         <td></td>
                         <td></td>
+                        <td></td>
                       </tr>
 
                       {/*------------- remaining amount -------------*/}
                       <tr>
-                        <td colSpan={4}>
+                        <td>
                           <div className="text-end fs-4 fw-bold">
                             Remaining Amount:
                           </div>
                         </td>
-                        <td style={{ padding: '2px' }}>
+                        <td className="p-1">
                           <CommonInputFields
                             errors={errors}
                             type={'number'}
@@ -2361,7 +2100,7 @@ const Journals = ({
                           />
                         </td>
 
-                        <td style={{ padding: '2px' }}>
+                        <td className="p-1">
                           <CommonInputFields
                             errors={errors}
                             type={'number'}
@@ -2373,16 +2112,11 @@ const Journals = ({
                           />
                         </td>
 
-                        <td
-                          style={{
-                            position: 'sticky',
-                            right: '0',
-                            zIndex: '1',
-                            background: '#fff',
-                            maxWidth: '100px'
-                          }}>
+                        <td colSpan={2}></td>
+                        <td>
                           <Button
                             type="button"
+                            className="p-0 m-0"
                             style={{
                               justifyContent: 'center',
                               alignItems: 'center',
@@ -2408,12 +2142,12 @@ const Journals = ({
 
                       {/*------------- amount in words -------------*/}
                       <tr>
-                        <td colSpan={2}>
+                        <td>
                           <div className="text-end fs-4 fw-bold">
                             Amount In Words:
                           </div>
                         </td>
-                        <td colSpan={6}>
+                        <td colSpan={4}>
                           <div
                             style={{
                               overflow: 'hidden'
@@ -2430,31 +2164,7 @@ const Journals = ({
                             />
                           </div>
                         </td>
-                      </tr>
-
-                      {/*------------- narration -------------*/}
-                      <tr>
-                        <td colSpan={2}>
-                          <div className="text-end fs-4 fw-bold">
-                            Narration:
-                            <span className="text-danger">&nbsp;*</span>
-                          </div>
-                        </td>
-                        <td colSpan={6}>
-                          <div
-                            style={{
-                              overflow: 'hidden'
-                            }}>
-                            <CommonInputFields
-                              errors={errors}
-                              type="htmlTextarea"
-                              name="genParticular"
-                              control={control}
-                              placeholder="Narration"
-                              noBottomMargin
-                            />
-                          </div>
-                        </td>
+                        <td></td>
                       </tr>
                     </tbody>
                   </Table>
