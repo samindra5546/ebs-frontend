@@ -154,7 +154,7 @@ const InvoiceCommonDetails = ({
                           item?.chartofAccountName,
                           item?.profitCenterName,
                           item?.businessCenterName,
-                          item?.departmentSetuoName,
+                          item?.departmentSetupName,
                           item?.financialCenterName
                         ]
                           .filter(Boolean)
