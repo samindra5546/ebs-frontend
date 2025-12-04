@@ -35,6 +35,7 @@ import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import useAccessPermission from '../../hooks/useAccessPermission';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const VoucherTypeParticularMapCreate = () => {
   const { hasAddPermission } = useAccessPermission();
@@ -304,7 +305,7 @@ const VoucherTypeParticularMapCreate = () => {
   );
 
   const { data: coaResp } = useGET(
-    `${API.GET_CHART_OF_ACCOUNTS}?allowedTransaction=a&isBankReconGL=true&getAll=true&isActive=true`
+    `${API.GlCode}?allowedTransaction=a&isBankReconGL=true&getAll=true&isActive=true`
   );
   const { data: { data: profitCenterOptions } = {} } = useGET(
     `${API.GET_PROFIT_CENTERS}`
@@ -620,116 +621,118 @@ const VoucherTypeParticularMapCreate = () => {
         activeMenu={VOUCHER_TYPE_PARTICULAR}
       />
 
-      <div className="card">
-        <div className="card-body">
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="row mx-2 d-flex align-items-center justify-content-end">
-              {fieldsOutsideTable.map((field, index) => (
-                <div className="col-xl-6" key={index}>
-                  <CommonInputFields
-                    name={field?.name}
-                    label={field?.label}
-                    options={field?.options}
-                    onChangeHandler={(data) => handleChange(data, field)}
-                    errors={errors}
-                    control={control}
-                    type={'searchableDropdown'}
-                    labelKey={'name'}
-                    valueKey={'id'}
-                    floatingLabel={false}
-                    required={true}
-                    isClearable={true}
-                    optionMaxWidth={'400px'}
-                  />
-                </div>
-              ))}
-            </div>
+      {hasAddPermission ? (
+        <div className="card">
+          <div className="card-body">
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <div className="row mx-2 d-flex align-items-center justify-content-end">
+                {fieldsOutsideTable.map((field, index) => (
+                  <div className="col-xl-6" key={index}>
+                    <CommonInputFields
+                      name={field?.name}
+                      label={field?.label}
+                      options={field?.options}
+                      onChangeHandler={(data) => handleChange(data, field)}
+                      errors={errors}
+                      control={control}
+                      type={'searchableDropdown'}
+                      labelKey={'name'}
+                      valueKey={'id'}
+                      floatingLabel={false}
+                      required={true}
+                      isClearable={true}
+                      optionMaxWidth={'400px'}
+                    />
+                  </div>
+                ))}
+              </div>
 
-            <div className="row p-2">
-              <Accordion
-                activeKey={accordionKey}
-                onSelect={(key) => setAccordionKey(key)}>
-                <AccordionItem eventKey="0">
-                  <AccordionHeader>
-                    <span className="fs-5 fw-bold">
-                      Existing {VOUCHER_TYPE_PARTICULAR}
-                    </span>
-                  </AccordionHeader>
-                  <AccordionBody>
-                    {watch('voucherTypeId') > 0 && (
-                      <CommonTable
-                        headings={headings}
-                        data={existingMap || []}
-                        isLoading={isLoadingMap}
-                        page={1}
-                        size={20}
-                        actionIcons={actionIcons}
-                        isActionSticky={true}
-                        disablePagination={true}
-                      />
-                    )}
-                  </AccordionBody>
-                </AccordionItem>
-              </Accordion>
-            </div>
+              <div className="row p-2">
+                <Accordion
+                  activeKey={accordionKey}
+                  onSelect={(key) => setAccordionKey(key)}>
+                  <AccordionItem eventKey="0">
+                    <AccordionHeader>
+                      <span className="fs-5 fw-bold">
+                        Existing {VOUCHER_TYPE_PARTICULAR}
+                      </span>
+                    </AccordionHeader>
+                    <AccordionBody>
+                      {watch('voucherTypeId') > 0 && (
+                        <CommonTable
+                          headings={headings}
+                          data={existingMap || []}
+                          isLoading={isLoadingMap}
+                          page={1}
+                          size={20}
+                          actionIcons={actionIcons}
+                          isActionSticky={true}
+                          disablePagination={true}
+                        />
+                      )}
+                    </AccordionBody>
+                  </AccordionItem>
+                </Accordion>
+              </div>
 
-            <div className="row p-2">
-              <Accordion
-                activeKey={accordionPreview}
-                onSelect={(key) => setAccordionPreview(key)}>
-                <AccordionItem eventKey="0">
-                  <AccordionHeader>
-                    <span className="fs-5 fw-bold">
-                      Existing Invoice Preview
-                    </span>
-                  </AccordionHeader>
-                  <AccordionBody>
-                    <div
-                      className="p-3"
-                      style={{
-                        border: '1px dashed var(--primary)',
-                        borderRadius: '0.65rem',
-                        backgroundColor: 'rgba(190, 183, 176, 0.05)'
-                      }}>
-                      <div className="d-flex justify-content-end my-3 mx-4 gap-2">
-                        <CommonTooltip text={'Print'}>
-                          <button
-                            type="button"
-                            onClick={() => printPDFprint(docDef)}
-                            className={`btn btn-primary shadow sharp me-1`}
-                            disabled={isLoading}>
-                            <BsPrinter className="fs-3" />
-                          </button>
-                        </CommonTooltip>
+              <div className="row p-2">
+                <Accordion
+                  activeKey={accordionPreview}
+                  onSelect={(key) => setAccordionPreview(key)}>
+                  <AccordionItem eventKey="0">
+                    <AccordionHeader>
+                      <span className="fs-5 fw-bold">
+                        Existing Invoice Preview
+                      </span>
+                    </AccordionHeader>
+                    <AccordionBody>
+                      <div
+                        className="p-3"
+                        style={{
+                          border: '1px dashed var(--primary)',
+                          borderRadius: '0.65rem',
+                          backgroundColor: 'rgba(190, 183, 176, 0.05)'
+                        }}>
+                        <div className="d-flex justify-content-end my-3 mx-4 gap-2">
+                          <CommonTooltip text={'Print'}>
+                            <button
+                              type="button"
+                              onClick={() => printPDFprint(docDef)}
+                              className={`btn btn-primary shadow sharp me-1`}
+                              disabled={isLoading}>
+                              <BsPrinter className="fs-3" />
+                            </button>
+                          </CommonTooltip>
 
-                        <CommonTooltip text={'PDF'}>
-                          <button
-                            type="button"
-                            onClick={() => printPDF(docDef, 'Preview Invoice')}
-                            className={`btn btn-success shadow sharp me-1`}
-                            disabled={isLoading}>
-                            <BsFiletypePdf className="fs-3" />
-                          </button>
-                        </CommonTooltip>
+                          <CommonTooltip text={'PDF'}>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                printPDF(docDef, 'Preview Invoice')
+                              }
+                              className={`btn btn-success shadow sharp me-1`}
+                              disabled={isLoading}>
+                              <BsFiletypePdf className="fs-3" />
+                            </button>
+                          </CommonTooltip>
+                        </div>
+
+                        <InvoiceCommonDetails
+                          {...initialInvoiceProps}
+                          genParticularValue={
+                            previewNarration ||
+                            initialInvoiceProps.genParticularValue
+                          }
+                          cModuleWiseTransactionDetails={
+                            mappedCModuleWiseTransactionDetails
+                          }
+                        />
                       </div>
+                    </AccordionBody>
+                  </AccordionItem>
+                </Accordion>
+              </div>
 
-                      <InvoiceCommonDetails
-                        {...initialInvoiceProps}
-                        genParticularValue={
-                          previewNarration ||
-                          initialInvoiceProps.genParticularValue
-                        }
-                        cModuleWiseTransactionDetails={
-                          mappedCModuleWiseTransactionDetails
-                        }
-                      />
-                    </div>
-                  </AccordionBody>
-                </AccordionItem>
-              </Accordion>
-            </div>
-
-            {hasAddPermission && (
               <>
                 <div className="row ps-2 pe-2">
                   <h4 className="card-title">New Map</h4>
@@ -829,7 +832,10 @@ const VoucherTypeParticularMapCreate = () => {
                                     className="p-0 m-0"
                                     variant="none">
                                     <MdRemoveCircle
-                                      style={{ fontSize: '30px', color: 'red' }}
+                                      style={{
+                                        fontSize: '30px',
+                                        color: 'red'
+                                      }}
                                     />
                                   </Button>
                                 </div>
@@ -897,10 +903,12 @@ const VoucherTypeParticularMapCreate = () => {
                   </div>
                 </div>
               </>
-            )}
-          </form>
+            </form>
+          </div>
         </div>
-      </div>
+      ) : (
+        <UnauthorizedError />
+      )}
     </>
   );
 };
