@@ -327,11 +327,11 @@ const Advertisement = () => {
       field: 'priority'
     },
     {
-      field: 'mobileImageFileName',
-      headerName: 'Mobile Image',
+      field: 'webImageURL',
+      headerName: 'Web Image',
       renderCell: ({ row }) => (
         <img
-          src={row?.mobileImageURL + row?.mobileImageFileName}
+          src={row?.webImageURL + row?.webImageFileName}
           alt=""
           className="rounded d-block table-image-view"
           width={'100px'}
@@ -340,11 +340,11 @@ const Advertisement = () => {
       )
     },
     {
-      field: 'mobileImageFileName',
+      field: 'mobileImageURL',
       headerName: 'Mobile Image',
       renderCell: ({ row }) => (
         <img
-          src={row?.webImageURL + row?.webImageFileName}
+          src={row?.mobileImageURL + row?.mobileImageFileName}
           alt=""
           className="rounded d-block table-image-view"
           width={'100px'}
