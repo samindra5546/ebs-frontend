@@ -141,78 +141,94 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
           // calculate table content body
           const transformedData = orderTransactionDataWithSorting(
             master?.moduleWiseTransactionResponseDetailsDto
-          )?.map((item) => ({
-            postingKey: {
-              text: item?.postingKeyName ?? '',
-              style: 'tableData'
-            },
-            accNo: {
-              text: item?.chartOfAccountNo ?? '',
-              // postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank' ||
-              // postingKeyTypesMap?.get(item?.postingKeyType) === 'Gateway'
-              //   ? item?.bankAccountNo
-              //   : postingKeyTypesMap?.get(item?.postingKeyType) === 'Customer'
-              //     ? item?.customerCode
-              //     : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
-              //       ? item?.supplierCode
-              //       : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
-              //         ? item?.chartOfAccountNo
-              //         : '',
-              style: 'tableData'
-            },
-            accName: {
-              text: item?.chartofAccountName ?? '',
-              // postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank' ||
-              // postingKeyTypesMap?.get(item?.postingKeyType) === 'Gateway'
-              //   ? item?.bankAccountName
-              //   : postingKeyTypesMap?.get(item?.postingKeyType) === 'Customer'
-              //     ? item?.customerName
-              //     : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
-              //       ? item?.supplierName
-              //       : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
-              //         ? item?.chartofAccountName
-              //         : '',
-              style: 'tableData'
-            },
-            spgl: {
-              // text: item?.indicator ? `${item?.indicator}` : '',
-              text: `${
-                postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank' ||
-                postingKeyTypesMap?.get(item?.postingKeyType) === 'Gateway'
-                  ? item?.bankAccountName
-                  : postingKeyTypesMap?.get(item?.postingKeyType) === 'Customer'
-                    ? item?.customerName
-                    : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
-                      ? item?.supplierName
-                      : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
-                        ? item?.chartofAccountName
-                        : ''
-              } (${
-                postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank' ||
-                postingKeyTypesMap?.get(item?.postingKeyType) === 'Gateway'
-                  ? item?.bankAccountNo
-                  : postingKeyTypesMap?.get(item?.postingKeyType) === 'Customer'
-                    ? item?.customerCode
-                    : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
-                      ? item?.supplierCode
-                      : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
-                        ? item?.chartOfAccountNo
-                        : ''
-              })`,
-              style: 'tableData'
-            },
-            drAmount: {
-              text:
-                item?.drCrAmount > 0 ? amountFormatter(item?.drCrAmount) : 0,
-              style: 'number'
-            },
-            crAmount: {
-              text:
-                item?.drCrAmount < 0 ? amountFormatter(-item?.drCrAmount) : 0,
-              style: 'number'
-            },
-            accountParticular: item?.accountParticular
-          }));
+          )?.map((item) => {
+            const combinedAccName = [
+              item?.chartofAccountName,
+              item?.profitCenterName,
+              item?.businessCenterName,
+              item?.departmentSetupName,
+              item?.financialCenterName
+            ]
+              .filter(Boolean)
+              .join('  ->  ');
+
+            return {
+              postingKey: {
+                text: item?.postingKeyName ?? '',
+                style: 'tableData'
+              },
+              accNo: {
+                text: item?.chartOfAccountNo ?? '',
+                // postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank' ||
+                // postingKeyTypesMap?.get(item?.postingKeyType) === 'Gateway'
+                //   ? item?.bankAccountNo
+                //   : postingKeyTypesMap?.get(item?.postingKeyType) === 'Customer'
+                //     ? item?.customerCode
+                //     : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
+                //       ? item?.supplierCode
+                //       : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
+                //         ? item?.chartOfAccountNo
+                //         : '',
+                style: 'tableData'
+              },
+              accName: {
+                text: combinedAccName ?? '',
+                // postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank' ||
+                // postingKeyTypesMap?.get(item?.postingKeyType) === 'Gateway'
+                //   ? item?.bankAccountName
+                //   : postingKeyTypesMap?.get(item?.postingKeyType) === 'Customer'
+                //     ? item?.customerName
+                //     : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
+                //       ? item?.supplierName
+                //       : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
+                //         ? item?.chartofAccountName
+                //         : '',
+                style: 'tableData'
+              },
+              spgl: {
+                // text: item?.indicator ? `${item?.indicator}` : '',
+                text: `${
+                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank' ||
+                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Gateway'
+                    ? item?.bankAccountName
+                    : postingKeyTypesMap?.get(item?.postingKeyType) ===
+                        'Customer'
+                      ? item?.customerName
+                      : postingKeyTypesMap?.get(item?.postingKeyType) ===
+                          'Vendor'
+                        ? item?.supplierName
+                        : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
+                          ? item?.chartofAccountName
+                          : ''
+                } (${
+                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank' ||
+                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Gateway'
+                    ? item?.bankAccountNo
+                    : postingKeyTypesMap?.get(item?.postingKeyType) ===
+                        'Customer'
+                      ? item?.customerCode
+                      : postingKeyTypesMap?.get(item?.postingKeyType) ===
+                          'Vendor'
+                        ? item?.supplierCode
+                        : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
+                          ? item?.chartOfAccountNo
+                          : ''
+                })`,
+                style: 'tableData'
+              },
+              drAmount: {
+                text:
+                  item?.drCrAmount > 0 ? amountFormatter(item?.drCrAmount) : 0,
+                style: 'number'
+              },
+              crAmount: {
+                text:
+                  item?.drCrAmount < 0 ? amountFormatter(-item?.drCrAmount) : 0,
+                style: 'number'
+              },
+              accountParticular: item?.accountParticular
+            };
+          });
 
           const tableBody = transformedData?.map((obj) => Object.values(obj));
 
@@ -227,7 +243,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     bold: true,
                     alignment: 'center',
                     color: '#fff',
-                    fillColor: '#9568ff',
+                    fillColor: '#14A5AB',
                     border: [false, false, false, false]
                   },
                   {
@@ -235,7 +251,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     bold: true,
                     alignment: 'center',
                     color: '#fff',
-                    fillColor: '#9568ff',
+                    fillColor: '#14A5AB',
                     border: [false, false, false, false]
                   },
                   {
@@ -243,7 +259,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     bold: true,
                     alignment: 'center',
                     color: '#fff',
-                    fillColor: '#9568ff',
+                    fillColor: '#14A5AB',
                     border: [false, false, false, false]
                   },
                   {
@@ -251,7 +267,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     bold: true,
                     alignment: 'center',
                     color: '#fff',
-                    fillColor: '#9568ff',
+                    fillColor: '#14A5AB',
                     border: [false, false, false, false]
                   },
                   {
@@ -259,7 +275,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     bold: true,
                     alignment: 'center',
                     color: '#fff',
-                    fillColor: '#9568ff',
+                    fillColor: '#14A5AB',
                     border: [false, false, false, false]
                   },
                   {
@@ -267,7 +283,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     bold: true,
                     alignment: 'center',
                     color: '#fff',
-                    fillColor: '#9568ff',
+                    fillColor: '#14A5AB',
                     border: [false, false, false, false]
                   },
                   {
@@ -275,7 +291,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     bold: true,
                     alignment: 'center',
                     color: '#fff',
-                    fillColor: '#9568ff',
+                    fillColor: '#14A5AB',
                     border: [false, false, false, false]
                   }
                 ],
