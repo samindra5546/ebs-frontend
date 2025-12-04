@@ -314,6 +314,7 @@ const BudgetHeadWiseAmount = lazy(
 const BudgetHeadWiseAmountCreate = lazy(
   ()=> import('./components/budgetManagement/budget-head-wise-amount-create.component')
 )
+const BudgetReport = lazy(() => import('./components/reports/BudgetReport'));
 //#endregion
 
 const AccountingRoutes = [
@@ -323,6 +324,10 @@ const AccountingRoutes = [
 
   //#region
 
+  {
+    path: 'budget-report',
+    element: <BudgetReport/>
+  },
   {
     path: 'budget-head-wise-amount-create',
     element: <BudgetHeadWiseAmountCreate />
