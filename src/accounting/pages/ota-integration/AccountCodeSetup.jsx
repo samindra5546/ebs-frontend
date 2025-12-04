@@ -17,7 +17,7 @@ const AccountCodeSetup = () => {
     BREADCRUMB_TEXT.otaIntegration;
 
   const { data, isLoading, refetch } = useGET(
-    `${API.GET_CHART_OF_ACCOUNTS}?getAll=true`,
+    `${API.GlCode}?getAll=true`,
     null,
     hasAddPermission
   );
