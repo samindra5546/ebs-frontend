@@ -2,45 +2,66 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { Link } from 'react-router-dom';
+import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
+import SimpleTableBuilder from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
+import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
+import Loader from '../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
+import { convertToTitleCase } from '../../utilities/helperUtils';
 import { validateAmount } from '../../utilities/validationUtils';
-import AdvertisementTable from '../components/AdminPanel/AdvertisementTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const Advertisement = () => {
   const [advertisementId, setAdvertisementId] = useState(null);
   const inputFormRef = useRef(null);
-  const { page, size, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
   const { ImageConfiguration = {} } = useConfigurationContext();
 
-  console.log({ImageConfiguration})
-  const AdvertisementWebImageWidth = ImageConfiguration?.AdvertisementWebImageWidth;
-  const AdvertisementWebImageHeight = ImageConfiguration?.AdvertisementWebImageHeight;
-  const AdvertisementMobileImageWidth = ImageConfiguration?.AdvertisementMobileImageWidth;
-  const AdvertisementMobileImageHeight = ImageConfiguration?.AdvertisementMobileImageHeight;
+  const AdvertisementWebImageWidth =
+    ImageConfiguration?.AdvertisementWebImageWidth;
+  const AdvertisementWebImageHeight =
+    ImageConfiguration?.AdvertisementWebImageHeight;
+  const AdvertisementMobileImageWidth =
+    ImageConfiguration?.AdvertisementMobileImageWidth;
+  const AdvertisementMobileImageHeight =
+    ImageConfiguration?.AdvertisementMobileImageHeight;
+
+  const { data: { data: locations = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForAdvertisementLocation'
+  ]);
 
   const {
     isLoading: allAdvertisementLoading,
     refetch,
-    data: allAdvertisement
-  } = useQuery([`/api/Advertisement/GetAll`], {
-    onSuccess: ({ data = {} }) => {
-      rollbackPageByRecords(data?.totalRecords);
+    data: { data: allAdvertisement = {} } = {}
+  } = useQuery(
+    [`/api/Advertisement/GetAll?PageSize=${size}&PageNumber=${page}`],
+    {
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      },
+      onError: (response) => {
+        handleOnErrorValidationMessage(response);
+      }
     }
-  });
+  );
 
   const advertisement_base_schema = yup.object({
     name: yup
@@ -50,8 +71,8 @@ const Advertisement = () => {
       .max(200, 'Advertisement name should be less than 200 characters'),
 
     position: validateAmount({ maximumDigit: 8, allowDecimal: false })
-          .min(0, "Priority can't be zero")
-          .notRequired(),
+      .min(0, "Priority can't be zero")
+      .notRequired(),
     displayOrder: yup.string().notRequired(),
     resourcePath: yup
       .string()
@@ -67,18 +88,30 @@ const Advertisement = () => {
   //advertisement create schema
   const advertisement_create_schema = advertisement_base_schema
     .shape({
-      webImage: yup
-        .mixed()
-        .test('fileSize', 'Maximum file size 2MB', (value) => {
-          return value?.size <= 2 * 1024 * 1024;
-        })
-        .required('Web Image is required'),
-      mobileImage: yup
-        .mixed()
-        .test('fileSize', 'Maximum file size 2MB', (value) => {
-          return value?.size <= 2 * 1024 * 1024;
-        })
-        .required('Mobile Image is required')
+      webImage: yup.lazy((value) => {
+        if (typeof value === 'object') {
+          return yup
+            .mixed()
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
+            })
+            .required('Web image is required');
+        } else {
+          return yup.string().required('Web image is required');
+        }
+      }),
+      mobileImage: yup.lazy((value) => {
+        if (typeof value === 'object') {
+          return yup
+            .mixed()
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
+            })
+            .required('Mobile image is required');
+        } else {
+          return yup.string().required('Mobile image is required');
+        }
+      })
     })
     .required();
 
@@ -153,8 +186,29 @@ const Advertisement = () => {
     }
   });
 
+  const { mutate: deleteMutate, isLoading: deleteLoading } =
+    useAdminPanelDelete({
+      endpoint: '/api/Advertisement/Delete',
+      onSuccess: (response) => {
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
+        refetch();
+        advertisementId('');
+      }
+    });
+
+  const blogDeleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          advertisementId(id);
+          deleteMutate(id);
+        }
+      });
+    }
+  };
+
   // advertisement submit form
-  const { handleSubmit, setValue, setFocus, reset, clearErrors, control } =
+  const { handleSubmit, setValue, reset, setFocus, clearErrors, control } =
     useForm({
       mode: 'onChange',
       resolver: yupResolver(
@@ -183,19 +237,14 @@ const Advertisement = () => {
     setAdvertisementId(data?.id);
     clearErrors();
     setValue('name', data.name);
-    setValue('position', data.position);
-    setValue('displayOrder', data.displayOrder);
-    setValue('resourcePath', data.resourcePath);
+    setValue('priority', data.priority);
+    setValue('advertisementLocation', data.advertisementLocation);
     setValue('externalLink', data.externalLink);
-    setValue('webImage', data.webImageUrl);
-    setValue('mobileImage', data.mobileImageUrl);
+    setValue('webImage', data?.webImageURL + data?.webImageFileName);
+    setValue('mobileImage', data?.mobileImageURL + data?.mobileImageFileName);
     setValue('isActive', data.isActive);
-    setFocus('name');
 
-    window.scrollTo({
-      behavior: 'smooth',
-      top: inputFormRef.current?.offsetTop
-    });
+    setFocus('name');
   };
   const formInputs = [
     {
@@ -204,17 +253,18 @@ const Advertisement = () => {
       required: true
     },
     {
-      name: 'resourcePath',
-      label: 'Blog Resource Path'
-    },
-    {
-      name: 'position',
-      inputProps:{
-        type: 'number',
+      name: 'advertisementLocation',
+      label: 'Position',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: locations
       }
     },
     {
-      name: 'displayOrder'
+      name: 'externalLink'
+    },
+    {
+      name: 'priority'
     },
     {
       name: 'webImage',
@@ -223,7 +273,7 @@ const Advertisement = () => {
       controller: ImageInputController,
       inputProps: {
         recommendation: `(Recommended size: Width: ${AdvertisementWebImageWidth}px X Height: ${AdvertisementWebImageHeight}px)`,
-        aspectRatio: 7 / 2
+        aspectRatio: AdvertisementWebImageWidth / AdvertisementWebImageHeight
       }
     },
     {
@@ -233,11 +283,9 @@ const Advertisement = () => {
       controller: ImageInputController,
       inputProps: {
         recommendation: `(Recommended size: Width: ${AdvertisementMobileImageWidth}px X Height: ${AdvertisementMobileImageHeight}px)`,
-        aspectRatio: 7 / 2
+        aspectRatio:
+          AdvertisementMobileImageWidth / AdvertisementMobileImageHeight
       }
-    },
-    {
-      name: 'externalLink'
     },
     {
       name: 'isActive',
@@ -247,6 +295,98 @@ const Advertisement = () => {
         activeText: 'Active',
         inactiveText: 'Inactive'
       }
+    }
+  ];
+
+  const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center sticky-col-left',
+      bodyClasses: 'text-center fw-bold sticky-col-left',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'name'
+    },
+    {
+      field: 'advertisementLocationName',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'externalLink',
+      renderCell: ({ value }) =>
+        value && (
+          <Link to={value} target="_blank">
+            Go to link{' '}
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </Link>
+        )
+    },
+    {
+      field: 'priority'
+    },
+    {
+      field: 'mobileImageFileName',
+      headerName: 'Mobile Image',
+      renderCell: ({ row }) => (
+        <img
+          src={row?.mobileImageURL + row?.mobileImageFileName}
+          alt=""
+          className="rounded d-block table-image-view"
+          width={'100px'}
+          height={'40px'}
+        />
+      )
+    },
+    {
+      field: 'mobileImageFileName',
+      headerName: 'Mobile Image',
+      renderCell: ({ row }) => (
+        <img
+          src={row?.webImageURL + row?.webImageFileName}
+          alt=""
+          className="rounded d-block table-image-view"
+          width={'100px'}
+          height={'40px'}
+        />
+      )
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
+    },
+    {
+      field: 'actions',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => (
+        <div className="d-flex gap-1 justify-content-center">
+          <PermissionWrapper componentCode={AdminComponentCode.Update}>
+            <button
+              onClick={() => setAdvertisementId(row?.id)}
+              disabled={advertisementId === row?.id}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fas fa-edit"></i>
+            </button>
+          </PermissionWrapper>
+          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+            {deleteLoading && advertisementId === row?.id ? (
+              <Loader />
+            ) : (
+              <button
+                className="btn btn-danger shadow btn-xs sharp"
+                onClick={() => {
+                  advertisementId(row?.id);
+                  blogDeleteHandler(row?.id);
+                }}>
+                <i className="fa fa-trash"></i>
+              </button>
+            )}
+          </PermissionWrapper>
+        </div>
+      )
     }
   ];
 
@@ -306,16 +446,14 @@ const Advertisement = () => {
                 <h4 className="card-title">Advertisement List</h4>
               </div>
               <div className="card-body">
-                <AdvertisementTable
-                  data={allAdvertisement}
-                  dataLoading={allAdvertisementLoading}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  refetch={refetch}
-                  setId={setAdvertisementId}
-                  id={advertisementId}
+                <SimpleTableBuilder
+                  data={allAdvertisement?.data}
+                  columns={columns}
+                  isLoading={allAdvertisementLoading}
+                />
+                <TablePagination
+                  totalPages={allAdvertisement?.totalPages}
+                  totalRecords={allAdvertisement?.totalRecords}
                 />
               </div>
             </div>
@@ -327,4 +465,3 @@ const Advertisement = () => {
 };
 
 export default Advertisement;
-
