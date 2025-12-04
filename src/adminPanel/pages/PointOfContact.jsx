@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
-import PhoneNumberInputController from '../../common/components/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
@@ -18,7 +17,7 @@ import TableSearchBar from '../../flight/components/Common/TableComponents/Table
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-import { scrollToForm } from '../../utilities/helperUtils';
+import { convertToTitleCase, scrollToForm } from '../../utilities/helperUtils';
 import { validateEmail, validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
@@ -26,8 +25,8 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const PointOfContact = () => {
   const [pointId, setPointId] = useState(null);
-   const { page, size, searchParam, rollbackPageByRecords } =
-    useUrlPagination();
+  const [categoryId, setCategoryId] = useState('');
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   const schema = yup.object({
     partnerName: yup
@@ -78,11 +77,16 @@ const PointOfContact = () => {
     isLoading: allDataLoading,
     refetch,
     data: allData
-  } = useQuery([`/api/PointOfContact/GetAll?Category=${searchParam}&PageNumber=${page}&PageSize=${size}`], {
-    onSuccess: ({ data = {} }) => {
-      rollbackPageByRecords(data?.totalRecords);
+  } = useQuery(
+    [
+      `/api/PointOfContact/GetAll?PocName=${searchParam}${categoryId ? `&Category=${categoryId}` : ''}&PageNumber=${page}&PageSize=${size}`
+    ],
+    {
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      }
     }
-  });
+  );
 
   const pointOfContactsData = allData?.data?.data || [];
 
@@ -210,22 +214,20 @@ const PointOfContact = () => {
       name: 'pocPhone',
       label: 'POC Phone',
       inputProps: {
-        type: 'text'
-      },
-      controller: PhoneNumberInputController
+        type: 'tel'
+      }
     },
     {
-      name: 'departmentHeadName',
+      name: 'departmentHeadName'
     },
     {
       name: 'departmentHeadPhone',
-       inputProps: {
-        type: 'text'
-      },
-      controller: PhoneNumberInputController
+      inputProps: {
+        type: 'tel'
+      }
     },
     {
-      name: 'departmentHeadEmail',
+      name: 'departmentHeadEmail'
     },
     {
       name: 'address',
@@ -245,7 +247,8 @@ const PointOfContact = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'categoryName'
+      field: 'categoryName',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'partnerName'
@@ -254,10 +257,12 @@ const PointOfContact = () => {
       field: 'zone'
     },
     {
-      field: 'pocName'
+      field: 'pocName',
+      headerName: 'POC Name'
     },
     {
-      field: 'pocEmail'
+      field: 'pocEmail',
+      headerName: 'POC Email'
     },
     {
       field: 'pocPhone',
@@ -267,7 +272,7 @@ const PointOfContact = () => {
       field: 'departmentHeadName'
     },
     {
-      field: 'departmentHeadPhone',
+      field: 'departmentHeadPhone'
     },
     {
       field: 'departmentHeadEmail',
@@ -355,7 +360,28 @@ const PointOfContact = () => {
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
                 <h4 className="card-title">Point of Contact List</h4>
                 <div className="d-flex gap-2 align-items-center">
-                  <TableSearchBar placeholderText="Name" />
+                  <div>
+                    <select
+                      className="form-select"
+                      value={categoryId}
+                      onChange={(e) => setCategoryId(e.target.value)}>
+                      <option value="">All Catgories</option>
+                      {categories?.length ? (
+                        categories.map(
+                          ({ name = '', id = 0, hidden = false }) => (
+                            <option value={id} key={id} hidden={hidden}>
+                              {convertToTitleCase(name)}
+                            </option>
+                          )
+                        )
+                      ) : (
+                        <option value="" disabled className="text-center">
+                          No options available
+                        </option>
+                      )}
+                    </select>
+                  </div>
+                  <TableSearchBar placeholderText="Enter POC Name" />
                 </div>
               </div>
               <div className="card-body">
