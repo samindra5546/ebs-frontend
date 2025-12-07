@@ -14,6 +14,7 @@ const CommonSupplier = lazy(() => import('./pages/CommonSupplier.jsx'));
 const B2CUserList = lazy(() => import('./pages/B2CUserList.jsx'));
 const B2CUserHistory = lazy(() => import('./pages/B2CUserHistory.jsx'));
 const HotDeals = lazy(() => import('./pages/HotDeals.jsx'));
+const Advertisement = lazy(() => import('./pages/Advertisement.jsx'));
 const SpecialOffer = lazy(() => import('./pages/SpecialOffer.jsx'));
 const HolidayPackages = lazy(() => import('./pages/HolidayPackages.jsx'));
 const EmailTemplate = lazy(() => import('./pages/EmailTemplate.jsx'));
@@ -173,6 +174,10 @@ const AdminPanelRoutes = [
   {
     path: 'hot-deals',
     element: <HotDeals />
+  },
+  {
+    path: 'Advertisement',
+    element: <Advertisement />
   },
   {
     path: 'special-offers',
