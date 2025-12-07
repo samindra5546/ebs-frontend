@@ -11,7 +11,6 @@ const BudgetAllocationTable = ({ reportData }) => {
   
         <thead>
           <tr className="bg-primary text-white fw-bold text-center">
-            <th>SL No</th>
             <th>Budget Category</th>
             <th>Cost Head</th>
   
@@ -29,8 +28,6 @@ const BudgetAllocationTable = ({ reportData }) => {
               <React.Fragment key={cat.categoryId}>
                 {cat.budgetHeads.map((head, headIndex) => (
                   <tr key={head.budgetHeadId}>
-                    <td>{catIndex + 1}.{headIndex + 1}</td>
-  
                     {headIndex === 0 && (
                       <td rowSpan={cat.budgetHeads.length} style={{ fontWeight: "bold" }}>
                         {cat.categoryName}
@@ -53,7 +50,7 @@ const BudgetAllocationTable = ({ reportData }) => {
   
             return (
               <tr style={{ fontWeight: "bold", background: "#e8ffe8" }}>
-                <td colSpan="3" style={{ textAlign: "right" }}>Grand Total</td>
+                <td colSpan="2" style={{ textAlign: "right" }}>Grand Total</td>
                 <td>{g.amountCurrentYear}</td>
                 <td>{g.amountPreviousYear}</td>
                 <td>{g.amountBeforePreviousYear}</td>

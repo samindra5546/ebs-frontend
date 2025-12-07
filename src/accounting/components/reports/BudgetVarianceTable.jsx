@@ -7,7 +7,6 @@ const BudgetVarianceTable = ({ reportData }) => {
       <table className="table table-bordered table-sm">
         <thead>
           <tr className="bg-primary text-white fw-bold text-center">
-            <th>SL No</th>
             <th>Budget Category</th>
             <th>Budget Code</th>
             <th>Budget Cost Head</th>
@@ -29,8 +28,7 @@ const BudgetVarianceTable = ({ reportData }) => {
                 <React.Fragment key={category.categoryId}>
                   {heads.map((head, headIndex) => (
                     <tr key={head.budgetHeadId}>
-                      {/* SL No (only for budget heads inside category) */}
-                      <td className="text-center">{headIndex + 1}</td>
+
 
                       {/* Category Name (only for first row of that category) */}
                       {headIndex === 0 ? (
@@ -65,7 +63,7 @@ const BudgetVarianceTable = ({ reportData }) => {
 
               return (
                 <tr key={index} style={{ fontWeight: "bold", background: "#e8ffe8" }}>
-                  <td colSpan={4} className="text-end">
+                  <td colSpan={3} className="text-end">
                     Grand Total
                   </td>
                   <td className="text-end">{g.initialAmount}</td>
