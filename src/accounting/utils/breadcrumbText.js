@@ -171,8 +171,10 @@ export const BREADCRUMB_TEXT = {
     INCOME_STMT_TXT: 'Income Statement',
     BAL_SHEET_TXT: 'Balance Sheet',
     SUPPLIER_BAL_TXT: 'Supplier Activity Report',
-    CUSTOMER_BAL_TXT: 'Customer Activity Report'
+    CUSTOMER_BAL_TXT: 'Customer Activity Report',
+    BUDGET_REPORT_TXT: 'Budget Report',
   },
+
 
   //GL Module
   glModule: {

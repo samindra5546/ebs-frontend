@@ -35,6 +35,8 @@ const CommonFilterFields = ({
   const nonEmptySearchValues = Object.fromEntries(
     Object.entries(searchValues || {})?.filter(([_, value]) => value !== '')
   );
+
+  console.log("nonEmptySearchValues", nonEmptySearchValues);
   // All Function
   const {
     handleSubmit,
@@ -48,6 +50,10 @@ const CommonFilterFields = ({
   } = useForm({
     defaultValues: nonEmptySearchValues ? nonEmptySearchValues : null
   });
+
+  React.useEffect(() => {
+    reset(nonEmptySearchValues);
+  }, [searchValues]);
 
   
 
@@ -292,7 +298,7 @@ function FilterCommonInput({
   } else if (type === 'reactInputDropDown') {
     // alert("fired");
     return (
-          <Col xs={12} sm={6} key={name}>
+          <Col  key={name}  {...(field.col || { xs: 12, sm: 6 })}>
             <div className="form-group mb-3 row">
               <label
                 className="col-lg-4 col-form-label text-lg-end"

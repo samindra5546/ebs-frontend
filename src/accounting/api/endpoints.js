@@ -522,5 +522,11 @@ export const API = {
   /// financial year dropdown
   DROPDOWN_FOR_FINANCIAL_YEAR: `${ApiPrefix}/FinancialYear/DropdownForFinancialYears`,
   DROPDOWN_FOR_BUDGET_HEAD: `${ApiPrefix}/BudgetHead/DropdownForBudgetHead`,
+
+
+  // budget report
+  GET_BUDGET_ALLOCATION_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetAllocationReport`,
+  GET_BUDGET_VARIANCE_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetVarianceDetailsReport`,
+
 };
 
