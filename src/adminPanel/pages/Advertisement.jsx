@@ -23,7 +23,10 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { convertToTitleCase } from '../../utilities/helperUtils';
-import { validateAmount } from '../../utilities/validationUtils';
+import {
+  validateAmount,
+  validateNumber
+} from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -78,6 +81,7 @@ const Advertisement = () => {
       .string()
       .max(2000, 'Blog Resource Path should be less than 2000 characters')
       .notRequired(),
+    priority: validateNumber().required('Priority is required'),
     externalLink: yup
       .string()
       .url('Please input valid url')
@@ -192,15 +196,14 @@ const Advertisement = () => {
       onSuccess: (response) => {
         Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
-        advertisementId('');
+        setAdvertisementId('');
       }
     });
 
-  const blogDeleteHandler = (id) => {
+  const deleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          advertisementId(id);
           deleteMutate(id);
         }
       });
@@ -264,7 +267,11 @@ const Advertisement = () => {
       name: 'externalLink'
     },
     {
-      name: 'priority'
+      name: 'priority',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       name: 'webImage',
@@ -378,8 +385,7 @@ const Advertisement = () => {
               <button
                 className="btn btn-danger shadow btn-xs sharp"
                 onClick={() => {
-                  advertisementId(row?.id);
-                  blogDeleteHandler(row?.id);
+                  deleteHandler(row?.id);
                 }}>
                 <i className="fa fa-trash"></i>
               </button>
