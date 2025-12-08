@@ -12,6 +12,8 @@ dist
 dist-ssr
 build
 *.local
+Dockerfile
+compose.yml
 
 # Editor directories and files
 .vscode
@@ -32,5 +34,4 @@ pnpm-lock.yaml
 *.zip
 package-lock.json
 yarn.lock
-Dockerfile
-compose.yml
+

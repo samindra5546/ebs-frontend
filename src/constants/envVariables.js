@@ -1,12 +1,12 @@
 // COMPILE-TIME envs
 export const ON_PRODUCTION = import.meta.env.PROD ?? false;
 export const ENCRYPTION_SECRET_KEY =
-  import.meta.env.VITE_ENCRYPTION_SECRET_KEY ||
-  'BZVhSEsOi1g5sqrorAWKZULxkZ2d2NBQ';
+  import.meta.env.VITE_ENCRYPTION_SECRET_KEY || 'BZVhSEsOi1g5sqrorAWKZULxkZ2d2NBQ';
 
-// DEV server url from envs
+// DEV server env fallback object
 const RUNTIME_ENV = (typeof window !== 'undefined' && window.__RUNTIME_ENV__) || {};
 
+// DEV server URLs (Vite envs take priority, fallback to runtime)
 export const DEV_AUTH_ADMIN_BASE_URL =
   import.meta.env.VITE_AUTH_ADMIN_BASE_URL || RUNTIME_ENV.AUTH_ADMIN_BASE_URL;
 
@@ -36,3 +36,6 @@ export const DEV_TOUR_ADMIN_BASE_URL =
 
 export const DEV_VISA_ADMIN_BASE_URL =
   import.meta.env.VITE_VISA_BASE_URL || RUNTIME_ENV.VISA_ADMIN_BASE_URL;
+
+export const DEV_HOTEL_ADMIN_BASE_URL =
+  import.meta.env.VITE_HOTEL_BASE_URL || RUNTIME_ENV.HOTEL_ADMIN_BASE_URL;
