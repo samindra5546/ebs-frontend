@@ -94,7 +94,7 @@ const Company = () => {
         .required('MoCAT number is required')
         .test(
           'max-15-digit',
-          'Mochat number should maximum 15 digit',
+          'MoCAT number should maximum 15 digit',
           (value) => value?.toString()?.length <= 15
         ),
       iataNumber: yup
@@ -103,7 +103,7 @@ const Company = () => {
         .required('IATA number is required')
         .test(
           'max-15-digit',
-          'Mochat number should maximum 15 digit',
+          'IATA number should maximum 15 digit',
           (value) => value?.toString()?.length <= 15
         ),
       addressFirstLine: yup
