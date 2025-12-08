@@ -32,3 +32,5 @@ pnpm-lock.yaml
 *.zip
 package-lock.json
 yarn.lock
+Dockerfile
+compose.yml
