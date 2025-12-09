@@ -34,7 +34,7 @@ const BudgetVarianceTable = ({ reportData }) => {
                       {headIndex === 0 ? (
                         <td
                           rowSpan={heads.length}
-                          className="align-middle fw-semibold text-center"
+                          className="align-middle text-center fw-bold"
                         >
                           {category.categoryName}
                         </td>
