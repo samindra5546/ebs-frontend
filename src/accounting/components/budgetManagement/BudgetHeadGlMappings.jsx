@@ -32,7 +32,7 @@ const BudgetHeadGLMapping = () => {
   // ===== Dropdowns =====
   const { data: { data: budgetHeads = [] } = {} } = useGET(API.DROPDOWN_FOR_BUDGET_HEAD);
 
-  const { data: coaResp } = useGET(`${API.GET_CHART_OF_ACCOUNTS}?allowedTransaction=A&getAll=true&isActive=true`);
+  const { data: coaResp } = useGET(`${API.GlCode}?allowedTransaction=A&getAll=true&isActive=true`);
   const coaOptions =
     coaResp?.data?.map((c) => ({
       label: c?.accountNo && c?.accName ? `${c.accountNo} - ${c.accName}` : c?.accName || c?.accountNo,
