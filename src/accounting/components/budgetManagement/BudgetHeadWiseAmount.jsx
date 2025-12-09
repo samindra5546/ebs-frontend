@@ -77,7 +77,7 @@ const BudgetHeadWiseAmount = () => {
   const handleAddBtn = () => {
     setAddBtn(true);
     setTitle('');
-    navigate(`/budget-head-wise-amount-create`, { state: { route: '/budget-head-wise-amount' } });
+    navigate(`/budget-head-wise-amount/create`, { state: { route: '/budget-head-wise-amount' } });
   };
 
   const handleCloseBtn = () => {

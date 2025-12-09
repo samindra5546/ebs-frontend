@@ -329,7 +329,7 @@ const AccountingRoutes = [
     element: <BudgetReport/>
   },
   {
-    path: 'budget-head-wise-amount-create',
+    path: 'budget-head-wise-amount/create',
     element: <BudgetHeadWiseAmountCreate />
   },
   {
@@ -341,11 +341,11 @@ const AccountingRoutes = [
     element: <BudgetHeadGlMappings />
   },
   {
-    path: 'budget-head-gl-mapping-create',
+    path: 'budget-head-gl-mappings/create',
     element: <BudgetHeadGLMappingCreate />
   },
   {
-    path: 'budget-head-gl-mapping-create/:budgetHeadId',
+    path: 'budget-head-gl-mappings/create/:budgetHeadId',
     element: <BudgetHeadGLMappingCreate />
   },
   {
