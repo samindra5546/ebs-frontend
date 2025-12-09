@@ -73,9 +73,7 @@ const Advertisement = () => {
       .required('Advertisement name is required')
       .max(200, 'Advertisement name should be less than 200 characters'),
 
-    position: validateAmount({ maximumDigit: 8, allowDecimal: false })
-      .min(0, "Priority can't be zero")
-      .notRequired(),
+    advertisementLocation: validateAmount().required('Position is required'),
     displayOrder: yup.string().notRequired(),
     resourcePath: yup
       .string()
@@ -257,6 +255,7 @@ const Advertisement = () => {
     },
     {
       name: 'advertisementLocation',
+      required: true,
       label: 'Position',
       controller: ReactSelectInputController,
       inputProps: {
