@@ -12,8 +12,6 @@ dist
 dist-ssr
 build
 *.local
-Dockerfile
-compose.yml
 
 # Editor directories and files
 .vscode

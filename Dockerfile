@@ -20,12 +20,5 @@ RUN printf \
     location / { try_files \$uri \$uri/ /index.html; }\n\
 }\n" > /etc/nginx/conf.d/default.conf
 
-RUN printf \
-"#!/bin/sh\n\
-set -eu\n\
-envsubst < /usr/share/nginx/html/runtime-env.template.js > /usr/share/nginx/html/runtime-env.js\n\
-exec nginx -g \"daemon off;\"\n" > /nginx-react-run
-RUN chmod +x /nginx-react-run
-
 EXPOSE 3000
-CMD ["/nginx-react-run"]
+CMD ["nginx", "-g", "daemon off;"]
