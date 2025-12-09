@@ -71,9 +71,9 @@ const BudgetHeadWiseAmountCreate = () => {
     data: budgetHeadsResp,
     loading: loadingHeads,
       } = useGET(
-    fiscalYearId && categoryIds
-      ? `${API.GET_BUDGET_WISE_AMOUNT}?financialYearId=${fiscalYearId}&${query}`
-      : null
+ `${API.GET_BUDGET_WISE_AMOUNT}?financialYearId=${fiscalYearId}&${query}`,
+     {},
+      Boolean(fiscalYearId && categoryIds?.length>0)
   );
 
   const onSuccess = (message) => {
