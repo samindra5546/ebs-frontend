@@ -128,7 +128,7 @@ const BudgetHeadList = () => {
 
   const handleRedirect = (item) => {
     navigate(
-      `/budget-head-gl-mapping-create/${item.id}`,
+      `/budget-head-gl-mappings/create/${item.id}`,
       {
         state: { route: '/budget-head-list' , drillId: item.id}
       }
