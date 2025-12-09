@@ -72,7 +72,7 @@ export default function BudgetGLMappingForm() {
   } = useGET(`${API.BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD}`, { budgetHeadId }, !!budgetHeadId);
 
   const { data: { data: budgetHeadResp = [] } = {} } = useGET(API.BUDGET_HEAD_DROPDOWN);
-  const { data: coaResp } = useGET(`${API.GET_CHART_OF_ACCOUNTS}?allowedTransaction=A&getAll=true&isActive=true`);
+  const { data: coaResp } = useGET(`${API.GlCode}?allowedTransaction=A&getAll=true&isActive=true`);
 
   const budgetHeadOptions =
     budgetHeadResp?.map((b) => {
