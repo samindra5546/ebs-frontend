@@ -208,7 +208,7 @@ function BudgetReport() {
                             <div className="col-md-4 mb-1">
                               <CommonInputFields
                                 label="Fiscal Year"
-                                type="dropdown"
+                                type="searchableDropdown"
                                 name="fiscalYearId"
                                 placeholder="Select Fiscal Year"
                                 options={financialYears}
