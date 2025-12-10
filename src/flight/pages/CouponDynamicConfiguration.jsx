@@ -19,6 +19,7 @@ import CouponBlackoutDateTable from '../components/Flight/Coupon/CouponBlackoutD
 import CouponDynamicConfigurationTable from '../components/Flight/Coupon/CouponDynamicConfigurationTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
+import { min1Max16TwoDigitAfterDecimalPointRegExp } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
@@ -210,7 +211,7 @@ const CouponDynamicConfiguration = () => {
       .when('discount-type', (_, schema, context) => {
         if (context.parent.discountType === 'P') {
           return schema
-            .required('The field cannot be left blank.')
+            .required('Discount Value is required.')
             .test(
               'greaterThanZero',
               'Discount Rate must be greater than 0 and less than or equal to 50',
@@ -220,7 +221,7 @@ const CouponDynamicConfiguration = () => {
             );
         } else {
           return schema
-            .required('The field cannot be left blank.')
+            .required('Discount Value is required.')
             .test(
               'greaterThanZeroLessThan100000',
               'Dicount Value must be greater than 0 and less than or equal to 100000, with up to 2 decimal places',
@@ -234,6 +235,20 @@ const CouponDynamicConfiguration = () => {
             );
         }
       }),
+    maximumDiscountAmount: yup
+      .string()
+      .trim()
+      .required('Maximum Discount Amount is required.')
+      .test(
+        'greaterThanZero',
+        'Value must be greater than 0 with up to 2 decimal places',
+        (value) => {
+          return !!(
+            parseFloat(value) > 0 &&
+            min1Max16TwoDigitAfterDecimalPointRegExp?.exec(value)
+          );
+        }
+      ),
     blackOutDates: yup.array().of(blackoutDateSchema)
   });
 
@@ -247,6 +262,7 @@ const CouponDynamicConfiguration = () => {
     rbds: null,
     discountType: null,
     discountValue: null,
+    maximumDiscountAmount: singleCoupon?.maximumDiscountAmount || '',
     blackOutDates: [{}]
   };
 
@@ -264,6 +280,14 @@ const CouponDynamicConfiguration = () => {
     resolver: yupResolver(couponSchema),
     defaultValues
   });
+
+  useEffect(() => {
+    !dynamicConfigId &&
+      setValue(
+        'maximumDiscountAmount',
+        singleCoupon?.maximumDiscountAmount || ''
+      );
+  }, [singleCoupon, dynamicConfigId]);
 
   // form submit handler
   const onSubmit = (data) => {
@@ -397,6 +421,14 @@ const CouponDynamicConfiguration = () => {
       inputProps: {
         type: 'number',
         placeholder: `Enter discount ${watch('discountType') === 'P' ? 'rate' : 'value'}`
+      }
+    },
+    {
+      name: 'maximumDiscountAmount',
+      label: 'Max Discount Amount',
+      required: true,
+      inputProps: {
+        type: 'number'
       }
     },
     {
