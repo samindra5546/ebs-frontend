@@ -18,7 +18,7 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { convertToTitleCase, scrollToForm } from '../../utilities/helperUtils';
-import { validateEmail, validateNumber } from '../../utilities/validationUtils';
+import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -33,7 +33,7 @@ const PointOfContact = () => {
       .string()
       .trim()
       .required('Partner name is required')
-      .max(100, 'Partner name should be less than 100 characters')
+      .max(200, 'Partner name should be less than 200 characters')
       .matches(
         /^[A-Za-z ]+$/,
         'Partner name should contain only letters and spaces'
@@ -42,35 +42,43 @@ const PointOfContact = () => {
       .string()
       .trim()
       .required('Zone is required')
-      .max(100, 'Zone should be less than 100 characters')
-      .matches(
-        /^[A-Za-z- ]+$/,
-        'Zone should contain only letters, spaces and hyphens'
-      ),
+      .max(200, 'Zone should be less than 200 characters'),
     pocName: yup
       .string()
       .trim()
       .notRequired()
-      .max(100, 'POC name should be less than 100 characters')
-      .matches(/^[A-Za-z ]+$/, {
-        message: 'POC name should contain only letters and spaces',
-        excludeEmptyString: true
-      }),
-    departmentHead: yup
+      .max(200, 'POC name should be less than 200 characters'),
+    departmentHeadName: yup
       .string()
       .trim()
       .nullable()
-      .max(100, 'Department Head should be less than 100 characters'),
-    pocEmail: validateEmail().nullable(),
-    departmentEmail: validateEmail().nullable(),
+      .max(200, 'Department Head Name should be less than 200 characters'),
+    pocEmail: yup
+      .string()
+      .trim()
+      .nullable()
+      .max(200, 'POC Email should be less than 200 characters'),
+    departmentHeadEmail: yup
+      .string()
+      .trim()
+      .nullable()
+      .max(200, 'Department Head Email should be less than 200 characters'),
     address: yup
       .string()
       .trim()
       .nullable()
       .max(500, 'Address should be less than 500 characters'),
     category: validateNumber().required('Choose a category'),
-    pocPhone: validateNumber().nullable(),
-    contactNumber: validateNumber().nullable()
+    pocPhone: yup
+      .string()
+      .trim()
+      .nullable()
+      .max(200, 'POC Phone should be less than 200 characters'),
+    departmentHeadPhone: yup
+      .string()
+      .trim()
+      .nullable()
+      .max(200, 'Department Head Phone should be less than 200 characters')
   });
 
   const {
@@ -79,7 +87,7 @@ const PointOfContact = () => {
     data: allData
   } = useQuery(
     [
-      `/api/PointOfContact/GetAll?PocName=${searchParam}${categoryId ? `&Category=${categoryId}` : ''}&PageNumber=${page}&PageSize=${size}`
+      `/api/PointOfContact/GetAll?PartnerName=${searchParam}${categoryId ? `&Category=${categoryId}` : ''}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -381,7 +389,7 @@ const PointOfContact = () => {
                       )}
                     </select>
                   </div>
-                  <TableSearchBar placeholderText="Enter POC Name" />
+                  <TableSearchBar placeholderText="Enter Partner Name" />
                 </div>
               </div>
               <div className="card-body">
