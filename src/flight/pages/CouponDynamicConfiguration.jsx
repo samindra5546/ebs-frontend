@@ -208,6 +208,14 @@ const CouponDynamicConfiguration = () => {
       .test('isValue', 'Please select discount type', (_, context) => {
         return !!context.parent.discountType;
       })
+      .test(
+        'notMoreThanMaximumDiscount',
+        'Discount Value cannot exceed Maximum Discount Amount',
+        function (value) {
+          const max = parseFloat(this.parent.maximumDiscountAmount);
+          return isNaN(max) || parseFloat(value) <= max;
+        }
+      )
       .when('discount-type', (_, schema, context) => {
         if (context.parent.discountType === 'P') {
           return schema
@@ -464,6 +472,7 @@ const CouponDynamicConfiguration = () => {
       rbds: data?.rbds,
       discountType: data?.discountType,
       discountValue: data?.discountValue,
+      maximumDiscountAmount: data?.maximumDiscountAmount,
       blackOutDates: data?.blackOutDates[0]?.blackOutFrom
         ? data?.blackOutDates
         : [{ blackOutFrom: '', blackOutTo: '' }]
