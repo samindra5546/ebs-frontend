@@ -181,7 +181,7 @@ const WeatherSetup = () => {
         .string()
         .required('Title is Required')
         .max(150, 'Title should not more than 150 characters'),
-      location: yup.string().nullable(),
+      location: yup.string().required('Location is Required'),
       unit: yup.string().nullable(),
       notes: yup.string().nullable(),
       isActive: yup.boolean().required('Status is required')
@@ -250,7 +250,8 @@ const WeatherSetup = () => {
       required: true
     },
     {
-      name: 'location'
+      name: 'location',
+      required: true
     },
     {
       name: 'unit',
