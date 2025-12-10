@@ -190,7 +190,7 @@ const Coupon = () => {
 
         if (discountType === 'P') {
           return schema
-            .required('The field cannot be left blank.')
+            .required('Discount Value is required.')
             .test(
               'greaterThanZero',
               'Discount Rate must be greater than 0 and less than or equal to 50',
@@ -201,7 +201,7 @@ const Coupon = () => {
           isDynamicConfigurationEnabled === false
         ) {
           return schema
-            .required('The field cannot be left blank.')
+            .required('Discount Value is required.')
             .test(
               'greaterThanZeroLessThan100000',
               'Discount Value must be greater than 0 and less than or equal to 100000, with up to 2 decimal places',
@@ -240,7 +240,7 @@ const Coupon = () => {
     maximumDiscountAmount: yup
       .string()
       .trim()
-      .required('The field cannot be left blank.')
+      .required('Maximum Discount Amount is required.')
       .test(
         'greaterThanZero',
         'Value must be greater than 0 with up to 2 decimal places',
@@ -253,9 +253,9 @@ const Coupon = () => {
       ),
     minimumSalesAmount: yup
       .number()
-      .typeError('The field cannot be left blank.')
+      .typeError('Minimum Base Price is required.')
       .transform((v, o) => (o === '' ? undefined : v))
-      .required('The field cannot be left blank.')
+      .required('Minimum Base Price is required.')
       .min(1, 'Minimum Base Price must be greater Zero(0).'),
     couponPaymentMethods: yup
       .array()
