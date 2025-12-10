@@ -82,10 +82,18 @@ export const BREADCRUMB_TEXT = {
     DEPARTMENT_CREATE_TXT: 'Department / Create',
     DEPARTMENT_UPDATE_TXT: 'Department / Update',
 
-    BUDGET_COST_HEAD_TXT: 'Budget Cost Head',
-    BUDGET_COST_HEAD_LIST_TXT: 'Budget Cost Head List',
-    BUDGET_COST_HEAD_CREATE_TXT: 'Budget Cost Head / Create',
-    BUDGET_COST_HEAD_UPDATE_TXT: 'Budget Cost Head / Update'
+    BUDGET_HEAD_TXT: 'Budget Management',
+    BUDGET_HEAD_LIST_TXT: 'Budget Head List',
+    BUDGET_HEAD_GL_MAPPINGS: 'Budget Head GL Mappings',
+    BUDGET_HEAD_WISE_AMOUNT_CREATE: 'Budget Head Wise Amount Create',
+    BUDGET_HEAD_CREATE_TXT: 'Budget Head / Create',
+    BUDGET_HEAD_UPDATE_TXT: 'Budget Head / Update',
+    BUDGET_HEAD_WISE_AMOUNT_LIST: 'Budget Head Wise Amount List',
+
+    BUDGET_HEAD_GL_MAPPING_LIST: 'Budget Head GL Mapping List',
+    BUDGET_HEAD_GL_MAPPING_CREATE: 'Budget Head GL Mapping Create',
+    BUDGET_HEAD_GL_MAPPING_TXT: 'Budget Head GL Mapping'
+
 },
 
   // ota integration
@@ -163,8 +171,10 @@ export const BREADCRUMB_TEXT = {
     INCOME_STMT_TXT: 'Income Statement',
     BAL_SHEET_TXT: 'Balance Sheet',
     SUPPLIER_BAL_TXT: 'Supplier Activity Report',
-    CUSTOMER_BAL_TXT: 'Customer Activity Report'
+    CUSTOMER_BAL_TXT: 'Customer Activity Report',
+    BUDGET_REPORT_TXT: 'Budget Report',
   },
+
 
   //GL Module
   glModule: {

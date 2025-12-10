@@ -499,6 +499,35 @@ export const API = {
   VOUCHER_TYPE_OPERATION_MAP_LIST: `${ApiPrefix}/OperationVoucherTypeMap/GetAll`,
   VOUCHER_TYPE_WISE_OPERATION: `${ApiPrefix}/OperationVoucherTypeMap/VoucherTypeWiseOperations`,
   OPERATION_WISE_VOUCHER_TYPE: `${ApiPrefix}/OperationVoucherTypeMap/OperationWiseVoucherType`,
+  OPERATION_VOUCHER_TYPE_MAP_ADD: `${ApiPrefix}/OperationVoucherTypeMap/Add`,
+
+
+  // Budget Management
+  GET_ALL_BUDGET_HEAD: `${ApiPrefix}/BudgetHead/GetAll`,
+  GET_ALL_BUDGET_GL_MAPPINGS: `${ApiPrefix}/BudgetGLMapping/GetAllBudgetGlMaps`,
+  DROPDOWN_FOR_BUDGET_CATEGORY: `${ApiPrefix}/CommonDropdown/GetDropdownForBudgetCategory`,
+  AddBudgetHead: `${ApiPrefix}/BudgetHead/Add`,
+  UpdateBudgetHead: `${ApiPrefix}/BudgetHead/Update`,
+  DeleteBudgetHead: `${ApiPrefix}/BudgetHead/Delete`,
+  BUDGET_HEAD_DROPDOWN: `${ApiPrefix}/BudgetHead/DropdownForBudgetHead`,
+  //BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD: `${ApiPrefix}/BudgetGLMapping/GetBudgetGLMapByBudgetHeadId`,
+  BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD: `${ApiPrefix}/BudgetGLMapping/GetBudgetGLMapByHeadId`,
+  ADD_BUDGET_GL_MAPPING: `${ApiPrefix}/BudgetGLMapping/Add`,
+  GET_BUDGET_WISE_AMOUNT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetWiseAmount`,
+  GET_ALL_BUDGET_WISE_AMOUNT: `${ApiPrefix}/BudgetHeadWiseAmount/GetAllBudgetWiseAmount`,
+  ADD_BUDGET_WISE_AMOUNT: `${ApiPrefix}/BudgetHeadWiseAmount/Add`,
+
+
+
+  /// financial year dropdown
+  DROPDOWN_FOR_FINANCIAL_YEAR: `${ApiPrefix}/FinancialYear/DropdownForFinancialYears`,
+  DROPDOWN_FOR_BUDGET_HEAD: `${ApiPrefix}/BudgetHead/DropdownForBudgetHead`,
+
+
+  // budget report
+  GET_BUDGET_ALLOCATION_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetAllocationReport`,
+  GET_BUDGET_VARIANCE_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetVarianceDetailsReport`,
+
   OPERATION_VOUCHER_TYPE_MAP_ADD: `${ApiPrefix}/OperationVoucherTypeMap/Add`
 };
 

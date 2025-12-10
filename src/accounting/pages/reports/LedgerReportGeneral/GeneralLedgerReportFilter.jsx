@@ -229,8 +229,8 @@ const GeneralLedgerReportFilter = ({
         // noBottomMargin: true
       },
       {
-        label: 'Remarks',
-        name: 'remarks',
+        label: 'Narration',
+        name: 'narration',
         type: 'text',
         required: false,
         floatingLabel: true,

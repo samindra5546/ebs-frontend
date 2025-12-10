@@ -1,5 +1,6 @@
-import React, { Fragment, useState } from 'react';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import React, { Fragment, useState} from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { MdDelete, MdModeEditOutline, MdArrowForward , MdVisibility} from 'react-icons/md';
 
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
@@ -7,11 +8,11 @@ import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
-//import { CreateOrUpdateBudgetCostHead } from '../../components/centralconfiguration';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonTable from '../../components/common/CommonTable';
-import CommonTooltip from '../../components/common/CommonTooltip';
+import { CreateOrUpdateBudgetHead } from '../../components/centralconfiguration';
+import CommonCardHeader from '../common/CommonCardHeader';
+import CommonFilterFields from '../common/CommonFilterFields';
+import CommonTable from '../common/CommonTable';
+import CommonTooltip from '../common/CommonTooltip';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
@@ -19,15 +20,17 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
+import GLListModal from './GLListModal';
 
 const {
-  CONFIG_TITLE_TXT,
-  BUDGET_COST_HEAD_TXT,
-  BUDGET_COST_HEAD_LIST_TXT,
-  BUDGET_COST_HEAD_CREATE_TXT
+  BUDGET_HEAD_TXT,
+  BUDGET_HEAD_LIST_TXT,
+  BUDGET_HEAD_CREATE_TXT
 } = BREADCRUMB_TEXT.config;
 
-const BudgetCostHeadSetup = () => {
+const BudgetHeadList = () => {
+
+  const {data: { data: categories = [] } = {}} = useGET(API.DROPDOWN_FOR_BUDGET_CATEGORY);
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState();
   const [searchValues, setSearchValues] = useState({});
@@ -35,6 +38,10 @@ const BudgetCostHeadSetup = () => {
   const [size, setSize] = useState(20);
   const [editItem, setEditItem] = useState();
   const [title, setTitle] = useState();
+  const [budgetHeadId, setBudgetHeadId] = useState(null);
+  const navigate = useNavigate();
+  const [showGLModal, setShowGLModal] = React.useState(false);
+  const [highlightedRow , setHighlightedRow] = React.useState(null);
 
   const {
     hasViewPermission,
@@ -42,20 +49,18 @@ const BudgetCostHeadSetup = () => {
     hasDownloadPermission,
     hasUpdatePermission
   } = useAccessPermission();
-
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const drillIdFromQuery = params.get("drillId");
   // ===== Table Headings =====
   const headings = [
-    { label: 'SL No', key: 'slNo' },
-    { label: 'GL No', key: 'glNo' },
-    { label: 'GL Name', key: 'glName' },
-    { label: 'Budget Code', key: 'budgetCode' },
-    { label: 'Budget Head Name', key: 'budgetHeadName' },
-    { label: 'Budget Category', key: 'budgetCategory' },
-    { label: 'GL Type', key: 'glType' },
-    { label: 'Parent GL', key: 'parentGl' },
+    { label: 'Code', key: 'code' },
+    { label: 'Head Name', key: 'headName' },
+    { label: 'Category', key: 'categoryName' },
+    { label: 'Remarks', key: 'remarks' },
     {
       label: 'Status',
-      key: 'isActive',
+      key: 'status',
       className: 'text-center',
       render: (value) =>
         value ? (
@@ -65,6 +70,14 @@ const BudgetCostHeadSetup = () => {
         )
     }
   ];
+
+  const { data: editData} = useGET(
+    `${API.BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD}`,
+    {budgetHeadId},
+    !!budgetHeadId
+  );
+
+  const glList = editData?.data?.glList ?? [];
 
   // ===== Excel Export =====
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
@@ -95,7 +108,7 @@ const BudgetCostHeadSetup = () => {
   // ===== Fetch Data =====
   const isSearching = useIsSearching(searchValues);
   const { data, isLoading, refetch } = useGET(
-    API.getAllBudgetCostHead + `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    API.GET_ALL_BUDGET_HEAD + `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
   );
@@ -113,8 +126,31 @@ const BudgetCostHeadSetup = () => {
     setTitle(CRUD_ACTION_TYPE.UPDATE);
   };
 
+  const handleRedirect = (item) => {
+    navigate(
+      `/budget-head-gl-mappings/create/${item.id}`,
+      {
+        state: { route: '/budget-head-list' , drillId: item.id}
+      }
+    );
+  };
+
+  React.useEffect(() => {
+    if (drillIdFromQuery) {
+      setHighlightedRow(Number(drillIdFromQuery));
+
+      const timeout = setTimeout(() => setHighlightedRow(null), 10000);
+      return () => clearTimeout(timeout);
+    }
+  }, [drillIdFromQuery]);
+
+  const handleView = (item)=> {
+    setBudgetHeadId(item.id);
+    setShowGLModal(true);
+  }
+
   // ===== Delete =====
-  const { mutate } = useDelete(API.getDeleteBudgetCostHead, onSuccess);
+  const { mutate } = useDelete(API.DeleteBudgetHead, onSuccess);
   const handleDelete = (item) => {
     let id = item?.id;
     if (id) {
@@ -128,6 +164,20 @@ const BudgetCostHeadSetup = () => {
 
   // ===== Actions =====
   const actionIcons = [
+    {
+      icon: <MdVisibility color="white" size={16} />,
+      handler: handleView,
+      bgColor: 'btn-primary',
+      tooltip: 'view',
+      componentCode: AccountingComponentCode.Delete
+    },
+    {
+      icon: <MdArrowForward color="white" size={16} />,
+      handler: handleRedirect,
+      bgColor: 'btn-primary',
+      tooltip: 'Edit Mapping',
+      componentCode: AccountingComponentCode.Update
+    },
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
@@ -147,53 +197,75 @@ const BudgetCostHeadSetup = () => {
   // ===== Search Fields =====
   const searchFields = [
     {
-      label: 'GL Type',
-      name: 'glType',
-      type: 'dropdown',
-      placeholder: 'Select GL Type',
-      options: [], // populate dynamically if needed
-      dataLabel: 'label',
-      dataValue: 'value'
+      label: 'Code',
+      name: 'code',
+      type: 'text',
+      placeholder: 'Enter Code'
     },
     {
-      label: 'Parent GL',
-      name: 'parentGl',
-      type: 'dropdown',
-      placeholder: 'Select Parent GL',
-      options: [],
-      dataLabel: 'label',
-      dataValue: 'value'
+      label: 'Head Name',
+      name: 'headName',
+      type: 'text',
+      placeholder: 'Enter Head Name'
     },
     {
-      label: 'GL',
-      name: 'gl',
+      label: 'Category',
+      name: 'category',
       type: 'dropdown',
-      placeholder: 'Select GL',
-      options: [],
-      dataLabel: 'label',
-      dataValue: 'value'
+      placeholder: 'Select Category',
+      options: categories,      // populate dynamically
+      dataLabel: 'name',
+      dataValue: 'id'
     },
     {
-      label: 'Budget Category',
-      name: 'budgetCategory',
-      type: 'dropdown',
-      placeholder: 'Select Budget Category',
-      options: [],
-      dataLabel: 'label',
-      dataValue: 'value'
+      label: 'Remarks',
+      name: 'remarks',
+      type: 'text',
+      placeholder: 'Enter Remarks'
     },
     {
-      label: 'Budget Head',
-      name: 'budgetHead',
-      type: 'dropdown',
-      placeholder: 'Select Budget Head',
-      options: [],
-      dataLabel: 'label',
-      dataValue: 'value'
+      label: 'Status',
+      name: 'status',
+      type: 'status',
+      placeholder: 'Select Status'
+    }
+  ];
+
+  const fields = [
+    {
+      label: 'Code',
+      name: 'code',
+      type: 'text',
+      placeholder: 'Enter Code',
+      isRequired: true
     },
     {
-      label: 'Active',
-      name: 'isActive',
+      label: 'Head Name',
+      name: 'headName',
+      type: 'text',
+      placeholder: 'Enter Head Name',
+      isRequired: true
+    },
+    {
+      label: 'Category',
+      name: 'category',
+      type: 'dropdown',
+      placeholder: 'Select Category',
+      options: categories,      // populate dynamically
+      dataLabel: 'name',
+      dataValue: 'id',
+      isRequired: true
+    },
+    {
+      label: 'Remarks',
+      name: 'remarks',
+      type: 'text',
+      placeholder: 'Enter Remarks',
+      isRequired: false
+    },
+    {
+      label: 'Status',
+      name: 'status',
       type: 'status',
       placeholder: 'Select Status'
     }
@@ -203,16 +275,16 @@ const BudgetCostHeadSetup = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu={BUDGET_COST_HEAD_LIST_TXT}
-        motherMenu={BUDGET_COST_HEAD_TXT}
-        pageContent={BUDGET_COST_HEAD_TXT}
+        activeMenu={BUDGET_HEAD_LIST_TXT}
+        motherMenu={BUDGET_HEAD_TXT}
+        pageContent={BUDGET_HEAD_TXT}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addBtn ? BUDGET_COST_HEAD_CREATE_TXT : BUDGET_COST_HEAD_LIST_TXT}
+              title={addBtn ? BUDGET_HEAD_CREATE_TXT : BUDGET_HEAD_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
@@ -225,14 +297,15 @@ const BudgetCostHeadSetup = () => {
               excelIsLoading={excelLoading}
             />
 
-            {/* {addBtn && (hasAddPermission || hasUpdatePermission) && (
-              <CreateOrUpdateBudgetCostHead
+            {addBtn && (hasAddPermission || hasUpdatePermission) && (
+              <CreateOrUpdateBudgetHead
                 closebtn={handleCloseForm}
                 edititem={editItem}
                 title={title}
                 refetch={refetch}
+                fields={fields}
               />
-            )} */}
+            )}
 
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
@@ -246,6 +319,7 @@ const BudgetCostHeadSetup = () => {
             <div className="card-body">
               {hasViewPermission ? (
                 <CommonTable
+                  highlightedRow={highlightedRow}
                   headings={headings}
                   data={data?.data}
                   isLoading={isLoading}
@@ -263,8 +337,13 @@ const BudgetCostHeadSetup = () => {
           </div>
         </div>
       </div>
+      <GLListModal
+        show={showGLModal}
+        handleClose={() => setShowGLModal(false)}
+        glList={glList}
+      />
     </Fragment>
   );
 };
 
-export default BudgetCostHeadSetup;
+export default BudgetHeadList;

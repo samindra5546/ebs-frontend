@@ -296,13 +296,25 @@ const CenterConfigurationSetup = lazy(
     import('./pages/centralconfiguration/centerSetup/centerConfigurationSetup')
 );
 
-const BudgetCostHeadForm = lazy(
-  () => import('./components/budgetManagement/BudgetCostHeadCreateOrUpdate')
+const BudgetHeadGlMappings = lazy(
+  () => import('./components/budgetManagement/BudgetHeadGlMappings')
 );
 
-const BudgetCostHeadList = lazy(
-  () => import('./components/budgetManagement/BudgetCostHeadList')
+const BudgetHeadGLMappingCreate = lazy(
+  ()=> import('./components/budgetManagement/BudgetHeadGLMappingCreate')
+)
+
+const BudgetHeadList = lazy(
+  () => import('./components/budgetManagement/BudgetHeadList')
 );
+
+const BudgetHeadWiseAmount = lazy(
+  () => import('./components/budgetManagement/BudgetHeadWiseAmount')
+)
+const BudgetHeadWiseAmountCreate = lazy(
+  ()=> import('./components/budgetManagement/budget-head-wise-amount-create.component')
+)
+const BudgetReport = lazy(() => import('./components/reports/BudgetReport'));
 //#endregion
 
 const AccountingRoutes = [
@@ -311,13 +323,34 @@ const AccountingRoutes = [
    * **/
 
   //#region
+
   {
-    path: 'budget-cost-head',
-    element: <BudgetCostHeadForm />
+    path: 'budget-report',
+    element: <BudgetReport/>
   },
   {
-    path: 'budget-cost-head-list',
-    element: <BudgetCostHeadList />
+    path: 'budget-head-wise-amount/create',
+    element: <BudgetHeadWiseAmountCreate />
+  },
+  {
+    path: 'budget-head-wise-amount',
+    element: <BudgetHeadWiseAmount />
+  },
+  {
+    path: 'budget-head-gl-mappings',
+    element: <BudgetHeadGlMappings />
+  },
+  {
+    path: 'budget-head-gl-mappings/create',
+    element: <BudgetHeadGLMappingCreate />
+  },
+  {
+    path: 'budget-head-gl-mappings/create/:budgetHeadId',
+    element: <BudgetHeadGLMappingCreate />
+  },
+  {
+    path: 'budget-head-list',
+    element: <BudgetHeadList />
   },
   {
     path: 'fiscal-year',
