@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { Fragment } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
 import useGET from "../../hooks/use-get.hook";
 import { API } from "../../api/endpoints";
@@ -18,6 +18,7 @@ const {
 } = BREADCRUMB_TEXT.config;
 
 const BudgetHeadWiseAmountCreate = () => {
+    const navigate = useNavigate();
   // Watch top filters
   const {
     register,
@@ -78,6 +79,7 @@ const BudgetHeadWiseAmountCreate = () => {
 
   const onSuccess = (message) => {
     notifySuccess(message);
+    navigate("/budget-head-wise-amount");
   };
 
   const { mutate, isLoading } = usePost(API.ADD_BUDGET_WISE_AMOUNT, onSuccess);

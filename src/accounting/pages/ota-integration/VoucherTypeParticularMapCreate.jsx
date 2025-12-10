@@ -192,7 +192,7 @@ const VoucherTypeParticularMapCreate = () => {
       let reqURL = '';
       switch (reconType) {
         case postingKeyTypes.GL:
-          reqURL = `${API.GlCode}?allowedTransaction=a&isBankReconGL=true&getAll=true&isActive=true&isReconGL=${data?.isReconGL}`;
+          reqURL = `${API.GlCode}?allowedTransaction=a&getAll=true&isReconGL=${data?.isReconGL}`;
           break;
         case postingKeyTypes.Bank:
           reqURL = API.DROPDOWN_ACCOUNT;
@@ -305,7 +305,7 @@ const VoucherTypeParticularMapCreate = () => {
   );
 
   const { data: coaResp } = useGET(
-    `${API.GlCode}?allowedTransaction=a&isBankReconGL=true&getAll=true&isActive=true`
+    `${API.GlCode}?allowedTransaction=a&getAll=true`
   );
   const { data: { data: profitCenterOptions } = {} } = useGET(
     `${API.GET_PROFIT_CENTERS}`
