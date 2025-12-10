@@ -41,7 +41,7 @@ export const PROD_VISA_BASE_URL = 'http://18.138.20.165:1006/api/v1';
 
 export const PROD_HOTEL_BASE_URL = 'http://18.138.20.165:1007/api/v1';
 
-export const PROD_ACCOUNTING_BASE_URL = 'http://18.138.20.165:6300';
+export const PROD_ACCOUNTING_BASE_URL = 'https://b2c-stage-admin-api.firsttrip.com/accounting';
 
 export const PROD_REQUISITION_BASE_URL = 'http://18.138.20.165:6301';
 
