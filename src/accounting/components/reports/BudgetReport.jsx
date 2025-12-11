@@ -50,7 +50,7 @@ const { BUDGET_REPORT_TXT, REPORT_TITLE_TXT } = BREADCRUMB_TEXT.report;
 
 function BudgetReport() {
   const [isReady, setIsReady] = React.useState(false);
-  const [searchParams, setSearchParams] = React.useState({});
+  const [searchParams, setSearchParams] = React.useState("");
 
   const [activeFilterAccordion, setActiveFilterAccordion] = React.useState("filter");
   const [activeTableAccordion, setActiveTableAccordion] = React.useState(null);
@@ -93,9 +93,9 @@ function BudgetReport() {
   // Manual fetching (disabled auto-fetch)
   const { data, refetch, isLoading } = useGET(
     selectedReportType === "allocation"
-      ? API.GET_BUDGET_ALLOCATION_REPORT
-      : API.GET_BUDGET_VARIANCE_REPORT,
-    searchParams,
+      ? `${API.GET_BUDGET_ALLOCATION_REPORT}?${searchParams}`
+      : `${API.GET_BUDGET_VARIANCE_REPORT}?${searchParams}`,
+    {},
     false
   );
 
@@ -121,16 +121,39 @@ function BudgetReport() {
     setIsReady(true);
   }, [financialYears, categories, budgetHeads, setValue]);
 
+  const buildQueryString = (payload) => {
+    const params = new URLSearchParams();
+
+    if (payload.fiscalYearId) {
+      params.append("fiscalYearId", payload.fiscalYearId);
+    }
+
+    payload.categoryIds?.forEach(id => {
+      params.append("categoryIds", id);
+    });
+
+    payload.budgetHeadIds?.forEach(id => {
+      params.append("budgetHeadIds", id);
+    });
+
+    return params.toString();
+  };
+
   // ------------------------------
   // Submit → API + Open Table Accordion
   // ------------------------------
   const onSubmit = (values) => {
-    const payload = convertSearchValues(values);
-    setSearchParams(payload);
+    const rawPayload = convertSearchValues(values);
+
+    const queryString = buildQueryString(rawPayload);
+
+    setSearchParams(queryString);
+
     setSelectedReportType(values.reportType);
+
     setTimeout(() => {
       refetch();
-      setActiveTableAccordion("table"); // OPEN TABLE ACCORDION
+      setActiveTableAccordion("table");
     }, 0);
   };
 
