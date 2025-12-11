@@ -38,7 +38,7 @@ const TransactionLogs = () => {
   );
 
   const handleSearchSubmit = (newSearchQuery) => {
-    if (newSearchQuery === searchQuery) {
+    if (newSearchQuery === searchQuery && searchQuery !== '') {
       refetchTransactionLogs();
     } else {
       setSearchQuery(newSearchQuery);
