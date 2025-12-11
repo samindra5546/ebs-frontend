@@ -241,8 +241,8 @@ const Advertisement = () => {
     setValue('priority', data.priority);
     setValue('advertisementLocation', data.advertisementLocation);
     setValue('externalLink', data.externalLink);
-    setValue('webImage', data?.webImageURL + data?.webImageFileName);
-    setValue('mobileImage', data?.mobileImageURL + data?.mobileImageFileName);
+    setValue('webImage', data?.webImageURL);
+    setValue('mobileImage', data?.mobileImageURL);
     setValue('isActive', data.isActive);
 
     setFocus('name');
@@ -337,7 +337,7 @@ const Advertisement = () => {
       headerName: 'Web Image',
       renderCell: ({ row }) => (
         <img
-          src={row?.webImageURL + row?.webImageFileName}
+          src={row?.webImageURL}
           alt=""
           className="rounded d-block table-image-view"
           width={'100px'}
@@ -350,7 +350,7 @@ const Advertisement = () => {
       headerName: 'Mobile Image',
       renderCell: ({ row }) => (
         <img
-          src={row?.mobileImageURL + row?.mobileImageFileName}
+          src={row?.mobileImageURL}
           alt=""
           className="rounded d-block table-image-view"
           width={'100px'}
