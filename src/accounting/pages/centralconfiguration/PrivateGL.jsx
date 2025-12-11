@@ -305,21 +305,6 @@ function PrivateGL() {
             <div className="card-body">
               {hasViewPermission ? (
                 <>
-                  <div className="d-flex pe-3 align-items-center justify-content-end">
-                    <input
-                      type="checkbox"
-                      className="form-check-input"
-                      id="val-includeHeadOffice"
-                      name="val-includeHeadOffice"
-                      checked={includeHeadOffice}
-                      onChange={handleHeadOffice}
-                    />
-                    <label
-                      className="col-form-label ps-3"
-                      htmlFor="val-includeHeadOffice">
-                      Include Head Office
-                    </label>
-                  </div>
                   <CustomTreeTable
                     columns={columns}
                     data={tableData}
