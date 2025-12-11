@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
-import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
+import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
 import TransactionLogSearchForm from '../components/AdminPanel/TransactionLog/TransactionLogSearchForm';
 import TransactionLogViewer from '../components/AdminPanel/TransactionLog/TransactionLogViewer';
 import logServerAPI from '../helpers/logServerAPI';
@@ -31,7 +31,9 @@ const TransactionLogs = () => {
       onSuccess: () => {
         setActiveAccordionTabs([]);
       },
-      onError: (error) => handleOnErrorValidationMessage(error)
+      onError: ({ response }) => {
+        notifyError(response?.data);
+      }
     }
   );
 
@@ -44,7 +46,7 @@ const TransactionLogs = () => {
   };
   useEffect(() => {
     if (transactionLogs) {
-      setData(JSON.parse(transactionLogs));
+      setData(JSON?.parse(transactionLogs));
     } else {
       setData([]);
     }
