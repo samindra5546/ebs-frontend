@@ -35,11 +35,11 @@ export const PROD_GROUPFARE_ADMIN_BASE_URL = 'http://18.138.20.165:6003';
 
 export const PROD_GREETINGS_ADMIN_BASE_URL = 'http://18.138.20.165:6004';
 
-export const PROD_TOUR_BASE_URL = 'http://18.138.20.165:1005/api/v1';
+export const PROD_TOUR_BASE_URL = 'http://192.168.169.240:32104/api/v1';
 
-export const PROD_VISA_BASE_URL = 'http://18.138.20.165:1006/api/v1';
+export const PROD_VISA_BASE_URL = 'http://192.168.169.240:32102/api/v1';
 
-export const PROD_HOTEL_BASE_URL = 'http://18.138.20.165:1007/api/v1';
+export const PROD_HOTEL_BASE_URL = 'http://192.168.169.240:32100/api/v1';
 
 export const PROD_ACCOUNTING_BASE_URL = 'https://b2c-stage-admin-api.firsttrip.com/accounting';
 
