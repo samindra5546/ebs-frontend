@@ -26,6 +26,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
 import CreateOrUpdatePrivateGL from '../../components/centralconfiguration/privateGL/CreateOrUpdatePrivateGL';
+import UpdateByModalPrivateGl from '../../components/centralconfiguration/privateGL/UpdateByModalPrivateGl';
 
 const { CONFIG_TITLE_TXT, SUB_GL_TXT, SUB_GL_LIST_TXT, SUB_GL_CREATE_TXT } =
   BREADCRUMB_TEXT.glModule;
@@ -338,7 +339,7 @@ function PrivateGL() {
 
       {/*-------------------- update --------------------*/}
       <CommonModal show={showModal} onClose={handleCloseModal} size={'xl'}>
-        <UpdateByModalSubGl
+        <UpdateByModalPrivateGl
           refetch={refetch}
           editData={editData}
           onClose={handleCloseModal}
