@@ -1,12 +1,10 @@
 import React, { Fragment, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MdDelete, MdModeEditOutline, MdArrowForward, MdVisibility } from 'react-icons/md';
 
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 
