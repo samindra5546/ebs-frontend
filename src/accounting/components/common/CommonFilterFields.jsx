@@ -30,13 +30,13 @@ const CommonFilterFields = ({
   handleSelectedData = () => {}
 }) => {
   const [showModal, setShowModal] = useState(false);
-  const [fieldInfo, setFieldInfo] = useState({});
+  // const [fieldInfo, setFieldInfo] = useState({});
 
   const nonEmptySearchValues = Object.fromEntries(
     Object.entries(searchValues || {})?.filter(([_, value]) => value !== '')
   );
 
-  console.log("nonEmptySearchValues", nonEmptySearchValues);
+  // console.log("nonEmptySearchValues", nonEmptySearchValues);
   // All Function
   const {
     handleSubmit,
@@ -54,8 +54,6 @@ const CommonFilterFields = ({
   React.useEffect(() => {
     reset(nonEmptySearchValues);
   }, [searchValues]);
-
-  
 
   const _handleSubmit = (data) => {
     setSearchPage && setSearchPage(1);
@@ -101,8 +99,8 @@ const CommonFilterFields = ({
   React.useEffect(() => {
     if (!fields || !fields.length) return;
 
-    fields.forEach(field => {
-      const isMulti = field.type === "searchableMultiselectDropdown";
+    fields.forEach((field) => {
+      const isMulti = field.type === 'searchableMultiselectDropdown';
       const shouldAutoSelect = field.defaultAllSelect;
       const hasOptions = field.options?.length;
 
@@ -110,7 +108,7 @@ const CommonFilterFields = ({
 
       if (autoSelectedRef.current[field.name]) return;
 
-      const allSelected = field.options.map(opt => ({
+      const allSelected = field.options.map((opt) => ({
         label: opt.label,
         value: opt.value
       }));
@@ -130,8 +128,10 @@ const CommonFilterFields = ({
 
     // detect required multi-select default fields
     const autoSelectTargets = fields
-      .filter(f => f.type === "searchableMultiselectDropdown" && f.defaultAllSelect)
-      .map(f => f.name);
+      .filter(
+        (f) => f.type === 'searchableMultiselectDropdown' && f.defaultAllSelect
+      )
+      .map((f) => f.name);
 
     // if none need auto-select, trigger submit immediately
     if (!autoSelectTargets.length) {
@@ -141,16 +141,16 @@ const CommonFilterFields = ({
     }
 
     // ensure ALL required fields are auto-selected
-    const allDone = autoSelectTargets.every(name => autoSelectedRef.current[name]);
+    const allDone = autoSelectTargets.every(
+      (name) => autoSelectedRef.current[name]
+    );
 
     if (!allDone) return;
 
     // FIRE INITIAL SUBMIT ONCE
     initialSubmitDone.current = true;
     getSearchFieldsValue(getValues());
-
   }, [fields, getValues, getSearchFieldsValue]);
-
 
   return (
     <div className="card-body">
@@ -243,7 +243,9 @@ function FilterCommonInput({
       <Col xs={12} sm={6} key={name}>
         <div className="position-relative">
           <div className="mb-3 form-group row">
-            <label className="col-lg-4 col-form-label text-lg-end" htmlFor={`val-${name}`}>
+            <label
+              className="col-lg-4 col-form-label text-lg-end"
+              htmlFor={`val-${name}`}>
               {label}
               {/* <span className="text-danger">&nbsp;*</span> */}
             </label>
@@ -271,58 +273,56 @@ function FilterCommonInput({
 
   if (type === 'date') {
     return (
-          <Col xs={12} sm={6} key={name}>
-            <div className="form-group mb-3 row">
-              <label
-                className="col-lg-4 col-form-label text-lg-end"
-                htmlFor={`val-${name}`}
-                style={{
-                  whiteSpace: 'normal',
-                  wordBreak: 'break-word',
-                  paddingRight: '7px'
-                }}
-              >
-                {label}
-              </label>
-              <div className="col-lg-8">
-                <AccDatePickerController
-                  control={control}
-                  name={name}
-                  dateOnly
-                  canEdit
-                />
-              </div>
-            </div>
-          </Col>
+      <Col xs={12} sm={6} key={name}>
+        <div className="form-group mb-3 row">
+          <label
+            className="col-lg-4 col-form-label text-lg-end"
+            htmlFor={`val-${name}`}
+            style={{
+              whiteSpace: 'normal',
+              wordBreak: 'break-word',
+              paddingRight: '7px'
+            }}>
+            {label}
+          </label>
+          <div className="col-lg-8">
+            <AccDatePickerController
+              control={control}
+              name={name}
+              dateOnly
+              canEdit
+            />
+          </div>
+        </div>
+      </Col>
     );
   } else if (type === 'reactInputDropDown') {
     // alert("fired");
     return (
-          <Col  key={name}  {...(field.col || { xs: 12, sm: 6 })}>
-            <div className="form-group mb-3 row">
-              <label
-                className="col-lg-4 col-form-label text-lg-end"
-                htmlFor={`val-${name}`}
-                style={{
-                  whiteSpace: 'normal',
-                  wordBreak: 'break-word',
-                  paddingRight: '7px', // optional, for slight spacing
-                }}
-              >
-                {label}
-              </label>
-              <div className="col-lg-8">
-                <AccReactSelectInputController
-                  control={control}
-                  options={options}
-                  name={name}
-                  placeholder={placeholder}
-                  isClearable
-                  {...field}
-                />
-              </div>
-            </div>
-          </Col>
+      <Col key={name} {...(field.col || { xs: 12, sm: 6 })}>
+        <div className="form-group mb-3 row">
+          <label
+            className="col-lg-4 col-form-label text-lg-end"
+            htmlFor={`val-${name}`}
+            style={{
+              whiteSpace: 'normal',
+              wordBreak: 'break-word',
+              paddingRight: '7px' // optional, for slight spacing
+            }}>
+            {label}
+          </label>
+          <div className="col-lg-8">
+            <AccReactSelectInputController
+              control={control}
+              options={options}
+              name={name}
+              placeholder={placeholder}
+              isClearable
+              {...field}
+            />
+          </div>
+        </div>
+      </Col>
     );
   } else if (type === 'autocomplete') {
     return (
@@ -361,15 +361,14 @@ function FilterCommonInput({
     return (
       <Col xs={12} sm={6} key={name}>
         <div className="form-group mb-3 row">
-        <label
+          <label
             className="col-lg-4 col-form-label text-lg-end"
             htmlFor={`val-${name}`}
             style={{
               whiteSpace: 'normal',
               wordBreak: 'break-word',
               paddingRight: '7px'
-            }}
-          >
+            }}>
             {label}
           </label>
           <div className="col-lg-8">
@@ -389,7 +388,7 @@ function FilterCommonInput({
     );
   } else {
     return (
-      <Col  key={field?.name} {...(field.col || { xs: 12, sm: 6 })}>
+      <Col key={field?.name} {...(field.col || { xs: 12, sm: 6 })}>
         <div className="position-relative">
           <CommonInputFields
             label={field?.label}

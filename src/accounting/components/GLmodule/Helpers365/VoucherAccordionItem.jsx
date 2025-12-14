@@ -87,7 +87,7 @@ const VoucherAccordionItem = ({
               className="d-grid gap-3 mb-2"
               style={{
                 // border: '1px solid red',
-                gridTemplateColumns: `repeat(auto-fit, minmax(500px, 1fr))`
+                gridTemplateColumns: `repeat(auto-fit, minmax(300px, 1fr))`
               }}>
               <div
                 id="c1"
