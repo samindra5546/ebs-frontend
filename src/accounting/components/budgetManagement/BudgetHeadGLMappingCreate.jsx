@@ -105,7 +105,11 @@ export default function BudgetGLMappingForm() {
   const handleBack = () => {
     // Always return to list with drillId as query param
     if(!drillId && callbackRoute)navigate(callbackRoute);
-    else navigate(`/budget-head-list?drillId=${drillId}`);
+    else navigate(
+      drillId
+        ? `/budget-head-list?drillId=${drillId}`
+        : `/budget-head-list`
+    );;
   };
 
   const { mutate } = usePost(API.ADD_BUDGET_GL_MAPPING,  onSuccess);
