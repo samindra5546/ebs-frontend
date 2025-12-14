@@ -77,7 +77,7 @@ const BudgetHeadGLMapping = () => {
   const handleAddBtn = () => {
     setAddBtn(true);
     navigate(`/budget-head-gl-mappings/create`, {
-      state: { route: '/budget-head-gl-mapping' }
+      state: { route: '/budget-head-gl-mappings' }
     });
   };
 
