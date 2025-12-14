@@ -38,7 +38,6 @@ const BudgetHeadWiseAmountCreate = () => {
 
   const fiscalYearId = watch("fiscalYearId");
   const categoryIds = watch("categoryIds");
-   console.log("categoryIds", categoryIds);
   const query = categoryIds
     .map((c) => `categoryIds=${c?.value}`)
     .join("&");
@@ -112,7 +111,6 @@ const BudgetHeadWiseAmountCreate = () => {
       remarks: row.remarks || ""
     }));
     mutate(payload);
-    console.log("Final Payload:", payload);
   };
 
   if (loadingHeads || loadingFY || loadingCat) return <p>Loading...</p>;
@@ -223,7 +221,8 @@ const BudgetHeadWiseAmountCreate = () => {
       <div className="d-flex justify-content-center pt-4">
         <Button
           type="button"
-          className="btn btn-secondary"
+          variant="danger"
+          className="me-2"
           onClick={() => reset()}
         >
           Clear

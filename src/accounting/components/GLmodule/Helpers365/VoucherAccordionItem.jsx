@@ -87,7 +87,7 @@ const VoucherAccordionItem = ({
               className="d-grid gap-3 mb-2"
               style={{
                 // border: '1px solid red',
-                gridTemplateColumns: `repeat(auto-fit, minmax(500px, 1fr))`
+                gridTemplateColumns: `repeat(auto-fit, minmax(300px, 1fr))`
               }}>
               <div
                 id="c1"
@@ -133,19 +133,6 @@ const VoucherAccordionItem = ({
                   asyncOptionsUrl={`${API.DOCUMENT_TYPES_DD}`}
                   isClearable
                   nestedData
-                />
-
-                {/*------------- budget amount -------------*/}
-                <CommonInputFields
-                  label={`Budget Amount`}
-                  floatingLabel
-                  noBottomMargin
-                  errors={errors}
-                  control={control}
-                  type={'text'}
-                  disabled={true}
-                  name={`${rowIndexKey}.budgetAmount`}
-                  style={{ textAlign: 'right' }}
                 />
               </div>
 

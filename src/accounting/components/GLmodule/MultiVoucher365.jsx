@@ -404,6 +404,9 @@ const MultiVoucher365 = () => {
                       label={field?.label}
                       placeholder={field?.placeholder}
                       disabled={field?.disabled}
+                      {...(field?.name === 'batchGrandTotal' && {
+                        style: { textAlign: 'right' }
+                      })}
                       {...(field?.type === 'datePicker' && {
                         //   weekEnds: !yearInfo?.data?.weekendTransAllowed
                         //     ? yearInfo?.data?.weekends
