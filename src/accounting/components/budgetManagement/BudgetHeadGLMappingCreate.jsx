@@ -104,36 +104,30 @@ export default function BudgetGLMappingForm() {
 
   const handleBack = () => {
     // Always return to list with drillId as query param
-    navigate(`/budget-head-list?drillId=${drillId}`);
+    if(callbackRoute)navigate(callbackRoute);
+    else navigate(`/budget-head-list?drillId=${drillId}`);
   };
 
-  const { mutate, isLoading } = usePost(API.ADD_BUDGET_GL_MAPPING,  onSuccess);
+  const { mutate } = usePost(API.ADD_BUDGET_GL_MAPPING,  onSuccess);
 
 
 
   // ----- Form setup -----
   const defaultValues = {
-    rows: editMode
-      ? [
+    rows: [
+      {
+        budgetHeadId: "",
+        isExisting: false,
+        mappings: [
           {
-            budgetHeadId: editData.budgetHeadId || "",
-            isExisting: true,
-            mappings:
-              editData.glList?.map((m) => ({
-                id: m.id,
-                chartOfAccountId: m.chartOfAccountId,
-                remark: (m.remark ?? m.remarks ?? "") || "",
-                // mark backend-provided mapping as existing
-                isExisting: !!m.id
-              })) ?? []
+            id: undefined,
+            chartOfAccountId: "",
+            remark: "",
+            isExisting: false
           }
         ]
-      : [
-          {
-            budgetHeadId: "",
-            mappings: [{ id: undefined, chartOfAccountId: "", remark: "", isExisting: false }]
-          }
-        ],
+      }
+    ],
     deletedItems: []
   };
 
@@ -155,7 +149,7 @@ export default function BudgetGLMappingForm() {
   const deletedItems = watch("deletedItems");
 
   // Important: single useFieldArray for rows (includes replace)
-  const { fields, append, remove, replace } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control,
     name: "rows"
   });
@@ -171,52 +165,42 @@ export default function BudgetGLMappingForm() {
 
   const canSubmit = hasNewMapping || hasDeletedOldMapping
 
-
   // When server returns editData (on mount), ensure form is populated correctly.
+  const didInitRef = React.useRef(false);
+
   React.useEffect(() => {
-    // Only set when we have editData.glList (edit mode)
     if (!editMode) return;
+    if (!editData?.budgetHeadId) return;
+    if (didInitRef.current) return;
 
-    // Build a single row (your UI uses single budgetHead row in edit mode)
-    const formattedRow = {
-      budgetHeadId: editData.budgetHeadId ?? "",
-      isExisting: true,
-      mappings:
-        editData.glList?.map((m) => ({
-          id: m.id,
-          chartOfAccountId: m.chartOfAccountId,
-          remark: (m.remark ?? m.remarks ?? "") ?? "",
-          isExisting: !!m.id // existing mapping
-        })) ?? []
-    };
+    didInitRef.current = true;
 
-    // Replace entire rows array with the fetched row (keeps useFieldArray replace defined)
-    replace([formattedRow]);
-    // reset deletedItems too
-    setValue("deletedItems", []);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editData, editMode, replace]);
-
-  // If isSuccess changed (e.g., after mutate), reset to server state
-  React.useEffect(() => {
-    if (isSuccess && editMode) {
-      // when GET succeeded earlier, reset form again using editData
-      const formattedRow = {
-        budgetHeadId: editData.budgetHeadId ?? "",
-        isExisting: true,
-        mappings:
-          editData.glList?.map((m) => ({
-            id: m.id,
-            chartOfAccountId: m.chartOfAccountId,
-            remark: (m.remark ?? m.remarks ?? "") ?? "",
-            isExisting: !!m.id
-          })) ?? []
-      };
-      replace([formattedRow]);
-      setValue("deletedItems", []);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isSuccess]);
+    reset({
+      rows: [
+        {
+          budgetHeadId: editData.budgetHeadId,
+          isExisting: true,
+          mappings:
+            editData.glList?.length > 0
+              ? editData.glList.map(m => ({
+                  id: m.id,
+                  chartOfAccountId: m.chartOfAccountId,
+                  remark: (m.remark ?? m.remarks ?? "") || "",
+                  isExisting: true
+                }))
+              : [
+                  {
+                    id: undefined,
+                    chartOfAccountId: "",
+                    remark: "",
+                    isExisting: false
+                  }
+                ]
+        }
+      ],
+      deletedItems: []
+    });
+  }, [editMode, editData, reset]);
 
   // ------------- Handlers -------------
 
