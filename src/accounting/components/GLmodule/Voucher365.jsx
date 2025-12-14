@@ -12,8 +12,11 @@ import { API } from '../../api/endpoints';
 import { singleTransaction } from './Helpers365/initialConfiguration';
 import { reconGlTypes } from '../../utils/constants';
 
-import './Helpers365/__common_styles_365.css';
 import MultiVoucherAttachment from './Helpers365/MultiVoucherAttachment';
+import usePost from '../../hooks/use-post.hook';
+import formatDate from '../../utils/formatDate';
+
+import './Helpers365/__common_styles_365.css';
 
 function Voucher365({
   control,
@@ -189,32 +192,49 @@ function Voucher365({
     } else setReconGLdropDownURL(null);
   };
 
-  // ----------- todos -----------
-  // handleCOA_detail && handleCOAfromSearchModal handle single or multiple response form API
-  // also handle onClear
-  // for the api req to be successful documentDate is required
+  const { mutateAsync, isLoading } = usePost(API.FETCH_BUDGET_AMT, () => null);
 
-  // make it async
-  const getBudget = () => {
-    const budgetAmountForThisGL = Math.floor(Math.random() * 100000) + 1; // call api and return actual amount
-    return '0.00';
-    // return budgetAmountForThisGL.toString() || '0.00';
+  const getBudget = async (chartOfAccountIds = []) => {
+    if (!chartOfAccountIds.length) return [];
+    const documentDate = getValues(
+      `moduleWiseTransactions.${currentIndex}.transDate`
+    );
+
+    if (!formatDate(documentDate)) {
+      console.log('No document date'); // ----------- todos -----------
+      return [];
+    }
+
+    try {
+      const res = await mutateAsync({ documentDate, chartOfAccountIds });
+      return res?.data?.data ?? [];
+    } catch (err) {
+      console.error('Failed to fetch budget', err);
+      return [];
+    }
   };
 
-  const handleCOA_detail = (selectedItem, field) => {
+  const handleCOA_detail = async (selectedItem, field) => {
     const reconGLType = selectedItem?.reconGLType;
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
     const isOffsetAcc = field?.name?.includes('offset_');
+    const coaId = Number(selectedItem?.id) || null;
 
-    //await
-    if (!isOffsetAcc) setValue(`${formIndex}budgetAmount`, getBudget());
+    if (!isOffsetAcc && coaId > 0) {
+      const budgets = await getBudget([coaId]);
+      const matchedBudget = budgets.find(
+        (item) => Number(item?.chartOfAccountId) === coaId
+      );
+
+      setValue(`${formIndex}budgetAmount`, matchedBudget?.amount ?? '0.00');
+    } else setValue(`${formIndex}budgetAmount`, '0.00');
 
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
-    setValue(`${formIndex}chartofAccountId`, selectedItem?.id || null);
+    setValue(`${formIndex}chartofAccountId`, coaId);
 
     if (parseInt(reconGLType) > 0) {
-      setDropdownURL(reconGLType, selectedItem?.id);
-      setValue(`${formIndex}reconGlId`, selectedItem?.id || null);
+      setDropdownURL(reconGLType, coaId);
+      setValue(`${formIndex}reconGlId`, coaId);
       setValue(`${formIndex}reconGLType`, reconGLType || null);
     } else {
       setDropdownURL();
@@ -223,24 +243,31 @@ function Voucher365({
     }
   };
 
-  const handleCOAfromSearchModal = (selectedItem, field) => {
+  const handleCOAfromSearchModal = async (selectedItem, field) => {
     const reconGLType = reconGlTypes[selectedItem?.reconGLFor];
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
     const isOffsetAcc = field?.name?.includes('offset_');
+    const coaId = Number(selectedItem?.id) || null;
 
-    //await
-    if (!isOffsetAcc) setValue(`${formIndex}budgetAmount`, getBudget());
+    if (!isOffsetAcc && coaId > 0) {
+      const budgets = await getBudget([coaId]);
+      const matchedBudget = budgets.find(
+        (item) => Number(item?.chartOfAccountId) === coaId
+      );
+
+      setValue(`${formIndex}budgetAmount`, matchedBudget?.amount ?? '0.00');
+    } else setValue(`${formIndex}budgetAmount`, '0.00');
 
     setValue(`${formIndex}scbId`, null);
     setValue(`${formIndex}reconAccountName`, null);
 
     setValue(field?.name, selectedItem?.accountNo || '');
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
-    setValue(`${formIndex}chartofAccountId`, selectedItem?.id || null);
+    setValue(`${formIndex}chartofAccountId`, coaId);
 
     if (parseInt(reconGLType) > 0) {
-      setDropdownURL(reconGLType, selectedItem?.id);
-      setValue(`${formIndex}reconGlId`, selectedItem?.id || null);
+      setDropdownURL(reconGLType, coaId);
+      setValue(`${formIndex}reconGlId`, coaId);
       setValue(`${formIndex}reconGLType`, reconGLType || null);
     } else {
       setDropdownURL();

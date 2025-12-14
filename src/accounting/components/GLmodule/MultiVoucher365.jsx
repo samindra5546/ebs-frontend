@@ -395,7 +395,8 @@ const MultiVoucher365 = () => {
                     className={
                       field?.name === 'batchReference' ? 'col-reference' : ''
                     }
-                    title={field?.name}>
+                    // title={field?.label}
+                  >
                     <CommonInputFields
                       errors={errors}
                       control={control}
@@ -408,16 +409,7 @@ const MultiVoucher365 = () => {
                         style: { textAlign: 'right' }
                       })}
                       {...(field?.type === 'datePicker' && {
-                        //   weekEnds: !yearInfo?.data?.weekendTransAllowed
-                        //     ? yearInfo?.data?.weekends
-                        //     : '',
-                        readOnly: field?.disabled,
-                        canEdit: true // allow keyboard input
-                        //   holidays: !yearInfo?.data?.holidayTransAllowed
-                        //     ? yearInfo?.data?.holidays
-                        // : '',
-                        //   min: fnMinValueDate(yearInfo?.data),
-                        // max: new Date()
+                        readOnly: field?.disabled
                       })}
                       required={field?.required}
                       floatingLabel={false}

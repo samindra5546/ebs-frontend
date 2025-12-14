@@ -516,6 +516,7 @@ export const API = {
   GET_BUDGET_WISE_AMOUNT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetWiseAmount`,
   GET_ALL_BUDGET_WISE_AMOUNT: `${ApiPrefix}/BudgetHeadWiseAmount/GetAllBudgetWiseAmount`,
   ADD_BUDGET_WISE_AMOUNT: `${ApiPrefix}/BudgetHeadWiseAmount/Add`,
+  FETCH_BUDGET_AMT: `${ApiPrefix}/BudgetHeadWiseAmount/GetTotalBudgetAmount`,
 
 
 
