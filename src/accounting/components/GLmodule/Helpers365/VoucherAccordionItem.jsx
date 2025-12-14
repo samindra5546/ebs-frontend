@@ -134,19 +134,6 @@ const VoucherAccordionItem = ({
                   isClearable
                   nestedData
                 />
-
-                {/*------------- budget amount -------------*/}
-                <CommonInputFields
-                  label={`Budget Amount`}
-                  floatingLabel
-                  noBottomMargin
-                  errors={errors}
-                  control={control}
-                  type={'text'}
-                  disabled={true}
-                  name={`${rowIndexKey}.budgetAmount`}
-                  style={{ textAlign: 'right' }}
-                />
               </div>
 
               <div

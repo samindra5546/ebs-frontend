@@ -189,9 +189,25 @@ function Voucher365({
     } else setReconGLdropDownURL(null);
   };
 
+  // ----------- todos -----------
+  // handleCOA_detail && handleCOAfromSearchModal handle single or multiple response form API
+  // also handle onClear
+  // for the api req to be successful documentDate is required
+
+  // make it async
+  const getBudget = () => {
+    const budgetAmountForThisGL = Math.floor(Math.random() * 100000) + 1; // call api and return actual amount
+    return '0.00';
+    // return budgetAmountForThisGL.toString() || '0.00';
+  };
+
   const handleCOA_detail = (selectedItem, field) => {
     const reconGLType = selectedItem?.reconGLType;
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
+    const isOffsetAcc = field?.name?.includes('offset_');
+
+    //await
+    if (!isOffsetAcc) setValue(`${formIndex}budgetAmount`, getBudget());
 
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
     setValue(`${formIndex}chartofAccountId`, selectedItem?.id || null);
@@ -210,6 +226,10 @@ function Voucher365({
   const handleCOAfromSearchModal = (selectedItem, field) => {
     const reconGLType = reconGlTypes[selectedItem?.reconGLFor];
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
+    const isOffsetAcc = field?.name?.includes('offset_');
+
+    //await
+    if (!isOffsetAcc) setValue(`${formIndex}budgetAmount`, getBudget());
 
     setValue(`${formIndex}scbId`, null);
     setValue(`${formIndex}reconAccountName`, null);
@@ -431,6 +451,7 @@ function Voucher365({
             <th className="text-center">SL</th>
             <th className="text-center">Account Details</th>
             <th className="text-center">Remarks</th>
+            <th className="text-center">Budget</th>
             <th className="text-center">Dr. Amount</th>
             <th className="text-center">Cr. Amount</th>
             <th className="text-center">Account Details</th>
@@ -463,10 +484,10 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '25rem'
+                        minWidth: '18rem'
                       }}>
                       <OverlayInput
-                        rowHeight={2}
+                        rowHeight={3}
                         control={control}
                         errors={errors}
                         errorCheckingKeys={['chartofAccountId']}
@@ -500,7 +521,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '9rem'
+                        minWidth: '7rem'
                       }}>
                       <CommonInputFields
                         errors={errors}
@@ -508,8 +529,27 @@ function Voucher365({
                         name={`${accessor(index)}.accountParticular`}
                         control={control}
                         noBottomMargin
-                        rows={1}
+                        rows={2}
                         placeholder="Remarks / Note"
+                      />
+                    </div>
+                  </td>
+
+                  {/*-------------  Budget -------------*/}
+                  <td className="p-1">
+                    <div
+                      style={{
+                        minWidth: '10rem'
+                      }}>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'text'}
+                        style={{ textAlign: 'right' }}
+                        name={`${accessor(index)}.budgetAmount`}
+                        control={control}
+                        noBottomMargin
+                        placeholder="Auto-fill"
+                        disabled
                       />
                     </div>
                   </td>
@@ -518,7 +558,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '9rem'
+                        minWidth: '10rem'
                       }}>
                       <CommonInputFields
                         noBottomMargin
@@ -548,7 +588,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '9rem'
+                        minWidth: '10rem'
                       }}>
                       <CommonInputFields
                         noBottomMargin
@@ -578,17 +618,17 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '25rem'
+                        minWidth: '18rem'
                       }}>
                       <OverlayInput
-                        rowHeight={2}
+                        rowHeight={3}
                         control={control}
                         errors={errors}
                         errorCheckingKeys={['offset_chartofAccountId']}
                         clearReset={true}
                         getValues={getValues}
                         resetField={setValue}
-                        label={`Voucher ${currentIndex + 1} > Offset Acc info > Details > Row: ${index + 1}`}
+                        label={`Voucher ${currentIndex + 1} > Acc info > Details > Row: ${index + 1}`}
                         rowIndex={index}
                         colIndex={2}
                         voucherIndex={currentIndex}
@@ -615,7 +655,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '10rem'
+                        minWidth: '8rem'
                       }}>
                       <CommonInputFields
                         errors={errors}
@@ -623,7 +663,7 @@ function Voucher365({
                         name={`${accessor(index)}.offset_accountParticular`}
                         control={control}
                         noBottomMargin
-                        rows={1}
+                        rows={2}
                         placeholder="Remarks / Note"
                       />
                     </div>
@@ -660,7 +700,7 @@ function Voucher365({
 
           <tr>
             {/*------------- attachments -------------*/}
-            <td colSpan={2} rowSpan={3} className="p-1">
+            <td colSpan={3} rowSpan={3} className="p-1">
               <label
                 className="fs-5 fw-bold"
                 htmlFor={`${rowIndexKey}.attachment`}>
