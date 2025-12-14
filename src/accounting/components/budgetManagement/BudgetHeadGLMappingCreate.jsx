@@ -303,8 +303,6 @@ export default function BudgetGLMappingForm() {
       addedItems,
       deletedItems: deleted
     };
-
-    console.log("final payload-->", finalPayload);
     mutate(finalPayload);
   };
 
