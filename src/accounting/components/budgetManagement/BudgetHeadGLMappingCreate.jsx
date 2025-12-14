@@ -71,7 +71,7 @@ export default function BudgetGLMappingForm() {
     refetch: refetchGL
   } = useGET(`${API.BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD}`, { budgetHeadId }, !!budgetHeadId);
 
-  const { data: { data: budgetHeadResp = [] } = {} } = useGET(API.BUDGET_HEAD_DROPDOWN);
+  const { data: { data: budgetHeadResp = [] } = {} } = useGET(`${API.BUDGET_HEAD_DROPDOWN}?isActive=true`);
   const { data: coaResp } = useGET(`${API.GlCode}?allowedTransaction=A&getAll=true&isActive=true`);
 
   const budgetHeadOptions =
