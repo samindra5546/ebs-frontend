@@ -13,7 +13,7 @@ export const singleTransaction = {
   drAmount: null,
   crAmount: null,
   accountParticular: '', // remarks/note
-  budgetAmount: 0, // disabled
+  budgetAmount: '0.00', // disabled
   profitCenterId: null,
   financialCenterId: null,
   businessCenterId: null,
@@ -22,10 +22,6 @@ export const singleTransaction = {
 
 export const newVoucher = [
   {
-    // profitCenterId: null,
-    // financialCenterId: null,
-    // businessCenterId: null,
-    // departmentSetupId: null,
     referenceCode: '',
     purchaseOrderNumber: '',
     paymentMode: '',
@@ -39,7 +35,7 @@ export const newVoucher = [
     bookingCode: null,
     paymentGatewayTrackingId: null,
     isAutoPosted: false,
-    budgetAmount: '0.00',
+    // budgetAmount: '0.00',
     moduleWiseTransactionDetails: [{ ...singleTransaction }],
     attachment: []
   }

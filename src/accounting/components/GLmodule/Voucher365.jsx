@@ -431,6 +431,7 @@ function Voucher365({
             <th className="text-center">SL</th>
             <th className="text-center">Account Details</th>
             <th className="text-center">Remarks</th>
+            <th className="text-center">Budget</th>
             <th className="text-center">Dr. Amount</th>
             <th className="text-center">Cr. Amount</th>
             <th className="text-center">Account Details</th>
@@ -463,10 +464,10 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '25rem'
+                        minWidth: '18rem'
                       }}>
                       <OverlayInput
-                        rowHeight={2}
+                        rowHeight={3}
                         control={control}
                         errors={errors}
                         errorCheckingKeys={['chartofAccountId']}
@@ -500,7 +501,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '9rem'
+                        minWidth: '7rem'
                       }}>
                       <CommonInputFields
                         errors={errors}
@@ -508,8 +509,27 @@ function Voucher365({
                         name={`${accessor(index)}.accountParticular`}
                         control={control}
                         noBottomMargin
-                        rows={1}
+                        rows={2}
                         placeholder="Remarks / Note"
+                      />
+                    </div>
+                  </td>
+
+                  {/*-------------  Budget -------------*/}
+                  <td className="p-1">
+                    <div
+                      style={{
+                        minWidth: '10rem'
+                      }}>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'text'}
+                        style={{ textAlign: 'right' }}
+                        name={`${accessor(index)}.budgetAmount`}
+                        control={control}
+                        noBottomMargin
+                        placeholder="Auto-fill"
+                        disabled
                       />
                     </div>
                   </td>
@@ -518,7 +538,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '9rem'
+                        minWidth: '10rem'
                       }}>
                       <CommonInputFields
                         noBottomMargin
@@ -548,7 +568,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '9rem'
+                        minWidth: '10rem'
                       }}>
                       <CommonInputFields
                         noBottomMargin
@@ -578,10 +598,10 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '25rem'
+                        minWidth: '18rem'
                       }}>
                       <OverlayInput
-                        rowHeight={2}
+                        rowHeight={3}
                         control={control}
                         errors={errors}
                         errorCheckingKeys={['offset_chartofAccountId']}
@@ -615,7 +635,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '10rem'
+                        minWidth: '8rem'
                       }}>
                       <CommonInputFields
                         errors={errors}
@@ -623,7 +643,7 @@ function Voucher365({
                         name={`${accessor(index)}.offset_accountParticular`}
                         control={control}
                         noBottomMargin
-                        rows={1}
+                        rows={2}
                         placeholder="Remarks / Note"
                       />
                     </div>
@@ -660,7 +680,7 @@ function Voucher365({
 
           <tr>
             {/*------------- attachments -------------*/}
-            <td colSpan={2} rowSpan={3} className="p-1">
+            <td colSpan={3} rowSpan={3} className="p-1">
               <label
                 className="fs-5 fw-bold"
                 htmlFor={`${rowIndexKey}.attachment`}>
