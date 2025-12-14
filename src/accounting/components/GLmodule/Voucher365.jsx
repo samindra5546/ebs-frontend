@@ -189,9 +189,25 @@ function Voucher365({
     } else setReconGLdropDownURL(null);
   };
 
+  // ----------- todos -----------
+  // handleCOA_detail && handleCOAfromSearchModal handle single or multiple response form API
+  // also handle onClear
+  // for the api req to be successful documentDate is required
+
+  // make it async
+  const getBudget = () => {
+    const budgetAmountForThisGL = Math.floor(Math.random() * 100000) + 1; // call api and return actual amount
+    return '0.00';
+    // return budgetAmountForThisGL.toString() || '0.00';
+  };
+
   const handleCOA_detail = (selectedItem, field) => {
     const reconGLType = selectedItem?.reconGLType;
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
+    const isOffsetAcc = field?.name?.includes('offset_');
+
+    //await
+    if (!isOffsetAcc) setValue(`${formIndex}budgetAmount`, getBudget());
 
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
     setValue(`${formIndex}chartofAccountId`, selectedItem?.id || null);
@@ -210,6 +226,10 @@ function Voucher365({
   const handleCOAfromSearchModal = (selectedItem, field) => {
     const reconGLType = reconGlTypes[selectedItem?.reconGLFor];
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
+    const isOffsetAcc = field?.name?.includes('offset_');
+
+    //await
+    if (!isOffsetAcc) setValue(`${formIndex}budgetAmount`, getBudget());
 
     setValue(`${formIndex}scbId`, null);
     setValue(`${formIndex}reconAccountName`, null);
@@ -608,7 +628,7 @@ function Voucher365({
                         clearReset={true}
                         getValues={getValues}
                         resetField={setValue}
-                        label={`Voucher ${currentIndex + 1} > Offset Acc info > Details > Row: ${index + 1}`}
+                        label={`Voucher ${currentIndex + 1} > Acc info > Details > Row: ${index + 1}`}
                         rowIndex={index}
                         colIndex={2}
                         voucherIndex={currentIndex}
