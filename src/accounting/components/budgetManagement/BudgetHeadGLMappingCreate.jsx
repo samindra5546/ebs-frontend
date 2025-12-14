@@ -96,7 +96,7 @@ export default function BudgetGLMappingForm() {
   // ----- Post/submit -----
   const onSuccess = (message) => {
     notifySuccess(message);
-    // if (budgetHeadId) refetchGL();
+    if (budgetHeadId) refetchGL();
     navigate("/budget-head-gl-mappings");
     // After create/update you may want to redirect — you asked earlier to navigate on success.
     // We'll navigate to listing after mutate success below (post hook handles that if desired).
