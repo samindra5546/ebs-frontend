@@ -34,7 +34,7 @@ function Voucher365({
 
   const [reconGLdropDownURL, setReconGLdropDownURL] = useState(null);
 
-  const { data: reconGLoptionsList } = useGET(
+  const { data: reconGLoptionsList, isSuccess } = useGET(
     reconGLdropDownURL?.url,
     null,
     !!reconGLdropDownURL?.url
@@ -414,7 +414,7 @@ function Voucher365({
         displayOrder: 6
       }
     ],
-    [reconGLdropDownURL, allGLs]
+    [reconGLdropDownURL, allGLs, isSuccess]
   );
 
   const descriptionFields = [
