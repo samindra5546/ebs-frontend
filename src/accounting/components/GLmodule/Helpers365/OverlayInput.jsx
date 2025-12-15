@@ -145,6 +145,7 @@ const OverlayInput = ({
                     resetField(`${formIndex}chartofAccountId`, null);
                     resetField(`${formIndex}reconGLType`, null);
                     resetField(`${formIndex}reconAccountName`, '');
+                    resetField(`${formIndex}budgetAmount`, '0.00');
                   }
 
                   resetField(field?.displayFieldNameKey, '');

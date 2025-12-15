@@ -1,4 +1,4 @@
-import React, { Fragment, useMemo, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Table } from 'react-bootstrap';
@@ -15,6 +15,7 @@ import { reconGlTypes } from '../../utils/constants';
 import MultiVoucherAttachment from './Helpers365/MultiVoucherAttachment';
 import usePost from '../../hooks/use-post.hook';
 import formatDate from '../../utils/formatDate';
+import { toast } from 'react-toastify';
 
 import './Helpers365/__common_styles_365.css';
 
@@ -192,17 +193,62 @@ function Voucher365({
     } else setReconGLdropDownURL(null);
   };
 
-  const { mutateAsync, isLoading } = usePost(API.FETCH_BUDGET_AMT, () => null);
+  const documentDate = getValues(
+    `moduleWiseTransactions.${currentIndex}.transDate`
+  );
+
+  const coaRows = getValues(
+    `moduleWiseTransactions.${currentIndex}.moduleWiseTransactionDetails`
+  );
+
+  useEffect(() => {
+    const fetchBudgetsFromEffect = async () => {
+      toast.dismiss('no-date-toast');
+
+      const coaSet =
+        coaRows?.map((row, rowIndex) => ({
+          formIndex: rowIndex,
+          coaId: Number(row?.chartofAccountId) || null
+        })) || [];
+
+      const budgets = await getBudget(
+        coaSet?.map((row) => row.coaId)?.filter(Boolean)
+      );
+
+      const budgetMap = new Map(
+        budgets?.map((b) => [Number(b.chartOfAccountId), b.amount])
+      );
+
+      coaSet.forEach(({ formIndex, coaId }) => {
+        const amount = budgetMap.get(coaId) || '0.00';
+
+        setValue(
+          `moduleWiseTransactions.${currentIndex}.moduleWiseTransactionDetails.${formIndex}.budgetAmount`,
+          amount
+        );
+      });
+    };
+
+    fetchBudgetsFromEffect();
+    return () => {
+      toast.dismiss('no-date-toast');
+    };
+  }, [documentDate]);
+
+  const { mutateAsync } = usePost(API.FETCH_BUDGET_AMT, () => null);
 
   const getBudget = async (chartOfAccountIds = []) => {
     if (!chartOfAccountIds.length) return [];
-    const documentDate = getValues(
-      `moduleWiseTransactions.${currentIndex}.transDate`
-    );
 
     if (!formatDate(documentDate)) {
-      console.log('No document date'); // ----------- todos -----------
+      toast.error(`Provide Document Date to get Budget`, {
+        autoClose: true,
+        toastId: 'no-date-toast',
+        closeButton: true
+      });
       return [];
+    } else {
+      toast.dismiss('no-date-toast');
     }
 
     try {
