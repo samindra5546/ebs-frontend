@@ -435,8 +435,8 @@ const AncillaryService = () => {
     TripAddAncillaryFormInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });
-    setValue('mobileImageUrl', data['mobileImageFileName'] || null);
-    setValue('webImageUrl', data['webImageFileName'] || null);
+    setValue('mobileImageUrl', data.mobileImageFileUrl || null);
+    setValue('webImageUrl', data.webImageFileUrl || null);
 
     setValue(
       'amount',
@@ -812,7 +812,7 @@ const AncillaryService = () => {
       headerName: 'Flight Type'
     },
     {
-      field: 'webImageFileName',
+      field: 'webImageFileUrl',
       headerName: 'Web Image',
       renderCell: ({ value }) =>
         value ? (
@@ -825,7 +825,7 @@ const AncillaryService = () => {
         ) : null
     },
     {
-      field: 'mobileImageFileName',
+      field: 'mobileImageFileUrl',
       headerName: 'Mobile Image',
       renderCell: ({ value }) =>
         value ? (
@@ -997,8 +997,8 @@ const AncillaryService = () => {
       setValue('mobileImageUrl', null);
       setValue('webImageUrl', null);
     } else {
-      setValue('mobileImageUrl', singleData?.mobileImageFileName || null);
-      setValue('webImageUrl', singleData?.webImageFileName || null);
+      setValue('mobileImageUrl', singleData?.mobileImageFileUrl || null);
+      setValue('webImageUrl', singleData?.webImageFileUrl || null);
     }
   }, [selectedAncillaryTypeId]);
 
