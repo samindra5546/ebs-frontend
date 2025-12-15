@@ -193,8 +193,8 @@ function Voucher365({
     } else setReconGLdropDownURL(null);
   };
 
-  const documentDate = getValues(
-    `moduleWiseTransactions.${currentIndex}.transDate`
+  const documentDate = formatDate(
+    getValues(`moduleWiseTransactions.${currentIndex}.transDate`)
   );
 
   const coaRows = getValues(
@@ -240,7 +240,11 @@ function Voucher365({
   const getBudget = async (chartOfAccountIds = []) => {
     if (!chartOfAccountIds.length) return [];
 
-    if (!formatDate(documentDate)) {
+    const documentDate = formatDate(
+      getValues(`moduleWiseTransactions.${currentIndex}.transDate`)
+    );
+
+    if (!documentDate) {
       toast.error(`Provide Document Date to get Budget`, {
         autoClose: true,
         toastId: 'no-date-toast',
