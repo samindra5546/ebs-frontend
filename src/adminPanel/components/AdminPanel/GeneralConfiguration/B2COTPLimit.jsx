@@ -27,13 +27,16 @@ const B2COTPLimit = () => {
     ),
     maxAttempts: validateNumber()
       .integer('Please input only decimal value')
-      .required('Max Attempts is required'),
+      .required('Max Attempts is required')
+      .min(1, 'Max Attempts must be greater than 0'),
     attemtResetTime: validateNumber()
       .integer('Please input only decimal value')
-      .required('Attempt Reset Time is required'),
+      .required('Attempt Reset Time is required')
+      .min(1, 'Attempt Reset Time must be greater than 0'),
     resetIntervalMinutes: validateNumber()
       .integer('Please input only decimal value')
       .required('Reset Interval Minutes is required')
+      .min(1, 'Reset Interval Minutes must be greater than 0')
   });
 
   const { setValue, control, handleSubmit, reset, clearErrors } = useForm({
