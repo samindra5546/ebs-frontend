@@ -122,6 +122,7 @@ export const API = {
   update_voucher_attachment__url: `${ApiPrefix}/Transaction/UpdateVoucherAttachments`,
   uploadMultiVoucherAttachments: `${ApiPrefix}/Transaction/UploadVoucherAttachments`,
   GetAllTransaction: `${ApiPrefix}/Transaction/GetAll?`,
+  GetTransactionLog: `${ApiPrefix}/Transaction/GetAuditTransactionLogs`,
   GetAllReviewTransaction: `${ApiPrefix}/Transaction/GetAllReviewList?`,
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
   BulkDelete: `${ApiPrefix}/Transaction/BulkDeleteUnpostedTransactions`,
