@@ -88,6 +88,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
   const _handleSubmit = (data) => {
     const formData = {
       ...data,
+      reconGLFor: parseInt(data?.reconGLFor) ?? 0,
       statementType: parseInt(data?.statementType) ?? 0
     };
     mutate(formData);
@@ -197,7 +198,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       type: 'dropdown',
       placeholder: 'Recon For',
       dataLabel: 'name',
-      dataValue: 'code',
+      dataValue: 'id',
       options: ReconGLForDD?.data
     },
     {

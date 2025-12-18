@@ -349,7 +349,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
       // required: true,
       // asyncOptionsUrl: API.RECON_GL_FOR_DD,
       dataLabel: 'name',
-      dataValue: 'code',
+      dataValue: 'id',
       options: ReconGLForDD?.data
       // options: [
       //   { name: 'Vendor', value: 'Vendor' },
