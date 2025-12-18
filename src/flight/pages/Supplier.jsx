@@ -2,6 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -227,6 +228,12 @@ const Supplier = () => {
   }, [selectedAirlinePreferenceType]);
 
   const onSubmit = (data) => {
+    if (data?.isAutoIntlTicketOneWay && data?.isAutoIntlTicketOneWayToBD) {
+      return toast.error(
+        "Both One Way and Outbound to BD (One Way) can't be enabled"
+      );
+    }
+
     if (supplierId) {
       data.id = supplierId;
       supplierUpdateMutate(
@@ -288,21 +295,6 @@ const Supplier = () => {
       name: st?.name
     }))
   ];
-
-  const isOneWay = watch('isAutoIntlTicketOneWay');
-  const isOneWayToBD = watch('isAutoIntlTicketOneWayToBD');
-
-  useEffect(() => {
-    if (isOneWay !== undefined) {
-      setValue('isAutoIntlTicketOneWayToBD', !isOneWay);
-    }
-  }, [isOneWay, setValue]);
-
-  useEffect(() => {
-    if (isOneWayToBD !== undefined) {
-      setValue('isAutoIntlTicketOneWay', !isOneWayToBD);
-    }
-  }, [isOneWayToBD, setValue]);
 
   const formInputs = [
     {
@@ -450,7 +442,7 @@ const Supplier = () => {
     },
     {
       name: 'isAutoIntlTicketOneWayToBD',
-      label: 'Outbound to Bangladesh',
+      label: 'Outbound to BD(One Way)',
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Yes',
