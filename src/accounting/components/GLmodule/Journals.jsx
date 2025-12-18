@@ -415,11 +415,11 @@ const Journals = ({
     );
     if (
       ((currAccTypeId === ChartOfAccounts.Asset ||
-        currAccTypeId === ChartOfAccounts.Income) &&
+        currAccTypeId === ChartOfAccounts.Expense) &&
         transactionType === 'Cr.') ||
       ((currAccTypeId === ChartOfAccounts.Liability ||
         currAccTypeId === ChartOfAccounts.Equity ||
-        currAccTypeId === ChartOfAccounts.Expense) &&
+        currAccTypeId === ChartOfAccounts.Income) &&
         transactionType === 'Dr.')
     )
       return (

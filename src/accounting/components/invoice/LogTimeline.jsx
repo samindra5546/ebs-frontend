@@ -35,30 +35,33 @@ export default function LogTimeline({ direction = 'vertical', url = '' }) {
   return (
     <div
       className={`flight-log-timeline ${isHorizontal ? 'horizontal' : 'vertical'}`}>
-      <span className="fw-bolder fs-4"> Activity Log</span>
-      <ul className="timeline">
-        {logs?.length > 0 &&
-          logs?.map((item, index) => {
-            const { color, Icon } = ACTION_CONFIG[item?.actionType] || {};
+      {logs?.length > 0 && (
+        <>
+          <span className="fw-bolder fs-4"> Activity Log</span>
+          <ul className="timeline">
+            {logs?.map((item, index) => {
+              const { color, Icon } = ACTION_CONFIG[item?.actionType] || {};
 
-            return (
-              <li key={item?.id || index} style={{ '--action-color': color }}>
-                <span className="action-icon">{Icon && <Icon />}</span>
-                <p className="log-header">
-                  <strong>
-                    {item?.actionType}:{' '}
-                    {`\n${formatDateWithTime12H(item?.createdDate)}`}
-                  </strong>
-                </p>
-                <div className="log-email">{item?.portalEmail}</div>
+              return (
+                <li key={item?.id || index} style={{ '--action-color': color }}>
+                  <span className="action-icon">{Icon && <Icon />}</span>
+                  <p className="log-header">
+                    <strong>
+                      {item?.actionType}:{' '}
+                      {`\n${formatDateWithTime12H(item?.createdDate)}`}
+                    </strong>
+                  </p>
+                  <div className="log-email">{item?.portalEmail}</div>
 
-                {item?.dataSource && `\nData Source: ${item?.dataSource}`}
-                {item?.sourceURL && `\nSource URL: ${item?.sourceURL}`}
-                {item?.userIPAddress && `\nUser IP: ${item?.userIPAddress}`}
-              </li>
-            );
-          })}
-      </ul>
+                  {item?.dataSource && `\nData Source: ${item?.dataSource}`}
+                  {item?.sourceURL && `\nSource URL: ${item?.sourceURL}`}
+                  {item?.userIPAddress && `\nUser IP: ${item?.userIPAddress}`}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
     </div>
   );
 }
