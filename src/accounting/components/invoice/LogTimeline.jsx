@@ -23,6 +23,7 @@ const ACTION_CONFIG = {
 
 export default function LogTimeline({ direction = 'vertical', url = '' }) {
   const isHorizontal = direction === 'horizontal';
+  const isSmallScreen = window.innerWidth <= 900;
 
   const { data } = useGET(`${url}`, null, !!url);
   const apiResponse = data?.data?.data || [];
@@ -34,7 +35,7 @@ export default function LogTimeline({ direction = 'vertical', url = '' }) {
 
   return (
     <div
-      className={`flight-log-timeline ${isHorizontal ? 'horizontal' : 'vertical'}`}>
+      className={`flight-log-timeline ${isHorizontal && !isSmallScreen ? 'horizontal' : 'vertical'}`}>
       {logs?.length > 0 && (
         <>
           <span className="fw-bolder fs-4"> Activity Log</span>
