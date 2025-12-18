@@ -140,6 +140,7 @@ const DatabaseAuditLogSearch = ({ handleSearchSubmit = () => {}, isLoading = fal
       label: 'Transaction Number',
       type: 'text',
       required: false,
+      placeholder: "Transaction Number"
     }
   ];
 
