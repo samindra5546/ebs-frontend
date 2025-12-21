@@ -223,7 +223,6 @@ const ParentGL = lazy(() => import('./pages/centralconfiguration/ParentGL'));
 const SubsidiaryGL = lazy(
   () => import('./pages/centralconfiguration/SubsidiaryGL')
 );
-const PrivateGL = lazy(() => import('./pages/centralconfiguration/PrivateGL'));
 const ChartOfAccounting = lazy(
   () => import('./pages/centralconfiguration/ChartOfAccounting')
 );
@@ -327,7 +326,7 @@ const AccountingRoutes = [
   //#region
   {
     path: 'private-general-ledger',
-    element: <PrivateGL />
+    element: <SubsidiaryGL isPrivate={true} />
   },
   {
     path: 'budget-report',
